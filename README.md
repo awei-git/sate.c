@@ -121,3 +121,7 @@ pip install pyyaml
 python tools/check_samples.py                    # all samples + fixture self-test + links
 python tools/check_samples.py --strict my.yaml   # your own project file, no gaps allowed
 ```
+
+## License
+
+[MIT](LICENSE)
