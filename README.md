@@ -11,6 +11,14 @@ may use) and the same lifecycle runs on every agent in the system.
 there is no work; without work there is nothing to assess or rely on; assessed work gives
 improvement a baseline." Human supervision governs the whole hierarchy.
 
+| Need | What it asks | Where it lives in the lifecycle |
+|---|---|---|
+| S · Survival | It persists, recovers, and knows what it owes | (re)Create |
+| A · Action | Work finishes against criteria written in advance | Act |
+| T · Trust | Its decisions can be reconstructed, and its judge was calibrated before it was obeyed | Eval, and the evidence on every Output |
+| E · Evolution | Failures change the agent itself, inside a fence | Improve and Adopt change |
+| .C | What agents produce when they meet: contact complex enough that the result belongs to none of them | The exchanges between agents |
+
 **Core: the lifecycle.** One worker, two nested loops.
 
 ```text
@@ -124,4 +132,9 @@ python tools/check_samples.py --strict my.yaml   # your own project file, no gap
 
 ## License
 
-[MIT](LICENSE)
+Two parts, two terms.
+
+| What | Where | Terms |
+|---|---|---|
+| Code and specification | `framework/`, `samples/`, `spec/`, `prototype/`, `tools/`, the scripts in `docs/figures/`, `docs/DESIGN.md`, `docs/prototype.md` | [MIT](LICENSE) |
+| Essays and their figures | `essays/`, the images in `docs/figures/`, `docs/ang-architecture-2026-12-09.md` | All rights reserved, see [`essays/LICENSE`](essays/LICENSE) |
