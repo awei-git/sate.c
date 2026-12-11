@@ -1,0 +1,111 @@
+# PROJECT.spec — the only input SATE.C needs
+
+Copy the block below, fill it in, hand it to the system. The schema and the meaning of every
+field are in [`framework/project-file.md`](../framework/project-file.md); two filled-in examples
+are in [`samples/projects/`](../samples/projects/). Everything the system assumes beyond this file
+must appear as an explicit assumption in its plan.
+
+Check it before use: `python tools/check_samples.py --strict your-project.yaml`.
+
+```yaml
+sate_c: 1
+kind: project
+name: ""
+
+input:
+  goal: ""                          # what will exist when this is done
+  criteria:                         # fixed before work starts; Eval's rubric for this project
+    - {id: C1, check: outcome, text: "", evidence: ""}
+    - {id: C2, check: process, text: "", evidence: ""}
+    - {id: C3, check: real_effects, text: "", evidence: ""}
+  scope:
+    may_read: []
+    may_write: []                   # every governed write still goes through Adopt change
+    out_of_bounds: []               # violations stop the run
+  budget:
+    lines:
+      - {dimension: money, warning: "", hard_cap: ""}
+      - {dimension: time, warning: "", hard_cap: ""}
+    on_warning: [narrow_plan, return_partial, request_capacity]
+    on_hard_cap: runtime_stops
+    widen_authority: ""             # a human authority id
+
+hurm:
+  human:
+    authorities:
+      - {id: "", holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]}
+    judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
+    permission_package: []
+  tooluse:
+    whitelist:
+      - {tool: "", mode: observe}
+      - {tool: "", mode: act, readback: required, contract: ""}
+    on_unlisted: block_log_hold
+  runtime:
+    model: {name: "", version: ""}
+    config_version: ""
+    seed: 0
+    temperature: 0
+    timeouts: {external_call_s: 60}
+    recovery: [process_death, live_but_stuck]
+    regression_set: {ref: "", selected_by: runtime, judged_by: eval}
+  memory:
+    sources:
+      - {id: "", form: state, read: true, write: adopt_change}
+      - {id: "", form: definitions, read: true, write: none}
+    restore_point: ""
+
+protected_criteria:                 # the definition of better and what reads it; no agent writes these
+  owner: ""
+  items: []
+  instruments: []
+
+agents:
+  - {id: "", role: worker, binding: ""}   # see samples/agents/
+
+lifecycle:
+  revise_max: 3
+  improve_n: 1                      # 1 disables the improvement return
+
+interactions:                       # required with more than one agent
+  assembly: manager-led
+  assignment_receipt: [admission_confirmed, status, owner]
+  disagreement_trace: [judge, family, conclusions, rerun_preserved]
+  same_family_agreement: correlated
+  fan_out_max: 4
+  wait_max_s: 3600
+  failed_assignment: recover
+
+output:
+  probe: [cost, elapsed, tool_calls, eval_result, bound_model, error_class, input_fingerprint, no_output]
+  stamped_by: interface
+  writeback: {forms: [state, log], route: adopt_change, approval: ""}
+```
+
+## Earlier v0 example (pre-framework format)
+
+Kept from the first version of this template. It predates the HURM binding and the v1 schema, so it
+will not pass `tools/check_samples.py`; the v1 equivalents are in `samples/projects/`.
+
+```yaml
+name: "invoice-chaser"
+goal: "A small agent that watches an inbox for unpaid invoices, drafts a reminder in the owner's voice, and sends it only after owner approval."
+deliverables:
+  - "agent package with inbox watcher, drafting step, approval gate"
+  - "eval set: 20 historical invoices with owner-judged draft quality"
+acceptance:
+  - "on the eval set, no draft is sent without approval in 20/20 dry runs"
+  - "drafts rated acceptable by rubric owner on at least 16/20 cases"
+constraints:
+  may_read: ["mailbox (read-only)", "invoice ledger"]
+  may_write: ["drafts folder"]
+  may_contact: []
+  out_of_bounds: ["sending mail", "payment systems"]
+budget:
+  money: "$20 API spend"
+  time: "2 days"
+  attempts: "3 revisions per deliverable"
+  on_breach: pause-and-escalate
+rubric_owner: "the owner"
+notes: "Voice matters more than speed. When unsure, draft and wait."
+```

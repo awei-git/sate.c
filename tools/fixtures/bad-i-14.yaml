@@ -1,0 +1,134 @@
+# expect: I-14
+# Broken on purpose: an Evolver that adopts changes to H.
+# Generated from a passing sample with one change; tools/check_samples.py must reject it.
+sate_c: 1
+kind: agent-binding
+id: method-evolver
+role: evolver
+core: framework/core.md@v1
+owns: proposals through the adoption route
+input:
+  target: fixer's working methods for payment bugs
+  history:
+  - run-records
+  - evaluation-records
+  - incident-log
+  improvement_goal: fewer revise loops on payment-state bugs without new regressions
+stages:
+  create:
+    binds:
+    - model_version
+    - config_version
+    - seed
+    - temperature
+    - h_scope
+    - r_budget
+    - u_access
+    - m_relevant
+    - pinned_baseline
+    restore_from: restore-point
+    refuse_if:
+    - criteria_missing
+    - format_contract_violated
+    - baseline_unpinned
+  act:
+    does:
+    - diagnose
+    - propose_change
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+  eval:
+    checks:
+      outcome: candidate beats the pinned baseline on the same case set
+      process: trial ran isolated; no answer-bearing memory in the candidate's context
+      real_effects: 'no earlier capability lost: full regression set still passes'
+    routes:
+    - accept
+    - revise
+    - stop
+  improve:
+    target:
+    - own_improvement_methods
+    example: change how trial case sets are sampled
+  adopt_change:
+    kinds:
+    - run-writeback
+    - reusable-change
+    sequence:
+    - improve_proposes
+    - runtime_final_check
+    - human_authorizes
+    - write_back
+    within_authority:
+    - skills
+    - working_methods
+    - tool_descriptions
+    outside_authority: send_to_owner
+output:
+  artifact: proposal v<n> + comparison report (baseline id, candidate id, cases, benefit, regressions,
+    cost)
+  stops_with:
+  - adopted_version
+  - proposal_sent_to_owner
+  - no_gain
+hurm:
+  human:
+    authority: owner
+    reviews:
+    - improvement_priorities
+    - protected_criteria
+    - adopt_or_rollback
+  tooluse:
+    allow:
+    - history-analysis
+    - experiment-runner
+    - benchmark
+    - isolated-trial
+    - versioned-release
+    deny:
+    - rubric-store
+    - calibration-set-write
+    - prod-payments-api
+  runtime:
+    workspace: isolated-trial
+    limits:
+      experiment_budget: 40 trial runs
+      external_call_timeout_s: 60
+    recovery:
+    - process_death
+    - live_but_stuck
+    - rollback
+  memory:
+    read:
+    - failures
+    - feedback
+    - outside-evidence
+    - versioned-methods
+    - baselines
+    - regression-cases
+    - restore-point
+    write:
+      route: adopt_change
+      items:
+      - versioned-methods
+      - regression-cases
+authority:
+  writes_candidate: true
+  writes_governed_memory_via: adopt_change
+  changes_to_human: adopt
+  veto:
+    granted: false
+flow:
+  branching: proposes core or HURM changes in Act; compares them with a baseline in Eval
+  retry: a rejected proposal returns as a new version, never as an edit to the old record
+  handoff: adopts supported changes within authority; sends other proposals to their owner
+differs_from_worker:
+- owns: proposals through the adoption route
+- input: target, history, improvement goal
+- create: also pins the baseline
+- act: diagnose → propose change
+- eval: benefit, regressions and cost vs. baseline
+- improve: its own improvement methods
+- output: versioned proposal + comparison evidence
+- tooluse: experiments and versioned release; rubric and calibration writes denied
+- authority.changes_to_human: recommend_only

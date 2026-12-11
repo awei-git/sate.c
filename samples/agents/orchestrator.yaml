@@ -1,0 +1,87 @@
+# Orchestrator — agent binding sample (SATE.C v1)
+#
+# Same core as worker.yaml. Every changed line carries `# DIFF`.
+# It owns bounded coordination: dispatch, wait, message, cancel, collect and combine all happen
+# inside Act (P2 §Orchestrator). It never writes a child's artifact.
+# Sources: framework/bindings.md; FW (assignment receipt, failed-assignment recovery); P3 #1 is the unclaimed dispatch.
+
+sate_c: 1
+kind: agent-binding
+id: lead
+role: orchestrator
+core: framework/core.md@v1
+
+owns: bounded coordination                                            # DIFF
+
+input:                              # AP: Goal, constraints, team state            # DIFF
+  goal: "Ship the duplicate-charge fix with evidence that no retried request charges twice."
+  constraints: [budget, scope, criteria]
+  team_state: [fixer, verifier, method-evolver]
+
+stages:
+  create:
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant]
+    restore_from: restore-point
+    refuse_if: [criteria_missing, format_contract_violated]
+  act:                              # Plan → assign → collect → combine            # DIFF
+    does: [plan, assign, collect, combine]
+    assignment_carries: [task_id, criteria, scope, budget]            # DIFF
+    receipt_before_sent: [admission_confirmed, status, owner]         # DIFF  FW; P3 #1
+    bounds: {fan_out_max: 3, wait_max_s: 3600}                        # DIFF
+    on_child_failure: recover_failed_assignment                       # DIFF  FW
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+  eval:                             # Goal coverage, conflicts and combined effects # DIFF
+    checks:
+      outcome: "every criterion covered by some returned evidence"
+      process: "every assignment has a receipt; no wait exceeded its bound"
+      real_effects: "the combined patch, not each part, passes the staging replay"   # passing parts ≠ correct whole
+    routes: [accept, revise, stop]
+  improve:                          # Planning and delegation methods               # DIFF
+    target: [planning_methods, delegation_methods]
+    example: "split future payment bugs into reproduce / fix / verify assignments up front"
+  adopt_change:
+    kinds: [run-writeback, reusable-change]
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+
+output:                             # Combined result + decisions                   # DIFF
+  artifact: "combined patch + decision record (who did what, which verdicts, what was escalated)"
+  stops_with: [integrated_result, partial_work, blockers]
+
+hurm:
+  human:                            # team goal, delegation limits, escalation decisions, final review   # DIFF
+    authority: owner
+    reviews: [team_goal, delegation_limits, escalation_decisions, final_review]
+  tooluse:                          # dispatch, wait, cancel, message, inspect tasks, combine artifacts  # DIFF
+    allow: [dispatch, wait, cancel, message, inspect-task, combine-artifacts]
+    deny: [repo-write, prod-payments-api, rubric-store]               # DIFF: does not do the Worker's job
+  runtime:                          # scheduling, queues, bounded fan-out and waits, child-run recovery  # DIFF
+    workspace: per-run
+    limits: {fan_out_max: 3, wait_max_s: 3600, external_call_timeout_s: 60}
+    recovery: [process_death, live_but_stuck, child_run_failure]
+  memory:                           # plan, ownership, dependencies, shared references, team status, decisions  # DIFF
+    read: [plan, ownership, dependencies, shared-references, team-status, restore-point]
+    write:
+      route: adopt_change
+      items: [plan, ownership, team-status, decisions, restore-point]
+
+authority:
+  writes_candidate: false           # DIFF: combines returned artifacts; never edits a child's artifact
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto: {granted: false}
+
+flow:                               # AP flow note
+  branching: "may dispatch, wait and combine results inside Act"
+  retry: "redispatch a failed assignment under a new task id (FW)"
+  handoff: "record the current owner; refresh dependent contexts after every handoff"
+
+differs_from_worker:
+  - owns: bounded coordination instead of a task artifact
+  - input: goal, constraints, team state
+  - act: plan → assign → collect → combine, with receipts, fan-out and wait bounds
+  - eval: goal coverage, conflicts, combined effects
+  - improve: planning and delegation methods
+  - output: combined result + decisions
+  - tooluse: dispatch / wait / cancel / message; no repo write
+  - authority.writes_candidate: false

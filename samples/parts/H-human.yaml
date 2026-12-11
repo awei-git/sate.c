@@ -1,0 +1,52 @@
+# H · Human — authorities, the fence, and the permission package
+#
+# H sits at judgment points; routine authority is granted once, as a package bound at Create.
+# Contract: framework/support.md §2. Sources: P3 #9 (routine authority vs judgment), P1 §Evolution (the fence),
+# P2 §Step 4 (protected criteria, adopt/rollback), P2 §Budget (widen authority),
+# P1 §Trust (decisions never made alone), P1 §Action (escalation with one small question).
+
+sate_c: 1
+kind: part-sample
+part: H
+example:
+  authorities:
+    - id: owner
+      holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
+    - id: oncall
+      holds: [pause_stop]           # may stop a run; may not adopt or edit the rubric
+
+  fence:                            # P1 §Evolution: the fence
+    protected_criteria:
+      owner: owner
+      items: [rubric/payments-correctness-v3, acceptance/C1-C3]
+      instruments: [calibration-set-v2, regression/payments-v4, staging-replay-checker]
+    writable_by_agents: []          # no agent, of any role, has these in its write scope
+    evolver_may: [propose_change, add_regression_case]
+    evolver_may_not: [retire_test, soften_test, edit_rubric, edit_instruments]
+
+  permission_package:               # routine authority, bound at Create (P3 #9; R-1211)
+    id: owner-permission-package-v3
+    grants:
+      - "read payments-repo, incident-log, idempotency-skill"
+      - "write branch/dupcharge-* (never main)"
+      - "call staging-api; never prod-payments-api"
+      - "spend up to the budget warning line without asking"
+    receipts: recorded              # every use leaves a receipt in the human-readable log
+
+  judgment_points:                  # P3 #9: where H actually stands
+    - adjudication                  # e.g. the disagreement trace in C-interaction.yaml
+    - uncertain_judgments           # Evaluator abstentions
+    - adopt_or_rollback             # step 3 of Adopt change
+    - pause_or_stop
+    - budget_widen                  # warning line or hard cap crossed
+    - unlisted_tool_request         # held requests from the interface
+
+  never_alone:                      # P1 §Trust
+    - spending money beyond the package
+    - speaking for a human in public
+    - editing the standards the agent is judged by
+
+  escalation_format:
+    evidence: required
+    question: "one small question"  # P1 §Action
+    example: "Staging replay passed 31/31; verifier-2 (family-A) rejects on the refund path. Adopt, or replay refunds first?"

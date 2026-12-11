@@ -1,0 +1,48 @@
+# U · toolUse — the whitelist and one call contract
+#
+# The call form is part of the operation and part of its enforced contract; every act call is
+# read back. Contract: framework/support.md §3. Sources: FW (call contract: a write sent as a
+# read can return HTTP 200; dispatch admits on its label), P3 #2 (read-back), P2 §The interface (whitelist,
+# missing tool), P2 §Interface, recursion, and defence (agents as scoped tools).
+
+sate_c: 1
+kind: part-sample
+part: U
+example:
+  whitelist:
+    - {tool: code-search, mode: observe}
+    - {tool: repo-write, mode: act, readback: required, contract: "#contracts/repo-write"}
+    - {tool: test-runner, mode: observe}
+    - {tool: staging-api, mode: act, readback: required, contract: "#contracts/create-charge"}
+    - {tool: dispatch, mode: delegate, contract: "#contracts/dispatch"}
+  on_unlisted: block_log_hold
+
+  contracts:
+    create-charge:
+      endpoint: "POST /charges"
+      parameter_form: json_body     # the form is enforced; a query-string body is rejected before send
+      required: [order_id, amount, idempotency_token]
+      expected_effect: "exactly one charge exists for order_id"
+      readback:
+        call: "GET /charges?order={order_id}"
+        pass_if: "count == 1 and amount matches"
+      on_transport_ok_readback_fail: "error_class=write_not_applied; do not report a channel failure without excluding the call form"   # FW
+      timeout_s: 30
+
+    repo-write:
+      operation: "commit to branch/dupcharge-*"
+      expected_effect: "branch head contains the commit"
+      readback: {call: "git rev-parse branch", pass_if: "equals new commit sha"}
+      timeout_s: 60
+
+    dispatch:                       # delegation: another agent as a scoped tool
+      admits_on: label agent/fixer  # the label is admission, not presentation (FW)
+      input_contract: [task_id, criteria, scope, budget]
+      returns: [status, artifact_ref, evidence]
+      receipt_required: true
+      timeout_s: 120
+
+  agent_as_tool:                    # recursion: a whole system can be a tool (P2)
+    tool: payments-test-system
+    exposes: [interface, input_contract, budget, returned_evidence]
+    access: "only what this project file declares"

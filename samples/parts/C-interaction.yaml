@@ -1,0 +1,57 @@
+# C — interaction records between agents
+#
+# C has no lifecycle stage; it lives on the handoffs. Four records cover the cases on record:
+# assignment receipt, return, disagreement trace, failed-assignment recovery; plus the
+# Complexity bounds. Contract: framework/core.md §5.
+# Sources: FW (receipt, recovery route; P3 #1 is the unclaimed dispatch), P3 #6 (disagreement trace),
+# AP interaction table, P1 §C (errors that do not correlate), P4 (same-family = correlated).
+
+sate_c: 1
+kind: part-sample
+part: C
+example:
+  assembly: manager-led
+
+  assignment:                       # Communication
+    task_id: dupcharge-7
+    from: lead
+    to: fixer
+    carries: {criteria: [C1, C2, C3], scope: owner-permission-package-v3, budget: {money: "$12"}}
+    receipt:                        # until all three exist, the task has not been sent (I-11)
+      admission_confirmed: true     # e.g. the dispatch label the receiver admits on
+      status: claimed
+      owner: fixer
+
+  return:
+    task_id: dupcharge-7
+    from: fixer
+    artifact: patch@b7e2
+    status: candidate
+    evidence: [runner-log-0142, staging-readback-0142]
+
+  disagreement_trace:               # Collision
+    candidate: patch@b7e2
+    judges:
+      - {judge: verifier, family: family-B, verdict: pass}
+      - {judge: verifier-2, family: family-A, verdict: reject, reason: "refund path not replayed"}
+    reruns: 3
+    rerun_preserved: true
+    resolution: escalate_to_human   # or a recorded abstention; never erase the conflict
+    same_family_agreement: correlated   # if both judges were family-B, agreement counts as correlated evidence (I-16)
+
+  failed_assignment:                # Complexity: recover failed assignments (FW)
+    old_task: dupcharge-6
+    cause: "rejected at Create: task block not in the format contract"
+    recovery: [close_old, open_new_task_id, fix_format, use_whitelisted_type, redispatch]
+    new_task: dupcharge-7
+
+  bounds:                           # Complexity
+    fan_out_max: 3
+    wait_max_s: 3600
+    cancellation: propagate
+    solo_baseline: "one Worker alone on the same task; compare quality, time and total cost"
+
+  shared_write:                     # Collision on state
+    path: payments-repo:charge.py
+    owner: fixer
+    on_conflict: [check_versions, merge_or_order, escalate_before_adoption]

@@ -1,0 +1,19 @@
+name: check
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml pytest
+      - name: samples, fixtures, links, source tags
+        run: python tools/check_samples.py
+      - name: prototype tests
+        run: cd prototype && python -m pytest -q
+      - name: figure text matches the architecture page
+        run: python docs/figures/check_figure_text.py

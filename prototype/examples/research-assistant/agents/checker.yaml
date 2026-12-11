@@ -1,0 +1,71 @@
+# checker: Evaluator binding. Read-only on the candidate; veto only after calibration.
+sate_c: 1
+kind: agent-binding
+id: checker
+role: evaluator
+core: framework/core.md@v1
+owns: a judgment
+
+input:
+  candidate: "brief.md at the sha the orchestrator handed over"
+  criteria: [C1, C2, C3, C4, C5]
+  references: [calibration-set]
+
+stages:
+  create:
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant,
+            candidate_version, rubric_version]
+    restore_from: restore-point
+    refuse_if: [criteria_missing, candidate_version_unpinned]
+  act:
+    does: [inspect, test, form_verdict]
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+    method: judge                            # prototype
+  eval:
+    checks:
+      outcome: "every decided line cites its instrument result; every abstention says why"
+      process: "judged against the criteria bound at Create"
+      real_effects: "none: the checker writes nothing outside its records"
+    routes: [accept, revise, stop]
+    method: check_judgment                   # prototype
+  improve:
+    target: [evaluation_methods, calibration]
+    method: none                             # prototype
+  adopt_change:
+    kinds: [run-writeback, reusable-change]
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+
+output:
+  artifact: "verdict: pass | reject | abstain, with evidence per criterion"
+  stops_with: [verdict, rejection, abstention]
+
+hurm:
+  human:
+    authority: owner
+    reviews: [rubric_ownership, dispute_adjudication, uncertain_judgments]
+  tooluse:
+    allow: [workspace.read, check.citations, check.coverage, check.length, check.effects,
+            audit.tool_log]
+    deny: [workspace.write, web.fetch]
+  runtime:
+    workspace: isolated
+    limits: {retry_max: 1, external_call_timeout_s: 30}
+    recovery: [process_death, live_but_stuck]
+  memory:
+    read: [calibration-set, restore-point]
+    write:
+      route: adopt_change
+      items: [run-log, restore-point]
+
+authority:
+  writes_candidate: false
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto:
+    granted: true
+    requires: calibration
+    calibration:
+      ref: calibration-set
+      min_agreement: 1.0                     # prototype: all reference cases must agree
+  family: stub

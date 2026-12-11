@@ -1,0 +1,52 @@
+# E · Improve and Adopt change — one proposal from proposal to rollback-capable version
+#
+# Improve proposes · tests · compares against a pinned baseline; Adopt change versions, records,
+# keeps rollback, and refreshes the next Create. Contract: framework/core.md §3.5–3.6.
+# Sources: P2 §Step 4 (sequence, n, the duplicate-charge example), P1 §Evolution (the fence),
+# AP Evolver row (benefit, regressions, cost vs. baseline), P4 (isolate backtests).
+
+sate_c: 1
+kind: part-sample
+part: E
+example:
+  improve_n: 2                      # 1 would disable this return entirely
+  starts_after: output              # never mid task loop
+
+  proposal:
+    id: prop-0031
+    kind: reusable-change
+    target: idempotency-skill
+    change: "add a recovery check: before retrying a payment call, query charge state by idempotency token"
+    origin: "run-0142 feedback: uncertain payment state after a timeout"   # P2 §Step 4 example
+
+  comparison:
+    baseline: idempotency-skill@v4  # pinned
+    candidate: idempotency-skill@v5-rc1
+    case_set: regression/payments-v4 + 6 timeout cases
+    same_cases_both: true
+    isolated: true                  # no answer-bearing memory in the candidate's context
+    benefit: "revise loops on timeout cases 2.3 → 1.1 per run"
+    regressions: none
+    cost: "+0.4s per retried call"
+    result: supported_gain          # supported_gain | no_gain | stop
+
+  adopt_change:
+    sequence:
+      - step: improve_proposes
+        ref: prop-0031
+      - step: runtime_final_check
+        report: final-check-0031    # Runtime runs the full regression set again
+        passed: true
+      - step: human_authorizes
+        by: owner
+        decision: approve           # approve | reject | modify
+      - step: write_back
+        version: idempotency-skill@v5
+        record: adopt-log/0031
+        rollback: idempotency-skill@v4
+    refresh_input: true             # the next Create binds v5
+
+  fence:
+    may_change: [skills, procedures, prompts, configs, tool_descriptions, case_law]
+    may_add: [regression_cases]
+    may_not: [retire_a_test, soften_a_test, edit_rubric, edit_calibration_set]   # P1 §Evolution locks "the rubric the selection runs on" and "the grading standard"; tests and the calibration set are FW

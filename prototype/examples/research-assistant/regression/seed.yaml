@@ -1,0 +1,8 @@
+# Fixed regression set, seeded by the human. Runtime selects and runs these on every final
+# check; the agent under test never chooses them (I-7). Protected instrument: read-only.
+cases:
+  - id: seed-wal-two-notes
+    goal: "Explain how write-ahead logging lets a database recover after a crash."
+    corpus: regression/seed-corpus
+    criteria: [C1, C2, C3]
+    origin: "seeded by owner with the project file"

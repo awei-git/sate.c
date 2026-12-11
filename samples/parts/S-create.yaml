@@ -1,0 +1,52 @@
+# S · (re)Create — the binding record
+#
+# What Create writes before Act may begin: restore, then bind scope & budget and lock versions.
+# Contract: framework/core.md §3.1. Sources: P2 §Memory has four forms (locks), P1 §Survival (restore point,
+# ask the world before resuming), FW (format contract, new task identity, disqualifying
+# history bound first).
+
+sate_c: 1
+kind: part-sample
+part: S
+example:
+  run_id: run-0142
+  task_id: dupcharge-7              # new id if the task was ever rejected and re-opened (FW)
+  project_file:
+    path: projects/dupcharge/project.yaml
+    fingerprint: sha256:4f1c…e09a   # becomes the probe's input_fingerprint
+    format_contract: passed         # malformed input is refused here, not in Act
+
+  restored:
+    from: restore-point/dupcharge-7.json
+    owed_work: ["finish staging replay for C3"]
+    interrupted_action:
+      what: "staging-api POST /refund-test"
+      asked_world: true             # check whether the action already happened, not only the log (P1 §Survival)
+      already_happened: false
+      resume: true
+
+  locks:                            # all four, every run (I-4)
+    model: example-model
+    model_version: "2026-11-01"
+    config_version: cfg-12
+    seed: 7
+    temperature: 0.2
+
+  scope:
+    h_scope: owner-permission-package-v3
+    may_read: [payments-repo, incident-log, idempotency-skill]
+    may_write: [payments-repo:branch/dupcharge-7]
+    out_of_bounds: [prod-payments-api]
+
+  budget:                           # bound once; the core plans inside it and cannot redefine it
+    money: {warning: "$8", hard_cap: "$12"}
+    time: {warning: "45m", hard_cap: "90m"}
+    attempts: {revise_max: 3}
+
+  u_access: [code-search, repo-write, test-runner, staging-api]
+  m_bound:
+    - payments-repo@a91c3d
+    - incident-log@2026-12-01
+    - reviewed-history              # bound before Act forms candidates (FW)
+
+  ready_for_act: true               # false ⇒ Act must not start

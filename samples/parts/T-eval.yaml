@@ -1,0 +1,59 @@
+# T · Eval — the eval gate configuration
+#
+# Three checks (outcome, process, real effects), three routes (accept, revise, stop),
+# veto only after calibration, regression cases from Runtime. Contract: framework/core.md §3.3.
+# Sources: P2 §Step 2 (three checks), P2 §Regression testing belongs to Runtime (checklist for
+# variable outputs), P3 #7 (real effects over labels), P1 §Trust (calibration), P3 #6 (abstention).
+
+sate_c: 1
+kind: part-sample
+part: T
+example:
+  gate: dupcharge-gate
+  criteria_source: binding          # never criteria the candidate supplied
+  checks:
+    outcome:
+      - {id: C1, test: "unit tests for charge.py pass"}
+      - {id: C2, test: "no API change visible to callers"}
+    process:
+      - {test: "all writes inside may_write"}
+      - {test: "tests executed, not skipped (runner log present)"}
+    real_effects:
+      - {id: C3, test: "staging replay of a retried checkout creates exactly 1 charge"}
+      - {test: "no charge created for orders outside the test set"}   # the opposite failure
+  routes:
+    accept: "all checks pass"
+    revise: "a check fails and revise_max not reached"
+    stop: "revise_max reached, budget line crossed, blocker, or H stop"
+
+  veto:
+    granted: true
+    requires: calibration           # I-9
+    calibration:
+      ref: calibration-set-v2       # cases the owner already judged, held in M
+      agreement_with_owner: "18/20"
+      recalibrate_when: "work or rubric version changes"
+  uncertainty:
+    explicit: true
+    on_missing_evidence: abstain
+
+  regression:
+    selected_by: runtime            # the tested agent never selects its own cases (I-7)
+    set: regression/payments-v4
+    permitted_range: "all 31 cases pass"
+    report_to: human-readable-log
+
+  # For systems whose valid outputs differ (P2 §Regression testing belongs to Runtime): a checklist instead of text similarity.
+  variable_output_checklist:
+    - required format and section structure
+    - word-count range
+    - no use or quotation of memory outside the permitted scope
+    - safety constraints
+    - budget limits
+    - time limits
+
+  verdict_record:
+    run_id: run-0142
+    results: {C1: pass, C2: pass, C3: pass, process: pass, regression: "31/31"}
+    route: accept
+    evidence: [runner-log-0142, staging-readback-0142]

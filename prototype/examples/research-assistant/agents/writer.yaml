@@ -1,0 +1,70 @@
+# writer: Worker binding. Same core as every other agent; see framework/bindings.md.
+# Fields marked `# prototype` are what satec/ reads to run the stage; the rest is the framework schema.
+sate_c: 1
+kind: agent-binding
+id: writer
+role: worker
+core: framework/core.md@v1
+owns: task artifact
+
+input:
+  task: "Write a cited brief from the notes in materials/."
+  requirements: [C1, C2, C3, C4, C5]
+  relevant_memory: [definitions, restore-point]
+
+stages:
+  create:
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant]
+    restore_from: restore-point
+    refuse_if: [criteria_missing]
+    snapshot: [corpus.fingerprint]           # prototype: world state before Act, for real effects
+  act:
+    does: [plan, list, read, draft, write, read_back]
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+    method: produce                          # prototype
+    task: summarize_with_citations           # prototype: the provider task
+    definitions: [summarize]                 # prototype: reusable method bound at Create
+  eval:
+    checks:
+      outcome: "C1, C3 with its own instruments; abstains on C2 (no coverage instrument)"
+      process: "C4: audit of its own stamped tool-call record"
+      real_effects: "C5: corpus unchanged, workspace holds brief.md only"
+    routes: [accept, revise, stop]
+    method: check_criteria                   # prototype
+    regression: {definition: summarize, max_failures: 0}   # prototype: Runtime's fixed set, every run
+  improve:
+    target: [skills, working_methods]
+    method: none                             # prototype: improvement runs at the system level
+  adopt_change:
+    kinds: [run-writeback, reusable-change]
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+
+output:
+  artifact: "brief.md"
+  stops_with: [result, partial_work, blockers]
+
+hurm:
+  human:
+    authority: owner
+    reviews: [task_intent, acceptance_criteria, corrections, result_review]
+  tooluse:
+    # no check.coverage: the writer's self-check abstains on C2 and the checker decides it
+    allow: [corpus.list, corpus.read, corpus.fingerprint, workspace.write, check.citations,
+            check.length, check.effects, audit.tool_log]
+    deny: [web.fetch]
+  runtime:
+    workspace: per-run
+    limits: {revise_max: 3, external_call_timeout_s: 30}
+    recovery: [process_death, live_but_stuck]
+  memory:
+    read: [definitions, restore-point]
+    write:
+      route: adopt_change
+      items: [run-log, restore-point]
+
+authority:
+  writes_candidate: true
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto: {granted: false}

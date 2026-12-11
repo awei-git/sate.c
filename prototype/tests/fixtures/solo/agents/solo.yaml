@@ -1,0 +1,35 @@
+sate_c: 1
+kind: agent-binding
+id: solo
+role: worker
+core: framework/core.md@v1
+owns: task artifact
+stages:
+  create:
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant]
+    refuse_if: [criteria_missing]
+  act:
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+    method: produce
+    task: summarize_with_citations
+    definitions: [summarize]
+  eval: {method: check_criteria, routes: [accept, revise, stop]}
+  improve: {method: none}
+  adopt_change:
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+output: {stops_with: [result, partial_work, blockers]}
+hurm:
+  tooluse:
+    allow: [corpus.list, corpus.read, workspace.write, check.citations, check.coverage]
+  runtime:
+    limits: {external_call_timeout_s: 10}
+    recovery: [process_death, live_but_stuck]
+  memory:
+    read: [definitions]
+    write: {route: adopt_change, items: [run-log, restore-point]}
+authority:
+  writes_candidate: true
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto: {granted: false}

@@ -1,0 +1,73 @@
+# A different system from the same core: one Worker, no Orchestrator, no Evaluator, no Evolver.
+# Used by tests/test_prototype.py to show that swapping the project file swaps the system.
+sate_c: 1
+kind: project
+name: solo-tides
+
+input:
+  goal: "Explain what pulls the ocean into tides and when tides are larger."
+  criteria:
+    - {id: C1, check: outcome, text: "Every bullet cites its line.", evidence: "check.citations",
+       test: {tool: check.citations, args: {candidate: $candidate}}}
+    - {id: C2, check: outcome, text: "Both notes are cited.", evidence: "check.coverage",
+       test: {tool: check.coverage, args: {candidate: $candidate}}}
+  scope:
+    may_read: [corpus, definitions]
+    may_write: [workspace, run-log, restore-point]
+    out_of_bounds: [network]
+  budget:
+    lines:
+      - {dimension: tokens, warning: 5000, hard_cap: 10000}
+    on_warning: [return_partial]
+    on_hard_cap: runtime_stops
+    widen_authority: owner
+
+hurm:
+  human:
+    authorities:
+      - {id: owner, holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]}
+    judgment_points: [adopt_or_rollback, pause_or_stop]
+    permission_package: ["run-writeback"]
+  tooluse:
+    whitelist:
+      - {tool: corpus.list, mode: observe, config: {root: corpus}}
+      - {tool: corpus.read, mode: observe, config: {root: corpus}}
+      - {tool: workspace.write, mode: act, readback: required, contract: {effect: "write one file", timeout_s: 5}}
+      - {tool: check.citations, mode: observe, config: {root: corpus}}
+      - {tool: check.coverage, mode: observe, config: {root: corpus}}
+    on_unlisted: block_log_hold
+  runtime:
+    model: {name: stub-deterministic, version: "0.1", provider: stub, family: stub}
+    config_version: solo-1
+    seed: 1
+    temperature: 0
+    timeouts: {external_call_s: 10}
+    recovery: [process_death, live_but_stuck]
+    regression_set: {ref: none, selected_by: runtime, judged_by: eval}
+  memory:
+    sources:
+      - {id: run-log, form: log, read: true, write: adopt_change}
+      - {id: restore-point, form: state, read: true, write: adopt_change}
+      - {id: definitions, form: definitions, read: true, write: adopt_change}
+      - {id: workspace, form: workspace, read: true, write: local}
+    restore_point: restore-point
+
+protected_criteria:
+  owner: owner
+  items: [criteria-C1-C2]
+  instruments: [check.citations, check.coverage]
+
+agents:
+  - {id: solo, role: worker, binding: agents/solo.yaml}
+
+lifecycle: {revise_max: 2, improve_n: 1}
+
+output:
+  probe: [cost, elapsed, tool_calls, eval_result, bound_model, error_class, input_fingerprint, no_output]
+  stamped_by: interface
+  writeback: {forms: [state, log], route: adopt_change, approval: owner}
+
+prototype:
+  entry: solo
+  definitions:
+    summarize: {version: v1, params: {max_points: 1, cover_all_sources: true}}

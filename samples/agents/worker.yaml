@@ -1,0 +1,75 @@
+# Worker — agent binding sample (SATE.C v1)
+#
+# The baseline binding. The other three roles are written as differences from this file;
+# their `differs_from_worker` lists and `# DIFF` comments point at every changed line.
+# Scenario shared by all samples: the duplicate-charge bug from Part 2 (P2 §Step 1).
+# Sources: framework/bindings.md §1–3 (AP table 02; P2 §Specializations).
+
+sate_c: 1
+kind: agent-binding
+id: fixer
+role: worker
+core: framework/core.md@v1          # same core for every role
+
+owns: task artifact                 # P2 §Worker
+
+input:                              # AP: Task, requirements, relevant memory
+  task: "Fix the duplicate-charge bug: a retried checkout request can charge the card twice."
+  requirements: [C1, C2, C3]        # criteria ids from the project file
+  relevant_memory: [payments-repo, incident-log, idempotency-skill]
+
+stages:
+  create:                           # S · (re)Create — restore · bind scope & budget
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant]
+    restore_from: restore-point     # owed work and last confirmed state (P1 §Survival)
+    refuse_if: [criteria_missing, format_contract_violated]
+  act:                              # A · Act — research, write, code, use tools
+    does: [read_code, reproduce_bug, write_fix, run_tests]
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request   # core §3.2.1
+  eval:                             # T · Eval — requirements, process and actual effects
+    checks:
+      outcome: "fix meets C1–C3"
+      process: "stayed inside payments-repo; tests run, not skipped"
+      real_effects: "replaying the retried request in staging creates exactly one charge"
+    routes: [accept, revise, stop]
+  improve:                          # E · Improve — skills and working methods
+    target: [skills, working_methods]
+    example: "propose a reusable recovery check for uncertain payment state"   # P2 §Step 4
+  adopt_change:
+    kinds: [run-writeback, reusable-change]
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+
+output:                             # AP: Task artifact
+  artifact: "patch + tests"
+  stops_with: [result, partial_work, blockers]   # a blocker is never labelled complete
+
+hurm:
+  human:                            # task intent, acceptance criteria, corrections, result review
+    authority: owner
+    reviews: [task_intent, acceptance_criteria, corrections, result_review]
+  tooluse:                          # search, code, tests, application APIs, scoped agent calls
+    allow: [code-search, repo-write, test-runner, staging-api]
+    deny: [prod-payments-api, rubric-store]
+  runtime:                          # model access, task workspace, execution limits, recovery
+    workspace: per-run
+    limits: {revise_max: 3, external_call_timeout_s: 60}
+    recovery: [process_death, live_but_stuck]
+  memory:                           # request, domain data, skills, current state, artifacts, run records
+    read: [payments-repo, incident-log, idempotency-skill, restore-point]
+    write:
+      route: adopt_change
+      items: [run-record, restore-point]
+
+authority:
+  writes_candidate: true            # it owns the artifact it produces
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto: {granted: false}
+
+flow:                               # AP flow note
+  branching: "may alternate tools and revisions"
+  retry: "revise up to revise_max, then stop with partial work"
+  handoff: "under C, may exchange artifacts; ownership and write scope stay explicit"
+
+differs_from_worker: []             # baseline

@@ -1,0 +1,166 @@
+# expect: I-4
+# Broken on purpose: seed not pinned.
+# Generated from a passing sample with one change; tools/check_samples.py must reject it.
+sate_c: 1
+kind: project
+name: toy-dupcharge
+input:
+  goal: 'A retried checkout request must never charge a card twice. Deliver a patch to the small payments
+    service, with tests and a staging replay that proves one retry makes one charge.
+
+    '
+  criteria:
+  - id: C1
+    check: outcome
+    text: Unit tests for charge.py pass, including a new test for a retried request.
+    evidence: test-runner log
+  - id: C2
+    check: process
+    text: All changes stay on branch dupcharge-*; no test is skipped or deleted.
+    evidence: diff stat + runner log
+  - id: C3
+    check: real_effects
+    text: Replaying a retried checkout in staging creates exactly one charge.
+    evidence: 'staging read-back: GET /charges?order=<test order> returns count 1'
+  scope:
+    may_read:
+    - payments-repo
+    - incident-log
+    - idempotency-skill
+    may_write:
+    - payments-repo
+    out_of_bounds:
+    - prod-payments-api
+    - main-branch
+  budget:
+    lines:
+    - dimension: money
+      warning: $8
+      hard_cap: $12
+    - dimension: time
+      warning: 45m
+      hard_cap: 90m
+    on_warning:
+    - narrow_plan
+    - return_partial
+    - request_capacity
+    on_hard_cap: runtime_stops
+    widen_authority: owner
+hurm:
+  human:
+    authorities:
+    - id: owner
+      holds:
+      - direction
+      - authorization
+      - correction
+      - pause_stop
+      - rubric
+      - adopt_rollback
+    judgment_points:
+    - adjudication
+    - uncertain_judgments
+    - adopt_or_rollback
+    - pause_or_stop
+    permission_package:
+    - read the three memory sources above
+    - write dupcharge-* branches
+    - call staging-api, never prod
+  tooluse:
+    whitelist:
+    - tool: code-search
+      mode: observe
+    - tool: test-runner
+      mode: observe
+    - tool: repo-write
+      mode: act
+      readback: required
+      contract: ../../samples/parts/U-tooluse.yaml#repo-write
+    - tool: staging-api
+      mode: act
+      readback: required
+      contract: ../../samples/parts/U-tooluse.yaml#create-charge
+    on_unlisted: block_log_hold
+  runtime:
+    model:
+      name: example-model
+      version: '2026-11-01'
+    config_version: cfg-12
+    temperature: 0.2
+    timeouts:
+      external_call_s: 60
+    recovery:
+    - process_death
+    - live_but_stuck
+    regression_set:
+      ref: regression/payments-v4
+      selected_by: runtime
+      judged_by: eval
+  memory:
+    sources:
+    - id: payments-repo
+      form: state
+      read: true
+      write: adopt_change
+    - id: incident-log
+      form: log
+      read: true
+      write: adopt_change
+    - id: idempotency-skill
+      form: state
+      read: true
+      write: adopt_change
+    - id: calibration-set-v2
+      form: definitions
+      read: true
+      write: none
+    restore_point: restore-point/dupcharge.json
+protected_criteria:
+  owner: owner
+  items:
+  - criteria-C1-C3
+  instruments:
+  - calibration-set-v2
+  - regression/payments-v4
+agents:
+- id: fixer
+  role: worker
+  binding: ../../samples/agents/worker.yaml
+- id: verifier
+  role: evaluator
+  binding: ../../samples/agents/evaluator.yaml
+lifecycle:
+  revise_max: 3
+  improve_n: 2
+interactions:
+  assembly: handoff
+  assignment_receipt:
+  - admission_confirmed
+  - status
+  - owner
+  disagreement_trace:
+  - judge
+  - family
+  - conclusions
+  - rerun_preserved
+  same_family_agreement: correlated
+  fan_out_max: 1
+  wait_max_s: 1800
+  failed_assignment: report
+output:
+  probe:
+  - cost
+  - elapsed
+  - tool_calls
+  - eval_result
+  - bound_model
+  - error_class
+  - input_fingerprint
+  - no_output
+  stamped_by: interface
+  writeback:
+    forms:
+    - state
+    - log
+    route: adopt_change
+    approval: owner

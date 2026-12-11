@@ -1,0 +1,39 @@
+# Application interface — one resolved binding with provenance
+#
+# Every HURM support enters the core through an interface that standardizes, reaches consensus
+# with visible provenance, enforces the whitelist, routes writes to Adopt change and stamps the
+# probe. Contract: framework/support.md §1. Sources: P2 §The interface; P2 §Interface,
+# recursion, and defence; FW (identity as a hidden marker, never visible prose).
+
+sate_c: 1
+kind: part-sample
+part: interface
+example:
+  resolved_binding:
+    human:
+      value: owner
+      provenance: ["project file hurm.human", "permission package v3"]
+    tooluse:
+      equivalent_names: {"charges.create": staging-api, "POST /charges": staging-api}   # standardized
+      whitelist: [code-search, repo-write, test-runner, staging-api, dispatch]
+    runtime:
+      admitted: [{model: example-model, version: "2026-11-01"}]
+    memory:
+      conflict:
+        key: branch_head
+        sources: {restore-point: b7e2, payments-repo: c03f}
+        resolution: "payments-repo is newer and signed; restore point refreshed"
+        provenance_kept: true       # consensus does not prove every source correct
+
+  admission:
+    inputs: whitelist_only
+    reads: whitelist_only
+    writes: adopt_change_only
+    unlisted_tool: block_log_hold
+    readable_is_not_trusted: true
+
+  identity:
+    marker: hidden_structured       # e.g. an HTML comment or metadata field, not a visible prefix
+    visible_prefix_grants_authority: false
+
+  stamps: [cost, elapsed, tool_calls, eval_result, bound_model, error_class, input_fingerprint, no_output]

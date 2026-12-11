@@ -1,0 +1,61 @@
+# expect: I-15
+# Broken on purpose: no recovery for a live-but-stuck process.
+# Generated from a passing sample with one change; tools/check_samples.py must reject it.
+sate_c: 1
+kind: part-sample
+part: R
+example:
+  inference:
+    endpoints:
+    - model: example-model
+      version: '2026-11-01'
+    pinned_at_create: true
+  timeouts:
+    external_call_s: 60
+    model_call_s: 300
+    on_timeout:
+    - record_error_class
+    - retry_per_policy
+  recovery:
+    process_death: restart_and_restore
+    progress_timestamp: advance_on_success_only
+    retry_policy:
+      max: 2
+      backoff_s:
+      - 10
+      - 60
+      idempotent_only: true
+  budget:
+    lines:
+    - dimension: money
+      warning: $8
+      hard_cap: $12
+    - dimension: time
+      warning: 45m
+      hard_cap: 90m
+    below_warning: continue_within_plan
+    on_warning:
+    - narrow_plan
+    - return_partial
+    - request_capacity
+    on_hard_cap: runtime_stops
+    widen_authority: owner
+    spend_recorded_from: provider_invoice
+  scheduling:
+    queue: fifo
+    hibernate_on_external_job: true
+  regression:
+    selected_by: runtime
+    set: regression/payments-v4
+    every_run: true
+    judged_by: eval
+    report_to: human-readable-log
+  final_check:
+    runs:
+    - full_regression_set
+    - budget_check
+    - scope_check
+    report: required_before_human_authorizes
+  probe_persistence:
+    store: probe-records
+    written_by: interface

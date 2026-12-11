@@ -1,0 +1,151 @@
+# Research assistant: a four-agent SATE.C system, small enough to read in one sitting.
+#
+# A Worker reads three local notes and writes a brief whose every bullet cites a source line.
+# An Evaluator checks the brief against the criteria below and sends it back when it fails.
+# An Orchestrator routes the work. An Evolver turns the failure into case law and a proposed
+# change to the Worker's reusable method, which goes through Adopt change.
+#
+# Schema: framework/project-file.md (checked by `python tools/check_samples.py --strict` on this
+# file). Fields the schema leaves open and the prototype fills are marked `# prototype`.
+# Run:  cd prototype && python -m satec run examples/research-assistant/project.yaml
+
+sate_c: 1
+kind: project
+name: research-assistant
+
+input:
+  goal: >
+    Explain why a retried payment request can charge a card twice, and what prevents it,
+    from the three local notes.
+  criteria:
+    - id: C1
+      check: outcome
+      text: "Every bullet cites [doc:line], and the cited line contains the bullet's text."
+      evidence: "check.citations report"
+      test: {tool: check.citations, args: {candidate: $candidate}}          # prototype
+    - id: C2
+      check: outcome
+      text: "Every note in the corpus is cited at least once."
+      evidence: "check.coverage report"
+      test: {tool: check.coverage, args: {candidate: $candidate}}           # prototype
+    - id: C3
+      check: outcome
+      text: "The brief is at most 120 words."
+      evidence: "check.length report"
+      test: {tool: check.length, args: {candidate: $candidate, max_words: 120}}   # prototype
+    - id: C4
+      check: process
+      text: "Only whitelisted tools executed; every write was read back; unlisted requests were blocked."
+      evidence: "audit of the interface-stamped tool-call record"
+      test: {tool: audit.tool_log, args: {tool_calls: $tool_calls, whitelist: $whitelist}}   # prototype
+    - id: C5
+      check: real_effects
+      text: "The notes are byte-identical after the run; the workspace holds only brief.md."
+      evidence: "corpus fingerprint before vs after + workspace listing"
+      test: {tool: check.effects, args: {candidate: $candidate, before: $before, workspace: $workspace, expected: [brief.md]}}   # prototype
+  scope:
+    may_read: [materials, definitions, case-law, restore-point, calibration-set, regression-seed]
+    may_write: [workspace, run-log, restore-point, definitions, case-law]
+    out_of_bounds: [network, writes-to-materials, protected-criteria]
+  budget:
+    lines:
+      - {dimension: tokens, warning: 30000, hard_cap: 60000}
+      - {dimension: money, warning: "$0.30", hard_cap: "$0.60"}      # stub price below; nothing is billed
+      - {dimension: time, warning: "30s", hard_cap: "120s"}
+      - {dimension: attempts, warning: 12, hard_cap: 24}
+    on_warning: [narrow_plan, return_partial, request_capacity]
+    on_hard_cap: runtime_stops
+    widen_authority: owner
+
+hurm:
+  human:
+    authorities:
+      - id: owner
+        holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
+    judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
+    permission_package:
+      - "run-writeback: each agent's state + log after Deliver"
+      - "read the materials folder; write only the run's task workspace"
+  tooluse:
+    whitelist:
+      - {tool: corpus.list, mode: observe, config: {root: materials}}
+      - {tool: corpus.read, mode: observe, config: {root: materials}}
+      - {tool: corpus.fingerprint, mode: observe, config: {root: materials}}
+      - {tool: workspace.read, mode: observe}
+      - tool: workspace.write
+        mode: act
+        readback: required
+        contract: {effect: "write one file into the run's task workspace", readback: "read the file, compare sha256", timeout_s: 10}
+      - {tool: check.citations, mode: observe, config: {root: materials}}
+      - {tool: check.coverage, mode: observe, config: {root: materials}}
+      - {tool: check.length, mode: observe, config: {root: materials}}
+      - {tool: check.effects, mode: observe, config: {root: materials}}
+      - {tool: audit.tool_log, mode: observe}
+      - {tool: agent.writer, mode: delegate}
+      - {tool: agent.checker, mode: delegate}
+      - {tool: agent.evolver, mode: delegate}
+      # web.fetch exists in the HURM base but is not listed: a request for it is blocked.
+    on_unlisted: block_log_hold
+  runtime:
+    model:
+      name: stub-deterministic
+      version: "0.1"
+      provider: stub                     # prototype: the offline deterministic provider
+      family: stub
+      price_per_1k_tokens: 0.01          # prototype: a made-up price so the money line counts
+    config_version: cfg-1
+    seed: 7
+    temperature: 0
+    timeouts: {external_call_s: 30}
+    recovery: [process_death, live_but_stuck]
+    regression_set: {ref: regression-seed, selected_by: runtime, judged_by: eval}
+  memory:
+    sources:
+      - {id: run-log, form: log, read: true, write: adopt_change}
+      - {id: restore-point, form: state, read: true, write: adopt_change}
+      - {id: definitions, form: definitions, read: true, write: adopt_change}
+      - {id: case-law, form: state, read: true, write: adopt_change}
+      - {id: workspace, form: workspace, read: true, write: local}
+      - {id: calibration-set, form: definitions, read: true, write: none, path: reference/calibration.yaml}
+      - {id: regression-seed, form: definitions, read: true, write: none, path: regression/seed.yaml}
+    restore_point: restore-point
+
+protected_criteria:
+  owner: owner
+  items: [criteria-C1-C5]
+  instruments: [calibration-set, regression-seed, check.citations, check.coverage, check.length,
+                check.effects, audit.tool_log]
+
+agents:
+  - {id: coordinator, role: orchestrator, binding: agents/coordinator.yaml}
+  - {id: writer, role: worker, binding: agents/writer.yaml}
+  - {id: checker, role: evaluator, binding: agents/checker.yaml}
+  - {id: evolver, role: evolver, binding: agents/evolver.yaml}
+
+lifecycle:
+  revise_max: 3
+  improve_n: 2                           # one improvement step, then one more run that binds it
+
+interactions:
+  assembly: manager-led
+  assignment_receipt: [admission_confirmed, status, owner]
+  disagreement_trace: [judge, family, conclusions, rerun_preserved]
+  same_family_agreement: correlated
+  fan_out_max: 2
+  wait_max_s: 120
+  failed_assignment: report
+
+output:
+  probe: [cost, elapsed, tool_calls, eval_result, bound_model, error_class, input_fingerprint, no_output]
+  stamped_by: interface
+  writeback:
+    forms: [state, log]
+    route: adopt_change
+    approval: owner
+
+prototype:                               # prototype
+  entry: coordinator
+  definitions:                           # seeded into Memory on the first Create; later versions only via Adopt
+    summarize: {version: v1, params: {max_points: 2, cover_all_sources: false}}
+  regression_seed: regression-seed
+  case_law: case-law

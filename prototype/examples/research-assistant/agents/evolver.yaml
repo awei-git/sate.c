@@ -1,0 +1,65 @@
+# evolver: Evolver binding. Proposes; compares with a pinned baseline; writes only via Adopt.
+sate_c: 1
+kind: agent-binding
+id: evolver
+role: evolver
+core: framework/core.md@v1
+owns: proposals through the adoption route
+
+input:
+  target: "definitions/summarize"
+  history: "the failures the coordinator hands over"
+  improvement_goal: "fewer first-attempt rejections without regressions"
+
+stages:
+  create:
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant,
+            baseline_version]
+    restore_from: restore-point
+    refuse_if: [criteria_missing]
+  act:
+    does: [diagnose, propose_change, record_case_law]
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+    method: propose                          # prototype
+  eval:
+    checks:
+      outcome: "E1 benefit and E2 no regression against the pinned baseline"
+      process: "E3 token cost within bound; cases selected by Runtime"
+      real_effects: "none until Adopt change"
+    routes: [accept, revise, stop]
+    method: compare_baseline                 # prototype
+    max_token_increase: 2000                 # prototype
+  improve:
+    target: [improvement_methods]
+    method: none                             # prototype
+  adopt_change:
+    kinds: [reusable-change]
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+
+output:
+  artifact: "versioned proposal + comparison evidence"
+  stops_with: [adopted_version, proposal_to_owner, no_gain]
+
+hurm:
+  human:
+    authority: owner
+    reviews: [improvement_priorities, protected_criteria, adopt_or_rollback]
+  tooluse:
+    allow: []                                # trials run inside Runtime, not as tools
+    deny: [web.fetch, workspace.write]
+  runtime:
+    workspace: isolated-trials
+    limits: {external_call_timeout_s: 30}
+    recovery: [process_death, live_but_stuck]
+  memory:
+    read: [definitions, case-law, regression-seed, restore-point]
+    write:
+      route: adopt_change
+      items: [definitions, case-law, run-log, restore-point]
+
+authority:
+  writes_candidate: false
+  writes_governed_memory_via: adopt_change
+  changes_to_human: recommend_only
+  veto: {granted: false}

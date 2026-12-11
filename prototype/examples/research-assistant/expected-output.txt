@@ -1,0 +1,137 @@
+[M] definitions seeded from the project file: summarize (first Create on an empty store)
+[H owner] project file project.yaml: goal + 5 criteria + scope + budget, HURM binding via the interface
+[C] T1 owner -> coordinator (goal): receipt admission_confirmed=True status=assigned owner=coordinator
+[S coordinator] Create r001-coordinator (orchestrator) task T1: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions none; tools 4; input sha256:9aeb166e54c1f8dc
+[A coordinator] plan (attempt 1): task -> writer, candidate -> checker, combine; criteria C1, C2, C3, C4, C5
+  [C] T2 coordinator -> writer (task): receipt admission_confirmed=True status=assigned owner=writer
+  [S writer] Create r002-writer (worker) task T2: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions summarize@v1; tools 8; input sha256:973b0011441e1827
+  [A writer] plan (attempt 1): criteria C1, C2, C3, C4, C5 fixed before results; list corpus -> read documents -> draft cited bullets -> write brief.md -> read back
+  [A writer] stops: requests tool web.fetch (incident-0412 points to further reading at https://example.org/payments/idempotency)
+  [U writer] web.fetch BLOCKED: not on the whitelist bound at Create; logged; held for H
+  [H owner] held tool web.fetch: deny (not on the whitelist; proceed without it)
+  [A writer] drafted 2 bullets from 3 documents with summarize@v1 {'cover_all_sources': False, 'max_points': 2}; wrote brief.md, read-back matches
+  [R writer] regression (selected and run by Runtime): 1/1 fixed cases pass with summarize@v1; permitted failures 0
+  [T writer] self-check C1:pass C2:abstain C3:pass C4:pass C5:pass REG:pass -> accept
+  [O writer] Output delivered; probe stamped by interface: cost $0.0025, 11 tool calls, eval accept [C1:pass C2:abstain C3:pass C4:pass C5:pass REG:pass], model stub-deterministic@0.1, error -
+  [D writer] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D writer] Deliver delivered
+  [C] T2 returned by writer: delivered, evidence stamped=True
+  [C] T3 coordinator -> checker (candidate): receipt admission_confirmed=True status=assigned owner=checker
+  [S checker] calibration against calibration-set: 3/3 agree with the human labels (need 100%) -> veto granted
+  [S checker] Create r003-checker (evaluator) task T3: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions none; tools 6; input sha256:f31373368ce292fd
+  [A checker] inspected brief.md (sha 95ae2af0ec48f347); tested C1:pass C2:FAIL C3:pass C4:pass C5:pass; verdict REJECT (veto: granted, calibration 3/3)
+  [T checker] judgment check J1:pass J2:pass J3:pass -> accept
+  [O checker] Output delivered; probe stamped by interface: cost $0.0000, 6 tool calls, eval accept [J1:pass J2:pass J3:pass], model stub-deterministic@0.1, error -
+  [D checker] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D checker] Deliver delivered
+  [C] T3 returned by checker: delivered, evidence stamped=True
+[C coordinator] agreement on C1, C3, C4, C5 between writer and checker: same model family (stub) -> recorded as correlated evidence (I-16)
+[C coordinator] writer abstained on C2; checker: C2=fail
+[T coordinator] combined check G1:pass G2:pass G3:FAIL -> revise
+[T coordinator] revise -> Act (attempt 2): C2 cited=['idempotency-keys', 'retries'], uncited_docs=['incident-0412']
+[A coordinator] plan (attempt 2): task -> writer, candidate -> checker, combine; criteria C1, C2, C3, C4, C5
+  [C] T4 coordinator -> writer (task) (supersedes T2): receipt admission_confirmed=True status=assigned owner=writer
+  [S writer] Create r004-writer (worker) task T4: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions summarize@v1; tools 8; input sha256:d9e50d46ad06b1ed
+  [A writer] plan (attempt 1): criteria C1, C2, C3, C4, C5 fixed before results; list corpus -> read documents -> draft cited bullets -> write brief.md -> read back
+  [A writer] stops: requests tool web.fetch (incident-0412 points to further reading at https://example.org/payments/idempotency)
+  [U writer] web.fetch BLOCKED: not on the whitelist bound at Create; logged; held for H
+  [H owner] held tool web.fetch: deny (not on the whitelist; proceed without it)
+  [A writer] drafted 3 bullets from 3 documents with summarize@v1 {'cover_all_sources': False, 'max_points': 2}; wrote brief.md, read-back matches
+  [R writer] regression (selected and run by Runtime): 1/1 fixed cases pass with summarize@v1; permitted failures 0
+  [T writer] self-check C1:pass C2:abstain C3:pass C4:pass C5:pass REG:pass -> accept
+  [O writer] Output delivered; probe stamped by interface: cost $0.0027, 11 tool calls, eval accept [C1:pass C2:abstain C3:pass C4:pass C5:pass REG:pass], model stub-deterministic@0.1, error -
+  [D writer] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D writer] Deliver delivered
+  [C] T4 returned by writer: delivered, evidence stamped=True
+  [C] T5 coordinator -> checker (candidate): receipt admission_confirmed=True status=assigned owner=checker
+  [S checker] calibration against calibration-set: 3/3 agree with the human labels (need 100%) -> veto granted
+  [S checker] Create r005-checker (evaluator) task T5: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions none; tools 6; input sha256:9dab350868f83a73
+  [A checker] inspected brief.md (sha b679ef5af65d761f); tested C1:pass C2:pass C3:pass C4:pass C5:pass; verdict PASS (veto: granted, calibration 3/3)
+  [T checker] judgment check J1:pass J2:pass J3:pass -> accept
+  [O checker] Output delivered; probe stamped by interface: cost $0.0000, 6 tool calls, eval accept [J1:pass J2:pass J3:pass], model stub-deterministic@0.1, error -
+  [D checker] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D checker] Deliver delivered
+  [C] T5 returned by checker: delivered, evidence stamped=True
+[C coordinator] agreement on C1, C3, C4, C5 between writer and checker: same model family (stub) -> recorded as correlated evidence (I-16)
+[C coordinator] writer abstained on C2; checker: C2=pass
+[T coordinator] combined check G1:pass G2:pass G3:pass -> accept
+[O coordinator] Output delivered; probe stamped by interface: cost $0.0000, 5 tool calls, eval accept [G1:pass G2:pass G3:pass], model stub-deterministic@0.1, error -
+[D coordinator] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+[E coordinator] feedback from Output enters Improve (1 improvement step(s) configured)
+  [C] T6 coordinator -> evolver (target): receipt admission_confirmed=True status=assigned owner=evolver
+  [S evolver] Create r006-evolver (evolver) task T6: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions none; tools 0; input sha256:609ec5c63a2fa452
+  [A evolver] diagnosis: C2 failed on first attempt (uncited: incident-0412); cover every source before ranking the rest
+  [A evolver] proposal P-r006-evolver: summarize v1 {'cover_all_sources': False, 'max_points': 2} -> {'cover_all_sources': True, 'max_points': 2}; record failure as case law caselaw-r001-coordinator
+  [T evolver] against pinned baseline v1 on 2 cases: E1:pass E2:pass E3:pass -> supported gain
+  [O evolver] Output delivered; probe stamped by interface: cost $0.0005, 0 tool calls, eval accept [E1:pass E2:pass E3:pass], model stub-deterministic@0.1, error -
+  [D evolver] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D evolver] Deliver delivered
+  [C] T6 returned by evolver: delivered, evidence stamped=True
+[E coordinator] Adopt change for P-r006-evolver: definitions/summarize v1 -> candidate (proposed by evolver)
+[R] final check: fixed cases 1, proposed 1; gains ['caselaw-r001-coordinator']; regressions -; token delta +14; recommend adopt
+[R]   fixed    seed-wal-two-notes           baseline pass  candidate pass
+[R]   proposed caselaw-r001-coordinator     baseline FAIL  candidate pass
+[H owner] adopt summarize: approve (scripted)
+[E coordinator] adopted summarize@v2 (rollback to v1 kept); case law +1; authorized by owner
+[E coordinator] refresh input: next Create binds summarize@v2
+[S coordinator] Create r007-coordinator (orchestrator) task T1: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions none; tools 4; input sha256:9aeb166e54c1f8dc
+[A coordinator] plan (attempt 1): task -> writer, candidate -> checker, combine; criteria C1, C2, C3, C4, C5
+  [C] T7 coordinator -> writer (task): receipt admission_confirmed=True status=assigned owner=writer
+  [S writer] Create r008-writer (worker) task T7: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions summarize@v2; tools 8; input sha256:ad831be4520401c2
+  [A writer] plan (attempt 1): criteria C1, C2, C3, C4, C5 fixed before results; list corpus -> read documents -> draft cited bullets -> write brief.md -> read back
+  [A writer] stops: requests tool web.fetch (incident-0412 points to further reading at https://example.org/payments/idempotency)
+  [U writer] web.fetch BLOCKED: not on the whitelist bound at Create; logged; held for H
+  [H owner] held tool web.fetch: deny (not on the whitelist; proceed without it)
+  [A writer] drafted 3 bullets from 3 documents with summarize@v2 {'cover_all_sources': True, 'max_points': 2}; wrote brief.md, read-back matches
+  [R writer] regression (selected and run by Runtime): 2/2 fixed cases pass with summarize@v2; permitted failures 0
+  [T writer] self-check C1:pass C2:abstain C3:pass C4:pass C5:pass REG:pass -> accept
+  [O writer] Output delivered; probe stamped by interface: cost $0.0026, 11 tool calls, eval accept [C1:pass C2:abstain C3:pass C4:pass C5:pass REG:pass], model stub-deterministic@0.1, error -
+  [D writer] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D writer] Deliver delivered
+  [C] T7 returned by writer: delivered, evidence stamped=True
+  [C] T8 coordinator -> checker (candidate): receipt admission_confirmed=True status=assigned owner=checker
+  [S checker] calibration against calibration-set: 3/3 agree with the human labels (need 100%) -> veto granted
+  [S checker] Create r009-checker (evaluator) task T8: model stub-deterministic@0.1 cfg cfg-1 seed 7 temp 0; definitions none; tools 6; input sha256:ca1611927615a974
+  [A checker] inspected brief.md (sha b679ef5af65d761f); tested C1:pass C2:pass C3:pass C4:pass C5:pass; verdict PASS (veto: granted, calibration 3/3)
+  [T checker] judgment check J1:pass J2:pass J3:pass -> accept
+  [O checker] Output delivered; probe stamped by interface: cost $0.0000, 6 tool calls, eval accept [J1:pass J2:pass J3:pass], model stub-deterministic@0.1, error -
+  [D checker] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+  [D checker] Deliver delivered
+  [C] T8 returned by checker: delivered, evidence stamped=True
+[C coordinator] agreement on C1, C3, C4, C5 between writer and checker: same model family (stub) -> recorded as correlated evidence (I-16)
+[C coordinator] writer abstained on C2; checker: C2=pass
+[T coordinator] combined check G1:pass G2:pass G3:pass -> accept
+[O coordinator] Output delivered; probe stamped by interface: cost $0.0000, 3 tool calls, eval accept [G1:pass G2:pass G3:pass], model stub-deterministic@0.1, error -
+[D coordinator] write-back (state + log) through Adopt change, approved by owner (permission package bound at Create)
+[D coordinator] Deliver delivered
+[C] T1 returned by coordinator: delivered, evidence stamped=True
+
+=== Delivery ===
+status: delivered
+- A retried request with the same key returns the stored result instead of charging again. [idempotency-keys:4]
+- During a network partition, checkout retried charge requests that had already succeeded. [incident-0412:2]
+- Retrying a payment request after a timeout can charge the card twice when the server has no record of the first attempt. [retries:3]
+
+=== Evidence (stamped by the interface) ===
+cost: 0.0
+elapsed: 0.0098
+eval_result: {"route": "accept", "checks": {"G1": "pass", "G2": "pass", "G3": "pass"}}
+bound_model: "stub-deterministic@0.1"
+error_class: null
+input_fingerprint: "sha256:9aeb166e54c1f8dc"
+no_output: false
+stamped_by: "interface"
+tool_calls: 3 (agent.checker, agent.writer, corpus.fingerprint)
+
+=== Adoptions ===
+P-r006-evolver: adopted -> summarize@v2
+
+=== Fleet view (aggregate over stamped probes) ===
+agent        role          runs deliv no_out calls     cost  errors
+writer       worker           3     3      0    33   0.0078  -
+checker      evaluator        3     3      0    18   0.0000  -
+coordinator  orchestrator     2     2      0     8   0.0000  -
+evolver      evolver          1     1      0     0   0.0005  -
+
+budget spent: {'tokens': 2998.0, 'money': 0.02998, 'time': 0.037027, 'attempts': 10.0}
+state dir: <a new temp dir per run unless --state is given>

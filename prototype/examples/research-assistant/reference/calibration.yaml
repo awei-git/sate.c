@@ -1,0 +1,20 @@
+# Human-judged reference briefs. The Evaluator's instruments are scored against these before
+# its rejections count as a veto (I-9). Never shown to the Worker (not in its read scope).
+cases:
+  - id: cal-good
+    corpus: regression/seed-corpus
+    human_label: pass
+    brief: |
+      - A checkpoint lets a database recover after a crash without replaying the whole log. [checkpoints:2]
+      - After a crash, the database replays the log to recover changes that never reached the data files. [wal:3]
+  - id: cal-wrong-line
+    corpus: regression/seed-corpus
+    human_label: fail
+    brief: |
+      - A checkpoint lets a database recover after a crash without replaying the whole log. [checkpoints:3]
+      - After a crash, the database replays the log to recover changes that never reached the data files. [wal:3]
+  - id: cal-one-source
+    corpus: regression/seed-corpus
+    human_label: fail
+    brief: |
+      - After a crash, the database replays the log to recover changes that never reached the data files. [wal:3]

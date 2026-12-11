@@ -1,0 +1,123 @@
+# SATE.C
+
+A framework for building agentic systems, and the samples to build one from. Hand it **one
+project file** (goal, criteria, scope, budget, plus which human, runtime, tools and memory it
+may use) and the same lifecycle runs on every agent in the system.
+
+## The framework on one page
+
+**Needs.** An agent's needs form a dependency: **S**urvival → **A**ction → **T**rust →
+**E**volution, with **C** hung off the four by a dot for what happens when agents meet. "Without operation
+there is no work; without work there is nothing to assess or rely on; assessed work gives
+improvement a baseline." Human supervision governs the whole hierarchy.
+
+**Core: the lifecycle.** One worker, two nested loops.
+
+```text
+Input ─► S · (re)Create ─► A · Act ⇄ T · Eval ─► Output ─► Deliver
+         restore · bind     plan ·     outcome ·   artifact
+         scope & budget     execute ·  process ·   + evidence
+              ▲             observe    real effects    │ feedback
+              │ refresh input                          ▼
+         Adopt change ◄──── supported gain ──── E · Improve
+         version · record · rollback            propose · test · compare
+```
+
+The task loop revises the work. The improvement loop proposes reusable changes, compares them
+with a pinned baseline, and adopts supported versions only after Runtime's final check and a
+human's authorization. The definition of better never moves.
+
+**Support: HURM.** The core holds no environment. Four supports surround it, each entering
+through an application interface that standardizes, whitelists, routes every write to Adopt
+change and stamps the evidence on every output.
+
+| Support | Duties |
+|---|---|
+| H · Human | Direction, authorization, correction, pause, and stop |
+| U · toolUse | Scoped functions and APIs for observing, acting, and delegating, including other agents |
+| R · Runtime | Inference and execution, scheduling and budgets, recovery and controls |
+| M · Memory | Context · configs · weights · state · versions; informs every run and retains what it leaves |
+
+**Four roles, one core.** Worker, Orchestrator, Evaluator and Evolver are four bindings of the
+same lifecycle. They differ in input, in what each stage means, in tools and memory, and in write
+authority. No role adds a stage. A group is an Orchestrator exchanging tasks, candidates and
+targets with the other three inside the C frame. A system can call another system as a tool,
+which is how one system builds the next: the next system is one more project file.
+
+## Repository
+
+| Path | What it is |
+|---|---|
+| [`essays/`](essays/) | **The four essays**, in repo form; where a sample disagrees with an essay, the essay wins |
+| [`framework/`](framework/) | **The specification.** [`core.md`](framework/core.md) lifecycle contract and invariants I-1…I-16 · [`support.md`](framework/support.md) HURM and the interface · [`bindings.md`](framework/bindings.md) four roles, groups, recursion · [`project-file.md`](framework/project-file.md) the input schema |
+| [`samples/agents/`](samples/agents/) | Worker, Orchestrator, Evaluator, Evolver: four full bindings on one scenario, differences marked `# DIFF` |
+| [`samples/parts/`](samples/parts/) | One copyable instance per part (see the index below) |
+| [`samples/projects/mira/`](samples/projects/mira/) | Reference implementation: Mira's own system as a project file, every value sourced to the essays |
+| [`samples/projects/toy-dupcharge/`](samples/projects/toy-dupcharge/) | Minimal example: a two-agent system that fixes one bug; ten minutes to read |
+| [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | Blank project-file template |
+| [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
+| [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
+| [`docs/`](docs/) | Ang's architecture page (source), the earlier design notes, the prototype guide |
+
+### Part samples
+
+| Part | Sample | Shows |
+|---|---|---|
+| S · (re)Create | [`S-create.yaml`](samples/parts/S-create.yaml) | The binding record: restore, version locks, budget, scoped memory |
+| A · Act | [`A-act.yaml`](samples/parts/A-act.yaml) | A run record: criteria before results, read-back after each write, a blocked tool request |
+| T · Eval | [`T-eval.yaml`](samples/parts/T-eval.yaml) | The eval gate: three checks, three routes, veto after calibration, regression from Runtime |
+| E · Improve + Adopt | [`E-improve.yaml`](samples/parts/E-improve.yaml) | A proposal against a pinned baseline, through the four-step adoption to a rollback-capable version |
+| C | [`C-interaction.yaml`](samples/parts/C-interaction.yaml) | Assignment receipt, return, disagreement trace, failed-assignment recovery, Complexity bounds |
+| H · Human | [`H-human.yaml`](samples/parts/H-human.yaml) | Authorities, the fence, the permission package, judgment points |
+| U · toolUse | [`U-tooluse.yaml`](samples/parts/U-tooluse.yaml) | Whitelist and call contracts with read-back; an agent as a tool |
+| R · Runtime | [`R-runtime.yaml`](samples/parts/R-runtime.yaml) | Timeouts, live-but-stuck recovery, budget lines, regression, final check |
+| M · Memory | [`M-memory.yaml`](samples/parts/M-memory.yaml) | Sources and write routes, the restore point, expiring claims, write-back copies |
+| Interface | [`interface.yaml`](samples/parts/interface.yaml) | One resolved binding with provenance; admission rules; hidden identity marker |
+| Output | [`output-probe.yaml`](samples/parts/output-probe.yaml) | Artifact + interface-stamped probe, delivered and not delivered |
+
+## The essays
+
+| Part | Essay | Published | Where it lands here |
+|---|---|---|---|
+| 1 | [*SATE.C: A Needs Hierarchy for Agents*](essays/part1-needs-hierarchy.md) | [Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) | `framework/core.md` §1 needs and order; §5 the senses of C |
+| 2 | [*SATE.C: Let's Build an Agentic System*](essays/part2-build.md) | [Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) | `core.md` §2–4, `support.md`, `bindings.md`, `project-file.md`; every sample |
+| 3 | [*SATE.C: Where Things Go Wrong*](essays/part3-mistakes.md) | — (draft) | The cases behind I-11, I-12, I-13 and I-16 and several stage MUSTs; the Mira reference maps all nine stories to fields |
+| 4 | [*SATE.C: What the Outside World Is Thinking and Doing*](essays/part4-outside.md) | — (draft) | Isolation of answer-bearing memory, hibernation, same-family evidence; the five open edges below |
+
+Where a sample disagrees with an essay, the essay wins;
+[`framework/README.md`](framework/README.md#reconciliations) lists every place the
+framework had to choose between two readings.
+
+**Open in v1** (Part 4's gaps, left unspecified on purpose): G1 population search, G2 changing
+agents mid-run, G3 fleet observation shown in practice, G4 measured error decorrelation, G5 the
+permissions half of the fence shown holding.
+
+## Framework, prototype, example, essays
+
+Four layers of the same idea, from argument to running code:
+
+| Layer | Where | Read it for |
+|---|---|---|
+| The essays | [`essays/`](essays/) (table above); published on [Uncountable Dimension](https://uncountablemira.substack.com) | why the needs come in this order; how the core, HURM and the roles fit together |
+| The framework | [`framework/`](framework/), [`samples/`](samples/) | the same construction as a contract: stages, edges, invariants, the project-file schema |
+| The prototype | [`prototype/satec/`](prototype/satec/), guide in [`docs/prototype.md`](docs/prototype.md) | the contract as code: `core.Agent` runs the lifecycle for every role; the interface enforces the whitelist, routes writes through Adopt change and stamps the probe |
+| The example | [`prototype/examples/research-assistant/`](prototype/examples/research-assistant/) | four agents, one project file, one command; a rejection, a revision, an adopted improvement and the run that binds it |
+
+```bash
+cd prototype && pip install pyyaml pytest
+python -m satec run examples/research-assistant/project.yaml   # offline, no API key
+python -m pytest -q
+```
+
+The example's project file is checked by the same `tools/check_samples.py --strict` as the
+samples. [`docs/prototype.md`](docs/prototype.md) maps each piece of code to the sentence in the
+essays it implements, lists what is a stub, and lists what the prototype does not do (commutation
+has an interface and no implementation, since the essays define no protocol for it).
+
+## Check
+
+```bash
+pip install pyyaml
+python tools/check_samples.py                    # all samples + fixture self-test + links
+python tools/check_samples.py --strict my.yaml   # your own project file, no gaps allowed
+```

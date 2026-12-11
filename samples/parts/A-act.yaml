@@ -1,0 +1,39 @@
+# A · Act — one run record: plan · execute · observe
+#
+# The plan carries its criteria before results exist; every write is read back;
+# a missing tool stops Act. Contract: framework/core.md §3.2.
+# Sources: P1 §Action (criteria before results), P3 #2 (merged code is not a protected box: read the state back),
+# P2 §The interface (missing-tool steps), P2 §Worker (blockers are not completion).
+
+sate_c: 1
+kind: part-sample
+part: A
+example:
+  run_id: run-0142
+  plan:
+    written_at: "2026-12-10T09:02Z"
+    criteria: [C1, C2, C3]          # copied from the binding, before any result exists
+    steps:
+      - "reproduce: replay a retried checkout in staging and observe two charges"
+      - "fix: key the charge on the idempotency token"
+      - "verify: replay again, expect one charge"
+    assumptions:
+      - "staging mirrors prod's retry policy (not stated in project file; surfaced, not decided)"
+
+  execute:
+    - call: repo-write
+      action: "commit fix to branch/dupcharge-7"
+      transport: ok
+      readback: {query: "git show branch/dupcharge-7:charge.py", matches_intent: true}
+    - call: staging-api
+      action: "POST /checkout twice with the same idempotency token"
+      transport: "HTTP 200, HTTP 200"
+      readback: {query: "GET /charges?order=T-88", observed: 1, expected: 1}   # the state, not the receipt
+
+  missing_tool:
+    requested: ledger-diff
+    whitelist: absent
+    result: blocked_logged_held     # Act stopped; request held for the human (core §3.2.1)
+
+  status: candidate                 # candidate | partial | blocked — never "done" with an open blocker
+  blockers: []

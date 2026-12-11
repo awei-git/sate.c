@@ -1,0 +1,41 @@
+# Output — artifact + probe (two halves)
+#
+# The probe fields are stamped by the interface at delivery, not self-reported by the agent;
+# the fleet view is an aggregate query over these records. Contract: framework/core.md §3.4.
+# Sources: P2 §The probe is in the output.
+
+sate_c: 1
+kind: part-sample
+part: output
+example:
+  delivered:
+    artifact: {ref: patch@b7e2, kind: code}
+    probe:
+      stamped_by: interface
+      cost: "$6.40"
+      elapsed: "38m12s"
+      tool_calls: {code-search: 4, repo-write: 2, test-runner: 3, staging-api: 4}
+      eval_result: {route: accept, results: {C1: pass, C2: pass, C3: pass}, regression: "31/31"}
+      bound_model: "example-model 2026-11-01"
+      error_class: null
+      input_fingerprint: "sha256:4f1c…e09a"
+      no_output: false
+    status: delivered
+    logs: logs/dupcharge-7.md
+    trace: traces/run-0142.jsonl
+
+  not_delivered:                    # absence is data: the interface writes this, not the agent
+    artifact: null
+    probe:
+      stamped_by: interface
+      cost: "$12.00"
+      elapsed: "90m00s"
+      tool_calls: {code-search: 9, test-runner: 11}
+      eval_result: null
+      bound_model: "example-model 2026-11-01"
+      error_class: budget_hard_cap
+      input_fingerprint: "sha256:77aa…19c2"
+      no_output: true
+    status: stopped
+
+  fleet_query: "SELECT error_class, count(*) FROM probe_records WHERE no_output GROUP BY error_class"

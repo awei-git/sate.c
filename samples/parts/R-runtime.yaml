@@ -1,0 +1,56 @@
+# R · Runtime — timeouts, recovery, budgets, regression and the final check
+#
+# Contract: framework/support.md §4. Sources: DESIGN (a timeout on every external call), P3 #1
+# (silence: waiting, stuck, starving or absent), FW (errors must not advance the timestamp),
+# P2 §Budget (warning line / hard cap), P2 §Regression testing belongs to Runtime, P2 §Step 4 (final check before adoption), P2 §The probe (Runtime
+# persists records), P4 §Meta REA (hibernate around long jobs).
+
+sate_c: 1
+kind: part-sample
+part: R
+example:
+  inference:
+    endpoints: [{model: example-model, version: "2026-11-01"}]
+    pinned_at_create: true
+
+  timeouts:                         # every external call, no exceptions (I-15)
+    external_call_s: 60
+    model_call_s: 300
+    on_timeout: [record_error_class, retry_per_policy]
+
+  recovery:
+    process_death: restart_and_restore    # Create restores from the restore point
+    live_but_stuck:                 # the case the process manager does not see (P3 #1)
+      detect: "no progress record for 15 min while the process is alive"
+      action: [kill, restart_and_restore]
+    progress_timestamp: advance_on_success_only   # errors never advance it
+    retry_policy: {max: 2, backoff_s: [10, 60], idempotent_only: true}
+
+  budget:                           # P2 §Budget as guidance and boundary
+    lines:
+      - {dimension: money, warning: "$8", hard_cap: "$12"}
+      - {dimension: time, warning: "45m", hard_cap: "90m"}
+    below_warning: continue_within_plan
+    on_warning: [narrow_plan, return_partial, request_capacity]   # human decides whether to widen
+    on_hard_cap: runtime_stops      # Runtime stops; the human decides whether to widen
+    widen_authority: owner
+    spend_recorded_from: provider_invoice   # actual charges, not estimates
+
+  scheduling:
+    queue: fifo
+    hibernate_on_external_job: true # M keeps the restore state; no model needs to stay awake
+
+  regression:                       # Runtime selects and runs; Eval judges (I-7)
+    selected_by: runtime
+    set: regression/payments-v4
+    every_run: true
+    judged_by: eval
+    report_to: human-readable-log
+
+  final_check:                      # step 2 of Adopt change
+    runs: [full_regression_set, budget_check, scope_check]
+    report: required_before_human_authorizes
+
+  probe_persistence:
+    store: probe-records
+    written_by: interface           # Runtime persists; it does not author the fields

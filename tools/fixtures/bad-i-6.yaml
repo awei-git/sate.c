@@ -1,0 +1,121 @@
+# expect: I-6
+# Broken on purpose: a role that adds a lifecycle stage.
+# Generated from a passing sample with one change; tools/check_samples.py must reject it.
+sate_c: 1
+kind: agent-binding
+id: fixer
+role: worker
+core: framework/core.md@v1
+owns: task artifact
+input:
+  task: 'Fix the duplicate-charge bug: a retried checkout request can charge the card twice.'
+  requirements:
+  - C1
+  - C2
+  - C3
+  relevant_memory:
+  - payments-repo
+  - incident-log
+  - idempotency-skill
+stages:
+  create:
+    binds:
+    - model_version
+    - config_version
+    - seed
+    - temperature
+    - h_scope
+    - r_budget
+    - u_access
+    - m_relevant
+    restore_from: restore-point
+    refuse_if:
+    - criteria_missing
+    - format_contract_violated
+  act:
+    does:
+    - read_code
+    - reproduce_bug
+    - write_fix
+    - run_tests
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+  eval:
+    checks:
+      outcome: fix meets C1–C3
+      process: stayed inside payments-repo; tests run, not skipped
+      real_effects: replaying the retried request in staging creates exactly one charge
+    routes:
+    - accept
+    - revise
+    - stop
+  improve:
+    target:
+    - skills
+    - working_methods
+    example: propose a reusable recovery check for uncertain payment state
+  adopt_change:
+    kinds:
+    - run-writeback
+    - reusable-change
+    sequence:
+    - improve_proposes
+    - runtime_final_check
+    - human_authorizes
+    - write_back
+  review:
+    does:
+    - extra
+output:
+  artifact: patch + tests
+  stops_with:
+  - result
+  - partial_work
+  - blockers
+hurm:
+  human:
+    authority: owner
+    reviews:
+    - task_intent
+    - acceptance_criteria
+    - corrections
+    - result_review
+  tooluse:
+    allow:
+    - code-search
+    - repo-write
+    - test-runner
+    - staging-api
+    deny:
+    - prod-payments-api
+    - rubric-store
+  runtime:
+    workspace: per-run
+    limits:
+      revise_max: 3
+      external_call_timeout_s: 60
+    recovery:
+    - process_death
+    - live_but_stuck
+  memory:
+    read:
+    - payments-repo
+    - incident-log
+    - idempotency-skill
+    - restore-point
+    write:
+      route: adopt_change
+      items:
+      - run-record
+      - restore-point
+authority:
+  writes_candidate: true
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto:
+    granted: false
+flow:
+  branching: may alternate tools and revisions
+  retry: revise up to revise_max, then stop with partial work
+  handoff: under C, may exchange artifacts; ownership and write scope stay explicit
+differs_from_worker: []

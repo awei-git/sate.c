@@ -1,0 +1,91 @@
+# framework/ — the SATE.C specification
+
+The normative part of this repository. Four files:
+
+| File | What it fixes |
+|---|---|
+| [`core.md`](core.md) | The SATE.C lifecycle as a contract: stages, loop edges, per-stage input / output / evidence, C as an interaction property, invariants I-1…I-16 |
+| [`support.md`](support.md) | HURM (Human, toolUse, Runtime, Memory) and the application interface that connects each support to the core |
+| [`bindings.md`](bindings.md) | The four roles as four bindings of one core; group assembly; a system that builds systems |
+| [`project-file.md`](project-file.md) | The one input: goal · criteria · scope · budget + the HURM binding, as a schema |
+
+The samples in [`../samples/`](../samples/) are instances of these files.
+`tools/check_samples.py` checks every sample against the invariants in `core.md` §6.
+
+## Source key
+
+Rules carry source tags. Untagged details (field names, record layouts, the numbers in the
+samples) are this framework's implementation choices, not claims about the essays. Where it had
+to choose between two readings, the choice is listed below under "Reconciliations".
+
+| Tag | Source |
+|---|---|
+| P1 | Part 1, *SATE.C: A Needs Hierarchy for Agents*, [`essays/part1-needs-hierarchy.md`](../essays/part1-needs-hierarchy.md), as published 2026-12-10 |
+| P2 | Part 2, *SATE.C: Let's Build an Agentic System*, [`essays/part2-build.md`](../essays/part2-build.md), as published 2026-12-10 |
+| P3 | Part 3, [`essays/part3-mistakes.md`](../essays/part3-mistakes.md), draft with nine stories, not yet published |
+| P4 | Part 4, [`essays/part4-outside.md`](../essays/part4-outside.md), draft, not yet published |
+| AP | Ang's architecture page, [`docs/ang-architecture-2026-12-09.md`](../docs/ang-architecture-2026-12-09.md) |
+| R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
+| DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
+| R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
+| FW | This framework's own rule. No passage in the current essays states it. Most FW rules were first drawn from incidents in an earlier draft of Part 3 that the current text no longer tells; they stay as design choices and are marked so nobody looks for them in the essays |
+
+Section references use the essay headings, shortened where the heading is long: `P2 §Step 3`
+is the "Step 3: Separate the support, then formalize it" section of Part 2; `P1 §Survival` is
+"1. Survival" in Part 1; `P3 #4` is story 4 of Part 3. `tools/check_samples.py` checks that every
+section reference matches a heading of the essay it names and that every `P3 #n` is a story that
+exists.
+
+## Naming
+
+Plain names in text, letters where a stage is mapped to its need (P2 uses plain names; the
+figures and P3 use the letter tags):
+
+| Need (P1, AP) | Stage | Letter tag |
+|---|---|---|
+| Survival | Create (restore · bind scope & budget) | S · (re)Create |
+| Action | Act (plan · execute · observe) | A · Act |
+| Trust | Eval (outcome · process · real effects) | T · Eval |
+| Evolution | Improve (propose · test · compare) and Adopt change (version · record · rollback) | E · Improve |
+| C | no stage; a property of agents in contact | C |
+
+Supports are written in P2's order: Human, toolUse, Runtime, Memory. "HURM" is the set's name.
+
+## Reconciliations
+
+Places where two sources describe the same thing differently, and what this framework does.
+Where a sample conflicts with an essay, the essay wins and the sample is wrong.
+
+1. **Two write paths, one gate.** P2 says "Writes enter through Adopt change" (§The interface)
+   and also describes run write-back: "Output passes Eval and human approval before write-back"
+   (§Step 3). The framework routes both through Adopt change, as two kinds:
+   `run-writeback` (state + human-readable log of one run) and `reusable-change` (a method,
+   skill, config or HURM change from Improve). Both are versioned, recorded and rollback-capable;
+   both need H's authorization. For `run-writeback` that authorization is the permission
+   package: routine authority bound at Create, every action leaving a receipt (R-1211; P3 #9).
+   A run outside the package asks at the judgment point.
+2. **Commutation.** P1 gives it as "Agents exchanging", tending to produce "Memories no longer
+   fully their own", and elsewhere as "agents exchanging, each altered by what it receives";
+   AP's interaction table says "Agents move together dynamically as conditions change". The
+   framework uses P1's definition and AP's handling rule (share progress and blockers, adjust
+   together, refresh affected contexts in M). The two do not contradict each other, but they
+   stress different things.
+3. **The interaction table.** P2 does not carry AP's five-row "What changes when agents work
+   together" table. P1 names the same five senses of C (communicate, collaboration, commutation,
+   collision, complexity), so `core.md` §5 keeps the table, sourced to AP, with the one P3 story
+   that shows C failing (#6).
+4. **Regression owner.** P2 assigns regression testing to Runtime and the judgment to Eval:
+   "On every run, Runtime retrieves a fixed test set. Eval determines whether the results remain
+   within the permitted range." The framework follows it: Runtime selects and runs, Eval judges,
+   and the tested agent never chooses the cases.
+5. **Is C a layer?** P1 lists C fifth and hangs it off the four by a dot: "it belongs to a
+   single SATE agent, but it is the one need the four cannot meet for it". AP says "Four core
+   needs, plus collaboration". The framework follows both: C is a need with no lifecycle stage
+   of its own.
+6. **Weights.** P1 takes memory in the widest sense, "from the weights it wakes up with to the
+   context in front of it now", and P2's Memory row and the figures list weights under Memory
+   (R-1210). The framework binds the model version at Create (P2 §Regression testing belongs to
+   Runtime) and lists weights under Memory as a *read-only* source. Nothing in the lifecycle
+   writes to them. P2 gives Memory four forms (log, state, definitions, workspace) and places
+   neither weights nor reference answers in one. The schema files both as `definitions` with
+   `write: none`: versioned, bound at Create, and outside every agent's write scope (FW).

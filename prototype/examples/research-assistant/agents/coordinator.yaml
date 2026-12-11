@@ -1,0 +1,67 @@
+# coordinator: Orchestrator binding. Plan -> assign -> collect -> combine, inside Act.
+sate_c: 1
+kind: agent-binding
+id: coordinator
+role: orchestrator
+core: framework/core.md@v1
+owns: bounded coordination
+
+input:
+  goal: "the project goal"
+  constraints: [C1, C2, C3, C4, C5]
+  team_state: [writer, checker, evolver]
+
+stages:
+  create:
+    binds: [model_version, config_version, seed, temperature, h_scope, r_budget, u_access, m_relevant]
+    restore_from: restore-point
+    refuse_if: [criteria_missing]
+    snapshot: [corpus.fingerprint]           # prototype: the "before" the checker compares against
+  act:
+    does: [plan, assign, collect, combine]
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+    method: coordinate                       # prototype
+    route: {task: writer, candidate: checker}   # prototype
+  eval:
+    checks:
+      outcome: "G3 combined effects: the checker's verdict"
+      process: "G1 every assignment has a receipt and a return; G2 no unresolved conflict"
+      real_effects: "carried by the checker's C5"
+    routes: [accept, revise, stop]
+    method: check_combined                   # prototype
+  improve:
+    target: [planning_methods, delegation_methods]
+    method: delegate_target                  # prototype: failures go to the evolver as a target
+    evolver: evolver                         # prototype
+    proposal_target: {source: definitions, key: summarize}   # prototype: what the evolver may change
+  adopt_change:
+    kinds: [run-writeback, reusable-change]
+    sequence: [improve_proposes, runtime_final_check, human_authorizes, write_back]
+
+output:
+  artifact: "combined result + decisions"
+  stops_with: [integrated_result, partial_work, blockers]
+
+hurm:
+  human:
+    authority: owner
+    reviews: [team_goal, delegation_limits, escalation_decisions, final_review]
+  tooluse:
+    allow: [agent.writer, agent.checker, agent.evolver, corpus.fingerprint]
+    deny: [web.fetch]
+  runtime:
+    workspace: per-run
+    limits: {revise_max: 3, external_call_timeout_s: 120}
+    recovery: [process_death, live_but_stuck]
+  memory:
+    read: [restore-point, definitions]
+    write:
+      route: adopt_change
+      items: [run-log, restore-point]
+
+authority:
+  writes_candidate: true
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto: {granted: false}

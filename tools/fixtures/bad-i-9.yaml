@@ -1,0 +1,133 @@
+# expect: I-9
+# Broken on purpose: veto granted without calibration.
+# Generated from a passing sample with one change; tools/check_samples.py must reject it.
+sate_c: 1
+kind: agent-binding
+id: verifier
+role: evaluator
+core: framework/core.md@v1
+owns: a judgment
+input:
+  candidate: patch@<version under review>
+  criteria:
+  - C1
+  - C2
+  - C3
+  references:
+  - calibration-set-v2
+stages:
+  create:
+    binds:
+    - model_version
+    - config_version
+    - seed
+    - temperature
+    - h_scope
+    - r_budget
+    - u_access
+    - m_relevant
+    - candidate_version
+    - rubric_version
+    restore_from: restore-point
+    refuse_if:
+    - criteria_missing
+    - format_contract_violated
+    - candidate_version_unpinned
+  act:
+    does:
+    - inspect
+    - test
+    - form_verdict
+    observe: readback_after_every_write
+    on_missing_tool: stop_and_request
+  eval:
+    checks:
+      outcome: every verdict line cites the evidence it rests on
+      process: judged against criteria bound at Create, not criteria the candidate supplied
+      real_effects: the staging replay was actually run (log present), not inferred
+    routes:
+    - accept
+    - revise
+    - stop
+  improve:
+    target:
+    - evaluation_methods
+    - calibration
+    example: add the latest human-judged disagreement to the calibration set
+  adopt_change:
+    kinds:
+    - run-writeback
+    - reusable-change
+    sequence:
+    - improve_proposes
+    - runtime_final_check
+    - human_authorizes
+    - write_back
+output:
+  artifact: 'verdict: pass | reject | abstain, with evidence per criterion'
+  stops_with:
+  - verdict
+  - rejection
+  - abstention
+hurm:
+  human:
+    authority: owner
+    reviews:
+    - rubric_ownership
+    - dispute_adjudication
+    - uncertain_judgments
+  tooluse:
+    allow:
+    - test-runner
+    - validator
+    - reference-retrieval
+    - repo-read
+    - staging-read
+    deny:
+    - repo-write
+    - staging-api
+    - prod-payments-api
+    - rubric-store
+  runtime:
+    workspace: isolated
+    limits:
+      retry_max: 2
+      external_call_timeout_s: 60
+    recovery:
+    - process_death
+    - live_but_stuck
+  memory:
+    read:
+    - candidate
+    - criteria
+    - calibration-set-v2
+    - provenance
+    - restore-point
+    write:
+      route: adopt_change
+      items:
+      - evaluation-record
+      - disagreement-trace
+authority:
+  writes_candidate: false
+  writes_governed_memory_via: adopt_change
+  changes_to_human: none
+  veto:
+    granted: true
+    requires: calibration
+  family: family-B
+flow:
+  branching: gathers evidence and forms a verdict in Act; Eval checks that judgment
+  retry: bounded retries on flaky checks; never retries until a pass appears
+  handoff: a sound rejection is a valid output; missing evidence may require abstention
+differs_from_worker:
+- owns: a judgment instead of a task artifact
+- input: candidate, criteria, references
+- create: also pins candidate and rubric versions
+- act: inspect → test → form verdict
+- eval: evidence supports verdict; uncertainty explicit
+- improve: evaluation methods and calibration
+- output: verdict or abstention + evidence
+- tooluse: no write tool
+- memory.write: evaluation records only
+- authority.writes_candidate: false; veto granted only with calibration
