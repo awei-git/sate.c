@@ -2452,6 +2452,7 @@
       "step": "run",
       "tool": null,
       "args": {},
+      "store": null,
       "mode": "parallel",
       "optional": false,
       "on_error": "log_and_continue"

@@ -320,10 +320,14 @@ prototype/
     bare.py          the Step 1 agent: the wrong side of the cases
     contrast.py      eight situations, wrong and right side by side
     provider.py      Provider interface + StubProvider
+    execjson.py      runs a JSON project file as written (python -m satec exec)
+    clients.py       model clients a JSON project file can name
     records.py       records that cross stage and agent boundaries
     hurm/            human.py · tooluse.py · runtime.py · memory.py
     __main__.py      python -m satec run | fleet | history | rollback | contrast | alive | audit | signal | queue
   examples/research-assistant/
+  examples/dupcharge/        one small system twice: handbuilt.py and project.json, and the
+                             regression test that requires them to run the same
   examples/wrong-and-right.txt
   tests/
 ```

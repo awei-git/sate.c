@@ -256,7 +256,18 @@ What the keys hold, beyond sections 1–12:
   `memory.write` (ids of memory sources).
 - `hurm.memory.sources[]`: `locator` (where it is), `write` (how a write is admitted), and
   `readers` / `writers`, which must agree with the agents' and tools' own lists.
-- `flow[]`: the steps in order: assign models, run a step of some agents, call a tool.
+- `hurm.memory.sources[]` with `locator.kind: "file"` and a `ref`: the source is that file, read
+  again at every read (`$name` in the ref is a run variable).
+- `hurm.runtime.clients[]`: one entry per model client. With an `entrypoint`, a live run builds
+  the client from the entry itself, so the model a run may use is the one the file names.
+  `hurm.runtime.limits.model_calls_per_run`, when set, stops a run before the call that would
+  exceed it.
+- `flow[]`: the steps in order. `op` is one of: `assign_models`; `agent_step` (run a step of some
+  agents); `tool` (call a whitelisted tool with `args`); `repeat` (go back to the earlier step
+  `args.to` while the reference `args.while` equals `args.equals`, at most `lifecycle.revise_max`
+  passes). A string argument starting with `$` is a reference: `$var.NAME` a run variable,
+  `$run.NAME` or `$run.NAME.key` a stored value, `$payload` the output payload. `store` names the
+  `run.*` source that keeps a tool's result, or a `repeat` step's number of passes.
 
 `python -m satec exec PROJECT.json` (in [`prototype/`](../prototype/)) checks a file before it
 runs anything: every prompt against its hash, every placeholder against the step's inputs, every
@@ -265,7 +276,15 @@ runs the flow.
 
 [`samples/projects/tetra/project.json`](../samples/projects/tetra/project.json) and
 [`samples/projects/mira/project.json`](../samples/projects/mira/project.json) are generated from
-the two architecture repositories by `tools/gen_project_json.py`. The YAML samples (the four
+the two architecture repositories by `tools/gen_project_json.py`.
+
+[`prototype/examples/dupcharge/`](../prototype/examples/dupcharge/) is the regression test of the
+whole path. It holds one small system twice, written by hand in Python and written as a project
+file from the template. The test runs both on the same model replies and requires the same model
+calls, the same files and the same record; then it changes the system by editing the file only
+and requires the result to equal the hand-written system after the same change in its code.
+
+The YAML samples (the four
 agent bindings, the parts, the toy project and the prototype's example) were written before the
 template; `tools/check_samples.py` checks them against the invariants, and they have not been
 moved to the template.

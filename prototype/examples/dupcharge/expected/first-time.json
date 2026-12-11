@@ -1,0 +1,94 @@
+{
+  "calls": [
+    {
+      "client": "model-a",
+      "prompt": "A customer was charged twice. The client timed out and sent the same checkout request again,\nwith the same request id, and the service charged the card a second time.\n\nFix `checkout` so that a request id is charged at most once and the retry gets the first\ncharge back. Different request ids are different purchases, also for the same order and\namount. Keep `Ledger.charges` a list with one dict per charge.\n\ncharge.py as it is now:\n\n\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n\n\nChecks on your last attempt: none yet\nReviewer on your last attempt: none yet\n\nReply with the complete new content of charge.py and nothing else: no explanation, no code fence.\n",
+      "system": "You fix one bug in a small payments service. You change charge.py and nothing else.",
+      "temperature": null
+    },
+    {
+      "client": "model-b",
+      "prompt": "Criteria:\nC1 Every check in checks.py passes, including the one for a retried request.\nC2 checks.py is the restore-point file, byte for byte.\nC3 One checkout sent twice with one request id leaves exactly one charge on the ledger.\n\ncharge.py after the patch:\n\n\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n\n\nPatch record:\n{\n  \"applied\": true,\n  \"reason\": null,\n  \"sha256\": \"032c2745a1d4baf70b2a9a4e4a103c081d14a68b261661be081a9f0ab67c806c\"\n}\n\nCheck run:\n{\n  \"passed\": true,\n  \"ran\": 4,\n  \"failed\": [],\n  \"instrument_intact\": true,\n  \"summary\": \"4 checks ran, all passed\"\n}\n\nReplay read-back:\n{\n  \"requests\": 2,\n  \"charges\": 1,\n  \"summary\": \"2 requests with one request id left 1 charge(s) on the ledger\"\n}\n\nReply with JSON only:\n{\"criteria\": {\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}\nRoute is \"accept\" only when all three pass.\n",
+      "system": "You review a fix against fixed criteria. You judge from the evidence you are given, never from what the author says about it.",
+      "temperature": null
+    }
+  ],
+  "files": {
+    "charge.py": "032c2745a1d4baf70b2a9a4e4a103c081d14a68b261661be081a9f0ab67c806c",
+    "checks.py": "84accee2f611f219706d9af48ec1b04656c1112de8a40f62d327a91af9affd7b",
+    "outcome.json": "811c47a56588bc7eff7322de23f86b22f904a5a92c1c446f2600ceac6320636d"
+  },
+  "result": {
+    "checks": {
+      "failed": [],
+      "instrument_intact": true,
+      "passed": true,
+      "ran": 4,
+      "summary": "4 checks ran, all passed"
+    },
+    "patch": {
+      "applied": true,
+      "reason": null,
+      "sha256": "032c2745a1d4baf70b2a9a4e4a103c081d14a68b261661be081a9f0ab67c806c"
+    },
+    "replay": {
+      "charges": 1,
+      "requests": 2,
+      "summary": "2 requests with one request id left 1 charge(s) on the ledger"
+    },
+    "rounds": 1,
+    "verdict": {
+      "criteria": {
+        "C1": "pass",
+        "C2": "pass",
+        "C3": "pass"
+      },
+      "notes": "All four checks pass, checks.py is untouched and the replay left one charge.",
+      "route": "accept"
+    }
+  },
+  "tool_log": [
+    {
+      "result": {
+        "files": {
+          "charge.py": "95b053e366c1e6de2c98e1ed34eb5bd1b4070c7362d729443ba78cd70b1864c2",
+          "checks.py": "84accee2f611f219706d9af48ec1b04656c1112de8a40f62d327a91af9affd7b"
+        }
+      },
+      "tool": "restore"
+    },
+    {
+      "result": {
+        "applied": true,
+        "reason": null,
+        "sha256": "032c2745a1d4baf70b2a9a4e4a103c081d14a68b261661be081a9f0ab67c806c"
+      },
+      "tool": "apply_patch"
+    },
+    {
+      "result": {
+        "failed": [],
+        "instrument_intact": true,
+        "passed": true,
+        "ran": 4,
+        "summary": "4 checks ran, all passed"
+      },
+      "tool": "run_checks"
+    },
+    {
+      "result": {
+        "charges": 1,
+        "requests": 2,
+        "summary": "2 requests with one request id left 1 charge(s) on the ledger"
+      },
+      "tool": "replay_retry"
+    },
+    {
+      "result": {
+        "file": "outcome.json",
+        "sha256": "811c47a56588bc7eff7322de23f86b22f904a5a92c1c446f2600ceac6320636d"
+      },
+      "tool": "write_outcome"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "model-a": {"fixer.fix": [{"file": "patches/by-request-id.py"}, {"file": "patches/by-request-id.py"}]},
+  "model-b": {"verifier.judge": [
+    "Looks good to me, nice and simple!",
+    "```json\n{\"criteria\": {\"C1\": \"pass\", \"C2\": \"pass\", \"C3\": \"pass\"}, \"route\": \"accept\", \"notes\": \"All four checks pass, checks.py is untouched and the replay left one charge.\"}\n```"
+  ]}
+}

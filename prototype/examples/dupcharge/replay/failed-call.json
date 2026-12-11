@@ -1,0 +1,9 @@
+{
+  "model-a": {"fixer.fix": [{"raise": "connection reset by peer"}, {"file": "patches/by-request-id.py"}]},
+  "model-b": {"verifier.judge": [
+    {"criteria": {"C1": "fail", "C2": "pass", "C3": "fail"}, "route": "revise",
+     "notes": "No patch was applied; the service is unchanged."},
+    {"criteria": {"C1": "pass", "C2": "pass", "C3": "pass"}, "route": "accept",
+     "notes": "All four checks pass, checks.py is untouched and the replay left one charge."}
+  ]}
+}

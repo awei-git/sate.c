@@ -15,8 +15,22 @@ Two agent runtimes:
   cli         the agent is a command line. The prompt and the variables fill runtime.argv; the
               run returns the command and starts it only with execute=True.
 
+hurm.runtime.limits.model_calls_per_run, when the file sets it, is a hard cap: the run stops
+before the call that would exceed it.
+
 `data` maps a memory source id to its value. `variables` are the values of one run (as_of, the
 issue a worker is given, ...). Every read and write goes through the agent's memory rights.
+A memory source whose locator is a file with a `ref` is read from that file at every read, so
+an agent sees what a tool wrote a step earlier.
+
+Flow steps:
+  assign_models  give each listed agent a model client by its policy
+  agent_step     run one step of the listed agents
+  tool           call a whitelisted Python tool with `args`; `store` names the run.* source
+                 that keeps what it returned. Argument values: "$var.NAME", "$run.NAME" or
+                 "$run.NAME.key", "$payload", "$as_of", "$known_at"; anything else as written
+  repeat         go back to step args.to while the value at args.while equals args.equals, for
+                 at most lifecycle.revise_max passes; `store` keeps the number of passes
 """
 from __future__ import annotations
 
@@ -175,8 +189,26 @@ def check(doc: dict) -> list:
                 bad.append(f"flow {step['id']}: tool {step['tool']} is not on the whitelist")
             elif "runtime" not in tools[step["tool"]]["callers"]:
                 bad.append(f"flow {step['id']}: the runtime is not a caller of {step['tool']}")
+            elif step["store"] is not None and step["store"] not in tools[step["tool"]]["writes"]:
+                bad.append(f"flow {step['id']}: {step['tool']} does not write {step['store']}")
+        elif step["op"] == "repeat":
+            earlier = [s["id"] for s in doc["flow"][:doc["flow"].index(step)]]
+            if set(step["args"]) != {"to", "while", "equals"}:
+                bad.append(f"flow {step['id']}: repeat takes args to, while and equals")
+            elif step["args"]["to"] not in earlier:
+                bad.append(f"flow {step['id']}: repeat goes back to {step['args']['to']}, which is not an earlier step")
+            limit = doc["lifecycle"]["revise_max"]
+            if not isinstance(limit, int) or limit < 1:
+                bad.append(f"flow {step['id']}: repeat needs lifecycle.revise_max, a whole number of passes")
         else:
             bad.append(f"flow {step['id']}: unknown op {step['op']}")
+        if step["store"] is not None:
+            if step["op"] not in ("tool", "repeat"):
+                bad.append(f"flow {step['id']}: only a tool or a repeat step stores a value")
+            elif not step["store"].startswith("run.") or step["store"] not in sources:
+                bad.append(f"flow {step['id']}: {step['store']} is not a declared run.* memory source")
+    if len({s["id"] for s in doc["flow"]}) != len(doc["flow"]):
+        bad.append("flow step ids are not unique")
     return bad
 
 
@@ -217,6 +249,33 @@ class ReplayClient:
 
     def get_stats(self):
         return {"provider": self.name, "model": self.model, "requests": self.requests, "tokens": 0}
+
+
+def load_replay(path) -> dict:
+    """A replay file: client id -> {'agent.step': reply or list of replies}. A reply written as
+    {"file": "relative/path"} is the text of that file, read from beside the replay file."""
+    path = Path(path)
+
+    def text(reply):
+        if isinstance(reply, dict) and set(reply) == {"file"}:
+            return (path.parent / reply["file"]).read_text()
+        return reply
+
+    return {client: {key: [text(r) for r in v] if isinstance(v, list) else text(v) for key, v in table.items()}
+            for client, table in json.loads(path.read_text()).items()}
+
+
+def live_clients(doc: dict, repo=None) -> dict:
+    """Real model clients, as the file names them: the project's own factory when it has one,
+    otherwise one object per entry of hurm.runtime.clients, built by that entry's entrypoint
+    from the entry itself (model, effort, timeout: whatever the file says)."""
+    runtime = doc["hurm"]["runtime"]
+    if runtime["clients_factory"] is not None:
+        return resolve(runtime["clients_factory"], repo)()
+    missing = [c["id"] for c in runtime["clients"] if c["entrypoint"] is None]
+    if missing or not runtime["clients"]:
+        raise ProjectError(f"no entrypoint for model client(s) {', '.join(missing) or '(none declared)'}")
+    return {c["id"]: resolve(c["entrypoint"], repo)(c) for c in runtime["clients"]}
 
 
 def resolve(ref: str, repo=None):
@@ -269,6 +328,7 @@ class Run:
         self.commands = []                 # every command line built for a cli agent
         self.events = []                   # failures and skipped steps
         self.tool_results = {}
+        self.passes = {}                   # repeat step id -> passes through its loop so far
         self.returncode = None
 
     # memory, behind each agent's rights
@@ -279,8 +339,11 @@ class Run:
             return self.run.get(sid[4:], {})
         if sid in self.data:
             return self.data[sid]
-        if self.sources[sid]["locator"]["kind"] == "constant":
-            return self.sources[sid]["locator"]["default"]
+        locator = self.sources[sid]["locator"]
+        if locator["kind"] == "constant":
+            return locator["default"]
+        if locator["kind"] == "file" and locator["ref"] is not None:
+            return Path(expand_shell(locator["ref"], self.vars)).read_text()
         raise ProjectError(f"no value supplied for memory source {sid}")
 
     def write(self, agent, sid, value, keyed):
@@ -309,7 +372,7 @@ class Run:
             elif spec["select"] == "others":
                 value = {k: v for k, v in value.items() if k != agent["id"]}
             elif spec["select"] is not None:
-                value = value.get(spec["select"], spec["missing"])
+                value = value.get(spec["select"], spec["missing"]) if isinstance(value, dict) else spec["missing"]
         elif kind == "memory":
             value = self.read(agent, sid)
         else:
@@ -361,7 +424,10 @@ class Run:
         prompt = self.prompt(agent, spec)
         system = self.texts[agent["system_prompt"]] if agent["system_prompt"] else None
         value, last = None, None
+        limit = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
         for client in self.chain(agent):
+            if limit is not None and len(self.calls) >= limit:
+                raise ProjectError(f"model call limit reached: {limit} calls in this run")
             if isinstance(client, ReplayClient):
                 client.current = f"{agent['id']}.{step['step']}"
             self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
@@ -424,11 +490,23 @@ class Run:
         tool = self.tools[step["tool"]]
         if tool["entrypoint"]["kind"] != "python":
             raise ProjectError(f"flow {step['id']}: only python tools run inside a flow")
-        names = {"as_of": self.variable("as_of"), "known_at": self.clock().isoformat()}
+        names = {}                         # as_of and known_at, read once for the whole call
+
+        def name(key):
+            if key not in names:
+                names[key] = self.variable("as_of") if key == "as_of" else self.clock().isoformat()
+            return names[key]
+
         args = {}
         for key, ref in step["args"].items():
-            args[key] = (self.payload() if ref == "$payload" else names[ref[1:]] if ref in ("$as_of", "$known_at")
-                         else ref.format(**names))
+            if not isinstance(ref, str):
+                args[key] = ref
+            elif ref in ("$as_of", "$known_at"):
+                args[key] = name(ref[1:])
+            elif ref.startswith("$"):
+                args[key] = self.value(ref)
+            else:
+                args[key] = ref.format(**{n: name(n) for n in placeholders(ref, "python-format")})
         args.update(extra or {})
         unknown = set(args) - {p["name"] for p in tool["parameters"]}
         if unknown:
@@ -443,9 +521,40 @@ class Run:
                 raise
             self.events.append({"step": step["id"], "tool": step["tool"],
                                 "error": type(exc).__name__, "message": str(exc)[:300]})
+            return
+        if step["store"] is not None:
+            self.run[step["store"][4:]] = self.tool_results[step["id"]]
+
+    def value(self, ref):
+        """What a reference in a flow step stands for: $payload, $var.NAME, $run.NAME[.key]."""
+        if ref == "$payload":
+            return self.payload()
+        if ref.startswith("$var."):
+            return self.variable(ref[5:])
+        if ref.startswith("$run."):
+            source, _, key = ref[5:].partition(".")
+            value = self.run.get(source, {})
+            if not key:
+                return value
+            return value.get(key) if isinstance(value, dict) else None
+        raise ProjectError(f"unknown reference {ref}")
+
+    def repeat(self, step):
+        """True when the flow goes back: the condition holds and a pass is left."""
+        done = self.passes.get(step["id"], 1)
+        if step["store"] is not None:
+            self.run[step["store"][4:]] = done
+        again = (self.value(step["args"]["while"]) == step["args"]["equals"]
+                 and done < self.doc["lifecycle"]["revise_max"])
+        if again:
+            self.passes[step["id"]] = done + 1
+        return again
 
     async def go(self, enable=(), tool_args=None):
-        for step in self.doc["flow"]:
+        flow, i = self.doc["flow"], 0
+        while i < len(flow):
+            step = flow[i]
+            i += 1
             if step["optional"] and step["id"] not in enable:
                 self.events.append({"step": step["id"], "skipped": "optional step not enabled"})
             elif step["op"] == "assign_models":
@@ -454,6 +563,8 @@ class Run:
                 await self.agent_step(step)
             elif step["op"] == "tool":
                 self.tool(step, (tool_args or {}).get(step["id"]))
+            elif step["op"] == "repeat" and self.repeat(step):
+                i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
         return {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
                 "calls": self.calls, "commands": self.commands, "events": self.events,
                 "tool_results": self.tool_results}
@@ -506,6 +617,9 @@ def main(argv=None):
                   f"{len(doc['hurm']['memory']['sources'])} memory sources")
             for step in doc["flow"]:
                 what = step["tool"] or f"{step['step'] or 'models'} <- {', '.join(step['agents'])}"
+                if step["op"] == "repeat":
+                    what = (f"back to {step['args']['to']} while {step['args']['while']} == "
+                            f"{step['args']['equals']!r}, at most {doc['lifecycle']['revise_max']} passes")
                 print(f"  flow    {step['id']:<10} {step['op']:<14} {what}")
             for agent in doc["agents"]:
                 print(f"  agent   {agent['id']:<16} {agent['runtime']['kind']:<11} tools: "
@@ -518,9 +632,9 @@ def main(argv=None):
             variables["as_of"] = a.as_of
         clients = None
         if a.live:
-            clients = resolve(doc["hurm"]["runtime"]["clients_factory"], a.repo)()
+            clients = live_clients(doc, a.repo)
         elif a.replay:
-            clients = {n: ReplayClient(n, r) for n, r in json.loads(a.replay.read_text()).items()}
+            clients = {n: ReplayClient(n, r) for n, r in load_replay(a.replay).items()}
         tool_args = {}
         for key, value in _pairs(a.tool_arg).items():
             step, name = key.split(".", 1)

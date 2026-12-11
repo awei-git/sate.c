@@ -26,7 +26,7 @@ jobs:
       - name: architecture citations exist at the pinned commits
         run: python tools/check_arch_refs.py --ma .arch/mira --ta .arch/tetra
       - name: project files have the template's structure
-        run: python tools/project_file.py check samples/projects/tetra/project.json samples/projects/mira/project.json
+        run: python tools/project_file.py check samples/projects/tetra/project.json samples/projects/mira/project.json prototype/examples/dupcharge/project.json
       - name: project files say what the code says at the pinned commits
         run: python tools/gen_project_json.py all --tetra .arch/tetra --mira .arch/mira --check
       - name: prototype tests

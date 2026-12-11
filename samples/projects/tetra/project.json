@@ -2396,6 +2396,7 @@
       "step": null,
       "tool": null,
       "args": {},
+      "store": null,
       "mode": null,
       "optional": false,
       "on_error": "raise"
@@ -2411,6 +2412,7 @@
       "step": "round1",
       "tool": null,
       "args": {},
+      "store": null,
       "mode": "sequential",
       "optional": false,
       "on_error": "raise"
@@ -2426,6 +2428,7 @@
       "step": "round2",
       "tool": null,
       "args": {},
+      "store": null,
       "mode": "sequential",
       "optional": false,
       "on_error": "raise"
@@ -2439,6 +2442,7 @@
       "step": "synthesis",
       "tool": null,
       "args": {},
+      "store": null,
       "mode": "sequential",
       "optional": false,
       "on_error": "raise"
@@ -2456,6 +2460,7 @@
         "known_at": "$known_at",
         "source_ref": "llm.debate"
       },
+      "store": null,
       "mode": null,
       "optional": true,
       "on_error": "log_and_continue"

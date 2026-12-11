@@ -1,0 +1,12 @@
+{
+  "model-a": {"fixer.fix": [{"file": "patches/remembers-but-charges.py"}, {"file": "patches/does-not-compile.py"},
+                            {"file": "patches/by-order-and-amount.py"}]},
+  "model-b": {"verifier.judge": [
+    {"criteria": {"C1": "fail", "C2": "pass", "C3": "fail"}, "route": "revise",
+     "notes": "The request id is stored but never looked up, so the retry is still charged."},
+    {"criteria": {"C1": "fail", "C2": "pass", "C3": "fail"}, "route": "revise",
+     "notes": "The patch did not compile and was not applied; the file is unchanged from the last attempt."},
+    {"criteria": {"C1": "fail", "C2": "pass", "C3": "pass"}, "route": "revise",
+     "notes": "A second purchase on one order is dropped: key the charge on the request id."}
+  ]}
+}

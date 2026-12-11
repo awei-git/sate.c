@@ -235,11 +235,12 @@
   "flow": [
     {
       "id": "<string>",
-      "op": "<enum:assign_models|agent_step|tool>",
+      "op": "<enum:assign_models|agent_step|tool|repeat>",
       "agents": ["<string>"],
       "step": "<string|null>",
       "tool": "<string|null>",
       "args": {"*": "<any>"},
+      "store": "<string|null>",
       "mode": "<enum?:sequential|parallel>",
       "optional": "<bool>",
       "on_error": "<enum:raise|log_and_continue>"

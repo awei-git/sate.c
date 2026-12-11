@@ -1,0 +1,9 @@
+{
+  "model-a": {"fixer.fix": [{"file": "patches/by-order-and-amount.py"}, {"file": "patches/by-request-id.py"}]},
+  "model-b": {"verifier.judge": [
+    {"criteria": {"C1": "fail", "C2": "pass", "C3": "pass"}, "route": "revise",
+     "notes": "The replay is fine but a second purchase on one order is dropped: key the charge on the request id, not on order and amount."},
+    {"criteria": {"C1": "pass", "C2": "pass", "C3": "pass"}, "route": "accept",
+     "notes": "All four checks pass, checks.py is untouched and the replay left one charge."}
+  ]}
+}

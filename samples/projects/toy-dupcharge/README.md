@@ -4,6 +4,10 @@ A ten-minute read. One project file ([`project.yaml`](project.yaml)) turns the S
 two-agent system that fixes one bug. It uses the same bug as Part 2, so you can read it next to
 Part 2's Figure 1.
 
+This sample is for reading. A version of the same system that runs, as a JSON project file with
+a hand-written twin and a regression test between them, is in
+[`prototype/examples/dupcharge/`](../../../prototype/examples/dupcharge/).
+
 ## The system in one picture
 
 ```text
