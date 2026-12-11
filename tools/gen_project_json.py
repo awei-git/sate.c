@@ -122,6 +122,24 @@ def src(node) -> str:
     return ast.unparse(node)
 
 
+def tree(code) -> str:
+    """Source text or a node, as a syntax tree: two spellings of one expression compare equal."""
+    return ast.dump(ast.parse(code, mode="eval").body if isinstance(code, str) else code)
+
+
+def assigned(py, fn, name):
+    """The values assigned to `name` inside function `fn`, in order."""
+    return [n.value for n in ast.walk(py.node(fn)) if isinstance(n, ast.Assign) and src(n.targets[0]) == name]
+
+
+def returned(py, fn):
+    """The one value function `fn` returns."""
+    found = [n.value for n in ast.walk(py.node(fn)) if isinstance(n, ast.Return)]
+    if len(found) != 1:
+        raise Stop(f"{py.rel}: {fn} has {len(found)} return statements, expected one")
+    return found[0]
+
+
 def calls(node, attr=None, name=None):
     for n in ast.walk(node):
         if isinstance(n, ast.Call):
@@ -347,7 +365,7 @@ TETRA_INPUTS = {
     "as_of.isoformat()": ("date", {"from": "var:as_of", "render": "isoformat"}),
     "role_data[role]": ("data", {"from": "memory:slice.{self}", "render": "json", "indent": 2, "default": "str"}),
     "json.dumps(book, indent=2, default=str)": ("book", {"from": "memory:book", "render": "json", "indent": 2, "default": "str"}),
-    "'\\n' + track_record_ctx if track_record_ctx else ''": ("track_record", {"from": "memory:track-record", "render": "newline_prefixed_or_empty"}),
+    "'\\n' + role_track_record if role_track_record else ''": ("track_record", {"from": "memory:track-record", "select": "own_entry", "missing": "", "render": "newline_prefixed_or_empty"}),
     "json.dumps(r1_results[role], indent=2)": ("own_round1", {"from": "run:round1", "select": "self", "render": "json", "indent": 2}),
     "json.dumps(others_summary, indent=2)": ("others_round1", {"from": "run:round1", "select": "others", "render": "json", "indent": 2}),
     "_quant_block(quant_signals)": ("quant", {"from": "memory:quant-signals", "render": "call", "call": "llm.debate:_quant_block"}),
@@ -365,9 +383,64 @@ TETRA_SHAPES = {
                   "'crowd': json.dumps(crowd_data, indent=2, default=str)}"),
     "others_summary": ("_round2_challenge", "{r: r1_results[r] for r in other_roles}"),
     "other_roles": ("_round2_challenge", "[r for r in r1_results if r != role]"),
+    # one text for every analyst or a {role: text} mapping, empty when the caller gave none
+    "role_track_record": ("_round1_initial_views",
+                          "track_record_ctx.get(role, '') if isinstance(track_record_ctx, dict) else track_record_ctx"),
+    "track_record_ctx": ("run_debate", "track_record or ''"),
+    # the run's time limit, and the deadline every model call is held to
+    "limit": ("run_debate", "_resolve_deadline_seconds(deadline_seconds)"),
+    "deadline": ("run_debate", "time.monotonic() + limit if limit is not None else None"),
+    # what the run says about itself
+    "attribution": ("run_debate", "_attribution(assigned, synthesis_chain, trace)"),
+    # the second assignment is the returned record's status after a failed ledger write; the payload
+    # is built before it and keeps the first
+    "status": ("run_debate", ["_debate_status(failures, list(assigned), trace.get('synthesized_by') is not None)",
+                              "'degraded'"]),
 }
-TETRA_PAYLOAD = {"r1": "$run.round1", "r2": "$run.round2", "synthesis": "$run.synthesis",
-                 "all_stats": "$clients.stats"}
+# What each function behind the run's account returns; checked against the source.
+TETRA_RETURNS = {
+    "_client_name": "getattr(client, 'name', None) or type(client).__name__",
+    "_identity": "{'client': name, 'provider': CLIENT_VENDOR.get(name, name), 'model': getattr(client, 'model', None)}",
+    "_failure": "{'round': round_name, 'role': role, 'client': _client_name(client) if client is not None else None, "
+                "'error_class': type(exc).__name__, 'message': str(exc)[:_MESSAGE_LIMIT]}",
+    "_attribution": "{'roles': {role: _identity(client) for role, client in assigned.items()}, "
+                    "'synthesis': {'synthesized_by': trace.get('synthesized_by'), "
+                    "'chain': [_client_name(c) for c in synthesis_chain], 'attempts': trace.get('attempts', [])}}",
+}
+# What the synthesis round notes for each provider it tries; checked against the source.
+TETRA_ATTEMPTS = [
+    "{**_identity(client), 'outcome': 'ok', 'error_class': None}",
+    "{**_identity(client), 'outcome': 'skipped' if isinstance(e, DebateDeadlineExceeded) and (not e.started) "
+    "else 'failed', 'error_class': type(e).__name__}",
+]
+TETRA_CALL_PARAMS = [("client", False), ("prompt", False), ("system", True), ("temperature", True),
+                     ("deadline", True)]
+# What each value in the payload stands for. Key: the expression as run_debate spells it.
+TETRA_PAYLOAD = {
+    "r1": "$run.round1", "r2": "$run.round2", "synthesis": "$run.synthesis", "all_stats": "$clients.stats",
+    "status": "$run.status", "failures": "$failures",
+    "attribution": {"roles": "$assigned",
+                    "synthesis": {"synthesized_by": "$answered.synthesizer", "chain": "$chain.synthesizer",
+                                  "attempts": "$attempts.synthesizer"}},
+    "_independence(attribution)": "$run.independence",
+    "_conflict_rulings(synthesis)": "$run.conflict_rulings",
+    "bool(track_record)": {"bool": "$memory.track-record"},
+    "hashlib.sha256(json.dumps(track_record, sort_keys=True, ensure_ascii=False).encode('utf-8')).hexdigest() "
+    "if track_record else None": {"sha256_json": "$memory.track-record"},
+    "limit": "$deadline.seconds",
+    "any(f['error_class'] == DebateDeadlineExceeded.__name__ for f in failures)":
+        {"any": "$failures", "where": {"error_class": "DebateDeadlineExceeded"}},
+}
+# The functions that work out the run's account, called after the synthesis, in this order:
+# (flow step, tool id, definition, arguments, run.* source that keeps the result)
+TETRA_ACCOUNT = [
+    ("conflict_rulings", "account.conflict_rulings", "_conflict_rulings",
+     {"synthesis": "$run.synthesis"}, "run.conflict_rulings"),
+    ("independence", "account.independence", "_independence",
+     {"attribution": "$payload.attribution"}, "run.independence"),
+    ("status", "account.status", "_debate_status",
+     {"failures": "$failures", "roles": None, "synthesized": {"bool": "$answered.synthesizer"}}, "run.status"),
+]
 
 # (id, mode, file, definition, callers, memory written, read-back)
 TETRA_PY_TOOLS = [
@@ -378,8 +451,9 @@ TETRA_PY_TOOLS = [
     ("data.quant_signals", "observe", "llm/debate.py", "DataSlices.quant_signals", ["runtime"], [], None),
     ("model.generate", "delegate", "llm/clients.py", "BaseLLMClient.generate", ["runtime"], [], None),
     ("pit.as_of", "observe", "pit/pit_store.py", "PitStore.as_of", ["runtime"], [], None),
+    ("model.call", "delegate", "llm/debate.py", "_call", ["runtime"], [], None),
     ("signal-ledger.record_debate", "act", "signal_eval/record.py", "record_debate", ["runtime"],
-     ["signal-ledger", "attempt-log"], {"when": "before_write", "ref": "signal_eval.ledger:verify"}),
+     ["signal-ledger", "attempt-log"], {"when": "after_write", "ref": "signal_eval.record:_read_back"}),
     ("signal-ledger.append", "act", "signal_eval/ledger.py", "append", ["runtime"],
      ["signal-ledger"], {"when": "before_write", "ref": "signal_eval.ledger:verify"}),
     ("prereg.require_frozen", "observe", "prereg/prereg.py", "require_frozen", ["runtime"], [], None),
@@ -388,6 +462,9 @@ TETRA_PY_TOOLS = [
     ("paper.run_book", "act", "strategy_lab/paper_daily.py", "run_book", ["scheduler", "operator"],
      ["paper-ledgers"], {"when": "after_write", "ref": "strategy_lab.paper_daily:check_nav"}),
     ("paper.post_alerts", "act", "strategy_lab/paper_daily.py", "post_alerts", ["runtime"], [], None),
+    ("paper.observation_period", "observe", "strategy_lab/paper_daily.py", "observation_period",
+     ["runtime", "operator"], [], None),
+    ("score.track_record_blocks", "observe", "signal_eval/score.py", "track_record_blocks", ["operator"], [], None),
 ]
 # (id, mode, file, callers, memory written): shell scripts
 TETRA_SH_TOOLS = [
@@ -412,8 +489,25 @@ TETRA_CRITERIA = [
      "pit/tests/test_replay.py::test_one_minute_before_release_has_no_actual", True),
     ("calls-recorded", "real_effects",
      "Every directional call of a debate is appended to the signal ledger with the time it was known. "
-     "The sink is optional and a sink failure is logged, not raised.",
+     "The sink is optional; a debate that is given none records nothing.",
      "llm/tests/test_analysis_debate.py::test_signal_ledger_sink_records_every_directional_call", False),
+    ("write-read-back", "real_effects",
+     "After each append the recorder reads the ledger again; a write that did not land raises, and the "
+     "debate reports it as not recorded.",
+     "llm/tests/test_debate_accountability.py::test_read_back_catches_a_write_that_did_not_land", True),
+    ("status-says-what-happened", "process",
+     "A run with no synthesis, or with no round-1 view at all, has status failed; a run in which a call or "
+     "the ledger write failed has status degraded.",
+     "llm/tests/test_debate_accountability.py::test_no_synthesis_is_failed", True),
+    ("roles-attributed", "process",
+     "The payload names the client, vendor and model behind each analyst role and the provider whose "
+     "synthesis was accepted.",
+     "llm/tests/test_debate_accountability.py::test_fallback_synthesis_is_attributed_to_the_provider_that_wrote_it",
+     True),
+    ("run-bounded", "process",
+     "A debate run has one deadline: a call in flight when it passes is abandoned, later calls are skipped, "
+     "and each is listed as a failure.",
+     "llm/tests/test_debate_accountability.py::test_deadline_abandons_the_call_in_flight_and_skips_the_rest", True),
     ("ledger-tamper-evident", "process", "An edited ledger row breaks the hash chain and is detected.",
      "signal_eval/tests/test_signal_eval.py::test_ledger_chain_detects_edits", True),
     ("frozen-protocol-before-scoring", "process",
@@ -423,13 +517,24 @@ TETRA_CRITERIA = [
      "pipeline/tests/test_run_platform_day.py::test_timeout_is_failed", True),
     ("paper-book-code-drift", "process", "A paper book whose strategy code changed refuses to write.",
      "strategy_lab/tests/test_paper_daily.py::test_code_drift_refuses_to_write", True),
+    ("observation-period-counted", "outcome",
+     "A paper book's observation period is counted from its verified ledger and is complete at 20 sessions. "
+     "The check is a command; nothing in the repository runs it before a result is reported.",
+     "strategy_lab/tests/test_paper_daily.py::test_check_observation_exits_non_zero_until_the_period_is_complete",
+     False),
+    ("scheduled-stage-bounded", "process",
+     "A stage of the scheduled chain that passes its time limit is ended, marked timeout in the receipt, and "
+     "the stages after it still run.",
+     "deploy/tests/test_workbench_deploy.py::test_pipeline_stage_timeout_is_recorded_and_later_stages_still_run",
+     True),
 ]
 
 
 def _tetra_placeholder(expr):
-    if expr not in TETRA_INPUTS:
+    rules = {tree(k): v for k, v in TETRA_INPUTS.items()}
+    if tree(expr) not in rules:
         raise Stop(f"llm/debate.py: a prompt reads an expression this generator has no rule for: {expr}")
-    return TETRA_INPUTS[expr][0]
+    return rules[tree(expr)][0]
 
 
 def _inputs_for(used, self_id):
@@ -443,20 +548,40 @@ def _inputs_for(used, self_id):
 
 
 def _generate_call(fn, rel):
-    found = list(calls(fn, attr="generate"))
-    if len(found) != 1:
-        raise Stop(f"{rel}: expected one generate() call in {fn.name}, found {len(found)}")
+    found = list(calls(fn, name="_call"))
+    if len(found) != 1 or list(calls(fn, attr="generate")):
+        raise Stop(f"{rel}: expected {fn.name} to make its one model call through _call")
+    if [src(a) for a in found[0].args] != ["client", "prompt"] or src(kw(found[0], "deadline")) != "deadline":
+        raise Stop(f"{rel}: {fn.name} no longer calls _call(client, prompt, ..., deadline=deadline)")
     if not list(calls(fn, name="_parse_json")):
         raise Stop(f"{rel}: {fn.name} no longer parses the reply with _parse_json")
     return src(kw(found[0], "system")), ast.literal_eval(kw(found[0], "temperature"))
 
 
-def _error_value(fn, rel, expr_names):
+def _failure_record(fn, rel, step, role, limit):
+    """What a failed call of this round adds to the run's failure list: the dict _failure
+    returns (TETRA_RETURNS), with the round and the role this call site passes."""
+    found = [c.args[0] for c in calls(fn, attr="append")
+             if src(c.func) == "failures.append" and len(c.args) == 1 and isinstance(c.args[0], ast.Call)
+             and src(c.args[0].func) == "_failure"]
+    if len(found) != 1:
+        raise Stop(f"{rel}: {fn.name} no longer appends one _failure(...) to failures")
+    args = [src(a) for a in found[0].args]
+    want = [repr(step), "role" if role is None else repr(role), "client", "e"]
+    if args != want:
+        raise Stop(f"{rel}: {fn.name} records _failure({', '.join(args)}), expected {', '.join(want)}")
+    return {"round": step, "role": role, "client": "{client}", "error_class": "{error_class}",
+            "message": "{error:.%d}" % limit}
+
+
+def _error_value(fn, rel, expr_names, limit):
     """What a round stores when a call fails: the dict assigned or returned on the error path."""
     def name_of(expr):
-        if expr not in expr_names:
-            raise Stop(f"{rel}: unexpected expression in {fn.name}'s failure value: {expr}")
-        return "error"
+        if expr in expr_names:
+            return "error"
+        if expr in {f"str({n})[:_MESSAGE_LIMIT]" for n in expr_names}:
+            return "error:.%d" % limit                 # the message, cut at the limit
+        raise Stop(f"{rel}: unexpected expression in {fn.name}'s failure value: {expr}")
     for handler in [n for n in ast.walk(fn) if isinstance(n, ast.ExceptHandler)]:
         for stmt in ast.walk(handler):
             if isinstance(stmt, ast.Assign) and isinstance(stmt.value, ast.Dict):
@@ -467,7 +592,8 @@ def _error_value(fn, rel, expr_names):
     raise Stop(f"{rel}: no failure value found in {fn.name}")
 
 
-def _tetra_clients(py: Py) -> list:
+def _tetra_clients(py: Py, vendors: dict) -> list:
+    default_timeout = py.const("DEFAULT_TIMEOUT_SECONDS")
     factory = py.node("create_clients")
     made = {}
     for node in ast.walk(factory):
@@ -501,27 +627,34 @@ def _tetra_clients(py: Py) -> list:
         init = py.node(f"{cls_name}.__init__")
         defaults = {p["name"]: p["default"] for p in py.signature(f"{cls_name}.__init__")}
         sup = next(iter(calls(init, attr="__init__")), None)
-        provider = ast.literal_eval(sup.args[0]) if sup and sup.args else entry["id"]
+        if not (sup and sup.args and ast.literal_eval(sup.args[0]) == entry["id"]):
+            raise Stop(f"{py.rel}: {cls_name} no longer registers under the name {entry['id']}")
+        if entry["id"] not in vendors:
+            raise Stop(f"llm/debate.py: CLIENT_VENDOR names no vendor for client {entry['id']}")
         gen = next(n for n in cls.body if isinstance(n, ast.AsyncFunctionDef) and n.name == "generate")
         retry = {"attempts": 1, "on": [], "wait": None}
         for dec in gen.decorator_list:
             if isinstance(dec, ast.Call) and src(dec.func) == "retry":
                 on = kw(dec, "retry")
+                kinds = [] if on is None else on.args[0].elts if isinstance(on.args[0], ast.Tuple) else [on.args[0]]
                 retry = {"attempts": ast.literal_eval(kw(dec, "stop").args[0]),
-                         "on": [src(e) for e in on.args[0].elts] if on is not None else ["any_exception"],
+                         "on": [src(e) for e in kinds] if on is not None else ["any_exception"],
                          "wait": src(kw(dec, "wait"))}
-        timeouts = sorted({k.value.value for c in ast.walk(gen) if isinstance(c, ast.Call)
-                           for k in c.keywords if k.arg == "timeout" and isinstance(k.value, ast.Constant)}
-                          | {v.value for d in ast.walk(gen) if isinstance(d, ast.Dict)
-                             for k_, v in zip(d.keys, d.values)
-                             if isinstance(k_, ast.Constant) and k_.value == "timeout" and isinstance(v, ast.Constant)})
-        if len(timeouts) > 1:
-            raise Stop(f"{py.rel}: {cls_name}.generate sets more than one timeout: {timeouts}")
-        out.append(I("hurm.runtime.clients", id=entry["id"], provider=provider, entrypoint=py.entry(cls_name),
+        # the request timeout: the class's own default, else the module's; every request passes it
+        passed = [src(k.value) for c in ast.walk(gen) if isinstance(c, ast.Call)
+                  for k in c.keywords if k.arg == "timeout"]
+        passed += [src(v) for d in ast.walk(gen) if isinstance(d, ast.Dict) for k_, v in zip(d.keys, d.values)
+                   if isinstance(k_, ast.Constant) and k_.value == "timeout"]
+        if len(passed) != 1 or passed[0] not in ("self._request_timeout()", "self.timeout_seconds"):
+            raise Stop(f"{py.rel}: {cls_name}.generate no longer passes the client's timeout on its request: {passed}")
+        own = [n.value for n in cls.body if isinstance(n, ast.Assign)
+               and src(n.targets[0]) == "DEFAULT_TIMEOUT_SECONDS"]
+        out.append(I("hurm.runtime.clients", id=entry["id"], provider=vendors[entry["id"]],
+                     entrypoint=py.entry(cls_name),
                      requires=entry["requires"], model=entry["model_arg"] or defaults.get("model"),
                      model_env=entry["model_env"], aliases={}, effort=None,
                      max_tokens=defaults.get("max_tokens"), temperature_default=defaults.get("temperature"),
-                     timeout_s=timeouts[0] if timeouts else None, retry=retry))
+                     timeout_s=ast.literal_eval(own[0]) if own else default_timeout, retry=retry))
     return sorted(out, key=lambda c: c["id"])
 
 
@@ -548,10 +681,17 @@ def _sink_name(expr):
 def gen_tetra(repo: Path) -> dict:
     debate, clients = Py(repo, "llm/debate.py"), Py(repo, "llm/clients.py")
     for name, (fn, expected) in TETRA_SHAPES.items():
-        got = [src(n.value) for n in ast.walk(debate.node(fn)) if isinstance(n, ast.Assign)
-               and src(n.targets[0]) == name]
-        if got != [expected]:
-            raise Stop(f"llm/debate.py: {name} in {fn} is no longer {expected!r}: {got}")
+        got = assigned(debate, fn, name)
+        if [tree(g) for g in got] != [tree(e) for e in (expected if isinstance(expected, list) else [expected])]:
+            raise Stop(f"llm/debate.py: {name} in {fn} is no longer {expected!r}: {[src(g) for g in got]}")
+    for fn, expected in TETRA_RETURNS.items():
+        if tree(returned(debate, fn)) != tree(expected):
+            raise Stop(f"llm/debate.py: {fn} no longer returns {expected!r}: {src(returned(debate, fn))}")
+    if [(p["name"], p["keyword_only"]) for p in debate.signature("_call")] != TETRA_CALL_PARAMS:
+        raise Stop("llm/debate.py: _call no longer takes (client, prompt, *, system, temperature, deadline)")
+    limit = debate.const("_MESSAGE_LIMIT")
+    vendors = debate.const("CLIENT_VENDOR")
+    run_s = debate.const("DEFAULT_DEBATE_DEADLINE_SECONDS")
 
     systems = debate.const("ANALYST_SYSTEM")
     prefer = debate.const("DEBATE_ROLE_PREFERENCE")
@@ -561,7 +701,9 @@ def gen_tetra(repo: Path) -> dict:
         raise Stop("llm/debate.py: ANALYST_SYSTEM and DEBATE_ROLE_PREFERENCE name different roles")
     need(repo, "llm/debate.py", 'if raw.startswith("```")',
          "chain or [llm_clients[next(iter(llm_clients))]]", "if sink is not None:",
-         "all_stats = {name: client.get_stats() for name, client in llm_clients.items()}")
+         "all_stats = {name: client.get_stats() for name, client in llm_clients.items()}",
+         "started=False", "started=True", "if value > 0 else None",
+         "failures: List[Dict[str, Any]] = []", "trace: Dict[str, Any] = {}")
 
     texts = {}
     # round 1: a format template and the keyword arguments it is filled with
@@ -590,8 +732,20 @@ def gen_tetra(repo: Path) -> dict:
     for role in roles:
         texts[f"system.{role}"] = systems[role]
     texts["system.synthesizer"] = debate.const("SYNTHESIS_SYSTEM")
-    errors = {"round1": _error_value(r1, debate.rel, {"e"}), "round2": _error_value(r2, debate.rel, {"e"}),
-              "synthesis": _error_value(r3, debate.rel, {"last_err"})}
+    errors = {"round1": _error_value(r1, debate.rel, {"e"}, limit),
+              "round2": _error_value(r2, debate.rel, {"e"}, limit),
+              "synthesis": _error_value(r3, debate.rel, {"last_err"}, limit)}
+    records = {("round1", None): _failure_record(r1, debate.rel, "round1", None, limit),
+               ("round2", None): _failure_record(r2, debate.rel, "round2", None, limit),
+               ("synthesis", "synthesizer"): _failure_record(r3, debate.rel, "synthesis", "synthesizer", limit)}
+    # what the synthesis round notes for each provider it tries, and whose reply it kept
+    noted = [c.args[0] for c in calls(r3, attr="append") if src(c.func) == "attempts.append"]
+    if [tree(n) for n in noted] != [tree(x) for x in TETRA_ATTEMPTS]:
+        raise Stop(f"llm/debate.py: _round3_synthesis notes its attempts differently: {[src(n) for n in noted]}")
+    kept = [n.value for n in ast.walk(r3) if isinstance(n, ast.Assign) and src(n.targets[0]) == "trace['synthesized_by']"]
+    if [tree(k) for k in kept] != [tree("None"), tree("_identity(client)")]:
+        raise Stop("llm/debate.py: _round3_synthesis no longer sets trace['synthesized_by'] to None, then to the "
+                   "identity of the client whose reply it kept")
 
     # the order of the rounds, as run_debate calls them
     run = debate.node("run_debate")
@@ -605,13 +759,38 @@ def gen_tetra(repo: Path) -> dict:
         raise Stop(f"llm/debate.py: run_debate no longer runs the rounds in the known order: {first}")
     payload = next((n.value for n in ast.walk(run) if isinstance(n, ast.Assign)
                     and src(n.targets[0]) == "payload" and isinstance(n.value, ast.Dict)), None)
-    if payload is None:
-        raise Stop("llm/debate.py: run_debate builds no payload dict")
+    account = next((n.value for n in ast.walk(run) if isinstance(n, ast.Assign)
+                    and src(n.targets[0]) == "account" and isinstance(n.value, ast.Dict)), None)
+    if payload is None or account is None:
+        raise Stop("llm/debate.py: run_debate builds no payload dict, or no account dict")
+    if not account.lineno < payload.lineno < assigned(debate, "run_debate", "status")[1].lineno:
+        raise Stop("llm/debate.py: the payload is no longer built from the account before the sink is called")
+    rules = {tree(k): v for k, v in TETRA_PAYLOAD.items()}
+
+    def stands_for(node):
+        if tree(node) in rules:
+            return rules[tree(node)]
+        if isinstance(node, ast.Dict) and None not in node.keys:
+            return {ast.literal_eval(k): stands_for(v) for k, v in zip(node.keys, node.values)}
+        raise Stop(f"llm/debate.py: payload holds {src(node)}, which this generator has no rule for")
+
     out_payload = {}
     for k, v in zip(payload.keys, payload.values):
-        if src(v) not in TETRA_PAYLOAD:
-            raise Stop(f"llm/debate.py: payload holds {src(v)}, which this generator has no rule for")
-        out_payload[ast.literal_eval(k)] = TETRA_PAYLOAD[src(v)]
+        if k is None:                                  # **account
+            if src(v) != "account":
+                raise Stop(f"llm/debate.py: payload spreads {src(v)}, which this generator has no rule for")
+            out_payload.update(stands_for(account))
+        else:
+            out_payload[ast.literal_eval(k)] = stands_for(v)
+    # the account's functions: every one is called in run_debate and takes the arguments named here
+    account_steps = []
+    for sid, tid, fn, args, store in TETRA_ACCOUNT:
+        if not list(calls(run, name=fn)):
+            raise Stop(f"llm/debate.py: run_debate no longer calls {fn}")
+        args = {k: (roles if v is None else v) for k, v in args.items()}
+        if [p["name"] for p in debate.signature(fn)] != list(args):
+            raise Stop(f"llm/debate.py: {fn} no longer takes ({', '.join(args)})")
+        account_steps.append((sid, tid, fn, args, store))
     # how the sink calls the ledger
     rec = next(calls(debate.node("signal_ledger_sink"), name="record_debate"))
     sink_params = {p["name"] for p in debate.signature("signal_ledger_sink")}
@@ -632,8 +811,10 @@ def gen_tetra(repo: Path) -> dict:
     response = {"format": "json", "strip_code_fence": True}
 
     def step(name, used, temperature, self_id, writes):
+        record = records[(name, None)] if (name, None) in records else records[(name, self_id)]
         return I("agents.steps", prompt=name, inputs=_inputs_for(used, self_id), temperature=temperature,
-                 response=response, writes=writes, on_error={"store": errors[name]})
+                 response=response, writes=writes,
+                 on_error={"store": errors[name], "record": {**record, "role": self_id}})
 
     agents = []
     for role in roles:
@@ -662,6 +843,8 @@ def gen_tetra(repo: Path) -> dict:
             mod, _, attr = readback["ref"].partition(":")
             Py(repo, mod.replace(".", "/") + ".py").node(attr)
         tools.append(py_tool(pys[rel], tid, mode, name, callers, writes, readback))
+    for sid, tid, fn, args, store in account_steps:
+        tools.append(py_tool(debate, tid, "observe", fn, ["runtime"], [store]))
     for tid, mode, rel, callers, writes in TETRA_SH_TOOLS:
         options = sorted(set(re.findall(r"^\s*(--[a-z-]+)\)", need(repo, rel), re.M)))
         tools.append(cmd_tool(repo, tid, mode, rel, [rel], options, callers, writes))
@@ -683,12 +866,20 @@ def gen_tetra(repo: Path) -> dict:
     need(repo, "strategy_lab/paper_daily.py", "TETRA_STATE_DIR")
     need(repo, "pipeline/schema/ops_pipeline_run_v1.sql", "ops.pipeline_run")
     need(repo, "pit/schema/pit_v1.sql", "pit.forward_fetch_run")
-    client_list = _tetra_clients(clients)
+    client_list = _tetra_clients(clients, vendors)
     attempts = max(c["retry"]["attempts"] for c in client_list)
-    base = {p["name"]: p["default"] for p in clients.signature("BaseLLMClient.__init__")}
-    track = [n.value for n in ast.walk(run) if isinstance(n, ast.Assign) and src(n.targets[0]) == "track_record_ctx"]
-    if not (len(track) == 1 and isinstance(track[0], ast.Constant)):
-        raise Stop("llm/debate.py: track_record_ctx is no longer one constant; give the track record a memory source")
+    base = {p["name"]: p.get("default") for p in clients.signature("BaseLLMClient.__init__")}
+    request_s = clients.const("DEFAULT_TIMEOUT_SECONDS")
+    track = next((p for p in debate.signature("run_debate") if p["name"] == "track_record"), None)
+    if track is None or track["required"] or track["default"] is not None:
+        raise Stop("llm/debate.py: run_debate no longer takes track_record with the default None")
+    chain = need(repo, "deploy/pipeline.sh", "timeout --kill-after=$KILL_AFTER \"$STAGE_TIMEOUT\"",
+                 "STAGE_TIMEOUT=${TETRA_WB_STAGE_TIMEOUT:-$(( RUN_BUDGET / ${#STAGES[@]} ))}")
+    m = re.search(r"^UNIT_LIMIT=(\d+) RUN_BUDGET=(\d+) KILL_AFTER=(\d+)$", chain, re.M)
+    if not m:
+        raise Stop("deploy/pipeline.sh: UNIT_LIMIT, RUN_BUDGET and KILL_AFTER are no longer set on one line")
+    unit_limit, run_budget, kill_after = (int(x) for x in m.groups())
+    observation = Py(repo, "strategy_lab/paper_daily.py").const("MIN_OBSERVATION_SESSIONS")
 
     memory = [
         mem("slice.macro", "state", "interface", "external", ref=debate.entry("DataSlices.macro")),
@@ -696,10 +887,12 @@ def gen_tetra(repo: Path) -> dict:
         mem("slice.crowd", "state", "interface", "external", ref=debate.entry("DataSlices.crowd")),
         mem("book", "state", "interface", "external", ref=debate.entry("DataSlices.book")),
         mem("quant-signals", "state", "interface", "external", ref=debate.entry("DataSlices.quant_signals")),
-        mem("track-record", "state", "constant", "none", default=track[0].value),
+        mem("track-record", "state", "argument", "none", ref=debate.entry("run_debate") + "#track_record",
+            default=track["default"]),
         mem("run.round1", "workspace", "run", "own_key"),
         mem("run.round2", "workspace", "run", "own_key"),
         mem("run.synthesis", "workspace", "run", "own_key"),
+    ] + [mem(store, "workspace", "run", "direct") for _, _, _, _, store in account_steps] + [
         mem("signal-ledger", "log", "file", "append_hash_chain", env="TETRA_SIGNAL_LEDGER",
             default="~/.tetra/signal-eval/signals.jsonl"),
         mem("attempt-log", "log", "file", "append_hash_chain", env="TETRA_ATTEMPT_LOG",
@@ -723,7 +916,7 @@ def gen_tetra(repo: Path) -> dict:
             "criteria": [criterion(repo, *c) for c in TETRA_CRITERIA],
             "scope": {
                 "may_read": [m["id"] for m in memory if m["locator"]["kind"] != "run"],
-                "may_write": sorted({w for t in tools for w in t["writes"]}),
+                "may_write": sorted({w for t in tools for w in t["writes"] if not w.startswith("run.")}),
                 "out_of_bounds": [I("input.scope.out_of_bounds", id=k.lower().replace("_", "-"), setting=k,
                                     value=env[k]) for k in switches],
             },
@@ -732,7 +925,9 @@ def gen_tetra(repo: Path) -> dict:
                     budget("time", "pipeline unit", cap["tetra-workbench-pipeline.service"], "s"),
                     budget("time", "forward capture unit", cap["tetra-pit-forward.service"], "s"),
                     budget("time", "stage of the five-stage runner", stage_timeout, "s"),
-                    budget("time", "debate run", None, "s"),
+                    budget("time", "scheduled chain, all stages together", run_budget, "s"),
+                    budget("time", "debate run", run_s, "s"),
+                    budget("time", "model request", request_s, "s"),
                     budget("attempts", "model call", attempts, "calls"),
                     budget("tokens", "model reply", base["max_tokens"], "tokens"),
                     budget("tokens", "run", None, "tokens"),
@@ -758,10 +953,14 @@ def gen_tetra(repo: Path) -> dict:
             "runtime": {
                 "clients": client_list,
                 "clients_factory": clients.entry("create_clients"),
+                "call": debate.entry("_call"),
                 "routing": clients.const("TIER_PREFERENCE"),
                 "scheduler": units,
-                "timeouts": {"stage_s": stage_timeout, "alert_post_s": alert_timeout, "debate_run_s": None},
-                "limits": {"max_tokens_per_reply": base["max_tokens"], "model_call_attempts": attempts},
+                "timeouts": {"stage_s": stage_timeout, "alert_post_s": alert_timeout, "run_s": run_s,
+                             "model_request_s": request_s, "scheduled_unit_s": unit_limit,
+                             "scheduled_run_budget_s": run_budget, "scheduled_stage_kill_after_s": kill_after},
+                "limits": {"max_tokens_per_reply": base["max_tokens"], "model_call_attempts": attempts,
+                           "failure_message_chars": limit, "paper_observation_sessions": observation},
                 "environment": {k: env[k] for k in ("TETRA_WB_LLM_PROVIDER", "TETRA_WB_NO_LLM", "APP_ENV")},
                 "seed": None,
                 "config_version": {"kind": "file", "ref": "EXPORT_VERSION"},
@@ -785,12 +984,14 @@ def gen_tetra(repo: Path) -> dict:
               optional=False, on_error="raise"),
             I("flow", id="synthesis", op="agent_step", agents=["synthesizer"], step="synthesis", args={},
               mode="sequential", optional=False, on_error="raise"),
+        ] + [I("flow", id=sid, op="tool", agents=[], tool=tid, args=args, store=store, optional=False,
+               on_error="raise") for sid, tid, fn, args, store in account_steps] + [
             I("flow", id="record", op="tool", agents=[], tool="signal-ledger.record_debate", args=record_args,
               optional=True, on_error="log_and_continue"),
         ],
         "lifecycle": {"revise_max": None, "improve_n": None},
-        "interactions": {"assembly": "peer-led", "fan_out_max": len(roles), "wait_max_s": None,
-                         "failed_assignment": "report"},
+        "interactions": {"assembly": "peer-led", "fan_out_max": len(roles),
+                         "wait_max_s": run_s, "failed_assignment": "report"},
         "output": {"entrypoint": debate.entry("run_debate"), "payload": out_payload},
     })
 
@@ -834,6 +1035,7 @@ MIRA_PY_CLIS = [
     ("dispatch.probe", "act", "dispatch/poller_probe.py", ["scheduler"], ["issue-thread"]),
     ("evals.runner", "act", "evals/runner/runner.py", ["operator"], ["eval-receipts"]),
     ("evals.check_contract", "observe", "evals/contract/check_contract.py", ["operator"], []),
+    ("evals.loop_rule", "observe", "evals/contract/loop_rule.py", ["operator"], []),
     ("evals.paired_accept", "observe", "evals/acceptance/paired_accept.py", ["operator"], []),
     ("evals.calibrate", "observe", "evals/acceptance/calibrate.py", ["operator"], []),
     ("runtime.survival_kernel", "act", "runtime/survival_kernel.py", ["scheduler"], ["kernel-state"]),
@@ -846,6 +1048,7 @@ MIRA_PY_TOOLS = [
     ("evals.ledger.append", "act", "evals/acceptance/paired_accept.py", "append_ledger", ["runtime"],
      ["acceptance-ledger"]),
     ("evals.gate.decide", "observe", "evals/acceptance/paired_accept.py", "decide", ["runtime"], []),
+    ("evals.loop_rule.round_state", "observe", "evals/contract/loop_rule.py", "round_state", ["runtime"], []),
     ("release.parse_candidate", "observe", "release/release_contract.py", "parse_candidate", ["runtime"], []),
     ("release.authorize", "observe", "release/release_authority.py", "authorize_release", ["runtime"], []),
     ("release.execute_once", "act", "release/restricted_host.py", "execute_once", ["runtime"],
@@ -859,8 +1062,18 @@ MIRA_CRITERIA = [
      "dispatch/tests/test_poller_run.py::test_run_gets_model_effort_and_posts_receipt_of_what_actually_ran", True),
     ("one-dispatcher", "process", "While a dispatcher holds the lock, no second dispatcher starts runs.",
      "dispatch/tests/test_poller_run.py::test_live_lock_holder_means_no_second_dispatcher", True),
+    ("issue-run-cap", "process",
+     "An issue is started at most MAX_RUNS_DAY times in any 24 hours, counted across wake-ups; an issue at "
+     "the cap is not started and the probe reports it.",
+     "dispatch/tests/test_poller_run.py::test_run_cap_counts_starts_across_wake_ups", True),
     ("receipt-written-once", "process", "An eval receipt is named by the hash of its content and never overwritten.",
      "evals/tests/test_eval_base.py::test_receipt_is_content_addressed_and_never_overwritten", True),
+    ("round-complete-by-loop-rule", "outcome",
+     "A revision round is complete only when every must-fix criterion passes and every no-regression "
+     "criterion still passes; the contract check refuses a verdict whose overall is pass against that rule. "
+     "The rule is computed for one verdict; nothing in this repository builds the two sets from the "
+     "previous round.",
+     "evals/tests/test_loop_rule.py::test_contract_rejects_overall_pass_that_breaks_the_rule", False),
     ("candidate-passes-paired-gate", "outcome",
      "A candidate version replaces the incumbent only when the paired gate's four conditions hold. "
      "The gate is a function; nothing in this repository calls it on a running path.",
@@ -921,10 +1134,12 @@ def gen_mira(repo: Path) -> dict:
     rel = "dispatch/poller.sh"
     poller = need(repo, rel, 'D="${POLLER_DIR:-$HOME/.claude/claude-issue-poller}"', 'SKIP="$D/skip"',
                   'LOG="$D/run.log"', 'LOGS="$D/logs"', 'LOCK="$D/lock"', '> "$out" 2>&1',
-                  "${CLAUDE_PROJECTS:-$HOME/.claude/projects/")
+                  "${CLAUDE_PROJECTS:-$HOME/.claude/projects/", 'STARTS="$D/starts"',
+                  'cat "$D/max-runs-day"', "$(( $(date +%s) - 86400 ))",
+                  'if [ "$cap" -gt 0 ] && [ "$n" -ge "$cap" ]; then run_cap')
     launch = need(repo, "dispatch/launch.sh", '"$H/hold"', "run.sh.rev", "merging a pull request")
     num = {n: shell_var(poller, n, rel) for n in (
-        "MAX_PAR", "MAX_RUNS", "POLL_EVERY", "MIN_SCAN_GAP", "TICK", "GH_TIMEOUT", "CLAUDE_TIMEOUT",
+        "MAX_PAR", "MAX_RUNS", "MAX_RUNS_DAY", "POLL_EVERY", "MIN_SCAN_GAP", "TICK", "GH_TIMEOUT", "CLAUDE_TIMEOUT",
         "SEARCH_LIMIT", "CACHE_MAX_MIN", "TRANSCRIPT_DAYS")}
     template, names, argv, line = _worker_command(poller, rel)
     expected = {"base_prompt", "ref", "reason", "model", "effort", "src", "notes", "how"}
@@ -1111,7 +1326,7 @@ def gen_mira(repo: Path) -> dict:
                     budget("time", "github call", num["GH_TIMEOUT"], "s"),
                     budget("time", "content agent tick", creator_unit["timeout_s"], "s"),
                     budget("attempts", "runs of one issue per wake-up", num["MAX_RUNS"], "runs"),
-                    budget("attempts", "runs of one issue across wake-ups", None, "runs"),
+                    budget("attempts", "runs of one issue in any 24 hours", num["MAX_RUNS_DAY"], "runs"),
                     budget("concurrency", "worker runs at once", num["MAX_PAR"], "runs"),
                     budget("tokens", "run", None, "tokens"),
                     budget("money", "run", None, "usd"),
@@ -1147,6 +1362,7 @@ def gen_mira(repo: Path) -> dict:
                 "timeouts": {"worker_run_s": num["CLAUDE_TIMEOUT"], "github_call_s": num["GH_TIMEOUT"],
                              "approval_max_age_s": authority.const("MAX_APPROVAL_AGE")},
                 "limits": {"worker_runs_at_once": num["MAX_PAR"], "runs_per_issue_per_wake": num["MAX_RUNS"],
+                           "runs_per_issue_per_day": num["MAX_RUNS_DAY"],
                            "poll_every_s": num["POLL_EVERY"], "min_scan_gap_s": num["MIN_SCAN_GAP"],
                            "tick_s": num["TICK"], "search_limit": num["SEARCH_LIMIT"],
                            "cache_max_min": num["CACHE_MAX_MIN"], "transcript_days": num["TRANSCRIPT_DAYS"],
@@ -1159,9 +1375,11 @@ def gen_mira(repo: Path) -> dict:
         },
         "protected_criteria": {
             "owner": "owner",
-            "items": ["candidate-passes-paired-gate", "receipt-written-once", "release-needs-two-signatures"],
-            "instruments": files(repo, "evals/schema/verdict.schema.json", "evals/acceptance/paired_accept.py",
-                                 "evals/runner/receipt.py", "release/release_authority.py"),
+            "items": ["round-complete-by-loop-rule", "candidate-passes-paired-gate", "receipt-written-once",
+                      "release-needs-two-signatures"],
+            "instruments": files(repo, "evals/schema/verdict.schema.json", "evals/contract/loop_rule.py",
+                                 "evals/acceptance/paired_accept.py", "evals/runner/receipt.py",
+                                 "release/release_authority.py"),
         },
         "prompts": {"syntax": "shell-template",
                     "texts": {"worker.base": prompt(None, "$POLLER_DIR/prompt.md", in_extract=False),

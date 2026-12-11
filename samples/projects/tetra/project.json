@@ -5,7 +5,7 @@
   "name": "tetra",
   "source": {
     "repository": "awei-git/tetra-architecture",
-    "commit": "b2589980951d0a52b1ccd6b5272d065d962fa1b6",
+    "commit": "3e1929b1c72a34ebc65893f0aba175f74e808cba",
     "tree_clean": true,
     "generator": "tools/gen_project_json.py tetra"
   },
@@ -25,12 +25,52 @@
       {
         "id": "calls-recorded",
         "check": "real_effects",
-        "statement": "Every directional call of a debate is appended to the signal ledger with the time it was known. The sink is optional and a sink failure is logged, not raised.",
+        "statement": "Every directional call of a debate is appended to the signal ledger with the time it was known. The sink is optional; a debate that is given none records nothing.",
         "test": {
           "kind": "pytest",
           "ref": "llm/tests/test_analysis_debate.py::test_signal_ledger_sink_records_every_directional_call"
         },
         "enforced": false
+      },
+      {
+        "id": "write-read-back",
+        "check": "real_effects",
+        "statement": "After each append the recorder reads the ledger again; a write that did not land raises, and the debate reports it as not recorded.",
+        "test": {
+          "kind": "pytest",
+          "ref": "llm/tests/test_debate_accountability.py::test_read_back_catches_a_write_that_did_not_land"
+        },
+        "enforced": true
+      },
+      {
+        "id": "status-says-what-happened",
+        "check": "process",
+        "statement": "A run with no synthesis, or with no round-1 view at all, has status failed; a run in which a call or the ledger write failed has status degraded.",
+        "test": {
+          "kind": "pytest",
+          "ref": "llm/tests/test_debate_accountability.py::test_no_synthesis_is_failed"
+        },
+        "enforced": true
+      },
+      {
+        "id": "roles-attributed",
+        "check": "process",
+        "statement": "The payload names the client, vendor and model behind each analyst role and the provider whose synthesis was accepted.",
+        "test": {
+          "kind": "pytest",
+          "ref": "llm/tests/test_debate_accountability.py::test_fallback_synthesis_is_attributed_to_the_provider_that_wrote_it"
+        },
+        "enforced": true
+      },
+      {
+        "id": "run-bounded",
+        "check": "process",
+        "statement": "A debate run has one deadline: a call in flight when it passes is abandoned, later calls are skipped, and each is listed as a failure.",
+        "test": {
+          "kind": "pytest",
+          "ref": "llm/tests/test_debate_accountability.py::test_deadline_abandons_the_call_in_flight_and_skips_the_rest"
+        },
+        "enforced": true
       },
       {
         "id": "ledger-tamper-evident",
@@ -69,6 +109,26 @@
         "test": {
           "kind": "pytest",
           "ref": "strategy_lab/tests/test_paper_daily.py::test_code_drift_refuses_to_write"
+        },
+        "enforced": true
+      },
+      {
+        "id": "observation-period-counted",
+        "check": "outcome",
+        "statement": "A paper book's observation period is counted from its verified ledger and is complete at 20 sessions. The check is a command; nothing in the repository runs it before a result is reported.",
+        "test": {
+          "kind": "pytest",
+          "ref": "strategy_lab/tests/test_paper_daily.py::test_check_observation_exits_non_zero_until_the_period_is_complete"
+        },
+        "enforced": false
+      },
+      {
+        "id": "scheduled-stage-bounded",
+        "check": "process",
+        "statement": "A stage of the scheduled chain that passes its time limit is ended, marked timeout in the receipt, and the stages after it still run.",
+        "test": {
+          "kind": "pytest",
+          "ref": "deploy/tests/test_workbench_deploy.py::test_pipeline_stage_timeout_is_recorded_and_later_stages_still_run"
         },
         "enforced": true
       }
@@ -146,9 +206,23 @@
         },
         {
           "dimension": "time",
+          "scope": "scheduled chain, all stages together",
+          "warning": null,
+          "hard_cap": 9900,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
           "scope": "debate run",
           "warning": null,
-          "hard_cap": null,
+          "hard_cap": 1500.0,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "model request",
+          "warning": null,
+          "hard_cap": 600.0,
           "unit": "s"
         },
         {
@@ -234,7 +308,7 @@
             "ref": "llm.debate:DataSlices.macro",
             "argv": [],
             "file": "llm/debate.py",
-            "line": 42
+            "line": 52
           },
           "parameters": [
             {
@@ -263,7 +337,7 @@
             "ref": "llm.debate:DataSlices.micro",
             "argv": [],
             "file": "llm/debate.py",
-            "line": 44
+            "line": 54
           },
           "parameters": [
             {
@@ -292,7 +366,7 @@
             "ref": "llm.debate:DataSlices.crowd",
             "argv": [],
             "file": "llm/debate.py",
-            "line": 46
+            "line": 56
           },
           "parameters": [
             {
@@ -321,7 +395,7 @@
             "ref": "llm.debate:DataSlices.book",
             "argv": [],
             "file": "llm/debate.py",
-            "line": 48
+            "line": 58
           },
           "parameters": [],
           "writes": [],
@@ -342,7 +416,7 @@
             "ref": "llm.debate:DataSlices.quant_signals",
             "argv": [],
             "file": "llm/debate.py",
-            "line": 53
+            "line": 63
           },
           "parameters": [
             {
@@ -371,7 +445,7 @@
             "ref": "llm.clients:BaseLLMClient.generate",
             "argv": [],
             "file": "llm/clients.py",
-            "line": 54
+            "line": 113
           },
           "parameters": [
             {
@@ -447,6 +521,63 @@
           "timeout_s": null
         },
         {
+          "tool": "model.call",
+          "mode": "delegate",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:_call",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 322
+          },
+          "parameters": [
+            {
+              "name": "client",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "prompt",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "system",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "temperature",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "deadline",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
           "tool": "signal-ledger.record_debate",
           "mode": "act",
           "callers": [
@@ -457,7 +588,7 @@
             "ref": "signal_eval.record:record_debate",
             "argv": [],
             "file": "signal_eval/record.py",
-            "line": 20
+            "line": 56
           },
           "parameters": [
             {
@@ -515,8 +646,8 @@
             "attempt-log"
           ],
           "readback": {
-            "when": "before_write",
-            "ref": "signal_eval.ledger:verify"
+            "when": "after_write",
+            "ref": "signal_eval.record:_read_back"
           },
           "timeout_s": null
         },
@@ -673,7 +804,7 @@
             "ref": "strategy_lab.paper_daily:run_book",
             "argv": [],
             "file": "strategy_lab/paper_daily.py",
-            "line": 207
+            "line": 235
           },
           "parameters": [
             {
@@ -753,7 +884,7 @@
             "ref": "strategy_lab.paper_daily:post_alerts",
             "argv": [],
             "file": "strategy_lab/paper_daily.py",
-            "line": 274
+            "line": 304
           },
           "parameters": [
             {
@@ -786,6 +917,197 @@
             }
           ],
           "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "paper.observation_period",
+          "mode": "observe",
+          "callers": [
+            "runtime",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "strategy_lab.paper_daily:observation_period",
+            "argv": [],
+            "file": "strategy_lab/paper_daily.py",
+            "line": 218
+          },
+          "parameters": [
+            {
+              "name": "events",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "required",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": "MIN_OBSERVATION_SESSIONS"
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "score.track_record_blocks",
+          "mode": "observe",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "signal_eval.score:track_record_blocks",
+            "argv": [],
+            "file": "signal_eval/score.py",
+            "line": 154
+          },
+          "parameters": [
+            {
+              "name": "report",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "roles",
+              "required": false,
+              "keyword_only": false,
+              "default": [
+                "macro",
+                "micro",
+                "crowd"
+              ],
+              "default_source": null
+            },
+            {
+              "name": "worst",
+              "required": false,
+              "keyword_only": false,
+              "default": 3,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "account.conflict_rulings",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:_conflict_rulings",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 394
+          },
+          "parameters": [
+            {
+              "name": "synthesis",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.conflict_rulings"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "account.independence",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:_independence",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 353
+          },
+          "parameters": [
+            {
+              "name": "attribution",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.independence"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "account.status",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:_debate_status",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 410
+          },
+          "parameters": [
+            {
+              "name": "failures",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "roles",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "synthesized",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.status"
+          ],
           "readback": {
             "when": "none",
             "ref": null
@@ -915,6 +1237,13 @@
             },
             {
               "name": "--book",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--check-observation",
               "required": false,
               "keyword_only": true,
               "default": null,
@@ -1253,7 +1582,7 @@
       "clients": [
         {
           "id": "claude",
-          "provider": "claude",
+          "provider": "anthropic",
           "entrypoint": "llm.clients:ClaudeClient",
           "requires": {
             "env": "ANTHROPIC_API_KEY",
@@ -1265,11 +1594,10 @@
           "effort": null,
           "max_tokens": 8000,
           "temperature_default": 0.1,
-          "timeout_s": null,
+          "timeout_s": 600.0,
           "retry": {
             "attempts": 3,
             "on": [
-              "httpx.HTTPError",
               "RateLimitError"
             ],
             "wait": "wait_exponential(min=4, max=60)"
@@ -1277,7 +1605,7 @@
         },
         {
           "id": "claude-cli",
-          "provider": "claude-cli",
+          "provider": "anthropic",
           "entrypoint": "llm.clients:ClaudeCLIClient",
           "requires": {
             "env": null,
@@ -1289,7 +1617,7 @@
           "effort": null,
           "max_tokens": 8000,
           "temperature_default": 0.1,
-          "timeout_s": 600,
+          "timeout_s": 600.0,
           "retry": {
             "attempts": 1,
             "on": [],
@@ -1310,11 +1638,10 @@
           "effort": null,
           "max_tokens": 8000,
           "temperature_default": 0.1,
-          "timeout_s": null,
+          "timeout_s": 600.0,
           "retry": {
             "attempts": 3,
             "on": [
-              "httpx.HTTPError",
               "RateLimitError"
             ],
             "wait": "wait_exponential(min=4, max=60)"
@@ -1322,7 +1649,7 @@
         },
         {
           "id": "gemini",
-          "provider": "gemini",
+          "provider": "google",
           "entrypoint": "llm.clients:GeminiClient",
           "requires": {
             "env": "GEMINI_API_KEY",
@@ -1334,7 +1661,7 @@
           "effort": null,
           "max_tokens": 8000,
           "temperature_default": 0.1,
-          "timeout_s": 120,
+          "timeout_s": 120.0,
           "retry": {
             "attempts": 3,
             "on": [
@@ -1357,11 +1684,10 @@
           "effort": null,
           "max_tokens": 8000,
           "temperature_default": 0.1,
-          "timeout_s": null,
+          "timeout_s": 600.0,
           "retry": {
             "attempts": 3,
             "on": [
-              "httpx.HTTPError",
               "RateLimitError"
             ],
             "wait": "wait_exponential(min=4, max=60)"
@@ -1369,6 +1695,7 @@
         }
       ],
       "clients_factory": "llm.clients:create_clients",
+      "call": "llm.debate:_call",
       "routing": {
         "critical": [
           "gemini",
@@ -1460,11 +1787,17 @@
       "timeouts": {
         "stage_s": 3600,
         "alert_post_s": 120,
-        "debate_run_s": null
+        "run_s": 1500.0,
+        "model_request_s": 600.0,
+        "scheduled_unit_s": 10800,
+        "scheduled_run_budget_s": 9900,
+        "scheduled_stage_kill_after_s": 30
       },
       "limits": {
         "max_tokens_per_reply": 8000,
-        "model_call_attempts": 3
+        "model_call_attempts": 3,
+        "failure_message_chars": 300,
+        "paper_observation_sessions": 20
       },
       "environment": {
         "TETRA_WB_LLM_PROVIDER": "deepseek",
@@ -1561,10 +1894,10 @@
           "id": "track-record",
           "form": "state",
           "locator": {
-            "kind": "constant",
-            "ref": null,
+            "kind": "argument",
+            "ref": "llm.debate:run_debate#track_record",
             "env": null,
-            "default": ""
+            "default": null
           },
           "write": "none",
           "readers": [
@@ -1628,6 +1961,51 @@
           "readers": [],
           "writers": [
             "synthesizer"
+          ]
+        },
+        {
+          "id": "run.conflict_rulings",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "account.conflict_rulings"
+          ]
+        },
+        {
+          "id": "run.independence",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "account.independence"
+          ]
+        },
+        {
+          "id": "run.status",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "account.status"
           ]
         },
         {
@@ -1785,9 +2163,9 @@
         "in_extract": true
       },
       "synthesis": {
-        "text": "DATE: {date}\n\nYou are the Chief Investment Officer reviewing a debate between three analysts.\nEach analyst had DIFFERENT data: their views reflect genuine information asymmetry.\nYou also have the platform's quantitative models, which provide hard data signals.\n\n=== ROUND 1: INITIAL VIEWS ===\nMACRO ANALYST (sees: yields, credit spreads, economic data):\n{round1_macro}\n\nMICRO ANALYST (sees: earnings, insider trades, analyst consensus):\n{round1_micro}\n\nCROWD ANALYST (sees: prediction markets, narrative shifts, sentiment):\n{round1_crowd}\n\n=== ROUND 2: CHALLENGES ===\nMACRO response: {round2_macro}\nMICRO response: {round2_micro}\nCROWD response: {round2_crowd}\n{quant}\n=== CURRENT BOOK ===\n{book}\n\n=== YOUR TASK ===\nSynthesize the debate AND quantitative signals into COMPLETE, EXECUTABLE trade plans.\nEvery trade recommendation must be a FULL PLAN that can be executed as-is: what to sell,\nwhat to buy with the proceeds, sizing, entry strategy, hedge and risk management.\n\nRESPOND WITH JSON:\n{{\n  \"regime_consensus\": \"what analysts + HMM regime model agree about current environment\",\n  \"trade_plans\": [\n    {{\n      \"id\": \"T1\",\n      \"title\": \"short descriptive name for this trade plan\",\n      \"confidence\": 0.0 to 1.0,\n      \"time_horizon\": \"days\" | \"weeks\" | \"months\",\n      \"supporting_analysts\": [\"macro\", \"micro\", \"crowd\"],\n      \"factor_aligned\": true | false,\n      \"combined_thesis\": \"2-3 sentences: WHY this trade, with specific data references\",\n\n      \"sell_leg\": {{\n        \"symbol\": \"TICKER or null if no sell\",\n        \"action\": \"reduce\" | \"exit\" | \"trim\",\n        \"size\": \"% of position\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale out over N days\" | \"sell on strength above $X\"\n      }},\n\n      \"buy_leg\": {{\n        \"symbol\": \"TICKER or null if pure sell/hedge\",\n        \"size\": \"% of book\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale in over N days\" | \"buy on pullback to $X\",\n        \"entry_trigger\": \"condition that must be met, or 'immediate'\",\n        \"rationale\": \"why THIS replacement specifically: sector rotation, factor alignment, etc.\"\n      }},\n\n      \"hedge\": {{\n        \"instrument\": \"put spread\" | \"collar\" | \"short futures\" | \"none\",\n        \"details\": \"e.g. 'buy XYZ 3-month 95/85 put spread' or 'none'\",\n        \"cost\": \"approximate premium or null\",\n        \"purpose\": \"what risk this hedge covers\"\n      }},\n\n      \"risk_management\": {{\n        \"stop_loss\": \"exit if X happens (price level, event, or time)\",\n        \"target\": \"take profit at X or re-evaluate when Y\",\n        \"max_loss\": \"worst case %\",\n        \"what_invalidates\": \"specific data point that kills the thesis\"\n      }},\n\n      \"risk\": \"the single biggest risk to this trade\"\n    }}\n  ],\n\n  \"portfolio_actions\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"action\": \"hold\" | \"add\" | \"reduce\" | \"exit\" | \"hedge\",\n      \"urgency\": \"immediate\" | \"this_week\" | \"monitor\",\n      \"linked_trade\": \"T1 or null: reference to trade_plan above\",\n      \"reasoning\": \"1-2 sentences\"\n    }}\n  ],\n\n  \"key_conflicts\": [\n    {{\n      \"topic\": \"what the debate couldn't resolve\",\n      \"quant_says\": \"what the models indicate\",\n      \"bull_case\": \"...\",\n      \"bear_case\": \"...\",\n      \"resolution_data\": \"what data would resolve this\"\n    }}\n  ],\n\n  \"risk_warnings\": [\"risk 1\", \"risk 2\", \"risk 3\"],\n\n  \"weekly_watchlist\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"watch_for\": \"specific event or price level to watch\",\n      \"if_triggered\": \"what action to take\"\n    }}\n  ]\n}}",
+        "text": "DATE: {date}\n\nYou are the Chief Investment Officer reviewing a debate between three analysts.\nEach analyst had DIFFERENT data: their views reflect genuine information asymmetry.\nYou also have the platform's quantitative models, which provide hard data signals.\n\n=== ROUND 1: INITIAL VIEWS ===\nMACRO ANALYST (sees: yields, credit spreads, economic data):\n{round1_macro}\n\nMICRO ANALYST (sees: earnings, insider trades, analyst consensus):\n{round1_micro}\n\nCROWD ANALYST (sees: prediction markets, narrative shifts, sentiment):\n{round1_crowd}\n\n=== ROUND 2: CHALLENGES ===\nMACRO response: {round2_macro}\nMICRO response: {round2_micro}\nCROWD response: {round2_crowd}\n{quant}\n=== CURRENT BOOK ===\n{book}\n\n=== YOUR TASK ===\nSynthesize the debate AND quantitative signals into COMPLETE, EXECUTABLE trade plans.\nEvery trade recommendation must be a FULL PLAN that can be executed as-is: what to sell,\nwhat to buy with the proceeds, sizing, entry strategy, hedge and risk management.\n\nRESPOND WITH JSON:\n{{\n  \"regime_consensus\": \"what analysts + HMM regime model agree about current environment\",\n  \"trade_plans\": [\n    {{\n      \"id\": \"T1\",\n      \"title\": \"short descriptive name for this trade plan\",\n      \"confidence\": 0.0 to 1.0,\n      \"time_horizon\": \"days\" | \"weeks\" | \"months\",\n      \"supporting_analysts\": [\"macro\", \"micro\", \"crowd\"],\n      \"factor_aligned\": true | false,\n      \"combined_thesis\": \"2-3 sentences: WHY this trade, with specific data references\",\n\n      \"sell_leg\": {{\n        \"symbol\": \"TICKER or null if no sell\",\n        \"action\": \"reduce\" | \"exit\" | \"trim\",\n        \"size\": \"% of position\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale out over N days\" | \"sell on strength above $X\"\n      }},\n\n      \"buy_leg\": {{\n        \"symbol\": \"TICKER or null if pure sell/hedge\",\n        \"size\": \"% of book\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale in over N days\" | \"buy on pullback to $X\",\n        \"entry_trigger\": \"condition that must be met, or 'immediate'\",\n        \"rationale\": \"why THIS replacement specifically: sector rotation, factor alignment, etc.\"\n      }},\n\n      \"hedge\": {{\n        \"instrument\": \"put spread\" | \"collar\" | \"short futures\" | \"none\",\n        \"details\": \"e.g. 'buy XYZ 3-month 95/85 put spread' or 'none'\",\n        \"cost\": \"approximate premium or null\",\n        \"purpose\": \"what risk this hedge covers\"\n      }},\n\n      \"risk_management\": {{\n        \"stop_loss\": \"exit if X happens (price level, event, or time)\",\n        \"target\": \"take profit at X or re-evaluate when Y\",\n        \"max_loss\": \"worst case %\",\n        \"what_invalidates\": \"specific data point that kills the thesis\"\n      }},\n\n      \"risk\": \"the single biggest risk to this trade\"\n    }}\n  ],\n\n  \"portfolio_actions\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"action\": \"hold\" | \"add\" | \"reduce\" | \"exit\" | \"hedge\",\n      \"urgency\": \"immediate\" | \"this_week\" | \"monitor\",\n      \"linked_trade\": \"T1 or null: reference to trade_plan above\",\n      \"reasoning\": \"1-2 sentences\"\n    }}\n  ],\n\n  \"key_conflicts\": [\n    {{\n      \"topic\": \"what the debate couldn't resolve\",\n      \"quant_says\": \"what the models indicate\",\n      \"bull_case\": \"...\",\n      \"bear_case\": \"...\",\n      \"sided_with\": \"macro\" | \"micro\" | \"crowd\" | \"quant\" | \"none\",\n      \"ruling\": \"which side you take and the evidence that breaks the tie; if 'none', what is missing\",\n      \"resolution_data\": \"what data would resolve this\"\n    }}\n  ],\n\n  \"risk_warnings\": [\"risk 1\", \"risk 2\", \"risk 3\"],\n\n  \"weekly_watchlist\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"watch_for\": \"specific event or price level to watch\",\n      \"if_triggered\": \"what action to take\"\n    }}\n  ]\n}}",
         "file": "llm/debate.py",
-        "sha256": "135d2b0126a1c35cf9202e0e3e03aed4958d0708340598befdd9e05cb19f92b0",
+        "sha256": "c4191aafafa6ab82e41f5f560d6590b22b26694df8072fb5dcb1e4d795f9706e",
         "in_extract": true
       },
       "system.macro": {
@@ -1874,8 +2252,8 @@
             },
             "track_record": {
               "from": "memory:track-record",
-              "select": null,
-              "missing": null,
+              "select": "own_entry",
+              "missing": "",
               "render": "newline_prefixed_or_empty",
               "indent": null,
               "default": null,
@@ -1894,6 +2272,13 @@
               "trades": [],
               "portfolio_concern": "",
               "blind_spot": ""
+            },
+            "record": {
+              "round": "round1",
+              "role": "macro",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         },
@@ -1939,7 +2324,15 @@
               "agreements": [],
               "disagreements": [],
               "conviction_changes": [],
-              "revised_top3": []
+              "revised_top3": [],
+              "error": "challenge failed: {error:.300}"
+            },
+            "record": {
+              "round": "round2",
+              "role": "macro",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         }
@@ -2015,8 +2408,8 @@
             },
             "track_record": {
               "from": "memory:track-record",
-              "select": null,
-              "missing": null,
+              "select": "own_entry",
+              "missing": "",
               "render": "newline_prefixed_or_empty",
               "indent": null,
               "default": null,
@@ -2035,6 +2428,13 @@
               "trades": [],
               "portfolio_concern": "",
               "blind_spot": ""
+            },
+            "record": {
+              "round": "round1",
+              "role": "micro",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         },
@@ -2080,7 +2480,15 @@
               "agreements": [],
               "disagreements": [],
               "conviction_changes": [],
-              "revised_top3": []
+              "revised_top3": [],
+              "error": "challenge failed: {error:.300}"
+            },
+            "record": {
+              "round": "round2",
+              "role": "micro",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         }
@@ -2156,8 +2564,8 @@
             },
             "track_record": {
               "from": "memory:track-record",
-              "select": null,
-              "missing": null,
+              "select": "own_entry",
+              "missing": "",
               "render": "newline_prefixed_or_empty",
               "indent": null,
               "default": null,
@@ -2176,6 +2584,13 @@
               "trades": [],
               "portfolio_concern": "",
               "blind_spot": ""
+            },
+            "record": {
+              "round": "round1",
+              "role": "crowd",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         },
@@ -2221,7 +2636,15 @@
               "agreements": [],
               "disagreements": [],
               "conviction_changes": [],
-              "revised_top3": []
+              "revised_top3": [],
+              "error": "challenge failed: {error:.300}"
+            },
+            "record": {
+              "round": "round2",
+              "role": "crowd",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         }
@@ -2366,6 +2789,13 @@
               "risk_warnings": [
                 "Synthesis LLM failed across all providers: {error}"
               ]
+            },
+            "record": {
+              "round": "synthesis",
+              "role": "synthesizer",
+              "client": "{client}",
+              "error_class": "{error_class}",
+              "message": "{error:.300}"
             }
           }
         }
@@ -2448,6 +2878,56 @@
       "on_error": "raise"
     },
     {
+      "id": "conflict_rulings",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "account.conflict_rulings",
+      "args": {
+        "synthesis": "$run.synthesis"
+      },
+      "store": "run.conflict_rulings",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "independence",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "account.independence",
+      "args": {
+        "attribution": "$payload.attribution"
+      },
+      "store": "run.independence",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "status",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "account.status",
+      "args": {
+        "failures": "$failures",
+        "roles": [
+          "macro",
+          "micro",
+          "crowd"
+        ],
+        "synthesized": {
+          "bool": "$answered.synthesizer"
+        }
+      },
+      "store": "run.status",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
       "id": "record",
       "op": "tool",
       "agents": [],
@@ -2473,7 +2953,7 @@
   "interactions": {
     "assembly": "peer-led",
     "fan_out_max": 3,
-    "wait_max_s": null,
+    "wait_max_s": 1500.0,
     "failed_assignment": "report"
   },
   "output": {
@@ -2482,7 +2962,36 @@
       "round1": "$run.round1",
       "round2": "$run.round2",
       "synthesis": "$run.synthesis",
-      "llm_stats": "$clients.stats"
+      "llm_stats": "$clients.stats",
+      "status": "$run.status",
+      "failures": "$failures",
+      "attribution": {
+        "roles": "$assigned",
+        "synthesis": {
+          "synthesized_by": "$answered.synthesizer",
+          "chain": "$chain.synthesizer",
+          "attempts": "$attempts.synthesizer"
+        }
+      },
+      "independence": "$run.independence",
+      "conflict_rulings": "$run.conflict_rulings",
+      "track_record": {
+        "supplied": {
+          "bool": "$memory.track-record"
+        },
+        "sha256": {
+          "sha256_json": "$memory.track-record"
+        }
+      },
+      "deadline": {
+        "seconds": "$deadline.seconds",
+        "exceeded": {
+          "any": "$failures",
+          "where": {
+            "error_class": "DebateDeadlineExceeded"
+          }
+        }
+      }
     }
   }
 }

@@ -16,12 +16,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: awei-git/mira-architecture
-          ref: 721c5ffc6781bf4d1f80f7fd04e753023fab28fb
+          ref: 5fe14fcb54f52cbd7814dc9af55e70140e1eb855
           path: .arch/mira
       - uses: actions/checkout@v4
         with:
           repository: awei-git/tetra-architecture
-          ref: b2589980951d0a52b1ccd6b5272d065d962fa1b6
+          ref: 3e1929b1c72a34ebc65893f0aba175f74e808cba
           path: .arch/tetra
       - name: architecture citations exist at the pinned commits
         run: python tools/check_arch_refs.py --ma .arch/mira --ta .arch/tetra

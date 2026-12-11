@@ -19,8 +19,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PINS = {"MA": "721c5ffc6781bf4d1f80f7fd04e753023fab28fb",    # awei-git/mira-architecture
-        "TA": "b2589980951d0a52b1ccd6b5272d065d962fa1b6"}    # awei-git/tetra-architecture
+PINS = {"MA": "5fe14fcb54f52cbd7814dc9af55e70140e1eb855",    # awei-git/mira-architecture
+        "TA": "3e1929b1c72a34ebc65893f0aba175f74e808cba"}    # awei-git/tetra-architecture
 CITE = re.compile(r"\b(MA|TA) ([\w./-]+\.[A-Za-z]+):(\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*)")
 SCAN = ("samples", "framework", "docs/prototype.md", "README.md")
 

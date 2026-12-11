@@ -29,8 +29,8 @@ to choose between two readings, the choice is listed below under "Reconciliation
 | R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
-| MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `721c5ff`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
-| TA | The public architecture repository [awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture) at commit `b258998`, cited the same way. Used only in `samples/projects/tetra/` |
+| MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
+| TA | The public architecture repository [awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture) at commit `3e1929b`, cited the same way. Used only in `samples/projects/tetra/` |
 | FW | This framework's own rule. No passage in the current essays states it. Most FW rules were first drawn from incidents in an earlier draft of Part 3 that the current text no longer tells; they stay as design choices and are marked so nobody looks for them in the essays |
 
 Section references use the essay headings, shortened where the heading is long: `P2 §Step 3`

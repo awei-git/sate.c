@@ -123,6 +123,7 @@
         }
       ],
       "clients_factory": "<string|null>",
+      "call": "<string|null>",
       "routing": {"*": ["<string>"]},
       "scheduler": [
         {
@@ -153,7 +154,7 @@
           "id": "<string>",
           "form": "<enum:state|log|definitions|workspace>",
           "locator": {
-            "kind": "<enum:interface|run|file|directory|table|schema|database|git|constant|service>",
+            "kind": "<enum:interface|run|argument|file|directory|table|schema|database|git|constant|service>",
             "ref": "<string|null>",
             "env": "<string|null>",
             "default": "<any>"
@@ -221,7 +222,8 @@
           },
           "writes": "<string|null>",
           "on_error": {
-            "store": "<any>"
+            "store": "<any>",
+            "record": "<any>"
           }
         }
       },
@@ -258,6 +260,6 @@
   },
   "output": {
     "entrypoint": "<string|null>",
-    "payload": {"*": "<string>"}
+    "payload": {"*": "<any>"}
   }
 }

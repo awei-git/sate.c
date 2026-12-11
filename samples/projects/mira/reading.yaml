@@ -3,7 +3,7 @@
 # Mira's own system written as one project file. Evidence rule: every fact about Mira comes from
 # one of two sources and carries its tag.
 #   P1, P2, P3  the essays in this repository (Part 3 with its nine stories)
-#   MA          the public architecture repository, awei-git/mira-architecture at commit 721c5ff,
+#   MA          the public architecture repository, awei-git/mira-architecture at commit 5fe14fc,
 #               cited by file and line
 # See framework/README.md for the tags. MA is a curated extract: content pipelines, prompts,
 # judge rubrics, datasets and the orchestrator agent are not in it, so "MA shows nothing" means
@@ -40,7 +40,7 @@ input:
       text: "A worker counts as present only with a current heartbeat or a timely claim receipt; without one it is counted as absent, not idle."
       evidence: "claim comment on the task; local poll log"
       source: "P3 #1 (the claim comment and poll log were added; 'that rule is written but unenforced')"
-      on_record_ma: "The rule is a dispatcher duty: an agent with queue/ready work and no activity for two hours is treated as offline and reported, not as idle. A separate probe judges the Claude dispatcher from its log, lock and stamp. MA shows no probe for the low-cost worker. (MA docs/coordination.md:40; MA dispatch/README.md:9; MA dispatch/poller_probe.py:4-16)"
+      on_record_ma: "The rule is a dispatcher duty: an agent with queue/ready work and no activity for two hours is treated as offline and reported, not as idle. A separate probe judges the Claude dispatcher from its log, lock, stamp and run-cap markers. MA shows no probe for the low-cost worker. (MA docs/coordination.md:40; MA dispatch/README.md:9; MA dispatch/poller_probe.py:4-19)"
       status: unverified
     - id: M-C2
       check: real_effects
@@ -65,7 +65,7 @@ input:
       text: "Content passes the checklist: required format and section structure, word-count range, no memory outside the permitted scope, safety constraints, budget limits, time limits."
       evidence: "per-item checklist result in the human-readable log"
       source: "P2 §Regression testing belongs to Runtime (Mira's content generation is the example)"
-      on_record_ma: "MA says deterministic publishing gates run daily and are themselves tested against known-good and known-bad texts. The production gates are not in the extract, which ships a synthetic stand-in. (MA README.md:78; MA docs/evals.md:53)"
+      on_record_ma: "MA says deterministic publishing gates run daily and are themselves tested against known-good and known-bad texts. The production gates are not in the extract, which ships a synthetic stand-in. (MA README.md:78; MA docs/evals.md:62)"
       status: prescribed
     - id: M-C6
       check: process
@@ -84,31 +84,31 @@ input:
       text: "A report about completed work carries evidence that can be opened or checked; without it the claim stays unverified."
       evidence: "the artifact the report names"
       source: "P3 #8 ('the record shows no installed repair')"
-      on_record_ma: "MA states the standard and names one mechanism: production completion requires the source revision, the production execution, the artifact and the delivery receipt, bound together; and it says an agent-output harness flags issues marked delivered that carry no delivery evidence, daily. That harness is not in the extract, so the daily run cannot be shown from MA. Whether it covers the case in P3 #8 is not stated; the two sources are left as they read. (MA docs/evals.md:53, 96)"
+      on_record_ma: "MA states the standard and names one mechanism: production completion requires the source revision, the production execution, the artifact and the delivery receipt, bound together; and it says an agent-output harness flags issues marked delivered that carry no delivery evidence, daily. That harness is not in the extract, so the daily run cannot be shown from MA. Whether it covers the case in P3 #8 is not stated; the two sources are left as they read. (MA docs/evals.md:62, 106)"
       status: prescribed
     - id: M-C9
       check: process
       text: "A revision round is complete only when every criterion in the must-fix set passes and every criterion in the no-regression set still passes. A verdict carries no aggregate score."
       evidence: "a verdict per criterion (pass, fail, partial or not evaluated); the contract adds a verbatim quote with a locator and a directive the producing agent can execute"
-      source: "MA docs/evals.md:27-34, 42-45; MA README.md:77 (the verdict contract and its CI check are implemented). The schema requires only the criterion and its verdict; quote, locator, directive and set membership are optional in it, and no code in the extract computes the round-completion rule (MA evals/schema/verdict.schema.json)."
+      source: "MA docs/evals.md:27-34, 42-56; MA README.md:77 (the verdict contract, the loop rule for one verdict and the contract's CI check are implemented). The schema requires only the criterion and its verdict; quote, locator, directive and set membership are optional in it (MA evals/schema/verdict.schema.json). The rule is computed for one verdict, and the contract check refuses a verdict whose overall is pass while a must-fix or no-regression criterion has not passed (MA evals/contract/loop_rule.py:54; MA evals/contract/check_contract.py:102-110). Building the two sets from the previous round's verdict is left to each harness, and the extract has no loop driver, so no run in it is held to the rule."
       status: unverified
     - id: M-C10
       check: process
       text: "A language-model judge gates output only after passing a meta-evaluation against human-labelled cases; until then it may track and not gate."
       evidence: "the stored meta-evaluation result; the runner refusing a judge spec in gate mode"
-      source: "MA docs/evals.md:51-52; MA evals/runner/runner.py:63-65; MA README.md:79 (calibration is in progress per harness). In the extract the runner refuses every judge spec in gate mode; there is no path yet by which a calibrated judge gates, and no stored meta-evaluation result."
+      source: "MA docs/evals.md:60-61; MA evals/runner/runner.py:63-65; MA README.md:79 (calibration is in progress per harness). In the extract the runner refuses every judge spec in gate mode; there is no path yet by which a calibrated judge gates, and no stored meta-evaluation result."
       status: unverified
     - id: M-C11
       check: process
       text: "A proposed change to a prompt or a skill is accepted only through a paired comparison with the incumbent on the same cases: stable repairs minus stable regressions at least max(N0 + 1, 2), where N0 is the incumbent's own noise; at most one regression, counting unresolved cases that fail a tie-break run; a mean improvement beyond the noise band; no subgroup with two regressions, and the deterministic checks pass. A condition that was not evaluated blocks acceptance."
       evidence: "the append-only ledger, one row per case per run"
-      source: "MA docs/evals.md:77-90; MA evals/acceptance/paired_accept.py:216-253; MA README.md:80 ('Implemented, calibrated on simulated data')"
+      source: "MA docs/evals.md:87-100; MA evals/acceptance/paired_accept.py:216-253; MA README.md:80 ('Implemented, calibrated on simulated data')"
       status: unverified
     - id: M-C12
       check: process
       text: "A pull request is reviewed by a different model from the one that wrote it."
       evidence: "the review on the pull request"
-      source: "MA docs/coordination.md:73-75 ('a convention enforced by the dispatcher's instructions and the acceptance checklist below, not by branch protection'); MA README.md:76 ('Implemented, in daily use'). The dispatcher's instructions are not in the extract, so the mechanism cannot be read there."
+      source: "MA docs/coordination.md:74-76 ('a convention enforced by the dispatcher's instructions and the acceptance checklist below, not by branch protection'); MA README.md:76 ('Implemented, in daily use'). The dispatcher's instructions are not in the extract, so the mechanism cannot be read there."
       status: running
     - id: M-C13
       check: real_effects
@@ -128,18 +128,18 @@ input:
       - "private data on the Mac and the NAS: no cloud agent has first-class access"
       - "for low-cost workers: anything whose data class is not public, which they refuse and never send to a model; merging"
       - "at stakes level C (money, publishing in my human's name, long-term personal decisions, irreversible operations): the reasoning; the agent delivers evidence and the counter-case and my human decides"
-    out_of_bounds_source: "MA README.md:41; MA docs/deployment.md:74, 87, 96; MA docs/coordination.md:46-47, 83. The essays give no out-of-bounds list."
+    out_of_bounds_source: "MA README.md:41; MA docs/deployment.md:74, 87, 96; MA docs/coordination.md:46-47, 84. The essays give no out-of-bounds list."
 
   budget:
     lines:
       - dimension: time
         warning: {gap: "No warning line on record", source: "P1–P3, MA"}
         hard_cap: "4 h per worker run; 90 s per GitHub call"
-        source: "MA dispatch/poller.sh:38-42"
+        source: "MA dispatch/poller.sh:53-57"
       - dimension: attempts
         warning: {gap: "No warning line on record", source: "P1–P3, MA"}
-        hard_cap: "3 runs per issue per wake-up, and a rerun needs a new worker comment from the run before it. Wake-ups come every 15 minutes and no cap across them is on record."
-        source: "MA dispatch/poller.sh:30-32, 521-527"
+        hard_cap: "3 runs per issue per wake-up, and a rerun needs a new worker comment from the run before it. Across wake-ups, 24 runs of one issue started in any 24 hours; a file in the dispatcher's state directory changes that number, and 0 turns the cap off."
+        source: "MA dispatch/poller.sh:30-44, 552-560"
       - dimension: money
         warning: {gap: "No warning line on record", source: "P1–P3, MA"}
         hard_cap: "the AWS bill is capped at $100 a month; model spending is capped by a budget file the workload can read but not write; low-cost workers have a hard monthly budget. No figure for model spending is given."
@@ -149,9 +149,9 @@ input:
         source: "P1–P3, MA"
     on_warning: {gap: "Nothing on record", source: "P1–P3, MA"}
     on_hard_cap: runtime_stops
-    on_hard_cap_source: "Every GitHub call runs under an alarm and each worker run has a limit; a low-cost worker out of budget posts a notice, marks the issue blocked and stops taking work for the round (MA docs/coordination.md:47, 57)"
+    on_hard_cap_source: "Every GitHub call runs under an alarm and each worker run has a limit; an issue at its 24-hour run cap is not started again until enough of its starts are 24 hours old, and the probe reports it; a low-cost worker out of budget posts a notice, marks the issue blocked and stops taking work for the round (MA docs/coordination.md:47, 57; MA dispatch/poller.sh:37-39)"
     widen_authority: my-human
-    widen_authority_source: "Framework rule (P2 §Budget). On record: the workload cannot write its own budget file; the parallel limit can be changed while runs are going through a file in the dispatcher's state directory. Who may change either is not stated. (MA docs/deployment.md:51; MA dispatch/poller.sh:26-29)"
+    widen_authority_source: "Framework rule (P2 §Budget). On record: the workload cannot write its own budget file; the parallel limit and the 24-hour run cap can each be changed while runs are going through a file in the dispatcher's state directory. Who may change any of them is not stated. (MA docs/deployment.md:51; MA dispatch/poller.sh:26-29, 33-44)"
     widen_authority_status: prescribed
 
 hurm:
@@ -170,11 +170,11 @@ hurm:
         status: unverified
       - point: "skills"
         how: "a cross-model review and the owner's merge"
-        source: "MA docs/coordination.md:74"
+        source: "MA docs/coordination.md:75"
         status: unverified
       - point: "stakes level C"
         how: "the agent delivers evidence and the counter-case; the owner decides"
-        source: "MA docs/coordination.md:83"
+        source: "MA docs/coordination.md:84"
         status: unverified
       - point: "production"
         how: "the owner approves new workloads and IAM changes only; routine releases need no owner step"
@@ -185,8 +185,8 @@ hurm:
         source: "MA docs/coordination.md:31"
         status: unverified
       - point: "pause or stop"
-        how: "no named owner stop control. There are operating switches: a hold file freezes the dispatcher's version, a skip file excludes issues, a max-par file changes the parallel limit."
-        source: "MA dispatch/launch.sh:9; MA dispatch/poller.sh:5, 26-29"
+        how: "no named owner stop control. There are operating switches: a hold file freezes the dispatcher's version, a skip file excludes issues, a max-par file changes the parallel limit, a max-runs-day file changes the 24-hour run cap."
+        source: "MA dispatch/launch.sh:9; MA dispatch/poller.sh:5, 26-29, 36"
         status: prescribed
     points_on_record_note: "The first five are rules in MA's coordination and deployment documents. The extract holds no mechanism that enforces them, so they are marked unverified."
     permission_package:             # P3 #9; R-1211
@@ -194,7 +194,7 @@ hurm:
       - "bound when the work is created"
       - "every action leaves a receipt"
     permission_package_status: prescribed
-    permission_package_on_record_ma: "Each assignment carries a stakes level: A is fully delegable and delivery needs evidence only; B, the default, delegates the work and not the judgment; C does not delegate the reasoning. A written convention in the coordination protocol. (MA docs/coordination.md:79-83)"
+    permission_package_on_record_ma: "Each assignment carries a stakes level: A is fully delegable and delivery needs evidence only; B, the default, delegates the work and not the judgment; C does not delegate the reasoning. A written convention in the coordination protocol. (MA docs/coordination.md:80-84)"
     history:
       - "A human was placed at every approval step; approvals became bulk approvals (P3 #9). The record 'supplies no date, approval count, named approver, or intermediate mechanism'."
       - "The release approval signature was designed for a human identity with MFA. To keep routine releases free of manual steps, the approval key is now held by the orchestrator-side identity, which can also upload bundles and send the fixed command. The build signature stays out of agents' reach; the chain 'no longer guarantees an approval independent of the agent side'. (MA docs/deployment.md:74)"
@@ -234,7 +234,7 @@ hurm:
         readback: required          # framework rule I-13
         contract: {text: "Read, Edit, Write and WebFetch, and shell commands that start with gh, git, python3, ls, cat, grep, mkdir, shasum, curl, file, sips, find, wc or head; edits are accepted without a prompt. The list limits which programs start, not what python3, curl or git then do."}
         readback_on_record: "None per call. After a run the dispatcher checks that the worker left a comment before posting a receipt; the receipt states the model and effort the transcript shows beside the ones the dispatcher passed. If the comment check itself fails, the receipt is posted anyway."
-        source: "MA dispatch/poller.sh:416-417, 426-452"
+        source: "MA dispatch/poller.sh:433-434, 446-472"
         status: running
       - tool: dispatch
         mode: delegate
@@ -244,12 +244,12 @@ hurm:
       - tool: eval-runner
         mode: observe
         contract: {text: "the runner runs a spec over its dataset and writes one content-addressed receipt with status, metrics, targets and cases; missing prerequisites are recorded as not evaluated, never as a pass. A harness's verdict (one artifact in, by path or URI with its content hash; one verdict out) follows a separate schema that the contract checker applies."}
-        source: "MA evals/runner/runner.py:155-191; MA docs/evals.md:23-34, 59"
+        source: "MA evals/runner/runner.py:155-191; MA docs/evals.md:23-34, 69"
         status: running
       - tool: paired-acceptance
         mode: observe
         contract: {text: "the incumbent is run 4 times and each candidate twice on the same cases; acceptance needs all four conditions; the loop stops after six steps or after two candidates in a row at noise level"}
-        source: "MA docs/evals.md:79-89"
+        source: "MA docs/evals.md:89-99"
         status: unverified
       - tool: signed-release
         mode: act
@@ -271,7 +271,7 @@ hurm:
         source: "P2 §A system that builds systems ('System 1 is a system while it runs and a tool when System 2 calls it'), which is also where the build, deployment and inspection interfaces come from. MA has two mentions of a research platform: a strategy harness is an adapter over its reports (MA docs/evals.md:16), and extending the signed-release chain to its workloads 'requires per-workload builder targets and host policy entries' (MA docs/deployment.md:72). At the pinned commit MA does not name the platform; the platform's own record is ../tetra/reading.yaml."
         status: unverified
     whitelist_note: "Not an inventory. The first five are the tool mechanisms the essays describe; the rest are the ones MA shows. Tool lists for Codex, the low-cost workers and the orchestrator are not on record."
-    on_unlisted: {gap: "What a worker does when it needs a tool outside its list is not on record (P2's six steps are the framework rule). Unknown inputs elsewhere have rules: a wait marker of an unknown version is not dispatched at all, and an unknown model name falls back to the default with a note in the receipt.", source: "P1–P3; MA dispatch/poller.sh:124, 374, 378-380"}
+    on_unlisted: {gap: "What a worker does when it needs a tool outside its list is not on record (P2's six steps are the framework rule). Unknown inputs elsewhere have rules: a wait marker of an unknown version is not dispatched at all, and an unknown model name falls back to the default with a note in the receipt.", source: "P1–P3; MA dispatch/poller.sh:139, 391, 395-397"}
 
   runtime:
     process_manager: {text: "launchd; the low-cost worker runs resident under it", source: "P3 #1"}
@@ -280,8 +280,8 @@ hurm:
       name: "per assignment, for Claude Code workers: the issue names an alias, fable or opus, and an effort, low, medium or high; the default is opus at medium"
       version: "the dispatcher maps the alias to a fixed model id (claude-fable-5-2, claude-opus-5-5)"
       recorded: "an execution receipt in the thread states the model and effort the run actually used"
-      source: "MA dispatch/poller.sh:348-353, 374-375, 414, 442-452; MA docs/coordination.md:58"
-      not_on_record: "which model each other participant runs. The dispatcher's parser knows two model names that belong to another route (deepseek-flash, deepseek-v4-pro) and the routes agent/gpt, agent/gemini and agent/auto; MA does not tie them to Codex, the low-cost workers or the orchestrator. (MA dispatch/poller.sh:107-110, 354)"
+      source: "MA dispatch/poller.sh:365-370, 391-392, 431, 462-472; MA docs/coordination.md:58"
+      not_on_record: "which model each other participant runs. The dispatcher's parser knows two model names that belong to another route (deepseek-flash, deepseek-v4-pro) and the routes agent/gpt, agent/gemini and agent/auto; MA does not tie them to Codex, the low-cost workers or the orchestrator. (MA dispatch/poller.sh:122-125, 371)"
       status: running
     config_version: "The dispatcher runs the copy on the repository's default branch and writes the revision it installed to a file and to run.log; production images are pulled by digest; evaluation receipts carry the code revision and whether the tree was clean. The version of a worker's prompt is not on record."
     config_version_source: "MA dispatch/launch.sh:2-3, 26-33; MA docs/deployment.md:66; MA evals/runner/receipt.py:14-16"
@@ -291,17 +291,17 @@ hurm:
       external_call_s: 90
       worker_run_s: 14400
       git_fetch_s: 60
-      timeouts_source: "MA dispatch/poller.sh:38-42; MA dispatch/launch.sh:23; MA README.md:43 ('Every external call has a timeout, and liveness is observable'). These are the Claude dispatcher's values; MA also sets 30 s on the login check, 30 s in the evaluation's GitHub client and a 30 min start timeout on the content unit. None is on record for the low-cost worker or the orchestrator."
+      timeouts_source: "MA dispatch/poller.sh:53-57; MA dispatch/launch.sh:23; MA README.md:43 ('Every external call has a timeout, and liveness is observable'). These are the Claude dispatcher's values; MA also sets 30 s on the login check, 30 s in the evaluation's GitHub client and a 30 min start timeout on the content unit. None is on record for the low-cost worker or the orchestrator."
       timeouts_status: running
     recovery: [process_death, live_but_stuck]
-    recovery_source: "Framework rule I-15. On record: restore_on_fail restored every file from backup and restarted the service (P3 #3); the low-cost worker 'has no heartbeat, and nothing alerts when it goes silent' (P3 #1). For the Claude dispatcher MA shows both cases: a probe reports dead (no live dispatcher and a stale heartbeat) and hung (the lock holder is alive and the heartbeat is older than the longest allowed run), a stale lock is taken over, and a claim left unfinished is dispatched again (MA dispatch/poller_probe.py:7-10; MA dispatch/poller.sh:61-65, 100-101). On the production host a hung workload is ended by systemd (MA docs/deployment.md:50)."
+    recovery_source: "Framework rule I-15. On record: restore_on_fail restored every file from backup and restarted the service (P3 #3); the low-cost worker 'has no heartbeat, and nothing alerts when it goes silent' (P3 #1). For the Claude dispatcher MA shows both cases: a probe reports dead (no live dispatcher and a stale heartbeat) and hung (the lock holder is alive and the heartbeat is older than the longest allowed run), a stale lock is taken over, and a claim left unfinished is dispatched again (MA dispatch/poller_probe.py:7-10; MA dispatch/poller.sh:76-80, 115-116). An issue whose pending condition never clears is started at most 24 times in 24 hours, and the probe reports it as run_cap (MA dispatch/poller.sh:33-43; MA dispatch/poller_probe.py:14-16). On the production host a hung workload is ended by systemd (MA docs/deployment.md:50)."
     recovery_status: unverified
     regression_set:
       ref: "regression tests that write `ready` by insert and by update and expect refusal (P3 #2); regression tests on the old-row paths (P3 #4)"
       selected_by: runtime
       judged_by: eval
       source: "P2 §Regression testing belongs to Runtime (design). P3 #2 and #4: the cases exist as tests (fact); who selects them is not on record"
-      on_record_ma: "Each verdict carries a no-regression set; a run can be pinned as the baseline and two runs compared case by case; every rejection at acceptance becomes a configuration change, a test or an evaluation case. (MA docs/evals.md:30, 45, 60; MA docs/coordination.md:95)"
+      on_record_ma: "Each verdict carries a no-regression set; a run can be pinned as the baseline and two runs compared case by case; every rejection at acceptance becomes a configuration change, a test or an evaluation case. (MA docs/evals.md:30, 45, 70; MA docs/coordination.md:96)"
       status: prescribed
     patrol:
       text: "incident -> regression case -> patrol rule. No recurrence scan runs today; a read-back check exists in code, report-only, on no schedule."
@@ -315,7 +315,7 @@ hurm:
         read: true
         write: {gap: "Write routing not on record; framework rule is adopt_change (P2)", source: "P1–P3"}
         source: "P1 §Survival (commitments as records: the design). No restore point for Mira is described in the essays"
-        on_record_ma: "The dispatcher's scan timestamp moves only after a clean pass, so nothing is silently dropped; a wait marker in a worker comment carries a checkpoint field. A dispatched issue whose run died is started again from the thread; its working state has no restore point in MA. An interrupted release keeps its claim and is never run a second time. (MA docs/coordination.md:59; MA dispatch/poller.sh:100-101, 112, 182-183; MA release/release_receipts.py:1-5)"
+        on_record_ma: "The dispatcher's scan timestamp moves only after a clean pass, so nothing is silently dropped; a wait marker in a worker comment carries a checkpoint field. A dispatched issue whose run died is started again from the thread; its working state has no restore point in MA. An interrupted release keeps its claim and is never run a second time. (MA docs/coordination.md:59; MA dispatch/poller.sh:115-116, 127, 197-198; MA release/release_receipts.py:1-5)"
         status: prescribed
       - id: dispatched-tasks
         form: state
@@ -368,26 +368,26 @@ hurm:
       - id: dispatcher-state
         form: state
         read: true
-        write: {gap: "Written by the dispatcher (scan timestamp, lock, per-issue cache, logs), with no gate; the launcher and the probe also write there, and the operator's switch files and the worker prompt sit in the same directory", source: "MA dispatch/poller.sh:11-20, 265; MA dispatch/launch.sh:6, 15-18; MA dispatch/poller_probe.py:23"}
+        write: {gap: "Written by the dispatcher (scan timestamp, lock, per-issue cache, per-issue start times and cap markers, logs), with no gate; the launcher and the probe also write there, and the operator's switch files and the worker prompt sit in the same directory", source: "MA dispatch/poller.sh:11-20, 45, 280; MA dispatch/launch.sh:6, 15-18; MA dispatch/poller_probe.py:26"}
         source: "MA docs/coordination.md:54-59"
         status: running
       - id: session-transcripts
         form: log
         read: true
-        write: {gap: "Written by the command-line client for each run and kept 90 days by default", source: "MA dispatch/poller.sh:458-466"}
-        source: "MA dispatch/poller.sh:442-445 (the receipt is read from the run's transcript)"
+        write: {gap: "Written by the command-line client for each run and kept 90 days by default", source: "MA dispatch/poller.sh:478-486"}
+        source: "MA dispatch/poller.sh:462-465 (the receipt is read from the run's transcript)"
         status: running
       - id: eval-receipts
         form: log
         read: true
-        write: {gap: "Written once per run by the runner, addressed by content. The design document says an identical evaluation reuses its receipt; the runner in the extract stamps start and finish times into the hashed document, so each run writes a new one.", source: "MA docs/evals.md:57-58; MA evals/runner/runner.py:160, 190"}
-        source: "MA docs/evals.md:55-60"
+        write: {gap: "Written once per run by the runner, addressed by content. Every run executes: the runner never looks up an earlier receipt to skip one, and the receipt holds the run's start and finish times, so a second run of the same evaluation writes a second receipt. Two runs share a receipt only when the documents are equal in every field, times included.", source: "MA docs/evals.md:66-68; MA evals/runner/runner.py:160, 190"}
+        source: "MA docs/evals.md:64-70"
         status: running
       - id: acceptance-ledger
         form: log
         read: true
-        write: {gap: "Append-only, one row per case per run; a summary is a view over it", source: "MA docs/evals.md:79"}
-        source: "MA docs/evals.md:77-90"
+        write: {gap: "Append-only, one row per case per run; a summary is a view over it", source: "MA docs/evals.md:89"}
+        source: "MA docs/evals.md:87-100"
         status: unverified
       - id: release-receipts
         form: log
@@ -399,7 +399,7 @@ hurm:
         form: definitions
         read: true
         write: adopt_change         # a cross-model review and my human's merge
-        source: "MA docs/coordination.md:74. Where skills are stored, and how an adopted skill or prompt change is rolled back, is not in MA."
+        source: "MA docs/coordination.md:75. Where skills are stored, and how an adopted skill or prompt change is rolled back, is not in MA."
         status: unverified
       - id: dispatcher-source
         form: definitions
@@ -422,12 +422,12 @@ hurm:
       - claim: "the dispatcher is alive"
         evidence: "the modification time of run.log, which every wake-up appends to"
         expires_after: "30 min with no live dispatcher; 4.5 h while a dispatcher holds the lock"
-        expires_source: "MA dispatch/poller_probe.py:7-16"
+        expires_source: "MA dispatch/poller_probe.py:7-10"
         status: running
       - claim: "an assignment is claimed"
         evidence: "a comment whose first line is the agent's hidden marker"
         expires_after: "1 h to claim, then a re-ping; a claim silent for 24 h gets a follow-up. The dispatcher's own rule: a claim left as Claimed, Unfinished or Continuing is started again within 3 days."
-        expires_source: "MA docs/coordination.md:25, 31-32 (orchestrator duties); MA dispatch/poller.sh:100-101"
+        expires_source: "MA docs/coordination.md:25, 31-32 (orchestrator duties); MA dispatch/poller.sh:115-116"
         status: running
 
 protected_criteria:
@@ -435,7 +435,7 @@ protected_criteria:
   items: [rubric]
   instruments: [reference-drafts, acceptance-rule, build-signing-key]
   source: "P1 §Evolution (the standards stay read-only; a human edits them); P3 #6 (one rubric for both model families; my human adjudicates)"
-  on_record_ma: "Judge rubrics are kept out of the public extract. The acceptance rule lists regressed cases for humans only, never to be put into an optimizer's prompt. The build signature is made by a builder that has no source checkout and runs no repository code, so nothing an agent writes can execute with that key. (MA README.md:88; MA evals/acceptance/paired_accept.py:316; MA docs/deployment.md:59)"
+  on_record_ma: "Judge rubrics are kept out of the public extract. The acceptance rule lists regressed cases for humans only, never to be put into an optimizer's prompt. The build signature is made by a builder that has no source checkout and runs no repository code, so nothing an agent writes can execute with that key. (MA README.md:117; MA evals/acceptance/paired_accept.py:316; MA docs/deployment.md:59)"
   status: prescribed
 
 agents:
@@ -443,7 +443,7 @@ agents:
     role: orchestrator
     binding:
       evidence: "Breaks work down, assigns it, follows up, accepts or returns deliveries; runs on a separate VM and is not in the extract. Before assigning it states the hypothesis, the intent, how the result will be verified and what would falsify it. At acceptance it reads the evidence before the summary and traces two or three points back to the source. It reads state labels and never sets them for a worker, and it stops assigning when the queue grows faster than it can accept."
-      source: "MA docs/coordination.md:10, 21, 85, 95; MA README.md:88. These are its rules in the coordination protocol; the agent itself cannot be read in MA."
+      source: "MA docs/coordination.md:10, 21, 86, 96; MA README.md:117. These are its rules in the coordination protocol; the agent itself cannot be read in MA."
       status: unverified
   - id: claude-code-workers
     role: worker
@@ -457,7 +457,7 @@ agents:
     pool: 3
     binding:
       evidence: "Implementation and pull-request review in a local app, up to 3 concurrent tasks; reviews the pull requests Claude writes, and Claude reviews its."
-      source: "MA docs/coordination.md:12, 73"
+      source: "MA docs/coordination.md:12, 74"
       status: running
   - id: low-cost-worker
     role: worker
@@ -490,7 +490,7 @@ agents:
       evidence: "Two model families reviewed the same draft under the same rubric and reached opposite conclusions; reruns preserved the reversal, each family preferring its own version (#616)."
       repair: "cross-family routing; the disagreement recorded; my human adjudicates; the answer may carry the disagreement or abstain"
       source: "P3 #6"
-      on_record_ma: "A pull request is reviewed by a different model from the one that wrote it. For artifacts, a change to a prompt, workflow or model is judged by the pipeline's harness, not by the agent that made it. (MA docs/coordination.md:73; MA docs/evals.md:3)"
+      on_record_ma: "A pull request is reviewed by a different model from the one that wrote it. For artifacts, a change to a prompt, workflow or model is judged by the pipeline's harness, not by the agent that made it. (MA docs/coordination.md:74; MA docs/evals.md:3)"
       veto: {requires: calibration, status: prescribed, current: "MA: the runner refuses every judge spec in gate mode; calibration is in progress per harness (MA evals/runner/runner.py:63-65; MA README.md:79)"}
   - id: evolver
     role: evolver
@@ -498,15 +498,15 @@ agents:
       evidence: "No Evolver-role agent is described. Mira's own ledger recorded 37 self-improvement plan generations across eight weeks, and behaviour stayed almost unchanged."
       repair: "each proposed change needs an observable behaviour and a later case (M-C6)"
       source: "P3 #5"
-      on_record_ma: "The system can propose changes to its own prompts and skills, and MA holds the rule that accepts or rejects one (M-C11). The component that writes the proposals is not in the extract; the acceptance code calls no model. (MA docs/evals.md:77; MA evals/acceptance/paired_accept.py:14)"
+      on_record_ma: "The system can propose changes to its own prompts and skills, and MA holds the rule that accepts or rejects one (M-C11). The component that writes the proposals is not in the extract; the acceptance code calls no model. (MA docs/evals.md:87; MA evals/acceptance/paired_accept.py:14)"
 
 builds:
   text: "Mira is the parent system for the research platform: in Part 2's terms System 2, with the platform as System 1. See hurm.tooluse.whitelist[system.tetra] and ../tetra/reading.yaml."
   source: "P2 §A system that builds systems"
 
 lifecycle:
-  revise_max: {gap: "not on record. The loop rule says when a revision round is complete and sets no maximum; the dispatcher's 3 runs per issue per wake-up bounds reruns, which is a different loop.", source: "P1–P3; MA docs/evals.md:42-45; MA dispatch/poller.sh:30-32"}
-  improve_n: {gap: "How many improvement passes a run makes is not on record. The nearest bound is on a different loop: the acceptance loop for a proposed change stops after six steps or after two candidates in a row at noise level.", source: "P1–P3; MA docs/evals.md:89; MA evals/acceptance/paired_accept.py:34"}
+  revise_max: {gap: "not on record. The loop rule says when a revision round is complete and sets no maximum; the dispatcher's 3 runs per issue per wake-up and 24 per issue in 24 hours bound reruns, which is a different loop.", source: "P1–P3; MA docs/evals.md:42-45; MA dispatch/poller.sh:30-43"}
+  improve_n: {gap: "How many improvement passes a run makes is not on record. The nearest bound is on a different loop: the acceptance loop for a proposed change stops after six steps or after two candidates in a row at noise level.", source: "P1–P3; MA docs/evals.md:99; MA evals/acceptance/paired_accept.py:34"}
 
 interactions:
   assembly: manager-led
@@ -517,18 +517,18 @@ interactions:
   assignment_receipt_status: unverified
   disagreement_trace: [judge, family, conclusions, rerun_preserved]
   disagreement_trace_source: "P3 #6"
-  disagreement_trace_on_record_ma: "MA shows no stored disagreement record. An executing agent may return an assignment that lacks a hypothesis, intent, verification or falsifier. (MA docs/coordination.md:85)"
+  disagreement_trace_on_record_ma: "MA shows no stored disagreement record. An executing agent may return an assignment that lacks a hypothesis, intent, verification or falsifier. (MA docs/coordination.md:86)"
   disagreement_trace_status: changed
   same_family_agreement: correlated
   same_family_source: "Framework rule I-16 (P4 §Google’s co-scientist). P3 #6: pairs agreed 94% after one round of mutual review, and 'Agreement measured influence'"
-  same_family_on_record_ma: "The cross-model review rule is the only statement; MA gives no measurement of same-family agreement. (MA docs/coordination.md:73)"
+  same_family_on_record_ma: "The cross-model review rule is the only statement; MA gives no measurement of same-family agreement. (MA docs/coordination.md:74)"
   same_family_status: prescribed
   fan_out_max: 12
   fan_out_source: "MA dispatch/poller.sh:26-29: 12 Claude runs at once by default, changeable while runs are going; Codex takes up to 3 (MA docs/coordination.md:12)"
   wait_max_s: 3600
   wait_source: "MA docs/coordination.md:31-32: an assignment should be claimed within one hour; then a re-ping, an escalation at two hours, and a follow-up on a claim silent for 24 hours"
   failed_assignment: recover
-  failed_assignment_source: "MA docs/coordination.md:31; MA dispatch/poller.sh:100-101 (a claim whose run died or ran out is dispatched again)"
+  failed_assignment_source: "MA docs/coordination.md:31; MA dispatch/poller.sh:115-116 (a claim whose run died or ran out is dispatched again)"
 
 output:
   probe: [cost, elapsed, tool_calls, eval_result, bound_model, error_class, input_fingerprint, no_output]
@@ -543,7 +543,7 @@ output:
     error_class: "the run's exit code and its line in run.log"
     input_fingerprint: "for evaluations, the artifact's content hash and the receipt's input hashes"
     no_output: "a run that left no comment gets no receipt, and the dispatcher logs that it posted nothing"
-    source: "MA docs/coordination.md:58; MA dispatch/poller.sh:406, 419, 442-452, 458-466; MA docs/evals.md:23, 57; MA evals/runner/receipt.py:14-16"
+    source: "MA docs/coordination.md:58; MA dispatch/poller.sh:423, 436, 462-472, 478-486; MA docs/evals.md:23, 66; MA evals/runner/receipt.py:14-16"
   writeback:
     forms: [state, log]
     route: adopt_change

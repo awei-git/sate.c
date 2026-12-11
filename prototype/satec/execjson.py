@@ -18,19 +18,48 @@ Two agent runtimes:
 hurm.runtime.limits.model_calls_per_run, when the file sets it, is a hard cap: the run stops
 before the call that would exceed it.
 
+hurm.runtime.call, when the file names one, is the function every model call goes through:
+`await call(client, prompt, system=..., temperature=..., deadline=...)`. `deadline` is a
+time.monotonic() value, the start of the run plus hurm.runtime.timeouts.run_s, or None when the
+file sets no such limit. An exception the function raises with `started` set to False means the
+call never began.
+
 `data` maps a memory source id to its value. `variables` are the values of one run (as_of, the
 issue a worker is given, ...). Every read and write goes through the agent's memory rights.
 A memory source whose locator is a file with a `ref` is read from that file at every read, so
-an agent sees what a tool wrote a step earlier.
+an agent sees what a tool wrote a step earlier. One whose locator is an argument holds what the
+caller passed in `data`, and its default when the caller passed nothing.
+
+What the run keeps about its own model calls, for the file to refer to:
+  $failures          one entry per failed call, in order, as the step's on_error.record says
+  $assigned          agent id -> identity of the client assign_models gave it
+  $chain.AGENT       the names of the clients that agent tries, in order
+  $attempts.AGENT    every call made for that agent: identity, outcome (ok, failed, skipped)
+                     and error_class
+  $answered.AGENT    identity of the client whose reply was accepted in that agent's latest step,
+                     or null
+  $deadline.seconds  hurm.runtime.timeouts.run_s when it is above zero, else null
+An identity is {client, provider, model}: the client's name, the provider the file gives for
+that name (the name itself when the file lists no such client) and the client object's model.
 
 Flow steps:
   assign_models  give each listed agent a model client by its policy
   agent_step     run one step of the listed agents
   tool           call a whitelisted Python tool with `args`; `store` names the run.* source
-                 that keeps what it returned. Argument values: "$var.NAME", "$run.NAME" or
-                 "$run.NAME.key", "$payload", "$as_of", "$known_at"; anything else as written
+                 that keeps what it returned. Argument values: "$as_of", "$known_at", a value
+                 (below), or a text with {as_of} / {known_at} in it
   repeat         go back to step args.to while the value at args.while equals args.equals, for
                  at most lifecycle.revise_max passes; `store` keeps the number of passes
+
+A value, in a tool's `args` and in output.payload, is one of:
+  "$run.NAME" or "$run.NAME.key", "$var.NAME", "$memory.ID", "$payload" or "$payload.KEY",
+  "$clients.stats", "$agent.returncode", and the names of the run's own record above
+  {"bool": value}                    whether the value is non-empty
+  {"sha256_json": value}             SHA-256 of the value as JSON with sorted keys; null when
+                                     the value is empty
+  {"any": value, "where": {k: v}}    whether some entry of the list has those keys with those values
+  an object or a list                the same, with every value inside it worked out
+  anything else                      as written
 """
 from __future__ import annotations
 
@@ -42,6 +71,7 @@ import re
 import string
 import subprocess
 import sys
+import time
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -209,6 +239,9 @@ def check(doc: dict) -> list:
                 bad.append(f"flow {step['id']}: {step['store']} is not a declared run.* memory source")
     if len({s["id"] for s in doc["flow"]}) != len(doc["flow"]):
         bad.append("flow step ids are not unique")
+    runtime = doc["hurm"]["runtime"]
+    if runtime["timeouts"].get("run_s") is not None and runtime["call"] is None:
+        bad.append("hurm.runtime.timeouts.run_s is set and hurm.runtime.call names no function to hold a call to it")
     return bad
 
 
@@ -330,6 +363,13 @@ class Run:
         self.tool_results = {}
         self.passes = {}                   # repeat step id -> passes through its loop so far
         self.returncode = None
+        self.failures = []                 # what each failed call's on_error.record says, in order
+        self.attempts = {}                 # agent id -> every call made for it, with its outcome
+        self.answered = {}                 # agent id -> identity of the client whose reply was kept
+        self.providers = {c["id"]: c["provider"] for c in doc["hurm"]["runtime"]["clients"]}
+        run_s = doc["hurm"]["runtime"]["timeouts"].get("run_s")
+        self.deadline_s = float(run_s) if run_s is not None and run_s > 0 else None
+        self.deadline = None               # set when the run starts
 
     # memory, behind each agent's rights
     def read(self, agent, sid):
@@ -340,7 +380,7 @@ class Run:
         if sid in self.data:
             return self.data[sid]
         locator = self.sources[sid]["locator"]
-        if locator["kind"] == "constant":
+        if locator["kind"] in ("constant", "argument"):
             return locator["default"]
         if locator["kind"] == "file" and locator["ref"] is not None:
             return Path(expand_shell(locator["ref"], self.vars)).read_text()
@@ -375,6 +415,10 @@ class Run:
                 value = value.get(spec["select"], spec["missing"]) if isinstance(value, dict) else spec["missing"]
         elif kind == "memory":
             value = self.read(agent, sid)
+            if spec["select"] == "own_entry":      # a mapping gives each agent its own entry
+                value = value.get(agent["id"], spec["missing"]) if isinstance(value, dict) else value
+            elif spec["select"] is not None:
+                raise ProjectError(f"unknown select {spec['select']} for a memory source")
         else:
             raise ProjectError(f"unknown input source {spec['from']}")
         how = spec["render"]
@@ -420,11 +464,24 @@ class Run:
         text = self.texts[spec["prompt"]]
         return text.format(**inputs) if self.syntax == "python-format" else expand_shell(text, inputs)
 
+    def identity(self, client):
+        return {"client": client.name, "provider": self.providers.get(client.name, client.name),
+                "model": getattr(client, "model", None)}
+
+    async def ask(self, client, prompt, system, temperature):
+        call = self.doc["hurm"]["runtime"]["call"]
+        if call is None:
+            return await client.generate(prompt, system=system, temperature=temperature)
+        return await resolve(call, self.repo)(client, prompt, system=system, temperature=temperature,
+                                              deadline=self.deadline)
+
     async def model_step(self, step, agent, spec, keyed):
         prompt = self.prompt(agent, spec)
         system = self.texts[agent["system_prompt"]] if agent["system_prompt"] else None
         value, last = None, None
         limit = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
+        attempts = self.attempts.setdefault(agent["id"], [])
+        self.answered[agent["id"]] = None
         for client in self.chain(agent):
             if limit is not None and len(self.calls) >= limit:
                 raise ProjectError(f"model call limit reached: {limit} calls in this run")
@@ -433,13 +490,22 @@ class Run:
             self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
                                "system": system, "prompt": prompt, "temperature": spec["temperature"]})
             try:
-                value = _parse(await client.generate(prompt, system=system, temperature=spec["temperature"]),
-                               spec["response"])
+                value = _parse(await self.ask(client, prompt, system, spec["temperature"]), spec["response"])
+                attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
+                self.answered[agent["id"]] = self.identity(client)
                 break
             except ProjectError:
                 raise
             except Exception as exc:  # noqa: BLE001 - the file says what a failed call stores
                 last = exc
+                skipped = getattr(exc, "started", True) is False
+                if skipped:
+                    self.calls.pop()               # the call never began
+                attempts.append({**self.identity(client), "outcome": "skipped" if skipped else "failed",
+                                 "error_class": type(exc).__name__})
+                if spec["on_error"]["record"] is not None:
+                    self.failures.append(_fill(spec["on_error"]["record"], client=client.name,
+                                               error_class=type(exc).__name__, error=str(exc)))
                 self.events.append({"step": step["id"], "agent": agent["id"], "client": client.name,
                                     "error": type(exc).__name__, "message": str(exc)[:300]})
         if value is None:
@@ -472,19 +538,7 @@ class Run:
                 raise ProjectError(f"agent {aid} runs outside this file; it cannot be stepped from here")
 
     def payload(self):
-        out = {}
-        for key, ref in self.doc["output"]["payload"].items():
-            if ref.startswith("$run."):
-                out[key] = self.run.get(ref[5:], {})
-            elif ref.startswith("$var."):
-                out[key] = self.vars.get(ref[5:])
-            elif ref == "$clients.stats":
-                out[key] = {n: c.get_stats() for n, c in self.clients.items()}
-            elif ref == "$agent.returncode":
-                out[key] = self.returncode
-            else:
-                raise ProjectError(f"output.payload.{key}: unknown reference {ref}")
-        return out
+        return {key: self.value(spec, strict=False) for key, spec in self.doc["output"]["payload"].items()}
 
     def tool(self, step, extra):
         tool = self.tools[step["tool"]]
@@ -500,7 +554,7 @@ class Run:
         args = {}
         for key, ref in step["args"].items():
             if not isinstance(ref, str):
-                args[key] = ref
+                args[key] = self.value(ref)
             elif ref in ("$as_of", "$known_at"):
                 args[key] = name(ref[1:])
             elif ref.startswith("$"):
@@ -525,18 +579,54 @@ class Run:
         if step["store"] is not None:
             self.run[step["store"][4:]] = self.tool_results[step["id"]]
 
-    def value(self, ref):
-        """What a reference in a flow step stands for: $payload, $var.NAME, $run.NAME[.key]."""
-        if ref == "$payload":
-            return self.payload()
-        if ref.startswith("$var."):
-            return self.variable(ref[5:])
-        if ref.startswith("$run."):
-            source, _, key = ref[5:].partition(".")
+    def value(self, ref, strict=True):
+        """What a value in a tool's args or in output.payload stands for (the module text lists
+        the forms). `strict`: a run variable that was not given is an error, not null."""
+        if isinstance(ref, list):
+            return [self.value(v, strict) for v in ref]
+        if isinstance(ref, dict):
+            if set(ref) == {"bool"}:
+                return bool(self.value(ref["bool"], strict))
+            if set(ref) == {"sha256_json"}:
+                value = self.value(ref["sha256_json"], strict)
+                return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False)
+                                      .encode("utf-8")).hexdigest() if value else None
+            if set(ref) == {"any", "where"}:
+                return any(isinstance(entry, dict) and all(entry.get(k) == v for k, v in ref["where"].items())
+                           for entry in self.value(ref["any"], strict))
+            return {k: self.value(v, strict) for k, v in ref.items()}
+        if not isinstance(ref, str) or not ref.startswith("$"):
+            return ref
+        head, _, rest = ref[1:].partition(".")
+        if head == "payload":
+            spec = self.doc["output"]["payload"]
+            if rest and rest not in spec:
+                raise ProjectError(f"{ref}: output.payload has no key {rest}")
+            return self.value(spec[rest], strict=False) if rest else self.payload()
+        if head == "var" and rest:
+            return self.variable(rest) if strict else self.vars.get(rest)
+        if head == "run" and rest:
+            source, _, key = rest.partition(".")
             value = self.run.get(source, {})
             if not key:
                 return value
             return value.get(key) if isinstance(value, dict) else None
+        if head == "memory" and rest in self.sources:
+            return self.data[rest] if rest in self.data else self.sources[rest]["locator"]["default"]
+        if ref == "$clients.stats":
+            return {n: c.get_stats() for n, c in self.clients.items()}
+        if ref == "$agent.returncode":
+            return self.returncode
+        if ref == "$failures":
+            return list(self.failures)
+        if ref == "$assigned":
+            return {aid: self.identity(self.clients[cid]) for aid, cid in self.assignment.items()}
+        if ref == "$deadline.seconds":
+            return self.deadline_s
+        if head in ("chain", "attempts", "answered") and rest in self.agents:
+            if head == "chain":
+                return [c.name for c in self.chain(self.agents[rest])]
+            return list(self.attempts.get(rest, [])) if head == "attempts" else self.answered.get(rest)
         raise ProjectError(f"unknown reference {ref}")
 
     def repeat(self, step):
@@ -552,6 +642,7 @@ class Run:
 
     async def go(self, enable=(), tool_args=None):
         flow, i = self.doc["flow"], 0
+        self.deadline = time.monotonic() + self.deadline_s if self.deadline_s is not None else None
         while i < len(flow):
             step = flow[i]
             i += 1

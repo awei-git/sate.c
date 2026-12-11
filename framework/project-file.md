@@ -252,22 +252,35 @@ What the keys hold, beyond sections 1–12:
 - `agents[]`: `runtime` (a model call, or a command line with its `argv` and variables), `model`
   (the order of preference and the policy that picks), `system_prompt`, `steps` (per step: the
   prompt, each placeholder's source and rendering, temperature, reply format, where the reply is
-  stored, what a failed call stores), `tools` (ids from the whitelist) and `memory.read` /
-  `memory.write` (ids of memory sources).
+  stored, and `on_error`: the value a failed call stores in the agent's place and the `record`
+  added to the run's failure list), `tools` (ids from the whitelist) and `memory.read` /
+  `memory.write` (ids of memory sources). An input with `"select": "own_entry"` reads, from a
+  source that holds one value per agent, only the agent's own.
 - `hurm.memory.sources[]`: `locator` (where it is), `write` (how a write is admitted), and
   `readers` / `writers`, which must agree with the agents' and tools' own lists.
 - `hurm.memory.sources[]` with `locator.kind: "file"` and a `ref`: the source is that file, read
-  again at every read (`$name` in the ref is a run variable).
+  again at every read (`$name` in the ref is a run variable). With `locator.kind: "argument"`
+  the source is a value the caller may pass to the run; `default` is what it holds when the
+  caller passes none.
 - `hurm.runtime.clients[]`: one entry per model client. With an `entrypoint`, a live run builds
   the client from the entry itself, so the model a run may use is the one the file names.
   `hurm.runtime.limits.model_calls_per_run`, when set, stops a run before the call that would
   exceed it.
+- `hurm.runtime.call`: the function every model call goes through, or `null` for a direct call.
+  `hurm.runtime.timeouts.run_s` is the time limit of one run, counted from its start and handed
+  to that function with every call; a file that sets the limit and names no function is refused.
 - `flow[]`: the steps in order. `op` is one of: `assign_models`; `agent_step` (run a step of some
   agents); `tool` (call a whitelisted tool with `args`); `repeat` (go back to the earlier step
   `args.to` while the reference `args.while` equals `args.equals`, at most `lifecycle.revise_max`
   passes). A string argument starting with `$` is a reference: `$var.NAME` a run variable,
   `$run.NAME` or `$run.NAME.key` a stored value, `$payload` the output payload. `store` names the
   `run.*` source that keeps a tool's result, or a `repeat` step's number of passes.
+- `output.payload`: the payload, key by key. A value is a reference, a literal, a list or an
+  object of values, or one of three forms: `{"bool": v}`, `{"sha256_json": v}` (`null` when `v`
+  is empty) and `{"any": v, "where": {key: value}}`. Besides the references above, a value may
+  name the run's own record: `$failures`, `$assigned` (client, vendor and model per agent),
+  `$chain.AGENT`, `$attempts.AGENT`, `$answered.AGENT`, `$deadline.seconds`, `$clients.stats`,
+  `$memory.ID` and `$payload.KEY`. Tool arguments take the same values.
 
 `python -m satec exec PROJECT.json` (in [`prototype/`](../prototype/)) checks a file before it
 runs anything: every prompt against its hash, every placeholder against the step's inputs, every

@@ -109,19 +109,25 @@ def test_memory_rights_hold_at_run_time_too():
 
 
 class Scripted:
-    """A model client with fixed behaviour: reply number n fails when n is in `fail`."""
+    """A model client with fixed behaviour: reply number n fails when n is in `fail`, and takes
+    `slow[n]` seconds when n is in `slow`."""
 
-    def __init__(self, name, fail=(), fenced=False):
+    def __init__(self, name, fail=(), fenced=False, slow=None, model=None):
         self.name, self.fail, self.fenced, self.calls = name, set(fail), fenced, []
+        self.slow, self.model = slow or {}, model or f"{name}-model"
 
     async def generate(self, prompt, *, system, temperature):
         n = len(self.calls)
         self.calls.append({"prompt": prompt, "system": system, "temperature": temperature})
+        if n in self.slow:
+            await asyncio.sleep(self.slow[n])
         if n in self.fail:
-            raise RuntimeError(f"{self.name} call {n} down")
+            raise RuntimeError(f"{self.name} call {n} down " + "x" * 400)
         body = json.dumps({"regime_view": f"{self.name} #{n}", "by": self.name,
                            "trades": [{"symbol": "AAA", "direction": "long", "conviction": 0.6}],
-                           "consensus_trades": [{"symbol": "BBB", "direction": "short"}], "key_conflicts": []})
+                           "consensus_trades": [{"symbol": "BBB", "direction": "short"}],
+                           "key_conflicts": [{"topic": "rates", "sided_with": "macro", "ruling": "the curve"},
+                                             {"topic": "breadth", "sided_with": "none", "ruling": ""}]})
         return f"```json\n{body}\n```" if self.fenced else body
 
     def get_stats(self):
@@ -141,8 +147,34 @@ SCENARIOS = {
         lambda: [Scripted("deepseek", fail={0}), Scripted("claude", fail={2})],
     "one client, fenced replies": lambda: [Scripted("gemini", fenced=True)],
     "client outside every preference list": lambda: [Scripted("local")],
-    "synthesis fails everywhere": lambda: [Scripted("claude", fail={2}), Scripted("openai"), Scripted("deepseek", fail={2})],
+    "synthesis falls through two providers": lambda: [Scripted("claude", fail={2}), Scripted("openai"), Scripted("deepseek", fail={2})],
+    "synthesis fails everywhere": lambda: [Scripted(n, fail={2}) for n in ("claude", "openai", "deepseek")],
+    "the api client and the command-line client of one vendor, on one model":
+        lambda: [Scripted("claude", model="m"), Scripted("claude-cli", model="m")],
+    "every round-1 call fails": lambda: [Scripted("gemini", fail={0, 1, 2})],
 }
+# What the payload must say about each run, so that two wrong sides cannot agree on nothing:
+# (status, failed calls, client whose synthesis was kept, analysts fully independent)
+ACCOUNT = {
+    "one client per role": ("success", 0, "claude", True),
+    "two clients, a failed analyst and a failed first synthesizer": ("degraded", 2, "deepseek", False),
+    "one client, fenced replies": ("success", 0, "gemini", False),
+    "client outside every preference list": ("success", 0, "local", False),
+    "synthesis falls through two providers": ("degraded", 2, "openai", True),
+    "synthesis fails everywhere": ("failed", 3, None, True),
+    "the api client and the command-line client of one vendor, on one model": ("success", 0, "claude", False),
+    "every round-1 call fails": ("failed", 3, "gemini", False),
+}
+
+
+@pytest.fixture(autouse=True)
+def no_deadline_from_the_environment(monkeypatch):
+    monkeypatch.delenv("TETRA_DEBATE_DEADLINE_SECONDS", raising=False)
+
+
+def slices(debate):
+    return debate.StaticSlices(macro_data=DATA["slice.macro"], micro_data=DATA["slice.micro"],
+                               crowd_data=DATA["slice.crowd"], book_rows=DATA["book"], quant=DATA["quant-signals"])
 
 
 @pytest.mark.parametrize("scenario", SCENARIOS)
@@ -154,10 +186,8 @@ def test_tetra_file_makes_the_calls_the_code_makes(scenario):
 
     theirs = {c.name: c for c in SCENARIOS[scenario]()}
     seen = {}
-    asyncio.run(debate.run_debate(
-        debate.StaticSlices(macro_data=DATA["slice.macro"], micro_data=DATA["slice.micro"],
-                            crowd_data=DATA["slice.crowd"], book_rows=DATA["book"], quant=DATA["quant-signals"]),
-        theirs, as_of=AS_OF, sink=lambda as_of, payload, known_at: seen.update(payload)))
+    asyncio.run(debate.run_debate(slices(debate), theirs, as_of=AS_OF,
+                                  sink=lambda as_of, payload, known_at: seen.update(payload)))
 
     ours = {c.name: c for c in SCENARIOS[scenario]()}
     out = run(doc, clients=ours, data=DATA, variables={"as_of": AS_OF}, repo=repo)
@@ -165,6 +195,112 @@ def test_tetra_file_makes_the_calls_the_code_makes(scenario):
     assert {n: c.calls for n, c in ours.items()} == {n: c.calls for n, c in theirs.items()}
     assert out["payload"] == seen
     assert sum(len(c.calls) for c in ours.values()) == len(out["calls"]) >= 7
+    status, failed, kept, independent = ACCOUNT[scenario]
+    said = out["payload"]
+    by = said["attribution"]["synthesis"]["synthesized_by"]
+    assert (said["status"], len(said["failures"]), by and by["client"],
+            said["independence"]["analysts_fully_independent"]) == (status, failed, kept, independent)
+    assert said["deadline"] == {"seconds": 1500.0, "exceeded": False}
+    assert said["track_record"] == {"supplied": False, "sha256": None}
+    assert said["conflict_rulings"]["conflicts"] == (0 if kept is None else 2)
+    assert all(len(f["message"]) <= 300 for f in said["failures"])
+
+
+@pytest.mark.parametrize("track_record", ["=== TRACK RECORD ===\n3/7 calls beat the benchmark",
+                                          {"macro": "macro: 4/9", "crowd": "crowd: 1/5 é"}])
+def test_tetra_file_feeds_the_track_record_the_code_feeds(track_record):
+    doc = load(TETRA)
+    repo = checkout("tetra", doc)
+    sys.path.insert(0, str(repo))
+    from llm import debate
+
+    make = SCENARIOS["one client per role"]
+    theirs = {c.name: c for c in make()}
+    seen = {}
+    asyncio.run(debate.run_debate(slices(debate), theirs, as_of=AS_OF, track_record=track_record,
+                                  sink=lambda as_of, payload, known_at: seen.update(payload)))
+    ours = {c.name: c for c in make()}
+    out = run(doc, clients=ours, data={**DATA, "track-record": track_record}, variables={"as_of": AS_OF}, repo=repo)
+
+    assert {n: c.calls for n, c in ours.items()} == {n: c.calls for n, c in theirs.items()}
+    assert out["payload"] == seen and seen["track_record"]["supplied"] is True and len(seen["track_record"]["sha256"]) == 64
+    first = {c["agent"]: c["prompt"] for c in out["calls"] if c["step"] == "round1"}
+    if isinstance(track_record, dict):
+        assert "macro: 4/9" in first["macro"] and "crowd: 1/5" in first["crowd"]
+        assert not any(text in first["micro"] for text in track_record.values())      # micro has none: empty slot
+        assert "macro: 4/9" not in first["crowd"]
+    else:
+        assert all(track_record in prompt for prompt in first.values())
+
+
+def test_tetra_file_holds_the_run_to_the_deadline_the_code_holds_it_to():
+    doc = copy.deepcopy(load(TETRA))
+    repo = checkout("tetra", doc)
+    sys.path.insert(0, str(repo))
+    from llm import debate
+
+    def make():                                        # the first call outlasts the whole run's limit
+        return [Scripted("claude", slow={0: 1.5}), Scripted("deepseek"), Scripted("gemini")]
+
+    theirs = {c.name: c for c in make()}
+    seen = {}
+    asyncio.run(debate.run_debate(slices(debate), theirs, as_of=AS_OF, deadline_seconds=0.5,
+                                  sink=lambda as_of, payload, known_at: seen.update(payload)))
+    doc["hurm"]["runtime"]["timeouts"]["run_s"] = 0.5  # the limit is a line of the file
+    ours = {c.name: c for c in make()}
+    out = run(doc, clients=ours, data=DATA, variables={"as_of": AS_OF}, repo=repo)
+
+    assert {n: c.calls for n, c in ours.items()} == {n: c.calls for n, c in theirs.items()}
+    assert out["payload"] == seen
+    assert len(out["calls"]) == 1 == sum(len(c.calls) for c in ours.values())          # the rest never began
+    assert seen["status"] == "failed" and seen["deadline"] == {"seconds": 0.5, "exceeded": True}
+    assert [f["error_class"] for f in seen["failures"]] == ["DebateDeadlineExceeded"] * 9
+    tried = seen["attribution"]["synthesis"]["attempts"]
+    assert [a["outcome"] for a in tried] == ["skipped"] * 3 and [a["client"] for a in tried] == ["claude", "deepseek", "gemini"]
+
+
+def test_a_time_limit_without_a_function_to_hold_calls_to_it_is_refused():
+    doc = copy.deepcopy(load(TETRA))
+    doc["hurm"]["runtime"]["call"] = None
+    assert any("timeouts.run_s is set and hurm.runtime.call names no function" in p for p in check(doc))
+    doc["hurm"]["runtime"]["timeouts"]["run_s"] = None
+    assert check(doc) == []
+
+
+def test_what_a_failed_call_leaves_behind_is_what_the_file_says():
+    doc = copy.deepcopy(load(TETRA))
+    repo = checkout("tetra", doc)
+    macro = doc["agents"][0]
+    assert macro["id"] == "macro"
+    macro["steps"]["round1"]["on_error"]["record"] = None                                # no line in the failure list
+    macro["steps"]["round2"]["on_error"]["record"]["round"] = "challenge"
+    macro["steps"]["round2"]["on_error"]["store"] = {"error": "{error:.12}"}
+    clients = {c.name: c for c in [Scripted("claude", fail={0, 1, 2}), Scripted("deepseek"), Scripted("gemini")]}
+    out = run(doc, clients=clients, data=DATA, variables={"as_of": AS_OF}, repo=repo)
+    assert [(f["round"], f["role"]) for f in out["payload"]["failures"]] == [("challenge", "macro"), ("synthesis", "synthesizer")]
+    assert out["run"]["round2"]["macro"] == {"error": "claude call "}
+    assert [e["step"] for e in out["events"] if "error" in e] == ["round1", "round2", "synthesis"]
+
+
+def test_values_in_the_payload_and_in_tool_arguments():
+    doc = copy.deepcopy(load(TETRA))
+    live = Run(doc, clients={"x": ReplayClient("x", {})}, data={"track-record": {"macro": "é"}}, variables={})
+    live.failures = [{"error_class": "A"}, {"error_class": "B"}]
+    assert live.value({"any": "$failures", "where": {"error_class": "B"}}) is True
+    assert live.value({"any": "$failures", "where": {"error_class": "C"}}) is False
+    assert live.value({"bool": "$memory.track-record"}) is True
+    assert live.value({"sha256_json": "$memory.track-record"}) == \
+        __import__("hashlib").sha256('{"macro": "é"}'.encode()).hexdigest()
+    assert live.value({"sha256_json": "$run.nothing"}) is None
+    assert live.value({"a": ["$deadline.seconds", "as written", 3]}) == {"a": [1500.0, "as written", 3]}
+    assert live.value("$chain.synthesizer") == ["x"] and live.value("$answered.synthesizer") is None
+    assert live.value("$payload.deadline") == {"seconds": 1500.0, "exceeded": False}
+    for bad in ("$nothing", "$chain.nobody", "$memory.nothing", "$payload.nothing"):
+        with pytest.raises(ProjectError):
+            live.value(bad)
+    with pytest.raises(ProjectError, match="no value for run variable as_of"):
+        live.value("$var.as_of")
+    assert live.value("$var.as_of", strict=False) is None
 
 
 def test_tetra_record_step_writes_the_ledger_the_code_writes(tmp_path):
@@ -173,17 +309,18 @@ def test_tetra_record_step_writes_the_ledger_the_code_writes(tmp_path):
     sys.path.insert(0, str(repo))
     from llm import debate
 
-    make = SCENARIOS["one client per role"]
-    slices = debate.StaticSlices(macro_data=DATA["slice.macro"], micro_data=DATA["slice.micro"],
-                                 crowd_data=DATA["slice.crowd"], book_rows=DATA["book"], quant=DATA["quant-signals"])
-    asyncio.run(debate.run_debate(slices, {c.name: c for c in make()}, as_of=AS_OF, clock=CLOCK,
+    make = SCENARIOS["two clients, a failed analyst and a failed first synthesizer"]
+    asyncio.run(debate.run_debate(slices(debate), {c.name: c for c in make()}, as_of=AS_OF, clock=CLOCK,
                                   sink=debate.signal_ledger_sink(tmp_path / "a.signals", tmp_path / "a.attempts")))
     out = run(doc, clients={c.name: c for c in make()}, data=DATA, variables={"as_of": AS_OF}, repo=repo,
               clock=CLOCK, enable=("record",),
               tool_args={"record": {"signal_path": tmp_path / "b.signals", "attempt_path": tmp_path / "b.attempts"}})
-    assert not [e for e in out["events"] if "error" in e]
+    assert not [e for e in out["events"] if e["step"] == "record"]
     assert (tmp_path / "a.signals").read_text() == (tmp_path / "b.signals").read_text() != ""
     assert (tmp_path / "a.attempts").read_text() == (tmp_path / "b.attempts").read_text() != ""
+    account = json.loads((tmp_path / "b.attempts").read_text().splitlines()[-1])["params"]["debate_run"]
+    assert account["status"] == "degraded" and len(account["failures"]) == 2
+    assert account["attribution"]["roles"]["macro"]["provider"] == "anthropic"
 
 
 def test_optional_step_does_not_run_unless_enabled():
@@ -192,7 +329,7 @@ def test_optional_step_does_not_run_unless_enabled():
     out = run(doc, clients={c.name: c for c in SCENARIOS["one client per role"]()}, data=DATA,
               variables={"as_of": AS_OF}, repo=repo)
     assert {"step": "record", "skipped": "optional step not enabled"} in out["events"]
-    assert out["tool_results"] == {}
+    assert "record" not in out["tool_results"]
 
 
 # --- Mira: the file against the dispatcher -----------------------------------------------------

@@ -364,6 +364,7 @@
         }
       ],
       "clients_factory": null,
+      "call": null,
       "routing": {},
       "scheduler": [],
       "timeouts": {
@@ -650,7 +651,8 @@
           },
           "writes": "run.fix",
           "on_error": {
-            "store": ""
+            "store": "",
+            "record": null
           }
         }
       },
@@ -738,7 +740,8 @@
               "criteria": {},
               "route": "revise",
               "notes": "review failed: {error}"
-            }
+            },
+            "record": null
           }
         }
       },

@@ -17,14 +17,14 @@ every project file comes from. Tetra's file has the same keys in the same order 
 and different content.
 
 None of its content is typed from memory of the code. `tools/gen_project_json.py` parses the
-architecture repository at commit `721c5ff` and copies out the worker's command line and prompt
+architecture repository at commit `5fe14fc` and copies out the worker's command line and prompt
 from the dispatcher, the tools that command line allows, the model table, the limits and
-timeouts, the unit files and the container mounts. It stops with an error when the source no
+timeouts (the 24-hour run cap per issue among them), the unit files and the container mounts. It stops with an error when the source no
 longer has the shape a rule expects.
 
 ```bash
 python tools/project_file.py check samples/projects/mira/project.json      # structure is the template's
-python tools/gen_project_json.py mira --repo <clone at 721c5ff> --check    # content is what the code says
+python tools/gen_project_json.py mira --repo <clone at 5fe14fc> --check    # content is what the code says
 cd prototype && python -m satec exec ../samples/projects/mira/project.json --plan
 ```
 
@@ -44,8 +44,12 @@ What is in it:
   access matrix in `docs/deployment.md`.
 - **The worker's prompt**: the text the dispatcher appends for each run, with a SHA-256. The base
   prompt it starts with is a file outside the repository: `"text": null, "in_extract": false`.
-- **16 tools of the surrounding code**: the
-  dispatcher, its launcher and probe, the eval runner and gate, the release functions, the bridge.
+- **18 tools of the surrounding code**: the
+  dispatcher, its launcher and probe, the eval runner and gate, the loop rule, the release
+  functions, the bridge.
+- **9 criteria**, each with the test in the architecture repository that holds it. Two are
+  `"enforced": false`: the loop rule is computed for one verdict and no loop driver in the
+  extract calls it.
 
 `python -m satec exec` fills the worker's prompt and command line from the file and prints the
 command; `--execute` starts it. `prototype/tests/test_execjson.py` takes the command text out of
@@ -59,7 +63,7 @@ Every value in `reading.yaml` comes from one of two sources and carries its tag:
 - `P1`, `P2`, `P3`: Parts 1–3 as they stand in [`essays/`](../../../essays/).
 - `MA`: the public architecture repository,
   [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture), at commit
-  `721c5ff`, cited by file and line.
+  `5fe14fc`, cited by file and line.
 
 Nothing is added from outside the two: no hostnames, dates or figures that neither gives. `MA` is
 a curated extract; content pipelines, prompts, judge rubrics, datasets and the orchestrator agent
@@ -108,9 +112,9 @@ What the architecture repository adds, by its own component names.
 | Orchestrator agent | Orchestrator | `agents[orchestrator]`, `interactions.assembly` | unverified: its rules are in the coordination protocol, the agent is not in the extract |
 | Dispatcher and headless workers | Runtime: scheduling, bounded fan-out, timeouts; Worker pool | `agents[claude-code-workers]`, `hurm.tooluse.whitelist[dispatch, worker-cli-tools]`, `interactions.fan_out_max`, `hurm.runtime.timeouts`, `input.budget` | running |
 | Per-issue model and effort, execution receipt | Create binds the model; Output states the model bound | `hurm.runtime.model`, `output.probe_on_record_ma.bound_model` | running |
-| Liveness probe, lock takeover, re-dispatch of unfinished claims | Runtime recovery: process death, live but stuck | `hurm.runtime.recovery`, `hurm.memory.claims[the dispatcher is alive]` | running for the Claude dispatcher |
+| Liveness probe, lock takeover, re-dispatch of unfinished claims, 24-hour run cap per issue | Runtime recovery: process death, live but stuck; a bound on reruns | `hurm.runtime.recovery`, `hurm.memory.claims[the dispatcher is alive]` | running for the Claude dispatcher |
 | Cross-model review | C: collision; Evaluator separated from the producer | `input.criteria[M-C12]`, `agents[cross-family-reviewers, codex]` | running; a convention, not branch protection |
-| Evaluation harnesses, verdict contract, loop rule, receipts | Eval; criteria fixed before work; evidence on the Output | `input.criteria[M-C9]`, `hurm.tooluse.whitelist[eval-runner]`, `hurm.memory.sources[eval-receipts]` | runner, receipts and the contract check running; no code in the extract computes the loop rule |
+| Evaluation harnesses, verdict contract, loop rule, receipts | Eval; criteria fixed before work; evidence on the Output | `input.criteria[M-C9]`, `hurm.tooluse.whitelist[eval-runner]`, `hurm.memory.sources[eval-receipts]` | runner, receipts, the contract check and the loop rule for one verdict running; the extract has no loop driver that builds the two sets from the previous round |
 | Judge calibration | Evaluator veto only after calibration (I-9) | `input.criteria[M-C10]`, `agents[cross-family-reviewers].binding.veto` | unverified: calibration in progress |
 | Paired acceptance for self-improvement proposals | Improve's comparison with a baseline; Runtime's final check before adoption | `input.criteria[M-C11]`, `hurm.tooluse.whitelist[paired-acceptance]`, `hurm.memory.sources[acceptance-ledger]`, `agents[evolver]` | unverified: calibrated on simulated data |
 | Skills changed by review and my human's merge | Adopt change | `hurm.memory.sources[skills]`, `hurm.human.points_on_record[skills]` | unverified: no rollback on record |
@@ -147,8 +151,8 @@ and attempts, the assembly. What stays open:
    low-cost workers and the orchestrator are not on record, so invariant I-4 is shown for Claude
    Code workers only.
 2. **Budget.** Hard caps exist for the time of one run, for runs per issue in one wake-up and
-   for the cloud bill. No cap on runs across wake-ups, no warning line, no token budget and no
-   figure for model spending is on record (I-3).
+   in any 24 hours, and for the cloud bill. No warning line, no token budget and no figure for
+   model spending is on record (I-3).
 3. **Loop limits.** `revise_max` and `improve_n`. The loop rule says when a revision round is
    complete and sets no maximum.
 4. **Write routing.** Most memory sources are written directly by the component that owns them.

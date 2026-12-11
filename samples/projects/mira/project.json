@@ -5,7 +5,7 @@
   "name": "mira",
   "source": {
     "repository": "awei-git/mira-architecture",
-    "commit": "721c5ffc6781bf4d1f80f7fd04e753023fab28fb",
+    "commit": "5fe14fcb54f52cbd7814dc9af55e70140e1eb855",
     "tree_clean": true,
     "generator": "tools/gen_project_json.py mira"
   },
@@ -33,6 +33,16 @@
         "enforced": true
       },
       {
+        "id": "issue-run-cap",
+        "check": "process",
+        "statement": "An issue is started at most MAX_RUNS_DAY times in any 24 hours, counted across wake-ups; an issue at the cap is not started and the probe reports it.",
+        "test": {
+          "kind": "pytest",
+          "ref": "dispatch/tests/test_poller_run.py::test_run_cap_counts_starts_across_wake_ups"
+        },
+        "enforced": true
+      },
+      {
         "id": "receipt-written-once",
         "check": "process",
         "statement": "An eval receipt is named by the hash of its content and never overwritten.",
@@ -41,6 +51,16 @@
           "ref": "evals/tests/test_eval_base.py::test_receipt_is_content_addressed_and_never_overwritten"
         },
         "enforced": true
+      },
+      {
+        "id": "round-complete-by-loop-rule",
+        "check": "outcome",
+        "statement": "A revision round is complete only when every must-fix criterion passes and every no-regression criterion still passes; the contract check refuses a verdict whose overall is pass against that rule. The rule is computed for one verdict; nothing in this repository builds the two sets from the previous round.",
+        "test": {
+          "kind": "pytest",
+          "ref": "evals/tests/test_loop_rule.py::test_contract_rejects_overall_pass_that_breaks_the_rule"
+        },
+        "enforced": false
       },
       {
         "id": "candidate-passes-paired-gate",
@@ -166,9 +186,9 @@
         },
         {
           "dimension": "attempts",
-          "scope": "runs of one issue across wake-ups",
+          "scope": "runs of one issue in any 24 hours",
           "warning": null,
-          "hard_cap": null,
+          "hard_cap": 24,
           "unit": "runs"
         },
         {
@@ -253,7 +273,7 @@
             "ref": "Read",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -274,7 +294,7 @@
             "ref": "Edit",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [
@@ -297,7 +317,7 @@
             "ref": "Write",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [
@@ -320,7 +340,7 @@
             "ref": "Bash(gh:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [
@@ -343,7 +363,7 @@
             "ref": "Bash(git:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [
@@ -366,7 +386,7 @@
             "ref": "Bash(python3:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -387,7 +407,7 @@
             "ref": "Bash(ls:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -408,7 +428,7 @@
             "ref": "Bash(cat:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -429,7 +449,7 @@
             "ref": "Bash(grep:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -450,7 +470,7 @@
             "ref": "Bash(mkdir:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -471,7 +491,7 @@
             "ref": "Bash(shasum:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -492,7 +512,7 @@
             "ref": "Bash(curl:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -513,7 +533,7 @@
             "ref": "WebFetch",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -534,7 +554,7 @@
             "ref": "Bash(file:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -555,7 +575,7 @@
             "ref": "Bash(sips:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -576,7 +596,7 @@
             "ref": "Bash(find:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -597,7 +617,7 @@
             "ref": "Bash(wc:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -618,7 +638,7 @@
             "ref": "Bash(head:*)",
             "argv": [],
             "file": "dispatch/poller.sh",
-            "line": 407
+            "line": 424
           },
           "parameters": [],
           "writes": [],
@@ -916,6 +936,30 @@
               "default_source": null
             }
           ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.loop_rule",
+          "mode": "observe",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "evals/contract/loop_rule.py"
+            ],
+            "file": "evals/contract/loop_rule.py",
+            "line": 1
+          },
+          "parameters": [],
           "writes": [],
           "readback": {
             "when": "none",
@@ -1308,6 +1352,35 @@
           "timeout_s": null
         },
         {
+          "tool": "evals.loop_rule.round_state",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "evals.contract.loop_rule:round_state",
+            "argv": [],
+            "file": "evals/contract/loop_rule.py",
+            "line": 54
+          },
+          "parameters": [
+            {
+              "name": "verdict",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
           "tool": "release.parse_candidate",
           "mode": "observe",
           "callers": [
@@ -1543,6 +1616,7 @@
         }
       ],
       "clients_factory": null,
+      "call": null,
       "routing": {
         "default": [
           "claude-opus-5-5"
@@ -1678,6 +1752,7 @@
       "limits": {
         "worker_runs_at_once": 12,
         "runs_per_issue_per_wake": 3,
+        "runs_per_issue_per_day": 24,
         "poll_every_s": 900,
         "min_scan_gap_s": 60,
         "tick_s": 15,
@@ -2059,12 +2134,14 @@
   "protected_criteria": {
     "owner": "owner",
     "items": [
+      "round-complete-by-loop-rule",
       "candidate-passes-paired-gate",
       "receipt-written-once",
       "release-needs-two-signatures"
     ],
     "instruments": [
       "evals/schema/verdict.schema.json",
+      "evals/contract/loop_rule.py",
       "evals/acceptance/paired_accept.py",
       "evals/runner/receipt.py",
       "release/release_authority.py"
@@ -2232,7 +2309,8 @@
           },
           "writes": null,
           "on_error": {
-            "store": null
+            "store": null,
+            "record": null
           }
         }
       },
