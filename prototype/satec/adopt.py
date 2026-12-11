@@ -72,13 +72,29 @@ class AdoptGate:
         # 3. The human reads the report and gives final authorization.
         d = s.human.authorize(f"adopt {proposal.key}", {"proposal": proposal.__dict__,
                                                          "report": report})
-        if d.choice != "approve":
+        modified_by = None
+        if d.choice == "modify" and (d.modified or {}).get("params"):
+            # P2 §Step 3: the human "may accept, reject, or modify the write". A modified
+            # change is a different change: Runtime checks it again before it is written.
+            proposal.candidate = {"params": dict(d.modified["params"])}
+            report = s.runtime.final_check(proposal, s.memory, s.seed_source, s.caselaw_source,
+                                           s.trial)
+            s.emit(f"[R] final check of the version {d.authority} modified: gains "
+                   f"{report['gains'] or '-'}; regressions {report['regressions'] or '-'}; "
+                   f"recommend {report['recommend']}")
+            if report["regressions"]:
+                self._record(proposal, "modified version rejected by final check", report)
+                return None
+            modified_by = d.authority
+        elif d.choice != "approve":
             self._record(proposal, f"human: {d.choice}", report)
             return None
         # 4. Only then may the change be written back: version, record, rollback path.
         ticket = mint_ticket(proposal.proposal_id, proposal.kind, d.authority)
         rec = json.dumps({"rationale": proposal.rationale, "final_check": report["proposal"],
-                          "comparison": proposal.comparison.get("summary")})
+                          "comparison": proposal.comparison.get("summary"),
+                          **({"modified_by": modified_by} if modified_by else {}),
+                          **({"origin": proposal.origin} if proposal.origin else {})})
         adopted = s.memory.commit_definition(ticket, proposal.target, proposal.key,
                                              proposal.candidate["params"], rec)
         if adopted["params"] != proposal.candidate["params"]:
@@ -91,7 +107,8 @@ class AdoptGate:
         emit("E", f"adopted {proposal.key}@{adopted['version']} (rollback to "
                   f"{proposal.baseline['version']} kept); case law +{len(proposal.additions)}; "
                   f"authorized by {d.authority}")
-        self._record(proposal, "adopted", report, adopted["version"])
+        self._record(proposal, "adopted, as modified by " + modified_by if modified_by
+                     else "adopted", report, adopted["version"])
         return adopted
 
     def rollback(self, name: str, to_version: str, authority: str) -> dict:
@@ -114,15 +131,22 @@ class AdoptGate:
         package = {str(x).split(":")[0].strip()
                    for x in s.project.hurm["human"].get("permission_package") or []}
         approval = s.project.raw["output"]["writeback"]["approval"]
+        changed = {}
         if "run-writeback" in package:
             authority, how = approval, "permission package bound at Create"
         else:
             d = s.human.authorize("writeback", {"agent": agent.id, "run": ctx.run_id,
                                                 "status": out.status})
-            if d.choice != "approve":
+            if d.choice == "modify":
+                # the human "may accept, reject, or modify the write and issue the next
+                # instruction" (P2 §Step 3): a corrected status and an instruction for the
+                # next Create are the two things a human may change here
+                changed = {k: v for k, v in (d.modified or {}).items()
+                           if k in ("status", "instruction")}
+            elif d.choice != "approve":
                 agent.emit("D", f"write-back rejected by {d.authority}; nothing written")
                 return
-            authority, how = d.authority, "judgment point"
+            authority, how = d.authority, "judgment point" + (", modified" if changed else "")
         ticket = mint_ticket(f"wb-{ctx.run_id}", "run-writeback", authority)
         written = []
         if "restore-point" in scope:
@@ -135,12 +159,27 @@ class AdoptGate:
                              "goal": ctx.assignment.goal})
             state = {"last_run": ctx.run_id, "task": ctx.assignment.task_id,
                      "status": out.status, "definitions": ctx.record.definitions,
-                     "evidence": out.evidence.as_dict(), "owed": owed}
+                     "evidence": out.evidence.as_dict(), "owed": owed,
+                     "written_at": s.runtime.clock()}
+            if isinstance(out.artifact, dict) and out.artifact.get("sha"):
+                state["artifact"] = {"path": out.artifact.get("path"), "sha": out.artifact["sha"]}
+            if ctx.scratch.get("hibernate"):
+                state["hibernated"] = ctx.scratch["hibernate"]
+            if changed:
+                state["human_modified"] = dict(changed, by=authority)
+                if "status" in changed:
+                    state["status"] = changed["status"]
+                if "instruction" in changed:
+                    state["instruction"] = changed["instruction"]
             got = s.memory.commit_state(ticket, "restore-point", agent.id, state)
             assert got["last_run"] == ctx.run_id                      # read-back
             written.append("state")
         if "run-log" in scope:
-            s.memory.commit_log(ticket, "run-log", ctx.run_id, render_log(agent, ctx, out))
+            text = render_log(agent, ctx, out)
+            if changed:
+                text += f"\n## Modified at write-back by {authority}\n\n" + "".join(
+                    f"- {k}: {v}\n" for k, v in changed.items())
+            s.memory.commit_log(ticket, "run-log", ctx.run_id, text)
             written.append("log")
         agent.emit("D", f"write-back ({' + '.join(written) or 'nothing in scope'}) through "
                         f"Adopt change, approved by {authority} ({how})")

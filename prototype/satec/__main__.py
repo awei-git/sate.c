@@ -101,7 +101,64 @@ def main(argv=None) -> int:
     rb.add_argument("--authority", required=True)
     c = sub.add_parser("contrast", help="wrong and right, side by side: one situation, two systems")
     c.add_argument("cases", nargs="*", type=int, help="case numbers (default: all)")
+    al = sub.add_parser("alive", help="who is alive: heartbeats, with silence counted as absence")
+    al.add_argument("--state", required=True)
+    al.add_argument("--stale-after", type=float, default=300.0, metavar="SECONDS")
+    au = sub.add_parser("audit", help="run an auditor the project file declares")
+    au.add_argument("project")
+    au.add_argument("auditor")
+    au.add_argument("--state", required=True)
+    sg = sub.add_parser("signal", help="leave a signal for a running system")
+    sg.add_argument("signal", choices=("stop", "hibernate", "clear"))
+    sg.add_argument("--state", required=True)
+    sg.add_argument("--by", default="operator")
+    q = sub.add_parser("queue", help="schedule runs: add an entry, list, or run what is due")
+    q.add_argument("action", choices=("add", "list", "tick"))
+    q.add_argument("project", nargs="?")
+    q.add_argument("--state", required=True, help="the scheduler's directory")
+    q.add_argument("--every", type=float, metavar="SECONDS")
+    q.add_argument("--in", dest="delay", type=float, default=0.0, metavar="SECONDS")
+    q.add_argument("--name")
     args = ap.parse_args(argv)
+    if args.cmd == "alive":
+        from .hurm.runtime import liveness
+        print(f"{'agent':14} {'state':7} {'stage':8} {'run':18} {'task':6} age")
+        for r in liveness(args.state, stale_after_s=args.stale_after):
+            print(f"{r['agent']:14} {r['state']:7} {r['stage']:8} {r['run']:18} "
+                  f"{str(r['task']):6} {r['age_s']:.0f}s")
+        return 0
+    if args.cmd == "audit":
+        system = System(args.project, args.state, emit=lambda m: None)
+        rep = system.audit(args.auditor)
+        print(f"auditor {rep['auditor']}: access {', '.join(rep['access']) or 'none'}")
+        for row in rep["checks"]:
+            print(f"{row['id']} {row['result']:12} {row['what']}  [{row['note']}]")
+        return 1 if rep["failed"] else 0
+    if args.cmd == "signal":
+        p = Path(args.state) / "runtime" / "control.json"
+        if args.signal == "clear":
+            p.unlink(missing_ok=True)
+        else:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps({"signal": args.signal, "by": args.by}))
+        print(f"signal: {args.signal}")
+        return 0
+    if args.cmd == "queue":
+        import time
+        from .schedule import Scheduler
+        sch = Scheduler(args.state)
+        if args.action == "add":
+            if not args.project:
+                ap.error("queue add needs a project file")
+            row = sch.submit(args.project, not_before=time.time() + args.delay,
+                             every_s=args.every, name=args.name)
+            print(f"{row['id']} {row['name']} queued")
+        elif args.action == "tick":
+            sch.tick(lambda project, state: System(project, state))
+        for r in sch.entries():
+            print(f"{r['id']} {r['name']:20} {r['status']:7} attempts {r['attempts']} "
+                  f"runs {len(r['history'])}" + (f" every {r['every_s']:g}s" if r["every_s"] else ""))
+        return 0
     if args.cmd == "contrast":
         from .contrast import CASES, main as contrast
         bad = [n for n in args.cases if not 1 <= n <= len(CASES)]

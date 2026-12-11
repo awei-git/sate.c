@@ -13,12 +13,17 @@ What this prototype's Runtime does:
 
 from __future__ import annotations
 
+import contextvars
 import json
+import multiprocessing
+import os
+import pickle
 import time
 import threading
 from pathlib import Path
 
-from ..records import HardCapReached, HumanStop, ToolTimeout
+from ..records import (AssignmentBudgetExceeded, Cancelled, HardCapReached, HumanStop,
+                       ReturnPartial, ToolTimeout)
 
 
 class Budget:
@@ -31,12 +36,40 @@ class Budget:
         self.emit = emit
         self.events = []
         self.stopped: str | None = None
+        self.narrowed: set = set()             # dimensions whose warning narrowed the plan
+        self.return_partial: str | None = None
+        self.lock = threading.RLock()
+        # the assignment shares open in this context; a call thread inherits its caller's
+        self._open = contextvars.ContextVar("satec_shares", default=())
+
+    # -- an assignment's share of the budget (P2: "Assignments carry ... budgets") ----------
+
+    def open_share(self, task_id: str, limits: dict) -> dict:
+        share = {"task": task_id, "limits": {k: float(v) for k, v in (limits or {}).items()},
+                 "spent": {}}
+        share["token"] = self._open.set(self._open.get() + (share,))
+        return share
+
+    def close_share(self, share: dict):
+        self._open.reset(share.pop("token"))
 
     def charge(self, dimension: str, amount: float, where: str):
         if dimension not in self.lines:
             return
-        self.spent[dimension] += amount
-        self.check(dimension, where)
+        with self.lock:
+            self.spent[dimension] += amount
+            self.check(dimension, where)
+        for share in self._open.get():
+            share["spent"][dimension] = share["spent"].get(dimension, 0.0) + amount
+            limit = share["limits"].get(dimension)
+            if limit is not None and share["spent"][dimension] > limit:
+                self.events.append({"line": dimension, "event": "assignment_share",
+                                    "task": share["task"], "spent": share["spent"][dimension],
+                                    "at": where})
+                self.emit(f"[R] {share['task']} spent its {dimension} share "
+                          f"({share['spent'][dimension]:g} > {limit:g}) at {where}: this run "
+                          "stops; the system's budget is untouched")
+                raise AssignmentBudgetExceeded(f"{share['task']}: {dimension} share {limit:g} spent")
 
     def set(self, dimension: str, value: float, where: str):
         if dimension in self.lines:
@@ -55,6 +88,15 @@ class Budget:
             if d.choice == "stop":
                 self.stopped = f"{d.authority} stopped at the {dimension} warning line"
                 raise HumanStop(self.stopped)
+            if d.choice == "narrow":
+                self.narrowed.add(dimension)
+                self.events.append({"line": dimension, "event": "narrowed", "by": d.authority})
+                self.emit(f"[R] plan narrowed at the {dimension} warning line: no further "
+                          "revision, no optional tool request, no improvement step")
+            if d.choice == "partial":
+                self.return_partial = f"partial work returned at the {dimension} warning line"
+                self.events.append({"line": dimension, "event": "return_partial",
+                                    "by": d.authority})
             new_cap = (d.modified or {}).get("hard_cap")
             if d.choice == "widen" and new_cap and new_cap > ln.hard_cap:
                 self.events.append({"line": dimension, "event": "widened", "to": new_cap,
@@ -85,13 +127,25 @@ class Runtime:
         self.run_started: dict = {}
         self.run_cost: dict = {}
         self.run_tokens: dict = {}
+        self.isolation = rt.get("isolation", "thread")       # thread | process
+        self.killed: list = []                               # pids of calls killed at timeout
+        self.cancelled: set = set()                          # task ids a sender cancelled
+        self.clock = time.time                               # wall clock; tests replace it
+        self.lock = threading.RLock()
 
     # ------------------------------------------------------------------ runs and clock
 
-    def new_run_id(self, agent: str) -> str:
-        p = self.dir / "counter.json"
-        n = json.loads(p.read_text())["n"] + 1 if p.exists() else 1
-        p.write_text(json.dumps({"n": n}))
+    def reserve_run(self) -> int:
+        """Take the next run number. A sender that dispatches in parallel reserves the numbers
+        in assignment order, so run ids do not depend on which thread starts first."""
+        with self.lock:
+            p = self.dir / "counter.json"
+            n = json.loads(p.read_text())["n"] + 1 if p.exists() else 1
+            p.write_text(json.dumps({"n": n}))
+        return n
+
+    def new_run_id(self, agent: str, reserved: int | None = None) -> str:
+        n = reserved or self.reserve_run()
         rid = f"r{n:03d}-{agent}"
         self.run_started[rid] = time.monotonic()
         self.run_cost[rid] = 0.0
@@ -107,19 +161,24 @@ class Runtime:
 
     # ------------------------------------------------------------------ calls
 
-    def call(self, fn, *args, timeout_s: float | None = None, what: str = "call", **kw):
+    def call(self, fn, *args, timeout_s: float | None = None, what: str = "call",
+             isolate: bool = False, **kw):
         """Run an external call under a timeout (I-15).
 
         A call that outlives its timeout is a recovery case: the caller gets ToolTimeout and the
-        lifecycle records it. Python cannot kill the worker thread; the stuck call is abandoned,
-        not stopped (docs/prototype.md, known boundaries).
+        lifecycle records it. With `hurm.runtime.isolation: process`, a call the interface marks
+        `isolate` runs in its own process, which is killed at the timeout. Otherwise it runs in
+        a thread, and Python cannot kill a thread: the stuck call is abandoned, not stopped.
         """
         limit = float(timeout_s or self.timeout_s)
+        if isolate and self.isolation == "process" and hasattr(os, "fork"):
+            return self._call_in_process(fn, args, kw, limit, what)
         box: dict = {}
+        context = contextvars.copy_context()    # budget shares and the emit buffer travel along
 
         def target():
             try:
-                box["value"] = fn(*args, **kw)
+                box["value"] = context.run(fn, *args, **kw)
             except BaseException as e:          # re-raised in the caller's thread
                 box["error"] = e
 
@@ -131,6 +190,80 @@ class Runtime:
         if "error" in box:
             raise box["error"]
         return box["value"]
+
+    def _call_in_process(self, fn, args, kw, limit: float, what: str):
+        """One call, one process. The child gets a copy of this process's memory and cannot
+        change it; only its return value (or its exception) comes back. At the timeout the
+        process is terminated. This isolates memory and bounds time. It does not confine the
+        file system or the network: that needs a container behind the same call."""
+        ctx = multiprocessing.get_context("fork")
+        recv, send = ctx.Pipe(duplex=False)
+
+        def child():
+            try:
+                out = ("ok", fn(*args, **kw))
+            except BaseException as e:
+                try:
+                    pickle.dumps(e)
+                    out = ("error", e)
+                except Exception:
+                    out = ("error", RuntimeError(f"{type(e).__name__}: {e}"))
+            try:
+                send.send(out)
+            finally:
+                os._exit(0)
+
+        proc = ctx.Process(target=child, name=f"satec:{what}", daemon=True)
+        proc.start()
+        send.close()
+        if not recv.poll(limit):
+            proc.terminate()
+            proc.join(2)
+            if proc.is_alive():
+                proc.kill()
+                proc.join(2)
+            self.killed.append(proc.pid)
+            raise ToolTimeout(f"{what} exceeded {limit:g}s; its process was killed")
+        tag, value = recv.recv()
+        proc.join(2)
+        if tag == "error":
+            raise value
+        return value
+
+    # ------------------------------------------------------------------ liveness and cancellation
+
+    def beat(self, agent: str, run_id: str, stage: str, task: str):
+        """A heartbeat at every stage boundary: who is alive, in which run, since when."""
+        with self.lock:
+            p = self.dir / "heartbeat.json"
+            beats = json.loads(p.read_text()) if p.exists() else {}
+            beats[agent] = {"run": run_id, "stage": stage, "task": task, "at": self.clock()}
+            p.write_text(json.dumps(beats, indent=2))
+
+    def rest(self, agent: str):
+        """The run ended in an Output: the agent is idle, and says so."""
+        with self.lock:
+            p = self.dir / "heartbeat.json"
+            beats = json.loads(p.read_text()) if p.exists() else {}
+            if agent in beats:
+                beats[agent] = dict(beats[agent], stage="idle", at=self.clock())
+                p.write_text(json.dumps(beats, indent=2))
+
+    def cancel(self, task_id: str):
+        self.cancelled.add(task_id)
+
+    def operator_signal(self) -> dict | None:
+        """A human outside the process leaves a signal for a running system:
+        `python -m satec signal --state DIR stop|hibernate`. Read before every stage."""
+        p = self.dir / "control.json"
+        try:
+            return json.loads(p.read_text()) if p.exists() else None
+        except ValueError:
+            return None
+
+    def check_cancelled(self, task_id: str, where: str):
+        if task_id in self.cancelled:
+            raise Cancelled(f"{task_id} was cancelled by its sender; stopped before {where}")
 
     def charge_model(self, run_id: str, tokens: int, where: str):
         price = float(self.model.get("price_per_1k_tokens", 0))
@@ -145,6 +278,8 @@ class Runtime:
         """After a hard cap, Runtime has stopped: no further stage starts until a human widens."""
         if self.budget.stopped:
             raise HardCapReached(f"Runtime stopped ({self.budget.stopped}); refused {where}")
+        if self.budget.return_partial:
+            raise ReturnPartial(f"{self.budget.return_partial}; refused {where}")
 
 
     def charge_attempt(self, where: str):
@@ -197,8 +332,22 @@ class Runtime:
     # ------------------------------------------------------------------ probe persistence
 
     def persist_probe(self, probe):
-        with (self.dir / "probes.jsonl").open("a") as f:
+        with self.lock, (self.dir / "probes.jsonl").open("a") as f:
             f.write(json.dumps(probe.as_dict(), default=str) + "\n")
+
+
+def liveness(state_dir, now: float | None = None, stale_after_s: float = 300.0) -> list:
+    """Who is alive. An agent in the middle of a run whose last heartbeat is older than the
+    window is counted as absent, not idle (I-12, I-15): silence is not a status."""
+    p = Path(state_dir) / "runtime" / "heartbeat.json"
+    now = time.time() if now is None else now
+    rows = []
+    for agent, b in sorted((json.loads(p.read_text()) if p.exists() else {}).items()):
+        age = now - b["at"]
+        state = "idle" if b["stage"] == "idle" else "alive" if age <= stale_after_s else "absent"
+        rows.append({"agent": agent, "run": b["run"], "task": b.get("task"), "stage": b["stage"],
+                     "age_s": round(age, 3), "state": state})
+    return rows
 
 
 def fleet_view(state_dir) -> list:

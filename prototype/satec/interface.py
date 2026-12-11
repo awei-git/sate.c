@@ -14,12 +14,19 @@ One interface per agent instance. Five jobs (framework/support.md §1):
 
 from __future__ import annotations
 
+import contextvars
+import threading
+
 from .records import (Assignment, Output, Probe, ReadbackMismatch, Receipt, ToolBlocked,
                       ToolCall, fingerprint)
 from .hurm.tooluse import ToolContext
 
 ADMITS = {"worker": "task", "evaluator": "candidate", "evolver": "target", "orchestrator": "goal"}
 
+
+# Set by Contact.assign_many in each lane: the sender's own wait, not this call's timeout,
+# bounds a fan-out, so that a late run is cancelled and reported instead of abandoned.
+GROUP_WAIT = contextvars.ContextVar("satec_group_wait", default=None)
 
 class ApplicationInterface:
     def __init__(self, agent_id, role, project, binding, registry, runtime, memory, human, system,
@@ -39,6 +46,11 @@ class ApplicationInterface:
         allow, deny = tu.get("allow") or [], set(tu.get("deny") or [])
         # The agent's whitelist is the project's whitelist narrowed by its binding.
         self.whitelist = {t: listed[t] for t in allow if t in listed and t not in deny}
+        for pool, ids in getattr(system, "pools", {}).items():     # agent.writer covers its members
+            if f"agent.{pool}" in self.whitelist:
+                for i in ids:
+                    self.whitelist[f"agent.{i}"] = self.whitelist[f"agent.{pool}"]
+        self._lock = threading.Lock()
         self.log: list = []
         self._seq = 0
         self.recovered: list = []      # act calls Create found already done (set by Agent.create)
@@ -61,7 +73,7 @@ class ApplicationInterface:
             "authorities": sorted(self.human.authorities),
             "provenance": {"project": str(self.project.path.name),
                            "binding": next(a["binding"] for a in self.project.agents
-                                           if a["id"] == self.agent)},
+                                           if a["id"] in (self.agent, self.agent.rsplit(".", 1)[0]))},
         }
 
     def _mode(self, name: str) -> str:
@@ -73,7 +85,8 @@ class ApplicationInterface:
 
     def call(self, run_id: str, name: str, /, **args):
         std = self.registry.standard_name(name)
-        self._seq += 1
+        with self._lock:
+            self._seq += 1
         if std not in self.whitelist:
             return self._block(run_id, std, args, "not on this agent's whitelist")
         tool = self.registry.get(std)
@@ -89,6 +102,8 @@ class ApplicationInterface:
         timeout = (self.whitelist[std].get("config") or {}).get("timeout_s")
         if mode == "delegate":          # waiting on another agent is bounded by wait_max_s
             timeout = float(self.project.interactions.get("wait_max_s", 3600))
+            if GROUP_WAIT.get():        # a fan-out waits for the group and cancels the late
+                timeout = None if GROUP_WAIT.get() is True else GROUP_WAIT.get()
         if mode == "act":
             done = next((i for i in self.recovered
                          if i["tool"] == std and i["args"] == args), None) if tool.outside else None
@@ -105,7 +120,8 @@ class ApplicationInterface:
                 return done["world"]
             self._journal(run_id, std, args, confirmed=False)
         try:
-            result = self.runtime.call(tool.fn, ctx, timeout_s=timeout, what=std, **args)
+            result = self.runtime.call(tool.fn, ctx, timeout_s=timeout, what=std,
+                                       isolate=mode != "delegate", **args)
         except Exception as e:
             self._record(run_id, std, mode, args, "timeout" if "Timeout" in type(e).__name__
                          else "error", note=f"{type(e).__name__}: {e}")
@@ -179,7 +195,9 @@ class ApplicationInterface:
         assignment kind this role accepts; criteria must be ones the project file bound."""
         want = ADMITS[self.role.name]
         known = {c["id"] for c in self.project.criteria}
-        if a.kind != want:
+        peer = (a.kind == "review" and self.role.name == "worker"
+                and self.project.interactions.get("assembly") == "peer-led")
+        if a.kind != want and not peer:
             return Receipt(a.task_id, False, "refused", a.from_agent,
                            f"{self.role.name} admits {want!r}, got {a.kind!r}")
         if not set(a.criteria) <= known:

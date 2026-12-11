@@ -20,6 +20,13 @@ The example's expected output is in
 [`examples/research-assistant/expected-output.txt`](../prototype/examples/research-assistant/expected-output.txt);
 a test reruns the example and compares the two, with the elapsed time masked.
 
+The example is one manager-led system. What the essays name beyond it (the human's other
+choices, parallel work, pools, handoffs, peer-led work, a system called as a tool, an auditor,
+consensus, decay, scheduling, commutation) is implemented too and is exercised by
+[`prototype/tests/test_extensions.py`](../prototype/tests/test_extensions.py), each on a variant
+of the example's project file. §1 says which code answers which sentence; §6 says what is still
+missing.
+
 To see what each mechanism is for, run the same situations through a system without it:
 
 ```bash
@@ -46,13 +53,15 @@ python -m satec contrast                  # eight cases, wrong and right side by
 
 | Essay | Code |
 |---|---|
-| Human: direction, authorization, correction, pause, and stop | `satec/hurm/human.py`. Judgment points: adopt, write-back outside the permission package, held tool requests, budget warnings, adjudication, pause / stop before every stage |
+| Human: direction, authorization, correction, pause, and stop | `satec/hurm/human.py`. Judgment points: adopt, write-back outside the permission package, held tool requests, budget warnings, adjudication, and pause / stop / hibernate before every stage. A pause the human ends with `resume` continues the run in place. From outside the process: `python -m satec signal --state DIR stop\|hibernate` |
 | toolUse: scoped functions for observing, acting, and delegating, including other agents | `satec/hurm/tooluse.py`: the HURM base (`base_registry`); agents are registered as `agent.<id>` delegate tools |
-| Runtime: inference and execution, scheduling and budgets, recovery and controls | `satec/hurm/runtime.py`: run ids, timeouts, the budget ledger, regression, final check, probe persistence |
+| Runtime: inference and execution, scheduling and budgets, recovery and controls | `satec/hurm/runtime.py`: run ids, timeouts, the budget ledger, regression, final check, probe persistence, a heartbeat at every stage boundary (`liveness`, `python -m satec alive`), cancellation; `satec/schedule.py`: a queue of runs and a scheduler (`python -m satec queue add\|list\|tick`) |
 | Memory: informs and retains; "Memory has four forms" (log, state, definitions, task workspace) | `satec/hurm/memory.py`, one directory per source under the state dir; `reference` sources hold the protected instruments |
-| Budget as guidance and boundary (below warning / warning crossed / hard cap crossed) | `runtime.Budget`: a warning asks the human, who may widen; at the hard cap Runtime stops and no further stage starts |
+| Budget as guidance and boundary (below warning / warning crossed / hard cap crossed); at the warning: "Narrow the plan, return partial work, or request capacity" | `runtime.Budget`: a warning asks the human, who may continue, `narrow` (no further revision, no optional tool request, no improvement step), take the `partial` work now, stop, or widen; at the hard cap Runtime stops and no further stage starts |
 | "The binding locks the model version, configuration version, seed, and temperature" | `Agent.create`; Create refuses a provider that is not the pinned model |
 | Write-back produces two copies (machine-readable state + human-readable log); "Output passes Eval and human approval before write-back" | `AdoptGate.writeback`: `restore-point/<agent>.json` + `run-log/<run>.md`, approved under the permission package or at the judgment point |
+| "The human may accept, reject, or modify the write and issue the next instruction." | `modify` at a write-back corrects the recorded status and leaves an instruction the next Create reports; `modify` at an adoption replaces the proposed parameters, and Runtime's final check runs again on the modified version before anything is written |
+| "The interface standardizes what crosses the boundary and establishes consensus when several sources compete. Several humans may issue instructions. Several stores may disagree about current state." | several holders of one right: `hurm.human.consensus: precedence \| unanimous`, every answer kept in `Human.provenance`; a state source with `mirrors: n` is written to every store and read by `Memory.consensus` (majority, then the latest write), with the losing copies named at Create. "Consensus here does not prove that every source is correct": the line is printed with the binding |
 | "Regression testing belongs to Runtime … On every run, Runtime retrieves a fixed test set. Eval determines whether the results remain within the permitted range." | `Runtime.select_cases` (seeded set + adopted case law) and `methods.regression_check` in the Worker's Eval (`REG`) |
 | The interface: standardize, one binding with provenance, whitelist, writes only through Adopt change | `satec/interface.py` `ApplicationInterface` |
 | The missing-tool sequence: Act stops; request; whitelist check; connect or block and log; held for the human | `ApplicationInterface.request_tool` |
@@ -65,10 +74,17 @@ python -m satec contrast                  # eight cases, wrong and right side by
 |---|---|
 | "The single agent specializes into exactly four roles" | `satec/roles.py`: four `RoleSpec` records (owns, write authority, stop states, admitted assignment kind, default stage methods). There is one agent class, `core.Agent`; a role is data plus the stage methods its binding names (`satec/methods.py`) |
 | Worker "may alternate tools and revisions, then stop with a result, partial work, or explicit blockers" | `produce` / `check_criteria`; a blocker becomes status `blocked`, never `delivered` |
-| Orchestrator: "Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act" | `coordinate` / `check_combined` / `delegate_target`: dispatch, bounded wait, collect, combine (no cancellation; §5) |
+| Orchestrator: "Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act" | `coordinate` / `check_combined` / `delegate_target`: dispatch, bounded wait, collect, combine. With `stages.act.fan_out: n` the task goes to n members of a pool at once (`Contact.assign_many`); a run not back within `wait_max_s` is cancelled and stops at its next stage boundary |
+| "It bounds fan-out and waits, recovers failed child runs, and checks the integrated result. The Orchestrator records who owns the work and which dependent contexts need refreshing after a handoff." | `interactions.failed_assignment: report \| retry \| handoff`, `retry_max`; `Contact.handoff` records both owners and the agents whose returns were built on the old owner's work |
+| "Workers may exchange artifacts, but ownership and write scope stay explicit." | `Contact.give`: a read-only copy for the receiver; the task's owner does not change; the giver needs the receiver on its whitelist |
+| "A role may be a pool." | `pool: n` on an agent entry: n instances of one binding (`writer.1`, `writer.2`), each with its own interface, journal and restore point |
+| "This system is manager-led, though handoffs and peer-led arrangements can use the same lifecycle." | `interactions.assembly: handoff \| peer-led` with `chain: [producer, reviewer]` (`System.run_chain`). No Orchestrator. In a handoff the work and its ownership pass to an Evaluator; peer-led, a second Worker reviews (assignment kind `review`), its verdict is advice, and agreement between peers of one model family is recorded as correlated |
+| "Recursion follows from toolUse. A system may call another agent or an entire agentic system as a scoped tool. The called system exposes an interface, input contract, budget, and returned evidence." | a whitelist entry `system.<name>` with `config: {project, budget}`: the child system is built from its own project file, runs inside the smaller of its own budget and the caller's grant, returns its stamped probe, and its spending is charged to the caller |
+| "An external auditor attaches through the same route, receiving only the access declared in its project file." | a whitelist entry `auditor.<name>` with `config.access`; `satec/audit.py` reads the state directory through a view that opens only those names. A check whose evidence is outside the access is reported `not examined`, never passed. `python -m satec audit` |
+| Roles table, Improve column: Worker "Skills and working methods" | `improve_own_method` with `stages.improve.steps`: a Worker diagnoses the failures it was sent back with and proposes a change to its own method; the same Adopt change decides, and the target must be in the Worker's write scope |
 | Evaluator "owns a judgment and remains read-only … reject, or abstain" | `judge` / `check_judgment`; an Evaluator binding with a write tool or `writes_candidate: true` is refused at Create |
 | Evolver "proposes changes … compares them with a baseline … Changes to the Human support remain recommendations" | `propose` / `compare_baseline`; `AdoptGate.adopt` turns `hurm.human` targets into recommendations and sends out-of-authority targets to their owner |
-| "Assignments carry task IDs, criteria, scope, and budgets. Returns carry artifacts or verdicts, status, and evidence." | `records.Assignment`, `Receipt`; `interaction.Contact.assign` / `admit` / `returned` |
+| "Assignments carry task IDs, criteria, scope, and budgets. Returns carry artifacts or verdicts, status, and evidence." | `records.Assignment`, `Receipt`; `interaction.Contact.assign` / `admit` / `returned`. `interactions.assignment_budget` gives each assignment a share; a run that spends its share stops with `budget.assignment` while the system's own lines are untouched; the return reports what was spent |
 | "Following the project files, every agent's permissions and visibility are defined in advance" | each agent's whitelist = the project whitelist narrowed by its binding's `allow` / `deny` |
 
 ### Part 1
@@ -78,6 +94,9 @@ python -m satec contrast                  # eight cases, wrong and right side by
 | Survival: "Recovery with verification. After an interruption, the agent checks whether that action already happened before it resumes." | the act-call journal in the task workspace; `Agent.restore` asks the world through the tool's read-back; for an effect outside the task workspace, the interface does not send again a call that already happened (matched on tool and arguments) |
 | "For an agent, survival is reproducibility, not continuity." | the binding record and input fingerprint; Memory restores definitions and state into a new process |
 | Action: work closes against criteria written in advance | the Worker writes its plan with the bound criteria before any result |
+| Action: "replan only when reality contradicts the plan" | a listed document that cannot be read changes the Worker's plan, with what was expected, what was observed and what changed recorded in the plan (`plan.replans`) |
+| Survival: "Layered memory … stored separately, because they decay at different rates" | `retain: {runs: n}` on a source (`Memory.decay`): working context older than n runs is deleted, logs older than n runs move to `archive/`; state keeps its value but its claims expire; definitions and case law do not decay |
+| Hibernation ([`framework/support.md`](../framework/support.md), from the Part 4 draft: Runtime may suspend execution while Memory keeps the restore state) | at a pause, or on an operator's signal, the answer `hibernate` ends the run with status `hibernated` and a checkpoint (stage, attempt, feedback) in the restore point; the next Create for the same goal wakes it and continues the attempt count |
 | Trust: "Judges are calibrated before they may veto" | `System.calibrate`: the Evaluator's instruments are scored against human-labelled briefs before its rejection counts as a veto; without calibration the human adjudicates |
 | Trust: "Everything leaves a trace" | probe records, tool-call log, run logs, final-check reports |
 | Evolution: allowed "Rewriting lifetime memory: case law, skills, procedures"; locked "The rubric the selection runs on" | `case-law` and `definitions` are writable through Adopt change; criteria and instruments in `protected_criteria` are not writable by anyone |
@@ -140,9 +159,23 @@ path every agent-to-agent exchange already takes (an agent is a delegate tool):
   settled by a calibrated veto or by the human. Agreement between agents of one model family is
   recorded as correlated evidence.
 
-**Commutation is not implemented.** Part 1 names it ("Agents exchanging", tending to produce
-"Memories no longer fully their own"); neither essay specifies a protocol. `Commutation.exchange`
-is the interface a protocol would implement, and it raises `NotImplementedError`.
+**Commutation is a prototype choice.** Part 1 names it ("Agents exchanging", tending to produce
+"Memories no longer fully their own"); neither essay specifies a protocol, so the one in
+`interaction.Commutation` is this prototype's and can be replaced without touching the core:
+
+- what is exchanged is an adopted definition version and the case law recorded with it; nothing
+  behind the fence is offered;
+- what arrives is a proposal, never a write. It passes the receiver's own Adopt change: Runtime's
+  final check on the receiver's fixed cases, then the receiver's human. One side may adopt and
+  the other refuse;
+- the adopted version keeps its origin (system, version, who authorized it there) in its record.
+  `Commutation.lineage` reads it back, and `shared_origin` tells when two systems' methods come
+  from one source, so that their agreement is not counted as two independent witnesses.
+
+The [architecture page](ang-architecture-2026-12-09.md) describes commutation differently: agents
+sharing progress and blockers and adjusting plans, roles and handoffs together, then refreshing
+the affected contexts. Of that, the prototype has the handoff record with its list of contexts to
+refresh; it has no shared replanning between agents.
 
 ## 4. Writing a project file
 
@@ -156,6 +189,13 @@ the prototype reads a few extra fields (marked `# prototype` in the example):
 | `hurm.tooluse.whitelist[]` | `config` | settings for the tool, e.g. `root:` for the corpus tools, `timeout_s:` |
 | `hurm.runtime.model` | `provider`, `family`, `price_per_1k_tokens` | `provider: stub` selects the offline provider; `family` feeds the correlated-evidence rule; the price is what the money line counts |
 | `hurm.memory.sources[]` | `path` | file for a `reference` source |
+| `hurm.memory.sources[]` | `mirrors`, `retain: {runs}`, `claims_expire_after_s` | a state source held in several stores; how many runs of working context or logs to keep; how old a status claim may be before Create checks its artifact again (I-12) |
+| `hurm.human` | `consensus` | `precedence` (default) or `unanimous`, when several authorities hold one right |
+| `hurm.runtime` | `isolation` | `process`: every tool call runs in its own process and is killed at its timeout (needs `fork`); default `thread` |
+| `hurm.tooluse.whitelist[]` | `system.<name>` with `config: {project, budget}`; `auditor.<name>` with `config: {access}` | another system as a scoped tool; an external auditor and what it may read (`probes`, `run-log`, `definitions`, `restore-point`) |
+| `agents[]` | `pool` | number of instances of this binding |
+| `interactions` | `assembly`, `chain` | `manager-led` (default), `handoff` or `peer-led`; for the last two, the producer and the reviewer |
+| `interactions` | `failed_assignment`, `retry_max`, `cancel_grace_s`, `assignment_budget` | `report`, `retry` or `handoff`; how many times; how long a cancelled run gets to stop; each assignment's share of the budget |
 | top level | `prototype: {entry, definitions, regression_seed, case_law}` | the agent that receives the project goal; the reusable definitions seeded as `v1` on an empty store; which sources hold the seeded regression set and the case law |
 
 Each agent's binding file (schema: [`samples/agents/`](../samples/agents/)) adds:
@@ -166,6 +206,8 @@ Each agent's binding file (schema: [`samples/agents/`](../samples/agents/)) adds
 | `stages.act.task`, `stages.act.definitions` | Worker: the provider task, and which definitions Create binds |
 | `stages.act.route` | Orchestrator: which agent gets the task and which gets the candidate |
 | `stages.improve.evolver`, `stages.improve.proposal_target` | Orchestrator: who receives failures as a target, and what the proposal may change |
+| `stages.act.fan_out` | Orchestrator: send the task to this many pool members at once and keep the first return the judge passes |
+| `stages.improve.steps` | any role: the number of improvement steps of its own loop (default 1: disabled) |
 | `stages.eval.regression` | Worker: run Runtime's fixed set on every run, with a permitted number of failures |
 | `stages.create.snapshot` | observe tools whose result is recorded before Act (used for real-effects checks) |
 | `hurm.tooluse.allow` / `deny` | the agent's slice of the project whitelist |
@@ -193,44 +235,56 @@ bullet per claim ending in `[doc:line]`) is a prototype choice.
 
 What the prototype does not do, or does only in part:
 
-1. **The fence is API-shaped, not a sandbox.** Governed writes need an `AdoptTicket` that only
-   the gate mints, and tools only reach the task workspace; but tools run in-process, and Python
-   code that imports private names can reach around both. A real deployment needs process or
-   container isolation behind the same interface.
-2. **Timeouts abandon, they do not kill.** A call past its timeout raises `ToolTimeout` and the
-   lifecycle records it; the thread keeps running in the background. Live-but-stuck detection is
-   the timeout only, with no heartbeat.
-3. **No parallel work, no cancellation.** Fan-out is bounded and recorded, but assignments run
-   one after another, and an Orchestrator cannot cancel a child run once assigned.
-4. **One budget ledger per system.** Assignments do not carry a share of the budget; the whole
-   system draws on the project's lines. Model calls are charged to the run that made them; trial
-   and regression runs are charged to Runtime (`trials`), so they count against the budget but
-   not against any agent's probe cost.
-5. **Commutation**: interface only (§3).
-6. **Recursion**: an agent is a scoped tool (`agent.<id>`). A whole system called as a tool,
-   and a parent system that builds a child system from a project file, are not implemented.
-7. **Hibernation, expiring status claims (I-12), and consensus across several humans or stores**
-   are not implemented. The interface records the provenance of the one binding it makes.
-   Memory does not decay: nothing expires.
-8. **Evaluator calibration** runs the Evaluator's instruments, not a model, against three
-   human-labelled briefs. With a real model judge, calibration would score the model.
-9. **Improvement runs at the system level.** Every binding configures Improve and Adopt change
-   (I-6), but in the example only the Orchestrator's Improve is active; it hands failures to the
-   Evolver. A Worker or Evaluator improving its own methods would bind an improve method of its
-   own.
-10. **No scheduler.** Part 2 gives Runtime "scheduling and budgets". The prototype has the
-    budgets; a run starts when the command line starts it. There are no queues.
-11. **One instance per role, manager-led.** Part 2 allows a role to be a pool, and handoffs and
-    peer-led arrangements on the same lifecycle. None is implemented, and Workers exchange
-    artifacts only through the Orchestrator. A failed child run comes back as a blocker; the
-    Orchestrator does not retry it. No external auditor attaches.
-12. **The human's choices are narrower than Part 2's.** A write-back or an adoption is approved
-    or rejected, never modified. At a budget warning the human continues, stops or widens; the
-    core does not narrow its plan. Pause is a stop that leaves the task owed for the next
-    Create; a run does not resume in place.
-13. **Act does not replan.** Part 1: "replan only when reality contradicts the plan". The
-    Worker's plan is a fixed list of steps; a failed check sends the draft back with feedback,
-    and the plan stays the same.
+1. **Isolation is by process, not by sandbox.** Governed writes need an `AdoptTicket` that only
+   the gate mints, and tools only reach the task workspace. With `isolation: process` a tool call
+   runs in its own process: it cannot change the caller's memory, and it is killed at its
+   timeout. Nothing confines its file system or network access; that needs a container or an OS
+   sandbox behind the same interface, which plain Python does not provide. The default is
+   `thread`, where a call past its timeout is abandoned, not killed. Process isolation uses
+   `fork`, so it is not available on Windows, and Python warns about forking a process that has
+   threads.
+2. **A model call is never killed.** Tool calls can be isolated; a provider call runs in a
+   thread under a timeout. Cancellation and the operator's signals take effect at the next stage
+   boundary, not in the middle of a call.
+3. **The heartbeat is written at stage boundaries.** `liveness` counts an agent as absent when
+   its last beat is older than the window. An agent stuck inside one long stage looks alive
+   until the window passes; nothing restarts it. The scheduler takes over a lock whose holder
+   has gone silent; it does not kill the holder.
+4. **Fan-out sends the same task to several members.** It does not split a task into different
+   subtasks; the Orchestrator's plan is still task, then candidate, then combine. Round-robin
+   over a pool is per process and is not persisted.
+5. **Trial and regression runs are charged to Runtime** (`trials`), so they count against the
+   budget and against an assignment's share, but not against any agent's probe cost.
+6. **Commutation is one protocol of several possible** (§3), exchanged between two systems in
+   one process. There is no transport, and no exchange of working context between agents.
+7. **A called system takes no arguments.** Its input contract is its own project file: goal,
+   criteria and scope are fixed there. The caller chooses which system and how much budget. The
+   human is the same person seen with the called system's authorities.
+8. **The auditor is five fixed checks**, not an agentic system. The essays say how an auditor
+   attaches and what it may see, not what it runs.
+9. **Consensus covers humans and state stores.** Part 2 also names toolkits that "expose
+   equivalent actions under different names" (the registry maps aliases to one standard name)
+   and Runtime providers that "enforce resources differently" (not implemented: there is one
+   Runtime).
+10. **Evaluator calibration** runs the Evaluator's instruments, not a model, against three
+    human-labelled briefs. With a real model judge, calibration would score the model. This
+    cannot be shown with a deterministic stub.
+11. **Only the Worker has an improvement method of its own.** Every binding configures Improve
+    and Adopt change (I-6), and `stages.improve.steps` works for any role. The Evaluator's
+    methods are fixed instruments and the Evolver's is the stub's one rule, so neither has
+    anything reusable of its own to change here.
+12. **Replanning is one case.** The Worker replans when a listed document cannot be read. Other
+    contradictions between plan and world end the attempt as a blocker.
+13. **Case law and definitions never decay**, by choice: a rule that retired tests without a
+    human would weaken the fence. Retention is counted in runs, not in time.
+14. **The scheduler is a single process.** One run at a time per queue directory; `tick` runs
+    what is due and returns. Nothing calls `tick` for you: a cron entry or a service does.
+15. **Hibernation is asked for, not automatic.** A human or an operator's signal puts a run to
+    sleep at a stage boundary. Runtime does not suspend a run by itself around a long external
+    job, which is the case the framework describes.
+16. **Pause from the console is by signal file.** `--human ask` cannot interrupt a running
+    process from stdin; `python -m satec signal` leaves a stop or hibernate signal that is read
+    before the next stage. A scripted human can pause and resume in place.
 
 ## 7. Where the framework text and the published essays differed
 
@@ -259,14 +313,16 @@ prototype/
     methods.py       stage methods per role
     interface.py     the application interface
     adopt.py         Adopt change: the only gate for governed writes
-    interaction.py   C: receipts, ownership, disagreement traces; Commutation interface
-    system.py        builds a system from a project file
+    interaction.py   C: receipts, ownership, fan-out, handoff, disagreement traces, commutation
+    system.py        builds a system from a project file; assemblies; a system as a tool
+    audit.py         the external auditor: fixed checks over declared access
+    schedule.py      Runtime scheduling: a queue of runs
     bare.py          the Step 1 agent: the wrong side of the cases
     contrast.py      eight situations, wrong and right side by side
     provider.py      Provider interface + StubProvider
     records.py       records that cross stage and agent boundaries
     hurm/            human.py · tooluse.py · runtime.py · memory.py
-    __main__.py      python -m satec run | fleet | history | rollback | contrast
+    __main__.py      python -m satec run | fleet | history | rollback | contrast | alive | audit | signal | queue
   examples/research-assistant/
   examples/wrong-and-right.txt
   tests/

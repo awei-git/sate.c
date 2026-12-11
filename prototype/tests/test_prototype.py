@@ -457,9 +457,14 @@ def test_uncalibrated_judge_has_no_veto_and_the_human_adjudicates(tmp_path):
     assert any(d["point"].startswith("adjudicate") for d in s.human.decisions)
 
 
-def test_commutation_is_an_interface_not_an_implementation():
-    with pytest.raises(NotImplementedError, match="no protocol"):
-        Commutation().exchange("a", "b", {})
+def test_commutation_never_writes_without_the_receivers_gate(tmp_path):
+    """The protocol is a prototype choice (tests/test_extensions.py covers it). What must hold
+    whatever the protocol: nothing is exchanged when the two sides hold the same method."""
+    from satec.interaction import Commutation
+    s, _ = build(EXAMPLE / "project.yaml", tmp_path / "state")
+    x = Commutation()
+    assert x.receive(s, x.offer(s, "definitions", "summarize"), via="evolver") is None
+    assert s.gate.records == []
 
 
 # ---------------------------------------------------------------- project file swaps the system

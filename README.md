@@ -137,8 +137,12 @@ The cases, their limits and the full output are in
 
 The example's project file is checked by the same `tools/check_samples.py --strict` as the
 samples. [`docs/prototype.md`](docs/prototype.md) maps each piece of code to the sentence in the
-essays it implements, lists what is a stub, and lists what the prototype does not do (commutation
-has an interface and no implementation, since the essays define no protocol for it).
+essays it implements, lists what is a stub, and lists what the prototype does not do. Beyond the
+manager-led example it also implements, each with tests: the human's modify / narrow / pause /
+hibernate choices, pools and parallel fan-out with cancellation, handoff and peer-led assemblies,
+a system called as a scoped tool, an external auditor with declared access, consensus across
+humans and stores, decay, expiring status claims, a run queue, and a commutation protocol (a
+prototype choice: the essays define none).
 
 ## Check
 

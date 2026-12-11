@@ -48,6 +48,30 @@ class HumanStop(SatecError):
     error_class = "human.stop"
 
 
+class ReturnPartial(SatecError):
+    """At a budget warning the human chose to take the partial work now (P2 budget table)."""
+
+    error_class = "budget.return_partial"
+
+
+class AssignmentBudgetExceeded(SatecError):
+    """A run spent the share of the budget its assignment carried. The system keeps running."""
+
+    error_class = "budget.assignment"
+
+
+class Cancelled(SatecError):
+    """The sender cancelled the assignment; the run stops at its next stage boundary."""
+
+    error_class = "run.cancelled"
+
+
+class Hibernated(SatecError):
+    """A human put the run to sleep at a stage boundary; a later Create wakes it."""
+
+    error_class = "human.hibernate"
+
+
 class FenceViolation(SatecError):
     """A write aimed at the protected criteria, or around Adopt change (I-1, I-2)."""
 
@@ -167,7 +191,7 @@ class Probe:
 @dataclass
 class Output:
     artifact: Any
-    status: str                      # delivered | partial | blocked | stopped | no_output
+    status: str                      # delivered | partial | blocked | stopped | hibernated | no_output
     verdict: Verdict | None = None
     error_class: str | None = None
     evidence: Probe | None = None    # set by the interface, never by the agent
@@ -183,6 +207,8 @@ class Assignment:
     criteria: list
     payload: dict = field(default_factory=dict)
     supersedes: str | None = None
+    budget: dict = field(default_factory=dict)      # this assignment's share: {dimension: amount}
+    reserved_run: int | None = None                 # a run number taken in assignment order
 
 
 @dataclass
@@ -219,3 +245,4 @@ class Proposal:
     proposer: str
     additions: list = field(default_factory=list)   # e.g. new case-law entries
     comparison: dict = field(default_factory=dict)
+    origin: dict | None = None       # set when the change came from another system (commutation)

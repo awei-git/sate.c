@@ -97,7 +97,22 @@ def produce(ctx) -> Candidate:
     ctx.emit("A", f"plan (attempt {ctx.attempt}): criteria {', '.join(plan['criteria'])} fixed "
                   "before results; " + " -> ".join(plan["steps"]))
     listed = ctx.iface.call(ctx.run_id, "corpus.list")["docs"]
-    docs = {d["id"]: ctx.iface.call(ctx.run_id, "corpus.read", doc=d["id"])["lines"] for d in listed}
+    docs, replans = {}, []
+    for d in listed:
+        try:
+            docs[d["id"]] = ctx.iface.call(ctx.run_id, "corpus.read", doc=d["id"])["lines"]
+        except FileNotFoundError as e:
+            # P1 §Action: "replan only when reality contradicts the plan". The plan said to
+            # read every listed document; this one is gone. The plan changes, with the reason.
+            replans.append({"step": "read documents", "expected": f"{d['id']} is readable",
+                            "observed": str(e), "change": f"continue without {d['id']}"})
+            ctx.emit("A", f"replan: the plan expected {d['id']} to be readable and it is not "
+                          f"({e}); continuing without it")
+    if replans:
+        plan["replans"] = replans
+    if not docs:
+        return Candidate(None, "blocker", ["no readable document in the corpus"],
+                         notes={"plan": plan})
     name = b["definitions"][0]
     definition = rec.definitions[name]
     feedback = list(ctx.assignment.payload.get("feedback") or []) + list(ctx.feedback)
@@ -110,6 +125,8 @@ def produce(ctx) -> Candidate:
     for req in resp.content.get("tool_requests") or []:
         if req["tool"] in denied:
             continue
+        if ctx.sys.runtime.budget.narrowed and not req["required"]:
+            continue                                   # a narrowed plan asks for nothing optional
         got = ctx.iface.request_tool(ctx.run_id, req["tool"], req["args"], req["reason"],
                                      req["required"])
         if got is None:
@@ -216,7 +233,23 @@ def check_judgment(ctx, cand: Candidate) -> Verdict:
                      "detail": {}} for c in checks if not c.passed])
 
 
+def review_peer(ctx) -> Candidate:
+    """Act for a Worker asked to review a peer's artifact (peer-led assembly): the same
+    inspection an Evaluator makes, by a peer that holds no veto."""
+    return judge(ctx)
+
+
 # ====================================================================== Orchestrator
+
+
+def candidate_payload(s, receipt, out, before=None) -> dict:
+    """What travels to whoever judges a returned artifact: the artifact's identity, its
+    producer, the producer's stamped evidence and the scope the producer was bound to."""
+    producer = s.agents[receipt.owner]
+    return {"candidate": {"path": out.artifact["path"], "sha": out.artifact["sha"]},
+            "producer": producer.id, "evidence": out.evidence.as_dict(),
+            "scope": {"whitelist": producer.iface.bind()["whitelist"]},
+            "before": before, "depends_on": receipt.task_id}
 
 
 def coordinate(ctx) -> Candidate:
@@ -227,21 +260,43 @@ def coordinate(ctx) -> Candidate:
     ctx.emit("A", f"plan (attempt {ctx.attempt}): task -> {route['task']}, candidate -> "
                   f"{route['candidate']}, combine; criteria {', '.join(crit)}")
     prev = ctx.scratch.get("last_task")
-    r1, out1 = s.contact.assign(ctx, route["task"], "task", {"feedback": ctx.feedback}, crit,
-                                supersedes=prev)
-    if not r1.admission_confirmed or out1 is None:
-        return Candidate(None, "blocker", [f"task not assigned: {r1.note or 'no return'}"])
-    ctx.scratch["last_task"] = r1.task_id
-    if out1.status in ("blocked", "no_output") or out1.artifact is None:
-        why = "; ".join((out1.artifact or {}).get("blockers") or [])
-        return Candidate(None, "blocker", [f"{route['task']} returned {out1.status}"
-                                           + (f": {why}" if why else "")])
-    writer = s.agents[route["task"]]
-    payload = {"candidate": {"path": out1.artifact["path"], "sha": out1.artifact["sha"]},
-               "producer": writer.id, "evidence": out1.evidence.as_dict(),
-               "scope": {"whitelist": writer.iface.bind()["whitelist"]},
-               "before": (rec.world_snapshot.get("corpus.fingerprint") or {}).get("files")}
-    r2, out2 = s.contact.assign(ctx, route["candidate"], "candidate", payload, crit)
+    before = (rec.world_snapshot.get("corpus.fingerprint") or {}).get("files")
+    fan = int(b.get("fan_out", 1))
+    if fan > 1:
+        # Bounded fan-out (P2 §Orchestrator): the same task goes to several members of the
+        # pool at once; each return is judged; the first one the judge passes is kept.
+        task = {"to": route["task"], "kind": "task", "payload": {"feedback": ctx.feedback},
+                "criteria": crit, "supersedes": prev}
+        made = [(r, o) for r, o in s.contact.assign_many(ctx, [dict(task) for _ in range(fan)])
+                if r.admission_confirmed and o is not None and o.artifact is not None
+                and o.status not in ("blocked", "no_output")]
+        if not made:
+            return Candidate(None, "blocker", [f"no usable return from {fan} assignments to "
+                                               f"{route['task']}"])
+        judged = s.contact.assign_many(ctx, [
+            {"to": route["candidate"], "kind": "candidate", "criteria": crit,
+             "payload": candidate_payload(s, r, o, before)} for r, o in made])
+        verdicts = [(o.artifact or {}).get("verdict") if o else None for _, o in judged]
+        keep = verdicts.index("pass") if "pass" in verdicts else 0
+        ctx.emit("A", "fan-out: " + ", ".join(
+            f"{r.task_id} by {r.owner} -> {v or 'no verdict'}" for (r, _), v in zip(made, verdicts))
+            + f"; kept {made[keep][0].task_id}")
+        (r1, out1), (r2, out2) = made[keep], judged[keep]
+        ctx.scratch["last_task"] = r1.task_id
+    else:
+        r1, out1 = s.contact.assign(ctx, route["task"], "task", {"feedback": ctx.feedback}, crit,
+                                    supersedes=prev)
+        if not r1.admission_confirmed or out1 is None:
+            return Candidate(None, "blocker", [f"task not assigned: {r1.note or 'no return'}"])
+        ctx.scratch["last_task"] = r1.task_id
+        if out1.status in ("blocked", "no_output") or out1.artifact is None:
+            why = "; ".join((out1.artifact or {}).get("blockers") or [])
+            return Candidate(None, "blocker", [f"{route['task']} returned {out1.status}"
+                                               + (f": {why}" if why else "")])
+        r2, out2 = s.contact.assign(ctx, route["candidate"], "candidate",
+                                    candidate_payload(s, r1, out1, before), crit)
+    writer = s.agents[r1.owner]
+    payload = candidate_payload(s, r1, out1, before)
     if (not r2.admission_confirmed or out2 is None or out2.artifact is None
             or "verdict" not in out2.artifact):
         why = "; ".join(((out2.artifact if out2 else None) or {}).get("blockers") or [])
@@ -257,7 +312,7 @@ def coordinate(ctx) -> Candidate:
 
     cmp = s.contact.compare(r1.task_id, [
         {"agent": writer.id, "family": fam, "checks": out1.evidence.eval_result["checks"]},
-        {"agent": route["candidate"], "family": fam, "checks": verdict["checks"]}], rerun=rerun)
+        {"agent": r2.owner, "family": fam, "checks": verdict["checks"]}], rerun=rerun)
     for t in cmp["conflicts"]:
         if verdict["veto"].get("granted"):
             t.resolution = f"{route['candidate']} veto (calibrated {verdict['veto']['agreement']})"
@@ -312,6 +367,53 @@ def check_combined(ctx, cand: Candidate) -> Verdict:
     return Verdict(route, checks, v["failures"] if route == "revise" else [], reason)
 
 
+def failure_case(ctx, failures: list) -> dict:
+    """A recorded failure becomes a fixed case: the goal, the corpus and the outcome criteria
+    it was judged by."""
+    root = ctx.sys.tool_config("corpus.read").get("root")
+    outcome = [c["id"] for c in ctx.record.criteria if c["check"] == "outcome"]
+    return {"id": f"caselaw-{ctx.run_id}", "goal": ctx.assignment.goal, "corpus": root,
+            "criteria": outcome,
+            "origin": f"first attempt rejected in {ctx.run_id}: "
+                      + "; ".join(f"{f['criterion']} {f['why']}" for f in failures)}
+
+
+def improve_own_method(ctx, out):
+    """Improve for a Worker: "skills and working methods" (P2 roles table). The Worker
+    diagnoses the failures it was sent back with and proposes a change to the method it is
+    bound to. The comparison runs on Runtime's fixed cases; the proposal then meets the same
+    Adopt change as any other. The Worker needs the target in its own write scope."""
+    s, b = ctx.sys, ctx.agent.binding["stages"]["improve"]
+    seen, failures = set(), []
+    for f in list(ctx.assignment.payload.get("feedback") or []) + [
+            f for _, v in ctx.history for f in v.feedback]:
+        if (f["criterion"], f["why"]) not in seen:
+            seen.add((f["criterion"], f["why"]))
+            failures.append(f)
+    if not failures:
+        ctx.emit("E", "no failure reached this run; nothing to improve")
+        return None
+    t = b["proposal_target"]
+    base = s.memory.definition(t["source"], t["key"])
+    resp = s.infer(ctx, ModelRequest(
+        task="diagnose_and_propose", instructions="propose a reusable change",
+        inputs={"failures": failures, "definition": base},
+        response_schema={"propose": "bool", "params": {}, "diagnosis": ""}))
+    c = resp.content
+    if not c["propose"]:
+        ctx.emit("E", f"diagnosis: {c['diagnosis']}; no proposal")
+        return None
+    prop = Proposal(proposal_id=f"P-{ctx.run_id}", kind="reusable-change", target=t["source"],
+                    key=t["key"], baseline=base, candidate={"params": c["params"]},
+                    rationale=c["diagnosis"], proposer=ctx.agent.id,
+                    additions=[failure_case(ctx, failures)])
+    ctx.emit("E", f"own method: {c['diagnosis']}")
+    ctx.emit("E", f"proposal {prop.proposal_id}: {t['key']} {base['version']} {base['params']} "
+                  f"-> {c['params']}")
+    verdict = compare_baseline(ctx, Candidate({"proposal": prop}))
+    return prop if verdict.route == "accept" else None
+
+
 def delegate_target(ctx, out):
     """Improve for an Orchestrator: hand the run's failures to the Evolver as a target."""
     s, b = ctx.sys, ctx.agent.binding["stages"]["improve"]
@@ -319,12 +421,7 @@ def delegate_target(ctx, out):
     if not failures:
         ctx.emit("E", "no failure in this run's history; nothing to improve")
         return None
-    root = s.tool_config("corpus.read").get("root")
-    outcome = [c["id"] for c in ctx.record.criteria if c["check"] == "outcome"]
-    case = {"id": f"caselaw-{ctx.run_id}", "goal": ctx.assignment.goal, "corpus": root,
-            "criteria": outcome,
-            "origin": f"first attempt rejected in {ctx.run_id}: "
-                      + "; ".join(f"{f['criterion']} {f['why']}" for f in failures)}
+    case = failure_case(ctx, failures)
     target = dict(b["proposal_target"])
     r, o = s.contact.assign(ctx, b["evolver"], "target",
                             {"target": target, "failures": failures, "case": case},
@@ -395,7 +492,8 @@ def none(ctx, out):
 ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose}
 EVAL = {"check_criteria": check_criteria, "check_judgment": check_judgment,
         "check_combined": check_combined, "compare_baseline": compare_baseline}
-IMPROVE = {"delegate_target": delegate_target, "none": none}
+IMPROVE = {"delegate_target": delegate_target, "improve_own_method": improve_own_method,
+           "none": none}
 
 
 def lookup(stage: str, name: str):
