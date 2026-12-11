@@ -94,8 +94,10 @@ class Contact:
 
     def returned(self, a: Assignment, receiver, out, elapsed: float):
         late = elapsed > self.wait_max_s
+        art = out.artifact if out else None
         row = {"task": a.task_id, "from": receiver.id, "status": out.status if out else "none",
-               "evidence": bool(out and out.evidence), "late": late}
+               "evidence": bool(out and out.evidence), "late": late,
+               "verdict": art.get("verdict") if isinstance(art, dict) else None}
         self.returns.append(row)
         self.sys.emit(f"[C] {a.task_id} returned by {receiver.id}: "
                       f"{row['status']}, evidence stamped={row['evidence']}"

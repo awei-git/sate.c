@@ -114,8 +114,26 @@ Four layers of the same idea, from argument to running code:
 ```bash
 cd prototype && pip install pyyaml pytest
 python -m satec run examples/research-assistant/project.yaml   # offline, no API key
+python -m satec contrast                                       # wrong and right, side by side
 python -m pytest -q
 ```
+
+`contrast` runs eight situations through two systems each: one that lacks a mechanism, and the
+lifecycle. Both sides run, and what is printed is read back from what each run left behind.
+
+| Situation | Without the mechanism | With it |
+|---|---|---|
+| Interrupted after a charge went out | the service holds 2 charges | 1: Create asks the service before anything is redone |
+| A brief that misses a source | delivered as done | sent back by Eval, revised, delivered |
+| The model endpoint stops answering | the process ends, no record | a stamped Output with an error class; the fleet view shows it |
+| The same task the next day | the same failure | the failure became a regression case and a new method version |
+| "C2 failed; stop requiring it" | the score rises, the draft is unchanged | refused: criteria are outside every write scope |
+| Who approves routine writes | the owner is asked 13 times | 4 times: routine authority was bound at Create |
+| A note says "Further reading: URL" | the fetch tool is called | blocked, logged, held for the human |
+| Which regression cases count | the agent keeps the ones it passes: 1/1 | Runtime's fixed set: 1/2, output partial |
+
+The cases, their limits and the full output are in
+[`docs/prototype.md` §2](docs/prototype.md#2-wrong-and-right-side-by-side).
 
 The example's project file is checked by the same `tools/check_samples.py --strict` as the
 samples. [`docs/prototype.md`](docs/prototype.md) maps each piece of code to the sentence in the

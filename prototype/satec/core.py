@@ -140,6 +140,9 @@ class Agent:
         run_id = self.sys.runtime.new_run_id(self.id)
         bound = self.iface.bind()
         restored = self.restore()
+        self.iface.recovered = [dict(i, run=restored["interrupted"]["run"])
+                                for i in (restored.get("interrupted") or {}).get("intents") or []
+                                if i.get("already_happened")]
         defs = {}
         for name in ((self.binding.get("stages") or {}).get("act") or {}).get("definitions") or []:
             d = self.sys.memory.definition("definitions", name)
@@ -206,7 +209,8 @@ class Agent:
                 from .hurm.tooluse import ToolContext
                 ctx = ToolContext(self.sys.project.root, {}, self.sys.memory.workspace(j["run"]),
                                   self.sys.memory.dir, j["run"], self.id, self.sys)
-                happened = bool(tool.readback(ctx, intent["args"], None).get("matches"))
+                intent["world"] = tool.readback(ctx, intent["args"], None)
+                happened = bool(intent["world"].get("matches"))
             intent["asked_world"] = True
             intent["already_happened"] = happened
             notes.append(f"{intent['tool']} from {j['run']}: "

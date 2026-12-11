@@ -7,11 +7,14 @@ catalogue and are blocked at the interface.
 
 The text tools below (corpus, workspace, checks) are what the research-assistant example needs.
 The brief format they check, one bullet per claim ending in `[doc:line]`, is a prototype choice.
+`charges.create` is the one tool with an effect outside the task workspace; the
+research-assistant project does not whitelist it, and `satec/contrast.py` uses it.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -25,6 +28,7 @@ class Tool:
     fn: Callable
     readback: Callable | None = None            # act tools: read the state the write meant to change
     doc: str = ""
+    outside: bool = False                       # the effect lands outside the run's task workspace
 
 
 @dataclass
@@ -193,6 +197,41 @@ def workspace_write_readback(ctx, args: dict, result: dict):
     return {"path": str(p), "sha": got, "matches": got == sha(args["text"])}
 
 
+# ---------------------------------------------------------------------- act on an outside system
+#
+# A stand-in for a downstream service that keeps no record of requests it has already
+# processed: every call adds a charge. It lives outside the task workspace, in
+# <state>/world/, because that is the point of it: an effect the run cannot take back.
+
+def _charges(ctx) -> Path:
+    p = ctx.state_dir / "world" / "charges.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def _charges_for(ctx, order: str) -> list:
+    p = _charges(ctx)
+    rows = [json.loads(ln) for ln in p.read_text().splitlines()] if p.exists() else []
+    return [r for r in rows if r["order"] == order]
+
+
+def charges_create(ctx, order: str, amount: int):
+    with _charges(ctx).open("a") as f:
+        f.write(json.dumps({"order": order, "amount": amount}) + "\n")
+    return {"order": order, "amount": amount}
+
+
+def charges_create_readback(ctx, args: dict, result: dict):
+    """Ask the service what it holds for this order (the sample's "GET /charges?order=...")."""
+    got = _charges_for(ctx, args["order"])
+    return {"order": args["order"], "count": len(got),
+            "matches": any(r["amount"] == args["amount"] for r in got)}
+
+
+def charges_count(ctx, order: str):
+    return {"order": order, "count": len(_charges_for(ctx, order))}
+
+
 # ---------------------------------------------------------------------- not connectable offline
 
 def web_fetch(ctx, url: str):
@@ -211,6 +250,10 @@ def base_registry() -> ToolRegistry:
     r.register(Tool("workspace.write", "act", workspace_write, workspace_write_readback,
                     doc="write a file into this run's workspace, then read it back"),
                aliases=("write_file",))
+    r.register(Tool("charges.create", "act", charges_create, charges_create_readback,
+                    doc="create a charge on an outside service that does not deduplicate",
+                    outside=True))
+    r.register(Tool("charges.count", "observe", charges_count, doc="charges held for an order"))
     r.register(Tool("check.citations", "observe", check_citations, doc="validator"))
     r.register(Tool("check.coverage", "observe", check_coverage, doc="validator"))
     r.register(Tool("check.length", "observe", check_length, doc="validator"))

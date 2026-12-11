@@ -4,6 +4,7 @@
     python -m satec fleet --state DIR
     python -m satec history --state DIR NAME
     python -m satec rollback PROJECT.yaml --state DIR NAME VERSION --authority ID
+    python -m satec contrast [N ...]
 """
 
 from __future__ import annotations
@@ -98,7 +99,15 @@ def main(argv=None) -> int:
     rb.add_argument("version")
     rb.add_argument("--state", required=True)
     rb.add_argument("--authority", required=True)
+    c = sub.add_parser("contrast", help="wrong and right, side by side: one situation, two systems")
+    c.add_argument("cases", nargs="*", type=int, help="case numbers (default: all)")
     args = ap.parse_args(argv)
+    if args.cmd == "contrast":
+        from .contrast import CASES, main as contrast
+        bad = [n for n in args.cases if not 1 <= n <= len(CASES)]
+        if bad:
+            ap.error(f"no case {bad[0]}; there are {len(CASES)}")
+        return contrast(args.cases or None)
     if args.cmd == "fleet":
         print_fleet(args.state)
         return 0

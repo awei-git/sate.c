@@ -5,8 +5,10 @@ One interface per agent instance. Five jobs (framework/support.md §1):
 1. standardize what crosses the boundary (tool aliases resolve to one name);
 2. produce one binding with provenance (`bind()`, used by Create);
 3. enforce the whitelist: unlisted tools are blocked, logged and held for the human (I-10);
-4. route writes: governed memory is written only through Adopt change (I-1); the only writes a
-   tool may make are into the run's local task workspace;
+4. route writes: governed memory is written only through Adopt change (I-1); a tool writes
+   into the run's local task workspace, or acts on an outside system under its whitelisted
+   contract; every act call is journalled before it is sent and read back after, and an
+   outside effect that Create found already done is not sent again;
 5. stamp the probe at delivery (I-5), including the `no_output` record.
 """
 
@@ -39,6 +41,7 @@ class ApplicationInterface:
         self.whitelist = {t: listed[t] for t in allow if t in listed and t not in deny}
         self.log: list = []
         self._seq = 0
+        self.recovered: list = []      # act calls Create found already done (set by Agent.create)
 
     # ------------------------------------------------------------------ binding (job 2)
 
@@ -87,6 +90,19 @@ class ApplicationInterface:
         if mode == "delegate":          # waiting on another agent is bounded by wait_max_s
             timeout = float(self.project.interactions.get("wait_max_s", 3600))
         if mode == "act":
+            done = next((i for i in self.recovered
+                         if i["tool"] == std and i["args"] == args), None) if tool.outside else None
+            if done is not None:
+                # Recovery with verification (P1 §Survival): Create asked the world and this
+                # call, with these arguments, already happened before the interruption. Only
+                # for effects outside the task workspace: a new run has a new workspace, so a
+                # write into the old one is not the write this run needs.
+                self.recovered.remove(done)
+                self._record(run_id, std, mode, args, "ok", done["world"],
+                             note=f"not repeated: already happened in {done['run']}")
+                self.emit(f"[U {self.agent}] {std} not repeated: the journal shows it was sent "
+                          f"in {done['run']} and the read-back confirms it happened")
+                return done["world"]
             self._journal(run_id, std, args, confirmed=False)
         try:
             result = self.runtime.call(tool.fn, ctx, timeout_s=timeout, what=std, **args)
