@@ -54,6 +54,9 @@ hurm:
       - {id: "", form: state, read: true, write: adopt_change}
       - {id: "", form: definitions, read: true, write: none}
     restore_point: ""
+  interface:                        # required once a support has several sources; framework/project-file.md §5.5
+    consensus: {human: "", memory: "", tooluse: "", runtime: ""}
+    provenance: kept
 
 protected_criteria:                 # the definition of better and what reads it; no agent writes these
   owner: ""

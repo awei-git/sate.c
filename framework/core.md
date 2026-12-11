@@ -169,7 +169,7 @@ updates (AP).
 **Write-back** produces two copies: machine-readable state for the next run to restore, and a
 complete human-readable log of what changed, the evidence and the relevant versions. Output
 passes Eval and human approval before write-back; the human may accept, reject or modify the write
-(P2 §Step 3). Write-back goes through Adopt change as kind `run-writeback`
+and issue the next instruction (P2 §Step 3). Write-back goes through Adopt change as kind `run-writeback`
 ([README reconciliation 1](README.md#reconciliations)).
 
 ### 3.5 E · Improve — propose · test · compare
@@ -188,8 +188,11 @@ passes Eval and human approval before write-back; the human may accept, reject o
 Adoption follows a strict sequence (P2 §Step 4):
 
 1. Improve proposes.
-2. Runtime performs the final check and produces a report.
-3. The human reads the report and gives final authorization.
+2. Runtime performs the final check and produces a report. The check covers resources, budget
+   and versions, and reruns the regression set (R-1209; [`R-runtime.yaml`](../samples/parts/R-runtime.yaml)).
+3. The human reads the report, sent together with the proposed change, and gives final
+   authorization. The human is the last step and decides with all of that information in hand
+   (R-1209).
 4. Only then may the change be written back.
 
 The adopted change gets a version, a record and a rollback path, then `refresh input` returns to
@@ -229,7 +232,19 @@ three harder candidates under it:
 | Collision | Agents contesting | Errors that do not correlate |
 
 Underneath sits complexity: many agents in contact are a system with properties no part holds
-(P1 §C). AP turns the five senses into handling rules; P3 #6 shows two of them failing:
+(P1 §C).
+
+The five are meanings, not rules and not a permission list (R-1209). How agents interact is left
+free: "every agent's permissions and visibility are defined in advance. With those fixed, the
+agents can interact toward one defined goal. They can communicate, collaborate, and also
+conflict." (P2 §A system of agents). The control points are reads and writes: which memory an
+agent's input comes from, and where its output is written. Both are fixed in the project file
+and bound at Create. An Evaluator reads others' work and returns its judgment as output; an
+Evolver may write, through Adopt change, what helps other agents improve
+([`bindings.md`](bindings.md) §3; README reconciliation 9).
+
+AP attaches a handling rule to each sense. The rules govern what crosses a handoff and what is
+recorded; P3 #6 shows two of them failing:
 
 | Interaction | What changes (AP) | Handling rule (AP) | Seen in |
 |---|---|---|---|
