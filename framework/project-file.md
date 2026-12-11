@@ -211,3 +211,61 @@ Before handing the file over:
 7. With more than one agent: receipts, disagreement traces, fan-out and wait bounds.
 
 The template in [`spec/PROJECT.spec.md`](../spec/PROJECT.spec.md) is this schema with blanks.
+
+## 13. The template
+
+A project file is a JSON document with the structure of
+[`project.template.json`](project.template.json). There is one template. Every project file has
+exactly its keys, in its order, at every level; two project files differ in content and never in
+structure. A program reads a project file and runs it. Nobody has to interpret it.
+
+```bash
+python tools/project_file.py new NAME -o project.json     # every key, no content
+python tools/project_file.py check project.json           # same keys, same order, right types
+python tools/project_file.py diff a.json b.json           # two files, one structure
+```
+
+How the template is read:
+
+| In the template | In a project file |
+|---|---|
+| a fixed value (`1`, `"project"`, `"json/1"`) | the same value |
+| `"<string>"`, `"<int>"`, `"<number>"`, `"<bool>"` | a value of that type; `\|null` also allows `null` |
+| `"<enum:a\|b\|c>"` | one of the listed strings; `<enum?:…>` also allows `null` |
+| `"<any>"` | any JSON value |
+| `[item]` | a list; every element has the shape of `item` |
+| `{"*": value}` | a map with any keys; every value has the shape of `value` |
+| `{…}` | an object with exactly these keys, in this order |
+
+`null` means the system sets no value: no cap on tokens per run is `"hard_cap": null`, not a
+missing line. A key the template lacks cannot be added to one file; it is added to the template,
+and then every file has it.
+
+What the keys hold, beyond sections 1–12:
+
+- `hurm.tooluse.whitelist[]`: one entry per callable tool: `entrypoint` (a Python reference, a
+  command line or a built-in name, with file and line), `parameters` as the signature gives them,
+  `callers`, the memory sources it `writes`, its read-back and timeout.
+- `prompts.texts`: every prompt as text with its SHA-256 and the file it comes from. `syntax` says
+  how placeholders are written. A prompt the repository does not contain is `"text": null,
+  "in_extract": false`.
+- `agents[]`: `runtime` (a model call, or a command line with its `argv` and variables), `model`
+  (the order of preference and the policy that picks), `system_prompt`, `steps` (per step: the
+  prompt, each placeholder's source and rendering, temperature, reply format, where the reply is
+  stored, what a failed call stores), `tools` (ids from the whitelist) and `memory.read` /
+  `memory.write` (ids of memory sources).
+- `hurm.memory.sources[]`: `locator` (where it is), `write` (how a write is admitted), and
+  `readers` / `writers`, which must agree with the agents' and tools' own lists.
+- `flow[]`: the steps in order: assign models, run a step of some agents, call a tool.
+
+`python -m satec exec PROJECT.json` (in [`prototype/`](../prototype/)) checks a file before it
+runs anything: every prompt against its hash, every placeholder against the step's inputs, every
+input against the agent's read rights, every tool against the whitelist and its callers. Then it
+runs the flow.
+
+[`samples/projects/tetra/project.json`](../samples/projects/tetra/project.json) and
+[`samples/projects/mira/project.json`](../samples/projects/mira/project.json) are generated from
+the two architecture repositories by `tools/gen_project_json.py`. The YAML samples (the four
+agent bindings, the parts, the toy project and the prototype's example) were written before the
+template; `tools/check_samples.py` checks them against the invariants, and they have not been
+moved to the template.

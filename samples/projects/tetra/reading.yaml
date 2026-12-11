@@ -378,7 +378,7 @@ agents:
       source: "TA llm/debate.py:261, 629; TA README.md:12, 94"
 
 built_by:
-  text: "Tetra is the child system. It is built and operated mostly through coding agents, and that agent integration is outside the repository. In Part 2's terms Tetra is System 1 and the system that builds and maintains it is System 2; see ../mira/project.yaml, hurm.tooluse.whitelist[system.tetra]."
+  text: "Tetra is the child system. It is built and operated mostly through coding agents, and that agent integration is outside the repository. In Part 2's terms Tetra is System 1 and the system that builds and maintains it is System 2; see ../mira/reading.yaml, hurm.tooluse.whitelist[system.tetra]."
   source: "TA README.md:3, 94; P2 §A system that builds systems"
 
 lifecycle:

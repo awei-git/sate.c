@@ -1,13 +1,59 @@
 # Tetra — reference implementation
 
-Tetra's research platform written as a SATE.C project file ([`project.yaml`](project.yaml)).
-Tetra is the second real system read through the framework, and the child in Part 2's pair: a
-system that does research and signals, built and maintained by another system
-([`../mira/`](../mira/)).
+Tetra's research platform as a SATE.C project file. Tetra is the second real system read through
+the framework, and the child in Part 2's pair: a system that does research and signals, built and
+maintained by another system ([`../mira/`](../mira/)).
+
+| File | What it is |
+|---|---|
+| [`project.json`](project.json) | **The project file.** Structured, generated from the code, run as written: the tools that can be called, each agent's prompt and model, each agent's read and write rights on each memory source, the order of the steps |
+| [`reading.yaml`](reading.yaml) | The reading: the same system field by field against the framework, with a source and a status on every value and the gaps declared. Written for people; nothing runs it |
+
+## The project file
+
+`project.json` has the structure of
+[`framework/project.template.json`](../../../framework/project.template.json), the one template
+every project file comes from. Mira's file has the same keys in the same order at every level
+and different content.
+
+None of its content is typed from memory of the code. `tools/gen_project_json.py` parses the
+architecture repository at commit `b258998` and copies out the prompt texts, model preferences,
+temperatures, timeouts, retry rules, tool signatures and unit settings. It stops with an error
+when the code no longer has the shape a rule expects. Ids, the wording of the criteria and which
+memory a tool writes are in tables at the top of the generator; every file, function and test
+those tables name is checked to exist.
+
+```bash
+python tools/project_file.py check samples/projects/tetra/project.json      # structure is the template's
+python tools/gen_project_json.py tetra --repo <clone at b258998> --check    # content is what the code says
+cd prototype && python -m satec exec ../samples/projects/tetra/project.json --plan
+```
+
+What is in it:
+
+- **4 agents**: `macro`, `micro`, `crowd` and `synthesizer`. Each has its system
+  prompt and step prompts as text with a SHA-256, every placeholder mapped to what it reads, the
+  temperature of each step, the order of models it prefers, and the value stored when a call fails.
+- **Memory rights per agent**, derived from what each prompt reads: `macro` reads `slice.macro`,
+  `book` and `track-record` and never `slice.micro` or `slice.crowd`; in round 2 each analyst reads
+  `run.round1`; `synthesizer` reads both rounds, `book` and `quant-signals` and no slice.
+- **20 tools** with entry point, file and line, and parameters read
+  from the signature. All four agents have `"tools": []`: only the surrounding code calls tools.
+- **5 model clients** with default model, environment variable,
+  token cap, timeout and retry rule; `null` where the code sets none.
+- **The flow**: assign models, round 1, round 2, synthesis, then the optional ledger write.
+
+`python -m satec exec` runs the file: it checks every prompt against its hash and every read
+against the agent's rights, fills the prompts, calls the clients in the order the file gives and
+calls the tools the flow names. `prototype/tests/test_execjson.py` runs the file and the
+repository's own `run_debate` side by side with the same scripted clients, in five situations
+(one client per role, fewer clients than roles, failed calls, fenced replies, every synthesizer
+failing), and requires the same model calls (client, system prompt, prompt, temperature), the same
+payload and, with the ledger step on, the same bytes in the signal ledger and the attempt log.
 
 ## Evidence rule
 
-Every fact about Tetra in `project.yaml` comes from the public architecture repository,
+Every fact about Tetra in `reading.yaml` comes from the public architecture repository,
 [awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture), at commit
 `b258998`, and carries the tag `TA` with a file and line. That repository is a curated extract:
 portfolio code, data, prompts and the agent integration stay private, so "nothing on record"
@@ -53,7 +99,7 @@ extract.
 
 ## Component → project-file field
 
-| Tetra component (TA) | Framework part | Field in `project.yaml` | Status |
+| Tetra component (TA) | Framework part | Field in `reading.yaml` | Status |
 |---|---|---|---|
 | Role-split debate, rounds 1 and 2 | Act; C as collision | `agents[macro-analyst, micro-analyst, crowd-analyst]`, `interactions` | running |
 | Synthesis, round 3 | Orchestrator's combine; the conflict ruling | `agents[synthesizer]`, `input.criteria[T-C8]` | running; nothing checks that the ruling is given |
@@ -129,5 +175,5 @@ Part 2, "A system that builds systems", describes two systems: System 1 does res
 and trading; System 2 builds, maintains and improves System 1. "System 1 is a system while it
 runs and a tool when System 2 calls it." Tetra is System 1 here. The repository says it is
 "built and operated by one person, mostly through coding agents"; those agents, and the issue
-bus, review rule and release chain they work under, are in [`../mira/project.yaml`](../mira/project.yaml),
+bus, review rule and release chain they work under, are in [`../mira/reading.yaml`](../mira/reading.yaml),
 which lists Tetra as the tool `system.tetra`.

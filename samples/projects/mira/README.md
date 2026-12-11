@@ -1,12 +1,60 @@
 # Mira — reference implementation
 
-Mira's own system written as a SATE.C project file ([`project.yaml`](project.yaml)). It is the
-reference because the series was written from it: Part 2 uses Mira's content generation as its
-hard regression case, and Part 3 reads nine stories from Mira's operation against the framework.
+Mira's own system as a SATE.C project file. It is the reference because the series was written
+from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3 reads nine
+stories from Mira's operation against the framework.
+
+| File | What it is |
+|---|---|
+| [`project.json`](project.json) | **The project file.** Structured, generated from the code, run as written: the tools that can be called, each agent's prompt and command line, each agent's read and write rights on each memory source |
+| [`reading.yaml`](reading.yaml) | The reading: the same system field by field against the framework and the essays, with a source and a status on every value and the gaps declared. Written for people; nothing runs it |
+
+## The project file
+
+`project.json` has the structure of
+[`framework/project.template.json`](../../../framework/project.template.json), the one template
+every project file comes from. Tetra's file has the same keys in the same order at every level
+and different content.
+
+None of its content is typed from memory of the code. `tools/gen_project_json.py` parses the
+architecture repository at commit `721c5ff` and copies out the worker's command line and prompt
+from the dispatcher, the tools that command line allows, the model table, the limits and
+timeouts, the unit files and the container mounts. It stops with an error when the source no
+longer has the shape a rule expects.
+
+```bash
+python tools/project_file.py check samples/projects/mira/project.json      # structure is the template's
+python tools/gen_project_json.py mira --repo <clone at 721c5ff> --check    # content is what the code says
+cd prototype && python -m satec exec ../samples/projects/mira/project.json --plan
+```
+
+What is in it:
+
+- **5 agents.** `claude-worker` is a command line: its `runtime.argv` is the
+  dispatcher's `claude -p` call with the variables named, up to 12 at once, stopped after
+  14400 seconds. `mira-creator` is the content agent's container command from
+  its unit file. `orchestrator`, `codex` and `low-cost-worker` are listed with
+  `"in_extract": false`: they run, and the public repository does not contain them, so their
+  prompt, model and tools are `null` or empty.
+- **18 tools for the worker**, one per entry after `--allowedTools`, and no other.
+  `on_unlisted` is `refused_by_runtime`.
+- **Memory rights per agent.** The worker's follow from its tools: `gh` gives the issue thread,
+  `git` the repositories, `Read`, `Edit` and `Write` the working directory. The content agent's
+  are its mounts: one directory read-write, three paths read-only. The other three come from the
+  access matrix in `docs/deployment.md`.
+- **The worker's prompt**: the text the dispatcher appends for each run, with a SHA-256. The base
+  prompt it starts with is a file outside the repository: `"text": null, "in_extract": false`.
+- **16 tools of the surrounding code**: the
+  dispatcher, its launcher and probe, the eval runner and gate, the release functions, the bridge.
+
+`python -m satec exec` fills the worker's prompt and command line from the file and prints the
+command; `--execute` starts it. `prototype/tests/test_execjson.py` takes the command text out of
+`dispatch/poller.sh`, lets bash expand it against a stand-in binary, and requires the argument
+list the file produces to be the same, argument for argument, with and without routing notes.
 
 ## Evidence rule
 
-Every value in `project.yaml` comes from one of two sources and carries its tag:
+Every value in `reading.yaml` comes from one of two sources and carries its tag:
 
 - `P1`, `P2`, `P3`: Parts 1–3 as they stand in [`essays/`](../../../essays/).
 - `MA`: the public architecture repository,
@@ -38,7 +86,7 @@ Statuses:
 
 Each story in Part 3 lands on a field. The side is Part 3's reading of where it broke first.
 
-| # | Story (P3) | Broke first in | Field in `project.yaml` | Status |
+| # | Story (P3) | Broke first in | Field in `reading.yaml` | Status |
 |---:|---|---|---|---|
 | 1 | The worker that never existed | Runtime (HURM) | `input.criteria[M-C1]`, `hurm.tooluse.whitelist[task-claim]`, `hurm.memory.claims[worker present]`, `interactions.assignment_receipt` | claim comment and poll log: changed; the absent-not-idle rule: unverified |
 | 2 | The feed that starved reflection | Memory (HURM) | `input.criteria[M-C2]`, `hurm.tooluse.whitelist[box-database-write]`, `hurm.runtime.regression_set`, `hurm.runtime.patrol`, `hurm.memory.claims[production is protected by the trigger]` | tests: changed; the trigger on the box: unverified; the patrol: prescribed |
@@ -54,7 +102,7 @@ Each story in Part 3 lands on a field. The side is Part 3's reading of where it 
 
 What the architecture repository adds, by its own component names.
 
-| Component (MA) | Framework part | Field in `project.yaml` | Status |
+| Component (MA) | Framework part | Field in `reading.yaml` | Status |
 |---|---|---|---|
 | GitHub issues as the task bus: route label, six state labels, claim marker | C: communication, the assignment receipt, ownership | `hurm.memory.sources[issue-bus]`, `hurm.tooluse.whitelist[task-claim]`, `interactions.assignment_receipt`, `hurm.memory.claims[an assignment is claimed]` | running |
 | Orchestrator agent | Orchestrator | `agents[orchestrator]`, `interactions.assembly` | unverified: its rules are in the coordination protocol, the agent is not in the extract |
@@ -90,7 +138,7 @@ Left as they read; neither is corrected from the other.
 
 ## What the file shows
 
-The checker run on this file (`python tools/check_samples.py samples/projects/mira/project.yaml`)
+The checker run on this file (`python tools/check_samples.py samples/projects/mira/reading.yaml`)
 lists every gap. With the architecture repository read in, several earlier gaps have values: the
 model per assignment, the timeout on an external call, fan-out and wait bounds, hard caps on time
 and attempts, the assembly. What stays open:

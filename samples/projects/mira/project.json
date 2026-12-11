@@ -1,0 +1,2477 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "mira",
+  "source": {
+    "repository": "awei-git/mira-architecture",
+    "commit": "721c5ffc6781bf4d1f80f7fd04e753023fab28fb",
+    "tree_clean": true,
+    "generator": "tools/gen_project_json.py mira"
+  },
+  "input": {
+    "goal": "Take work that is written as issues, hand each one to a worker agent with a fixed set of tools, keep what every run did on the record, and let nothing reach production without a signed, approved release.",
+    "criteria": [
+      {
+        "id": "run-gets-configured-model",
+        "check": "process",
+        "statement": "A run starts with the model and effort the issue's execution config names, and the receipt reports what actually ran.",
+        "test": {
+          "kind": "pytest",
+          "ref": "dispatch/tests/test_poller_run.py::test_run_gets_model_effort_and_posts_receipt_of_what_actually_ran"
+        },
+        "enforced": true
+      },
+      {
+        "id": "one-dispatcher",
+        "check": "process",
+        "statement": "While a dispatcher holds the lock, no second dispatcher starts runs.",
+        "test": {
+          "kind": "pytest",
+          "ref": "dispatch/tests/test_poller_run.py::test_live_lock_holder_means_no_second_dispatcher"
+        },
+        "enforced": true
+      },
+      {
+        "id": "receipt-written-once",
+        "check": "process",
+        "statement": "An eval receipt is named by the hash of its content and never overwritten.",
+        "test": {
+          "kind": "pytest",
+          "ref": "evals/tests/test_eval_base.py::test_receipt_is_content_addressed_and_never_overwritten"
+        },
+        "enforced": true
+      },
+      {
+        "id": "candidate-passes-paired-gate",
+        "check": "outcome",
+        "statement": "A candidate version replaces the incumbent only when the paired gate's four conditions hold. The gate is a function; nothing in this repository calls it on a running path.",
+        "test": {
+          "kind": "pytest",
+          "ref": "evals/tests/test_paired_accept.py::test_decide_four_conditions"
+        },
+        "enforced": false
+      },
+      {
+        "id": "release-needs-two-signatures",
+        "check": "real_effects",
+        "statement": "A release is authorized only with a signed build attestation and a separate signed human approval. The module is not wired into a workflow or a host dispatcher.",
+        "test": {
+          "kind": "pytest",
+          "ref": "release/tests/test_release_authority.py::test_forged_approval_and_same_signer_rejected"
+        },
+        "enforced": false
+      },
+      {
+        "id": "release-never-repeats",
+        "check": "real_effects",
+        "statement": "An execution with an unknown or successful outcome is never run again.",
+        "test": {
+          "kind": "pytest",
+          "ref": "release/tests/test_release_authority.py::test_executor_never_repeats_unknown_or_successful_effect"
+        },
+        "enforced": true
+      },
+      {
+        "id": "supervisor-outlives-app-fault",
+        "check": "process",
+        "statement": "An import error in the supervised app does not stop the supervisor.",
+        "test": {
+          "kind": "pytest",
+          "ref": "runtime/tests/test_survival_chaos.py::test_preflight_catches_bad_import"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "worker-prompt",
+        "issue-thread",
+        "repositories",
+        "workspace",
+        "poller-state",
+        "poller-log",
+        "run-logs",
+        "transcripts",
+        "eval-receipts",
+        "acceptance-ledger",
+        "trust-policy",
+        "release-receipts",
+        "image-config",
+        "kernel-state",
+        "bridge-folder",
+        "creator.state",
+        "creator.opt.content.runtime.json",
+        "creator.var.lib.mira-budget",
+        "creator.etc.mira-budget.approvals"
+      ],
+      "may_write": [
+        "acceptance-ledger",
+        "bridge-folder",
+        "creator.state",
+        "eval-receipts",
+        "image-config",
+        "issue-thread",
+        "kernel-state",
+        "poller-log",
+        "poller-state",
+        "release-receipts",
+        "repositories",
+        "run-logs",
+        "transcripts",
+        "workspace"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "production-shell",
+          "setting": "Production: shell",
+          "value": {
+            "Owner": "None",
+            "Orchestrator": "None in routine operation",
+            "Coding agents": "None",
+            "Low-cost workers": "None"
+          }
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "time",
+          "scope": "worker run",
+          "warning": null,
+          "hard_cap": 14400,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "github call",
+          "warning": null,
+          "hard_cap": 90,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "content agent tick",
+          "warning": null,
+          "hard_cap": 1800,
+          "unit": "s"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "runs of one issue per wake-up",
+          "warning": null,
+          "hard_cap": 3,
+          "unit": "runs"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "runs of one issue across wake-ups",
+          "warning": null,
+          "hard_cap": null,
+          "unit": "runs"
+        },
+        {
+          "dimension": "concurrency",
+          "scope": "worker runs at once",
+          "warning": null,
+          "hard_cap": 12,
+          "unit": "runs"
+        },
+        {
+          "dimension": "tokens",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": null,
+          "unit": "tokens"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": null,
+          "unit": "usd"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "owner"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "owner",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "dispatcher-change",
+          "mechanism": "pull_request_merge",
+          "authority": "owner",
+          "enforced_by": "dispatch/launch.sh"
+        },
+        {
+          "id": "dispatcher-hold",
+          "mechanism": "file_flag",
+          "authority": "owner",
+          "enforced_by": "dispatch/launch.sh"
+        },
+        {
+          "id": "issue-skip",
+          "mechanism": "file_flag",
+          "authority": "owner",
+          "enforced_by": "dispatch/poller.sh"
+        },
+        {
+          "id": "release-approval",
+          "mechanism": "signature",
+          "authority": "owner",
+          "enforced_by": "release.release_authority:authorize_release"
+        }
+      ]
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "worker.read",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Read",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.edit",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Edit",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [
+            "workspace"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.write",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Write",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [
+            "workspace"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.gh",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(gh:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [
+            "issue-thread"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.git",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(git:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [
+            "repositories"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.python3",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(python3:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.ls",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(ls:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.cat",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(cat:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.grep",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(grep:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.mkdir",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(mkdir:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.shasum",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(shasum:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.curl",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(curl:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.webfetch",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "WebFetch",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.file",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(file:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.sips",
+          "mode": "act",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(sips:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.find",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(find:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.wc",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(wc:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "worker.bash.head",
+          "mode": "observe",
+          "callers": [
+            "claude-worker"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "Bash(head:*)",
+            "argv": [],
+            "file": "dispatch/poller.sh",
+            "line": 407
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "dispatch.poller",
+          "mode": "delegate",
+          "callers": [
+            "scheduler"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "dispatch/poller.sh"
+            ],
+            "file": "dispatch/poller.sh",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "CLAUDE",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "DRY",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "GH",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "GITHUB_OWNER",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "MIN_SCAN_GAP",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "OSASCRIPT",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "POLLER_DIR",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "TAKEOVER",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "TICK",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "poller-state",
+            "poller-log",
+            "run-logs",
+            "issue-thread"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "dispatch.launch",
+          "mode": "act",
+          "callers": [
+            "scheduler"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "dispatch/launch.sh"
+            ],
+            "file": "dispatch/launch.sh",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "POLLER_BRANCH",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "POLLER_DIR",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "POLLER_HOME",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "POLLER_REPO",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "POLLER_SRC",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "poller-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "dispatch.probe",
+          "mode": "act",
+          "callers": [
+            "scheduler"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "dispatch/poller_probe.py"
+            ],
+            "file": "dispatch/poller_probe.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--dry-run",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--renotify-hours",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--repo",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "issue-thread"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.runner",
+          "mode": "act",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "evals/runner/runner.py"
+            ],
+            "file": "evals/runner/runner.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--allow-model",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--allow-network",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--line",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--out",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "eval-receipts"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.check_contract",
+          "mode": "observe",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "evals/contract/check_contract.py"
+            ],
+            "file": "evals/contract/check_contract.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--registry",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.paired_accept",
+          "mode": "observe",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "evals/acceptance/paired_accept.py"
+            ],
+            "file": "evals/acceptance/paired_accept.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--candidate",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--deterministic-ok",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--gold",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--margin",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--n0",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--parent",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--step",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--subgroups",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.calibrate",
+          "mode": "observe",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "evals/acceptance/calibrate.py"
+            ],
+            "file": "evals/acceptance/calibrate.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--history",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--json",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--trials",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "runtime.survival_kernel",
+          "mode": "act",
+          "callers": [
+            "scheduler"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "runtime/survival_kernel.py"
+            ],
+            "file": "runtime/survival_kernel.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--alert-dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--app-dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--log",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--once",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--reap-match",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--self-test",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--state-dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "kernel-state"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "release.entrypoint",
+          "mode": "act",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python3",
+              "release/restricted_entrypoint.py"
+            ],
+            "file": "release/restricted_entrypoint.py",
+            "line": 1
+          },
+          "parameters": [],
+          "writes": [
+            "release-receipts",
+            "image-config"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.receipt.write",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "evals.runner.receipt:write",
+            "argv": [],
+            "file": "evals/runner/receipt.py",
+            "line": 60
+          },
+          "parameters": [
+            {
+              "name": "directory",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "document",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "eval-receipts"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.ledger.append",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "evals.acceptance.paired_accept:append_ledger",
+            "argv": [],
+            "file": "evals/acceptance/paired_accept.py",
+            "line": 72
+          },
+          "parameters": [
+            {
+              "name": "path",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "rows",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "acceptance-ledger"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "evals.gate.decide",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "evals.acceptance.paired_accept:decide",
+            "argv": [],
+            "file": "evals/acceptance/paired_accept.py",
+            "line": 216
+          },
+          "parameters": [
+            {
+              "name": "r",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "g",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "n0",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "potential",
+              "required": false,
+              "keyword_only": true,
+              "default": 0,
+              "default_source": null
+            },
+            {
+              "name": "mae",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "subgroup_g",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "deterministic_ok",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "margin",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": "DEFAULT_MARGIN"
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "release.parse_candidate",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "release.release_contract:parse_candidate",
+            "argv": [],
+            "file": "release/release_contract.py",
+            "line": 35
+          },
+          "parameters": [
+            {
+              "name": "raw",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "execution_id",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "expected_digest",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "release.authorize",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "release.release_authority:authorize_release",
+            "argv": [],
+            "file": "release/release_authority.py",
+            "line": 72
+          },
+          "parameters": [
+            {
+              "name": "raw_candidate",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "approval_envelope",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "attestation_envelope",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "execution_id",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "expected_digest",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "policy",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "now",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "release.execute_once",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "release.restricted_host:execute_once",
+            "argv": [],
+            "file": "release/restricted_host.py",
+            "line": 217
+          },
+          "parameters": [
+            {
+              "name": "release",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "store",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "backend",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "now",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "release-receipts",
+            "image-config"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "bridge.open",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "bridge.mira_bridge:Bridge",
+            "argv": [],
+            "file": "bridge/mira_bridge.py",
+            "line": 85
+          },
+          "parameters": [
+            {
+              "name": "bridge_dir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "user_id",
+              "required": false,
+              "keyword_only": false,
+              "default": "default",
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "bridge-folder"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        }
+      ],
+      "on_unlisted": "refused_by_runtime"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "claude-cli",
+          "provider": "claude-code-cli",
+          "entrypoint": null,
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-opus-5-5",
+          "model_env": null,
+          "aliases": {
+            "fable": "claude-fable-5-2",
+            "opus": "claude-opus-5-5"
+          },
+          "effort": "medium",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 14400,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        }
+      ],
+      "clients_factory": null,
+      "routing": {
+        "default": [
+          "claude-opus-5-5"
+        ]
+      },
+      "scheduler": [
+        {
+          "id": "analyzer-run.service",
+          "file": "release/units/analyzer-run.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/usr/bin/docker run --rm --name analyzer-run --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 1536m --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,noexec,size=128m --mount type=bind,src=/var/lib/mira-content/analyzer,dst=/state --mount type=bind,src=/var/lib/mira-content/collector,dst=/input,readonly ${ANALYZER_IMAGE} python -m analyzer.run --input /input --state /state",
+          "timeout_s": 1680,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "analyzer-run.timer",
+          "file": "release/units/analyzer-run.timer",
+          "kind": "systemd-timer",
+          "schedule": "*-*-* 08:00:00",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": null,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "collector-fetch.service",
+          "file": "release/units/collector-fetch.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/usr/bin/docker run --rm --name collector-fetch --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 256m --cpus 0.5 --pids-limit 64 --tmpfs /tmp:rw,nosuid,noexec,size=128m --mount type=bind,src=/var/lib/mira-content/collector,dst=/state ${COLLECTOR_IMAGE} python -m collector.fetch --state /state",
+          "timeout_s": 1200,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "collector-fetch.timer",
+          "file": "release/units/collector-fetch.timer",
+          "kind": "systemd-timer",
+          "schedule": "*-*-* 07,16:00:00",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": null,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "collector-report.service",
+          "file": "release/units/collector-report.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/usr/bin/docker run --rm --name collector-report --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 512m --cpus 1 --pids-limit 64 --tmpfs /tmp:rw,nosuid,noexec,size=128m --mount type=bind,src=/var/lib/mira-content/collector,dst=/state ${COLLECTOR_IMAGE} python -m collector.report --state /state",
+          "timeout_s": 1200,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "collector-report.timer",
+          "file": "release/units/collector-report.timer",
+          "kind": "systemd-timer",
+          "schedule": "*-*-* 07,16:30:00",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": null,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "example-workload-daily.service",
+          "file": "release/units/example-workload-daily.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/usr/bin/docker run --rm --name example-workload-daily --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,noexec,size=128m --mount type=bind,src=/var/lib/example-workload,dst=/state ${EXAMPLE_WORKLOAD_IMAGE}",
+          "timeout_s": 3600,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "example-workload-daily.timer",
+          "file": "release/units/example-workload-daily.timer",
+          "kind": "systemd-timer",
+          "schedule": "Mon..Fri *-*-* 17:30:00",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": null,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "mira-creator.service",
+          "file": "release/units/mira-creator.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/usr/bin/docker run --rm --name mira-creator --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 1500m --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,noexec,size=128m --env-file /etc/mira-creator/credentials --mount type=bind,src=/var/lib/mira-content/creator,dst=/state --mount type=bind,src=/etc/mira-creator/runtime.json,dst=/opt/content/runtime.json,readonly --mount type=bind,src=/var/lib/mira-budget,dst=/var/lib/mira-budget,readonly --mount type=bind,src=/etc/mira-budget/approvals,dst=/etc/mira-budget/approvals,readonly ${MIRA_CREATOR_IMAGE} --state /state/runtime tick --runtime-config /opt/content/runtime.json",
+          "timeout_s": 1800,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "mira-creator.timer",
+          "file": "release/units/mira-creator.timer",
+          "kind": "systemd-timer",
+          "schedule": "*-*-* *:00/15:00",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": null,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        }
+      ],
+      "timeouts": {
+        "worker_run_s": 14400,
+        "github_call_s": 90,
+        "approval_max_age_s": 3600
+      },
+      "limits": {
+        "worker_runs_at_once": 12,
+        "runs_per_issue_per_wake": 3,
+        "poll_every_s": 900,
+        "min_scan_gap_s": 60,
+        "tick_s": 15,
+        "search_limit": 1000,
+        "cache_max_min": 360,
+        "transcript_days": 90,
+        "kernel_tick": 30,
+        "kernel_cycle_budget": 600,
+        "kernel_preflight_budget": 90,
+        "kernel_reap_age": 900,
+        "kernel_max_consec_fail": 5,
+        "kernel_backoff_sleep": 300,
+        "acceptance_parent_runs": 4,
+        "acceptance_candidate_runs": 2,
+        "acceptance_min_net": 2,
+        "acceptance_default_margin": 1,
+        "acceptance_max_g": 1,
+        "acceptance_max_subgroup_g": 1,
+        "acceptance_max_steps": 6
+      },
+      "environment": {
+        "CLAUDE": "claude",
+        "GH": "gh",
+        "OSASCRIPT": "osascript",
+        "POLLER_BRANCH": "main",
+        "POLLER_DIR": "$HOME/.claude/claude-issue-poller",
+        "POLLER_HOME": "$HOME/claude-poller",
+        "POLLER_REPO": "$H/repo",
+        "POLLER_SRC": "dispatch/poller.sh"
+      },
+      "seed": null,
+      "config_version": {
+        "kind": "file",
+        "ref": "$POLLER_HOME/run.sh.rev"
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "worker-prompt",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": null,
+            "env": "POLLER_DIR",
+            "default": "$HOME/.claude/claude-issue-poller/prompt.md"
+          },
+          "write": "external",
+          "readers": [
+            "claude-worker"
+          ],
+          "writers": []
+        },
+        {
+          "id": "issue-thread",
+          "form": "log",
+          "locator": {
+            "kind": "service",
+            "ref": "github:issues",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "claude-worker",
+            "codex",
+            "dispatch.poller",
+            "dispatch.probe",
+            "evals.runner",
+            "low-cost-worker",
+            "orchestrator"
+          ],
+          "writers": [
+            "claude-worker",
+            "codex",
+            "dispatch.poller",
+            "dispatch.probe",
+            "low-cost-worker",
+            "orchestrator",
+            "worker.bash.gh"
+          ]
+        },
+        {
+          "id": "repositories",
+          "form": "state",
+          "locator": {
+            "kind": "git",
+            "ref": "github:repositories",
+            "env": null,
+            "default": null
+          },
+          "write": "reviewed_merge",
+          "readers": [
+            "claude-worker",
+            "codex",
+            "orchestrator"
+          ],
+          "writers": [
+            "claude-worker",
+            "codex",
+            "orchestrator",
+            "worker.bash.git"
+          ]
+        },
+        {
+          "id": "workspace",
+          "form": "workspace",
+          "locator": {
+            "kind": "directory",
+            "ref": "working directory of the run",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "claude-worker"
+          ],
+          "writers": [
+            "claude-worker",
+            "worker.edit",
+            "worker.write"
+          ]
+        },
+        {
+          "id": "poller-state",
+          "form": "state",
+          "locator": {
+            "kind": "directory",
+            "ref": null,
+            "env": "POLLER_DIR",
+            "default": "$HOME/.claude/claude-issue-poller"
+          },
+          "write": "direct",
+          "readers": [
+            "dispatch.poller",
+            "dispatch.probe"
+          ],
+          "writers": [
+            "dispatch.poller"
+          ]
+        },
+        {
+          "id": "poller-log",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": null,
+            "env": "POLLER_DIR",
+            "default": "$HOME/.claude/claude-issue-poller/run.log"
+          },
+          "write": "append",
+          "readers": [
+            "dispatch.probe"
+          ],
+          "writers": [
+            "dispatch.launch",
+            "dispatch.poller"
+          ]
+        },
+        {
+          "id": "run-logs",
+          "form": "log",
+          "locator": {
+            "kind": "directory",
+            "ref": null,
+            "env": "POLLER_DIR",
+            "default": "$HOME/.claude/claude-issue-poller/logs"
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "dispatch.poller"
+          ]
+        },
+        {
+          "id": "transcripts",
+          "form": "log",
+          "locator": {
+            "kind": "directory",
+            "ref": null,
+            "env": "CLAUDE_PROJECTS",
+            "default": "$HOME/.claude/projects/<working directory>"
+          },
+          "write": "append",
+          "readers": [
+            "dispatch.poller"
+          ],
+          "writers": [
+            "claude-worker"
+          ]
+        },
+        {
+          "id": "eval-receipts",
+          "form": "log",
+          "locator": {
+            "kind": "directory",
+            "ref": "--out of evals.runner",
+            "env": null,
+            "default": null
+          },
+          "write": "write_once_content_addressed",
+          "readers": [
+            "evals.runner"
+          ],
+          "writers": [
+            "evals.receipt.write",
+            "evals.runner"
+          ]
+        },
+        {
+          "id": "acceptance-ledger",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": "ledger argument of evals.paired_accept",
+            "env": null,
+            "default": null
+          },
+          "write": "append",
+          "readers": [
+            "evals.gate.decide",
+            "evals.paired_accept"
+          ],
+          "writers": [
+            "evals.ledger.append"
+          ]
+        },
+        {
+          "id": "trust-policy",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "/etc/mira-deployment/policy.json",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "release.entrypoint"
+          ],
+          "writers": []
+        },
+        {
+          "id": "release-receipts",
+          "form": "log",
+          "locator": {
+            "kind": "database",
+            "ref": "/var/lib/mira-deployment",
+            "env": null,
+            "default": null
+          },
+          "write": "insert",
+          "readers": [
+            "release.entrypoint",
+            "release.execute_once"
+          ],
+          "writers": [
+            "release.entrypoint",
+            "release.execute_once"
+          ]
+        },
+        {
+          "id": "image-config",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "/etc/mira-content/images.conf",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "release.execute_once"
+          ],
+          "writers": [
+            "release.entrypoint",
+            "release.execute_once"
+          ]
+        },
+        {
+          "id": "kernel-state",
+          "form": "state",
+          "locator": {
+            "kind": "directory",
+            "ref": null,
+            "env": "KERNEL_STATE_DIR",
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "runtime.survival_kernel"
+          ],
+          "writers": [
+            "runtime.survival_kernel"
+          ]
+        },
+        {
+          "id": "bridge-folder",
+          "form": "state",
+          "locator": {
+            "kind": "directory",
+            "ref": "bridge_dir argument of bridge.open",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "bridge.open"
+          ],
+          "writers": [
+            "bridge.open"
+          ]
+        },
+        {
+          "id": "creator.state",
+          "form": "state",
+          "locator": {
+            "kind": "directory",
+            "ref": "/var/lib/mira-content/creator",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "mira-creator"
+          ],
+          "writers": [
+            "mira-creator"
+          ]
+        },
+        {
+          "id": "creator.opt.content.runtime.json",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "/etc/mira-creator/runtime.json",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "mira-creator"
+          ],
+          "writers": []
+        },
+        {
+          "id": "creator.var.lib.mira-budget",
+          "form": "state",
+          "locator": {
+            "kind": "directory",
+            "ref": "/var/lib/mira-budget",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "mira-creator"
+          ],
+          "writers": []
+        },
+        {
+          "id": "creator.etc.mira-budget.approvals",
+          "form": "state",
+          "locator": {
+            "kind": "directory",
+            "ref": "/etc/mira-budget/approvals",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "mira-creator"
+          ],
+          "writers": []
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "owner",
+    "items": [
+      "candidate-passes-paired-gate",
+      "receipt-written-once",
+      "release-needs-two-signatures"
+    ],
+    "instruments": [
+      "evals/schema/verdict.schema.json",
+      "evals/acceptance/paired_accept.py",
+      "evals/runner/receipt.py",
+      "release/release_authority.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "shell-template",
+    "texts": {
+      "worker.base": {
+        "text": null,
+        "file": "$POLLER_DIR/prompt.md",
+        "sha256": null,
+        "in_extract": false
+      },
+      "worker.run": {
+        "text": "$base_prompt\n\nIssue assigned to you for this run (issue<TAB>reason):\n$ref\t$reason\nExecution config for this run: model $model, effort $effort (source: $src${notes:+; $notes})\nAdd the line \"Execution: model $model, effort $effort ($how${notes:+; $notes})\" to your claim comment, exactly as written here; do not copy the values from the issue.${notes:+ Some exec-config items in the thread did not apply (see above); say so in the claim comment.}\nIf this run leaves a comment in the thread, the poller posts an execution receipt afterwards (<!-- claude-receipt -->) with the model/effort the CLI actually used; do not write one yourself. A run that posts nothing gets no receipt.",
+        "file": "dispatch/poller.sh",
+        "sha256": "45e66e90a8635a82395a79d4f750670a183a6960d6fb9b8eec5ba2c1f67d18a7",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "claude-worker",
+      "role": "worker",
+      "pool": 12,
+      "in_extract": true,
+      "runtime": {
+        "kind": "cli",
+        "argv": [
+          "$claude",
+          "-p",
+          "$prompt",
+          "--model",
+          "$model",
+          "--effort",
+          "$effort",
+          "--session-id",
+          "$sid",
+          "--settings",
+          "{\"cleanupPeriodDays\": $transcript_days}",
+          "--permission-mode",
+          "acceptEdits",
+          "--allowedTools",
+          "Read",
+          "Edit",
+          "Write",
+          "Bash(gh:*)",
+          "Bash(git:*)",
+          "Bash(python3:*)",
+          "Bash(ls:*)",
+          "Bash(cat:*)",
+          "Bash(grep:*)",
+          "Bash(mkdir:*)",
+          "Bash(shasum:*)",
+          "Bash(curl:*)",
+          "WebFetch",
+          "Bash(file:*)",
+          "Bash(sips:*)",
+          "Bash(find:*)",
+          "Bash(wc:*)",
+          "Bash(head:*)"
+        ],
+        "variables": [
+          "claude",
+          "effort",
+          "model",
+          "prompt",
+          "sid",
+          "transcript_days"
+        ],
+        "timeout_s": 14400,
+        "permission_mode": "acceptEdits"
+      },
+      "model": {
+        "policy": "per_assignment",
+        "prefer": [
+          "claude-opus-5-5"
+        ],
+        "entrypoint": "dispatch/poller.sh:exec_cfg"
+      },
+      "system_prompt": null,
+      "steps": {
+        "run": {
+          "prompt": "worker.run",
+          "inputs": {
+            "base_prompt": {
+              "from": "memory:worker-prompt",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "effort": {
+              "from": "var:effort",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "how": {
+              "from": "var:how",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "model": {
+              "from": "var:model",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "notes": {
+              "from": "var:notes",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "reason": {
+              "from": "var:reason",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "ref": {
+              "from": "var:ref",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "src": {
+              "from": "var:src",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "text",
+            "strip_code_fence": false
+          },
+          "writes": null,
+          "on_error": {
+            "store": null
+          }
+        }
+      },
+      "tools": [
+        "worker.read",
+        "worker.edit",
+        "worker.write",
+        "worker.bash.gh",
+        "worker.bash.git",
+        "worker.bash.python3",
+        "worker.bash.ls",
+        "worker.bash.cat",
+        "worker.bash.grep",
+        "worker.bash.mkdir",
+        "worker.bash.shasum",
+        "worker.bash.curl",
+        "worker.webfetch",
+        "worker.bash.file",
+        "worker.bash.sips",
+        "worker.bash.find",
+        "worker.bash.wc",
+        "worker.bash.head"
+      ],
+      "memory": {
+        "read": [
+          "issue-thread",
+          "repositories",
+          "worker-prompt",
+          "workspace"
+        ],
+        "write": [
+          "issue-thread",
+          "repositories",
+          "transcripts",
+          "workspace"
+        ]
+      }
+    },
+    {
+      "id": "mira-creator",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": false,
+      "runtime": {
+        "kind": "cli",
+        "argv": [
+          "/usr/bin/docker",
+          "run",
+          "--rm",
+          "--name",
+          "mira-creator",
+          "--read-only",
+          "--network",
+          "bridge",
+          "--user",
+          "10001:10001",
+          "--log-driver",
+          "local",
+          "--log-opt",
+          "max-size=10m",
+          "--log-opt",
+          "max-file=3",
+          "--cap-drop",
+          "ALL",
+          "--security-opt",
+          "no-new-privileges",
+          "--memory",
+          "1500m",
+          "--cpus",
+          "1",
+          "--pids-limit",
+          "128",
+          "--tmpfs",
+          "/tmp:rw,nosuid,noexec,size=128m",
+          "--env-file",
+          "/etc/mira-creator/credentials",
+          "--mount",
+          "type=bind,src=/var/lib/mira-content/creator,dst=/state",
+          "--mount",
+          "type=bind,src=/etc/mira-creator/runtime.json,dst=/opt/content/runtime.json,readonly",
+          "--mount",
+          "type=bind,src=/var/lib/mira-budget,dst=/var/lib/mira-budget,readonly",
+          "--mount",
+          "type=bind,src=/etc/mira-budget/approvals,dst=/etc/mira-budget/approvals,readonly",
+          "${MIRA_CREATOR_IMAGE}",
+          "--state",
+          "/state/runtime",
+          "tick",
+          "--runtime-config",
+          "/opt/content/runtime.json"
+        ],
+        "variables": [
+          "MIRA_CREATOR_IMAGE"
+        ],
+        "timeout_s": 1800,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "unknown",
+        "prefer": [],
+        "entrypoint": null
+      },
+      "system_prompt": null,
+      "steps": {},
+      "tools": [],
+      "memory": {
+        "read": [
+          "creator.state",
+          "creator.opt.content.runtime.json",
+          "creator.var.lib.mira-budget",
+          "creator.etc.mira-budget.approvals"
+        ],
+        "write": [
+          "creator.state"
+        ]
+      }
+    },
+    {
+      "id": "orchestrator",
+      "role": "orchestrator",
+      "pool": null,
+      "in_extract": false,
+      "runtime": {
+        "kind": "external",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "unknown",
+        "prefer": [],
+        "entrypoint": null
+      },
+      "system_prompt": null,
+      "steps": {},
+      "tools": [],
+      "memory": {
+        "read": [
+          "issue-thread",
+          "repositories"
+        ],
+        "write": [
+          "issue-thread",
+          "repositories"
+        ]
+      }
+    },
+    {
+      "id": "codex",
+      "role": "worker",
+      "pool": 3,
+      "in_extract": false,
+      "runtime": {
+        "kind": "external",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "unknown",
+        "prefer": [],
+        "entrypoint": null
+      },
+      "system_prompt": null,
+      "steps": {},
+      "tools": [],
+      "memory": {
+        "read": [
+          "issue-thread",
+          "repositories"
+        ],
+        "write": [
+          "issue-thread",
+          "repositories"
+        ]
+      }
+    },
+    {
+      "id": "low-cost-worker",
+      "role": "worker",
+      "pool": null,
+      "in_extract": false,
+      "runtime": {
+        "kind": "external",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "unknown",
+        "prefer": [],
+        "entrypoint": null
+      },
+      "system_prompt": null,
+      "steps": {},
+      "tools": [],
+      "memory": {
+        "read": [
+          "issue-thread"
+        ],
+        "write": [
+          "issue-thread"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "run",
+      "op": "agent_step",
+      "agents": [
+        "claude-worker"
+      ],
+      "step": "run",
+      "tool": null,
+      "args": {},
+      "mode": "parallel",
+      "optional": false,
+      "on_error": "log_and_continue"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": 3,
+    "improve_n": 6
+  },
+  "interactions": {
+    "assembly": "manager-led",
+    "fan_out_max": 12,
+    "wait_max_s": 14400,
+    "failed_assignment": "recover"
+  },
+  "output": {
+    "entrypoint": "dispatch/poller.sh",
+    "payload": {
+      "exit_code": "$agent.returncode",
+      "session": "$var.sid"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # framework/ — the SATE.C specification
 
-The normative part of this repository. Four files:
+The normative part of this repository. Four files and one template:
 
 | File | What it fixes |
 |---|---|
@@ -8,6 +8,7 @@ The normative part of this repository. Four files:
 | [`support.md`](support.md) | HURM (Human, toolUse, Runtime, Memory) and the application interface that connects each support to the core |
 | [`bindings.md`](bindings.md) | The four roles as four bindings of one core; group assembly; a system that builds systems |
 | [`project-file.md`](project-file.md) | The one input: goal · criteria · scope · budget + the HURM binding, as a schema |
+| [`project.template.json`](project.template.json) | The structure of every project file: one JSON template, the same keys in the same order in every file (project-file.md §13) |
 
 The samples in [`../samples/`](../samples/) are instances of these files.
 `tools/check_samples.py` checks every sample against the invariants in `core.md` §6.

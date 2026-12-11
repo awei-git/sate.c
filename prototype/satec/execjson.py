@@ -1,0 +1,539 @@
+"""Run a JSON project file (format json/1, framework/project.template.json) as written.
+
+The file says everything the run needs: which agents exist, the text of each prompt, what each
+prompt reads and where from, the model each agent prefers, what each agent may read and write,
+which tools may be called and with which arguments, and the order of the steps. This module
+does what the file says and nothing else. It holds no knowledge of any one project.
+
+    doc = load("project.json")                    # parse and check; raises ProjectError
+    out = run(doc, clients={...}, data={...}, variables={...})
+
+Two agent runtimes:
+  model_call  the prompt goes to a model client: an object with `name` and
+              `async generate(prompt, system=..., temperature=...)`. `ReplayClient` answers from
+              a fixed table; hurm.runtime.clients_factory names the project's own factory.
+  cli         the agent is a command line. The prompt and the variables fill runtime.argv; the
+              run returns the command and starts it only with execute=True.
+
+`data` maps a memory source id to its value. `variables` are the values of one run (as_of, the
+issue a worker is given, ...). Every read and write goes through the agent's memory rights.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import importlib
+import json
+import re
+import string
+import subprocess
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+
+class ProjectError(Exception):
+    pass
+
+
+class AccessDenied(ProjectError):
+    pass
+
+
+NAME = r"[A-Za-z_][A-Za-z0-9_]*"
+
+
+# --- templates --------------------------------------------------------------------------------
+
+
+def expand_shell(template: str, values: dict) -> str:
+    """Shell parameter expansion as it happens inside double quotes, for the three forms the
+    project files use: $name, ${name} and ${name:+word}. A name with no value is an error."""
+    out, i = [], 0
+    while i < len(template):
+        if template[i] != "$":
+            out.append(template[i])
+            i += 1
+            continue
+        if template.startswith("${", i):
+            depth, j = 1, i + 2
+            while j < len(template) and depth:
+                if template.startswith("${", j):
+                    depth += 1
+                    j += 1
+                elif template[j] == "}":
+                    depth -= 1
+                j += 1
+            if depth:
+                raise ProjectError("unclosed ${ in a shell template")
+            name, alt, word = template[i + 2:j - 1].partition(":+")
+            if not re.fullmatch(NAME, name):
+                raise ProjectError(f"shell template form ${{{template[i + 2:j - 1][:30]}}} is not supported")
+            if name not in values:
+                raise ProjectError(f"no value for ${name}")
+            out.append((expand_shell(word, values) if values[name] else "") if alt else str(values[name]))
+            i = j
+            continue
+        m = re.match(NAME, template[i + 1:])
+        if not m:
+            out.append("$")
+            i += 1
+            continue
+        if m.group(0) not in values:
+            raise ProjectError(f"no value for ${m.group(0)}")
+        out.append(str(values[m.group(0)]))
+        i += 1 + len(m.group(0))
+    return "".join(out)
+
+
+def placeholders(template: str, syntax: str) -> set:
+    if syntax == "python-format":
+        return {name for _, name, _, _ in string.Formatter().parse(template) if name}
+    return set(re.findall(r"\$\{?(" + NAME + ")", template))
+
+
+# --- load and check ---------------------------------------------------------------------------
+
+
+def load(path) -> dict:
+    doc = json.loads(Path(path).read_text())
+    problems = check(doc)
+    if problems:
+        raise ProjectError(f"{path}: " + "; ".join(problems))
+    return doc
+
+
+def _needs(spec: dict):
+    kind, _, sid = spec["from"].partition(":")
+    return sid if kind == "memory" else "run." + sid if kind == "run" else None
+
+
+def check(doc: dict) -> list:
+    """Everything the run relies on, checked before anything runs. Returns the problems found."""
+    if doc.get("sate_c") != 1 or doc.get("kind") != "project" or doc.get("format") != "json/1":
+        return ["not a SATE.C v1 project file in format json/1"]
+    bad = []
+    syntax, texts = doc["prompts"]["syntax"], doc["prompts"]["texts"]
+    for key, t in texts.items():
+        if t["text"] is not None and hashlib.sha256(t["text"].encode()).hexdigest() != t["sha256"]:
+            bad.append(f"prompt {key}: text does not match its sha256")
+    sources = {m["id"]: m for m in doc["hurm"]["memory"]["sources"]}
+    tools = {t["tool"]: t for t in doc["hurm"]["tooluse"]["whitelist"]}
+    agents = {a["id"]: a for a in doc["agents"]}
+    if len(agents) != len(doc["agents"]):
+        bad.append("agent ids are not unique")
+    for a in doc["agents"]:
+        aid = a["id"]
+        for side, who in (("read", "readers"), ("write", "writers")):
+            for sid in a["memory"][side]:
+                if sid not in sources:
+                    bad.append(f"agent {aid}: memory source {sid} is not declared")
+                elif aid not in sources[sid][who]:
+                    bad.append(f"agent {aid} may {side} {sid} but is not among its {who}")
+        for tid in a["tools"]:
+            if tid not in tools:
+                bad.append(f"agent {aid}: tool {tid} is not on the whitelist")
+            elif aid not in tools[tid]["callers"]:
+                bad.append(f"agent {aid} is not a caller of tool {tid}")
+        if a["system_prompt"] is not None and (texts.get(a["system_prompt"]) or {}).get("text") is None:
+            bad.append(f"agent {aid}: no prompt text {a['system_prompt']}")
+        if a["runtime"]["kind"] == "cli":
+            unknown = {n for part in a["runtime"]["argv"] for n in placeholders(part, "shell-template")}
+            unknown -= set(a["runtime"]["variables"])
+            if unknown:
+                bad.append(f"agent {aid}: command line reads {sorted(unknown)}, not among its variables")
+        for name, step in a["steps"].items():
+            text = (texts.get(step["prompt"]) or {}).get("text")
+            if text is None:
+                bad.append(f"agent {aid} step {name}: no prompt text {step['prompt']}")
+                continue
+            want, have = placeholders(text, syntax), set(step["inputs"])
+            if want != have:
+                bad.append(f"agent {aid} step {name}: template reads {sorted(want)}, inputs give {sorted(have)}")
+            for iname, spec in step["inputs"].items():
+                if _needs(spec) and _needs(spec) not in a["memory"]["read"]:
+                    bad.append(f"agent {aid} step {name}: input {iname} reads {_needs(spec)} without read access")
+            if step["writes"] is not None and step["writes"] not in a["memory"]["write"]:
+                bad.append(f"agent {aid} step {name}: writes {step['writes']} without write access")
+    for sid, m in sources.items():
+        for who in m["readers"] + m["writers"]:
+            if who not in agents and who not in tools:
+                bad.append(f"memory {sid}: {who} is neither an agent nor a tool")
+    for t in tools.values():
+        for sid in t["writes"]:
+            if sid not in sources:
+                bad.append(f"tool {t['tool']}: memory source {sid} is not declared")
+    for step in doc["flow"]:
+        if step["op"] in ("assign_models", "agent_step"):
+            for aid in step["agents"]:
+                if aid not in agents:
+                    bad.append(f"flow {step['id']}: no agent {aid}")
+                elif step["op"] == "agent_step" and step["step"] not in agents[aid]["steps"]:
+                    bad.append(f"flow {step['id']}: agent {aid} has no step {step['step']}")
+        elif step["op"] == "tool":
+            if step["tool"] not in tools:
+                bad.append(f"flow {step['id']}: tool {step['tool']} is not on the whitelist")
+            elif "runtime" not in tools[step["tool"]]["callers"]:
+                bad.append(f"flow {step['id']}: the runtime is not a caller of {step['tool']}")
+        else:
+            bad.append(f"flow {step['id']}: unknown op {step['op']}")
+    return bad
+
+
+def access_table(doc: dict) -> list:
+    """One row per agent and memory source it can touch: (agent, source, 'r' | 'w' | 'rw')."""
+    rows = []
+    for a in doc["agents"]:
+        for m in doc["hurm"]["memory"]["sources"]:
+            r, w = m["id"] in a["memory"]["read"], m["id"] in a["memory"]["write"]
+            if r or w:
+                rows.append((a["id"], m["id"], ("r" if r else "") + ("w" if w else "")))
+    return rows
+
+
+# --- clients ----------------------------------------------------------------------------------
+
+
+class ReplayClient:
+    """Answers from a table: 'agent.step' -> reply, or a list of replies used in order.
+    A reply {"raise": "message"} raises instead, to replay a failed call."""
+
+    def __init__(self, name: str, replies: dict, model: str = "replay"):
+        self.name, self.model = name, model
+        self.replies = {k: list(v) if isinstance(v, list) else v for k, v in replies.items()}
+        self.calls, self.requests, self.current = [], 0, None
+
+    async def generate(self, prompt, system=None, temperature=None):
+        self.calls.append({"key": self.current, "prompt": prompt, "system": system, "temperature": temperature})
+        if self.current not in self.replies:
+            raise ProjectError(f"client {self.name}: the replay table has no reply for {self.current}")
+        reply = self.replies[self.current]
+        if isinstance(reply, list):
+            reply = reply.pop(0)
+        if isinstance(reply, dict) and set(reply) == {"raise"}:
+            raise RuntimeError(reply["raise"])
+        self.requests += 1
+        return reply if isinstance(reply, str) else json.dumps(reply)
+
+    def get_stats(self):
+        return {"provider": self.name, "model": self.model, "requests": self.requests, "tokens": 0}
+
+
+def resolve(ref: str, repo=None):
+    """'package.module:name.attr' -> the object. `repo` is put on the import path first."""
+    if repo is not None and str(repo) not in sys.path:
+        sys.path.insert(0, str(repo))
+    module, _, attr = ref.partition(":")
+    obj = importlib.import_module(module)
+    for part in attr.split("."):
+        obj = getattr(obj, part)
+    return obj
+
+
+# --- run --------------------------------------------------------------------------------------
+
+
+def _fill(value, **names):
+    if isinstance(value, str):
+        return value.format(**names)
+    if isinstance(value, dict):
+        return {k: _fill(v, **names) for k, v in value.items()}
+    if isinstance(value, list):
+        return [_fill(v, **names) for v in value]
+    return value
+
+
+def _parse(raw: str, response: dict):
+    if response["format"] != "json":
+        return raw
+    raw = raw.strip()
+    if response["strip_code_fence"] and raw.startswith("```"):
+        raw = raw.split("\n", 1)[1].rsplit("```", 1)[0]
+    return json.loads(raw)
+
+
+class Run:
+    def __init__(self, doc, clients=None, data=None, variables=None, repo=None, clock=None, execute=False):
+        self.doc, self.clients, self.repo, self.execute = doc, clients or {}, repo, execute
+        self.agents = {a["id"]: a for a in doc["agents"]}
+        self.sources = {m["id"]: m for m in doc["hurm"]["memory"]["sources"]}
+        self.tools = {t["tool"]: t for t in doc["hurm"]["tooluse"]["whitelist"]}
+        self.syntax = doc["prompts"]["syntax"]
+        self.texts = {k: t["text"] for k, t in doc["prompts"]["texts"].items()}
+        self.data = dict(data or {})
+        self.vars = dict(variables or {})
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.run = {}                      # step outputs: run["round1"]["macro"] = {...}
+        self.assignment = {}               # agent id -> client id
+        self.calls = []                    # every model call, in order
+        self.commands = []                 # every command line built for a cli agent
+        self.events = []                   # failures and skipped steps
+        self.tool_results = {}
+        self.returncode = None
+
+    # memory, behind each agent's rights
+    def read(self, agent, sid):
+        if sid not in agent["memory"]["read"]:
+            raise AccessDenied(f"{agent['id']} may not read {sid}")
+        if sid.startswith("run."):
+            return self.run.get(sid[4:], {})
+        if sid in self.data:
+            return self.data[sid]
+        if self.sources[sid]["locator"]["kind"] == "constant":
+            return self.sources[sid]["locator"]["default"]
+        raise ProjectError(f"no value supplied for memory source {sid}")
+
+    def write(self, agent, sid, value, keyed):
+        if sid not in agent["memory"]["write"]:
+            raise AccessDenied(f"{agent['id']} may not write {sid}")
+        if not sid.startswith("run."):
+            raise ProjectError(f"a step can only store its reply in a run.* source, not {sid}")
+        if keyed:
+            self.run.setdefault(sid[4:], {})[agent["id"]] = value
+        else:
+            self.run[sid[4:]] = value
+
+    def variable(self, name):
+        if name not in self.vars:
+            raise ProjectError(f"no value for run variable {name}")
+        return self.vars[name]
+
+    def render(self, agent, spec):
+        kind, _, sid = spec["from"].partition(":")
+        if kind == "var":
+            value = self.variable(sid)
+        elif kind == "run":
+            value = self.read(agent, "run." + sid)
+            if spec["select"] == "self":
+                value = value[agent["id"]]
+            elif spec["select"] == "others":
+                value = {k: v for k, v in value.items() if k != agent["id"]}
+            elif spec["select"] is not None:
+                value = value.get(spec["select"], spec["missing"])
+        elif kind == "memory":
+            value = self.read(agent, sid)
+        else:
+            raise ProjectError(f"unknown input source {spec['from']}")
+        how = spec["render"]
+        if how == "text":
+            return str(value)
+        if how == "isoformat":
+            return value.isoformat()
+        if how == "json":
+            return json.dumps(value, indent=spec["indent"], default=str if spec["default"] == "str" else None)
+        if how == "newline_prefixed_or_empty":
+            return ("\n" + value) if value else ""
+        if how == "call":
+            return resolve(spec["call"], self.repo)(value)
+        raise ProjectError(f"unknown render {how}")
+
+    # steps
+    def assign(self, step):
+        if not self.clients:
+            raise ProjectError("no model clients")
+        used = set()
+        for aid in step["agents"]:
+            model = self.agents[aid]["model"]
+            if model["policy"] != "preferred_unused_else_first_available":
+                raise ProjectError(f"agent {aid}: assign_models cannot apply policy {model['policy']}")
+            pick = next((p for p in model["prefer"] if p in self.clients and p not in used), None)
+            if pick is None:
+                pick = next(iter(self.clients))
+            else:
+                used.add(pick)
+            self.assignment[aid] = pick
+
+    def chain(self, agent):
+        model = agent["model"]
+        if model["policy"] == "fallback_chain_first_valid_reply":
+            names = [n for n in model["prefer"] if n in self.clients] or [next(iter(self.clients))]
+            return [self.clients[n] for n in names]
+        if agent["id"] not in self.assignment:
+            raise ProjectError(f"agent {agent['id']} has no model; the flow has not assigned one")
+        return [self.clients[self.assignment[agent["id"]]]]
+
+    def prompt(self, agent, spec):
+        inputs = {name: self.render(agent, s) for name, s in spec["inputs"].items()}
+        text = self.texts[spec["prompt"]]
+        return text.format(**inputs) if self.syntax == "python-format" else expand_shell(text, inputs)
+
+    async def model_step(self, step, agent, spec, keyed):
+        prompt = self.prompt(agent, spec)
+        system = self.texts[agent["system_prompt"]] if agent["system_prompt"] else None
+        value, last = None, None
+        for client in self.chain(agent):
+            if isinstance(client, ReplayClient):
+                client.current = f"{agent['id']}.{step['step']}"
+            self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
+                               "system": system, "prompt": prompt, "temperature": spec["temperature"]})
+            try:
+                value = _parse(await client.generate(prompt, system=system, temperature=spec["temperature"]),
+                               spec["response"])
+                break
+            except ProjectError:
+                raise
+            except Exception as exc:  # noqa: BLE001 - the file says what a failed call stores
+                last = exc
+                self.events.append({"step": step["id"], "agent": agent["id"], "client": client.name,
+                                    "error": type(exc).__name__, "message": str(exc)[:300]})
+        if value is None:
+            value = _fill(spec["on_error"]["store"], error=str(last))
+        if spec["writes"] is not None:
+            self.write(agent, spec["writes"], value, keyed)
+
+    def cli_step(self, step, agent, spec):
+        argv = command(agent, {**self.vars, "prompt": self.prompt(agent, spec)})
+        self.commands.append({"agent": agent["id"], "step": step["step"], "argv": argv,
+                              "timeout_s": agent["runtime"]["timeout_s"]})
+        if self.execute:
+            done = subprocess.run(argv, stdin=subprocess.DEVNULL, timeout=agent["runtime"]["timeout_s"])
+            self.returncode = done.returncode
+            if done.returncode != 0:
+                self.events.append({"step": step["id"], "agent": agent["id"], "returncode": done.returncode})
+                if step["on_error"] == "raise":
+                    raise ProjectError(f"{agent['id']} exited {done.returncode}")
+
+    async def agent_step(self, step):
+        keyed = len(step["agents"]) > 1
+        for aid in step["agents"]:
+            agent = self.agents[aid]
+            spec = agent["steps"][step["step"]]
+            if agent["runtime"]["kind"] == "model_call":
+                await self.model_step(step, agent, spec, keyed)
+            elif agent["runtime"]["kind"] == "cli":
+                self.cli_step(step, agent, spec)
+            else:
+                raise ProjectError(f"agent {aid} runs outside this file; it cannot be stepped from here")
+
+    def payload(self):
+        out = {}
+        for key, ref in self.doc["output"]["payload"].items():
+            if ref.startswith("$run."):
+                out[key] = self.run.get(ref[5:], {})
+            elif ref.startswith("$var."):
+                out[key] = self.vars.get(ref[5:])
+            elif ref == "$clients.stats":
+                out[key] = {n: c.get_stats() for n, c in self.clients.items()}
+            elif ref == "$agent.returncode":
+                out[key] = self.returncode
+            else:
+                raise ProjectError(f"output.payload.{key}: unknown reference {ref}")
+        return out
+
+    def tool(self, step, extra):
+        tool = self.tools[step["tool"]]
+        if tool["entrypoint"]["kind"] != "python":
+            raise ProjectError(f"flow {step['id']}: only python tools run inside a flow")
+        names = {"as_of": self.variable("as_of"), "known_at": self.clock().isoformat()}
+        args = {}
+        for key, ref in step["args"].items():
+            args[key] = (self.payload() if ref == "$payload" else names[ref[1:]] if ref in ("$as_of", "$known_at")
+                         else ref.format(**names))
+        args.update(extra or {})
+        unknown = set(args) - {p["name"] for p in tool["parameters"]}
+        if unknown:
+            raise ProjectError(f"tool {step['tool']}: unknown arguments {sorted(unknown)}")
+        fn = resolve(tool["entrypoint"]["ref"], self.repo)
+        positional = [args.pop(p["name"]) for p in tool["parameters"]
+                      if not p["keyword_only"] and p["name"] in args]
+        try:
+            self.tool_results[step["id"]] = fn(*positional, **args)
+        except Exception as exc:  # noqa: BLE001
+            if step["on_error"] != "log_and_continue":
+                raise
+            self.events.append({"step": step["id"], "tool": step["tool"],
+                                "error": type(exc).__name__, "message": str(exc)[:300]})
+
+    async def go(self, enable=(), tool_args=None):
+        for step in self.doc["flow"]:
+            if step["optional"] and step["id"] not in enable:
+                self.events.append({"step": step["id"], "skipped": "optional step not enabled"})
+            elif step["op"] == "assign_models":
+                self.assign(step)
+            elif step["op"] == "agent_step":
+                await self.agent_step(step)
+            elif step["op"] == "tool":
+                self.tool(step, (tool_args or {}).get(step["id"]))
+        return {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
+                "calls": self.calls, "commands": self.commands, "events": self.events,
+                "tool_results": self.tool_results}
+
+
+def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(), tool_args=None,
+        execute=False):
+    return asyncio.run(Run(doc, clients, data, variables, repo, clock, execute).go(enable, tool_args))
+
+
+def command(agent: dict, values: dict) -> list:
+    """The command line of a cli agent with its variables filled in."""
+    rt = agent["runtime"]
+    if rt["kind"] != "cli":
+        raise ProjectError(f"{agent['id']} is not a command-line agent")
+    missing = sorted(set(rt["variables"]) - set(values))
+    if missing:
+        raise ProjectError(f"{agent['id']}: no value for {', '.join(missing)}")
+    return [expand_shell(part, values) for part in rt["argv"]]
+
+
+# --- CLI --------------------------------------------------------------------------------------
+
+
+def _pairs(items):
+    return dict(i.split("=", 1) for i in items)
+
+
+def main(argv=None):
+    import argparse
+
+    ap = argparse.ArgumentParser(prog="python -m satec exec", description=__doc__.split("\n\n")[0])
+    ap.add_argument("project", type=Path)
+    ap.add_argument("--plan", action="store_true", help="check the file and print what it declares")
+    ap.add_argument("--repo", type=Path, help="checkout that holds the project's entrypoints")
+    ap.add_argument("--data", type=Path, help="JSON file: memory source id -> value")
+    ap.add_argument("--replay", type=Path, help="JSON file: client id -> {'agent.step': reply}")
+    ap.add_argument("--live", action="store_true", help="build real clients with the project's factory")
+    ap.add_argument("--as-of", type=date.fromisoformat, help="run variable as_of")
+    ap.add_argument("--var", action="append", default=[], metavar="NAME=VALUE", help="run variable")
+    ap.add_argument("--enable", action="append", default=[], help="run this optional flow step")
+    ap.add_argument("--tool-arg", action="append", default=[], metavar="STEP.NAME=VALUE")
+    ap.add_argument("--execute", action="store_true", help="start the command of a cli agent")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args(argv)
+    try:
+        doc = load(a.project)
+        if a.plan:
+            print(f"{doc['name']}: {len(doc['agents'])} agents, {len(doc['hurm']['tooluse']['whitelist'])} tools, "
+                  f"{len(doc['hurm']['memory']['sources'])} memory sources")
+            for step in doc["flow"]:
+                what = step["tool"] or f"{step['step'] or 'models'} <- {', '.join(step['agents'])}"
+                print(f"  flow    {step['id']:<10} {step['op']:<14} {what}")
+            for agent in doc["agents"]:
+                print(f"  agent   {agent['id']:<16} {agent['runtime']['kind']:<11} tools: "
+                      f"{', '.join(agent['tools']) or '-'}")
+            for agent, sid, access in access_table(doc):
+                print(f"  access  {agent:<16} {access:<3} {sid}")
+            return 0
+        variables = _pairs(a.var)
+        if a.as_of:
+            variables["as_of"] = a.as_of
+        clients = None
+        if a.live:
+            clients = resolve(doc["hurm"]["runtime"]["clients_factory"], a.repo)()
+        elif a.replay:
+            clients = {n: ReplayClient(n, r) for n, r in json.loads(a.replay.read_text()).items()}
+        tool_args = {}
+        for key, value in _pairs(a.tool_arg).items():
+            step, name = key.split(".", 1)
+            tool_args.setdefault(step, {})[name] = value
+        out = run(doc, clients=clients, data=json.loads(a.data.read_text()) if a.data else {},
+                  variables=variables, repo=a.repo, enable=a.enable, tool_args=tool_args, execute=a.execute)
+    except ProjectError as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    out.pop("calls")
+    text = json.dumps(out, indent=2, default=str)
+    if a.out:
+        a.out.write_text(text + "\n")
+    else:
+        print(text)
+    return 0

@@ -5,6 +5,7 @@
     python -m satec history --state DIR NAME
     python -m satec rollback PROJECT.yaml --state DIR NAME VERSION --authority ID
     python -m satec contrast [N ...]
+    python -m satec exec PROJECT.json [--plan] [--replay FILE | --live] [--var NAME=VALUE ...]
 """
 
 from __future__ import annotations
@@ -81,6 +82,10 @@ def cmd_rollback(args) -> int:
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["exec"]:                       # a JSON project file, run as written
+        from .execjson import main as exec_main
+        return exec_main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m satec")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a system from its project file")

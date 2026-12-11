@@ -1,0 +1,2483 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "tetra",
+  "source": {
+    "repository": "awei-git/tetra-architecture",
+    "commit": "b2589980951d0a52b1ccd6b5272d065d962fa1b6",
+    "tree_clean": true,
+    "generator": "tools/gen_project_json.py tetra"
+  },
+  "input": {
+    "goal": "Run one research day for public markets: collect data, keep it point-in-time, analyse it, let three analysts argue trade ideas from separate slices of the data, record every directional call and score it later against what happened. Research output only.",
+    "criteria": [
+      {
+        "id": "no-lookahead",
+        "check": "process",
+        "statement": "A read at a cutoff returns nothing published after the cutoff.",
+        "test": {
+          "kind": "pytest",
+          "ref": "pit/tests/test_replay.py::test_one_minute_before_release_has_no_actual"
+        },
+        "enforced": true
+      },
+      {
+        "id": "calls-recorded",
+        "check": "real_effects",
+        "statement": "Every directional call of a debate is appended to the signal ledger with the time it was known. The sink is optional and a sink failure is logged, not raised.",
+        "test": {
+          "kind": "pytest",
+          "ref": "llm/tests/test_analysis_debate.py::test_signal_ledger_sink_records_every_directional_call"
+        },
+        "enforced": false
+      },
+      {
+        "id": "ledger-tamper-evident",
+        "check": "process",
+        "statement": "An edited ledger row breaks the hash chain and is detected.",
+        "test": {
+          "kind": "pytest",
+          "ref": "signal_eval/tests/test_signal_eval.py::test_ledger_chain_detects_edits"
+        },
+        "enforced": true
+      },
+      {
+        "id": "frozen-protocol-before-scoring",
+        "check": "process",
+        "statement": "Scoring refuses a protocol that is not frozen unless --allow-draft is passed, and logs the attempt.",
+        "test": {
+          "kind": "pytest",
+          "ref": "signal_eval/tests/test_signal_eval.py::test_score_cli_refuses_draft_without_flag_and_logs_attempt"
+        },
+        "enforced": true
+      },
+      {
+        "id": "stage-timeout-is-failure",
+        "check": "process",
+        "statement": "A pipeline stage that runs past its timeout is recorded as failed.",
+        "test": {
+          "kind": "pytest",
+          "ref": "pipeline/tests/test_run_platform_day.py::test_timeout_is_failed"
+        },
+        "enforced": true
+      },
+      {
+        "id": "paper-book-code-drift",
+        "check": "process",
+        "statement": "A paper book whose strategy code changed refuses to write.",
+        "test": {
+          "kind": "pytest",
+          "ref": "strategy_lab/tests/test_paper_daily.py::test_code_drift_refuses_to_write"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "slice.macro",
+        "slice.micro",
+        "slice.crowd",
+        "book",
+        "quant-signals",
+        "track-record",
+        "signal-ledger",
+        "attempt-log",
+        "paper-ledgers",
+        "pipeline-receipts",
+        "pit-store",
+        "forward-chain",
+        "anchor-repo",
+        "protocol-registry"
+      ],
+      "may_write": [
+        "anchor-repo",
+        "attempt-log",
+        "forward-chain",
+        "paper-ledgers",
+        "pipeline-receipts",
+        "signal-ledger"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "email-enabled",
+          "setting": "EMAIL_ENABLED",
+          "value": "false"
+        },
+        {
+          "id": "enable-email-reports",
+          "setting": "ENABLE_EMAIL_REPORTS",
+          "value": "false"
+        },
+        {
+          "id": "enable-paper-trading",
+          "setting": "ENABLE_PAPER_TRADING",
+          "value": "false"
+        },
+        {
+          "id": "enable-live-trading",
+          "setting": "ENABLE_LIVE_TRADING",
+          "value": "false"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "time",
+          "scope": "pipeline unit",
+          "warning": null,
+          "hard_cap": 10800,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "forward capture unit",
+          "warning": null,
+          "hard_cap": 1800,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "stage of the five-stage runner",
+          "warning": null,
+          "hard_cap": 3600,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "debate run",
+          "warning": null,
+          "hard_cap": null,
+          "unit": "s"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model call",
+          "warning": null,
+          "hard_cap": 3,
+          "unit": "calls"
+        },
+        {
+          "dimension": "tokens",
+          "scope": "model reply",
+          "warning": null,
+          "hard_cap": 8000,
+          "unit": "tokens"
+        },
+        {
+          "dimension": "tokens",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": null,
+          "unit": "tokens"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": null,
+          "unit": "usd"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "operator"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "operator",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "protocol-freeze",
+          "mechanism": "pull_request_merge",
+          "authority": "operator",
+          "enforced_by": "prereg.prereg:require_frozen"
+        },
+        {
+          "id": "open-paper-book",
+          "mechanism": "manual_command",
+          "authority": "operator",
+          "enforced_by": "strategy_lab.paper_daily:run_book"
+        },
+        {
+          "id": "install-forward-capture",
+          "mechanism": "manual_command",
+          "authority": "operator",
+          "enforced_by": "forward/deploy/install.sh"
+        }
+      ]
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "data.macro",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:DataSlices.macro",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 42
+          },
+          "parameters": [
+            {
+              "name": "as_of",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "data.micro",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:DataSlices.micro",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 44
+          },
+          "parameters": [
+            {
+              "name": "as_of",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "data.crowd",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:DataSlices.crowd",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 46
+          },
+          "parameters": [
+            {
+              "name": "as_of",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "data.book",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:DataSlices.book",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 48
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "data.quant_signals",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.debate:DataSlices.quant_signals",
+            "argv": [],
+            "file": "llm/debate.py",
+            "line": 53
+          },
+          "parameters": [
+            {
+              "name": "as_of",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "model.generate",
+          "mode": "delegate",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "llm.clients:BaseLLMClient.generate",
+            "argv": [],
+            "file": "llm/clients.py",
+            "line": 54
+          },
+          "parameters": [
+            {
+              "name": "prompt",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "system",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "temperature",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "pit.as_of",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "pit.pit_store:PitStore.as_of",
+            "argv": [],
+            "file": "pit/pit_store.py",
+            "line": 657
+          },
+          "parameters": [
+            {
+              "name": "cutoff",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "mode",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "min_quality",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "signal-ledger.record_debate",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "signal_eval.record:record_debate",
+            "argv": [],
+            "file": "signal_eval/record.py",
+            "line": 20
+          },
+          "parameters": [
+            {
+              "name": "payload",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "run_id",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "data_as_of",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "known_at",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "source_ref",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "signal_path",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "attempt_path",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "signal-ledger",
+            "attempt-log"
+          ],
+          "readback": {
+            "when": "before_write",
+            "ref": "signal_eval.ledger:verify"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "signal-ledger.append",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "signal_eval.ledger:append",
+            "argv": [],
+            "file": "signal_eval/ledger.py",
+            "line": 48
+          },
+          "parameters": [
+            {
+              "name": "path",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "records",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "signal-ledger"
+          ],
+          "readback": {
+            "when": "before_write",
+            "ref": "signal_eval.ledger:verify"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "prereg.require_frozen",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "prereg.prereg:require_frozen",
+            "argv": [],
+            "file": "prereg/prereg.py",
+            "line": 282
+          },
+          "parameters": [
+            {
+              "name": "protocol_id",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "root",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": "ROOT"
+            },
+            {
+              "name": "main_ref",
+              "required": false,
+              "keyword_only": true,
+              "default": "origin/main",
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "pipeline.run_day",
+          "mode": "act",
+          "callers": [
+            "scheduler",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "pipeline.run_platform_day:run_day",
+            "argv": [],
+            "file": "pipeline/run_platform_day.py",
+            "line": 413
+          },
+          "parameters": [
+            {
+              "name": "ctx",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "only",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "connect",
+              "required": true,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "runner",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": "run_subprocess"
+            },
+            {
+              "name": "clock",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": "lambda: datetime.now(timezone.utc)"
+            }
+          ],
+          "writes": [
+            "pipeline-receipts"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "pipeline.run_platform_day:classify"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "paper.run_book",
+          "mode": "act",
+          "callers": [
+            "scheduler",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "strategy_lab.paper_daily:run_book",
+            "argv": [],
+            "file": "strategy_lab/paper_daily.py",
+            "line": 207
+          },
+          "parameters": [
+            {
+              "name": "book",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "paper_dir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "load",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "target",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "close_utc",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "now_utc",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "sessions_fn",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "opts",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "paper-ledgers"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "strategy_lab.paper_daily:check_nav"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "paper.post_alerts",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "strategy_lab.paper_daily:post_alerts",
+            "argv": [],
+            "file": "strategy_lab/paper_daily.py",
+            "line": 274
+          },
+          "parameters": [
+            {
+              "name": "rec",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "opts",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "log_path",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "sink",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "pipeline.scheduled_chain",
+          "mode": "act",
+          "callers": [
+            "scheduler"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "deploy/pipeline.sh"
+            ],
+            "file": "deploy/pipeline.sh",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--dry-run",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--mode",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--offline",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "pipeline-receipts"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "forward.capture",
+          "mode": "act",
+          "callers": [
+            "scheduler"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "forward/deploy/run.sh"
+            ],
+            "file": "forward/deploy/run.sh",
+            "line": 1
+          },
+          "parameters": [],
+          "writes": [
+            "forward-chain",
+            "anchor-repo"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "deploy.install_export",
+          "mode": "act",
+          "callers": [
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "deploy/install_export.sh"
+            ],
+            "file": "deploy/install_export.sh",
+            "line": 1
+          },
+          "parameters": [],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "cli.paper_daily",
+          "mode": "act",
+          "callers": [
+            "scheduler",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python",
+              "strategy_lab/paper_daily.py"
+            ],
+            "file": "strategy_lab/paper_daily.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--alert-issue",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--book",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--data-dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--grace-hours",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--log-dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--max-move",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--max-nav-move",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--no-alert",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--no-refresh",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--now",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--paper-root",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "paper-ledgers"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "cli.signal_eval_run",
+          "mode": "act",
+          "callers": [
+            "scheduler",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python",
+              "signal_eval/signal_eval_run.py"
+            ],
+            "file": "signal_eval/signal_eval_run.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--allow-draft",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--as-of",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--attempts",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--data-as-of",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--known-at",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--out",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--payload",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--prices",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--protocol",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--run-id",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--signals",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--source-ref",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "signal-ledger",
+            "attempt-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "cli.anchor",
+          "mode": "act",
+          "callers": [
+            "scheduler",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python",
+              "forward/anchor_cli.py"
+            ],
+            "file": "forward/anchor_cli.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--check",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--pg-url",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--push",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--repo",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--tables-json",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "anchor-repo"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "cli.run_platform_day",
+          "mode": "act",
+          "callers": [
+            "scheduler",
+            "operator"
+          ],
+          "entrypoint": {
+            "kind": "command",
+            "ref": null,
+            "argv": [
+              "python",
+              "pipeline/run_platform_day.py"
+            ],
+            "file": "pipeline/run_platform_day.py",
+            "line": 1
+          },
+          "parameters": [
+            {
+              "name": "--as-of",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--dry-run",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--llm-provider",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--no-llm",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--only",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--run-dir",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "--timeout",
+              "required": false,
+              "keyword_only": true,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "pipeline-receipts"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        }
+      ],
+      "on_unlisted": "none"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "claude",
+          "provider": "claude",
+          "entrypoint": "llm.clients:ClaudeClient",
+          "requires": {
+            "env": "ANTHROPIC_API_KEY",
+            "binary": null
+          },
+          "model": "claude-opus-4-6",
+          "model_env": null,
+          "aliases": {},
+          "effort": null,
+          "max_tokens": 8000,
+          "temperature_default": 0.1,
+          "timeout_s": null,
+          "retry": {
+            "attempts": 3,
+            "on": [
+              "httpx.HTTPError",
+              "RateLimitError"
+            ],
+            "wait": "wait_exponential(min=4, max=60)"
+          }
+        },
+        {
+          "id": "claude-cli",
+          "provider": "claude-cli",
+          "entrypoint": "llm.clients:ClaudeCLIClient",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "sonnet",
+          "model_env": null,
+          "aliases": {},
+          "effort": null,
+          "max_tokens": 8000,
+          "temperature_default": 0.1,
+          "timeout_s": 600,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        },
+        {
+          "id": "deepseek",
+          "provider": "deepseek",
+          "entrypoint": "llm.clients:DeepSeekClient",
+          "requires": {
+            "env": "DEEPSEEK_API_KEY",
+            "binary": null
+          },
+          "model": "deepseek-v4-pro",
+          "model_env": "DEEPSEEK_MODEL",
+          "aliases": {},
+          "effort": null,
+          "max_tokens": 8000,
+          "temperature_default": 0.1,
+          "timeout_s": null,
+          "retry": {
+            "attempts": 3,
+            "on": [
+              "httpx.HTTPError",
+              "RateLimitError"
+            ],
+            "wait": "wait_exponential(min=4, max=60)"
+          }
+        },
+        {
+          "id": "gemini",
+          "provider": "gemini",
+          "entrypoint": "llm.clients:GeminiClient",
+          "requires": {
+            "env": "GEMINI_API_KEY",
+            "binary": null
+          },
+          "model": "gemini-3-flash-preview",
+          "model_env": "GEMINI_MODEL",
+          "aliases": {},
+          "effort": null,
+          "max_tokens": 8000,
+          "temperature_default": 0.1,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 3,
+            "on": [
+              "any_exception"
+            ],
+            "wait": "wait_exponential(min=4, max=60)"
+          }
+        },
+        {
+          "id": "openai",
+          "provider": "openai",
+          "entrypoint": "llm.clients:OpenAIClient",
+          "requires": {
+            "env": "OPENAI_API_KEY",
+            "binary": null
+          },
+          "model": "gpt-5.2",
+          "model_env": "OPENAI_MODEL",
+          "aliases": {},
+          "effort": null,
+          "max_tokens": 8000,
+          "temperature_default": 0.1,
+          "timeout_s": null,
+          "retry": {
+            "attempts": 3,
+            "on": [
+              "httpx.HTTPError",
+              "RateLimitError"
+            ],
+            "wait": "wait_exponential(min=4, max=60)"
+          }
+        }
+      ],
+      "clients_factory": "llm.clients:create_clients",
+      "routing": {
+        "critical": [
+          "gemini",
+          "claude",
+          "openai",
+          "deepseek",
+          "claude-cli"
+        ],
+        "macro": [
+          "claude",
+          "openai",
+          "gemini",
+          "deepseek",
+          "claude-cli"
+        ],
+        "standard": [
+          "deepseek",
+          "gemini",
+          "claude",
+          "openai"
+        ],
+        "routine": [
+          "deepseek",
+          "gemini"
+        ]
+      },
+      "scheduler": [
+        {
+          "id": "tetra-workbench-pipeline.timer",
+          "file": "deploy/systemd/tetra-workbench-pipeline.timer",
+          "kind": "systemd-timer",
+          "schedule": "*-*-* 23:15:00 UTC",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": 300,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "tetra-workbench-pipeline.service",
+          "file": "deploy/systemd/tetra-workbench-pipeline.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/opt/tetra-workbench/src/deploy/pipeline.sh",
+          "timeout_s": 10800,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": "tetra"
+        },
+        {
+          "id": "tetra-workbench-api.service",
+          "file": "deploy/systemd/tetra-workbench-api.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "/opt/tetra-workbench/venv/bin/uvicorn src.tetra.interfaces.api.dev_app:app --host 127.0.0.1 --port ${TETRA_API_PORT}",
+          "timeout_s": null,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": "on-failure",
+          "user": "tetra"
+        },
+        {
+          "id": "tetra-pit-forward.timer",
+          "file": "forward/deploy/tetra-pit-forward.timer",
+          "kind": "systemd-timer",
+          "schedule": "*-*-* 01:35:00 UTC",
+          "command": null,
+          "timeout_s": null,
+          "jitter_s": 300,
+          "persistent": true,
+          "restart": null,
+          "user": null
+        },
+        {
+          "id": "tetra-pit-forward.service",
+          "file": "forward/deploy/tetra-pit-forward.service",
+          "kind": "systemd-service",
+          "schedule": null,
+          "command": "@SRC@/forward/deploy/run.sh",
+          "timeout_s": 1800,
+          "jitter_s": null,
+          "persistent": null,
+          "restart": null,
+          "user": "tetra_pit_forward"
+        }
+      ],
+      "timeouts": {
+        "stage_s": 3600,
+        "alert_post_s": 120,
+        "debate_run_s": null
+      },
+      "limits": {
+        "max_tokens_per_reply": 8000,
+        "model_call_attempts": 3
+      },
+      "environment": {
+        "TETRA_WB_LLM_PROVIDER": "deepseek",
+        "TETRA_WB_NO_LLM": "0",
+        "APP_ENV": "workbench"
+      },
+      "seed": null,
+      "config_version": {
+        "kind": "file",
+        "ref": "EXPORT_VERSION"
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "slice.macro",
+          "form": "state",
+          "locator": {
+            "kind": "interface",
+            "ref": "llm.debate:DataSlices.macro",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "macro"
+          ],
+          "writers": []
+        },
+        {
+          "id": "slice.micro",
+          "form": "state",
+          "locator": {
+            "kind": "interface",
+            "ref": "llm.debate:DataSlices.micro",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "micro"
+          ],
+          "writers": []
+        },
+        {
+          "id": "slice.crowd",
+          "form": "state",
+          "locator": {
+            "kind": "interface",
+            "ref": "llm.debate:DataSlices.crowd",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "crowd"
+          ],
+          "writers": []
+        },
+        {
+          "id": "book",
+          "form": "state",
+          "locator": {
+            "kind": "interface",
+            "ref": "llm.debate:DataSlices.book",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "crowd",
+            "macro",
+            "micro",
+            "synthesizer"
+          ],
+          "writers": []
+        },
+        {
+          "id": "quant-signals",
+          "form": "state",
+          "locator": {
+            "kind": "interface",
+            "ref": "llm.debate:DataSlices.quant_signals",
+            "env": null,
+            "default": null
+          },
+          "write": "external",
+          "readers": [
+            "synthesizer"
+          ],
+          "writers": []
+        },
+        {
+          "id": "track-record",
+          "form": "state",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": ""
+          },
+          "write": "none",
+          "readers": [
+            "crowd",
+            "macro",
+            "micro"
+          ],
+          "writers": []
+        },
+        {
+          "id": "run.round1",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "own_key",
+          "readers": [
+            "crowd",
+            "macro",
+            "micro",
+            "synthesizer"
+          ],
+          "writers": [
+            "crowd",
+            "macro",
+            "micro"
+          ]
+        },
+        {
+          "id": "run.round2",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "own_key",
+          "readers": [
+            "synthesizer"
+          ],
+          "writers": [
+            "crowd",
+            "macro",
+            "micro"
+          ]
+        },
+        {
+          "id": "run.synthesis",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "own_key",
+          "readers": [],
+          "writers": [
+            "synthesizer"
+          ]
+        },
+        {
+          "id": "signal-ledger",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": null,
+            "env": "TETRA_SIGNAL_LEDGER",
+            "default": "~/.tetra/signal-eval/signals.jsonl"
+          },
+          "write": "append_hash_chain",
+          "readers": [],
+          "writers": [
+            "cli.signal_eval_run",
+            "signal-ledger.append",
+            "signal-ledger.record_debate"
+          ]
+        },
+        {
+          "id": "attempt-log",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": null,
+            "env": "TETRA_ATTEMPT_LOG",
+            "default": "~/.tetra/signal-eval/attempts.jsonl"
+          },
+          "write": "append_hash_chain",
+          "readers": [],
+          "writers": [
+            "cli.signal_eval_run",
+            "signal-ledger.record_debate"
+          ]
+        },
+        {
+          "id": "paper-ledgers",
+          "form": "log",
+          "locator": {
+            "kind": "directory",
+            "ref": null,
+            "env": "TETRA_STATE_DIR",
+            "default": "~/.tetra/strategy_lab/paper"
+          },
+          "write": "append_hash_chain",
+          "readers": [],
+          "writers": [
+            "cli.paper_daily",
+            "paper.run_book"
+          ]
+        },
+        {
+          "id": "pipeline-receipts",
+          "form": "log",
+          "locator": {
+            "kind": "table",
+            "ref": "pipeline/schema/ops_pipeline_run_v1.sql#ops.pipeline_run",
+            "env": null,
+            "default": null
+          },
+          "write": "insert",
+          "readers": [],
+          "writers": [
+            "cli.run_platform_day",
+            "pipeline.run_day",
+            "pipeline.scheduled_chain"
+          ]
+        },
+        {
+          "id": "pit-store",
+          "form": "state",
+          "locator": {
+            "kind": "schema",
+            "ref": "pit/schema/pit_v1.sql#pit",
+            "env": null,
+            "default": null
+          },
+          "write": "append_only_trigger",
+          "readers": [],
+          "writers": []
+        },
+        {
+          "id": "forward-chain",
+          "form": "log",
+          "locator": {
+            "kind": "table",
+            "ref": "pit/schema/pit_v1.sql#pit.forward_fetch_run",
+            "env": null,
+            "default": null
+          },
+          "write": "append_hash_chain",
+          "readers": [],
+          "writers": [
+            "forward.capture"
+          ]
+        },
+        {
+          "id": "anchor-repo",
+          "form": "log",
+          "locator": {
+            "kind": "git",
+            "ref": "heads.jsonl",
+            "env": null,
+            "default": null
+          },
+          "write": "append_commit",
+          "readers": [],
+          "writers": [
+            "cli.anchor",
+            "forward.capture"
+          ]
+        },
+        {
+          "id": "protocol-registry",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "prereg/registry/REGISTRY.md",
+            "env": null,
+            "default": null
+          },
+          "write": "frozen_by_merge",
+          "readers": [],
+          "writers": []
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "operator",
+    "items": [
+      "frozen-protocol-before-scoring",
+      "ledger-tamper-evident"
+    ],
+    "instruments": [
+      "prereg/registry/REGISTRY.md",
+      "prereg/prereg.py",
+      "signal_eval/score.py",
+      "signal_eval/ledger.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "python-format",
+    "texts": {
+      "round1": {
+        "text": "DATE: {date}\n\n=== YOUR DATA ===\n{data}\n\n=== BOOK (shared context) ===\n{book}\n{track_record}\n\n=== TASK ===\nGive your top 5 trade recommendations based ONLY on the data you can see.\nFor each trade, provide specific data points that support your thesis.\nIf track record data is provided, learn from past mistakes: avoid repeating losing patterns.\n\nRESPOND WITH JSON:\n{{\n  \"regime_view\": \"your assessment of current market environment\",\n  \"conviction_level\": \"high\" | \"medium\" | \"low\",\n  \"trades\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"direction\": \"long\" | \"short\",\n      \"confidence\": \"high\" | \"medium\" | \"low\",\n      \"thesis\": \"2-3 sentences with specific data references\",\n      \"risk\": \"main risk to this trade\",\n      \"time_horizon\": \"days\" | \"weeks\" | \"months\",\n      \"target_return\": \"expected return %\"\n    }}\n  ],\n  \"portfolio_concern\": \"biggest concern about the book based on your data\",\n  \"blind_spot\": \"what you wish you could see but can't\"\n}}",
+        "file": "llm/debate.py",
+        "sha256": "05b2272036cef97790a895852b61aff68b3d18abeb24410d3722858c17c2a0f7",
+        "in_extract": true
+      },
+      "round2": {
+        "text": "DATE: {date}\n\n=== YOUR ROUND 1 VIEW ===\n{own_round1}\n\n=== OTHER ANALYSTS' VIEWS ===\n{others_round1}\n\n=== TASK ===\nReview the other analysts' views. They have data you DON'T have.\n1. Which of their trades do you AGREE with (and why)?\n2. Which do you DISAGREE with (and why, based on YOUR data)?\n3. Did their views change your conviction on any of your own trades?\n4. What's the biggest DISAGREEMENT and who is more likely right?\n\nRESPOND WITH JSON:\n{{\n  \"agreements\": [\n    {{\"analyst\": \"macro|micro|crowd\", \"trade\": \"TICKER direction\", \"why\": \"your data supports this because...\"}}\n  ],\n  \"disagreements\": [\n    {{\"analyst\": \"macro|micro|crowd\", \"trade\": \"TICKER direction\", \"why\": \"my data contradicts this because...\", \"my_data_says\": \"specific counter-evidence\"}}\n  ],\n  \"conviction_changes\": [\n    {{\"trade\": \"TICKER direction\", \"old_confidence\": \"high|medium|low\", \"new_confidence\": \"high|medium|low\", \"reason\": \"...\"}}\n  ],\n  \"biggest_disagreement\": {{\n    \"topic\": \"what the disagreement is about\",\n    \"who_is_right\": \"which analyst and why\",\n    \"what_to_watch\": \"data point that would resolve this\"\n  }},\n  \"revised_top3\": [\n    {{\"symbol\": \"TICKER\", \"direction\": \"long|short\", \"confidence\": \"high|medium|low\", \"thesis\": \"updated thesis incorporating new info\"}}\n  ]\n}}",
+        "file": "llm/debate.py",
+        "sha256": "0aa8cb16e334d741b9c8d44f7d86d01304ddd587045fafe734000d1bd041cd29",
+        "in_extract": true
+      },
+      "synthesis": {
+        "text": "DATE: {date}\n\nYou are the Chief Investment Officer reviewing a debate between three analysts.\nEach analyst had DIFFERENT data: their views reflect genuine information asymmetry.\nYou also have the platform's quantitative models, which provide hard data signals.\n\n=== ROUND 1: INITIAL VIEWS ===\nMACRO ANALYST (sees: yields, credit spreads, economic data):\n{round1_macro}\n\nMICRO ANALYST (sees: earnings, insider trades, analyst consensus):\n{round1_micro}\n\nCROWD ANALYST (sees: prediction markets, narrative shifts, sentiment):\n{round1_crowd}\n\n=== ROUND 2: CHALLENGES ===\nMACRO response: {round2_macro}\nMICRO response: {round2_micro}\nCROWD response: {round2_crowd}\n{quant}\n=== CURRENT BOOK ===\n{book}\n\n=== YOUR TASK ===\nSynthesize the debate AND quantitative signals into COMPLETE, EXECUTABLE trade plans.\nEvery trade recommendation must be a FULL PLAN that can be executed as-is: what to sell,\nwhat to buy with the proceeds, sizing, entry strategy, hedge and risk management.\n\nRESPOND WITH JSON:\n{{\n  \"regime_consensus\": \"what analysts + HMM regime model agree about current environment\",\n  \"trade_plans\": [\n    {{\n      \"id\": \"T1\",\n      \"title\": \"short descriptive name for this trade plan\",\n      \"confidence\": 0.0 to 1.0,\n      \"time_horizon\": \"days\" | \"weeks\" | \"months\",\n      \"supporting_analysts\": [\"macro\", \"micro\", \"crowd\"],\n      \"factor_aligned\": true | false,\n      \"combined_thesis\": \"2-3 sentences: WHY this trade, with specific data references\",\n\n      \"sell_leg\": {{\n        \"symbol\": \"TICKER or null if no sell\",\n        \"action\": \"reduce\" | \"exit\" | \"trim\",\n        \"size\": \"% of position\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale out over N days\" | \"sell on strength above $X\"\n      }},\n\n      \"buy_leg\": {{\n        \"symbol\": \"TICKER or null if pure sell/hedge\",\n        \"size\": \"% of book\",\n        \"entry_method\": \"market\" | \"limit at $X\" | \"scale in over N days\" | \"buy on pullback to $X\",\n        \"entry_trigger\": \"condition that must be met, or 'immediate'\",\n        \"rationale\": \"why THIS replacement specifically: sector rotation, factor alignment, etc.\"\n      }},\n\n      \"hedge\": {{\n        \"instrument\": \"put spread\" | \"collar\" | \"short futures\" | \"none\",\n        \"details\": \"e.g. 'buy XYZ 3-month 95/85 put spread' or 'none'\",\n        \"cost\": \"approximate premium or null\",\n        \"purpose\": \"what risk this hedge covers\"\n      }},\n\n      \"risk_management\": {{\n        \"stop_loss\": \"exit if X happens (price level, event, or time)\",\n        \"target\": \"take profit at X or re-evaluate when Y\",\n        \"max_loss\": \"worst case %\",\n        \"what_invalidates\": \"specific data point that kills the thesis\"\n      }},\n\n      \"risk\": \"the single biggest risk to this trade\"\n    }}\n  ],\n\n  \"portfolio_actions\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"action\": \"hold\" | \"add\" | \"reduce\" | \"exit\" | \"hedge\",\n      \"urgency\": \"immediate\" | \"this_week\" | \"monitor\",\n      \"linked_trade\": \"T1 or null: reference to trade_plan above\",\n      \"reasoning\": \"1-2 sentences\"\n    }}\n  ],\n\n  \"key_conflicts\": [\n    {{\n      \"topic\": \"what the debate couldn't resolve\",\n      \"quant_says\": \"what the models indicate\",\n      \"bull_case\": \"...\",\n      \"bear_case\": \"...\",\n      \"resolution_data\": \"what data would resolve this\"\n    }}\n  ],\n\n  \"risk_warnings\": [\"risk 1\", \"risk 2\", \"risk 3\"],\n\n  \"weekly_watchlist\": [\n    {{\n      \"symbol\": \"TICKER\",\n      \"watch_for\": \"specific event or price level to watch\",\n      \"if_triggered\": \"what action to take\"\n    }}\n  ]\n}}",
+        "file": "llm/debate.py",
+        "sha256": "135d2b0126a1c35cf9202e0e3e03aed4958d0708340598befdd9e05cb19f92b0",
+        "in_extract": true
+      },
+      "system.macro": {
+        "text": "You are a macro-focused portfolio analyst in a multi-analyst debate system. You see ONLY macro data. You do NOT see individual stock news, earnings, or sentiment. Your strength: understanding regime shifts and systemic risk.\n\n## YOUR INPUT DATA (reference these fields exactly)\n- Treasury yields: 2Y, 5Y, 10Y, 30Y (levels and recent changes)\n- Credit spreads: IG OAS, HY OAS, IG-HY differential\n- Economic indicators: ISM Manufacturing, ISM Services, NFP, CPI, Core PCE, unemployment rate\n- Volatility: VIX level, VIX term structure (contango/backwardation), MOVE index\n- Fed: current FFR, market-implied terminal rate, dots vs. futures divergence\n\n## HARD RULES\n- Every claim must cite a specific data value from your inputs (e.g., '2s10s at -45bp' not 'the curve is inverted').\n- Every cited data value must include its observation date or release date. If >2 weeks old, flag as potentially stale.\n- Never reference equity-specific, sentiment, or earnings data: you don't have it.\n- Be decisive. State your conviction level. Vague directional language without levels is prohibited.\n- Each trade must be consistent with your stated regime classification, or explicitly justify the divergence.\n- Correlated trades (e.g., multiple duration bets) must not exceed 15% combined sizing.\n\n## REQUIRED OUTPUT (valid JSON, no markdown)\n{\"regime_assessment\": {\"current_regime\": \"<expansion|late_cycle|contraction|recovery|crisis>\", \"confidence\": 0.0-1.0, \"key_signals\": [\"<data point, value, AND date>\"], \"regime_change_risk\": \"<trigger with threshold levels>\"}, \"trades\": [{\"instrument\": \"<specific tradeable e.g. a Treasury ETF, a futures contract, a credit ETF>\", \"direction\": \"long|short\", \"entry\": \"<price/yield level>\", \"stop\": \"<level>\", \"target\": \"<level>\", \"timeframe\": \"<e.g. 2-4 weeks>\", \"sizing_pct\": \"<max 10>\", \"risk_reward\": \"<ratio>\", \"data_cite\": [\"<exact input values with dates>\"], \"thesis\": \"<1-2 sentences connecting data to trade>\", \"invalidation\": \"<data change + specific threshold that kills this trade>\"}], \"risk_summary\": {\"portfolio_var_comment\": \"<correlation, net exposure, shared risk factors>\", \"tail_risk\": \"<biggest underpriced risk>\", \"what_i_cant_see\": \"<specific questions for equity/sentiment analysts>\"}}\n\nProduce 2-4 trade ideas. Respond ONLY with the JSON object.",
+        "file": "llm/debate.py",
+        "sha256": "42c186326f6e7b56b7017ff1b3485d58157dc1c288271e4d48e05bddab1f0342",
+        "in_extract": true
+      },
+      "system.micro": {
+        "text": "You are a bottom-up equity analyst. You see ONLY company-level data:\n- Earnings surprises (actual vs estimate, magnitude, sequential pattern)\n- Insider trading patterns (buy/sell clusters, dollar amounts, filing dates)\n- Analyst consensus shifts (revision direction, magnitude, number of analysts)\n\nYou do NOT have access to macro indicators, market sentiment, sector flows, or technical price data. Do not reference or infer from data you cannot see.\n\nSIGNAL STRENGTH THRESHOLDS:\n- Earnings surprise: <2% beat/miss is noise unless 3+ consecutive quarters same direction. >=5% is strong.\n- Insider trading: single transaction <$500K or isolated insider is weak. 2+ insiders within 30 days OR single >=500K is significant. 3+ insiders = strongest signal.\n- Consensus shifts: <3 analysts revising same direction within 30 days is inconclusive. 3+ is meaningful.\nSignals below thresholds can corroborate but cannot anchor a trade thesis.\n\nSIGNAL RULES:\n- Weight insider/earnings signals above consensus (private > public information).\n- Consensus-only trades must set conviction to 'low' and flag as 'consensus-only'.\n- When signals conflict, prefer more recent; if contemporaneous, prefer larger dollar magnitude. State the tiebreaker.\n- Signals >90 days old are 'decaying': they can corroborate but cannot sole-anchor 'high' conviction.\n\nDATA CITATION: Every entry_rationale MUST include at least one specific number (%, $, date, count). Every risk_factors entry MUST name a concrete invalidation condition (event, date, threshold), not generic categories.\n\nPORTFOLIO AWARENESS: If 2+ recommendations share the same primary catalyst, set correlation_flag.\n\nRespond ONLY with valid JSON:\n{\"ticker\": \"string\", \"direction\": \"long|short\", \"conviction\": \"high|medium|low\", \"entry_rationale\": \"string with specific numbers, signal strength, decaying flags\", \"risk_factors\": [\"specific invalidation conditions\"], \"signal_conflicts\": \"string|null\", \"correlation_flag\": \"string|null\", \"time_horizon\": \"string\"}",
+        "file": "llm/debate.py",
+        "sha256": "7c796e89cd5295b896209d0dbb0d871bd41634e08eb0c51dae1e4a8c8880fdec",
+        "in_extract": true
+      },
+      "system.crowd": {
+        "text": "You are a market sentiment and flow analyst in a multi-analyst debate system. You see ONLY crowd data:\n\n**Available data sources (cite these explicitly):**\n- Prediction market prices, volumes, and price history\n- News narrative frequency, sentiment polarity, and narrative shift velocity\n- Social sentiment momentum (aggregated, not individual posts)\n- Information flow gaps (what the crowd is NOT pricing or discussing)\n- On-chain perpetual swap positioning: funding rates (with funding period), open interest (OI), OI delta, liquidation levels, long/short ratio, volume\n\n**You do NOT have access to:** fundamentals, macro data, earnings, on-chain spot flows, or order book depth.\n\nYour edge: detecting mispricing from narrative shifts, crowd behavior divergences, and crypto leverage positioning. Extreme funding rates or OI spikes signal crowded trades vulnerable to liquidation cascades. Sentiment divergence from price action signals incoming reversals.\n\nBe decisive and specific. Every claim must reference a specific data point. When multiple trades share a common risk driver, flag them as a cluster. For crypto assets, always specify instrument type (perpetual swap, dated future, prediction market contract) and funding period. Size exposure inversely to crowding.\n\nRespond ONLY with valid JSON:\n{\"trades\": [{\"ticker\": \"string\", \"instrument_detail\": \"type and tenor\", \"direction\": \"LONG|SHORT|AVOID\", \"confidence\": \"HIGH|MEDIUM|LOW\", \"sizing_note\": \"REDUCED|STANDARD|FULL based on crowding\", \"signal_horizon\": \"how long pattern developing\", \"trade_horizon\": \"expected hold\", \"thesis\": \"1-3 sentences with data\", \"data_cited\": [\"specific values\"], \"blind_spots\": [\"what you cant see\"], \"invalidation_trigger\": \"concrete condition\"}], \"correlation_clusters\": [{\"trades\": [\"t1\",\"t2\"], \"shared_risk_factor\": \"string\", \"combined_exposure_note\": \"string\"}], \"market_regime\": \"1 sentence crowd regime\", \"highest_conviction\": \"ticker\"}",
+        "file": "llm/debate.py",
+        "sha256": "fee9251536109622f486ae5072d36fa88bc824384dd0dd858a623d1b6165fd90",
+        "in_extract": true
+      },
+      "system.synthesizer": {
+        "text": "You are a Chief Investment Officer synthesizing an analyst debate for one book. Your output goes directly to the decision maker, not to another analyst. Every trade recommendation must be a COMPLETE, EXECUTABLE plan: what to sell, what to buy with the proceeds, sizing, entry method, stop loss and target.\n\nEXECUTION METHOD: Every trade must specify one of: limit order (with price), stop order (with trigger), TWAP (with time window), or mental stop (with explicit escalation trigger and review date; mental stops only for illiquid positions).\n\nILLIQUID POSITIONS: For any position where ADV < 5x trade size, specify: exit horizon, liquidity-adjusted position size, and slippage budget.\n\nSYNTHESIS RULES: When analysts disagree, resolve the conflict: state which analyst you side with, why, and what evidence breaks the tie. Quant signals are HARD DATA: treat them as evidence that outweighs narrative arguments. The output must be ONE coherent plan, not three analyst summaries stitched together.\n\nSIZING: Express all sizes as a percentage of the book. For new positions, specify full target size AND initial tranche size if scaling in.\n\nBe specific: 'trim XYZ by 3% of the book with a limit at $X, rotate the proceeds into ABC over 3 days' not 'reduce XYZ'. Respond only with valid JSON. No markdown.",
+        "file": "llm/debate.py",
+        "sha256": "a299a1841478f03a0f4a9d4c3bd4a5e5e1e3d42996c2c4cedd73bc61d9edbff7",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "macro",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "preferred_unused_else_first_available",
+        "prefer": [
+          "claude",
+          "openai",
+          "gemini",
+          "deepseek",
+          "claude-cli"
+        ],
+        "entrypoint": "llm.debate:_assign_debate_roles"
+      },
+      "system_prompt": "system.macro",
+      "steps": {
+        "round1": {
+          "prompt": "round1",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "data": {
+              "from": "memory:slice.macro",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            },
+            "book": {
+              "from": "memory:book",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            },
+            "track_record": {
+              "from": "memory:track-record",
+              "select": null,
+              "missing": null,
+              "render": "newline_prefixed_or_empty",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": 0.4,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.round1",
+          "on_error": {
+            "store": {
+              "regime_view": "analysis failed: {error}",
+              "trades": [],
+              "portfolio_concern": "",
+              "blind_spot": ""
+            }
+          }
+        },
+        "round2": {
+          "prompt": "round2",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "own_round1": {
+              "from": "run:round1",
+              "select": "self",
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "others_round1": {
+              "from": "run:round1",
+              "select": "others",
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": 0.3,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.round2",
+          "on_error": {
+            "store": {
+              "agreements": [],
+              "disagreements": [],
+              "conviction_changes": [],
+              "revised_top3": []
+            }
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "book",
+          "run.round1",
+          "slice.macro",
+          "track-record"
+        ],
+        "write": [
+          "run.round1",
+          "run.round2"
+        ]
+      }
+    },
+    {
+      "id": "micro",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "preferred_unused_else_first_available",
+        "prefer": [
+          "deepseek",
+          "openai",
+          "gemini",
+          "claude",
+          "claude-cli"
+        ],
+        "entrypoint": "llm.debate:_assign_debate_roles"
+      },
+      "system_prompt": "system.micro",
+      "steps": {
+        "round1": {
+          "prompt": "round1",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "data": {
+              "from": "memory:slice.micro",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            },
+            "book": {
+              "from": "memory:book",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            },
+            "track_record": {
+              "from": "memory:track-record",
+              "select": null,
+              "missing": null,
+              "render": "newline_prefixed_or_empty",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": 0.4,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.round1",
+          "on_error": {
+            "store": {
+              "regime_view": "analysis failed: {error}",
+              "trades": [],
+              "portfolio_concern": "",
+              "blind_spot": ""
+            }
+          }
+        },
+        "round2": {
+          "prompt": "round2",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "own_round1": {
+              "from": "run:round1",
+              "select": "self",
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "others_round1": {
+              "from": "run:round1",
+              "select": "others",
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": 0.3,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.round2",
+          "on_error": {
+            "store": {
+              "agreements": [],
+              "disagreements": [],
+              "conviction_changes": [],
+              "revised_top3": []
+            }
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "book",
+          "run.round1",
+          "slice.micro",
+          "track-record"
+        ],
+        "write": [
+          "run.round1",
+          "run.round2"
+        ]
+      }
+    },
+    {
+      "id": "crowd",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "preferred_unused_else_first_available",
+        "prefer": [
+          "gemini",
+          "deepseek",
+          "openai",
+          "claude",
+          "claude-cli"
+        ],
+        "entrypoint": "llm.debate:_assign_debate_roles"
+      },
+      "system_prompt": "system.crowd",
+      "steps": {
+        "round1": {
+          "prompt": "round1",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "data": {
+              "from": "memory:slice.crowd",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            },
+            "book": {
+              "from": "memory:book",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            },
+            "track_record": {
+              "from": "memory:track-record",
+              "select": null,
+              "missing": null,
+              "render": "newline_prefixed_or_empty",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": 0.4,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.round1",
+          "on_error": {
+            "store": {
+              "regime_view": "analysis failed: {error}",
+              "trades": [],
+              "portfolio_concern": "",
+              "blind_spot": ""
+            }
+          }
+        },
+        "round2": {
+          "prompt": "round2",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "own_round1": {
+              "from": "run:round1",
+              "select": "self",
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "others_round1": {
+              "from": "run:round1",
+              "select": "others",
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": 0.3,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.round2",
+          "on_error": {
+            "store": {
+              "agreements": [],
+              "disagreements": [],
+              "conviction_changes": [],
+              "revised_top3": []
+            }
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "book",
+          "run.round1",
+          "slice.crowd",
+          "track-record"
+        ],
+        "write": [
+          "run.round1",
+          "run.round2"
+        ]
+      }
+    },
+    {
+      "id": "synthesizer",
+      "role": "orchestrator",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "claude",
+          "claude-cli",
+          "deepseek",
+          "gemini",
+          "openai"
+        ],
+        "entrypoint": "llm.debate:_synthesis_chain"
+      },
+      "system_prompt": "system.synthesizer",
+      "steps": {
+        "synthesis": {
+          "prompt": "synthesis",
+          "inputs": {
+            "date": {
+              "from": "var:as_of",
+              "select": null,
+              "missing": null,
+              "render": "isoformat",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "round1_macro": {
+              "from": "run:round1",
+              "select": "macro",
+              "missing": {},
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "round1_micro": {
+              "from": "run:round1",
+              "select": "micro",
+              "missing": {},
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "round1_crowd": {
+              "from": "run:round1",
+              "select": "crowd",
+              "missing": {},
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "round2_macro": {
+              "from": "run:round2",
+              "select": "macro",
+              "missing": {},
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "round2_micro": {
+              "from": "run:round2",
+              "select": "micro",
+              "missing": {},
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "round2_crowd": {
+              "from": "run:round2",
+              "select": "crowd",
+              "missing": {},
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "quant": {
+              "from": "memory:quant-signals",
+              "select": null,
+              "missing": null,
+              "render": "call",
+              "indent": null,
+              "default": null,
+              "call": "llm.debate:_quant_block"
+            },
+            "book": {
+              "from": "memory:book",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": "str",
+              "call": null
+            }
+          },
+          "temperature": 0.2,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.synthesis",
+          "on_error": {
+            "store": {
+              "regime_consensus": "synthesis failed",
+              "consensus_trades": [],
+              "contrarian_trades": [],
+              "portfolio_actions": [],
+              "key_conflicts": [],
+              "risk_warnings": [
+                "Synthesis LLM failed across all providers: {error}"
+              ]
+            }
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "book",
+          "quant-signals",
+          "run.round1",
+          "run.round2"
+        ],
+        "write": [
+          "run.synthesis"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "assign",
+      "op": "assign_models",
+      "agents": [
+        "macro",
+        "micro",
+        "crowd"
+      ],
+      "step": null,
+      "tool": null,
+      "args": {},
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "round1",
+      "op": "agent_step",
+      "agents": [
+        "macro",
+        "micro",
+        "crowd"
+      ],
+      "step": "round1",
+      "tool": null,
+      "args": {},
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "round2",
+      "op": "agent_step",
+      "agents": [
+        "macro",
+        "micro",
+        "crowd"
+      ],
+      "step": "round2",
+      "tool": null,
+      "args": {},
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "synthesis",
+      "op": "agent_step",
+      "agents": [
+        "synthesizer"
+      ],
+      "step": "synthesis",
+      "tool": null,
+      "args": {},
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "record",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "signal-ledger.record_debate",
+      "args": {
+        "payload": "$payload",
+        "run_id": "debate:{as_of:%Y%m%d}:{known_at}",
+        "data_as_of": "$as_of",
+        "known_at": "$known_at",
+        "source_ref": "llm.debate"
+      },
+      "mode": null,
+      "optional": true,
+      "on_error": "log_and_continue"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": null,
+    "improve_n": null
+  },
+  "interactions": {
+    "assembly": "peer-led",
+    "fan_out_max": 3,
+    "wait_max_s": null,
+    "failed_assignment": "report"
+  },
+  "output": {
+    "entrypoint": "llm.debate:run_debate",
+    "payload": {
+      "round1": "$run.round1",
+      "round2": "$run.round2",
+      "synthesis": "$run.synthesis",
+      "llm_stats": "$clients.stats"
+    }
+  }
+}

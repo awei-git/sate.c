@@ -1,0 +1,262 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "<string>",
+  "source": {
+    "repository": "<string|null>",
+    "commit": "<string|null>",
+    "tree_clean": "<bool|null>",
+    "generator": "<string|null>"
+  },
+  "input": {
+    "goal": "<string>",
+    "criteria": [
+      {
+        "id": "<string>",
+        "check": "<enum:outcome|process|real_effects>",
+        "statement": "<string>",
+        "test": {
+          "kind": "<enum:pytest|tool|command|none>",
+          "ref": "<string|null>"
+        },
+        "enforced": "<bool>"
+      }
+    ],
+    "scope": {
+      "may_read": ["<string>"],
+      "may_write": ["<string>"],
+      "out_of_bounds": [
+        {
+          "id": "<string>",
+          "setting": "<string|null>",
+          "value": "<any>"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "<enum:time|attempts|concurrency|tokens|money>",
+          "scope": "<string>",
+          "warning": "<number|null>",
+          "hard_cap": "<number|null>",
+          "unit": "<string>"
+        }
+      ],
+      "on_warning": ["<string>"],
+      "on_hard_cap": "<enum:runtime_stops|none>",
+      "widen_authority": "<string>"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "<string>",
+          "holds": ["<enum:direction|authorization|correction|pause_stop|rubric|adopt_rollback>"]
+        }
+      ],
+      "gates": [
+        {
+          "id": "<string>",
+          "mechanism": "<enum:pull_request_merge|manual_command|file_flag|label|signature|convention>",
+          "authority": "<string>",
+          "enforced_by": "<string|null>"
+        }
+      ]
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "<string>",
+          "mode": "<enum:observe|act|delegate>",
+          "callers": ["<string>"],
+          "entrypoint": {
+            "kind": "<enum:python|command|builtin>",
+            "ref": "<string|null>",
+            "argv": ["<string>"],
+            "file": "<string|null>",
+            "line": "<int|null>"
+          },
+          "parameters": [
+            {
+              "name": "<string>",
+              "required": "<bool>",
+              "keyword_only": "<bool>",
+              "default": "<any>",
+              "default_source": "<string|null>"
+            }
+          ],
+          "writes": ["<string>"],
+          "readback": {
+            "when": "<enum:none|before_write|after_write>",
+            "ref": "<string|null>"
+          },
+          "timeout_s": "<number|null>"
+        }
+      ],
+      "on_unlisted": "<enum:block_log_hold|refused_by_runtime|none>"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "<string>",
+          "provider": "<string>",
+          "entrypoint": "<string|null>",
+          "requires": {
+            "env": "<string|null>",
+            "binary": "<string|null>"
+          },
+          "model": "<string|null>",
+          "model_env": "<string|null>",
+          "aliases": {"*": "<string>"},
+          "effort": "<string|null>",
+          "max_tokens": "<int|null>",
+          "temperature_default": "<number|null>",
+          "timeout_s": "<number|null>",
+          "retry": {
+            "attempts": "<int>",
+            "on": ["<string>"],
+            "wait": "<string|null>"
+          }
+        }
+      ],
+      "clients_factory": "<string|null>",
+      "routing": {"*": ["<string>"]},
+      "scheduler": [
+        {
+          "id": "<string>",
+          "file": "<string>",
+          "kind": "<enum:systemd-timer|systemd-service|interval|launchd>",
+          "schedule": "<string|null>",
+          "command": "<string|null>",
+          "timeout_s": "<number|null>",
+          "jitter_s": "<number|null>",
+          "persistent": "<bool|null>",
+          "restart": "<string|null>",
+          "user": "<string|null>"
+        }
+      ],
+      "timeouts": {"*": "<number|null>"},
+      "limits": {"*": "<number|null>"},
+      "environment": {"*": "<string>"},
+      "seed": "<int|null>",
+      "config_version": {
+        "kind": "<enum:file|git|none>",
+        "ref": "<string|null>"
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "<string>",
+          "form": "<enum:state|log|definitions|workspace>",
+          "locator": {
+            "kind": "<enum:interface|run|file|directory|table|schema|database|git|constant|service>",
+            "ref": "<string|null>",
+            "env": "<string|null>",
+            "default": "<any>"
+          },
+          "write": "<enum:none|external|own_key|insert|append|append_hash_chain|append_only_trigger|append_commit|write_once_content_addressed|frozen_by_merge|reviewed_merge|direct>",
+          "readers": ["<string>"],
+          "writers": ["<string>"]
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "<string>",
+    "items": ["<string>"],
+    "instruments": ["<string>"]
+  },
+  "prompts": {
+    "syntax": "<enum:python-format|shell-template>",
+    "texts": {
+      "*": {
+        "text": "<string|null>",
+        "file": "<string|null>",
+        "sha256": "<string|null>",
+        "in_extract": "<bool>"
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "<string>",
+      "role": "<enum:worker|orchestrator|evaluator|evolver>",
+      "pool": "<int|null>",
+      "in_extract": "<bool>",
+      "runtime": {
+        "kind": "<enum:model_call|cli|external>",
+        "argv": ["<string>"],
+        "variables": ["<string>"],
+        "timeout_s": "<number|null>",
+        "permission_mode": "<string|null>"
+      },
+      "model": {
+        "policy": "<enum:preferred_unused_else_first_available|fallback_chain_first_valid_reply|per_assignment|unknown>",
+        "prefer": ["<string>"],
+        "entrypoint": "<string|null>"
+      },
+      "system_prompt": "<string|null>",
+      "steps": {
+        "*": {
+          "prompt": "<string>",
+          "inputs": {
+            "*": {
+              "from": "<string>",
+              "select": "<string|null>",
+              "missing": "<any>",
+              "render": "<enum:text|isoformat|json|newline_prefixed_or_empty|call>",
+              "indent": "<int|null>",
+              "default": "<enum?:str>",
+              "call": "<string|null>"
+            }
+          },
+          "temperature": "<number|null>",
+          "response": {
+            "format": "<enum:json|text>",
+            "strip_code_fence": "<bool>"
+          },
+          "writes": "<string|null>",
+          "on_error": {
+            "store": "<any>"
+          }
+        }
+      },
+      "tools": ["<string>"],
+      "memory": {
+        "read": ["<string>"],
+        "write": ["<string>"]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "<string>",
+      "op": "<enum:assign_models|agent_step|tool>",
+      "agents": ["<string>"],
+      "step": "<string|null>",
+      "tool": "<string|null>",
+      "args": {"*": "<any>"},
+      "mode": "<enum?:sequential|parallel>",
+      "optional": "<bool>",
+      "on_error": "<enum:raise|log_and_continue>"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": "<int|null>",
+    "improve_n": "<int|null>"
+  },
+  "interactions": {
+    "assembly": "<enum:manager-led|peer-led|handoff>",
+    "fan_out_max": "<int|null>",
+    "wait_max_s": "<number|null>",
+    "failed_assignment": "<enum:report|recover>"
+  },
+  "output": {
+    "entrypoint": "<string|null>",
+    "payload": {"*": "<string>"}
+  }
+}

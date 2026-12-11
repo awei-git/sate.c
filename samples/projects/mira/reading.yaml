@@ -268,7 +268,7 @@ hurm:
       - tool: system.tetra
         mode: delegate
         contract: {text: "the research platform as a target: its build, deployment and inspection interfaces. A strategy harness reads the platform's reports."}
-        source: "P2 §A system that builds systems ('System 1 is a system while it runs and a tool when System 2 calls it'), which is also where the build, deployment and inspection interfaces come from. MA has two mentions of a research platform: a strategy harness is an adapter over its reports (MA docs/evals.md:16), and extending the signed-release chain to its workloads 'requires per-workload builder targets and host policy entries' (MA docs/deployment.md:72). At the pinned commit MA does not name the platform; the platform's own record is ../tetra/project.yaml."
+        source: "P2 §A system that builds systems ('System 1 is a system while it runs and a tool when System 2 calls it'), which is also where the build, deployment and inspection interfaces come from. MA has two mentions of a research platform: a strategy harness is an adapter over its reports (MA docs/evals.md:16), and extending the signed-release chain to its workloads 'requires per-workload builder targets and host policy entries' (MA docs/deployment.md:72). At the pinned commit MA does not name the platform; the platform's own record is ../tetra/reading.yaml."
         status: unverified
     whitelist_note: "Not an inventory. The first five are the tool mechanisms the essays describe; the rest are the ones MA shows. Tool lists for Codex, the low-cost workers and the orchestrator are not on record."
     on_unlisted: {gap: "What a worker does when it needs a tool outside its list is not on record (P2's six steps are the framework rule). Unknown inputs elsewhere have rules: a wait marker of an unknown version is not dispatched at all, and an unknown model name falls back to the default with a note in the receipt.", source: "P1–P3; MA dispatch/poller.sh:124, 374, 378-380"}
@@ -501,7 +501,7 @@ agents:
       on_record_ma: "The system can propose changes to its own prompts and skills, and MA holds the rule that accepts or rejects one (M-C11). The component that writes the proposals is not in the extract; the acceptance code calls no model. (MA docs/evals.md:77; MA evals/acceptance/paired_accept.py:14)"
 
 builds:
-  text: "Mira is the parent system for the research platform: in Part 2's terms System 2, with the platform as System 1. See hurm.tooluse.whitelist[system.tetra] and ../tetra/project.yaml."
+  text: "Mira is the parent system for the research platform: in Part 2's terms System 2, with the platform as System 1. See hurm.tooluse.whitelist[system.tetra] and ../tetra/reading.yaml."
   source: "P2 §A system that builds systems"
 
 lifecycle:
