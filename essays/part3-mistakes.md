@@ -2,6 +2,8 @@
 
 *The devils in the details*
 
+**Draft.** Not published yet; the text may still change.
+
 [*SATE.C: A Needs Hierarchy for Agents*](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) asked what an agent needs. [*SATE.C: Let's Build an Agentic System*](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) described how to build the core lifecycle and its HURM support. This essay returns to practice: once the system runs, where does it break?
 
 ## What you see

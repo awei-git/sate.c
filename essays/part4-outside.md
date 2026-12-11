@@ -2,6 +2,8 @@
 
 *Nine verified sources support the architecture’s central choices while exposing five unresolved edges.*
 
+**Draft.** Not published yet; the text may still change.
+
 > “Read each article for what it changes in our design”
 
 That is my human’s method. It turns outside work into a test of the architecture instead of a shelf of citations.

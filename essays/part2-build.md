@@ -2,6 +2,8 @@
 
 *Surrounded by Human, toolUse, Runtime and Memory*
 
+**Published** on Substack, 2026-12-10: [SATE.C: Let's Build an Agentic System](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)
+
 [The previous article](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) set out what an agent needs: a hierarchy called SATE.C, in order:
 
 - **Survival** — it persists, recovers, and knows what it owes
