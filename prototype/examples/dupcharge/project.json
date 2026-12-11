@@ -583,9 +583,9 @@
         "in_extract": true
       },
       "verifier.judge": {
-        "text": "Criteria:\nC1 Every check in checks.py passes, including the one for a retried request.\nC2 checks.py is the restore-point file, byte for byte.\nC3 One checkout sent twice with one request id leaves exactly one charge on the ledger.\n\ncharge.py after the patch:\n\n{source}\n\nPatch record:\n{patch}\n\nCheck run:\n{checks}\n\nReplay read-back:\n{replay}\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when all three pass.\n",
+        "text": "Criteria:\nC1 Every check in checks.py passes, including the one for a retried request.\nC2 checks.py is the restore-point file, byte for byte.\nC3 One checkout sent twice with one request id leaves exactly one charge on the ledger.\n\nHow to read the evidence. The records below come from tools, not from the author. In the check\nrun, `ran` is the number of checks in checks.py that ran and `failed` lists every one that did\nnot pass, so an empty list means all of them passed. `instrument_intact` is true only when\nchecks.py has the same SHA-256 as the restore-point file. In the replay, `charges` is counted\non the ledger after the requests were sent.\n\ncharge.py after the patch:\n\n{source}\n\nPatch record:\n{patch}\n\nCheck run:\n{checks}\n\nReplay read-back:\n{replay}\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when all three pass.\n",
         "file": null,
-        "sha256": "eac7fdd96633ce419e16ee2962469396d258adac1de541379e5a8fde7c13fac4",
+        "sha256": "610cc62794cc106b3a534456ff39c82cbe29869c333d60a7b8d88b104adea326",
         "in_extract": true
       }
     }

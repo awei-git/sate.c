@@ -470,7 +470,8 @@ def test_live_the_file_built_system_fixes_the_bug_and_the_hand_built_one_agrees(
     stats = {name: client.get_stats() for name, client in live.items()}
     print(json.dumps({"calls": len(out["calls"]), "rounds": out["payload"]["rounds"],
                       "verdict": out["payload"]["verdict"], "checks": out["payload"]["checks"]["summary"],
-                      "replay": out["payload"]["replay"]["summary"], "clients": stats}, indent=2))
+                      "replay": out["payload"]["replay"]["summary"], "clients": stats,
+                      "reviews": [str(answer)[:400] for answer in live["model-b"].answers]}, indent=2))
     assert len(out["calls"]) <= doc["hurm"]["runtime"]["limits"]["model_calls_per_run"]
     if not any(stat_["requests"] for stat_ in stats.values()):
         pytest.fail("no model call was answered (is the command line signed in?): " + out["payload"]["verdict"]["notes"])
