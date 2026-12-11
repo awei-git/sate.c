@@ -104,4 +104,6 @@ and a tool when System 2 calls it.
 
 This is the mechanism behind the repo's claim (docs/DESIGN.md §0): "Define the outside, hand the
 inside its framework, and an agentic system assembles itself." The next system is one more
-project file. [`samples/projects/`](../samples/projects/) holds two.
+project file. [`samples/projects/`](../samples/projects/) holds three, two of them this pair:
+[`tetra/`](../samples/projects/tetra/) is a child that does research and signals, and
+[`mira/`](../samples/projects/mira/) lists it as the tool `system.tetra`.

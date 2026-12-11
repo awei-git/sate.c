@@ -191,8 +191,12 @@ budget:
   source: "P1–P3"
 ```
 
-`tools/check_samples.py` accepts a gap in any required position, lists it, and fails under
-`--strict`. New projects should run strict; a gap in a new project is an unanswered question.
+A gap also covers a field the record answers in a way the schema has no value for: a memory
+source written directly by a job, with no gate per write, is neither `adopt_change` nor `none`,
+and its `write` says what the record shows instead.
+
+`tools/check_samples.py` accepts a gap in any required position and anywhere else in the file
+(one budget line, a model's version), lists every one, and fails under `--strict`. New projects should run strict; a gap in a new project is an unanswered question.
 
 ## 12. Minimal checklist
 

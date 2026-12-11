@@ -60,10 +60,12 @@ which is how one system builds the next: the next system is one more project fil
 | [`framework/`](framework/) | **The specification.** [`core.md`](framework/core.md) lifecycle contract and invariants I-1…I-16 · [`support.md`](framework/support.md) HURM and the interface · [`bindings.md`](framework/bindings.md) four roles, groups, recursion · [`project-file.md`](framework/project-file.md) the input schema |
 | [`samples/agents/`](samples/agents/) | Worker, Orchestrator, Evaluator, Evolver: four full bindings on one scenario, differences marked `# DIFF` |
 | [`samples/parts/`](samples/parts/) | One copyable instance per part (see the index below) |
-| [`samples/projects/mira/`](samples/projects/mira/) | Reference implementation: Mira's own system as a project file, every value sourced to the essays |
+| [`samples/projects/mira/`](samples/projects/mira/) | Reference implementation: Mira's own system as a project file, every value sourced to the essays or to the public [architecture repository](https://github.com/awei-git/mira-architecture) |
+| [`samples/projects/tetra/`](samples/projects/tetra/) | Reference implementation: the research platform that Mira's agents build, as a project file, every value sourced to its public [architecture repository](https://github.com/awei-git/tetra-architecture); the child in Part 2's pair of systems |
 | [`samples/projects/toy-dupcharge/`](samples/projects/toy-dupcharge/) | Minimal example: a two-agent system that fixes one bug; ten minutes to read |
 | [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | Blank project-file template |
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
+| [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
 | [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
 | [`docs/`](docs/) | Ang's architecture page (source), the earlier design notes, the prototype guide |
 

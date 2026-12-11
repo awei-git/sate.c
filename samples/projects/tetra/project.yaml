@@ -1,0 +1,426 @@
+# Tetra — reference implementation project file (SATE.C v1)
+#
+# Tetra's research platform written as one project file. Evidence rule: every fact about Tetra
+# comes from the public architecture repository and carries the tag TA with a file and line
+# (TA = awei-git/tetra-architecture at commit b258998; see framework/README.md). Tags P1, P2 and
+# FW mark where a field holds a framework rule that the repository does not show. Where the
+# repository is silent the field is a declared gap, never a guess.
+#
+# `status` means:
+#   running     — TA's own status tables say it is in service
+#   unverified  — the code and its tests are in TA, and TA says it is not yet in service, not
+#                 enforced in code, or waiting on a draft; also used where code exists but
+#                 nothing checks the result
+#   prescribed  — a framework rule; TA shows nothing that carries it out
+# TA is a curated extract: portfolio code, private data, prompts and the agent integration are
+# left out (TA README.md:12, 94). "Nothing in TA" is a statement about the extract.
+# Tool, memory and agent ids are descriptive labels for the mechanisms TA describes.
+# Read README.md beside this file for the component → field map and what the reading found.
+
+sate_c: 1
+kind: project
+name: tetra
+gaps_allowed: true                  # reference implementation: the record is silent on some fields
+
+input:
+  goal: >
+    Run one research day for public markets: collect market, macro, news, prediction-market and
+    alternative data; keep it point-in-time; analyse it; let three language-model analysts argue
+    trade ideas, each from its own slice of the data; record every directional call they make and
+    score those calls later against what happened; hold each strategy on paper before it is
+    reported. Research output only.
+  goal_source: "TA README.md:3, 7-10, 42-43; TA docs/llm-layer.md:7; TA deploy/env.example:34 ('research output only, nothing leaves the box')"
+
+  criteria:
+    - id: T-C1
+      check: process
+      text: "Every read goes through one visibility predicate; a row is visible only when its available_at is defined and not later than the cutoff, in historical replay and in the live run alike."
+      evidence: "the replay tests, one per leak found while collecting real data"
+      source: "TA docs/point-in-time.md:25-38, 59-69; TA README.md:51"
+      status: running
+    - id: T-C2
+      check: real_effects
+      text: "Stored history cannot be rewritten without detection: triggers refuse every delete and every update but one (filling processed_at), each capture run commits to its rows through a hash chain, and the chain head is anchored in a git repository outside the database."
+      evidence: "the offline verifier's recomputed digests; the anchor file heads.jsonl and its commits"
+      source: "TA docs/point-in-time.md:54, 75, 89-101; TA README.md:51-52 (triggers live for the research database; the daily capture timer is awaiting installation). TA states the anchor's limit itself: a local commit can be rewritten, so it is 'a checkpoint for tracing back, not proof' (TA forward/anchor.py:9-12)."
+      status: unverified
+    - id: T-C3
+      check: process
+      text: "A confirmatory result is produced only under a protocol that is registered, hash-frozen and merged to the main branch; every attempt is counted. The scoring entry point can run a registered draft when asked to, and labels that report exploratory."
+      evidence: "the stamp on each result: protocol id and hash, registration commit and time, code commit, data snapshot digest; the gapless attempt table"
+      source: "TA docs/research-discipline.md:13-21, 29; TA prereg/prereg.py:282-332; TA signal_eval/signal_eval_run.py:9-11, 44-50; TA README.md:53, 85. The two rows in the extract's registry are drafts of synthetic demonstration protocols (TA prereg/registry/REGISTRY.md:13-14)."
+      status: running
+    - id: T-C4
+      check: real_effects
+      text: "The directional calls of a debate run, in round 1 and in the synthesis, are appended to the hash-chained signal ledger with the time they provably existed, and scored against realized excess return from the first close after that time, with parameters taken only from the protocol. A call that states no direction and a plan that carries a hedge are excluded with a reason; round-2 revisions are not extracted."
+      evidence: "signals.jsonl and attempts.jsonl; a scoring report labelled confirmatory or exploratory"
+      source: "TA docs/research-discipline.md:65-71; TA signal_eval/extract.py:91-122; TA signal_eval/score.py:1-19; TA README.md:55, 88 (the ledger records every debate run; scoring runs on demand; the scoring protocol is in draft, and a confirmatory report needs a frozen one)"
+      status: unverified
+    - id: T-C5
+      check: outcome
+      text: "A strategy is reported only after a backtest, stress tests, scenarios and a paper observation period of 20 trading days, with paper results compared with what the backtest predicted."
+      evidence: "the paper book's ledger over the observation period"
+      source: "TA docs/research-discipline.md:33-40; TA README.md:87 ('Governance rule; not enforced in code')"
+      status: unverified
+    - id: T-C6
+      check: process
+      text: "A paper book refuses to advance when the running code differs from the code it was opened with, when a bar is missing, when a price is anomalous, or when its ledger fails verification; each alert is posted once per book, kind and session."
+      evidence: "one line per book per run in paper_daily.jsonl; the ledger's hash chain"
+      source: "TA docs/research-discipline.md:54-61; TA strategy_lab/paper_daily.py:8-21; TA README.md:86"
+      status: running
+    - id: T-C7
+      check: real_effects
+      text: "Each pipeline stage is judged from its output tables, not from its exit code alone: rows written for the day and the latest data date are read back and the stage is classified ok, degraded or failed."
+      evidence: "receipt.json and one ops.pipeline_run row per stage (status, rows, latest date, gaps, evidence, git commit, host)"
+      source: "TA docs/pipeline.md:15-30; TA pipeline/schema/ops_pipeline_run_v1.sql:7-23; TA docs/pipeline.md:32 (the scheduled job still runs the earlier four-step chain, which leaves a receipt, row counts and a PDF report)"
+      status: unverified
+    - id: T-C8
+      check: outcome
+      text: "When the analysts disagree, the synthesis says which side it takes and why."
+      evidence: "none structured. The instruction is in the synthesizer's system prompt; the output field key_conflicts lists what the debate could not resolve (a bull case, a bear case, the data that would resolve it) and has no place for the side taken; the code reads only its length."
+      source: "TA docs/llm-layer.md:19; TA llm/debate.py:429-430, 536-543, 671"
+      status: unverified
+
+  scope:
+    may_read: [analytics-tables, pit-store, forward-chain, signal-ledger, paper-ledgers, protocol-registry]
+    may_read_source: "TA llm/debate.py:39-56 (what the debate reads); TA docs/point-in-time.md:25, 77"
+    may_write: [signal-ledger, attempt-log, paper-ledgers, pipeline-receipts, forward-chain, anchor-repo]
+    may_write_source: "The stores TA shows a run writing to. The ledgers are hash-chained and appended, so a rewrite is detected, not prevented; pipeline rows and receipts are written once with no guard. See hurm.memory"
+    out_of_bounds:
+      - "no email, no paper trading and no live trading from the workbench (the four switches, two of them for email, are off in the example environment file)"
+      - "the point-in-time package produces no trading signal"
+      - "the server never receives git history or a deploy key"
+      - "provider keys come from the environment only, never from a config file"
+    out_of_bounds_source: "TA deploy/env.example:36-39; TA pit/pit_store.py:11-12; TA docs/pipeline.md:48; TA llm/clients.py:7"
+
+  budget:
+    lines:
+      - dimension: time
+        warning: {gap: "No warning line on record", source: "TA"}
+        hard_cap: "3 h for the scheduled pipeline unit; 30 min for the forward-capture unit. The scheduled four-step chain sets no timeout per stage. The five-stage runner, not yet scheduled, defaults to 3600 s per stage."
+        source: "TA deploy/systemd/tetra-workbench-pipeline.service:16; TA forward/deploy/tetra-pit-forward.service:20; TA deploy/pipeline.sh:88-99; TA pipeline/run_platform_day.py:538; TA docs/pipeline.md:32"
+      - dimension: attempts
+        warning: {gap: "No warning line on record", source: "TA"}
+        hard_cap: "up to 3 attempts per provider call on the four API clients: for OpenAI, Anthropic and DeepSeek the retry is declared for an HTTP error or a rate limit, for Gemini for any error; the command-line client does not retry. The synthesis tries each available provider once, in a fixed order."
+        source: "TA llm/clients.py:68-69, 88-91, 101, 131, 170; TA llm/debate.py:201, 224-228"
+      - dimension: tokens
+        gap: "No per-run token cap. Each API call is capped at 8000 output tokens by default; the API clients count requests and tokens after a reply arrives, and the debate payload carries the counts. The command-line client passes no token cap and counts no tokens."
+        source: "TA llm/clients.py:44, 57-58, 209-214; TA llm/debate.py:644-645"
+      - dimension: money
+        gap: "No money budget on record. Tier routing sends routine work to the lowest-cost providers, and the command-line client spends a subscription quota instead of API billing."
+        source: "TA docs/llm-layer.md:32; TA llm/clients.py:3-5, 249-254"
+    on_warning: {gap: "Nothing on record: no stage narrows its work or returns a partial result on a warning", source: "TA"}
+    on_hard_cap: runtime_stops
+    on_hard_cap_source: "systemd ends a unit at its start timeout. In the five-stage runner a stage that times out is recorded as failed and the next stage still runs (TA docs/pipeline.md:25, 30); that runner is not yet scheduled."
+    widen_authority: operator
+    widen_authority_source: "Framework rule (P2 §Budget). TA does not say who may raise a limit; the stage timeout is a command-line option (TA pipeline/run_platform_day.py:538)"
+    widen_authority_status: prescribed
+
+hurm:
+  human:
+    authorities:
+      - id: operator
+        holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
+        source: "TA README.md:3 ('built and operated by one person, mostly through coding agents')"
+    judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
+    judgment_points_source: "Framework list (P2). What TA records is under points_on_record"
+    judgment_points_status: prescribed
+    points_on_record:
+      - point: "freezing a protocol"
+        how: "the status change is merged to the main branch through a reviewed pull request; the protocol is frozen at the moment of the merge. Who reviews is not stated."
+        source: "TA docs/research-discipline.md:13; TA prereg/registry/README.md:32-34"
+        status: running
+      - point: "confirming what a date or a rule means"
+        how: "registry rows for date-evidence sources carry confirmed_by and confirmed_at"
+        source: "TA pit/pit_store.py:113-121"
+        status: running
+      - point: "installing the forward capture"
+        how: "run as root on the collection host only after the change package is approved"
+        source: "TA forward/deploy/install.sh:2"
+        status: unverified
+      - point: "opening a paper book"
+        how: "a book is opened by hand; the driver advances only a book that already has a ledger"
+        source: "TA strategy_lab/paper_daily.py:213-215"
+        status: running
+      - point: "pause or stop"
+        how: "no single stop control. Per component: the forward capture's rollback script stops and removes its timer and service; bootstrap can install the pipeline timer without enabling it; TETRA_WB_NO_LLM runs analysis and report without the models; --no-alert silences the paper driver's alerts."
+        source: "TA forward/deploy/rollback.sh:2, 9-10; TA deploy/bootstrap.sh:105-108; TA deploy/env.example:44-45; TA strategy_lab/paper_daily.py:304"
+        status: unverified
+    permission_package:
+      - "the daily timers start the runs; TA shows no approval step per run"
+      - "what a run may do is fixed before it starts: research output only, the four outbound switches off, a dedicated user, a read-only system tree, an environment file only root can read"
+      - "every run leaves a receipt"
+    permission_package_source: "TA deploy/env.example:34-39; TA docs/pipeline.md:52; TA README.md:44. TA does not use the term; this is the same arrangement under R-1211"
+    permission_package_status: running
+
+  tooluse:
+    whitelist:
+      - tool: data-slices
+        mode: observe
+        contract: {text: "each analyst receives exactly one of macro, micro or crowd, plus the shared book; an analyst sees the other analysts' round-1 output and never their source data; the synthesizer receives both rounds and the quantitative model outputs"}
+        source: "TA llm/debate.py:1-22, 39-56"
+        status: running
+      - tool: model-call
+        mode: delegate
+        contract: {text: "one generate(prompt, system, temperature) interface over five clients; a task tier picks the first available provider from an ordered list; keys from the environment only"}
+        source: "TA llm/clients.py:1-9, 249-265"
+        status: running
+      - tool: pit-read
+        mode: observe
+        contract: {text: "as_of(cutoff, mode, min_quality), with no default for any of the three arguments"}
+        source: "TA docs/point-in-time.md:25"
+        status: running
+      - tool: signal-ledger-append
+        mode: act
+        readback: required          # framework rule I-13
+        contract: {text: "verify the whole chain, then append each record with its sequence number, the previous hash and its own hash; a call that states no direction is excluded with a reason, never guessed"}
+        readback_on_record: "The chain is verified before each append, not after; it is verified again when a scoring run reads it. The debate hands its payload to a sink; the default sink records nothing, and a sink failure is logged while the run still returns status success. TA says production records every debate run; the caller that passes the sink is not in the extract."
+        source: "TA signal_eval/ledger.py:48-62; TA signal_eval/signal_eval_run.py:72; TA signal_eval/extract.py:3-5; TA llm/debate.py:17, 598, 647-651, 665; TA README.md:55"
+        status: running
+      - tool: stage-job
+        mode: act
+        readback: required          # framework rule I-13
+        contract: {text: "plan builds the command or records why the stage cannot run; the command runs as a subprocess with its own log and a timeout; measure queries the stage's output tables; classify gives ok, degraded or failed"}
+        readback_on_record: "measure is the read-back: rows written for the day and the latest data date"
+        source: "TA docs/pipeline.md:15-28"
+        status: unverified
+      - tool: paper-step
+        mode: act
+        readback: required          # framework rule I-13
+        contract: {text: "verify the ledger, compare the code hash with the book's open event, check the prices, then append; refuse and alert on code_drift, data_missing, price_anomaly or error"}
+        readback_on_record: "after the step the ledger is read again and the change in NAV between events is checked"
+        source: "TA strategy_lab/paper_daily.py:217-260"
+        status: running
+      - tool: forward-anchor
+        mode: act
+        readback: required          # framework rule I-13
+        contract: {text: "recompute the whole run chain, check it against every earlier anchor line, then append the current head and commit; refuse and append nothing when the chain is broken or an anchored run was rewritten; read the run chain only, write only the anchor repository"}
+        readback_on_record: "the check runs before every append, over the whole chain"
+        source: "TA forward/anchor_cli.py:9-14; TA docs/point-in-time.md:101"
+        status: unverified
+      - tool: alert
+        mode: act
+        readback: required          # framework rule I-13
+        contract: {text: "one alert per book, kind and session, to standard error or as a GitHub issue comment"}
+        readback_on_record: "none: the key is written to alerts_sent.json after the post returns; nothing reads the comment back"
+        source: "TA strategy_lab/paper_daily.py:23-25, 274-289"
+        status: running
+      - tool: export-deploy
+        mode: act
+        readback: required          # framework rule I-13
+        contract: {text: "archive one commit, remove what the exclude list matches, write EXPORT_VERSION, run the privacy scan and abort on any hit, build a reproducible tarball; the installer checks the archive's SHA-256 and keeps the previous tree"}
+        readback_on_record: "selfcheck.sh at bootstrap, including the two health endpoints; an update through install_export.sh restarts the API and runs no self-check"
+        source: "TA docs/pipeline.md:40-48; TA deploy/install_export.sh:8-13, 80; TA deploy/bootstrap.sh:114-116; TA deploy/selfcheck.sh:48-52"
+        status: running
+    whitelist_note: "The analysts and the synthesizer are given no tools. Each receives its data inside the prompt and returns JSON; everything in this list is called by the surrounding code, before or after a model call. The Gemini client turns function calling off explicitly; the command-line client is started for one turn with no flag that disables its own tools. (TA llm/clients.py:175-181, 209-214)"
+    on_unlisted: {gap: "No rule for a tool outside the list, and no agent that could ask for one. Unknown inputs elsewhere have rules: an unknown tier falls back to the standard list, and a call with no stated direction is excluded with a reason.", source: "TA llm/clients.py:259; TA signal_eval/extract.py:3-5"}
+
+  runtime:
+    process_manager: {text: "systemd timers on the cloud workbench (the pipeline at 23:15 UTC, persistent, so a missed run happens at the next boot); the paper books advance on an on-premises scheduler", source: "TA deploy/systemd/tetra-workbench-pipeline.timer:2-10; TA README.md:54"}
+    model:
+      name: "five provider clients; each debate role takes its most preferred provider not yet used, and a client is reused only when there are fewer clients than roles"
+      version: {gap: "Not pinned at Create. The defaults are names in code (gpt-5.2, claude-opus-4-6, deepseek-v4-pro, gemini-3-flash-preview, and the alias sonnet for the command-line client), three of them can be overridden from the environment, and which clients exist depends on which keys are present when the run starts.", source: "TA llm/clients.py:62, 95, 125, 158, 201, 268-298"}
+      recorded: "after the run. In the payload handed to the sink: provider, model, requests and tokens per client. In each ledger record: the model per client name, and the payload's SHA-256, not its text. Which client played which role is logged, and returned to the caller as a list of names in role order without the role; it is not in the payload."
+      on_record_note: "The synthesizer's first choice, claude, is also the macro analyst's first choice. The example workbench environment passes one provider, deepseek, to the analysis step; the script that consumes that setting is not in the extract."
+      source: "TA llm/debate.py:195-221, 612, 644-645, 666; TA signal_eval/extract.py:77, 88; TA signal_eval/record.py:6-17; TA deploy/env.example:43; TA deploy/pipeline.sh:35-36"
+    config_version: "the commit written to EXPORT_VERSION in the deployed tree; pipeline receipts carry the git commit; the forward capture refuses to run unless the checkout is clean and at its pinned commit; a paper book records the SHA-256 of its strategy code when opened"
+    config_version_source: "TA docs/pipeline.md:44; TA deploy/pipeline.sh:32, 86; TA pipeline/run_platform_day.py:572-580; TA forward/deploy/run.sh:16-22; TA docs/research-discipline.md:46"
+    seed: {gap: "No seed for model calls. A protocol's bootstrap seed must be a fixed integer.", source: "TA prereg/prereg.py:128-130"}
+    temperature: {round1: 0.4, round2: 0.3, round3: 0.2, client_default: 0.1}
+    temperature_source: "TA llm/debate.py:297, 356, 562; TA llm/clients.py:44"
+    timeouts:
+      external_call_s: {gap: "No single value, and not every external call has one. Explicit: 120 s on the Gemini request and 600 s on the command-line model call. The OpenAI, Anthropic and DeepSeek clients pass no timeout of their own; what their libraries default to is not in TA.", source: "TA llm/clients.py:182, 219"}
+      stage_s: 3600
+      alert_post_s: 120
+      timeouts_source: "TA pipeline/run_platform_day.py:538 (the five-stage runner's default; the scheduled four-step chain sets none per stage, TA deploy/pipeline.sh:88-99); TA strategy_lab/paper_daily.py:136"
+    recovery: [process_death, live_but_stuck]
+    recovery_source: "Process death: persistent timers (TA deploy/systemd/tetra-workbench-pipeline.timer:10; TA forward/deploy/tetra-pit-forward.timer:9), the API unit restarts on failure (TA deploy/systemd/tetra-workbench-api.service:19-20), and a late paper run replays the days it missed (TA strategy_lab/paper.py:18-19). Live but stuck: the unit's start timeout ends the scheduled job, and the five-stage runner adds a timeout per stage; there is no heartbeat and nothing reports a run that is alive and not progressing before those limits."
+    recovery_status: unverified
+    regression_set:
+      ref: "the replay tests (one per data leak found); a pinned fixture that fails the suite if the row digest's definition drifts; a test that attempt numbering is gapless"
+      selected_by: runtime
+      judged_by: eval
+      source: "TA docs/point-in-time.md:59-69, 87; TA docs/research-discipline.md:29. These are code tests run by CI (TA .github/workflows/ci.yml:26-29). The debate has tests of its plumbing with stub clients; none checks real model output, whose check is the later scoring (T-C4)."
+      status: running
+
+  memory:
+    sources:
+      - id: analytics-tables
+        form: state
+        read: true
+        write: {gap: "Written by the ingest and analysis jobs, which are not in the extract", source: "TA README.md:18-20"}
+        source: "TA README.md:19; TA llm/debate.py:20-21 (the platform implements the data interface over its database)"
+        status: running
+      - id: pit-store
+        form: state
+        read: true
+        write: {gap: "Append-only by database trigger: every delete is refused and the one update allowed fills processed_at. Which job writes the rows is not stated; there is no approval per write.", source: "TA docs/point-in-time.md:54-55"}
+        source: "TA docs/point-in-time.md:25-38; TA README.md:51"
+        status: running
+      - id: forward-chain
+        form: log
+        read: true
+        write: {gap: "One run record per capture, each hash covering the previous one; a unique constraint means the chain cannot fork. Kept in a database of its own so the research database's digest stays fixed.", source: "TA docs/point-in-time.md:75-77"}
+        source: "TA docs/point-in-time.md:71-77; TA README.md:84"
+        status: unverified
+      - id: anchor-repo
+        form: log
+        read: true
+        write: {gap: "Appended by the anchor tool after each capture, in a git repository outside the database", source: "TA docs/point-in-time.md:101"}
+        source: "TA forward/anchor_cli.py:9-14"
+        status: unverified
+      - id: signal-ledger
+        form: log
+        read: true
+        write: {gap: "Appended by the debate's sink when one is supplied; no approval per write", source: "TA llm/debate.py:89-98"}
+        source: "TA docs/research-discipline.md:67"
+        status: running
+      - id: attempt-log
+        form: log
+        read: true
+        write: {gap: "Appended by every recording run and every scoring run before it returns", source: "TA signal_eval/attempts.py:1-8"}
+        source: "TA docs/research-discipline.md:68"
+        status: running
+      - id: paper-ledgers
+        form: log
+        read: true
+        write: {gap: "Appended by the daily driver under a file lock, after its checks; one ledger per book", source: "TA strategy_lab/paper_daily.py:313-318"}
+        source: "TA docs/research-discipline.md:44-50"
+        status: running
+      - id: pipeline-receipts
+        form: log
+        read: true
+        write: {gap: "Written by the stage runner; the receipt file is written even when the database is down", source: "TA pipeline/run_platform_day.py:21-23, 578-583"}
+        source: "TA pipeline/schema/ops_pipeline_run_v1.sql:7-23"
+        status: unverified
+      - id: protocol-registry
+        form: definitions
+        read: true
+        write: none                 # the fence: a frozen file never changes; a change is a new protocol
+        source: "TA docs/research-discipline.md:7-13, 25"
+        status: running
+      - id: analyst-personas
+        form: definitions
+        read: true
+        write: {gap: "The role prompts are constants in the code; a change is a commit. No adoption record for a prompt change is on record.", source: "TA llm/debate.py:102, 419"}
+        source: "TA llm/debate.py:102-192; TA README.md:12 (prompts stay private, so the text in the extract may not be the text that runs)"
+        status: unverified
+      - id: track-record
+        form: state
+        read: false                 # the slot exists; nothing fills it
+        write: none
+        source: "TA llm/debate.py:261, 629: the round-1 prompt says to learn from track record data when it is provided, and the run passes an empty string"
+        status: unverified
+    restore_point: {gap: "No single restore point. A paper book resumes from its own ledger and replays missed sessions; a missed timer run happens at the next boot; a pipeline run is keyed by run id and stage. A debate interrupted between rounds keeps nothing, and nothing in TA resumes or reruns it.", source: "TA strategy_lab/paper.py:18-19; TA docs/research-discipline.md:54; TA pipeline/schema/ops_pipeline_run_v1.sql:22; TA llm/debate.py:631-645"}
+    claims:
+      - claim: "a paper book is current"
+        evidence: "the date of the last event in its ledger equals the latest session whose close is at least 15 minutes old"
+        expires_after: "one exchange session"
+        source: "TA docs/research-discipline.md:54; TA strategy_lab/paper_daily.py:8-11"
+        status: running
+      - claim: "the forward chain is intact"
+        evidence: "the whole chain recomputed and matched against every earlier anchor"
+        expires_after: "one capture run: the check is repeated before every append"
+        source: "TA forward/anchor_cli.py:9-12"
+        status: unverified
+      - claim: "the models' calls are held to account"
+        evidence: "a confirmatory scoring report under a frozen protocol, counting only signals whose known_at is later than the freeze"
+        expires_after: {gap: "No window on record. The scoring protocol is in draft, so only exploratory reports can exist today.", source: "TA README.md:88; TA signal_eval/signal_eval_run.py:40-50, 90-94"}
+        status: unverified
+      - claim: "today's pipeline ran"
+        evidence: "the run's receipt and its per-stage rows"
+        expires_after: {gap: "No window on record", source: "TA docs/pipeline.md:30"}
+        status: unverified
+
+protected_criteria:
+  owner: operator
+  items: [frozen-protocols, scoring-parameters]
+  instruments: [protocol-registry, prereg-gate, signal-scorer]
+  source: "TA docs/research-discipline.md:14-20, 25, 71: a frozen file never changes; scoring parameters come only from the protocol and the command line has no switches for them; changing one changes the hash and the gate refuses to run. The gate is enforced (TA README.md:85). The scoring protocol is still a draft, and a draft may change, so the scoring parameters are not yet fenced (TA README.md:88; TA prereg/registry/README.md:23-25)."
+  status: unverified
+
+agents:
+  - id: macro-analyst
+    role: worker
+    binding:
+      evidence: "Sees yields, credit spreads, economic releases and volatility, and no single-stock news. Round 1: up to five trades from its own slice, with the data points behind each and what it wishes it could see. Round 2: reads its own round-1 view and the other two analysts' round-1 output (its data is not sent again) and answers which trades it agrees with, which it disputes, and a revised top three."
+      shape: "No tools, no loop: Create binds one slice and one persona, Act is one model call per round, and the output is recorded per role (debate.r1.macro). This is Part 2's Step 1 agent."
+      source: "TA llm/debate.py:1-14, 242-304, 307-363; TA signal_eval/extract.py:9-10; P2 §Step 1"
+      status: running
+  - id: micro-analyst
+    role: worker
+    binding:
+      evidence: "Sees earnings surprises, insider filings and analyst revisions. Same two rounds as the macro analyst, recorded as debate.r1.micro."
+      source: "TA llm/debate.py:6, 242-304, 307-363"
+      status: running
+  - id: crowd-analyst
+    role: worker
+    binding:
+      evidence: "Sees prediction markets, news narratives, sentiment and perpetual-futures positioning. Same two rounds, recorded as debate.r1.crowd."
+      source: "TA llm/debate.py:7, 242-304, 307-363"
+      status: running
+  - id: synthesizer
+    role: orchestrator
+    binding:
+      evidence: "Reads both rounds and the quantitative model outputs and writes the trade plans; asked to say which side it takes where the analysts disagree. It collects and combines. It does not plan or assign: the three roles and the three rounds are fixed in code. It takes the first provider that answers, in the order claude, claude-cli, deepseek, gemini, openai, so its first choice is the macro analyst's client."
+      source: "TA llm/debate.py:196, 201, 439-577, 582-645; TA docs/llm-layer.md:19"
+      status: running
+  - id: evaluator
+    role: evaluator
+    binding:
+      evidence: "No Evaluator-role agent. The analysts' calls are judged by deterministic code against market closes. A confirmatory report needs a protocol frozen before the calls it counts; today the scoring protocol is a draft and a report is exploratory. There is no language-model judge in the repository. Scoring parameters come only from the protocol, and the command line has no switches for them."
+      source: "TA signal_eval/score.py:1-19; TA docs/research-discipline.md:69-71; TA README.md:88"
+      veto: {requires: calibration, status: prescribed, current: "none: scoring is after the fact and gates nothing"}
+  - id: evolver
+    role: evolver
+    binding:
+      evidence: "No Evolver-role agent and no Improve step. Nothing in the repository changes the system's own prompts, code or rules from its results. The one hook, a track-record block in the round-1 prompt, is passed an empty string. TA leaves out prompts and the agent integration, so this describes the extract."
+      source: "TA llm/debate.py:261, 629; TA README.md:12, 94"
+
+built_by:
+  text: "Tetra is the child system. It is built and operated mostly through coding agents, and that agent integration is outside the repository. In Part 2's terms Tetra is System 1 and the system that builds and maintains it is System 2; see ../mira/project.yaml, hurm.tooluse.whitelist[system.tetra]."
+  source: "TA README.md:3, 94; P2 §A system that builds systems"
+
+lifecycle:
+  revise_max: 1                     # one pass: nothing in a debate run is sent back; round 2 is peers answering peers, not Eval
+  improve_n: 1                      # 1 disables the improvement return (P2 §Step 4)
+  lifecycle_source: "TA llm/debate.py:631-645"
+
+interactions:
+  assembly: peer-led
+  assembly_source: "A fixed sequence in code with no managing agent: three analysts produce, each answers the other two, one synthesizer combines (TA llm/debate.py:631-643)"
+  assignment_receipt: [admission_confirmed, status, owner]
+  assignment_receipt_source: "Framework rule I-11. On record: the role assignment is logged, and an analyst whose call fails returns an empty view that says 'analysis failed' while the debate goes on (TA llm/debate.py:612, 299-302). No model confirms what it was given."
+  assignment_receipt_status: prescribed
+  disagreement_trace: [judge, family, conclusions, rerun_preserved]
+  disagreement_trace_source: "In the payload handed to the sink: the conclusions (each analyst's biggest disagreement in round 2; key_conflicts in the synthesis). TA's sink keeps the directional signals and the payload's SHA-256, not the text; the synthesis also goes back to the caller, round 2 does not. Not a field of the payload: which provider wrote the synthesis (a log line names it; the returned record lists the whole fallback chain) and which provider played which analyst. No rerun is made. TA llm/debate.py:345-349, 536, 564, 645, 663-684; TA signal_eval/record.py:6-17"
+  disagreement_trace_status: unverified
+  same_family_agreement: correlated
+  same_family_source: "Framework rule I-16. TA separates the analysts twice: by data slice, always, and by provider client when enough are present ('Three models given the same data tend to converge on the same story'). The assignment goes by client name, and the API client and the command-line client for the same vendor count as two. With fewer clients than roles the roles share one, down to one client playing all three; no field marks such a run, though the number of entries in llm_stats shows it. TA docs/llm-layer.md:15, 21; TA llm/debate.py:196-198, 204-221, 591-592, 644"
+  same_family_status: unverified
+  fan_out_max: 3
+  fan_out_source: "Three analyst roles, fixed in code, called one after another (TA llm/debate.py:195-199, 289)"
+  wait_max_s: {gap: "No bound on the debate as a whole. The roles are called in sequence, each bounded only by its client's own timeout where one is set.", source: "TA llm/debate.py:289, 315; TA llm/clients.py:182, 219"}
+  failed_assignment: report
+  failed_assignment_source: "An analyst's round-1 failure is written into its view and the debate continues; a round-2 failure leaves empty lists and a log line; the synthesis walks to the next provider (TA llm/debate.py:299-302, 358-361, 557-576)"
+
+output:
+  probe: [cost, elapsed, tool_calls, eval_result, bound_model, error_class, input_fingerprint, no_output]
+  stamped_by: interface
+  status: prescribed                # P2 defines the probe; the record per field is below
+  probe_on_record:
+    cost: "requests and tokens per client, counted after a reply arrives (the command-line client counts no tokens); no money figure"
+    elapsed: "not in the debate payload; pipeline receipts carry start and finish per stage"
+    tool_calls: "none to record: the models hold no tools"
+    eval_result: "none at run time; the scoring comes later, on demand"
+    bound_model: "per client name, not per role"
+    error_class: "free text inside the output ('analysis failed: ...', 'synthesis failed'); a round-2 failure leaves no marker in the payload"
+    input_fingerprint: "the ledger record carries the SHA-256 of the payload, which is the output; the data slices each analyst read are not fingerprinted"
+    no_output: "a run with no clients returns status no_llm_clients; a run in which every analyst and every synthesis provider failed still returns status success"
+    source: "TA llm/clients.py:57-58; TA llm/debate.py:299-302, 358-361, 570-576, 606, 645, 665; TA signal_eval/extract.py:74-79; TA pipeline/schema/ops_pipeline_run_v1.sql:13-14; TA README.md:55"
+  writeback:
+    forms: [state, log]
+    route: adopt_change
+    approval: operator
+    source: "Framework rule (P2 §Memory has four forms; R-1211). On record: runs append to their ledgers under the standing arrangement in hurm.human.permission_package, with no approval per write"
+    status: prescribed

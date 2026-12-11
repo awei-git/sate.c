@@ -13,6 +13,18 @@ jobs:
       - run: pip install pyyaml pytest
       - name: samples, fixtures, links, source tags
         run: python tools/check_samples.py
+      - uses: actions/checkout@v4
+        with:
+          repository: awei-git/mira-architecture
+          ref: 721c5ffc6781bf4d1f80f7fd04e753023fab28fb
+          path: .arch/mira
+      - uses: actions/checkout@v4
+        with:
+          repository: awei-git/tetra-architecture
+          ref: b2589980951d0a52b1ccd6b5272d065d962fa1b6
+          path: .arch/tetra
+      - name: architecture citations exist at the pinned commits
+        run: python tools/check_arch_refs.py --ma .arch/mira --ta .arch/tetra
       - name: prototype tests
         run: cd prototype && python -m pytest -q
       - name: figure text matches the architecture page

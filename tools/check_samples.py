@@ -9,8 +9,9 @@ Usage:
 Needs PyYAML (pip install pyyaml).
 
 A value written as {gap: "...", source: "..."} is a declared gap (framework/project-file.md §11).
-Gaps are listed; they fail unless the file sets `gaps_allowed: true` (only the Mira reference
-does), and they always fail under --strict.
+Gaps are listed, wherever they sit in the file; they fail unless the file sets
+`gaps_allowed: true` (only the two reference implementations do), and they always fail under
+--strict.
 """
 
 import argparse
@@ -70,6 +71,25 @@ def need(rep, d, dotted, inv="schema"):
         rep.err(inv, f"missing {dotted}")
         return None
     return v
+
+
+LIST_KEYS = ("id", "tool", "claim", "dimension", "point")
+
+
+def walk_gaps(rep, node, path=""):
+    """List every declared gap in the document, wherever it sits, so that a gap inside a field
+    the checks above accept (a budget line, a model version) is still counted."""
+    if is_gap(node):
+        if path not in {where for where, _ in rep.gaps}:
+            rep.gap(path, node)
+        return
+    if isinstance(node, dict):
+        for k, v in node.items():
+            walk_gaps(rep, v, f"{path}.{k}" if path else str(k))
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            name = next((v[k] for k in LIST_KEYS if isinstance(v, dict) and k in v), i)
+            walk_gaps(rep, v, f"{path}[{name}]")
 
 
 # ---------------------------------------------------------------- agent bindings
@@ -144,6 +164,8 @@ def check_project(rep, p, path, strict):
         humans = {a.get("id") for a in (get(p, "hurm.human.authorities") or []) if isinstance(a, dict)}
         lines = need(rep, p, "input.budget.lines", "I-3") or []
         for ln in lines:
+            if is_gap(ln):              # a whole line may be a declared gap; walk_gaps lists it
+                continue
             if not (ln.get("warning") and ln.get("hard_cap")):
                 rep.err("I-3", f"budget line {ln.get('dimension')}: needs warning and hard_cap")
         if get(p, "input.budget.on_hard_cap") != "runtime_stops":
@@ -432,6 +454,7 @@ def check_file(path, strict=False):
     kind = d.get("kind")
     if kind == "project":
         check_project(rep, d, path, strict)
+        walk_gaps(rep, d)
     elif kind == "agent-binding":
         check_binding(rep, d)
     elif kind == "part-sample":
