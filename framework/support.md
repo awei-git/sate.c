@@ -71,7 +71,7 @@ says someone looked (P1 §Trust; P3 #9).
 Humans do not keep up with every question a system asks. The project file therefore says, for
 each judgment point, how many questions it may raise in a day and what happens to a question
 nobody answers. "Nobody answered" is a state the file defines in advance; it is never an
-indefinite wait (R-1212; P3 #9: two issues sat idle in a waiting state for 68 and 66 days).
+indefinite wait (R-1212; P3 INC-unanswered-handoff: two issues sat idle in a waiting state for 68 and 66 days).
 
 | Field | Meaning |
 |---|---|
