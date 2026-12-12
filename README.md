@@ -68,6 +68,7 @@ which is how one system builds the next: the next system is one more project fil
 | [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | Blank project-file template |
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
+| [`tools/check_quotes.py`](tools/check_quotes.py) | Checks that every quotation in `framework/` and `samples/` can be found in the source its tag names; `tools/fixtures/quotes/` proves the check fires |
 | [`tools/gen_project_json.py`](tools/gen_project_json.py) | Generates the two `project.json` files by parsing the architecture repositories (prompts, models, tools, limits); `--check` fails when a committed file differs from the code |
 | [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
 | [`docs/`](docs/) | Ang's architecture page (source), the earlier design notes, the prototype guide |
@@ -154,6 +155,7 @@ prototype choice: the essays define none).
 ```bash
 pip install pyyaml
 python tools/check_samples.py                    # all samples + fixture self-test + links
+python tools/check_quotes.py                     # every quotation is in the source it cites
 python tools/check_samples.py --strict my.yaml   # your own project file, no gaps allowed
 ```
 

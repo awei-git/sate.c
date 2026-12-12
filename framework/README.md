@@ -27,7 +27,7 @@ to choose between two readings, the choice is listed below under "Reconciliation
 | P4 | Part 4, [`essays/part4-outside.md`](../essays/part4-outside.md), draft, not yet published |
 | AP | Ang's architecture page, [`docs/ang-architecture-2026-12-09.md`](../docs/ang-architecture-2026-12-09.md) |
 | R-1209 | Ang's rulings of 2026-12-09, from the item-by-item review of the architecture that preceded Part 2. Used only for details the published essays leave open; where a ruling and a published essay differ, the essay wins (Reconciliations 7–9) |
-| R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
+| R-1210 | Ang's ruling of 2026-12-10: the figure's Memory line, drawn as *Context · configs · weights · state · versions* in [`fig1-one-worker.svg`](../docs/figures/fig1-one-worker.svg), and the bidirectional Memory interface |
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
 | MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
@@ -40,6 +40,13 @@ is the "Step 3: Separate the support, then formalize it" section of Part 2; `P1 
 section reference matches a heading of the essay it names and that every `P3 #n` is a story that
 exists. `tools/check_arch_refs.py` checks that every `MA` and `TA` citation names a file and lines
 that exist at the pinned commit.
+
+Words in quotation marks are the source's own words. `tools/check_quotes.py` checks that every
+quotation with a source tag can be found in that source: under the cited heading, in the cited
+story, or at the cited lines of the architecture repositories. FW and the rulings (R-1209, R-1210,
+R-1211) have no text in this repository, so a rule from them is paraphrased, never quoted.
+[`docs/quote-audit-2026-12-12.md`](../docs/quote-audit-2026-12-12.md) records the cleanup that
+introduced the check.
 
 ## Naming
 

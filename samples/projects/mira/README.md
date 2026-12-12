@@ -97,9 +97,9 @@ Each story in Part 3 lands on a field. The side is Part 3's reading of where it 
 | 3 | The deploy that deleted its own key | Runtime (HURM) | `input.criteria[M-C3]`, `hurm.tooluse.whitelist[deploy]`, `hurm.runtime.recovery` | changed |
 | 4 | Tetra's old records outlived the new rules | Memory (HURM) | `input.criteria[M-C4]`, `hurm.memory.sources[tetra-records]` | changed |
 | 5 | Thirty-seven plans, almost no change | Improve (SATE.C) | `input.criteria[M-C6]`, `agents[evolver]` | prescribed |
-| 6 | C failing both ways | C (SATE.C) | `interactions.disagreement_trace`, `interactions.same_family_agreement`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[content-writer]`, `agents[cross-family-reviewers]` | changed; "this helps without eliminating the effect" |
-| 7 | The provenance table that said *newly written* | Act, then the evidence half of Output (SATE.C) | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | changed |
-| 8 | The article that never existed | Output (SATE.C) | `input.criteria[M-C8]`, `output.status` | prescribed |
+| 6 | C failing both ways | C (SATE.C) | `interactions.disagreement_trace`, `interactions.same_family_agreement`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[content-writer]`, `agents[cross-family-reviewers]` | the production-wins rule: changed; the disagreement record: prescribed; keeping the researcher's framing from the writer: published as done, never built (P3 §One look, and two models converged) |
+| 7 | The provenance table that said *newly written* | Act, then the evidence half of Output (SATE.C) | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | prescribed (P3 §Copied sentences labelled new: the comparison scripts were not kept) |
+| 8 | The article that never existed | Output (SATE.C) | `input.criteria[M-C8]`, `output.status` | unverified (P3 §An article I never wrote: a warning-only check) |
 | 9 | The rubber-stamp approver | Human (HURM) | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed |
 
 ## Architecture repository → project-file field
@@ -164,8 +164,8 @@ and attempts, the assembly. What stays open:
 Two framework rules have no Mira record behind them and are marked so in the file: a restore
 point for an interrupted task's working state, and a stamped probe on every Output.
 
-Part 3 also says what is not running: "There is no repair agent today", no recurrence scan, and
-a low-cost worker with no heartbeat. Those appear here as `prescribed` or `unverified`, never as
+Part 3 also says what is not running: the repair agent ("This is a design; no such agent exists
+today") and any probe on the low-cost worker ("no probe reads its log"). Those appear here as `prescribed` or `unverified`, never as
 `changed`.
 
 ## Agents
