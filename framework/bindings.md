@@ -64,6 +64,18 @@ Safety and alignment come from a few clear rules, the interface, and human appro
 authority into tiny permissions adds coordination paths without removing the need for judgment
 (P2 §Specializations). The samples therefore bind permissions per role, not per call.
 
+A role's project file has to say four things clearly (R-1209):
+
+| What | Project-file fields |
+|---|---|
+| Who the final human is | `hurm.human.authorities`, `protected_criteria.owner`, `output.writeback.approval` |
+| What it may read and write | `input.scope`, `hurm.memory.sources` (`read`, `write`) |
+| Which tools it may call | `hurm.tooluse.whitelist` |
+| What runtime it gets: budget and versions | `input.budget`, `hurm.runtime` (model, configuration version, seed, temperature) |
+
+The same file records which human instructions the role accepts (`hurm.human`; the H row of the
+table in §2).
+
 ## 4. Group assembly
 
 A system of agents is a manager-led assembly of the shared lifecycle (AP figure 2; P2 Figure 2):
@@ -73,7 +85,9 @@ A system of agents is a manager-led assembly of the shared lifecycle (AP figure 
   status and evidence.
 - Each instance has scoped memory and capabilities; a role may be a pool.
 - Handoffs and peer-led assemblies are alternatives that use the same lifecycle.
-- Every agent's permissions and visibility are fixed in advance by its project file.
+- Every agent's permissions and visibility are fixed in advance by its project file. With those
+  fixed, the agents interact freely toward one defined goal: they "can communicate, collaborate,
+  and also conflict" (P2 §A system of agents). Only reads and writes are locked (core §5).
 
 | Exchange | Orchestrator → | ← Return |
 |---|---|---|
@@ -101,6 +115,11 @@ that builds systems).
 
 Illustrative designs, not reported investment results (AP, P2). System 1 is a system while it runs
 and a tool when System 2 calls it.
+
+Every agent in either system runs its own full loop (I-6). Supervision recurses the same way:
+"An external auditor attaches through the same route, receiving only the access declared in its
+project file." (P2 §Interface, recursion, and defence). The auditor calls the supervised system
+as a tool and has its own project file and its own lifecycle (R-1209).
 
 This is the mechanism behind the repo's claim (docs/DESIGN.md §0): "Define the outside, hand the
 inside its framework, and an agentic system assembles itself." The next system is one more

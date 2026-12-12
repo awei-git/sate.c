@@ -2,7 +2,8 @@
 #
 # Contract: framework/support.md §4. Sources: DESIGN (a timeout on every external call), P3 #1
 # (silence: waiting, stuck, starving or absent), FW (errors must not advance the timestamp),
-# P2 §Budget (warning line / hard cap), P2 §Regression testing belongs to Runtime, P2 §Step 4 (final check before adoption), P2 §The probe (Runtime
+# P2 §Budget (warning line / hard cap), P2 §Regression testing belongs to Runtime, P2 §Step 4 (final check before adoption), R-1209 (what the final
+# check covers; regression under bound versions), P2 §The probe (Runtime
 # persists records), P4 §Meta REA (hibernate around long jobs).
 
 sate_c: 1
@@ -43,12 +44,13 @@ example:
   regression:                       # Runtime selects and runs; Eval judges (I-7)
     selected_by: runtime
     set: regression/payments-v4
-    every_run: true
+    every_run: true                 # a gate on every run, like budgets and tools (R-1209)
+    runs_under: versions_bound_at_create
     judged_by: eval
-    report_to: human-readable-log
+    report_to: [human-readable-log, human_with_any_proposed_change]   # R-1209
 
   final_check:                      # step 2 of Adopt change
-    runs: [full_regression_set, budget_check, scope_check]
+    runs: [full_regression_set, resource_check, budget_check, version_check, scope_check]   # R-1209: resources, budget, versions
     report: required_before_human_authorizes
 
   probe_persistence:

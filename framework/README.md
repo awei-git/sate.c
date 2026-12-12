@@ -26,6 +26,7 @@ to choose between two readings, the choice is listed below under "Reconciliation
 | P3 | Part 3, [`essays/part3-mistakes.md`](../essays/part3-mistakes.md), draft with nine stories, not yet published |
 | P4 | Part 4, [`essays/part4-outside.md`](../essays/part4-outside.md), draft, not yet published |
 | AP | Ang's architecture page, [`docs/ang-architecture-2026-12-09.md`](../docs/ang-architecture-2026-12-09.md) |
+| R-1209 | Ang's rulings of 2026-12-09, from the item-by-item review of the architecture that preceded Part 2. Used only for details the published essays leave open; where a ruling and a published essay differ, the essay wins (Reconciliations 7–9) |
 | R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
@@ -93,3 +94,20 @@ Where a sample conflicts with an essay, the essay wins and the sample is wrong.
    writes to them. P2 gives Memory four forms (log, state, definitions, workspace) and places
    neither weights nor reference answers in one. The schema files both as `definitions` with
    `write: none`: versioned, bound at Create, and outside every agent's write scope (FW).
+7. **Memory tiers.** R-1209 named three tiers: a human-readable log, machine-readable state for
+   the next run, and the current task workspace, with every write going through Adopt. P2
+   publishes four forms, adding definitions (§Memory has four forms), and its write rule covers
+   governed memory: "A successful tool call cannot alter governed memory on its own authority."
+   The framework follows P2. The task workspace is temporary and may be written locally
+   (`write: local`); the other three forms are written only through Adopt change.
+8. **Who checks the whitelist for a missing tool.** R-1209 had Runtime check the whitelist. P2
+   has the agent request the tool from Runtime through the application interface, and the
+   interface check the whitelist (§The interface). The framework follows P2: Runtime receives
+   the request, the interface enforces the list.
+9. **Five senses, not five rules.** R-1209: C is five meanings (communicate, collaborate,
+   collide, commutation, complexity), not a rule list and not a permission list; how agents
+   interact is left free, and only reads and writes are locked. AP's interaction table attaches
+   a handling rule to each sense. The framework keeps both by placing them differently: the
+   senses describe contact (`core.md` §5), the handling rules govern what crosses a handoff and
+   what is written down, and permissions decide what each agent may read and write. None of
+   them limits how agents talk, review or contest each other.

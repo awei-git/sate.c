@@ -69,6 +69,13 @@ hurm:
       - {id: idempotency-skill, form: definitions, read: true, write: adopt_change}
       - {id: calibration-set-v2, form: definitions, read: true, write: none}
     restore_point: restore-point/dupcharge.json
+  interface:                        # framework/project-file.md §5.5; same resolution as parts/interface.yaml
+    consensus:
+      human: "owner is final"       # one authority, nothing to reconcile
+      memory: "newer signed source wins; restore point refreshed"
+      tooluse: "equivalent names map to one whitelisted tool"
+      runtime: "one admitted endpoint per model version"
+    provenance: kept
 
 protected_criteria:
   owner: owner

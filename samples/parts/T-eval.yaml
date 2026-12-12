@@ -44,6 +44,10 @@ example:
     report_to: human-readable-log
 
   # For systems whose valid outputs differ (P2 §Regression testing belongs to Runtime): a checklist instead of text similarity.
+  variable_output_input_categories:   # representative inputs (P2); these three examples are R-1209
+    - brief with an explicit goal
+    - rewrite under constraints
+    - generation that must cite outside memory
   variable_output_checklist:
     - required format and section structure
     - word-count range

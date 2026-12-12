@@ -27,6 +27,7 @@ hurm:                     # the binding the interface resolves at Create
   tooluse: {}             # §5.2
   runtime: {}             # §5.3
   memory: {}              # §5.4
+  interface: {}           # §5.5 — consensus rules, when sources compete
 
 protected_criteria: {}    # §6 — the fence
 agents: []                # §7 — one entry per bound role (a single agent is a list of one)
@@ -122,6 +123,22 @@ memory:
   claims: []              # optional: status claims, each with evidence and expires_after (I-12)
 ```
 
+### 5.5 `hurm.interface`
+
+How the interface turns competing sources into one binding ([`support.md`](support.md) §1). Optional
+when each support has a single source; required once several humans, stores, toolkits or runtimes
+feed the same system (R-1209).
+
+```yaml
+interface:
+  consensus:              # one rule per support with more than one source
+    human: ""             # e.g. "owner is final"; "two of three authorities agree"
+    memory: ""            # e.g. "newer signed source wins; restore point refreshed"
+    tooluse: ""           # e.g. "equivalent names map to one whitelisted tool"
+    runtime: ""           # e.g. "one admitted endpoint per model version"
+  provenance: kept        # consensus does not prove every source correct
+```
+
 ## 6. `protected_criteria` — the fence
 
 ```yaml
@@ -209,6 +226,7 @@ Before handing the file over:
 5. The protected criteria are owned by a human and appear in nobody's write scope.
 6. Model, configuration version, seed and temperature are pinned.
 7. With more than one agent: receipts, disagreement traces, fan-out and wait bounds.
+8. With more than one source for a support: a consensus rule in `hurm.interface`.
 
 The template in [`spec/PROJECT.spec.md`](../spec/PROJECT.spec.md) is this schema with blanks.
 

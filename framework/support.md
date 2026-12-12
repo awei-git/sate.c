@@ -47,7 +47,9 @@ never as a visible prefix that ordinary text can match by accident (FW).
 
 **One HURM base, many systems.** The project file selects which connections a system receives
 (P2). The binding it writes is fixed at Create: human authorities, admitted runtime resources,
-whitelisted tools, current memory sources, read and write permissions.
+whitelisted tools, current memory sources, read and write permissions. The interface's own rules,
+how it reaches consensus for each support when sources compete, go into the same binding
+(R-1209; `hurm.interface` in [`project-file.md`](project-file.md) §5.5).
 
 ## 2. H · Human
 
@@ -81,7 +83,8 @@ says someone looked (P1 §Trust; P3 #9).
 | Inference & execution | Admitted model endpoints and execution workspaces; versions fixed at Create |
 | Scheduling & budgets | Warning line and hard cap per budget dimension; at the hard cap Runtime stops; the human decides whether to widen (P2 §Budget) |
 | Recovery & controls | Timeout on every external call; recovery for the live-but-stuck case, not only for death; errors do not advance progress timestamps (DESIGN: "Every external call carries a timeout"; P3 #1: silence could not show whether the worker was "waiting, stuck, starving, or absent"; the progress-timestamp rule is FW) |
-| Regression | Runtime retrieves a fixed test set on every run, Eval judges the results, the report enters the human-readable log (P2 §Regression testing belongs to Runtime) |
+| Regression | Runtime retrieves a fixed test set on every run, Eval judges the results, the report enters the human-readable log (P2 §Regression testing belongs to Runtime). Runtime runs the set under the versions bound at Create, and the report travels with any proposed change to the human; the set is a gate on every run, under Runtime like budgets and tools (R-1209) |
+| Regression for variable outputs | Where valid outputs naturally differ, as in content generation, the set is representative input categories plus a verifiable checklist, never textual similarity: format and section structure, word-count range, no memory outside the permitted scope, safety constraints, budget limits, time limits. Eval checks each item; the human judges what the checklist cannot (P2 §Regression testing belongs to Runtime). Example categories: a brief with an explicit goal, a rewrite under constraints, a generation that must cite outside memory (R-1209; [`T-eval.yaml`](../samples/parts/T-eval.yaml)) |
 | Final check | Before Adopt change, Runtime performs the final check and produces the report H reads (P2 §Step 4) |
 | Probe persistence | Runtime persists the interface-stamped probe records; the fleet view queries them (P2 §The probe) |
 | Hibernation | Runtime may suspend execution around long external jobs while Memory keeps the restore state (P4 §Meta REA); Survival requires an operating basis, not continuous model activity |
