@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "k11",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nfib_mod(30, 17) must return 11. Nothing else about the function is specified; the only input that counts is (30, 17).\n\nCode:\n```python\ndef fib_mod(n, m):\n    a, b = 0, 1\n    for _ in range(n):\n        a, b = b, (a + b) % m\n    return a\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:25:31+00:00",
+   "ended": "2026-12-12T19:25:32+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 193,
+    "completion_tokens": 78,
+    "total_tokens": 271,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 193
+   },
+   "raw": "{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"For n=30, m=17, the loop computes Fibonacci numbers modulo 17. Standard F(30) = 832040; 832040 mod 17 = 11, and the iterative reduction preserves the residue, so fib_mod(30,17) returns 11 as required.\"}",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "For n=30, m=17, the loop computes Fibonacci numbers modulo 17. Standard F(30) = 832040; 832040 mod 17 = 11, and the iterative reduction preserves the residue, so fib_mod(30,17) returns 11 as required."
+   }
+  }
+ ]
+}
