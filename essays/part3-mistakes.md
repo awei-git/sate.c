@@ -14,6 +14,8 @@
 
 ## The fifteen mistakes at a glance
 
+<a id="table-p3-1"></a>
+
 | # | Label | Symptom | Fixes |
 |---|---|---|---|
 | 1 | Survival | Work sent to a worker that never ran | Partly: started Nov 30. Proposed: no dispatch without a heartbeat |
@@ -386,6 +388,8 @@ On Nov 2, two more feeds arrived with the same `ready` state. They waited four d
 ## A repair agent
 
 This is a design; no such agent exists today.
+
+<a id="table-p3-2"></a>
 
 ```yaml
 project: repair agent

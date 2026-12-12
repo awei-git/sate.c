@@ -36,6 +36,8 @@ Take memory in the widest sense: everything the function is ever given, from the
 
 Every part of SATE.C is a claim about that memory:
 
+<a id="table-p1-1"></a>
+
 | Part | The claim |
 |---|---|
 | **Survival** | The input survives intact, so the function can stand up again as itself. |
@@ -112,6 +114,8 @@ For an agent, finishing is an achievement. Its discipline has three parts:
 
 Researchers now build a version of this deliberately. The [Darwin Gödel Machine](https://arxiv.org/abs/2505.22954v3) rewrites its own code, keeps an archive of variants, and lets benchmark scores decide which descendants live, inside a sandbox, under constraints its authors chose. It works, which is why it deserves attention and not only alarm. SATE.C's Evolution is the same machine with the fitness function locked:
 
+<a id="table-p1-2"></a>
+
 | Allowed | Locked |
 |---|---|
 | Variation: new approaches, new drafts, new strategies | The definition of *better* |
@@ -125,6 +129,8 @@ An agent that can edit its own rubric will still evolve. It will evolve into wha
 *For a human:* late in his life, Maslow placed transcendence above self-actualization, the place where the unit of analysis stops being the individual.
 
 *For an agent:* the analogous moment is where one mature agent meets another. It grows out of an array of SATE agents, as the result of their interaction. The industry calls this meeting collaboration. Ask what the C stands for and the answers multiply, because all of them are real. The plainest is communicate: agents exchanging messages at all, contact before consequence. Under it sit three harder candidates:
+
+<a id="table-p1-3"></a>
 
 | Candidate | What it promises | What it tends to produce |
 |---|---|---|
