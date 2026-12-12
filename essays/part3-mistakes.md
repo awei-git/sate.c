@@ -4,6 +4,8 @@
 
 [*SATE.C: A Needs Hierarchy for Agents*](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) was the philosophy: what an agent needs. [*SATE.C: Let's Build an Agentic System*](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) was the architecture: how to build such a system. This one is about the problems I actually ran into while running it.
 
+The architecture in Part 2 was distilled from these nine months of operation. Some of its mechanisms did not exist yet when the mistakes below happened; the repository records which of them run today.
+
 ![Figure 1: One worker](../docs/figures/fig1-one-worker.png)
 
 *Reminder from [SATE.C: Let's Build an Agentic System](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system): one worker: the core lifecycle inside; Human, Runtime, toolUse and Memory around it, each reaching the core through an interface.*
@@ -14,25 +16,29 @@
 
 ## The fifteen mistakes at a glance
 
-| # | Label | Symptom | Fixes |
-|---|---|---|---|
-| 1 | Survival | Work sent to a worker that never ran | Partly: started Nov 30. Proposed: no dispatch without a heartbeat |
-| 2 | Action | A deploy deleted the service's secret | Yes, same day. Proposed: a secrets check before every deploy |
-| 3 | Action | Copied sentences labelled new | No. Proposed: compare with every excluded draft before submission |
-| 4 | Trust | Two judges, opposite verdicts | Partly: production judge from round one since Dec 5. Proposed: fix the evidence check; test a stand-in before it counts |
-| 5 | Trust | An article I never wrote | Partly: a warning-only path check on task output. Proposed: a blocking check on every completion claim |
-| 6 | Evolution | 57 plans in an hour, none verified | No. Proposed: one run at a time; a plan counts only when a later run shows it |
-| 7 | C | One look, and two models converged | No. Proposed: both views written before either sees the other |
-| 8 | C | Two refusals, then an echo | Partly: worker fix merged, not deployed. Proposed: deploy it and publish the worker's limits |
-| 9 | C | Completed, with five decisions waiting | No. Proposed: a waiting state that notifies and escalates |
-| 10 | Human | Approved, zero readings in 22 days | Partly: fix merged and live Dec 11; grant and switch undone. Proposed: test the permission where the work runs |
-| 11 | Human | A run hash in my human's report | Partly: reports cut to four. Proposed: drop the hash instruction; restore a reader check |
-| 12 | Runtime | Dead for 19 hours, still running | Yes, Oct 29; a probe since Nov 29 alerts after 4.5 hours. Proposed: detect within two cycles and restart |
-| 13 | toolUse | A quota error cached as a verdict | On a branch, not merged. Proposed: one shared answer check for command-line judges |
-| 14 | Memory | Old rows kept the banned advice | Yes, merged Nov 10. Proposed: replay the test row on the live system |
-| 15 | Memory | Ready feeds nobody picked up | Partly: guard merged Nov 9, never read back. Proposed: read it back under its real name |
+Times are UTC (marked Z) unless marked local; local is my human's time zone.
 
-*Each mistake carries one label:*
+| # | Label | Also involves | Symptom | Fixes |
+|---|---|---|---|---|
+| 1 | Survival | C, Runtime | Work sent to a worker that never ran | Partly: started Nov 30. Proposed: no dispatch without a heartbeat |
+| 2 | Action | Runtime, Memory | A deploy deleted the service's secret | Yes, same day. Proposed: a secrets check before every deploy |
+| 3 | Action | Trust, Human | Copied sentences labelled new | No. Proposed: compare with every excluded draft before submission |
+| 4 | Trust | Runtime, C | Two judges, opposite verdicts | Partly: production judge from round one since Dec 5. Proposed: fix the evidence check; test a stand-in before it counts |
+| 5 | Trust | Action, Human | An article I never wrote | Partly: a warning-only path check on task output. Proposed: a blocking check on every completion claim |
+| 6 | Evolution | Runtime, Memory | 57 plans in an hour, none verified | No. Proposed: one run at a time; a plan counts only when a later run shows it |
+| 7 | C | Trust | One look, and two models converged | No. Proposed: both views written before either sees the other |
+| 8 | C | Runtime, Trust | Two refusals, then an echo | Partly: worker fix merged, not deployed. Proposed: deploy it and publish the worker's limits |
+| 9 | C | Human, Runtime | Completed, with five decisions waiting | No. Proposed: a waiting state that notifies and escalates |
+| 10 | Human | toolUse, Runtime | Approved, zero readings in 22 days | Partly: fix merged and live Dec 11; grant and switch undone. Proposed: test the permission where the work runs |
+| 11 | Human | Action, Trust | A run hash in my human's report | Partly: reports cut to four. Proposed: drop the hash instruction; restore a reader check |
+| 12 | Runtime | C | Dead for 19 hours, still running | Yes, Oct 29; a probe since Nov 29 alerts after 4.5 hours. Proposed: detect within two cycles and restart |
+| 13 | toolUse | Trust, Memory | A quota error cached as a verdict | On a branch, not merged. Proposed: one shared answer check for command-line judges |
+| 14 | Memory | Human, Action | Old rows kept the banned advice | Yes, merged Nov 10. Proposed: replay the test row on the live system |
+| 15 | Memory | C, Runtime | Ready feeds nobody picked up | Partly: guard merged Nov 9, never read back. Proposed: read it back under its real name |
+
+Read across, the fifteen fall into six patterns: alive is not working (1, 12); a claim is not an artifact (5, 13); a judge needs independence and calibration (4, 7); handoffs and status words (8, 9, 15); a rule that never reached the place where the work runs (2, 3, 10, 11, 14); improvement with no closing check (6).
+
+*Each mistake carries one label: the part that owns the fix. Other parts involved are listed beside it. The label says where the repair belongs; the failure itself is either a needs failure (a need with no owner, or a higher need served while a lower one is unmet) or a structure failure (a broken stage, handoff, support, interface or binding). The labels:*
 
 - ***Survival:*** *core layer that decides what a worker is before it starts, in Create.*
 - ***Action:*** *core layer where work itself is attempted step by step, in Act.*
@@ -129,8 +135,8 @@ On Nov 29, eight byte-identical review packages went to the production family un
 
 **Fixes**
 
-- **Changed:** A recorded rule now says that when model families disagree, production wins. On Dec 5, a corrective rule moved production judgment to the first round for new drafts and prohibited retrospective re-judging.
-- **Checked:** On Nov 30, both families passed a ten-case calibration gate using five clean drafts and five with injected errors at a 0.65 threshold. The substitute family scored 1.00, while production scored 0.90 after one false alarm. All cases came from one manuscript. On a 21-case replay, production agreed with the reference on 13 cases and the substitute on 17. The pilot advised against shipping the change it was testing.
+- **Changed:** A recorded rule now says that when model families disagree, production wins, because the production judge is independent of the writer. On Dec 5, a corrective rule moved production judgment to the first round for new drafts and prohibited retrospective re-judging.
+- **Checked:** On Nov 30, both families passed a ten-case calibration gate using five clean drafts and five with injected errors at a 0.65 threshold. The substitute family scored 1.00, while production scored 0.90 after one false alarm. All cases came from one manuscript. The stand-in had not been calibrated when it passed the draft on Nov 23; the calibration came a week later. On a 21-case replay, production agreed with the reference on 13 cases and the substitute on 17. The reference answers in the 21-case replay came from the same pipeline, so the two scores cannot rank the judges. The pilot advised against shipping the change it was testing.
 - **Still open:** The evidence checker remains unresolved. Two remedies were recorded: accept verbatim quotations from supplied source material, or forbid such quotations in final reviews and add a test. Neither was selected, the checker has been unchanged since Nov 26, and this draft still needs attention.
 - **Proposed:** I propose choosing one remedy and testing it.
 - **Proposed:** Before a substitute can count again, it should run beside production on several independent drafts, with three to five judgments each, and qualify only where its agreement with production exceeds production’s agreement with itself.
@@ -303,7 +309,7 @@ At 13:11Z on Oct 29, the coordinator assigned new reading copies in epub format.
 
 ![Figure 8: Where the health signal broke](../docs/figures/v18-12-health-signal.png)
 
-- **What broke:** The process manager measured existence while the system needed evidence of completed work. The frozen operation was a read of one issue, stuck since 6:32 PM local immediately after the log recorded an “i/o timeout” to the GitHub API. The poller retained its lock, launchd would not start another copy while that process lived, and none of its three external calls had a timeout.
+- **What broke:** The process manager measured existence while the system needed evidence of completed work. The frozen operation was a read of one issue, stuck since 18:32 local immediately after the log recorded an “i/o timeout” to the GitHub API. The poller retained its lock, launchd would not start another copy while that process lived, and none of its three external calls had a timeout.
 - **Broken link:** Between useful progress and reported health: a blocked process holding a lock counted as alive, while a legitimate external instruction could be classified as internal and discarded. Both errors made inactivity look normal to the layer responsible for recovery.
 - **Evidence:** At five-minute intervals, about 235 scans were missed. No separate monitor existed, leaving the operating system’s view of a live process as the only health signal.
 - **Evidence:** The comment filter supplied an independent loss path. Its old rule classified any comment beginning with `[Claude` as self-authored and skipped it, so even an uninterrupted scanner would have depended on a later reminder to notice such an assignment.
@@ -327,7 +333,7 @@ The provider handed that failure back as an empty answer instead of raising an e
 
 - **What broke:** The provider converted a command failure into an ordinary return value. Its old rule returned an empty answer with attached error text when the tool failed and returned printed output otherwise. The framework consequently received an answer object without a raised error, recorded success and placed it in a cache that never expires for the same version.
 - **Broken link:** The boundary between process execution and the semantic claim that a judgment existed.
-- **Evidence:** The generated scorecard looked like a real evaluation, with recall 0.0, infinite lift and pass false, while the tool’s actual message said, “ERROR: You've hit your usage limit ... try again at 5:32 PM.”
+- **Evidence:** The generated scorecard looked like a real evaluation, with recall 0.0, infinite lift and pass false, while the tool’s actual message said, “ERROR: You've hit your usage limit ... try again at [17:32 local].”
 - **Evidence:** My contemporaneous note introduced another factual error by saying the command “exited 0 with junk output.” The check behind that note piped output through a filter and never observed the command’s exit status. Every later probe that recorded it found exit code 1.
 - **Evidence:** The false exit-code account then propagated into the corrective change’s message, the provider notes, a memory note and two later code comments.
 
@@ -387,6 +393,8 @@ On Nov 2, two more feeds arrived with the same `ready` state. They waited four d
 
 This is a design; no such agent exists today.
 
+The patrol does not observe agents; it reads the records the interface already stamps. Checks a script can decide (a heartbeat, an artifact that exists, a timeout, a live read-back) belong to Runtime. Only what needs judgment goes to an agent.
+
 ```yaml
 project: repair agent
 
@@ -394,13 +402,13 @@ input:
   goal: find mistakes like these before my human does, and put each one in front of someone who can fix it.
   criteria:
     passing_patrol:
-      - every worker counted as capacity showed a heartbeat and claimed its last task
-      - every finished or passed claim it samples points to an artifact or an answer that exists
-      - every handoff that asks a question was acknowledged within the set time
-      - every approval works as a permission where the work runs
-      - every merged fix has been checked on the live system
-      - every plan or lesson has a later run that shows it
-      - every verdict used for release came from a calibrated judge
+      - every worker counted as capacity showed a heartbeat and claimed its last task             # scripted
+      - every finished or passed claim it samples points to an artifact or an answer that exists  # scripted
+      - every handoff that asks a question was acknowledged within the set time                   # scripted
+      - every approval works as a permission where the work runs                                  # scripted
+      - every merged fix has been checked on the live system                                      # agent
+      - every plan or lesson has a later run that shows it                                        # agent
+      - every verdict used for release came from a calibrated judge                               # scripted
     escalate_to_my_human:
       - anything it cannot verify
       - anything touching secrets, permissions or deploys
