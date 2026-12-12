@@ -2,7 +2,8 @@
 
 BUG item: the recorded counterexample must make the code disagree with the reference.
 CORRECT item: the code must agree with the reference on fixed edge cases and on 2,000
-seeded random inputs. References, edge cases and generators are in RUN/checks.py.
+seeded random inputs. References, edge cases and generators are in RUN/checks.py; a run
+whose items are one claimed value for one input (run 3) supplies checks.verify instead.
 Prints one line per item and exits non-zero on any mismatch.
 
     python3 verify_items.py run1
@@ -41,6 +42,8 @@ def expected(item, args):
 
 
 def check(item):
+    if hasattr(checks, "verify"):
+        return checks.verify(item)
     rnd = random.Random(f"satec-g4-{item['id']}")
     if item["name"] in checks.CALL_SEQUENCES:
         cases = [[]]
