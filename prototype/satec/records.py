@@ -90,6 +90,18 @@ class BindingError(SatecError):
     error_class = "create.refused"
 
 
+class ModelCallFailed(SatecError):
+    """A real model call did not return: transport error, HTTP error, refusal, or no reply."""
+
+    error_class = "model.call"
+
+
+class ModelOutputInvalid(SatecError):
+    """The model answered, but not with JSON in the shape the task asked for."""
+
+    error_class = "model.output"
+
+
 @dataclass
 class ToolCall:
     seq: int
@@ -181,10 +193,12 @@ class Probe:
     agent: str
     role: str
     status: str
+    model_calls: tuple = ()          # the provider's record of each model call in this run
 
     def as_dict(self) -> dict:
         d = asdict(self)
         d["tool_calls"] = list(self.tool_calls)
+        d["model_calls"] = list(self.model_calls)
         return d
 
 

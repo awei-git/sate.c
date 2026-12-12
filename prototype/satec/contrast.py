@@ -39,7 +39,7 @@ from .methods import run_criteria
 from .project import load_project
 from .provider import StubProvider
 from .records import Assignment, FenceViolation, Proposal
-from .system import System
+from .system import System, provider_for
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "research-assistant"
 # Stories of the Part 3 draft that tell the same failure (essays/part3-mistakes.md).
@@ -80,7 +80,9 @@ def _variant(tmp: Path, edits: dict | None = None) -> Path:
 
 def _system(project: Path, state: Path, **kw):
     lines: list = []
-    auth = load_project(project).hurm["human"]["authorities"]
+    loaded = load_project(project)
+    auth = loaded.hurm["human"]["authorities"]
+    kw.setdefault("provider", provider_for(loaded))    # both sides on the stub, whatever SATEC_PROVIDER says
     return System(project, state, human=ScriptedHuman(auth), emit=lines.append, **kw), lines
 
 
