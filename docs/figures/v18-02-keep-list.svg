@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="339" viewBox="0 0 1040 339" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<title>The keep list</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f2a33"/></marker></defs>
+<rect width="1040" height="339" fill="#ffffff"/>
+<text x="40" y="40" font-size="19" font-weight="bold" fill="#1f2a33" text-anchor="start">The keep list</text>
+<rect x="853.6" y="20" width="146.39999999999998" height="30" rx="15" fill="#e8f3f3" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="926.8" y="40" font-size="13" font-weight="bold" fill="#0f5c63" text-anchor="middle">Before / after</text>
+<text x="40" y="122.0" font-size="14" font-weight="bold" fill="#5b6773" text-anchor="start">Before</text>
+<rect x="132.0" y="78" width="250.66666666666666" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="257.3333333333333" y="113.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Keep list</text>
+<text x="257.3333333333333" y="132.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">task folder</text>
+<path d="M 384.66666666666663 117.0 L 438.66666666666663 117.0" fill="none" stroke="#1f2a33" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="440.66666666666663" y="78" width="250.66666666666666" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="566.0" y="122.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">rsync --delete</text>
+<line x1="693.3333333333333" y1="117.0" x2="747.3333333333333" y2="117.0" stroke="#b8432f" stroke-width="1.8" stroke-dasharray="4 4"/>
+<circle cx="720.3333333333333" cy="117.0" r="11" fill="#ffffff" stroke="#b8432f" stroke-width="2"/>
+<path d="M 715.3333333333333 112.0 L 725.3333333333333 122.0 M 725.3333333333333 112.0 L 715.3333333333333 122.0" stroke="#b8432f" stroke-width="2.2"/>
+<rect x="749.3333333333333" y="78" width="250.66666666666666" height="78" rx="8" fill="#ffffff" stroke="#b8432f" stroke-width="1.4"/>
+<text x="874.6666666666666" y="113.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Service</text>
+<text x="874.6666666666666" y="132.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">could not start</text>
+<text x="720.3333333333333" y="178" font-size="12.5" font-weight="normal" fill="#b8432f" text-anchor="middle" font-style="italic">deleting the token</text>
+<line x1="40" y1="213" x2="1000" y2="213" stroke="#d5dbe1" stroke-width="1"/>
+<text x="40" y="279.0" font-size="14" font-weight="bold" fill="#0f5c63" text-anchor="start">After</text>
+<rect x="132.0" y="235" width="250.66666666666666" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="257.3333333333333" y="261.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Keep list</text>
+<text x="257.3333333333333" y="280.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">task folder</text>
+<text x="257.3333333333333" y="299.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">+ authentication file</text>
+<path d="M 384.66666666666663 274.0 L 438.66666666666663 274.0" fill="none" stroke="#1f2a33" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="440.66666666666663" y="235" width="250.66666666666666" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="566.0" y="279.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">rsync --delete</text>
+<path d="M 693.3333333333333 274.0 L 747.3333333333333 274.0" fill="none" stroke="#1f2a33" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="749.3333333333333" y="235" width="250.66666666666666" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="874.6666666666666" y="270.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Service</text>
+<text x="874.6666666666666" y="289.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">passed its health check</text>
+</svg>

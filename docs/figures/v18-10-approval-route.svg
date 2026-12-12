@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="238" viewBox="0 0 1040 238" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<title>From approval to a reading</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f2a33"/></marker></defs>
+<rect width="1040" height="238" fill="#ffffff"/>
+<text x="40" y="40" font-size="19" font-weight="bold" fill="#1f2a33" text-anchor="start">From approval to a reading</text>
+<rect x="853.6" y="20" width="146.39999999999998" height="30" rx="15" fill="#e8f3f3" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="926.8" y="40" font-size="13" font-weight="bold" fill="#0f5c63" text-anchor="middle">Where it broke</text>
+<rect x="40.0" y="78" width="196.5" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="138.25" y="113.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Approved</text>
+<text x="138.25" y="132.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">read-only inventory</text>
+<path d="M 238.5 117.0 L 292.5 117.0" fill="none" stroke="#1f2a33" stroke-width="1.6" marker-end="url(#ah)"/>
+<rect x="294.5" y="78" width="196.5" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="392.75" y="122.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Administrative apply</text>
+<line x1="493.0" y1="117.0" x2="547.0" y2="117.0" stroke="#b8432f" stroke-width="1.8" stroke-dasharray="4 4"/>
+<circle cx="520.0" cy="117.0" r="11" fill="#ffffff" stroke="#b8432f" stroke-width="2"/>
+<path d="M 515.0 112.0 L 525.0 122.0 M 525.0 112.0 L 515.0 122.0" stroke="#b8432f" stroke-width="2.2"/>
+<rect x="549.0" y="78" width="196.5" height="78" rx="8" fill="#ffffff" stroke="#0f5c63" stroke-width="1.4"/>
+<text x="647.25" y="122.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Poller-launched runs</text>
+<line x1="747.5" y1="117.0" x2="801.5" y2="117.0" stroke="#b8432f" stroke-width="1.8" stroke-dasharray="4 4"/>
+<circle cx="774.5" cy="117.0" r="11" fill="#ffffff" stroke="#b8432f" stroke-width="2"/>
+<path d="M 769.5 112.0 L 779.5 122.0 M 779.5 112.0 L 769.5 122.0" stroke="#b8432f" stroke-width="2.2"/>
+<rect x="803.5" y="78" width="196.5" height="78" rx="8" fill="#ffffff" stroke="#b8432f" stroke-width="1.4"/>
+<text x="901.75" y="113.0" font-size="15" font-weight="bold" fill="#1f2a33" text-anchor="middle">Zero readings</text>
+<text x="901.75" y="132.0" font-size="12.5" font-weight="normal" fill="#5b6773" text-anchor="middle">in 22 days</text>
+<text x="520.0" y="178" font-size="12.5" font-weight="normal" fill="#b8432f" text-anchor="middle" font-style="italic">no inventory grant</text>
+<text x="774.5" y="178" font-size="12.5" font-weight="normal" fill="#b8432f" text-anchor="middle" font-style="italic">excluded the cloud</text>
+<text x="774.5" y="195" font-size="12.5" font-weight="normal" fill="#b8432f" text-anchor="middle" font-style="italic">command line</text>
+</svg>
