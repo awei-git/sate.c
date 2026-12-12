@@ -2,7 +2,7 @@
 """Check SATE.C samples against framework/core.md §6 (invariants I-1…I-17).
 
 Usage:
-    python tools/check_samples.py                 # every sample, self-test, markdown links
+    python tools/check_samples.py                 # every sample, self-test, links, Part 3 evidence lines
     python tools/check_samples.py FILE...         # only these files
     python tools/check_samples.py --strict FILE   # declared gaps fail too
 
@@ -616,6 +616,27 @@ def check_sources():
     return bad
 
 
+EVIDENCE_LINE = re.compile(r"^- \*\*Evidence files:\*\* `(evidence/part3/[^`/]+/)`", re.M)
+
+
+def check_evidence():
+    """evidence/README.md rule 8: every Part 3 incident ends with an `Evidence files` line whose
+    directory exists and holds a MANIFEST.md."""
+    text = (ROOT / ESSAYS["P3"]).read_text()
+    heads = list(re.finditer(r"^## (\d+)\. .+$", text, re.M))
+    bad = []
+    for k, h in enumerate(heads):
+        stop = heads[k + 1].start() if k + 1 < len(heads) else len(text)
+        section = text[h.start():stop].split("\n## ", 1)[0] if k + 1 == len(heads) else text[h.start():stop]
+        found = EVIDENCE_LINE.findall(section)
+        if not found:
+            bad.append(f"incident {h.group(1)}: no Evidence files line")
+        for d in found:
+            if not (ROOT / d / "MANIFEST.md").is_file():
+                bad.append(f"incident {h.group(1)}: {d}MANIFEST.md missing")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*", type=Path)
@@ -651,6 +672,11 @@ def main():
         for b in stale:
             print(f"     stale   {b}")
         failed += bool(stale)
+        missing = check_evidence()
+        print(f"evidence archive: {len(missing)} missing")
+        for b in missing:
+            print(f"     missing {b}")
+        failed += bool(missing)
 
     print("PASS" if not failed else f"FAIL ({failed})")
     return 1 if failed else 0

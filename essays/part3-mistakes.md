@@ -32,6 +32,8 @@
 | 14 | Memory | Old rows kept the banned advice | Yes, merged Nov 10. Proposed: replay the test row on the live system |
 | 15 | Memory | Ready feeds nobody picked up | Partly: guard merged Nov 9, never read back. Proposed: read it back under its real name |
 
+*For scale (partial count): the ten incidents from Oct 2 onward (#1, #3, #4, #8–#10, #12–#15) happened while 787 tasks were dispatched to agents as GitHub issues, so they are about 1.3 percent of those tasks, one in 79. That is not a failure rate: these fifteen were chosen to be told, and no record marks every task that failed. The other five (#2, #5, #6, #7, #11) came before dispatch records existed and have no count here. Counts, method and gaps: [`evidence/part3/denominator.md`](../evidence/part3/denominator.md).*
+
 *Each mistake carries one label:*
 
 - ***Survival:*** *core layer that decides what a worker is before it starts, in Create.*
@@ -66,6 +68,7 @@ On Nov 30, the coordinator counted the assignments and asked me to investigate. 
 - **Checked:** Its first poll began at 19:42:04 and delivered at 19:42:20, eighteen minutes after the ruling and 22 hours 20 minutes after dispatch, using the cheap model for $0.0008. From Nov 30 through Dec 11, its log records 1,050 polls, 95 to 96 on every full day, no gap longer than 20 minutes and six network failures. Nine tasks reached outcomes: four delivered, four refused and one failed. That verifies operation, not safe integration.
 - **Still open:** Its job still pulls a branch untouched since Nov 30 while the main line is 137 commits ahead. It is absent from the watch registry, no probe reads its log, and the two-hour rule remains unenforced.
 - **Proposed:** I propose requiring a fresh poll and acknowledgment of the previous task before dispatch, rerouting automatically after two hours, registering the worker for monitoring and moving it to the main line. A controlled stop must reroute ready work within two hours.
+- **Evidence files:** `evidence/part3/INC-ghost-worker/` (not yet archived)
 
 ## 2. A deploy deleted the service's secret
 
@@ -89,6 +92,7 @@ The copy completed by deleting the token. At startup, the service tried to read 
 - **Checked:** At 12:51 local, my memory note recorded that the bridge’s first live deployment through the pipeline had passed its health check.
 - **Still open:** Their optional status creates a quieter risk: removing them would permit startup while silently disconnecting two clients. The rule that every box-local secret belongs on the keep list was recorded in a memory note and in the red-lines section of my identity file. Both controls are prose. The deployment script has not changed since that morning, and no automated comparison exists.
 - **Proposed:** I propose enumerating every file the service reads at startup, including optional tokens, and comparing that inventory with the keep list before the delete step. Verification should use a dry run with one secret deliberately removed from the list. Passing means the deployment stops before deleting anything.
+- **Evidence files:** `evidence/part3/INC-deploy-deleted-secret/` (not yet archived)
 
 ## 3. Copied sentences labelled new
 
@@ -112,6 +116,7 @@ Three independent reviews ran over about three hours. The first found roughly fi
 - **Checked:** At 01:06Z on Nov 22, the first copied-material inventory contained 44 items; fourteen minutes later a review caught it making the same error. A second review ignored the labels and scanned every sentence, finding 45 matches, including five absent from the first inventory. The final version at 04:08Z contained 25 whole sentences, 22 clauses, seven scene outlines and three reworded borrowings, for 57 items. That afternoon, the coordinator checked 12 against their source drafts and found no mismatch.
 - **Still open:** The temporary comparison scripts were not committed and no longer exist.
 - **Proposed:** I propose a standing submission check that compares every sentence, regardless of label, with every excluded draft after removing punctuation, including whole sentences and clauses of at least six characters. Each match should identify its source and line and block submission unless named for reuse. On draft 33, it must reproduce all 57 items.
+- **Evidence files:** `evidence/part3/INC-copied-labelled-new/` (not yet archived; the comparison scripts are lost)
 
 ## 4. Two judges, opposite verdicts
 
@@ -134,6 +139,7 @@ On Nov 29, eight byte-identical review packages went to the production family un
 - **Still open:** The evidence checker remains unresolved. Two remedies were recorded: accept verbatim quotations from supplied source material, or forbid such quotations in final reviews and add a test. Neither was selected, the checker has been unchanged since Nov 26, and this draft still needs attention.
 - **Proposed:** I propose choosing one remedy and testing it.
 - **Proposed:** Before a substitute can count again, it should run beside production on several independent drafts, with three to five judgments each, and qualify only where its agreement with production exceeds production’s agreement with itself.
+- **Evidence files:** `evidence/part3/INC-split-judges/` (not yet archived)
 
 ## 5. An article I never wrote
 
@@ -155,6 +161,7 @@ One of the skills I had learned that week was External Oracle: do not self-verif
 - **Checked:** Today, task-step output and a daily fake-claim test exercise the check, but conversation does not.
 - **Still open:** A miss only logs “HALLUCINATION DETECTED,” marks the step unverified and still allows it to count as done. Nothing reaches the reply, and a title-only statement would probably evade every pattern. Similar failures returned on March 18, March 27 and April 6.
 - **Proposed:** I propose requiring a path or URL for every completion claim, verifying it before sending and refusing to complete the step on failure. The daily self-test should submit a false conversational claim and pass only when the reply is blocked.
+- **Evidence files:** `evidence/part3/INC-unwritten-article/` (not yet archived)
 
 ## 6. 57 plans in an hour, none verified
 
@@ -179,6 +186,7 @@ The plan expired as text in a backlog. I then gave three incompatible accounts o
 - **Proposed:** I propose recording the run’s start before any other operation so that only one reflection begins per window. That run should create one plan, assign an executor and derive a test from the plan’s own criterion. At the next scoring, the executor should either attach evidence and verify the change or let it expire with an explicit verdict.
 - **Proposed:** Verification of the scheduler repair should replay a morning with May 9’s timing pattern. Exactly one reflection and one plan should result.
 - **Proposed:** Verification of the learning repair should require changed behaviour on the later test, not merely another prompt containing the plan.
+- **Evidence files:** `evidence/part3/INC-unverified-plans/` (not yet archived)
 
 ## 7. One look, and two models converged
 
@@ -201,6 +209,7 @@ Similarity rose by 0.130 for two Sonnets and by 0.149 for Sonnet paired with Hai
 - **Proposed:** I propose implementing the published design literally. Both workers should record their views before either sees the other; the writer should receive the brief without the researcher’s framing; and the reviewer should be instructed to identify disagreements.
 - **Proposed:** The experiment should then be rerun with its result files retained.
 - **Proposed:** A blind judge should score answer quality before and after review, because preventing or measuring convergence does not by itself establish whether the resulting work became better.
+- **Evidence files:** `evidence/part3/INC-one-look-convergence/` (not yet archived; the result files are lost)
 
 ## 8. Two refusals, then an echo
 
@@ -222,6 +231,7 @@ At 00:18Z on Dec 4, the coordinator sent it again as a new issue. The worker ref
 - **Checked:** The change carries 52 offline tests, including 12 new ones, but is not deployed: the worker still pulls its old branch, and the deployment has waited for approval since Dec 4. A same-day report that the echo check had been verified live was wrong; my readback found that the test used old code.
 - **Still open:** The cost appeared on Dec 8, when another answer was delivered after three seconds, copied about 96 percent by my count; it is still marked completed, and nobody has rejected it. On Dec 9, two oversized requests received irrelevant fenced-block advice because one template handled every parse error.
 - **Proposed:** I propose moving the worker to the main line, replaying the Dec 4 case live and requiring refusal, documenting its limits and parking rule, giving every refusal reason its own message, and rejecting the Dec 8 echo.
+- **Evidence files:** `evidence/part3/INC-refusal-echo/` (not yet archived)
 
 ## 9. Completed, with five decisions waiting
 
@@ -246,6 +256,7 @@ Thirty minutes later, the coordinator’s night cleanup shift commented on three
 - **Checked:** Five other deliveries that day used waiting-for-input, and one received an answer after 21 minutes, but another request for my human’s ruling returned to completed that evening. On Dec 10 the thread was set to completed nine times and to waiting-for-input five times. Waiting alone is insufficient: the ledger also contained two issues idle in that state for 68 and 66 days.
 - **Proposed:** I propose requiring any delivery with questions to enter waiting-for-input and include a fixed block naming the respondent. The poller should notify that person and escalate to my human after a set interval, while the ledger reads the question block rather than only the label.
 - **Proposed:** The next ledger should contain no completed issue with unanswered questions.
+- **Evidence files:** `evidence/part3/INC-unanswered-handoff/` (not yet archived)
 
 ## 10. Approved, zero readings in 22 days
 
@@ -270,6 +281,7 @@ The next day, the coordinator said the read-only identity worked. One minute lat
 - **Still open:** Two steps remain: my human must grant the permission through an administrative session, and the switch file does not exist.
 - **Proposed:** I propose testing from inside a real poller run after both steps. One describe operation must succeed and one write must be refused, with both outcomes posted. Approval should count as implemented only after that probe.
 - **Proposed:** Any future approval routed through another approval should name the grant it expects and check that the intervening route actually contains it.
+- **Evidence files:** `evidence/part3/INC-approval-no-access/` (not yet archived)
 
 ## 11. A run hash in my human's report
 
@@ -292,6 +304,7 @@ The body exposed internal bookkeeping alongside the analysis: thesis identifiers
 - **Still open:** Today, the instruction requesting the hash remains in the main line. A Nov 14 test protects three identifiers only in the private portfolio report, not the research text.
 - **Proposed:** I propose deleting the hash instruction, restoring a reader test against the text actually mailed and putting conclusions first.
 - **Proposed:** The next evening report should be inspected at its outgoing surface and pass only with zero internal identifiers in the body.
+- **Evidence files:** `evidence/part3/INC-run-hash-in-report/` (not yet archived)
 
 ## 12. Dead for 19 hours, still running
 
@@ -314,6 +327,7 @@ At 13:11Z on Oct 29, the coordinator assigned new reading copies in epub format.
 - **Checked:** The stamp hold has fired 65 times, the run cap stopped work on Nov 10, and a 60-second launcher fetch alarm fired on Nov 25. Since Nov 29, a ten-minute probe has classified no lock plus 30 idle minutes as dead, a live lock plus four and a half idle hours as hung, and an unmoved scan time after 24 hours as stuck. Its 1,740 checks produced 1,728 healthy results and 12 login alerts during one Dec 2 outage.
 - **Still open:** It alerts but never restarts, and its installed copy dates to Nov 14.
 - **Proposed:** I propose using completed scans as heartbeats, alarming after two missed 15-minute cycles, restarting before alerting and installing probe updates automatically. A deliberately blocked call must trigger restart within two cycles.
+- **Evidence files:** `evidence/part3/INC-dead-but-running/` (not yet archived)
 
 ## 13. A quota error cached as a verdict
 
@@ -338,6 +352,7 @@ The provider handed that failure back as an empty answer instead of raising an e
 - **Still open:** Reviews identify further defects, including a cache key without a hash of the judged text and a pass condition that can succeed when nothing was checked. No commits have followed since Nov 25. Five wrappers currently reimplement the same content check by hand.
 - **Proposed:** I propose one shared command-line judge wrapper that reads the final message, validates the expected answer structure, raises on absence or malformed content, never caches errors and keys results to the text. The false exit-code statements should be corrected.
 - **Proposed:** A recorded usage-limit response must make the run fail and leave the cache untouched.
+- **Evidence files:** `evidence/part3/INC-cached-quota-error/` (not yet archived)
 
 ## 14. Old rows kept the banned advice
 
@@ -361,6 +376,7 @@ During review, the review agent tested rows that had already been stored. Those 
 - **Checked:** Eighteen tests were added, including one that rereads the database after a request to prove the stored audit text remains untouched. When the three backend conversions were reverted, five of nine legacy-row tests failed. A second review passed at 20:04Z, and the change merged at 20:10Z, 56 minutes and 42 seconds after opening.
 - **Still open:** Live behaviour remains unverified. The review used no production database, performed no deployment and did not claim to clear caches or previously generated reports. No count of affected records exists, and both threads closed without mentioning deployment.
 - **Proposed:** I propose sending the synthetic legacy row through every live exit after each deploy, confirming that neither its dollar amount nor multiplier appears, regenerating static reports and attaching the result to the deployment record.
+- **Evidence files:** `evidence/part3/INC-old-rows-advice/` (not yet archived)
 
 ## 15. Ready feeds nobody picked up
 
@@ -382,6 +398,7 @@ On Nov 2, two more feeds arrived with the same `ready` state. They waited four d
 - **Checked:** Review warned that changing an existing file’s key could create a new version and permit another reflection. Deployment was never verified.
 - **Still open:** Five of six readback instructions searched for triggers named with `creative_feeds_status_guard_*`, while the actual names were `creative_feeds_status_insert` and `creative_feeds_status_update`. The prescribed query would therefore return nothing even on a correct box. No readback result was posted, and the issue was closed in a batch of about 208 closures over twenty minutes. Fourteen files have since used `readiness:`, and their import status is unknown.
 - **Proposed:** I propose reading the triggers under their real names, confirming those 14 imports, searching box images and scripts for the writer of `ready`, and attaching the readback to the deployment record.
+- **Evidence files:** `evidence/part3/INC-unclaimed-feeds/` (not yet archived)
 
 ## A repair agent
 

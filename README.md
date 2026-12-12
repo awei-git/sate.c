@@ -70,6 +70,7 @@ which is how one system builds the next: the next system is one more project fil
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
 | [`tools/gen_project_json.py`](tools/gen_project_json.py) | Generates the two `project.json` files by parsing the architecture repositories (prompts, models, tools, limits); `--check` fails when a committed file differs from the code |
 | [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
+| [`evidence/`](evidence/) | **The evidence archive.** [`README.md`](evidence/README.md) is the rule: every incident an essay tells keeps its scripts, result files and log excerpts here, one directory per incident ID, listed in a `MANIFEST.md`. [`part3/denominator.md`](evidence/part3/denominator.md) counts the tasks behind Part 3 |
 | [`docs/`](docs/) | Ang's architecture page (source), the earlier design notes, the prototype guide |
 
 ### Part samples
