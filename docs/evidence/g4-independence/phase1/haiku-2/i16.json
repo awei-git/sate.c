@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "i16",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nflatten(xs): xs is a list whose elements are ints or lists of the same kind, nested to any depth. Return a flat list of all the ints in left-to-right order.\n\nCode:\n```python\ndef flatten(xs):\n    out = []\n    for x in xs:\n        if isinstance(x, list):\n            out.extend(flatten(x))\n        else:\n            out.append(x)\n    return out\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:11:25+00:00",
+   "ended": "2026-12-12T19:11:38+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 729,
+    "outputTokens": 2233,
+    "thinkingTokens": 2133
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The code correctly handles the specification. It iterates through elements in left-to-right order, recursively flattens nested lists while preserving order via extend, and appends non-list elements (ints). The recursion terminates at integers, producing a fully flat list in the correct order.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code correctly handles the specification. It iterates through elements in left-to-right order, recursively flattens nested lists while preserving order via extend, and appends non-list elements (ints). The recursion terminates at integers, producing a fully flat list in the correct order."
+   }
+  }
+ ]
+}

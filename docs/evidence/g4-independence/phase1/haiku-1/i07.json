@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i07",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ndedupe(xs): xs is a list of hashable values. Return a new list with duplicates removed, keeping the first occurrence of each value and the original order.\n\nCode:\n```python\ndef dedupe(xs):\n    return list(dict.fromkeys(xs))\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:10:37+00:00",
+   "ended": "2026-12-12T19:10:42+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 687,
+    "outputTokens": 630,
+    "thinkingTokens": 527
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"dict.fromkeys(xs) creates a dictionary with xs values as keys, maintaining insertion order (Python 3.7+). Dictionary keys are unique, so duplicates are removed. The first occurrence is kept since that's when the key is first inserted. list() converts keys back to a list, meeting all specification requirements.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "dict.fromkeys(xs) creates a dictionary with xs values as keys, maintaining insertion order (Python 3.7+). Dictionary keys are unique, so duplicates are removed. The first occurrence is kept since that's when the key is first inserted. list() converts keys back to a list, meeting all specification requirements."
+   }
+  }
+ ]
+}

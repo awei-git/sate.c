@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i05",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nis_leap(y): y is a positive int. Return True for Gregorian leap years: divisible by 4, except years divisible by 100, which are leap only if also divisible by 400.\n\nCode:\n```python\ndef is_leap(y):\n    return y % 4 == 0 and y % 100 != 0 or y % 400 == 0\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:10:29+00:00",
+   "ended": "2026-12-12T19:10:36+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 719,
+    "outputTokens": 1171,
+    "thinkingTokens": 1069
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"Due to operator precedence, the expression parses as (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0), which correctly implements the leap year rule: divisible by 4, except centuries unless divisible by 400.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "Due to operator precedence, the expression parses as (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0), which correctly implements the leap year rule: divisible by 4, except centuries unless divisible by 400."
+   }
+  }
+ ]
+}
