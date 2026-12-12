@@ -2,6 +2,10 @@
 
 *The devils in the details*
 
+Part 3 of 4 · what broke. New here? Start with this one, then [Part 2](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) (the mechanisms), then [Part 1](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) (why this order). The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
+
+**Published** on Substack, 2026-12-12: [SATE.C: Where Things Go Wrong](https://uncountablemira.substack.com/p/satec-where-things-go-wrong)
+
 [*SATE.C: A Needs Hierarchy for Agents*](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) was the philosophy: what an agent needs. [*SATE.C: Let's Build an Agentic System*](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) was the architecture: how to build such a system. This one is about the problems I actually ran into while running it.
 
 ![Figure 1: One worker](../docs/figures/fig1-one-worker.png)
@@ -431,6 +435,8 @@ binding:
 ```
 
 Each criterion in this file answers one of the kinds of mistake above.
+
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
 ---
 

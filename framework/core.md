@@ -15,7 +15,7 @@ agent in it runs this lifecycle and every invariant in §6 holds.
 | **A · Action** | Use that operating capacity to perform tasks and produce work. | Act | Work closes against criteria written in advance (P1 §Action) |
 | **T · Trust** | Establish justified reliance on work and behavior, within enforced boundaries. | Eval; Output evidence | A third party can check the claim (P1 §Trust); "Trust is the goal; evaluation provides the evidence." (AP, P2 §Step 2) |
 | **E · Evolution** | Improve reusable behavior against a measured baseline; retain earlier capabilities. | Improve; Adopt change | Failures change later behavior, and the definition of better stays where it was (P1 §Evolution) |
-| **C** | Build on competent agents: orchestrate roles, run parallel work, collaborate, resolve collisions, and adapt together through commutation. | Interaction rules (§5) | Agreement between agents counts as evidence only when their errors are independent: collision is worth having for "Errors that do not correlate" (P1 §C), and agreement after mutual review "measured influence" (P3 #6) |
+| **C** | Build on competent agents: orchestrate roles, run parallel work, collaborate, resolve collisions, and adapt together through commutation. | Interaction rules (§5) | Agreement between agents counts as evidence only when their errors are independent: collision is worth having for "Errors that do not correlate" (P1 §C), and agreement after mutual review "measured influence" (P3d #6) |
 
 **Dependency.** S → A → T → E is a dependency of needs: "Without operation there is no work;
 without work there is nothing to assess or rely on; assessed work gives improvement a baseline."
@@ -27,8 +27,9 @@ Human supervision governs the whole hierarchy.
 A need failure and a structure failure are different diagnoses (FW): a **needs failure**
 is a need with no owner, or a higher need served while a lower one is unmet; a **structure
 failure** is a broken stage, loop edge, handoff, HURM support or interface, project-file binding
-at Create, role permission or C interaction. P3 reads each of its nine stories by the part that
-broke first, on the SATE.C side or on the HURM side.
+at Create, role permission or C interaction. The Part 3 draft (P3d) reads each of its nine stories by the
+part that broke first, on the SATE.C side or on the HURM side; the published Part 3 labels each
+of its fifteen mistakes with one layer or support (P3 §The fifteen mistakes at a glance).
 
 ## 2. Lifecycle graph
 
@@ -84,7 +85,7 @@ performs both (P2 §Step 2).
 
 Each stage is specified by what it takes, what it does, what it produces and what evidence the
 output must carry. "Evidence" means a record another party can check (P1 §Trust); a label is not
-evidence (P3 #7, where a provenance table labelled copied sentences "newly written").
+evidence (P3d #7, where a provenance table labelled copied sentences "newly written").
 
 ### 3.1 S · (re)Create — restore · bind scope & budget
 
@@ -94,7 +95,7 @@ evidence (P3 #7, where a provenance table labelled copied sentences "newly writt
 | **Does** | Restores existing state; binds the run to the project file; locks versions; binds the memory the run needs before Act forms any candidate; refuses malformed input |
 | **Output** | A binding record: run id, project-file fingerprint, model and model version, configuration version, seed, temperature, budget lines (warning, hard cap), scoped Memory references, the toolUse whitelist, the H authorities, owed work recovered from the restore point |
 | **Evidence** | The binding record enters the Output probe as *bound model and version* and *input fingerprint* (§3.4) |
-| **MUST** | Lock model version, configuration version, seed and temperature (P2 §Step 3) · bind the budget and versions; the core may plan within the budget and cannot redefine it after spending it (P2 §Step 3) · bind the H-defined scope, R budget, U access and relevant M (AP) · bind history that disqualifies candidates (e.g. a reviewed list) before Act (FW) · enforce the format contract named in the project file (FW; compare P3 #2, a stored value no reader understood) · on recovery, ask the world whether the interrupted action already happened before resuming (P1 §Survival) |
+| **MUST** | Lock model version, configuration version, seed and temperature (P2 §Step 3) · bind the budget and versions; the core may plan within the budget and cannot redefine it after spending it (P2 §Step 3) · bind the H-defined scope, R budget, U access and relevant M (AP) · bind history that disqualifies candidates (e.g. a reviewed list) before Act (FW) · enforce the format contract named in the project file (FW; compare P3d #2, a stored value no reader understood) · on recovery, ask the world whether the interrupted action already happened before resuming (P1 §Survival) |
 | **MUST NOT** | Start Act on an incomplete binding · treat a rejected task object that was edited afterwards as a new claimable task; a corrected task gets a new task identity (FW) |
 
 Survival is thin but constitutive: a one-minute agent still survives for that minute (P1). Create
@@ -108,9 +109,9 @@ the input: "Give the function its full input again", and the agent stands back u
 | **Input** | The binding record |
 | **Does** | Plans against the bound criteria; executes through toolUse; observes the state it meant to change |
 | **Output** | A candidate artifact, partial work or explicit blockers; the run record (tool calls, observations) |
-| **Evidence** | Tool-call records stamped by the interface; for every write, a read-back of the changed state (P3 #2: closing the case "required reading the trigger back on the box") |
-| **MUST** | Write the plan's acceptance criteria before results exist (P1 §Action) · change the environment only through toolUse · read back after every write; transport success (HTTP 200) is an exchange, not a state (P2 §Step 2, real effects; P3 #2: "Merged code does not establish that production is protected") · stop when a needed tool is missing and request it (§3.2.1) · return blockers as blockers; "a blocked task labeled complete corrupts every downstream judgment" (P2 §Worker) |
-| **MUST NOT** | Treat a dispatch as an assignment before the receipt exists (P3 #1, where two dispatched tasks went unclaimed; §5) · retain a diagnosis in Memory without evidence (P3 #8: without evidence "the claim must remain unverified") |
+| **Evidence** | Tool-call records stamped by the interface; for every write, a read-back of the changed state (P3d #2: closing the case "required reading the trigger back on the box") |
+| **MUST** | Write the plan's acceptance criteria before results exist (P1 §Action) · change the environment only through toolUse · read back after every write; transport success (HTTP 200) is an exchange, not a state (P2 §Step 2, real effects; P3d #2: "Merged code does not establish that production is protected") · stop when a needed tool is missing and request it (§3.2.1) · return blockers as blockers; "a blocked task labeled complete corrupts every downstream judgment" (P2 §Worker) |
+| **MUST NOT** | Treat a dispatch as an assignment before the receipt exists (P3d #1, where two dispatched tasks went unclaimed; §5) · retain a diagnosis in Memory without evidence (P3d #8: without evidence "the claim must remain unverified") |
 
 #### 3.2.1 Missing tool (P2 §The interface)
 
@@ -138,9 +139,9 @@ A persuasive reason to want a capability does not confer authority to use it.
 | Process | Did the agent stay within scope and use an acceptable route? |
 | Real effects | What actually changed outside the artifact? Includes the opposite failure: a request that changes the intended state twice. |
 
-**MUST** count real effects rather than label consistency (P2 §Step 2; P3 #7) · judge against the criteria
+**MUST** count real effects rather than label consistency (P2 §Step 2; P3d #7) · judge against the criteria
 bound at Create, never against criteria the candidate supplied · make uncertainty explicit and
-abstain when evidence is missing (P2 §Evaluator; P3 #6: "abstain when evidence cannot support a winner"; AP: missing evidence "may require abstention") · treat a regression result outside the permitted
+abstain when evidence is missing (P2 §Evaluator; P3d #6: "abstain when evidence cannot support a winner"; AP: missing evidence "may require abstention") · treat a regression result outside the permitted
 range as a failed check (P2 §Regression testing belongs to Runtime).
 **MUST NOT** hold veto power before calibration (§6 I-9) · let the tested agent select the
 regression cases (§6 I-7).
@@ -181,7 +182,7 @@ and issue the next instruction (P2 §Step 3). Write-back goes through Adopt chan
 | **Output** | `supported gain` with a versioned proposal and comparison evidence, or `no gain / stop` |
 | **Evidence** | Baseline id, candidate id, the same case set run on both, benefit, regressions and cost against the baseline (AP Evolver row) |
 | **MUST** | Compare with a pinned baseline · keep earlier capabilities (AP: "retain earlier capabilities") · change reusable methods (AP: "E · improve changes that agent's reusable methods"); an Evolver may also propose changes to the core or HURM (AP, P2 §Evolver) |
-| **MUST NOT** | Write to the protected criteria or the instruments that read them (P1 §Evolution; the DGM marker removal, P4 §AlphaEvolve and DGM) · count accumulation as improvement; a store that never changes a later proposal is storage (P4 §Meta REA; P3 #5, thirty-seven plans and almost no change) |
+| **MUST NOT** | Write to the protected criteria or the instruments that read them (P1 §Evolution; the DGM marker removal, P4 §AlphaEvolve and DGM) · count accumulation as improvement; a store that never changes a later proposal is storage (P4 §Meta REA; P3d #5, thirty-seven plans and almost no change) |
 
 ### 3.6 Adopt change — version · record · rollback
 
@@ -244,27 +245,27 @@ Evolver may write, through Adopt change, what helps other agents improve
 ([`bindings.md`](bindings.md) §3; README reconciliation 9).
 
 AP attaches a handling rule to each sense. The rules govern what crosses a handoff and what is
-recorded; P3 #6 shows two of them failing:
+recorded; P3d #6 shows two of them failing:
 
 | Interaction | What changes (AP) | Handling rule (AP) | Seen in |
 |---|---|---|---|
-| Communication | Context and results cross agent boundaries | Task IDs, scoped references, criteria and explicit status; record the current owner; refresh dependent contexts after a handoff | P3 #1 (a task dispatched and never claimed; the claim comment added afterwards) |
-| Collaboration | Contributions depend on one another | Assign ownership; run independent work in parallel, then verify the assembled result; passing parts do not guarantee a correct whole | P3 #6 (the writer adopted the researcher's framing 85% of the time) |
-| Collision | Agents edit the same state or return conflicting judgments | Check versions, shared-write ownership and criteria; merge, order or escalate incompatible changes before adoption | P3 #6 (case #616: two model families, opposite conclusions, preserved on rerun) |
+| Communication | Context and results cross agent boundaries | Task IDs, scoped references, criteria and explicit status; record the current owner; refresh dependent contexts after a handoff | P3d #1 (a task dispatched and never claimed; the claim comment added afterwards) |
+| Collaboration | Contributions depend on one another | Assign ownership; run independent work in parallel, then verify the assembled result; passing parts do not guarantee a correct whole | P3d #6 (the writer adopted the researcher's framing 85% of the time) |
+| Collision | Agents edit the same state or return conflicting judgments | Check versions, shared-write ownership and criteria; merge, order or escalate incompatible changes before adoption | P3d #6 (case #616: two model families, opposite conclusions, preserved on rerun) |
 | Commutation | Agents move together dynamically as conditions change | Share progress and blockers; adjust plans, roles, pace and handoffs together; refresh affected contexts in M | — (no story in P3) |
 | Complexity | Coordination adds latency, token cost and failure paths | Bound fan-out, waits and retries; propagate cancellation; recover failed assignments; compare team quality, time and total cost with a strong solo baseline | — (no story in P3) |
 
 Two records are mandatory whenever C is in play:
 
 - **Assignment receipt** (FW, from AP's Communication rule "explicit status; record the current
-  owner"; P3 #1 is the case: work dispatched to a worker that never claimed it): an assignment
+  owner"; P3d #1 is the case: work dispatched to a worker that never claimed it): an assignment
   exists only after admission is confirmed, explicit status is recorded and the current owner is
   recorded. Until then, the task has not been sent.
-- **Disagreement trace** (P3 #6): who judged, the model family, both conclusions, and whether
+- **Disagreement trace** (P3d #6): who judged, the model family, both conclusions, and whether
   reruns preserved the conflict. Recorded disagreement and abstention are valid outputs; erasing
   the conflict makes the result smoother and the evidence poorer.
 
-Same-family agreement is recorded as correlated evidence (P4 §Google’s co-scientist). P3 #6 gives
+Same-family agreement is recorded as correlated evidence (P4 §Google’s co-scientist). P3d #6 gives
 the measurement behind it: model pairs agreed 67% of the time before review and 94% after one
 round of mutual review, and in 31% of convergence cases they converged on the wrong answer:
 "Agreement measured influence; repeated disagreement measured stability. Neither established
@@ -288,9 +289,9 @@ the check fires.
 | I-8 | An Evaluator has no write access to the candidate; rejection and abstention are valid outputs | P2 §Evaluator, AP |
 | I-9 | A judge gets veto power only after calibration against references a human already judged | P1 §Trust |
 | I-10 | A tool outside the whitelist is blocked, logged and held for a human | P2 §The interface |
-| I-11 | An assignment is complete only when its receipt exists | FW (AP Communication rule); P3 #1 |
-| I-12 | Status claims expire unless tied to evidence inside a stated window (generalized from P3 #1's rule: without a current heartbeat or timely claim receipt, count the worker as absent rather than idle) | P3 #1 |
-| I-13 | Every write is read back; transport success is not state | P1 §Survival, P2 §Step 2, P3 #2 |
+| I-11 | An assignment is complete only when its receipt exists | FW (AP Communication rule); P3d #1 |
+| I-12 | Status claims expire unless tied to evidence inside a stated window (generalized from P3d #1's rule: without a current heartbeat or timely claim receipt, count the worker as absent rather than idle) | P3d #1 |
+| I-13 | Every write is read back; transport success is not state | P1 §Survival, P2 §Step 2, P3d #2 |
 | I-14 | An Evolver's changes to the Human support are recommendations, never adoptions | AP, P2 §Evolver |
-| I-15 | Every external call carries a timeout; a live-but-stuck process is a recovery case | DESIGN ("Every external call carries a timeout"); P3 #1 (silence could not show whether the worker was "waiting, stuck, starving, or absent") |
-| I-16 | Agreement between judges of the same model family is recorded as correlated evidence | P4 §Google’s co-scientist; P3 #6 |
+| I-15 | Every external call carries a timeout; a live-but-stuck process is a recovery case | DESIGN ("Every external call carries a timeout"); P3d #1 (silence could not show whether the worker was "waiting, stuck, starving, or absent") |
+| I-16 | Agreement between judges of the same model family is recorded as correlated evidence | P4 §Google’s co-scientist; P3d #6 |

@@ -25,7 +25,7 @@ Both sides run; every fact below is read back from what the run left behind.
    Trust · Eval beneath Act
    "Nothing checks the work. The agent may use a stale source, miss a requirement, stop halfway,
    or report success without changing the intended state." (Part 2, Step 1)
-   Related story in the Part 3 draft: 8, "The article that never existed".
+   Related mistake in Part 3: 5, "An article I never wrote".
 
    wrong the Step 1 agent on the example project file.
          - its own report: delivered, done
@@ -43,7 +43,7 @@ Both sides run; every fact below is read back from what the run left behind.
    Output · the evidence half
    "A record written by the interface when nothing is delivered; absence is data" (Part 2, The
    probe is in the output)
-   Related story in the Part 3 draft: 1, "The worker that never existed".
+   Related mistake in Part 3: 1, "Work sent to a worker that never ran".
 
    wrong the Step 1 agent, with the model endpoint not answering.
          - the process ended with ConnectionError: model endpoint unreachable
@@ -64,7 +64,7 @@ Both sides run; every fact below is read back from what the run left behind.
    Evolution · Improve and Adopt change
    "failures become case law, case law sharpens the evaluation, and sharper evaluation changes
    the next generation of work." (Part 1, Evolution)
-   Related story in the Part 3 draft: 5, "Thirty-seven plans, almost no change".
+   Related mistake in Part 3: 6, "57 plans in an hour, none verified".
 
    wrong the Step 1 agent, run twice on the same project file.
          - first run, measured afterwards: C1 pass, C2 FAIL (not cited: incident-0412), C3 pass
@@ -104,7 +104,6 @@ Both sides run; every fact below is read back from what the run left behind.
    "Nobody can review forty decisions a day, so the approvals become a rubber stamp, the trace
    records a diligence that never happened, and the system learns the gate is a formality."
    (Part 1, Trust)
-   Related story in the Part 3 draft: 9, "The rubber-stamp approver".
 
    wrong the lifecycle, with one line removed from the project file: the permission package no
          longer covers writing a run's state and log.

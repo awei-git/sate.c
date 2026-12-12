@@ -611,10 +611,11 @@ def test_the_checker_refuses_a_citation_the_essays_do_not_have():
     heads = {"P1": cs.essay_headings("### 1. Survival\n### 5. C\n"),
              "P2": cs.essay_headings("### Step 3: Separate the support, then formalize it\n"
                                      "#### Budget as guidance and boundary\n")}
-    ok = "P1 §Survival (tiers), P1 §C, P2 §Step 3 (locks), P2 §Budget; P3 #2, #9"
-    assert cs.source_errors(ok, heads, {1, 2, 9}) == []
-    bad = cs.source_errors("P1 §Survive, P2 §Step 5, P3 #1, #12", heads, {1, 2, 9})
-    assert [b.split(":")[0] for b in bad] == ["P1 §Survive", "P2 §Step 5", "P3 #12"]
+    stories = {"P3": set(range(1, 16)), "P3d": {1, 2, 9}}
+    ok = "P1 §Survival (tiers), P1 §C, P2 §Step 3 (locks), P2 §Budget; P3d #2, #9; P3 #12"
+    assert cs.source_errors(ok, heads, stories) == []
+    bad = cs.source_errors("P1 §Survive, P2 §Step 5, P3d #1, #12; P3 #16", heads, stories)
+    assert [b.split(":")[0] for b in bad] == ["P1 §Survive", "P2 §Step 5", "P3d #12", "P3 #16"]
     assert cs.check_sources() == []                    # the repository itself is clean
 
 

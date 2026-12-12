@@ -505,7 +505,8 @@ def check_links():
 # ---------------------------------------------------------------- source tags
 
 ESSAYS = {"P1": "essays/part1-needs-hierarchy.md", "P2": "essays/part2-build.md",
-          "P3": "essays/part3-mistakes.md", "P4": "essays/part4-outside.md"}
+          "P3": "essays/part3-mistakes.md", "P3d": "essays/archive/part3-draft-nine-stories.md",
+          "P4": "essays/part4-outside.md"}
 SOURCE_SCAN = ("framework", "samples", "prototype/satec", "tools/fixtures", "docs/prototype.md",
                "README.md")
 
@@ -529,10 +530,11 @@ def essay_stories(text):
 
 def source_errors(text, headings, stories):
     """Section references (`P2 §Step 3`) must match a heading of the essay they name, in full
-    or as a leading part cut at a word boundary; `P3 #n` must be a story that exists."""
+    or as a leading part cut at a word boundary; `P3 #n` and `P3d #n` must be a story that exists
+    in the published Part 3 and in its archived nine-story draft. `stories` maps each to its numbers."""
     errors = []
     flat = _plain(re.sub(r"\n[ \t]*(#|\|)?[ \t]*", " ", text))
-    for m in re.finditer(r"\b(P[1-4])\s*§\s*", flat):      # several references may share a line
+    for m in re.finditer(r"\b(P[1-4]d?)\s*§\s*", flat):    # several references may share a line
         tag, rest = m.group(1), flat[m.end():m.end() + 90]
         keys = headings.get(tag, set())
         full = any(rest.startswith(k) and not rest[len(k):len(k) + 1].isalnum() for k in keys)
@@ -541,16 +543,17 @@ def source_errors(text, headings, stories):
                                        for k in keys)
         if not (full or lead):
             errors.append(f"{tag} §{short or rest[:30]}: no such heading in {ESSAYS[tag]}")
-    for m in re.finditer(r"\bP3\s+#(\d+)((?:\s*,\s*#\d+)*)", flat):
-        for n in [m.group(1)] + re.findall(r"#(\d+)", m.group(2)):
-            if int(n) not in stories:
-                errors.append(f"P3 #{n}: Part 3 has stories {min(stories)}–{max(stories)}")
+    for m in re.finditer(r"\b(P3d?)\s+#(\d+)((?:\s*,\s*#\d+)*)", flat):
+        tag, have = m.group(1), stories[m.group(1)]
+        for n in [m.group(2)] + re.findall(r"#(\d+)", m.group(3)):
+            if int(n) not in have:
+                errors.append(f"{tag} #{n}: {ESSAYS[tag]} has stories {min(have)}–{max(have)}")
     return errors
 
 
 def check_sources():
     headings = {t: essay_headings((ROOT / f).read_text()) for t, f in ESSAYS.items()}
-    stories = essay_stories((ROOT / ESSAYS["P3"]).read_text())
+    stories = {t: essay_stories((ROOT / ESSAYS[t]).read_text()) for t in ("P3", "P3d")}
     bad = []
     for entry in SOURCE_SCAN:
         base = ROOT / entry

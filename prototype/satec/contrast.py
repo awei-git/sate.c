@@ -14,8 +14,8 @@ Both sides run. Every fact a case prints is read back from what its run left beh
 delivered file, the outside service, the stamped probes, the human's decision log. Nothing is a
 canned transcript; `tests/test_contrast.py` asserts each difference.
 
-The situations are the ones Parts 1 and 2 name. Where the Part 3 draft tells the same failure as
-a story, the case says which.
+The situations are the ones Parts 1 and 2 name. Where the published Part 3 tells the same failure
+as one of its mistakes, the case says which.
 """
 
 from __future__ import annotations
@@ -42,9 +42,9 @@ from .records import Assignment, FenceViolation, Proposal
 from .system import System
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "research-assistant"
-# Stories of the Part 3 draft that tell the same failure (essays/part3-mistakes.md).
-STORIES = {1: "The worker that never existed", 5: "Thirty-seven plans, almost no change",
-           8: "The article that never existed", 9: "The rubber-stamp approver"}
+# Mistakes of the published Part 3 that tell the same failure (essays/part3-mistakes.md).
+STORIES = {1: "Work sent to a worker that never ran", 5: "An article I never wrote",
+           6: "57 plans in an hour, none verified"}
 MARK = {True: "pass", False: "FAIL", None: "abstain"}
 
 
@@ -54,7 +54,7 @@ class Case:
     part: str                       # the part of the framework that differs
     quote: str                      # the published sentence the case tests
     source: str
-    story: int                      # the related story in the Part 3 draft, or 0
+    story: int                      # the related mistake in Part 3, or 0
     wrong_how: str
     wrong: list
     right_how: str
@@ -246,7 +246,7 @@ def delivered_unchecked(tmp: Path) -> Case:
     return Case(
         "Delivered, with a requirement missed", "Trust · Eval beneath Act",
         "Nothing checks the work. The agent may use a stale source, miss a requirement, stop "
-        "halfway, or report success without changing the intended state.", "Part 2, Step 1", 8,
+        "halfway, or report success without changing the intended state.", "Part 2, Step 1", 5,
         "the Step 1 agent on the example project file.",
         [f"its own report: {bare['status']}, {bare['report']}",
          f"the project's instruments, run on the delivered brief afterwards: {_marks(wrong)}"],
@@ -332,7 +332,7 @@ def same_failure_again(tmp: Path) -> Case:
     return Case(
         "The same failure on the next run", "Evolution · Improve and Adopt change",
         "failures become case law, case law sharpens the evaluation, and sharper evaluation "
-        "changes the next generation of work.", "Part 1, Evolution", 5,
+        "changes the next generation of work.", "Part 1, Evolution", 6,
         "the Step 1 agent, run twice on the same project file.",
         [f"first run, measured afterwards: {_marks(wrong[0])}",
          f"second run, measured afterwards: {_marks(wrong[1])}",
@@ -443,7 +443,7 @@ def approval_every_step(tmp: Path) -> Case:
         "An approval at every step", "Human · where judgment is asked for",
         "Nobody can review forty decisions a day, so the approvals become a rubber stamp, the "
         "trace records a diligence that never happened, and the system learns the gate is a "
-        "formality.", "Part 1, Trust", 9,
+        "formality.", "Part 1, Trust", 0,
         "the lifecycle, with one line removed from the project file: the permission package "
         "no longer covers writing a run's state and log.",
         [f"the owner was asked {wn} times in one invocation: {spell(wkinds)}",
@@ -580,7 +580,7 @@ def render(cases: list) -> str:
         lines.extend(textwrap.wrap(f"\"{c.quote}\" ({c.source})", w, initial_indent="   ",
                                    subsequent_indent="   "))
         if c.story:
-            lines.append(f"   Related story in the Part 3 draft: {c.story}, "
+            lines.append(f"   Related mistake in Part 3: {c.story}, "
                          f"\"{STORIES[c.story]}\".")
         lines.append("")
         block("wrong", c.wrong_how, c.wrong)

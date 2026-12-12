@@ -3,8 +3,8 @@
 # Memory informs (through Input and the binding at Create) and retains (claims after the run).
 # Reads enter through the whitelist; writes enter through Adopt change.
 # Contract: framework/support.md §5. Sources: P2 §Memory has four forms (forms, two copies on write-back),
-# P1 §Survival (restore point, tiers), P3 #1 (expiring claims), P3 #8 (diagnoses need evidence), P1 §Trust (reference
-# answers), P3 #6 (disagreement trace), FW (reviewed history).
+# P1 §Survival (restore point, tiers), P3d #1 (expiring claims), P3d #8 (diagnoses need evidence), P1 §Trust (reference
+# answers), P3d #6 (disagreement trace), FW (reviewed history).
 
 sate_c: 1
 kind: part-sample
@@ -33,7 +33,7 @@ example:
       evidence: "output within the window"
       expires_after: 72h
     - claim: "staging write channel broken"
-      evidence: required            # a diagnosis without evidence is not retained (P3 #8)
+      evidence: required            # a diagnosis without evidence is not retained (P3d #8)
       expires_after: 24h
 
   writeback:                        # two copies, through Adopt change, after Eval + human approval

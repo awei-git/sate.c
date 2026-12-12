@@ -3,7 +3,7 @@
 # C has no lifecycle stage; it lives on the handoffs. Four records cover the cases on record:
 # assignment receipt, return, disagreement trace, failed-assignment recovery; plus the
 # Complexity bounds. Contract: framework/core.md §5.
-# Sources: FW (receipt, recovery route; P3 #1 is the unclaimed dispatch), P3 #6 (disagreement trace),
+# Sources: FW (receipt, recovery route; P3d #1 is the unclaimed dispatch), P3d #6 (disagreement trace),
 # AP interaction table, P1 §C (errors that do not correlate), P4 (same-family = correlated).
 
 sate_c: 1

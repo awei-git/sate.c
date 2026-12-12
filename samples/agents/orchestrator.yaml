@@ -3,7 +3,7 @@
 # Same core as worker.yaml. Every changed line carries `# DIFF`.
 # It owns bounded coordination: dispatch, wait, message, cancel, collect and combine all happen
 # inside Act (P2 §Orchestrator). It never writes a child's artifact.
-# Sources: framework/bindings.md; FW (assignment receipt, failed-assignment recovery); P3 #1 is the unclaimed dispatch.
+# Sources: framework/bindings.md; FW (assignment receipt, failed-assignment recovery); P3d #1 is the unclaimed dispatch.
 
 sate_c: 1
 kind: agent-binding
@@ -26,7 +26,7 @@ stages:
   act:                              # Plan → assign → collect → combine            # DIFF
     does: [plan, assign, collect, combine]
     assignment_carries: [task_id, criteria, scope, budget]            # DIFF
-    receipt_before_sent: [admission_confirmed, status, owner]         # DIFF  FW; P3 #1
+    receipt_before_sent: [admission_confirmed, status, owner]         # DIFF  FW; P3d #1
     bounds: {fan_out_max: 3, wait_max_s: 3600}                        # DIFF
     on_child_failure: recover_failed_assignment                       # DIFF  FW
     observe: readback_after_every_write

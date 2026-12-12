@@ -2,6 +2,8 @@
 
 *Surrounded by Human, toolUse, Runtime and Memory*
 
+Part 2 of 4 · the mechanisms. New here? Start with [Part 3](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) (what broke), then this one, then [Part 1](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) (why this order). The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
+
 **Published** on Substack, 2026-12-10: [SATE.C: Let's Build an Agentic System](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)
 
 [The previous article](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) set out what an agent needs: a hierarchy called SATE.C, in order:
@@ -323,6 +325,8 @@ These are illustrative designs, not reported investment results.
 System 2 is the parent and System 1 the child. Agents in System 1 plan research, submit jobs, and interpret results; Runtime provides the execution capacity behind the platform. System 2 treats System 1 as its target through toolUse. System 1 is a system while it runs and a tool when System 2 calls it.
 
 The project file reaches an empty interface circle. Humans, runtimes, tools, and memories wait outside it; the lifecycle waits inside. Which connections must Create bind before the first Act is allowed to begin?
+
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
 ---
 

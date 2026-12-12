@@ -1,8 +1,9 @@
 # Mira — reference implementation
 
 Mira's own system as a SATE.C project file. It is the reference because the series was written
-from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3 reads nine
-stories from Mira's operation against the framework.
+from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3, published with
+fifteen mistakes from Mira's operation, reads them against the framework. This reading follows the
+nine stories of the Part 3 draft it was written against (see Sources below).
 
 | File | What it is |
 |---|---|
@@ -60,7 +61,12 @@ list the file produces to be the same, argument for argument, with and without r
 
 Every value in `reading.yaml` comes from one of two sources and carries its tag:
 
-- `P1`, `P2`, `P3`: Parts 1–3 as they stand in [`essays/`](../../../essays/).
+- `P1`, `P2`: Parts 1 and 2 as published, in [`essays/`](../../../essays/).
+- `P3d`: the nine-story draft of Part 3, kept in
+  [`essays/archive/`](../../../essays/archive/part3-draft-nine-stories.md). This reading was
+  written against it. Part 3 was published on 2026-12-12 with fifteen mistakes
+  ([`essays/part3-mistakes.md`](../../../essays/part3-mistakes.md)); the reading has not been
+  redone against the published text.
 - `MA`: the public architecture repository,
   [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture), at commit
   `5fe14fc`, cited by file and line.
@@ -71,8 +77,9 @@ are not in it, so "MA shows nothing" means the extract is silent. Where both sou
 the field is a **declared gap** (framework/project-file.md §11). The checker lists the gaps; it
 fails on them only under `--strict`, and this file is deliberately not strict.
 
-Part 3 is a draft. When its stories change, this file changes with them; `tools/check_samples.py`
-fails if a story number cited here no longer exists. `tools/check_arch_refs.py` checks that every
+The `P3d` citations point at the archived draft, which does not change; `tools/check_samples.py`
+fails if a story number cited here does not exist in it. Redoing this reading against the
+published Part 3 is open work. `tools/check_arch_refs.py` checks that every
 cited `MA` file and line exists at the pinned commit; `--show` prints the lines.
 
 Statuses:
@@ -88,19 +95,21 @@ Statuses:
 
 ## Story → project-file field
 
-Each story in Part 3 lands on a field. The side is Part 3's reading of where it broke first.
+Each story of the Part 3 draft lands on a field. The side is the draft's reading of where it broke
+first, and the status is what the draft said. The last column is where the published Part 3 tells
+the same incident; its account of the fix can differ.
 
-| # | Story (P3) | Broke first in | Field in `reading.yaml` | Status |
-|---:|---|---|---|---|
-| 1 | The worker that never existed | Runtime (HURM) | `input.criteria[M-C1]`, `hurm.tooluse.whitelist[task-claim]`, `hurm.memory.claims[worker present]`, `interactions.assignment_receipt` | claim comment and poll log: changed; the absent-not-idle rule: unverified |
-| 2 | The feed that starved reflection | Memory (HURM) | `input.criteria[M-C2]`, `hurm.tooluse.whitelist[box-database-write]`, `hurm.runtime.regression_set`, `hurm.runtime.patrol`, `hurm.memory.claims[production is protected by the trigger]` | tests: changed; the trigger on the box: unverified; the patrol: prescribed |
-| 3 | The deploy that deleted its own key | Runtime (HURM) | `input.criteria[M-C3]`, `hurm.tooluse.whitelist[deploy]`, `hurm.runtime.recovery` | changed |
-| 4 | Tetra's old records outlived the new rules | Memory (HURM) | `input.criteria[M-C4]`, `hurm.memory.sources[tetra-records]` | changed |
-| 5 | Thirty-seven plans, almost no change | Improve (SATE.C) | `input.criteria[M-C6]`, `agents[evolver]` | prescribed |
-| 6 | C failing both ways | C (SATE.C) | `interactions.disagreement_trace`, `interactions.same_family_agreement`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[content-writer]`, `agents[cross-family-reviewers]` | changed; "this helps without eliminating the effect" |
-| 7 | The provenance table that said *newly written* | Act, then the evidence half of Output (SATE.C) | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | changed |
-| 8 | The article that never existed | Output (SATE.C) | `input.criteria[M-C8]`, `output.status` | prescribed |
-| 9 | The rubber-stamp approver | Human (HURM) | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed |
+| # | Story (P3d) | Broke first in | Field in `reading.yaml` | Status | Published (P3) |
+|---:|---|---|---|---|---|
+| 1 | The worker that never existed | Runtime (HURM) | `input.criteria[M-C1]`, `hurm.tooluse.whitelist[task-claim]`, `hurm.memory.claims[worker present]`, `interactions.assignment_receipt` | claim comment and poll log: changed; the absent-not-idle rule: unverified | #1 |
+| 2 | The feed that starved reflection | Memory (HURM) | `input.criteria[M-C2]`, `hurm.tooluse.whitelist[box-database-write]`, `hurm.runtime.regression_set`, `hurm.runtime.patrol`, `hurm.memory.claims[production is protected by the trigger]` | tests: changed; the trigger on the box: unverified; the patrol: prescribed | #15 |
+| 3 | The deploy that deleted its own key | Runtime (HURM) | `input.criteria[M-C3]`, `hurm.tooluse.whitelist[deploy]`, `hurm.runtime.recovery` | changed | #2 |
+| 4 | Tetra's old records outlived the new rules | Memory (HURM) | `input.criteria[M-C4]`, `hurm.memory.sources[tetra-records]` | changed | #14 |
+| 5 | Thirty-seven plans, almost no change | Improve (SATE.C) | `input.criteria[M-C6]`, `agents[evolver]` | prescribed | #6 |
+| 6 | C failing both ways | C (SATE.C) | `interactions.disagreement_trace`, `interactions.same_family_agreement`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[content-writer]`, `agents[cross-family-reviewers]` | changed; "this helps without eliminating the effect" | #7 (collaboration half) |
+| 7 | The provenance table that said *newly written* | Act, then the evidence half of Output (SATE.C) | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | changed | #3 |
+| 8 | The article that never existed | Output (SATE.C) | `input.criteria[M-C8]`, `output.status` | prescribed | #5 |
+| 9 | The rubber-stamp approver | Human (HURM) | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed | not told |
 
 ## Architecture repository → project-file field
 
@@ -175,12 +184,12 @@ a low-cost worker with no heartbeat. Those appear here as `prescribed` or `unver
 | orchestrator | Orchestrator | assigns, follows up, accepts or returns; on a separate VM, not in the extract (MA) |
 | claude-code-workers | Worker, pool of 12 | one headless run per pending issue (MA) |
 | codex | Worker, pool of 3 | implementation and review of the pull requests Claude writes (MA) |
-| low-cost-worker | Worker | merged and treated as live capacity; never ran (P3 #1) |
-| reflection | Worker | ran empty while feed rows carried a status no reader accepted (P3 #2) |
-| content-writer | Worker | Mira's own content generation (P2 §Regression testing belongs to Runtime); adopted the researcher's framing 85% of the time (P3 #6) |
-| novel-writer | Worker | reused sentences it had labelled newly written (P3 #7) |
-| cross-family-reviewers | Evaluator | two model families, one rubric, opposite conclusions preserved on rerun (P3 #6); a pull request is reviewed by a different model from its author (MA) |
-| evolver | Evolver | no Evolver-role agent described; 37 plan generations, behaviour almost unchanged (P3 #5); the acceptance rule for a proposal is in the extract, the proposer is not (MA) |
+| low-cost-worker | Worker | merged and treated as live capacity; never ran (P3d #1) |
+| reflection | Worker | ran empty while feed rows carried a status no reader accepted (P3d #2) |
+| content-writer | Worker | Mira's own content generation (P2 §Regression testing belongs to Runtime); adopted the researcher's framing 85% of the time (P3d #6) |
+| novel-writer | Worker | reused sentences it had labelled newly written (P3d #7) |
+| cross-family-reviewers | Evaluator | two model families, one rubric, opposite conclusions preserved on rerun (P3d #6); a pull request is reviewed by a different model from its author (MA) |
+| evolver | Evolver | no Evolver-role agent described; 37 plan generations, behaviour almost unchanged (P3d #5); the acceptance rule for a proposal is in the extract, the proposer is not (MA) |
 
 The bindings are inline evidence records, not full binding files: neither source gives tool lists
 or memory scopes for every agent. The stock role files in

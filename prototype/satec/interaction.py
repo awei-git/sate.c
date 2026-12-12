@@ -16,11 +16,11 @@ What is implemented:
   owner, and a handoff names the contexts built on the old owner's work; Workers may give each
   other read-only copies of artifacts;
 * collide: when two agents judge the same criterion differently, a disagreement trace records the
-  judges, their model family, both conclusions and whether a rerun preserved the conflict (P3 #6);
+  judges, their model family, both conclusions and whether a rerun preserved the conflict (P3d #6);
   agreement between judges of one model family is recorded as correlated evidence (I-16).
 
 * commutation: P1 defines it ("Agents exchanging"; what it tends to produce: "Memories no longer
-  fully their own") and neither published essay gives a protocol. `Commutation` below is a
+  fully their own") and neither Part 1 nor Part 2 gives a protocol. `Commutation` below is a
   prototype choice, stated as one: what is exchanged is an adopted method with the failures
   that justified it; what arrives is a proposal, never a write; it passes the receiver's own
   Adopt change; what is adopted keeps the name of where it came from.

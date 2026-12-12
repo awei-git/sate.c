@@ -136,11 +136,11 @@ def test_every_quote_is_in_the_published_essay(cases):
         assert c.quote in text, f"case {n}: quote not found in {c.source}"
 
 
-def test_related_stories_exist_in_the_part_3_draft(cases):
+def test_related_mistakes_exist_in_the_published_part_3(cases):
     part3 = (REPO / "essays" / "part3-mistakes.md").read_text()
     for n, c in cases.items():
         if c.story:
-            assert f"### {c.story}. {contrast.STORIES[c.story]}" in part3, f"case {n}"
+            assert f"\n## {c.story}. {contrast.STORIES[c.story]}\n" in part3, f"case {n}"
 
 
 def test_expected_output_matches_a_fresh_run(cases):
