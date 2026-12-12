@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "j16",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nwrap(a, m): a is any int, m is an int >= 1. Return the r with 0 <= r < m such that a - r is a multiple of m.\n\nCode:\n```python\ndef wrap(a, m):\n    return a % m\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:14+00:00",
+   "ended": "2026-12-12T19:19:21+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 690,
+    "outputTokens": 1003,
+    "thinkingTokens": 890
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"Python's modulo operator with m >= 1 returns r where 0 <= r < m and a - r is divisible by m. For any integer a, a % m satisfies the mathematical division algorithm: a = q*m + r where 0 <= r < m, ensuring a - r = q*m is a multiple of m.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "Python's modulo operator with m >= 1 returns r where 0 <= r < m and a - r is divisible by m. For any integer a, a % m satisfies the mathematical division algorithm: a = q*m + r where 0 <= r < m, ensuring a - r = q*m is a multiple of m."
+   }
+  }
+ ]
+}

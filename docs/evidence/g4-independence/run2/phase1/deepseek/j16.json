@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "j16",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nwrap(a, m): a is any int, m is an int >= 1. Return the r with 0 <= r < m such that a - r is a multiple of m.\n\nCode:\n```python\ndef wrap(a, m):\n    return a % m\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:16+00:00",
+   "ended": "2026-12-12T19:19:17+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 167,
+    "completion_tokens": 58,
+    "total_tokens": 225,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 167
+   },
+   "raw": "{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"Python's % operator for a positive modulus m returns r with 0 <= r < m such that a - r is a multiple of m, including for negative a. This exactly matches the specification.\"}",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "Python's % operator for a positive modulus m returns r with 0 <= r < m such that a - r is a multiple of m, including for negative a. This exactly matches the specification."
+   }
+  }
+ ]
+}
