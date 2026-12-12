@@ -1,10 +1,11 @@
 """The G4 independence run: independent reviews, then an exchange, then a blind judge.
 
-    python3 run.py phase1     # each reviewer reviews each item alone; files land in phase1/
-    python3 run.py freeze     # write phase1/MANIFEST.sha256 (run before phase2 reads anything)
-    python3 run.py phase2     # each reviewer sees the other two reviews and writes a final one
-    python3 run.py judge      # a judge from a fourth model family scores all six reviews per item, blind
-    python3 run.py analyze    # numbers into results.json (see analyze.py)
+    python3 run.py RUN phase1   # each reviewer reviews each item alone; files land in RUN/phase1/
+    python3 run.py RUN freeze   # write RUN/phase1/MANIFEST.sha256 (before phase2 reads anything)
+    python3 run.py RUN phase2   # each reviewer sees the other two reviews and writes a final one
+    python3 run.py RUN judge    # a judge from a fourth model family scores all six reviews per item, blind
+
+RUN is a run directory holding that run's items.py (run1, run2). Numbers: analyze.py.
 
 Reviewers: two Claude Haiku 4.5 instances (separate processes, separate calls) and DeepSeek.
 Judge: GPT-5.5. Keys come from DEEPSEEK_API_KEY and OPENAI_API_KEY; Claude runs through the
@@ -27,9 +28,10 @@ import time
 import urllib.error
 import urllib.request
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from items import ITEMS  # noqa: E402
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), sys.argv[1]) if __name__ == "__main__" else None
+if HERE:
+    sys.path.insert(0, HERE)
+    from items import ITEMS  # noqa: E402
 
 REVIEWERS = {
     "haiku-1": {"provider": "claude-cli", "model": "claude-haiku-4-5-20251001"},
@@ -218,6 +220,8 @@ def manifest_lines(phase):
 
 
 def freeze(phase="phase1"):
+    if os.path.exists(path(phase, "MANIFEST.sha256")):
+        sys.exit("already frozen")
     lines = manifest_lines(phase)
     with open(path(phase, "MANIFEST.sha256"), "w") as f:
         f.write(f"# frozen {now()}\n" + "\n".join(lines) + "\n")
@@ -281,9 +285,4 @@ def judge():
 
 
 if __name__ == "__main__":
-    step = sys.argv[1]
-    if step == "analyze":
-        import analyze
-        analyze.main()
-    else:
-        {"phase1": phase1, "freeze": freeze, "phase2": phase2, "judge": judge}[step]()
+    {"phase1": phase1, "freeze": freeze, "phase2": phase2, "judge": judge}[sys.argv[2]]()
