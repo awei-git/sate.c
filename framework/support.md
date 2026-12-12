@@ -61,9 +61,57 @@ how it reaches consensus for each support when sources compete, go into the same
 | Protected criteria | H holds the definition of better and the authority to adopt or roll back (P1 §Evolution, P2 §Step 4) |
 | Escalation | Arrives "with evidence and one small question" (P1 §Action); budget warnings and hard caps return the widen decision to H (P2 §Budget) |
 | Boundaries no agent crosses alone | Money, speaking for a human in public, editing the standards it is judged by (P1 §Trust) |
+| Capacity and timeout | Every judgment point has a daily cap, a timeout, a default action on timeout and an escalation path (§2.1; I-17) |
 
 A human placed where review is impossible is worse than no human, because the record now
 says someone looked (P1 §Trust; P3 #9).
+
+### 2.1 Judgment point limits
+
+Humans do not keep up with every question a system asks. The project file therefore says, for
+each judgment point, how many questions it may raise in a day and what happens to a question
+nobody answers. "Nobody answered" is a state the file defines in advance; it is never an
+indefinite wait (R-1212; P3 #9: two issues sat idle in a waiting state for 68 and 66 days).
+
+| Field | Meaning |
+|---|---|
+| `point` | The judgment point's name (`adjudication`, `adopt_or_rollback`, …) |
+| `daily_cap` | The most new questions this point may open in one UTC day. Question number `daily_cap + 1` does not queue behind the others: it takes the `on_timeout` action at once, recorded as `cap_reached` |
+| `timeout_s` | How long one question waits for an answer, in seconds, before `on_timeout` applies |
+| `on_timeout` | `apply_rule`: the run proceeds as the pre-set rule named in `rule` says (the rule may allow or refuse; the receipt records that no human answered). `freeze`: nothing the question would change happens; the item stays held and visible, the run continues with other work or stops, and the current version keeps running. `escalate`: the question passes to the next target in `escalate_to` |
+| `rule` | Required with `apply_rule`: the pre-set rule, written down before the question exists, e.g. "an Evaluator abstention counts as a rejection" |
+| `escalate_to` | Ordered list of targets. A target is a human authority id from `authorities`, or `system:<tool>` for a whitelisted `delegate` tool (another system that can decide). Each target gets a fresh `timeout_s`. When the list runs out, the question freezes |
+
+Rules the checker enforces (I-17):
+
+1. Every judgment point declares `daily_cap`, `timeout_s` and `on_timeout`.
+2. `escalate` needs a non-empty `escalate_to`; every target resolves to an authority or a
+   whitelisted `delegate` tool. `apply_rule` needs a `rule`.
+3. `adopt_or_rollback`, `budget_widen` and `unlisted_tool_request` never use `apply_rule`. A rule
+   cannot adopt a change, widen a budget or admit a tool on a human's behalf (I-2, I-3, I-10,
+   I-14). These points freeze or escalate; an exhausted escalation freezes.
+4. An escalation never ends in an open wait and never ends in `apply_rule`.
+
+A bare name (`judgment_points: [adjudication]`) is read as a point whose limits nobody wrote down,
+and the checker lists it as a declared gap. In the two reference readings
+(`samples/projects/*/reading.yaml`) that is the honest record: neither system sets these limits.
+
+**One point, walked through.** [`H-human.yaml`](../samples/parts/H-human.yaml) gives
+`adopt_or_rollback` a cap of 5 a day, a 48-hour timeout, `on_timeout: escalate` and
+`escalate_to: [deputy]`. Take the escalation in that file: "Staging replay passed 31/31;
+verifier-2 (family-A) rejects on the refund path. Adopt, or replay refunds first?"
+
+- It opens as the day's third question at this point, under the cap, and goes to `owner`.
+- 48 hours pass without an answer. It escalates to `deputy`, who also holds `adopt_rollback`,
+  with a fresh 48 hours.
+- No answer again. The list is exhausted, so the question freezes: the change stays
+  unadopted, the current version keeps running, the candidate stays in the queue marked
+  `frozen`, and the receipt records "no human answer; frozen after owner and deputy".
+- Had it been the day's sixth question, it would have skipped the wait and gone straight to
+  `deputy`, recorded as `cap_reached`.
+
+So the answer to "what happens if nobody answers this question?" is in the file: after four
+days, nothing is adopted and the freeze is on record.
 
 ## 3. U · toolUse
 

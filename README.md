@@ -57,7 +57,7 @@ which is how one system builds the next: the next system is one more project fil
 | Path | What it is |
 |---|---|
 | [`essays/`](essays/) | **The four essays**, in repo form; where a sample disagrees with an essay, the essay wins |
-| [`framework/`](framework/) | **The specification.** [`core.md`](framework/core.md) lifecycle contract and invariants I-1…I-16 · [`support.md`](framework/support.md) HURM and the interface · [`bindings.md`](framework/bindings.md) four roles, groups, recursion · [`project-file.md`](framework/project-file.md) the input schema |
+| [`framework/`](framework/) | **The specification.** [`core.md`](framework/core.md) lifecycle contract and invariants I-1…I-17 · [`support.md`](framework/support.md) HURM and the interface · [`bindings.md`](framework/bindings.md) four roles, groups, recursion · [`project-file.md`](framework/project-file.md) the input schema |
 | [`samples/agents/`](samples/agents/) | Worker, Orchestrator, Evaluator, Evolver: four full bindings on one scenario, differences marked `# DIFF` |
 | [`samples/parts/`](samples/parts/) | One copyable instance per part (see the index below) |
 | [`framework/project.template.json`](framework/project.template.json) | **The project-file template.** One JSON structure; every project file has exactly its keys in its order, and differs only in content. [`tools/project_file.py`](tools/project_file.py) makes a blank file from it and checks a file against it |

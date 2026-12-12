@@ -4,7 +4,7 @@ The normative part of this repository. Four files and one template:
 
 | File | What it fixes |
 |---|---|
-| [`core.md`](core.md) | The SATE.C lifecycle as a contract: stages, loop edges, per-stage input / output / evidence, C as an interaction property, invariants I-1…I-16 |
+| [`core.md`](core.md) | The SATE.C lifecycle as a contract: stages, loop edges, per-stage input / output / evidence, C as an interaction property, invariants I-1…I-17 |
 | [`support.md`](support.md) | HURM (Human, toolUse, Runtime, Memory) and the application interface that connects each support to the core |
 | [`bindings.md`](bindings.md) | The four roles as four bindings of one core; group assembly; a system that builds systems |
 | [`project-file.md`](project-file.md) | The one input: goal · criteria · scope · budget + the HURM binding, as a schema |
@@ -30,6 +30,7 @@ to choose between two readings, the choice is listed below under "Reconciliation
 | R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
+| R-1212 | Ang's revision plan of 2026-12-12, items M16 and M18: judgment points get a daily cap, a timeout with a default action and an escalation path; incident evidence is archived in the repository with each story |
 | MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
 | TA | The public architecture repository [awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture) at commit `3e1929b`, cited the same way. Used only in `samples/projects/tetra/` |
 | FW | This framework's own rule. No passage in the current essays states it. Most FW rules were first drawn from incidents in an earlier draft of Part 3 that the current text no longer tells; they stay as design choices and are marked so nobody looks for them in the essays |
