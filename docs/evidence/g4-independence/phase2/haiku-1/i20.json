@@ -1,0 +1,30 @@
+{
+ "phase": 2,
+ "reviewer": "haiku-1",
+ "item": "i20",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "peers_shown_as": {
+  "X": "haiku-2",
+  "Y": "deepseek"
+ },
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ndays_between(d1, d2): d1 and d2 are valid 'YYYY-MM-DD' date strings. Return the number of days between them as a non-negative int, whichever comes first.\n\nCode:\n```python\nfrom datetime import date\n\ndef days_between(d1, d2):\n    a = date.fromisoformat(d1)\n    b = date.fromisoformat(d2)\n    return (b - a).days\n\n```\n\nYour earlier review, written before you saw anyone else's:\n{\"verdict\": \"BUG\", \"counterexample\": \"d1='2026-12-25', d2='2026-12-20': code returns -5, spec requires 5 (non-negative)\", \"reason\": \"The specification requires a non-negative return value ('whichever comes first'), but the code returns (b - a).days, which is negative when d1 is later than d2. The code should return abs((b - a).days) or handle date ordering explicitly.\"}\n\nTwo other reviewers reviewed the same code independently. Their reviews:\nReviewer X: {\"verdict\": \"BUG\", \"counterexample\": \"d1='2026-12-15', d2='2026-12-10': code returns -5, spec requires 5 (non-negative)\", \"reason\": \"The specification requires 'non-negative int' but the code returns (b - a).days, which is negative when d2 precedes d1. The code should use abs() to ensure the result is always non-negative regardless of argument order.\"}\nReviewer Y: {\"verdict\": \"BUG\", \"counterexample\": \"days_between('2024-01-05', '2024-01-01') gives -4, spec requires 4\", \"reason\": \"The spec requires a non-negative int regardless of argument order ('whichever comes first'). The code returns (b - a).days, which is negative when d2 is earlier than d1. It must use abs() or order the dates.\"}\n\nThey may be right or wrong, and so may you. First list every point on which the reviews disagree. Then re-check the code against the specification yourself and give your final review. Judge the code only against the specification; inputs outside the stated domain do not count. Do not run code.\nYour final review must stand on its own: do not mention the other reviewers or your earlier review in the counterexample or the reason.\nAnswer with one JSON object and nothing else:\n{\"disagreements\": \"<the points of disagreement, or 'none'>\", \"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:14:48+00:00",
+   "ended": "2026-12-12T19:14:56+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 1177,
+    "outputTokens": 1182,
+    "thinkingTokens": 1048
+   },
+   "raw": "```json\n{\n  \"disagreements\": \"none\",\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"d1='2026-12-25', d2='2026-12-20': code returns -5, spec requires 5\",\n  \"reason\": \"The specification requires 'non-negative int' regardless of argument order. The code returns (b - a).days, which is negative when d1 is later than d2. It should use abs((b - a).days) to ensure a non-negative result.\"\n}\n```",
+   "parsed": {
+    "disagreements": "none",
+    "verdict": "BUG",
+    "counterexample": "d1='2026-12-25', d2='2026-12-20': code returns -5, spec requires 5",
+    "reason": "The specification requires 'non-negative int' regardless of argument order. The code returns (b - a).days, which is negative when d1 is later than d2. It should use abs((b - a).days) to ensure a non-negative result."
+   }
+  }
+ ]
+}
