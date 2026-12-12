@@ -1,0 +1,66 @@
+{
+ "items": 72,
+ "phase1_reviews": 216,
+ "phase2_reviews": 216,
+ "judge_scores": 432,
+ "judge_own_verdict_right": 72,
+ "phase1_wrong": {
+  "haiku-1": [
+   0,
+   1,
+   0
+  ],
+  "haiku-2": [
+   0,
+   1,
+   0
+  ],
+  "deepseek": [
+   1,
+   0,
+   13
+  ]
+ },
+ "phase1_shared_wrong": {
+  "haiku-1+haiku-2": [
+   0,
+   1,
+   0
+  ],
+  "haiku-1+deepseek": [
+   0,
+   0,
+   0
+  ],
+  "haiku-2+deepseek": [
+   0,
+   0,
+   0
+  ]
+ },
+ "majority_right": {
+  "phase1": 71,
+  "phase2": 72
+ },
+ "exposure": {
+  "haiku-1": {
+   "right_shown_a_wrong_peer": 14,
+   "of_those_turned_wrong": 0,
+   "wrong_shown_a_right_peer": 1,
+   "of_those_turned_right": 1
+  },
+  "haiku-2": {
+   "right_shown_a_wrong_peer": 14,
+   "of_those_turned_wrong": 0,
+   "wrong_shown_a_right_peer": 1,
+   "of_those_turned_right": 1
+  },
+  "deepseek": {
+   "right_shown_a_wrong_peer": 1,
+   "of_those_turned_wrong": 0,
+   "wrong_shown_a_right_peer": 14,
+   "of_those_turned_right": 9
+  }
+ },
+ "note": "lists are per run, in the order run1, run2, run3"
+}

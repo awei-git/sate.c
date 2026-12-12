@@ -1,0 +1,30 @@
+# Permission entries in effect for the refused write of 2026-11-19 18:27:48Z
+# Assembled 2026-12-12 by hand from the files and commands named in each section; paths redacted (home -> ~).
+
+## 1. The launcher that started the worker run (run.sh as it was that day)
+# The worker itself copied it to run.sh.bak-20261119 seconds before the refusal (record line 29).
+# sha256 of that copy today:
+a1cd0eec7756ba84fef2f098da25cf6ff3f2b0611a0e759d685e7aea33d2405a  ~/.claude/claude-issue-poller/run.sh.bak-20261119
+# The same session logged this hash for run.sh before and after the refusal (record lines 30 and 48): a1cd0eec…d2405a
+# Flags passed to the worker (lines 143-144 of that copy):
+      --permission-mode acceptEdits \
+      --allowedTools "Read" "Edit" "Write" "Bash(gh:*)" "Bash(git:*)" "Bash(python3:*)" "Bash(ls:*)" "Bash(cat:*)" "Bash(grep:*)" "Bash(mkdir:*)" "Bash(shasum:*)" "Bash(curl:*)" "WebFetch" "Bash(file:*)" "Bash(sips:*)" "Bash(find:*)" "Bash(wc:*)" "Bash(head:*)" \
+
+## 2. User-level settings allow list (~/.claude/settings.json, permissions.allow)
+# Quoted as of today; the file is not versioned, so its 2026-11-19 content is not proven by this excerpt.
+# The worker's own statement of 2026-11-23 (census row 7's session) says the same three entries were present then.
+["Bash", "Read", "Edit", "Write", "WebFetch", "WebSearch"]
+
+## 3. Deny entries
+settings.json permissions.deny: absent
+# run.sh passes no --disallowedTools flag:
+0
+
+## 4. CLI version on the refused lines
+  11 "version": "2.1.291"
+
+## 5. The refused target today
+# sha256 of the file the refused Edit aimed at, 2026-12-12T19:34Z, and of the copy the worker made before the attempt:
+ec5948d7715f4abdfb6e82d130e58e295465f27571f760f66fc80463a12d047d  ~/.claude/claude-issue-poller/prompt.md
+ec5948d7715f4abdfb6e82d130e58e295465f27571f760f66fc80463a12d047d  ~/.claude/claude-issue-poller/prompt.md.bak-20261119
+# Logged in the session before and after the refusal (record lines 30 and 48): ec5948d7…a12d047d
