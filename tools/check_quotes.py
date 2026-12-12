@@ -30,7 +30,8 @@ A quotation with no tag attached is not a citation (a field name, a placeholder,
 scare quotes) and is listed by --list only. A sourced quotation passes when every tag it carries
 is a source this check can read and the quotation is found there:
 
-- P1–P4: the essay; with `§Heading` only under that heading, with `P3 #n` only in story n;
+- P1–P4: the essay; with `§Heading` only under that heading, with `P3 #n` only in story n, with
+  an incident ID (`INC-…`, listed in Part 3's table) only in that incident's story;
 - AP: the architecture page; DESIGN: docs/DESIGN.md;
 - MA / TA: the cited lines of the cited file at the pinned commit (needs --ma / --ta; without
   them these quotations are counted as not checked, not as passing).
@@ -65,7 +66,8 @@ NO_TEXT = {"FW", "R-1209", "R-1210", "R-1211"}
 TAG = re.compile(
     r"\b(?:(P[1-4])(?:\s*§\s*|\s+#(?P<story>\d+))?"
     r"|(MA|TA) (?P<path>[\w./-]+\.[A-Za-z]+):(?P<spans>\d+(?:-\d+)?(?:, \d+(?:-\d+)?)*)"
-    r"|(AP|DESIGN|FW|R-1209|R-1210|R-1211))\b")
+    r"|(AP|DESIGN|FW|R-1209|R-1210|R-1211)"
+    r"|(?:P3\s+)?(?P<inc>INC-[a-z0-9]+(?:-[a-z0-9]+)*))\b")
 QUOTE = re.compile(r"\"([^\"\n]+?)\"|“([^”]+?)”|‘([^’]+?)’|(?<![\w'’])'([^'\n]+?)'(?![\w])")
 
 
@@ -175,7 +177,12 @@ class Sources:
                 return "fail", f"in {name} {tag['path']}, not at lines {tag['spans']}"
             return "fail", f"not in {name} {tag['path']}"
         text = self.text[name]
-        if tag.get("story"):
+        if tag.get("inc"):
+            row = re.search(rf"^\|\s*(\d+)\s*\|[^\n]*`{re.escape(tag['inc'])}`", text, re.M)
+            if not row:
+                return "fail", f"{tag['inc']}: no such incident ID in P3"
+            part, where = story(text, int(row.group(1))), tag["inc"]
+        elif tag.get("story"):
             part = story(text, tag["story"])
             where = f"P3 #{tag['story']}"
         elif tag.get("sec"):
@@ -200,9 +207,9 @@ def tags_in(s):
     s = re.sub(r"\bdocs/DESIGN\.md\b", "DESIGN        ", s)
     out = []
     for m in TAG.finditer(s):
-        name = next(g for g in (m.group(1), m.group(3), m.group(6)) if g)
+        name = next((g for g in (m.group(1), m.group(3), m.group(6)) if g), "P3")
         sec = heading_ref(name, s[m.end():]) if m.group(0).rstrip().endswith("§") else None
-        out.append({"name": name, "sec": sec, "story": m.group("story"),
+        out.append({"name": name, "sec": sec, "story": m.group("story"), "inc": m.group("inc"),
                     "path": m.group("path"), "spans": m.group("spans"), "end": m.end(),
                     "start": m.start()})
     return out
@@ -425,6 +432,8 @@ def verdict(src, q):
 def label(t):
     if t["name"] in ("MA", "TA"):
         return f"{t['name']} {t['path']}:{t['spans']}"
+    if t.get("inc"):
+        return t["inc"]
     if t.get("story"):
         return f"P3 #{t['story']}"
     return f"{t['name']} §{t['sec']}" if t.get("sec") else t["name"]
