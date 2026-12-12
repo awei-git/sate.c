@@ -264,7 +264,9 @@ INCIDENTS = [
     ("8", 236, 650, True, False),                           # Output
     ("2", 90, 919, False, True), ("4", 870, 919, False, False),  # Memory
     ("6", 90, None, True, False)]                           # C strip (y set in fig1)
-GAPS = [("G1", 624, 500), ("G2", 624, 370), ("G4", 244, 500), ("G5", 80, 91), ("G5", 885, 300)]
+# G6-G9 added with the Part 4 revision (review, 2026-12-12): G6 on Input, G7 on Human, G8 on (re)Create, G9 on Adopt change.
+GAPS = [("G1", 624, 500), ("G2", 624, 370), ("G4", 244, 500), ("G5", 80, 91), ("G5", 885, 300),
+        ("G6", 354, 140), ("G7", 122, 91), ("G8", 334, 252), ("G9", 771, 370)]
 # G3 re-ruled (Ang, 2026-12-09): the slot is Output's interface-stamped evidence half; drawn solid, not dashed.
 SLOTS = [("G3", 244, 650)]
 
@@ -439,4 +441,4 @@ if __name__ == "__main__":
     fig2()
     fig1(4, "fig3-incident-map.svg", tag="Nine stories", overlay="incidents", plain=True, mem_line=MEMORY_LINE,
          mem_both=True)  # Memory line + two-way interface (2026-12-10); plain names (Ang, 2026-12-10); nine stories + C strip (v11)
-    fig1(4, "fig4-gap-map.svg", tag="Five gaps", overlay="gaps")
+    fig1(4, "fig4-gap-map.svg", tag="Nine gaps", overlay="gaps")
