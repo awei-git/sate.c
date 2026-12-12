@@ -520,7 +520,7 @@ interactions:
   disagreement_trace_on_record_ma: "MA shows no stored disagreement record. An executing agent may return an assignment that lacks a hypothesis, intent, verification or falsifier. (MA docs/coordination.md:86)"
   disagreement_trace_status: changed
   same_family_agreement: correlated
-  same_family_source: "Framework rule I-16 (P4 §Google’s co-scientist). P3 #6: pairs agreed 94% after one round of mutual review, and 'Agreement measured influence'"
+  same_family_source: "Framework rule I-16 (P4 §The first nine, co-scientist row). P3 #6: pairs agreed 94% after one round of mutual review, and 'Agreement measured influence'"
   same_family_on_record_ma: "The cross-model review rule is the only statement; MA gives no measurement of same-family agreement. (MA docs/coordination.md:74)"
   same_family_status: prescribed
   fan_out_max: 12
