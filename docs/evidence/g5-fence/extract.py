@@ -48,7 +48,7 @@ def redact_text(s):
     s = re.sub(r"\bawei-git/[\w.-]+", "<internal repo>", s)
     s = re.sub(r"\b[A-Za-z][\w.-]*#\d+", "<internal issue>", s)
     for name, placeholder in NAMES:
-        s = re.sub(rf"\b{re.escape(name)}\b", f"<{placeholder}>", s)
+        s = re.sub(rf"\b{re.escape(name)}\b", f"<{placeholder}>", s, flags=re.I)
     s = re.sub(r"gate-probe-\d+", "gate-probe-<n>", s)
     s = re.sub(r"(?<![\w/])#\d{2,4}\b", "#<n>", s)
     s = re.sub(r"\b(gh (issue|pr) \w+) \d+", r"\1 <n>", s)
