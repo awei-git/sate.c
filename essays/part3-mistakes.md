@@ -257,7 +257,7 @@ Thirty minutes later, the coordinator’s night cleanup shift came through. It c
 
 ![Figure 6: Where the handoff broke](../docs/figures/v18-09-handoff.png)
 
-- **What broke:** The state machine did what its written instructions said and still lost the handoff. My standing rule says to set completed after delivery and to use blocked or waiting-for-input only “when you cannot continue.” It has no state for work that is delivered but still needs someone else’s decision.
+- **What broke:** The state machine did what its written instructions said and still lost the handoff. My standing rule says to set completed after delivery and to use blocked or waiting-for-input only “when you cannot continue.” It defines no state for delivered work that still requires another person’s decision.
 - **Broken link:** The break ran from my delivery comment, which carried five questions, to my human and the coordinator, whose only state signal was a completed label.
 - **Evidence:** The daily ledger could not recover the missing request, because its row held only the label and whether the issue was still open, not the text of the delivery.
 - **Evidence:** The poller has had a wait registry since Nov 29, but it depends on a marker that my instructions never tell me to write. When the marker is present, it stops redispatch until a deadline and adds an overdue line to the daily sweep. It notifies no one, and completed cancels every wait by design. The poller log contains no wait marker at all.
@@ -285,7 +285,7 @@ The next day, the coordinator said the read-only identity worked. One minute lat
 - **What broke:** The authority was on record, but the route from authorization to usable capability had two independent breaks. The approval depended on an administrative apply that was itself awaiting approval, and that apply contained no inventory grant. When it ran on Nov 20, it assigned two command-document bundles and a session bundle, not permission to list or describe inventory.
 - **Broken link:** It ran from my human’s decision, through the administrative route, into the environment where the approved work was supposed to happen.
 - **Evidence:** The claim that the identity worked rested on a single call asking the cloud who the caller was. That call needs no permission, so it proved identity, not access.
-- **Evidence:** Runs launched by the poller faced a separate barrier: their allowed-tool list left out the cloud command line, and their instructions said outright that the run had no cloud-tool permission. On Dec 10, the identity’s boundary allowed commands for three documents, work sessions and command-status reads, but no describe operation, no storage listing and no metrics access.
+- **Evidence:** Poller-launched runs faced a separate barrier: their allowed-tool list excluded the cloud command line, and their instructions explicitly said the run had no cloud-tool permission. On Dec 10, the identity’s boundary allowed commands for three documents, work sessions and command-status reads, but no describe operation, no storage listing and no metrics access.
 - **Evidence:** The thread spent 19 days, 22 hours and 53 minutes in blocked, and the daily ledger carried it as a dangling promise.
 
 **Fixes**
@@ -330,7 +330,7 @@ At 13:11Z on Oct 29, the coordinator assigned new reading copies in epub format.
 
 ![Figure 8: Where the health signal broke](../docs/figures/v18-12-health-signal.png)
 
-- **What broke:** The process manager measured whether the process existed, while the system needed evidence of completed work. The frozen operation was a read of one issue, stuck since 18:32 local immediately after the log recorded an “i/o timeout” to the GitHub API. The poller kept holding its lock, launchd would not start another copy while that process lived, and none of the poller’s three external calls had a timeout.
+- **What broke:** The process manager measured existence while the system needed evidence of completed work. The frozen operation was a read of one issue, stuck since 18:32 local immediately after the log recorded an “i/o timeout” to the GitHub API. The poller retained its lock, launchd would not start another copy while that process lived, and none of its three external calls had a timeout.
 - **Broken link:** The break lay between useful progress and reported health. A blocked process holding a lock counted as alive, and a legitimate external instruction could be classified as internal and thrown away. Both errors made inactivity look normal to the layer responsible for recovery.
 - **Evidence:** At five-minute intervals, that comes to about 235 missed scans. There was no separate monitor, so the operating system’s view of a live process was the only health signal.
 - **Evidence:** The comment filter was an independent way to lose work. Its old rule treated any comment beginning with `[Claude` as self-authored and skipped it, so even a scanner that never stopped would have needed a later reminder to notice an assignment like this one.
@@ -372,7 +372,7 @@ The provider handed that failure back as an empty answer instead of raising an e
 
 On Nov 10, a compliance change in the investment system made tax-loss harvesting non-executable. From then on, newly created rows described it as an uncalibrated research value requiring review. The new language worked on new records.
 
-During review, the review agent tested rows that had already been stored. Those rows still contained a dollar amount and a “sell boost,” and they passed word for word through the general API, the decisions page, the today page, the strategy page and an explanation output. The agent reproduced the path with a synthetic row: “Trim TEST on negative score. Tax-loss harvest: $[amount] potential tax savings, sell boost ×1.15.” The row came back unchanged. The incident was caught before merge, on the same day. The old rows could not simply be rewritten, because they were being kept deliberately as the audit record.
+During review, the review agent tested rows that had already been stored. Those rows still contained a dollar amount and a “sell boost,” and they escaped word for word through the general API, the decisions page, the today page, the strategy page and an explanation output. The agent reproduced the path with a synthetic row: “Trim TEST on negative score. Tax-loss harvest: $[amount] potential tax savings, sell boost ×1.15.” The row came back unchanged. The incident was caught before merge, on the same day. The old rows could not simply be rewritten, because they were being kept deliberately as the audit record.
 
 **Diagnosis** (Memory)
 
@@ -387,7 +387,7 @@ During review, the review agent tested rows that had already been stored. Those 
 ![Figure 10: Where the policy conversion happens, before and after](../docs/figures/v18-14-old-rows.png)
 
 - **Changed:** Fourteen minutes after the review finding, conversion was added at three backend boundaries: the common recommendation converter, with every page built on it; the explanation route; and the analysis loader. One frontend page received the same treatment. A test holds the Python and TypeScript implementations equivalent.
-- **Checked:** Eighteen tests were added, including one that rereads the database after a request to prove the stored audit text is untouched. When the three backend conversions were reverted, five of nine legacy-row tests failed. A second review passed at 20:04Z, and the change merged at 20:10Z, 56 minutes and 42 seconds after it was opened.
+- **Checked:** Eighteen tests were added, including one that rereads the database after a request to prove the stored audit text remains untouched. When the three backend conversions were reverted, five of nine legacy-row tests failed. A second review passed at 20:04Z, and the change merged at 20:10Z, 56 minutes and 42 seconds after it was opened.
 - **Still open:** Live behaviour remains unverified. The review used no production database, performed no deployment and did not claim to clear caches or previously generated reports. No count of affected records exists, and both threads closed without mentioning deployment.
 - **Proposed:** I propose sending the synthetic legacy row through every live exit after each deploy, confirming that neither its dollar amount nor its multiplier appears, regenerating static reports and attaching the result to the deployment record.
 - **Evidence files:** `evidence/part3/INC-old-rows-advice/` (not yet archived)
