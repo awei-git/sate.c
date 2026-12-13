@@ -1,7 +1,7 @@
 """Check every <text> in the figures against the transcription (docs/ang-architecture-2026-12-09.md).
 Allowed extra strings: the build-up step tags, from Ang's 2026-12-09 ruling
 (Create -> + Eval -> + HURM -> + Evolution), not from the page; and, in the Part 3/4 overlays only, the
-story numbers 1-9 (v11: Ang, 2026-12-10), the gap marks G1-G5, and their tags and legend words, from Parts 3 and 4
+story numbers 1-9 (v11: Ang, 2026-12-10), the gap marks G1-G9, and their tags and legend words, from Parts 3 and 4
 ("slot defined, not demonstrated" for G3: Ang's 2026-12-09 ruling); and in the Part 2 figures, the plain names
 and titles from Ang's 2026-12-09 ruling (toolUse, "A system of agents", step tags "One task" / "Separate and formalize" (Step 3 renamed by Ang, 2026-12-10),
 "+ Interface"); and the Memory line "Context · configs · weights · state · versions" (Ang, 2026-12-10).
@@ -21,7 +21,7 @@ RULING_1210 = {"Context · configs · weights · state · versions"}
 # Part 3 v11 (Ang, 2026-12-10): nine stories, first-break legend; v12 (Ang, 2026-12-10): ring = story 2, "told in depth".
 OVERLAY = {"fig3-incident-map.svg": {str(i) for i in range(1, 10)} | {"Nine stories", "first break, SATE.C side",
                                                                     "first break, HURM side", "told in depth"},
-           "fig4-gap-map.svg": {f"G{i}" for i in range(1, 6)} | {"Five gaps", "gap", "slot defined, not demonstrated"}}
+           "fig4-gap-map.svg": {f"G{i}" for i in range(1, 10)} | {"Nine gaps", "gap", "slot defined, not demonstrated"}}
 bad = {}
 # The Part 3 incident figures (v18-*) illustrate Part 3, not the architecture page, so their labels are
 # checked against the essay that embeds them. Matching ignores case (box labels are capitalised) and

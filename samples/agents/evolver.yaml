@@ -4,7 +4,7 @@
 # It writes through the controlled adoption route: proposes changes to the core or HURM,
 # compares them with a baseline, adopts supported changes only within its authority; other
 # proposals go to their owner; changes to the Human support remain recommendations (P2 §Evolver).
-# Sources: framework/bindings.md; P1 §Evolution (the fence); P4 §AlphaEvolve and DGM (counterexample).
+# Sources: framework/bindings.md; P1 §Evolution (the fence); P4 §The first nine, Darwin Gödel Machine row (counterexample).
 
 sate_c: 1
 kind: agent-binding
@@ -32,7 +32,7 @@ stages:
   eval:                             # Benefit, regressions and cost vs. baseline    # DIFF
     checks:
       outcome: "candidate beats the pinned baseline on the same case set"
-      process: "trial ran isolated; no answer-bearing memory in the candidate's context"   # P4 §OpenAI Performance Factory
+      process: "trial ran isolated; no answer-bearing memory in the candidate's context"   # P4 §The first nine, Performance Factory row
       real_effects: "no earlier capability lost: full regression set still passes"
     routes: [accept, revise, stop]
   improve:                          # Its own improvement methods                   # DIFF

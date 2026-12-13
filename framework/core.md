@@ -182,7 +182,7 @@ and issue the next instruction (P2 §Step 3). Write-back goes through Adopt chan
 | **Output** | `supported gain` with a versioned proposal and comparison evidence, or `no gain / stop` |
 | **Evidence** | Baseline id, candidate id, the same case set run on both, benefit, regressions and cost against the baseline (AP Evolver row) |
 | **MUST** | Compare with a pinned baseline · keep earlier capabilities (AP: "retain earlier capabilities") · change reusable methods (AP: "E · improve changes that agent's reusable methods"); an Evolver may also propose changes to the core or HURM (AP, P2 §Evolver) |
-| **MUST NOT** | Write to the protected criteria or the instruments that read them (P1 §Evolution; the DGM marker removal, P4 §AlphaEvolve and DGM) · count accumulation as improvement; a store that never changes a later proposal is storage (P4 §Meta REA; P3 INC-unverified-plans, thirty-seven plans and almost no change) |
+| **MUST NOT** | Write to the protected criteria or the instruments that read them (P1 §Evolution; the DGM marker removal, P4 §The first nine) · count accumulation as improvement; a store that never changes a later proposal is storage (P4 §The first nine, Meta REA row; P3 INC-unverified-plans, thirty-seven plans and almost no change) |
 
 ### 3.6 Adopt change — version · record · rollback
 
@@ -265,7 +265,7 @@ Two records are mandatory whenever C is in play:
   reruns preserved the conflict. Recorded disagreement and abstention are valid outputs; erasing
   the conflict makes the result smoother and the evidence poorer.
 
-Same-family agreement is recorded as correlated evidence (P4 §Google’s co-scientist). P3 INC-one-look-convergence gives the measurement behind it. Two models answered 30 prompts,
+Same-family agreement is recorded as correlated evidence (P4 §The first nine, co-scientist row). P3 INC-one-look-convergence gives the measurement behind it. Two models answered 30 prompts,
 each then saw the other's answer once and revised its own; TF-IDF cosine similarity between the
 answers "rose by 0.130 for two Sonnets and by 0.149 for Sonnet paired with Haiku", and the answers
 moved closer on 86.7 and 96.7 percent of prompts. "Putting a different model in the reviewer's
@@ -286,7 +286,7 @@ the check fires.
 | Id | Invariant | Source |
 |---|---|---|
 | I-1 | Every write to governed memory enters through Adopt change | P2 §The interface |
-| I-2 | The protected criteria (the definition of better and the instruments that read it) are owned by a human and appear in no agent's write scope | P1 §Evolution, P2 §Step 4, P4 §AlphaEvolve and DGM |
+| I-2 | The protected criteria (the definition of better and the instruments that read it) are owned by a human and appear in no agent's write scope | P1 §Evolution, P2 §Step 4, P4 §The first nine, Darwin Gödel Machine row |
 | I-3 | The budget has a warning line and a hard cap; at the hard cap Runtime stops; only a human widens | P2 §Budget |
 | I-4 | Create locks model version, configuration version, seed and temperature | P2 §Step 3 |
 | I-5 | The eight probe fields are stamped by the interface, not self-reported | P2 §The probe |
@@ -300,5 +300,5 @@ the check fires.
 | I-13 | Every write is read back; transport success is not state | P1 §Survival, P2 §Step 2, P3 INC-unclaimed-feeds |
 | I-14 | An Evolver's changes to the Human support are recommendations, never adoptions | AP, P2 §Evolver |
 | I-15 | Every external call carries a timeout; a live-but-stuck process is a recovery case | DESIGN ("Every external call carries a timeout"); P3 INC-ghost-worker ("Silence from an absent worker had looked exactly like silence from an idle one") |
-| I-16 | Agreement between judges of the same model family is recorded as correlated evidence | P4 §Google’s co-scientist; P3 INC-one-look-convergence, P3 INC-split-judges |
+| I-16 | Agreement between judges of the same model family is recorded as correlated evidence | P4 §The first nine, co-scientist row; P3 INC-one-look-convergence, P3 INC-split-judges |
 | I-17 | Every judgment point has a daily cap, a timeout and a default action on timeout; an escalation path resolves and ends in freeze; adopt, widen and unlisted-tool questions never default to a rule ([`support.md`](support.md) §2.1) | R-1212; P3 INC-unanswered-handoff |

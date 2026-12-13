@@ -522,7 +522,7 @@ interactions:
   disagreement_trace_on_record_ma: "MA shows no stored disagreement record. An executing agent may return an assignment that lacks a hypothesis, intent, verification or falsifier. (MA docs/coordination.md:86)"
   disagreement_trace_status: prescribed
   same_family_agreement: correlated
-  same_family_source: "Framework rule I-16 (P4 §Google’s co-scientist). P3 INC-one-look-convergence: after one round of mutual review the answers of two Sonnets and of Sonnet with Haiku moved closer (similarity up 0.130 and 0.149); 'Putting a different model in the reviewer's chair had not preserved an independent view'. Whether answers got better or worse was not measured"
+  same_family_source: "Framework rule I-16 (P4 §The first nine, co-scientist row). P3 INC-one-look-convergence: after one round of mutual review the answers of two Sonnets and of Sonnet with Haiku moved closer (similarity up 0.130 and 0.149); 'Putting a different model in the reviewer's chair had not preserved an independent view'. Whether answers got better or worse was not measured"
   same_family_on_record_ma: "The cross-model review rule is the only statement; MA gives no measurement of same-family agreement. (MA docs/coordination.md:74)"
   same_family_status: prescribed
   fan_out_max: 12
