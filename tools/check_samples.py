@@ -546,11 +546,16 @@ def check_links():
         if ".git" in md.parts:
             continue
         for target in re.findall(r"\]\(([^)\s]+)\)", md.read_text()):
-            if re.match(r"[a-z]+:", target) or target.startswith("#"):
+            if re.match(r"[a-z]+:", target):
                 continue
-            rel = target.split("#")[0]
-            dest = (md.parent / rel).resolve()
-            if dest.exists():
+            rel, _, frag = target.partition("#")
+            dest = (md.parent / rel).resolve() if rel else md
+            # table anchors are what the published pages' "text version" links point at
+            if frag.startswith("table-"):
+                if not (dest.is_file() and f'<a id="{frag}"></a>' in dest.read_text()):
+                    bad.append(f"{md.relative_to(ROOT)} -> {target} (no such table anchor)")
+                continue
+            if not rel or dest.exists():
                 continue
             bad.append(f"{md.relative_to(ROOT)} -> {target}")
     return bad

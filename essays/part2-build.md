@@ -22,6 +22,8 @@ Now let’s build a system that meets those needs, one piece at a time. Steps 1 
 
 The design has an inside and an outside. The inner core is the SATE.C lifecycle. Outside it sits HURM: Human governs direction and authority, toolUse governs callable capabilities, Runtime governs execution and resources, and Memory governs information and retained state.
 
+<a id="table-p2-1"></a>
+
 | Support | Duties |
 |---|---|
 | Human | Direction, authorization, correction, pause, and stop |
@@ -36,6 +38,8 @@ We will grow one agent, specialize it into four roles, then assemble a system of
 ### Step 1: One task, start to finish
 
 Suppose the task is to fix a duplicate-charge bug.
+
+<a id="table-p2-2"></a>
 
 | Stage | What happens to the task |
 |---|---|
@@ -62,6 +66,8 @@ Add Eval beneath Act.
 *Figure 1b. Act and Eval form the task loop: revise returns to Act; accept or stop proceeds to Output.*
 
 Eval checks three objects:
+
+<a id="table-p2-3"></a>
 
 | Check | Question |
 |---|---|
@@ -93,6 +99,8 @@ Nothing new arrives in this step. The human who handed over the task, the tools 
 
 #### Budget as guidance and boundary
 
+<a id="table-p2-4"></a>
+
 | Boundary | System response | Authority |
 |---|---|---|
 | Below warning line | Continue within the plan | Core operates normally |
@@ -102,6 +110,8 @@ Nothing new arrives in this step. The human who handed over the task, the tools 
 Create binds the budget and versions. The core may plan within that budget. It cannot redefine the budget after spending it.
 
 #### Memory has four forms
+
+<a id="table-p2-5"></a>
 
 | Form | Purpose |
 |---|---|
@@ -127,6 +137,8 @@ Now hang the improvement loop around the task loop.
 *“The task loop revises the work; the improvement loop proposes reusable changes, compares them with a baseline and adopts supported versions.”*
 
 Feedback from Output enters Improve. Improve proposes a reusable change, tests it, and compares it with the baseline.
+
+<a id="table-p2-6"></a>
 
 | Result | Route |
 |---|---|
@@ -225,6 +237,8 @@ A persuasive reason to want a capability does not confer authority to use it.
 
 Every Output has two halves: the artifact and the evidence. The evidence half is the probe, carrying status, logs, traces, state updates, and the fields needed to observe the run.
 
+<a id="table-p2-7"></a>
+
 | Field | What is recorded |
 |---|---|
 | Cost | The run’s recorded cost |
@@ -248,6 +262,8 @@ Each role's project file is its constraint master copy, bound once at Create. Th
 
 ### The four roles through SATE.C
 
+<a id="table-p2-8"></a>
+
 | Role | Input | Act | Eval | Improve | Output |
 |---|---|---|---|---|---|
 | Worker | Task, requirements, relevant memory | Research, write, code, use tools | Requirements, process, and actual effects | Skills and working methods | Task artifact |
@@ -256,6 +272,8 @@ Each role's project file is its constraint master copy, bound once at Create. Th
 | Evolver | Target, history, improvement goal | Diagnose, propose change | Benefit, regressions, and cost against baseline | Its own improvement methods | Versioned proposal and comparison evidence |
 
 ### HURM binding by role
+
+<a id="table-p2-9"></a>
 
 | Support | Worker | Orchestrator | Evaluator | Evolver |
 |---|---|---|---|---|
@@ -323,6 +341,8 @@ The interface is also the injection defence:
 This system can also generate other agentic systems. A parent system receives a project file, binds a child system to the selected HURM support, and gives it the same lifecycle.
 
 These are illustrative designs, not reported investment results.
+
+<a id="table-p2-10"></a>
 
 |  | System 1 | System 2 |
 |---|---|---|
