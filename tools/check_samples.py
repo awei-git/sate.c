@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check SATE.C samples against framework/core.md §6 (invariants I-1…I-16).
+"""Check SATE.C samples against framework/core.md §6 (invariants I-1…I-17).
 
 Usage:
-    python tools/check_samples.py                 # every sample, self-test, markdown links
+    python tools/check_samples.py                 # every sample, self-test, links, Part 3 evidence lines
     python tools/check_samples.py FILE...         # only these files
     python tools/check_samples.py --strict FILE   # declared gaps fail too
 
@@ -33,6 +33,8 @@ RECEIPT = {"admission_confirmed", "status", "owner"}
 TRACE = {"judge", "family", "conclusions", "rerun_preserved"}
 # Archived drafts keep the relative links of the place they were written in; not checked.
 FORMS = {"log", "state", "definitions", "workspace"}   # P2 §Memory has four forms
+ON_TIMEOUT = {"apply_rule", "freeze", "escalate"}       # framework/support.md §2.1
+HUMAN_ONLY_POINTS = {"adopt_or_rollback", "budget_widen", "unlisted_tool_request"}   # I-2, I-3, I-10, I-14
 
 
 def is_gap(v):
@@ -144,6 +146,47 @@ def check_binding(rep, b, protected=frozenset()):
 
 # ---------------------------------------------------------------- projects
 
+def check_judgment_points(rep, points, humans, delegates, where, bare_is_gap):
+    """I-17: every judgment point says how many questions it takes a day and what happens to a
+    question nobody answers (framework/support.md §2.1). A bare name has no limits on record:
+    a declared gap in a project file, an error in a part sample."""
+    for jp in points or []:
+        if is_gap(jp):
+            continue
+        if isinstance(jp, str):
+            if bare_is_gap:
+                rep.gap(f"{where}[{jp}]", {"gap": "no daily_cap, timeout_s or on_timeout on record"})
+            else:
+                rep.err("I-17", f"judgment point {jp} has no daily_cap, timeout_s or on_timeout")
+            continue
+        name = jp.get("point")
+        for k in ("daily_cap", "timeout_s"):
+            v = jp.get(k)
+            if is_gap(v):
+                rep.gap(f"{where}[{name}].{k}", v)
+            elif not (isinstance(v, int) and not isinstance(v, bool) and v > 0):
+                rep.err("I-17", f"judgment point {name}: {k} must be a positive integer")
+        action = jp.get("on_timeout")
+        if is_gap(action):
+            rep.gap(f"{where}[{name}].on_timeout", action)
+            continue
+        if action not in ON_TIMEOUT:
+            rep.err("I-17", f"judgment point {name}: on_timeout must be one of {sorted(ON_TIMEOUT)}")
+        if action == "apply_rule":
+            if name in HUMAN_ONLY_POINTS:
+                rep.err("I-17", f"judgment point {name}: a rule cannot decide it; freeze or escalate")
+            if not jp.get("rule"):
+                rep.err("I-17", f"judgment point {name}: apply_rule needs a rule")
+        targets = jp.get("escalate_to") or []
+        if action == "escalate" and not targets:
+            rep.err("I-17", f"judgment point {name}: escalate needs escalate_to")
+        for t in targets:
+            ok = t in humans if not str(t).startswith("system:") else t[len("system:"):] in delegates
+            if not ok:
+                rep.err("I-17", f"judgment point {name}: escalation target {t} is neither an authority "
+                                "nor a whitelisted delegate tool")
+
+
 def check_project(rep, p, path, strict):
     need(rep, p, "input.goal")
     crit = need(rep, p, "input.criteria") or []
@@ -175,6 +218,13 @@ def check_project(rep, p, path, strict):
 
     authorities = need(rep, p, "hurm.human.authorities") or []
     humans = {a.get("id"): set(a.get("holds") or []) for a in authorities}
+    delegates = {t.get("tool") for t in (get(p, "hurm.tooluse.whitelist") or [])
+                 if isinstance(t, dict) and t.get("mode") == "delegate"}
+    jps = get(p, "hurm.human.judgment_points")
+    if is_gap(jps):
+        rep.gap("hurm.human.judgment_points", jps)
+    else:
+        check_judgment_points(rep, jps, set(humans), delegates, "hurm.human.judgment_points", True)
 
     # I-10, I-13 tooluse
     wl = need(rep, p, "hurm.tooluse.whitelist") or []
@@ -381,6 +431,10 @@ def check_part(rep, d):
             rep.err("I-2", "protected criteria owner must hold rubric")
         if not ex.get("judgment_points"):
             rep.err("H", "judgment_points missing")
+        check_judgment_points(rep, ex.get("judgment_points"),
+                              {a.get("id") for a in ex.get("authorities") or []},
+                              {t.get("tool") for t in ex.get("delegates") or [] if t.get("mode") == "delegate"},
+                              "judgment_points", False)
     elif part == "U":
         contracts = ex.get("contracts") or {}
         for t in ex.get("whitelist") or []:
@@ -618,6 +672,27 @@ def check_sources():
     return bad
 
 
+EVIDENCE_LINE = re.compile(r"^- \*\*Evidence files:\*\* `(evidence/part3/[^`/]+/)`", re.M)
+
+
+def check_evidence():
+    """evidence/README.md rule 8: every Part 3 incident ends with an `Evidence files` line whose
+    directory exists and holds a MANIFEST.md."""
+    text = (ROOT / ESSAYS["P3"]).read_text()
+    heads = list(re.finditer(r"^## (\d+)\. .+$", text, re.M))
+    bad = []
+    for k, h in enumerate(heads):
+        stop = heads[k + 1].start() if k + 1 < len(heads) else len(text)
+        section = text[h.start():stop].split("\n## ", 1)[0] if k + 1 == len(heads) else text[h.start():stop]
+        found = EVIDENCE_LINE.findall(section)
+        if not found:
+            bad.append(f"incident {h.group(1)}: no Evidence files line")
+        for d in found:
+            if not (ROOT / d / "MANIFEST.md").is_file():
+                bad.append(f"incident {h.group(1)}: {d}MANIFEST.md missing")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="*", type=Path)
@@ -653,6 +728,11 @@ def main():
         for b in stale:
             print(f"     stale   {b}")
         failed += bool(stale)
+        missing = check_evidence()
+        print(f"evidence archive: {len(missing)} missing")
+        for b in missing:
+            print(f"     missing {b}")
+        failed += bool(missing)
 
     print("PASS" if not failed else f"FAIL ({failed})")
     return 1 if failed else 0

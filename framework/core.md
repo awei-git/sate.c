@@ -301,3 +301,4 @@ the check fires.
 | I-14 | An Evolver's changes to the Human support are recommendations, never adoptions | AP, P2 §Evolver |
 | I-15 | Every external call carries a timeout; a live-but-stuck process is a recovery case | DESIGN ("Every external call carries a timeout"); P3 INC-ghost-worker ("Silence from an absent worker had looked exactly like silence from an idle one") |
 | I-16 | Agreement between judges of the same model family is recorded as correlated evidence | P4 §Google’s co-scientist; P3 INC-one-look-convergence, P3 INC-split-judges |
+| I-17 | Every judgment point has a daily cap, a timeout and a default action on timeout; an escalation path resolves and ends in freeze; adopt, widen and unlisted-tool questions never default to a rule ([`support.md`](support.md) §2.1) | R-1212; P3 INC-unanswered-handoff |
