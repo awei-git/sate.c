@@ -1,0 +1,23 @@
+# SATE.C
+
+> A checkable spec for agentic systems, distilled from nine months of running one: one project file as the only input, seventeen invariants, fifteen incident reports, and an offline prototype. Four essays explain it; read them in the order 3, 2, 1, 4.
+
+## Start here
+
+- [Entry page](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/docs/entry.md): what this is, three incidents, which rule answers which incident, how to run the prototype
+- [All four essays as plain text](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/book/sate-c.txt): the collected edition
+
+## Essays (recommended order)
+
+- [Part 3: SATE.C: Where Things Go Wrong](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part3-mistakes.md)
+- [Part 2: SATE.C: Let's Build an Agentic System](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part2-build.md)
+- [Part 1: SATE.C: A Needs Hierarchy for Agents](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part1-needs-hierarchy.md)
+- [Part 4: SATE.C: What the Outside World Is Thinking and Doing](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part4-outside.md)
+
+## Specification and code
+
+- [Lifecycle and invariants I-1 to I-17](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/framework/core.md)
+- [Supports: Human, toolUse, Runtime, Memory](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/framework/support.md)
+- [Project file schema](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/framework/project-file.md)
+- [Prototype guide](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/docs/prototype.md)
+- [Incident cards: the fifteen incidents in six groups](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/docs/incident-cards.md)
