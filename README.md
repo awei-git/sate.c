@@ -50,6 +50,10 @@ The cases, their limits and the full output are in
 
 ## Where to start reading
 
+New here: [`docs/entry.md`](docs/entry.md) is the one-page entry (three incidents, which rule answers
+which, the reading path), and [`docs/incident-cards.md`](docs/incident-cards.md) has the fifteen
+incidents as six short cards. All four essays on one page: [`book/`](book/) (HTML, PDF, plain text).
+
 1. [*Where Things Go Wrong*](essays/part3-mistakes.md): the fifteen incidents, each traced to
    the mechanism that would have caught it.
 2. [*Let's Build an Agentic System*](essays/part2-build.md): the architecture those mechanisms
@@ -131,6 +135,7 @@ which is how one system builds the next: the next system is one more project fil
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
 | [`tools/check_quotes.py`](tools/check_quotes.py) | Checks that every quotation in `framework/` and `samples/` can be found in the source its tag names; `tools/fixtures/quotes/` proves the check fires |
+| [`tools/build_book.py`](tools/build_book.py) | Builds the collected edition in [`book/`](book/) (one HTML page, its PDF, plain text) and [`llms.txt`](llms.txt) from `essays/`: `python tools/build_book.py` (needs pandoc and Chrome); `--check` fails when `book/` was built from older essay text |
 | [`tools/gen_project_json.py`](tools/gen_project_json.py) | Generates the two `project.json` files by parsing the architecture repositories (prompts, models, tools, limits); `--check` fails when a committed file differs from the code |
 | [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub and an adapter for a real model; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
 | [`evidence/`](evidence/) | **The evidence archive.** [`README.md`](evidence/README.md) is the rule: every incident an essay tells keeps its scripts, result files and log excerpts here, one directory per incident ID, listed in a `MANIFEST.md`. [`part3/denominator.md`](evidence/part3/denominator.md) counts the tasks behind Part 3 |
