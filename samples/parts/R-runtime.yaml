@@ -1,6 +1,6 @@
 # R · Runtime — timeouts, recovery, budgets, regression and the final check
 #
-# Contract: framework/support.md §4. Sources: DESIGN (a timeout on every external call), P3d #1
+# Contract: framework/support.md §4. Sources: DESIGN (a timeout on every external call), P3 INC-ghost-worker
 # (silence: waiting, stuck, starving or absent), FW (errors must not advance the timestamp),
 # P2 §Budget (warning line / hard cap), P2 §Regression testing belongs to Runtime, P2 §Step 4 (final check before adoption), R-1209 (what the final
 # check covers; regression under bound versions), P2 §The probe (Runtime
@@ -21,7 +21,7 @@ example:
 
   recovery:
     process_death: restart_and_restore    # Create restores from the restore point
-    live_but_stuck:                 # the case the process manager does not see (P3d #1)
+    live_but_stuck:                 # the case the process manager does not see (P3 INC-ghost-worker)
       detect: "no progress record for 15 min while the process is alive"
       action: [kill, restart_and_restore]
     progress_timestamp: advance_on_success_only   # errors never advance it

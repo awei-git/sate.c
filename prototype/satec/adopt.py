@@ -5,7 +5,7 @@ Two kinds go through it (framework README, reconciliation 1):
 * `reusable-change` from Improve: proposer authority -> fence -> Runtime final check ->
   human authorization -> write -> read-back -> refresh input (P2 §Step 4, four steps);
 * `run-writeback` at Deliver: machine-readable state + human-readable log, approved by a human,
-  either at the judgment point or under the permission package bound at Create (P3d #9).
+  either at the judgment point or under the permission package bound at Create (the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text).
 """
 
 from __future__ import annotations

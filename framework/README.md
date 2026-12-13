@@ -23,50 +23,37 @@ to choose between two readings, the choice is listed below under "Reconciliation
 |---|---|
 | P1 | Part 1, *SATE.C: A Needs Hierarchy for Agents*, [`essays/part1-needs-hierarchy.md`](../essays/part1-needs-hierarchy.md), as published 2026-12-10 |
 | P2 | Part 2, *SATE.C: Let's Build an Agentic System*, [`essays/part2-build.md`](../essays/part2-build.md), as published 2026-12-10 |
-| P3 | Part 3, *SATE.C: Where Things Go Wrong*, [`essays/part3-mistakes.md`](../essays/part3-mistakes.md), as [published](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) 2026-12-12, fifteen mistakes |
-| P3d | The nine-story draft of Part 3 that this framework was written against, kept (internal issue numbers removed) in [`essays/archive/part3-draft-nine-stories.md`](../essays/archive/part3-draft-nine-stories.md). Its story numbers are not the published ones; the table under "Part 3: draft and published" maps them |
+| P3 | Part 3, *SATE.C: Where Things Go Wrong*, [`essays/part3-mistakes.md`](../essays/part3-mistakes.md), as published 2026-12-12: fifteen incidents, each with a stable ID (`INC-…`) in its table |
 | P4 | Part 4, [`essays/part4-outside.md`](../essays/part4-outside.md), draft, not yet published |
 | AP | Ang's architecture page, [`docs/ang-architecture-2026-12-09.md`](../docs/ang-architecture-2026-12-09.md) |
 | R-1209 | Ang's rulings of 2026-12-09, from the item-by-item review of the architecture that preceded Part 2. Used only for details the published essays leave open; where a ruling and a published essay differ, the essay wins (Reconciliations 7–9) |
-| R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
+| R-1210 | Ang's ruling of 2026-12-10: the figure's Memory line, drawn as *Context · configs · weights · state · versions* in [`fig1-one-worker.svg`](../docs/figures/fig1-one-worker.svg), and the bidirectional Memory interface |
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
 | MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
 | TA | The public architecture repository [awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture) at commit `3e1929b`, cited the same way. Used only in `samples/projects/tetra/` |
-| FW | This framework's own rule. No passage in the current essays states it. Most FW rules were first drawn from incidents in an earlier draft of Part 3 that neither P3d nor P3 tells; they stay as design choices and are marked so nobody looks for them in the essays |
+| FW | This framework's own rule. No passage in the current essays states it. Most FW rules were first drawn from incidents in an earlier draft of Part 3 that the current text no longer tells; they stay as design choices and are marked so nobody looks for them in the essays |
 
 Section references use the essay headings, shortened where the heading is long: `P2 §Step 3`
 is the "Step 3: Separate the support, then formalize it" section of Part 2; `P1 §Survival` is
-"1. Survival" in Part 1; `P3d #4` is story 4 of the Part 3 draft and `P3 #14` is mistake 14 of the
-published Part 3. `tools/check_samples.py` checks that every section reference matches a heading
-of the essay it names and that every `P3 #n` and `P3d #n` is a story that exists in that text. `tools/check_arch_refs.py` checks that every `MA` and `TA` citation names a file and lines
+"1. Survival" in Part 1; `P3 INC-split-judges` is the incident with that ID in the table of Part 3 ("Two judges,
+opposite verdicts"). Part 3 incidents are cited by ID, never by number: the numbers follow the
+essay's order and change when it is reordered. `tools/check_samples.py` checks that every section
+reference matches a heading of the essay it names, that every incident ID is in Part 3's table
+and names an incident heading of the same title, and that no reference cites a Part 3 number. `tools/check_arch_refs.py` checks that every `MA` and `TA` citation names a file and lines
 that exist at the pinned commit.
 
-## Part 3: draft and published
-
-The rules in `framework/` and the readings in `samples/` cite Part 3 as `P3d`: they were written
-against the nine-story draft before the fifteen-mistake text was published on 2026-12-12. The
-citations keep the draft's numbers so that each still points at the passage it was drawn from.
-Re-reading them against the published text is open work; until it is done, a `P3d` citation says
-what the draft said, not what the published essay says. Where the published text tells the same
-incident, it is listed here; its account and its fix status can differ from the draft's.
-
-| P3d | Draft story | Published (P3) |
-|---|---|---|
-| #1 | The worker that never existed | #1 Work sent to a worker that never ran |
-| #2 | The feed that starved reflection | #15 Ready feeds nobody picked up |
-| #3 | The deploy that deleted its own key | #2 A deploy deleted the service's secret |
-| #4 | Tetra's old records outlived the new rules | #14 Old rows kept the banned advice |
-| #5 | Thirty-seven plans, almost no change | #6 57 plans in an hour, none verified (the same burst, recounted) |
-| #6 | C failing both ways | collaboration half: #7 One look, and two models converged; the collision half (two families, opposite conclusions, reruns kept the reversal) is not told as such; #4 Two judges, opposite verdicts is a related cross-family disagreement |
-| #7 | The provenance table that said *newly written* | #3 Copied sentences labelled new |
-| #8 | The article that never existed | #5 An article I never wrote |
-| #9 | The rubber-stamp approver | not told in Part 3; Part 1 §Trust gives the same failure as an example |
+Words in quotation marks are the source's own words. `tools/check_quotes.py` checks that every
+quotation with a source tag can be found in that source: under the cited heading, in the cited
+story, or at the cited lines of the architecture repositories. FW and the rulings (R-1209, R-1210,
+R-1211) have no text in this repository, so a rule from them is paraphrased, never quoted.
+[`docs/quote-audit-2026-12-12.md`](../docs/quote-audit-2026-12-12.md) records the cleanup that
+introduced the check.
 
 ## Naming
 
 Plain names in text, letters where a stage is mapped to its need (P2 uses plain names; the
-figures and P3d use the letter tags):
+figures and P3 use the letter tags):
 
 | Need (P1, AP) | Stage | Letter tag |
 |---|---|---|
@@ -84,12 +71,12 @@ Places where two sources describe the same thing differently, and what this fram
 Where a sample conflicts with an essay, the essay wins and the sample is wrong.
 
 1. **Two write paths, one gate.** P2 says "Writes enter through Adopt change" (§The interface)
-   and also describes run write-back: "Output passes Eval and human approval before write-back"
+   and also describes run write-back: "Output passes Eval and the authority bound at Create before write-back"
    (§Step 3). The framework routes both through Adopt change, as two kinds:
    `run-writeback` (state + human-readable log of one run) and `reusable-change` (a method,
    skill, config or HURM change from Improve). Both are versioned, recorded and rollback-capable;
    both need H's authorization. For `run-writeback` that authorization is the permission
-   package: routine authority bound at Create, every action leaving a receipt (R-1211; P3d #9).
+   package: routine authority bound at Create, every action leaving a receipt (R-1211; the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text).
    A run outside the package asks at the judgment point.
 2. **Commutation.** P1 gives it as "Agents exchanging", tending to produce "Memories no longer
    fully their own", and elsewhere as "agents exchanging, each altered by what it receives";
@@ -99,8 +86,8 @@ Where a sample conflicts with an essay, the essay wins and the sample is wrong.
    stress different things.
 3. **The interaction table.** P2 does not carry AP's five-row "What changes when agents work
    together" table. P1 names the same five senses of C (communicate, collaboration, commutation,
-   collision, complexity), so `core.md` §5 keeps the table, sourced to AP, with the one P3d story
-   that shows C failing (P3d #6).
+   collision, complexity), so `core.md` §5 keeps the table, sourced to AP, with the two P3 incidents
+   that show C failing inside it (`INC-one-look-convergence`, `INC-split-judges`).
 4. **Regression owner.** P2 assigns regression testing to Runtime and the judgment to Eval:
    "On every run, Runtime retrieves a fixed test set. Eval determines whether the results remain
    within the permitted range." The framework follows it: Runtime selects and runs, Eval judges,

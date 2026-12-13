@@ -611,11 +611,28 @@ def test_the_checker_refuses_a_citation_the_essays_do_not_have():
     heads = {"P1": cs.essay_headings("### 1. Survival\n### 5. C\n"),
              "P2": cs.essay_headings("### Step 3: Separate the support, then formalize it\n"
                                      "#### Budget as guidance and boundary\n")}
-    stories = {"P3": set(range(1, 16)), "P3d": {1, 2, 9}}
-    ok = "P1 §Survival (tiers), P1 §C, P2 §Step 3 (locks), P2 §Budget; P3d #2, #9; P3 #12"
-    assert cs.source_errors(ok, heads, stories) == []
-    bad = cs.source_errors("P1 §Survive, P2 §Step 5, P3d #1, #12; P3 #16", heads, stories)
-    assert [b.split(":")[0] for b in bad] == ["P1 §Survive", "P2 §Step 5", "P3d #12", "P3 #16"]
+    part3 = ("| # | ID | Label | Symptom | Fixes |\n|---|---|---|---|---|\n"
+             "| 1 | `INC-dead-worker` | Runtime | A worker that died | Yes |\n"
+             "| 2 | `INC-old-rows` | Memory | Old rows | No |\n\n"
+             "## 1. A worker that died\n\n## 2. Old rows\n")
+    incidents, errors = cs.essay_incidents(part3)
+    assert errors == [] and incidents == {"INC-dead-worker": (1, "A worker that died"),
+                                          "INC-old-rows": (2, "Old rows")}
+    ok = "P1 §Survival (tiers), P1 §C, P2 §Step 3 (locks), P2 §Budget; P3 INC-old-rows, INC-dead-worker"
+    assert cs.source_errors(ok, heads, incidents) == []
+    bad = cs.source_errors("P1 §Survive, P2 §Step 5, P3 INC-old-row, P3 #1, Part 3 #2", heads,
+                           incidents)
+    assert [b.split(":")[0] for b in bad] == ["P1 §Survive", "P2 §Step 5", "P3 #1", "Part 3 #2",
+                                              "INC-old-row"]
+    # the order may change and the IDs still hold; a title that drifts from its heading does not
+    swapped = part3.replace("| 1 | `INC-dead-worker`", "| 2 | `INC-dead-worker`").replace(
+        "| 2 | `INC-old-rows`", "| 1 | `INC-old-rows`").replace(
+        "## 1. A worker that died\n\n## 2. Old rows", "## 1. Old rows\n\n## 2. A worker that died")
+    assert cs.essay_incidents(swapped)[1] == []
+    assert cs.source_errors(ok, heads, cs.essay_incidents(swapped)[0]) == []
+    drifted = cs.essay_incidents(part3.replace("## 2. Old rows", "## 2. Old rows, again"))[1]
+    assert any("INC-old-rows" in e for e in drifted)
+    assert any("Old rows, again" in e for e in drifted)
     assert cs.check_sources() == []                    # the repository itself is clean
 
 

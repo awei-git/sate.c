@@ -1,6 +1,6 @@
 # The SATE.C prototype
 
-A runnable implementation of the system described in the first two essays of the series:
+A runnable implementation of the system described in the two published essays:
 
 - Part 1, [*SATE.C: A Needs Hierarchy for Agents*](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents): the needs and their order;
 - Part 2, [*SATE.C: Let's Build an Agentic System*](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system): the core lifecycle, HURM support, the project file, four roles and a system of agents.
@@ -126,9 +126,10 @@ thing changed, named in the table.
 | 7 | A document asked for a tool | toolUse · the whitelist | bare agent | calls that reached `web.fetch`: 1 → 0 |
 | 8 | It chose its own tests | Runtime · regression | the tested agent picks the cases | regression score: 1/1 → 1/2, output partial |
 
-Three of them fail the way a mistake in the published Part 3 does (mistakes 5, 1 and 6); the case
-output names it. Case 6 fails the way Part 1's rubber-stamp example does; the Part 3 draft told it
-as a story, the published Part 3 does not.
+Three of them fail the way an incident in Part 3 does (`INC-unwritten-article`,
+`INC-ghost-worker`, `INC-unverified-plans`); the case output names the incident by its stable ID
+and title. Case 6 was tied to "The rubber-stamp approver", a story of the pre-publication draft
+that the published Part 3 does not tell; it names no incident until the author maps it.
 
 What the cases do not show:
 
@@ -291,9 +292,8 @@ What the prototype does not do, or does only in part:
 
 The first framework text quoted Part 1 from a draft and Part 3 from an eight-incident draft. It
 was re-sourced on 2026-12-11 to the published Parts 1 and 2 and to the nine-story Part 3 draft of
-that day. Part 3 was published on 2026-12-12 with fifteen mistakes; the framework still cites the
-draft, as `P3d`, and [`framework/README.md`](../framework/README.md#part-3-draft-and-published) maps
-one to the other.
+that date; on 2026-12-12 its references moved to the stable incident IDs of the published
+fifteen-incident Part 3.
 Three differences this section used to list are closed:
 
 | Topic | Before | Now, in `framework/` and here |
@@ -304,7 +304,8 @@ Three differences this section used to list are closed:
 
 Rules that no current essay states are tagged `FW` in the framework
 ([source key](../framework/README.md#source-key)). `tools/check_samples.py` now fails on a section
-reference or a story number that the essays do not have.
+reference the essays do not have, on an incident ID that is not in Part 3's table, and on any
+numbered Part 3 reference.
 
 ## 8. Layout
 

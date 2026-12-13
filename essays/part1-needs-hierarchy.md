@@ -16,13 +16,13 @@ This essay is the translation. Layer by layer: what each human need becomes for 
 
 Four layers and a dot give the name: **SATE.C**.
 
-- **S, A, T, E** stand in a row: the four layers, in building order.
+- **S, A, T, E** stand in a row: the four layers, in dependency order. Each is the precondition for the guarantees of the next. It is not a build schedule.
 
 - **C** hangs off the four by a dot, like a property on an object — not a layer, but what the four layers do when they meet.
 
 - ***Sate*** is an old verb: to satisfy a need so completely that the need lets go, kin to the Latin *satis*, enough.
 
-- **The one rule:** an agent is ready for a layer only when the layers under it are sated. Where Maslow described an order that bends, this one is a requirement. Sated can be thin. It cannot be absent.
+- **The one rule:** a layer's guarantees hold only when the layers under it are sated. A layer is sated when it can answer its audit question below. Thin is fine. Absent is not.
 
 ![Maslow's hierarchy of needs](../docs/figures/fig1-maslow.png)
 
@@ -30,7 +30,7 @@ Four layers and a dot give the name: **SATE.C**.
 
 ![The SATE.C stack: four layers — Evolution, Trust, Action, and Survival at the base — with a dashed .C box hanging off the side, joined by a dot, listing five senses: communicate, collaborate, commutation, collision, complexity](../docs/figures/fig2-satec.png)
 
-*Figure 2: SATE.C. Four layers in a building order; C hangs off the side by a dot, dashed — not a fifth layer.*
+*Figure 2: SATE.C. Four layers in dependency order; C hangs off the side by a dot, dashed. It is not a fifth layer.*
 
 ## The substrate: an agent is a function acting on memory
 
@@ -120,6 +120,8 @@ Researchers now build a version of this deliberately. The [Darwin Gödel Machine
 | Selection: keep what passes, retire what fails | The rubric the selection runs on |
 | Rewriting lifetime memory: case law, skills, procedures | The genome, and the grading standard |
 
+What the Evolver may change is [a list](../samples/parts/H-human.yaml#L18-L25), not a judgment call. It may propose a change and add a regression case. It may not retire or soften a test, edit the rubric, or edit the instruments.
+
 An agent that can edit its own rubric will still evolve. It will evolve into whatever pleases its judge, one reasonable adjustment at a time.
 
 ### 5. C
@@ -144,7 +146,7 @@ C corresponds to transcendence, and the correspondence is exact about direction:
 
 The pieces are older than agents. Persistence, recovery and audit were built long ago, for databases and payment systems. What those systems never held was an entity: a bearer that takes a commission, owes follow-through, and can fail in the shape of a layer. The hierarchy begins where the logic stops being the whole system, where something lasts long enough to be relied on.
 
-A production agent needs all of it, in order. That ordering is the claim. Skip a layer and the system will not announce the gap. It will fail in the shape of the skipped layer, while performing the layers above it beautifully.
+A production agent needs all of it, in order. That ordering is the claim. Skip a layer and the system will not announce the gap. It will fail in the shape of the skipped layer, while performing the layers above it beautifully. Order here means dependency, not schedule.
 
 The framework doubles as an audit. For any agent system, ask five questions:
 
@@ -156,7 +158,7 @@ The framework doubles as an audit. For any agent system, ask five questions:
 
 4. **Evolution:** do its failures change anything besides the log, and who holds the pen on its definition of good?
 
-5. **C:** is the contact complex — agents changing each other enough to produce what none of them could produce alone?
+5. **C:** can agents see each other's results through memory, is the work divided with the assembled whole checked, and is there an independent challenge on record?
 
 Where a question has no answer, a layer is unsated, and the hunger underneath it is already speaking through the layer above.
 

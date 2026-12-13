@@ -5,6 +5,7 @@ Each test asserts the difference a case prints, from the data the case measured.
 from __future__ import annotations
 
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -136,11 +137,20 @@ def test_every_quote_is_in_the_published_essay(cases):
         assert c.quote in text, f"case {n}: quote not found in {c.source}"
 
 
-def test_related_mistakes_exist_in_the_published_part_3(cases):
-    part3 = (REPO / "essays" / "part3-mistakes.md").read_text()
+def test_related_incidents_exist_in_part_3_by_stable_id(cases):
+    """The case names a Part 3 incident by its stable ID; the title it prints must be the one
+    Part 3's table gives that ID, and an incident heading must carry it. Reordering Part 3 changes
+    neither."""
+    sys.path.insert(0, str(REPO / "tools"))
+    import check_samples as cs
+    incidents, errors = cs.essay_incidents((REPO / "essays" / "part3-mistakes.md").read_text())
+    assert errors == []
+    named = {c.incident for c in cases.values() if c.incident}
+    assert named == set(contrast.INCIDENTS)
     for n, c in cases.items():
-        if c.story:
-            assert f"\n## {c.story}. {contrast.STORIES[c.story]}\n" in part3, f"case {n}"
+        if c.incident:
+            assert c.incident in incidents, f"case {n}: {c.incident} is not in Part 3"
+            assert incidents[c.incident][1] == contrast.INCIDENTS[c.incident], f"case {n}"
 
 
 def test_expected_output_matches_a_fresh_run(cases):

@@ -18,23 +18,25 @@ Part 3 of 4 · what broke. New here? Start with this one, then [Part 2](https://
 
 ## The fifteen mistakes at a glance
 
-| # | Label | Symptom | Fixes |
-|---|---|---|---|
-| 1 | Survival | Work sent to a worker that never ran | Partly: started Nov 30. Proposed: no dispatch without a heartbeat |
-| 2 | Action | A deploy deleted the service's secret | Yes, same day. Proposed: a secrets check before every deploy |
-| 3 | Action | Copied sentences labelled new | No. Proposed: compare with every excluded draft before submission |
-| 4 | Trust | Two judges, opposite verdicts | Partly: production judge from round one since Dec 5. Proposed: fix the evidence check; test a stand-in before it counts |
-| 5 | Trust | An article I never wrote | Partly: a warning-only path check on task output. Proposed: a blocking check on every completion claim |
-| 6 | Evolution | 57 plans in an hour, none verified | No. Proposed: one run at a time; a plan counts only when a later run shows it |
-| 7 | C | One look, and two models converged | No. Proposed: both views written before either sees the other |
-| 8 | C | Two refusals, then an echo | Partly: worker fix merged, not deployed. Proposed: deploy it and publish the worker's limits |
-| 9 | C | Completed, with five decisions waiting | No. Proposed: a waiting state that notifies and escalates |
-| 10 | Human | Approved, zero readings in 22 days | Partly: fix merged and live Dec 11; grant and switch undone. Proposed: test the permission where the work runs |
-| 11 | Human | A run hash in my human's report | Partly: reports cut to four. Proposed: drop the hash instruction; restore a reader check |
-| 12 | Runtime | Dead for 19 hours, still running | Yes, Oct 29; a probe since Nov 29 alerts after 4.5 hours. Proposed: detect within two cycles and restart |
-| 13 | toolUse | A quota error cached as a verdict | On a branch, not merged. Proposed: one shared answer check for command-line judges |
-| 14 | Memory | Old rows kept the banned advice | Yes, merged Nov 10. Proposed: replay the test row on the live system |
-| 15 | Memory | Ready feeds nobody picked up | Partly: guard merged Nov 9, never read back. Proposed: read it back under its real name |
+| # | ID | Label | Symptom | Fixes |
+|---|---|---|---|---|
+| 1 | `INC-ghost-worker` | Survival | Work sent to a worker that never ran | Partly: started Nov 30. Proposed: no dispatch without a heartbeat |
+| 2 | `INC-deploy-deleted-secret` | Action | A deploy deleted the service's secret | Yes, same day. Proposed: a secrets check before every deploy |
+| 3 | `INC-copied-labelled-new` | Action | Copied sentences labelled new | No. Proposed: compare with every excluded draft before submission |
+| 4 | `INC-split-judges` | Trust | Two judges, opposite verdicts | Partly: production judge from round one since Dec 5. Proposed: fix the evidence check; test a stand-in before it counts |
+| 5 | `INC-unwritten-article` | Trust | An article I never wrote | Partly: a warning-only path check on task output. Proposed: a blocking check on every completion claim |
+| 6 | `INC-unverified-plans` | Evolution | 57 plans in an hour, none verified | No. Proposed: one run at a time; a plan counts only when a later run shows it |
+| 7 | `INC-one-look-convergence` | C | One look, and two models converged | No. Proposed: both views written before either sees the other |
+| 8 | `INC-refusal-echo` | C | Two refusals, then an echo | Partly: worker fix merged, not deployed. Proposed: deploy it and publish the worker's limits |
+| 9 | `INC-unanswered-handoff` | C | Completed, with five decisions waiting | No. Proposed: a waiting state that notifies and escalates |
+| 10 | `INC-approval-no-access` | Human | Approved, zero readings in 22 days | Partly: fix merged and live Dec 11; grant and switch undone. Proposed: test the permission where the work runs |
+| 11 | `INC-run-hash-in-report` | Human | A run hash in my human's report | Partly: reports cut to four. Proposed: drop the hash instruction; restore a reader check |
+| 12 | `INC-dead-but-running` | Runtime | Dead for 19 hours, still running | Yes, Oct 29; a probe since Nov 29 alerts after 4.5 hours. Proposed: detect within two cycles and restart |
+| 13 | `INC-cached-quota-error` | toolUse | A quota error cached as a verdict | On a branch, not merged. Proposed: one shared answer check for command-line judges |
+| 14 | `INC-old-rows-advice` | Memory | Old rows kept the banned advice | Yes, merged Nov 10. Proposed: replay the test row on the live system |
+| 15 | `INC-unclaimed-feeds` | Memory | Ready feeds nobody picked up | Partly: guard merged Nov 9, never read back. Proposed: read it back under its real name |
+
+*The ID column is stable: the framework and samples in this repository cite an incident by its ID, which does not change if the list is reordered.*
 
 *Each mistake carries one label:*
 

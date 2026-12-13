@@ -2,7 +2,7 @@
 #
 # The plan carries its criteria before results exist; every write is read back;
 # a missing tool stops Act. Contract: framework/core.md §3.2.
-# Sources: P1 §Action (criteria before results), P3d #2 (merged code is not a protected box: read the state back),
+# Sources: P1 §Action (criteria before results), P3 INC-unclaimed-feeds (merged code is not a protected box: read the state back),
 # P2 §The interface (missing-tool steps), P2 §Worker (blockers are not completion).
 
 sate_c: 1

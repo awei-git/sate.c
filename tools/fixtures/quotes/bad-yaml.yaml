@@ -1,0 +1,8 @@
+# Quotation fixture: quotations inside YAML strings and comments. expect: 4 fail
+item:
+  source: "P3 INC-ghost-worker (the job 'still pulls a branch untouched since Nov 29'; 'a probe reads its log daily')"
+  write: none          # old rows are 'being retained deliberately as the audit records'
+other:
+  note: "P3 §Ready feeds nobody picked up: 'The incident was caught before merge on the same day'"
+fine:
+  note: "P3 §Old rows kept the banned advice: 'The incident was caught before merge on the same day'"

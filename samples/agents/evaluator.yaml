@@ -3,7 +3,7 @@
 # Same core as worker.yaml. Every changed line carries `# DIFF`.
 # It owns a judgment and remains read-only: it may inspect, test, reject or abstain, but it
 # cannot edit the candidate (P2 §Evaluator). Veto power only after calibration (P1 §Trust).
-# Sources: framework/bindings.md; P1 §Trust; P3d #6.
+# Sources: framework/bindings.md; P1 §Trust; P3 INC-split-judges.
 
 sate_c: 1
 kind: agent-binding
