@@ -1,6 +1,6 @@
-# SATE.C: What the Outside World Is Thinking and Doing
+# SATE.C: Trust, but Verify
 
-*Fourteen sources support the architecture’s central choices, six push against them, and nine edges stay open.*
+*Time for the field to grade the architecture.*
 
 Part 4 of 4 · what the outside world is doing. New here? Start with [Part 3](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) (what broke), then [Part 2](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) (the mechanisms), then [Part 1](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) (why this order), and read this one last. The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
 
