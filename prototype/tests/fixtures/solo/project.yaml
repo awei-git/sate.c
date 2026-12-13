@@ -26,7 +26,9 @@ hurm:
   human:
     authorities:
       - {id: owner, holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]}
-    judgment_points: [adopt_or_rollback, pause_or_stop]
+    judgment_points:
+      - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: freeze}
+      - {point: pause_or_stop, daily_cap: 10, timeout_s: 3600, on_timeout: freeze}
     permission_package: ["run-writeback"]
   tooluse:
     whitelist:

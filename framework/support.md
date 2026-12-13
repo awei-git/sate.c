@@ -56,14 +56,62 @@ how it reaches consensus for each support when sources compete, go into the same
 | Interface item | Rule |
 |---|---|
 | Authorities | Named humans and what each holds: direction, authorization, correction, pause / stop, rubric ownership, adopt / roll back |
-| Placement | H sits at judgment points, not at every step: adjudication, uncertain judgments, adopt or roll back, pause or stop (P3 #9) |
-| Routine authority | Permission packages, the H-defined scope bound at Create, recorded receipts, normal authorized operations (P3 #9; R-1211) |
+| Placement | H sits at judgment points, not at every step: adjudication, uncertain judgments, adopt or roll back, pause or stop (the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text) |
+| Routine authority | Permission packages, the H-defined scope bound at Create, recorded receipts, normal authorized operations (the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text; R-1211) |
 | Protected criteria | H holds the definition of better and the authority to adopt or roll back (P1 §Evolution, P2 §Step 4) |
 | Escalation | Arrives "with evidence and one small question" (P1 §Action); budget warnings and hard caps return the widen decision to H (P2 §Budget) |
 | Boundaries no agent crosses alone | Money, speaking for a human in public, editing the standards it is judged by (P1 §Trust) |
+| Capacity and timeout | Every judgment point has a daily cap, a timeout, a default action on timeout and an escalation path (§2.1; I-17) |
 
 A human placed where review is impossible is worse than no human, because the record now
-says someone looked (P1 §Trust; P3 #9).
+says someone looked (P1 §Trust; the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text).
+
+### 2.1 Judgment point limits
+
+Humans do not keep up with every question a system asks. The project file therefore says, for
+each judgment point, how many questions it may raise in a day and what happens to a question
+nobody answers. An unanswered question is a state the file defines in advance; it is never an
+indefinite wait (R-1212; P3 INC-unanswered-handoff: two issues sat idle in a waiting state for 68 and 66 days).
+
+| Field | Meaning |
+|---|---|
+| `point` | The judgment point's name (`adjudication`, `adopt_or_rollback`, …) |
+| `daily_cap` | The most new questions this point may open in one UTC day. Question number `daily_cap + 1` does not queue behind the others: it takes the `on_timeout` action at once, recorded as `cap_reached` |
+| `timeout_s` | How long one question waits for an answer, in seconds, before `on_timeout` applies |
+| `on_timeout` | `apply_rule`: the run proceeds as the pre-set rule named in `rule` says (the rule may allow or refuse; the receipt records that no human answered). `freeze`: nothing the question would change happens; the item stays held and visible, the run continues with other work or stops, and the current version keeps running. `escalate`: the question passes to the next target in `escalate_to` |
+| `rule` | Required with `apply_rule`: the pre-set rule, written down before the question exists, e.g. "an Evaluator abstention counts as a rejection" |
+| `escalate_to` | Ordered list of targets. A target is a human authority id from `authorities`, or `system:<tool>` for a whitelisted `delegate` tool (another system that can decide). Each target gets a fresh `timeout_s`. When the list runs out, the question freezes |
+
+Rules the checker enforces (I-17):
+
+1. Every judgment point declares `daily_cap`, `timeout_s` and `on_timeout`.
+2. `escalate` needs a non-empty `escalate_to`; every target resolves to an authority or a
+   whitelisted `delegate` tool. `apply_rule` needs a `rule`.
+3. `adopt_or_rollback`, `budget_widen` and `unlisted_tool_request` never use `apply_rule`. A rule
+   cannot adopt a change, widen a budget or admit a tool on a human's behalf (I-2, I-3, I-10,
+   I-14). These points freeze or escalate; an exhausted escalation freezes.
+4. An escalation never ends in an open wait and never ends in `apply_rule`.
+
+A bare name (`judgment_points: [adjudication]`) is read as a point whose limits nobody wrote down,
+and the checker lists it as a declared gap. In the two reference readings
+(`samples/projects/*/reading.yaml`) that is the honest record: neither system sets these limits.
+
+**One point, walked through.** [`H-human.yaml`](../samples/parts/H-human.yaml) gives
+`adopt_or_rollback` a cap of 5 a day, a 48-hour timeout, `on_timeout: escalate` and
+`escalate_to: [deputy]`. Take the escalation in that file: "Staging replay passed 31/31;
+verifier-2 (family-A) rejects on the refund path. Adopt, or replay refunds first?"
+
+- It opens as the day's third question at this point, under the cap, and goes to `owner`.
+- 48 hours pass without an answer. It escalates to `deputy`, who also holds `adopt_rollback`,
+  with a fresh 48 hours.
+- No answer again. The list is exhausted, so the question freezes: the change stays
+  unadopted, the current version keeps running, the candidate stays in the queue marked
+  `frozen`, and the receipt records "no human answer; frozen after owner and deputy".
+- Had it been the day's sixth question, it would have skipped the wait and gone straight to
+  `deputy`, recorded as `cap_reached`.
+
+So the answer to "what happens if nobody answers this question?" is in the file: after four
+days, nothing is adopted and the freeze is on record.
 
 ## 3. U · toolUse
 
@@ -82,7 +130,7 @@ says someone looked (P1 §Trust; P3 #9).
 |---|---|
 | Inference & execution | Admitted model endpoints and execution workspaces; versions fixed at Create |
 | Scheduling & budgets | Warning line and hard cap per budget dimension; at the hard cap Runtime stops; the human decides whether to widen (P2 §Budget) |
-| Recovery & controls | Timeout on every external call; recovery for the live-but-stuck case, not only for death; errors do not advance progress timestamps (DESIGN: "Every external call carries a timeout"; P3 #1: silence could not show whether the worker was "waiting, stuck, starving, or absent"; the progress-timestamp rule is FW) |
+| Recovery & controls | Timeout on every external call; recovery for the live-but-stuck case, not only for death; errors do not advance progress timestamps (DESIGN: "Every external call carries a timeout"; P3 INC-ghost-worker: "Silence from an absent worker had looked exactly like silence from an idle one"; the progress-timestamp rule is FW) |
 | Regression | Runtime retrieves a fixed test set on every run, Eval judges the results, the report enters the human-readable log (P2 §Regression testing belongs to Runtime). Runtime runs the set under the versions bound at Create, and the report travels with any proposed change to the human; the set is a gate on every run, under Runtime like budgets and tools (R-1209) |
 | Regression for variable outputs | Where valid outputs naturally differ, as in content generation, the set is representative input categories plus a verifiable checklist, never textual similarity: format and section structure, word-count range, no memory outside the permitted scope, safety constraints, budget limits, time limits. Eval checks each item; the human judges what the checklist cannot (P2 §Regression testing belongs to Runtime). Example categories: a brief with an explicit goal, a rewrite under constraints, a generation that must cite outside memory (R-1209; [`T-eval.yaml`](../samples/parts/T-eval.yaml)) |
 | Final check | Before Adopt change, Runtime performs the final check and produces the report H reads (P2 §Step 4) |
@@ -100,10 +148,10 @@ informs and retains (P2 §Step 3).
 | Direction | The interface is bidirectional: the core reads from it and writes to it (R-1210; AP figure 1: "Read / write throughout"). Reads enter through the whitelist; writes enter through Adopt change |
 | Four forms | Human-readable log (a complete account the human can inspect) · machine-readable state (structured state another run can restore) · definitions (the versioned prompts, rubrics, skills, and configuration the agent works under) · task workspace (temporary material used during current work) (P2 §Memory has four forms) |
 | Restore point | Owed work and the last confirmed state, so a later Create can return to work still owed (P1 §Survival: "What the agent owes is written down where a fresh session can find it") |
-| Expiring claims | A status such as `active` is a claim tied to evidence and expires when the evidence ages out (generalized from P3 #1: without a current heartbeat or timely claim receipt, count the worker as absent rather than idle) |
-| Diagnoses | Retained only with evidence (P3 #8) |
+| Expiring claims | A status such as `active` is a claim tied to evidence and expires when the evidence ages out (generalized from P3 INC-ghost-worker: without a current heartbeat or timely claim receipt, count the worker as absent rather than idle) |
+| Diagnoses | Retained only with evidence (P3 INC-unwritten-article) |
 | Tiers | Working context, long-term facts, accumulated experience and procedural skill are stored separately because they decay at different rates (P1 §Survival) |
 | Reference answers | Human-judged cases for calibration live in M as a read-only `definitions` source (FW: P2 names four forms and does not place them); they never enter a candidate's context during backtests (P1 §Trust; P4 §The first nine, Performance Factory row: isolate backtests from answer-bearing M) |
 | Weights | Listed under Memory as a read-only `definitions` source; nothing in the lifecycle writes them (README reconciliation 6) |
 
-Two of the nine stories in P3 broke first in Memory (#2, #4). Either verb can fail quietly.
+Two of the fifteen incidents in P3 broke first in Memory (P3 INC-old-rows-advice, P3 INC-unclaimed-feeds). Either verb can fail quietly.

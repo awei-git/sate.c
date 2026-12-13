@@ -34,7 +34,11 @@ hurm:
   human:
     authorities:
       - {id: "", holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]}
-    judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
+    judgment_points:                # framework/support.md §2.1; I-17
+      - {point: adjudication, daily_cap: 0, timeout_s: 0, on_timeout: escalate, rule: "", escalate_to: []}
+      - {point: uncertain_judgments, daily_cap: 0, timeout_s: 0, on_timeout: apply_rule, rule: "", escalate_to: []}
+      - {point: adopt_or_rollback, daily_cap: 0, timeout_s: 0, on_timeout: freeze, rule: "", escalate_to: []}
+      - {point: pause_or_stop, daily_cap: 0, timeout_s: 0, on_timeout: freeze, rule: "", escalate_to: []}
     permission_package: []
   tooluse:
     whitelist:

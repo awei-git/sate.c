@@ -1,9 +1,10 @@
 # H · Human — authorities, the fence, and the permission package
 #
 # H sits at judgment points; routine authority is granted once, as a package bound at Create.
-# Contract: framework/support.md §2. Sources: P3 #9 (routine authority vs judgment), P1 §Evolution (the fence),
+# Contract: framework/support.md §2. Sources: the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished (routine authority vs judgment), P1 §Evolution (the fence),
 # P2 §Step 4 (protected criteria, adopt/rollback), P2 §Budget (widen authority),
-# P1 §Trust (decisions never made alone), P1 §Action (escalation with one small question).
+# P1 §Trust (decisions never made alone), P1 §Action (escalation with one small question),
+# support.md §2.1 and R-1212 (daily cap, timeout, default action, escalation path; I-17).
 
 sate_c: 1
 kind: part-sample
@@ -12,6 +13,8 @@ example:
   authorities:
     - id: owner
       holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
+    - id: deputy
+      holds: [authorization, correction, pause_stop, adopt_rollback]   # second in line; no rubric
     - id: oncall
       holds: [pause_stop]           # may stop a run; may not adopt or edit the rubric
 
@@ -24,7 +27,7 @@ example:
     evolver_may: [propose_change, add_regression_case]
     evolver_may_not: [retire_test, soften_test, edit_rubric, edit_instruments]
 
-  permission_package:               # routine authority, bound at Create (P3 #9; R-1211)
+  permission_package:               # routine authority, bound at Create (the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; R-1211)
     id: owner-permission-package-v3
     grants:
       - "read payments-repo, incident-log, idempotency-skill"
@@ -33,13 +36,38 @@ example:
       - "spend up to the budget warning line without asking"
     receipts: recorded              # every use leaves a receipt in the human-readable log
 
-  judgment_points:                  # P3 #9: where H actually stands
-    - adjudication                  # e.g. the disagreement trace in C-interaction.yaml
-    - uncertain_judgments           # Evaluator abstentions
-    - adopt_or_rollback             # step 3 of Adopt change
-    - pause_or_stop
-    - budget_widen                  # warning line or hard cap crossed
-    - unlisted_tool_request         # held requests from the interface
+  judgment_points:                  # where H actually stands; each with its limits (support.md §2.1)
+    - point: adjudication           # e.g. the disagreement trace in C-interaction.yaml
+      daily_cap: 10
+      timeout_s: 86400              # 24 h
+      on_timeout: escalate
+      escalate_to: [deputy]         # then freeze
+    - point: uncertain_judgments    # Evaluator abstentions
+      daily_cap: 20
+      timeout_s: 43200              # 12 h
+      on_timeout: apply_rule
+      rule: "an Evaluator abstention counts as a rejection; the candidate is revised or returned"
+    - point: adopt_or_rollback      # step 3 of Adopt change; walked through in support.md §2.1
+      daily_cap: 5
+      timeout_s: 172800             # 48 h
+      on_timeout: escalate
+      escalate_to: [deputy]         # exhausted => freeze: nothing adopted, current version keeps running
+    - point: pause_or_stop
+      daily_cap: 10
+      timeout_s: 3600               # 1 h
+      on_timeout: freeze            # the run stays paused until someone answers
+    - point: budget_widen           # warning line or hard cap crossed
+      daily_cap: 3
+      timeout_s: 14400              # 4 h
+      on_timeout: freeze            # Runtime has already stopped at the hard cap (I-3); it stays stopped
+    - point: unlisted_tool_request  # held requests from the interface
+      daily_cap: 5
+      timeout_s: 86400
+      on_timeout: escalate
+      escalate_to: ["system:security-review"]   # a whitelisted delegate tool; then freeze
+
+  delegates:                        # systems an escalation may reach (whitelisted in U-tooluse terms)
+    - {tool: security-review, mode: delegate}
 
   never_alone:                      # P1 §Trust
     - spending money beyond the package

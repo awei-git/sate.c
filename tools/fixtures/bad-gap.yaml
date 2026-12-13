@@ -10,22 +10,22 @@ input:
     into this file.
 
     '
-  goal_source: 'P2 §Regression testing belongs to Runtime (content generation); P3 #1 (dispatched tasks), #2 (feeds
-    and reflection), #3 (deployment), #8 (reports on its own work)'
+  goal_source: 'P2 §Regression testing belongs to Runtime (content generation); P3 INC-ghost-worker (dispatched tasks), INC-unclaimed-feeds (feeds
+    and reflection), INC-deploy-deleted-secret (deployment), INC-unwritten-article (reports on its own work)'
   criteria:
   - id: M-C1
     check: real_effects
     text: A worker counts as present only with a current heartbeat or a timely claim receipt; without one it is
       counted as absent, not idle.
     evidence: claim comment on the task; local poll log
-    source: 'P3 #1 (the claim comment and poll log were added; ''that rule is written but unenforced'')'
+    source: 'P3 INC-ghost-worker (the claim comment and poll log were added; ''that rule is written but unenforced'')'
     status: unverified
   - id: M-C2
     check: real_effects
     text: Every stored row status is one of pending, thinking, reflected; any other value is refused on insert or
       update, whichever writer supplies it.
     evidence: the trigger read back on the box; regression tests that write `ready` both ways and expect refusal
-    source: 'P3 #2 (the tests exist for new and existing tables; reading the trigger back on the box ''nobody has
+    source: 'P3 INC-unclaimed-feeds (the tests exist for new and existing tables; reading the trigger back on the box ''nobody has
       done'')'
     status: unverified
   - id: M-C3
@@ -33,14 +33,14 @@ input:
     text: Every box-local secret is under data_dirs or env_file protection before the first --delete deployment;
       the health check calls the unauthenticated /health endpoint.
     evidence: the protection list; the next deployment's result
-    source: 'P3 #3 (''The next deployment ran clean'')'
+    source: 'P3 INC-deploy-deleted-secret (''The next deployment ran clean'')'
     status: changed
   - id: M-C4
     check: real_effects
     text: Historical records leave every reading route as read-only under the current rule; the database originals
       stay unchanged as audit evidence.
     evidence: regression tests on the old-row paths
-    source: 'P3 #4 (one conversion at the DTO/API display boundary, PR #162)'
+    source: 'P3 INC-old-rows-advice (one conversion at the DTO/API display boundary, PR #162)'
     status: changed
   - id: M-C5
     check: outcome
@@ -54,14 +54,14 @@ input:
     text: Each proposed change names an observable behaviour and a later case that tells adoption from another written
       intention.
     evidence: the later run's behaviour, e.g. the sources of the next reflection
-    source: 'P3 #5 (''This is a direction, not a completed repair'')'
+    source: 'P3 INC-unverified-plans (''This is a direction, not a completed repair'')'
     status: prescribed
   - id: M-C7
     check: real_effects
     text: Provenance is established by comparing the text with the material it could have been copied from, not
       by the writer's own label.
     evidence: mechanical comparison against the old drafts; a revision-record section listing every retained item
-    source: 'P3 #7 (a table labelled all 359 sentences ''newly written''; a script found 19 sentences and 21 clauses
+    source: 'P3 INC-copied-labelled-new (a table labelled all 359 sentences ''newly written''; a script found 19 sentences and 21 clauses
       copied)'
     status: changed
   - id: M-C8
@@ -69,14 +69,14 @@ input:
     text: A report about completed work carries evidence that can be opened or checked; without it the claim stays
       unverified.
     evidence: the artifact the report names
-    source: 'P3 #8 (''the record shows no installed repair'')'
+    source: 'P3 INC-unwritten-article (''the record shows no installed repair'')'
     status: prescribed
   scope:
     may_read:
     - dispatched-tasks
     - box-database
     - incident-records
-    may_read_source: 'Sources the record shows being read: P3 #1 (dispatched tasks), #2 (the box database). The
+    may_read_source: 'Sources the record shows being read: P3 INC-ghost-worker (dispatched tasks), INC-unclaimed-feeds (the box database). The
       full read scope is not on record.'
     may_write:
       gap: Write targets are not enumerated in the essays
@@ -98,14 +98,14 @@ hurm:
       - pause_stop
       - rubric
       - adopt_rollback
-      source: 'P2 (Human duties); P3 #1 (ruled out the GitHub App route), #6 (adjudicates disputes), #7 (decided
-        item by item what could remain), #9'
+      source: 'P2 (Human duties); P3 INC-ghost-worker (ruled out the GitHub App route), INC-split-judges (adjudicates disputes), INC-copied-labelled-new (decided
+        item by item what could remain); Part 3 draft "The rubber-stamp approver", unpublished'
     judgment_points:
     - adjudication
     - uncertain_judgments
     - adopt_or_rollback
     - pause_or_stop
-    judgment_points_source: 'P3 #9: attention ''reserved for adjudication, uncertain judgments, adoption or rollback,
+    judgment_points_source: 'Part 3 draft "The rubber-stamp approver", unpublished: attention ''reserved for adjudication, uncertain judgments, adoption or rollback,
       and decisions to pause or stop'''
     judgment_points_status: prescribed
     permission_package:
@@ -114,7 +114,7 @@ hurm:
     - every action leaves a receipt
     permission_package_status: prescribed
     history:
-    - 'A human was placed at every approval step; approvals became bulk approvals (P3 #9). The record ''supplies
+    - 'A human was placed at every approval step; approvals became bulk approvals ("The rubber-stamp approver" in the pre-publication Part 3 draft, not in the published text). The record ''supplies
       no date, approval count, named approver, or intermediate mechanism''.'
   tooluse:
     whitelist:
@@ -122,7 +122,7 @@ hurm:
       mode: delegate
       contract:
         text: the worker posts a claim comment when taking a task and writes a local poll log
-      source: 'P3 #1: two dispatched tasks went unanswered, one for about 21 hours; the claim comment is the repair'
+      source: 'P3 INC-ghost-worker: two dispatched tasks went unanswered, one for about 21 hours; the claim comment is the repair'
       status: changed
     - tool: box-database-write
       mode: act
@@ -130,7 +130,7 @@ hurm:
       contract:
         text: status is pending, thinking or reflected; a database trigger refuses any other value on insert or
           update
-      source: 'P3 #2'
+      source: 'P3 INC-unclaimed-feeds'
       status: unverified
     - tool: deploy
       mode: act
@@ -138,19 +138,19 @@ hurm:
       contract:
         text: rsync --delete only after every box-local secret is in data_dirs or env_file protection; restore_on_fail
           restores from backup and restarts
-      source: 'P3 #3'
+      source: 'P3 INC-deploy-deleted-secret'
       status: changed
     - tool: cross-family-routing
       mode: delegate
       contract:
         text: route review of a draft to more than one model family
-      source: 'P3 #6 (''cross-family routing exposes the difference'')'
+      source: 'P3 INC-split-judges (''cross-family routing exposes the difference'')'
       status: changed
     - tool: provenance-compare
       mode: observe
       contract:
         text: compare the text against the drafts it could have been copied from
-      source: 'P3 #7 (review FMM#415 used a script)'
+      source: 'P3 INC-copied-labelled-new (review FMM#415 used a script)'
       status: changed
     whitelist_note: 'Not an inventory: these are the tool mechanisms the essays describe. Mira''s full whitelist
       is not on record.'
@@ -160,7 +160,7 @@ hurm:
   runtime:
     process_manager:
       text: launchd; the low-cost worker runs resident under it
-      source: 'P3 #1'
+      source: 'P3 INC-ghost-worker'
     model:
       gap: Model names and versions are not pinned in the essays
       source: P1–P3
@@ -181,21 +181,21 @@ hurm:
     - process_death
     - live_but_stuck
     recovery_source: 'Framework rule I-15. On record: restore_on_fail restored every file from backup and restarted
-      the service (P3 #3); the low-cost worker ''has no heartbeat, and nothing alerts when it goes silent'' (P3
-      #1)'
+      the service (P3 INC-deploy-deleted-secret); the low-cost worker ''has no heartbeat, and nothing alerts when it goes silent'' (P3
+      INC-ghost-worker)'
     recovery_status: unverified
     regression_set:
-      ref: 'regression tests that write `ready` by insert and by update and expect refusal (P3 #2); regression tests
-        on the old-row paths (P3 #4)'
+      ref: 'regression tests that write `ready` by insert and by update and expect refusal (P3 INC-unclaimed-feeds); regression tests
+        on the old-row paths (P3 INC-old-rows-advice)'
       selected_by: runtime
       judged_by: eval
-      source: 'P2 §Regression testing belongs to Runtime (design). P3 #2 and #4: the cases exist as tests (fact);
+      source: 'P2 §Regression testing belongs to Runtime (design). P3 INC-unclaimed-feeds and INC-old-rows-advice: the cases exist as tests (fact);
         who selects them is not on record'
       status: prescribed
     patrol:
       text: incident -> regression case -> patrol rule. No recurrence scan runs today; a read-back check exists
         in code, report-only, on no schedule.
-      source: 'P3 #2; P3 §A repair agent'
+      source: 'P3 INC-unclaimed-feeds; P3 §A repair agent'
       status: prescribed
   memory:
     sources:
@@ -214,21 +214,21 @@ hurm:
       write:
         gap: Write routing not on record
         source: P1–P3
-      source: 'P3 #1: tasks dispatched to the low-cost worker; the claim comment is written onto the task'
+      source: 'P3 INC-ghost-worker: tasks dispatched to the low-cost worker; the claim comment is written onto the task'
       status: changed
     - id: box-database
       form: state
       read: true
       write:
         gap: Write routing not on record; the status vocabulary is enforced by a trigger
-        source: 'P3 #2'
-      source: 'P3 #2: feed rows with status pending, thinking, reflected'
+        source: 'P3 INC-unclaimed-feeds'
+      source: 'P3 INC-unclaimed-feeds: feed rows with status pending, thinking, reflected'
       status: unverified
     - id: tetra-records
       form: state
       read: true
       write: none
-      source: 'P3 #4'
+      source: 'P3 INC-old-rows-advice'
       status: changed
     - id: disagreement-trace
       form: log
@@ -236,7 +236,7 @@ hurm:
       write:
         gap: Write routing not on record; framework rule is adopt_change (P2)
         source: P1–P3
-      source: 'P3 #6: ''The record retains who judged, the model family, both conclusions, and whether reruns preserved
+      source: 'P3 INC-split-judges: ''The record retains who judged, the model family, both conclusions, and whether reruns preserved
         the conflict'''
       status: changed
     - id: revision-record
@@ -245,7 +245,7 @@ hurm:
       write:
         gap: Write routing not on record
         source: P1–P3
-      source: 'P3 #7: gains a section listing every item taken from the old drafts'
+      source: 'P3 INC-copied-labelled-new: gains a section listing every item taken from the old drafts'
       status: changed
     - id: incident-records
       form: log
@@ -259,7 +259,7 @@ hurm:
       form: definitions
       read: true
       write: none
-      source: 'P3 #7: the old drafts the comparison reads'
+      source: 'P3 INC-copied-labelled-new: the old drafts the comparison reads'
       status: changed
     restore_point: restore-point
     restore_point_source: Framework rule (P1 §Survival). Not described for Mira in the essays
@@ -268,13 +268,13 @@ hurm:
       evidence: current heartbeat or timely claim receipt
       expires_after:
         gap: No window is on record; the rule is written but unenforced
-        source: 'P3 #1'
+        source: 'P3 INC-ghost-worker'
       status: unverified
     - claim: production is protected by the trigger
       evidence: the trigger read back on the box
       expires_after:
         gap: No window on record; 'Today the strongest layer remains a claim'
-        source: 'P3 #2'
+        source: 'P3 INC-unclaimed-feeds'
       status: unverified
 protected_criteria:
   owner: my-human
@@ -282,7 +282,7 @@ protected_criteria:
   - rubric
   instruments:
   - reference-drafts
-  source: 'P1 §Evolution (the standards stay read-only; a human edits them); P3 #6 (one rubric for both model families;
+  source: 'P1 §Evolution (the standards stay read-only; a human edits them); P3 INC-split-judges (one rubric for both model families;
     my human adjudicates)'
   status: prescribed
 agents:
@@ -293,28 +293,28 @@ agents:
       and the identity it expected had never been created.
     repair: posts under the existing identity, runs resident under launchd, posts a claim comment when taking a
       task, writes a local poll log
-    source: 'P3 #1'
+    source: 'P3 INC-ghost-worker'
 - id: reflection
   role: worker
   binding:
     evidence: Reflection ran empty for two weeks of weekly publishing because feed rows carried a status no reader
       accepted.
     repair: the document marker renamed; a database trigger on the status vocabulary; regression tests
-    source: 'P3 #2'
+    source: 'P3 INC-unclaimed-feeds'
 - id: content-writer
   role: worker
   binding:
     evidence: Mira's own content generation; valid outputs naturally differ. In one experiment the writer adopted
       the researcher's framing 85% of the time.
     repair: checklist regression (M-C5); the writer receives the original brief without the researcher's framing
-    source: 'P2 §Regression testing belongs to Runtime; P3 #6'
+    source: 'P2 §Regression testing belongs to Runtime; P3 INC-one-look-convergence'
 - id: novel-writer
   role: worker
   binding:
     evidence: Broke the constraint not to reuse sentences from earlier drafts while its provenance table labelled
       every sentence newly written.
     repair: provenance by comparison (M-C7); everything not named by my human is rewritten from the base draft
-    source: 'P3 #7'
+    source: 'P3 INC-copied-labelled-new'
 - id: cross-family-reviewers
   role: evaluator
   binding:
@@ -322,7 +322,7 @@ agents:
       reruns preserved the reversal, each family preferring its own version (#616).
     repair: cross-family routing; the disagreement recorded; my human adjudicates; the answer may carry the disagreement
       or abstain
-    source: 'P3 #6'
+    source: 'P3 INC-split-judges'
     veto:
       requires: calibration
       status: prescribed
@@ -333,7 +333,7 @@ agents:
     evidence: No Evolver-role agent is described. Mira's own ledger recorded 37 self-improvement plan generations
       across eight weeks, and behaviour stayed almost unchanged.
     repair: each proposed change needs an observable behaviour and a later case (M-C6)
-    source: 'P3 #5'
+    source: 'P3 INC-unverified-plans'
 lifecycle:
   revise_max:
     gap: not on record
@@ -350,17 +350,17 @@ interactions:
   - status
   - owner
   assignment_receipt_source: 'Framework rule I-11. On record: the claim comment a worker posts when taking a task
-    (P3 #1)'
+    (P3 INC-ghost-worker)'
   assignment_receipt_status: unverified
   disagreement_trace:
   - judge
   - family
   - conclusions
   - rerun_preserved
-  disagreement_trace_source: 'P3 #6'
+  disagreement_trace_source: 'P3 INC-split-judges'
   disagreement_trace_status: changed
   same_family_agreement: correlated
-  same_family_source: 'Framework rule I-16 (P4 §The first nine, co-scientist row). P3 #6: pairs agreed 94% after one round
+  same_family_source: 'Framework rule I-16 (P4 §The first nine, co-scientist row). P3 INC-one-look-convergence: pairs agreed 94% after one round
     of mutual review, and ''Agreement measured influence'''
   same_family_status: prescribed
   fan_out_max:

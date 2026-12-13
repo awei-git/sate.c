@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check SATE.C samples against framework/core.md §6 (invariants I-1…I-16).
+"""Check SATE.C samples against framework/core.md §6 (invariants I-1…I-17).
 
 Usage:
-    python tools/check_samples.py                 # every sample, self-test, markdown links
+    python tools/check_samples.py                 # every sample, self-test, links, Part 3 evidence lines
     python tools/check_samples.py FILE...         # only these files
     python tools/check_samples.py --strict FILE   # declared gaps fail too
 
@@ -33,6 +33,8 @@ RECEIPT = {"admission_confirmed", "status", "owner"}
 TRACE = {"judge", "family", "conclusions", "rerun_preserved"}
 # Archived drafts keep the relative links of the place they were written in; not checked.
 FORMS = {"log", "state", "definitions", "workspace"}   # P2 §Memory has four forms
+ON_TIMEOUT = {"apply_rule", "freeze", "escalate"}       # framework/support.md §2.1
+HUMAN_ONLY_POINTS = {"adopt_or_rollback", "budget_widen", "unlisted_tool_request"}   # I-2, I-3, I-10, I-14
 
 
 def is_gap(v):
@@ -144,6 +146,47 @@ def check_binding(rep, b, protected=frozenset()):
 
 # ---------------------------------------------------------------- projects
 
+def check_judgment_points(rep, points, humans, delegates, where, bare_is_gap):
+    """I-17: every judgment point says how many questions it takes a day and what happens to a
+    question nobody answers (framework/support.md §2.1). A bare name has no limits on record:
+    a declared gap in a project file, an error in a part sample."""
+    for jp in points or []:
+        if is_gap(jp):
+            continue
+        if isinstance(jp, str):
+            if bare_is_gap:
+                rep.gap(f"{where}[{jp}]", {"gap": "no daily_cap, timeout_s or on_timeout on record"})
+            else:
+                rep.err("I-17", f"judgment point {jp} has no daily_cap, timeout_s or on_timeout")
+            continue
+        name = jp.get("point")
+        for k in ("daily_cap", "timeout_s"):
+            v = jp.get(k)
+            if is_gap(v):
+                rep.gap(f"{where}[{name}].{k}", v)
+            elif not (isinstance(v, int) and not isinstance(v, bool) and v > 0):
+                rep.err("I-17", f"judgment point {name}: {k} must be a positive integer")
+        action = jp.get("on_timeout")
+        if is_gap(action):
+            rep.gap(f"{where}[{name}].on_timeout", action)
+            continue
+        if action not in ON_TIMEOUT:
+            rep.err("I-17", f"judgment point {name}: on_timeout must be one of {sorted(ON_TIMEOUT)}")
+        if action == "apply_rule":
+            if name in HUMAN_ONLY_POINTS:
+                rep.err("I-17", f"judgment point {name}: a rule cannot decide it; freeze or escalate")
+            if not jp.get("rule"):
+                rep.err("I-17", f"judgment point {name}: apply_rule needs a rule")
+        targets = jp.get("escalate_to") or []
+        if action == "escalate" and not targets:
+            rep.err("I-17", f"judgment point {name}: escalate needs escalate_to")
+        for t in targets:
+            ok = t in humans if not str(t).startswith("system:") else t[len("system:"):] in delegates
+            if not ok:
+                rep.err("I-17", f"judgment point {name}: escalation target {t} is neither an authority "
+                                "nor a whitelisted delegate tool")
+
+
 def check_project(rep, p, path, strict):
     need(rep, p, "input.goal")
     crit = need(rep, p, "input.criteria") or []
@@ -175,6 +218,13 @@ def check_project(rep, p, path, strict):
 
     authorities = need(rep, p, "hurm.human.authorities") or []
     humans = {a.get("id"): set(a.get("holds") or []) for a in authorities}
+    delegates = {t.get("tool") for t in (get(p, "hurm.tooluse.whitelist") or [])
+                 if isinstance(t, dict) and t.get("mode") == "delegate"}
+    jps = get(p, "hurm.human.judgment_points")
+    if is_gap(jps):
+        rep.gap("hurm.human.judgment_points", jps)
+    else:
+        check_judgment_points(rep, jps, set(humans), delegates, "hurm.human.judgment_points", True)
 
     # I-10, I-13 tooluse
     wl = need(rep, p, "hurm.tooluse.whitelist") or []
@@ -381,6 +431,10 @@ def check_part(rep, d):
             rep.err("I-2", "protected criteria owner must hold rubric")
         if not ex.get("judgment_points"):
             rep.err("H", "judgment_points missing")
+        check_judgment_points(rep, ex.get("judgment_points"),
+                              {a.get("id") for a in ex.get("authorities") or []},
+                              {t.get("tool") for t in ex.get("delegates") or [] if t.get("mode") == "delegate"},
+                              "judgment_points", False)
     elif part == "U":
         contracts = ex.get("contracts") or {}
         for t in ex.get("whitelist") or []:
@@ -492,11 +546,16 @@ def check_links():
         if ".git" in md.parts:
             continue
         for target in re.findall(r"\]\(([^)\s]+)\)", md.read_text()):
-            if re.match(r"[a-z]+:", target) or target.startswith("#"):
+            if re.match(r"[a-z]+:", target):
                 continue
-            rel = target.split("#")[0]
-            dest = (md.parent / rel).resolve()
-            if dest.exists():
+            rel, _, frag = target.partition("#")
+            dest = (md.parent / rel).resolve() if rel else md
+            # table anchors are what the published pages' "text version" links point at
+            if frag.startswith("table-"):
+                if not (dest.is_file() and f'<a id="{frag}"></a>' in dest.read_text()):
+                    bad.append(f"{md.relative_to(ROOT)} -> {target} (no such table anchor)")
+                continue
+            if not rel or dest.exists():
                 continue
             bad.append(f"{md.relative_to(ROOT)} -> {target}")
     return bad
@@ -523,13 +582,60 @@ def essay_headings(text):
     return keys
 
 
-def essay_stories(text):
-    return {int(n) for n in re.findall(r"^#{2,4}\s+(\d+)\.\s", text, re.M)}
+INCIDENT_ID = r"INC-[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
-def source_errors(text, headings, stories):
+def _cells(line):
+    return [c.strip().strip("`").strip() for c in line.strip().strip("|").split("|")]
+
+
+def essay_incidents(text):
+    """Part 3's incident table: stable ID -> (number, title), and what is wrong with the table.
+
+    The table is the one whose header has `#`, `ID` and `Symptom` columns, found by name so that
+    another column may be added. The ID is the citation; the number only follows the essay's
+    order. A row's title must be the title of an incident heading (`## n. Title`) carrying the
+    same number, every incident heading must have a row, and an ID is used once."""
+    text = _plain(text)
+    heads = {}
+    for n, title in re.findall(r"^#{2,4}\s+(\d+)\.\s+(.+?)\s*$", text, re.M):
+        heads.setdefault(title, []).append(int(n))
+    incidents, errors, cols = {}, [], None
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            cols = None
+            continue
+        cells = _cells(line)
+        if cols is None:
+            if {"#", "ID", "Symptom"} <= set(cells):
+                cols = (cells.index("#"), cells.index("ID"), cells.index("Symptom"))
+            continue
+        if not re.fullmatch(r"\d+", cells[cols[0]] if len(cells) > max(cols) else ""):
+            continue                                        # the separator row
+        n, iid, title = (cells[i] for i in cols)
+        if not re.fullmatch(INCIDENT_ID, iid):
+            errors.append(f"incident {n}: \"{iid}\" is not an ID of the form INC-lower-case-words")
+            continue
+        if iid in incidents:
+            errors.append(f"{iid}: two rows of the incident table use this ID")
+        incidents[iid] = (int(n), title)
+        if title not in heads:
+            errors.append(f"{iid}: the table's title \"{title}\" is not an incident heading")
+        elif int(n) not in heads[title]:
+            errors.append(f"{iid}: the table numbers \"{title}\" {n}, its heading {heads[title]}")
+    titled = {t for _, t in incidents.values()}
+    for title, ns in heads.items():
+        if title not in titled:
+            errors.append(f"incident {ns[0]}. \"{title}\" has no ID in the incident table")
+    return incidents, errors
+
+
+def source_errors(text, headings, incidents):
     """Section references (`P2 §Step 3`) must match a heading of the essay they name, in full
-    or as a leading part cut at a word boundary; `P3 #n` must be a story that exists."""
+    or as a leading part cut at a word boundary. Part 3 incidents are cited by stable ID
+    (`P3 INC-ghost-worker`): the ID must be in Part 3's incident table, whose title the table
+    check holds to the incident heading. A numbered reference (`P3 #2`, `Part 3 #2`) is refused
+    outright: the number moves when the essay is reordered."""
     errors = []
     flat = _plain(re.sub(r"\n[ \t]*(#|\|)?[ \t]*", " ", text))
     for m in re.finditer(r"\b(P[1-4])\s*§\s*", flat):      # several references may share a line
@@ -541,24 +647,49 @@ def source_errors(text, headings, stories):
                                        for k in keys)
         if not (full or lead):
             errors.append(f"{tag} §{short or rest[:30]}: no such heading in {ESSAYS[tag]}")
-    for m in re.finditer(r"\bP3\s+#(\d+)((?:\s*,\s*#\d+)*)", flat):
-        for n in [m.group(1)] + re.findall(r"#(\d+)", m.group(2)):
-            if int(n) not in stories:
-                errors.append(f"P3 #{n}: Part 3 has stories {min(stories)}–{max(stories)}")
+    for m in re.finditer(r"\b(?:P3|Part 3)\s+#\d+", flat):
+        errors.append(f"{m.group(0)}: a Part 3 number is not stable; cite the incident ID from "
+                      f"the table in {ESSAYS['P3']}")
+    for iid in re.findall(r"(?<![\w-])" + INCIDENT_ID + r"(?![\w-])", flat):
+        if iid not in incidents:
+            errors.append(f"{iid}: no such incident ID in {ESSAYS['P3']}")
     return errors
 
 
 def check_sources():
     headings = {t: essay_headings((ROOT / f).read_text()) for t, f in ESSAYS.items()}
-    stories = essay_stories((ROOT / ESSAYS["P3"]).read_text())
-    bad = []
+    incidents, bad = essay_incidents((ROOT / ESSAYS["P3"]).read_text())
+    bad = [f"{ESSAYS['P3']}: {e}" for e in bad]
+    if not incidents:
+        bad.append(f"{ESSAYS['P3']}: no incident table with stable IDs")
     for entry in SOURCE_SCAN:
         base = ROOT / entry
         files = [base] if base.is_file() else sorted(
             f for f in base.rglob("*") if f.suffix in (".md", ".yaml", ".py"))
         for f in files:
-            for e in source_errors(f.read_text(), headings, stories):
+            for e in source_errors(f.read_text(), headings, incidents):
                 bad.append(f"{f.relative_to(ROOT)}: {e}")
+    return bad
+
+
+EVIDENCE_LINE = re.compile(r"^- \*\*Evidence files:\*\* `(evidence/part3/[^`/]+/)`", re.M)
+
+
+def check_evidence():
+    """evidence/README.md rule 8: every Part 3 incident ends with an `Evidence files` line whose
+    directory exists and holds a MANIFEST.md."""
+    text = (ROOT / ESSAYS["P3"]).read_text()
+    heads = list(re.finditer(r"^## (\d+)\. .+$", text, re.M))
+    bad = []
+    for k, h in enumerate(heads):
+        stop = heads[k + 1].start() if k + 1 < len(heads) else len(text)
+        section = text[h.start():stop].split("\n## ", 1)[0] if k + 1 == len(heads) else text[h.start():stop]
+        found = EVIDENCE_LINE.findall(section)
+        if not found:
+            bad.append(f"incident {h.group(1)}: no Evidence files line")
+        for d in found:
+            if not (ROOT / d / "MANIFEST.md").is_file():
+                bad.append(f"incident {h.group(1)}: {d}MANIFEST.md missing")
     return bad
 
 
@@ -597,6 +728,11 @@ def main():
         for b in stale:
             print(f"     stale   {b}")
         failed += bool(stale)
+        missing = check_evidence()
+        print(f"evidence archive: {len(missing)} missing")
+        for b in missing:
+            print(f"     missing {b}")
+        failed += bool(missing)
 
     print("PASS" if not failed else f"FAIL ({failed})")
     return 1 if failed else 0

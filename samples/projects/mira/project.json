@@ -238,25 +238,45 @@
           "id": "dispatcher-change",
           "mechanism": "pull_request_merge",
           "authority": "owner",
-          "enforced_by": "dispatch/launch.sh"
+          "enforced_by": "dispatch/launch.sh",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         },
         {
           "id": "dispatcher-hold",
           "mechanism": "file_flag",
           "authority": "owner",
-          "enforced_by": "dispatch/launch.sh"
+          "enforced_by": "dispatch/launch.sh",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         },
         {
           "id": "issue-skip",
           "mechanism": "file_flag",
           "authority": "owner",
-          "enforced_by": "dispatch/poller.sh"
+          "enforced_by": "dispatch/poller.sh",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         },
         {
           "id": "release-approval",
           "mechanism": "signature",
           "authority": "owner",
-          "enforced_by": "release.release_authority:authorize_release"
+          "enforced_by": "release.release_authority:authorize_release",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         }
       ]
     },
