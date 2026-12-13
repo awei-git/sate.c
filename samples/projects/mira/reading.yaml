@@ -20,7 +20,7 @@
 #                 mechanism is on record
 # Tool and memory ids (task-claim, box-database, …) are descriptive labels for mechanisms the
 # sources describe.
-# Read README.md beside this file for the story → field map and the repository → field map.
+# Read README.md beside this file for the incident → field map and the repository → field map.
 
 sate_c: 1
 kind: project

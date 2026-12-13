@@ -25,6 +25,11 @@ Each run starts from an empty state dir unless you pass `--state DIR`. The full 
 fresh run is in [`expected-output.txt`](expected-output.txt); only the elapsed times differ
 between runs.
 
+The same command runs on a real model when the environment names one, for example
+`SATEC_PROVIDER=claude-cli SATEC_MODEL=claude-sonnet-5-5 SATEC_EFFORT=low`. The variables, and
+what the expected output then no longer promises, are in
+[`docs/prototype.md` §5](../../../docs/prototype.md#running-on-a-real-model).
+
 ## What to look for in the output
 
 Lines are `[stage agent] ...`, indented one step per delegation. Stage letters: `S` Create, `A`

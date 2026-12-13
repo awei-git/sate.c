@@ -6,8 +6,9 @@ A runnable implementation of the system described in the two published essays:
 - Part 2, [*SATE.C: Let's Build an Agentic System*](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system): the core lifecycle, HURM support, the project file, four roles and a system of agents.
 
 It sits on top of the framework in [`framework/`](../framework/), and reads the
-same project-file schema that `tools/check_samples.py` checks. It runs offline: the model layer
-is a deterministic stub, and no API key or network is needed.
+same project-file schema that `tools/check_samples.py` checks. By default it runs offline: the
+model layer is a deterministic stub, and no API key or network is needed. The same command runs
+on a real model when the environment names one ([§5](#running-on-a-real-model)).
 
 ```bash
 cd prototype
@@ -222,9 +223,9 @@ one-Worker system on a different corpus, run by `test_a_different_project_file_i
 
 | Stub | What it really does | What would replace it |
 |---|---|---|
-| `StubProvider` | two readable rules: rank note lines by word overlap with the goal and cite them; map a failed instrument to a parameter change. Same input, same output | a `Provider.complete()` that prompts a model for JSON per `response_schema` (`ExternalProvider` is the unimplemented placeholder) |
+| `StubProvider` | two readable rules: rank note lines by word overlap with the goal and cite them; map a failed instrument to a parameter change. Same input, same output | `ExternalProvider`, implemented: the same two tasks written as instructions, answered by a real model as schema-checked JSON. Chosen by the environment, below |
 | `ScriptedHuman` | approves adoptions, denies held tools, continues at budget warnings, upholds rejections, unless a test scripts otherwise; every decision is printed and recorded | `--human ask` (`ConsoleHuman`) prompts on stdin; a real deployment would put a review surface here |
-| `price_per_1k_tokens` | a made-up price so the money line has something to count; nothing is billed | the provider's price |
+| `price_per_1k_tokens` | a made-up price so the money line has something to count; nothing is billed | on a real model it is not used: each call's cost comes from the provider's record (the command line's reported cost, or the reported tokens at the prices you set) |
 | `web.fetch` | catalogued in the HURM base so a project can be seen refusing it; raises if ever connected | a real network tool, still behind the whitelist |
 | `charges.create` | appends one line per call to a file under the state dir, standing in for an outside service that does not deduplicate; used by case 1 only | a payment or staging API, with its own read-back |
 | Runtime trials | one isolated first attempt of the summarize task per case, judged by the outcome instruments only, no tools, no write-back | trials that run the full Worker lifecycle in a sandbox |
@@ -232,6 +233,69 @@ one-Worker system on a different corpus, run by `test_a_different_project_file_i
 The tools that check the brief (`check.citations`, `check.coverage`, `check.length`,
 `check.effects`, `audit.tool_log`) are real code, not stubs; the brief format they check (one
 bullet per claim ending in `[doc:line]`) is a prototype choice.
+
+### Running on a real model
+
+`python -m satec run` takes its model from the environment. With nothing set it is the stub, as
+above. To run the research-assistant example on a real model, set a provider and a model id
+and run the same command:
+
+```bash
+cd prototype
+
+# a Claude model through the `claude` command line, on the account it is signed in with
+SATEC_PROVIDER=claude-cli SATEC_MODEL=claude-sonnet-5-5 SATEC_EFFORT=low \
+  python -m satec run examples/research-assistant/project.yaml
+
+# the Anthropic API (prices: USD per million tokens, from the provider's price list)
+export ANTHROPIC_API_KEY=...            # in your shell, never in a file in this repository
+SATEC_PROVIDER=anthropic SATEC_MODEL=<model id> \
+SATEC_PRICE_INPUT_PER_MTOK=<in> SATEC_PRICE_OUTPUT_PER_MTOK=<out> \
+  python -m satec run examples/research-assistant/project.yaml
+
+# any endpoint that speaks the OpenAI chat-completions protocol
+export OPENAI_API_KEY=...              # or SATEC_API_KEY
+SATEC_PROVIDER=openai SATEC_MODEL=<model id> [SATEC_BASE_URL=<endpoint>] \
+SATEC_PRICE_INPUT_PER_MTOK=<in> SATEC_PRICE_OUTPUT_PER_MTOK=<out> \
+  python -m satec run examples/research-assistant/project.yaml
+```
+
+| Variable | Meaning |
+|---|---|
+| `SATEC_PROVIDER` | `stub` (default), `claude-cli`, `anthropic` or `openai` |
+| `SATEC_MODEL` | the model id as the provider names it. Pin a full id: a reply from any other model, other than a dated snapshot of this id, is refused (I-4) |
+| `SATEC_API_KEY` | the key; if unset, `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`. `claude-cli` reads no key |
+| `SATEC_BASE_URL` | another endpoint for the same protocol |
+| `SATEC_PRICE_INPUT_PER_MTOK`, `SATEC_PRICE_OUTPUT_PER_MTOK` | required for `anthropic` and `openai`, whose replies report tokens but not cost |
+| `SATEC_EFFORT` | effort for `claude-cli` (`low` keeps the example's calls at a few seconds) |
+| `SATEC_TIMEOUT_S` | seconds per model call, in place of the project's `external_call_s` (30 s in the example) |
+| `SATEC_MAX_TOKENS`, `SATEC_MODEL_FAMILY` | reply limit (2048); family for the correlated-evidence rule (default: the vendor) |
+
+What changes, and what does not:
+
+- **The binding.** Before anything binds, the environment's model replaces the project's model
+  line, and the run says so on its first line (`[U] model from the environment: ...`). Create
+  pins `<model id>@<route>`, for example `claude-sonnet-5-5@claude-cli`: a real model id is
+  already a version, and the same id by another route is another binding, with its own price and
+  defaults. The project file is not edited. The input fingerprint changes, because the input did.
+- **The stamp.** `cost` is the sum of the run's call records, not tokens at a made-up price;
+  `elapsed` is wall time; `tool_calls` is the interface's log, as before. Each probe also carries
+  `model_calls`: per call, the provider, the requested and served model, input and output
+  tokens, cost and its basis, the duration Runtime measured, the provider's request id and
+  the sampling used. `python -m satec run` prints them under *Model calls*, and Runtime keeps
+  them in `runtime/model-calls.jsonl` in the state dir. A call is charged even when its answer is
+  then refused.
+- **The reply.** Each task has a written contract and a JSON schema (`TASKS` in
+  `satec/provider.py`). The Anthropic API is asked through a forced tool whose input schema is
+  the task schema; the command line gets `--json-schema`; the OpenAI protocol gets JSON mode.
+  A reply outside the schema stops the run as `model.output`; a failed call as `model.call`.
+- **What stays the stub.** `python -m satec contrast` (§2) and the bare agent always use the stub,
+  as do the tests, except one: `tests/test_provider.py` ends with a live test. It is skipped
+  unless the shell that runs pytest sets `SATEC_PROVIDER` and `SATEC_MODEL` (and a key for the
+  HTTP providers); every other test clears these variables and runs offline.
+
+A real model does not give the expected output: it chooses lines on its own, and runs differ.
+Known differences on the example are in §6, items 17 to 19.
 
 ## 6. Known boundaries
 
@@ -245,9 +309,11 @@ What the prototype does not do, or does only in part:
    `thread`, where a call past its timeout is abandoned, not killed. Process isolation uses
    `fork`, so it is not available on Windows, and Python warns about forking a process that has
    threads.
-2. **A model call is never killed.** Tool calls can be isolated; a provider call runs in a
-   thread under a timeout. Cancellation and the operator's signals take effect at the next stage
-   boundary, not in the middle of a call.
+2. **A model call is never killed by Runtime.** Tool calls can be isolated; a provider call runs
+   in a thread under a timeout. Cancellation and the operator's signals take effect at the next
+   stage boundary, not in the middle of a call. A real model's transport has its own timeout set
+   to the same value (the command line is killed, an HTTP request gives up), but a call that
+   times out returns no usage record, so whatever the provider bills for it is not charged.
 3. **The heartbeat is written at stage boundaries.** `liveness` counts an agent as absent when
    its last beat is older than the window. An agent stuck inside one long stage looks alive
    until the window passes; nothing restarts it. The scheduler takes over a lock whose holder
@@ -288,6 +354,23 @@ What the prototype does not do, or does only in part:
     process from stdin; `python -m satec signal` leaves a stop or hibernate signal that is read
     before the next stage. A scripted human can pause and resume in place.
 
+17. **On a real model, the fixed regression case can fail under `summarize@v1`.** The seed case
+    (`seed-wal-two-notes`) asks for coverage of two notes with two bullets and no
+    `cover_all_sources`. The stub's ranking happens to take one line from each note; a real model
+    may take both from one note, as Claude Sonnet 5.5 did in both runs of 2026-12-12. A regression
+    failure then routes the writer to *revise*, and a revision uses the same definition, so it
+    spends the revise budget (3) without a chance of passing. The run still delivers through the
+    checker and coordinator, but the writer's own output is `partial`. A regression failure that
+    no revision can fix should stop, or go to Improve; the prototype does not tell the two apart.
+18. **The Evolver's token gate is set for the stub.** `max_token_increase: 2000` (E3) compares
+    the tokens of trial runs. The command line sometimes reports about twice the tokens for a call
+    of the same size (it may take more than one turn for one structured answer; the call record
+    keeps `turns`). In the same runs, one candidate trial took 5,438 tokens against 2,469 for the
+    baseline, E3 failed and the proposal was not adopted. On a
+    real model this bound needs to be set from measured variance.
+19. **Sampling is pinned only where the route takes it.** Create binds `temperature: 0`; the HTTP
+    providers send it, the command line takes none and runs at its default. Each call record
+    says which (`sampling`). The seed is recorded in the binding but not sent to any route.
 ## 7. Where the framework text and the published essays differed
 
 The first framework text quoted Part 1 from a draft and Part 3 from an eight-incident draft. It
@@ -324,7 +407,7 @@ prototype/
     schedule.py      Runtime scheduling: a queue of runs
     bare.py          the Step 1 agent: the wrong side of the cases
     contrast.py      eight situations, wrong and right side by side
-    provider.py      Provider interface + StubProvider
+    provider.py      Provider interface + StubProvider + ExternalProvider (a real model, chosen by SATEC_PROVIDER)
     execjson.py      runs a JSON project file as written (python -m satec exec)
     clients.py       model clients a JSON project file can name
     records.py       records that cross stage and agent boundaries
