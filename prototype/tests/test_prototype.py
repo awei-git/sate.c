@@ -497,6 +497,7 @@ def test_expected_output_matches_a_fresh_run():
 
 def mask(text: str) -> str:
     text = re.sub(r"elapsed: [\d.]+", "elapsed: <t>", text)
+    text = re.sub(r"dur [\d.]+s", "dur <t>s", text)
     text = re.sub(r"'time': [\d.e-]+", "'time': <t>", text)
     text = re.sub(r"state dir: .*", "state dir: <dir>", text)
     return text
