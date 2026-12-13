@@ -4,7 +4,7 @@
 # (silence: waiting, stuck, starving or absent), FW (errors must not advance the timestamp),
 # P2 §Budget (warning line / hard cap), P2 §Regression testing belongs to Runtime, P2 §Step 4 (final check before adoption), R-1209 (what the final
 # check covers; regression under bound versions), P2 §The probe (Runtime
-# persists records), P4 §Meta REA (hibernate around long jobs).
+# persists records), P4 §The first nine, Meta REA row (hibernate around long jobs).
 
 sate_c: 1
 kind: part-sample

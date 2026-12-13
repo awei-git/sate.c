@@ -122,7 +122,7 @@ days, nothing is adopted and the freeze is on record.
 | Read-back | Every write is followed by a read of the state it meant to change. Transport success is an exchange, not a state |
 | Delegation | Another agent, or a whole agentic system, is a scoped tool: it exposes an interface, input contract, budget and returned evidence (P2 §Interface, recursion, and defence) |
 | Dispatch admission | A dispatch interface admits work only on its admission marker (a label); the marker is admission, not presentation (FW) |
-| Protected criteria | Never inside any candidate's write scope (P4 §AlphaEvolve and DGM: "U excludes it from the candidate's write scope") |
+| Protected criteria | Never inside any candidate's write scope (P4 §The first nine, Darwin Gödel Machine row: "U excludes it from the candidate's write scope") |
 
 ## 4. R · Runtime
 
@@ -135,7 +135,7 @@ days, nothing is adopted and the freeze is on record.
 | Regression for variable outputs | Where valid outputs naturally differ, as in content generation, the set is representative input categories plus a verifiable checklist, never textual similarity: format and section structure, word-count range, no memory outside the permitted scope, safety constraints, budget limits, time limits. Eval checks each item; the human judges what the checklist cannot (P2 §Regression testing belongs to Runtime). Example categories: a brief with an explicit goal, a rewrite under constraints, a generation that must cite outside memory (R-1209; [`T-eval.yaml`](../samples/parts/T-eval.yaml)) |
 | Final check | Before Adopt change, Runtime performs the final check and produces the report H reads (P2 §Step 4) |
 | Probe persistence | Runtime persists the interface-stamped probe records; the fleet view queries them (P2 §The probe) |
-| Hibernation | Runtime may suspend execution around long external jobs while Memory keeps the restore state (P4 §Meta REA); Survival requires an operating basis, not continuous model activity |
+| Hibernation | Runtime may suspend execution around long external jobs while Memory keeps the restore state (P4 §The first nine, Meta REA row); Survival requires an operating basis, not continuous model activity |
 
 ## 5. M · Memory
 
@@ -151,7 +151,7 @@ informs and retains (P2 §Step 3).
 | Expiring claims | A status such as `active` is a claim tied to evidence and expires when the evidence ages out (generalized from P3 INC-ghost-worker: without a current heartbeat or timely claim receipt, count the worker as absent rather than idle) |
 | Diagnoses | Retained only with evidence (P3 INC-unwritten-article) |
 | Tiers | Working context, long-term facts, accumulated experience and procedural skill are stored separately because they decay at different rates (P1 §Survival) |
-| Reference answers | Human-judged cases for calibration live in M as a read-only `definitions` source (FW: P2 names four forms and does not place them); they never enter a candidate's context during backtests (P1 §Trust; P4 §OpenAI Performance Factory: isolate backtests from answer-bearing M) |
+| Reference answers | Human-judged cases for calibration live in M as a read-only `definitions` source (FW: P2 names four forms and does not place them); they never enter a candidate's context during backtests (P1 §Trust; P4 §The first nine, Performance Factory row: isolate backtests from answer-bearing M) |
 | Weights | Listed under Memory as a read-only `definitions` source; nothing in the lifecycle writes them (README reconciliation 6) |
 
 Two of the fifteen incidents in P3 broke first in Memory (P3 INC-old-rows-advice, P3 INC-unclaimed-feeds). Either verb can fail quietly.

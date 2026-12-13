@@ -51,4 +51,4 @@ example:
 
   isolation:
     answer_bearing: [calibration-set-v2, incident-writeups]
-    hidden_from: [candidates_under_trial]   # P4 §OpenAI Performance Factory
+    hidden_from: [candidates_under_trial]   # P4 §The first nine, Performance Factory row
