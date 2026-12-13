@@ -41,7 +41,7 @@ from .records import Assignment, DisagreementTrace, Receipt
 
 
 class Commutation:
-    """Commutation: "agents exchanging, each altered by what it receives" (P1 §C).
+    """Commutation: "Agents exchanging", producing "Memories no longer fully their own" (P1 §C).
 
     A prototype choice, not the essays' protocol (they give none). Three questions a protocol
     has to answer, and the answers taken here:

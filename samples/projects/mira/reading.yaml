@@ -83,7 +83,7 @@ input:
       check: outcome
       text: "A report about completed work carries evidence that can be opened or checked; without it the claim stays unverified."
       evidence: "the artifact the report names"
-      source: "P3 INC-unwritten-article (a verifier for three patterns exists, but a miss 'marks the step unverified and still allows it to count as done')"
+      source: "P3 INC-unwritten-article (a verifier for three patterns exists, but a caught claim only 'marks the step unverified, and the step still counts as done')"
       on_record_ma: "MA states the standard and names one mechanism: production completion requires the source revision, the production execution, the artifact and the delivery receipt, bound together; and it says an agent-output harness flags issues marked delivered that carry no delivery evidence, daily. That harness is not in the extract, so the daily run cannot be shown from MA. Whether it covers the case in P3 INC-unwritten-article is not stated; the two sources are left as they read. (MA docs/evals.md:62, 106)"
       status: unverified
     - id: M-C9
@@ -334,7 +334,7 @@ hurm:
       - id: tetra-records
         form: state
         read: true
-        write: none                 # old rows are 'being retained deliberately as the audit record'
+        write: none                 # old rows are 'being kept deliberately as the audit record'
         source: "P3 INC-old-rows-advice"
         status: changed
       - id: disagreement-trace

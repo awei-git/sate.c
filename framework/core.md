@@ -109,7 +109,7 @@ the input: "Give the function its full input again", and the agent stands back u
 | **Input** | The binding record |
 | **Does** | Plans against the bound criteria; executes through toolUse; observes the state it meant to change |
 | **Output** | A candidate artifact, partial work or explicit blockers; the run record (tool calls, observations) |
-| **Evidence** | Tool-call records stamped by the interface; for every write, a read-back of the changed state (P3 INC-unclaimed-feeds: a database guard merged, the issue closed "without checking the database guard on the box") |
+| **Evidence** | Tool-call records stamped by the interface; for every write, a read-back of the changed state (P3 INC-unclaimed-feeds: a database guard merged, the issue closed "without the database guard being checked on the box") |
 | **MUST** | Write the plan's acceptance criteria before results exist (P1 §Action) · change the environment only through toolUse · read back after every write; transport success (HTTP 200) is an exchange, not a state (P2 §Step 2, real effects; P3 INC-old-rows-advice: after the merge, "Live behaviour remains unverified") · stop when a needed tool is missing and request it (§3.2.1) · return blockers as blockers; "a blocked task labeled complete corrupts every downstream judgment" (P2 §Worker) |
 | **MUST NOT** | Treat a dispatch as an assignment before the receipt exists (P3 INC-ghost-worker, where two dispatched tasks went unclaimed; §5) · retain a diagnosis in Memory without evidence (P3 INC-cached-quota-error: an unchecked note that the command "exited 0 with junk output" spread into "the corrective change's message, the provider notes, a memory note and two later code comments") |
 
@@ -273,7 +273,7 @@ chair had not preserved an independent view." What this shows: one round of mutu
 answers together, inside one model family. What it does not show: whether the answers got better
 or worse ("The experiment did not measure whether the revised answers became better or worse"),
 or how large the difference between the pairs is: the analysis kept reports p = 0.52, another
-from the same morning reports p = 0.0078, and "The underlying result files named by both analyses
+from the same morning reports p = 0.0078, and "The result files named by both analyses
 are gone". Agreement after review is therefore recorded as influence, not as truth (FW). A
 reviewer built to always disagree carries no new information either (FW).
 
