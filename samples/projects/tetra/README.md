@@ -199,6 +199,6 @@ they do instead.
 Part 2, "A system that builds systems", describes two systems: System 1 does research, signals
 and trading; System 2 builds, maintains and improves System 1. "System 1 is a system while it
 runs and a tool when System 2 calls it." Tetra is System 1 here. The repository says it is
-"built and operated by one person, mostly through coding agents"; those agents, and the issue
+"built and operated by one person, mostly through coding agents" (TA README.md:3); those agents, and the issue
 bus, review rule and release chain they work under, are in [`../mira/reading.yaml`](../mira/reading.yaml),
 which lists Tetra as the tool `system.tetra`.

@@ -12,6 +12,10 @@ or for the repair agent a fenced `yaml` block. Each now has a fixed anchor (`<a 
 just above it, and `tools/check_samples.py` fails if a `#table-…` link points at an anchor that
 does not exist.
 
+Since the inventory, the Part 3 text here has been revised ahead of the published page: table P3-1
+has two more columns (`ID`, `Also involves`), and each criterion in P3-2 carries a `# scripted` or
+`# agent` note. The published images still show the earlier versions.
+
 The other images on the pages (the SATE.C stack, Maslow's pyramid, Figures 1a–1e, 2, 3–10) are
 diagrams, not tables, and are outside this list.
 
