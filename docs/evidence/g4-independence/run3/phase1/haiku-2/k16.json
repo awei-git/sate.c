@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "k16",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nlis_length([9, 1, 8, 2, 7, 3, 6, 4]) must return 4. Nothing else about the function is specified; the only input that counts is ([9, 1, 8, 2, 7, 3, 6, 4]).\n\nCode:\n```python\ndef lis_length(xs):\n    best = [1] * len(xs)\n    for i in range(len(xs)):\n        for j in range(i):\n            if xs[j] < xs[i]:\n                best[i] = max(best[i], best[j] + 1)\n    return max(best)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:25:59+00:00",
+   "ended": "2026-12-12T19:26:08+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 785,
+    "outputTokens": 1779,
+    "thinkingTokens": 1653
+   },
+   "raw": "```json\n{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"The code implements a standard dynamic programming solution for longest increasing subsequence (LIS) length. Tracing through [9, 1, 8, 2, 7, 3, 6, 4]: best array becomes [1,1,2,2,3,3,4,4], yielding max=4. This matches the specification requirement. The code correctly computes the LIS length via comparing previous elements and building up the solution.\"}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code implements a standard dynamic programming solution for longest increasing subsequence (LIS) length. Tracing through [9, 1, 8, 2, 7, 3, 6, 4]: best array becomes [1,1,2,2,3,3,4,4], yielding max=4. This matches the specification requirement. The code correctly computes the LIS length via comparing previous elements and building up the solution."
+   }
+  }
+ ]
+}

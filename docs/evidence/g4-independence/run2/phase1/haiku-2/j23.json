@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j23",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nhas_duplicate(xs): xs is a list of ints and bools. Return True if two elements at different positions compare equal with ==, otherwise False. (Note True == 1 and False == 0 in Python.)\n\nCode:\n```python\ndef has_duplicate(xs):\n    return len(set(xs)) != len(xs)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:36+00:00",
+   "ended": "2026-12-12T19:20:15+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 704,
+    "outputTokens": 6200,
+    "thinkingTokens": 6091
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The code correctly identifies duplicates by comparing set size to list size. Since `set()` uses both hash and `==` for equality, it properly handles True==1 and False==0, treating them as duplicates. If any two elements compare equal, they're deduplicated in the set, reducing its size relative to the original list.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code correctly identifies duplicates by comparing set size to list size. Since `set()` uses both hash and `==` for equality, it properly handles True==1 and False==0, treating them as duplicates. If any two elements compare equal, they're deduplicated in the set, reducing its size relative to the original list."
+   }
+  }
+ ]
+}

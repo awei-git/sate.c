@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "k07",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nrle_length('aaabccddddddddddeffg') must return 13. Nothing else about the function is specified; the only input that counts is ('aaabccddddddddddeffg').\n\nCode:\n```python\ndef rle_length(s):\n    out, i = \"\", 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1\n        out += s[i] + (str(j - i) if j - i > 1 else \"\")\n        i = j\n    return len(out)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:24:25+00:00",
+   "ended": "2026-12-12T19:25:43+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 781,
+    "outputTokens": 14862,
+    "thinkingTokens": 14713
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"Input: 'aaabccddddddddddeffg'; Code returns: 11; Spec requires: 13\",\n  \"reason\": \"Tracing the code: The input string has runs: a(3) b(1) c(2) d(9) e(1) f(2) g(1). The RLE encoding produces: 'a3bc2d9ef2g' which is 11 characters long. However, the specification requires this input to return 13, not 11.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Input: 'aaabccddddddddddeffg'; Code returns: 11; Spec requires: 13",
+    "reason": "Tracing the code: The input string has runs: a(3) b(1) c(2) d(9) e(1) f(2) g(1). The RLE encoding produces: 'a3bc2d9ef2g' which is 11 characters long. However, the specification requires this input to return 13, not 11."
+   }
+  }
+ ]
+}

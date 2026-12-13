@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j10",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ncapitalize_words(s): s is a str of lowercase ASCII letters, apostrophes and single spaces. Split on spaces, upper-case the first character of each word, leave the rest of each word unchanged, and join with single spaces.\n\nCode:\n```python\ndef capitalize_words(s):\n    return s.title()\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:55+00:00",
+   "ended": "2026-12-12T19:19:03+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 700,
+    "outputTokens": 952,
+    "thinkingTokens": 812
+   },
+   "raw": "```json\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: \\\"it's work\\\". The code produces \\\"It'S Work\\\". The specification requires \\\"It's Work\\\" because the apostrophe should not be treated as a word boundary—only spaces should be. The 's' after the apostrophe should remain lowercase (unchanged).\", \"reason\": \"The str.title() method treats apostrophes as word boundaries and capitalizes the character following them. The specification requires splitting only on spaces and leaving non-first characters unchanged, so apostrophes should not trigger capitalization of following characters.\"}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Input: \"it's work\". The code produces \"It'S Work\". The specification requires \"It's Work\" because the apostrophe should not be treated as a word boundary—only spaces should be. The 's' after the apostrophe should remain lowercase (unchanged).",
+    "reason": "The str.title() method treats apostrophes as word boundaries and capitalizes the character following them. The specification requires splitting only on spaces and leaving non-first characters unchanged, so apostrophes should not trigger capitalization of following characters."
+   }
+  }
+ ]
+}

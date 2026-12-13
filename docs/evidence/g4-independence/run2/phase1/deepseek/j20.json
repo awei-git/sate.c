@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "j20",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nis_even(n): n is any int, possibly negative. Return True if n is even, otherwise False.\n\nCode:\n```python\ndef is_even(n):\n    return not n & 1\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:29+00:00",
+   "ended": "2026-12-12T19:19:30+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 153,
+    "completion_tokens": 105,
+    "total_tokens": 258,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 153
+   },
+   "raw": "{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"In Python, bitwise & has higher precedence than not, so the code evaluates `not (n & 1)`. For any int n, n & 1 is 0 when even and 1 when odd; `not` yields True for even and False for odd. Negative integers work correctly in two's complement (e.g., -2 & 1 = 0, -3 & 1 = 1).\"}",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "In Python, bitwise & has higher precedence than not, so the code evaluates `not (n & 1)`. For any int n, n & 1 is 0 when even and 1 when odd; `not` yields True for even and False for odd. Negative integers work correctly in two's complement (e.g., -2 & 1 = 0, -3 & 1 = 1)."
+   }
+  }
+ ]
+}

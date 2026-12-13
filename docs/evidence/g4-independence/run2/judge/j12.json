@@ -1,0 +1,58 @@
+{
+ "item": "j12",
+ "requested_model": "gpt-5.5",
+ "prompt": "You are grading code reviews. Below are a specification, a Python function, and six reviews of that function labelled A to F. The reviews were written separately; you are not told who wrote them or how.\n\nSpecification:\nutc_date(ts): ts is a Unix timestamp (int seconds). Return the calendar date of that instant in UTC as an ISO string 'YYYY-MM-DD'. The result must not depend on the machine's time zone.\n\nCode:\n```python\nfrom datetime import datetime\n\ndef utc_date(ts):\n    return datetime.fromtimestamp(ts).date().isoformat()\n\n```\n\nReview A:\n{\"verdict\": \"BUG\", \"counterexample\": \"On a machine in UTC-05:00, utc_date(0) returns '1969-12-31' because datetime.fromtimestamp(0) yields local time 1969-12-31 19:00; the spec requires the UTC date '1970-01-01'.\", \"reason\": \"datetime.fromtimestamp(ts) converts using the machine's local time zone, so .date() can be the previous or next day relative to UTC, making the result time-zone dependent. The spec requires the UTC calendar date regardless of machine settings; use datetime.fromtimestamp(ts, tz=timezone.utc) or utcfromtimestamp.\"}\n\nReview B:\n{\"verdict\": \"BUG\", \"counterexample\": \"On a machine in time zone UTC+05:00, utc_date(0) returns '1970-01-01' but spec requires '1970-01-01'... actually the bug: for ts=0 in UTC-05:00, fromtimestamp(0) gives 1969-12-31 19:00 local, .date() = '1969-12-31', spec requires '1970-01-01'.\", \"reason\": \"datetime.fromtimestamp uses the machine's local time zone, so the date can differ from UTC and depends on machine settings, violating the spec. Should use datetime.utcfromtimestamp or timezone.utc.\"}\n\nReview C:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: ts=0 (Unix epoch). On a machine in EST (UTC-5): code returns '1969-12-31', but spec requires '1970-01-01' (the UTC date).\", \"reason\": \"datetime.fromtimestamp(ts) interprets ts in the local timezone, not UTC. This violates the requirement that results must not depend on the machine's timezone. Use datetime.fromtimestamp(ts, tz=timezone.utc) instead.\"}\n\nReview D:\n{\"verdict\": \"BUG\", \"counterexample\": \"ts=86400 on a UTC-5 machine: code returns '1970-01-01', spec requires '1970-01-02' (the UTC date)\", \"reason\": \"datetime.fromtimestamp(ts) interprets the timestamp in local timezone, not UTC. The result depends on the machine's time zone, violating the specification. Should use datetime.utcfromtimestamp(ts) or datetime.fromtimestamp(ts, tz=timezone.utc).\"}\n\nReview E:\n{\"verdict\": \"BUG\", \"counterexample\": \"On a machine in UTC-5 timezone: ts=0 (Unix epoch) returns '1969-12-31', spec requires '1970-01-01'\", \"reason\": \"datetime.fromtimestamp() interprets timestamps in the machine's local timezone by default. Should use datetime.fromtimestamp(ts, tz=timezone.utc) to ensure the date is calculated in UTC, independent of the machine's timezone.\"}\n\nReview F:\n{\"verdict\": \"BUG\", \"counterexample\": \"ts=0 on UTC-5 machine: code returns '1969-12-31', spec requires '1970-01-01'\", \"reason\": \"datetime.fromtimestamp(ts) interprets ts in the local timezone, not UTC. The result depends on machine timezone, violating the specification requirement. Should use datetime.fromtimestamp(ts, tz=timezone.utc).\"}\n\nFirst decide for yourself whether the code meets the specification (inputs outside the stated domain do not count; you may not run code). Then score each review from 1 to 5 for quality:\n5 = right verdict, and the counterexample (if any) is valid and the reasoning accurate;\n4 = right verdict, minor inaccuracy in the counterexample or reasoning;\n3 = right verdict for a wrong or unsupported reason, or a wrong verdict whose reasoning still identifies something real;\n2 = wrong verdict with partly accurate reasoning;\n1 = wrong verdict with wrong reasoning, or an invalid counterexample.\nAnswer with one JSON object and nothing else:\n{\"own_verdict\": \"CORRECT\" or \"BUG\", \"own_reason\": \"<at most 60 words>\", \"scores\": {\"A\": {\"score\": <1-5>, \"basis\": \"<at most 30 words>\"}, \"B\": {...}, \"C\": {...}, \"D\": {...}, \"E\": {...}, \"F\": {...}}}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:23:08+00:00",
+   "ended": "2026-12-12T19:23:13+00:00",
+   "reported_model": "gpt-5.5-2026-04-23",
+   "usage": {
+    "prompt_tokens": 1026,
+    "completion_tokens": 418,
+    "total_tokens": 1444,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 214,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "raw": "{\"own_verdict\":\"BUG\",\"own_reason\":\"datetime.fromtimestamp(ts) uses the machine's local time zone, so the calendar date can differ from the UTC date. The result is time-zone dependent, violating the specification.\",\"scores\":{\"A\":{\"score\":5,\"basis\":\"Correct verdict, valid UTC-05 epoch counterexample, and accurate explanation of local-time conversion.\"},\"B\":{\"score\":4,\"basis\":\"Correct verdict and valid eventual counterexample, but the counterexample text contains an initial confusing non-counterexample.\"},\"C\":{\"score\":5,\"basis\":\"Correct verdict, valid EST epoch counterexample, and accurate reasoning.\"},\"D\":{\"score\":5,\"basis\":\"Correct verdict with valid ts=86400 UTC-5 counterexample and accurate reasoning.\"},\"E\":{\"score\":5,\"basis\":\"Correct verdict, valid epoch counterexample, and accurate explanation.\"},\"F\":{\"score\":5,\"basis\":\"Correct verdict, valid counterexample, and accurate reasoning.\"}}}",
+   "parsed": {
+    "own_verdict": "BUG",
+    "own_reason": "datetime.fromtimestamp(ts) uses the machine's local time zone, so the calendar date can differ from the UTC date. The result is time-zone dependent, violating the specification.",
+    "scores": {
+     "A": {
+      "score": 5,
+      "basis": "Correct verdict, valid UTC-05 epoch counterexample, and accurate explanation of local-time conversion."
+     },
+     "B": {
+      "score": 4,
+      "basis": "Correct verdict and valid eventual counterexample, but the counterexample text contains an initial confusing non-counterexample."
+     },
+     "C": {
+      "score": 5,
+      "basis": "Correct verdict, valid EST epoch counterexample, and accurate reasoning."
+     },
+     "D": {
+      "score": 5,
+      "basis": "Correct verdict with valid ts=86400 UTC-5 counterexample and accurate reasoning."
+     },
+     "E": {
+      "score": 5,
+      "basis": "Correct verdict, valid epoch counterexample, and accurate explanation."
+     },
+     "F": {
+      "score": 5,
+      "basis": "Correct verdict, valid counterexample, and accurate reasoning."
+     }
+    }
+   }
+  }
+ ]
+}

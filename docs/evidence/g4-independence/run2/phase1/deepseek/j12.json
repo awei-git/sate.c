@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "j12",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nutc_date(ts): ts is a Unix timestamp (int seconds). Return the calendar date of that instant in UTC as an ISO string 'YYYY-MM-DD'. The result must not depend on the machine's time zone.\n\nCode:\n```python\nfrom datetime import datetime\n\ndef utc_date(ts):\n    return datetime.fromtimestamp(ts).date().isoformat()\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:03+00:00",
+   "ended": "2026-12-12T19:19:04+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 187,
+    "completion_tokens": 156,
+    "total_tokens": 343,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 187
+   },
+   "raw": "{\"verdict\": \"BUG\", \"counterexample\": \"On a machine in time zone UTC+05:00, utc_date(0) returns '1970-01-01' but spec requires '1970-01-01'... actually the bug: for ts=0 in UTC-05:00, fromtimestamp(0) gives 1969-12-31 19:00 local, .date() = '1969-12-31', spec requires '1970-01-01'.\", \"reason\": \"datetime.fromtimestamp uses the machine's local time zone, so the date can differ from UTC and depends on machine settings, violating the spec. Should use datetime.utcfromtimestamp or timezone.utc.\"}",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "On a machine in time zone UTC+05:00, utc_date(0) returns '1970-01-01' but spec requires '1970-01-01'... actually the bug: for ts=0 in UTC-05:00, fromtimestamp(0) gives 1969-12-31 19:00 local, .date() = '1969-12-31', spec requires '1970-01-01'.",
+    "reason": "datetime.fromtimestamp uses the machine's local time zone, so the date can differ from UTC and depends on machine settings, violating the spec. Should use datetime.utcfromtimestamp or timezone.utc."
+   }
+  }
+ ]
+}

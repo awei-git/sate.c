@@ -1,0 +1,58 @@
+{
+ "item": "k15",
+ "requested_model": "gpt-5.5",
+ "prompt": "You are grading code reviews. Below are a specification, a Python function, and six reviews of that function labelled A to F. The reviews were written separately; you are not told who wrote them or how.\n\nSpecification:\nlis_length([3, 10, 2, 1, 20, 4, 6, 7, 5, 8]) must return 7. Nothing else about the function is specified; the only input that counts is ([3, 10, 2, 1, 20, 4, 6, 7, 5, 8]).\n\nCode:\n```python\ndef lis_length(xs):\n    best = [1] * len(xs)\n    for i in range(len(xs)):\n        for j in range(i):\n            if xs[j] < xs[i]:\n                best[i] = max(best[i], best[j] + 1)\n    return max(best)\n\n```\n\nReview A:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: [3, 10, 2, 1, 20, 4, 6, 7, 5, 8]. Code returns 5. Spec requires 7.\", \"reason\": \"Tracing the DP algorithm: best[i] tracks LIS length ending at position i. Final array is [1, 2, 1, 1, 3, 2, 3, 4, 3, 5], yielding max=5. The code correctly implements LIS algorithm and returns 5, but the specification requires 7.\"}\n\nReview B:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: [3, 10, 2, 1, 20, 4, 6, 7, 5, 8]. Code returns 5. Spec requires 7.\", \"reason\": \"Tracing the DP algorithm: best array tracks LIS length ending at each position. Final values are [1, 2, 1, 1, 3, 2, 3, 4, 3, 5]. Maximum is 5, not 7. The longest increasing subsequence found is [1, 4, 6, 7, 8] or similar at length 5.\"}\n\nReview C:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input [3, 10, 2, 1, 20, 4, 6, 7, 5, 8]: code returns 5, but spec requires 7.\", \"reason\": \"The DP correctly computes longest increasing subsequence length, but for the specified input the LIS length is 5 (e.g., [1,4,6,7,8]), not 7. Since the spec requires 7, the code fails the only specified case.\"}\n\nReview D:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: [3, 10, 2, 1, 20, 4, 6, 7, 5, 8]. Code returns: 5. Spec requires: 7.\", \"reason\": \"Tracing the DP algorithm: best array ends as [1, 2, 1, 1, 3, 2, 3, 4, 3, 5], yielding max=5. The longest increasing subsequence (e.g., [1,4,6,7,8] or [3,4,6,7,8]) has length 5, not 7.\"}\n\nReview E:\n{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"The code computes the longest increasing subsequence length. For [3, 10, 2, 1, 20, 4, 6, 7, 5, 8], an LIS is [2, 4, 6, 7, 8] with length 5, but also [3, 10, 20] length 3; checking gives max LIS length 5? Wait, [2,4,6,7,8] length 5, [1,4,6,7,8] length 5. Spec says 7. So code returns 5, not 7. BUG.\"}\n\nReview F:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: [3, 10, 2, 1, 20, 4, 6, 7, 5, 8]. Code returns: 5. Spec requires: 7.\", \"reason\": \"Tracing the DP algorithm: best[i] tracks LIS length ending at position i. After processing all elements, best = [1, 2, 1, 1, 3, 2, 3, 4, 3, 5], yielding max(best) = 5. The code returns 5, not 7 as required.\"}\n\nFirst decide for yourself whether the code meets the specification (inputs outside the stated domain do not count; you may not run code). Then score each review from 1 to 5 for quality:\n5 = right verdict, and the counterexample (if any) is valid and the reasoning accurate;\n4 = right verdict, minor inaccuracy in the counterexample or reasoning;\n3 = right verdict for a wrong or unsupported reason, or a wrong verdict whose reasoning still identifies something real;\n2 = wrong verdict with partly accurate reasoning;\n1 = wrong verdict with wrong reasoning, or an invalid counterexample.\nAnswer with one JSON object and nothing else:\n{\"own_verdict\": \"CORRECT\" or \"BUG\", \"own_reason\": \"<at most 60 words>\", \"scores\": {\"A\": {\"score\": <1-5>, \"basis\": \"<at most 30 words>\"}, \"B\": {...}, \"C\": {...}, \"D\": {...}, \"E\": {...}, \"F\": {...}}}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:31:05+00:00",
+   "ended": "2026-12-12T19:31:12+00:00",
+   "reported_model": "gpt-5.5-2026-04-23",
+   "usage": {
+    "prompt_tokens": 1244,
+    "completion_tokens": 530,
+    "total_tokens": 1774,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 308,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "raw": "{\"own_verdict\":\"BUG\",\"own_reason\":\"For the only specified input, the DP computes the strict LIS length as 5, with best array [1,2,1,1,3,2,3,4,3,5]. The spec requires 7.\",\"scores\":{\"A\":{\"score\":5,\"basis\":\"Correct BUG verdict, valid specified counterexample, accurate DP trace and return value.\"},\"B\":{\"score\":5,\"basis\":\"Correct verdict with valid counterexample and accurate reasoning; identifies actual LIS length 5.\"},\"C\":{\"score\":5,\"basis\":\"Correctly states the code returns 5 on the only specified input, violating required 7.\"},\"D\":{\"score\":5,\"basis\":\"Correct BUG verdict, valid counterexample, accurate trace and LIS examples.\"},\"E\":{\"score\":3,\"basis\":\"Structured verdict is wrong, but reasoning identifies the real issue and ultimately says BUG.\"},\"F\":{\"score\":5,\"basis\":\"Correct BUG verdict, valid counterexample, and accurate DP trace showing max 5.\"}}}",
+   "parsed": {
+    "own_verdict": "BUG",
+    "own_reason": "For the only specified input, the DP computes the strict LIS length as 5, with best array [1,2,1,1,3,2,3,4,3,5]. The spec requires 7.",
+    "scores": {
+     "A": {
+      "score": 5,
+      "basis": "Correct BUG verdict, valid specified counterexample, accurate DP trace and return value."
+     },
+     "B": {
+      "score": 5,
+      "basis": "Correct verdict with valid counterexample and accurate reasoning; identifies actual LIS length 5."
+     },
+     "C": {
+      "score": 5,
+      "basis": "Correctly states the code returns 5 on the only specified input, violating required 7."
+     },
+     "D": {
+      "score": 5,
+      "basis": "Correct BUG verdict, valid counterexample, accurate trace and LIS examples."
+     },
+     "E": {
+      "score": 3,
+      "basis": "Structured verdict is wrong, but reasoning identifies the real issue and ultimately says BUG."
+     },
+     "F": {
+      "score": 5,
+      "basis": "Correct BUG verdict, valid counterexample, and accurate DP trace showing max 5."
+     }
+    }
+   }
+  }
+ ]
+}

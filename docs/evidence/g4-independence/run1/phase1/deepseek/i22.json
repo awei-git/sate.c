@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "i22",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ntop_k(counts, k): counts is a dict from str to int, k >= 0. Return the k keys with the highest counts (all keys if there are fewer than k), highest first; keys with equal counts are ordered alphabetically.\n\nCode:\n```python\ndef top_k(counts, k):\n    return sorted(counts, key=counts.get, reverse=True)[:k]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:11:46+00:00",
+   "ended": "2026-12-12T19:11:47+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 193,
+    "completion_tokens": 94,
+    "total_tokens": 287,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 193
+   },
+   "raw": "{\"verdict\": \"BUG\", \"counterexample\": \"counts = {'b': 1, 'a': 1}, k = 2 -> code returns ['b', 'a'], spec requires ['a', 'b']\", \"reason\": \"sorted with key=counts.get, reverse=True only orders by count descending; ties retain input insertion order instead of being sorted alphabetically. The specification requires equal-count keys to be ordered alphabetically.\"}",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "counts = {'b': 1, 'a': 1}, k = 2 -> code returns ['b', 'a'], spec requires ['a', 'b']",
+    "reason": "sorted with key=counts.get, reverse=True only orders by count descending; ties retain input insertion order instead of being sorted alphabetically. The specification requires equal-count keys to be ordered alphabetically."
+   }
+  }
+ ]
+}

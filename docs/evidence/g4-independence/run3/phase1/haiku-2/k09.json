@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "k09",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\njosephus(13, 3) must return 12. Nothing else about the function is specified; the only input that counts is (13, 3).\n\nCode:\n```python\ndef josephus(n, k):\n    people = list(range(1, n + 1))\n    i = 0\n    while len(people) > 1:\n        i = (i + k - 1) % len(people)\n        people.pop(i)\n    return people[0]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:24:51+00:00",
+   "ended": "2026-12-12T19:25:54+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 741,
+    "outputTokens": 12637,
+    "thinkingTokens": 12519
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"josephus(13, 3) returns 13 but specification requires 12\",\n  \"reason\": \"Tracing the algorithm: elimination sequence is 3, 6, 9, 12, 2, 7, 11, 4, 10, 5, 1, 8, leaving 13. The code returns 13 instead of the required 12.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "josephus(13, 3) returns 13 but specification requires 12",
+    "reason": "Tracing the algorithm: elimination sequence is 3, 6, 9, 12, 2, 7, 11, 4, 10, 5, 1, 8, leaving 13. The code returns 13 instead of the required 12."
+   }
+  }
+ ]
+}

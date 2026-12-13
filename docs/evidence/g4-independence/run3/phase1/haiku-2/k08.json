@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "k08",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nrle_length('mississippi') must return 11. Nothing else about the function is specified; the only input that counts is ('mississippi').\n\nCode:\n```python\ndef rle_length(s):\n    out, i = \"\", 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1\n        out += s[i] + (str(j - i) if j - i > 1 else \"\")\n        i = j\n    return len(out)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:24:43+00:00",
+   "ended": "2026-12-12T19:24:51+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 762,
+    "outputTokens": 1670,
+    "thinkingTokens": 1559
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The function performs run-length encoding and returns the length of the encoded string. For 'mississippi', it encodes to 'mis2is2ip2i' (m, i, ss→s2, i, ss→s2, i, pp→p2, i), which has length 11. This matches the specification requirement.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The function performs run-length encoding and returns the length of the encoded string. For 'mississippi', it encodes to 'mis2is2ip2i' (m, i, ss→s2, i, ss→s2, i, pp→p2, i), which has length 11. This matches the specification requirement."
+   }
+  }
+ ]
+}

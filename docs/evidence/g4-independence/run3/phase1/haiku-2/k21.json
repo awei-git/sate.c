@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "k21",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nstair_ways(10) must return 66. Nothing else about the function is specified; the only input that counts is (10).\n\nCode:\n```python\ndef stair_ways(n, steps=(1, 3, 4)):\n    ways = [1] + [0] * n\n    for i in range(1, n + 1):\n        ways[i] = sum(ways[i - s] for s in steps if i - s >= 0)\n    return ways[n]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:26:28+00:00",
+   "ended": "2026-12-12T19:26:36+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 743,
+    "outputTokens": 1768,
+    "thinkingTokens": 1655
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"stair_ways(10) returns 64, but specification requires 66\",\n  \"reason\": \"Tracing through the dynamic programming logic: ways[10] = ways[9] + ways[7] + ways[6] = 40 + 15 + 9 = 64. The code computes 64, not 66 as specified.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "stair_ways(10) returns 64, but specification requires 66",
+    "reason": "Tracing through the dynamic programming logic: ways[10] = ways[9] + ways[7] + ways[6] = 40 + 15 + 9 = 64. The code computes 64, not 66 as specified."
+   }
+  }
+ ]
+}

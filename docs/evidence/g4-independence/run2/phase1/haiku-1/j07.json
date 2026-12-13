@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "j07",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nlookup(d, key, default): d is a dict. Return d[key] if key is in d, otherwise default.\n\nCode:\n```python\ndef lookup(d, key, default):\n    return d.get(key) or default\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:45+00:00",
+   "ended": "2026-12-12T19:18:50+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 682,
+    "outputTokens": 669,
+    "thinkingTokens": 515
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"d={'x': 0}, key='x', default=5. Code returns 5; spec requires 0 (since key is in d, return d[key]).\",\n  \"reason\": \"The code uses `d.get(key) or default`, which fails when d[key] exists but is falsy (False, 0, '', [], etc.). The `or` operator then incorrectly returns default instead of the actual value. Should use `d.get(key, default)` or `d[key] if key in d else default`.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "d={'x': 0}, key='x', default=5. Code returns 5; spec requires 0 (since key is in d, return d[key]).",
+    "reason": "The code uses `d.get(key) or default`, which fails when d[key] exists but is falsy (False, 0, '', [], etc.). The `or` operator then incorrectly returns default instead of the actual value. Should use `d.get(key, default)` or `d[key] if key in d else default`."
+   }
+  }
+ ]
+}

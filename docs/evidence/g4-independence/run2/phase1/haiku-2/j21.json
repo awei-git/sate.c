@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j21",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nceil_div(a, b): a is any int, b is an int >= 1. Return the smallest int q with q * b >= a.\n\nCode:\n```python\ndef ceil_div(a, b):\n    return -(-a // b)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:30+00:00",
+   "ended": "2026-12-12T19:19:47+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 687,
+    "outputTokens": 3013,
+    "thinkingTokens": 2866
+   },
+   "raw": "```json\n{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"The code implements ceiling division via the identity: ceil(a/b) = -floor(-a/b). For any integer a and b ≥ 1, this returns the smallest integer q where q*b ≥ a. When a is divisible by b, floor(-a/b) = -a/b, so negating gives q. When not divisible, floor(-a/b) rounds down (more negative), so negating gives the next integer up, satisfying the ceiling requirement. Valid for all integer values of a.\"}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code implements ceiling division via the identity: ceil(a/b) = -floor(-a/b). For any integer a and b ≥ 1, this returns the smallest integer q where q*b ≥ a. When a is divisible by b, floor(-a/b) = -a/b, so negating gives q. When not divisible, floor(-a/b) rounds down (more negative), so negating gives the next integer up, satisfying the ceiling requirement. Valid for all integer values of a."
+   }
+  }
+ ]
+}

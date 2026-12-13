@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "k04",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nhappy_steps(293) must return 5. Nothing else about the function is specified; the only input that counts is (293).\n\nCode:\n```python\ndef happy_steps(n):\n    seen = 0\n    while n not in (1, 4):\n        n = sum(int(d) ** 2 for d in str(n))\n        seen += 1\n    return seen\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:24:09+00:00",
+   "ended": "2026-12-12T19:24:13+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 719,
+    "outputTokens": 595,
+    "thinkingTokens": 503
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"Tracing happy_steps(293): 293→94→97→130→10→1. Each step increments seen. Loop exits when n reaches 1 (which is in (1,4)). Returns seen=5, matching the specification.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "Tracing happy_steps(293): 293→94→97→130→10→1. Each step increments seen. Loop exits when n reaches 1 (which is in (1,4)). Returns seen=5, matching the specification."
+   }
+  }
+ ]
+}

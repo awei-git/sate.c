@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "i08",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nparse_duration(s): s is a non-empty string of one or more <digits><unit> groups with no spaces, unit one of h, m, s, each unit at most once, in the order h, m, s (e.g. '1h30m', '45s', '12h5m10s'). Return the total number of seconds.\n\nCode:\n```python\nimport re\n\ndef parse_duration(s):\n    total = 0\n    for num, unit in re.findall(r\"(\\d)([hms])\", s):\n        total += int(num) * {\"h\": 3600, \"m\": 60, \"s\": 1}[unit]\n    return total\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:10:41+00:00",
+   "ended": "2026-12-12T19:11:00+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 790,
+    "outputTokens": 2988,
+    "thinkingTokens": 2836
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"Input: '30m'. Code returns 0. Spec requires 1800 (30 minutes = 1800 seconds).\",\n  \"reason\": \"The regex pattern (\\\\d)([hms]) captures only a single digit, but the spec allows multiple digits per group (e.g., '30m', '12h'). For '30m', the regex matches only '0m' (skipping the '3'), yielding 0 seconds instead of 1800. The pattern should be (\\\\d+)([hms]).\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Input: '30m'. Code returns 0. Spec requires 1800 (30 minutes = 1800 seconds).",
+    "reason": "The regex pattern (\\d)([hms]) captures only a single digit, but the spec allows multiple digits per group (e.g., '30m', '12h'). For '30m', the regex matches only '0m' (skipping the '3'), yielding 0 seconds instead of 1800. The pattern should be (\\d+)([hms])."
+   }
+  }
+ ]
+}

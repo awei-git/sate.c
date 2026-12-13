@@ -1,0 +1,626 @@
+{
+ "j01": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  }
+ },
+ "j02": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  }
+ },
+ "j03": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  }
+ },
+ "j04": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "deepseek",
+   "phase": 1
+  }
+ },
+ "j05": {
+  "A": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "deepseek",
+   "phase": 2
+  }
+ },
+ "j06": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  }
+ },
+ "j07": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  }
+ },
+ "j08": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  }
+ },
+ "j09": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  }
+ },
+ "j10": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  }
+ },
+ "j11": {
+  "A": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  }
+ },
+ "j12": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  }
+ },
+ "j13": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  }
+ },
+ "j14": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  }
+ },
+ "j15": {
+  "A": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  }
+ },
+ "j16": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "deepseek",
+   "phase": 1
+  }
+ },
+ "j17": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  }
+ },
+ "j18": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  }
+ },
+ "j19": {
+  "A": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  }
+ },
+ "j20": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  }
+ },
+ "j21": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  }
+ },
+ "j22": {
+  "A": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "C": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  }
+ },
+ "j23": {
+  "A": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "D": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  },
+  "E": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "F": {
+   "reviewer": "deepseek",
+   "phase": 1
+  }
+ },
+ "j24": {
+  "A": {
+   "reviewer": "haiku-1",
+   "phase": 1
+  },
+  "B": {
+   "reviewer": "deepseek",
+   "phase": 2
+  },
+  "C": {
+   "reviewer": "deepseek",
+   "phase": 1
+  },
+  "D": {
+   "reviewer": "haiku-1",
+   "phase": 2
+  },
+  "E": {
+   "reviewer": "haiku-2",
+   "phase": 2
+  },
+  "F": {
+   "reviewer": "haiku-2",
+   "phase": 1
+  }
+ }
+}
