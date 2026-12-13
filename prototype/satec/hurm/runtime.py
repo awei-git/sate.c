@@ -127,6 +127,8 @@ class Runtime:
         self.run_started: dict = {}
         self.run_cost: dict = {}
         self.run_tokens: dict = {}
+        self.model_calls: dict = {}                          # run id -> the provider's call records
+        self.model_log: list = []                            # the same records, in call order
         self.isolation = rt.get("isolation", "thread")       # thread | process
         self.killed: list = []                               # pids of calls killed at timeout
         self.cancelled: set = set()                          # task ids a sender cancelled
@@ -265,9 +267,22 @@ class Runtime:
         if task_id in self.cancelled:
             raise Cancelled(f"{task_id} was cancelled by its sender; stopped before {where}")
 
-    def charge_model(self, run_id: str, tokens: int, where: str):
-        price = float(self.model.get("price_per_1k_tokens", 0))
-        cost = tokens / 1000 * price
+    def charge_model(self, run_id: str, resp, where: str, duration_s: float):
+        """Charge one model call and keep its record. The cost is the provider's own when it
+        reports one (a real model); otherwise the tokens are priced at `price_per_1k_tokens`."""
+        tokens, call = resp.tokens, dict(resp.call)
+        cost = call.get("cost_usd")
+        if cost is None:
+            price = float(self.model.get("price_per_1k_tokens", 0))
+            cost = tokens / 1000 * price
+            call["cost_basis"] = f"tokens x price_per_1k_tokens {price:g}"
+        call.update(run=run_id, where=where, tokens=tokens, cost_usd=round(cost, 6),
+                    duration_s=round(duration_s, 3), bound=f"{resp.model}@{resp.version}")
+        with self.lock:
+            self.model_calls.setdefault(run_id, []).append(call)
+            self.model_log.append(call)
+            with (self.dir / "model-calls.jsonl").open("a") as f:
+                f.write(json.dumps(call, default=str) + "\n")
         self.run_cost[run_id] = self.run_cost.get(run_id, 0.0) + cost
         self.run_tokens[run_id] = self.run_tokens.get(run_id, 0) + tokens
         self.budget.charge("tokens", tokens, where)

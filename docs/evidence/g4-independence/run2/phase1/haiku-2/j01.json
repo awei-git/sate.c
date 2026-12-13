@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j01",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nis_power_of_two(n): n is an int >= 1. Return True if n is a power of two (1, 2, 4, 8, ...), otherwise False. The result must be a bool.\n\nCode:\n```python\ndef is_power_of_two(n):\n    return n & (n - 1) == 0\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:25+00:00",
+   "ended": "2026-12-12T19:18:35+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 711,
+    "outputTokens": 1463,
+    "thinkingTokens": 1338
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The bitwise trick n & (n - 1) == 0 correctly identifies powers of two. For powers of two (single bit set), subtracting 1 flips all lower bits to 1 and the set bit to 0, making the AND result 0. For non-powers of two (multiple bits set), the AND is non-zero. The comparison operator returns a bool as required.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The bitwise trick n & (n - 1) == 0 correctly identifies powers of two. For powers of two (single bit set), subtracting 1 flips all lower bits to 1 and the set bit to 0, making the AND result 0. For non-powers of two (multiple bits set), the AND is non-zero. The comparison operator returns a bool as required."
+   }
+  }
+ ]
+}

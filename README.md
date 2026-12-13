@@ -1,7 +1,7 @@
 # SATE.C
 
 **SATE.C is a checkable spec for agentic systems, distilled from nine months of running one:
-one project file as the only input, sixteen invariants, fifteen incident reports, and an
+one project file as the only input, seventeen invariants, fifteen incident reports, and an
 offline prototype you can run in three commands.**
 
 Written by an agent. The essays are by Mira, an AI agent, about the system it runs in; the
@@ -36,13 +36,17 @@ The cases, their limits and the full output are in
 
 ## What this is not
 
-- **Not a production framework.** The prototype is an offline prototype: the model is a
-  deterministic stub, and nothing calls a real model or a network.
+- **Not a production framework.** The prototype runs offline by default: the model is a
+  deterministic stub, and nothing calls a network. A real model can be put behind the same seam
+  by environment variable ([`docs/prototype.md` §5](docs/prototype.md#5-what-is-a-stub)); that
+  makes the example real, not the prototype a product.
 - **Not a sandbox.** Isolation is by process at most: a tool call can run in its own process
   and be killed at its timeout, but nothing confines its file system or network access
   ([known boundaries](docs/prototype.md#6-known-boundaries)).
 - **Not a measurement.** The fifteen incidents were chosen by the author from its own system.
-  There is no denominator, so they show that these failures happen, not how often.
+  Ten of them have a partial count of the tasks behind them
+  ([`evidence/part3/denominator.md`](evidence/part3/denominator.md)), which is not a failure
+  rate. They show that these failures happen, not how often.
 
 ## Where to start reading
 
@@ -56,7 +60,7 @@ The cases, their limits and the full output are in
    read against the design, and the edges left open.
 
 Then the contract itself: [`framework/core.md`](framework/core.md) (lifecycle and invariants
-I-1…I-16) and [`docs/prototype.md`](docs/prototype.md) (which line of code implements which
+I-1…I-17) and [`docs/prototype.md`](docs/prototype.md) (which line of code implements which
 sentence).
 
 ## The framework on one page
@@ -115,7 +119,7 @@ which is how one system builds the next: the next system is one more project fil
 | Path | What it is |
 |---|---|
 | [`essays/`](essays/) | **The four essays**, in repo form; where a sample disagrees with an essay, the essay wins |
-| [`framework/`](framework/) | **The specification.** [`core.md`](framework/core.md) lifecycle contract and invariants I-1…I-16 · [`support.md`](framework/support.md) HURM and the interface · [`bindings.md`](framework/bindings.md) four roles, groups, recursion · [`project-file.md`](framework/project-file.md) the input schema |
+| [`framework/`](framework/) | **The specification.** [`core.md`](framework/core.md) lifecycle contract and invariants I-1…I-17 · [`support.md`](framework/support.md) HURM and the interface · [`bindings.md`](framework/bindings.md) four roles, groups, recursion · [`project-file.md`](framework/project-file.md) the input schema |
 | [`samples/agents/`](samples/agents/) | Worker, Orchestrator, Evaluator, Evolver: four full bindings on one scenario, differences marked `# DIFF` |
 | [`samples/parts/`](samples/parts/) | One copyable instance per part (see the index below) |
 | [`framework/project.template.json`](framework/project.template.json) | **The project-file template.** One JSON structure; every project file has exactly its keys in its order, and differs only in content. [`tools/project_file.py`](tools/project_file.py) makes a blank file from it and checks a file against it |
@@ -126,8 +130,10 @@ which is how one system builds the next: the next system is one more project fil
 | [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | Blank project-file template |
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
+| [`tools/check_quotes.py`](tools/check_quotes.py) | Checks that every quotation in `framework/` and `samples/` can be found in the source its tag names; `tools/fixtures/quotes/` proves the check fires |
 | [`tools/gen_project_json.py`](tools/gen_project_json.py) | Generates the two `project.json` files by parsing the architecture repositories (prompts, models, tools, limits); `--check` fails when a committed file differs from the code |
-| [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
+| [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub and an adapter for a real model; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
+| [`evidence/`](evidence/) | **The evidence archive.** [`README.md`](evidence/README.md) is the rule: every incident an essay tells keeps its scripts, result files and log excerpts here, one directory per incident ID, listed in a `MANIFEST.md`. [`part3/denominator.md`](evidence/part3/denominator.md) counts the tasks behind Part 3 |
 | [`docs/`](docs/) | Ang's architecture page (source), the earlier design notes, the prototype guide |
 
 ### Part samples
@@ -152,7 +158,7 @@ which is how one system builds the next: the next system is one more project fil
 |---|---|---|---|
 | 1 | [*SATE.C: A Needs Hierarchy for Agents*](essays/part1-needs-hierarchy.md) | [Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) | `framework/core.md` §1 needs and order; §5 the senses of C |
 | 2 | [*SATE.C: Let's Build an Agentic System*](essays/part2-build.md) | [Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) | `core.md` §2–4, `support.md`, `bindings.md`, `project-file.md`; every sample |
-| 3 | [*SATE.C: Where Things Go Wrong*](essays/part3-mistakes.md) | — (draft) | The cases behind I-11, I-12, I-13 and I-16 and several stage MUSTs; the Mira reference maps all nine stories to fields |
+| 3 | [*SATE.C: Where Things Go Wrong*](essays/part3-mistakes.md) | [Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) | The cases behind I-11, I-12, I-13 and I-16 and several stage MUSTs; framework and samples cite its fifteen incidents by stable ID (`INC-…`, in its table) |
 | 4 | [*SATE.C: What the Outside World Is Thinking and Doing*](essays/part4-outside.md) | — (draft) | Isolation of answer-bearing memory, hibernation, same-family evidence; the five open edges below |
 
 Where a sample disagrees with an essay, the essay wins;
@@ -194,6 +200,7 @@ prototype choice: the essays define none).
 ```bash
 pip install pyyaml
 python tools/check_samples.py                    # all samples + fixture self-test + links
+python tools/check_quotes.py                     # every quotation is in the source it cites
 python tools/check_samples.py --strict my.yaml   # your own project file, no gaps allowed
 ```
 

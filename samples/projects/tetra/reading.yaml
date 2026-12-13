@@ -125,6 +125,8 @@ hurm:
     judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
     judgment_points_source: "Framework list (P2). What TA records is under points_on_record"
     judgment_points_status: prescribed
+    judgment_point_limits_on_record: "None. TA sets no daily cap, timeout or default action for a question to the operator, so the checker lists all four points as gaps (framework/support.md §2.1; I-17)"
+    judgment_point_limits_status: prescribed
     points_on_record:
       - point: "freezing a protocol"
         how: "the status change is merged to the main branch through a reviewed pull request; the protocol is frozen at the moment of the merge. Who reviews is not stated."

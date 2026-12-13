@@ -3,7 +3,7 @@
 # Three checks (outcome, process, real effects), three routes (accept, revise, stop),
 # veto only after calibration, regression cases from Runtime. Contract: framework/core.md §3.3.
 # Sources: P2 §Step 2 (three checks), P2 §Regression testing belongs to Runtime (checklist for
-# variable outputs), P3 #7 (real effects over labels), P1 §Trust (calibration), P3 #6 (abstention).
+# variable outputs), P3 INC-copied-labelled-new (real effects over labels), P1 §Trust (calibration), P3 INC-split-judges (abstention).
 
 sate_c: 1
 kind: part-sample

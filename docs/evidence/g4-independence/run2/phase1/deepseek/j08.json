@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "j08",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nis_plain_int(v): v is any Python value. Return True if v is an int and not a bool, otherwise False.\n\nCode:\n```python\ndef is_plain_int(v):\n    return isinstance(v, int) and v is not None\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:50+00:00",
+   "ended": "2026-12-12T19:18:51+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 163,
+    "completion_tokens": 121,
+    "total_tokens": 284,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 163
+   },
+   "raw": "{\"verdict\": \"BUG\", \"counterexample\": \"v = True: isinstance(True, int) is True and True is not None is True, so the code returns True; the spec requires False because True is a bool.\", \"reason\": \"The code checks `v is not None` instead of excluding bools. Since bool is a subclass of int, True and False pass isinstance(v, int) and are not None, so they incorrectly return True. The spec requires False for bools. Also None is not an int, so the extra None check is unnecessary but harmless.\"}",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "v = True: isinstance(True, int) is True and True is not None is True, so the code returns True; the spec requires False because True is a bool.",
+    "reason": "The code checks `v is not None` instead of excluding bools. Since bool is a subclass of int, True and False pass isinstance(v, int) and are not None, so they incorrectly return True. The spec requires False for bools. Also None is not an int, so the extra None check is unnecessary but harmless."
+   }
+  }
+ ]
+}

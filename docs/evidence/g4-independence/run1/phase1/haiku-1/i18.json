@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i18",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nlast_n_lines(text, n): text is a string, n >= 0. Split text on '\\n' (as str.split('\\n') does) and return the last n pieces as a list; if there are fewer than n pieces return all of them. last_n_lines(text, 0) == [].\n\nCode:\n```python\ndef last_n_lines(text, n):\n    return text.split(\"\\n\")[-n:]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:11:31+00:00",
+   "ended": "2026-12-12T19:11:36+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 729,
+    "outputTokens": 650,
+    "thinkingTokens": 531
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"last_n_lines('hello\\\\nworld', 0): code returns ['hello', 'world'], spec requires []\",\n  \"reason\": \"In Python, -0 is equivalent to 0, so text.split('\\\\n')[-0:] becomes text.split('\\\\n')[0:] which returns the entire list, not an empty list. The n=0 case fails.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "last_n_lines('hello\\nworld', 0): code returns ['hello', 'world'], spec requires []",
+    "reason": "In Python, -0 is equivalent to 0, so text.split('\\n')[-0:] becomes text.split('\\n')[0:] which returns the entire list, not an empty list. The n=0 case fails."
+   }
+  }
+ ]
+}

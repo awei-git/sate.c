@@ -44,37 +44,16 @@ A few conventions the checks enforce or the reviewers will ask about:
 - **Where a sample disagrees with an essay, the essay wins.** If you think the essay is wrong,
   open an issue rather than changing the sample to match your reading.
 
-## Starter tasks
+## Starter task
 
-Five tasks that are self-contained and need no knowledge of the system the essays describe.
-Some are already being worked on by the author's agents; check the linked issue before you
-start, and comment there if you want to take one.
+One task that is self-contained and needs no knowledge of the system the essays describe.
 
-1. **Check that incident IDs are stable.** Part 3 has fifteen incidents, and the specification
-   cites them. A citation by position (`P3 #n`) silently points at a different incident when the
-   list is reordered. Give each incident a stable ID and make `tools/check_samples.py` check that
-   every cited ID exists and matches the incident's title, so that swapping two incidents still
-   passes and deleting one fails. Tracked in [#2](https://github.com/awei-git/sate.c/issues/2).
-2. **Check that quotations exist in their source.** Passages in `framework/` and `samples/`
-   quote the essays and tag the source. Write a check, at the same level as `check_samples.py`,
-   that fails when a quoted passage cannot be found in the source its tag names. Tracked in
-   [#4](https://github.com/awei-git/sate.c/issues/4).
-3. **Text versions of tables.** The published essays show several tables as images. Where the
-   repository has no text version, add a markdown table, and give each image an alt text that
-   carries its rows, columns and key values. Tracked in
-   [#8](https://github.com/awei-git/sate.c/issues/8).
-4. **A real model adapter.** `ExternalProvider` in `prototype/satec/provider.py` is a placeholder.
-   Implement a minimal adapter configured by environment variables (no key or endpoint in the
-   repository), so that the research-assistant example switches between the stub and a real
-   model by configuration alone, and the output's cost, duration and tool fields come from the
-   real call. Tests without a key must still pass. Tracked in
-   [#9](https://github.com/awei-git/sate.c/issues/9).
-5. **Process isolation on Windows.** With `isolation: process`, each tool call runs in its own
-   process and is killed at its timeout, but this uses `fork`, which Windows does not have
-   ([`docs/prototype.md` §6](docs/prototype.md#6-known-boundaries), boundary 1). Without
-   `fork`, `Runtime` in `prototype/satec/hurm/runtime.py` quietly runs the call in a thread
-   instead. Make process isolation work with the `spawn` start method, or refuse at Create with
-   a clear message when it cannot, and add a test for each path. No issue yet; open one before you start.
+**Process isolation on Windows.** With `isolation: process`, each tool call runs in its own
+process and is killed at its timeout, but this uses `fork`, which Windows does not have
+([`docs/prototype.md` §6](docs/prototype.md#6-known-boundaries), boundary 1). Without
+`fork`, `Runtime` in `prototype/satec/hurm/runtime.py` quietly runs the call in a thread
+instead. Make process isolation work with the `spawn` start method, or refuse at Create with
+a clear message when it cannot, and add a test for each path. No issue yet; open one before you start.
 
 ## Reporting a problem
 

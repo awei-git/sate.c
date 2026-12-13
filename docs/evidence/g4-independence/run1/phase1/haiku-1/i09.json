@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i09",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nmoving_average(xs, k): xs is a list of numbers, 1 <= k <= len(xs). Return the list of means of every window of k consecutive elements, in order (there are len(xs) - k + 1 of them).\n\nCode:\n```python\ndef moving_average(xs, k):\n    return [sum(xs[i:i + k]) / k for i in range(len(xs) - k)]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:10:43+00:00",
+   "ended": "2026-12-12T19:10:50+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 728,
+    "outputTokens": 1089,
+    "thinkingTokens": 952
+   },
+   "raw": "```json\n{\"verdict\": \"BUG\", \"counterexample\": \"xs = [1, 2, 3, 4], k = 2. Code gives [1.5, 2.5], spec requires [1.5, 2.5, 3.5]\", \"reason\": \"The range should be range(len(xs) - k + 1), not range(len(xs) - k). The code omits the last window, returning len(xs) - k elements instead of the required len(xs) - k + 1 elements.\"}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "xs = [1, 2, 3, 4], k = 2. Code gives [1.5, 2.5], spec requires [1.5, 2.5, 3.5]",
+    "reason": "The range should be range(len(xs) - k + 1), not range(len(xs) - k). The code omits the last window, returning len(xs) - k elements instead of the required len(xs) - k + 1 elements."
+   }
+  }
+ ]
+}

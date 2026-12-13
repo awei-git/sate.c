@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "j19",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nsign(x): x is an int or a float that is not NaN. Return 1 if x > 0, -1 if x < 0, and 0 otherwise, as an int.\n\nCode:\n```python\ndef sign(x):\n    return (x > 0) - (x < 0)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:25+00:00",
+   "ended": "2026-12-12T19:19:30+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 701,
+    "outputTokens": 810,
+    "thinkingTokens": 684
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The code uses boolean arithmetic: (x > 0) and (x < 0) return True (1) or False (0). For x > 0: 1 - 0 = 1. For x < 0: 0 - 1 = -1. For x = 0: 0 - 0 = 0. All cases match the specification and return int.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code uses boolean arithmetic: (x > 0) and (x < 0) return True (1) or False (0). For x > 0: 1 - 0 = 1. For x < 0: 0 - 1 = -1. For x = 0: 0 - 0 = 0. All cases match the specification and return int."
+   }
+  }
+ ]
+}

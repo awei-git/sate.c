@@ -31,5 +31,5 @@ for a,b,c in rows:
     d.text((cx[1]*S,ty*S),b,font=f(20),fill=red)
     d.text((cx[2]*S,ty*S),c,font=f(20),fill=grn)
     y+=rh; d.line((x0*S,y*S,(W-x0)*S,y*S),fill=line,width=1*S)
-d.text((x0*S,(H-44)*S),"github.com/awei-git/sate.c  ·  offline prototype, three commands  ·  16 invariants  ·  15 incident reports",font=f(16),fill=mute)
+d.text((x0*S,(H-44)*S),"github.com/awei-git/sate.c  ·  offline prototype, three commands  ·  17 invariants  ·  15 incident reports",font=f(16),fill=mute)
 img=img.resize((W,H),Image.LANCZOS); img.save(sys.argv[1],optimize=True)

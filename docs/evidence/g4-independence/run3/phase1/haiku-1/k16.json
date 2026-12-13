@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "k16",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nlis_length([9, 1, 8, 2, 7, 3, 6, 4]) must return 4. Nothing else about the function is specified; the only input that counts is ([9, 1, 8, 2, 7, 3, 6, 4]).\n\nCode:\n```python\ndef lis_length(xs):\n    best = [1] * len(xs)\n    for i in range(len(xs)):\n        for j in range(i):\n            if xs[j] < xs[i]:\n                best[i] = max(best[i], best[j] + 1)\n    return max(best)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:25:58+00:00",
+   "ended": "2026-12-12T19:26:09+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 786,
+    "outputTokens": 2469,
+    "thinkingTokens": 2307
+   },
+   "raw": "```json\n{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"The code implements the standard dynamic programming algorithm for Longest Increasing Subsequence (LIS). Tracing through [9, 1, 8, 2, 7, 3, 6, 4]: best[i] represents the LIS length ending at index i. After processing all elements, best = [1, 1, 2, 2, 3, 3, 4, 4]. The maximum is 4, matching the specification. One valid LIS: [1, 2, 3, 6] or [1, 2, 3, 4].\"}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code implements the standard dynamic programming algorithm for Longest Increasing Subsequence (LIS). Tracing through [9, 1, 8, 2, 7, 3, 6, 4]: best[i] represents the LIS length ending at index i. After processing all elements, best = [1, 1, 2, 2, 3, 3, 4, 4]. The maximum is 4, matching the specification. One valid LIS: [1, 2, 3, 6] or [1, 2, 3, 4]."
+   }
+  }
+ ]
+}

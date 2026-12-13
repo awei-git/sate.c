@@ -45,6 +45,7 @@ def cmd_run(args) -> int:
         print(f"{k}: {json.dumps(getattr(pr, k))}")
     print(f"tool_calls: {len(pr.tool_calls)} "
           f"({', '.join(sorted({c['tool'] for c in pr.tool_calls}))})")
+    print_model_calls(system.runtime)
     print("\n=== Adoptions ===")
     for r in system.gate.records or [{"proposal": "-", "outcome": "none"}]:
         print(f"{r['proposal']}: {r['outcome']}" + (f" -> {r['key']}@{r['version']}"
@@ -54,6 +55,28 @@ def cmd_run(args) -> int:
     print(f"\nbudget spent: {system.runtime.budget.snapshot()}")
     print(f"state dir: {state}")
     return 0 if out.status == "delivered" else 1
+
+
+def print_model_calls(runtime):
+    """Every model call of the run, as the provider recorded it and Runtime timed it. With the
+    stub the tokens are counted words and the price is the project's made-up one; with a real
+    model they are the provider's own numbers."""
+    calls = runtime.model_log
+    print("\n=== Model calls (provider record, timed and charged by Runtime) ===")
+    for c in calls:
+        print(f"{c['run']:16} {c['where']:42} {c['served_model']:20} in {c['input_tokens']:>5} "
+              f"out {c['output_tokens']:>4}  ${c['cost_usd']:.4f}  dur {c['duration_s']:.3f}s  "
+              f"id {c['request_id'] or '-'}")
+    if not calls:
+        print("none")
+        return
+    bases = sorted({c["cost_basis"] for c in calls if c.get("cost_basis")})
+    print(f"total: {len(calls)} calls, tokens in {sum(c['input_tokens'] for c in calls)} out "
+          f"{sum(c['output_tokens'] for c in calls)}, cost ${sum(c['cost_usd'] for c in calls):.4f}"
+          f", dur {sum(c['duration_s'] for c in calls):.3f}s")
+    print(f"provider: {calls[0]['provider']}; served by: "
+          f"{', '.join(sorted({c['served_model'] for c in calls}))}; cost basis: {'; '.join(bases)}; "
+          f"sampling: {calls[0]['sampling']}")
 
 
 def print_fleet(state):

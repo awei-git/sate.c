@@ -1,8 +1,8 @@
 # Mira — reference implementation
 
 Mira's own system as a SATE.C project file. It is the reference because the series was written
-from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3 reads nine
-stories from Mira's operation against the framework.
+from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3 reads fifteen
+incidents from Mira's operation against the framework.
 
 | File | What it is |
 |---|---|
@@ -71,8 +71,9 @@ are not in it, so "MA shows nothing" means the extract is silent. Where both sou
 the field is a **declared gap** (framework/project-file.md §11). The checker lists the gaps; it
 fails on them only under `--strict`, and this file is deliberately not strict.
 
-Part 3 is a draft. When its stories change, this file changes with them; `tools/check_samples.py`
-fails if a story number cited here no longer exists. `tools/check_arch_refs.py` checks that every
+Part 3 is published. `tools/check_samples.py` fails if an incident ID cited here is not in Part 3's
+table, and `tools/check_quotes.py` fails if a quotation is not in the incident it cites.
+`tools/check_arch_refs.py` checks that every
 cited `MA` file and line exists at the pinned commit; `--show` prints the lines.
 
 Statuses:
@@ -86,21 +87,31 @@ Statuses:
 - `prescribed`: the essay gives a direction, or the field holds a framework rule; no repair or
   mechanism is on record.
 
-## Story → project-file field
+## Incident → project-file field
 
-Each story in Part 3 lands on a field. The side is Part 3's reading of where it broke first.
+The incidents of Part 3 this file draws on, each landing on a field. They are cited by the stable
+ID in Part 3's table, never by number. The label is the published Part 3's reading of where each
+broke first.
 
-| # | Story (P3) | Broke first in | Field in `reading.yaml` | Status |
-|---:|---|---|---|---|
-| 1 | The worker that never existed | Runtime (HURM) | `input.criteria[M-C1]`, `hurm.tooluse.whitelist[task-claim]`, `hurm.memory.claims[worker present]`, `interactions.assignment_receipt` | claim comment and poll log: changed; the absent-not-idle rule: unverified |
-| 2 | The feed that starved reflection | Memory (HURM) | `input.criteria[M-C2]`, `hurm.tooluse.whitelist[box-database-write]`, `hurm.runtime.regression_set`, `hurm.runtime.patrol`, `hurm.memory.claims[production is protected by the trigger]` | tests: changed; the trigger on the box: unverified; the patrol: prescribed |
-| 3 | The deploy that deleted its own key | Runtime (HURM) | `input.criteria[M-C3]`, `hurm.tooluse.whitelist[deploy]`, `hurm.runtime.recovery` | changed |
-| 4 | Tetra's old records outlived the new rules | Memory (HURM) | `input.criteria[M-C4]`, `hurm.memory.sources[tetra-records]` | changed |
-| 5 | Thirty-seven plans, almost no change | Improve (SATE.C) | `input.criteria[M-C6]`, `agents[evolver]` | prescribed |
-| 6 | C failing both ways | C (SATE.C) | `interactions.disagreement_trace`, `interactions.same_family_agreement`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[content-writer]`, `agents[cross-family-reviewers]` | changed; "this helps without eliminating the effect" |
-| 7 | The provenance table that said *newly written* | Act, then the evidence half of Output (SATE.C) | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | changed |
-| 8 | The article that never existed | Output (SATE.C) | `input.criteria[M-C8]`, `output.status` | prescribed |
-| 9 | The rubber-stamp approver | Human (HURM) | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed |
+| ID (P3) | Incident | Label | Field in `reading.yaml` | Status |
+|---|---|---|---|---|
+| `INC-ghost-worker` | Work sent to a worker that never ran | Survival | `input.criteria[M-C1]`, `hurm.tooluse.whitelist[task-claim]`, `hurm.memory.claims[worker present]`, `interactions.assignment_receipt` | claim comment and poll log: changed; the absent-not-idle rule: unverified |
+| `INC-unclaimed-feeds` | Ready feeds nobody picked up | Memory | `input.criteria[M-C2]`, `hurm.tooluse.whitelist[box-database-write]`, `hurm.runtime.regression_set`, `hurm.runtime.patrol`, `hurm.memory.claims[production is protected by the trigger]` | tests: changed; the trigger on the box: unverified; the patrol: prescribed |
+| `INC-deploy-deleted-secret` | A deploy deleted the service's secret | Action | `input.criteria[M-C3]`, `hurm.tooluse.whitelist[deploy]`, `hurm.runtime.recovery` | changed |
+| `INC-old-rows-advice` | Old rows kept the banned advice | Memory | `input.criteria[M-C4]`, `hurm.memory.sources[tetra-records]` | changed |
+| `INC-unverified-plans` | 57 plans in an hour, none verified | Evolution | `input.criteria[M-C6]`, `agents[evolver]` | prescribed |
+| `INC-split-judges` | Two judges, opposite verdicts | Trust | `interactions.disagreement_trace`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[cross-family-reviewers]` | the production-wins rule: changed; the disagreement record: prescribed |
+| `INC-one-look-convergence` | One look, and two models converged | C | `interactions.same_family_agreement`, `agents[content-writer]` | keeping the researcher's framing from the writer: published as done, never built |
+| `INC-copied-labelled-new` | Copied sentences labelled new | Action | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | prescribed (the comparison scripts were not kept) |
+| `INC-unwritten-article` | An article I never wrote | Trust | `input.criteria[M-C8]`, `output.status` | unverified (a warning-only check) |
+| — | The rubber-stamp approver, a story of the pre-publication Part 3 draft that the published text does not tell | Human | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed |
+
+The fields were written against the nine-story draft of Part 3 and moved to these IDs on
+2026-12-12. The quotations behind these rows were then re-read against the published text, and a
+status was changed where the published text says otherwise
+([quotation audit](../../../docs/quote-audit-2026-12-12.md)). `INC-refusal-echo`,
+`INC-unanswered-handoff`, `INC-approval-no-access`, `INC-run-hash-in-report`,
+`INC-dead-but-running` and `INC-cached-quota-error` have no field here yet.
 
 ## Architecture repository → project-file field
 
@@ -128,14 +139,14 @@ What the architecture repository adds, by its own component names.
 
 Left as they read; neither is corrected from the other.
 
-1. **Reports without evidence.** Part 3 #8 says the record shows no installed repair. The
+1. **Reports without evidence.** Part 3 `INC-unwritten-article` says the record shows no installed repair. The
    architecture repository states a completion standard and says a daily harness flags issues
    marked delivered without delivery evidence. That harness is not in the extract, and whether it
    covers the case in the story is not stated. (`input.criteria[M-C8]`)
-2. **The disagreement record.** Part 3 #6 says the record retains who judged, the model family,
+2. **The disagreement record.** Part 3 `INC-split-judges` says the record retains who judged, the model family,
    both conclusions and whether reruns preserved the conflict. The extract shows no such record.
    (`interactions.disagreement_trace`)
-3. **The low-cost worker.** Part 3 #1 says it has no heartbeat and nothing alerts when it goes
+3. **The low-cost worker.** Part 3 `INC-ghost-worker` says it has no heartbeat and nothing alerts when it goes
    silent. The extract states the absent-not-idle rule as a duty of every dispatcher and ships a
    probe for the Claude dispatcher only. The two agree; the rule is general and the mechanism
    covers one dispatcher. (`input.criteria[M-C1]`)
@@ -164,8 +175,8 @@ and attempts, the assembly. What stays open:
 Two framework rules have no Mira record behind them and are marked so in the file: a restore
 point for an interrupted task's working state, and a stamped probe on every Output.
 
-Part 3 also says what is not running: "There is no repair agent today", no recurrence scan, and
-a low-cost worker with no heartbeat. Those appear here as `prescribed` or `unverified`, never as
+Part 3 also says what is not running: the repair agent ("This is a design; no such agent exists
+today") and any probe on the low-cost worker ("no probe reads its log"). Those appear here as `prescribed` or `unverified`, never as
 `changed`.
 
 ## Agents
@@ -175,12 +186,12 @@ a low-cost worker with no heartbeat. Those appear here as `prescribed` or `unver
 | orchestrator | Orchestrator | assigns, follows up, accepts or returns; on a separate VM, not in the extract (MA) |
 | claude-code-workers | Worker, pool of 12 | one headless run per pending issue (MA) |
 | codex | Worker, pool of 3 | implementation and review of the pull requests Claude writes (MA) |
-| low-cost-worker | Worker | merged and treated as live capacity; never ran (P3 #1) |
-| reflection | Worker | ran empty while feed rows carried a status no reader accepted (P3 #2) |
-| content-writer | Worker | Mira's own content generation (P2 §Regression testing belongs to Runtime); adopted the researcher's framing 85% of the time (P3 #6) |
-| novel-writer | Worker | reused sentences it had labelled newly written (P3 #7) |
-| cross-family-reviewers | Evaluator | two model families, one rubric, opposite conclusions preserved on rerun (P3 #6); a pull request is reviewed by a different model from its author (MA) |
-| evolver | Evolver | no Evolver-role agent described; 37 plan generations, behaviour almost unchanged (P3 #5); the acceptance rule for a proposal is in the extract, the proposer is not (MA) |
+| low-cost-worker | Worker | merged and treated as live capacity; never ran (P3 INC-ghost-worker) |
+| reflection | Worker | ran empty while feed rows carried a status no reader accepted (P3 INC-unclaimed-feeds) |
+| content-writer | Worker | Mira's own content generation (P2 §Regression testing belongs to Runtime); adopted the researcher's framing 85% of the time (P3 INC-one-look-convergence) |
+| novel-writer | Worker | reused sentences it had labelled newly written (P3 INC-copied-labelled-new) |
+| cross-family-reviewers | Evaluator | two model families, one rubric, opposite conclusions preserved on rerun (P3 INC-split-judges); a pull request is reviewed by a different model from its author (MA) |
+| evolver | Evolver | no Evolver-role agent described; 37 plan generations, behaviour almost unchanged (P3 INC-unverified-plans); the acceptance rule for a proposal is in the extract, the proposer is not (MA) |
 
 The bindings are inline evidence records, not full binding files: neither source gives tool lists
 or memory scopes for every agent. The stock role files in

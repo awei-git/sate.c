@@ -279,19 +279,34 @@
           "id": "protocol-freeze",
           "mechanism": "pull_request_merge",
           "authority": "operator",
-          "enforced_by": "prereg.prereg:require_frozen"
+          "enforced_by": "prereg.prereg:require_frozen",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         },
         {
           "id": "open-paper-book",
           "mechanism": "manual_command",
           "authority": "operator",
-          "enforced_by": "strategy_lab.paper_daily:run_book"
+          "enforced_by": "strategy_lab.paper_daily:run_book",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         },
         {
           "id": "install-forward-capture",
           "mechanism": "manual_command",
           "authority": "operator",
-          "enforced_by": "forward/deploy/install.sh"
+          "enforced_by": "forward/deploy/install.sh",
+          "daily_cap": null,
+          "timeout_s": null,
+          "on_timeout": null,
+          "rule": null,
+          "escalate_to": []
         }
       ]
     },
