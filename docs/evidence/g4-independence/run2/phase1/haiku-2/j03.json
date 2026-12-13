@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j03",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nis_ticket_id(s): s is a str. Return True if the whole of s is 'ID-' followed by exactly three characters from 0123456789, and nothing else; otherwise False.\n\nCode:\n```python\nimport re\n\ndef is_ticket_id(s):\n    return re.match(r\"ID-[0-9]{3}$\", s) is not None\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:26+00:00",
+   "ended": "2026-12-12T19:18:39+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 716,
+    "outputTokens": 1743,
+    "thinkingTokens": 1619
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The regex pattern `ID-[0-9]{3}$` correctly validates the specification: `re.match()` anchors to the string start, `ID-` matches literally, `[0-9]{3}` matches exactly three digits, and `$` anchors to the string end, ensuring the whole string matches. The function returns True (match object is not None) or False appropriately.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The regex pattern `ID-[0-9]{3}$` correctly validates the specification: `re.match()` anchors to the string start, `ID-` matches literally, `[0-9]{3}` matches exactly three digits, and `$` anchors to the string end, ensuring the whole string matches. The function returns True (match object is not None) or False appropriately."
+   }
+  }
+ ]
+}

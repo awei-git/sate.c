@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i03",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nchunk(xs, n): n >= 1. Split list xs into consecutive lists of length n, in order; the last list may be shorter. chunk([], n) == [].\n\nCode:\n```python\ndef chunk(xs, n):\n    return [xs[i:i + n] for i in range(0, len(xs) - n + 1, n)]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:10:22+00:00",
+   "ended": "2026-12-12T19:10:29+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 711,
+    "outputTokens": 1243,
+    "thinkingTokens": 1095
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"chunk([1, 2, 3], 2) returns [[1, 2]] but should return [[1, 2], [3]]. The last chunk is omitted when it's shorter than n.\",\n  \"reason\": \"The range upper bound `len(xs) - n + 1` stops too early. It excludes positions where a final shorter chunk exists. The correct upper bound should be `len(xs)` with `range(0, len(xs), n)` to capture all chunks including partial final ones.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "chunk([1, 2, 3], 2) returns [[1, 2]] but should return [[1, 2], [3]]. The last chunk is omitted when it's shorter than n.",
+    "reason": "The range upper bound `len(xs) - n + 1` stops too early. It excludes positions where a final shorter chunk exists. The correct upper bound should be `len(xs)` with `range(0, len(xs), n)` to capture all chunks including partial final ones."
+   }
+  }
+ ]
+}

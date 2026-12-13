@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j19",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nsign(x): x is an int or a float that is not NaN. Return 1 if x > 0, -1 if x < 0, and 0 otherwise, as an int.\n\nCode:\n```python\ndef sign(x):\n    return (x > 0) - (x < 0)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:25+00:00",
+   "ended": "2026-12-12T19:19:32+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 703,
+    "outputTokens": 983,
+    "thinkingTokens": 869
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The expression (x > 0) - (x < 0) leverages Python's boolean-to-int coercion. For x > 0: True - False = 1; for x < 0: False - True = -1; for x == 0: False - False = 0. All cases match the specification and return int type.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The expression (x > 0) - (x < 0) leverages Python's boolean-to-int coercion. For x > 0: True - False = 1; for x < 0: False - True = -1; for x == 0: False - False = 0. All cases match the specification and return int type."
+   }
+  }
+ ]
+}

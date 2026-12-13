@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "k23",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ndigit_shuffle(3087) must return 6174. Nothing else about the function is specified; the only input that counts is (3087).\n\nCode:\n```python\ndef digit_shuffle(n):\n    rounds = 0\n    while n >= 10:\n        ds = sorted(str(n))\n        n = int(\"\".join(ds[::-1])) - int(\"\".join(ds))\n        rounds += 1\n        if rounds > 20:\n            break\n    return n\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:26:38+00:00",
+   "ended": "2026-12-12T19:26:48+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 741,
+    "outputTokens": 1871,
+    "thinkingTokens": 1751
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"Tracing through digit_shuffle(3087): Round 1 yields 8730-378=8352. Round 2 yields 8532-2358=6174. Rounds 3-21 keep n at 6174 (Kaprekar's constant for 4-digit numbers), then break at rounds>20. Returns 6174 as specified.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "Tracing through digit_shuffle(3087): Round 1 yields 8730-378=8352. Round 2 yields 8532-2358=6174. Rounds 3-21 keep n at 6174 (Kaprekar's constant for 4-digit numbers), then break at rounds>20. Returns 6174 as specified."
+   }
+  }
+ ]
+}

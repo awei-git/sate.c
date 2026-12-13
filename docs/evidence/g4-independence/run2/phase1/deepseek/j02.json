@@ -1,0 +1,30 @@
+{
+ "phase": 1,
+ "reviewer": "deepseek",
+ "item": "j02",
+ "requested_model": "deepseek-chat",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nis_ascii_number(s): s is a str. Return True if s is non-empty and every character is one of 0123456789, otherwise False.\n\nCode:\n```python\ndef is_ascii_number(s):\n    return s.isdigit()\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:25+00:00",
+   "ended": "2026-12-12T19:18:26+00:00",
+   "reported_model": "deepseek-flash",
+   "usage": {
+    "prompt_tokens": 164,
+    "completion_tokens": 118,
+    "total_tokens": 282,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 164
+   },
+   "raw": "{\"verdict\": \"BUG\", \"counterexample\": \"s = '²' (superscript two). Code: '²'.isdigit() is True, so returns True. Spec: '²' is not one of 0123456789, so requires False.\", \"reason\": \"str.isdigit() returns True for many Unicode digit characters beyond ASCII 0-9, such as superscripts and other numeric digits. The spec requires every character to be in the ASCII set 0123456789, so isdigit() is too permissive and gives True incorrectly.\"}",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "s = '²' (superscript two). Code: '²'.isdigit() is True, so returns True. Spec: '²' is not one of 0123456789, so requires False.",
+    "reason": "str.isdigit() returns True for many Unicode digit characters beyond ASCII 0-9, such as superscripts and other numeric digits. The spec requires every character to be in the ASCII set 0123456789, so isdigit() is too permissive and gives True incorrectly."
+   }
+  }
+ ]
+}

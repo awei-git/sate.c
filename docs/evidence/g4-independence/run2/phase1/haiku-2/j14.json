@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j14",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nruns(xs): xs is a list of ints. Return the list of maximal runs of consecutive equal elements, each run as a list, in order. runs([]) == [].\n\nCode:\n```python\nfrom itertools import groupby\n\ndef runs(xs):\n    return [list(g) for _, g in groupby(xs)]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:08+00:00",
+   "ended": "2026-12-12T19:19:15+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 703,
+    "outputTokens": 1012,
+    "thinkingTokens": 908
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"itertools.groupby(xs) groups consecutive equal elements by default, which produces exactly the maximal runs of consecutive equal elements required by the spec. The code correctly converts each group to a list, discards the key, and maintains order. All edge cases (empty list, single elements, mixed values) are handled correctly.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "itertools.groupby(xs) groups consecutive equal elements by default, which produces exactly the maximal runs of consecutive equal elements required by the spec. The code correctly converts each group to a list, discards the key, and maintains order. All edge cases (empty list, single elements, mixed values) are handled correctly."
+   }
+  }
+ ]
+}

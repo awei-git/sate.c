@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "j22",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ncount_nan(xs): xs is a list of floats. Return how many of them are NaN.\n\nCode:\n```python\ndef count_nan(xs):\n    return xs.count(float(\"nan\"))\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:32+00:00",
+   "ended": "2026-12-12T19:19:36+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 676,
+    "outputTokens": 537,
+    "thinkingTokens": 388
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"Input: [float('nan')] produces 0, but should return 1. NaN is not equal to itself (float('nan') == float('nan') is False per IEEE 754), so list.count() will never find any NaN values.\",\n  \"reason\": \"The code uses list.count() which relies on equality comparisons. Since NaN ≠ NaN by design, count(float('nan')) always returns 0 regardless of actual NaN values in the list. Should use math.isnan() instead.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Input: [float('nan')] produces 0, but should return 1. NaN is not equal to itself (float('nan') == float('nan') is False per IEEE 754), so list.count() will never find any NaN values.",
+    "reason": "The code uses list.count() which relies on equality comparisons. Since NaN ≠ NaN by design, count(float('nan')) always returns 0 regardless of actual NaN values in the list. Should use math.isnan() instead."
+   }
+  }
+ ]
+}

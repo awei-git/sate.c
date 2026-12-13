@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "j04",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nround_half_up(x): x is a float in [0, 1000] whose fractional part is exactly 0, 0.25, 0.5 or 0.75. Return the nearest int, rounding halves up: 0.5 -> 1, 1.5 -> 2, 2.5 -> 3.\n\nCode:\n```python\ndef round_half_up(x):\n    return int(round(x))\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:18:33+00:00",
+   "ended": "2026-12-12T19:18:42+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 736,
+    "outputTokens": 1586,
+    "thinkingTokens": 1458
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"Input: 0.5. Code returns: 0. Spec requires: 1.\",\n  \"reason\": \"Python's built-in round() uses banker's rounding (round half to even), not round half up. For 0.5, round(0.5) returns 0, but the spec explicitly requires 0.5 → 1. Similarly, 2.5 would return 2 instead of 3.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Input: 0.5. Code returns: 0. Spec requires: 1.",
+    "reason": "Python's built-in round() uses banker's rounding (round half to even), not round half up. For 0.5, round(0.5) returns 0, but the spec explicitly requires 0.5 → 1. Similarly, 2.5 would return 2 instead of 3."
+   }
+  }
+ ]
+}

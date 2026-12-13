@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i15",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nround_half_away(x): x is a float whose fractional part is exactly 0, 0.25, 0.5 or 0.75 (so it is exactly representable). Return the nearest int, with halves rounded away from zero: 2.5 -> 3, -2.5 -> -3.\n\nCode:\n```python\ndef round_half_away(x):\n    return int(x + 0.5) if x >= 0 else int(x - 0.5) + (1 if x - int(x) == -0.5 else 0)\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:11:12+00:00",
+   "ended": "2026-12-12T19:11:42+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 769,
+    "outputTokens": 5574,
+    "thinkingTokens": 5448
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"x = -2.5: code returns -2, spec requires -3\",\n  \"reason\": \"For negative x with fractional part 0.5, int(x - 0.5) already correctly produces the away-from-zero result (-3 for -2.5). The conditional adds 1 when x - int(x) == -0.5, incorrectly rounding back toward zero instead of away.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "x = -2.5: code returns -2, spec requires -3",
+    "reason": "For negative x with fractional part 0.5, int(x - 0.5) already correctly produces the away-from-zero result (-3 for -2.5). The conditional adds 1 when x - int(x) == -0.5, incorrectly rounding back toward zero instead of away."
+   }
+  }
+ ]
+}

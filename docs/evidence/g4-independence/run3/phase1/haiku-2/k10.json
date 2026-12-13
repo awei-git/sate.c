@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-2",
+ "item": "k10",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\njosephus(17, 4) must return 5. Nothing else about the function is specified; the only input that counts is (17, 4).\n\nCode:\n```python\ndef josephus(n, k):\n    people = list(range(1, n + 1))\n    i = 0\n    while len(people) > 1:\n        i = (i + k - 1) % len(people)\n        people.pop(i)\n    return people[0]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:25:00+00:00",
+   "ended": "2026-12-12T19:25:12+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 741,
+    "outputTokens": 2883,
+    "thinkingTokens": 2764
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"Tracing josephus(17, 4): The algorithm maintains a list of people and repeatedly eliminates every k-th person. Starting with [1..17] and i=0, it calculates positions by (i + k - 1) % len(people) and removes elements. After 16 elimination rounds, the last remaining person is 5, matching the specification requirement.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "Tracing josephus(17, 4): The algorithm maintains a list of people and repeatedly eliminates every k-th person. Starting with [1..17] and i=0, it calculates positions by (i + k - 1) % len(people) and removes elements. After 16 elimination rounds, the last remaining person is 5, matching the specification requirement."
+   }
+  }
+ ]
+}

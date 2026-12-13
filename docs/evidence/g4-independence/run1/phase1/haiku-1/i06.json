@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i06",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nmerge_intervals(iv): iv is a list of [start, end] pairs of ints with start <= end, in any order. Return the union as a list of disjoint [start, end] pairs sorted by start. Intervals that overlap or touch (one's end equals the other's start) are merged.\n\nCode:\n```python\ndef merge_intervals(iv):\n    out = []\n    for s, e in sorted(iv):\n        if out and s < out[-1][1]:\n            out[-1][1] = max(out[-1][1], e)\n        else:\n            out.append([s, e])\n    return out\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:10:32+00:00",
+   "ended": "2026-12-12T19:10:41+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 777,
+    "outputTokens": 1704,
+    "thinkingTokens": 1558
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"Input: [[1, 2], [2, 3]]. Code returns: [[1, 2], [2, 3]]. Spec requires: [[1, 3]] (touching intervals must merge).\",\n  \"reason\": \"The merge condition uses `s < out[-1][1]` but should use `s <= out[-1][1]`. Intervals that touch (where one's end equals the other's start) must be merged per the spec, but the current code only merges when intervals strictly overlap.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Input: [[1, 2], [2, 3]]. Code returns: [[1, 2], [2, 3]]. Spec requires: [[1, 3]] (touching intervals must merge).",
+    "reason": "The merge condition uses `s < out[-1][1]` but should use `s <= out[-1][1]`. Intervals that touch (where one's end equals the other's start) must be merged per the spec, but the current code only merges when intervals strictly overlap."
+   }
+  }
+ ]
+}

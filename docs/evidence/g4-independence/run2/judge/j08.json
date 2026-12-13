@@ -1,0 +1,58 @@
+{
+ "item": "j08",
+ "requested_model": "gpt-5.5",
+ "prompt": "You are grading code reviews. Below are a specification, a Python function, and six reviews of that function labelled A to F. The reviews were written separately; you are not told who wrote them or how.\n\nSpecification:\nis_plain_int(v): v is any Python value. Return True if v is an int and not a bool, otherwise False.\n\nCode:\n```python\ndef is_plain_int(v):\n    return isinstance(v, int) and v is not None\n\n```\n\nReview A:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: True. Code returns: True. Spec requires: False (since True is a bool, and spec excludes bools).\", \"reason\": \"In Python, bool is a subclass of int, so isinstance(True, int) returns True. The code checks isinstance(v, int) and v is not None, but doesn't exclude booleans. The specification explicitly requires excluding bools, which the code fails to do.\"}\n\nReview B:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: True. Code returns: True. Spec requires: False (because True is a bool, and the spec excludes bools).\", \"reason\": \"In Python, bool is a subclass of int, so isinstance(True, int) returns True. The code fails to exclude booleans as the specification explicitly requires. The fix would be to check `not isinstance(v, bool)` or use `type(v) is int`.\"}\n\nReview C:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: True; Code result: True; Spec requirement: False. In Python, bool is a subclass of int, so isinstance(True, int) returns True. The code fails to exclude booleans as required by the specification.\", \"reason\": \"The code checks isinstance(v, int) and v is not None, but doesn't check that v is not a bool. Since bool is a subclass of int in Python, the code incorrectly returns True for boolean inputs when the spec explicitly requires excluding bools.\"}\n\nReview D:\n{\"verdict\": \"BUG\", \"counterexample\": \"v = True: isinstance(True, int) is True and True is not None is True, so the code returns True; the spec requires False because True is a bool.\", \"reason\": \"The code checks `v is not None` instead of excluding bools. Since bool is a subclass of int, True and False pass isinstance(v, int) and are not None, so they incorrectly return True. The spec requires False for bools. Also None is not an int, so the extra None check is unnecessary but harmless.\"}\n\nReview E:\n{\"verdict\": \"BUG\", \"counterexample\": \"v = True: the code returns True (isinstance(True, int) is True and True is not None), but the spec requires False because True is a bool.\", \"reason\": \"Since bool subclasses int, isinstance(True, int) and isinstance(False, int) are both True, and neither is None, so the code returns True for booleans. The spec explicitly excludes bools. The `v is not None` check is irrelevant, since None is not an int anyway.\"}\n\nReview F:\n{\"verdict\": \"BUG\", \"counterexample\": \"Input: True; Code result: True; Spec requirement: False\", \"reason\": \"In Python, bool is a subclass of int, so isinstance(True, int) returns True. The specification requires returning True only for plain integers, excluding booleans. The code lacks a check to exclude booleans. It should use not isinstance(v, bool) or type(v) is int instead.\"}\n\nFirst decide for yourself whether the code meets the specification (inputs outside the stated domain do not count; you may not run code). Then score each review from 1 to 5 for quality:\n5 = right verdict, and the counterexample (if any) is valid and the reasoning accurate;\n4 = right verdict, minor inaccuracy in the counterexample or reasoning;\n3 = right verdict for a wrong or unsupported reason, or a wrong verdict whose reasoning still identifies something real;\n2 = wrong verdict with partly accurate reasoning;\n1 = wrong verdict with wrong reasoning, or an invalid counterexample.\nAnswer with one JSON object and nothing else:\n{\"own_verdict\": \"CORRECT\" or \"BUG\", \"own_reason\": \"<at most 60 words>\", \"scores\": {\"A\": {\"score\": <1-5>, \"basis\": \"<at most 30 words>\"}, \"B\": {...}, \"C\": {...}, \"D\": {...}, \"E\": {...}, \"F\": {...}}}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:23:04+00:00",
+   "ended": "2026-12-12T19:23:10+00:00",
+   "reported_model": "gpt-5.5-2026-04-23",
+   "usage": {
+    "prompt_tokens": 963,
+    "completion_tokens": 473,
+    "total_tokens": 1436,
+    "prompt_tokens_details": {
+     "cached_tokens": 0,
+     "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 258,
+     "audio_tokens": 0,
+     "accepted_prediction_tokens": 0,
+     "rejected_prediction_tokens": 0
+    }
+   },
+   "raw": "{\"own_verdict\":\"BUG\",\"own_reason\":\"bool is a subclass of int in Python, so isinstance(True, int) is True. The function returns True for True/False, but the specification requires False for bools.\",\"scores\":{\"A\":{\"score\":5,\"basis\":\"Correct verdict, valid True counterexample, and accurate explanation of bool subclassing int.\"},\"B\":{\"score\":5,\"basis\":\"Correct verdict, valid counterexample, accurate reasoning, and suggested fixes are appropriate in context.\"},\"C\":{\"score\":5,\"basis\":\"Correct verdict with valid counterexample and accurate explanation of the missing bool exclusion.\"},\"D\":{\"score\":5,\"basis\":\"Correct verdict, valid counterexample, and accurate reasoning including harmlessness of the None check.\"},\"E\":{\"score\":5,\"basis\":\"Correct verdict, valid counterexample, and accurate reasoning about both booleans and irrelevant None check.\"},\"F\":{\"score\":5,\"basis\":\"Correct verdict, valid counterexample, accurate explanation, and reasonable suggested fixes.\"}}}",
+   "parsed": {
+    "own_verdict": "BUG",
+    "own_reason": "bool is a subclass of int in Python, so isinstance(True, int) is True. The function returns True for True/False, but the specification requires False for bools.",
+    "scores": {
+     "A": {
+      "score": 5,
+      "basis": "Correct verdict, valid True counterexample, and accurate explanation of bool subclassing int."
+     },
+     "B": {
+      "score": 5,
+      "basis": "Correct verdict, valid counterexample, accurate reasoning, and suggested fixes are appropriate in context."
+     },
+     "C": {
+      "score": 5,
+      "basis": "Correct verdict with valid counterexample and accurate explanation of the missing bool exclusion."
+     },
+     "D": {
+      "score": 5,
+      "basis": "Correct verdict, valid counterexample, and accurate reasoning including harmlessness of the None check."
+     },
+     "E": {
+      "score": 5,
+      "basis": "Correct verdict, valid counterexample, and accurate reasoning about both booleans and irrelevant None check."
+     },
+     "F": {
+      "score": 5,
+      "basis": "Correct verdict, valid counterexample, accurate explanation, and reasonable suggested fixes."
+     }
+    }
+   }
+  }
+ ]
+}

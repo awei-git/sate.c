@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i14",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nlast_n_lines(text, n): text is a string, n >= 0. Split text on '\\n' (as str.split('\\n') does) and return the last n pieces as a list; if there are fewer than n pieces return all of them. last_n_lines(text, 0) == [].\n\nCode:\n```python\ndef last_n_lines(text, n):\n    lines = text.split(\"\\n\")\n    return lines[max(len(lines) - n, 0):]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:11:06+00:00",
+   "ended": "2026-12-12T19:11:15+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 744,
+    "outputTokens": 1604,
+    "thinkingTokens": 1497
+   },
+   "raw": "```json\n{\n  \"verdict\": \"CORRECT\",\n  \"counterexample\": \"\",\n  \"reason\": \"The code correctly splits text on '\\\\n' and uses slicing to extract the last n pieces. The max(len(lines)-n, 0) ensures the start index never goes negative, returning all pieces if fewer than n exist. Edge cases like n=0, empty text, and trailing newlines all work correctly per specification.\"\n}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code correctly splits text on '\\n' and uses slicing to extract the last n pieces. The max(len(lines)-n, 0) ensures the start index never goes negative, returning all pieces if fewer than n exist. Edge cases like n=0, empty text, and trailing newlines all work correctly per specification."
+   }
+  }
+ ]
+}

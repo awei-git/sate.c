@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "j24",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\ndays_in_month(year, month): year is an int in 1..9999, month in 1..12. Return the number of days in that month of the proleptic Gregorian calendar.\n\nCode:\n```python\nimport calendar\n\ndef days_in_month(year, month):\n    return calendar.monthrange(year, month)[1]\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:19:42+00:00",
+   "ended": "2026-12-12T19:19:52+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 709,
+    "outputTokens": 1387,
+    "thinkingTokens": 1278
+   },
+   "raw": "```json\n{\"verdict\": \"CORRECT\", \"counterexample\": \"\", \"reason\": \"The code correctly uses calendar.monthrange(year, month)[1] to return the number of days in the specified month. Python's calendar module implements the proleptic Gregorian calendar and correctly handles leap years and all months in the specified range (year 1-9999, month 1-12). The second element of the monthrange tuple is precisely the number of days.\"}\n```",
+   "parsed": {
+    "verdict": "CORRECT",
+    "counterexample": "",
+    "reason": "The code correctly uses calendar.monthrange(year, month)[1] to return the number of days in the specified month. Python's calendar module implements the proleptic Gregorian calendar and correctly handles leap years and all months in the specified range (year 1-9999, month 1-12). The second element of the monthrange tuple is precisely the number of days."
+   }
+  }
+ ]
+}

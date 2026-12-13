@@ -1,0 +1,25 @@
+{
+ "phase": 1,
+ "reviewer": "haiku-1",
+ "item": "i13",
+ "requested_model": "claude-haiku-4-5-20251001",
+ "prompt": "You are reviewing one Python function against its specification.\n\nSpecification:\nadd_tag(tag, tags=None): Return a list equal to tags followed by tag. If tags is not given, return [tag]. Calls must not affect one another.\n\nCode:\n```python\ndef add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\n```\n\nJudge the code only against the specification; inputs outside the stated domain do not count. Do not run code; reason about it.\nAnswer with one JSON object and nothing else:\n{\"verdict\": \"CORRECT\" or \"BUG\", \"counterexample\": \"<if BUG: a concrete input within the spec, the result the code gives, and the result the spec requires; otherwise an empty string>\", \"reason\": \"<at most 80 words>\"}",
+ "attempts": [
+  {
+   "started": "2026-12-12T19:11:01+00:00",
+   "ended": "2026-12-12T19:11:31+00:00",
+   "reported_model": "claude-haiku-4-5-20251001",
+   "usage": {
+    "inputTokens": 696,
+    "outputTokens": 4631,
+    "thinkingTokens": 4502
+   },
+   "raw": "```json\n{\n  \"verdict\": \"BUG\",\n  \"counterexample\": \"Inputs: add_tag('x') then add_tag('y'). Code gives: ['x'] then ['x','y']. Spec requires: ['x'] then ['y'].\",\n  \"reason\": \"Mutable default argument bug: tags=[] creates one list object at function definition time, shared across all calls where tags is not provided. This persists changes across calls, violating 'calls must not affect one another' requirement.\"\n}\n```",
+   "parsed": {
+    "verdict": "BUG",
+    "counterexample": "Inputs: add_tag('x') then add_tag('y'). Code gives: ['x'] then ['x','y']. Spec requires: ['x'] then ['y'].",
+    "reason": "Mutable default argument bug: tags=[] creates one list object at function definition time, shared across all calls where tags is not provided. This persists changes across calls, violating 'calls must not affect one another' requirement."
+   }
+  }
+ ]
+}
