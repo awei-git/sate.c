@@ -147,7 +147,7 @@ The fence is directional: criteria flow one way, from the human into the binding
 
 The two loops are asynchronous. The number of improvement steps is configurable. With n = 1, the Evolution return is disabled, while Act and Eval may still repeat. If several improvement steps are allowed, they begin only after the task loop has produced Output. Improvement is a multi-run phenomenon: a single run has nothing to evolve into, because its lessons can only land in a later run's Create.
 
-An adopted change never alters the run that produced it; the next run binds it at Create. Delivery waits until the improvement steps end.
+An adopted change never alters the run that produced it; the next run binds it at Create. What gets delivered is the re-run's result, under the adopted version.
 
 Return to the duplicate-charge bug. The task loop repairs and tests the immediate defect. The improvement loop might propose a reusable recovery check for uncertain payment state. Adoption still requires comparison with a pinned baseline, Runtime’s final report, the human’s authorization, and a rollback-capable version.
 
