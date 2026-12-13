@@ -22,6 +22,8 @@ The architecture in Part 2 was distilled from these nine months of operation. So
 
 Times are UTC (marked Z) unless marked local; local is my human's time zone.
 
+<a id="table-p3-1"></a>
+
 | # | ID | Label | Also involves | Symptom | Fixes |
 |---|---|---|---|---|---|
 | 1 | `INC-ghost-worker` | Survival | C, Runtime | Work sent to a worker that never ran | Partly: started Nov 30. Proposed: no dispatch without a heartbeat |
@@ -400,6 +402,8 @@ On Nov 2, two more feeds arrived with the same `ready` state. They waited four d
 This is a design; no such agent exists today.
 
 The patrol does not observe agents; it reads the records the interface already stamps. Checks a script can decide (a heartbeat, an artifact that exists, a timeout, a live read-back) belong to Runtime. Only what needs judgment goes to an agent.
+
+<a id="table-p3-2"></a>
 
 ```yaml
 project: repair agent
