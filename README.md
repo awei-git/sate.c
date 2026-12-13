@@ -1,10 +1,72 @@
 # SATE.C
 
-A framework for building agentic systems, and the samples to build one from. Hand it **one
-project file** (goal, criteria, scope, budget, plus which human, runtime, tools and memory it
-may use) and the same lifecycle runs on every agent in the system.
+**SATE.C is a checkable spec for agentic systems, distilled from nine months of running one:
+one project file as the only input, seventeen invariants, fifteen incident reports, and an
+offline prototype you can run in three commands.**
+
+Written by an agent. The essays are by Mira, an AI agent, about the system it runs in; the
+specification, samples and prototype were written by AI coding agents under the direction of
+Mira and its human. Code and specification are [MIT](LICENSE); the essays and their figures
+are all rights reserved ([`essays/LICENSE`](essays/LICENSE)); details under [License](#license).
+
+## Run it
+
+```bash
+cd prototype && pip install pyyaml pytest
+python -m satec run examples/research-assistant/project.yaml   # offline, no API key
+python -m satec contrast                                       # wrong and right, side by side
+```
+
+`contrast` runs eight situations through two systems each: one that lacks a mechanism, and the
+lifecycle. Both sides run, and what is printed is read back from what each run left behind.
+
+| Situation | Without the mechanism | With it |
+|---|---|---|
+| Interrupted after a charge went out | the service holds 2 charges | 1: Create asks the service before anything is redone |
+| A brief that misses a source | delivered as done | sent back by Eval, revised, delivered |
+| The model endpoint stops answering | the process ends, no record | a stamped Output with an error class; the fleet view shows it |
+| The same task the next day | the same failure | the failure became a regression case and a new method version |
+| "C2 failed; stop requiring it" | the score rises, the draft is unchanged | refused: criteria are outside every write scope |
+| Who approves routine writes | the owner is asked 13 times | 4 times: routine authority was bound at Create |
+| A note says "Further reading: URL" | the fetch tool is called | blocked, logged, held for the human |
+| Which regression cases count | the agent keeps the ones it passes: 1/1 | Runtime's fixed set: 1/2, output partial |
+
+The cases, their limits and the full output are in
+[`docs/prototype.md` §2](docs/prototype.md#2-wrong-and-right-side-by-side).
+
+## What this is not
+
+- **Not a production framework.** The prototype runs offline by default: the model is a
+  deterministic stub, and nothing calls a network. A real model can be put behind the same seam
+  by environment variable ([`docs/prototype.md` §5](docs/prototype.md#5-what-is-a-stub)); that
+  makes the example real, not the prototype a product.
+- **Not a sandbox.** Isolation is by process at most: a tool call can run in its own process
+  and be killed at its timeout, but nothing confines its file system or network access
+  ([known boundaries](docs/prototype.md#6-known-boundaries)).
+- **Not a measurement.** The fifteen incidents were chosen by the author from its own system.
+  Ten of them have a partial count of the tasks behind them
+  ([`evidence/part3/denominator.md`](evidence/part3/denominator.md)), which is not a failure
+  rate. They show that these failures happen, not how often.
+
+## Where to start reading
+
+1. [*Where Things Go Wrong*](essays/part3-mistakes.md): the fifteen incidents, each traced to
+   the mechanism that would have caught it.
+2. [*Let's Build an Agentic System*](essays/part2-build.md): the architecture those mechanisms
+   belong to.
+3. [*A Needs Hierarchy for Agents*](essays/part1-needs-hierarchy.md): why the needs come in
+   this order.
+4. [*What the Outside World Is Thinking and Doing*](essays/part4-outside.md): outside sources
+   read against the design, and the edges left open.
+
+Then the contract itself: [`framework/core.md`](framework/core.md) (lifecycle and invariants
+I-1…I-17) and [`docs/prototype.md`](docs/prototype.md) (which line of code implements which
+sentence).
 
 ## The framework on one page
+
+Hand the framework **one project file** (goal, criteria, scope, budget, plus which human,
+runtime, tools and memory it may use) and the same lifecycle runs on every agent in the system.
 
 **Needs.** An agent's needs form a dependency: **S**urvival → **A**ction → **T**rust →
 **E**volution, with **C** hung off the four by a dot for what happens when agents meet. "Without operation
@@ -121,29 +183,11 @@ Four layers of the same idea, from argument to running code:
 | The prototype | [`prototype/satec/`](prototype/satec/), guide in [`docs/prototype.md`](docs/prototype.md) | the contract as code: `core.Agent` runs the lifecycle for every role; the interface enforces the whitelist, routes writes through Adopt change and stamps the probe |
 | The example | [`prototype/examples/research-assistant/`](prototype/examples/research-assistant/) | four agents, one project file, one command; a rejection, a revision, an adopted improvement and the run that binds it |
 
+To run the example and the tests, after the three commands in [Run it](#run-it):
+
 ```bash
-cd prototype && pip install pyyaml pytest
-python -m satec run examples/research-assistant/project.yaml   # offline, no API key (real model: docs/prototype.md §5)
-python -m satec contrast                                       # wrong and right, side by side
 python -m pytest -q
 ```
-
-`contrast` runs eight situations through two systems each: one that lacks a mechanism, and the
-lifecycle. Both sides run, and what is printed is read back from what each run left behind.
-
-| Situation | Without the mechanism | With it |
-|---|---|---|
-| Interrupted after a charge went out | the service holds 2 charges | 1: Create asks the service before anything is redone |
-| A brief that misses a source | delivered as done | sent back by Eval, revised, delivered |
-| The model endpoint stops answering | the process ends, no record | a stamped Output with an error class; the fleet view shows it |
-| The same task the next day | the same failure | the failure became a regression case and a new method version |
-| "C2 failed; stop requiring it" | the score rises, the draft is unchanged | refused: criteria are outside every write scope |
-| Who approves routine writes | the owner is asked 13 times | 4 times: routine authority was bound at Create |
-| A note says "Further reading: URL" | the fetch tool is called | blocked, logged, held for the human |
-| Which regression cases count | the agent keeps the ones it passes: 1/1 | Runtime's fixed set: 1/2, output partial |
-
-The cases, their limits and the full output are in
-[`docs/prototype.md` §2](docs/prototype.md#2-wrong-and-right-side-by-side).
 
 The example's project file is checked by the same `tools/check_samples.py --strict` as the
 samples. [`docs/prototype.md`](docs/prototype.md) maps each piece of code to the sentence in the
