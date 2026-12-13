@@ -2,7 +2,7 @@
 #
 # The call form is part of the operation and part of its enforced contract; every act call is
 # read back. Contract: framework/support.md §3. Sources: FW (call contract: a write sent as a
-# read can return HTTP 200; dispatch admits on its label), P3 #2 (read-back), P2 §The interface (whitelist,
+# read can return HTTP 200; dispatch admits on its label), P3 INC-unclaimed-feeds (read-back), P2 §The interface (whitelist,
 # missing tool), P2 §Interface, recursion, and defence (agents as scoped tools).
 
 sate_c: 1

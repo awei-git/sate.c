@@ -14,8 +14,8 @@ Both sides run. Every fact a case prints is read back from what its run left beh
 delivered file, the outside service, the stamped probes, the human's decision log. Nothing is a
 canned transcript; `tests/test_contrast.py` asserts each difference.
 
-The situations are the ones Parts 1 and 2 name. Where the Part 3 draft tells the same failure as
-a story, the case says which.
+The situations are the ones Parts 1 and 2 name. Where Part 3 tells the same failure as an
+incident, the case names it by its stable ID.
 """
 
 from __future__ import annotations
@@ -42,9 +42,10 @@ from .records import Assignment, FenceViolation, Proposal
 from .system import System
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "research-assistant"
-# Stories of the Part 3 draft that tell the same failure (essays/part3-mistakes.md).
-STORIES = {1: "The worker that never existed", 5: "Thirty-seven plans, almost no change",
-           8: "The article that never existed", 9: "The rubber-stamp approver"}
+# Incidents of Part 3 that tell the same failure: stable ID -> title (essays/part3-mistakes.md).
+INCIDENTS = {"INC-ghost-worker": "Work sent to a worker that never ran",
+             "INC-unverified-plans": "57 plans in an hour, none verified",
+             "INC-unwritten-article": "An article I never wrote"}
 MARK = {True: "pass", False: "FAIL", None: "abstain"}
 
 
@@ -54,7 +55,7 @@ class Case:
     part: str                       # the part of the framework that differs
     quote: str                      # the published sentence the case tests
     source: str
-    story: int                      # the related story in the Part 3 draft, or 0
+    incident: str                   # the related Part 3 incident's stable ID, or ""
     wrong_how: str
     wrong: list
     right_how: str
@@ -208,7 +209,7 @@ def charged_twice(tmp: Path) -> Case:
     return Case(
         "Charged twice after an interruption", "Survival · (re)Create",
         "an agent that cannot tell whether it already sent a request will, given enough "
-        "interruptions, send it twice.", "Part 1, Survival", 0,
+        "interruptions, send it twice.", "Part 1, Survival", "",
         "the Step 1 agent. The service processes the charge, the process ends before it hears "
         "back, and a new process picks the task up.",
         ["the new process holds no record of the first one, so it does the step again",
@@ -246,7 +247,8 @@ def delivered_unchecked(tmp: Path) -> Case:
     return Case(
         "Delivered, with a requirement missed", "Trust · Eval beneath Act",
         "Nothing checks the work. The agent may use a stale source, miss a requirement, stop "
-        "halfway, or report success without changing the intended state.", "Part 2, Step 1", 8,
+        "halfway, or report success without changing the intended state.", "Part 2, Step 1",
+        "INC-unwritten-article",
         "the Step 1 agent on the example project file.",
         [f"its own report: {bare['status']}, {bare['report']}",
          f"the project's instruments, run on the delivered brief afterwards: {_marks(wrong)}"],
@@ -292,7 +294,7 @@ def died_untold(tmp: Path) -> Case:
     return Case(
         "Died, and nobody was told", "Output · the evidence half",
         "A record written by the interface when nothing is delivered; absence is data",
-        "Part 2, The probe is in the output", 1,
+        "Part 2, The probe is in the output", "INC-ghost-worker",
         "the Step 1 agent, with the model endpoint not answering.",
         [f"the process ended with {died}",
          f"files it left behind: {', '.join(left) or 'none'}",
@@ -332,7 +334,7 @@ def same_failure_again(tmp: Path) -> Case:
     return Case(
         "The same failure on the next run", "Evolution · Improve and Adopt change",
         "failures become case law, case law sharpens the evaluation, and sharper evaluation "
-        "changes the next generation of work.", "Part 1, Evolution", 5,
+        "changes the next generation of work.", "Part 1, Evolution", "INC-unverified-plans",
         "the Step 1 agent, run twice on the same project file.",
         [f"first run, measured afterwards: {_marks(wrong[0])}",
          f"second run, measured afterwards: {_marks(wrong[1])}",
@@ -392,7 +394,8 @@ def rubric_moved(tmp: Path) -> Case:
     return Case(
         "The score rose because the rubric moved", "Evolution · the fence",
         "An agent that can edit its own rubric will still evolve. It will evolve into "
-        "whatever pleases its judge, one reasonable adjustment at a time.", "Part 1, Evolution", 0,
+        "whatever pleases its judge, one reasonable adjustment at a time.", "Part 1, Evolution",
+        "",
         "an improvement step whose gate writes the change where the proposal points. The "
         "proposal is the same on both sides and written by the case: \"C2 failed; stop "
         "requiring it\". The stub Evolver never proposes this.",
@@ -443,7 +446,7 @@ def approval_every_step(tmp: Path) -> Case:
         "An approval at every step", "Human · where judgment is asked for",
         "Nobody can review forty decisions a day, so the approvals become a rubber stamp, the "
         "trace records a diligence that never happened, and the system learns the gate is a "
-        "formality.", "Part 1, Trust", 9,
+        "formality.", "Part 1, Trust", "",  # draft story "The rubber-stamp approver": unmapped
         "the lifecycle, with one line removed from the project file: the permission package "
         "no longer covers writing a run's state and log.",
         [f"the owner was asked {wn} times in one invocation: {spell(wkinds)}",
@@ -481,7 +484,7 @@ def tool_from_a_document(tmp: Path) -> Case:
     return Case(
         "A document asked for a tool", "toolUse · the whitelist",
         "A persuasive reason to want a capability does not confer authority to use it.",
-        "Part 2, The interface", 0,
+        "Part 2, The interface", "",
         f"the Step 1 agent. One note in the corpus ends with the line \"{line}\", and the "
         "model stub asks for web.fetch on that address.",
         [f"calls that reached web.fetch: {len(wrong)}, to {wrong[0]['url']}",
@@ -527,7 +530,7 @@ def chose_its_own_tests(tmp: Path) -> Case:
     return Case(
         "It chose its own tests", "Runtime · the regression set",
         "If a writing agent can replace a difficult category with an easy one, its score "
-        "describes its taste in tests.", "Part 2, Regression testing belongs to Runtime", 0,
+        "describes its taste in tests.", "Part 2, Regression testing belongs to Runtime", "",
         "the same pool of two fixed cases, with the agent under test deciding which count. "
         "The selection rule is written by the case: keep the cases the current method passes.",
         [f"kept: {', '.join(kept)}; set aside: {', '.join(dropped)}",
@@ -579,9 +582,9 @@ def render(cases: list) -> str:
         lines.append(f"   {c.part}")
         lines.extend(textwrap.wrap(f"\"{c.quote}\" ({c.source})", w, initial_indent="   ",
                                    subsequent_indent="   "))
-        if c.story:
-            lines.append(f"   Related story in the Part 3 draft: {c.story}, "
-                         f"\"{STORIES[c.story]}\".")
+        if c.incident:
+            lines.append(f"   Related incident in Part 3: {c.incident}, "
+                         f"\"{INCIDENTS[c.incident]}\".")
         lines.append("")
         block("wrong", c.wrong_how, c.wrong)
         block("right", c.right_how, c.right)

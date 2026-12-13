@@ -224,7 +224,7 @@ class Receipt:
 
 @dataclass
 class DisagreementTrace:
-    """Who judged, the model family, both conclusions, whether reruns kept the conflict (P3 #6)."""
+    """Who judged, the model family, both conclusions, whether reruns kept the conflict (P3 INC-split-judges)."""
 
     task_id: str
     criterion: str

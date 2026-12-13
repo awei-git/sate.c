@@ -523,13 +523,60 @@ def essay_headings(text):
     return keys
 
 
-def essay_stories(text):
-    return {int(n) for n in re.findall(r"^#{2,4}\s+(\d+)\.\s", text, re.M)}
+INCIDENT_ID = r"INC-[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
-def source_errors(text, headings, stories):
+def _cells(line):
+    return [c.strip().strip("`").strip() for c in line.strip().strip("|").split("|")]
+
+
+def essay_incidents(text):
+    """Part 3's incident table: stable ID -> (number, title), and what is wrong with the table.
+
+    The table is the one whose header has `#`, `ID` and `Symptom` columns, found by name so that
+    another column may be added. The ID is the citation; the number only follows the essay's
+    order. A row's title must be the title of an incident heading (`## n. Title`) carrying the
+    same number, every incident heading must have a row, and an ID is used once."""
+    text = _plain(text)
+    heads = {}
+    for n, title in re.findall(r"^#{2,4}\s+(\d+)\.\s+(.+?)\s*$", text, re.M):
+        heads.setdefault(title, []).append(int(n))
+    incidents, errors, cols = {}, [], None
+    for line in text.splitlines():
+        if not line.startswith("|"):
+            cols = None
+            continue
+        cells = _cells(line)
+        if cols is None:
+            if {"#", "ID", "Symptom"} <= set(cells):
+                cols = (cells.index("#"), cells.index("ID"), cells.index("Symptom"))
+            continue
+        if not re.fullmatch(r"\d+", cells[cols[0]] if len(cells) > max(cols) else ""):
+            continue                                        # the separator row
+        n, iid, title = (cells[i] for i in cols)
+        if not re.fullmatch(INCIDENT_ID, iid):
+            errors.append(f"incident {n}: \"{iid}\" is not an ID of the form INC-lower-case-words")
+            continue
+        if iid in incidents:
+            errors.append(f"{iid}: two rows of the incident table use this ID")
+        incidents[iid] = (int(n), title)
+        if title not in heads:
+            errors.append(f"{iid}: the table's title \"{title}\" is not an incident heading")
+        elif int(n) not in heads[title]:
+            errors.append(f"{iid}: the table numbers \"{title}\" {n}, its heading {heads[title]}")
+    titled = {t for _, t in incidents.values()}
+    for title, ns in heads.items():
+        if title not in titled:
+            errors.append(f"incident {ns[0]}. \"{title}\" has no ID in the incident table")
+    return incidents, errors
+
+
+def source_errors(text, headings, incidents):
     """Section references (`P2 §Step 3`) must match a heading of the essay they name, in full
-    or as a leading part cut at a word boundary; `P3 #n` must be a story that exists."""
+    or as a leading part cut at a word boundary. Part 3 incidents are cited by stable ID
+    (`P3 INC-ghost-worker`): the ID must be in Part 3's incident table, whose title the table
+    check holds to the incident heading. A numbered reference (`P3 #2`, `Part 3 #2`) is refused
+    outright: the number moves when the essay is reordered."""
     errors = []
     flat = _plain(re.sub(r"\n[ \t]*(#|\|)?[ \t]*", " ", text))
     for m in re.finditer(r"\b(P[1-4])\s*§\s*", flat):      # several references may share a line
@@ -541,23 +588,27 @@ def source_errors(text, headings, stories):
                                        for k in keys)
         if not (full or lead):
             errors.append(f"{tag} §{short or rest[:30]}: no such heading in {ESSAYS[tag]}")
-    for m in re.finditer(r"\bP3\s+#(\d+)((?:\s*,\s*#\d+)*)", flat):
-        for n in [m.group(1)] + re.findall(r"#(\d+)", m.group(2)):
-            if int(n) not in stories:
-                errors.append(f"P3 #{n}: Part 3 has stories {min(stories)}–{max(stories)}")
+    for m in re.finditer(r"\b(?:P3|Part 3)\s+#\d+", flat):
+        errors.append(f"{m.group(0)}: a Part 3 number is not stable; cite the incident ID from "
+                      f"the table in {ESSAYS['P3']}")
+    for iid in re.findall(r"(?<![\w-])" + INCIDENT_ID + r"(?![\w-])", flat):
+        if iid not in incidents:
+            errors.append(f"{iid}: no such incident ID in {ESSAYS['P3']}")
     return errors
 
 
 def check_sources():
     headings = {t: essay_headings((ROOT / f).read_text()) for t, f in ESSAYS.items()}
-    stories = essay_stories((ROOT / ESSAYS["P3"]).read_text())
-    bad = []
+    incidents, bad = essay_incidents((ROOT / ESSAYS["P3"]).read_text())
+    bad = [f"{ESSAYS['P3']}: {e}" for e in bad]
+    if not incidents:
+        bad.append(f"{ESSAYS['P3']}: no incident table with stable IDs")
     for entry in SOURCE_SCAN:
         base = ROOT / entry
         files = [base] if base.is_file() else sorted(
             f for f in base.rglob("*") if f.suffix in (".md", ".yaml", ".py"))
         for f in files:
-            for e in source_errors(f.read_text(), headings, stories):
+            for e in source_errors(f.read_text(), headings, incidents):
                 bad.append(f"{f.relative_to(ROOT)}: {e}")
     return bad
 

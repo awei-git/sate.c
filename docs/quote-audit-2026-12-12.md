@@ -94,6 +94,21 @@ was judged once), and the writer-isolation repair recorded as done
 |---|---|---|
 | `samples/projects/mira/reading.yaml`, `hurm.human.history[0]` | A human was placed at every approval step and approvals became bulk approvals | The nine-story draft told this as story 9; the published Part 3 does not tell it, and the draft itself said the record "supplies no date, approval count, named approver, or intermediate mechanism". Nothing in this repository confirms or refutes it. Keep (with a source) or drop. |
 
+## After the merge with the stable incident IDs
+
+This audit was made on `321a338`. Before it reached `main`, Part 3 gained stable incident IDs and
+Parts 1 and 2 were revised. Three things changed when the two were put together; the tables in
+this file still show the audit as it was made.
+
+- Part 3 citations in `framework/` and `samples/` now use the incident ID (`P3 INC-ghost-worker`)
+  where the tables here show a heading or a number.
+- "The rubber-stamp approver" is the title of a story in the pre-publication draft, not words the
+  published Part 3 contains. The files that named it in quotation marks now name it without them.
+- One Part 2 quotation in `framework/README.md` followed the revised sentence: "Output passes Eval
+  and the authority bound at Create before write-back" (P2 §Step 3).
+
+Totals after the merge: 115 quotations, 8 not citations, 107 sourced, 107 found.
+
 ## All 110 quotations at `321a338`
 
 "Not a citation" means no source tag is attached; those are field names, placeholders or terms.
