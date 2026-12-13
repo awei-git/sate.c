@@ -88,7 +88,7 @@ human:
       on_timeout: freeze  # apply_rule | freeze | escalate
       rule: ""            # required with apply_rule; never at adopt_or_rollback, budget_widen, unlisted_tool_request
       escalate_to: []     # authority ids or system:<delegate tool>, in order; exhausted ⇒ freeze
-  permission_package: []  # routine authority granted once at Create (P3 #9; R-1211)
+  permission_package: []  # routine authority granted once at Create (the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; R-1211)
 ```
 
 A point written as a bare name has no limits on record and is listed as a declared gap (§11).

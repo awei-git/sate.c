@@ -123,6 +123,26 @@ no_output: false
 stamped_by: "interface"
 tool_calls: 3 (agent.checker, agent.writer, corpus.fingerprint)
 
+=== Model calls (provider record, timed and charged by Runtime) ===
+r002-writer      writer summarize_with_citations            stub-deterministic   in   192 out   58  $0.0025  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+r004-writer      writer summarize_with_citations            stub-deterministic   in   198 out   72  $0.0027  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+r006-evolver     evolver diagnose_and_propose               stub-deterministic   in    25 out   22  $0.0005  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+trials           trial caselaw-r001-coordinator             stub-deterministic   in   192 out   58  $0.0025  dur 0.000s  id -
+trials           trial caselaw-r001-coordinator             stub-deterministic   in   192 out   72  $0.0026  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+trials           trial caselaw-r001-coordinator             stub-deterministic   in   192 out   58  $0.0025  dur 0.000s  id -
+trials           trial caselaw-r001-coordinator             stub-deterministic   in   192 out   72  $0.0026  dur 0.000s  id -
+r008-writer      writer summarize_with_citations            stub-deterministic   in   192 out   72  $0.0026  dur 0.000s  id -
+trials           trial seed-wal-two-notes                   stub-deterministic   in    87 out   38  $0.0013  dur 0.000s  id -
+trials           trial caselaw-r001-coordinator             stub-deterministic   in   192 out   72  $0.0026  dur 0.000s  id -
+total: 16 calls, tokens in 2176 out 822, cost $0.0300, dur 0.000s
+provider: stub; served by: stub-deterministic; cost basis: tokens x price_per_1k_tokens 0.01; sampling: deterministic rule
+
 === Adoptions ===
 P-r006-evolver: adopted -> summarize@v2
 

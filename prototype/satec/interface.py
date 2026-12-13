@@ -226,6 +226,7 @@ class ApplicationInterface:
             no_output=no_output,
             stamped_by="interface",
             run_id=run_id, agent=self.agent, role=self.role.name, status=output.status,
+            model_calls=tuple(self.runtime.model_calls.get(run_id, ())),
         )
         output.evidence = probe
         self.runtime.persist_probe(probe)
