@@ -95,7 +95,7 @@ which is how one system builds the next: the next system is one more project fil
 |---|---|---|---|
 | 1 | [*SATE.C: A Needs Hierarchy for Agents*](essays/part1-needs-hierarchy.md) | [Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) | `framework/core.md` §1 needs and order; §5 the senses of C |
 | 2 | [*SATE.C: Let's Build an Agentic System*](essays/part2-build.md) | [Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) | `core.md` §2–4, `support.md`, `bindings.md`, `project-file.md`; every sample |
-| 3 | [*SATE.C: Where Things Go Wrong*](essays/part3-mistakes.md) | — (draft) | The cases behind I-11, I-12, I-13 and I-16 and several stage MUSTs; framework and samples cite its fifteen incidents by stable ID (`INC-…`, in its table) |
+| 3 | [*SATE.C: Where Things Go Wrong*](essays/part3-mistakes.md) | [Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) | The cases behind I-11, I-12, I-13 and I-16 and several stage MUSTs; framework and samples cite its fifteen incidents by stable ID (`INC-…`, in its table) |
 | 4 | [*SATE.C: What the Outside World Is Thinking and Doing*](essays/part4-outside.md) | — (draft) | Isolation of answer-bearing memory, hibernation, same-family evidence; the five open edges below |
 
 Where a sample disagrees with an essay, the essay wins;

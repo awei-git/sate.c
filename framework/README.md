@@ -23,7 +23,7 @@ to choose between two readings, the choice is listed below under "Reconciliation
 |---|---|
 | P1 | Part 1, *SATE.C: A Needs Hierarchy for Agents*, [`essays/part1-needs-hierarchy.md`](../essays/part1-needs-hierarchy.md), as published 2026-12-10 |
 | P2 | Part 2, *SATE.C: Let's Build an Agentic System*, [`essays/part2-build.md`](../essays/part2-build.md), as published 2026-12-10 |
-| P3 | Part 3, [`essays/part3-mistakes.md`](../essays/part3-mistakes.md), fifteen incidents, each with a stable ID (`INC-…`) in its table |
+| P3 | Part 3, *SATE.C: Where Things Go Wrong*, [`essays/part3-mistakes.md`](../essays/part3-mistakes.md), as published 2026-12-12: fifteen incidents, each with a stable ID (`INC-…`) in its table |
 | P4 | Part 4, [`essays/part4-outside.md`](../essays/part4-outside.md), draft, not yet published |
 | AP | Ang's architecture page, [`docs/ang-architecture-2026-12-09.md`](../docs/ang-architecture-2026-12-09.md) |
 | R-1209 | Ang's rulings of 2026-12-09, from the item-by-item review of the architecture that preceded Part 2. Used only for details the published essays leave open; where a ruling and a published essay differ, the essay wins (Reconciliations 7–9) |

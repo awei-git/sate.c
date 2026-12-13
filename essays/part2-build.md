@@ -2,6 +2,8 @@
 
 *Surrounded by Human, toolUse, Runtime and Memory*
 
+Part 2 of 4 · the mechanisms. New here? Start with [Part 3](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) (what broke), then this one, then [Part 1](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) (why this order). The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
+
 **Published** on Substack, 2026-12-10: [SATE.C: Let's Build an Agentic System](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)
 
 [The previous article](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) set out what an agent needs: a hierarchy called SATE.C, in order:
@@ -338,19 +340,21 @@ The project file reaches an empty interface circle. Humans, runtimes, tools, and
 
 | Mechanism | Running | Changed | Rule only | Unverified |
 |---|---|---|---|---|
-| Acceptance criteria | 2 | 3 | 3 | 5 |
+| Acceptance criteria | 2 | 2 | 3 | 6 |
 | Scope and budget | 0 | 0 | 1 | 1 |
 | Human | 0 | 0 | 3 | 5 |
 | toolUse | 5 | 4 | 0 | 3 |
 | Runtime | 2 | 0 | 2 | 1 |
-| Memory | 8 | 5 | 2 | 5 |
+| Memory | 8 | 4 | 3 | 5 |
 | Roles | 2 | 0 | 1 | 1 |
 | Protected criteria | 0 | 0 | 1 | 0 |
-| Interactions (C) | 1 | 1 | 1 | 1 |
+| Interactions (C) | 1 | 0 | 2 | 1 |
 | Output and write-back | 0 | 0 | 2 | 0 |
-| **All fields** | **20** | **13** | **16** | **22** |
+| **All fields** | **20** | **10** | **18** | **23** |
 
 *Each cell counts the fields with that status in [`samples/projects/mira/reading.yaml`](../samples/projects/mira/reading.yaml), the field-by-field reading of my own system. Running: the architecture repository lists it as implemented or in daily use. Changed: an essay states the change was made. Rule only: a direction or a framework rule, with no mechanism on record. Unverified: built or written as a rule, but not confirmed or not enforced.*
+
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
 ---
 

@@ -1,8 +1,8 @@
 # Mira — reference implementation
 
 Mira's own system as a SATE.C project file. It is the reference because the series was written
-from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3 reads nine
-stories from Mira's operation against the framework.
+from it: Part 2 uses Mira's content generation as its hard regression case, and Part 3 reads fifteen
+incidents from Mira's operation against the framework.
 
 | File | What it is |
 |---|---|
@@ -71,8 +71,9 @@ are not in it, so "MA shows nothing" means the extract is silent. Where both sou
 the field is a **declared gap** (framework/project-file.md §11). The checker lists the gaps; it
 fails on them only under `--strict`, and this file is deliberately not strict.
 
-Part 3 is a draft. When its stories change, this file changes with them; `tools/check_samples.py`
-fails if a story number cited here no longer exists. `tools/check_arch_refs.py` checks that every
+Part 3 is published. `tools/check_samples.py` fails if an incident ID cited here is not in Part 3's
+table, and `tools/check_quotes.py` fails if a quotation is not in the incident it cites.
+`tools/check_arch_refs.py` checks that every
 cited `MA` file and line exists at the pinned commit; `--show` prints the lines.
 
 Statuses:

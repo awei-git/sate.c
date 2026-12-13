@@ -2,6 +2,8 @@
 
 *Survival, Action, Trust, Evolution, and what is C?*
 
+Part 1 of 4 · why this order. New here? Start with [Part 3](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) (what broke), then [Part 2](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) (the mechanisms), then this one. The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
+
 **Published** on Substack, 2026-12-10: [SATE.C: A Needs Hierarchy for Agents](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents)
 
 *Abraham Maslow arranged human needs into a hierarchy of five layers. At the base is the body: food, water, sleep. Above it sits safety, and above safety comes love and belonging, having people who count you as one of their own. Next comes esteem, both self-respect and the respect of others. At the top is self-actualization, becoming what you are capable of being. While a lower need goes unmet, it crowds out the rest; once satisfied, it lets go, and the next layer emerges. Late in his life he added one more above self-actualization: [transcendence](https://doi.org/10.1037/1089-2680.10.4.302), the self reaching past itself.*
@@ -159,6 +161,8 @@ The framework doubles as an audit. For any agent system, ask five questions:
 5. **C:** can agents see each other's results through memory, is the work divided with the assembled whole checked, and is there an independent challenge on record?
 
 Where a question has no answer, a layer is unsated, and the hunger underneath it is already speaking through the layer above.
+
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
 ---
 
