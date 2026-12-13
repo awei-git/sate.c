@@ -31,7 +31,7 @@ The design has an inside and an outside. The inner core is the SATE.C lifecycle.
 | Runtime | Inference and execution, scheduling and budgets, recovery and controls |
 | Memory | In the broad sense: context, short- and long-term memory, configurations, weights, state — and everything else the system retains: requests, skills, evidence, artifacts, logs, traces, checkpoints, and versions |
 
-We will grow one agent, specialize it into four roles, then assemble a system of agents.
+As the agent grows, one question stays useful at every step: who is allowed to decide this, and where is that written down?
 
 ## Single agent
 
@@ -286,13 +286,13 @@ Each role's project file is its constraint master copy, bound once at Create. Th
 
 A Worker owns the task artifact. It may alternate tools and revisions, then stop with a result, partial work, or explicit blockers.
 
-That last state matters. A blocked task labeled complete corrupts every downstream judgment. Under C, Workers may exchange artifacts, but ownership and write scope stay explicit.
+That last state matters. A blocked task labeled complete corrupts every downstream judgment: the Orchestrator combines work that was never finished, the Evaluator judges a whole with a hole in it, and the Evolver takes its baseline from a success that did not happen. Under C, Workers may exchange artifacts, but ownership and write scope stay explicit.
 
 ### Orchestrator
 
-An Orchestrator owns bounded coordination. Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act.
+An Orchestrator owns bounded coordination. Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act, which means coordination is evaluated like any other work: a plan that leaves part of the goal uncovered fails Eval the way a broken patch does.
 
-It bounds fan-out and waits, recovers failed child runs, and checks the integrated result. The Orchestrator records who owns the work and which dependent contexts need refreshing after a handoff.
+Its record matters most at a handoff. The Orchestrator notes who owns the work and which dependent contexts need refreshing; without that note, the next agent acts on a context its predecessor has already changed.
 
 ### Evaluator
 
@@ -319,6 +319,8 @@ With .C in place, the system is a complete SATE.C. The whole system now fits on 
 Each instance has scoped memory and capabilities. Shared memory is not a fifth form: it is these same four forms held at the system's scope, under the system's permissions. A role may be a pool. This system is manager-led, though handoffs and peer-led arrangements can use the same lifecycle.
 
 Following the project files, every agent’s permissions and visibility are defined in advance. With those fixed, the agents can interact toward one defined goal. They can communicate, collaborate, and also conflict.
+
+Run the duplicate-charge bug through this system to see what that contact adds. Suppose the Orchestrator splits the task: one Worker repairs the charge path, another writes the tests. Each returns an artifact with its evidence, and each can pass its own Eval. The combined result is something neither Worker produced, and the question that matters, whether the system now charges once, can only be asked of the combination. That is why the Orchestrator's Eval checks conflicts and combined effects, and why an Evaluator can reject the whole while finding no single return wrong. The result belongs to none of them. The verdict attaches to the combination; ownership of each part stays with its Worker.
 
 The structure is self-similar: any step can be taken over by another agentic system, bound by its own project file.
 

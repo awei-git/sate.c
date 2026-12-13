@@ -80,7 +80,7 @@ Where a sample conflicts with an essay, the essay wins and the sample is wrong.
    package: routine authority bound at Create, every action leaving a receipt (R-1211; the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text).
    A run outside the package asks at the judgment point.
 2. **Commutation.** P1 gives it as "Agents exchanging", tending to produce "Memories no longer
-   fully their own", and elsewhere as "agents exchanging, each altered by what it receives";
+   fully their own";
    AP's interaction table says "Agents move together dynamically as conditions change". The
    framework uses P1's definition and AP's handling rule (share progress and blockers, adjust
    together, refresh affected contexts in M). The two do not contradict each other, but they
@@ -93,8 +93,8 @@ Where a sample conflicts with an essay, the essay wins and the sample is wrong.
    "On every run, Runtime retrieves a fixed test set. Eval determines whether the results remain
    within the permitted range." The framework follows it: Runtime selects and runs, Eval judges,
    and the tested agent never chooses the cases.
-5. **Is C a layer?** P1 lists C fifth and hangs it off the four by a dot: "it belongs to a
-   single SATE agent, but it is the one need the four cannot meet for it". AP says "Four core
+5. **Is C a layer?** P1 lists C fifth and hangs it off the four by a dot: "The need sits
+   inside each agent, but it is the one need the four layers cannot meet on the agent's behalf". AP says "Four core
    needs, plus collaboration". The framework follows both: C is a need with no lifecycle stage
    of its own.
 6. **Weights.** P1 takes memory in the widest sense, "from the weights it wakes up with to the
