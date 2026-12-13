@@ -97,15 +97,18 @@ which is how one system builds the next: the next system is one more project fil
 | 1 | [*SATE.C: A Needs Hierarchy for Agents*](essays/part1-needs-hierarchy.md) | [Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) | `framework/core.md` §1 needs and order; §5 the senses of C |
 | 2 | [*SATE.C: Let's Build an Agentic System*](essays/part2-build.md) | [Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) | `core.md` §2–4, `support.md`, `bindings.md`, `project-file.md`; every sample |
 | 3 | [*SATE.C: Where Things Go Wrong*](essays/part3-mistakes.md) | [Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) | The cases behind I-11, I-12, I-13 and I-16 and several stage MUSTs; framework and samples cite its fifteen incidents by stable ID (`INC-…`, in its table) |
-| 4 | [*SATE.C: What the Outside World Is Thinking and Doing*](essays/part4-outside.md) | — (draft) | Isolation of answer-bearing memory, hibernation, same-family evidence; the five open edges below |
+| 4 | [*SATE.C: What the Outside World Is Thinking and Doing*](essays/part4-outside.md) | — (draft) | Isolation of answer-bearing memory, hibernation, same-family evidence; the nine gaps below |
 
 Where a sample disagrees with an essay, the essay wins;
 [`framework/README.md`](framework/README.md#reconciliations) lists every place the
 framework had to choose between two readings.
 
-**Open in v1** (Part 4's gaps, left unspecified on purpose): G1 population search, G2 changing
-agents mid-run, G3 fleet observation shown in practice, G4 measured error decorrelation, G5 the
-permissions half of the fence shown holding.
+**Open in v1** (Part 4's gaps): G1 population search, G2 changing agents mid-run, G3 fleet
+observation shown in practice, G4 measured error decorrelation, G5 the permissions half of the
+fence shown holding, G6 context engineering, G7 judgment-point quota and timeout, G8 when not to
+build and cost data, G9 removal conditions. Since Part 4 was drafted, G7 has a rule in the
+framework (I-17, [`framework/support.md`](framework/support.md) §2.1), and
+[`docs/evidence/`](docs/evidence/) holds a first experiment for G4 and first records for G5.
 
 ## Framework, prototype, example, essays
 
