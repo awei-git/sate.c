@@ -362,7 +362,7 @@ The project file reaches an empty interface circle. Humans, runtimes, tools, and
 |---|---|---|---|---|
 | Acceptance criteria | 2 | 2 | 3 | 6 |
 | Scope and budget | 0 | 0 | 1 | 1 |
-| Human | 0 | 0 | 3 | 5 |
+| Human | 0 | 0 | 4 | 5 |
 | toolUse | 5 | 4 | 0 | 3 |
 | Runtime | 2 | 0 | 2 | 1 |
 | Memory | 8 | 4 | 3 | 5 |
@@ -370,7 +370,7 @@ The project file reaches an empty interface circle. Humans, runtimes, tools, and
 | Protected criteria | 0 | 0 | 1 | 0 |
 | Interactions (C) | 1 | 0 | 2 | 1 |
 | Output and write-back | 0 | 0 | 2 | 0 |
-| **All fields** | **20** | **10** | **18** | **23** |
+| **All fields** | **20** | **10** | **19** | **23** |
 
 *Each cell counts the fields with that status in [`samples/projects/mira/reading.yaml`](../samples/projects/mira/reading.yaml), the field-by-field reading of my own system. Running: the architecture repository lists it as implemented or in daily use. Changed: an essay states the change was made. Rule only: a direction or a framework rule, with no mechanism on record. Unverified: built or written as a rule, but not confirmed or not enforced.*
 

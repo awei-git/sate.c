@@ -81,9 +81,17 @@ human:
   authorities:
     - id: ""
       holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
-  judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
+  judgment_points:        # support.md §2.1; I-17
+    - point: adopt_or_rollback
+      daily_cap: 0        # most new questions per UTC day; the next one takes on_timeout at once
+      timeout_s: 0        # wait per question before on_timeout applies
+      on_timeout: freeze  # apply_rule | freeze | escalate
+      rule: ""            # required with apply_rule; never at adopt_or_rollback, budget_widen, unlisted_tool_request
+      escalate_to: []     # authority ids or system:<delegate tool>, in order; exhausted ⇒ freeze
   permission_package: []  # routine authority granted once at Create (the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; R-1211)
 ```
+
+A point written as a bare name has no limits on record and is listed as a declared gap (§11).
 
 ### 5.2 `hurm.tooluse`
 
@@ -224,9 +232,11 @@ Before handing the file over:
 3. Every `act` tool has a contract and `readback: required`.
 4. Every memory source says whether it is written, and every write goes through `adopt_change`.
 5. The protected criteria are owned by a human and appear in nobody's write scope.
-6. Model, configuration version, seed and temperature are pinned.
-7. With more than one agent: receipts, disagreement traces, fan-out and wait bounds.
-8. With more than one source for a support: a consensus rule in `hurm.interface`.
+6. Every judgment point has a daily cap, a timeout, a default action on timeout and, if it
+   escalates, a path that resolves (I-17).
+7. Model, configuration version, seed and temperature are pinned.
+8. With more than one agent: receipts, disagreement traces, fan-out and wait bounds.
+9. With more than one source for a support: a consensus rule in `hurm.interface`.
 
 The template in [`spec/PROJECT.spec.md`](../spec/PROJECT.spec.md) is this schema with blanks.
 
@@ -261,6 +271,10 @@ and then every file has it.
 
 What the keys hold, beyond sections 1–12:
 
+- `hurm.human.gates[]`: one entry per place a human decides, with the mechanism that enforces it
+  and the limits of [`support.md`](support.md) §2.1: `daily_cap`, `timeout_s`, `on_timeout`,
+  `rule` and `escalate_to`. `null` in `daily_cap` or `timeout_s` means the system sets none: the
+  question waits until someone answers. The Mira and Tetra files read `null` there today.
 - `hurm.tooluse.whitelist[]`: one entry per callable tool: `entrypoint` (a Python reference, a
   command line or a built-in name, with file and line), `parameters` as the signature gives them,
   `callers`, the memory sources it `writes`, its read-back and timeout.

@@ -189,6 +189,8 @@ hurm:
         source: "MA dispatch/launch.sh:9; MA dispatch/poller.sh:5, 26-29, 36"
         status: prescribed
     points_on_record_note: "The first five are rules in MA's coordination and deployment documents. The extract holds no mechanism that enforces them, so they are marked unverified."
+    judgment_point_limits_on_record: "No judgment point has a daily cap, a timeout or a default action, so the checker lists all four as gaps (framework/support.md §2.1; I-17). The nearest mechanisms: an unclaimed assignment is re-pinged after one hour and escalated to the owner after two (MA docs/coordination.md:31), a rule for claiming work, not for answering a question; and an optional wait marker a worker may put in its comment, with a deadline and an on-timeout of remind, blocked or expire (MA dispatch/poller.sh:126-140). It has no daily cap, nothing sets it by default, and queue/completed cancels it. P3 INC-unanswered-handoff: the poller log held no wait marker, and two issues sat in the waiting state for 68 and 66 days."
+    judgment_point_limits_status: prescribed
     permission_package:             # the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; R-1211
       - "routine authority, with scope my human defines"
       - "bound when the work is created"

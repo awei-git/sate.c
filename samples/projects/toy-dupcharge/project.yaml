@@ -42,7 +42,12 @@ hurm:
     authorities:
       - id: owner
         holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
-    judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
+    judgment_points:                # limits: framework/support.md §2.1 (I-17)
+      - {point: adjudication, daily_cap: 10, timeout_s: 86400, on_timeout: freeze}
+      - {point: uncertain_judgments, daily_cap: 20, timeout_s: 43200, on_timeout: apply_rule,
+         rule: "an abstention counts as a rejection"}
+      - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: freeze}
+      - {point: pause_or_stop, daily_cap: 10, timeout_s: 3600, on_timeout: freeze}
     permission_package:
       - "read the three memory sources above"
       - "write dupcharge-* branches"
