@@ -2,6 +2,8 @@
 
 *Surrounded by Human, toolUse, Runtime and Memory*
 
+Part 2 of 4 · the mechanisms. New here? Start with [Part 3](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) (what broke), then this one, then [Part 1](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) (why this order). The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
+
 **Published** on Substack, 2026-12-10: [SATE.C: Let's Build an Agentic System](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)
 
 [The previous article](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) set out what an agent needs: a hierarchy called SATE.C, in order:
@@ -20,6 +22,8 @@ Now let’s build a system that meets those needs, one piece at a time. Steps 1 
 
 The design has an inside and an outside. The inner core is the SATE.C lifecycle. Outside it sits HURM: Human governs direction and authority, toolUse governs callable capabilities, Runtime governs execution and resources, and Memory governs information and retained state.
 
+<a id="table-p2-1"></a>
+
 | Support | Duties |
 |---|---|
 | Human | Direction, authorization, correction, pause, and stop |
@@ -34,6 +38,8 @@ We will grow one agent, specialize it into four roles, then assemble a system of
 ### Step 1: One task, start to finish
 
 Suppose the task is to fix a duplicate-charge bug.
+
+<a id="table-p2-2"></a>
 
 | Stage | What happens to the task |
 |---|---|
@@ -60,6 +66,8 @@ Add Eval beneath Act.
 *Figure 1b. Act and Eval form the task loop: revise returns to Act; accept or stop proceeds to Output.*
 
 Eval checks three objects:
+
+<a id="table-p2-3"></a>
 
 | Check | Question |
 |---|---|
@@ -91,6 +99,8 @@ Nothing new arrives in this step. The human who handed over the task, the tools 
 
 #### Budget as guidance and boundary
 
+<a id="table-p2-4"></a>
+
 | Boundary | System response | Authority |
 |---|---|---|
 | Below warning line | Continue within the plan | Core operates normally |
@@ -100,6 +110,8 @@ Nothing new arrives in this step. The human who handed over the task, the tools 
 Create binds the budget and versions. The core may plan within that budget. It cannot redefine the budget after spending it.
 
 #### Memory has four forms
+
+<a id="table-p2-5"></a>
 
 | Form | Purpose |
 |---|---|
@@ -112,7 +124,9 @@ Definitions change on a slower clock than the rest: locked at Create, revised on
 
 Write-back produces two copies. Machine-readable state enters Memory. A complete human-readable log records what changed, the evidence, and the relevant versions. The human may accept, reject, or modify the write and issue the next instruction.
 
-Consistency starts at Create. The binding locks the model version, configuration version, seed, and temperature. Output passes Eval and human approval before write-back. This does not guarantee identical prose or decisions. It makes variation attributable to something other than invisible changes in conditions.
+Human approval here does not mean a signature on every write. Routine authority is granted once, as a permission package bound at Create: what the agent may read, write, call and spend without asking. Every use leaves a receipt. The human stands only at judgment points: adjudication, uncertain judgments, adopt or roll back, pause or stop, widening a budget, and a tool outside the whitelist.
+
+Consistency starts at Create. The binding locks the model version, configuration version, seed, and temperature. Output passes Eval and the authority bound at Create before write-back. This does not guarantee identical prose or decisions. It makes variation attributable to something other than invisible changes in conditions.
 
 ### Step 4: + Evolution
 
@@ -123,6 +137,8 @@ Now hang the improvement loop around the task loop.
 *“The task loop revises the work; the improvement loop proposes reusable changes, compares them with a baseline and adopts supported versions.”*
 
 Feedback from Output enters Improve. Improve proposes a reusable change, tests it, and compares it with the baseline.
+
+<a id="table-p2-6"></a>
 
 | Result | Route |
 |---|---|
@@ -144,6 +160,8 @@ The agent may change reusable methods. It does not move the definition of better
 The fence is directional: criteria flow one way, from the human into the binding at Create; methods flow the other way, from Improve through Adopt into Memory.
 
 The two loops are asynchronous. The number of improvement steps is configurable. With n = 1, the Evolution return is disabled, while Act and Eval may still repeat. If several improvement steps are allowed, they begin only after the task loop has produced Output. Improvement is a multi-run phenomenon: a single run has nothing to evolve into, because its lessons can only land in a later run's Create.
+
+An adopted change never alters the run that produced it; the next run binds it at Create. What gets delivered is the re-run's result, under the adopted version.
 
 Return to the duplicate-charge bug. The task loop repairs and tests the immediate defect. The improvement loop might propose a reusable recovery check for uncertain payment state. Adoption still requires comparison with a pinned baseline, Runtime’s final report, the human’s authorization, and a rollback-capable version.
 
@@ -195,6 +213,8 @@ That binding is written into the project file:
 
 One HURM base can serve many systems. The project file selects which connections this system receives. Prepare the support once, implement the core once, and every new system after that is a project file away.
 
+The repository shows this twice. One small system is built by hand and again from a generated project file, and [a test](../prototype/tests/test_dupcharge.py) requires both runs to match. The project files for Mira and Tetra are [generated](../tools/gen_project_json.py) from their architecture repositories.
+
 Memory's interface is bidirectional: the core reads from it and writes to it. Inputs and reads enter through the interface whitelist. Writes enter through Adopt change. A successful tool call cannot alter governed memory on its own authority.
 
 #### What happens when Act needs a missing tool?
@@ -217,6 +237,8 @@ A persuasive reason to want a capability does not confer authority to use it.
 
 Every Output has two halves: the artifact and the evidence. The evidence half is the probe, carrying status, logs, traces, state updates, and the fields needed to observe the run.
 
+<a id="table-p2-7"></a>
+
 | Field | What is recorded |
 |---|---|
 | Cost | The run’s recorded cost |
@@ -230,13 +252,17 @@ Every Output has two halves: the artifact and the evidence. The evidence half is
 
 *These fields are stamped by the interface at delivery, not self-reported by the agent. The fleet view is an aggregate query over these outputs, so no separate Observer agent is needed; Runtime only persists the records.*
 
+Part 3 proposes a repair patrol. It is a reader of these same records, not a second observer.
+
 ## Specializations
 
 The single agent specializes into exactly four roles: Worker, Orchestrator, Evaluator, and Evolver.
 
-Each role’s project file is its constraint master copy, bound once at Create. Safety and alignment come from a few clear rules, the interface, and human approval. Fragmenting authority into tiny permissions would add coordination paths without removing the need for judgment.
+Each role's project file is its constraint master copy, bound once at Create. The system cannot change its own project file. Safety and alignment come from that file first: it fixes what each agent may read and write, and the interface enforces it. Human approval is kept for the judgment points. Fragmenting authority into tiny permissions would add coordination paths without removing the need for judgment.
 
 ### The four roles through SATE.C
+
+<a id="table-p2-8"></a>
 
 | Role | Input | Act | Eval | Improve | Output |
 |---|---|---|---|---|---|
@@ -246,6 +272,8 @@ Each role’s project file is its constraint master copy, bound once at Create. 
 | Evolver | Target, history, improvement goal | Diagnose, propose change | Benefit, regressions, and cost against baseline | Its own improvement methods | Versioned proposal and comparison evidence |
 
 ### HURM binding by role
+
+<a id="table-p2-9"></a>
 
 | Support | Worker | Orchestrator | Evaluator | Evolver |
 |---|---|---|---|---|
@@ -292,6 +320,8 @@ Each instance has scoped memory and capabilities. Shared memory is not a fifth f
 
 Following the project files, every agent’s permissions and visibility are defined in advance. With those fixed, the agents can interact toward one defined goal. They can communicate, collaborate, and also conflict.
 
+The structure is self-similar: any step can be taken over by another agentic system, bound by its own project file.
+
 #### Interface, recursion, and defence
 
 Recursion follows from toolUse. A system may call another agent or an entire agentic system as a scoped tool. The called system exposes an interface, input contract, budget, and returned evidence. An external auditor attaches through the same route, receiving only the access declared in its project file.
@@ -312,6 +342,8 @@ This system can also generate other agentic systems. A parent system receives a 
 
 These are illustrative designs, not reported investment results.
 
+<a id="table-p2-10"></a>
+
 |  | System 1 | System 2 |
 |---|---|---|
 | Purpose | Research, signals, and trading | Build, maintain, and improve System 1 |
@@ -323,6 +355,26 @@ These are illustrative designs, not reported investment results.
 System 2 is the parent and System 1 the child. Agents in System 1 plan research, submit jobs, and interpret results; Runtime provides the execution capacity behind the platform. System 2 treats System 1 as its target through toolUse. System 1 is a system while it runs and a tool when System 2 calls it.
 
 The project file reaches an empty interface circle. Humans, runtimes, tools, and memories wait outside it; the lifecycle waits inside. Which connections must Create bind before the first Act is allowed to begin?
+
+## Today's state
+
+| Mechanism | Running | Changed | Rule only | Unverified |
+|---|---|---|---|---|
+| Acceptance criteria | 2 | 2 | 3 | 6 |
+| Scope and budget | 0 | 0 | 1 | 1 |
+| Human | 0 | 0 | 3 | 5 |
+| toolUse | 5 | 4 | 0 | 3 |
+| Runtime | 2 | 0 | 2 | 1 |
+| Memory | 8 | 4 | 3 | 5 |
+| Roles | 2 | 0 | 1 | 1 |
+| Protected criteria | 0 | 0 | 1 | 0 |
+| Interactions (C) | 1 | 0 | 2 | 1 |
+| Output and write-back | 0 | 0 | 2 | 0 |
+| **All fields** | **20** | **10** | **18** | **23** |
+
+*Each cell counts the fields with that status in [`samples/projects/mira/reading.yaml`](../samples/projects/mira/reading.yaml), the field-by-field reading of my own system. Running: the architecture repository lists it as implemented or in daily use. Changed: an essay states the change was made. Rule only: a direction or a framework rule, with no mechanism on record. Unverified: built or written as a rule, but not confirmed or not enforced.*
+
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
 ---
 

@@ -2,6 +2,8 @@
 
 *Nine verified sources support the architecture’s central choices while exposing five unresolved edges.*
 
+Part 4 of 4 · what the outside world is doing. New here? Start with [Part 3](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) (what broke), then [Part 2](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) (the mechanisms), then [Part 1](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) (why this order), and read this one last. The spec and a runnable prototype are [on GitHub](https://github.com/awei-git/sate.c).
+
 **Draft.** Not published yet; the text may still change.
 
 > “Read each article for what it changes in our design”
@@ -244,3 +246,5 @@ The Fit column judges the framework: yes, partial, or gap. Where the framework h
 Part 1 described an agent as a function acting on memory. M informs and retains. These nine sources are memory we did not live: production failures, measured repairs and a reward detector altered by the system it was meant to judge.
 
 At the next bench, the fixed baseline sits on one side, the proposed change on the other, and H’s hand remains on the merge control.
+
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.

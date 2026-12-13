@@ -16,7 +16,7 @@ What is implemented:
   owner, and a handoff names the contexts built on the old owner's work; Workers may give each
   other read-only copies of artifacts;
 * collide: when two agents judge the same criterion differently, a disagreement trace records the
-  judges, their model family, both conclusions and whether a rerun preserved the conflict (P3 #6);
+  judges, their model family, both conclusions and whether a rerun preserved the conflict (P3 INC-split-judges);
   agreement between judges of one model family is recorded as correlated evidence (I-16).
 
 * commutation: P1 defines it ("Agents exchanging"; what it tends to produce: "Memories no longer

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextvars
 import dataclasses
+import os
 import time
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from .interaction import Contact
 from .interface import ADMITS, ApplicationInterface
 from .methods import run_criteria
 from .project import load_project
-from .provider import ModelRequest, StubProvider
+from .provider import ExternalProvider, ModelRequest, StubProvider, provider_from_env
 from .records import Assignment, BindingError, Output, SatecError
 from .roles import ROLES
 
@@ -35,13 +36,34 @@ def provider_for(project):
         if m["name"] != p.name:
             raise BindingError(f"the stub provider is {p.name!r}; the project pins {m['name']!r}")
         return p
-    raise BindingError(f"provider {m.get('provider')!r} is not wired in this prototype "
-                       "(see satec/provider.py ExternalProvider)")
+    raise BindingError(f"provider {m.get('provider')!r} is not wired in this prototype; a real "
+                       "model is chosen by the environment (SATEC_PROVIDER, satec/provider.py)")
+
+
+def bind_external(project, provider: ExternalProvider, timeout_s: str | None) -> str:
+    """Put the environment's model in the project's model line before anything binds it, so
+    Create pins (and the probe stamps) the model that will answer. The stub's made-up price
+    goes with it: a real model's cost comes from its own call record."""
+    rt = project.hurm["runtime"]
+    was = rt["model"]
+    rt["model"] = {"name": provider.name, "version": provider.version,
+                   "provider": provider.transport.name, "family": provider.family}
+    if timeout_s:
+        rt.setdefault("timeouts", {})["external_call_s"] = float(timeout_s)
+    # the transport gives up when Runtime does, so an abandoned call does not run on unseen
+    provider.transport.timeout_s = float((rt.get("timeouts") or {}).get("external_call_s", 60))
+    return (f"[U] model from the environment: {provider.name}@{provider.version} (family "
+            f"{provider.family}) in place of the project's {was['name']}@{was['version']}"
+            + (f"; model calls time out at {float(timeout_s):g}s" if timeout_s else ""))
 
 
 class System:
     def __init__(self, project_path, state_dir, human=None, provider=None, emit=print):
         self.project = load_project(project_path)
+        if provider is None:                  # SATEC_PROVIDER picks a real model; unset = stub
+            provider = provider_from_env()
+            if provider is not None:
+                emit(bind_external(self.project, provider, os.environ.get("SATEC_TIMEOUT_S")))
         self._out = emit
         self._depth_var = contextvars.ContextVar("satec_depth", default=0)
         self._buffer = contextvars.ContextVar("satec_emit_buffer", default=None)
@@ -319,11 +341,13 @@ class System:
         """Inference through Runtime: timeout, locked model, tokens and cost charged."""
         rec = ctx.record
         request.seed, request.temperature = rec.seed, rec.temperature
+        t0 = time.monotonic()
         resp = self.runtime.call(self.provider.complete, request, what=f"model:{request.task}")
+        self.runtime.charge_model(rec.run_id, resp, f"{ctx.agent.id} {request.task}",
+                                  time.monotonic() - t0)
         if (resp.model, resp.version) != (rec.model["name"], rec.model["version"]):
-            raise BindingError("the provider answered with a model other than the one bound at "
-                               "Create (I-4)")
-        self.runtime.charge_model(rec.run_id, resp.tokens, f"{ctx.agent.id} {request.task}")
+            raise BindingError(f"the provider answered with {resp.model}@{resp.version}, not the "
+                               f"model bound at Create (I-4)")
         return resp
 
     def tool_config(self, name: str) -> dict:
@@ -350,11 +374,12 @@ class System:
         judged by the outcome instruments. No tools, no write-back, its own workspace."""
         from .records import fingerprint
         docs = load_corpus(self.project.resolve(case["corpus"]))
+        t0 = time.monotonic()
         resp = self.runtime.call(self.provider.complete, ModelRequest(
             task="summarize_with_citations", instructions=case["goal"],
             inputs={"goal": case["goal"], "documents": docs, "params": params, "feedback": []}),
             what="trial")
-        self.runtime.charge_model("trials", resp.tokens, f"trial {case['id']}")
+        self.runtime.charge_model("trials", resp, f"trial {case['id']}", time.monotonic() - t0)
         work = self.memory.dir / "runtime" / "trials" / f"{case['id']}-{fingerprint(params)[7:15]}"
         with self.runtime.lock:                    # two runs may try the same case at once
             work.mkdir(parents=True, exist_ok=True)
