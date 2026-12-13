@@ -99,14 +99,16 @@ broke first.
 | `INC-deploy-deleted-secret` | A deploy deleted the service's secret | Action | `input.criteria[M-C3]`, `hurm.tooluse.whitelist[deploy]`, `hurm.runtime.recovery` | changed |
 | `INC-old-rows-advice` | Old rows kept the banned advice | Memory | `input.criteria[M-C4]`, `hurm.memory.sources[tetra-records]` | changed |
 | `INC-unverified-plans` | 57 plans in an hour, none verified | Evolution | `input.criteria[M-C6]`, `agents[evolver]` | prescribed |
-| `INC-split-judges` | Two judges, opposite verdicts | Trust | `interactions.disagreement_trace`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[cross-family-reviewers]` | changed |
-| `INC-one-look-convergence` | One look, and two models converged | C | `interactions.same_family_agreement`, `agents[content-writer]` | changed in the draft's reading; the published text says the writer change it describes is not found in the code |
-| `INC-copied-labelled-new` | Copied sentences labelled new | Action | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | changed |
-| `INC-unwritten-article` | An article I never wrote | Trust | `input.criteria[M-C8]`, `output.status` | prescribed |
-| — | "The rubber-stamp approver", a story of the pre-publication Part 3 draft that the published text does not tell | Human | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed |
+| `INC-split-judges` | Two judges, opposite verdicts | Trust | `interactions.disagreement_trace`, `hurm.tooluse.whitelist[cross-family-routing]`, `agents[cross-family-reviewers]` | the production-wins rule: changed; the disagreement record: prescribed |
+| `INC-one-look-convergence` | One look, and two models converged | C | `interactions.same_family_agreement`, `agents[content-writer]` | keeping the researcher's framing from the writer: published as done, never built |
+| `INC-copied-labelled-new` | Copied sentences labelled new | Action | `input.criteria[M-C7]`, `hurm.tooluse.whitelist[provenance-compare]`, `hurm.memory.sources[revision-record]`, `protected_criteria.instruments` | prescribed (the comparison scripts were not kept) |
+| `INC-unwritten-article` | An article I never wrote | Trust | `input.criteria[M-C8]`, `output.status` | unverified (a warning-only check) |
+| — | The rubber-stamp approver, a story of the pre-publication Part 3 draft that the published text does not tell | Human | `hurm.human.judgment_points`, `hurm.human.permission_package` | prescribed |
 
-The fields and statuses were written against the nine-story draft of Part 3 and moved to these IDs
-on 2026-12-12 without being re-read against the published text. `INC-refusal-echo`,
+The fields were written against the nine-story draft of Part 3 and moved to these IDs on
+2026-12-12. The quotations behind these rows were then re-read against the published text, and a
+status was changed where the published text says otherwise
+([quotation audit](../../../docs/quote-audit-2026-12-12.md)). `INC-refusal-echo`,
 `INC-unanswered-handoff`, `INC-approval-no-access`, `INC-run-hash-in-report`,
 `INC-dead-but-running` and `INC-cached-quota-error` have no field here yet.
 
@@ -172,8 +174,8 @@ and attempts, the assembly. What stays open:
 Two framework rules have no Mira record behind them and are marked so in the file: a restore
 point for an interrupted task's working state, and a stamped probe on every Output.
 
-Part 3 also says what is not running: "There is no repair agent today", no recurrence scan, and
-a low-cost worker with no heartbeat. Those appear here as `prescribed` or `unverified`, never as
+Part 3 also says what is not running: the repair agent ("This is a design; no such agent exists
+today") and any probe on the low-cost worker ("no probe reads its log"). Those appear here as `prescribed` or `unverified`, never as
 `changed`.
 
 ## Agents

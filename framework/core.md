@@ -15,7 +15,7 @@ agent in it runs this lifecycle and every invariant in §6 holds.
 | **A · Action** | Use that operating capacity to perform tasks and produce work. | Act | Work closes against criteria written in advance (P1 §Action) |
 | **T · Trust** | Establish justified reliance on work and behavior, within enforced boundaries. | Eval; Output evidence | A third party can check the claim (P1 §Trust); "Trust is the goal; evaluation provides the evidence." (AP, P2 §Step 2) |
 | **E · Evolution** | Improve reusable behavior against a measured baseline; retain earlier capabilities. | Improve; Adopt change | Failures change later behavior, and the definition of better stays where it was (P1 §Evolution) |
-| **C** | Build on competent agents: orchestrate roles, run parallel work, collaborate, resolve collisions, and adapt together through commutation. | Interaction rules (§5) | Agreement between agents counts as evidence only when their errors are independent: collision is worth having for "Errors that do not correlate" (P1 §C), and agreement after mutual review "measured influence" (P3 INC-one-look-convergence) |
+| **C** | Build on competent agents: orchestrate roles, run parallel work, collaborate, resolve collisions, and adapt together through commutation. | Interaction rules (§5) | Agreement between agents counts as evidence only when their errors are independent: collision is worth having for "Errors that do not correlate" (P1 §C), and after one round of mutual review two models' answers moved closer whether or not the reviewer was a different model (P3 INC-one-look-convergence) |
 
 **Dependency.** S → A → T → E is a dependency of needs: "Without operation there is no work;
 without work there is nothing to assess or rely on; assessed work gives improvement a baseline."
@@ -84,7 +84,8 @@ performs both (P2 §Step 2).
 
 Each stage is specified by what it takes, what it does, what it produces and what evidence the
 output must carry. "Evidence" means a record another party can check (P1 §Trust); a label is not
-evidence (P3 INC-copied-labelled-new, where a provenance table labelled copied sentences "newly written").
+evidence (P3 INC-copied-labelled-new, where a sentence table classified copied sentences
+as "newly written").
 
 ### 3.1 S · (re)Create — restore · bind scope & budget
 
@@ -108,9 +109,9 @@ the input: "Give the function its full input again", and the agent stands back u
 | **Input** | The binding record |
 | **Does** | Plans against the bound criteria; executes through toolUse; observes the state it meant to change |
 | **Output** | A candidate artifact, partial work or explicit blockers; the run record (tool calls, observations) |
-| **Evidence** | Tool-call records stamped by the interface; for every write, a read-back of the changed state (P3 INC-unclaimed-feeds: closing the case "required reading the trigger back on the box") |
-| **MUST** | Write the plan's acceptance criteria before results exist (P1 §Action) · change the environment only through toolUse · read back after every write; transport success (HTTP 200) is an exchange, not a state (P2 §Step 2, real effects; P3 INC-unclaimed-feeds: "Merged code does not establish that production is protected") · stop when a needed tool is missing and request it (§3.2.1) · return blockers as blockers; "a blocked task labeled complete corrupts every downstream judgment" (P2 §Worker) |
-| **MUST NOT** | Treat a dispatch as an assignment before the receipt exists (P3 INC-ghost-worker, where two dispatched tasks went unclaimed; §5) · retain a diagnosis in Memory without evidence (P3 INC-unwritten-article: without evidence "the claim must remain unverified") |
+| **Evidence** | Tool-call records stamped by the interface; for every write, a read-back of the changed state (P3 INC-unclaimed-feeds: a database guard merged, the issue closed "without checking the database guard on the box") |
+| **MUST** | Write the plan's acceptance criteria before results exist (P1 §Action) · change the environment only through toolUse · read back after every write; transport success (HTTP 200) is an exchange, not a state (P2 §Step 2, real effects; P3 INC-old-rows-advice: after the merge, "Live behaviour remains unverified") · stop when a needed tool is missing and request it (§3.2.1) · return blockers as blockers; "a blocked task labeled complete corrupts every downstream judgment" (P2 §Worker) |
+| **MUST NOT** | Treat a dispatch as an assignment before the receipt exists (P3 INC-ghost-worker, where two dispatched tasks went unclaimed; §5) · retain a diagnosis in Memory without evidence (P3 INC-cached-quota-error: an unchecked note that the command "exited 0 with junk output" spread into "the corrective change's message, the provider notes, a memory note and two later code comments") |
 
 #### 3.2.1 Missing tool (P2 §The interface)
 
@@ -140,7 +141,7 @@ A persuasive reason to want a capability does not confer authority to use it.
 
 **MUST** count real effects rather than label consistency (P2 §Step 2; P3 INC-copied-labelled-new) · judge against the criteria
 bound at Create, never against criteria the candidate supplied · make uncertainty explicit and
-abstain when evidence is missing (P2 §Evaluator; P3 INC-split-judges: "abstain when evidence cannot support a winner"; AP: missing evidence "may require abstention") · treat a regression result outside the permitted
+abstain when evidence is missing (P2 §Evaluator; AP: missing evidence "may require abstention") · treat a regression result outside the permitted
 range as a failed check (P2 §Regression testing belongs to Runtime).
 **MUST NOT** hold veto power before calibration (§6 I-9) · let the tested agent select the
 regression cases (§6 I-7).
@@ -249,8 +250,8 @@ recorded; P3 INC-one-look-convergence and P3 INC-split-judges show two of them f
 | Interaction | What changes (AP) | Handling rule (AP) | Seen in |
 |---|---|---|---|
 | Communication | Context and results cross agent boundaries | Task IDs, scoped references, criteria and explicit status; record the current owner; refresh dependent contexts after a handoff | P3 INC-ghost-worker (a task dispatched and never claimed; the claim comment added afterwards) |
-| Collaboration | Contributions depend on one another | Assign ownership; run independent work in parallel, then verify the assembled result; passing parts do not guarantee a correct whole | P3 INC-one-look-convergence (the writer adopted the researcher's framing 85% of the time) |
-| Collision | Agents edit the same state or return conflicting judgments | Check versions, shared-write ownership and criteria; merge, order or escalate incompatible changes before adoption | P3 INC-split-judges (case #616: two model families, opposite conclusions, preserved on rerun) |
+| Collaboration | Contributions depend on one another | Assign ownership; run independent work in parallel, then verify the assembled result; passing parts do not guarantee a correct whole | P3 INC-one-look-convergence (each model revised its answer after seeing the other's; the fix that would have kept the writer away from the researcher's framing was published but never built) |
+| Collision | Agents edit the same state or return conflicting judgments | Check versions, shared-write ownership and criteria; merge, order or escalate incompatible changes before adoption | P3 INC-split-judges (two model families, opposite verdicts; each package was judged once, so family disagreement could not be told from judging noise) |
 | Commutation | Agents move together dynamically as conditions change | Share progress and blockers; adjust plans, roles, pace and handoffs together; refresh affected contexts in M | — (no story in P3) |
 | Complexity | Coordination adds latency, token cost and failure paths | Bound fan-out, waits and retries; propagate cancellation; recover failed assignments; compare team quality, time and total cost with a strong solo baseline | — (no story in P3) |
 
@@ -264,11 +265,17 @@ Two records are mandatory whenever C is in play:
   reruns preserved the conflict. Recorded disagreement and abstention are valid outputs; erasing
   the conflict makes the result smoother and the evidence poorer.
 
-Same-family agreement is recorded as correlated evidence (P4 §Google’s co-scientist). P3 INC-one-look-convergence gives
-the measurement behind it: model pairs agreed 67% of the time before review and 94% after one
-round of mutual review, and in 31% of convergence cases they converged on the wrong answer:
-"Agreement measured influence; repeated disagreement measured stability. Neither established
-truth." A reviewer built to always disagree carries no new information either (FW).
+Same-family agreement is recorded as correlated evidence (P4 §Google’s co-scientist). P3 INC-one-look-convergence gives the measurement behind it. Two models answered 30 prompts,
+each then saw the other's answer once and revised its own; TF-IDF cosine similarity between the
+answers "rose by 0.130 for two Sonnets and by 0.149 for Sonnet paired with Haiku", and the answers
+moved closer on 86.7 and 96.7 percent of prompts. "Putting a different model in the reviewer's
+chair had not preserved an independent view." What this shows: one round of mutual review pulls
+answers together, inside one model family. What it does not show: whether the answers got better
+or worse ("The experiment did not measure whether the revised answers became better or worse"),
+or how large the difference between the pairs is: the analysis kept reports p = 0.52, another
+from the same morning reports p = 0.0078, and "The underlying result files named by both analyses
+are gone". Agreement after review is therefore recorded as influence, not as truth (FW). A
+reviewer built to always disagree carries no new information either (FW).
 
 ## 6. Invariants
 
@@ -292,5 +299,5 @@ the check fires.
 | I-12 | Status claims expire unless tied to evidence inside a stated window (generalized from P3 INC-ghost-worker's rule: without a current heartbeat or timely claim receipt, count the worker as absent rather than idle) | P3 INC-ghost-worker |
 | I-13 | Every write is read back; transport success is not state | P1 §Survival, P2 §Step 2, P3 INC-unclaimed-feeds |
 | I-14 | An Evolver's changes to the Human support are recommendations, never adoptions | AP, P2 §Evolver |
-| I-15 | Every external call carries a timeout; a live-but-stuck process is a recovery case | DESIGN ("Every external call carries a timeout"); P3 INC-ghost-worker (silence could not show whether the worker was "waiting, stuck, starving, or absent") |
+| I-15 | Every external call carries a timeout; a live-but-stuck process is a recovery case | DESIGN ("Every external call carries a timeout"); P3 INC-ghost-worker ("Silence from an absent worker had looked exactly like silence from an idle one") |
 | I-16 | Agreement between judges of the same model family is recorded as correlated evidence | P4 §Google’s co-scientist; P3 INC-one-look-convergence, P3 INC-split-judges |

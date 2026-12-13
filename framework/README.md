@@ -27,7 +27,7 @@ to choose between two readings, the choice is listed below under "Reconciliation
 | P4 | Part 4, [`essays/part4-outside.md`](../essays/part4-outside.md), draft, not yet published |
 | AP | Ang's architecture page, [`docs/ang-architecture-2026-12-09.md`](../docs/ang-architecture-2026-12-09.md) |
 | R-1209 | Ang's rulings of 2026-12-09, from the item-by-item review of the architecture that preceded Part 2. Used only for details the published essays leave open; where a ruling and a published essay differ, the essay wins (Reconciliations 7–9) |
-| R-1210 | Ang's ruling of 2026-12-10: the figure Memory line "Context · configs · weights · state · versions" and the bidirectional Memory interface |
+| R-1210 | Ang's ruling of 2026-12-10: the figure's Memory line, drawn as *Context · configs · weights · state · versions* in [`fig1-one-worker.svg`](../docs/figures/fig1-one-worker.svg), and the bidirectional Memory interface |
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
 | MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
@@ -42,6 +42,13 @@ essay's order and change when it is reordered. `tools/check_samples.py` checks t
 reference matches a heading of the essay it names, that every incident ID is in Part 3's table
 and names an incident heading of the same title, and that no reference cites a Part 3 number. `tools/check_arch_refs.py` checks that every `MA` and `TA` citation names a file and lines
 that exist at the pinned commit.
+
+Words in quotation marks are the source's own words. `tools/check_quotes.py` checks that every
+quotation with a source tag can be found in that source: under the cited heading, in the cited
+story, or at the cited lines of the architecture repositories. FW and the rulings (R-1209, R-1210,
+R-1211) have no text in this repository, so a rule from them is paraphrased, never quoted.
+[`docs/quote-audit-2026-12-12.md`](../docs/quote-audit-2026-12-12.md) records the cleanup that
+introduced the check.
 
 ## Naming
 
@@ -64,12 +71,12 @@ Places where two sources describe the same thing differently, and what this fram
 Where a sample conflicts with an essay, the essay wins and the sample is wrong.
 
 1. **Two write paths, one gate.** P2 says "Writes enter through Adopt change" (§The interface)
-   and also describes run write-back: "Output passes Eval and human approval before write-back"
+   and also describes run write-back: "Output passes Eval and the authority bound at Create before write-back"
    (§Step 3). The framework routes both through Adopt change, as two kinds:
    `run-writeback` (state + human-readable log of one run) and `reusable-change` (a method,
    skill, config or HURM change from Improve). Both are versioned, recorded and rollback-capable;
    both need H's authorization. For `run-writeback` that authorization is the permission
-   package: routine authority bound at Create, every action leaving a receipt (R-1211; "The rubber-stamp approver" in the pre-publication Part 3 draft, not in the published text).
+   package: routine authority bound at Create, every action leaving a receipt (R-1211; the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text).
    A run outside the package asks at the judgment point.
 2. **Commutation.** P1 gives it as "Agents exchanging", tending to produce "Memories no longer
    fully their own", and elsewhere as "agents exchanging, each altered by what it receives";

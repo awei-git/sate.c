@@ -56,14 +56,14 @@ how it reaches consensus for each support when sources compete, go into the same
 | Interface item | Rule |
 |---|---|
 | Authorities | Named humans and what each holds: direction, authorization, correction, pause / stop, rubric ownership, adopt / roll back |
-| Placement | H sits at judgment points, not at every step: adjudication, uncertain judgments, adopt or roll back, pause or stop ("The rubber-stamp approver" in the pre-publication Part 3 draft, not in the published text) |
-| Routine authority | Permission packages, the H-defined scope bound at Create, recorded receipts, normal authorized operations ("The rubber-stamp approver" in the pre-publication Part 3 draft, not in the published text; R-1211) |
+| Placement | H sits at judgment points, not at every step: adjudication, uncertain judgments, adopt or roll back, pause or stop (the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text) |
+| Routine authority | Permission packages, the H-defined scope bound at Create, recorded receipts, normal authorized operations (the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text; R-1211) |
 | Protected criteria | H holds the definition of better and the authority to adopt or roll back (P1 §Evolution, P2 §Step 4) |
 | Escalation | Arrives "with evidence and one small question" (P1 §Action); budget warnings and hard caps return the widen decision to H (P2 §Budget) |
 | Boundaries no agent crosses alone | Money, speaking for a human in public, editing the standards it is judged by (P1 §Trust) |
 
 A human placed where review is impossible is worse than no human, because the record now
-says someone looked (P1 §Trust; "The rubber-stamp approver" in the pre-publication Part 3 draft, not in the published text).
+says someone looked (P1 §Trust; the rubber-stamp approver story in the pre-publication Part 3 draft, not in the published text).
 
 ## 3. U · toolUse
 
@@ -82,7 +82,7 @@ says someone looked (P1 §Trust; "The rubber-stamp approver" in the pre-publicat
 |---|---|
 | Inference & execution | Admitted model endpoints and execution workspaces; versions fixed at Create |
 | Scheduling & budgets | Warning line and hard cap per budget dimension; at the hard cap Runtime stops; the human decides whether to widen (P2 §Budget) |
-| Recovery & controls | Timeout on every external call; recovery for the live-but-stuck case, not only for death; errors do not advance progress timestamps (DESIGN: "Every external call carries a timeout"; P3 INC-ghost-worker: silence could not show whether the worker was "waiting, stuck, starving, or absent"; the progress-timestamp rule is FW) |
+| Recovery & controls | Timeout on every external call; recovery for the live-but-stuck case, not only for death; errors do not advance progress timestamps (DESIGN: "Every external call carries a timeout"; P3 INC-ghost-worker: "Silence from an absent worker had looked exactly like silence from an idle one"; the progress-timestamp rule is FW) |
 | Regression | Runtime retrieves a fixed test set on every run, Eval judges the results, the report enters the human-readable log (P2 §Regression testing belongs to Runtime). Runtime runs the set under the versions bound at Create, and the report travels with any proposed change to the human; the set is a gate on every run, under Runtime like budgets and tools (R-1209) |
 | Regression for variable outputs | Where valid outputs naturally differ, as in content generation, the set is representative input categories plus a verifiable checklist, never textual similarity: format and section structure, word-count range, no memory outside the permitted scope, safety constraints, budget limits, time limits. Eval checks each item; the human judges what the checklist cannot (P2 §Regression testing belongs to Runtime). Example categories: a brief with an explicit goal, a rewrite under constraints, a generation that must cite outside memory (R-1209; [`T-eval.yaml`](../samples/parts/T-eval.yaml)) |
 | Final check | Before Adopt change, Runtime performs the final check and produces the report H reads (P2 §Step 4) |

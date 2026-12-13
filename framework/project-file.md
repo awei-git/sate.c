@@ -82,7 +82,7 @@ human:
     - id: ""
       holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
   judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
-  permission_package: []  # routine authority granted once at Create (Part 3 draft "The rubber-stamp approver", unpublished; R-1211)
+  permission_package: []  # routine authority granted once at Create (the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; R-1211)
 ```
 
 ### 5.2 `hurm.tooluse`

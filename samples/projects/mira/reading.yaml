@@ -39,20 +39,20 @@ input:
       check: real_effects
       text: "A worker counts as present only with a current heartbeat or a timely claim receipt; without one it is counted as absent, not idle."
       evidence: "claim comment on the task; local poll log"
-      source: "P3 INC-ghost-worker (the claim comment and poll log were added; 'that rule is written but unenforced')"
+      source: "P3 INC-ghost-worker (the worker was installed and started on Nov 30; 'no probe reads its log, and the two-hour rule remains unenforced')"
       on_record_ma: "The rule is a dispatcher duty: an agent with queue/ready work and no activity for two hours is treated as offline and reported, not as idle. A separate probe judges the Claude dispatcher from its log, lock, stamp and run-cap markers. MA shows no probe for the low-cost worker. (MA docs/coordination.md:40; MA dispatch/README.md:9; MA dispatch/poller_probe.py:4-19)"
       status: unverified
     - id: M-C2
       check: real_effects
-      text: "Every stored row status is one of pending, thinking, reflected; any other value is refused on insert or update, whichever writer supplies it."
+      text: "Every stored row status is one of pending, thinking, reflected, needs_attention; any other value is refused on insert or update, whichever writer supplies it."
       evidence: "the trigger read back on the box; regression tests that write `ready` both ways and expect refusal"
-      source: "P3 INC-unclaimed-feeds (the tests exist for new and existing tables; reading the trigger back on the box 'nobody has done')"
+      source: "P3 INC-unclaimed-feeds (database triggers refuse any other state since Nov 9; 'Deployment was never verified', and 'No readback result was posted')"
       status: unverified
     - id: M-C3
       check: process
       text: "Every box-local secret is under data_dirs or env_file protection before the first --delete deployment; the health check calls the unauthenticated /health endpoint."
       evidence: "the protection list; the next deployment's result"
-      source: "P3 INC-deploy-deleted-secret ('The next deployment ran clean')"
+      source: "P3 INC-deploy-deleted-secret (the corrective release put the token on the keep list and moved the probe to /health; the general rule is prose, and 'no automated comparison exists')"
       status: changed
     - id: M-C4
       check: real_effects
@@ -71,21 +71,21 @@ input:
       check: process
       text: "Each proposed change names an observable behaviour and a later case that tells adoption from another written intention."
       evidence: "the later run's behaviour, e.g. the sources of the next reflection"
-      source: "P3 INC-unverified-plans ('This is a direction, not a completed repair')"
+      source: "P3 INC-unverified-plans ('The loop itself remains unrepaired')"
       status: prescribed
     - id: M-C7
       check: real_effects
       text: "Provenance is established by comparing the text with the material it could have been copied from, not by the writer's own label."
       evidence: "mechanical comparison against the old drafts; a revision-record section listing every retained item"
-      source: "P3 INC-copied-labelled-new (a table labelled all 359 sentences 'newly written'; a script found 19 sentences and 21 clauses copied)"
-      status: changed
+      source: "P3 INC-copied-labelled-new (a sentence table classified 359 sentences as 'newly written'; a script found 19 whole sentences and 21 clauses from the excluded drafts; the comparison scripts 'were not committed and no longer exist', and no standing check is on record)"
+      status: prescribed
     - id: M-C8
       check: outcome
       text: "A report about completed work carries evidence that can be opened or checked; without it the claim stays unverified."
       evidence: "the artifact the report names"
-      source: "P3 INC-unwritten-article ('the record shows no installed repair')"
+      source: "P3 INC-unwritten-article (a verifier for three patterns exists, but a miss 'marks the step unverified and still allows it to count as done')"
       on_record_ma: "MA states the standard and names one mechanism: production completion requires the source revision, the production execution, the artifact and the delivery receipt, bound together; and it says an agent-output harness flags issues marked delivered that carry no delivery evidence, daily. That harness is not in the extract, so the daily run cannot be shown from MA. Whether it covers the case in P3 INC-unwritten-article is not stated; the two sources are left as they read. (MA docs/evals.md:62, 106)"
-      status: prescribed
+      status: unverified
     - id: M-C9
       check: process
       text: "A revision round is complete only when every criterion in the must-fix set passes and every criterion in the no-regression set still passes. A verdict carries no aggregate score."
@@ -159,9 +159,9 @@ hurm:
     authorities:
       - id: my-human
         holds: [direction, authorization, correction, pause_stop, rubric, adopt_rollback]
-        source: "P2 (Human duties); P3 INC-ghost-worker (ruled out the GitHub App route), INC-split-judges (adjudicates disputes), INC-copied-labelled-new (decided item by item what could remain); Part 3 draft 'The rubber-stamp approver', unpublished; MA docs/coordination.md:9 (the owner writes intent, makes high-stakes calls, approves protocol changes)"
+        source: "P2 (Human duties); P3 INC-ghost-worker (ruled out the GitHub App route), INC-split-judges (adjudicates disputes), INC-copied-labelled-new (decided item by item what could remain); the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; MA docs/coordination.md:9 (the owner writes intent, makes high-stakes calls, approves protocol changes)"
     judgment_points: [adjudication, uncertain_judgments, adopt_or_rollback, pause_or_stop]
-    judgment_points_source: "Part 3 draft 'The rubber-stamp approver', unpublished: attention 'reserved for adjudication, uncertain judgments, adoption or rollback, and decisions to pause or stop'"
+    judgment_points_source: "P2 §HURM binding by role ('dispute adjudication, review of uncertain judgments'; 'authority to adopt or roll back'); AP (H: 'pause / stop')"
     judgment_points_status: prescribed
     points_on_record:
       - point: "protocol changes"
@@ -189,14 +189,14 @@ hurm:
         source: "MA dispatch/launch.sh:9; MA dispatch/poller.sh:5, 26-29, 36"
         status: prescribed
     points_on_record_note: "The first five are rules in MA's coordination and deployment documents. The extract holds no mechanism that enforces them, so they are marked unverified."
-    permission_package:             # Part 3 draft "The rubber-stamp approver", unpublished; R-1211
+    permission_package:             # the rubber-stamp approver story of the pre-publication Part 3 draft, unpublished; R-1211
       - "routine authority, with scope my human defines"
       - "bound when the work is created"
       - "every action leaves a receipt"
     permission_package_status: prescribed
     permission_package_on_record_ma: "Each assignment carries a stakes level: A is fully delegable and delivery needs evidence only; B, the default, delegates the work and not the judgment; C does not delegate the reasoning. A written convention in the coordination protocol. (MA docs/coordination.md:80-84)"
     history:
-      - "A human was placed at every approval step; approvals became bulk approvals ('The rubber-stamp approver' in the pre-publication Part 3 draft, not in the published text). The record 'supplies no date, approval count, named approver, or intermediate mechanism'."
+      - "Source pending (author to confirm or drop): an earlier, unpublished draft of Part 3 said a human was placed at every approval step and approvals became bulk approvals, and that its record gives no date, approval count, named approver or mechanism. The published Part 3 does not tell this."
       - "The release approval signature was designed for a human identity with MFA. To keep routine releases free of manual steps, the approval key is now held by the orchestrator-side identity, which can also upload bundles and send the fixed command. The build signature stays out of agents' reach; the chain 'no longer guarantees an approval independent of the agent side'. (MA docs/deployment.md:74)"
 
   tooluse:
@@ -221,8 +221,8 @@ hurm:
         status: changed
       - tool: cross-family-routing
         mode: delegate
-        contract: {text: "route review of a draft to more than one model family"}
-        source: "P3 INC-split-judges ('cross-family routing exposes the difference')"
+        contract: {text: "route review of a draft to more than one model family; when the families disagree, production wins"}
+        source: "P3 INC-split-judges ('A recorded rule now says that when model families disagree, production wins')"
         status: changed
       - tool: provenance-compare
         mode: observe
@@ -294,7 +294,7 @@ hurm:
       timeouts_source: "MA dispatch/poller.sh:53-57; MA dispatch/launch.sh:23; MA README.md:43 ('Every external call has a timeout, and liveness is observable'). These are the Claude dispatcher's values; MA also sets 30 s on the login check, 30 s in the evaluation's GitHub client and a 30 min start timeout on the content unit. None is on record for the low-cost worker or the orchestrator."
       timeouts_status: running
     recovery: [process_death, live_but_stuck]
-    recovery_source: "Framework rule I-15. On record: restore_on_fail restored every file from backup and restarted the service (P3 INC-deploy-deleted-secret); the low-cost worker 'has no heartbeat, and nothing alerts when it goes silent' (P3 INC-ghost-worker). For the Claude dispatcher MA shows both cases: a probe reports dead (no live dispatcher and a stale heartbeat) and hung (the lock holder is alive and the heartbeat is older than the longest allowed run), a stale lock is taken over, and a claim left unfinished is dispatched again (MA dispatch/poller_probe.py:7-10; MA dispatch/poller.sh:76-80, 115-116). An issue whose pending condition never clears is started at most 24 times in 24 hours, and the probe reports it as run_cap (MA dispatch/poller.sh:33-43; MA dispatch/poller_probe.py:14-16). On the production host a hung workload is ended by systemd (MA docs/deployment.md:50)."
+    recovery_source: "Framework rule I-15. On record: a rollback prepared that morning 'restored the old tree and restarted the service' (P3 INC-deploy-deleted-secret); the low-cost worker 'is absent from the watch registry, no probe reads its log' (P3 INC-ghost-worker). For the Claude dispatcher MA shows both cases: a probe reports dead (no live dispatcher and a stale heartbeat) and hung (the lock holder is alive and the heartbeat is older than the longest allowed run), a stale lock is taken over, and a claim left unfinished is dispatched again (MA dispatch/poller_probe.py:7-10; MA dispatch/poller.sh:76-80, 115-116). An issue whose pending condition never clears is started at most 24 times in 24 hours, and the probe reports it as run_cap (MA dispatch/poller.sh:33-43; MA dispatch/poller_probe.py:14-16). On the production host a hung workload is ended by systemd (MA docs/deployment.md:50)."
     recovery_status: unverified
     regression_set:
       ref: "regression tests that write `ready` by insert and by update and expect refusal (P3 INC-unclaimed-feeds); regression tests on the old-row paths (P3 INC-old-rows-advice)"
@@ -327,20 +327,20 @@ hurm:
         form: state
         read: true
         write: {gap: "Write routing not on record; the status vocabulary is enforced by a trigger", source: "P3 INC-unclaimed-feeds"}
-        source: "P3 INC-unclaimed-feeds: feed rows with status pending, thinking, reflected"
+        source: "P3 INC-unclaimed-feeds: feed rows with state pending, thinking, reflected or needs_attention"
         status: unverified
       - id: tetra-records
         form: state
         read: true
-        write: none                 # the originals 'remain unchanged as audit evidence'
+        write: none                 # old rows are 'being retained deliberately as the audit record'
         source: "P3 INC-old-rows-advice"
         status: changed
       - id: disagreement-trace
         form: log
         read: true
         write: {gap: "Write routing not on record; framework rule is adopt_change (P2)", source: "P1–P3"}
-        source: "P3 INC-split-judges: 'The record retains who judged, the model family, both conclusions, and whether reruns preserved the conflict'"
-        status: changed
+        source: "Framework rule (core.md §5). P3 INC-split-judges: verdicts from two families on byte-identical packages were archived and rescored, but 'Each package had been judged only once'; no disagreement record as such is on record"
+        status: prescribed
       - id: revision-record
         form: log
         read: true
@@ -351,7 +351,7 @@ hurm:
         form: log
         read: true
         write: {gap: "Write routing not on record", source: "P1–P3"}
-        source: "P3 §A repair agent (read by the designed repair worker; 'There is no repair agent today')"
+        source: "P3 §A repair agent (read by the designed repair worker; 'This is a design; no such agent exists today')"
         status: prescribed
       - id: reference-drafts
         form: definitions
@@ -417,7 +417,7 @@ hurm:
         status: unverified
       - claim: "production is protected by the trigger"
         evidence: "the trigger read back on the box"
-        expires_after: {gap: "No window on record; 'Today the strongest layer remains a claim'", source: "P3 INC-unclaimed-feeds"}
+        expires_after: {gap: "No window on record; 'No readback result was posted'", source: "P3 INC-unclaimed-feeds"}
         status: unverified
       - claim: "the dispatcher is alive"
         evidence: "the modification time of run.log, which every wake-up appends to"
@@ -475,8 +475,8 @@ agents:
   - id: content-writer
     role: worker
     binding:
-      evidence: "Mira's own content generation; valid outputs naturally differ. In one experiment the writer adopted the researcher's framing 85% of the time."
-      repair: "checklist regression (M-C5); the writer receives the original brief without the researcher's framing"
+      evidence: "Mira's own content generation; valid outputs naturally differ."
+      repair: "checklist regression (M-C5). Keeping the researcher's framing from the writer was published as done in April and never built"
       source: "P2 §Regression testing belongs to Runtime; P3 INC-one-look-convergence"
   - id: novel-writer
     role: worker
@@ -516,11 +516,11 @@ interactions:
   assignment_receipt_source: "Framework rule I-11. On record: the claim comment a worker posts when taking a task (P3 INC-ghost-worker); for Claude workers the claim's hidden marker, the state label the executing agent sets, and an execution receipt the dispatcher posts after a run that left a comment (MA docs/coordination.md:25-27, 58)"
   assignment_receipt_status: unverified
   disagreement_trace: [judge, family, conclusions, rerun_preserved]
-  disagreement_trace_source: "P3 INC-split-judges"
+  disagreement_trace_source: "Framework rule (core.md §5); P3 INC-split-judges"
   disagreement_trace_on_record_ma: "MA shows no stored disagreement record. An executing agent may return an assignment that lacks a hypothesis, intent, verification or falsifier. (MA docs/coordination.md:86)"
-  disagreement_trace_status: changed
+  disagreement_trace_status: prescribed
   same_family_agreement: correlated
-  same_family_source: "Framework rule I-16 (P4 §Google’s co-scientist). P3 INC-one-look-convergence: pairs agreed 94% after one round of mutual review, and 'Agreement measured influence'"
+  same_family_source: "Framework rule I-16 (P4 §Google’s co-scientist). P3 INC-one-look-convergence: after one round of mutual review the answers of two Sonnets and of Sonnet with Haiku moved closer (similarity up 0.130 and 0.149); 'Putting a different model in the reviewer's chair had not preserved an independent view'. Whether answers got better or worse was not measured"
   same_family_on_record_ma: "The cross-model review rule is the only statement; MA gives no measurement of same-family agreement. (MA docs/coordination.md:74)"
   same_family_status: prescribed
   fan_out_max: 12
