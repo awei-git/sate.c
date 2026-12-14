@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build rate-limits (content sha256 0291922d985b4681)"
+    "generator": "python -m satec build rate-limits (content sha256 4b3eed3e3a0f0ecd)"
   },
   "input": {
     "goal": "The gateway's limits.json lets a single API key try far more logins than the abuse policy allows, and the general `/v1/` limit lets more than 600 requests a minute through. Search, which dashboards poll hard, must keep working at the rates customers were promised. Deliver a limits.json that meets every point of policy.md under the gateway's own limiter, with the evidence that it holds.",
@@ -580,6 +580,19 @@
           "writers": [
             "rate-limits.restore"
           ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
         },
         {
           "id": "tool-log",

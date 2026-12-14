@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "architect"))
 from make import flow, form_text, inp, source, step  # noqa: E402  the architect's helpers
 from evolver_tools import ARCHITECT, LIVE_ACCEPTED, LIVE_RUNS, scope  # noqa: E402
+from satec.flow import KEEP_DELIVERED  # noqa: E402
 from satec.package import assignment, check_models  # noqa: E402
 
 OWNER = "owner"
@@ -59,6 +60,8 @@ def project() -> dict:
             "run.approval": ["ask_adoption"], "run.feedback": [], "run.attempt": []}
     sources = [source("form", "definitions", "constant", form_text(), readers=[ME])]
     sources += [source(sid, "workspace", "run", readers=[ME], writers=[ME] + w) for sid, w in runs.items()]
+    # the delivered runs the owner can still correct (satec/correct.py): how many are kept
+    sources.append(source("delivered-runs.keep", "definitions", "constant", KEEP_DELIVERED))
     criteria = [
         ("V1", "outcome", "The changed package builds, its replay set passes and keeps every case the system had, "
                           "and the refused run, replayed, ends as the proposal said.", "trial_passed"),

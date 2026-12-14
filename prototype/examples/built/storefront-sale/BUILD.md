@@ -1,6 +1,6 @@
 # Build report: storefront-sale
 
-Built by `python -m satec build` from the package `prototype/examples/packages/storefront-sale` (index sha256 `0cbd008457f4c301`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/storefront-sale` (index sha256 `df34d6c2da5590b9`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -32,6 +32,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `flow.publish_sale` = `"after acceptance"`: an act tool runs once, after the evaluator or the mechanical verdict accepts the work; a run that ends in revise never calls it
 - `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `flow.work` = `"in turn: pricer, then copywriter"`: copywriter reads the artifact of pricer; each worker's reply is applied before the next worker runs, so it sees this round's file, not the last round's
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch (json)` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the package does not say what to refuse
 - `tools.apply_patch (text)` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt

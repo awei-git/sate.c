@@ -240,7 +240,7 @@ def try_change(workdir, doc, proposal, candidate, built, budget=None):
     t["live"] = None
     if t["needs_live_trial"]:
         live = live_trial(work / "live", Path(t["dir"]), json.loads(Path(candidate).read_text()), built,
-                          live_rule(budget, target(doc)), target(doc))
+                          live_rule(budget, target(doc)), target(doc), others=other_cases(candidate))
         t["live"] = live
         if live["gain"]:
             t["failed"] = [f for f in t["failed"] if not f.startswith(REPLAY_ONLY)]
@@ -744,7 +744,58 @@ def _why_refused(run):
     return f"{last.get('route') or v.get('route') or 'no verdict'} (no failed check recorded)"
 
 
-def live_trial(root, built, candidate, old_built, rule, what="doc"):
+def other_cases(candidate_path, limit=None) -> list:
+    """The other candidates in the same state (STATE/evolution/candidates/), newest first: each a
+    record with its file name under "case". A live trial runs them too, so a change shows a gain on
+    more than the one input it was proposed from."""
+    path = Path(candidate_path)
+    out = []
+    for p in sorted((q for q in path.parent.glob("*.json") if q.stem.isdigit() and q.resolve() != path.resolve()),
+                    key=lambda q: int(q.stem), reverse=True):
+        try:
+            out.append({**json.loads(p.read_text()), "case": p.name})
+        except ValueError:
+            continue
+        if limit is not None and len(out) >= limit:
+            break
+    return out
+
+
+def _unfit(case, doc, old_built):
+    """Why a candidate cannot be run live against this system, or None."""
+    ran = case.get("models")
+    if not isinstance(ran, dict):
+        return ("the candidate does not say which model it ran on (it was kept before candidates recorded "
+                "it); a live trial runs the system's model and cannot be compared with it")
+    other = [f"{c['id']} ran on {ran.get(c['id'])}, the system's model is {c['model']}"
+             for c in doc["hurm"]["runtime"]["clients"] if ran.get(c["id"]) != c["model"]]
+    if other:
+        return ("the candidate's model is not the system's (" + "; ".join(other) + "): a live trial runs "
+                "the system's model, so it cannot show the change fixes what the other model did")
+    missing = [n for n in _state_files(Path(old_built)) if n not in (case.get("files") or {})]
+    if missing:
+        return ("the candidate does not hold the state the refused run started from (" + ", ".join(missing)
+                + "): it was kept before candidates saved it. Add those files, as they were before that "
+                  "run, to the candidate's files")
+    return None
+
+
+def _no_gain(n, run, case):
+    """Why live run N, made from CASE, shows no gain on that case, or None."""
+    expected = (case.get("corrected") or {}).get("expected") or {}
+    checked = {f: same_output(f, (run.get("outputs") or {}).get(f), want) for f, want in expected.items()}
+    run["matches_correction"] = {f: v for f, v in checked.items() if v is not None}
+    wrong = sorted(f for f, v in checked.items() if v is False)
+    if wrong:
+        return f"live run {n} was accepted, but its {', '.join(wrong)} is not the one the owner's correction gives"
+    owner_only = (case.get("sent_back_by") or []) == ["owner"]
+    if (case.get("accepted") or owner_only) and case.get("rounds") and (run.get("rounds") or 0) >= case["rounds"]:
+        return (f"live run {n} was accepted in {run.get('rounds')} rounds; the candidate took "
+                f"{case.get('rounds')}, so this is no gain")
+    return None
+
+
+def live_trial(root, built, candidate, old_built, rule, what="doc", others=()):
     """Run the changed system BUILT live, from the candidate's inputs and state, under RULE (runs,
     cap_usd, accepted). A gain: RULE's number of runs accepted (for a candidate that was accepted
     after a round was sent back: accepted in fewer rounds). The first run that is not, or the cap,
@@ -754,7 +805,12 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
     candidate, in order, and a point with none left stops the run. So a gain shows the changed
     system gets through with the answers the owner gave that run; it does not show the owner would
     give them to what the changed system now shows. The candidate's model must be the system's:
-    a live trial runs the system's model, and a run on another model says nothing about it."""
+    a live trial runs the system's model, and a run on another model says nothing about it.
+
+    OTHERS: the other candidates of the same state, newest first (`other_cases`). Run 1 is the
+    candidate; each later run is made from the next other candidate that can run here (the same
+    model, its state held), and from the candidate again when none is left. Each run must show the
+    gain on its own case. The same Budget lines hold for all of them."""
     from satec import execjson
     root, built = Path(root), Path(built)
     res = {"rule": rule, "runs": [], "spent_usd": 0.0, "gain": False, "why": None}
@@ -766,16 +822,9 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
     if doc["hurm"]["runtime"].get("clients_factory"):
         res["why"] = "the changed system builds its clients with a factory, which a trial cannot hold to the cap"
         return res
-    ran = candidate.get("models")
-    if not isinstance(ran, dict):
-        res["why"] = ("the candidate does not say which model it ran on (it was kept before candidates recorded "
-                      "it); a live trial runs the system's model and cannot be compared with it")
-        return res
-    other = [f"{c['id']} ran on {ran.get(c['id'])}, the system's model is {c['model']}"
-             for c in doc["hurm"]["runtime"]["clients"] if ran.get(c["id"]) != c["model"]]
-    if other:
-        res["why"] = ("the candidate's model is not the system's (" + "; ".join(other) + "): a live trial runs "
-                      "the system's model, so it cannot show the change fixes what the other model did")
+    unfit = _unfit(candidate, doc, old_built)
+    if unfit and not unfit.startswith("the candidate does not hold the state"):
+        res["why"] = unfit
         return res
     if _sandbox(["true"], root) is None:
         # A trial run goes on past a judgment point the owner's recorded answer cannot pass, and
@@ -784,20 +833,31 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
         res["why"] = ("no sandbox on this machine: a live run, and a judgment point passed for the trial only "
                       "(which may guard an act tool), must be confined to the run's directory with no network")
         return res
-    missing = [n for n in _state_files(Path(old_built)) if n not in (candidate.get("files") or {})]
-    if missing:
-        res["why"] = ("the candidate does not hold the state the refused run started from (" + ", ".join(missing)
-                      + "): it was kept before candidates saved it. Add those files, as they were before that "
-                        "run, to the candidate's files")
+    if unfit:
+        res["why"] = unfit
         return res
+    cases, skipped = [candidate], []
+    for o in others:
+        why = _unfit(o, doc, old_built)
+        if why:
+            skipped.append(f"{o.get('case')}: {why}")
+        elif len(cases) < rule["runs"]:
+            cases.append(o)
+    if len(cases) > 1 or skipped:
+        res["cases"] = [c.get("case") or "the candidate" for c in cases]
+    if skipped:
+        res["skipped"] = skipped
     clients, spent = _live_clients(doc), [0.0]
-    answers = trial_answers(candidate, doc, what)
-    res["owner_said"] = owner_said(candidate)
+    answers = [trial_answers(c, doc, what) for c in cases]
+    res["owner_said"] = owner_said(candidate) + [f"{c['case']}: {w}" for c in cases[1:] for w in owner_said(c)]
     for n in range(1, rule["runs"] + 1):
+        k = n - 1 if n - 1 < len(cases) else 0
+        case = cases[k]
         if spent[0] >= rule["cap_usd"]:
             res["why"] = f"the spend cap ${rule['cap_usd']:.2f} was reached after {n - 1} live runs"
             break
-        run = _live_run(n, root / f"run-{n}", built, candidate, clients, rule, spent, answers)
+        run = _live_run(n, root / f"run-{n}", built, case, clients, rule, spent, answers[k])
+        run["case"] = case.get("case") or "the candidate"
         res["runs"].append(run)
         if run.get("capped"):
             res["why"] = f"the spend cap ${rule['cap_usd']:.2f} was reached in live run {n}"
@@ -810,22 +870,13 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
         if run["error"] and not run["accepted"]:
             res["why"] = f"live run {n} failed: {run['error']}"
             break
+        of = "" if k == 0 else f" (from the other candidate {case['case']})"
         if not run["accepted"]:
-            res["why"] = f"live run {n} was not accepted: " + _why_refused(run)
+            res["why"] = f"live run {n}{of} was not accepted: " + _why_refused(run)
             break
-        expected = (candidate.get("corrected") or {}).get("expected") or {}
-        checked = {n: same_output(n, (run.get("outputs") or {}).get(n), want) for n, want in expected.items()}
-        run["matches_correction"] = {n: v for n, v in checked.items() if v is not None}
-        wrong = sorted(n for n, v in checked.items() if v is False)
-        if wrong:
-            res["why"] = (f"live run {n} was accepted, but its {', '.join(wrong)} is not the one the owner's "
-                          "correction gives")
-            break
-        owner_only = (candidate.get("sent_back_by") or []) == ["owner"]
-        if (candidate.get("accepted") or owner_only) and candidate.get("rounds") \
-                and (run.get("rounds") or 0) >= candidate["rounds"]:
-            res["why"] = (f"live run {n} was accepted in {run.get('rounds')} rounds; the candidate took "
-                          f"{candidate.get('rounds')}, so this is no gain")
+        why = _no_gain(n, run, case)
+        if why:
+            res["why"] = why + of
             break
         if sum(r["accepted"] for r in res["runs"]) >= rule["accepted"]:
             break

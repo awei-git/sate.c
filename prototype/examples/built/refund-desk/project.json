@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build refund-desk (content sha256 b2eff578a28a38b5)"
+    "generator": "python -m satec build refund-desk (content sha256 546973af2df4140c)"
   },
   "input": {
     "goal": "A customer-service refund ticket arrives as ticket.json (ticket id, order id, date, customer message). The order is in orders.json and the policy is in policy.md. Decide whether the order can be refunded: a full refund when it was delivered within 30 days of the ticket date and has not been opened, and otherwise no refund and an exchange offered instead. Write a Chinese reply that states the order id, the decision and the reason. A reviewer checks the reply. Only after review is the reply written once to the outbox file. A refund above 200 USD is written only after the owner approves. If the owner does not answer, the run freezes and nothing is sent.",
@@ -783,6 +783,19 @@
           "writers": [
             "refund-desk.restore"
           ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
         },
         {
           "id": "tool-log",

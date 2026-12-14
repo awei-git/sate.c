@@ -1,6 +1,6 @@
 # Build report: rate-limits
 
-Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `ab830d9be62c24a4`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `f08ae713bc2992f8`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -29,6 +29,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `input.criteria.C2.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `hurm.runtime.clients[].model` = `"claude-haiku-5-5"`: the package names no model; the cheapest one
 - `hurm.runtime.clients[].effort` = `"low"`: the package names no effort
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the package does not say what to refuse
 
 ## Needs a human

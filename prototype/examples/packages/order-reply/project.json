@@ -196,7 +196,8 @@
         "supplied_by": "owner",
         "writers": []
       }
-    ]
+    ],
+    "keep_delivered": null
   },
   "trust": {
     "checks": [

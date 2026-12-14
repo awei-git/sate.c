@@ -220,7 +220,15 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   another), under three
   lines of the Evolver's Budget, the owner's values: at most 3 live runs, $0.10 for them, and 3
   accepted for a gain. Each run starts in its own copy from the candidate's input and state files
-  as the refused run started, so no run feeds the next. The first run not accepted, or the cap,
+  as the refused run started, so no run feeds the next.
+  - **The other candidates.** When the state holds other candidates, the later runs are made from
+    them, newest first: run 1 from the candidate the change was proposed for, run 2 from the newest
+    other one, and so on, with the candidate again when none is left. Each must show the gain on
+    its own case (accepted; in fewer rounds when that case was accepted after a round was sent
+    back; the correction's files when it is a corrected run). One on another model, or without its
+    state, is skipped and listed (`skipped`). So a change that fixes one input but breaks the next
+    day's shows no gain. The same Budget lines hold for all the runs.
+  - The first run not accepted, or the cap,
   ends the trial with no gain: V1 says `stop`, and the run ends in that round with the proposal and
   every live run (verdict, model, calls, cost) in the result. A gain puts the change to the owner
   at `adopt`, as any passed trial; adoption stays the owner's (I-1). Any instrument may say `stop`
@@ -299,7 +307,9 @@ corrected run is Evolution's input.
 - **What a delivered run leaves.** A live run with `--state` that the system accepted with no
   round sent back keeps a record in `STATE/evolution/runs/NNN.json`: what a candidate holds (the
   replies, the models, the owner's answers, the input and state files), plus the files its
-  workers produced. The last 30 are kept; a new one past that deletes the oldest.
+  workers produced. The last 30 are kept, or the number the package sets in `memory.keep_delivered`
+  (builder.md §2; the project file's Memory constant `delivered-runs.keep`); a new one past that
+  deletes the oldest, which the owner can then no longer correct.
 - **Filing it.** Only an authority that holds `correction` may file one. It is recorded as a
   Human record (`STATE/human/correction-NNN.json`). From then on the run is not counted as
   accepted (`satec/correct.py` `counted`), and it becomes a candidate with the owner's words and

@@ -188,7 +188,8 @@
           "reporter"
         ]
       }
-    ]
+    ],
+    "keep_delivered": null
   },
   "trust": {
     "checks": [

@@ -366,7 +366,7 @@ def convert(text: str, out) -> dict:
                         {"default": {"model": doc["model"].get("model"), "effort": doc["model"].get("effort")},
                          "agents": {}}, indent=2) + "\n") if doc["model"] else None,
                     "scheduler": [{"schedule": f"every {doc['every_s']:g} s"}] if doc["every_s"] else []},
-        "memory": {"sources": sources},
+        "memory": {"sources": sources, "keep_delivered": None},
         "trust": {"checks": [ref(f, "trust") for f in by_role["checks"]],
                   "probe": [ref(f, "trust") for f in by_role["probe"]],
                   "known_good": [ref(f, "trust/known-good") for f in by_role["known-good"]],

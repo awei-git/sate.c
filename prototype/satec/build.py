@@ -47,6 +47,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
+from .flow import KEEP_DELIVERED  # noqa: E402  the engine's default, when the package sets none
 FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fixture": "fixture",
               "known-good": "known-good", "known good": "known-good", "reference": "known-good",
               "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests", "state": "state",
@@ -440,6 +441,9 @@ def plan(doc: dict) -> Plan:
     # each agent's own client: what runtime/models.json assigns it, else the default above
     p.models = {a: {"model": c["model"] or p.model, "effort": c["effort"] or p.effort}
                 for a, c in (doc.get("models") or {}).items()}
+    p.keep = doc.get("keep_delivered") or p.assume(
+        "hurm.memory.sources[delivered-runs.keep].locator.default", KEEP_DELIVERED,
+        "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)")
     p.owner = doc["owner"] or p.assume("hurm.human.authorities[0].id", "owner",
                                        "the package names no owner; one authority holds every right")
     rules = {"python": " or one that does not compile", "json": " or one that is not JSON", "text": ""}
@@ -937,6 +941,9 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     for f in p.states:
         sources.append(mem(f"state.{_key(f['name'])}", "state", "file", ref=f"$workdir/{f['name']}",
                            writers=[tid("restore")] + [tid(t["name"]) for t in p.tools if t["mode"] == "act"]))
+    # the delivered runs the owner can still correct (satec/correct.py): how many are kept
+    sources.append(mem("delivered-runs.keep", "definitions", "constant", default=p.keep, write="none",
+                       writers=[], readers=[]))
     sources += [mem("tool-log", "log", "file", ref="$workdir/tool-log.jsonl", write="append"),
                 mem("outcome", "state", "file", ref="$workdir/outcome.json")]
     runs = ["run.work"] + list(patch_of.values()) + ["run.protected"] + (["run.checks"] if has_checks else []) + \

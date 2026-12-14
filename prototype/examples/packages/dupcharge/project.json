@@ -122,7 +122,8 @@
           "fixer"
         ]
       }
-    ]
+    ],
+    "keep_delivered": null
   },
   "trust": {
     "checks": [

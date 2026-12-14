@@ -26,6 +26,11 @@
       "why": "an agent with `tools` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap; the package's `args` apply only to the flow's own call of a tool"
     },
     {
+      "field": "hurm.memory.sources[delivered-runs.keep].locator.default",
+      "value": 30,
+      "why": "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)"
+    },
+    {
       "field": "tools.apply_patch",
       "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
       "why": "the builder's rule for a text artifact; the package does not say what to refuse"
