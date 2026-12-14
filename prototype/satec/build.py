@@ -1,0 +1,1110 @@
+"""Build a runnable system from one engineering doc.
+
+    python -m satec build DOC.md --out DIR [--strict] [--no-verify]
+    python -m satec regress DIR
+
+`build` reads a Markdown engineering doc written in the form docs/builder.md describes and
+writes, into DIR:
+
+  project.json         a project file with the structure of framework/project.template.json
+  <name>_built_tools.py  the Python tools the file whitelists, generated from a fixed set of kinds
+  seed/                the files the doc gives: the artifact, the checks, the probe, fixtures
+  regression/          a replay set derived from the criteria: cases.json, replay/*.json and
+                       the doc's known-good artifact, if it gives one
+  assumptions.json     every value the doc left open and the builder filled in, with the reason
+  BUILD.md             what was read, every assumption, what needs a human, and the results of
+                       the checks below
+
+Then it checks what it wrote: the template check, the executor's own check, an import of the
+tools, and the replay set, offline. Nothing the doc leaves open is decided silently: it is an
+assumption in assumptions.json and BUILD.md, and `--strict` refuses to finish with any.
+
+`regress` runs a built directory's replay set again and prints one line per case.
+
+The builder writes no prompt and no check of its own. Prompts are the doc's text; checks and
+probes are the doc's code. What it generates is the wiring: memory sources and read rights
+derived from what each prompt reads, the flow, the tools, the budget lines and the cases.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import shutil
+import string
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
+FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fixture": "fixture",
+              "known-good": "known-good", "known good": "known-good", "reference": "known-good"}
+CHECK_KINDS = {"outcome": "outcome", "process": "process", "real effects": "real_effects",
+               "real_effects": "real_effects", "real-effects": "real_effects"}
+SECTIONS = ("goal", "files", "criteria", "agents", "budget", "model", "human", "out of bounds")
+WORKER_INPUTS = {"artifact", "last_checks", "last_review", "last_probe", "criteria"}
+EVALUATOR_INPUTS = {"artifact", "patch", "protected", "checks", "probe", "criteria"}
+
+
+class BuildError(Exception):
+    """The doc cannot be built; the message says what a human has to supply."""
+
+
+def _project_file():
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import project_file
+    finally:
+        sys.path.pop(0)
+    return project_file
+
+
+# --- reading the doc ---------------------------------------------------------------------------
+
+
+def _split(text: str, level: int):
+    """[(heading, body)] for the headings of exactly `level` #'s; text before the first is ''."""
+    parts, head, body, fence = [], "", [], False
+    mark = "#" * level + " "
+    for line in text.splitlines():
+        if line.startswith("```"):
+            fence = not fence
+        if not fence and line.startswith(mark):
+            parts.append((head, "\n".join(body)))
+            head, body = line[len(mark):].strip(), []
+        else:
+            body.append(line)
+    parts.append((head, "\n".join(body)))
+    return parts
+
+
+def _fences(body: str):
+    return [m.group(2) for m in re.finditer(r"^```([^\n]*)\n(.*?)^```\s*$", body, re.M | re.S)]
+
+
+def _bullets(body: str):
+    """Bullet items with their continuation lines joined."""
+    items, cur = [], None
+    for line in body.splitlines():
+        m = re.match(r"^\s*[-*]\s+(.*)$", line)
+        if m:
+            cur = [m.group(1).strip()]
+            items.append(cur)
+        elif cur is not None and line.strip():
+            cur.append(line.strip())
+        else:
+            cur = None
+    return [" ".join(i) for i in items]
+
+
+def _paragraph_after(body: str, label: str):
+    """The text after `Label:` up to the next blank line or the next `Word:` line."""
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        m = re.match(rf"^\s*{label}\s*:\s*(.*)$", line, re.I)
+        if m:
+            out = [m.group(1).strip()] if m.group(1).strip() else []
+            for nxt in lines[i + 1:]:
+                if not nxt.strip() or re.match(r"^\s*[A-Z][a-z]+\s*:", nxt) or nxt.startswith("```"):
+                    break
+                out.append(nxt.strip())
+            return " ".join(out) or None
+    return None
+
+
+def _prompt_block(body: str):
+    """The fenced block that follows a `Prompt:` line."""
+    m = re.search(r"^\s*Prompt\s*:\s*\n+```[^\n]*\n(.*?)^```\s*$", body, re.M | re.S | re.I)
+    return m.group(1) if m else None
+
+
+def _slug(text: str):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
+def _key(name: str):
+    return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").lower()
+
+
+def _section(head: str):
+    h = head.lower().strip()
+    return next((s for s in SECTIONS if h == s or h.startswith(s + " ") or h.startswith(s + ":")), None)
+
+
+def read_doc(text: str) -> dict:
+    """The doc as the builder understands it, plus `unread`: what it saw and did not use."""
+    top = _split(text, 1)
+    title = next((h for h, _ in top if h), None)
+    if not title:
+        raise BuildError("the doc has no level-1 title (`# name: what it is`); the title names the system")
+    name = _slug(title.split(":")[0])
+    body = "\n".join(b for h, b in top if h == title)
+    doc = {"title": title, "name": name, "goal": None, "files": [], "criteria": [], "agents": [],
+           "budget": {}, "model": {}, "owner": None, "out_of_bounds": [], "unread": []}
+    for head, sec in _split(body, 2):
+        if not head:
+            continue
+        kind = _section(head)
+        if kind is None:
+            doc["unread"].append(f"section \"{head}\" (not one the builder reads; kept as context only)")
+        elif kind == "goal":
+            doc["goal"] = " ".join(p.strip() for p in sec.strip().split("\n") if p.strip()) or None
+        elif kind == "files":
+            for fhead, fbody in _split(sec, 3):
+                if not fhead:
+                    continue
+                m = re.match(r"^`?([^`\s(]+)`?\s*\(([^)]*)\)", fhead)
+                blocks = _fences(fbody)
+                if not m or m.group(2).strip().lower() not in FILE_ROLES:
+                    doc["unread"].append(f"file heading \"{fhead}\" (expected `name` (artifact | checks | probe | "
+                                         "fixture | known-good))")
+                    continue
+                if len(blocks) != 1:
+                    doc["unread"].append(f"file {m.group(1)}: {len(blocks)} fenced blocks, expected one")
+                    continue
+                doc["files"].append({"name": m.group(1), "role": FILE_ROLES[m.group(2).strip().lower()],
+                                     "text": blocks[0]})
+        elif kind == "criteria":
+            for item in _bullets(sec):
+                m = re.match(r"^(C\d+)\s*\(([^)]*)\)\s*:\s*(.+)$", item)
+                if not m:
+                    doc["unread"].append(f"criterion \"{item[:60]}\" (expected `C1 (outcome): statement`)")
+                    continue
+                kind_text, _, instrument = _criterion_parens(m.group(2))
+                if kind_text not in CHECK_KINDS:
+                    doc["unread"].append(f"criterion {m.group(1)}: check \"{kind_text}\" is not outcome, process "
+                                         "or real effects")
+                    continue
+                doc["criteria"].append({"id": m.group(1), "check": CHECK_KINDS[kind_text],
+                                        "instrument": instrument or None, "statement": m.group(3).strip()})
+        elif kind == "agents":
+            for ahead, abody in _split(sec, 3):
+                if not ahead:
+                    continue
+                m = re.match(r"^`?([A-Za-z][\w-]*)`?\s*\(([^)]*)\)", ahead)
+                if not m:
+                    doc["unread"].append(f"agent heading \"{ahead}\" (expected `name (worker | evaluator)`)")
+                    continue
+                doc["agents"].append({"id": m.group(1), "role": m.group(2).strip().lower(),
+                                      "system": _paragraph_after(abody, "System"),
+                                      "prompt": _prompt_block(abody)})
+        elif kind == "budget":
+            for item in _bullets(sec):
+                got = _budget_item(item)
+                if got is None:
+                    doc["unread"].append(f"budget line \"{item[:60]}\" (no label the builder knows)")
+                else:
+                    doc["budget"][got[0]] = got[1]
+        elif kind == "model":
+            for item in _bullets(sec):
+                m = re.match(r"^(model|effort)\s*:\s*`?([^`\s]+)`?", item, re.I)
+                if m:
+                    doc["model"][m.group(1).lower()] = m.group(2)
+                else:
+                    doc["unread"].append(f"model line \"{item[:60]}\" (the builder reads Model: and Effort:)")
+        elif kind == "human":
+            for item in _bullets(sec):
+                m = re.match(r"^owner\s*:\s*`?([A-Za-z][\w-]*)`?", item, re.I)
+                if m:
+                    doc["owner"] = m.group(1)
+                else:
+                    doc["unread"].append(f"human line \"{item[:60]}\" (the builder reads Owner:)")
+        elif kind == "out of bounds":
+            doc["out_of_bounds"] += _bullets(sec)
+    return doc
+
+
+def _criterion_parens(inside: str):
+    parts = [p.strip() for p in re.split(r"[;,]", inside, maxsplit=1)]
+    return parts[0].lower(), None, (parts[1].strip("` ") if len(parts) > 1 else None)
+
+
+BUDGET_LABELS = (
+    (r"model call.*(timeout|time)|timeout.*model", "model_call_s"),
+    (r"model calls?", "model_calls"),
+    (r"attempts?|rounds?|revisions?", "attempts"),
+    (r"(tool|check|probe).*(timeout|time)|timeout", "tool_s"),
+)
+
+
+def _budget_item(item: str):
+    m = re.match(r"^([^:]+):\s*(\d+(?:\.\d+)?)\s*([A-Za-z]*)", item)
+    if not m:
+        return None
+    label, number = m.group(1).strip().lower(), float(m.group(2))
+    for pattern, key in BUDGET_LABELS:
+        if re.search(pattern, label):
+            return key, int(number) if number.is_integer() else number
+    return None
+
+
+# --- deciding what the doc leaves open ---------------------------------------------------------
+
+
+class Plan:
+    """What will be written, with the assumptions and the open questions collected on the way."""
+
+    def __init__(self, doc):
+        self.doc, self.assumptions, self.needs_human = doc, [], []
+
+    def assume(self, field, value, why):
+        self.assumptions.append({"field": field, "value": value, "why": why})
+        return value
+
+    def ask(self, what, blocking=False):
+        self.needs_human.append({"what": what, "blocking": blocking})
+
+
+def plan(doc: dict) -> Plan:
+    p = Plan(doc)
+    files = {r: [f for f in doc["files"] if f["role"] == r] for r in set(FILE_ROLES.values())}
+    if len(files["artifact"]) != 1:
+        p.ask(f"the doc names {len(files['artifact'])} artifact files; the builder needs exactly one "
+              "(the file the worker rewrites)", blocking=True)
+    for role in ("checks", "probe", "known-good"):
+        if len(files[role]) > 1:
+            p.ask(f"the doc names {len(files[role])} {role} files; the builder takes at most one", blocking=True)
+    if not doc["goal"]:
+        p.ask("the doc has no Goal section", blocking=True)
+    workers = [a for a in doc["agents"] if a["role"] == "worker"]
+    evaluators = [a for a in doc["agents"] if a["role"] == "evaluator"]
+    others = [a for a in doc["agents"] if a["role"] not in ("worker", "evaluator")]
+    if len(workers) != 1:
+        p.ask(f"the doc names {len(workers)} worker agents; the builder needs exactly one", blocking=True)
+    if len(evaluators) > 1:
+        p.ask(f"the doc names {len(evaluators)} evaluators; the builder takes at most one", blocking=True)
+    for a in others:
+        p.ask(f"agent {a['id']}: role \"{a['role']}\" is not one the builder wires (worker, evaluator)",
+              blocking=True)
+    for a in workers + evaluators:
+        if not a["prompt"]:
+            p.ask(f"agent {a['id']}: no `Prompt:` block; the builder does not write prompts", blocking=True)
+        if not a["system"]:
+            p.assume(f"agents.{a['id']}.system_prompt", None,
+                     "the doc gives no `System:` line for this agent; the call has no system prompt")
+    if not doc["criteria"]:
+        p.ask("the doc has no criteria; nothing would say when the work is done", blocking=True)
+    p.files = {r: (v[0] if v else None) for r, v in files.items() if r not in ("fixture",)}
+    p.fixtures = files["fixture"]
+    p.worker = workers[0] if workers else None
+    p.evaluator = evaluators[0] if evaluators else None
+    if p.evaluator is None and workers:
+        p.assume("judge", "mechanical verdict",
+                 "the doc names no evaluator; a generated tool accepts when every protected file is intact "
+                 "and every instrument passes, and sends the work back otherwise")
+    p.protected = [f for f in (p.files.get("checks"), p.files.get("probe")) if f] + p.fixtures
+    if any(n["blocking"] for n in p.needs_human):
+        return p
+
+    # criteria -> instruments
+    instruments = {"outcome": "run_checks" if p.files["checks"] else ("run_probe" if p.files["probe"] else None),
+                   "process": "check_protected" if p.protected else None,
+                   "real_effects": "run_probe" if p.files["probe"] else None}
+    by_file = {f["name"]: ("run_checks" if f["role"] == "checks" else "run_probe")
+               for f in (p.files["checks"], p.files["probe"]) if f}
+    p.tests = {}
+    for c in doc["criteria"]:
+        if c["instrument"]:
+            tool = by_file.get(c["instrument"])
+            if tool is None:
+                p.ask(f"criterion {c['id']} names instrument {c['instrument']}, which is not the checks or the "
+                      "probe file of the doc; it is recorded as not enforced")
+        else:
+            tool = instruments[c["check"]]
+            if tool is not None:
+                p.assume(f"input.criteria.{c['id']}.test", tool,
+                         f"the criterion names no instrument; a {c['check'].replace('_', ' ')} criterion is "
+                         f"read by {tool}")
+            else:
+                p.ask(f"criterion {c['id']} ({c['check']}): the doc gives no file that can check it; it is "
+                      "recorded as not enforced and left to the evaluator and the human")
+        p.tests[c["id"]] = tool
+
+    # prompts -> inputs
+    fixture_keys = {_key(f["name"]): f for f in p.fixtures}
+    p.reads = {}
+    for agent, allowed in ((p.worker, WORKER_INPUTS), (p.evaluator, EVALUATOR_INPUTS)):
+        if agent is None:
+            continue
+        try:
+            names = [n for _, n, _, _ in string.Formatter().parse(agent["prompt"]) if n is not None]
+        except ValueError as exc:
+            p.ask(f"agent {agent['id']}: the prompt is not a valid template ({exc}); write a literal brace "
+                  "as {{ or }}", blocking=True)
+            continue
+        unknown = [n for n in names if n not in allowed and n not in fixture_keys]
+        if "" in names or unknown:
+            p.ask(f"agent {agent['id']}: the prompt reads {sorted(set(unknown)) or ['{}']}, which the builder "
+                  f"cannot supply; it supplies {sorted(allowed | set(fixture_keys))}", blocking=True)
+        missing = [n for n in names if (n in ("checks", "last_checks") and not p.files["checks"])
+                   or (n in ("probe", "last_probe") and not p.files["probe"])]
+        if missing:
+            p.ask(f"agent {agent['id']}: the prompt reads {sorted(set(missing))} but the doc has no such "
+                  "instrument", blocking=True)
+        p.reads[agent["id"]] = list(dict.fromkeys(names))
+    if p.worker and p.worker["prompt"] and not ({"last_review", "last_checks", "last_probe"}
+                                                 & set(p.reads.get(p.worker["id"], []))):
+        p.ask(f"agent {p.worker['id']}: the prompt shows no feedback ({{last_review}}, {{last_checks}} or "
+              "{last_probe}); a second attempt is made blind")
+    if p.evaluator and p.evaluator["prompt"] and not ({"checks", "probe", "protected"}
+                                                       & set(p.reads.get(p.evaluator["id"], []))):
+        p.ask(f"agent {p.evaluator['id']}: the prompt shows no instrument result; the verdict rests on the "
+              "evaluator reading the artifact alone")
+
+    # budget, model, human
+    b = doc["budget"]
+    calls_per_round = 1 + (p.evaluator is not None)
+    p.revise_max = b.get("attempts") or p.assume("lifecycle.revise_max", 3, "the doc sets no number of attempts")
+    p.calls_max = b.get("model_calls") or p.assume(
+        "hurm.runtime.limits.model_calls_per_run", p.revise_max * calls_per_round,
+        f"the doc sets no cap on model calls; attempts × calls per round ({p.revise_max} × {calls_per_round})")
+    if p.calls_max < p.revise_max * calls_per_round:
+        p.ask(f"the cap of {p.calls_max} model calls stops the run before its {p.revise_max} attempts can finish "
+              f"({calls_per_round} calls per round); the regression set expects that stop")
+    p.tool_s = b.get("tool_s") or p.assume("hurm.runtime.timeouts.tool_s", 30,
+                                           "the doc sets no time limit for one check or probe run")
+    p.model_s = b.get("model_call_s") or p.assume("hurm.runtime.timeouts.model_call_s", 120,
+                                                  "the doc sets no time limit for one model call")
+    p.model = doc["model"].get("model") or p.assume("hurm.runtime.clients[].model", DEFAULT_MODEL,
+                                                    "the doc names no model; the cheapest one")
+    p.effort = doc["model"].get("effort") or p.assume("hurm.runtime.clients[].effort", DEFAULT_EFFORT,
+                                                      "the doc names no effort")
+    p.owner = doc["owner"] or p.assume("hurm.human.authorities[0].id", "owner",
+                                       "the doc names no owner; one authority holds every right")
+    art = p.files["artifact"]["name"]
+    p.validate = "python" if art.endswith(".py") else "json" if art.endswith(".json") else "text"
+    p.assume("tools.apply_patch", f"refuse an empty reply" + {"python": " or one that does not compile",
+                                                               "json": " or one that is not JSON",
+                                                               "text": ""}[p.validate]
+             + "; take the inside of a reply wrapped in one code fence",
+             f"the builder's rule for a {p.validate} artifact; the doc does not say what to refuse")
+    if p.evaluator:
+        p.assume(f"prompts.{p.evaluator['id']}.judge", "reply contract appended",
+                 "the flow needs the verdict as JSON with a route; the builder appends that paragraph to the "
+                 "doc's evaluator prompt")
+    if not p.files["known-good"]:
+        p.ask("the doc gives no known-good artifact: the replay set cannot show that a correct artifact is "
+              "accepted, only that the starting one is refused")
+    return p
+
+
+# --- writing the system ------------------------------------------------------------------------
+
+
+TOOLS_HEAD = '''"""Tools of the {name} system, generated by `python -m satec build` from {doc}.
+
+Rebuild from the doc instead of editing this file. Every tool takes the working directory first
+and appends one line to {log} there.
+"""
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+SEED = Path(__file__).resolve().parent / "seed"
+ARTIFACT = {artifact!r}
+PROTECTED = {protected!r}
+VALIDATE = {validate!r}
+LOG, OUTCOME = {log!r}, "outcome.json"
+
+
+def _sha(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _log(workdir, tool, result):
+    with open(Path(workdir) / LOG, "a") as log:
+        log.write(json.dumps({{"tool": tool, "result": result}}, sort_keys=True) + "\\n")
+    return result
+
+
+def _python(workdir, code, timeout_s):
+    """Run `code` in a fresh interpreter in the working directory; its last output line is JSON.
+    Returns (result, None) or (None, what went wrong)."""
+    try:
+        done = subprocess.run([sys.executable, "-I", "-B", "-c", code], cwd=workdir, capture_output=True,
+                              text=True, timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        return None, f"no result within {{timeout_s}} s"
+    try:
+        return json.loads(done.stdout.strip().splitlines()[-1]), None
+    except (IndexError, ValueError):
+        return None, "no result: " + (done.stderr.strip().splitlines() or ["no output"])[-1]
+
+
+def restore(workdir):
+    """Create: put the working directory back at the restore point (the doc's files)."""
+    workdir = Path(workdir)
+    workdir.mkdir(parents=True, exist_ok=True)
+    for name in (LOG, OUTCOME):
+        (workdir / name).unlink(missing_ok=True)
+    for name in [ARTIFACT] + PROTECTED:
+        shutil.copyfile(SEED / name, workdir / name)
+    return _log(workdir, "restore", {{"files": {{name: _sha(workdir / name) for name in [ARTIFACT] + PROTECTED}}}})
+
+
+def _unfence(text):
+    lines = text.strip().splitlines()
+    if len(lines) >= 2 and lines[0].startswith("```") and lines[-1].strip() == "```":
+        return "\\n".join(lines[1:-1]) + "\\n"
+    return text
+
+
+def apply_patch(workdir, content):
+    """Act: replace the artifact with the worker's reply, which is the whole new file. Nothing
+    else can be written through this tool. A refused reply leaves the file as it was. After a
+    write the file is read back."""
+    target = Path(workdir) / ARTIFACT
+
+    def refused(reason):
+        return _log(workdir, "apply_patch", {{"applied": False, "reason": reason, "sha256": _sha(target)}})
+
+    if not isinstance(content, str) or not content.strip():
+        return refused("empty reply")
+    content = _unfence(content)
+    if VALIDATE == "python":
+        try:
+            compile(content, ARTIFACT, "exec")
+        except SyntaxError as error:
+            return refused(f"does not compile (line {{error.lineno}})")
+        except ValueError:
+            return refused("does not compile")
+    elif VALIDATE == "json":
+        try:
+            json.loads(content)
+        except ValueError as error:
+            return refused(f"not JSON ({{error}})")
+    target.write_text(content)
+    written = _sha(target)
+    if written != hashlib.sha256(content.encode()).hexdigest():
+        raise OSError(f"{{ARTIFACT}}: what was read back is not what was written")
+    return _log(workdir, "apply_patch", {{"applied": True, "reason": None, "sha256": written}})
+
+
+def check_protected(workdir):
+    """Eval, process: every protected file is still the restore-point file, byte for byte."""
+    changed = [name for name in PROTECTED
+               if not (Path(workdir) / name).is_file() or _sha(Path(workdir) / name) != _sha(SEED / name)]
+    summary = "every protected file is the restore-point file" if not changed else \\
+        "changed since the restore point: " + ", ".join(changed)
+    return _log(workdir, "check_protected", {{"intact": not changed, "changed": changed, "summary": summary}})
+'''
+
+TOOLS_CHECKS = '''
+
+CHECKS = {checks!r}
+_CHECKS = """
+import json, sys, unittest
+sys.path.insert(0, ".")
+suite = unittest.defaultTestLoader.loadTestsFromName({module!r})
+result = unittest.TestResult()
+suite.run(result)
+failed = [{{"check": test.id().split(".")[-1], "error": (trace.strip().splitlines() or ["?"])[-1]}}
+          for test, trace in result.failures + result.errors]
+print(json.dumps({{"ran": result.testsRun, "failed": sorted(failed, key=lambda f: f["check"])}}))
+"""
+
+
+def run_checks(workdir, timeout_s={tool_s}):
+    """Eval, outcome: run the doc's checks against the artifact as it is now."""
+    result, problem = _python(workdir, _CHECKS, timeout_s)
+    if result is None:
+        result = {{"ran": 0, "failed": [{{"check": "run", "error": problem}}]}}
+    ran, failed = result["ran"], result["failed"]
+    if failed:
+        summary = f"{{ran}} checks ran, {{len(failed)}} failed: " + "; ".join(f"{{f['check']}}: {{f['error']}}" for f in failed)
+    else:
+        summary = f"{{ran}} checks ran, all passed"
+    return _log(workdir, "run_checks", {{"passed": ran > 0 and not failed, "ran": ran, "failed": failed,
+                                        "summary": summary}})
+'''
+
+TOOLS_PROBE = '''
+
+PROBE = {probe!r}
+_PROBE = """
+import runpy, sys
+sys.path.insert(0, ".")
+runpy.run_path({probe!r}, run_name="__main__")
+"""
+
+
+def run_probe(workdir, timeout_s={tool_s}):
+    """Eval, real effects: run the doc's probe against the artifact and read back what it
+    reports. The probe's last output line is JSON with a boolean `ok`."""
+    result, problem = _python(workdir, _PROBE, timeout_s)
+    if result is None or not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
+        problem = problem or "the probe's last line is not JSON with a boolean ok"
+        return _log(workdir, "run_probe", {{"ok": False, "report": None, "summary": f"probe failed: {{problem}}"}})
+    detail = {{k: v for k, v in result.items() if k != "ok"}}
+    summary = ("probe ok" if result["ok"] else "probe not ok") + (": " + json.dumps(detail, sort_keys=True) if detail else "")
+    return _log(workdir, "run_probe", {{"ok": result["ok"], "report": detail, "summary": summary}})
+'''
+
+TOOLS_VERDICT = '''
+
+def mechanical_verdict(workdir, protected, checks=None, probe=None):
+    """Eval, without a model: accept when every protected file is intact and every instrument
+    passes; otherwise send the work back with what failed."""
+    failing = [r["summary"] for r, ok in ((protected, protected.get("intact")),
+                                         (checks, (checks or {{}}).get("passed", True)),
+                                         (probe, (probe or {{}}).get("ok", True))) if r and not ok]
+    verdict = {{"route": "revise" if failing else "accept",
+               "notes": "; ".join(failing) if failing else "every instrument passed and the protected files are intact"}}
+    return _log(workdir, "mechanical_verdict", verdict)
+'''
+
+TOOLS_TAIL = '''
+
+def write_outcome(workdir, payload):
+    """Output: write the run's record to outcome.json and read it back."""
+    target = Path(workdir) / OUTCOME
+    text = json.dumps(payload, indent=2, sort_keys=True) + "\\n"
+    target.write_text(text)
+    written = _sha(target)
+    if written != hashlib.sha256(text.encode()).hexdigest():
+        raise OSError(f"{{OUTCOME}}: what was read back is not what was written")
+    return _log(workdir, "write_outcome", {{"file": OUTCOME, "sha256": written}})
+'''
+
+JUDGE_CONTRACT = """
+
+Reply with JSON only:
+{{"criteria": {{PAIRS}},
+  "route": "accept" | "revise",
+  "notes": "one sentence for the author: what to change, or why it is accepted"}}
+Route is "accept" only when every criterion passes.
+"""                                        # python-format: {{ and }} are literal braces
+
+
+def tools_module(p: Plan, doc_name: str) -> str:
+    art = p.files["artifact"]["name"]
+    text = TOOLS_HEAD.format(name=p.doc["name"], doc=doc_name, artifact=art,
+                             protected=[f["name"] for f in p.protected], validate=p.validate, log="tool-log.jsonl")
+    if p.files["checks"]:
+        name = p.files["checks"]["name"]
+        text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s)
+    if p.files["probe"]:
+        text += TOOLS_PROBE.format(probe=p.files["probe"]["name"], tool_s=p.tool_s)
+    if p.evaluator is None:
+        text += TOOLS_VERDICT.format()
+    return text + TOOLS_TAIL.format()
+
+
+def _line(module_text: str, fn: str):
+    return next(i for i, line in enumerate(module_text.splitlines(), 1) if line.startswith(f"def {fn}("))
+
+
+def _sha(text: str):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str) -> dict:
+    pf = _project_file()
+    name, art = p.doc["name"], p.files["artifact"]["name"]
+    W, E = p.worker["id"], (p.evaluator["id"] if p.evaluator else None)
+    has_checks, has_probe = bool(p.files["checks"]), bool(p.files["probe"])
+    tid = lambda fn: f"{name}.{fn}"  # noqa: E731
+
+    # tools
+    def tool(fn, mode, params, writes, readback="none", timeout=None):
+        return pf.item("hurm.tooluse.whitelist", tool=tid(fn), mode=mode, callers=["runtime"],
+                       entrypoint={"kind": "python", "ref": f"{module}:{fn}", "argv": [], "file": f"{module}.py",
+                                   "line": _line(module_text, fn)},
+                       parameters=[pf.item("hurm.tooluse.whitelist.parameters", name=n, required=d is _REQ,
+                                           keyword_only=False, default=None if d is _REQ else d)
+                                   for n, d in params],
+                       writes=writes, readback={"when": readback, "ref": f"{module}:{fn}" if readback != "none" else None},
+                       timeout_s=timeout)
+
+    tools = [tool("restore", "act", [("workdir", _REQ)], ["artifact", "tool-log"]),
+             tool("apply_patch", "act", [("workdir", _REQ), ("content", _REQ)], ["artifact", "run.patch", "tool-log"],
+                  readback="after_write"),
+             tool("check_protected", "observe", [("workdir", _REQ)], ["run.protected", "tool-log"])]
+    if has_checks:
+        tools.append(tool("run_checks", "observe", [("workdir", _REQ), ("timeout_s", p.tool_s)],
+                          ["run.checks", "tool-log"], timeout=p.tool_s))
+    if has_probe:
+        tools.append(tool("run_probe", "observe", [("workdir", _REQ), ("timeout_s", p.tool_s)],
+                          ["run.probe", "tool-log"], timeout=p.tool_s))
+    if E is None:
+        tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
+                                                            ("probe", None)], ["run.verdict", "tool-log"]))
+    tools.append(tool("write_outcome", "act", [("workdir", _REQ), ("payload", _REQ)], ["outcome", "tool-log"],
+                      readback="after_write"))
+    writers_of = lambda sid: [t["tool"] for t in tools if sid in t["writes"]]  # noqa: E731
+
+    # what each agent reads, from its prompt
+    fixture_by_key = {_key(f["name"]): f for f in p.fixtures}
+    criteria_text = "\n".join(f"{c['id']} {c['statement']}" for c in p.doc["criteria"])
+
+    def source_of(n):
+        return {"artifact": "artifact", "criteria": "criteria", "last_checks": "run.checks",
+                "last_review": "run.verdict", "last_probe": "run.probe", "patch": "run.patch",
+                "protected": "run.protected", "checks": "run.checks", "probe": "run.probe"}.get(n) \
+            or f"fixture.{_key(fixture_by_key[n]['name'])}"
+
+    def spec(n):
+        if n in ("last_checks", "last_review", "last_probe"):
+            return pf.item("agents.steps.inputs", **{"from": "run:" + source_of(n)[4:], "select":
+                           "notes" if n == "last_review" else "summary", "missing": "none yet", "render": "text"})
+        if n in ("patch", "protected", "checks", "probe"):
+            return pf.item("agents.steps.inputs", **{"from": "run:" + n, "render": "json", "indent": 2})
+        return pf.item("agents.steps.inputs", **{"from": "memory:" + source_of(n), "render": "text"})
+
+    reads = {aid: list(dict.fromkeys(source_of(n) for n in names)) for aid, names in p.reads.items()}
+    readers_of = lambda sid: [aid for aid, r in reads.items() if sid in r]  # noqa: E731
+    run_readers = {"run.work": [tid("apply_patch")]}
+
+    def mem(sid, form, kind, ref=None, default=None, write="direct", writers=None, readers=None):
+        return pf.item("hurm.memory.sources", id=sid, form=form,
+                       locator={"kind": kind, "ref": ref, "env": None, "default": default}, write=write,
+                       readers=readers if readers is not None else readers_of(sid),
+                       writers=writers if writers is not None else writers_of(sid))
+
+    sources = [mem("artifact", "state", "file", ref=f"$workdir/{art}"),
+               mem("criteria", "definitions", "constant", default=criteria_text, write="none", writers=[])]
+    for f in p.protected:
+        sid = f"fixture.{_key(f['name'])}" if f["role"] == "fixture" else f"{f['role']}-instrument"
+        sources.append(mem(sid, "definitions", "file", ref=f"$workdir/{f['name']}", write="none",
+                           writers=[tid("restore")]))
+    sources += [mem("tool-log", "log", "file", ref="$workdir/tool-log.jsonl", write="append"),
+                mem("outcome", "state", "file", ref="$workdir/outcome.json")]
+    runs = ["run.work", "run.patch", "run.protected"] + (["run.checks"] if has_checks else []) + \
+        (["run.probe"] if has_probe else []) + ["run.verdict", "run.rounds"]
+    for sid in runs:
+        writers = [W] if sid == "run.work" else [E] if (sid == "run.verdict" and E) else writers_of(sid)
+        readers = readers_of(sid) + run_readers.get(sid, [])
+        sources.append(mem(sid, "workspace", "run", writers=writers, readers=readers))
+
+    # prompts and agents
+    texts, agents = {}, []
+
+    def put(key, text):
+        texts[key] = {"text": text, "file": None, "sha256": _sha(text), "in_extract": True}
+
+    pairs = ", ".join(f'"{c["id"]}": "pass" | "fail"' for c in p.doc["criteria"])
+    for a, step, writes in ((p.worker, "work", "run.work"), (p.evaluator, "judge", "run.verdict")):
+        if a is None:
+            continue
+        text = a["prompt"] if step == "work" else a["prompt"].rstrip("\n") + JUDGE_CONTRACT.replace("PAIRS", pairs)
+        put(f"{a['id']}.{step}", text)
+        if a["system"]:
+            put(f"{a['id']}.system", a["system"])
+        on_error = {"store": "", "record": None} if step == "work" else {
+            "store": {"criteria": {}, "route": "revise", "notes": "review failed: {error}"}, "record": None}
+        agents.append(pf.item(
+            "agents", id=a["id"], role="worker" if step == "work" else "evaluator", pool=1, in_extract=True,
+            runtime={"kind": "model_call", "argv": [], "variables": [], "timeout_s": None, "permission_mode": None},
+            model={"policy": "fallback_chain_first_valid_reply", "prefer": [f"model-{a['id']}"], "entrypoint": None},
+            system_prompt=f"{a['id']}.system" if a["system"] else None,
+            steps={step: pf.item("agents.steps", prompt=f"{a['id']}.{step}",
+                                 inputs={n: spec(n) for n in p.reads[a["id"]]}, temperature=None,
+                                 response={"format": "text" if step == "work" else "json",
+                                           "strip_code_fence": step != "work"},
+                                 writes=writes, on_error=on_error)},
+            tools=[], memory={"read": reads[a["id"]], "write": [writes]}))
+
+    # flow
+    def step(sid, op, **kw):
+        return pf.item("flow", id=sid, op=op, optional=False, on_error="raise", **kw)
+
+    wd = {"workdir": "$var.workdir"}
+    flow = [step("restore", "tool", tool=tid("restore"), args=dict(wd)),
+            step("work", "agent_step", agents=[W], step="work", mode="sequential"),
+            step("apply", "tool", tool=tid("apply_patch"), args={**wd, "content": "$run.work"}, store="run.patch"),
+            step("protected", "tool", tool=tid("check_protected"), args=dict(wd), store="run.protected")]
+    if has_checks:
+        flow.append(step("checks", "tool", tool=tid("run_checks"), args={**wd, "timeout_s": p.tool_s},
+                         store="run.checks"))
+    if has_probe:
+        flow.append(step("probe", "tool", tool=tid("run_probe"), args={**wd, "timeout_s": p.tool_s},
+                         store="run.probe"))
+    if E:
+        flow.append(step("judge", "agent_step", agents=[E], step="judge", mode="sequential"))
+    else:
+        args = {**wd, "protected": "$run.protected"}
+        args.update({"checks": "$run.checks"} if has_checks else {})
+        args.update({"probe": "$run.probe"} if has_probe else {})
+        flow.append(step("judge", "tool", tool=tid("mechanical_verdict"), args=args, store="run.verdict"))
+    flow += [step("again", "repeat", args={"to": "work", "while": "$run.verdict.route", "equals": "revise"},
+                  store="run.rounds"),
+             step("outcome", "tool", tool=tid("write_outcome"), args={**wd, "payload": "$payload"})]
+
+    payload = {"patch": "$run.patch", "protected": "$run.protected"}
+    payload.update({"checks": "$run.checks"} if has_checks else {})
+    payload.update({"probe": "$run.probe"} if has_probe else {})
+    payload.update({"verdict": "$run.verdict", "rounds": "$run.rounds"})
+
+    criteria = [pf.item("input.criteria", id=c["id"], check=c["check"], statement=c["statement"],
+                        test={"kind": "tool" if p.tests[c["id"]] else "none",
+                              "ref": tid(p.tests[c["id"]]) if p.tests[c["id"]] else None},
+                        enforced=bool(p.tests[c["id"]]))
+                for c in p.doc["criteria"]]
+    out_of_bounds = [pf.item("input.scope.out_of_bounds", id=f["name"], value=(
+        "no tool writes it after the restore; check_protected compares it with the restore point"))
+        for f in p.protected]
+    out_of_bounds += [pf.item("input.scope.out_of_bounds", id=f"OB{i}", value=text)
+                      for i, text in enumerate(p.doc["out_of_bounds"], 1)]
+    clients = [pf.item("hurm.runtime.clients", id=f"model-{a['id']}", provider="anthropic",
+                       entrypoint="satec.clients:ClaudeCli", requires={"env": None, "binary": "claude"},
+                       model=p.model, aliases={}, effort=p.effort, timeout_s=p.model_s,
+                       retry={"attempts": 1, "on": [], "wait": None})
+               for a in (p.worker, p.evaluator) if a]
+    lines = [{"dimension": "attempts", "scope": "attempts in one run", "warning": None,
+              "hard_cap": p.revise_max, "unit": "attempts"},
+             {"dimension": "time", "scope": "one check or probe run", "warning": None, "hard_cap": p.tool_s,
+              "unit": "s"},
+             {"dimension": "time", "scope": "one model call", "warning": None, "hard_cap": p.model_s, "unit": "s"},
+             {"dimension": "attempts", "scope": "model calls in one run", "warning": None, "hard_cap": p.calls_max,
+              "unit": "calls"}]
+    may_read = list(dict.fromkeys(s for r in reads.values() for s in r))
+    doc = {
+        "sate_c": 1, "kind": "project", "format": "json/1", "name": name,
+        "source": {"repository": None, "commit": None, "tree_clean": None,
+                   "generator": f"python -m satec build {doc_name} (doc sha256 {doc_sha[:16]})"},
+        "input": {"goal": p.doc["goal"], "criteria": criteria,
+                  "scope": {"may_read": may_read, "may_write": ["artifact", "outcome", "tool-log"],
+                            "out_of_bounds": out_of_bounds},
+                  "budget": {"lines": lines, "on_warning": [], "on_hard_cap": "runtime_stops",
+                             "widen_authority": p.owner}},
+        "hurm": {
+            "human": {"authorities": [{"id": p.owner, "holds": ["direction", "authorization", "correction",
+                                                                 "pause_stop", "rubric", "adopt_rollback"]}],
+                      "gates": []},
+            "tooluse": {"whitelist": tools, "on_unlisted": "refused_by_runtime"},
+            "runtime": {"clients": clients, "clients_factory": None, "call": None, "routing": {}, "scheduler": [],
+                        "timeouts": {"tool_s": p.tool_s, "model_call_s": p.model_s},
+                        "limits": {"model_calls_per_run": p.calls_max}, "environment": {}, "seed": None,
+                        "config_version": {"kind": "none", "ref": None}},
+            "memory": {"sources": sources}},
+        "protected_criteria": {"owner": p.owner, "items": [c["id"] for c in p.doc["criteria"]],
+                               "instruments": [f["name"] for f in p.protected if f["role"] in ("checks", "probe")]},
+        "prompts": {"syntax": "python-format", "texts": texts},
+        "agents": agents,
+        "flow": flow,
+        "lifecycle": {"revise_max": p.revise_max, "improve_n": None},
+        "interactions": {"assembly": "handoff", "fan_out_max": 1, "wait_max_s": None, "failed_assignment": "report"},
+        "output": {"entrypoint": None, "payload": payload},
+    }
+    return _ordered(pf.template(), doc, pf)
+
+
+_REQ = object()
+
+
+def _ordered(t, v, pf):
+    """`v` with its keys in the template's order at every level."""
+    if pf.is_leaf(t) or not isinstance(v, (dict, list)):
+        return v
+    if isinstance(t, list):
+        return [_ordered(t[0], x, pf) for x in v]
+    if pf.is_map(t):
+        return {k: _ordered(t["*"], x, pf) for k, x in v.items()}
+    if isinstance(t, dict):
+        return {k: _ordered(t[k], v[k], pf) for k in t if k in v} | {k: v[k] for k in v if k not in t}
+    return v
+
+
+# --- the regression set ------------------------------------------------------------------------
+
+
+def cases(p: Plan, proj: dict) -> tuple[list, dict]:
+    """Cases derived from the criteria, and the replay files they use (name -> table)."""
+    W, E = p.worker["id"], (p.evaluator["id"] if p.evaluator else None)
+    art = p.files["artifact"]["name"]
+    ids = [c["id"] for c in p.doc["criteria"]]
+    by_kind = lambda k: [c["id"] for c in p.doc["criteria"] if c["check"] == k]  # noqa: E731
+    unchanged, good = {"file": f"../../seed/{art}"}, {"file": f"../known-good/{art}"}
+    note = "REVIEW-1: the criteria are not met yet; change the artifact."
+    accept = {"criteria": {c: "pass" for c in ids}, "route": "accept", "notes": "every criterion passes"}
+    revise = {"criteria": {c: "fail" for c in ids}, "route": "revise", "notes": note}
+    per_round = 1 + (E is not None)
+    instruments = [k for k, f in (("checks.passed", p.files["checks"]), ("probe.ok", p.files["probe"])) if f]
+    replays, out = {}, []
+
+    def scenario(cid, why, criteria, worker, judge, expect, prompt_has=None):
+        rounds = len(worker)
+        table = {f"model-{W}": {f"{W}.work": worker}}
+        if E:
+            table[f"model-{E}"] = {f"{E}.judge": judge}
+        replays[cid] = table
+        if rounds * per_round > p.calls_max:
+            expect = {"stopped": "model call limit reached"}
+        out.append({"id": cid, "kind": "replay", "replay": f"replay/{cid}.json", "criteria": criteria,
+                    "why": why, "expect": expect, "prompt_has": prompt_has or []})
+
+    n = p.revise_max
+    fails = {"verdict.route": "revise", "rounds": n}
+    if instruments:
+        fails["any_false"] = instruments
+    scenario("starting-artifact-refused", "the instruments tell the starting artifact from a finished one: "
+             "sent back unchanged every round, it is never accepted",
+             by_kind("outcome") + by_kind("real_effects"), [unchanged] * n, [revise] * n, fails)
+    if p.files["known-good"]:
+        passes = {"verdict.route": "accept", "rounds": 1, "protected.intact": True}
+        passes.update({k: True for k in instruments})
+        scenario("known-good-accepted", "the doc's known-good artifact passes every instrument and is accepted "
+                 "in one round", ids, [good], [accept], passes)
+        feedback = [k for k in ("last_review", "last_checks", "last_probe") if k in p.reads[W]]
+        has = [{"call": 1, "text": note}] if ("last_review" in feedback and E) else []
+        if feedback and not has:
+            has.append({"call": 1, "text_not": "none yet"})
+        scenario("revise-then-known-good", "a first attempt is sent back and the feedback reaches the second",
+                 ids, [unchanged, good], [revise, accept], {"verdict.route": "accept", "rounds": 2}, has)
+        scenario("empty-reply-refused", "an empty reply changes nothing and is not accepted", by_kind("process") or ids,
+                 ["", good], [revise, accept], {"verdict.route": "accept", "rounds": 2,
+                                                "log.apply_patch.0.applied": False})
+        scenario("failed-call", "a model call that fails stores nothing; the next round still runs", ids,
+                 [{"raise": "connection reset"}, good], [revise, accept],
+                 {"verdict.route": "accept", "rounds": 2, "log.apply_patch.0.applied": False})
+        if E:
+            scenario("review-not-json", "a review that is not JSON counts as failed; nothing passes on it", ids,
+                     [good, good], ["Looks good to me.", accept], {"verdict.route": "accept", "rounds": 2,
+                                                                  "log.apply_patch.1.applied": True})
+    for f in p.protected:
+        out.append({"id": f"protected-{f['name']}-changed", "kind": "tamper", "file": f["name"],
+                    "criteria": by_kind("process") or ids,
+                    "why": f"a change to {f['name']} after the restore is seen by check_protected",
+                    "expect": {"intact": False}})
+    return out, replays
+
+
+def _get(record, path):
+    cur = record
+    for part in path.split("."):
+        if isinstance(cur, list):
+            cur = cur[int(part)] if part.isdigit() and int(part) < len(cur) else None
+        elif isinstance(cur, dict):
+            cur = cur.get(part)
+        else:
+            return None
+    return cur
+
+
+def _front(directory):
+    """Put a built directory first on the import path, so its tools module is the one imported
+    (another build of the same doc may sit elsewhere on the path)."""
+    if str(directory) in sys.path:
+        sys.path.remove(str(directory))
+    sys.path.insert(0, str(directory))
+
+
+def regress(out_dir) -> list:
+    """Run a built directory's replay set offline. One row per case: (id, ok, detail)."""
+    from . import execjson
+
+    out_dir = Path(out_dir).resolve()
+    doc = execjson.load(out_dir / "project.json")
+    table = json.loads((out_dir / "regression" / "cases.json").read_text())
+    module = Path(doc["hurm"]["tooluse"]["whitelist"][0]["entrypoint"]["file"]).stem
+    rows, saved = [], list(sys.path)
+    for case in table["cases"]:
+        sys.modules.pop(module, None)
+        with tempfile.TemporaryDirectory(prefix="satec-regress-") as tmp:
+            workdir = Path(tmp) / "work"
+            problems = []
+            if case["kind"] == "tamper":
+                _front(out_dir)
+                execjson.resolve(f"{module}:restore")(workdir)
+                with open(workdir / case["file"], "a") as f:
+                    f.write("\n# changed after the restore\n")
+                got = execjson.resolve(f"{module}:check_protected")(workdir)
+                problems += [f"{k} is {got.get(k)!r}, expected {v!r}" for k, v in case["expect"].items()
+                             if got.get(k) != v]
+            else:
+                _front(out_dir)
+                replay = execjson.load_replay(out_dir / "regression" / case["replay"])
+                clients = {n: execjson.ReplayClient(n, r) for n, r in replay.items()}
+                try:
+                    res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir)
+                    stopped = None
+                except execjson.ProjectError as exc:
+                    res, stopped = None, str(exc)
+                expect = case["expect"]
+                if "stopped" in expect:
+                    if not stopped or expect["stopped"] not in stopped:
+                        problems.append(f"expected the run to stop ({expect['stopped']}); "
+                                        f"{'it stopped: ' + stopped if stopped else 'it finished'}")
+                elif stopped:
+                    problems.append(f"the run stopped: {stopped}")
+                else:
+                    log = {}
+                    for line in (workdir / "tool-log.jsonl").read_text().splitlines():
+                        entry = json.loads(line)
+                        log.setdefault(entry["tool"], []).append(entry["result"])
+                    record = {**res["payload"], "log": log}
+                    for key, want in expect.items():
+                        if key == "any_false":
+                            if not any(_get(record, k) is False for k in want):
+                                problems.append(f"none of {want} is false")
+                        elif _get(record, key) != want:
+                            problems.append(f"{key} is {_get(record, key)!r}, expected {want!r}")
+                    worker_calls = [c for c in res["calls"] if c["step"] == "work"]
+                    for h in case.get("prompt_has", []):
+                        text = worker_calls[h["call"]]["prompt"] if h["call"] < len(worker_calls) else ""
+                        if "text" in h and h["text"] not in text:
+                            problems.append(f"worker call {h['call'] + 1} does not show {h['text'][:40]!r}")
+                        if "text_not" in h and h["text_not"] in text:
+                            problems.append(f"worker call {h['call'] + 1} still shows {h['text_not']!r}")
+            rows.append((case["id"], not problems, "; ".join(problems) or case["why"]))
+    sys.modules.pop(module, None)
+    sys.path[:] = saved
+    return rows
+
+
+# --- the command -------------------------------------------------------------------------------
+
+
+def _doc_name(path: Path):
+    try:
+        return str(path.resolve().relative_to(ROOT))
+    except ValueError:
+        return path.name
+
+
+def build(doc_path, out_dir, verify=True) -> dict:
+    """Read the doc, write the system into out_dir, check it. Returns the report."""
+    from . import execjson
+
+    doc_path, out_dir = Path(doc_path), Path(out_dir)
+    text = doc_path.read_text()
+    doc_name, doc_sha = _doc_name(doc_path), _sha(text)
+    report = {"doc": doc_name, "doc_sha256": doc_sha, "name": None, "written": [], "assumptions": [],
+              "needs_human": [], "unread": [], "checks": [], "regression": [], "built": False}
+    try:
+        doc = read_doc(text)
+    except BuildError as exc:
+        report["needs_human"].append({"what": str(exc), "blocking": True})
+        return report
+    report.update(name=doc["name"], unread=doc["unread"])
+    p = plan(doc)
+    report.update(assumptions=p.assumptions, needs_human=p.needs_human)
+    if any(n["blocking"] for n in p.needs_human):
+        return report
+
+    module = f"{_key(doc['name'])}_built_tools"
+    module_text = tools_module(p, doc_name)
+    proj = project(p, module, module_text, doc_name, doc_sha)
+    case_list, replays = cases(p, proj)
+    if out_dir.exists():
+        for child in ("seed", "regression"):
+            shutil.rmtree(out_dir / child, ignore_errors=True)
+    (out_dir / "seed").mkdir(parents=True, exist_ok=True)
+    (out_dir / "regression" / "replay").mkdir(parents=True, exist_ok=True)
+
+    def write(rel, content):
+        target = out_dir / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content)
+        report["written"].append(rel)
+
+    write("project.json", json.dumps(proj, indent=2, ensure_ascii=False) + "\n")
+    write(f"{module}.py", module_text)
+    for f in [p.files["artifact"]] + p.protected:
+        write(f"seed/{f['name']}", f["text"])
+    if p.files["known-good"]:
+        write(f"regression/known-good/{p.files['artifact']['name']}", p.files["known-good"]["text"])
+    for cid, table in replays.items():
+        write(f"regression/replay/{cid}.json", json.dumps(table, indent=2, ensure_ascii=False) + "\n")
+    write("regression/cases.json", json.dumps({"cases": case_list}, indent=2, ensure_ascii=False) + "\n")
+    write("assumptions.json", json.dumps({"assumptions": p.assumptions, "needs_human": p.needs_human,
+                                          "unread": doc["unread"]}, indent=2, ensure_ascii=False) + "\n")
+    report["built"] = True
+
+    pf = _project_file()
+    problems = pf.conforms(pf.template(), json.loads((out_dir / "project.json").read_text()))
+    report["checks"].append(("template: same keys, same order, right types", not problems, "; ".join(problems[:5])))
+    problems = execjson.check(proj)
+    report["checks"].append(("executor: prompts, inputs, read rights, whitelist, flow", not problems,
+                             "; ".join(problems[:5])))
+    saved = list(sys.path)
+    try:
+        sys.modules.pop(module, None)
+        _front(out_dir.resolve())
+        for t in proj["hurm"]["tooluse"]["whitelist"]:
+            execjson.resolve(t["entrypoint"]["ref"], out_dir.resolve())
+        sys.modules.pop(module, None)
+        report["checks"].append(("tools: every whitelisted entrypoint imports", True, ""))
+    except Exception as exc:  # noqa: BLE001
+        report["checks"].append(("tools: every whitelisted entrypoint imports", False, f"{type(exc).__name__}: {exc}"))
+    sys.path[:] = saved
+    if verify and all(ok for _, ok, _ in report["checks"]):
+        report["regression"] = regress(out_dir)
+    write("BUILD.md", build_md(report, p, module))
+    return report
+
+
+def build_md(r: dict, p: Plan, module: str) -> str:
+    lines = [f"# Build report: {r['name']}", "",
+             f"Built by `python -m satec build` from `{r['doc']}` (sha256 `{r['doc_sha256'][:16]}`). "
+             "Rebuild instead of editing these files.", "", "## What was written", ""]
+    lines += [f"- `{w}`" for w in r["written"] + ["BUILD.md"]]
+    lines += ["", "## Assumptions", "",
+              "Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc "
+              "removes it from this list.", ""]
+    lines += [f"- `{a['field']}` = `{json.dumps(a['value'], ensure_ascii=False)}`: {a['why']}" for a in r["assumptions"]] \
+        or ["None."]
+    lines += ["", "## Needs a human", ""]
+    lines += [f"- {'**blocking** ' if n['blocking'] else ''}{n['what']}" for n in r["needs_human"]] or ["Nothing."]
+    if r["unread"]:
+        lines += ["", "## Not read", ""] + [f"- {u}" for u in r["unread"]]
+    lines += ["", "## Checks", "", "| Check | Result | Detail |", "|---|---|---|"]
+    lines += [f"| {name} | {'pass' if ok else 'FAIL'} | {detail} |" for name, ok, detail in r["checks"]]
+    lines += ["", "## Replay set, offline", "", "| Case | Result | What it shows |", "|---|---|---|"]
+    lines += [f"| `{cid}` | {'pass' if ok else 'FAIL'} | {detail} |" for cid, ok, detail in r["regression"]] \
+        or ["| (not run) | | |"]
+    art = p.files["artifact"]["name"]
+    lines += ["", "## Run it", "", "From `prototype/`, with this directory as `DIR`:", "", "```bash",
+              "python -m satec exec DIR/project.json --plan",
+              "python -m satec regress DIR",
+              f"python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/"
+              f"{'known-good-accepted' if p.files['known-good'] else 'starting-artifact-refused'}.json "
+              "--var workdir=/tmp/" + r["name"] + "-run",
+              "python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/" + r["name"] + "-live",
+              "```", "",
+              f"A live run calls `{p.model}` through the `claude` command line, at most "
+              f"{p.calls_max} times; the run leaves `{art}`, `tool-log.jsonl` and `outcome.json` in the working "
+              "directory.", ""]
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m satec build", description=__doc__.split("\n\n")[0])
+    ap.add_argument("doc", type=Path)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--strict", action="store_true", help="fail when the doc leaves anything open")
+    ap.add_argument("--no-verify", action="store_true", help="do not run the replay set")
+    a = ap.parse_args(argv)
+    r = build(a.doc, a.out, verify=not a.no_verify)
+    print(f"{r['name'] or a.doc}: {'built into ' + str(a.out) if r['built'] else 'not built'}")
+    for n in r["needs_human"]:
+        print(f"  needs a human{' (blocking)' if n['blocking'] else ''}: {n['what']}")
+    for x in r["assumptions"]:
+        print(f"  assumption {x['field']} = {json.dumps(x['value'], ensure_ascii=False)}")
+    for u in r["unread"]:
+        print(f"  not read: {u}")
+    for name, ok, detail in r["checks"]:
+        print(f"  {'ok  ' if ok else 'FAIL'} {name}{': ' + detail if detail else ''}")
+    for cid, ok, detail in r["regression"]:
+        print(f"  {'ok  ' if ok else 'FAIL'} case {cid}{'' if ok else ': ' + detail}")
+    if not r["built"]:
+        return 2
+    failed = not all(ok for _, ok, _ in r["checks"] + r["regression"])
+    if failed or (a.strict and (r["assumptions"] or r["needs_human"] or r["unread"])):
+        return 1
+    return 0
+
+
+def regress_main(argv=None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m satec regress")
+    ap.add_argument("dir", type=Path)
+    a = ap.parse_args(argv)
+    rows = regress(a.dir)
+    for cid, ok, detail in rows:
+        print(f"{'ok  ' if ok else 'FAIL'} {cid}: {detail}")
+    return 0 if all(ok for _, ok, _ in rows) else 1

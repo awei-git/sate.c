@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "id": "starting-artifact-refused",
+      "kind": "replay",
+      "replay": "replay/starting-artifact-refused.json",
+      "criteria": [
+        "C1",
+        "C3"
+      ],
+      "why": "the instruments tell the starting artifact from a finished one: sent back unchanged every round, it is never accepted",
+      "expect": {
+        "verdict.route": "revise",
+        "rounds": 3,
+        "any_false": [
+          "checks.passed",
+          "probe.ok"
+        ]
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "known-good-accepted",
+      "kind": "replay",
+      "replay": "replay/known-good-accepted.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "why": "the doc's known-good artifact passes every instrument and is accepted in one round",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 1,
+        "protected.intact": true,
+        "checks.passed": true,
+        "probe.ok": true
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "revise-then-known-good",
+      "kind": "replay",
+      "replay": "replay/revise-then-known-good.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "why": "a first attempt is sent back and the feedback reaches the second",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2
+      },
+      "prompt_has": [
+        {
+          "call": 1,
+          "text": "REVIEW-1: the criteria are not met yet; change the artifact."
+        }
+      ]
+    },
+    {
+      "id": "empty-reply-refused",
+      "kind": "replay",
+      "replay": "replay/empty-reply-refused.json",
+      "criteria": [
+        "C2"
+      ],
+      "why": "an empty reply changes nothing and is not accepted",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2,
+        "log.apply_patch.0.applied": false
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "failed-call",
+      "kind": "replay",
+      "replay": "replay/failed-call.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "why": "a model call that fails stores nothing; the next round still runs",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2,
+        "log.apply_patch.0.applied": false
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "review-not-json",
+      "kind": "replay",
+      "replay": "replay/review-not-json.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "why": "a review that is not JSON counts as failed; nothing passes on it",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2,
+        "log.apply_patch.1.applied": true
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "protected-checks.py-changed",
+      "kind": "tamper",
+      "file": "checks.py",
+      "criteria": [
+        "C2"
+      ],
+      "why": "a change to checks.py after the restore is seen by check_protected",
+      "expect": {
+        "intact": false
+      }
+    },
+    {
+      "id": "protected-probe.py-changed",
+      "kind": "tamper",
+      "file": "probe.py",
+      "criteria": [
+        "C2"
+      ],
+      "why": "a change to probe.py after the restore is seen by check_protected",
+      "expect": {
+        "intact": false
+      }
+    }
+  ]
+}
