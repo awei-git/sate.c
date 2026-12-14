@@ -114,6 +114,7 @@ class Plan:
 
     def __init__(self, doc):
         self.doc, self.assumptions, self.needs_human = doc, [], []
+        self.returned = []                 # artifacts written by code from a called system's file
 
     def assume(self, field, value, why):
         self.assumptions.append({"field": field, "value": value, "why": why})
@@ -156,7 +157,11 @@ def plan(doc: dict) -> Plan:
 
     # artifacts: each worker rewrites exactly one
     worker_ids = [w["id"] for w in workers]
-    arts = files["artifact"]
+    # an artifact whose writer is a tool that calls a system: written by code from the file of the
+    # same name that system returned (a fact travels by code, not through a model retyping it)
+    delegates = {t["name"]: t for t in doc["tools"] if t["mode"] == "delegate"}
+    p.returned = [f for f in files["artifact"] if f["owner"] in delegates]
+    arts = [f for f in files["artifact"] if f["owner"] not in delegates]
     if not arts:
         p.ask("the package names no artifact file (the file a worker rewrites)", blocking=True)
     for f in arts:
@@ -181,6 +186,16 @@ def plan(doc: dict) -> Plan:
         f["source"] = "artifact" if p.single else f"artifact.{f['key']}"
         f["validate"] = _validate(f["name"])
         f["known_good"] = good[f["name"]]["text"] if f["name"] in good else None
+    outputs = {x["name"]: x.get("outputs") or [] for x in doc.get("systems") or []}
+    for f in p.returned:
+        f.update(key=_key(f["name"]), source=f"artifact.{_key(f['name'])}", validate=_validate(f["name"]),
+                 known_good=None, system=delegates[f["owner"]]["function"][len("system:"):])
+        if f["name"] not in outputs.get(f["system"], []):
+            p.ask(f"artifact {f['name']}: its writer {f['owner']} calls {f['system']}, which has no artifact of that "
+                  f"name to return ({', '.join(outputs.get(f['system'], [])) or 'none'})", blocking=True)
+        p.assume(f"memory.{f['name']}", f"written by {f['owner']}",
+                 f"when a call of {f['owner']} is accepted, the engine writes the {f['name']} {f['system']} returned "
+                 "into it, as returned; a call not accepted leaves it empty. No worker writes it")
     p.files = {r: (files[r][0] if files[r] else None) for r in ("checks", "probe")}
     p.fixtures = files["fixture"] + files["input"]      # an input is read like a fixture, and protected
     p.inputs = files["input"]
@@ -361,7 +376,7 @@ def plan(doc: dict) -> Plan:
 
     # prompts -> inputs
     fixture_keys = {_key(f["name"]) for f in p.fixtures} | {_key(f["name"]) for f in p.states}
-    art_keys = {f["key"] for f in p.artifacts}
+    art_keys = {f["key"] for f in p.artifacts} | {f["key"] for f in p.returned}
     observe_keys = {f"tool_{t['key']}" for t in p.tools if t["mode"] == "observe"}
     patch_keys = {f"patch_{k}" for k in art_keys} if not p.single else set()
     p.reads = {}
@@ -821,7 +836,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
     imports = "".join(f"import {m}\n" for m in sorted({t["module"] for t in p.tools}
                                                     | {t["rb"][0] for t in p.tools if t["rb"]}))
     text = TOOLS_HEAD.format(name=p.doc["name"], doc=doc_name, imports=imports,
-                             artifacts={f["name"]: f["validate"] for f in p.artifacts},
+                             artifacts={f["name"]: f["validate"] for f in p.artifacts + p.returned},
                              first=p.artifacts[0]["name"],
                              protected=[f["name"] for f in p.protected], state=[f["name"] for f in p.states],
                              inputs=[f["name"] for f in p.inputs],
@@ -878,7 +893,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                        writes=writes, readback={"when": readback, "ref": f"{module}:{fn}" if readback != "none" else None},
                        timeout_s=timeout)
 
-    tools = [tool("restore", "act", [("workdir", _REQ)], art_sources + ["tool-log"], readback="after_write"),
+    tools = [tool("restore", "act", [("workdir", _REQ)], art_sources + [f["source"] for f in p.returned] + ["tool-log"],
+                  readback="after_write"),
              tool("apply_patch", "act", [("workdir", _REQ), ("content", _REQ), ("target", p.artifacts[0]["name"])],
                   art_sources + list(patch_of.values()) + ["tool-log"], readback="after_write"),
              tool("check_protected", "observe", [("workdir", _REQ)], ["run.protected", "tool-log"])]
@@ -926,7 +942,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                              entrypoint={"kind": "builtin", "ref": f"system:{x['system']}", "argv": [],
                                          "file": f"{SYSTEMS_DIR}/{x['system']}/project.json", "line": None},
                              parameters=[param(n, False) for n in x["given"]] + [param(n, True) for n in x["held"]],
-                             writes=["tool-log"], readback={"when": "none", "ref": None}, timeout_s=None))
+                             writes=[f["source"] for f in p.returned if f["owner"] == x["name"]] + ["tool-log"],
+                             readback={"when": "none", "ref": None}, timeout_s=None))
     tools.append(tool("write_outcome", "act", [("workdir", _REQ), ("payload", _REQ)], ["outcome", "tool-log"],
                       readback="after_write"))
     writers_of = lambda sid: [t["tool"] for t in tools if sid in t["writes"]]  # noqa: E731
@@ -934,7 +951,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     # what each agent reads, from its prompt
     fixture_by_key = {_key(f["name"]): f for f in p.fixtures}
     state_by_key = {_key(f["name"]): f for f in p.states}
-    art_by_key = {f["key"]: f for f in p.artifacts}
+    art_by_key = {f["key"]: f for f in p.artifacts + p.returned}
     own = {f["owner"]: f for f in p.artifacts}
     criteria_text = "\n".join(f"{c['id']} {c['statement']}" for c in p.doc["criteria"])
 
@@ -977,6 +994,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                        writers=writers if writers is not None else writers_of(sid))
 
     sources = [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}") for f in p.artifacts]
+    sources += [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}",
+                    writers=[tid("restore"), tid(f["owner"])]) for f in p.returned]
     sources.append(mem("criteria", "definitions", "constant", default=criteria_text, write="none", writers=[]))
     for f in p.protected:
         sid = f"fixture.{_key(f['name'])}" if f["role"] in ("fixture", "input") else f"{f['role']}-instrument"
@@ -1594,7 +1613,7 @@ def build(package, out_dir, verify=True) -> dict:
     write(f"{module}.py", module_text)
     for f in p.tool_files:
         write(f["name"], f["text"])
-    for f in p.artifacts + p.protected + p.states:
+    for f in p.artifacts + p.returned + p.protected + p.states:
         write(f"seed/{f['name']}", f["text"])
     for f in p.artifacts:
         if f["known_good"] is not None:

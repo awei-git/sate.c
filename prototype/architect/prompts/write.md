@@ -83,7 +83,12 @@ Rules:
   of its input files as whole text; an input file this package also has under the same name is
   passed as it is, so the agent does not repeat it. The call returns "accepted", and the system's
   files only when accepted: the agent's prompt says what to write when it is not accepted, and the
-  reply never presents that work as done. A check of the package's own can read the calls from
+  reply never presents that work as done. When this system's output must hold a file the called
+  system returns, as it returned it, do not have a model copy it: give this package an artifact
+  of the same name (one of that system's "artifacts") whose "writers" is the delegate tool, not a
+  worker. The engine writes the returned file into it when the call is accepted, and leaves it
+  empty otherwise; the checks and the evaluator read it like any artifact, and the worker's own
+  artifact refers to it rather than repeating it. A check of the package's own can read the calls from
   tool-log.jsonl (one line per call: {{"tool": "system:NAME", "result": {{"accepted": true}}}}). Its
   judgment points stay with its own owner. Its "acts" carry out when it is accepted, not when this
   system is: when an act must wait until this whole system is accepted, call a system that only

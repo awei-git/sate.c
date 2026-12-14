@@ -409,3 +409,48 @@ def test_the_criteria_question_names_each_called_system_s_act_tools_and_when_the
     assert zh[1].endswith("它没有动作工具")
     en = agents_and_budget(PKG, {}, "a front desk")["systems"]
     assert en[0].endswith("its act tools: send_reply; they act when it is accepted, not when this system is")
+
+
+def _carried(tmp_path, writer="refunds", name="reply.txt"):
+    """The front desk with one more artifact, NAME, whose writer is the tool WRITER: written by code
+    from the file of that name the called system returned. Its reviewer reads it."""
+    pkg = tmp_path / "carried"
+    shutil.copytree(PKG, pkg)
+    (pkg / "memory" / name).write_text("")
+    index = json.loads((pkg / "project.json").read_text())
+    index["memory"]["sources"].append({"id": name, "file": f"memory/{name}", "sha256": "", "supplied_by": "package",
+                                       "writers": [writer]})
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    review = pkg / "prompts" / "reviewer.md"
+    review.write_text(review.read_text() + "\n被调用系统返回的回复（由代码写入）：\n{" + name.replace(".", "_") + "}\n")
+    refresh(pkg)
+    return pkg
+
+
+def test_a_called_system_s_file_reaches_the_caller_s_artifact_checks_and_reviewer_by_code(tmp_path):
+    r = build(_carried(tmp_path), tmp_path / "built")
+    assert r["built"] and all(ok for _, ok, _ in r["regression"]), r["regression"]
+    assert any(a["field"] == "memory.reply.txt" for a in r["assumptions"])
+    out = _run(tmp_path / "built", "front-calls-refunds", tmp_path)
+    assert execjson.accepted(out)
+    returned = (tmp_path / "work" / "systems" / "refund-desk" / "reply.txt").read_text()
+    assert returned and (tmp_path / "work" / "reply.txt").read_text() == returned       # as returned, by code
+    log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines() if '"system:' in x]
+    assert log[0]["result"]["files"]["reply.txt"] == returned                          # what a check can read
+    judged = [c for c in out["calls"] if c["agent"] == "reviewer"]
+    assert returned.strip() in judged[0]["prompt"]                                     # what the reviewer is shown
+
+
+def test_a_call_not_accepted_leaves_the_carried_artifact_empty(tmp_path):
+    build(_carried(tmp_path), tmp_path / "built")
+    _run(tmp_path / "built", "front-calls-refunds-not-accepted", tmp_path)
+    assert (tmp_path / "work" / "reply.txt").read_text() == ""
+    log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines() if '"system:' in x]
+    assert log[0]["result"]["files"] == {}
+
+
+def test_an_artifact_written_by_a_system_that_returns_no_such_file_is_refused(tmp_path):
+    r = build(_carried(tmp_path, writer="orders"), tmp_path / "built")      # order-reply returns reply.md only
+    assert not r["built"]
+    assert any("its writer orders calls order-reply, which has no artifact of that name to return (reply.md)"
+               in n["what"] and n["blocking"] for n in r["needs_human"])

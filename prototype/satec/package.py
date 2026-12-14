@@ -349,6 +349,7 @@ def read_package(root) -> tuple[dict | None, list]:
         if child is not None:
             systems.append({"name": x["name"], "content_sha256": content_sha(child), "goal": child["goal"],
                             "inputs": [f["name"] for f in child["files"] if f["role"] == "input"],
+                            "outputs": [f["name"] for f in child["files"] if f["role"] == "artifact"],
                             "grant": {BUDGET[ln["scope"]][1]: ln["hard_cap"] for ln in x["grant"]},
                             "grant_lines": [dict(ln) for ln in x["grant"]]})
     named = {r["file"] for _, r in _refs(index)} | set(prompts) | {INDEX}
