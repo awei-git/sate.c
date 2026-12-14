@@ -182,6 +182,40 @@ directory; it does not rebuild from nothing.
 - **The change lands through Adopt change** (Evolution) as a versioned change to the built
   system, with a record and a rollback, and the human's authorization.
 
+### 4.5 The Evolver of a built system (Evolution)
+
+A built system keeps every live run it did not accept as a candidate replay case, in
+`STATE/evolution/candidates/NNN.json` (`satec/flow.py` `candidate`). The Evolver reads one and
+proposes one change to the system's doc. It is the fourth role, one agent with one SATE
+lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools.py`, prompts,
+`project.json`).
+
+- **Act** reads the doc and the candidate, and proposes one changed doc, with what the candidate
+  will do on it (accepted or not, how many model calls).
+- **The trial** (`try_change`) is the Runtime's final check, in a scratch directory the system
+  never reads: the changed doc builds, its replay set passes and keeps every case the system had,
+  and the candidate, replayed, ends as the proposal said.
+- **Eval**: V1 the trial passed; V2 the definition of done is unchanged (the Criteria section
+  and every checks and probe file); V3 the owner approved at the judgment point `adopt`; V4 no
+  email address. A change that fails V1 or V2 goes back to the Evolver and is never put to the
+  owner. Loosening a check so that a refused run passes is a change to the definition of done:
+  that goes through the architect, with the owner approving the criteria again (§4.1).
+- **Adopt change**: an Evolver holds no act tool (I-1). After a delivered run,
+  `python evolver/adopt.py RESULT --doc DOC --built DIR` writes the doc, but only the one that was
+  tried and approved (its sha256). It keeps the old doc as `DOC.before-evolve.md` and rebuilds;
+  when the rebuilt system fails a check or case, it puts the old doc and system back.
+
+```bash
+python -m satec run evolver/project.json --repo evolver --live --state STATE \
+  --var doc=SYSTEM.md --var candidate=STATE_OF_SYSTEM/evolution/candidates/001.json \
+  --var built=BUILT --var workdir=TRIAL --out evolve.json
+python evolver/adopt.py evolve.json --doc SYSTEM.md --built BUILT
+```
+
+Model: Sonnet, medium effort, at most 6 calls (`SATEC_EVOLVER_MODEL`). An owner's rejection
+sends the proposal back with the note; as with the architect, rejections do not spend the
+Evolver's own revise rounds, and the call cap ends the run.
+
 ## 5. The Markdown doc and `satec build`
 
 [`builder.md`](builder.md) is the form the architect writes in. Three additions were made for
