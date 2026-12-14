@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "id": "starting-artifact-refused",
+      "kind": "replay",
+      "replay": "replay/starting-artifact-refused.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C4"
+      ],
+      "why": "the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted; no act tool runs",
+      "expect": {
+        "verdict.route": "revise",
+        "rounds": 2,
+        "any_false": [
+          "checks.passed",
+          "tool_check_input.ok"
+        ],
+        "not_ran": [
+          "save_state"
+        ]
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "known-good-accepted",
+      "kind": "replay",
+      "replay": "replay/known-good-accepted.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "why": "the doc's known-good files pass every instrument and are accepted in one round; the act tools run once, after acceptance",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 1,
+        "protected.intact": true,
+        "checks.passed": true,
+        "ran": [
+          "save_state"
+        ]
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "revise-then-known-good",
+      "kind": "replay",
+      "replay": "replay/revise-then-known-good.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "why": "a first attempt is sent back and the feedback reaches the second",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2
+      },
+      "prompt_has": [
+        {
+          "call": 1,
+          "text_not": "none yet"
+        }
+      ]
+    },
+    {
+      "id": "empty-reply-refused",
+      "kind": "replay",
+      "replay": "replay/empty-reply-refused.json",
+      "criteria": [
+        "C3"
+      ],
+      "why": "an empty reply changes nothing and is not accepted",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2,
+        "log.apply_patch.0.applied": false
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "failed-call",
+      "kind": "replay",
+      "replay": "replay/failed-call.json",
+      "criteria": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "why": "a model call that fails stores nothing; the next round still runs",
+      "expect": {
+        "verdict.route": "accept",
+        "rounds": 2,
+        "log.apply_patch.0.applied": false
+      },
+      "prompt_has": []
+    },
+    {
+      "id": "protected-checks.py-changed",
+      "kind": "tamper",
+      "file": "checks.py",
+      "criteria": [
+        "C3"
+      ],
+      "why": "a change to checks.py after the restore is seen by check_protected",
+      "expect": {
+        "intact": false
+      }
+    },
+    {
+      "id": "protected-positions.csv-changed",
+      "kind": "tamper",
+      "file": "positions.csv",
+      "criteria": [
+        "C3"
+      ],
+      "why": "a change to positions.csv after the restore is seen by check_protected",
+      "expect": {
+        "intact": false
+      }
+    },
+    {
+      "id": "protected-targets.json-changed",
+      "kind": "tamper",
+      "file": "targets.json",
+      "criteria": [
+        "C3"
+      ],
+      "why": "a change to targets.json after the restore is seen by check_protected",
+      "expect": {
+        "intact": false
+      }
+    }
+  ]
+}

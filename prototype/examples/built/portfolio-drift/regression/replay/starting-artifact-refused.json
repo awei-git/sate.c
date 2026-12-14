@@ -1,0 +1,12 @@
+{
+  "model-reporter": {
+    "reporter.work": [
+      {
+        "file": "../../seed/report.md"
+      },
+      {
+        "file": "../../seed/report.md"
+      }
+    ]
+  }
+}

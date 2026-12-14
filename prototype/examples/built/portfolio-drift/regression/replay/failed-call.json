@@ -1,0 +1,12 @@
+{
+  "model-reporter": {
+    "reporter.work": [
+      {
+        "raise": "connection reset"
+      },
+      {
+        "file": "../known-good/report.md"
+      }
+    ]
+  }
+}
