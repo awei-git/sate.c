@@ -1,0 +1,22 @@
+{
+  "model-front": {
+    "front.work": [
+      {
+        "file": "../known-good/reply.md"
+      }
+    ]
+  },
+  "model-reviewer": {
+    "reviewer.judge": [
+      {
+        "criteria": {
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass"
+        },
+        "route": "accept",
+        "notes": "every criterion passes"
+      }
+    ]
+  }
+}

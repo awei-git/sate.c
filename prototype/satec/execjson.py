@@ -190,6 +190,10 @@ def check(doc: dict) -> list:
         ep = t["entrypoint"]
         if ep["kind"] == "builtin" and (ep["ref"] or "").startswith("human:") and ep["ref"][6:] not in gates:
             bad.append(f"tool {t['tool']}: asks at judgment point {ep['ref'][6:]}, which hurm.human.gates does not declare")
+        if ep["kind"] == "builtin" and (ep["ref"] or "").startswith("system:") and (
+                t["mode"] != "delegate" or not ep["file"] or not ep["file"].endswith("/project.json")):
+            bad.append(f"tool {t['tool']}: calls {ep['ref']}: a delegate tool whose entrypoint.file is that "
+                       "system's built project file")
     if len(agents) != len(doc["agents"]):
         bad.append("agent ids are not unique")
     for a in doc["agents"]:
@@ -487,7 +491,10 @@ def refused_points(out: dict) -> dict:
     for key, answer in (out.get("payload") or {}).items():   # a built system: each point's answer
         if key.startswith("point_") and isinstance(answer, dict) and answer:
             last.setdefault(key[len("point_"):], answer)
-    return {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject"}
+    refused = {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject"}
+    for s in out.get("systems") or []:                        # a system it called: its own refusals
+        refused.update({f"system:{s['system']}/{p}": note for p, note in (s.get("refused") or {}).items()})
+    return refused
 
 
 def accepted(out: dict) -> bool:

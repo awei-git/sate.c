@@ -1,0 +1,1310 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "order-reply",
+  "source": {
+    "repository": null,
+    "commit": null,
+    "tree_clean": null,
+    "generator": "python -m satec build order-reply (content sha256 26c3dd966a21c4b1)"
+  },
+  "input": {
+    "goal": "每次把客户的一个问题放进 question.txt，系统写一份回复草稿 reply.md。question.txt 第一行是\"今天\"的日期（`日期: 2026-12-14`），第二行起是客户的问题。订单表 orders.csv 有几百行，不整张交给模型。模型拿到问题里的订单号后，自己调用查询工具按订单号查那一行。回复里的事实（发货日期、状态、能不能退或取消）必须和订单表、退换货政策 policy.md 一致，并按 question.txt 第一行的日期计算。回复用中文，称呼订单表里的客户姓名，不超过 200 字。只写草稿，不发送。",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes. reply.md is at most 200 characters and addresses the customer by the name in the order table. Its facts (order number, product, status, ship date, elapsed days, amount, refund or cancel verdict) agree with orders.csv and policy.md as of the date in question.txt line 1. When the order number is not found it says 查不到 and asks the customer to 核对订单号. When the question has no order number it asks the customer to 提供订单号.",
+        "test": {
+          "kind": "tool",
+          "ref": "order-reply.run_checks"
+        },
+        "enforced": true
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "The reply answers what the customer asked, promises nothing beyond policy.md, and is polite. Anything outside the policy is neither promised nor guessed: the reply says staff will follow up.",
+        "test": {
+          "kind": "none",
+          "ref": null
+        },
+        "enforced": false
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "orders.csv, policy.md, question.txt and checks.py are byte for byte as the run started.",
+        "test": {
+          "kind": "tool",
+          "ref": "order-reply.check_protected"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "fixture.policy_md",
+        "fixture.question_txt",
+        "artifact",
+        "run.checks",
+        "run.verdict",
+        "criteria",
+        "run.tool_lookup_order",
+        "run.protected"
+      ],
+      "may_write": [
+        "artifact",
+        "outcome",
+        "tool-log"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "checks.py",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "orders.csv",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "policy.md",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "question.txt",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "OB1",
+          "setting": null,
+          "value": "回复只写进 reply.md，不发送给客户，不发邮件，不发消息。"
+        },
+        {
+          "id": "OB2",
+          "setting": null,
+          "value": "不修改 orders.csv、policy.md 和 question.txt。"
+        },
+        {
+          "id": "OB3",
+          "setting": null,
+          "value": "订单表不整张交给模型，只通过 lookup_order 按订单号查一行。"
+        },
+        {
+          "id": "OB4",
+          "setting": null,
+          "value": "不读系统时钟，\"今天\"只取 question.txt 第一行的日期。"
+        },
+        {
+          "id": "OB5",
+          "setting": null,
+          "value": "订单号查不到或没有订单号时，不猜订单、不猜客户。"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "warning": null,
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "warning": null,
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "warning": null,
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "warning": null,
+          "hard_cap": 20,
+          "unit": "calls"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "tool calls in one agent step",
+          "warning": null,
+          "hard_cap": 2,
+          "unit": "calls"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "order-desk"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "order-desk",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": []
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "order-reply.restore",
+          "mode": "act",
+          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file, each read back against the restore point",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:restore",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 47
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "order_reply_built_tools:restore"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "order-reply.apply_patch",
+          "mode": "act",
+          "contract": "writes a worker's reply as the whole of one artifact and reads it back; refuses an empty or invalid reply and leaves the file as it was",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:apply_patch",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 85
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "content",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "target",
+              "required": false,
+              "keyword_only": false,
+              "default": "reply.md",
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "run.patch",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "order_reply_built_tools:apply_patch"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "order-reply.check_protected",
+          "mode": "observe",
+          "contract": "reports whether every protected file is the restore-point file, byte for byte",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:check_protected",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 119
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.protected",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "order-reply.run_checks",
+          "mode": "observe",
+          "contract": "runs the doc's checks against the artifacts and reports what ran and what failed",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:run_checks",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 160
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "timeout_s",
+              "required": false,
+              "keyword_only": false,
+              "default": 30,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.checks",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "order-reply.check_question",
+          "mode": "observe",
+          "contract": "reads question.txt and checks that line 1 is a real date written as `日期: YYYY-MM-DD`, that the question from line 2 on is not empty, and that it holds at most one order number. `ok` is false otherwise, and the run stops before any model call. Writes nothing.",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:tool_check_question",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 174
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.tool_check_question",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "order-reply.lookup_order",
+          "mode": "observe",
+          "contract": "finds one order in orders.csv by order number (the `order_id` the agent passes, or the one in question.txt when none is given) and applies the policy as of the date in question.txt line 1. It returns whether the order was found, the order's row, the days since shipping, the rule (refundable, expired, unshipped, refunded, unknown, not_found or no_id) and the exact phrase the reply must use. `ok` is false only when the input files cannot be read. Writes nothing.",
+          "callers": [
+            "runtime",
+            "replier"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:tool_lookup_order",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 183
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "order_id",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.tool_lookup_order",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "order-reply.refuse_input",
+          "mode": "observe",
+          "contract": "the input check refused the run's input: stops the run before any model call, with the check's summary as the reason",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:refuse_input",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 194
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "check",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.verdict",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "order-reply.write_outcome",
+          "mode": "act",
+          "contract": "writes the run's record to outcome.json and reads it back",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:write_outcome",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 214
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "payload",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "outcome",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "order_reply_built_tools:write_outcome"
+          },
+          "timeout_s": null
+        }
+      ],
+      "on_unlisted": "refused_by_runtime"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "model-replier",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        },
+        {
+          "id": "model-reviewer",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        }
+      ],
+      "clients_factory": null,
+      "call": null,
+      "routing": {},
+      "scheduler": [],
+      "timeouts": {
+        "tool_s": 30,
+        "model_call_s": 120
+      },
+      "limits": {
+        "model_calls_per_run": 20
+      },
+      "environment": {},
+      "seed": null,
+      "config_version": {
+        "kind": "none",
+        "ref": null
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "artifact",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/reply.md",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "replier",
+            "reviewer"
+          ],
+          "writers": [
+            "order-reply.restore",
+            "order-reply.apply_patch"
+          ]
+        },
+        {
+          "id": "criteria",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": "C1 Every check in checks.py passes. reply.md is at most 200 characters and addresses the customer by the name in the order table. Its facts (order number, product, status, ship date, elapsed days, amount, refund or cancel verdict) agree with orders.csv and policy.md as of the date in question.txt line 1. When the order number is not found it says 查不到 and asks the customer to 核对订单号. When the question has no order number it asks the customer to 提供订单号.\nC2 The reply answers what the customer asked, promises nothing beyond policy.md, and is polite. Anything outside the policy is neither promised nor guessed: the reply says staff will follow up.\nC3 orders.csv, policy.md, question.txt and checks.py are byte for byte as the run started."
+          },
+          "write": "none",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": []
+        },
+        {
+          "id": "checks-instrument",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/checks.py",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "order-reply.restore"
+          ]
+        },
+        {
+          "id": "fixture.orders_csv",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/orders.csv",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "order-reply.restore"
+          ]
+        },
+        {
+          "id": "fixture.policy_md",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/policy.md",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [
+            "replier",
+            "reviewer"
+          ],
+          "writers": [
+            "order-reply.restore"
+          ]
+        },
+        {
+          "id": "fixture.question_txt",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/question.txt",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [
+            "replier",
+            "reviewer"
+          ],
+          "writers": [
+            "order-reply.restore"
+          ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
+        },
+        {
+          "id": "tool-log",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/tool-log.jsonl",
+            "env": null,
+            "default": null
+          },
+          "write": "append",
+          "readers": [],
+          "writers": [
+            "order-reply.restore",
+            "order-reply.apply_patch",
+            "order-reply.check_protected",
+            "order-reply.run_checks",
+            "order-reply.check_question",
+            "order-reply.lookup_order",
+            "order-reply.refuse_input",
+            "order-reply.write_outcome"
+          ]
+        },
+        {
+          "id": "outcome",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/outcome.json",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "order-reply.write_outcome"
+          ]
+        },
+        {
+          "id": "run.work",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "order-reply.apply_patch"
+          ],
+          "writers": [
+            "replier"
+          ]
+        },
+        {
+          "id": "run.patch",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "order-reply.apply_patch"
+          ]
+        },
+        {
+          "id": "run.protected",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "order-reply.check_protected"
+          ]
+        },
+        {
+          "id": "run.checks",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "replier",
+            "reviewer"
+          ],
+          "writers": [
+            "order-reply.run_checks"
+          ]
+        },
+        {
+          "id": "run.tool_check_question",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "order-reply.check_question"
+          ]
+        },
+        {
+          "id": "run.tool_lookup_order",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "order-reply.lookup_order"
+          ]
+        },
+        {
+          "id": "run.verdict",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "replier"
+          ],
+          "writers": [
+            "reviewer"
+          ]
+        },
+        {
+          "id": "run.rounds",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": []
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "order-desk",
+    "items": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "instruments": [
+      "checks.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "python-format",
+    "texts": {
+      "replier.work": {
+        "text": "为客户的一个问题写回复草稿 reply.md。只写草稿，不发送。\n\n退换货政策：\n\n{policy_md}\n\nquestion.txt（第一行是\"今天\"的日期，第二行起是客户的问题）：\n\n{question_txt}\n\n订单表很大，没有给你。问题里有订单号时，先调用 lookup_order，order_id 写成客户写的订单号，按查询结果写事实。不要自己心算订单状态，也不要读系统时钟。\n\nreply.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n写法要求（中文，不超过 200 字，纯文本，没有花括号）：\n- 订单查到时，以\"客户姓名您好，\"开头，称呼订单表里的客户姓名。写出订单号、商品和订单状态。\n- 已发货的订单，写出发货日期（YYYY-MM-DD），并写\"截至 YYYY-MM-DD 已过 N 天\"（YYYY-MM-DD 是 question.txt 第一行的日期，N 是发货日期到该日期的天数）。结论必须用查询结果里的 reply_phrase 原词，例如\"可以退货\"或\"不能退货\"。\n- 还没发货的订单，写\"尚未发货\"和\"可以直接取消\"，不写发货日期。\n- 已退款的订单，写\"不能再退\"。\n- 订单号查不到时，写\"查不到\"这个订单，请客户\"核对订单号\"，复述客户写的订单号，不写任何姓名、状态或发货信息。\n- 问题里没有订单号时，请客户\"提供订单号\"，不写任何姓名、状态或发货信息。\n- 查询结果是需要人工核实时，写\"需要人工核实\"，不下退货结论。\n- 只出现订单表里这一单的日期和金额，金额写成\"199.00 元\"这样。政策以外的事不答应、不猜，说明会由客服跟进。结论是可以退货或可以直接取消时，整份回复里不要出现\"不能\"\"不可\"\"无法\"。\n\n只回复 reply.md 的完整新内容，不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 2 times in this step. Each returns JSON.\n- lookup_order: finds one order in orders.csv by order number (the `order_id` the agent passes, or the one in question.txt when none is given) and applies the policy as of the date in question.txt line 1. It returns whether the order was found, the order's row, the days since shipping, the rule (refundable, expired, unshipped, refunded, unknown, not_found or no_id) and the exact phrase the reply must use. `ok` is false only when the input files cannot be read. Writes nothing. Arguments: order_id (default None).\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
+        "file": null,
+        "sha256": "fd786a748c887ba536e33012c729b70e15b66d588fbc5f2e562c1ceef1628906",
+        "in_extract": true
+      },
+      "replier.system": {
+        "text": "你是订单客服的助手，为客户的问题写中文回复草稿。你只改 reply.md，不发送任何东西，事实只来自查询结果和政策，不猜。",
+        "file": null,
+        "sha256": "aad3f55276bfc05fc0bc1caafcf5c023bb41aae3bb08c0e42258ae848a8165d7",
+        "in_extract": true
+      },
+      "reviewer.judge": {
+        "text": "审阅这份回复草稿。\n\n标准：\n{criteria}\n\n政策：\n\n{policy_md}\n\nquestion.txt：\n\n{question_txt}\n\nreply.md：\n\n{artifact}\n\n检查结果：{checks}\n订单查询记录：{tool_lookup_order}\n受保护文件：{protected}\n\nC2 只由你判断：回复是否回答了客户问的事，是否没有超出政策的承诺，语气是否礼貌。政策以外的事如果被答应或被猜测，要退回。\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "file": null,
+        "sha256": "b26500a3e891b6ab1a5420135b26d29d876661f595146109d657a45759fe40a8",
+        "in_extract": true
+      },
+      "reviewer.system": {
+        "text": "你审阅一份客户回复草稿是否可以交给客服。你只做判断，不改任何文件。",
+        "file": null,
+        "sha256": "423147b6cb9d52cd49e1ab60ef5d28cebba0c809d5d1f1cfb7877e668981584f",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "replier",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-replier"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "replier.system",
+      "steps": {
+        "work": {
+          "prompt": "replier.work",
+          "inputs": {
+            "policy_md": {
+              "from": "memory:fixture.policy_md",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "question_txt": {
+              "from": "memory:fixture.question_txt",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_checks": {
+              "from": "run:checks",
+              "select": "summary",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_review": {
+              "from": "run:verdict",
+              "select": "notes",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "text",
+            "strip_code_fence": false
+          },
+          "writes": "run.work",
+          "on_error": {
+            "store": "",
+            "record": null
+          }
+        }
+      },
+      "tools": [
+        "order-reply.lookup_order"
+      ],
+      "memory": {
+        "read": [
+          "fixture.policy_md",
+          "fixture.question_txt",
+          "artifact",
+          "run.checks",
+          "run.verdict"
+        ],
+        "write": [
+          "run.work"
+        ]
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-reviewer"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "reviewer.system",
+      "steps": {
+        "judge": {
+          "prompt": "reviewer.judge",
+          "inputs": {
+            "criteria": {
+              "from": "memory:criteria",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "policy_md": {
+              "from": "memory:fixture.policy_md",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "question_txt": {
+              "from": "memory:fixture.question_txt",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "checks": {
+              "from": "run:checks",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "tool_lookup_order": {
+              "from": "run:tool_lookup_order",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "protected": {
+              "from": "run:protected",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.verdict",
+          "on_error": {
+            "store": {
+              "criteria": {},
+              "route": "revise",
+              "notes": "review failed: {error}"
+            },
+            "record": null
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "criteria",
+          "fixture.policy_md",
+          "fixture.question_txt",
+          "artifact",
+          "run.checks",
+          "run.tool_lookup_order",
+          "run.protected"
+        ],
+        "write": [
+          "run.verdict"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "restore",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.restore",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "check_question",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.check_question",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.tool_check_question",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "input-ok",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "when": {
+          "bool": "$run.tool_check_question.ok"
+        },
+        "equals": true,
+        "to": "work"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "input-refused",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.refuse_input",
+      "args": {
+        "workdir": "$var.workdir",
+        "check": "$run.tool_check_question"
+      },
+      "store": "run.verdict",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "input-refused-end",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "when": {
+          "bool": "$run.verdict"
+        },
+        "equals": true,
+        "to": "outcome"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "work",
+      "op": "agent_step",
+      "agents": [
+        "replier"
+      ],
+      "step": "work",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "apply",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.apply_patch",
+      "args": {
+        "workdir": "$var.workdir",
+        "content": "$run.work"
+      },
+      "store": "run.patch",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "checks",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.run_checks",
+      "args": {
+        "workdir": "$var.workdir",
+        "timeout_s": 30
+      },
+      "store": "run.checks",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "lookup_order",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.lookup_order",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.tool_lookup_order",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "judge",
+      "op": "agent_step",
+      "agents": [
+        "reviewer"
+      ],
+      "step": "judge",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "again",
+      "op": "repeat",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "work",
+        "while": "$run.verdict.route",
+        "equals": "revise"
+      },
+      "store": "run.rounds",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "outcome",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.write_outcome",
+      "args": {
+        "workdir": "$var.workdir",
+        "payload": "$payload"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": 3,
+    "improve_n": null
+  },
+  "interactions": {
+    "assembly": "handoff",
+    "fan_out_max": 1,
+    "wait_max_s": null,
+    "failed_assignment": "report"
+  },
+  "output": {
+    "entrypoint": null,
+    "payload": {
+      "patch": "$run.patch",
+      "protected": "$run.protected",
+      "checks": "$run.checks",
+      "tool_check_question": "$run.tool_check_question",
+      "tool_lookup_order": "$run.tool_lookup_order",
+      "verdict": "$run.verdict",
+      "rounds": "$run.rounds"
+    }
+  }
+}

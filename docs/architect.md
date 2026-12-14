@@ -58,7 +58,7 @@ and the judgment points a second time.
 |---|---|---|
 | Ask the human during a run | Human: judgment points with a daily cap, a timeout, a default action and an escalation path (`support.md` §2.1, I-17). A Worker's Human binding covers task intent and acceptance criteria (`bindings.md` §2) | One `hurm.human.gates` entry per point; the template already has every field. How the question is asked and answered is in §2.1 |
 | An agent calls whitelisted tools itself | toolUse: the interface enforces the whitelist (`support.md` §1). An unlisted tool is blocked, logged and held (I-10). Every write is read back (I-13) | An agent's reply may ask for a call. The interface checks the agent's `tools`, runs the call and returns the result within the same Act. A budget line bounds the calls. No new key |
-| Call another system | toolUse: a system as a tool, under C (`bindings.md` §5) | A whitelist entry with `mode: delegate` whose entrypoint is a project file. The child runs inside the smaller of its own budget and the caller's grant, and returns its stamped probe. Template: `entrypoint.kind` gains `system` |
+| Call another system | toolUse: a system as a tool, under C (`bindings.md` §5) | A whitelist entry with `mode: delegate`, `entrypoint.kind: builtin`, `ref: "system:NAME"` (as a judgment point is `human:POINT`), `file` the child's built project file; the grant is Budget lines of the caller whose scope names that tool. The child runs inside the smaller of its own budget and the grant, and returns what its own checks stamped. The template is unchanged (builder.md §2.2.1) |
 | Improve the system's own methods | Evolution: Improve and Adopt change. The Evolver binding as written (`samples/agents/evolver.yaml`). Writes enter only through Adopt change (I-1). The protected criteria stay out of reach (I-2). Changes to Human are only recommended (I-14) | `lifecycle.improve_n` turns it on. Prompts are versioned `definitions` in Memory. Runtime's final check runs the system's own regression cases (I-7). The human decides adopt or roll back at that judgment point |
 
 ### 2.1 How a run asks the human (Human, Runtime, Memory)
@@ -174,7 +174,8 @@ uses deterministic instruments:
   nothing else names the model. Earlier trials: Sonnet delivered 2 of 2 ideas in one round (about
   $0.46 each), Haiku 1 of 5 runs (about $0.05 each). The systems it builds default to Haiku, and
   the architect may put one agent on a larger model; the owner sees each agent's model and effort,
-  and the Budget lines, at the criteria question.
+  the Budget lines, and each system the package calls with what it is granted, at the criteria
+  question.
 - What the human answers during a live run stays in the run's state directory, outside the
   repository. It is committed only as a deliberate example.
 

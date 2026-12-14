@@ -167,7 +167,8 @@
         "file": "tools/sale_tools.py",
         "sha256": "20685c9c8894006d29bebb4d2f8d6b3416311041d098c91dd5ce92a69cdadcc8"
       }
-    ]
+    ],
+    "systems": []
   },
   "runtime": {
     "models": {

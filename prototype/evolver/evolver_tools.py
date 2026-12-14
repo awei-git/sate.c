@@ -630,6 +630,11 @@ def trial_answers(candidate: dict, doc: dict, what="doc") -> dict:
             else:
                 got.append(a)
         out[point] = got + [trial_only(gate) for _ in range(EXTRA_TRIAL_ANSWERS)]
+    for ref, given in recorded.items():     # a system it calls: that system's own answers, the same way
+        if ref.startswith("system:") and isinstance(given, dict):
+            out[ref] = {point: [trial_only({}) if isinstance(a, dict) and a.get("choice") == "reject" else a
+                                for a in answers] + [trial_only({}) for _ in range(EXTRA_TRIAL_ANSWERS)]
+                        for point, answers in given.items()}
     return out
 
 

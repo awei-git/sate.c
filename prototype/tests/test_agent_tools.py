@@ -74,7 +74,7 @@ def test_an_agent_with_tools_builds_and_its_call_case_passes(tmp_path):
 
 @pytest.mark.parametrize("tools,calls,asks", [
     (["publish_sale"], 2, "is an act tool"),
-    (["price_lookup"], 2, "not an observe tool of the package"),
+    (["price_lookup"], 2, "not an observe tool or a called system of the package"),
     (["margin_report"], None, "tool calls in one agent step"),
 ])
 def test_tools_the_builder_cannot_wire_are_a_blocking_question(tmp_path, tools, calls, asks):
