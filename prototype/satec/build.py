@@ -48,7 +48,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
 FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fixture": "fixture",
               "known-good": "known-good", "known good": "known-good", "reference": "known-good",
-              "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests", "state": "state"}
+              "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests", "state": "state",
+              "input": "input"}
 CHECK_KINDS = {"outcome": "outcome", "process": "process", "real effects": "real_effects",
                "real_effects": "real_effects", "real-effects": "real_effects"}
 SECTIONS = ("goal", "files", "criteria", "agents", "tools", "budget", "model", "human", "out of bounds", "schedule")
@@ -202,7 +203,7 @@ def read_doc(text: str) -> dict:
                 blocks = _fences(fbody)
                 if not m or role not in FILE_ROLES:
                     doc["unread"].append(f"file heading \"{fhead}\" (expected `name` (artifact | checks | probe | "
-                                         "fixture | state | known-good | tool | tool-tests))")
+                                         "fixture | input | state | known-good | tool | tool-tests))")
                     continue
                 if len(blocks) != 1:
                     doc["unread"].append(f"file {m.group(1)}: {len(blocks)} fenced blocks, expected one")
@@ -429,7 +430,8 @@ def plan(doc: dict) -> Plan:
         f["validate"] = _validate(f["name"])
         f["known_good"] = good[f["name"]]["text"] if f["name"] in good else None
     p.files = {r: (files[r][0] if files[r] else None) for r in ("checks", "probe")}
-    p.fixtures = files["fixture"]
+    p.fixtures = files["fixture"] + files["input"]      # an input is read like a fixture, and protected
+    p.inputs = files["input"]
     p.states = files["state"]
     for f in p.states:
         if f["name"] in {a["name"] for a in arts}:
@@ -509,6 +511,14 @@ def plan(doc: dict) -> Plan:
         then = j["on_timeout"] or p.assume(f"hurm.human.gates.{j['name']}.on_timeout", "freeze",
                                            "the doc says not what happens when nobody answers; the run stops")
         p.points.append({**j, "key": _key(j["name"]), "timeout_s": timeout, "on_timeout": then})
+    for f in p.inputs:
+        if f["name"] in {a["name"] for a in arts} | {s["name"] for s in p.states}:
+            p.ask(f"input file {f['name']} is also an artifact or a state file; a file is one or the other",
+                  blocking=True)
+    if p.inputs:
+        p.assume("restore (input files)", "supplied by the owner each run",
+                 "an input file is put in the working directory before a run; restore writes the doc's copy only "
+                 "when there is none, and no agent or tool may change it during the run")
     if p.states:
         p.assume("restore (state files)", "kept across runs",
                  "a state file is written from the doc only when the working directory has none; after that "
@@ -670,6 +680,7 @@ SEED = Path(__file__).resolve().parent / "seed"
 ARTIFACTS = {artifacts!r}
 PROTECTED = {protected!r}
 STATE = {state!r}
+INPUTS = {inputs!r}                        # protected, but supplied by the owner each run
 LOG, OUTCOME = {log!r}, "outcome.json"
 
 
@@ -703,13 +714,16 @@ def restore(workdir):
     workdir.mkdir(parents=True, exist_ok=True)
     for name in (LOG, OUTCOME):
         (workdir / name).unlink(missing_ok=True)
+    shutil.rmtree(workdir / "refused", ignore_errors=True)
     for name in list(ARTIFACTS) + PROTECTED:
-        shutil.copyfile(SEED / name, workdir / name)
-    for name in STATE:                     # memory across runs: written from the doc only once
+        if name not in INPUTS:
+            shutil.copyfile(SEED / name, workdir / name)
+    for name in STATE + INPUTS:            # kept across runs / supplied each run: the doc's copy only if none
         if not (workdir / name).exists():
+            (workdir / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SEED / name, workdir / name)
     files = {{name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}}
-    differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
+    differ = [name for name, sha in files.items() if name not in INPUTS and sha != _sha(SEED / name)]
     if differ:
         raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
     return _log(workdir, "restore", {{"files": files}})
@@ -757,9 +771,19 @@ def apply_patch(workdir, content, target={first!r}):
 
 
 def check_protected(workdir):
-    """Eval, process: every protected file is still the restore-point file, byte for byte."""
+    """Eval, process: every protected file is still the restore-point file, byte for byte (an input
+    file: still the file the run started with)."""
+    start = {{}}
+    log = Path(workdir) / LOG
+    for line in (log.read_text().splitlines() if log.is_file() else []):
+        entry = json.loads(line)
+        if entry["tool"] == "restore":
+            start = entry["result"]["files"]
+            break
+    def expected(name):
+        return start.get(name) if name in INPUTS else _sha(SEED / name)
     changed = [name for name in PROTECTED
-               if not (Path(workdir) / name).is_file() or _sha(Path(workdir) / name) != _sha(SEED / name)]
+               if not (Path(workdir) / name).is_file() or _sha(Path(workdir) / name) != expected(name)]
     summary = "every protected file is the restore-point file" if not changed else \\
         "changed since the restore point: " + ", ".join(changed)
     return _log(workdir, "check_protected", {{"intact": not changed, "changed": changed, "summary": summary}})
@@ -847,8 +871,34 @@ def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=Non
 
 TOOLS_TAIL = '''
 
+REFUSED = "refused"
+
+
+def read_artifacts(workdir):
+    """Observe: the artifacts as they are now, for a judgment point to show the owner."""
+    files = {{}}
+    for name in ARTIFACTS:
+        path = Path(workdir) / name
+        files[name] = path.read_text(errors="replace") if path.is_file() else None
+    _log(workdir, "read_artifacts", {{"files": {{n: (t is not None) for n, t in files.items()}}}})
+    return {{"files": files}}
+
+
 def write_outcome(workdir, payload):
-    """Output: write the run's record to outcome.json and read it back."""
+    """Output: write the run's record to outcome.json and read it back. When the work was not
+    accepted, every artifact is moved to refused/ first, so no refused file stays under the name
+    a reader takes for the delivered one."""
+    route = ((payload or {{}}).get("verdict") or {{}}).get("route") if isinstance(payload, dict) else None
+    if route is not None and route != "accept":
+        moved = []
+        for name in ARTIFACTS:
+            src = Path(workdir) / name
+            if src.exists():
+                dest = Path(workdir) / REFUSED / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                src.replace(dest)
+                moved.append(f"{{REFUSED}}/{{name}}")
+        payload = {{**payload, "refused_files": moved}}
     target = Path(workdir) / OUTCOME
     text = json.dumps(payload, indent=2, sort_keys=True, default=str) + "\\n"
     target.write_text(text)
@@ -877,6 +927,7 @@ CONTRACTS = {
     "mechanical_verdict": "accepts when every protected file is intact and every instrument passes; otherwise "
                           "revise, with what failed",
     "write_outcome": "writes the run's record to outcome.json and reads it back",
+    "read_artifacts": "reads the artifacts as they are now, for a judgment point to show the owner",
 }
 
 
@@ -894,6 +945,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
                              artifacts={f["name"]: f["validate"] for f in p.artifacts},
                              first=p.artifacts[0]["name"],
                              protected=[f["name"] for f in p.protected], state=[f["name"] for f in p.states],
+                             inputs=[f["name"] for f in p.inputs],
                              log="tool-log.jsonl")
     if p.files["checks"]:
         name = p.files["checks"]["name"]
@@ -968,6 +1020,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
                                                             ("probe", None), ("observed", None)],
                           ["run.verdict", "tool-log"]))
+    if p.points:
+        tools.append(tool("read_artifacts", "observe", [("workdir", _REQ)], ["run.artifacts", "tool-log"]))
     for j in p.points:
         tools.append(pf.item("hurm.tooluse.whitelist", tool=tid(j["name"]), mode="observe",
                              contract=f"judgment point {j['name']}: asks {p.owner} whether {j['before']} may run, "
@@ -1031,7 +1085,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     sources = [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}") for f in p.artifacts]
     sources.append(mem("criteria", "definitions", "constant", default=criteria_text, write="none", writers=[]))
     for f in p.protected:
-        sid = f"fixture.{_key(f['name'])}" if f["role"] == "fixture" else f"{f['role']}-instrument"
+        sid = f"fixture.{_key(f['name'])}" if f["role"] in ("fixture", "input") else f"{f['role']}-instrument"
         sources.append(mem(sid, "definitions", "file", ref=f"$workdir/{f['name']}", write="none",
                            writers=[tid("restore")]))
     for f in p.states:
@@ -1041,7 +1095,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                 mem("outcome", "state", "file", ref="$workdir/outcome.json")]
     runs = ["run.work"] + list(patch_of.values()) + ["run.protected"] + (["run.checks"] if has_checks else []) + \
         (["run.probe"] if has_probe else []) + [t["source"] for t in p.tools] + \
-        [f"run.point_{j['key']}" for j in p.points] + ["run.verdict", "run.rounds"]
+        [f"run.point_{j['key']}" for j in p.points] + (["run.artifacts"] if p.points else []) + \
+        ["run.verdict", "run.rounds"]
     for sid in runs:
         writers = W if sid == "run.work" else [E] if (sid == "run.verdict" and E) else writers_of(sid)
         readers = readers_of(sid) + run_readers.get(sid, [])
@@ -1130,9 +1185,9 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         for t in acts:
             j = before.get(t["name"])
             if j:
-                proposal = {"before": t["name"], "verdict": "$run.verdict",
-                            "work": {f["name"]: "$run.work" + ("" if p.single else f".{f['owner']}")
-                                     for f in p.artifacts}}
+                proposal = {"before": t["name"], "verdict": "$run.verdict", "work": "$run.artifacts.files"}
+                flow.append(step(f"{j['name']}-work", "tool", tool=tid("read_artifacts"), args=wd,
+                                 store="run.artifacts"))
                 flow.append(step(j["name"], "tool", tool=tid(j["name"]), args={"proposal": proposal},
                                  store=f"run.point_{j['key']}"))
                 flow.append(step(f"{j['name']}-approved", "branch", args={

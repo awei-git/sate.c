@@ -463,4 +463,14 @@ def main(argv=None):
         a.out.write_text(text + "\n")
     else:
         print(text)
-    return 0
+    return 0 if accepted(out) else 3
+
+
+def accepted(out: dict) -> bool:
+    """Whether a finished run delivered: a file one agent runs alone, by its lifecycle; another,
+    by its payload's verdict when it has one. Exit status 3 says the run was not accepted."""
+    life = out.get("lifecycle")
+    if life is not None:
+        return life.get("status") == "delivered"
+    verdict = (out.get("payload") or {}).get("verdict")
+    return not isinstance(verdict, dict) or verdict.get("route") in (None, "accept")

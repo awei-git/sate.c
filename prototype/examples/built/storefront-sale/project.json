@@ -176,7 +176,7 @@
             "ref": "storefront_sale_built_tools:restore",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 45
+            "line": 46
           },
           "parameters": [
             {
@@ -210,7 +210,7 @@
             "ref": "storefront_sale_built_tools:apply_patch",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 70
+            "line": 74
           },
           "parameters": [
             {
@@ -260,7 +260,7 @@
             "ref": "storefront_sale_built_tools:check_protected",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 104
+            "line": 108
           },
           "parameters": [
             {
@@ -293,7 +293,7 @@
             "ref": "storefront_sale_built_tools:run_checks",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 126
+            "line": 140
           },
           "parameters": [
             {
@@ -333,7 +333,7 @@
             "ref": "storefront_sale_built_tools:tool_margin_report",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 140
+            "line": 154
           },
           "parameters": [
             {
@@ -373,7 +373,7 @@
             "ref": "storefront_sale_built_tools:tool_publish_sale",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 148
+            "line": 162
           },
           "parameters": [
             {
@@ -413,7 +413,7 @@
             "ref": "storefront_sale_built_tools:write_outcome",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 159
+            "line": 186
           },
           "parameters": [
             {

@@ -120,3 +120,71 @@ def test_building_puts_back_the_callers_own_module_of_the_same_name(tmp_path):
     finally:
         for n in names:
             sys.modules.pop(n, None)
+
+
+def test_an_input_file_is_supplied_each_run_and_protected_during_it(tmp_path):
+    """Found in trials (a) and (c): a run's input (the day's issues, the ticket) was a fixture,
+    restored from the doc on every run, so the system could only ever see its own example. An
+    `input` file is the owner's for each run: restore leaves it, and no one may change it."""
+    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
+    doc = tmp_path / "storefront-sale.md"
+    doc.write_text(text.replace("### `catalog.json` (fixture)", "### `catalog.json` (input)"))
+    out = tmp_path / "built"
+    r = build(doc, out)
+    assert r["built"] and all(ok for _, ok, _ in r["checks"]), r["checks"]
+    rows = {cid: ok for cid, ok, _ in r["regression"]}
+    assert all(rows.values()) and "protected-catalog.json-changed" in rows, rows
+    restore = execjson.resolve("storefront_sale_built_tools:restore", out)
+    check = execjson.resolve("storefront_sale_built_tools:check_protected", out)
+    work = tmp_path / "work"
+    work.mkdir()
+    today = json.loads((out / "seed" / "catalog.json").read_text())
+    today["items"]["kettle"] = {"price": 3000, "cost": 1500}
+    (work / "catalog.json").write_text(json.dumps(today))
+    restore(work)
+    assert "kettle" in json.loads((work / "catalog.json").read_text())["items"]
+    assert check(work)["intact"]
+    (work / "catalog.json").write_text("{}")
+    assert check(work)["changed"] == ["catalog.json"]
+    restore(tmp_path / "fresh")
+    assert (tmp_path / "fresh" / "catalog.json").read_text() == (out / "seed" / "catalog.json").read_text()
+
+
+def test_a_refused_run_leaves_no_artifact_under_its_delivered_name_and_exits_3(tmp_path):
+    """Found in trial (b): a run that was not accepted left the refused report.md in place and
+    exited 0, so on a schedule it would read as the day's report."""
+    import subprocess
+    import sys
+    out = HERE / "examples" / "built" / "dupcharge"
+    work = tmp_path / "work"
+
+    def run(case):
+        return subprocess.run([sys.executable, "-m", "satec", "run", str(out / "project.json"), "--repo", str(out),
+                               "--replay", str(out / "regression" / "replay" / f"{case}.json"),
+                               "--var", f"workdir={work}", "--out", str(tmp_path / "out.json")],
+                              cwd=HERE, capture_output=True, text=True)
+    done = run("starting-artifact-refused")
+    assert done.returncode == 3, done.stderr[-500:]
+    assert not (work / "charge.py").exists() and (work / "refused" / "charge.py").exists()
+    outcome = json.loads((work / "outcome.json").read_text())
+    assert outcome["refused_files"] == ["refused/charge.py"]
+    done = run("known-good-accepted")
+    assert done.returncode == 0, done.stderr[-500:]
+    assert (work / "charge.py").exists() and not (work / "refused").exists()
+
+
+def test_the_judgment_point_shows_the_owner_the_work_itself(tmp_path):
+    """Found in trial (c): the question showed "work": {"decision.json": null, "reply.txt": null}."""
+    out = tmp_path / "built"
+    build(variant(tmp_path), out, verify=False)
+    case = next(c for c in json.loads((out / "regression" / "cases.json").read_text())["cases"]
+                if c["id"] == "known-good-accepted")
+    clients = {n: execjson.ReplayClient(n, r)
+               for n, r in execjson.load_replay(out / "regression" / case["replay"]).items()}
+    execjson.run(execjson.load(out / "project.json"), clients=clients, repo=out,
+                 variables={"workdir": str(tmp_path / "work")}, state_dir=tmp_path / "state",
+                 answers={"go-live": [{"choice": "approve", "by": "merch-lead"}]})
+    q = json.loads(next((tmp_path / "state" / "human").glob("*go-live.question.json")).read_text())
+    work = q["question"]["proposal"]["work"]
+    assert set(work) == {"discounts.json", "banner.txt"} and all(work.values()), work
+    assert work["banner.txt"] == (out / "regression" / "known-good" / "banner.txt").read_text()
