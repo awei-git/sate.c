@@ -75,10 +75,12 @@ import asyncio
 import hashlib
 import importlib
 import json
+import os
 import re
 import string
 import subprocess
 import sys
+import threading
 import time
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -285,7 +287,16 @@ class ReplayClient:
     def __init__(self, name: str, replies: dict, model: str = "replay"):
         self.name, self.model = name, model
         self.replies = {k: list(v) if isinstance(v, list) else v for k, v in replies.items()}
-        self.calls, self.requests, self.current = [], 0, None
+        self.calls, self.requests = [], 0
+        self._local = threading.local()        # the key being answered, per calling thread
+
+    @property
+    def current(self):
+        return getattr(self._local, "current", None)
+
+    @current.setter
+    def current(self, key):
+        self._local.current = key
 
     async def generate(self, prompt, system=None, temperature=None):
         self.calls.append({"key": self.current, "prompt": prompt, "system": system, "temperature": temperature})
@@ -689,6 +700,10 @@ class Run:
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(), tool_args=None,
         execute=False):
+    if os.environ.get("SATEC_ENGINE") == "role":
+        from .flow import run as role_run
+        return role_run(doc, clients=clients, data=data, variables=variables, repo=repo, clock=clock,
+                        enable=enable, tool_args=tool_args, execute=execute)
     return asyncio.run(Run(doc, clients, data, variables, repo, clock, execute).go(enable, tool_args))
 
 

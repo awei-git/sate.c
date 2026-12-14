@@ -48,7 +48,11 @@ def restore(workdir):
         (workdir / name).unlink(missing_ok=True)
     for name in list(ARTIFACTS) + PROTECTED:
         shutil.copyfile(SEED / name, workdir / name)
-    return _log(workdir, "restore", {"files": {name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}})
+    files = {name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}
+    differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
+    if differ:
+        raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
+    return _log(workdir, "restore", {"files": files})
 
 
 def _unfence(text):

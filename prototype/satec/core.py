@@ -195,12 +195,7 @@ class Agent:
             if d is None:
                 raise BindingError(f"{self.id}: definition {name!r} not in Memory")
             defs[name] = d
-        model = {"name": rt["model"]["name"], "version": str(rt["model"]["version"]),
-                 "family": rt["model"].get("family", "")}
-        prov = self.sys.provider
-        if (prov.name, prov.version) != (model["name"], model["version"]):
-            raise BindingError(f"provider {prov.name}@{prov.version} does not match the pinned "
-                               f"model {model['name']}@{model['version']} (I-4)")
+        model = self.sys.bound_model(self)
         criteria = [c for c in p.criteria if c["id"] in a.criteria]
         record = BindingRecord(
             run_id=run_id, agent=self.id, role=self.role.name, project=p.name,
@@ -244,7 +239,7 @@ class Agent:
             self.emit("S", f"restore: the stores disagree about {self.id}'s state; bound the "
                            f"copy in {', '.join(last['chosen'])} ({last['rule']}); not bound: "
                            f"{', '.join(last['rejected'])}. Consensus is not proof")
-        window = mem.source("restore-point").get("claims_expire_after_s")
+        window = (mem.sources.get("restore-point") or {}).get("claims_expire_after_s")
         if state and window is not None and state.get("written_at") is not None:
             age = self.sys.runtime.clock() - state["written_at"]
             if age > float(window):

@@ -184,7 +184,12 @@ refresh; it has no shared replanning between agents.
 
 This section is about the YAML form of the project file, which `satec run` reads. A new project
 file is JSON from the one template and runs with `satec exec`; it can be built from an
-engineering doc ([`builder.md`](builder.md)). For `satec run`, the project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
+engineering doc ([`builder.md`](builder.md)). The two engines are becoming one
+([`architect.md`](architect.md) §1): with `SATEC_ENGINE=role`, a JSON file runs on the role
+engine (`satec/flow.py`). Runtime carries out the file's `flow`; each agent step is an
+assignment through Contact to that agent's own lifecycle, and each tool step is Runtime's call
+through the interface, with act tools read back (I-13). Both engines give the same run on
+every shipped JSON file, and CI runs the whole suite both ways. For `satec run`, the project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
 check yours with `python tools/check_samples.py --strict path/to/project.yaml`. To make it run,
 the prototype reads a few extra fields (marked `# prototype` in the example):
 
@@ -411,6 +416,8 @@ prototype/
     contrast.py      eight situations, wrong and right side by side
     provider.py      Provider interface + StubProvider + ExternalProvider (a real model, chosen by SATEC_PROVIDER)
     execjson.py      runs a JSON project file as written (python -m satec exec)
+    flow.py          the same JSON file on the role engine: Runtime schedules its flow, each
+                     agent step is an assignment to that agent's lifecycle (SATEC_ENGINE=role)
     clients.py       model clients a JSON project file can name
     records.py       records that cross stage and agent boundaries
     hurm/            human.py · tooluse.py · runtime.py · memory.py

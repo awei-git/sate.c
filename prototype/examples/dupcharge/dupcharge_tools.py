@@ -33,7 +33,11 @@ def restore(workdir):
         (workdir / name).unlink(missing_ok=True)
     for name in (SERVICE, CHECKS):
         shutil.copyfile(SEED / name, workdir / name)
-    return _log(workdir, "restore", {"files": {name: _sha(workdir / name) for name in (SERVICE, CHECKS)}})
+    files = {name: _sha(workdir / name) for name in (SERVICE, CHECKS)}
+    differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
+    if differ:      # read-back: the copies are the restore-point files
+        raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
+    return _log(workdir, "restore", {"files": files})
 
 
 def apply_patch(workdir, content):

@@ -657,7 +657,11 @@ def restore(workdir):
         (workdir / name).unlink(missing_ok=True)
     for name in list(ARTIFACTS) + PROTECTED:
         shutil.copyfile(SEED / name, workdir / name)
-    return _log(workdir, "restore", {{"files": {{name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}}}})
+    files = {{name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}}
+    differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
+    if differ:
+        raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
+    return _log(workdir, "restore", {{"files": files}})
 
 
 def _unfence(text):
@@ -813,7 +817,7 @@ Route is "accept" only when every criterion passes.
 """                                        # python-format: {{ and }} are literal braces
 
 CONTRACTS = {
-    "restore": "puts the working directory back at the doc's files: the artifacts and every protected file",
+    "restore": "puts the working directory back at the doc's files: the artifacts and every protected file, each read back against the restore point",
     "apply_patch": "writes a worker's reply as the whole of one artifact and reads it back; refuses an empty or "
                    "invalid reply and leaves the file as it was",
     "check_protected": "reports whether every protected file is the restore-point file, byte for byte",
@@ -889,7 +893,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                        writes=writes, readback={"when": readback, "ref": f"{module}:{fn}" if readback != "none" else None},
                        timeout_s=timeout)
 
-    tools = [tool("restore", "act", [("workdir", _REQ)], art_sources + ["tool-log"]),
+    tools = [tool("restore", "act", [("workdir", _REQ)], art_sources + ["tool-log"], readback="after_write"),
              tool("apply_patch", "act", [("workdir", _REQ), ("content", _REQ), ("target", p.artifacts[0]["name"])],
                   art_sources + list(patch_of.values()) + ["tool-log"], readback="after_write"),
              tool("check_protected", "observe", [("workdir", _REQ)], ["run.protected", "tool-log"])]
