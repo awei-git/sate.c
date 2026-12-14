@@ -1,0 +1,11 @@
+{
+  "id": "reviewer",
+  "system_prompt": {
+    "file": "prompts/reviewer.system.md",
+    "sha256": "f36a4a70b7d748617d7f5a4596d8bfab3e86ecf435d5838a18e7e781ff592724"
+  },
+  "prompt": {
+    "file": "prompts/reviewer.md",
+    "sha256": "9211df0a35e8b95d6eb076a25e6f8fd9e9e7338b02cd22abf9b57ad4696d0078"
+  }
+}

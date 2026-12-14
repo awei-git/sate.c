@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build prototype/examples/docs/release-notes.md (doc sha256 4d5ff3e79b29609e)"
+    "generator": "python -m satec build release-notes (content sha256 2412ad98ff95da6b)"
   },
   "input": {
     "goal": "tallyctl 3.0.0 ships with two breaking changes, and the draft RELEASE_NOTES.md is a raw dump of the merged pull requests: CI and refactoring entries sit next to user changes, the breaking changes are buried in one flat list, and nothing tells a user what to change. Deliver release notes a tallyctl user can act on, written from changes.json, with the evidence that they cover every user-facing change and nothing internal.",

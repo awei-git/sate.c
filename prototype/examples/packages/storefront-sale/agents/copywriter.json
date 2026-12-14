@@ -1,0 +1,11 @@
+{
+  "id": "copywriter",
+  "system_prompt": {
+    "file": "prompts/copywriter.system.md",
+    "sha256": "c8079d67f1e4d128e51988d56c5a4332d4083b9d01f2b0b610b74b78e493c044"
+  },
+  "prompt": {
+    "file": "prompts/copywriter.md",
+    "sha256": "bcda9fb6239a6c54539fae796b3c9466d3b42b4e77b77179373da930d7713a4c"
+  }
+}

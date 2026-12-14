@@ -35,7 +35,7 @@
         "C4",
         "C5"
       ],
-      "why": "the doc's known-good files pass every instrument and are accepted in one round; the act tools run once, after acceptance",
+      "why": "the package's known-good files pass every instrument and are accepted in one round; the act tools run once, after acceptance",
       "expect": {
         "verdict.route": "accept",
         "rounds": 1,

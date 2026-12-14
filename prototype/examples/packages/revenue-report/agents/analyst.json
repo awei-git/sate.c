@@ -1,0 +1,11 @@
+{
+  "id": "analyst",
+  "system_prompt": {
+    "file": "prompts/analyst.system.md",
+    "sha256": "e9ec0e807f93ffbc441a9fb47e93c350f0efa50cb28c03e2bf1669dc8fab39aa"
+  },
+  "prompt": {
+    "file": "prompts/analyst.md",
+    "sha256": "250b15009f6aa7b82365195a0beef5f0c4412d0e6dea273c0772daf70505b2f2"
+  }
+}

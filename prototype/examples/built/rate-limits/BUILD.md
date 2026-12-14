@@ -1,6 +1,6 @@
 # Build report: rate-limits
 
-Built by `python -m satec build` from `prototype/examples/docs/rate-limits.md` (sha256 `54fd4a12705397b5`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `5713d9ff22ce81c4`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -23,13 +23,13 @@ Built by `python -m satec build` from `prototype/examples/docs/rate-limits.md` (
 
 ## Assumptions
 
-Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
+Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
-- `judge` = `"mechanical verdict"`: the doc names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise
+- `judge` = `"mechanical verdict"`: the package names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise
 - `input.criteria.C2.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
-- `hurm.runtime.clients[].model` = `"claude-haiku-5-5"`: the doc names no model; the cheapest one
-- `hurm.runtime.clients[].effort` = `"low"`: the doc names no effort
-- `tools.apply_patch` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the doc does not say what to refuse
+- `hurm.runtime.clients[].model` = `"claude-haiku-5-5"`: the package names no model; the cheapest one
+- `hurm.runtime.clients[].effort` = `"low"`: the package names no effort
+- `tools.apply_patch` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the package does not say what to refuse
 
 ## Needs a human
 
@@ -37,7 +37,7 @@ Nothing.
 
 ## Not read
 
-- section "Background" (not one the builder reads; kept as context only)
+- notes.md (input.notes: kept for a human reader; the builder does not read it)
 
 ## Checks
 
@@ -52,7 +52,7 @@ Nothing.
 | Case | Result | What it shows |
 |---|---|---|
 | `starting-artifact-refused` | pass | the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted |
-| `known-good-accepted` | pass | the doc's known-good files pass every instrument and are accepted in one round |
+| `known-good-accepted` | pass | the package's known-good files pass every instrument and are accepted in one round |
 | `revise-then-known-good` | pass | a first attempt is sent back and the feedback reaches the second |
 | `empty-reply-refused` | pass | an empty reply changes nothing and is not accepted |
 | `failed-call` | pass | a model call that fails stores nothing; the next round still runs |

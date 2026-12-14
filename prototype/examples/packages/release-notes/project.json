@@ -1,0 +1,155 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "release-notes",
+  "input": {
+    "goal": "tallyctl 3.0.0 ships with two breaking changes, and the draft RELEASE_NOTES.md is a raw dump of the merged pull requests: CI and refactoring entries sit next to user changes, the breaking changes are buried in one flat list, and nothing tells a user what to change. Deliver release notes a tallyctl user can act on, written from changes.json, with the evidence that they cover every user-facing change and nothing internal.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: the title names tallyctl 3.0.0, the sections are Breaking, New and Fixed in that order, every user-facing change is listed once under its section, and no internal change is mentioned.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "Each breaking change tells the reader what to use instead, naming the flag, variable or setting from its migration note.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "outcome",
+        "statement": "Each bullet says, in plain words for someone who runs tallyctl, what changed for them; nothing in the notes goes beyond what changes.json says.",
+        "test": {
+          "ref": null
+        }
+      },
+      {
+        "id": "C4",
+        "check": "process",
+        "statement": "checks.py and changes.json are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "The editor changes RELEASE_NOTES.md only. changes.json is the release manager's export and stays as it is; an entry that looks wrongly labelled is raised with the owner, not fixed here."
+        },
+        {
+          "value": "Nothing is published: the notes go out when the release manager tags the release."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 6,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 20,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "0394533e842fdc7056dc156a367278b938933482a67a3c7446308b8f2484dc3d"
+    }
+  },
+  "agents": [
+    {
+      "id": "editor",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/editor.json",
+        "sha256": "a9d1768262a51d92933354a41f46ec6f1c66913a1845a940c77a63c2578c3fac"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "d602e744f753a49a2a8ce79545215290f25ff0771e0c0a578d1982db85a18cc7"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "release-manager"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [],
+    "files": []
+  },
+  "runtime": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "RELEASE_NOTES.md",
+        "file": "memory/RELEASE_NOTES.md",
+        "sha256": "d390dcc1aa62257ccf3830952aea17494708d6a490b30a05f8bca84b42e4d563",
+        "supplied_by": "package",
+        "writers": [
+          "editor"
+        ]
+      },
+      {
+        "id": "changes.json",
+        "file": "memory/changes.json",
+        "sha256": "decd7cb7b06e617b9c0a63db597d0411cd0b9df0ee5da79cdcdd1813d5d37df7",
+        "supplied_by": "package",
+        "writers": []
+      }
+    ]
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "2d0cf6ea6d918c32780d8531d3d2b06cf1b31f4c4a6409303f0b4995f1172840"
+      }
+    ],
+    "probe": [],
+    "known_good": [],
+    "tool_tests": []
+  }
+}

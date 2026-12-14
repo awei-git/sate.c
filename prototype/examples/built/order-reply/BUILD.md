@@ -1,6 +1,6 @@
 # Build report: order-reply
 
-Built by `python -m satec build` from `prototype/examples/docs/order-reply.md` (sha256 `6682b5c058654d4b`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/order-reply` (index sha256 `91b985d50f3d927d`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -27,14 +27,14 @@ Built by `python -m satec build` from `prototype/examples/docs/order-reply.md` (
 
 ## Assumptions
 
-Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
+Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
 - `flow.check_question` = `"before any model call"`: the input check runs right after the restore; when its result's ok is false the run stops with that result as the reason, before any model call, and nothing is delivered
-- `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the doc's copy only when there is none, and no agent or tool may change it during the run
+- `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
-- `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the doc records who approved its criteria and the checks that enforce them before the build
-- `agents[].tools` = `"agent tool calls"`: an agent with `Tools:` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap; the doc's `Args:` values apply only to the flow's own call of a tool
-- `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the doc does not say what to refuse
+- `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the package records who approved its criteria and the checks that enforce them before the build
+- `agents[].tools` = `"agent tool calls"`: an agent with `tools` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap; the package's `args` apply only to the flow's own call of a tool
+- `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
 
 ## Needs a human
@@ -43,8 +43,7 @@ Nothing.
 
 ## Not read
 
-- section "Background" (not one the builder reads; kept as context only)
-- section "Notes" (not one the builder reads; kept as context only)
+- notes.md (input.notes: kept for a human reader; the builder does not read it)
 
 ## Checks
 
@@ -53,14 +52,14 @@ Nothing.
 | template: same keys, same order, right types | pass |  |
 | engine check: prompts, inputs, read rights, whitelist, flow | pass |  |
 | tools: every whitelisted entrypoint and read-back imports | pass |  |
-| the doc's tests of its own tools | pass | 5 ran, all passed |
+| the package's tests of its own tools | pass | 5 ran, all passed |
 
 ## Replay set, offline
 
 | Case | Result | What it shows |
 |---|---|---|
 | `starting-artifact-refused` | pass | the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted |
-| `known-good-accepted` | pass | the doc's known-good files pass every instrument and are accepted in one round |
+| `known-good-accepted` | pass | the package's known-good files pass every instrument and are accepted in one round |
 | `replier-calls-lookup_order` | pass | replier calls lookup_order before it answers; the result reaches its next prompt and the work is accepted as before |
 | `revise-then-known-good` | pass | a first attempt is sent back and the feedback reaches the second |
 | `empty-reply-refused` | pass | an empty reply changes nothing and is not accepted |

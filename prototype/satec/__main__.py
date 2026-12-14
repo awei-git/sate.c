@@ -8,7 +8,8 @@
     python -m satec contrast [N ...]
     python -m satec exec PROJECT.json [--plan] [--replay FILE | --live] [--var NAME=VALUE ...]
                                        (the same as run, for a JSON file)
-    python -m satec build DOC.md --out DIR [--strict] [--no-verify]
+    python -m satec build PACKAGE --out DIR [--strict] [--no-verify]
+    python -m satec convert DOC.md --out PACKAGE
     python -m satec regress DIR
     python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
 """
@@ -154,9 +155,12 @@ def main(argv=None) -> int:
     if argv[:1] == ["exec"] or (argv[:1] == ["run"] and argv[1:2] and argv[1].endswith(".json")):
         from .execjson import main as exec_main    # a JSON project file: the same engine
         return exec_main(argv[1:])
-    if argv[:1] == ["build"]:                      # an engineering doc, built into a project file
+    if argv[:1] == ["build"]:                      # a project package, built into a project file
         from .build import main as build_main
         return build_main(argv[1:])
+    if argv[:1] == ["convert"]:                    # a doc in the retired single-document form, to a package
+        from .convert import main as convert_main
+        return convert_main(argv[1:])
     if argv[:1] == ["answer"]:                     # the Terminal front end of Human
         return answer_main(argv[1:])
     if argv[:1] == ["regress"]:                    # a built directory's replay set, offline

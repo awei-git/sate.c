@@ -1,31 +1,32 @@
-"""Build a runnable system from one engineering doc.
+"""Build a runnable system from its project package.
 
-    python -m satec build DOC.md --out DIR [--strict] [--no-verify]
+    python -m satec build PACKAGE --out DIR [--strict] [--no-verify]
     python -m satec regress DIR
 
-`build` reads a Markdown engineering doc written in the form docs/builder.md describes and
-writes, into DIR:
+`build` reads a project package (satec/package.py; docs/builder.md §2): a directory whose index,
+project.json, is checked for its keys and types first, then every file it references. It writes,
+into DIR:
 
   project.json           a project file with the structure of framework/project.template.json
   <name>_built_tools.py  the tools the file whitelists: generated ones, and a wrapper around each
-                         of the doc's own tools that logs it and, for an act tool, reads it back
-  <the doc's tool files> the doc's own tool code, as the doc gives it
-  seed/                  the doc's files: the artifacts, the checks, the probe, fixtures
+                         of the package's own tools that logs it and, for an act tool, reads it back
+  <the package's tool files> its own tool code, as the package gives it
+  seed/                  the package's files: the artifacts, the checks, the probe, fixtures
   regression/            a replay set derived from the criteria: cases.json, replay/*.json, the
-                         doc's known-good artifacts, and the doc's tests of its own tools
-  assumptions.json       every value the doc left open and the builder filled in, with the reason
+                         package's known-good artifacts, and its tests of its own tools
+  assumptions.json       every value the package left open and the builder filled in, with the reason
   BUILD.md               what was read, every assumption, what needs a human, and the results of
                          the checks below
 
 Then it checks what it wrote: the template check, the engine's own check, an import of every
-tool, the doc's tests of its own tools, and the replay set, offline. Nothing the doc leaves open
+tool, the package's tests of its own tools, and the replay set, offline. Nothing the package leaves open
 is decided silently: it is an assumption in assumptions.json and BUILD.md, and `--strict`
 refuses to finish with any.
 
 `regress` runs a built directory's replay set again and prints one line per case.
 
-The builder writes no prompt, no check and no tool of its own making. Prompts are the doc's
-text; checks, probes and tools are the doc's code. What it generates is the wiring: memory
+The builder writes no prompt, no check and no tool of its own making. Prompts are the package's
+text; checks, probes and tools are its code. What it generates is the wiring: memory
 sources and read rights derived from what each prompt reads, the flow, the generic tools, the
 budget lines and the cases.
 """
@@ -50,9 +51,6 @@ FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fix
               "known-good": "known-good", "known good": "known-good", "reference": "known-good",
               "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests", "state": "state",
               "input": "input"}
-CHECK_KINDS = {"outcome": "outcome", "process": "process", "real effects": "real_effects",
-               "real_effects": "real_effects", "real-effects": "real_effects"}
-SECTIONS = ("goal", "files", "criteria", "agents", "tools", "budget", "model", "human", "out of bounds", "schedule")
 RUN_START = "run-start"     # in the working directory: the state files as the run started them
 WORKER_INPUTS = {"artifact", "last_checks", "last_review", "last_probe", "criteria"}
 EVALUATOR_INPUTS = {"artifact", "patch", "protected", "checks", "probe", "criteria"}
@@ -60,7 +58,7 @@ EVALUATOR = "evaluator"                      # a criterion's instrument when the
 
 
 class BuildError(Exception):
-    """The doc cannot be built; the message says what a human has to supply."""
+    """The package cannot be built; the message says what a human has to supply."""
 
 
 def _project_file():
@@ -72,269 +70,8 @@ def _project_file():
     return project_file
 
 
-# --- reading the doc ---------------------------------------------------------------------------
-
-
-def _split(text: str, level: int):
-    """[(heading, body)] for the headings of exactly `level` #'s; text before the first is ''.
-    A heading inside a fenced block is the block's content, not a heading."""
-    parts, head, body, fence = [], "", [], None
-    mark = "#" * level + " "
-    for line in text.splitlines():
-        ticks = re.match(r"^(`{3,})", line)
-        if ticks:                       # a fence closes only with a run of backticks as long as its own
-            if fence is None:
-                fence = ticks.group(1)
-            elif line.strip() == fence:
-                fence = None
-        if fence is None and line.startswith(mark):
-            parts.append((head, "\n".join(body)))
-            head, body = line[len(mark):].strip(), []
-        else:
-            body.append(line)
-    parts.append((head, "\n".join(body)))
-    return parts
-
-
-def _fences(body: str):
-    """Fenced blocks. A block opened with four backticks closes with four, so it may hold a doc
-    with fences of its own."""
-    return [m.group(3) for m in re.finditer(r"^(`{3,})([^\n`]*)\n(.*?)^\1[ \t]*$", body, re.M | re.S)]
-
-
-def _bullets(body: str):
-    """Bullet items with their continuation lines joined."""
-    items, cur = [], None
-    for line in body.splitlines():
-        m = re.match(r"^\s*[-*]\s+(.*)$", line)
-        if m:
-            cur = [m.group(1).strip()]
-            items.append(cur)
-        elif cur is not None and line.strip() and not re.match(r"^\s*[A-Z][\w-]*\s*:", line):
-            cur.append(line.strip())
-        else:
-            cur = None
-    return [" ".join(i) for i in items]
-
-
-def _paragraph_after(body: str, label: str):
-    """The text after `Label:` up to the next blank line or the next `Word:` line."""
-    lines = body.splitlines()
-    for i, line in enumerate(lines):
-        m = re.match(rf"^\s*{label}\s*:\s*(.*)$", line, re.I)
-        if m:
-            out = [m.group(1).strip()] if m.group(1).strip() else []
-            for nxt in lines[i + 1:]:
-                if not nxt.strip() or re.match(r"^\s*[A-Z][\w-]*\s*:", nxt) or nxt.startswith("```"):
-                    break
-                out.append(nxt.strip())
-            return " ".join(out) or None
-    return None
-
-
-def _after_label(body: str, label: str):
-    """The lines after a `Label:` line, up to the next `Word:` line or fence."""
-    lines, out, on = body.splitlines(), [], False
-    for line in lines:
-        if re.match(rf"^\s*{label}\s*:\s*$", line, re.I):
-            on = True
-            continue
-        if on and (re.match(r"^\s*[A-Z][\w-]*\s*:", line) or line.startswith("```")):
-            break
-        if on:
-            out.append(line)
-    return "\n".join(out)
-
-
-def _prompt_block(body: str):
-    """The fenced block that follows a `Prompt:` line."""
-    m = re.search(r"^\s*Prompt\s*:\s*\n+```[^\n]*\n(.*?)^```\s*$", body, re.M | re.S | re.I)
-    return m.group(1) if m else None
-
-
-def _slug(text: str):
-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-
-
 def _key(name: str):
     return re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").lower()
-
-
-def _section(head: str):
-    h = head.lower().strip()
-    return next((s for s in SECTIONS if h == s or h.startswith(s + " ") or h.startswith(s + ":")), None)
-
-
-def _arg_value(text: str):
-    text = text.strip().strip("`")
-    if text.startswith("$"):
-        return text
-    try:
-        return json.loads(text)
-    except ValueError:
-        return text
-
-
-def read_doc(text: str) -> dict:
-    """The doc as the builder understands it, plus `unread`: what it saw and did not use."""
-    top = _split(text, 1)
-    title = next((h for h, _ in top if h), None)
-    if not title:
-        raise BuildError("the doc has no level-1 title (`# name: what it is`); the title names the system")
-    name = _slug(title.split(":")[0])
-    body = "\n".join(b for h, b in top if h == title)
-    doc = {"title": title, "name": name, "goal": None, "files": [], "criteria": [], "agents": [], "tools": [],
-           "budget": {}, "model": {}, "owner": None, "out_of_bounds": [], "unread": [], "approval": None,
-           "points": [], "every_s": None}
-    for head, sec in _split(body, 2):
-        if not head:
-            continue
-        kind = _section(head)
-        if kind is None:
-            doc["unread"].append(f"section \"{head}\" (not one the builder reads; kept as context only)")
-        elif kind == "goal":
-            doc["goal"] = " ".join(p.strip() for p in sec.strip().split("\n") if p.strip()) or None
-        elif kind == "files":
-            for fhead, fbody in _split(sec, 3):
-                if not fhead:
-                    continue
-                m = re.match(r"^`?([^`\s(]+)`?\s*\(([^)]*)\)", fhead)
-                role, _, owner = (m.group(2).partition(";") if m else ("", "", ""))
-                role = role.strip().lower()
-                blocks = _fences(fbody)
-                if not m or role not in FILE_ROLES:
-                    doc["unread"].append(f"file heading \"{fhead}\" (expected `name` (artifact | checks | probe | "
-                                         "fixture | input | state | known-good | tool | tool-tests))")
-                    continue
-                if len(blocks) != 1:
-                    doc["unread"].append(f"file {m.group(1)}: {len(blocks)} fenced blocks, expected one")
-                    continue
-                doc["files"].append({"name": m.group(1), "role": FILE_ROLES[role],
-                                     "owner": owner.strip().strip("`") or None, "text": blocks[0]})
-        elif kind == "criteria":
-            for item in _bullets(sec):
-                m = re.match(r"^(C\d+)\s*\(([^)]*)\)\s*:\s*(.+)$", item)
-                if not m:
-                    doc["unread"].append(f"criterion \"{item[:60]}\" (expected `C1 (outcome): statement`)")
-                    continue
-                kind_text, instrument = _criterion_parens(m.group(2))
-                if kind_text not in CHECK_KINDS:
-                    doc["unread"].append(f"criterion {m.group(1)}: check \"{kind_text}\" is not outcome, process "
-                                         "or real effects")
-                    continue
-                doc["criteria"].append({"id": m.group(1), "check": CHECK_KINDS[kind_text],
-                                        "instrument": instrument or None, "statement": m.group(3).strip()})
-        elif kind == "agents":
-            for ahead, abody in _split(sec, 3):
-                if not ahead:
-                    continue
-                m = re.match(r"^`?([A-Za-z][\w-]*)`?\s*\(([^)]*)\)", ahead)
-                if not m:
-                    doc["unread"].append(f"agent heading \"{ahead}\" (expected `name (worker | evaluator)`)")
-                    continue
-                doc["agents"].append({"id": m.group(1), "role": m.group(2).strip().lower(),
-                                      "system": _paragraph_after(abody, "System"),
-                                      "prompt": _prompt_block(abody),
-                                      "tools": [t.strip().strip("`") for t in
-                                                (_paragraph_after(abody, "Tools") or "").split(",") if t.strip()]})
-        elif kind == "tools":
-            for thead, tbody in _split(sec, 3):
-                if not thead:
-                    if tbody.strip():
-                        doc["unread"].append("text in Tools outside a `### name (observe | act)` heading")
-                    continue
-                m = re.match(r"^`?([A-Za-z][\w-]*)`?\s*\(([^)]*)\)", thead)
-                if not m or m.group(2).strip().lower() not in ("observe", "act"):
-                    doc["unread"].append(f"tool heading \"{thead}\" (expected `name (observe | act)`)")
-                    continue
-                args = {}
-                for item in _bullets(_after_label(tbody, "Args")):
-                    am = re.match(r"^`?([A-Za-z_]\w*)`?\s*:\s*(.+)$", item)
-                    if am:
-                        args[am.group(1)] = _arg_value(am.group(2))
-                    else:
-                        doc["unread"].append(f"tool {m.group(1)}: argument line \"{item[:60]}\"")
-                doc["tools"].append({"name": m.group(1), "mode": m.group(2).strip().lower(),
-                                     "function": (_paragraph_after(tbody, "Function") or "").strip("` ") or None,
-                                     "contract": _paragraph_after(tbody, "Contract"),
-                                     "readback": (_paragraph_after(tbody, "Read-back") or "").strip("` ") or None,
-                                     "first": (_paragraph_after(tbody, "Runs") or "").strip("` ").lower() == "first",
-                                     "args": args})
-        elif kind == "budget":
-            for item in _bullets(sec):
-                got = _budget_item(item)
-                if got is None:
-                    doc["unread"].append(f"budget line \"{item[:60]}\" (no label the builder knows)")
-                else:
-                    doc["budget"][got[0]] = got[1]
-        elif kind == "model":
-            for item in _bullets(sec):
-                m = re.match(r"^(model|effort)\s*:\s*`?([^`\s]+)`?", item, re.I)
-                if m:
-                    doc["model"][m.group(1).lower()] = m.group(2)
-                else:
-                    doc["unread"].append(f"model line \"{item[:60]}\" (the builder reads Model: and Effort:)")
-        elif kind == "human":
-            for item in _bullets(sec):
-                m = re.match(r"^owner\s*:\s*`?([A-Za-z][\w-]*)`?", item, re.I)
-                a = re.match(r"^criteria approved by\s*:\s*(.+)$", item, re.I)
-                j = re.match(r"^judgment point\s*:\s*`?([A-Za-z][\w-]*)`?\s+before\s+`?([A-Za-z][\w-]*)`?(.*)$",
-                             item, re.I)
-                if m:
-                    doc["owner"] = m.group(1)
-                elif a:
-                    doc["approval"] = a.group(1).strip()
-                elif j:
-                    rest = j.group(3)
-                    wait = re.search(r"waits?\s+(\d+(?:\.\d+)?)\s*s", rest, re.I)
-                    then = re.search(r"on timeout\s+(freeze|skip)", rest, re.I)
-                    when = re.search(r"only when\s+`?([A-Za-z][\w-]*)\.([A-Za-z_]\w*)`?\s+is\s+(true|false)",
-                                     rest, re.I)
-                    doc["points"].append({"name": j.group(1), "before": j.group(2),
-                                          "timeout_s": float(wait.group(1)) if wait else None,
-                                          "on_timeout": then.group(1).lower() if then else None,
-                                          "when": ({"tool": when.group(1), "field": when.group(2),
-                                                    "is": when.group(3).lower() == "true"} if when else None)})
-                else:
-                    doc["unread"].append(f"human line \"{item[:60]}\" (the builder reads Owner:, "
-                                         "Criteria approved by: and Judgment point:)")
-        elif kind == "out of bounds":
-            doc["out_of_bounds"] += _bullets(sec)
-        elif kind == "schedule":
-            for item in _bullets(sec):
-                m = re.match(r"^every\s*:\s*(\d+(?:\.\d+)?)\s*(s|seconds?|min|minutes?|h|hours?|d|days?)\b",
-                             item, re.I)
-                if m:
-                    unit = {"s": 1, "m": 60, "h": 3600, "d": 86400}[m.group(2)[0].lower()]
-                    doc["every_s"] = float(m.group(1)) * unit
-                else:
-                    doc["unread"].append(f"schedule line \"{item[:60]}\" (the builder reads Every: N s|min|h|d)")
-    return doc
-
-
-def _criterion_parens(inside: str):
-    parts = [p.strip() for p in re.split(r"[;,]", inside, maxsplit=1)]
-    return parts[0].lower(), (parts[1].strip("` ") if len(parts) > 1 else None)
-
-
-BUDGET_LABELS = (
-    (r"model call.*(timeout|time)|timeout.*model", "model_call_s"),
-    (r"model calls?", "model_calls"),
-    (r"tool calls?", "tool_calls"),
-    (r"attempts?|rounds?|revisions?", "attempts"),
-    (r"(tool|check|probe).*(timeout|time)|timeout", "tool_s"),
-)
-
-
-def _budget_item(item: str):
-    m = re.match(r"^([^:]+):\s*(\d+(?:\.\d+)?)\s*([A-Za-z]*)", item)
-    if not m:
-        return None
-    label, number = m.group(1).strip().lower(), float(m.group(2))
-    for pattern, key in BUDGET_LABELS:
-        if re.search(pattern, label):
-            return key, int(number) if number.is_integer() else number
-    return None
 
 
 _REQ = object()
@@ -342,7 +79,7 @@ _REQ = object()
 
 def _const(node):
     """The value of a default written as a constant (a number, a string, True, None, a negative
-    number). Anything else is refused: the builder runs none of the doc's code to read it."""
+    number). Anything else is refused: the builder runs none of the package's code to read it."""
     if isinstance(node, ast.Constant):
         return node.value
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub) and isinstance(node.operand, ast.Constant) \
@@ -363,7 +100,7 @@ def _signature(source: str, fn: str):
     return None
 
 
-# --- deciding what the doc leaves open ---------------------------------------------------------
+# --- deciding what the package leaves open ---------------------------------------------------------
 
 
 class Plan:
@@ -391,37 +128,37 @@ def plan(doc: dict) -> Plan:
     evaluators = [a for a in doc["agents"] if a["role"] == "evaluator"]
     others = [a for a in doc["agents"] if a["role"] not in ("worker", "evaluator")]
     if not doc["goal"]:
-        p.ask("the doc has no Goal section", blocking=True)
+        p.ask("the package has no Goal section", blocking=True)
     if not workers:
-        p.ask("the doc names no worker agent; the builder needs at least one", blocking=True)
+        p.ask("the package names no worker agent; the builder needs at least one", blocking=True)
     if len(evaluators) > 1:
-        p.ask(f"the doc names {len(evaluators)} evaluators; the builder takes at most one", blocking=True)
+        p.ask(f"the package names {len(evaluators)} evaluators; the builder takes at most one", blocking=True)
     for a in others:
         p.ask(f"agent {a['id']}: role \"{a['role']}\" is not one the builder wires (worker, evaluator)",
               blocking=True)
     for role in ("checks", "probe"):
         if len(files[role]) > 1:
-            p.ask(f"the doc names {len(files[role])} {role} files; the builder takes at most one", blocking=True)
+            p.ask(f"the package names {len(files[role])} {role} files; the builder takes at most one", blocking=True)
     for a in workers + evaluators:
         if not a["prompt"]:
             p.ask(f"agent {a['id']}: no `Prompt:` block; the builder does not write prompts", blocking=True)
         if not a["system"]:
             p.assume(f"agents.{a['id']}.system_prompt", None,
-                     "the doc gives no `System:` line for this agent; the call has no system prompt")
+                     "the package gives no `System:` line for this agent; the call has no system prompt")
     if not doc["criteria"]:
-        p.ask("the doc has no criteria; nothing would say when the work is done", blocking=True)
+        p.ask("the package has no criteria; nothing would say when the work is done", blocking=True)
 
     # artifacts: each worker rewrites exactly one
     worker_ids = [w["id"] for w in workers]
     arts = files["artifact"]
     if not arts:
-        p.ask("the doc names no artifact file (the file a worker rewrites)", blocking=True)
+        p.ask("the package names no artifact file (the file a worker rewrites)", blocking=True)
     for f in arts:
         if f["owner"] is None and len(workers) == 1:
             f["owner"] = workers[0]["id"]
         if f["owner"] not in worker_ids:
-            p.ask(f"artifact {f['name']}: its owner {f['owner']!r} is not a worker of the doc; with more than one "
-                  "worker each artifact names its owner: `name` (artifact; worker)", blocking=True)
+            p.ask(f"artifact {f['name']}: its owner {f['owner']!r} is not a worker of the package; with more than one "
+                  "worker each artifact names its worker in `writers`", blocking=True)
     for w in worker_ids:
         owned = [f["name"] for f in arts if f["owner"] == w]
         if len(owned) != 1:
@@ -452,10 +189,10 @@ def plan(doc: dict) -> Plan:
     p.protected = [f for f in (p.files.get("checks"), p.files.get("probe")) if f] + p.fixtures
     if p.evaluator is None and workers:
         p.assume("judge", "mechanical verdict",
-                 "the doc names no evaluator; a generated tool accepts when every protected file is intact "
+                 "the package names no evaluator; a generated tool accepts when every protected file is intact "
                  "and every instrument passes, and sends the work back otherwise")
 
-    # the doc's own tools
+    # the package's own tools
     p.tools = []
     code = {f["name"]: f["text"] for f in p.tool_files}
     for t in doc["tools"]:
@@ -466,7 +203,7 @@ def plan(doc: dict) -> Plan:
             continue
         file, _, func = fn.partition(":")
         if file not in code:
-            p.ask(f"{where}: {file} is not a file of the doc with role tool", blocking=True)
+            p.ask(f"{where}: {file} is not a file of the package with role tool", blocking=True)
             continue
         try:
             params = _signature(code[file], func)
@@ -477,12 +214,12 @@ def plan(doc: dict) -> Plan:
             p.ask(f"{where}: {file} defines no function {func}", blocking=True)
             continue
         if not t["contract"]:
-            p.ask(f"{where}: no `Contract:` line" + ("; every act tool needs one" if t["mode"] == "act" else ""),
+            p.ask(f"{where}: no `contract`" + ("; every act tool needs one" if t["mode"] == "act" else ""),
                   blocking=t["mode"] == "act")
         rb = None
         if t["mode"] == "act":
             if not t["readback"] or ":" not in t["readback"]:
-                p.ask(f"{where}: an act tool needs `Read-back: file.py:function`, which confirms what it wrote",
+                p.ask(f"{where}: an act tool needs `readback.ref` (`file.py:function`), which confirms what it wrote",
                       blocking=True)
                 continue
             rfile, _, rfunc = t["readback"].partition(":")
@@ -491,14 +228,14 @@ def plan(doc: dict) -> Plan:
             except (BuildError, SyntaxError):
                 found = False
             if not found:
-                p.ask(f"{where}: read-back {t['readback']} is not a function in a tool file of the doc", blocking=True)
+                p.ask(f"{where}: read-back {t['readback']} is not a function in a tool file of the package", blocking=True)
                 continue
             rb = (Path(rfile).stem, rfunc)
         unknown = [a for a in t["args"] if a not in {n for n, _ in params}]
         missing = [n for n, d in params if d is _REQ and n != "workdir" and n not in t["args"]]
         if unknown or missing:
             p.ask(f"{where}: arguments {sorted(unknown)} are not parameters of {func}" if unknown else
-                  f"{where}: required parameters {missing} have no value under `Args:`", blocking=True)
+                  f"{where}: required parameters {missing} have no value in `args`", blocking=True)
             continue
         key = _key(t["name"])
         p.tools.append({**t, "key": key, "module": Path(file).stem, "func": func, "params": params, "rb": rb,
@@ -511,35 +248,35 @@ def plan(doc: dict) -> Plan:
     firsts = [t for t in p.tools if t.get("first")]
     for t in firsts:
         if t["mode"] != "observe":
-            p.ask(f"tool {t['name']}: `Runs: first` is for an observe tool that checks the run's input", blocking=True)
+            p.ask(f"tool {t['name']}: `runs` = first is for an observe tool that checks the run's input", blocking=True)
     if len(firsts) > 1:
-        p.ask("more than one tool says `Runs: first`; give one input check", blocking=True)
+        p.ask("more than one tool has `runs` = first; give one input check", blocking=True)
     p.first = firsts[0] if len(firsts) == 1 and firsts[0]["mode"] == "observe" else None
     if p.first:
         p.assume(f"flow.{p.first['name']}", "before any model call",
                  "the input check runs right after the restore; when its result's ok is false the run stops "
                  "with that result as the reason, before any model call, and nothing is delivered")
-    # judgment points (Human): each one before an act tool of the doc
+    # judgment points (Human): each one before an act tool of the package
     acts_by_name = {t["name"]: t for t in p.tools if t["mode"] == "act"}
     observe_by_name = {t["name"]: t for t in p.tools if t["mode"] == "observe"}
     p.points = []
     for j in doc["points"]:
         if j["before"] not in acts_by_name:
-            p.ask(f"judgment point {j['name']}: it comes before {j['before']}, which is not an act tool of the doc "
+            p.ask(f"judgment point {j['name']}: it comes before {j['before']}, which is not an act tool of the package "
                   f"({', '.join(acts_by_name) or 'there is none'})", blocking=True)
             continue
         if j["when"] and j["when"]["tool"] not in observe_by_name:
             p.ask(f"judgment point {j['name']}: its condition reads {j['when']['tool']}, which is not an observe "
-                  f"tool of the doc ({', '.join(observe_by_name) or 'there is none'})", blocking=True)
+                  f"tool of the package ({', '.join(observe_by_name) or 'there is none'})", blocking=True)
             continue
         if j["when"]:
             p.assume(f"replay.{j['name']}-refused", "not built",
                      "whether a conditional judgment point is asked depends on the run, so the replay set has no "
-                     "refusal case for it; the build's tests of the condition are the doc's own")
+                     "refusal case for it; the build's tests of the condition are the package's own")
         timeout = j["timeout_s"] or p.assume(f"hurm.human.gates.{j['name']}.timeout_s", 3600.0,
-                                             "the doc says not how long the judgment point waits")
+                                             "the package says not how long the judgment point waits")
         then = j["on_timeout"] or p.assume(f"hurm.human.gates.{j['name']}.on_timeout", "freeze",
-                                           "the doc says not what happens when nobody answers; the run stops")
+                                           "the package says not what happens when nobody answers; the run stops")
         p.points.append({**j, "key": _key(j["name"]), "timeout_s": timeout, "on_timeout": then})
     for f in p.inputs:
         if f["name"] in {a["name"] for a in arts} | {s["name"] for s in p.states}:
@@ -547,15 +284,15 @@ def plan(doc: dict) -> Plan:
                   blocking=True)
     if p.inputs:
         p.assume("restore (input files)", "supplied by the owner each run",
-                 "an input file is put in the working directory before a run; restore writes the doc's copy only "
+                 "an input file is put in the working directory before a run; restore writes the package's copy only "
                  "when there is none, and no agent or tool may change it during the run")
     if p.states:
         p.assume("restore (state files)", "kept across runs",
-                 "a state file is written from the doc only when the working directory has none; after that "
-                 "the run keeps what the doc's act tools wrote, so the next run starts from it")
+                 "a state file is written from the package only when the working directory has none; after that "
+                 "the run keeps what the package's act tools wrote, so the next run starts from it")
     p.every_s = doc["every_s"]
     if p.tool_files and not p.tool_tests:
-        p.ask("the doc gives its own tool code without a `tool-tests` file; nothing tests those tools before a run")
+        p.ask("the package gives its own tool code without a `tool-tests` file; nothing tests those tools before a run")
     if any(n["blocking"] for n in p.needs_human):
         return p
 
@@ -571,12 +308,12 @@ def plan(doc: dict) -> Plan:
         if c["instrument"] and c["instrument"].lower() == EVALUATOR:
             tool = None
             if p.evaluator is None:
-                p.ask(f"criterion {c['id']} is to be judged by the evaluator, and the doc names none", blocking=True)
+                p.ask(f"criterion {c['id']} is to be judged by the evaluator, and the package names none", blocking=True)
         elif c["instrument"]:
             tool = named.get(c["instrument"].removeprefix("tool ").strip())
             if tool is None:
                 p.ask(f"criterion {c['id']} names instrument {c['instrument']}, which is not the checks, the probe "
-                      "or a tool of the doc; it is recorded as not enforced")
+                      "or a tool of the package; it is recorded as not enforced")
         else:
             tool = instruments[c["check"]]
             if tool is not None:
@@ -585,14 +322,14 @@ def plan(doc: dict) -> Plan:
                          f"read by {tool}. Write `({c['check'].replace('_', ' ')}; evaluator)` if the evaluator "
                          "alone judges it")
             else:
-                p.ask(f"criterion {c['id']} ({c['check']}): the doc gives no file that can check it; it is "
+                p.ask(f"criterion {c['id']} ({c['check']}): the package gives no file that can check it; it is "
                       "recorded as not enforced and left to the evaluator and the human")
         p.tests[c["id"]] = tool
 
     # approval of the criteria
     if doc["approval"]:
         p.assume("input.criteria (approval)", doc["approval"],
-                 "the doc records who approved its criteria and the checks that enforce them before the build")
+                 "the package records who approved its criteria and the checks that enforce them before the build")
 
     # prompts -> inputs
     fixture_keys = {_key(f["name"]) for f in p.fixtures} | {_key(f["name"]) for f in p.states}
@@ -618,7 +355,7 @@ def plan(doc: dict) -> Plan:
         missing = [n for n in names if (n in ("checks", "last_checks") and not p.files["checks"])
                    or (n in ("probe", "last_probe") and not p.files["probe"])]
         if missing:
-            p.ask(f"agent {agent['id']}: the prompt reads {sorted(set(missing))} but the doc has no such "
+            p.ask(f"agent {agent['id']}: the prompt reads {sorted(set(missing))} but the package has no such "
                   "instrument", blocking=True)
         p.reads[agent["id"]] = list(dict.fromkeys(names))
     # a worker that reads another worker's artifact runs after it, and sees it applied
@@ -653,7 +390,7 @@ def plan(doc: dict) -> Plan:
         p.ask(f"agent {p.evaluator['id']}: the prompt shows no instrument result; the verdict rests on the "
               "evaluator reading the artifact alone")
 
-    # tools an agent calls by its own choice (toolUse): observe tools of the doc, at most N a step
+    # tools an agent calls by its own choice (toolUse): observe tools of the package, at most N a step
     observe_doc = {t["name"]: t for t in p.tools if t["mode"] == "observe"}
     p.agent_tools = {}
     for a in workers + evaluators:
@@ -664,26 +401,26 @@ def plan(doc: dict) -> Plan:
                 p.ask(f"agent {a['id']}: {name} is an act tool; act tools run only in the flow, at fixed places "
                       "(after acceptance, after a judgment point)", blocking=True)
             else:
-                p.ask(f"agent {a['id']}: `Tools:` names {name}, which is not an observe tool of the doc "
+                p.ask(f"agent {a['id']}: `tools` names {name}, which is not an observe tool of the package "
                       f"({', '.join(observe_doc) or 'there is none'})", blocking=True)
     p.tool_calls = doc["budget"].get("tool_calls")
     if p.agent_tools and not p.tool_calls:
-        p.ask("an agent has `Tools:`; the Budget needs `Tool calls per step: N`, the most tool calls one agent "
+        p.ask("an agent has `tools`; the budget needs a line `tool calls in one agent step`, the most tool calls one agent "
               "makes in one step", blocking=True)
     if p.agent_tools:
         p.assume("agents[].tools", "agent tool calls",
-                 "an agent with `Tools:` may call those observe tools before it answers, at most "
+                 "an agent with `tools` may call those observe tools before it answers, at most "
                  f"{p.tool_calls} times a step; each call is a model call of its own and counts toward the cap; "
-                 "the doc's `Args:` values apply only to the flow's own call of a tool")
+                 "the package's `args` apply only to the flow's own call of a tool")
 
     # budget, model, human
     b = doc["budget"]
     p.per_round = len(workers) + (p.evaluator is not None)
-    p.revise_max = b.get("attempts") or p.assume("lifecycle.revise_max", 3, "the doc sets no number of attempts")
+    p.revise_max = b.get("attempts") or p.assume("lifecycle.revise_max", 3, "the package sets no number of attempts")
     extra = len(p.agent_tools) * (p.tool_calls or 0)       # the tool-call turns one round may add
     p.calls_max = b.get("model_calls") or p.assume(
         "hurm.runtime.limits.model_calls_per_run", p.revise_max * (p.per_round + extra),
-        f"the doc sets no cap on model calls; attempts × calls per round ({p.revise_max} × {p.per_round}"
+        f"the package sets no cap on model calls; attempts × calls per round ({p.revise_max} × {p.per_round}"
         + (f", plus {extra} tool-call turns" if extra else "") + ")")
     if p.calls_max < p.revise_max * p.per_round:
         p.ask(f"the cap of {p.calls_max} model calls stops the run before its {p.revise_max} attempts can finish "
@@ -693,27 +430,27 @@ def plan(doc: dict) -> Plan:
               f"{p.per_round} calls, plus up to {extra} tool-call turns each, is {p.revise_max * (p.per_round + extra)}; "
               "a run that uses them all stops at the cap")
     p.tool_s = b.get("tool_s") or p.assume("hurm.runtime.timeouts.tool_s", 30,
-                                           "the doc sets no time limit for one check or probe run")
+                                           "the package sets no time limit for one check or probe run")
     p.model_s = b.get("model_call_s") or p.assume("hurm.runtime.timeouts.model_call_s", 120,
-                                                  "the doc sets no time limit for one model call")
+                                                  "the package sets no time limit for one model call")
     p.model = doc["model"].get("model") or p.assume("hurm.runtime.clients[].model", DEFAULT_MODEL,
-                                                    "the doc names no model; the cheapest one")
+                                                    "the package names no model; the cheapest one")
     p.effort = doc["model"].get("effort") or p.assume("hurm.runtime.clients[].effort", DEFAULT_EFFORT,
-                                                      "the doc names no effort")
+                                                      "the package names no effort")
     p.owner = doc["owner"] or p.assume("hurm.human.authorities[0].id", "owner",
-                                       "the doc names no owner; one authority holds every right")
+                                       "the package names no owner; one authority holds every right")
     rules = {"python": " or one that does not compile", "json": " or one that is not JSON", "text": ""}
     for kind in dict.fromkeys(f["validate"] for f in p.artifacts):
         p.assume("tools.apply_patch" + ("" if p.single else f" ({kind})"),
                  f"refuse an empty reply{rules[kind]}; take the inside of a reply wrapped in one code fence",
-                 f"the builder's rule for a {kind} artifact; the doc does not say what to refuse")
+                 f"the builder's rule for a {kind} artifact; the package does not say what to refuse")
     if p.evaluator:
         p.assume(f"prompts.{p.evaluator['id']}.judge", "reply contract appended",
                  "the flow needs the verdict as JSON with a route; the builder appends that paragraph to the "
                  "doc's evaluator prompt")
     p.complete = all(f["known_good"] is not None for f in p.artifacts)
     if not p.complete:
-        p.ask("the doc gives no known-good file for "
+        p.ask("the package gives no known-good file for "
               + ", ".join(f["name"] for f in p.artifacts if f["known_good"] is None)
               + ": the replay set cannot show that a correct result is accepted, only that the starting one is "
               "refused")
@@ -725,7 +462,7 @@ def plan(doc: dict) -> Plan:
 
 TOOLS_HEAD = '''"""Tools of the {name} system, generated by `python -m satec build` from {doc}.
 
-Rebuild from the doc instead of editing this file. Every tool takes the working directory first
+Rebuild from the package instead of editing this file. Every tool takes the working directory first
 and appends one line to {log} there.
 """
 import hashlib
@@ -769,7 +506,7 @@ def _python(workdir, code, timeout_s):
 
 
 def restore(workdir):
-    """Create: put the working directory back at the restore point (the doc's files)."""
+    """Create: put the working directory back at the restore point (the package's files)."""
     workdir = Path(workdir)
     workdir.mkdir(parents=True, exist_ok=True)
     for name in (LOG, OUTCOME):
@@ -778,7 +515,7 @@ def restore(workdir):
     for name in list(ARTIFACTS) + PROTECTED:
         if name not in INPUTS:
             shutil.copyfile(SEED / name, workdir / name)
-    for name in STATE + INPUTS:            # kept across runs / supplied each run: the doc's copy only if none
+    for name in STATE + INPUTS:            # kept across runs / supplied each run: the package's copy only if none
         if not (workdir / name).exists():
             (workdir / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SEED / name, workdir / name)
@@ -875,7 +612,7 @@ print(json.dumps({{"ran": result.testsRun, "failed": sorted(failed, key=lambda f
 
 
 def run_checks(workdir, timeout_s={tool_s}):
-    """Eval, outcome: run the doc's checks against the artifacts as they are now."""
+    """Eval, outcome: run the package's checks against the artifacts as they are now."""
     result, problem = _python(workdir, _CHECKS, timeout_s)
     if result is None:
         result = {{"ran": 0, "failed": [{{"check": "run", "error": problem}}]}}
@@ -899,7 +636,7 @@ runpy.run_path({probe!r}, run_name="__main__")
 
 
 def run_probe(workdir, timeout_s={tool_s}):
-    """Eval, real effects: run the doc's probe against the artifacts and read back what it
+    """Eval, real effects: run the package's probe against the artifacts and read back what it
     reports. The probe's last output line is JSON with a boolean `ok`."""
     result, problem = _python(workdir, _PROBE, timeout_s)
     if result is None or not isinstance(result, dict) or not isinstance(result.get("ok"), bool):
@@ -1048,7 +785,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
         params = ["workdir"] + [n for n, d in rest if d is _REQ] + [f"{n}={d!r}" for n, d in rest if d is not _REQ]
         call = ", ".join(f"{n}={n}" for n in names)
         rb = TOOLS_READBACK.format(module=t["rb"][0], func=t["rb"][1], call_kw=call, name=t["name"]) if t["rb"] else ""
-        doc = textwrap.fill(f"The doc's tool `{t['name']}` ({t['mode']}): " + (t["contract"] or "no contract given"),
+        doc = textwrap.fill(f"The package's tool `{t['name']}` ({t['mode']}): " + (t["contract"] or "no contract given"),
                             96, subsequent_indent="    ").replace('"""', "'''").replace("\\", "\\\\")
         text += TOOLS_CUSTOM.format(fn=t["fn"], params=", ".join(params), name=t["name"], doc=doc,
                                     module=t["module"], func=t["func"], call=call, readback=rb)
@@ -1358,7 +1095,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     doc = {
         "sate_c": 1, "kind": "project", "format": "json/1", "name": name,
         "source": {"repository": None, "commit": None, "tree_clean": None,
-                   "generator": f"python -m satec build {doc_name} (doc sha256 {doc_sha[:16]})"},
+                   "generator": f"python -m satec build {doc_name} (content sha256 {doc_sha[:16]})"},
         "input": {"goal": p.doc["goal"], "criteria": criteria,
                   "scope": {"may_read": may_read, "may_write": art_sources + ["outcome", "tool-log"],
                             "out_of_bounds": out_of_bounds},
@@ -1466,7 +1203,7 @@ def cases(p: Plan) -> tuple[list, dict]:
         passes.update({k: True for k in instruments if not k.startswith("tool_")})
         if acts:
             passes["ran"] = acts
-        scenario("known-good-accepted", "the doc's known-good files pass every instrument and are accepted in one "
+        scenario("known-good-accepted", "the package's known-good files pass every instrument and are accepted in one "
                  "round" + ("; the act tools run once, after acceptance" if acts else ""), ids, [dict(good)],
                  [accept], passes)
         for aid, ts in p.agent_tools.items():
@@ -1642,7 +1379,7 @@ def _doc_name(path: Path):
 
 
 def _run_tool_tests(out_dir: Path, files: list):
-    """Run the doc's tests of its own tools, from the built directory. (ok, detail)."""
+    """Run the package's tests of its own tools, from the built directory. (ok, detail)."""
     ran, failed = 0, []
     for f in files:
         code = ("import json, sys, unittest\nsys.path.insert(0, '.')\nsys.path.insert(0, 'regression/tool-tests')\n"
@@ -1662,20 +1399,25 @@ def _run_tool_tests(out_dir: Path, files: list):
     return not failed, f"{ran} ran" + (f", failed: {', '.join(failed)}" if failed else ", all passed")
 
 
-def build(doc_path, out_dir, verify=True) -> dict:
-    """Read the doc, write the system into out_dir, check it. Returns the report."""
+def build(package, out_dir, verify=True) -> dict:
+    """Read the package, write the system into out_dir, check it. Returns the report. The
+    index's keys and types are checked first, then every reference; any problem is blocking."""
     from . import execjson
+    from .package import INDEX, content_sha, read_package, sha
 
-    doc_path, out_dir = Path(doc_path), Path(out_dir)
-    text = doc_path.read_text()
-    doc_name, doc_sha = _doc_name(doc_path), _sha(text)
-    report = {"doc": doc_name, "doc_sha256": doc_sha, "name": None, "written": [], "assumptions": [],
+    package, out_dir = Path(package), Path(out_dir)
+    report = {"doc": _doc_name(package), "doc_sha256": None, "name": None, "written": [], "assumptions": [],
               "needs_human": [], "unread": [], "checks": [], "regression": [], "built": False}
-    try:
-        doc = read_doc(text)
-    except BuildError as exc:
-        report["needs_human"].append({"what": str(exc), "blocking": True})
+    if not package.is_dir():
+        report["needs_human"].append({"what": f"{package} is not a package directory (the single-document form is "
+                                              "retired: python -m satec convert DOC.md --out DIR)", "blocking": True})
         return report
+    doc, problems = read_package(package)
+    if problems:
+        report["needs_human"] += [{"what": f"index check: {x}", "blocking": True} for x in problems]
+        return report
+    report["doc_sha256"] = sha((package / INDEX).read_bytes())
+    doc_name, doc_sha = doc["name"], content_sha(doc)
     report.update(name=doc["name"], unread=doc["unread"])
     p = plan(doc)
     report.update(assumptions=p.assumptions, needs_human=p.needs_human)
@@ -1740,7 +1482,7 @@ def build(doc_path, out_dir, verify=True) -> dict:
     sys.path[:] = saved
     if p.tool_tests:
         ok, detail = _run_tool_tests(out_dir.resolve(), p.tool_tests)
-        report["checks"].append(("the doc's tests of its own tools", ok, detail))
+        report["checks"].append(("the package's tests of its own tools", ok, detail))
     if verify and all(ok for _, ok, _ in report["checks"]):
         report["regression"] = regress(out_dir)
     write("BUILD.md", build_md(report, p))
@@ -1749,11 +1491,12 @@ def build(doc_path, out_dir, verify=True) -> dict:
 
 def build_md(r: dict, p: Plan) -> str:
     lines = [f"# Build report: {r['name']}", "",
-             f"Built by `python -m satec build` from `{r['doc']}` (sha256 `{r['doc_sha256'][:16]}`). "
+             f"Built by `python -m satec build` from the package `{r['doc']}` (index sha256 "
+             f"`{r['doc_sha256'][:16]}`). "
              "Rebuild instead of editing these files.", "", "## What was written", ""]
     lines += [f"- `{w}`" for w in r["written"] + ["BUILD.md"]]
     lines += ["", "## Assumptions", "",
-              "Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc "
+              "Values the package leaves open. Each one is a question for the package's owner; answering it in the package "
               "removes it from this list.", ""]
     lines += [f"- `{a['field']}` = `{json.dumps(a['value'], ensure_ascii=False)}`: {a['why']}" for a in r["assumptions"]] \
         or ["None."]
@@ -1783,13 +1526,13 @@ def build_md(r: dict, p: Plan) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m satec build", description=__doc__.split("\n\n")[0])
-    ap.add_argument("doc", type=Path)
+    ap.add_argument("package", type=Path, help="the project package: a directory with project.json")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--strict", action="store_true", help="fail when the doc leaves anything open")
+    ap.add_argument("--strict", action="store_true", help="fail when the package leaves anything open")
     ap.add_argument("--no-verify", action="store_true", help="do not run the replay set")
     a = ap.parse_args(argv)
-    r = build(a.doc, a.out, verify=not a.no_verify)
-    print(f"{r['name'] or a.doc}: {'built into ' + str(a.out) if r['built'] else 'not built'}")
+    r = build(a.package, a.out, verify=not a.no_verify)
+    print(f"{r['name'] or a.package}: {'built into ' + str(a.out) if r['built'] else 'not built'}")
     for n in r["needs_human"]:
         print(f"  needs a human{' (blocking)' if n['blocking'] else ''}: {n['what']}")
     for x in r["assumptions"]:

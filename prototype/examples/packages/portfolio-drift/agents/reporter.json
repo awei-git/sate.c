@@ -1,0 +1,11 @@
+{
+  "id": "reporter",
+  "system_prompt": {
+    "file": "prompts/reporter.system.md",
+    "sha256": "0341d5e634c3380062dc1f625f2ad6147ee8e34c4db2da9558d9ddeb2349a150"
+  },
+  "prompt": {
+    "file": "prompts/reporter.md",
+    "sha256": "3eeba675a0aed8a57825c71baa28b718b5edbc4a1662fd04c4ee8d74e4f78410"
+  }
+}

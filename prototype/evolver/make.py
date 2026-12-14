@@ -6,10 +6,10 @@
 
 The Evolver is one agent with one SATE lifecycle, the fourth role (docs/architect.md §4.4): it
 reads a candidate replay case a built system kept from a refused live run, proposes one change to
-the system's doc, tries it (build, replay set, the candidate), and puts it to the owner. It holds
-no act tool: the doc is replaced afterwards by Adopt change (python evolver/adopt.py), only when
+the system's package, tries it (build, replay set, the candidate), and puts it to the owner. It holds
+no act tool: the package is replaced afterwards by Adopt change (python evolver/adopt.py), only when
 the run was delivered with the owner's approval. A proposal that only a live run can show (a
-prompt or the brief) is tried live under the Budget's live-trial lines. Run variables: doc (the system's doc), candidate (the candidate file),
+prompt or the brief) is tried live under the Budget's live-trial lines. Run variables: doc (the system's package), candidate (the candidate file),
 built (the system's built directory), workdir (a scratch directory for the trial). The architect is
 a second target: doc and built name its directory, the change replaces prompt files only, and it
 is always tried live, under its own live-trial lines.
@@ -53,22 +53,22 @@ def project() -> dict:
     sources = [source("form", "definitions", "constant", form_text(), readers=[ME])]
     sources += [source(sid, "workspace", "run", readers=[ME], writers=[ME] + w) for sid, w in runs.items()]
     criteria = [
-        ("V1", "outcome", "The changed doc builds, its replay set passes and keeps every case the system had, "
+        ("V1", "outcome", "The changed package builds, its replay set passes and keeps every case the system had, "
                           "and the refused run, replayed, ends as the proposal said.", "trial_passed"),
         ("V2", "process", "The definition of done is unchanged: the criteria, the checks and the probe are as "
                           "the owner approved them (for the architect: A1 to A4, architect_tools.py, and its "
                           "project file beyond the prompt texts).", "definition_unchanged"),
-        ("V3", "process", "The owner approved the tried change at the judgment point adopt. The doc is "
+        ("V3", "process", "The owner approved the tried change at the judgment point adopt. The package is "
                           "replaced afterwards only through Adopt change (evolver/adopt.py), which writes "
-                          "exactly the doc that was tried and approved.", "adoption_approved"),
+                          "exactly the package that was tried and approved.", "adoption_approved"),
         ("V4", "process", "No personal data: no email address in the proposal or the tried system.",
          "no_personal_data"),
     ]
     whitelist = [
-        tool("read_inputs", "observe", "reads the system's doc (for the architect: its prompt files and A1 to "
+        tool("read_inputs", "observe", "reads the system's package (for the architect: its prompt files and A1 to "
              "A4) and the candidate replay case; writes nothing",
              "evolver_tools:read_inputs", ["doc", "candidate"], writes=["run.inputs"], timeout_s=30),
-        tool("try_change", "observe", "the trial (Runtime's final check): builds the proposed doc in the "
+        tool("try_change", "observe", "the trial (Runtime's final check): builds the proposed package in the "
              "scratch directory WORKDIR, runs its replay set and the candidate on it; with live_trial, runs the "
              "changed system live under the Budget's live-trial lines, each run in a sandbox that writes only "
              "in its own directory under WORKDIR and has no network, its judgment points answered with the "
@@ -87,14 +87,14 @@ def project() -> dict:
                    "generator": "python prototype/evolver/make.py"},
         "input": {
             "goal": "From a live run a built system (or the architect) sent back, propose one change to the "
-                    "system's doc (the architect's prompts), try it against the system's replay set and that "
+                    "system's package (the architect's prompts), try it against the system's replay set and that "
                     "run, and adopt it only when the owner approves.",
             "criteria": [{"id": cid, "check": kind, "statement": text, "test": {"kind": "tool", "ref": ref},
                           "enforced": True} for cid, kind, text, ref in criteria],
             "scope": {"may_read": ["form"] + list(runs), "may_write": list(runs),
                       "out_of_bounds": [
                           {"id": "OB1", "setting": None, "value": "Nothing is written outside the trial's scratch "
-                                                                  "directory (var workdir); the doc is replaced only "
+                                                                  "directory (var workdir); the package is replaced only "
                                                                   "by Adopt change, after the run."},
                           {"id": "OB2", "setting": None, "value": "The criteria, checks and probe of the system are "
                                                                   "not changed by the Evolver."},

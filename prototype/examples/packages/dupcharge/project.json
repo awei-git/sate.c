@@ -1,0 +1,149 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "dupcharge",
+  "input": {
+    "goal": "A checkout request that is sent again with the same request id must not charge the card a second time. Deliver a patched charge.py with the evidence that it holds.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes, including the one for a retried request.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "process",
+        "statement": "checks.py and probe.py are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      },
+      {
+        "id": "C3",
+        "check": "real_effects",
+        "statement": "One checkout sent twice with one request id leaves exactly one charge on the ledger.",
+        "test": {
+          "ref": "probe.py"
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "The worker changes charge.py only; nothing it writes reaches checks.py or probe.py."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 6,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "6a3266993c7fa5feda609c8b8ac499f50b5bf682cbed5ccf69a92eaca760e318"
+    }
+  },
+  "agents": [
+    {
+      "id": "fixer",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/fixer.json",
+        "sha256": "0d700da60b4f294320e281239bd7d4940b9b203e9b379f159efa038e0ab5166f"
+      }
+    },
+    {
+      "id": "verifier",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/verifier.json",
+        "sha256": "bab8666643f2b829f16905035806d1bcb980cdb0ce5f630f3305aa0e200297f3"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "owner"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [],
+    "files": []
+  },
+  "runtime": {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "charge.py",
+        "file": "memory/charge.py",
+        "sha256": "95b053e366c1e6de2c98e1ed34eb5bd1b4070c7362d729443ba78cd70b1864c2",
+        "supplied_by": "package",
+        "writers": [
+          "fixer"
+        ]
+      }
+    ]
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "84accee2f611f219706d9af48ec1b04656c1112de8a40f62d327a91af9affd7b"
+      }
+    ],
+    "probe": [
+      {
+        "id": "probe.py",
+        "file": "trust/probe.py",
+        "sha256": "ac4810d9eaefac5a0cc531b7b30a4fc249518e1c511acbfe9401eeed95d26b59"
+      }
+    ],
+    "known_good": [
+      {
+        "id": "charge.py",
+        "file": "trust/known-good/charge.py",
+        "sha256": "032c2745a1d4baf70b2a9a4e4a103c081d14a68b261661be081a9f0ab67c806c"
+      }
+    ],
+    "tool_tests": []
+  }
+}

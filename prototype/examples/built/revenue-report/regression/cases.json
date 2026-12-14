@@ -27,7 +27,7 @@
         "C2",
         "C3"
       ],
-      "why": "the doc's known-good files pass every instrument and are accepted in one round",
+      "why": "the package's known-good files pass every instrument and are accepted in one round",
       "expect": {
         "verdict.route": "accept",
         "rounds": 1,

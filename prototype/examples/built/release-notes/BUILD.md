@@ -1,6 +1,6 @@
 # Build report: release-notes
 
-Built by `python -m satec build` from `prototype/examples/docs/release-notes.md` (sha256 `4d5ff3e79b29609e`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/release-notes` (index sha256 `edd48849ca23497f`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -16,20 +16,20 @@ Built by `python -m satec build` from `prototype/examples/docs/release-notes.md`
 
 ## Assumptions
 
-Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
+Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
 - `input.criteria.C3.test` = `"run_checks"`: the criterion names no instrument; an outcome criterion is read by run_checks. Write `(outcome; evaluator)` if the evaluator alone judges it
 - `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
-- `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the doc does not say what to refuse
+- `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
 
 ## Needs a human
 
-- the doc gives no known-good file for RELEASE_NOTES.md: the replay set cannot show that a correct result is accepted, only that the starting one is refused
+- the package gives no known-good file for RELEASE_NOTES.md: the replay set cannot show that a correct result is accepted, only that the starting one is refused
 
 ## Not read
 
-- section "Background" (not one the builder reads; kept as context only)
+- notes.md (input.notes: kept for a human reader; the builder does not read it)
 
 ## Checks
 

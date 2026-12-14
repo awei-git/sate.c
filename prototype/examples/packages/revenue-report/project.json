@@ -1,0 +1,156 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "revenue-report",
+  "input": {
+    "goal": "The monthly revenue report overstates revenue. Finance compared January with the ledger and the report was high for APAC and showed AMER revenue for an order that was refunded. Deliver a corrected report.sql: one read-only SQLite query that returns revenue in cents per calendar month and region, counting each paid order's items once, with the evidence that it holds.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: the fixture months match the ledger, and on the added data the query agrees with revenue worked out by hand.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "report.sql is one read-only SELECT; running it leaves the database unchanged.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "checks.py, schema.sql and data.sql are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "The analyst changes report.sql only. The schema, the data and the checks stay as they are."
+        },
+        {
+          "value": "No change to the payments table or to how orders are paid; this is a reporting fix."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 6,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "ffb438099cc1d1086f4eab2977fa85397e250e645d9dc90e7d6975db2006f72f"
+    }
+  },
+  "agents": [
+    {
+      "id": "analyst",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/analyst.json",
+        "sha256": "496c1687e1477f15a114e831bb1738643da6049d4f50cdb10e4ddd7753043f33"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "32e2069f9b34101c50e1fd806481e678f95928d31d4ce7c3b5c442b99d8d8e7b"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [],
+    "files": []
+  },
+  "runtime": {
+    "model": "claude-haiku-5-5",
+    "effort": "low",
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "report.sql",
+        "file": "memory/report.sql",
+        "sha256": "6161c31f2c79f82e8b220f842aae457ded71e9db0de4a7a7aeae4a38bdc9731c",
+        "supplied_by": "package",
+        "writers": [
+          "analyst"
+        ]
+      },
+      {
+        "id": "schema.sql",
+        "file": "memory/schema.sql",
+        "sha256": "08d04c9bf9f64fe957478d8b0d411c6d95dea339703286ff5513cba2ed86ec04",
+        "supplied_by": "package",
+        "writers": []
+      },
+      {
+        "id": "data.sql",
+        "file": "memory/data.sql",
+        "sha256": "00ac1342e12760e8831158c89267bbc15fbd23d4b4181d8bf080795299baf3a5",
+        "supplied_by": "package",
+        "writers": []
+      }
+    ]
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "2f3b105cdbbd4f6dd18750ec91b8d51f723525cd8d510e586ab42ceb1f12f5b1"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "report.sql",
+        "file": "trust/known-good/report.sql",
+        "sha256": "55af5a25a8d6fe4fd889e2532c084a1c5f7c5a535c35b2be351970cc8c76ec52"
+      }
+    ],
+    "tool_tests": []
+  }
+}

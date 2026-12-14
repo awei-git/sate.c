@@ -6,7 +6,7 @@
 
 The architect is one agent with one SATE lifecycle (docs/architect.md §4). Its prompts are the
 files in architect/prompts/; the form it writes in is docs/builder.md §2 to §6, and its example
-doc is prototype/examples/docs/storefront-sale.md. Both are copied into the file as constant
+package is prototype/examples/packages/storefront-sale, in its text form. Both are copied into the file as constant
 memory sources, so a run reads exactly what was checked. Edit those files, then run this.
 """
 from __future__ import annotations
@@ -19,13 +19,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "prototype"))
+from satec.package import pack  # noqa: E402
 OWNER = "owner"
 MODEL = "claude-sonnet-5-5"
 
 
 def form_text() -> str:
     text = (ROOT / "docs" / "builder.md").read_text()
-    start, end = text.index("## 2. The form of the doc"), text.index("## 7. Blind proof")
+    start, end = text.index("## 2. The form of the package"), text.index("## 7. Blind proof")
     return text[start:end].strip() + "\n"
 
 
@@ -78,18 +80,20 @@ def project(prompts=None) -> dict:
             "run.attempt": []}
     sources = [source("form", "definitions", "constant", form_text(), readers=[me]),
                source("example", "definitions", "constant",
-                      (ROOT / "prototype" / "examples" / "docs" / "storefront-sale.md").read_text(), readers=[me])]
+                      pack(ROOT / "prototype" / "examples" / "packages" / "storefront-sale", hashes=False),
+                      readers=[me])]
     sources += [source(sid, "workspace", "run", readers=[me], writers=[me] + w) for sid, w in runs.items()]
     criteria = [
         ("A1", "outcome", "The written system builds: the template check, the engine's check, every tool "
-                          "imports, the doc's tests of its own tools pass, and every regression case passes.",
+                          "imports, the package's tests of its own tools pass, and every regression case passes. The "
+                          "package's index has exactly the form's keys and types.",
          "built_ok"),
         ("A2", "process", "The owner approved the built system's criteria, shown in plain words with an "
                           "example that passes and one that fails, before the system counts as built.",
          "criteria_approved"),
         ("A3", "outcome", "Calibration (I-9): the built system's own checks pass every pass example the owner "
                           "was shown and refuse every fail example.", "calibrated"),
-        ("A4", "process", "No personal data: no email address in the questions, the doc, the criteria or any "
+        ("A4", "process", "No personal data: no email address in the questions, the package, the criteria or any "
                           "built file. The owner is a plain id the idea's author gives.", "no_personal_data"),
     ]
     return {
@@ -128,9 +132,11 @@ def project(prompts=None) -> dict:
                 tool("ask_details", "observe", "asks the owner the questions the idea leaves open (judgment point "
                      "details); returns their answers, or the rule when they do not answer in time",
                      "human:details", ["idea", "questions"], writes=["run.details"]),
-                tool("build_system", "act", "writes the doc to WORKDIR/system.md, reads it back, and builds it into "
-                     "WORKDIR/built with satec build; returns ok and every failed check or case. With the owner's "
-                     "approval, the approver is written into the doc from the answer, not from the model",
+                tool("build_system", "act", "writes the package the architect replied with to WORKDIR/package, reads "
+                     "every file back, checks the index's keys and types, fills in each reference's sha256 and "
+                     "builds it into WORKDIR/built with satec build; returns ok and every failed check, case or "
+                     "index problem. The approver is written into the index from the owner's answer, not from "
+                     "the model",
                      "architect_tools:build_system", ["workdir", "doc", "approval"], writes=["run.build"],
                      readback="architect_tools:build_system", timeout_s=600),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "

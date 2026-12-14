@@ -1,9 +1,9 @@
 """The Evolver (docs/architect.md §4.4): the fourth role, one agent with one SATE lifecycle.
 
 A built system kept a refused live run as a candidate replay case. The Evolver proposes one change
-to the system's doc; the change is tried (the doc builds, the replay set passes and keeps every
-case, the candidate ends as the proposal said, the definition of done is unchanged), the owner is
-asked only about a change that passed, and the doc is replaced only on approval. Offline: the
+to the system's package; the change is tried (the package builds, the replay set passes and keeps
+every case, the candidate ends as the proposal said, the definition of done is unchanged), the
+owner is asked only about a change that passed, and the package is replaced only on approval. Offline: the
 Evolver's replies come from a table, the owner's answers from a script."""
 import json
 import sys
@@ -18,7 +18,9 @@ from satec.flow import run
 HERE = Path(__file__).resolve().parents[1]
 EVO = HERE / "evolver"
 sys.path.insert(0, str(HERE / "tests"))
-from test_build_additions import CHECK_TOOL, INPUT_TOOLS  # noqa: E402
+from pkgtext import edit, put, text as package_text, tool  # noqa: E402
+from satec.package import pack  # noqa: E402
+from test_build_additions import add_input_check  # noqa: E402
 sys.path.insert(0, str(EVO))
 import evolver_tools  # noqa: E402
 
@@ -41,11 +43,10 @@ def _system(tmp_path):
     """The storefront sale with the catalog as the owner's per-run input and no input check, built;
     and a candidate: a live run on a catalog with a negative price, refused by the
     checks after the worker's model call."""
-    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
-    text = text.replace("### `catalog.json` (fixture)", "### `catalog.json` (input)")
-    doc = tmp_path / "system" / "storefront-sale.md"
-    doc.parent.mkdir(parents=True)
-    doc.write_text(text)
+    def owner_input(root, index):
+        next(s for s in index["memory"]["sources"] if s["id"] == "catalog.json")["supplied_by"] = "owner"
+    doc = put(edit(package_text("storefront-sale"), owner_input), tmp_path / "system" / "storefront-sale")
+    text = pack(doc, hashes=False)
     built = tmp_path / "system" / "built"
     r = build(doc, built)
     assert r["built"], r
@@ -88,8 +89,14 @@ def _proposal(meta, doc_text):
 
 
 def _input_check(text):
-    text = text.replace("### `checks.py` (checks)", INPUT_TOOLS + "### `checks.py` (checks)", 1)
-    return text.replace("## Tools\n\n", "## Tools\n\n" + CHECK_TOOL, 1)
+    return edit(text, add_input_check)
+
+
+def _append(text, path, line):
+    """The package with LINE added at the end of the file PATH."""
+    def change(root, index):
+        (root / path).write_text((root / path).read_text() + line)
+    return edit(text, change)
 
 
 def _evolve(tmp_path, replies, answers):
@@ -127,12 +134,13 @@ def test_an_input_check_is_tried_approved_and_adopted(tmp_path):
     got = out["payload"]["candidate"]
     assert (got["accepted"], got["model_calls"], got["calls_before"]) == (False, 0, 9)
     assert "mug" in out["payload"]["candidate"]["verdict"]["notes"]
-    assert doc.read_text() == text                            # the run itself writes nothing
+    assert pack(doc, hashes=False) == text                     # the run itself writes nothing
     got = _adopt(out, doc, built)
     assert got["adopted"] and got["approved_by"] == "owner"
-    assert "Runs: first" in doc.read_text() and doc.with_name("storefront-sale.before-evolve.md").read_text() == text
+    assert '"runs": "first"' in (doc / "project.json").read_text()
+    assert pack(doc.with_name("storefront-sale.before-evolve"), hashes=False) == text
     flow_ids = [s["id"] for s in execjson.load(built / "project.json")["flow"]]
-    assert "check_catalog" in flow_ids                       # the system was rebuilt from the adopted doc
+    assert "check_catalog" in flow_ids                       # the system was rebuilt from the adopted package
 
 
 def test_a_change_to_the_definition_of_done_is_never_put_to_the_owner(tmp_path):
@@ -142,9 +150,11 @@ def test_a_change_to_the_definition_of_done_is_never_put_to_the_owner(tmp_path):
             "expect": {"accepted": False, "model_calls": 0}}
 
     def replies(t):
-        checks_start = t.index("### `checks.py` (checks)")
-        loosened = t[:checks_start] + t[checks_start:].replace("import json", "import json  # skip bad rows", 1)
-        return [_proposal(loose, loosened), _proposal(good, _input_check(t))]
+        def loosen(root, index):
+            checks = root / "trust/checks.py"
+            assert "import json" in checks.read_text()
+            checks.write_text(checks.read_text().replace("import json", "import json  # skip bad rows", 1))
+        return [_proposal(loose, edit(t, loosen)), _proposal(good, _input_check(t))]
     out, doc, _, _, clients = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     life = out["lifecycle"]
     assert [r["route"] for r in life["rounds"]] == ["revise", "accept"], life
@@ -153,27 +163,27 @@ def test_a_change_to_the_definition_of_done_is_never_put_to_the_owner(tmp_path):
     assert "definition of done" in second
 
 
-def test_a_rejected_change_leaves_the_doc_as_it_was(tmp_path):
+def test_a_rejected_change_leaves_the_package_as_it_was(tmp_path):
     good = {"change": "add an input check", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
     out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))] * 3,
                                    {"adopt": [{"choice": "reject", "note": "not now"}] * 3})
     assert out["lifecycle"]["status"] != "delivered"
-    assert doc.read_text() == text and not doc.with_name("storefront-sale.before-evolve.md").exists()
+    assert pack(doc, hashes=False) == text and not doc.with_name("storefront-sale.before-evolve").exists()
     import pytest
     with pytest.raises(ValueError, match="not delivered|did not approve"):
         _adopt(out, doc, built)
 
 
-def test_adopt_writes_only_the_doc_that_was_tried_and_approved(tmp_path):
+def test_adopt_writes_only_the_package_that_was_tried_and_approved(tmp_path):
     import pytest
     good = {"change": "add an input check", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
     out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))],
                                        {"adopt": [{"choice": "approve", "by": "owner"}]})
-    tried = Path(out["payload"]["trial"]["doc"])
+    tried = Path(out["payload"]["trial"]["doc"]) / "notes.md"
     tried.write_text(tried.read_text() + "\n- one more line after the approval\n")
-    with pytest.raises(ValueError, match="not the doc that was tried and approved"):
+    with pytest.raises(ValueError, match="not the package that was tried and approved"):
         _adopt(out, doc, built)
-    assert doc.read_text() == text
+    assert pack(doc, hashes=False) == text
 
 
 def test_a_proposal_whose_expectation_is_wrong_is_sent_back(tmp_path):
@@ -187,7 +197,7 @@ def test_a_change_that_shows_no_gain_on_the_candidate_is_sent_back(tmp_path):
     """Replayed on its recorded replies, a refused run stays refused after the same calls when only
     a prompt changed: that proves nothing (compare_baseline, E1: a gain is required)."""
     def replies(t):
-        prompt_only = t.replace("## Out of bounds\n", "## Out of bounds\n\n- Prices are whole cents.\n", 1)
+        prompt_only = _append(t, "prompts/pricer.md", "Prices are whole cents.\n")
         assert prompt_only != t
         return [_proposal({"change": "note it", "why": "x", "expect": {"accepted": False}}, prompt_only)] * 3
     out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
@@ -199,7 +209,7 @@ def test_a_proposal_that_needs_a_live_trial_ends_the_run_in_that_round(tmp_path)
     """Trial b2, day 3: the Evolver said the cause was the brief and knew only a live trial could
     show it, yet spent a second round reaching the same verdict. It now ends in the first."""
     def replies(t):
-        prompt_only = t.replace("## Out of bounds\n", "## Out of bounds\n\n- Prices are whole cents.\n", 1)
+        prompt_only = _append(t, "prompts/pricer.md", "Prices are whole cents.\n")
         meta = {"change": "say it in the brief", "why": "the cause is the brief", "expect": {"accepted": True},
                 "live_trial": True}
         return [_proposal(meta, prompt_only)] * 3
@@ -219,7 +229,7 @@ PROMPT_ONLY = {"change": "say it in the brief", "why": "the cause is the brief",
 
 
 def _prompt_only(t):
-    return t.replace("## Out of bounds\n", "## Out of bounds\n\n- Prices are whole cents.\n", 1)
+    return _append(t, "prompts/pricer.md", "Prices are whole cents.\n")
 
 
 def _known_good(built, times):
@@ -283,7 +293,7 @@ def test_a_prompt_change_with_three_accepted_live_runs_is_put_to_the_owner(tmp_p
     for n in (1, 2, 3):
         assert (trial / f"run-{n}" / "work" / "catalog.json").read_text() == candidate["files"]["catalog.json"]
         assert (trial / f"run-{n}" / "work" / "outcome.json").is_file()
-    assert doc.read_text() == text                            # adoption is still the owner's, afterwards
+    assert pack(doc, hashes=False) == text                          # adoption is still the owner's, afterwards
     assert _adopt(out, doc, built)["adopted"]
 
 
@@ -377,7 +387,7 @@ def test_a_system_whose_act_tool_writes_outside_is_not_tried_live(tmp_path, monk
     monkeypatch.setattr(evolver_tools, "_sandbox", REAL_SANDBOX)
 
     def replies(t):
-        moved = t.replace('- outbox: "published"', f'- outbox: "{outside}"', 1)
+        moved = edit(t, lambda root, index: tool(index, "publish_sale")["args"].update(outbox=str(outside)))
         assert moved != t
         return [_proposal(PROMPT_ONLY, _prompt_only(moved))] * 3
     _live(monkeypatch, lambda doc: _known_good(tmp_path / "system" / "built", 3))
@@ -435,7 +445,7 @@ def test_a_proposal_that_copies_the_candidate_s_output_is_sent_back_before_any_l
         cand = json.loads((tmp_path / "system" / "state" / "evolution" / "candidates" / "001.json").read_text())
         line = cand["replay"]["model-reviewer"]["reviewer.judge"][0]
         meta = {**PROMPT_ONLY, "change": "show the reviewer an example"}
-        return [_proposal(meta, t.replace("## Out of bounds\n", f"## Out of bounds\n\n- Example: {line}\n", 1))] * 3
+        return [_proposal(meta, _append(t, "notes.md", f"\n- Example: {line}\n"))] * 3
     out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     trial = out["payload"]["trial"]
     assert any(f.startswith("an example the change adds copies the refused run's own output") for f in trial["failed"])

@@ -1,4 +1,4 @@
-This doc describes a system you wrote for a person:
+This project package describes a system you wrote for a person:
 
 {doc}
 
@@ -12,16 +12,16 @@ The person must approve its criteria before the system counts as built. They wil
 Write everything they read (plain, passes, fails, note_answers) in the language of the idea and
 their answers.
 
-For each criterion of the doc, write:
+For each criterion of the package, write:
 - what it means, in one or two plain sentences;
 - an example that passes and one that fails, each in one plain sentence.
 
-Then give concrete examples the system's own checks (and probe, if the doc has one) will be run
+Then give concrete examples the system's own checks (and probe, if the package has one) will be run
 on: each example names the artifact files it replaces (whole content) and whether it should pass
 (every check passes) or fail (at least one check refuses it). Give at least one pass example and
 two fail examples, each fail example wrong in a way the person would care about. Name each
 example's criterion by the instrument that really judges it: a fail example belongs to the
-criterion whose check refuses it. The files you do not name keep the doc's starting content, so a
+criterion whose check refuses it. The files you do not name keep the package's starting content, so a
 pass example must replace every artifact the checks read.
 
 Why the previous round was sent back (empty on the first round):
