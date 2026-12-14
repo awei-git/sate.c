@@ -234,7 +234,9 @@ def read_doc(text: str) -> dict:
                     continue
                 doc["agents"].append({"id": m.group(1), "role": m.group(2).strip().lower(),
                                       "system": _paragraph_after(abody, "System"),
-                                      "prompt": _prompt_block(abody)})
+                                      "prompt": _prompt_block(abody),
+                                      "tools": [t.strip().strip("`") for t in
+                                                (_paragraph_after(abody, "Tools") or "").split(",") if t.strip()]})
         elif kind == "tools":
             for thead, tbody in _split(sec, 3):
                 if not thead:
@@ -318,6 +320,7 @@ def _criterion_parens(inside: str):
 BUDGET_LABELS = (
     (r"model call.*(timeout|time)|timeout.*model", "model_call_s"),
     (r"model calls?", "model_calls"),
+    (r"tool calls?", "tool_calls"),
     (r"attempts?|rounds?|revisions?", "attempts"),
     (r"(tool|check|probe).*(timeout|time)|timeout", "tool_s"),
 )
@@ -650,16 +653,45 @@ def plan(doc: dict) -> Plan:
         p.ask(f"agent {p.evaluator['id']}: the prompt shows no instrument result; the verdict rests on the "
               "evaluator reading the artifact alone")
 
+    # tools an agent calls by its own choice (toolUse): observe tools of the doc, at most N a step
+    observe_doc = {t["name"]: t for t in p.tools if t["mode"] == "observe"}
+    p.agent_tools = {}
+    for a in workers + evaluators:
+        for name in a.get("tools") or []:
+            if name in observe_doc:
+                p.agent_tools.setdefault(a["id"], []).append(observe_doc[name])
+            elif name in acts_by_name:
+                p.ask(f"agent {a['id']}: {name} is an act tool; act tools run only in the flow, at fixed places "
+                      "(after acceptance, after a judgment point)", blocking=True)
+            else:
+                p.ask(f"agent {a['id']}: `Tools:` names {name}, which is not an observe tool of the doc "
+                      f"({', '.join(observe_doc) or 'there is none'})", blocking=True)
+    p.tool_calls = doc["budget"].get("tool_calls")
+    if p.agent_tools and not p.tool_calls:
+        p.ask("an agent has `Tools:`; the Budget needs `Tool calls per step: N`, the most tool calls one agent "
+              "makes in one step", blocking=True)
+    if p.agent_tools:
+        p.assume("agents[].tools", "agent tool calls",
+                 "an agent with `Tools:` may call those observe tools before it answers, at most "
+                 f"{p.tool_calls} times a step; each call is a model call of its own and counts toward the cap; "
+                 "the doc's `Args:` values apply only to the flow's own call of a tool")
+
     # budget, model, human
     b = doc["budget"]
     p.per_round = len(workers) + (p.evaluator is not None)
     p.revise_max = b.get("attempts") or p.assume("lifecycle.revise_max", 3, "the doc sets no number of attempts")
+    extra = len(p.agent_tools) * (p.tool_calls or 0)       # the tool-call turns one round may add
     p.calls_max = b.get("model_calls") or p.assume(
-        "hurm.runtime.limits.model_calls_per_run", p.revise_max * p.per_round,
-        f"the doc sets no cap on model calls; attempts × calls per round ({p.revise_max} × {p.per_round})")
+        "hurm.runtime.limits.model_calls_per_run", p.revise_max * (p.per_round + extra),
+        f"the doc sets no cap on model calls; attempts × calls per round ({p.revise_max} × {p.per_round}"
+        + (f", plus {extra} tool-call turns" if extra else "") + ")")
     if p.calls_max < p.revise_max * p.per_round:
         p.ask(f"the cap of {p.calls_max} model calls stops the run before its {p.revise_max} attempts can finish "
               f"({p.per_round} calls per round); the regression set expects that stop")
+    elif extra and p.calls_max < p.revise_max * (p.per_round + extra):
+        p.ask(f"the cap of {p.calls_max} model calls leaves no room for every tool call: {p.revise_max} attempts of "
+              f"{p.per_round} calls, plus up to {extra} tool-call turns each, is {p.revise_max * (p.per_round + extra)}; "
+              "a run that uses them all stops at the cap")
     p.tool_s = b.get("tool_s") or p.assume("hurm.runtime.timeouts.tool_s", 30,
                                            "the doc sets no time limit for one check or probe run")
     p.model_s = b.get("model_call_s") or p.assume("hurm.runtime.timeouts.model_call_s", 120,
@@ -955,6 +987,15 @@ def write_outcome(workdir, payload):
     return _log(workdir, "write_outcome", {{"file": OUTCOME, "sha256": written}})
 '''
 
+TOOLS_CONTRACT = """
+
+You may call these tools before you answer, at most N times in this step. Each returns JSON.
+LIST
+To call one, reply with only this JSON and nothing else:
+{{"call": "TOOL", "args": {{"name": value}}}}
+The result is shown to you and you reply again. Any other reply is your answer.
+"""                                        # python-format: {{ and }} are literal braces
+
 JUDGE_CONTRACT = """
 
 Reply with JSON only:
@@ -1064,6 +1105,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         states = [f"state.{_key(f['name'])}" for f in p.states] if t["mode"] == "act" else []
         tools.append(tool(t["fn"], t["mode"], params, [t["source"], "tool-log"] + states, contract=t["contract"],
                           readback="after_write" if t["rb"] else "none", label=t["name"]))
+        tools[-1]["callers"] += [aid for aid, ts in p.agent_tools.items() if t in ts]
         if t["rb"]:
             tools[-1]["readback"]["ref"] = f"{t['rb'][0]}:{t['rb'][1]}"
     observed = [t for t in p.tools if t["mode"] == "observe" and t is not p.first]
@@ -1171,7 +1213,17 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                      "verdict back for it.\n")
     for a, step, writes in [(w, "work", "run.work") for w in p.workers] + \
             ([(p.evaluator, "judge", "run.verdict")] if p.evaluator else []):
-        text = a["prompt"] if step == "work" else a["prompt"].rstrip("\n") + contract
+        text = a["prompt"] if step == "work" else a["prompt"].rstrip("\n")
+        mine = p.agent_tools.get(a["id"]) or []
+        if mine:
+            def listed(t):
+                args = [n + (f" (default {d!r})" if d is not _REQ else "") for n, d in t["params"] if n != "workdir"]
+                what = (t["contract"] or "").replace("{", "{{").replace("}", "}}")
+                return f"- {t['name']}: {what} Arguments: " + (", ".join(args) or "none") + "."
+            text = text.rstrip("\n") + TOOLS_CONTRACT.replace("N", str(p.tool_calls), 1).replace(
+                "LIST", "\n".join(listed(t) for t in mine))
+        if step != "work":
+            text += contract
         put(f"{a['id']}.{step}", text)
         if a["system"]:
             put(f"{a['id']}.system", a["system"])
@@ -1187,7 +1239,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                                  response={"format": "text" if step == "work" else "json",
                                            "strip_code_fence": step != "work"},
                                  writes=writes, on_error=on_error)},
-            tools=[], memory={"read": reads[a["id"]], "write": [writes]}))
+            tools=[tid(t["name"]) for t in mine], memory={"read": reads[a["id"]], "write": [writes]}))
 
     # flow
     def step(sid, op, **kw):
@@ -1298,6 +1350,10 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
              {"dimension": "time", "scope": "one model call", "warning": None, "hard_cap": p.model_s, "unit": "s"},
              {"dimension": "attempts", "scope": "model calls in one run", "warning": None, "hard_cap": p.calls_max,
               "unit": "calls"}]
+    if p.agent_tools:
+        from .flow import TOOL_CALLS
+        lines.append({"dimension": "attempts", "scope": TOOL_CALLS, "warning": None, "hard_cap": p.tool_calls,
+                      "unit": "calls"})
     may_read = list(dict.fromkeys(s for r in reads.values() for s in r))
     doc = {
         "sate_c": 1, "kind": "project", "format": "json/1", "name": name,
@@ -1378,11 +1434,15 @@ def cases(p: Plan) -> tuple[list, dict]:
 
     def scenario(cid, why, criteria, rounds, judge, expect, prompt_has=None, answers=None):
         """`rounds`: one {worker id: reply} per round."""
-        table = {f"model-{w['id']}": {f"{w['id']}.work": [r[w["id"]] for r in rounds]} for w in p.workers}
+        table = {f"model-{w['id']}": {f"{w['id']}.work": [x for r in rounds for x in
+                                                         (r[w["id"]] if isinstance(r[w["id"]], list) else [r[w["id"]]])]}
+                 for w in p.workers}
         if E:
-            table[f"model-{E}"] = {f"{E}.judge": judge}
+            table[f"model-{E}"] = {f"{E}.judge": [x for j in judge for x in (j if isinstance(j, list) else [j])]}
         replays[cid] = table
-        if len(rounds) * p.per_round > p.calls_max:
+        turns = sum(len(x) - 1 for r in rounds for x in r.values() if isinstance(x, list)) + \
+            sum(len(x) - 1 for x in judge if isinstance(x, list))
+        if len(rounds) * p.per_round + turns > p.calls_max:
             expect = {"stopped": "model call limit reached"}
         row = {"id": cid, "kind": "replay", "replay": f"replay/{cid}.json", "criteria": criteria,
                "why": why, "expect": expect, "prompt_has": prompt_has or []}
@@ -1409,6 +1469,19 @@ def cases(p: Plan) -> tuple[list, dict]:
         scenario("known-good-accepted", "the doc's known-good files pass every instrument and are accepted in one "
                  "round" + ("; the act tools run once, after acceptance" if acts else ""), ids, [dict(good)],
                  [accept], passes)
+        for aid, ts in p.agent_tools.items():
+            t = ts[0]
+            need = [n for n, d in t["params"] if d is _REQ and n != "workdir" and n not in t["args"]]
+            if need:
+                continue                       # the case cannot make up a required argument
+            call = json.dumps({"call": t["name"], "args": {n: v for n, v in t["args"].items()
+                                                            if n in {x for x, _ in t["params"]}}})
+            rounds = [{**good, aid: [call, good[aid]]}] if aid != E else [dict(good)]
+            judge = [[call, accept]] if aid == E else [accept]
+            scenario(f"{aid}-calls-{t['name']}", f"{aid} calls {t['name']} before it answers; the result reaches "
+                     "its next prompt and the work is accepted as before", ids, rounds, judge,
+                     {k: v for k, v in passes.items()},
+                     [{"agent": aid, "call": 1, "text": "Your tool calls in this step, with their results"}])
         first_reads = set(p.reads[first])
         has = [{"call": len(p.workers), "text": note}] if ("last_review" in first_reads and E) else []
         if not has and first_reads & {"last_checks", "last_probe", "last_review"}:
@@ -1544,9 +1617,10 @@ def regress(out_dir) -> list:
                             problems += [f"{t} ran" for t in want if t in log]
                         elif _get(record, key) != want:
                             problems.append(f"{key} is {_get(record, key)!r}, expected {want!r}")
-                    worker_calls = [c for c in res["calls"] if c["step"] == "work"]
                     for h in case.get("prompt_has", []):
-                        text = worker_calls[h["call"]]["prompt"] if h["call"] < len(worker_calls) else ""
+                        mine = [c for c in res["calls"] if (c["agent"] == h["agent"] if "agent" in h
+                                                            else c["step"] == "work")]
+                        text = mine[h["call"]]["prompt"] if h["call"] < len(mine) else ""
                         if "text" in h and h["text"] not in text:
                             problems.append(f"worker call {h['call'] + 1} does not show {h['text'][:40]!r}")
                         if "text_not" in h and h["text_not"] in text:

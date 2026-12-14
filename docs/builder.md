@@ -47,9 +47,9 @@ stop charging a card twice`). Under it, level-2 sections, read by their name. An
 | `## Goal` | prose; becomes `input.goal` |
 | `## Files` | one level-3 heading per file, `` ### `name` (role) ``, followed by exactly one fenced block with the file's content |
 | `## Criteria` | one bullet per criterion: `- C1 (outcome): statement`, `- C2 (process): ...`, `- C3 (real effects; probe.py): ...`. The part after `;` names the instrument: the checks or probe file, a tool of the doc's own, or `evaluator` when the evaluator alone judges it |
-| `## Agents` | one level-3 heading per agent, `### name (worker)` or `### name (evaluator)`; under it a `System:` line and a `Prompt:` line followed by a fenced block. One or more workers, at most one evaluator |
+| `## Agents` | one level-3 heading per agent, `### name (worker)` or `### name (evaluator)`; under it a `System:` line and a `Prompt:` line followed by a fenced block, and optionally `Tools: name, name`: observe tools of the doc the agent may call by its own choice before it answers (§2.1). One or more workers, at most one evaluator |
 | `## Tools` | optional: one level-3 heading per tool of the doc's own, `### name (observe)` or `### name (act)`, with the lines below |
-| `## Budget` | bullets `Label: number unit`: `Fix attempts: 3`, `Model calls per run: 6`, `Check timeout: 30 s`, `Model call timeout: 120 s` |
+| `## Budget` | bullets `Label: number unit`: `Fix attempts: 3`, `Model calls per run: 6`, `Check timeout: 30 s`, `Model call timeout: 120 s`; with an agent's `Tools:`, also `Tool calls per step: 2` |
 | `## Model` | bullets `Model: claude-haiku-5-5`, `Effort: low` |
 | `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)`. Bullet `Judgment point: name before tool; waits 3600 s; on timeout freeze` (or `skip`): the owner is asked before that act tool of the doc runs (§3). Add `; only when report.held is true` (an observe tool of the doc and a key of its result) to ask only when that holds: when the owner wants to be asked is the owner's, so the condition is part of Human |
 | `## Schedule` | optional: bullet `Every: 1 d` (`s`, `min`, `h`, `d`): the system runs on that interval, an entry of Runtime's scheduler (§3) |
@@ -86,6 +86,27 @@ Each agent gets read rights to exactly what its prompt reads; the engine's check
 that reads more. The builder appends one paragraph to the evaluator's prompt: the JSON reply the
 flow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption
 in every build that has an evaluator.
+
+### 2.1 Tools an agent calls itself (toolUse)
+
+An agent with `Tools: margin_report` may call that tool before it answers, at most `Tool calls
+per step` times in one step. Only observe tools of the doc qualify: an act tool there is a blocking
+question, since act tools run only in the flow, after acceptance and after any judgment point.
+The builder appends a paragraph to the agent's prompt: each tool with its contract and
+arguments, and the reply that calls one, `{"call": "margin_report", "args": {"floor_pct": 125}}`.
+A reply that is exactly that is a call; any other reply is the agent's answer. The call goes
+through the agent's own interface (the whitelist lists the agent among the tool's callers; mode
+and log as for any call); `workdir`, and any parameter named like a run variable, takes the run's
+value, never the model's; the doc's `Args:` values apply only to the flow's own call. The result
+is added to the step's prompt, and the agent replies again. Each turn is one model call: it
+counts toward the cap on model calls, and without `Model calls per run` the builder's default
+leaves room for the tool turns. The calls a step may make are a line of the project file's
+Budget (scope `tool calls in one agent step`).
+
+On replay the model replies come from the table as before (a call is one more reply under the
+same `agent.step`) and the tool results are computed again, so such a system replays offline, a
+refused run is kept as a candidate with its calls, and the Evolver can try it. The model itself
+still runs with no tools of its own: it reaches only these tools, only through the interface.
 
 A tool of the doc's own takes these lines under its heading:
 
@@ -180,6 +201,7 @@ it costs nothing and gives the same result every time.
 | `review-not-json` | same, with an evaluator | a review that is not JSON counts as failed |
 | `protected-<file>-changed` | one per protected file | a change after the restore is seen by `check_protected` |
 | `<point>-refused` | one per judgment point, with a known-good file | the owner refuses: the work is accepted, and the act tools from that point on do not run |
+| `<agent>-calls-<tool>` | one per agent with `Tools:` (its first tool), with a known-good file, unless the tool needs an argument the doc does not give | the agent calls the tool, then answers with the known-good file: the result is in its second prompt, and the work is accepted as in `known-good-accepted` |
 
 When a case needs more model calls than the doc's cap allows, the case expects the run to stop
 at the cap instead.
@@ -190,8 +212,8 @@ at the cap instead.
   and probes the doc supplies, and tools of the doc's own that run at fixed places in the flow
   (observe tools before the verdict, act tools after acceptance, a judgment point right before an
   act tool). A role other than worker and
-  evaluator is refused with the reason. An agent cannot call a tool itself: the flow calls
-  every tool.
+  evaluator is refused with the reason. An agent calls only the observe tools its `Tools:` line
+  names (§2.1); every other tool is called by the flow.
 - `restore` resets the artifacts, the protected files and the run's own record; it does not
   know what an act tool wrote. Give each run its own working directory.
 - Checks are `unittest` modules and probes are Python scripts; the tools run them in a fresh

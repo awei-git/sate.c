@@ -40,6 +40,10 @@ Rules:
 - A tool's parameter defaults must be constants (a string, a number, True, False or None).
 - Every assertion message says what the artifact must contain, format included (for example
   "each change line starts with '- ' then the label"), so a worker that reads it can fix the file.
+- When an agent needs to look something up before it answers (what a check of the doc's own
+  reports on the current files), write `Tools: name` under that agent, naming observe tools of
+  the doc, and `Tool calls per step: N` under the budget. Act tools never go there: the flow runs
+  them after acceptance. Leave `Tools:` out when the agent's prompt already shows it what it needs.
 - When the person asks for a judgment no script can make (whether a label fits, whether a reply is
   polite), add an evaluator agent and mark that criterion `; evaluator`.
 - When the person asks for something the form cannot express, do not drop it silently: list it

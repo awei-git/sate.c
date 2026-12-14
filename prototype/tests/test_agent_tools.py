@@ -1,0 +1,171 @@
+"""Tools an agent calls by its own choice (docs/builder.md §2.1): toolUse inside a prompt step.
+
+The storefront sale with `Tools: margin_report` under the pricer and `Tool calls per step: 2`.
+A reply {"call": ..., "args": ...} goes through the pricer's own interface; the result is in its
+next prompt. Every model reply is recorded under the step's key and the tool results are computed
+again on replay, so runs with calls replay offline, a refused one is kept as a candidate, and the
+Evolver's trial (replayed and live) runs it."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from satec import execjson
+from satec.build import _front, _modules, _put_back, _set_aside, build
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "evolver"))
+import evolver_tools  # noqa: E402
+
+
+def doc_text(tools="Tools: margin_report\n", budget="- Tool calls per step: 2\n"):
+    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
+    text = text.replace("### pricer (worker)\n", f"### pricer (worker)\n\n{tools}", 1)
+    return text.replace("## Budget\n\n", f"## Budget\n\n{budget}", 1)
+
+
+def built(tmp_path, text=None):
+    doc = tmp_path / "sale.md"
+    doc.write_text(text or doc_text())
+    r = build(doc, tmp_path / "built")
+    return r, tmp_path / "built"
+
+
+def run(out, replies, workdir, clients=None):
+    """A run of the built system on recorded replies (or on CLIENTS)."""
+    names = _modules(execjson.load(out / "project.json"))
+    aside, saved = _set_aside(names), list(sys.path)
+    try:
+        _front(out)
+        return execjson.run(execjson.load(out / "project.json"), repo=out, variables={"workdir": str(workdir)},
+                            clients=clients or {n: execjson.ReplayClient(n, t) for n, t in replies.items()})
+    finally:
+        _put_back(names, aside)
+        sys.path[:] = saved
+
+
+def known_good(out):
+    return execjson.load_replay(out / "regression" / "replay" / "known-good-accepted.json")
+
+
+def test_an_agent_with_tools_builds_and_its_call_case_passes(tmp_path):
+    r, out = built(tmp_path)
+    assert r["built"] and all(ok for _, ok, _ in r["regression"]), r["regression"]
+    assert "pricer-calls-margin_report" in {cid for cid, _, _ in r["regression"]}
+    doc = execjson.load(out / "project.json")
+    pricer = next(a for a in doc["agents"] if a["id"] == "pricer")
+    assert pricer["tools"] == ["storefront-sale.margin_report"]
+    entry = next(t for t in doc["hurm"]["tooluse"]["whitelist"] if t["tool"] == "storefront-sale.margin_report")
+    assert entry["callers"] == ["runtime", "pricer"] and entry["mode"] == "observe"
+    assert {"dimension": "attempts", "scope": "tool calls in one agent step", "warning": None, "hard_cap": 2,
+            "unit": "calls"} in doc["input"]["budget"]["lines"]
+    text = doc["prompts"]["texts"]["pricer.work"]["text"]
+    assert "margin_report:" in text and '{{"call": "TOOL"' in text
+
+
+@pytest.mark.parametrize("tools,budget,asks", [
+    ("Tools: publish_sale\n", "- Tool calls per step: 2\n", "is an act tool"),
+    ("Tools: price_lookup\n", "- Tool calls per step: 2\n", "not an observe tool of the doc"),
+    ("Tools: margin_report\n", "", "Tool calls per step"),
+])
+def test_a_tools_line_the_builder_cannot_wire_is_a_blocking_question(tmp_path, tools, budget, asks):
+    r, _ = built(tmp_path, doc_text(tools, budget))
+    assert not r["built"]
+    assert any(asks in n["what"] and n["blocking"] for n in r["needs_human"]), r["needs_human"]
+
+
+def test_a_call_goes_through_the_interface_and_its_result_reaches_the_next_prompt(tmp_path):
+    _, out = built(tmp_path)
+    replies = known_good(out)
+    good = replies["model-pricer"]["pricer.work"]
+    replies["model-pricer"]["pricer.work"] = [json.dumps({"call": "margin_report", "args": {}}),
+                                              json.dumps({"call": "publish_sale"}),
+                                              json.dumps({"call": "margin_report", "args": {"workdir": "/"}}),
+                                              good if isinstance(good, str) else good[0]]
+    res = run(out, replies, tmp_path / "w")
+    calls = [c for c in res["calls"] if c["agent"] == "pricer"]
+    results = [c["tool_call"]["result"] for c in calls if "tool_call" in c]
+    assert results[0]["summary"].startswith("below the margin floor")       # the tool ran on the seed
+    assert "not a tool you may call" in results[1]["error"]                  # an act tool is not his
+    # the per-step limit (2) is spent: the third call is the answer, not a call
+    assert len(results) == 2 and "tool_call" not in calls[2]
+    assert "No tool calls are left" in calls[2]["prompt"]
+    assert len(calls) == 3                               # the fourth reply was never asked for
+
+
+def test_the_run_variable_is_the_run_s_not_the_model_s(tmp_path):
+    _, out = built(tmp_path)
+    replies = known_good(out)
+    good = replies["model-pricer"]["pricer.work"]
+    replies["model-pricer"]["pricer.work"] = [json.dumps({"call": "margin_report", "args": {"workdir": "/"}}),
+                                              good if isinstance(good, str) else good[0]]
+    res = run(out, replies, tmp_path / "w")
+    first = next(c for c in res["calls"] if c["agent"] == "pricer")
+    assert first["tool_call"]["result"] == {"error": "set by the run, not by you: workdir"}
+    assert execjson.accepted(res)
+
+
+class Live:
+    """Stands for a live client: replies in order, not a ReplayClient, so a refused run is kept."""
+
+    def __init__(self, name, replies, model="live-stand-in"):
+        self.name, self.model, self.replies = name, model, list(replies)
+
+    async def generate(self, prompt, system=None, temperature=None):
+        return self.replies.pop(0)
+
+    def get_stats(self):
+        return {"model": self.model}
+
+
+def test_a_refused_run_with_tool_calls_is_kept_and_replays_the_same(tmp_path):
+    from satec.flow import run as flow_run
+    _, out = built(tmp_path, doc_text().replace("Model calls per run: 9", "Model calls per run: 12"))
+    kg = known_good(out)
+    good = {n: {k: (v if isinstance(v, str) else v[0]) for k, v in t.items()} for n, t in kg.items()}
+    revise = json.dumps({"criteria": {"C1": "fail"}, "route": "revise", "notes": "C1: raise the floor"})
+    call = json.dumps({"call": "margin_report", "args": {}})
+    clients = {"model-pricer": Live("model-pricer", [call, good["model-pricer"]["pricer.work"]] * 3),
+               "model-copywriter": Live("model-copywriter", [good["model-copywriter"]["copywriter.work"]] * 3),
+               "model-reviewer": Live("model-reviewer", [revise] * 3)}
+    names = _modules(execjson.load(out / "project.json"))
+    aside, saved = _set_aside(names), list(sys.path)
+    try:
+        _front(out)
+        res = flow_run(execjson.load(out / "project.json"), clients=clients, repo=out,
+                       variables={"workdir": str(tmp_path / "w")}, state_dir=tmp_path / "state")
+    finally:
+        _put_back(names, aside)
+        sys.path[:] = saved
+    assert not execjson.accepted(res)
+    cand = json.loads(next((tmp_path / "state" / "evolution" / "candidates").glob("*.json")).read_text())
+    assert cand["replay"]["model-pricer"]["pricer.work"][0] == call
+    accepted, calls, verdict = evolver_tools._run_candidate(out, cand, tmp_path / "again")
+    assert (accepted, calls, verdict["route"]) == (False, len(res["calls"]), "revise")
+
+
+def test_the_evolver_s_live_trial_runs_a_system_with_tool_calls(tmp_path, monkeypatch):
+    _, out = built(tmp_path)
+    kg = known_good(out)
+    tables = {n: {k: ([v] if isinstance(v, str) else list(v)) * 3 for k, v in t.items()} for n, t in kg.items()}
+    call = json.dumps({"call": "margin_report", "args": {}})
+    tables["model-pricer"]["pricer.work"] = [call, tables["model-pricer"]["pricer.work"][0]] * 3
+    monkeypatch.setattr(evolver_tools, "_live_clients",
+                        lambda doc: {c["id"]: execjson.ReplayClient(c["id"], tables[c["id"]], model=c["model"])
+                                     for c in doc["hurm"]["runtime"]["clients"]})
+    monkeypatch.setattr(evolver_tools, "_sandbox", lambda argv, root: list(argv))
+    cand = {"files": {}, "replay": {}, "variables": {}}
+    got = evolver_tools.live_trial(tmp_path / "live", out, cand, out, {"runs": 3, "cap_usd": 0.10, "accepted": 3})
+    assert got["gain"], got
+    assert all(r["calls"] == 4 for r in got["runs"])          # pricer: a call and an answer; two more agents
+
+
+def test_the_owner_sees_what_each_agent_may_call(tmp_path):
+    sys.path.insert(0, str(HERE / "architect"))
+    from architect_tools import _agent_tools
+    _, out = built(tmp_path)
+    got = _agent_tools(out)
+    assert list(got) == ["pricer"] and got["pricer"]["at_most_per_step"] == 2
+    assert got["pricer"]["may_call"][0]["tool"] == "margin_report"
+    assert "floor_pct" in got["pricer"]["may_call"][0]["what"]

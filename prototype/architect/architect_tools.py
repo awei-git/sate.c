@@ -52,6 +52,18 @@ def with_approver(text: str, approval) -> str:
     return text[:human.end()] + line + text[human.end():] if human else text
 
 
+def _agent_tools(built: Path) -> dict:
+    """What each agent of the built system may call by its own choice, in plain words for the owner
+    (shown at the judgment point criteria): its tools and their contracts, and the most calls a step."""
+    doc = json.loads((built / "project.json").read_text())
+    tools = {t["tool"]: t for t in doc["hurm"]["tooluse"]["whitelist"]}
+    n = next((ln["hard_cap"] for ln in doc["input"]["budget"]["lines"] if ln["scope"] == "tool calls in one agent step"),
+             None)
+    return {a["id"]: {"may_call": [{"tool": t.rsplit(".", 1)[-1], "what": tools[t]["contract"]} for t in a["tools"]],
+                      "at_most_per_step": n}
+            for a in doc["agents"] if a["tools"]}
+
+
 def build_system(workdir, doc, approval=None):
     """Act: write the doc to WORKDIR/system.md and build it into WORKDIR/built with `satec
     build`. The doc is read back before the build (I-13): a file that differs raises. The
@@ -76,6 +88,7 @@ def build_system(workdir, doc, approval=None):
     if not r["built"] and not failed:
         failed.append("not built")
     return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(path), "name": r["name"],
+            "agent_tools": _agent_tools(out) if r["built"] else {},
             "failed": failed, "checks": [[n, ok] for n, ok, _ in r["checks"]],
             "regression": [[c, ok] for c, ok, _ in r["regression"]],
             "assumptions": [f"{a['field']} = {json.dumps(a['value'], ensure_ascii=False)[:200]}"
