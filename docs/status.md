@@ -16,10 +16,12 @@ What has been run with a real model, what has not, and what this repository is n
 | The architect's own Evolution, on two of its runs | One the owner sent back, one that never got its criteria approved. Each change showed a gain in three live architect runs, and the owner adopted both into [the architect's prompts](../prototype/architect/prompts/) |
 | One model per agent | The architect on Opus wrote the refund desk with its judge on Sonnet and the rest on Haiku; right on five tickets |
 | A system that calls two others as tools, on [`front-desk`](../prototype/examples/packages/front-desk/), five messages | The call, the grant, the called system's own state and its own approval gate all held, and the called system's calls and cost are listed apart. Two of the five were delivered: see the limits below |
+| The architect writing a system that calls two others, then that system on five messages | The architect on Opus, pointed to `refund-desk` and `order-reply`, wrote a front desk in one round; the two packages were copied unchanged, and it built and passed its replay set. Live, it delivered none of the five: its worker never wrote its summary in the form its own check asks for, and each revision called the systems below again |
 
 | Not run yet | Where it stands |
 |---|---|
-| The architect writing a system that calls others, live | The architect takes the packages a person points to (`--var systems=…`) and writes `front-desk` from them in a replay case ([`calls-two-systems`](../prototype/architect/cases/calls-two-systems.json)); no live architect run has done it |
+| A system more than one level down, live | Every live run so far has one level below the caller. Three levels run whole in a replayed test (`test_a_run_s_line_covers_what_it_delegates_at_every_level`) |
+| A built system that builds or changes a system below it | The architect and the Evolver have only been run by a person; no built system calls either of them |
 | The Orchestrator role, and parallel fan-out | The same: in the engine, with tests; the build wires workers and evaluators in a handoff only |
 | An act tool that reaches outside the working directory | Every act tool so far writes a file there |
 | A person answering the judgment points | A Claude session stood in for the owner in every live run |
@@ -38,8 +40,9 @@ Limits the live runs showed:
 - **The architect keeps a default it stated when the default is about an agent.** For a number it
   has written a different value (a cap of 16 model calls where the accepted default said 20)
   without marking it. Its prompts now require such a departure to be named in notes.md and in the
-  plain text of the criteria ([`architect.md`](architect.md) §4); no live run has
-  tested that rule yet.
+  plain text of the criteria ([`architect.md`](architect.md) §4). In the one live run since,
+  the rule did not hold: the owner accepted 2 rounds and 8 model calls, the package has 3 and 12,
+  and notes.md lists no departures.
 - A caller sent back to revise called the system again. On `front-desk` this ran a called system a
   second time for the same message, and started again a refund its owner had just refused; the
   called system's own guards stopped both. Fixed in the engine since: within one run, a call of
