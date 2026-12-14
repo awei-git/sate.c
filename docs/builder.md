@@ -137,7 +137,10 @@ at the cap instead.
   ([`prototype.md` §6](prototype.md#6-known-boundaries)).
 - Section and role names are English, as in the tables above.
 - A live run uses the `claude` command line, which takes no temperature; the builder sets
-  none.
+  none. It signs in with the command line's own login, or with a subscription token: copy
+  [`secrets.example.yaml`](../secrets.example.yaml) to `secrets.yaml` at the repository root
+  (git ignores that name) and paste what `claude setup-token` prints. The token is passed to the
+  model process's environment only. Every run stops at the file's cap on model calls.
 
 ## 7. Blind proof
 
