@@ -160,17 +160,24 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
 **What has been run, and what has not.**
 
 - Run live: the architect on each idea above; each of the three built systems on inputs the
-  architect never saw; the Evolver on two refused runs of `portfolio-drift` (a bad input file,
-  and, on an earlier build of the same idea, a prompt that left a format unclear, which a live
-  trial of three runs showed fixed). The records are in [#32](https://github.com/awei-git/sate.c/issues/32).
-- Not run yet: the Orchestrator role and parallel fan-out inside a built system (the engine has
-  both, with tests; no built system uses them); an act tool that reaches outside the working
-  directory; a person, in place of a stand-in, answering the judgment points; the Evolver on a
-  system with more than one agent; the architect's own Evolution.
-- One directory per system, a JSON index and the files it refers to by hash, is the only source
-  now; the single engineering doc is retired (`python -m satec convert` turns an old one into a
-  package). In progress: the Evolver changing a package file by file, and Memory saying who
-  supplies each data file ([#58](https://github.com/awei-git/sate.c/issues/58)).
+  architect never saw; the Evolver on refused runs of `portfolio-drift`, and on a delivered run
+  of `order-reply` that its owner corrected afterwards (the system had answered from its sample
+  table in place of the owner's; one line of the index changed, tried on three live runs, adopted).
+  A system with two agents and one with three, each agent on its own model, have run live.
+  The records are in [#32](https://github.com/awei-git/sate.c/issues/32).
+- The architect's own Evolution has run live on two of its runs: one the owner sent back (a
+  default promised a reviewer and the package had none), and one that never got its criteria
+  approved. In each, a live trial of three architect runs showed the gain, and the owner adopted
+  the change to [the architect's prompts](prototype/architect/prompts/). One part of the second
+  change was left out at adoption: it described a rule of the build that had been fixed in the
+  meantime.
+- Not run yet: the Orchestrator role and parallel fan-out inside a built system, and a system
+  that calls another system as a tool (the engine has all three, with tests; the architect has
+  written no package that uses them); an act tool that reaches outside the working directory; a
+  person, in place of a stand-in, answering the judgment points; a system running on its schedule.
+- One directory per system, a JSON index and the files it refers to by hash, is the only source;
+  the single engineering doc is retired (`python -m satec convert` turns an old one into a
+  package).
 
 ## What this is not
 

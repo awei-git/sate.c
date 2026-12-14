@@ -16,6 +16,10 @@ For each criterion of the package, write:
 - what it means, in one or two plain sentences;
 - an example that passes and one that fails, each in one plain sentence.
 
+If the person's answers ask for something about how the system is written (for instance a sentence
+to put in a prompt as is), say in plain words, in the plain text of the nearest criterion or in one
+extra sentence of it, where it was put (which file) so the person does not have to search the notes.
+
 Then give concrete examples the system's own checks (and probe, if the package has one) will be run
 on: each example names the artifact files it replaces (whole content) and whether it should pass
 (every check passes) or fail (at least one check refuses it). Give at least one pass example and
@@ -29,9 +33,10 @@ Why the previous round was sent back (empty on the first round):
 {feedback}
 
 If the person refused the previous criteria with a note (criterion A2 above, "not approved
-(reject)"), answer every point of the note in note_answers: what the point asked, whether it is
-done, and if not, why (for instance a limit of the form you write in). Leave note_answers empty
-otherwise.
+(reject)"), note_answers must not be empty: split the note into its points and write one entry per
+point: what the point asked (in the person's words), whether it is done (true or false), and where
+(which file) or, if not done, why (for instance a limit of the form you write in). Leave
+note_answers empty otherwise.
 
 Reply with JSON only, no code fence:
 {{"criteria": [{{"id": "C1", "plain": "...", "passes": "...", "fails": "..."}}],
