@@ -1,4 +1,4 @@
-"""Two flow features of the executor: a fan-out (an agent_step in parallel mode) and a branch.
+"""Two flow features of a JSON project file: a fan-out (an agent_step in parallel mode) and a branch.
 
 A fan-out runs several agents' model calls at the same time and keeps each reply under its
 agent's id; interactions.fan_out_max bounds it. A branch skips ahead to a later step when a stored

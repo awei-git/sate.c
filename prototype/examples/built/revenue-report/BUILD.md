@@ -43,7 +43,7 @@ Nothing.
 | Check | Result | Detail |
 |---|---|---|
 | template: same keys, same order, right types | pass |  |
-| executor: prompts, inputs, read rights, whitelist, flow | pass |  |
+| engine check: prompts, inputs, read rights, whitelist, flow | pass |  |
 | tools: every whitelisted entrypoint and read-back imports | pass |  |
 
 ## Replay set, offline

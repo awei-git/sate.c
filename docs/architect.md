@@ -1,6 +1,6 @@
 # The architect: from plain words to a running system (design)
 
-Status: design, approved; the build follows §6. Nothing on this page is implemented yet.
+Status: design, approved; the build follows §6. Step 1 (one engine) is built; steps 2–4 are not.
 
 "Architect" is the name of one system, not a concept. It is a SATE.C system whose output is
 another SATE.C system ([`bindings.md`](../framework/bindings.md) §5, a system that builds
@@ -17,36 +17,39 @@ code is the implementation of one named part:
 - C;
 - or a HURM support: Human, toolUse, Runtime or Memory.
 
-Each table below names that part. A new template key or executor op is named after the part it
+Each table below names that part. A new template key or flow op is named after the part it
 implements, and there are as few as possible.
 
 ## 1. One engine
 
-The repository has two engines today:
+There is one engine. `python -m satec run` runs the YAML form and the JSON template alike
+(`satec exec` is the same run for a JSON file). It runs the whole core and its supports: every
+agent's lifecycle in its role, Human judgment points, Adopt change, C (handoff, peer-led,
+fan-out), and a system as a tool. Before step 1 there was a second engine for JSON files, which
+ran a fixed list of steps with no Evolution, no Human during a run and no agent that called a
+tool itself. The two gave the same run on every replay case of every built system before the
+second was removed.
 
-- `python -m satec run` reads YAML. It runs the whole core and its supports: every agent's
-  lifecycle in its role, Human judgment points, Adopt change, C (handoff, peer-led, fan-out), and
-  a system as a tool.
-- `python -m satec exec` reads the JSON template. It runs a fixed list of steps. It has no
-  Evolution, no Human during a run, and no agent that calls a tool itself.
-
-**Proposal.** The `run` engine reads the JSON template, and `exec`'s steps become parts of it.
-Nothing about the roles or the supports is written a second time.
+**How a JSON file runs** (`prototype/satec/flow.py`). The file is bound like any project; its
+`flow` is the plan Runtime carries out. Nothing about the roles or the supports is written a
+second time.
 
 | Piece | Part it implements |
 |---|---|
-| Reading the JSON project file and binding it | Survival: Create binds the input, model, scope, budget, tools and memory (I-4) |
-| An agent's prompt steps, run as model calls | Action: the Act of a Worker or an Evaluator |
-| `flow` | Action: the Orchestrator's Act, plan → assign → collect → combine (`bindings.md` §1). Only a system with several agents has one. One Worker with one Evaluator is a handoff and has no Orchestrator |
-| `repeat` | Trust: the Eval route `revise`, bounded by `lifecycle.revise_max` |
-| `branch` | Action: a step of the Orchestrator's plan |
-| `tool` | toolUse: a call through the interface, under the whitelist |
-| `agent_step` with `mode: parallel` | C: bounded fan-out (`interactions.fan_out_max`, core §5) |
-| `assign_models` | Runtime: model access, bound at Create |
-| The YAML form | read by the same engine after conversion, so the research-assistant example keeps producing its expected output |
+| Reading the JSON project file and binding it (`from_template`) | Survival: Create binds the input, the clients the flow gave the agent, scope, budget, tools and memory (I-4). Every agent gets the binding its role gives by default (`bindings.md` §1) |
+| An agent's prompt step, run as model calls | Action: the agent's Act (`prompt_step`) |
+| Reading the stored reply back | Trust: the agent's Eval (`check_reply`, I-13) |
+| `flow` | Runtime scheduling: the plan, carried out with no model call. No agent is added to carry it: none of the files names one, and a handoff chain is already scheduled the same way |
+| `agent_step` | C: an assignment through Contact, with a receipt, to the agent's whole lifecycle; its Output comes back stamped by the interface |
+| `agent_step` with `mode: parallel` | C: bounded fan-out (`interactions.fan_out_max`, core §5); the records keep the file's order |
+| `repeat` | Trust: the route `revise`, bounded by `lifecycle.revise_max` |
+| `branch` | Runtime scheduling: a forward step of the plan |
+| `tool` | toolUse: Runtime's call through the interface, under the whitelist (the tools the file gives to `runtime`); an act tool is read back or refused |
+| `assign_models` | Runtime: model access, which each agent's Create then pins |
+| The YAML form | read by the same engine: `load_project` and `from_template` bind into one `Project` |
 
-The other way to one engine is to grow `exec` until it runs roles. That writes the lifecycle,
-Adopt change and the judgment points a second time, so this page recommends against it.
+Rejected: growing `exec` until it ran roles. That would have written the lifecycle, Adopt change
+and the judgment points a second time.
 
 ## 2. The four capabilities the JSON path lacks
 
@@ -126,7 +129,7 @@ The `designer` writes the checks, and a model could write checks that pass anyth
 `checker`'s Eval uses deterministic instruments:
 
 1. the template check (`tools/project_file.py`);
-2. the executor's own check of the project file;
+2. the engine's own check of the project file (`execjson.check`);
 3. the built system's regression cases: a known-bad result is refused and a known-good one is
    accepted;
 4. **calibration (I-9).** The human's pass and fail examples from §4.1 are references a human

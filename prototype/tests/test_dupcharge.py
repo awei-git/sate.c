@@ -1,7 +1,7 @@
 """A small project file, built into a system, runs the same as the system written by hand.
 
 examples/dupcharge holds one system twice: handbuilt.py, written directly in Python, and
-project.json, written from the template and run by the executor. Both get the same scripted
+project.json, written from the template and run by the engine. Both get the same scripted
 model replies. Everything a run leaves behind is compared: every model call (which client,
 system prompt, prompt, temperature), every file in the working directory, the final record.
 
