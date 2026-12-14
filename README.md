@@ -9,7 +9,7 @@
 
 [![tests](https://img.shields.io/github/actions/workflow/status/awei-git/sate.c/check.yml?branch=main&label=tests)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
 [![version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fawei-git%2Fsate.c%2Fmain%2Fprototype%2Fpyproject.toml&query=%24.project.version&label=version&color=0f5c63)](CHANGELOG.md)
-[![release](https://img.shields.io/badge/release-not%20tagged%20yet-lightgrey)](CHANGELOG.md)
+[![release](https://img.shields.io/github/v/release/awei-git/sate.c?label=release&color=0f5c63)](https://github.com/awei-git/sate.c/releases)
 [![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](prototype/pyproject.toml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
@@ -95,7 +95,8 @@ python evolver/adopt.py evolve.json --doc WORK/package --built WORK/built
 
 ## Status
 
-- **Version 0.1.0**, not yet tagged as a release. Changes by version: [`CHANGELOG.md`](CHANGELOG.md).
+- **Version 0.1.0**, released 2026-12-14: [release notes](docs/release-notes/v0.1.0.md). Changes by
+  version: [`CHANGELOG.md`](CHANGELOG.md).
 - **Tests**: the badge above is CI on `main`: the checks, the tests on Python 3.10 and 3.12, the
   package build, and the quickstart above run as written ([`docs/ci.md`](docs/ci.md)).
 - **Run with a real model, and not**: the whole loop above has run live, and so has a system
