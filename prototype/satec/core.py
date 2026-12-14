@@ -317,7 +317,11 @@ class Agent:
                 verdict = self.guard("eval", lambda: self.method("eval", ctx)(ctx, cand), ctx)
                 ctx.history.append((cand, verdict))
                 if verdict.route == "revise":
-                    if ctx.attempt >= revise_max:
+                    # The agent's own failures spend revise_max. A round sent back only because a
+                    # human refused at a judgment point does not: those are bounded by the gate's
+                    # daily cap and the run's model-call cap.
+                    own = sum(1 for _, v in ctx.history if v.route == "revise" and not v.by_human)
+                    if not verdict.by_human and own >= revise_max:
                         verdict.route, verdict.reason = "stop", f"revise budget ({revise_max}) spent"
                         self.emit("T", f"stop: {verdict.reason}")
                         break

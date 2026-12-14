@@ -77,6 +77,13 @@
                 "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n"
               }
             }
+          ],
+          "note_answers": [
+            {
+              "point": "say what happens to the second request's response",
+              "done": true,
+              "why": "C1 now says the second request gets the first charge's response"
+            }
           ]
         }
       ]

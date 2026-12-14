@@ -124,8 +124,9 @@ def project() -> dict:
                      "details); returns their answers, or the rule when they do not answer in time",
                      "human:details", ["idea", "questions"], writes=["run.details"]),
                 tool("build_system", "act", "writes the doc to WORKDIR/system.md, reads it back, and builds it into "
-                     "WORKDIR/built with satec build; returns ok and every failed check or case",
-                     "architect_tools:build_system", ["workdir", "doc"], writes=["run.build"],
+                     "WORKDIR/built with satec build; returns ok and every failed check or case. With the owner's "
+                     "approval, the approver is written into the doc from the answer, not from the model",
+                     "architect_tools:build_system", ["workdir", "doc", "approval"], writes=["run.build"],
                      readback="architect_tools:build_system", timeout_s=600),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
                      "that passes and one that fails (judgment point criteria); returns approve or reject with a note",
@@ -147,7 +148,7 @@ def project() -> dict:
                                      "retry": {"attempts": 1, "on": [], "wait": None}}],
                         "clients_factory": None, "call": None, "routing": {}, "scheduler": [],
                         "timeouts": {"tool_s": 600, "model_call_s": 600},
-                        "limits": {"model_calls_per_run": 9}, "environment": {}, "seed": None,
+                        "limits": {"model_calls_per_run": 13}, "environment": {}, "seed": None,
                         "config_version": {"kind": "none", "ref": None}},
             "memory": {"sources": sources},
         },
@@ -166,7 +167,10 @@ def project() -> dict:
                     "idea": inp("var:idea"), "details": inp("run:details", "json"), "form": inp("memory:form"),
                     "example": inp("memory:example"), "previous": inp("run:doc"),
                     "feedback": inp("run:feedback", "json")}, "run.doc", "text"),
-                "criteria": step("architect.criteria", {"doc": inp("run:doc")}, "run.plain", "json")},
+                "criteria": step("architect.criteria", {"doc": inp("run:doc"), "idea": inp("var:idea"),
+                                                        "details": inp("run:details", "json"),
+                                                        "feedback": inp("run:feedback", "json")},
+                                 "run.plain", "json")},
             "tools": ["ask_details", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated", "no_personal_data"],
             "memory": {"read": ["form", "example"] + list(runs), "write": list(runs)}}],
         "flow": [
@@ -175,10 +179,19 @@ def project() -> dict:
             flow("ask-details", "tool", tool="ask_details",
                  args={"idea": "$var.idea", "questions": "$run.questions"}, store="run.details"),
             flow("write", "agent_step", agents=[me], step="write"),
+            flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc"},
+                 store="run.build"),
+            # The owner is asked to approve criteria only for a system that builds.
+            flow("built", "branch", args={"to": "end", "when": {"bool": "$run.build.ok"}, "equals": False}),
             flow("criteria", "agent_step", agents=[me], step="criteria"),
             flow("ask-approval", "tool", tool="ask_approval",
                  args={"criteria": "$run.plain", "idea": "$var.idea"}, store="run.approval"),
-            flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc"},
+            flow("approved", "branch", args={"to": "end", "when": {"any": ["$run.approval"],
+                                                                   "where": {"choice": "approve"}},
+                                             "equals": False}),
+            # Built again with the approver from the owner's answer (A2 is recorded in the system).
+            flow("record-approval", "tool", tool="build_system",
+                 args={"workdir": "$var.workdir", "doc": "$run.doc", "approval": "$run.approval"},
                  store="run.build")],
         "lifecycle": {"revise_max": 2, "improve_n": None},
         "interactions": {"assembly": "handoff", "fan_out_max": 1, "wait_max_s": None, "failed_assignment": "report"},

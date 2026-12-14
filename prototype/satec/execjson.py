@@ -252,7 +252,7 @@ def check(doc: dict) -> list:
             later = [s["id"] for s in doc["flow"][doc["flow"].index(step) + 1:]]
             if set(step["args"]) != {"to", "when", "equals"}:
                 bad.append(f"flow {step['id']}: branch takes args to, when and equals")
-            elif step["args"]["to"] not in later:
+            elif step["args"]["to"] not in later + ["end"]:
                 bad.append(f"flow {step['id']}: branch goes to {step['args']['to']}, which is not a later step")
         elif step["op"] == "repeat" and single:
             bad.append(f"flow {step['id']}: one agent revises through its Eval route, not a repeat")

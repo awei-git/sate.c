@@ -95,8 +95,8 @@ role is Worker. There is no second agent, no handoff chain and no Orchestrator.
 | Stage | Part | What the architect does there |
 |---|---|---|
 | Create | Survival | Binds the idea, the human who answers for it (Human), the tools it may call (toolUse), its model client and call cap (Runtime), and where its questions, answers and built systems are kept (Memory) |
-| Act | Action | Its plan, in order: ask the human what the idea leaves open; write the system as a doc in the form of [`builder.md`](builder.md); put the criteria to the human in plain words, each with an example that passes and one that fails (§4.1); build the doc with `satec build` into a project file, tools and regression cases. Every tool call is its own call through its interface |
-| Eval | Trust | Deterministic instruments on the built system (§4.2). A failure sends it back to Act with the failures as feedback, at most `lifecycle.revise_max` times |
+| Act | Action | Its plan, in order: ask the human what the idea leaves open; write the system as a doc in the form of [`builder.md`](builder.md); build the doc with `satec build` into a project file, tools and regression cases; only if it builds, put the criteria to the human in plain words, in the human's language, each with an example that passes and one that fails (§4.1), answering every point of an earlier refusal; after approval, build again with the approver taken from the human's answer. Every tool call is its own call through its interface |
+| Eval | Trust | Deterministic instruments on the built system (§4.2). A failure sends it back to Act with the failures as feedback. The architect's own failures are bounded by `lifecycle.revise_max`; a round sent back only because the human refused the criteria does not count against it, and is bounded by the gate's daily cap and the run's model-call cap |
 | Output, Deliver | Action | The built directory, with the evidence the interface stamps |
 | Improve, Adopt change | Evolution | Proposes changes to its own prompts from the failures it was sent back with; they enter only through Adopt change, with the human's authorization (I-1) |
 
@@ -160,7 +160,9 @@ uses deterministic instruments:
   next to the question: `{"choice": "answered", "answers": {"q1": "..."}}` for `details`,
   `{"choice": "approve", "by": "ID"}` or `{"choice": "reject", "note": "..."}` for `criteria`.
   The built system is in `WORKDIR/built`; run it and its regression cases as any built system.
-- The model is `claude-sonnet-5-5` at medium effort, capped at 9 calls a run;
+- The model is `claude-sonnet-5-5` at medium effort, capped at 13 calls a run. In the overnight
+  trials Sonnet delivered 2 of 2 ideas in one round (about $0.46 each), Haiku 1 of 5 runs (about
+  $0.05 each); the built systems run on Haiku;
   `SATEC_ARCHITECT_MODEL` names another model for one run (the client's `model_env`).
 - What the human answers during a live run stays in the run's state directory, outside the
   repository. It is committed only as a deliberate example.

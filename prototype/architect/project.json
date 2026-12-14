@@ -207,7 +207,7 @@
         {
           "tool": "build_system",
           "mode": "act",
-          "contract": "writes the doc to WORKDIR/system.md, reads it back, and builds it into WORKDIR/built with satec build; returns ok and every failed check or case",
+          "contract": "writes the doc to WORKDIR/system.md, reads it back, and builds it into WORKDIR/built with satec build; returns ok and every failed check or case. With the owner's approval, the approver is written into the doc from the answer, not from the model",
           "callers": [
             "architect"
           ],
@@ -228,6 +228,13 @@
             },
             {
               "name": "doc",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "approval",
               "required": true,
               "keyword_only": false,
               "default": null,
@@ -438,7 +445,7 @@
         "model_call_s": 600
       },
       "limits": {
-        "model_calls_per_run": 9
+        "model_calls_per_run": 13
       },
       "environment": {},
       "seed": null,
@@ -649,15 +656,15 @@
         "in_extract": true
       },
       "architect.write": {
-        "text": "Write the doc for this system.\n\nThe idea, in the person's words:\n\n{idea}\n\nYour questions and the person's answers (an answer of \"rule\" means they did not answer in time:\nuse your stated default and list it under a \"## Notes\" section as an assumption):\n\n{details}\n\nThe form the doc must follow, and its limits:\n\n{form}\n\nA complete doc in that form, for another system, to show the shape (do not copy its domain):\n\n{example}\n\nYour previous doc, if this is a revision:\n\n{previous}\n\nWhy the previous round was sent back (empty on the first round). Fix every point:\n\n{feedback}\n\nRules:\n- Follow the form exactly: the section names, the file roles, the criteria bullets, the agent\n  headings with their System: and Prompt: lines, the budget and model bullets.\n- Give a known-good file for every artifact, and checks that pass it and refuse the starting\n  artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a\n  plausible wrong answer.\n- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call\n  cap that leaves room for at least two revision rounds.\n- Every prompt placeholder must be one the form allows for that agent.\n\nReply with the doc only: Markdown, starting with the level-1 title. No fence around the whole doc.\n",
+        "text": "Write the doc for this system.\n\nThe idea, in the person's words:\n\n{idea}\n\nYour questions and the person's answers (an answer of \"rule\" means they did not answer in time:\nuse your stated default and list it under a \"## Notes\" section as an assumption):\n\n{details}\n\nThe form the doc must follow, and its limits:\n\n{form}\n\nA complete doc in that form, for another system, to show the shape (do not copy its domain):\n\n{example}\n\nYour previous doc, if this is a revision:\n\n{previous}\n\nWhy the previous round was sent back (empty on the first round). Fix every point:\n\n{feedback}\n\nRules:\n- Follow the form exactly: the section names, the file roles, the criteria bullets, the agent\n  headings with their System: and Prompt: lines, the budget and model bullets.\n- Give a known-good file for every artifact, and checks that pass it and refuse the starting\n  artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a\n  plausible wrong answer.\n- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call\n  cap that leaves room for at least two revision rounds.\n- Every prompt placeholder must be one the form allows for that agent.\n- Checks and probes run in the working directory, which holds only the doc's files: they may\n  import the standard library and the doc's artifact, checks and fixture modules, never a tool\n  file of the doc or satec.\n- A tool's parameter defaults must be constants (a string, a number, True, False or None).\n- Every assertion message says what the artifact must contain, format included (for example\n  \"each change line starts with '- ' then the label\"), so a worker that reads it can fix the file.\n- When the person asks for a judgment no script can make (whether a label fits, whether a reply is\n  polite), add an evaluator agent and mark that criterion `; evaluator`.\n- When the person asks for something the form cannot express, do not drop it silently: list it\n  under \"## Notes\" as \"Not built: ... (why)\".\n- The owner is the id the person gives, or `owner`. Never an email address or a name you were not\n  given.\n\nReply with the doc only: Markdown, starting with the level-1 title. No fence around the whole doc.\n",
         "file": "prototype/architect/prompts/write.md",
-        "sha256": "ac1de483f81ee8c64bc698bf4d16ef95d753ec2a6aa50eb5ae57b39abb2a235f",
+        "sha256": "040e307c0b77b12d95366a7b28d6f4a6937529636df8abe9f8e5bd3ec6e94004",
         "in_extract": true
       },
       "architect.criteria": {
-        "text": "This doc describes a system you wrote for a person:\n\n{doc}\n\nThe person must approve its criteria before the system counts as built. They will not read code.\nFor each criterion of the doc, write:\n- what it means, in one or two plain sentences;\n- an example that passes and one that fails, each in one plain sentence.\n\nThen give concrete examples the system's own checks (and probe, if the doc has one) will be run\non: each example names the artifact files it replaces (whole content) and whether it should pass\n(every check passes) or fail (at least one check refuses it). Give at least one pass example and\ntwo fail examples, each fail example wrong in a way the person would care about. The files you do\nnot name keep the doc's starting content, so a pass example must replace every artifact the\nchecks read.\n\nReply with JSON only, no code fence:\n{{\"criteria\": [{{\"id\": \"C1\", \"plain\": \"...\", \"passes\": \"...\", \"fails\": \"...\"}}],\n \"examples\": [{{\"id\": \"e1\", \"criterion\": \"C1\", \"expect\": \"pass\", \"files\": {{\"name.ext\": \"content\"}}}}]}}\n",
+        "text": "This doc describes a system you wrote for a person:\n\n{doc}\n\nThe person's idea, and their answers to your questions, in their own words:\n\n{idea}\n\n{details}\n\nThe person must approve its criteria before the system counts as built. They will not read code.\nWrite everything they read (plain, passes, fails, note_answers) in the language of the idea and\ntheir answers.\n\nFor each criterion of the doc, write:\n- what it means, in one or two plain sentences;\n- an example that passes and one that fails, each in one plain sentence.\n\nThen give concrete examples the system's own checks (and probe, if the doc has one) will be run\non: each example names the artifact files it replaces (whole content) and whether it should pass\n(every check passes) or fail (at least one check refuses it). Give at least one pass example and\ntwo fail examples, each fail example wrong in a way the person would care about. Name each\nexample's criterion by the instrument that really judges it: a fail example belongs to the\ncriterion whose check refuses it. The files you do not name keep the doc's starting content, so a\npass example must replace every artifact the checks read.\n\nWhy the previous round was sent back (empty on the first round):\n\n{feedback}\n\nIf the person refused the previous criteria with a note (criterion A2 above, \"not approved\n(reject)\"), answer every point of the note in note_answers: what the point asked, whether it is\ndone, and if not, why (for instance a limit of the form you write in). Leave note_answers empty\notherwise.\n\nReply with JSON only, no code fence:\n{{\"criteria\": [{{\"id\": \"C1\", \"plain\": \"...\", \"passes\": \"...\", \"fails\": \"...\"}}],\n \"examples\": [{{\"id\": \"e1\", \"criterion\": \"C1\", \"expect\": \"pass\", \"files\": {{\"name.ext\": \"content\"}}}}],\n \"note_answers\": [{{\"point\": \"...\", \"done\": true, \"why\": \"...\"}}]}}\n",
         "file": "prototype/architect/prompts/criteria.md",
-        "sha256": "f1feb7a014a849b14cf27b27d11b2e921cfcdada52f20b5e90e76f1d0a254a75",
+        "sha256": "fc73b41b184b3baaf09e6ccae96240883bdade72157608428e8a7cbf1439f00e",
         "in_extract": true
       }
     }
@@ -803,6 +810,33 @@
               "indent": null,
               "default": null,
               "call": null
+            },
+            "idea": {
+              "from": "var:idea",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "details": {
+              "from": "run:details",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "feedback": {
+              "from": "run:feedback",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
             }
           },
           "temperature": null,
@@ -918,6 +952,39 @@
       "on_error": "raise"
     },
     {
+      "id": "build",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "build_system",
+      "args": {
+        "workdir": "$var.workdir",
+        "doc": "$run.doc"
+      },
+      "store": "run.build",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "built",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "end",
+        "when": {
+          "bool": "$run.build.ok"
+        },
+        "equals": false
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
       "id": "criteria",
       "op": "agent_step",
       "agents": [
@@ -947,14 +1014,38 @@
       "on_error": "raise"
     },
     {
-      "id": "build",
+      "id": "approved",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "end",
+        "when": {
+          "any": [
+            "$run.approval"
+          ],
+          "where": {
+            "choice": "approve"
+          }
+        },
+        "equals": false
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "record-approval",
       "op": "tool",
       "agents": [],
       "step": null,
       "tool": "build_system",
       "args": {
         "workdir": "$var.workdir",
-        "doc": "$run.doc"
+        "doc": "$run.doc",
+        "approval": "$run.approval"
       },
       "store": "run.build",
       "mode": null,
