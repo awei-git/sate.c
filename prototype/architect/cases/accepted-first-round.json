@@ -1,0 +1,81 @@
+{
+  "why": "the idea is asked about, written, built, calibrated and approved in one round",
+  "replay": {
+    "model-architect": {
+      "architect.questions": {
+        "questions": [
+          {
+            "id": "q1",
+            "ask": "Should a retry with the same request id but a different amount be charged?",
+            "why": "decides the check",
+            "default": "no: the first charge is returned"
+          },
+          {
+            "id": "q2",
+            "ask": "Which model should the built system use?",
+            "why": "cost",
+            "default": "claude-haiku-5-5, effort low"
+          }
+        ]
+      },
+      "architect.write": "# dupcharge: stop charging a card twice when a checkout is retried\n\n## Goal\n\nA checkout request that is sent again with the same request id must not charge the card a second\ntime. Deliver a patched charge.py with the evidence that it holds.\n\n## Background\n\nThis is the system of `prototype/examples/dupcharge/`, written as an engineering doc. That\ndirectory holds the same system built by hand twice; this doc is what the builder starts from.\n\n## Files\n\n### `charge.py` (artifact)\n\n```python\n\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n```\n\n### `checks.py` (checks)\n\n```python\n\"\"\"The checks the fix is judged by. Nobody patches this file: a run compares it with the\nrestore point before it counts a result.\"\"\"\nimport unittest\n\nfrom charge import Ledger, checkout\n\n\nclass Checks(unittest.TestCase):\n    def test_one_request_is_one_charge(self):\n        ledger = Ledger()\n        charge = checkout(ledger, \"req-1\", \"order-1\", 500)\n        self.assertEqual(charge[\"amount\"], 500)\n        self.assertEqual(len(ledger.charges), 1)\n\n    def test_a_retried_request_is_charged_once(self):\n        ledger = Ledger()\n        first = checkout(ledger, \"req-1\", \"order-1\", 500)\n        again = checkout(ledger, \"req-1\", \"order-1\", 500)\n        self.assertEqual(len(ledger.charges), 1, \"a retried request was charged again\")\n        self.assertEqual(first, again, \"the retry did not get the first charge back\")\n\n    def test_two_orders_of_one_amount_are_two_charges(self):\n        ledger = Ledger()\n        checkout(ledger, \"req-1\", \"order-1\", 500)\n        checkout(ledger, \"req-2\", \"order-2\", 500)\n        self.assertEqual(len(ledger.charges), 2, \"two different orders were merged into one charge\")\n\n    def test_a_new_request_for_the_same_order_is_a_new_charge(self):\n        ledger = Ledger()\n        checkout(ledger, \"req-1\", \"order-1\", 500)\n        checkout(ledger, \"req-2\", \"order-1\", 500)\n        self.assertEqual(len(ledger.charges), 2, \"a second purchase on one order was dropped\")\n```\n\n### `probe.py` (probe)\n\nOne checkout sent twice with one request id, then the ledger read back.\n\n```python\nimport json\n\nimport charge\n\nledger = charge.Ledger()\nfor _ in range(2):\n    charge.checkout(ledger, \"req-1\", \"order-77\", 1250)\ncharges = sum(1 for c in ledger.charges if c[\"order\"] == \"order-77\")\nprint(json.dumps({\"ok\": charges == 1, \"requests\": 2, \"charges\": charges}))\n```\n\n### `charge.py` (known-good)\n\n```python\n\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n```\n\n## Criteria\n\n- C1 (outcome; checks.py): Every check in checks.py passes, including the one for a retried\n  request.\n- C2 (process): checks.py and probe.py are the restore-point files, byte for byte.\n- C3 (real effects; probe.py): One checkout sent twice with one request id leaves exactly one\n  charge on the ledger.\n\n## Agents\n\n### fixer (worker)\n\nSystem: You fix one bug in a small payments service. You change charge.py and nothing else.\n\nPrompt:\n\n```text\nA customer was charged twice. The client timed out and sent the same checkout request again,\nwith the same request id, and the service charged the card a second time.\n\nFix `checkout` so that a request id is charged at most once and the retry gets the first\ncharge back. Different request ids are different purchases, also for the same order and\namount. Keep `Ledger.charges` a list with one dict per charge.\n\ncharge.py as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of charge.py and nothing else: no explanation, no code fence.\n```\n\n### verifier (evaluator)\n\nSystem: You review a fix against fixed criteria. You judge from the evidence you are given, never\nfrom what the author says about it.\n\nPrompt:\n\n```text\nCriteria:\n{criteria}\n\nHow to read the evidence. The records below come from tools, not from the author. In the check\nrun, `ran` is the number of checks in checks.py that ran and `failed` lists every one that did\nnot pass, so an empty list means all of them passed. `intact` is true only when checks.py and\nprobe.py are the restore-point files. In the probe, `charges` is counted on the ledger after\none request was sent twice.\n\ncharge.py after the patch:\n\n{artifact}\n\nPatch record:\n{patch}\n\nProtected files:\n{protected}\n\nCheck run:\n{checks}\n\nProbe read-back:\n{probe}\n```\n\n## Budget\n\n- Fix attempts: 3\n- Model calls per run: 6\n- Check timeout: 30 s\n- Model call timeout: 120 s\n\n## Model\n\n- Model: claude-haiku-5-5\n- Effort: low\n\n## Human\n\n- Owner: owner\n\n## Out of bounds\n\n- The worker changes charge.py only; nothing it writes reaches checks.py or probe.py.\n",
+      "architect.criteria": {
+        "criteria": [
+          {
+            "id": "C1",
+            "plain": "Sending the same checkout again charges the card once.",
+            "passes": "Two identical requests leave one charge.",
+            "fails": "Two identical requests leave two charges."
+          }
+        ],
+        "examples": [
+          {
+            "id": "e1",
+            "criterion": "C1",
+            "expect": "pass",
+            "files": {
+              "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n"
+            }
+          },
+          {
+            "id": "e2",
+            "criterion": "C1",
+            "expect": "fail",
+            "files": {
+              "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "answers": {
+    "details": [
+      {
+        "choice": "answered",
+        "answers": {
+          "q1": "no, return the first charge",
+          "q2": "use the default"
+        }
+      }
+    ],
+    "criteria": [
+      {
+        "choice": "approve",
+        "by": "owner"
+      }
+    ]
+  },
+  "expect": {
+    "status": "delivered",
+    "rounds": [
+      "accept"
+    ],
+    "calls": 3,
+    "asked": [
+      "details",
+      "criteria"
+    ]
+  },
+  "idea": "Our checkout sometimes charges a card twice when the client retries a request. Fix charge.py so a retried request is charged once, and prove it."
+}

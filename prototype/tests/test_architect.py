@@ -1,0 +1,145 @@
+"""The architect (docs/architect.md §4): one agent, one SATE lifecycle, run by the role engine.
+
+Its project file is generated from the template (architect/make.py) and must be current. Its
+replay cases run offline: model replies from a table, the owner's answers from a script that
+writes the answer files the way the Terminal front end does. Also tested: the file-based Human
+(timeout rules, daily cap) and the engine's single-agent form."""
+import json
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import pytest
+
+from satec import execjson
+from satec.flow import run
+from satec.hurm.human import FileHuman, HumanFrozen, open_questions
+
+HERE = Path(__file__).resolve().parents[1]
+ARCH = HERE / "architect"
+CASES = sorted((ARCH / "cases").glob("*.json"))
+
+
+def _run(case, tmp_path):
+    c = json.loads(case.read_text())
+    doc = execjson.load(ARCH / "project.json")
+    clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
+    out = run(doc, clients=clients, variables={"idea": c["idea"], "workdir": str(tmp_path / "work")},
+              repo=ARCH, state_dir=tmp_path / "state", answers=c["answers"])
+    return c, out, clients
+
+
+def test_the_project_file_is_current_and_conforms():
+    done = subprocess.run([sys.executable, str(ARCH / "make.py"), "--check"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout
+    pf = subprocess.run([sys.executable, str(HERE.parent / "tools" / "project_file.py"), "check",
+                         str(ARCH / "project.json")], capture_output=True, text=True)
+    assert pf.returncode == 0, pf.stdout + pf.stderr
+    doc = execjson.load(ARCH / "project.json")
+    assert execjson.single_agent(doc)
+    assert [a["role"] for a in doc["agents"]] == ["worker"]
+
+
+@pytest.mark.parametrize("case", CASES, ids=[c.stem for c in CASES])
+def test_replay_case(case, tmp_path):
+    c, out, clients = _run(case, tmp_path)
+    exp, life = c["expect"], out["lifecycle"]
+    if "status" in exp:
+        assert life["status"] == exp["status"], life
+    if "status_not" in exp:
+        assert life["status"] != exp["status_not"], life
+    if "rounds" in exp:
+        assert [r["route"] for r in life["rounds"]] == exp["rounds"][:len(life["rounds"])]
+    if "calls" in exp:
+        assert len(out["calls"]) == exp["calls"]
+    if "asked" in exp:
+        assert [h["point"] for h in out["human"]] == exp["asked"]
+    if "failed" in exp:
+        assert all(r["checks"][exp["failed"]] == "fail" for r in life["rounds"])
+    if "feedback_has" in exp:
+        second = [x for x in clients["model-architect"].calls if x["key"] == "architect.write"][1]
+        assert exp["feedback_has"] in second["prompt"]
+
+
+def test_accepted_run_leaves_a_built_system_that_regresses(tmp_path):
+    _, out, _ = _run(ARCH / "cases" / "accepted-first-round.json", tmp_path)
+    built = Path(out["payload"]["built"])
+    assert (built / "project.json").exists()
+    rows = subprocess.run([sys.executable, "-m", "satec", "regress", str(built)], cwd=HERE,
+                          capture_output=True, text=True)
+    assert rows.returncode == 0, rows.stdout + rows.stderr
+    q = sorted((tmp_path / "state" / "human").glob("*.question.json"))
+    assert [json.loads(p.read_text())["point"] for p in q] == ["details", "criteria"]
+
+
+def test_questions_are_not_asked_again_on_a_revise_round(tmp_path):
+    _, out, clients = _run(ARCH / "cases" / "refused-then-approved.json", tmp_path)
+    keys = [x["key"] for x in clients["model-architect"].calls]
+    assert keys.count("architect.questions") == 1 and keys.count("architect.write") == 2
+
+
+def test_an_unlisted_tool_is_blocked(tmp_path):
+    doc = execjson.load(ARCH / "project.json")
+    doc["agents"][0]["tools"].remove("calibrated")
+    out = run(doc, clients={"model-architect": execjson.ReplayClient("model-architect", json.loads(
+        (ARCH / "cases" / "accepted-first-round.json").read_text())["replay"]["model-architect"])},
+              variables={"idea": "x", "workdir": str(tmp_path / "w")}, repo=ARCH, state_dir=tmp_path / "s",
+              answers=json.loads((ARCH / "cases" / "accepted-first-round.json").read_text())["answers"])
+    # A3's instrument is not bound to the agent: Eval abstains instead of passing
+    assert out["lifecycle"]["rounds"][0]["checks"]["A3"] == "abstain"
+
+
+# ---------------------------------------------------------------- the file-based Human
+
+
+GATES = [{"id": "soft", "authority": "owner", "timeout_s": 0.2, "on_timeout": "apply_rule", "rule": "use the default",
+          "daily_cap": None, "escalate_to": []},
+         {"id": "hard", "authority": "owner", "timeout_s": 0.2, "on_timeout": "freeze", "rule": None,
+          "daily_cap": 1, "escalate_to": []}]
+OWNER = [{"id": "owner", "holds": ["direction"]}]
+
+
+def test_file_human_applies_the_rule_at_timeout(tmp_path):
+    h = FileHuman(OWNER, tmp_path, GATES, emit=lambda m: None)
+    got = h.ask("soft", {"q": "?"})
+    assert got == {"choice": "rule", "rule": "use the default", "timed_out": True}
+
+
+def test_file_human_freezes_at_timeout(tmp_path):
+    h = FileHuman(OWNER, tmp_path, GATES, emit=lambda m: None)
+    with pytest.raises(HumanFrozen):
+        h.ask("hard", {"q": "?"})
+
+
+def test_file_human_reads_an_answer_written_by_another_process(tmp_path):
+    gates = [dict(GATES[1], timeout_s=10)]
+    h = FileHuman(OWNER, tmp_path, gates, emit=lambda m: None)
+
+    def front_end():
+        for _ in range(100):
+            waiting = open_questions(tmp_path)
+            if waiting:
+                subprocess.run([sys.executable, "-m", "satec", "answer", "--state", str(tmp_path),
+                                "--json", '{"choice": "approve", "by": "owner"}'], cwd=HERE, check=True,
+                               capture_output=True)
+                return
+            time.sleep(0.05)
+
+    t = threading.Thread(target=front_end)
+    t.start()
+    got = h.ask("hard", {"q": "approve?"})
+    t.join()
+    assert got["choice"] == "approve"
+    assert open_questions(tmp_path) == []
+
+
+def test_file_human_over_the_daily_cap_takes_the_timeout_action_at_once(tmp_path):
+    gates = [dict(GATES[1], timeout_s=30)]
+    h = FileHuman(OWNER, tmp_path, gates, script={"hard": [{"choice": "approve"}]}, emit=lambda m: None)
+    assert h.ask("hard", {})["choice"] == "approve"
+    t0 = time.monotonic()
+    with pytest.raises(HumanFrozen, match="daily cap"):
+        h.ask("hard", {})
+    assert time.monotonic() - t0 < 5

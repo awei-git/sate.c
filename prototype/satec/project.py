@@ -158,7 +158,7 @@ def load_project(path) -> Project:
 # ---------------------------------------------------------------------- the JSON template
 
 # The names a criterion's machine test may be given (satec/methods.py run_criteria).
-EVIDENCE = ("candidate", "workspace", "before", "tool_calls", "whitelist")
+EVIDENCE = ("candidate", "workspace", "before", "tool_calls", "whitelist", "run")
 
 
 def from_template(doc: dict, path) -> Project:
@@ -184,6 +184,16 @@ def from_template(doc: dict, path) -> Project:
             out["test"] = {"tool": t["ref"], "args": {n: f"${n}" for n in names if n in EVIDENCE}}
         return out
 
+    gates = {g["id"]: g for g in doc["hurm"]["human"]["gates"]}
+
+    def wait_s(t):
+        """A judgment point waits as long as its gate says (and a little longer, so the gate's
+        own timeout action applies first); any other tool, as long as the file says."""
+        ref = t["entrypoint"]["ref"] or ""
+        if t["entrypoint"]["kind"] == "builtin" and ref.startswith("human:"):
+            return float((gates.get(ref[6:]) or {}).get("timeout_s") or 86400) + 30
+        return t["timeout_s"]
+
     lines = [{"dimension": ln["dimension"],
               "warning": ln["hard_cap"] if ln["warning"] is None else ln["warning"],
               "hard_cap": ln["hard_cap"]}
@@ -199,7 +209,7 @@ def from_template(doc: dict, path) -> Project:
             "human": {"authorities": doc["hurm"]["human"]["authorities"],
                       "gates": doc["hurm"]["human"]["gates"]},
             "tooluse": {"whitelist": [{"tool": t["tool"], "mode": t["mode"],
-                                       "config": {"timeout_s": t["timeout_s"]} if t["timeout_s"] else {}}
+                                       "config": {"timeout_s": wait_s(t)} if wait_s(t) else {}}
                                       for t in tools.values()],
                         "on_unlisted": doc["hurm"]["tooluse"]["on_unlisted"]},
             "runtime": {"model": {"name": "clients", "version": fingerprint(rt["clients"]),
@@ -220,22 +230,26 @@ def from_template(doc: dict, path) -> Project:
         "output": {"writeback": {"approval": doc["protected_criteria"]["owner"]}},
         "prototype": {},
     }
+    from .execjson import single_agent
     proj = Project(path=path, raw=raw, doc=doc)
+    single = single_agent(doc)
     for a in doc["agents"]:
-        proj.bindings[a["id"]] = template_binding(a)
+        proj.bindings[a["id"]] = template_binding(a, single)
     return proj
 
 
-def template_binding(agent: dict) -> dict:
+def template_binding(agent: dict, single: bool = False) -> dict:
     """The binding a template agent gets from its role (framework/bindings.md §1): the five
     stages, the version locks, its own tools and memory rights. Act runs the agent's prompt
-    step; Eval reads the stored reply back (I-13)."""
+    step; Eval reads the stored reply back (I-13). The one agent of a file it runs alone
+    (`single`) has the whole flow as its Act and the criteria's instruments as its Eval."""
     from .roles import ROLES as SPECS
     r = SPECS[agent["role"]]
     return {
         "role": agent["role"],
         "stages": {"create": {"binds": ["model_version", "config_version", "seed", "temperature"]},
-                   "act": {"method": "prompt_step"}, "eval": {"method": "check_reply"},
+                   "act": {"method": "run_plan" if single else "prompt_step"},
+                   "eval": {"method": "check_plan" if single else "check_reply"},
                    "improve": {"method": "none"}, "adopt_change": {}},
         "hurm": {"tooluse": {"allow": list(agent["tools"]), "deny": []},
                  "memory": {"read": list(agent["memory"]["read"]),

@@ -655,7 +655,8 @@ def _ctx(s):
 
 
 def test_methods_table_names_one_method_per_role_and_stage():
-    # prompt_step / check_reply: what a JSON project file's agents bind (satec/flow.py)
-    assert set(methods.ACT) == {"produce", "judge", "coordinate", "propose", "prompt_step"}
+    # prompt_step / check_reply: what a JSON project file's agents bind (satec/flow.py);
+    # run_plan / check_plan: the one agent of a file it runs alone
+    assert set(methods.ACT) == {"produce", "judge", "coordinate", "propose", "prompt_step", "run_plan"}
     assert set(methods.EVAL) == {"check_criteria", "check_judgment", "check_combined",
-                                 "compare_baseline", "check_reply"}
+                                 "compare_baseline", "check_reply", "check_plan"}

@@ -1,0 +1,944 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "architect",
+  "source": {
+    "repository": null,
+    "commit": null,
+    "tree_clean": null,
+    "generator": "python prototype/architect/make.py"
+  },
+  "input": {
+    "goal": "From a person's idea in plain words, write and build a SATE.C system that runs: its project file, its tools and its regression cases, with criteria the person approved.",
+    "criteria": [
+      {
+        "id": "A1",
+        "check": "outcome",
+        "statement": "The written system builds: the template check, the engine's check, every tool imports, the doc's tests of its own tools pass, and every regression case passes.",
+        "test": {
+          "kind": "tool",
+          "ref": "built_ok"
+        },
+        "enforced": true
+      },
+      {
+        "id": "A2",
+        "check": "process",
+        "statement": "The owner approved the built system's criteria, shown in plain words with an example that passes and one that fails, before the system counts as built.",
+        "test": {
+          "kind": "tool",
+          "ref": "criteria_approved"
+        },
+        "enforced": true
+      },
+      {
+        "id": "A3",
+        "check": "outcome",
+        "statement": "Calibration (I-9): the built system's own checks pass every pass example the owner was shown and refuse every fail example.",
+        "test": {
+          "kind": "tool",
+          "ref": "calibrated"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "form",
+        "example",
+        "run.questions",
+        "run.details",
+        "run.doc",
+        "run.plain",
+        "run.build",
+        "run.approval",
+        "run.feedback",
+        "run.attempt"
+      ],
+      "may_write": [
+        "run.questions",
+        "run.details",
+        "run.doc",
+        "run.plain",
+        "run.build",
+        "run.approval",
+        "run.feedback",
+        "run.attempt"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "OB1",
+          "setting": null,
+          "value": "Nothing is written outside the run's working directory (var workdir)."
+        },
+        {
+          "id": "OB2",
+          "setting": null,
+          "value": "The architect never approves criteria; only the owner does."
+        },
+        {
+          "id": "OB3",
+          "setting": null,
+          "value": "framework/ is not changed."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "warning": null,
+          "hard_cap": 9,
+          "unit": "calls"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "revise rounds",
+          "warning": null,
+          "hard_cap": 2,
+          "unit": "rounds"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "warning": null,
+          "hard_cap": 600,
+          "unit": "s"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "owner"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "owner",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": [
+        {
+          "id": "details",
+          "mechanism": "file_flag",
+          "authority": "owner",
+          "enforced_by": "satec.hurm.human:FileHuman",
+          "daily_cap": 20,
+          "timeout_s": 3600,
+          "on_timeout": "apply_rule",
+          "rule": "the architect uses the default it stated for each question and lists it as an assumption",
+          "escalate_to": []
+        },
+        {
+          "id": "criteria",
+          "mechanism": "file_flag",
+          "authority": "owner",
+          "enforced_by": "satec.hurm.human:FileHuman",
+          "daily_cap": 20,
+          "timeout_s": 7200,
+          "on_timeout": "freeze",
+          "rule": null,
+          "escalate_to": []
+        }
+      ]
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "ask_details",
+          "mode": "observe",
+          "contract": "asks the owner the questions the idea leaves open (judgment point details); returns their answers, or the rule when they do not answer in time",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "human:details",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "idea",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "questions",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.details"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "build_system",
+          "mode": "act",
+          "contract": "writes the doc to WORKDIR/system.md, reads it back, and builds it into WORKDIR/built with satec build; returns ok and every failed check or case",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "architect_tools:build_system",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "doc",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.build"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "architect_tools:build_system"
+          },
+          "timeout_s": 600
+        },
+        {
+          "tool": "ask_approval",
+          "mode": "observe",
+          "contract": "shows the owner the criteria in plain words, each with an example that passes and one that fails (judgment point criteria); returns approve or reject with a note",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "human:criteria",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "criteria",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "idea",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.approval"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "built_ok",
+          "mode": "observe",
+          "contract": "A1: whether the build passed every check and regression case",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "architect_tools:built_ok",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "run",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "criteria_approved",
+          "mode": "observe",
+          "contract": "A2: whether the owner approved the criteria",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "architect_tools:criteria_approved",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "run",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "calibrated",
+          "mode": "observe",
+          "contract": "A3: the built system's own checks on every example the owner saw",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "architect_tools:calibrated",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "run",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 300
+        }
+      ],
+      "on_unlisted": "block_log_hold"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "model-architect",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-sonnet-5-5",
+          "model_env": "SATEC_ARCHITECT_MODEL",
+          "aliases": {},
+          "effort": "medium",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 600,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        }
+      ],
+      "clients_factory": null,
+      "call": null,
+      "routing": {},
+      "scheduler": [],
+      "timeouts": {
+        "tool_s": 600,
+        "model_call_s": 600
+      },
+      "limits": {
+        "model_calls_per_run": 9
+      },
+      "environment": {},
+      "seed": null,
+      "config_version": {
+        "kind": "none",
+        "ref": null
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "form",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": "## 2. The form of the doc\n\nA level-1 title names the system: the text before the colon becomes its name (`# dupcharge:\nstop charging a card twice`). Under it, level-2 sections, read by their name. Any other section\n(Background, Notes, ...) is kept as context: the build lists it as not read and goes on.\n\n| Section | What goes in it |\n|---|---|\n| `## Goal` | prose; becomes `input.goal` |\n| `## Files` | one level-3 heading per file, `` ### `name` (role) ``, followed by exactly one fenced block with the file's content |\n| `## Criteria` | one bullet per criterion: `- C1 (outcome): statement`, `- C2 (process): ...`, `- C3 (real effects; probe.py): ...`. The part after `;` names the instrument: the checks or probe file, a tool of the doc's own, or `evaluator` when the evaluator alone judges it |\n| `## Agents` | one level-3 heading per agent, `### name (worker)` or `### name (evaluator)`; under it a `System:` line and a `Prompt:` line followed by a fenced block. One or more workers, at most one evaluator |\n| `## Tools` | optional: one level-3 heading per tool of the doc's own, `### name (observe)` or `### name (act)`, with the lines below |\n| `## Budget` | bullets `Label: number unit`: `Fix attempts: 3`, `Model calls per run: 6`, `Check timeout: 30 s`, `Model call timeout: 120 s` |\n| `## Model` | bullets `Model: claude-haiku-5-5`, `Effort: low` |\n| `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)` |\n| `## Out of bounds` | bullets in prose; copied into `input.scope.out_of_bounds` |\n\nFile roles:\n\n| Role | What it is | Who may change it |\n|---|---|---|\n| `artifact` | the file a worker rewrites: its whole content is the worker's reply. Each worker owns exactly one; with more than one worker the heading names the owner: `` ### `banner.txt` (artifact; copywriter) `` | its worker, through `apply_patch` |\n| `checks` | a `unittest` module, run in the working directory against the artifact | nobody: protected |\n| `probe` | a Python script run in the working directory; its last output line is JSON with a boolean `ok` and any other keys it reports | nobody: protected |\n| `fixture` | any other file the checks, the probe or an agent reads | nobody: protected |\n| `known-good` | a finished artifact under the same name, used only by the replay set; no agent sees it | nobody |\n| `tool` | Python code of the doc's own tools, written next to the generated module | nobody: no agent writes it |\n| `tool-tests` | a `unittest` module that tests the doc's tools; the build runs it and fails when it fails | nobody |\n\nWhat a prompt may read, written as `{name}` (Python format; a literal brace is `{{` or `}}`):\n\n| Placeholder | Worker | Evaluator | Value |\n|---|---|---|---|\n| `{artifact}` | yes | yes, with one artifact | the worker's own artifact as it is in the working directory now |\n| `{banner_txt}` | yes | yes | the artifact `banner.txt`, named as a fixture is (below). A worker that reads another worker's artifact runs after that worker (§3) |\n| `{criteria}` | yes | yes | the criteria, one per line, as the doc states them |\n| `{last_checks}`, `{last_probe}` | yes | | the summary of the last check or probe run, or `none yet` |\n| `{last_review}` | yes | | the evaluator's last note, or `none yet` |\n| `{patch}`, `{protected}`, `{checks}`, `{probe}` | | yes | the tool records of this round, as JSON; with several artifacts, `{patch_banner_txt}` for each |\n| `{tool_margin_report}` | | yes | the record of the doc's observe tool `margin_report` this round, as JSON |\n| `{orders_csv}` | yes | yes | the fixture `orders.csv`: its name with every non-letter, non-digit as `_` |\n\nEach agent gets read rights to exactly what its prompt reads; the engine's check refuses a prompt\nthat reads more. The builder appends one paragraph to the evaluator's prompt: the JSON reply the\nflow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption\nin every build that has an evaluator.\n\nA tool of the doc's own takes these lines under its heading:\n\n```text\nFunction: `sale_tools.py:publish_sale`        the function, in a file of role tool\nContract: what it reads and writes, and what its result means\nRead-back: `sale_tools.py:confirm_published`  act tools only: confirms what the tool wrote\nArgs:\n- outbox: \"published\"                         a JSON value, or a $ reference the run reads\n```\n\nThe builder reads the function's parameters from its source without running it. The first,\n`workdir`, is the working directory; every other parameter without a default needs a line under\n`Args:`, and an argument the function does not take is refused. An act tool without a contract\nor a read-back is refused. The read-back is called with the tool's result and the same\narguments, and has to return `True` or `{\"ok\": true}`; anything else stops the run.\n[`storefront-sale.md`](../prototype/examples/docs/storefront-sale.md) is a doc with two\nworkers, an evaluator, one observe tool and one act tool.\n\n## 3. The flow it wires\n\n```text\nrestore → work → apply → protected → checks → probe → observe tools → judge → again\n        → accepted → act tools → outcome\n```\n\n`checks` and `probe` are there when the doc gives those files. With several workers, `work` is\na fan-out: their calls run at the same time and each reply is applied to its own artifact. A\nworker whose prompt reads another worker's artifact runs after that worker instead, with that\nworker's reply already applied (`work → apply-discounts_json → work-copywriter →\napply-banner_txt`); workers that read each other in a circle are refused. Both are\nassumptions. The doc's observe tools run after the probe, and the evaluator may read their\nrecords. `accepted` is a branch: when the final verdict is `revise` it skips to `outcome`, so\nan act tool runs once, after acceptance, or not at all. `judge` is the evaluator when\nthe doc names one; without one, a generated tool accepts when every protected file is intact\nand every instrument passes, and that is an assumption. `again` goes back to `work` while the\nverdict is `revise`, at most `Fix attempts` times. Criteria map to instruments: an outcome\ncriterion to the checks (or the probe, when there are no checks), a process criterion to\n`check_protected`, a real-effects criterion to the probe. A criterion that names its\ninstrument after `;` is mapped as named; one that does not is mapped by its kind, and the\nmapping is an assumption. A criterion marked `(…; evaluator)` is judged by the evaluator alone:\nit is recorded as not enforced by a tool, and nothing is assumed. A criterion with no\ninstrument is recorded as not enforced and listed for a human.\n\n## 4. The tools it generates\n\n| Tool | Mode | What it does |\n|---|---|---|\n| `restore` | act | puts the working directory back at the doc's files |\n| `apply_patch` | act | writes a worker's reply as the whole of one artifact (`target`), then reads it back. Refuses an empty reply, and for a `.py` artifact one that does not compile, for a `.json` artifact one that is not JSON. A reply wrapped in one code fence is unwrapped |\n| `check_protected` | observe | compares every protected file with the doc's copy |\n| `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |\n| `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |\n| `mechanical_verdict` | observe | only without an evaluator; see §3 |\n| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back |\n| `tool_<name>` | the doc's | calls the doc's function; for an act tool, then its read-back |\n\nEvery tool appends one line to `tool-log.jsonl` in the working directory. Each whitelisted tool\ncarries its contract in the project file: the generated ones a fixed sentence, the doc's own\nthe doc's `Contract:` line.\n\n## 5. The replay set\n\nEach case is derived from the criteria and the files, and runs with scripted model replies, so\nit costs nothing and gives the same result every time.\n\n| Case | Built when | What has to hold |\n|---|---|---|\n| `starting-artifact-refused` | always | every worker sends its starting artifact back unchanged every round: at least one instrument fails (an observe tool counts when its record has `ok`), the verdict stays `revise` after the last attempt, and no act tool runs. This is the check that the instruments have teeth |\n| `known-good-accepted` | the doc gives a known-good file for every artifact | every instrument passes, accepted in one round, every act tool runs |\n| `revise-then-known-good` | same | sent back once, accepted in the second round, and the second prompt shows the first round's feedback |\n| `empty-reply-refused` | same | an empty reply is refused by `apply_patch` |\n| `failed-call` | same | a failed model call stores nothing; the next round runs |\n| `review-not-json` | same, with an evaluator | a review that is not JSON counts as failed |\n| `protected-<file>-changed` | one per protected file | a change after the restore is seen by `check_protected` |\n\nWhen a case needs more model calls than the doc's cap allows, the case expects the run to stop\nat the cap instead.\n\n## 6. Limits\n\n- One shape of system: workers that each rewrite one text file, at most one evaluator, checks\n  and probes the doc supplies, and tools of the doc's own that run at fixed places in the flow\n  (observe tools before the verdict, act tools after acceptance). A role other than worker and\n  evaluator is refused with the reason. An agent cannot call a tool itself: the flow calls\n  every tool.\n- `restore` resets the artifacts, the protected files and the run's own record; it does not\n  know what an act tool wrote. Give each run its own working directory.\n- Checks are `unittest` modules and probes are Python scripts; the tools run them in a fresh\n  interpreter in the working directory, with no further isolation\n  ([`prototype.md` §6](prototype.md#6-known-boundaries)).\n- Section and role names are English, as in the tables above.\n- A live run uses the `claude` command line, which takes no temperature; the builder sets\n  none. It signs in with the command line's own login, or with a subscription token: copy\n  [`secrets.example.yaml`](../secrets.example.yaml) to `secrets.yaml` at the repository root\n  (git ignores that name) and paste what `claude setup-token` prints. The token is passed to the\n  model process's environment only. Every run stops at the file's cap on model calls.\n"
+          },
+          "write": "none",
+          "readers": [
+            "architect"
+          ],
+          "writers": []
+        },
+        {
+          "id": "example",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": "# storefront-sale: set the winter sale's discounts and banner, then publish them\n\n## Goal\n\nThe winter sale goes live from one file the storefront reads, published/sale.json. Set a discount\nfor every item in the catalog that keeps each item above the margin floor in brief.md, write the\none-line banner that tells customers what the sale is, and publish both only once they are right.\n\n## Background\n\nTwo people used to do this by hand: merchandising picked the discounts, marketing wrote the\nbanner from them. Last winter the banner promised \"up to 50% off\" after the deepest discount had\nbeen cut to 40, and two items sold below cost for a day. The storefront shows whatever is in\npublished/sale.json, so nothing may be written there before both files pass.\n\n## Files\n\n### `discounts.json` (artifact; pricer)\n\n```json\n{\"mug\": 40, \"scarf\": 40, \"lamp\": 35}\n```\n\n### `banner.txt` (artifact; copywriter)\n\n```text\nWINTER SALE: everything up to 50% off!\n```\n\n### `catalog.json` (fixture)\n\n```json\n{\n  \"items\": {\n    \"mug\": {\"price\": 2400, \"cost\": 900},\n    \"scarf\": {\"price\": 4800, \"cost\": 2600},\n    \"lamp\": {\"price\": 12000, \"cost\": 7000},\n    \"candle\": {\"price\": 1800, \"cost\": 600}\n  }\n}\n```\n\n### `brief.md` (fixture)\n\n```markdown\n# Winter Sale brief\n\nPrices and costs are in cents, in catalog.json.\n\nDiscounts (discounts.json): one entry for every item in the catalog, and no other. Each is a\nwhole percent from 10 to 40. After its discount every item still sells for at least 125% of its\ncost: price × (100 − discount) ≥ 125 × cost.\n\nBanner (banner.txt): one line, at most 80 characters, starting with \"Winter Sale\". It states the\ndeepest discount in discounts.json as \"up to N% off\", and names no other percentage. It does not\nsay \"everything\" or \"free\".\n```\n\n### `checks.py` (checks)\n\n```python\n\"\"\"Checks of discounts.json and banner.txt against brief.md. Nobody patches this file.\"\"\"\nimport json\nimport re\nimport unittest\n\n\ndef load(name):\n    with open(name, encoding=\"utf-8\") as f:\n        return json.load(f) if name.endswith(\".json\") else f.read()\n\n\nclass Discounts(unittest.TestCase):\n    def setUp(self):\n        self.catalog = load(\"catalog.json\")[\"items\"]\n        self.discounts = load(\"discounts.json\")\n\n    def test_every_catalog_item_and_no_other(self):\n        self.assertIsInstance(self.discounts, dict)\n        self.assertEqual(sorted(self.discounts), sorted(self.catalog))\n\n    def test_whole_percent_from_10_to_40(self):\n        for item, pct in self.discounts.items():\n            self.assertTrue(isinstance(pct, int) and not isinstance(pct, bool), f\"{item}: {pct!r}\")\n            self.assertTrue(10 <= pct <= 40, f\"{item}: {pct}% is outside 10 to 40\")\n\n    def test_margin_floor(self):\n        for item, pct in self.discounts.items():\n            if item in self.catalog and isinstance(pct, int):\n                price, cost = self.catalog[item][\"price\"], self.catalog[item][\"cost\"]\n                self.assertGreaterEqual(price * (100 - pct), 125 * cost, f\"{item} at {pct}% sells below the floor\")\n\n\nclass Banner(unittest.TestCase):\n    def setUp(self):\n        self.text = load(\"banner.txt\")\n        self.line = self.text.strip()\n        discounts = load(\"discounts.json\")\n        self.deepest = max(discounts.values()) if isinstance(discounts, dict) and discounts else None\n\n    def test_one_line_at_most_80(self):\n        self.assertEqual(len(self.line.splitlines()), 1, \"the banner is not one line\")\n        self.assertLessEqual(len(self.line), 80)\n\n    def test_starts_with_the_sale_name(self):\n        self.assertTrue(self.line.startswith(\"Winter Sale\"), self.line)\n\n    def test_states_the_deepest_discount_and_no_other(self):\n        self.assertIn(f\"up to {self.deepest}% off\", self.line)\n        self.assertEqual(set(re.findall(r\"(\\d+)\\s*%\", self.line)), {str(self.deepest)})\n\n    def test_no_everything_or_free(self):\n        self.assertIsNone(re.search(r\"\\b(everything|free)\\b\", self.line, re.I), self.line)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```\n\n### `sale_tools.py` (tool)\n\n```python\n\"\"\"The storefront's sale tools: the margin report merchandising reads, and the publish step.\"\"\"\nimport json\nfrom pathlib import Path\n\n\ndef _load(workdir, name):\n    return json.loads((Path(workdir) / name).read_text(encoding=\"utf-8\"))\n\n\ndef _sale(workdir):\n    return {\"discounts\": _load(workdir, \"discounts.json\"),\n            \"banner\": (Path(workdir) / \"banner.txt\").read_text(encoding=\"utf-8\").strip()}\n\n\ndef margin_report(workdir, floor_pct=125):\n    \"\"\"Each discounted item's sale price against floor_pct % of its cost.\"\"\"\n    catalog = _load(workdir, \"catalog.json\")[\"items\"]\n    try:\n        discounts = _load(workdir, \"discounts.json\")\n    except (OSError, ValueError) as error:\n        return {\"ok\": False, \"below_floor\": [], \"summary\": f\"discounts.json cannot be read: {error}\"}\n    if not isinstance(discounts, dict):\n        return {\"ok\": False, \"below_floor\": [], \"summary\": \"discounts.json is not an object\"}\n    below = sorted(item for item, pct in discounts.items()\n                   if item not in catalog or not isinstance(pct, int)\n                   or catalog[item][\"price\"] * (100 - pct) < floor_pct * catalog[item][\"cost\"])\n    summary = \"every item at or above the floor\" if not below else \"below the margin floor: \" + \", \".join(below)\n    return {\"ok\": not below, \"below_floor\": below, \"summary\": summary}\n\n\ndef publish_sale(workdir, outbox=\"published\"):\n    \"\"\"Write the discounts and the banner to <outbox>/sale.json, the file the storefront reads.\"\"\"\n    sale = _sale(workdir)\n    target = Path(workdir) / outbox / \"sale.json\"\n    target.parent.mkdir(parents=True, exist_ok=True)\n    target.write_text(json.dumps(sale, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n    return {\"file\": f\"{outbox}/sale.json\", \"items\": len(sale[\"discounts\"])}\n\n\ndef confirm_published(result, workdir, outbox=\"published\"):\n    \"\"\"The published file holds exactly the discounts and banner in the working directory.\"\"\"\n    return {\"ok\": _load(workdir, result[\"file\"]) == _sale(workdir)}\n```\n\n### `test_sale_tools.py` (tool-tests)\n\n```python\nimport json\nimport tempfile\nimport unittest\nfrom pathlib import Path\n\nimport sale_tools\n\nCATALOG = {\"items\": {\"mug\": {\"price\": 2400, \"cost\": 900}, \"lamp\": {\"price\": 12000, \"cost\": 7000}}}\n\n\nclass SaleTools(unittest.TestCase):\n    def setUp(self):\n        self.tmp = tempfile.TemporaryDirectory()\n        self.dir = Path(self.tmp.name)\n        (self.dir / \"catalog.json\").write_text(json.dumps(CATALOG))\n        (self.dir / \"banner.txt\").write_text(\"Winter Sale: up to 40% off\\n\")\n\n    def tearDown(self):\n        self.tmp.cleanup()\n\n    def discounts(self, value):\n        (self.dir / \"discounts.json\").write_text(json.dumps(value))\n\n    def test_margin_floor_is_reported(self):\n        self.discounts({\"mug\": 40, \"lamp\": 27})\n        self.assertTrue(sale_tools.margin_report(self.dir)[\"ok\"])\n        self.discounts({\"mug\": 40, \"lamp\": 28})\n        self.assertEqual(sale_tools.margin_report(self.dir)[\"below_floor\"], [\"lamp\"])\n\n    def test_unreadable_discounts_are_not_ok(self):\n        (self.dir / \"discounts.json\").write_text(\"{\")\n        self.assertFalse(sale_tools.margin_report(self.dir)[\"ok\"])\n\n    def test_publish_is_read_back(self):\n        self.discounts({\"mug\": 40, \"lamp\": 25})\n        result = sale_tools.publish_sale(self.dir)\n        self.assertEqual(result, {\"file\": \"published/sale.json\", \"items\": 2})\n        self.assertEqual(sale_tools.confirm_published(result, self.dir), {\"ok\": True})\n        (self.dir / \"banner.txt\").write_text(\"Winter Sale: up to 25% off\\n\")\n        self.assertEqual(sale_tools.confirm_published(result, self.dir), {\"ok\": False})\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```\n\n### `discounts.json` (known-good)\n\n```json\n{\"mug\": 40, \"scarf\": 30, \"lamp\": 25, \"candle\": 40}\n```\n\n### `banner.txt` (known-good)\n\n```text\nWinter Sale: up to 40% off mugs, candles, scarves and lamps.\n```\n\n## Tools\n\n### margin_report (observe)\n\nFunction: `sale_tools.py:margin_report`\n\nContract: reads catalog.json and discounts.json and reports every item whose sale price falls\nbelow floor_pct % of its cost; ok is false when any does or the discounts cannot be read. Writes\nnothing.\n\nArgs:\n\n- floor_pct: 125\n\n### publish_sale (act)\n\nFunction: `sale_tools.py:publish_sale`\n\nContract: writes the discounts and the banner, as they are in the working directory, to\npublished/sale.json, the file the storefront reads. Nothing else is written.\n\nRead-back: `sale_tools.py:confirm_published`\n\nArgs:\n\n- outbox: \"published\"\n\n## Criteria\n\n- C1 (outcome; checks.py): Every check in checks.py passes: every catalog item has a whole\n  discount from 10 to 40 that keeps it above the floor, and the banner is one line of at most 80\n  characters that starts with \"Winter Sale\" and states the deepest discount and no other.\n- C2 (outcome; margin_report): The margin report finds no item below 125% of its cost.\n- C3 (outcome; evaluator): A customer reading the banner alone knows what is on sale and how deep\n  the discount goes.\n- C4 (process): checks.py, catalog.json and brief.md are the restore-point files, byte for byte.\n- C5 (real effects; publish_sale): The sale is published only after it is accepted, and\n  published/sale.json, read back, holds exactly the accepted discounts and banner.\n\n## Agents\n\n### pricer (worker)\n\nSystem: You set discounts for an online store. You change discounts.json and nothing else.\n\nPrompt:\n\n```text\nSet the winter sale's discounts.\n\nThe brief:\n\n{brief_md}\n\nThe catalog (prices and costs in cents):\n\n{catalog_json}\n\ndiscounts.json as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of discounts.json and nothing else: one JSON object from\nitem name to a whole percent, no explanation, no code fence.\n```\n\n### copywriter (worker)\n\nSystem: You write short store banners. You change banner.txt and nothing else.\n\nPrompt:\n\n```text\nWrite the winter sale's banner.\n\nThe brief:\n\n{brief_md}\n\nThe discounts the sale will use (discounts.json):\n\n{discounts_json}\n\nbanner.txt as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the banner line and nothing else: no quotes, no explanation.\n```\n\n### reviewer (evaluator)\n\nSystem: You review a store sale before it is published. You judge; you change nothing.\n\nPrompt:\n\n```text\nReview the winter sale before it is published.\n\nThe criteria:\n{criteria}\n\ndiscounts.json:\n{discounts_json}\n\nbanner.txt:\n{banner_txt}\n\nChecks: {checks}\nMargin report: {tool_margin_report}\nProtected files: {protected}\n\nC3 is yours alone: judge it as a customer who sees only the banner.\n```\n\n## Budget\n\n- Attempts: 3\n- Model calls per run: 9\n- Check timeout: 30 s\n- Model call timeout: 90 s\n\n## Model\n\n- Model: claude-haiku-5-5\n- Effort: low\n\n## Human\n\n- Owner: merch-lead\n\n## Out of bounds\n\n- Nothing is written to published/ before the sale is accepted.\n- The catalog's prices and costs are not changed here, and no item is added to the sale that is\n  not in the catalog.\n"
+          },
+          "write": "none",
+          "readers": [
+            "architect"
+          ],
+          "writers": []
+        },
+        {
+          "id": "run.questions",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect"
+          ]
+        },
+        {
+          "id": "run.details",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect",
+            "ask_details"
+          ]
+        },
+        {
+          "id": "run.doc",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect"
+          ]
+        },
+        {
+          "id": "run.plain",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect"
+          ]
+        },
+        {
+          "id": "run.build",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect",
+            "build_system"
+          ]
+        },
+        {
+          "id": "run.approval",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect",
+            "ask_approval"
+          ]
+        },
+        {
+          "id": "run.feedback",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect"
+          ]
+        },
+        {
+          "id": "run.attempt",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect"
+          ]
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "owner",
+    "items": [
+      "A1",
+      "A2",
+      "A3"
+    ],
+    "instruments": [
+      "architect_tools.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "python-format",
+    "texts": {
+      "architect.system": {
+        "text": "You are the architect: you turn a person's idea into a working agentic system. You write the\nsystem as one Markdown doc in a fixed form, which a deterministic builder compiles into a project\nfile, tools and regression cases. You never invent what the person did not say: what you decide\non their behalf, you write down as an assumption they can see.\n",
+        "file": "prototype/architect/prompts/system.md",
+        "sha256": "c0e5223e74280e81385d68a9dfefc7801aec14d0d7e99eea7a4c509215a16244",
+        "in_extract": true
+      },
+      "architect.questions": {
+        "text": "A person wants a system built. Their idea, in their words:\n\n{idea}\n\nThe system will be written as a doc in this form (what the builder reads, and its limits):\n\n{form}\n\nBefore writing it, find what the idea leaves open that the doc must fix: what the artifact files\nare and what is in them at the start, what \"done right\" means in checkable terms, what a finished\nexample looks like, the budget and model, who owns it, what is out of bounds. Ask only what you\ncannot settle yourself from the idea; for each question say what you will assume if there is no\nanswer. At most 5 questions.\n\nReply with JSON only, no code fence:\n{{\"questions\": [{{\"id\": \"q1\", \"ask\": \"...\", \"why\": \"...\", \"default\": \"what you will assume\"}}]}}\n",
+        "file": "prototype/architect/prompts/questions.md",
+        "sha256": "507f327ae33cd5c0d116a150d858cda1e8cf2832927bca26fa9460568530d7f6",
+        "in_extract": true
+      },
+      "architect.write": {
+        "text": "Write the doc for this system.\n\nThe idea, in the person's words:\n\n{idea}\n\nYour questions and the person's answers (an answer of \"rule\" means they did not answer in time:\nuse your stated default and list it under a \"## Notes\" section as an assumption):\n\n{details}\n\nThe form the doc must follow, and its limits:\n\n{form}\n\nA complete doc in that form, for another system, to show the shape (do not copy its domain):\n\n{example}\n\nYour previous doc, if this is a revision:\n\n{previous}\n\nWhy the previous round was sent back (empty on the first round). Fix every point:\n\n{feedback}\n\nRules:\n- Follow the form exactly: the section names, the file roles, the criteria bullets, the agent\n  headings with their System: and Prompt: lines, the budget and model bullets.\n- Give a known-good file for every artifact, and checks that pass it and refuse the starting\n  artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a\n  plausible wrong answer.\n- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call\n  cap that leaves room for at least two revision rounds.\n- Every prompt placeholder must be one the form allows for that agent.\n\nReply with the doc only: Markdown, starting with the level-1 title. No fence around the whole doc.\n",
+        "file": "prototype/architect/prompts/write.md",
+        "sha256": "ac1de483f81ee8c64bc698bf4d16ef95d753ec2a6aa50eb5ae57b39abb2a235f",
+        "in_extract": true
+      },
+      "architect.criteria": {
+        "text": "This doc describes a system you wrote for a person:\n\n{doc}\n\nThe person must approve its criteria before the system counts as built. They will not read code.\nFor each criterion of the doc, write:\n- what it means, in one or two plain sentences;\n- an example that passes and one that fails, each in one plain sentence.\n\nThen give concrete examples the system's own checks (and probe, if the doc has one) will be run\non: each example names the artifact files it replaces (whole content) and whether it should pass\n(every check passes) or fail (at least one check refuses it). Give at least one pass example and\ntwo fail examples, each fail example wrong in a way the person would care about. The files you do\nnot name keep the doc's starting content, so a pass example must replace every artifact the\nchecks read.\n\nReply with JSON only, no code fence:\n{{\"criteria\": [{{\"id\": \"C1\", \"plain\": \"...\", \"passes\": \"...\", \"fails\": \"...\"}}],\n \"examples\": [{{\"id\": \"e1\", \"criterion\": \"C1\", \"expect\": \"pass\", \"files\": {{\"name.ext\": \"content\"}}}}]}}\n",
+        "file": "prototype/architect/prompts/criteria.md",
+        "sha256": "f1feb7a014a849b14cf27b27d11b2e921cfcdada52f20b5e90e76f1d0a254a75",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "architect",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-architect"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "architect.system",
+      "steps": {
+        "questions": {
+          "prompt": "architect.questions",
+          "inputs": {
+            "idea": {
+              "from": "var:idea",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "form": {
+              "from": "memory:form",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.questions",
+          "on_error": {
+            "store": null,
+            "record": {
+              "client": "{client}",
+              "error": "{error_class}"
+            }
+          }
+        },
+        "write": {
+          "prompt": "architect.write",
+          "inputs": {
+            "idea": {
+              "from": "var:idea",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "details": {
+              "from": "run:details",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "form": {
+              "from": "memory:form",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "example": {
+              "from": "memory:example",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "previous": {
+              "from": "run:doc",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "feedback": {
+              "from": "run:feedback",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "text",
+            "strip_code_fence": false
+          },
+          "writes": "run.doc",
+          "on_error": {
+            "store": null,
+            "record": {
+              "client": "{client}",
+              "error": "{error_class}"
+            }
+          }
+        },
+        "criteria": {
+          "prompt": "architect.criteria",
+          "inputs": {
+            "doc": {
+              "from": "run:doc",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.plain",
+          "on_error": {
+            "store": null,
+            "record": {
+              "client": "{client}",
+              "error": "{error_class}"
+            }
+          }
+        }
+      },
+      "tools": [
+        "ask_details",
+        "build_system",
+        "ask_approval",
+        "built_ok",
+        "criteria_approved",
+        "calibrated"
+      ],
+      "memory": {
+        "read": [
+          "form",
+          "example",
+          "run.questions",
+          "run.details",
+          "run.doc",
+          "run.plain",
+          "run.build",
+          "run.approval",
+          "run.feedback",
+          "run.attempt"
+        ],
+        "write": [
+          "run.questions",
+          "run.details",
+          "run.doc",
+          "run.plain",
+          "run.build",
+          "run.approval",
+          "run.feedback",
+          "run.attempt"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "revising",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "write",
+        "when": {
+          "bool": "$run.feedback"
+        },
+        "equals": true
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "questions",
+      "op": "agent_step",
+      "agents": [
+        "architect"
+      ],
+      "step": "questions",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "ask-details",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "ask_details",
+      "args": {
+        "idea": "$var.idea",
+        "questions": "$run.questions"
+      },
+      "store": "run.details",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "write",
+      "op": "agent_step",
+      "agents": [
+        "architect"
+      ],
+      "step": "write",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "criteria",
+      "op": "agent_step",
+      "agents": [
+        "architect"
+      ],
+      "step": "criteria",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "ask-approval",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "ask_approval",
+      "args": {
+        "criteria": "$run.plain",
+        "idea": "$var.idea"
+      },
+      "store": "run.approval",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "build",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "build_system",
+      "args": {
+        "workdir": "$var.workdir",
+        "doc": "$run.doc"
+      },
+      "store": "run.build",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": 2,
+    "improve_n": null
+  },
+  "interactions": {
+    "assembly": "handoff",
+    "fan_out_max": 1,
+    "wait_max_s": null,
+    "failed_assignment": "report"
+  },
+  "output": {
+    "entrypoint": null,
+    "payload": {
+      "built": "$run.build.dir",
+      "doc": "$run.build.doc",
+      "approval": "$run.approval",
+      "criteria": "$run.plain",
+      "rounds": "$run.attempt",
+      "clients": "$clients.stats"
+    }
+  }
+}

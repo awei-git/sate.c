@@ -212,3 +212,105 @@ class ConsoleHuman(Human):
                 print("[H] nothing usable was entered: treated as reject")
                 choice = "reject"
         return Decision(authority, choice or options[0], "console", modified)
+
+
+class HumanFrozen(Exception):
+    """A judgment point timed out with `on_timeout: freeze`: the run stops there."""
+
+
+class FileHuman(Human):
+    """Asks through files in the run's state directory (docs/architect.md §2.1).
+
+    A question is written as `NNN-POINT.question.json`, with its evidence; the answer is read from
+    `NNN-POINT.answer.json` next to it, a JSON object the human writes (`choice`, and whatever
+    else the question asks for). Any front end may write it: the Terminal (`python -m satec
+    answer --state DIR`), a script, or another session. `script` is the replay front end: it
+    answers a point from its list as soon as the question is written. The file stays the record.
+
+    While no answer has come, the judgment point's own rules apply (framework/support.md §2.1):
+    the run waits up to `timeout_s`; then `on_timeout` applies: `apply_rule` answers with the
+    point's `rule`, `freeze` stops the run, `escalate` asks the first of `escalate_to` once more
+    and then freezes. Over `daily_cap`, a question takes `on_timeout` at once."""
+
+    POLL_S = 0.5
+
+    def __init__(self, authorities: list, directory, gates: list | None = None,
+                 script: dict | None = None, emit=print, wait_default_s: float = 86400):
+        super().__init__(authorities, emit)
+        from pathlib import Path
+        self.dir = Path(directory)
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.gates = {g["id"]: g for g in gates or []}
+        self.script = {k: list(v) for k, v in (script or {}).items()}
+        self.wait_default_s = wait_default_s
+        self.asked: list = []
+
+    def _seq(self) -> int:
+        return len(list(self.dir.glob("*.question.json"))) + 1
+
+    def _today(self, point: str) -> int:
+        import datetime
+        import json
+        day = datetime.date.today().isoformat()
+        n = 0
+        for q in self.dir.glob(f"*-{point}.question.json"):
+            if json.loads(q.read_text()).get("asked_at", "")[:10] == day:
+                n += 1
+        return n
+
+    def ask(self, point: str, payload: dict, authority: str | None = None) -> dict:
+        """One judgment point: write the question, wait for the answer under the point's rules,
+        return the answer (with `timed_out` when a rule answered instead of the human)."""
+        import datetime
+        import json
+        import time
+        gate = self.gates.get(point, {})
+        who = authority or gate.get("authority") or next(iter(self.authorities), "human")
+        timeout = gate.get("timeout_s")
+        timeout = self.wait_default_s if timeout is None else float(timeout)
+        stem = f"{self._seq():03d}-{point}"
+        q = {"point": point, "authority": who, "asked_at": datetime.datetime.now().isoformat(),
+             "timeout_s": timeout, "on_timeout": gate.get("on_timeout"), "rule": gate.get("rule"),
+             "question": payload, "answer_file": f"{stem}.answer.json"}
+        cap = gate.get("daily_cap")
+        over = cap is not None and self._today(point) >= int(cap)
+        qpath, apath = self.dir / f"{stem}.question.json", self.dir / f"{stem}.answer.json"
+        qpath.write_text(json.dumps(q, indent=2, ensure_ascii=False, default=str) + "\n")
+        self.emit(f"[H {who}] asked at {point}: {qpath}")
+        if not over and self.script.get(point):
+            apath.write_text(json.dumps(self.script[point].pop(0), ensure_ascii=False) + "\n")
+        deadline = time.monotonic() + (0 if over else timeout)
+        while not apath.exists() and time.monotonic() < deadline:
+            time.sleep(self.POLL_S)
+        if apath.exists():
+            answer = json.loads(apath.read_text())
+            if not isinstance(answer, dict):
+                answer = {"choice": str(answer)}
+            self.asked.append({"point": point, "authority": who, "question": str(qpath), "answer": answer})
+            self._record(point, Decision(who, str(answer.get("choice", "answered")), "file"))
+            return answer
+        why = f"daily cap {cap} reached" if over else f"no answer in {timeout:g}s"
+        rule = gate.get("on_timeout") or "freeze"
+        self.asked.append({"point": point, "authority": who, "question": str(qpath), "answer": None,
+                           "on_timeout": rule, "why": why})
+        if rule == "apply_rule":
+            self._record(point, Decision(who, "rule", why + "; the point's rule applies"))
+            return {"choice": "rule", "rule": gate.get("rule"), "timed_out": True}
+        if rule == "escalate" and gate.get("escalate_to") and not payload.get("escalated_from"):
+            self._record(point, Decision(who, "escalate", why))
+            return self.ask(point, {**payload, "escalated_from": who}, gate["escalate_to"][0])
+        self._record(point, Decision(who, "freeze", why))
+        raise HumanFrozen(f"judgment point {point}: {why}; on_timeout {rule}: the run stops")
+
+    def decide(self, point, payload, authority):
+        answer = self.ask(point, payload, authority)
+        modified = answer.get("modified")
+        return Decision(authority, str(answer.get("choice", "reject")), answer.get("note", "file"), modified)
+
+
+def open_questions(directory) -> list:
+    """The questions in a state directory's human folder that have no answer yet."""
+    from pathlib import Path
+    d = Path(directory)
+    return sorted(q for q in d.glob("*.question.json")
+                  if not (d / q.name.replace(".question.json", ".answer.json")).exists())

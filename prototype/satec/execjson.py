@@ -155,6 +155,17 @@ def load(path) -> dict:
     return doc
 
 
+def single_agent(doc: dict) -> bool:
+    """A file whose one agent calls every tool of its flow itself runs as that agent's single
+    lifecycle (docs/architect.md §4): the flow is the plan of its Act, every tool step is its
+    own call through its interface, and its Eval runs the criteria's instruments."""
+    agents, tools = doc["agents"], {t["tool"]: t for t in doc["hurm"]["tooluse"]["whitelist"]}
+    steps = [s for s in doc["flow"] if s["op"] == "tool"]
+    return (len(agents) == 1 and (agents[0]["pool"] or 1) == 1 and bool(steps)
+            and all(s["tool"] in tools and "runtime" not in tools[s["tool"]]["callers"]
+                    and agents[0]["id"] in tools[s["tool"]]["callers"] for s in steps))
+
+
 def _needs(spec: dict):
     kind, _, sid = spec["from"].partition(":")
     return sid if kind == "memory" else "run." + sid if kind == "run" else None
@@ -172,6 +183,12 @@ def check(doc: dict) -> list:
     sources = {m["id"]: m for m in doc["hurm"]["memory"]["sources"]}
     tools = {t["tool"]: t for t in doc["hurm"]["tooluse"]["whitelist"]}
     agents = {a["id"]: a for a in doc["agents"]}
+    single = single_agent(doc)
+    gates = {g["id"] for g in doc["hurm"]["human"]["gates"]}
+    for t in tools.values():
+        ep = t["entrypoint"]
+        if ep["kind"] == "builtin" and (ep["ref"] or "").startswith("human:") and ep["ref"][6:] not in gates:
+            bad.append(f"tool {t['tool']}: asks at judgment point {ep['ref'][6:]}, which hurm.human.gates does not declare")
     if len(agents) != len(doc["agents"]):
         bad.append("agent ids are not unique")
     for a in doc["agents"]:
@@ -223,10 +240,12 @@ def check(doc: dict) -> list:
                 elif step["op"] == "agent_step" and step["step"] not in agents[aid]["steps"]:
                     bad.append(f"flow {step['id']}: agent {aid} has no step {step['step']}")
         elif step["op"] == "tool":
+            caller = doc["agents"][0]["id"] if single else "runtime"
             if step["tool"] not in tools:
                 bad.append(f"flow {step['id']}: tool {step['tool']} is not on the whitelist")
-            elif "runtime" not in tools[step["tool"]]["callers"]:
-                bad.append(f"flow {step['id']}: the runtime is not a caller of {step['tool']}")
+            elif caller not in tools[step["tool"]]["callers"]:
+                bad.append(f"flow {step['id']}: {'the runtime' if caller == 'runtime' else caller} "
+                           f"is not a caller of {step['tool']}")
             elif step["store"] is not None and step["store"] not in tools[step["tool"]]["writes"]:
                 bad.append(f"flow {step['id']}: {step['tool']} does not write {step['store']}")
         elif step["op"] == "branch":
@@ -235,6 +254,8 @@ def check(doc: dict) -> list:
                 bad.append(f"flow {step['id']}: branch takes args to, when and equals")
             elif step["args"]["to"] not in later:
                 bad.append(f"flow {step['id']}: branch goes to {step['args']['to']}, which is not a later step")
+        elif step["op"] == "repeat" and single:
+            bad.append(f"flow {step['id']}: one agent revises through its Eval route, not a repeat")
         elif step["op"] == "repeat":
             earlier = [s["id"] for s in doc["flow"][:doc["flow"].index(step)]]
             if set(step["args"]) != {"to", "while", "equals"}:
@@ -394,6 +415,8 @@ def main(argv=None):
     ap.add_argument("--enable", action="append", default=[], help="run this optional flow step")
     ap.add_argument("--tool-arg", action="append", default=[], metavar="STEP.NAME=VALUE")
     ap.add_argument("--execute", action="store_true", help="start the command of a cli agent")
+    ap.add_argument("--state", type=Path, help="state directory; questions to the human go to STATE/human")
+    ap.add_argument("--answers", type=Path, help="JSON file: judgment point -> list of answers, for replay")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
     try:
@@ -425,8 +448,11 @@ def main(argv=None):
         for key, value in _pairs(a.tool_arg).items():
             step, name = key.split(".", 1)
             tool_args.setdefault(step, {})[name] = value
-        out = run(doc, clients=clients, data=json.loads(a.data.read_text()) if a.data else {},
-                  variables=variables, repo=a.repo, enable=a.enable, tool_args=tool_args, execute=a.execute)
+        from .flow import run as role_run
+        out = role_run(doc, clients=clients, data=json.loads(a.data.read_text()) if a.data else {},
+                       variables=variables, repo=a.repo, enable=a.enable, tool_args=tool_args,
+                       execute=a.execute, state_dir=a.state, emit=print if a.state else None,
+                       answers=json.loads(a.answers.read_text()) if a.answers else None)
     except ProjectError as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 2
