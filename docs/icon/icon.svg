@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <title>SATE.C</title>
-  <path d="M104.62 42.40 A46 46 0 1 1 49.45 20.36" fill="none" stroke="#0f5c63" stroke-width="12" stroke-linecap="round"/>
-  <path d="M45.84 9.55 L69.58 18.34 L53.05 31.18 Z" fill="#0f5c63" stroke="#0f5c63" stroke-width="3.00" stroke-linejoin="round"/>
-  <path d="M84.31 53.20 A23 23 0 1 1 54.67 42.98" fill="none" stroke="#0f5c63" stroke-width="8" stroke-linecap="round"/>
-  <path d="M51.59 36.03 L67.98 41.35 L57.76 49.92 Z" fill="#0f5c63" stroke="#0f5c63" stroke-width="2.00" stroke-linejoin="round"/>
-  <circle cx="64.0" cy="64.0" r="7" fill="#b8432f"/>
+  <path d="M104.62 42.40 A46 46 0 1 1 49.45 20.36" fill="none" stroke="#1f2430" stroke-width="12" stroke-linecap="round"/>
+  <path d="M45.84 9.55 L69.58 18.34 L53.05 31.18 Z" fill="#1f2430" stroke="#1f2430" stroke-width="3.00" stroke-linejoin="round"/>
+  <path d="M64.80 86.99 A23 23 0 1 0 41.04 65.34" fill="none" stroke="#d9412b" stroke-width="9" stroke-linecap="round"/>
+  <path d="M32.50 65.84 L46.76 79.23 L49.57 64.84 Z" fill="#d9412b" stroke="#d9412b" stroke-width="2.25" stroke-linejoin="round"/>
 </svg>

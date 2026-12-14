@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The SATE.C icon: one lifecycle loop with a smaller copy of itself inside, and a smaller one
-inside that (drawn as a dot). A system that defines the system below it, drawn three levels deep.
+"""The SATE.C icon: one lifecycle loop with a second loop inside it that turns the other way.
+A system, and the system it defines below it.
 
     python docs/icon/make_icon.py                 # writes icon.svg and icon-dark.svg next to this file
     python docs/icon/make_icon.py --png           # also icon-512.png and icon-64.png (rsvg-convert)
@@ -17,12 +17,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SIZE = 128
 C = SIZE / 2
-TEAL, RED = "#0f5c63", "#b8432f"          # the palette of docs/figures
-TEAL_ON_DARK = "#7cc7cc"                   # the same loops on a dark page (icon-dark.svg)
-GAP = 64                                   # degrees left open in each loop, centred at GAP_AT
-GAP_AT = -60                               # upper right; angles clockwise from 3 o'clock
-LEVELS = [(46, 12), (23, 8)]               # (radius, stroke) of each loop, outermost first
-DOT = 7                                    # the innermost level
+INK, VERMILION = "#1f2430", "#d9412b"                  # outer loop, inner loop, on a light page
+INK_ON_DARK, VERMILION_ON_DARK = "#e6e8ee", "#ff5f47"  # the same loops on a dark page (icon-dark.svg)
+GAP = 64                                   # degrees left open in each loop
+# (radius, stroke, direction, where the gap is centred); angles clockwise from 3 o'clock.
+# The outer loop turns clockwise with its gap at the upper right; the inner one turns the
+# other way with its gap opposite, at the lower left.
+OUTER = (46, 12, +1, -60)
+INNER = (23, 9, -1, 120)
 
 
 def point(r, deg):
@@ -30,30 +32,31 @@ def point(r, deg):
     return C + r * math.cos(a), C + r * math.sin(a)
 
 
-def loop(r, w, teal=TEAL):
-    """An arc from the gap's far side clockwise round to its near side, then an arrowhead
-    pointing on, clockwise, into the gap."""
-    start, end = GAP_AT + GAP / 2, GAP_AT - GAP / 2 + 360
+def loop(r, w, turn, gap_at, colour):
+    """An arc from the gap's far side round to its near side (clockwise when `turn` is +1),
+    then an arrowhead pointing on into the gap."""
+    start = gap_at + turn * GAP / 2
+    end = start + turn * (360 - GAP)
     head = 0.95 * w                        # half-width of the arrowhead's base
     back = math.degrees(1.1 * w / r)       # the shaft stops where the arrowhead begins
     x0, y0 = point(r, start)
-    x1, y1 = point(r, end - back)
-    arc = (f'<path d="M{x0:.2f} {y0:.2f} A{r} {r} 0 1 1 {x1:.2f} {y1:.2f}" fill="none" '
-           f'stroke="{teal}" stroke-width="{w}" stroke-linecap="round"/>')
-    tip = point(r, end + math.degrees(0.6 * w / r))
-    outer, inner = point(r + head, end - back), point(r - head, end - back)
+    x1, y1 = point(r, end - turn * back)
+    sweep = 1 if turn > 0 else 0
+    arc = (f'<path d="M{x0:.2f} {y0:.2f} A{r} {r} 0 1 {sweep} {x1:.2f} {y1:.2f}" fill="none" '
+           f'stroke="{colour}" stroke-width="{w}" stroke-linecap="round"/>')
+    tip = point(r, end + turn * math.degrees(0.6 * w / r))
+    outer, inner = point(r + head, end - turn * back), point(r - head, end - turn * back)
     arrow = (f'<path d="M{outer[0]:.2f} {outer[1]:.2f} L{tip[0]:.2f} {tip[1]:.2f} '
-             f'L{inner[0]:.2f} {inner[1]:.2f} Z" fill="{teal}" stroke="{teal}" '
+             f'L{inner[0]:.2f} {inner[1]:.2f} Z" fill="{colour}" stroke="{colour}" '
              f'stroke-width="{w / 4:.2f}" stroke-linejoin="round"/>')
     return arc + "\n  " + arrow
 
 
-def svg(teal=TEAL):
-    body = "\n  ".join(loop(r, w, teal) for r, w in LEVELS)
+def svg(outer=INK, inner=VERMILION):
+    body = loop(*OUTER, outer) + "\n  " + loop(*INNER, inner)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}" '
             f'width="{SIZE}" height="{SIZE}">\n'
-            f'  <title>SATE.C</title>\n  {body}\n'
-            f'  <circle cx="{C}" cy="{C}" r="{DOT}" fill="{RED}"/>\n</svg>\n')
+            f'  <title>SATE.C</title>\n  {body}\n</svg>\n')
 
 
 def main():
@@ -61,7 +64,7 @@ def main():
     out.write_text(svg())
     print(out)
     dark = HERE / "icon-dark.svg"
-    dark.write_text(svg(TEAL_ON_DARK))
+    dark.write_text(svg(INK_ON_DARK, VERMILION_ON_DARK))
     print(dark)
     if "--png" in sys.argv:
         if not shutil.which("rsvg-convert"):
