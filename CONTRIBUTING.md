@@ -23,7 +23,8 @@ Run what CI runs. From the repository root:
 pip install pyyaml pytest
 python tools/check_samples.py                  # samples, fixtures, links, source tags
 python tools/project_file.py check samples/projects/tetra/project.json \
-  samples/projects/mira/project.json prototype/examples/dupcharge/project.json
+  samples/projects/mira/project.json prototype/examples/dupcharge/project.json \
+  prototype/examples/built/*/project.json
 python docs/figures/check_figure_text.py       # text in the figures matches its source
 cd prototype && python -m pytest -q
 ```
