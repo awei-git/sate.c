@@ -1,6 +1,7 @@
 # The architect: from plain words to a running system (design)
 
-Status: design, approved; the build follows §6. Step 1 (one engine) is built; steps 2–4 are not.
+Status: design, approved; the build follows §6. Step 1 (one engine) is built. The architect is
+one agent (§4).
 
 "Architect" is the name of one system, not a concept. It is a SATE.C system whose output is
 another SATE.C system ([`bindings.md`](../framework/bindings.md) §5, a system that builds
@@ -88,30 +89,26 @@ Nothing else was added under `framework/`.
 
 ## 4. The architect
 
-Four roles only, as `bindings.md` defines them. The agent names are ids, not roles.
+**One agent, one SATE lifecycle** (WA: the architect is a single agent with its own SATE). Its
+role is Worker. There is no second agent, no handoff chain and no Orchestrator.
 
-| Agent | Role | Act | Output |
-|---|---|---|---|
-| `asker` | Worker | Writes the requirement from the human's words: goal, criteria in plain words with an example that passes and one that fails, budget, and what stays open. Asks the human what it cannot settle (Human) | `requirement.json` |
-| `designer` | Worker | Writes the system: `project.json` with its flow, the tools and their tests, the regression cases. It may call `satec build` as a toolUse tool for a requirement that fits the Markdown doc of [`builder.md`](builder.md) | a built directory |
-| `checker` | Evaluator, binding as written | Judges the built directory with its instruments (§4.2) | verdict per criterion, or abstention |
-| `evolver` | Evolver, binding as written | Proposes changes to the Workers' methods from the failures they were sent back with, through Adopt change | versioned proposal |
+| Stage | Part | What the architect does there |
+|---|---|---|
+| Create | Survival | Binds the idea, the human who answers for it (Human), the tools it may call (toolUse), its model client and call cap (Runtime), and where its questions, answers and built systems are kept (Memory) |
+| Act | Action | Its plan, in order: ask the human what the idea leaves open; write the system as a doc in the form of [`builder.md`](builder.md); put the criteria to the human in plain words, each with an example that passes and one that fails (§4.1); build the doc with `satec build` into a project file, tools and regression cases. Every tool call is its own call through its interface |
+| Eval | Trust | Deterministic instruments on the built system (§4.2). A failure sends it back to Act with the failures as feedback, at most `lifecycle.revise_max` times |
+| Output, Deliver | Action | The built directory, with the evidence the interface stamps |
+| Improve, Adopt change | Evolution | Proposes changes to its own prompts from the failures it was sent back with; they enter only through Adopt change, with the human's authorization (I-1) |
 
-**No Orchestrator (C: a handoff assembly).** The architect runs as a handoff chain:
+**How the engine runs one agent.** A JSON project file whose flow belongs to one agent, every
+tool step listing that agent as its caller, runs as that agent's single lifecycle: the flow is
+the plan of its Act, its prompt steps are model calls inside that Act, its tool steps are its own
+calls through its interface (unlisted: blocked, I-10; act tools read back, I-13), and its Eval
+runs the criteria's instruments. A `repeat` is not used there: revision is the Eval route. A
+file whose tools Runtime calls keeps running as in §1.
 
-1. `asker` hands the approved requirement to `designer`.
-2. `designer` hands the built directory to `checker`. A `revise` verdict sends it back to
-   `designer`, at most `lifecycle.revise_max` times.
-3. After Output, the failures the Workers were sent back with go to `evolver`.
-
-Handoffs are an assembly with no manager (`bindings.md` §4). Runtime schedules the chain, so
-coordination costs no model call.
-
-- **Where an Orchestrator is used.** A system that needs one (several Workers whose returns
-  have to be combined) has one. Its plan is the project file's `flow`. Carrying out a fixed plan
-  makes no model call.
-- **Implementation.** The engine's handoff chain takes two agents today. It is extended to a
-  longer chain. That is implementation of C, not a new concept.
+The systems the architect builds can be a single SATE or a SATE.C + HURM system with several
+agents, tools and human judgment points.
 
 ### 4.1 The human fixes the criteria (Human; protected criteria, I-2)
 
@@ -125,15 +122,15 @@ coordination costs no model call.
 
 ### 4.2 Checking the written system (Trust)
 
-The `designer` writes the checks, and a model could write checks that pass anything. The
-`checker`'s Eval uses deterministic instruments:
+The architect writes the checks, and a model could write checks that pass anything. Its Eval
+uses deterministic instruments:
 
 1. the template check (`tools/project_file.py`);
 2. the engine's own check of the project file (`execjson.check`);
 3. the built system's regression cases: a known-bad result is refused and a known-good one is
    accepted;
 4. **calibration (I-9).** The human's pass and fail examples from §4.1 are references a human
-   already judged. A check the designer wrote must pass every pass example and refuse every fail
+   already judged. A check the architect wrote must pass every pass example and refuse every fail
    example before its verdict counts;
 5. a live run of the built system under its call cap, called as a system tool (§2).
 
@@ -152,20 +149,19 @@ directory; it does not rebuild from nothing.
 
 - **(re)Create** binds the existing system from Memory's restore point: its project file, tools,
   regression cases and adopted versions.
-- **`asker`** writes the change as a requirement. A changed or new criterion goes back to the
-  human for approval, as in §4.1. Unchanged criteria stay protected.
-- **`designer`** changes the existing directory.
-- **`checker`** runs the existing regression cases, which Runtime selects (I-7), plus any new
-  ones. Every existing case must still pass, unless the human approved changing the criterion
-  it checks.
+- **Act** writes the change. A changed or new criterion goes back to the human for approval, as
+  in §4.1. Unchanged criteria stay protected.
+- **Eval** runs the existing regression cases, which Runtime selects (I-7), plus any new ones.
+  Every existing case must still pass, unless the human approved changing the criterion it
+  checks.
 - **The change lands through Adopt change** (Evolution) as a versioned change to the built
   system, with a record and a rollback, and the human's authorization.
 
 ## 5. The Markdown doc and `satec build`
 
 [`builder.md`](builder.md) stays as it is, and nothing more is added to it. `satec build`
-compiles a doc written that way into a project file, and is one toolUse tool the `designer` may
-call. Any system it does not cover, the `designer` writes as `project.json` directly. Either way
+compiles a doc written that way into a project file, and is one toolUse tool the architect
+calls. Any system it does not cover, the architect writes as `project.json` directly. Either way
 the result goes through the same Eval (§4.2). None of this goes into `framework/`.
 
 ## 6. Build order
@@ -173,7 +169,7 @@ the result goes through the same Eval (§4.2). None of this goes into `framework
 1. **One engine** (§1). All existing tests pass on it: the YAML examples after conversion, and
    the JSON examples unchanged.
 2. **The four capabilities** (§2), one at a time, each with tests and a regression case.
-3. **The architect's project file, written by hand.** Something has to exist before the architect
+3. **The architect's project file, written by hand**, one agent (§4). Something has to exist before the architect
    can build anything, itself included; the docs say so.
 4. **Proof** (§7), recorded in `builder.md` §7.
 
