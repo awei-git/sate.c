@@ -66,6 +66,15 @@ def suite_built() -> list:
 # --- architect: its replay cases ----------------------------------------------------------------
 
 
+def case_variables(case: dict) -> dict:
+    """An architect replay case's run variables: its `systems` paths are relative to the prototype
+    directory, so the case runs from any working directory."""
+    out = dict(case.get("variables") or {})
+    if out.get("systems"):
+        out["systems"] = ",".join(str((PROTO / x.strip()).resolve()) for x in out["systems"].split(","))
+    return out
+
+
 def suite_architect() -> list:
     from . import execjson
     from .flow import run
@@ -78,7 +87,7 @@ def suite_architect() -> list:
             clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
-                    out = run(doc, clients=clients, variables={"idea": c["idea"], "workdir": f"{tmp}/work"},
+                    out = run(doc, clients=clients, variables={**case_variables(c), "idea": c["idea"], "workdir": f"{tmp}/work"},
                               repo=ARCH, state_dir=Path(tmp) / "state", answers=c["answers"])
             except Exception as exc:  # noqa: BLE001  a run that raises is a failed case
                 rows.append((case.stem, False, f"the run stopped: {type(exc).__name__}: {exc}"))

@@ -110,6 +110,28 @@ file whose tools Runtime calls keeps running as in §1.
 The systems the architect builds can be a single SATE or a SATE.C + HURM system with several
 agents, tools and human judgment points.
 
+**A system the person points to.** The person may give packages of systems that exist already,
+`--var systems=PATH[,PATH]` (a package directory, not its built system). The architect reads what
+each one is (name, goal, the files its owner supplies each run, its artifacts, Budget lines, owner
+and judgment points; `architect_tools.describe_systems`) in its questions and its writing. When
+part of the idea is what such a system does, the package calls it as a tool (builder.md §2.2.1):
+an entry of `tooluse.systems` with a grant no larger than the system's own line, and a `delegate`
+whitelist entry an agent names in its `tools`. The reply writes none of its files: `build_system`
+copies the package from the path given into `package/systems/NAME` before the check, and refuses
+a reply that writes such a file or names a system nobody pointed to. A system that does not read
+clean, or one the idea does not need, is not called, and notes.md says which and why. The owner
+sees each called system and its grant at the criteria question. Without the variable a run is as
+before: a run variable not given takes its input's `missing` value, and leaves a tool's optional
+parameter at its default. The replay case `calls-two-systems` writes `front-desk` from
+`refund-desk` and `order-reply` this way.
+
+**A departure from a default the person accepted.** Each default the architect stated in its
+questions, once the person answered "use the default" or did not answer, is a commitment. A value
+in the package that differs from it (a cap of 16 model calls where the default said 20) is named
+in notes.md under "Departures", with the default, the value and why, and the plain text of the
+nearest criterion says the same, so the owner sees it before approving. There is no matcher that
+looks for such values: the rule is in the write and criteria prompts.
+
 ### 4.1 The human fixes the criteria (Human; protected criteria, I-2)
 
 - The criteria reach the human in plain words, each with one example that passes and one that
@@ -162,6 +184,9 @@ uses deterministic instruments:
   python -m satec run architect/project.json --repo architect --live --state STATE \
       --var idea="..." --var workdir=WORKDIR --out RESULT.json
   ```
+
+  Add `--var systems=examples/packages/refund-desk,examples/packages/order-reply` to give it
+  systems to call (§4).
 
   Questions appear in `STATE/human/` as `NNN-POINT.question.json`. Answer with
   `python -m satec answer --state STATE` on the Terminal, or write `NNN-POINT.answer.json`

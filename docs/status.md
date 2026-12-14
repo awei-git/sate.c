@@ -19,6 +19,7 @@ What has been run with a real model, what has not, and what this repository is n
 
 | Not run yet | Where it stands |
 |---|---|
+| The architect writing a system that calls others, live | The architect takes the packages a person points to (`--var systems=…`) and writes `front-desk` from them in a replay case ([`calls-two-systems`](../prototype/architect/cases/calls-two-systems.json)); no live architect run has done it |
 | The Orchestrator role, and parallel fan-out | The same: in the engine, with tests; the build wires workers and evaluators in a handoff only |
 | An act tool that reaches outside the working directory | Every act tool so far writes a file there |
 | A person answering the judgment points | A Claude session stood in for the owner in every live run |
@@ -35,7 +36,9 @@ Limits the live runs showed:
   a rule of the build that had been fixed in the meantime.
 - **The architect keeps a default it stated when the default is about an agent.** For a number it
   has written a different value (a cap of 16 model calls where the accepted default said 20)
-  without marking it; the owner sees the budget lines before approving.
+  without marking it. Its prompts now require such a departure to be named in notes.md and in the
+  plain text of the criteria ([`architect.md`](architect.md) §4); no live run has
+  tested that rule yet.
 - **In a trial, a refusal the owner gave is passed for the trial only.** That is right for the
   architect's two points, where what passes is a draft, and wrong for a point that authorizes an
   act. Today an act tool writes only inside the working directory and a trial is confined to its

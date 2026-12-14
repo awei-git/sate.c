@@ -82,11 +82,11 @@ ok   built     dupcharge/starting-artifact-refused: the instruments tell the sta
 ok   dupcharge first-time: same calls, tool log, files and result as expected/first-time.json
 ok   lifecycle research-assistant: four roles, one project file: 157 lines, same as expected-output.txt
 
-built     71/71
-architect 4/4
+built     85/85
+architect 5/5
 dupcharge 5/5
 lifecycle 1/1
-total     81/81 passed
+total     96/96 passed
 ```
 
 These cases check that the engine does what the recorded replies say it should; they say nothing
