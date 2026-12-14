@@ -35,8 +35,11 @@ Rules:
 - Give a known-good file for every artifact, and checks that pass it and refuse the starting
   artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a
   plausible wrong answer.
-- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call
-  cap that leaves room for at least two revision rounds.
+- Assign each agent its model in runtime/models.json, referenced from "runtime": "models". The
+  default is claude-haiku-5-5 with effort low. Give an agent claude-sonnet-5-5 or claude-opus-5-5
+  only when its work is hard for a small model (a judgment with many conditions, long reasoning
+  over a table), and say why in notes.md. The owner sees each agent's model and effort before
+  approving. Set a model-call cap that leaves room for at least two revision rounds.
 - Data the person has and will hand to each run (their table, today's export, the question to
   answer) is "supplied_by": "owner": the package holds only a small sample of it. Never write it as a
   package file the system keeps fixed: every run would read your sample, not theirs. The person
@@ -59,6 +62,11 @@ Rules:
   after acceptance. Leave "tools" empty when the agent's prompt already shows it what it needs.
 - When the person asks for a judgment no script can make (whether a label fits, whether a reply is
   polite), add an evaluator agent and give that criterion "test": {{"ref": "evaluator"}}.
+- When the artifact is free text for a person (a reply, a report), check its facts with code (the
+  order number, the date, the amount, each one present) and add an evaluator that judges whether
+  it reads right. Never check such text by matching whole phrases: a right reply worded another
+  way is refused, and a garbled one that holds the phrases is accepted.
+- An evaluator you describe in notes.md is not built: every agent the package has is in "agents".
 - When the person asks for something the form cannot express, do not drop it silently: write it
   in notes.md as "Not built: ... (why)".
 - The owner is the id the person gives, or `owner`. Never an email address or a name you were not

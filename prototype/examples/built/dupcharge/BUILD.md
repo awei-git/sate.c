@@ -1,6 +1,6 @@
 # Build report: dupcharge
 
-Built by `python -m satec build` from the package `prototype/examples/packages/dupcharge` (index sha256 `22f70ba1df7aa378`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/dupcharge` (index sha256 `846a86924d278dd3`). Rebuild instead of editing these files.
 
 ## What was written
 

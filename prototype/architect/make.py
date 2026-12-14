@@ -20,9 +20,15 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "prototype"))
-from satec.package import pack  # noqa: E402
+from satec.package import assignment, check_models, pack  # noqa: E402
 OWNER = "owner"
-MODEL = "claude-sonnet-5-5"
+# the architect's model and effort: one file, architect/models.json, in the same form as a package's
+# runtime/models.json (satec.package.check_models); edit it and run this script again
+MODELS = json.loads((HERE / "models.json").read_text())
+_BAD = check_models(MODELS, ["architect"], "architect/models.json")
+if _BAD:
+    raise SystemExit("; ".join(_BAD))
+MODEL = assignment(MODELS)["agents"].get("architect", MODELS["default"])
 
 
 def form_text() -> str:
@@ -135,15 +141,16 @@ def project(prompts=None) -> dict:
                 tool("build_system", "act", "writes the package the architect replied with to WORKDIR/package, reads "
                      "every file back, checks the index's keys and types, fills in each reference's sha256 and "
                      "builds it into WORKDIR/built with satec build; returns ok and every failed check, case or "
-                     "index problem, and each data file in one plain sentence: who supplies it and who may change "
-                     "it. The approver is written into the index from the owner's answer, not from the model",
+                     "index problem, each data file in one plain sentence: who supplies it and who may change "
+                     "it, each agent with its role, model, effort and tools, and each Budget line. The approver is written into the index from the owner's answer, not from the model",
                      "architect_tools:build_system", ["workdir", "doc", "approval", "idea"], writes=["run.build"],
                      readback="architect_tools:build_system", timeout_s=600),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
                      "that passes and one that fails, the tools each agent may call by its own choice, and each data "
-                     "file: who supplies it and who may change it (judgment point criteria); returns approve or "
-                     "reject with a note",
-                     "human:criteria", ["criteria", "idea", "agent_tools", "data_files"], writes=["run.approval"]),
+                     "file: who supplies it and who may change it, each agent with its role, model, effort and "
+                     "tools, and the Budget lines (judgment point criteria); returns approve or reject with a note",
+                     "human:criteria", ["criteria", "idea", "agent_tools", "data_files", "agents", "budget"],
+                     writes=["run.approval"]),
                 tool("built_ok", "observe", "A1: whether the build passed every check and regression case",
                      "architect_tools:built_ok", ["run"], timeout_s=30),
                 tool("criteria_approved", "observe", "A2: whether the owner approved the criteria",
@@ -155,8 +162,8 @@ def project(prompts=None) -> dict:
                 "on_unlisted": "block_log_hold"},
             "runtime": {"clients": [{"id": "model-architect", "provider": "anthropic",
                                      "entrypoint": "satec.clients:ClaudeCli",
-                                     "requires": {"env": None, "binary": "claude"}, "model": MODEL,
-                                     "model_env": "SATEC_ARCHITECT_MODEL", "aliases": {}, "effort": "medium",
+                                     "requires": {"env": None, "binary": "claude"}, "model": MODEL["model"],
+                                     "model_env": None, "aliases": {}, "effort": MODEL["effort"],
                                      "max_tokens": None, "temperature_default": None, "timeout_s": 600,
                                      "retry": {"attempts": 1, "on": [], "wait": None}}],
                         "clients_factory": None, "call": None, "routing": {}, "scheduler": [],
@@ -200,7 +207,8 @@ def project(prompts=None) -> dict:
             flow("criteria", "agent_step", agents=[me], step="criteria"),
             flow("ask-approval", "tool", tool="ask_approval",
                  args={"criteria": "$run.plain", "idea": "$var.idea", "agent_tools": "$run.build.agent_tools",
-                       "data_files": "$run.build.data_files"},
+                       "data_files": "$run.build.data_files", "agents": "$run.build.agents",
+                       "budget": "$run.build.budget"},
                  store="run.approval"),
             flow("approved", "branch", args={"to": "end", "when": {"any": ["$run.approval"],
                                                                    "where": {"choice": "approve"}},

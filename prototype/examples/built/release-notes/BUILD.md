@@ -1,6 +1,6 @@
 # Build report: release-notes
 
-Built by `python -m satec build` from the package `prototype/examples/packages/release-notes` (index sha256 `edd48849ca23497f`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/release-notes` (index sha256 `9a0f289b0a029bfe`). Rebuild instead of editing these files.
 
 ## What was written
 

@@ -1,6 +1,6 @@
 # Build report: revenue-report
 
-Built by `python -m satec build` from the package `prototype/examples/packages/revenue-report` (index sha256 `ac828a90785f18ca`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/revenue-report` (index sha256 `65c1690e1b6b7055`). Rebuild instead of editing these files.
 
 ## What was written
 

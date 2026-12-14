@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build storefront-sale (content sha256 a50580da7476b2a8)"
+    "generator": "python -m satec build storefront-sale (content sha256 e141231ed222a014)"
   },
   "input": {
     "goal": "The winter sale goes live from one file the storefront reads, published/sale.json. Set a discount for every item in the catalog that keeps each item above the margin floor in brief.md, write the one-line banner that tells customers what the sale is, and publish both only once they are right.",

@@ -1,7 +1,7 @@
 """The architect's own Evolution (docs/architect.md §4.7), on recorded replies only: no test makes a
 live model call. The architect's runs that were sent back are its candidates; the Evolver may
 replace its prompt files only (A1 to A4 and architect_tools.py are its definition of done); every
-such change is tried live, under the Budget lines of that target ($2.00), with the owner's
+such change is tried live, under the Budget lines of that target ($5.00), with the owner's
 recorded answers at each judgment point, and only when the candidate ran on the architect's model."""
 import json
 import re
@@ -125,7 +125,7 @@ def test_a_change_beyond_the_prompts_is_sent_back(tmp_path, files, why):
 def test_the_architect_s_live_trial_has_its_own_budget_lines():
     lines = execjson.load(EVO / "project.json")["input"]["budget"]["lines"]
     assert evolver_tools.live_rule(lines) == {"runs": 3, "cap_usd": 0.10, "accepted": 3}
-    assert evolver_tools.live_rule(lines, ARCHITECT) == {"runs": 3, "cap_usd": 2.00, "accepted": 3}
+    assert evolver_tools.live_rule(lines, ARCHITECT) == {"runs": 3, "cap_usd": 5.00, "accepted": 3}
 
 
 def _trial_live(tmp_path, monkeypatch, cand, times=3):
@@ -134,7 +134,7 @@ def _trial_live(tmp_path, monkeypatch, cand, times=3):
     monkeypatch.setattr(evolver_tools, "_live_clients",
                         lambda doc: {"model-architect": execjson.ReplayClient("model-architect", accepting(times),
                                                                               model=SONNET)})
-    return evolver_tools.live_trial(tmp_path / "live", ARCH, cand, ARCH, {"runs": 3, "cap_usd": 2.0, "accepted": 3},
+    return evolver_tools.live_trial(tmp_path / "live", ARCH, cand, ARCH, {"runs": 3, "cap_usd": 5.0, "accepted": 3},
                                          ARCHITECT)
 
 
@@ -266,7 +266,7 @@ def test_the_evolver_tries_a_prompt_change_live_and_puts_it_to_the_owner(tmp_pat
                          "workdir": str(tmp_path / "trial")}, answers={"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
     trial = out["payload"]["trial"]
-    assert trial["ok"] and trial["live"]["gain"] and trial["live"]["rule"]["cap_usd"] == 2.0
+    assert trial["ok"] and trial["live"]["gain"] and trial["live"]["rule"]["cap_usd"] == 5.0
     assert round(trial["live"]["spent_usd"], 2) == 1.80 and len(trial["live"]["runs"]) == 3
     inputs = evo["model-evolver"].calls[0]["prompt"]
     assert "the architect's prompts" in inputs and "sent_back_by" in inputs

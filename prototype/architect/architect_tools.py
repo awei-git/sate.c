@@ -48,6 +48,13 @@ def _agent_tools(built: Path) -> dict:
             for a in doc["agents"] if a["tools"]}
 
 
+def _clients(built: Path) -> dict:
+    """Each agent's (model, effort), as the built project file binds it."""
+    doc = json.loads((built / "project.json").read_text())
+    by_id = {c["id"]: (c["model"], c["effort"]) for c in doc["hurm"]["runtime"]["clients"]}
+    return {cid[len("model-"):]: v for cid, v in by_id.items() if cid.startswith("model-")}
+
+
 def build_system(workdir, doc, approval=None, idea=""):
     """Act: write the package the architect replied with (its transport form, one fence per file)
     into WORKDIR/package and build it into WORKDIR/built with `satec build`. Before anything is
@@ -56,9 +63,11 @@ def build_system(workdir, doc, approval=None, idea=""):
     the build then checks every reference against it. Every file is read back (I-13): one that
     differs from what was written raises. The approver comes from `approval`, the owner's answer
     (see with_approver). `data_files` says, for each data file, who supplies it and who may change
-    it, in plain words in the language of IDEA: the owner reads it at the judgment point criteria."""
+    it, in plain words in the language of IDEA: the owner reads it at the judgment point criteria,
+    with `agents` (each agent's role, the model and effort the built project file binds, its tools)
+    and `budget` (each Budget line), the spend the owner approves with the criteria."""
     from satec.build import build
-    from satec.package import INDEX, check_index, data_files, files_of, refresh, unpack
+    from satec.package import INDEX, agents_and_budget, check_index, data_files, files_of, refresh, unpack
 
     work = Path(workdir)
     work.mkdir(parents=True, exist_ok=True)
@@ -106,6 +115,7 @@ def build_system(workdir, doc, approval=None, idea=""):
             "files": files_of(pkg),
             "agent_tools": _agent_tools(out) if r["built"] else {},
             "data_files": data_files(pkg, idea),
+            **agents_and_budget(pkg, _clients(out) if r["built"] else {}, idea),
             "failed": failed, "checks": [[n, ok] for n, ok, _ in r["checks"]],
             "regression": [[c, ok] for c, ok, _ in r["regression"]],
             "assumptions": [f"{a['field']} = {json.dumps(a['value'], ensure_ascii=False)[:200]}"

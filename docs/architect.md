@@ -168,10 +168,13 @@ uses deterministic instruments:
   next to the question: `{"choice": "answered", "answers": {"q1": "..."}}` for `details`,
   `{"choice": "approve", "by": "ID"}` or `{"choice": "reject", "note": "..."}` for `criteria`.
   The built system is in `WORKDIR/built`; run it and its regression cases as any built system.
-- The model is `claude-sonnet-5-5` at medium effort, capped at 13 calls a run. In the overnight
-  trials Sonnet delivered 2 of 2 ideas in one round (about $0.46 each), Haiku 1 of 5 runs (about
-  $0.05 each); the built systems run on Haiku;
-  `SATEC_ARCHITECT_MODEL` names another model for one run (the client's `model_env`).
+- The model is set in [`architect/models.json`](../prototype/architect/models.json), the same form
+  as a package's `runtime/models.json` (builder.md §2): `claude-opus-5-5` at medium effort, capped
+  at 13 calls a run. To change it, edit that file and run `python prototype/architect/make.py`;
+  nothing else names the model. Earlier trials: Sonnet delivered 2 of 2 ideas in one round (about
+  $0.46 each), Haiku 1 of 5 runs (about $0.05 each). The systems it builds default to Haiku, and
+  the architect may put one agent on a larger model; the owner sees each agent's model and effort,
+  and the Budget lines, at the criteria question.
 - What the human answers during a live run stays in the run's state directory, outside the
   repository. It is committed only as a deliberate example.
 
@@ -334,7 +337,8 @@ corrected run is Evolution's input.
   answers. For each live run, the question at `adopt` shows what it would have put to the owner
   at `criteria`: the criteria in plain words and who supplies each data file.
 
-Model: Sonnet, medium effort, at most 6 calls (`SATEC_EVOLVER_MODEL`). An owner's rejection
+Model: [`evolver/models.json`](../prototype/evolver/models.json), Sonnet at medium effort, at most 6
+calls; change it the same way as the architect's. An owner's rejection
 sends the proposal back with the note; as with the architect, rejections do not spend the
 Evolver's own revise rounds, and the call cap ends the run.
 
@@ -423,7 +427,7 @@ the architect as its target.
   - The copy runs the architect's replay cases (`architect/cases`).
 - **Always live.** The candidate's recorded replies do not depend on the prompts, so a prompt
   change cannot show a gain on them. When everything else passes, the trial runs the changed
-  architect live under its own lines of the Evolver's Budget: at most 3 live runs, $2.00 for
+  architect live under its own lines of the Evolver's Budget: at most 3 live runs, $5.00 for
   them, and 3 accepted for a gain. Built systems keep $0.10. For a candidate that the architect
   accepted after a round was sent back, each live run must be accepted in fewer rounds.
 - **The owner's answers.** In a live run, `details` and `criteria` get the owner's answers from
@@ -441,8 +445,8 @@ the architect as its target.
     must reach `criteria` in fewer rounds and pass A1, A3 and A4.
   - A run in which the owner approved no criteria, because the build failed in every round: the
     gain is that the build passes, with A3 and A4, in each live run.
-- **Model.** The architect runs on Sonnet. A candidate that ran on another model (for instance
-  with `SATEC_ARCHITECT_MODEL` set to Haiku) is refused, as for any system (§4.5).
+- **Model.** The architect runs on the model of `architect/models.json` (Opus). A candidate that
+  ran on another model, before that file changed, is refused, as for any system (§4.5).
 - **Adopt.** `python evolver/adopt.py RESULT --doc prototype/architect` does three things:
   - writes each prompt file that was tried and approved (checked by its sha256), keeping the old
     ones in `prompts.before-evolve/`;

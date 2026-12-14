@@ -1,6 +1,6 @@
 # Build report: storefront-sale
 
-Built by `python -m satec build` from the package `prototype/examples/packages/storefront-sale` (index sha256 `2d53ae32321ad69a`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/storefront-sale` (index sha256 `0cbd008457f4c301`). Rebuild instead of editing these files.
 
 ## What was written
 

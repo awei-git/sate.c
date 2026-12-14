@@ -1,6 +1,6 @@
 # Build report: order-reply
 
-Built by `python -m satec build` from the package `prototype/examples/packages/order-reply` (index sha256 `91b985d50f3d927d`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/order-reply` (index sha256 `e0b67882d5f9eb2d`). Rebuild instead of editing these files.
 
 ## What was written
 

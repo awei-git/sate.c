@@ -1,6 +1,6 @@
 # Build report: refund-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/refund-desk` (index sha256 `d3cd20aa487c805d`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/refund-desk` (index sha256 `b55a76f79f1e86b2`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -83,4 +83,4 @@ python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/
 python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/refund-desk-live
 ```
 
-A live run calls `claude-haiku-5-5` through the `claude` command line, at most 10 times; the run leaves `decision.json`, `reply.txt`, `tool-log.jsonl` and `outcome.json` in the working directory.
+A live run calls `claude-sonnet-5-5` (medium effort) for judge, `claude-haiku-5-5` (low effort) for replier, `claude-haiku-5-5` (low effort) for reviewer through the `claude` command line, at most 10 times; the run leaves `decision.json`, `reply.txt`, `tool-log.jsonl` and `outcome.json` in the working directory.
