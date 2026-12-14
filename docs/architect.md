@@ -194,7 +194,10 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   will do on it (accepted or not, how many model calls).
 - **The trial** (`try_change`) is the Runtime's final check, in a scratch directory the system
   never reads: the changed doc builds, its replay set passes and keeps every case the system had,
-  and the candidate, replayed, ends as the proposal said.
+  and the candidate, replayed, ends as the proposal said and shows a gain (`compare_baseline`,
+  E1): accepted now, or refused before the model calls it made. The candidate replays its
+  recorded replies, so a change to a prompt or the brief cannot show a gain here; that needs a
+  live trial, which is not built.
 - **Eval**: V1 the trial passed; V2 the definition of done is unchanged (the Criteria section
   and every checks and probe file); V3 the owner approved at the judgment point `adopt`; V4 no
   email address. A change that fails V1 or V2 goes back to the Evolver and is never put to the
@@ -215,6 +218,62 @@ python evolver/adopt.py evolve.json --doc SYSTEM.md --built BUILT
 Model: Sonnet, medium effort, at most 6 calls (`SATEC_EVOLVER_MODEL`). An owner's rejection
 sends the proposal back with the note; as with the architect, rejections do not spend the
 Evolver's own revise rounds, and the call cap ends the run.
+
+### 4.6 The whole loop, as it ran
+
+One idea, from words to an adopted change, as it ran in trial (b): a daily report on how far a
+portfolio has drifted from its targets. Every command runs from `prototype/`, and every live
+step needs the `claude` command line signed in. Costs are from that run.
+
+1. **Idea to built system (the architect, Sonnet, $0.45, one round).**
+
+   ```text
+   python -m satec run architect/project.json --repo architect --live --state A_STATE \
+       --var idea="$(cat idea.txt)" --var workdir=WORK --out architect.json
+   ```
+
+   The architect asks its open questions at `details` and the criteria at `criteria`; answer
+   each with `python -m satec answer --state A_STATE` (`--list` shows what is open). It
+   writes `WORK/system.md`, builds it into `WORK/built`, and checks the build, the approval, the
+   calibration and personal data (A1 to A4) before it delivers.
+2. **A live run of the built system (Haiku, one call).** Each day the owner puts that day's
+   `positions.csv` (an `input` file) in the run's working directory:
+
+   ```text
+   python -m satec run WORK/built/project.json --repo WORK/built --live --state S_STATE \
+       --var workdir=DAY --out day.json
+   ```
+
+   Exit 0 is an accepted report. With `## Schedule`, `python -m satec queue` runs it when due.
+3. **A refusal becomes a candidate.** On day 4 the file had an empty market value. The run was
+   refused, exit 3, the report moved to `DAY/refused/`, and the run was kept as
+   `S_STATE/evolution/candidates/001.json`, with the input files and the replies it got.
+4. **The Evolver proposes and tries one change (Sonnet, $0.23, one round).**
+
+   ```text
+   python -m satec run evolver/project.json --repo evolver --live --state E_STATE \
+       --var doc=WORK/system.md --var candidate=S_STATE/evolution/candidates/001.json \
+       --var built=WORK/built --var workdir=TRIAL --out evolve.json
+   ```
+
+   It proposed an input check (`Runs: first`). In the trial the changed doc built, all 8
+   replay cases passed, and the candidate stopped at 0 model calls. The owner read the diff
+   in the question at `adopt` and approved it with `python -m satec answer --state E_STATE`.
+5. **Adopt change.**
+
+   ```text
+   python evolver/adopt.py evolve.json --doc WORK/system.md --built WORK/built
+   ```
+
+   It writes the approved doc, keeps `system.before-evolve.md` and `built.before-evolve`, and
+   rebuilds; 8 of 8 cases passed. Then step 2 again: the same bad file was refused before any
+   model call ("positions.csv 第 3 行（国债ETF）的 market_value 为空"), and a good file was
+   accepted in one call.
+
+To repeat it without a model, run the same commands with `--replay FILE` (the model replies, by
+`agent.step`) and `--answers FILE` (the owner's answers, by judgment point) in place of `--live`;
+`tests/test_architect.py` and `tests/test_evolver.py` do that, and
+`python -m satec regress WORK/built` runs a built system's replay set.
 
 ## 5. The Markdown doc and `satec build`
 

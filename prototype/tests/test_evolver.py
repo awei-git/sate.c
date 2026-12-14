@@ -104,8 +104,8 @@ def test_an_input_check_is_tried_approved_and_adopted(tmp_path):
     life = out["lifecycle"]
     assert life["status"] == "delivered", life
     assert [h["point"] for h in out["human"]] == ["adopt"]
-    assert out["payload"]["candidate"] == {"accepted": False, "model_calls": 0,
-                                           "verdict": out["payload"]["candidate"]["verdict"]}
+    got = out["payload"]["candidate"]
+    assert (got["accepted"], got["model_calls"], got["calls_before"]) == (False, 0, 9)
     assert "mug" in out["payload"]["candidate"]["verdict"]["notes"]
     assert doc.read_text() == text                            # the run itself writes nothing
     got = _adopt(out, doc, built)
@@ -161,3 +161,15 @@ def test_a_proposal_whose_expectation_is_wrong_is_sent_back(tmp_path):
     out, *_ = _evolve(tmp_path, lambda t: [_proposal(wrong, _input_check(t))] * 3,
                       {"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["human"] == [] and out["lifecycle"]["status"] != "delivered"
+
+
+def test_a_change_that_shows_no_gain_on_the_candidate_is_sent_back(tmp_path):
+    """Replayed on its recorded replies, a refused run stays refused after the same calls when only
+    a prompt changed: that proves nothing (compare_baseline, E1: a gain is required)."""
+    def replies(t):
+        prompt_only = t.replace("## Out of bounds\n", "## Out of bounds\n\n- Prices are whole cents.\n", 1)
+        assert prompt_only != t
+        return [_proposal({"change": "note it", "why": "x", "expect": {"accepted": False}}, prompt_only)] * 3
+    out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
+    assert out["human"] == [] and out["lifecycle"]["status"] != "delivered"
+    assert "no gain on the candidate" in json.dumps(out["lifecycle"], default=str)
