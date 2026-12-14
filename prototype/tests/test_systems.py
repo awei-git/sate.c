@@ -109,8 +109,8 @@ def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tm
     child = execjson.load(BUILT / "systems" / "refund-desk" / "project.json")
     caller = execjson.load(BUILT / "project.json")
     doc, lines = granted(child, caller, REFUNDS)
-    assert doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] == 6          # granted 6, its own 10
-    assert lines == [{"dimension": "attempts", "scope": "model calls in one run", "hard_cap": 6, "unit": "calls"}]
+    assert doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] == 9          # granted 9, its own 10
+    assert lines == [{"dimension": "attempts", "scope": "model calls in one run", "hard_cap": 9, "unit": "calls"}]
     for ln in caller["input"]["budget"]["lines"]:
         if ln["scope"] == REFUNDS + ": model calls in one run":
             ln["hard_cap"] = 1
@@ -225,7 +225,7 @@ def test_in_a_trial_a_called_system_s_gated_act_is_not_carried_out(tmp_path):
 
 def test_the_criteria_question_shows_each_called_system_and_its_grant():
     zh = agents_and_budget(PKG, {}, "每条客户消息交给已有的系统")["systems"]
-    assert zh[0].startswith("调用系统 refund-desk（工具 refunds") and "一次运行的模型调用最多 6 次" in zh[0]
+    assert zh[0].startswith("调用系统 refund-desk（工具 refunds") and "一次运行的模型调用最多 9 次" in zh[0]
     en = agents_and_budget(PKG, {}, "a front desk")["systems"]
     assert en[1].startswith("calls the system order-reply (tool orders") and "model calls in one run at most 8 calls" in en[1]
 
@@ -454,3 +454,19 @@ def test_an_artifact_written_by_a_system_that_returns_no_such_file_is_refused(tm
     assert not r["built"]
     assert any("its writer orders calls order-reply, which has no artifact of that name to return (reply.md)"
                in n["what"] and n["blocking"] for n in r["needs_human"])
+
+
+def test_a_grant_below_one_full_run_of_the_called_system_is_refused(tmp_path):
+    """refund-desk runs up to 3 attempts of 3 agents: 9 model calls. A grant of 7 stops it before
+    its approval point at the end; seen live, it ran out 7 times and 3 of 6 never reached its gate."""
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    index = json.loads((pkg / "project.json").read_text())
+    index["tooluse"]["systems"][0]["grant"][0]["hard_cap"] = 7
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    r = build(pkg, tmp_path / "out")
+    assert not r["built"]
+    assert any(n["blocking"] and n["what"] == (
+        "tool refunds: the grant of 7 model calls to refund-desk is below one full run of it: 3 attempts of 3 "
+        "agents, 9 calls; grant at least 9") for n in r["needs_human"])

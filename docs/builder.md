@@ -226,7 +226,10 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   and a check's time). The caller's own line covers what it delegates: the called system's model
   calls (and those of the systems it calls, every level down) count against the caller's line
   "model calls in one run", and the grant is the most one call may take out of that line, never
-  extra. A called system runs within what is left of it; when the line runs out inside it, it
+  extra. A grant of model calls below one full run of the called system (its attempts, each a
+  call of every agent: refund-desk's is 3 × 3 = 9) is a blocking question at build, since such a
+  system would stop before it finishes, and before any judgment point at its end. A called
+  system runs within what is left of it; when the line runs out inside it, it
   stops as at its own cap, and the caller then stops at its own. The run record's `budget` shows
   the line with what the run spent itself and what each called system spent. The index check
   refuses a grant larger than the caller's own line of the same scope, and the criteria question

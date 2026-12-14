@@ -61,7 +61,11 @@ Limits the live runs showed:
 - **A caller's cap did not cover the systems it calls.** What a caller granted a called system was
   on top of its own line: in one run the caller made 4 model calls and the called system 9,
   against a caller's cap of 8. Changed since: a run's line covers everything done in it, every
-  level down, and a grant is taken out of it (`front-desk` now has 20 in all); not yet rerun live.
+  level down, and a grant is taken out of it (`front-desk` now has 20 in all). Rerun live since, it
+  held (the highest run spent 19 of 20). In the same measurement the architect granted a called
+  system less than one full run of it (7 where its 3 attempts of 3 agents need 9): it ran out 7
+  times, and 3 of 6 times before its approval point. Such a grant is now a blocking question at
+  build; not yet rerun live.
 - **A called system acts when it is accepted, whatever becomes of the caller.** In one run the
   called system sent its reply and the caller then ended not accepted. The called system has its
   own gates and owner, so this is allowed. Since then the caller's record, the call's result and

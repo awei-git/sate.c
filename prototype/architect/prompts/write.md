@@ -76,7 +76,9 @@ Rules:
   the system's own line nor this package's own line of that scope: what it grants is taken out of
   this package's line). This package's "model calls in one run" covers its own calls and every
   call of the systems it calls: size it as its own calls in all its rounds plus, for each call it
-  may make, that system's grant (each system's own line is in its "budget" above); one whitelist entry with "mode": "delegate", "entrypoint": {{"ref":
+  may make, that system's grant (each system's own line is in its "budget" above). A grant is at
+  least one full run of the system: its "attempts in one run" times its number of agents; less
+  stops it before it finishes, and before any judgment point at its end, and the build refuses it; one whitelist entry with "mode": "delegate", "entrypoint": {{"ref":
   "system:NAME"}}, no read-back, "runs" null and "args" {{}}; and that tool in the "tools" of the
   agent that decides when to call it, with a budget line "tool calls in one agent step". Write
   none of its files: they are copied from the package the person pointed to. The agent gives each
