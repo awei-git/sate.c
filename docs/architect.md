@@ -133,8 +133,26 @@ parameter at its default. The replay case `calls-two-systems` writes `front-desk
 questions, once the person answered "use the default" or did not answer, is a commitment. A value
 in the package that differs from it (a cap of 16 model calls where the default said 20) is named
 in notes.md under "Departures", with the default, the value and why, and the plain text of the
-nearest criterion says the same, so the owner sees it before approving. There is no matcher that
-looks for such values: the rule is in the write and criteria prompts.
+nearest criterion says the same, so the owner sees it before approving. Numbers, models and
+efforts are also checked by code, without reading any free text:
+
+- A question whose default names a Budget number, a model or an effort gives it as `sets`:
+  `{"budget": {SCOPE: NUMBER}, "models": {AGENT or "*": {"model", "effort"}}}`, where `"*"` is
+  the package default in `runtime/models.json`. `check_questions` reads it when the questions are
+  written. A scope that is not a Budget scope, or a model or effort the form does not know, ends
+  the round before the person is asked, and the next round asks the questions again with that
+  feedback (A1).
+- The question file tells the person how to answer: by question id, in their own words, or
+  `default` to take the default. An answer that is `default`, `use the default`, `默认`, `用默认`,
+  `按默认`, `按你的默认` or `接受默认` takes it, once whitespace and surrounding punctuation are
+  stripped and case is ignored. So does a question left unanswered, or no answer in time (the
+  point's rule). Any other answer is the person's own words, and is not checked.
+- At build (`build_system`), each accepted `sets` value is compared with the package: the Budget
+  line of exactly that scope, or the agent's model and effort (or the package default, for
+  `"*"`). A value that differs, with neither the scope nor the agent id written in notes.md's
+  "Departures" section, sends the round back to the architect (A1), naming the default, the
+  package's value and the rule. An accepted entry for an agent id the package does not have
+  fails the same way.
 
 ### 4.1 The human fixes the criteria (Human; protected criteria, I-2)
 

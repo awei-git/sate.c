@@ -58,6 +58,7 @@
         "form",
         "example",
         "run.questions",
+        "run.questions_check",
         "run.details",
         "run.doc",
         "run.plain",
@@ -68,6 +69,7 @@
       ],
       "may_write": [
         "run.questions",
+        "run.questions_check",
         "run.details",
         "run.doc",
         "run.plain",
@@ -166,9 +168,41 @@
     "tooluse": {
       "whitelist": [
         {
+          "tool": "check_questions",
+          "mode": "observe",
+          "contract": "checks what each question's default commits the package to (sets): only Budget scopes and models the form knows; otherwise the questions go back",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "architect_tools:check_questions",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "questions",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.questions_check"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
           "tool": "ask_details",
           "mode": "observe",
-          "contract": "asks the owner the questions the idea leaves open (judgment point details); returns their answers, or the rule when they do not answer in time",
+          "contract": "asks the owner the questions the idea leaves open (judgment point details), with how to answer (answer `default` to take a default); returns their answers, or the rule when they do not answer in time",
           "callers": [
             "architect"
           ],
@@ -189,6 +223,13 @@
             },
             {
               "name": "questions",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "answer",
               "required": true,
               "keyword_only": false,
               "default": null,
@@ -249,6 +290,20 @@
             },
             {
               "name": "systems",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "questions",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "details",
               "required": false,
               "keyword_only": false,
               "default": null,
@@ -553,6 +608,24 @@
           ]
         },
         {
+          "id": "run.questions_check",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "architect"
+          ],
+          "writers": [
+            "architect",
+            "check_questions"
+          ]
+        },
+        {
           "id": "run.details",
           "form": "workspace",
           "locator": {
@@ -712,9 +785,9 @@
         "in_extract": true
       },
       "architect.questions": {
-        "text": "A person wants a system built. Their idea, in their words:\n\n{idea}\n\nThe system will be written as a project package in this form (what the builder reads, and its limits):\n\n{form}\n\nSystems the person pointed to, for the new system to call as tools (\"none\" when there are none):\n\n{systems}\n\nBefore writing it, find what the idea leaves open that the package must fix: what the artifact files\nare and what is in them at the start, what \"done right\" means in checkable terms, what a finished\nexample looks like, the budget and model, who owns it, what is out of bounds. Ask only what you\ncannot settle yourself from the idea; for each question say what you will assume if there is no\nanswer. Do not ask what a pointed system's description already settles. At most 5 questions.\nWhen it calls systems, its \"model calls in one run\" is one total: its own calls and theirs.\n\nReply with JSON only, no code fence:\n{{\"questions\": [{{\"id\": \"q1\", \"ask\": \"...\", \"why\": \"...\", \"default\": \"what you will assume\"}}]}}\n",
+        "text": "A person wants a system built. Their idea, in their words:\n\n{idea}\n\nThe system will be written as a project package in this form (what the builder reads, and its limits):\n\n{form}\n\nSystems the person pointed to, for the new system to call as tools (\"none\" when there are none):\n\n{systems}\n\nBefore writing it, find what the idea leaves open that the package must fix: what the artifact files\nare and what is in them at the start, what \"done right\" means in checkable terms, what a finished\nexample looks like, the budget and model, who owns it, what is out of bounds. Ask only what you\ncannot settle yourself from the idea; for each question say what you will assume if there is no\nanswer. Do not ask what a pointed system's description already settles. At most 5 questions.\nWhen it calls systems, its \"model calls in one run\" is one total: its own calls and theirs.\nWhen a default names a Budget number, a model or an effort, give it as \"sets\" too, exactly as the\npackage will hold it: {{\"budget\": {{\"SCOPE\": NUMBER}}, \"models\": {{\"AGENT_ID or *\": {{\"model\": \"...\", \"effort\": \"...\"}}}}}}.\n\nYour last questions were sent back for (none the first time): {feedback}\n\nReply with JSON only, no code fence:\n{{\"questions\": [{{\"id\": \"q1\", \"ask\": \"...\", \"why\": \"...\", \"default\": \"what you will assume\", \"sets\": {{}}}}]}}\n",
         "file": "prototype/architect/prompts/questions.md",
-        "sha256": "fe06f062daedc713cf160e4720e7a5e4b484dcd73c16e0910fb20f314dfed50a",
+        "sha256": "fa991d4dfa4989767986c1d5c539a00e9f37bbe34063ff5e492bac604dd119f7",
         "in_extract": true
       },
       "architect.write": {
@@ -782,6 +855,15 @@
               "indent": null,
               "default": null,
               "call": "architect_tools:describe_systems"
+            },
+            "feedback": {
+              "from": "run:feedback",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
             }
           },
           "temperature": null,
@@ -935,6 +1017,7 @@
         }
       },
       "tools": [
+        "check_questions",
         "ask_details",
         "build_system",
         "ask_approval",
@@ -948,6 +1031,7 @@
           "form",
           "example",
           "run.questions",
+          "run.questions_check",
           "run.details",
           "run.doc",
           "run.plain",
@@ -958,6 +1042,7 @@
         ],
         "write": [
           "run.questions",
+          "run.questions_check",
           "run.details",
           "run.doc",
           "run.plain",
@@ -970,6 +1055,29 @@
     }
   ],
   "flow": [
+    {
+      "id": "requestion",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "questions",
+        "when": {
+          "any": [
+            "$run.questions_check"
+          ],
+          "where": {
+            "ok": false
+          }
+        },
+        "equals": true
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
     {
       "id": "revising",
       "op": "branch",
@@ -1003,6 +1111,43 @@
       "on_error": "raise"
     },
     {
+      "id": "check-questions",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "check_questions",
+      "args": {
+        "questions": "$run.questions"
+      },
+      "store": "run.questions_check",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "questions-ok",
+      "op": "branch",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "end",
+        "when": {
+          "any": [
+            "$run.questions_check"
+          ],
+          "where": {
+            "ok": false
+          }
+        },
+        "equals": true
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
       "id": "ask-details",
       "op": "tool",
       "agents": [],
@@ -1010,7 +1155,8 @@
       "tool": "ask_details",
       "args": {
         "idea": "$var.idea",
-        "questions": "$run.questions"
+        "questions": "$run.questions",
+        "answer": "Answer each question by its id, in your own words; answer `default` to take the default it states. A question you leave unanswered, or no answer in time, takes its default."
       },
       "store": "run.details",
       "mode": null,
@@ -1041,7 +1187,9 @@
         "workdir": "$var.workdir",
         "doc": "$run.doc",
         "idea": "$var.idea",
-        "systems": "$var.systems"
+        "systems": "$var.systems",
+        "questions": "$run.questions",
+        "details": "$run.details"
       },
       "store": "run.build",
       "mode": null,
@@ -1134,7 +1282,9 @@
         "doc": "$run.doc",
         "approval": "$run.approval",
         "idea": "$var.idea",
-        "systems": "$var.systems"
+        "systems": "$var.systems",
+        "questions": "$run.questions",
+        "details": "$run.details"
       },
       "store": "run.build",
       "mode": null,

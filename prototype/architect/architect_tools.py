@@ -129,7 +129,7 @@ def _copy_systems(index, pkg: Path, systems, names) -> list:
     return failed
 
 
-def build_system(workdir, doc, approval=None, idea="", systems=None):
+def build_system(workdir, doc, approval=None, idea="", systems=None, questions=None, details=None):
     """Act: write the package the architect replied with (its transport form, one fence per file)
     into WORKDIR/package and build it into WORKDIR/built with `satec build`. Before anything is
     built the index is checked for its keys and types; any problem is a failure A1 reads. The
@@ -190,6 +190,7 @@ def build_system(workdir, doc, approval=None, idea="", systems=None):
     failed += [f"needs a human: {n['what']}" for n in r["needs_human"] if n["blocking"]]
     if any(not ok for _, ok, _ in r["regression"]) and (out / "regression" / "known-good").is_dir():
         failed += _known_good_report(out)
+    failed += departures(pkg, questions, details)
     if not r["built"] and not failed:
         failed.append("not built")
     return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(pkg), "name": r["name"],
@@ -202,6 +203,112 @@ def build_system(workdir, doc, approval=None, idea="", systems=None):
             "assumptions": [f"{a['field']} = {json.dumps(a['value'], ensure_ascii=False)[:200]}"
                             for a in r["assumptions"]],
             "unread": r["unread"]}
+
+
+# Defaults the person accepted (docs/architect.md §4): the answer protocol, and what a question's
+# default commits the package to (`sets`), compared by code at build.
+
+TAKES_DEFAULT = ("default", "use the default", "默认", "用默认", "按默认", "按你的默认", "接受默认")
+
+
+def _bare(text) -> str:
+    """An answer as compared: whitespace and surrounding punctuation stripped, lower case."""
+    return re.sub(r"^[\s\W_]+|[\s\W_]+$", "", str(text or "")).lower()
+
+
+def check_questions(questions):
+    """Each question's `sets`, read when the questions are written: what its default commits the
+    package to, {"budget": {SCOPE: NUMBER}, "models": {AGENT or "*": {"model", "effort"}}}. A scope
+    that is not one of the form's Budget scopes, or a model or effort the form does not know, sends
+    the questions back (A1): otherwise it would never be checked."""
+    from satec.package import BUDGET, EFFORTS, MODELS
+    failed = []
+    for q in (questions or {}).get("questions") or []:
+        sets, qid = q.get("sets"), q.get("id")
+        if sets is None:
+            continue
+        if not isinstance(sets, dict) or set(sets) - {"budget", "models"}:
+            failed.append(f"{qid}: sets holds only \"budget\" and \"models\"")
+            continue
+        for scope, value in (sets.get("budget") or {}).items():
+            if scope not in BUDGET:
+                failed.append(f"{qid}: sets.budget scope {scope!r} is not a Budget scope ({', '.join(BUDGET)})")
+            elif isinstance(value, bool) or not isinstance(value, (int, float)):
+                failed.append(f"{qid}: sets.budget {scope!r} is not a number")
+        for agent, m in (sets.get("models") or {}).items():
+            if not isinstance(m, dict) or set(m) - {"model", "effort"}:
+                failed.append(f"{qid}: sets.models {agent!r} holds only \"model\" and \"effort\"")
+                continue
+            if "model" in m and m["model"] not in MODELS:
+                failed.append(f"{qid}: sets.models {agent!r}: model {m['model']!r} is not one of {', '.join(MODELS)}")
+            if "effort" in m and m["effort"] not in EFFORTS:
+                failed.append(f"{qid}: sets.models {agent!r}: effort {m['effort']!r} is not one of {', '.join(EFFORTS)}")
+    return {"ok": not failed, "failed": [f"the questions: {x}" for x in failed]}
+
+
+def accepted_sets(questions, details) -> list:
+    """[(QUESTION ID, SETS)] for each question whose default the person took: every one when no
+    answer came in time (the point's rule), else each answered `default` (TAKES_DEFAULT, compared
+    as _bare) or left unanswered. Any other answer is the person's own words: not checked."""
+    qs = [q for q in (questions or {}).get("questions") or [] if isinstance(q.get("sets"), dict)]
+    d = details if isinstance(details, dict) else {}
+    answers = d.get("answers") if isinstance(d.get("answers"), dict) else None
+    if answers is None:                                # the rule applied, or nothing was answered
+        return [(q.get("id"), q["sets"]) for q in qs]
+    return [(q.get("id"), q["sets"]) for q in qs
+            if not _bare(answers.get(q.get("id"))) or _bare(answers.get(q.get("id"))) in TAKES_DEFAULT]
+
+
+def _departures_section(notes: str) -> str:
+    """The text under "Departures" in notes.md: from the line that names it to the next heading."""
+    lines = notes.splitlines()
+    start = next((i for i, x in enumerate(lines) if "Departures" in x), None)
+    if start is None:
+        return ""
+    rest = lines[start + 1:]
+    end = next((i for i, x in enumerate(rest) if x.lstrip().startswith("#")), len(rest))
+    return "\n".join([lines[start]] + rest[:end])
+
+
+def departures(pkg: Path, questions, details) -> list:
+    """Each accepted default (accepted_sets) the package holds another value for, with neither
+    the value nor a name in notes.md's "Departures" (the scope or the agent id, as written): one
+    failure each, naming the default, the package's value and the rule."""
+    from satec.build import DEFAULT_EFFORT, DEFAULT_MODEL
+    from satec.package import MODELS_FILE
+    index = json.loads((pkg / "project.json").read_text())
+    lines = {ln["scope"]: ln["hard_cap"] for ln in index["input"]["budget"]["lines"]}
+    agents = {a["id"] for a in index["agents"]}
+    try:
+        models = json.loads((pkg / MODELS_FILE).read_text())
+    except (OSError, ValueError):
+        models = {}
+    base = {"model": DEFAULT_MODEL, "effort": DEFAULT_EFFORT, **(models.get("default") or {})}
+    try:
+        named = _departures_section((pkg / "notes.md").read_text())
+    except OSError:
+        named = ""
+    rule = ("a value that differs from a default the person accepted is a departure: make it equal, or name it "
+            "in notes.md under \"Departures\" (the scope or agent id as written), with the default, the value and why")
+    out = []
+    for qid, sets in accepted_sets(questions, details):
+        for scope, want in (sets.get("budget") or {}).items():
+            have = lines.get(scope)
+            if have != want and scope not in named:
+                out.append(f"departure not named: {qid}: the person accepted {scope} = {want:g}; the package has "
+                           f"{'no such line' if have is None else f'{have:g}'}. {rule}")
+        for agent, want in (sets.get("models") or {}).items():
+            if agent != "*" and agent not in agents:
+                out.append(f"departure not named: {qid}: the person accepted a model for agent {agent!r}, which the "
+                           f"package does not have (agents: {', '.join(sorted(agents))}). {rule}")
+                continue
+            have = base if agent == "*" else {**base, **((models.get("agents") or {}).get(agent) or {})}
+            for key, value in want.items():
+                if have.get(key) != value and agent not in named:
+                    out.append(f"departure not named: {qid}: the person accepted {key} {value} for "
+                               f"{'every agent (the default)' if agent == '*' else agent}; the package has "
+                               f"{have.get(key)}. {rule}")
+    return out
 
 
 def _referenced(index, pkg: Path) -> list:
@@ -276,7 +383,11 @@ def _known_good_report(built: Path) -> list:
 
 
 def built_ok(run):
-    """A1: the build passed every check and every regression case."""
+    """A1: the build passed every check and every regression case (and, before it, the questions
+    named only Budget scopes and models the form knows)."""
+    q = (run or {}).get("questions_check") or {}
+    if q and not q.get("ok"):
+        return {"passed": False, "why": "; ".join(q.get("failed") or [])}
     b = (run or {}).get("build") or {}
     if not b:
         return {"passed": False, "why": "nothing was built"}
