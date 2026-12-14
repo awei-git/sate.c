@@ -11,9 +11,8 @@ import sys
 from pathlib import Path
 
 SEED = Path(__file__).resolve().parent / "seed"
-ARTIFACT = 'RELEASE_NOTES.md'
+ARTIFACTS = {'RELEASE_NOTES.md': 'text'}
 PROTECTED = ['checks.py', 'changes.json']
-VALIDATE = 'text'
 LOG, OUTCOME = 'tool-log.jsonl', "outcome.json"
 
 
@@ -23,7 +22,7 @@ def _sha(path):
 
 def _log(workdir, tool, result):
     with open(Path(workdir) / LOG, "a") as log:
-        log.write(json.dumps({"tool": tool, "result": result}, sort_keys=True) + "\n")
+        log.write(json.dumps({"tool": tool, "result": result}, sort_keys=True, default=str) + "\n")
     return result
 
 
@@ -47,9 +46,9 @@ def restore(workdir):
     workdir.mkdir(parents=True, exist_ok=True)
     for name in (LOG, OUTCOME):
         (workdir / name).unlink(missing_ok=True)
-    for name in [ARTIFACT] + PROTECTED:
+    for name in list(ARTIFACTS) + PROTECTED:
         shutil.copyfile(SEED / name, workdir / name)
-    return _log(workdir, "restore", {"files": {name: _sha(workdir / name) for name in [ARTIFACT] + PROTECTED}})
+    return _log(workdir, "restore", {"files": {name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}})
 
 
 def _unfence(text):
@@ -59,35 +58,38 @@ def _unfence(text):
     return text
 
 
-def apply_patch(workdir, content):
-    """Act: replace the artifact with the worker's reply, which is the whole new file. Nothing
+def apply_patch(workdir, content, target='RELEASE_NOTES.md'):
+    """Act: replace one artifact with a worker's reply, which is the whole new file. Nothing
     else can be written through this tool. A refused reply leaves the file as it was. After a
     write the file is read back."""
-    target = Path(workdir) / ARTIFACT
+    if target not in ARTIFACTS:
+        raise ValueError(f"{target} is not an artifact of this system")
+    path = Path(workdir) / target
 
     def refused(reason):
-        return _log(workdir, "apply_patch", {"applied": False, "reason": reason, "sha256": _sha(target)})
+        return _log(workdir, "apply_patch", {"applied": False, "reason": reason, "sha256": _sha(path),
+                                             "target": target})
 
     if not isinstance(content, str) or not content.strip():
         return refused("empty reply")
     content = _unfence(content)
-    if VALIDATE == "python":
+    if ARTIFACTS[target] == "python":
         try:
-            compile(content, ARTIFACT, "exec")
+            compile(content, target, "exec")
         except SyntaxError as error:
             return refused(f"does not compile (line {error.lineno})")
         except ValueError:
             return refused("does not compile")
-    elif VALIDATE == "json":
+    elif ARTIFACTS[target] == "json":
         try:
             json.loads(content)
         except ValueError as error:
             return refused(f"not JSON ({error})")
-    target.write_text(content)
-    written = _sha(target)
+    path.write_text(content)
+    written = _sha(path)
     if written != hashlib.sha256(content.encode()).hexdigest():
-        raise OSError(f"{ARTIFACT}: what was read back is not what was written")
-    return _log(workdir, "apply_patch", {"applied": True, "reason": None, "sha256": written})
+        raise OSError(f"{target}: what was read back is not what was written")
+    return _log(workdir, "apply_patch", {"applied": True, "reason": None, "sha256": written, "target": target})
 
 
 def check_protected(workdir):
@@ -113,7 +115,7 @@ print(json.dumps({"ran": result.testsRun, "failed": sorted(failed, key=lambda f:
 
 
 def run_checks(workdir, timeout_s=20):
-    """Eval, outcome: run the doc's checks against the artifact as it is now."""
+    """Eval, outcome: run the doc's checks against the artifacts as they are now."""
     result, problem = _python(workdir, _CHECKS, timeout_s)
     if result is None:
         result = {"ran": 0, "failed": [{"check": "run", "error": problem}]}
@@ -129,7 +131,7 @@ def run_checks(workdir, timeout_s=20):
 def write_outcome(workdir, payload):
     """Output: write the run's record to outcome.json and read it back."""
     target = Path(workdir) / OUTCOME
-    text = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    text = json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n"
     target.write_text(text)
     written = _sha(target)
     if written != hashlib.sha256(text.encode()).hexdigest():

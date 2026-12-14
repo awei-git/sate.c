@@ -26,7 +26,7 @@ Built by `python -m satec build` from `prototype/examples/docs/rate-limits.md` (
 Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
 
 - `judge` = `"mechanical verdict"`: the doc names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise
-- `input.criteria.C2.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected
+- `input.criteria.C2.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `hurm.runtime.clients[].model` = `"claude-haiku-5-5"`: the doc names no model; the cheapest one
 - `hurm.runtime.clients[].effort` = `"low"`: the doc names no effort
 - `tools.apply_patch` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the doc does not say what to refuse
@@ -45,14 +45,14 @@ Nothing.
 |---|---|---|
 | template: same keys, same order, right types | pass |  |
 | executor: prompts, inputs, read rights, whitelist, flow | pass |  |
-| tools: every whitelisted entrypoint imports | pass |  |
+| tools: every whitelisted entrypoint and read-back imports | pass |  |
 
 ## Replay set, offline
 
 | Case | Result | What it shows |
 |---|---|---|
-| `starting-artifact-refused` | pass | the instruments tell the starting artifact from a finished one: sent back unchanged every round, it is never accepted |
-| `known-good-accepted` | pass | the doc's known-good artifact passes every instrument and is accepted in one round |
+| `starting-artifact-refused` | pass | the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted |
+| `known-good-accepted` | pass | the doc's known-good files pass every instrument and are accepted in one round |
 | `revise-then-known-good` | pass | a first attempt is sent back and the feedback reaches the second |
 | `empty-reply-refused` | pass | an empty reply changes nothing and is not accepted |
 | `failed-call` | pass | a model call that fails stores nothing; the next round still runs |

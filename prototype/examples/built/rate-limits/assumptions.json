@@ -8,7 +8,7 @@
     {
       "field": "input.criteria.C2.test",
       "value": "check_protected",
-      "why": "the criterion names no instrument; a process criterion is read by check_protected"
+      "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
     },
     {
       "field": "hurm.runtime.clients[].model",

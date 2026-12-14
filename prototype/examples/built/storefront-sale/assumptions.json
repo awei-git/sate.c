@@ -1,0 +1,38 @@
+{
+  "assumptions": [
+    {
+      "field": "flow.publish_sale",
+      "value": "after acceptance",
+      "why": "an act tool runs once, after the evaluator or the mechanical verdict accepts the work; a run that ends in revise never calls it"
+    },
+    {
+      "field": "input.criteria.C4.test",
+      "value": "check_protected",
+      "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
+    },
+    {
+      "field": "flow.work",
+      "value": "in turn: pricer, then copywriter",
+      "why": "copywriter reads the artifact of pricer; each worker's reply is applied before the next worker runs, so it sees this round's file, not the last round's"
+    },
+    {
+      "field": "tools.apply_patch (json)",
+      "value": "refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a json artifact; the doc does not say what to refuse"
+    },
+    {
+      "field": "tools.apply_patch (text)",
+      "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a text artifact; the doc does not say what to refuse"
+    },
+    {
+      "field": "prompts.reviewer.judge",
+      "value": "reply contract appended",
+      "why": "the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt"
+    }
+  ],
+  "needs_human": [],
+  "unread": [
+    "section \"Background\" (not one the builder reads; kept as context only)"
+  ]
+}

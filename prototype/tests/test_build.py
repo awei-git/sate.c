@@ -146,9 +146,9 @@ def test_a_call_cap_below_the_attempts_is_flagged_and_the_cases_expect_the_stop(
 
 
 def test_sections_the_builder_does_not_read_are_listed(tmp_path):
-    text = DUP.replace("## Budget", "## Tools\n\n- notify the on-call channel\n\n## Budget")
+    text = DUP.replace("## Budget", "## Notifications\n\n- notify the on-call channel\n\n## Budget")
     report, _ = build_text(tmp_path, text)
-    assert any('"Tools"' in u for u in report["unread"])
+    assert any('"Notifications"' in u for u in report["unread"])
 
 
 @pytest.mark.skipif(os.environ.get("SATEC_LIVE") != "1", reason="calls a real model; set SATEC_LIVE=1")
@@ -166,3 +166,116 @@ def test_live_the_built_dupcharge_fixes_the_bug_on_the_cheapest_model(tmp_path):
     for s in stats.values():
         assert all(m.startswith(builder.DEFAULT_MODEL) for m in s["answered_by"]), s
     assert res["payload"]["checks"]["passed"] and res["payload"]["probe"]["ok"]
+
+
+# --- the wider shape: several workers, the doc's own tools, the branch after acceptance --------
+
+SALE = (DOCS / "storefront-sale.md").read_text()
+
+
+def run_case(out, case, workdir):
+    doc = execjson.load(out / "project.json")
+    replay = execjson.load_replay(out / f"regression/replay/{case}.json")
+    clients = {n: execjson.ReplayClient(n, r) for n, r in replay.items()}
+    saved = list(sys.path)
+    builder._front(out)
+    try:
+        return execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out)
+    finally:
+        for m in builder._modules(doc):
+            sys.modules.pop(m, None)
+        sys.path[:] = saved
+
+
+def test_an_act_tool_runs_only_after_acceptance_and_is_read_back(tmp_path):
+    out = BUILT / "storefront-sale"
+    res = run_case(out, "known-good-accepted", tmp_path / "good")
+    assert res["payload"]["verdict"]["route"] == "accept"
+    assert res["payload"]["tool_publish_sale"] == {"file": "published/sale.json", "items": 4}
+    published = json.loads((tmp_path / "good/published/sale.json").read_text())
+    assert published["discounts"] == {"mug": 40, "scarf": 30, "lamp": 25, "candle": 40}
+    res = run_case(out, "starting-artifact-refused", tmp_path / "bad")
+    assert res["payload"]["verdict"]["route"] == "revise"
+    assert res["payload"]["tool_margin_report"]["below_floor"] == ["lamp", "scarf"]
+    assert not res["payload"]["tool_publish_sale"]               # a run value never stored reads as {}
+    assert not (tmp_path / "bad/published").exists()
+
+
+def test_a_worker_that_reads_another_workers_file_runs_after_it(tmp_path):
+    proj = json.loads((BUILT / "storefront-sale/project.json").read_text())
+    ids = [s["id"] for s in proj["flow"]]
+    assert ids.index("apply-discounts_json") < ids.index("work-copywriter")
+    copywriter = next(a for a in proj["agents"] if a["id"] == "copywriter")
+    assert "artifact.discounts_json" in copywriter["memory"]["read"]
+
+
+def test_workers_that_read_nothing_of_each_other_fan_out(tmp_path):
+    text = SALE.replace("The discounts the sale will use (discounts.json):\n\n{discounts_json}\n\n", "")
+    report, out = build_text(tmp_path, text)
+    assert {a["field"]: a["value"] for a in report["assumptions"]}["flow.work"] == "fan-out"
+    proj = json.loads((out / "project.json").read_text())
+    work = next(s for s in proj["flow"] if s["id"] == "work")
+    assert work["mode"] == "parallel" and work["agents"] == ["pricer", "copywriter"]
+    assert proj["interactions"]["fan_out_max"] == 2
+    apply = next(s for s in proj["flow"] if s["id"] == "apply-banner_txt")
+    assert apply["args"]["content"] == "$run.work.copywriter"
+    assert report["regression"] and all(ok for _, ok, _ in report["regression"]), report["regression"]
+
+
+def test_workers_that_read_each_other_in_a_circle_are_refused(tmp_path):
+    text = SALE.replace("discounts.json as it is now:\n\n{artifact}", "The banner: {banner_txt}\n\n{artifact}")
+    report, _ = build_text(tmp_path, text)
+    assert not report["built"]
+    assert any("circle" in n["what"] and n["blocking"] for n in report["needs_human"])
+
+
+def test_an_act_tool_without_a_read_back_is_refused(tmp_path):
+    text = SALE.replace("Read-back: `sale_tools.py:confirm_published`\n", "")
+    report, _ = build_text(tmp_path, text)
+    assert not report["built"]
+    assert any("Read-back" in n["what"] and n["blocking"] for n in report["needs_human"])
+
+
+def test_a_read_back_that_does_not_confirm_stops_the_run(tmp_path):
+    text = SALE.replace('return {"ok": _load(workdir, result["file"]) == _sale(workdir)}', 'return {"ok": False}')
+    report, out = build_text(tmp_path, text)
+    row = next(r for r in report["checks"] if r[0] == "the doc's tests of its own tools")
+    assert row[1] is False, "the doc's own tool test sees the read-back fail first"
+    rows = {cid: (ok, detail) for cid, ok, detail in builder.regress(out)}
+    assert rows["known-good-accepted"][0] is False and "read-back did not confirm" in rows["known-good-accepted"][1]
+    assert rows["starting-artifact-refused"][0] is True     # never accepted, never published
+
+
+def test_a_tool_argument_the_function_does_not_take_is_refused(tmp_path):
+    text = SALE.replace("- floor_pct: 125", "- floor_pct: 125\n- currency: \"EUR\"")
+    report, _ = build_text(tmp_path, text)
+    assert any("currency" in n["what"] and n["blocking"] for n in report["needs_human"])
+
+
+def test_failing_tool_tests_fail_the_build(tmp_path):
+    text = SALE.replace('self.assertEqual(sale_tools.margin_report(self.dir)["below_floor"], ["lamp"])',
+                        'self.assertEqual(sale_tools.margin_report(self.dir)["below_floor"], [])')
+    report, out = build_text(tmp_path, text)
+    row = next(r for r in report["checks"] if r[0] == "the doc's tests of its own tools")
+    assert row[1] is False and "test_margin_floor_is_reported" in row[2]
+    assert report["regression"] == []
+    assert builder.main([str(tmp_path / "doc.md"), "--out", str(out)]) == 1
+
+
+def test_an_evaluator_only_criterion_is_not_enforced_and_not_assumed(tmp_path):
+    proj = json.loads((BUILT / "storefront-sale/project.json").read_text())
+    c3 = next(c for c in proj["input"]["criteria"] if c["id"] == "C3")
+    assert c3["test"] == {"kind": "none", "ref": None} and c3["enforced"] is False
+    fields = [a["field"] for a in json.loads((BUILT / "storefront-sale/assumptions.json").read_text())["assumptions"]]
+    assert not any(f.startswith("input.criteria.C3") for f in fields)
+    text = SALE.split("### reviewer (evaluator)")[0] + "## Budget" + SALE.split("## Budget")[1]
+    report, _ = build_text(tmp_path, text)
+    assert any("C3" in n["what"] and "evaluator" in n["what"] and n["blocking"] for n in report["needs_human"])
+
+
+def test_who_approved_the_criteria_is_recorded(tmp_path):
+    text = SALE.replace("- Owner: merch-lead", "- Owner: merch-lead\n- Criteria approved by: merch-lead")
+    report, out = build_text(tmp_path, text)
+    approval = [a for a in report["assumptions"] if a["field"] == "input.criteria (approval)"]
+    assert approval and approval[0]["value"] == "merch-lead"
+    assert "merch-lead" in (out / "BUILD.md").read_text()
