@@ -13,8 +13,9 @@ Each call is sent to the trial, which holds the clients and the spend cap, as on
 ({client, key, prompt, system, temperature}), and the reply comes back as one line ({reply} or
 {error}). The run's result is written to JOB's `result`.
 
-A judgment point in a trial run is not put to the owner: every gate waits 0 s and freezes, and
-the question stays in the run's own state directory.
+A judgment point in a trial run is not put to the owner: it gets the owner's answers the candidate
+recorded there (JOB's `answers`), in order; with none left, the gate waits 0 s and freezes. The
+questions stay in the run's own state directory.
 """
 from __future__ import annotations
 
@@ -65,9 +66,11 @@ def live(job_path) -> int:
     result = {"accepted": False, "verdict": None, "calls": 0, "status": None, "error": None, "events": []}
     try:
         out = execjson.run(doc, clients=clients, repo=built, state_dir=job["state"],
-                           variables={**(job.get("variables") or {}), "workdir": job["work"]})
+                           variables={**(job.get("variables") or {}), "workdir": job["work"]},
+                           answers=job.get("answers") or None)
         verdict = (out.get("payload") or {}).get("verdict")
         result.update(accepted=execjson.accepted(out), verdict=verdict, calls=len(out.get("calls") or []),
+                      rounds=len((out.get("lifecycle") or {}).get("rounds") or []),
                       status=(out.get("lifecycle") or {}).get("status"), events=out.get("events") or [])
     except BaseException as exc:  # noqa: BLE001 - every way a run can end is recorded for the trial
         result["error"] = f"{type(exc).__name__}: {exc}"

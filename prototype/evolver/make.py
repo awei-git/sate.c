@@ -10,7 +10,9 @@ the system's doc, tries it (build, replay set, the candidate), and puts it to th
 no act tool: the doc is replaced afterwards by Adopt change (python evolver/adopt.py), only when
 the run was delivered with the owner's approval. A proposal that only a live run can show (a
 prompt or the brief) is tried live under the Budget's live-trial lines. Run variables: doc (the system's doc), candidate (the candidate file),
-built (the system's built directory), workdir (a scratch directory for the trial).
+built (the system's built directory), workdir (a scratch directory for the trial). The architect is
+a second target: doc and built name its directory, the change replaces prompt files only, and it
+is always tried live, under its own live-trial lines.
 """
 from __future__ import annotations
 
@@ -23,7 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "architect"))
 from make import flow, form_text, inp, source, step  # noqa: E402  the architect's helpers
-from evolver_tools import LIVE_ACCEPTED, LIVE_RUNS  # noqa: E402
+from evolver_tools import ARCHITECT, LIVE_ACCEPTED, LIVE_RUNS, scope  # noqa: E402
 
 OWNER = "owner"
 MODEL = "claude-sonnet-5-5"
@@ -54,7 +56,8 @@ def project() -> dict:
         ("V1", "outcome", "The changed doc builds, its replay set passes and keeps every case the system had, "
                           "and the refused run, replayed, ends as the proposal said.", "trial_passed"),
         ("V2", "process", "The definition of done is unchanged: the criteria, the checks and the probe are as "
-                          "the owner approved them.", "definition_unchanged"),
+                          "the owner approved them (for the architect: A1 to A4, architect_tools.py, and its "
+                          "project file beyond the prompt texts).", "definition_unchanged"),
         ("V3", "process", "The owner approved the tried change at the judgment point adopt. The doc is "
                           "replaced afterwards only through Adopt change (evolver/adopt.py), which writes "
                           "exactly the doc that was tried and approved.", "adoption_approved"),
@@ -62,14 +65,17 @@ def project() -> dict:
          "no_personal_data"),
     ]
     whitelist = [
-        tool("read_inputs", "observe", "reads the system's doc and the candidate replay case; writes nothing",
+        tool("read_inputs", "observe", "reads the system's doc (for the architect: its prompt files and A1 to "
+             "A4) and the candidate replay case; writes nothing",
              "evolver_tools:read_inputs", ["doc", "candidate"], writes=["run.inputs"], timeout_s=30),
         tool("try_change", "observe", "the trial (Runtime's final check): builds the proposed doc in the "
              "scratch directory WORKDIR, runs its replay set and the candidate on it; with live_trial, runs the "
              "changed system live under the Budget's live-trial lines, each run in a sandbox that writes only "
-             "in its own directory under WORKDIR and has no network; writes nothing outside WORKDIR, and the "
-             "system never reads WORKDIR", "evolver_tools:try_change",
-             ["workdir", "doc", "proposal", "candidate", "built", "budget"], writes=["run.trial"], timeout_s=2400),
+             "in its own directory under WORKDIR and has no network, its judgment points answered with the "
+             "owner's recorded answers, and only when the candidate ran on the system's model. For the "
+             "architect: replaces prompt files only, in a copy, runs its replay cases, and always tries live. "
+             "Writes nothing outside WORKDIR, and the system never reads WORKDIR", "evolver_tools:try_change",
+             ["workdir", "doc", "proposal", "candidate", "built", "budget"], writes=["run.trial"], timeout_s=7200),
         tool("ask_adoption", "observe", "shows the owner the change, the diff and the trial (judgment point "
              "adopt); returns approve or reject with a note", "human:adopt", ["change", "trial"],
              writes=["run.approval"]),
@@ -80,8 +86,9 @@ def project() -> dict:
         "source": {"repository": None, "commit": None, "tree_clean": None,
                    "generator": "python prototype/evolver/make.py"},
         "input": {
-            "goal": "From a live run a built system refused, propose one change to the system's doc, try it "
-                    "against the system's replay set and that run, and adopt it only when the owner approves.",
+            "goal": "From a live run a built system (or the architect) sent back, propose one change to the "
+                    "system's doc (the architect's prompts), try it against the system's replay set and that "
+                    "run, and adopt it only when the owner approves.",
             "criteria": [{"id": cid, "check": kind, "statement": text, "test": {"kind": "tool", "ref": ref},
                           "enforced": True} for cid, kind, text, ref in criteria],
             "scope": {"may_read": ["form"] + list(runs), "may_write": list(runs),
@@ -99,7 +106,14 @@ def project() -> dict:
                 # the live trial (try_change reads these through "$budget"): the owner's values
                 {"dimension": "attempts", "scope": LIVE_RUNS, "warning": None, "hard_cap": 3, "unit": "runs"},
                 {"dimension": "money", "scope": LIVE_RUNS, "warning": None, "hard_cap": 0.10, "unit": "USD"},
-                {"dimension": "attempts", "scope": LIVE_ACCEPTED, "warning": None, "hard_cap": 3, "unit": "runs"}],
+                {"dimension": "attempts", "scope": LIVE_ACCEPTED, "warning": None, "hard_cap": 3, "unit": "runs"},
+                # the same for the architect's own Evolution (its prompts)
+                {"dimension": "attempts", "scope": scope(LIVE_RUNS, ARCHITECT), "warning": None, "hard_cap": 3,
+                 "unit": "runs"},
+                {"dimension": "money", "scope": scope(LIVE_RUNS, ARCHITECT), "warning": None, "hard_cap": 2.00,
+                 "unit": "USD"},
+                {"dimension": "attempts", "scope": scope(LIVE_ACCEPTED, ARCHITECT), "warning": None, "hard_cap": 3,
+                 "unit": "runs"}],
                 "on_warning": [], "on_hard_cap": "runtime_stops", "widen_authority": OWNER},
         },
         "hurm": {
@@ -116,7 +130,7 @@ def project() -> dict:
                                      "max_tokens": None, "temperature_default": None, "timeout_s": 600,
                                      "retry": {"attempts": 1, "on": [], "wait": None}}],
                         "clients_factory": None, "call": None, "routing": {}, "scheduler": [],
-                        "timeouts": {"tool_s": 2400, "model_call_s": 600},
+                        "timeouts": {"tool_s": 7200, "model_call_s": 600},
                         "limits": {"model_calls_per_run": 6}, "environment": {}, "seed": None,
                         "config_version": {"kind": "none", "ref": None}},
             "memory": {"sources": sources},

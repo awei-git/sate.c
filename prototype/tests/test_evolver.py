@@ -77,6 +77,8 @@ def _system(tmp_path):
     candidate.write_text(json.dumps({"why": "a live run that was not accepted",
                                      "verdict": out["payload"]["verdict"], "lifecycle": out.get("lifecycle"),
                                      "variables": {}, "files": {"catalog.json": json.dumps(catalog)},
+                                     "models": {c["id"]: c["model"] for c in
+                                                execjson.load(built / "project.json")["hurm"]["runtime"]["clients"]},
                                      "replay": replay}, default=str))
     return doc, built, candidate, text
 
@@ -314,7 +316,9 @@ def test_a_candidate_without_the_state_its_run_started_from_is_not_tried_live(tm
     built = tmp_path / "built"
     assert build(variant(tmp_path), built)["built"]
     rule = {"runs": 3, "cap_usd": 0.10, "accepted": 3}
-    got = evolver_tools.live_trial(tmp_path / "live", built, {"files": {"catalog.json": "{}"}}, built, rule)
+    models = {c["id"]: c["model"] for c in execjson.load(built / "project.json")["hurm"]["runtime"]["clients"]}
+    got = evolver_tools.live_trial(tmp_path / "live", built, {"files": {"catalog.json": "{}"}, "models": models},
+                                   built, rule)
     assert not got["gain"] and got["runs"] == [] and "history.md" in got["why"]
     assert "no live run" in evolver_tools.live_trial(tmp_path / "live", built, {}, built, None)["why"]
 

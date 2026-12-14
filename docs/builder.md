@@ -153,10 +153,11 @@ the run, `skip` skips the act tools). A point with `only when` is skipped, and t
 runs, when its condition does not hold. An observe tool with `Runs: first` is the input check
 (Create): it runs right after the restore, and when its result's `ok` is false the run stops
 there, before any model call, with the check's summary as the reason (`refuse_input`), and
-nothing is delivered. A live run that is not accepted is kept as a candidate
-replay case in `STATE/evolution/candidates/` (every reply it got, its variables, its input
-and protected files as they were, and its state files as the run started them): Evolution's input, so a change to the doc can be tested
-against the refusal before it is adopted. With `## Schedule`, the project file gets an interval entry
+nothing is delivered. A live run that was sent back (not accepted, or accepted after a round was
+sent back) is kept as a candidate replay case in `STATE/evolution/candidates/`. It holds every
+reply the run got, the model each client ran on, the owner's answers, its variables, its input and
+protected files as they were, and its state files as the run started them. This is Evolution's
+input, so a change to the doc can be tested against that run before it is adopted. With `## Schedule`, the project file gets an interval entry
 in `hurm.runtime.scheduler`, and `python -m satec queue add project.json --every N --var
 workdir=DIR --live --state QUEUE` followed by `queue tick` (from cron, launchd or a loop) runs it
 in the same working directory each time, so its state files carry over. Criteria map to instruments: an outcome

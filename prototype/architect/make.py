@@ -61,10 +61,15 @@ def flow(sid, op, *, agents=(), step=None, tool=None, args=None, store=None):
             "on_error": "raise"}
 
 
-def project() -> dict:
+PROMPTS = ("system", "questions", "write", "criteria")
+
+
+def project(prompts=None) -> dict:
+    """The project file. PROMPTS: the directory the prompt files are read from (default
+    architect/prompts; the Evolver's trial passes its own copy)."""
     texts = {}
-    for key in ("system", "questions", "write", "criteria"):
-        t = (HERE / "prompts" / f"{key}.md").read_text()
+    for key in PROMPTS:
+        t = (Path(prompts or HERE / "prompts") / f"{key}.md").read_text()
         texts[f"architect.{key}"] = {"text": t, "file": f"prototype/architect/prompts/{key}.md",
                                      "sha256": hashlib.sha256(t.encode()).hexdigest(), "in_extract": True}
     me = "architect"

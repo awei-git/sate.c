@@ -713,15 +713,21 @@ class Flow(Run):
 
 
 def candidate(out: dict, flow, state_dir: Path):
-    """Evolution's input: a live run that was not accepted is kept as a candidate replay case, in
-    STATE/evolution/candidates/, with every model reply it got, its variables, the files its
-    restore recorded that are still as they were (the run's inputs and protected files), and each
-    state file as the run started it (the copy restore kept). Replayed,
-    it reproduces the refusal offline; a change to the doc is adopted only if the replay set,
-    with this case added, stays green and the owner approves. Replay runs make no candidate."""
+    """Evolution's input: a live run that was sent back is kept as a candidate replay case, in
+    STATE/evolution/candidates/: one that was not accepted, or one accepted after a round was sent
+    back (by the owner at a judgment point, or by the system's own checks: `sent_back_by`). It
+    holds every model reply the run got, the model each client ran on, the owner's answers at each
+    judgment point in order, its variables, the files its restore recorded that are still as they
+    were (the run's inputs and protected files), and each state file as the run started it (the
+    copy restore kept). Replayed, it reproduces the run offline; a change is adopted only if the
+    replay set, with this case added, stays green and the owner approves. Replay runs make no
+    candidate."""
     from .execjson import ReplayClient, accepted
     live = [c for c in flow.clients.values() if not isinstance(c, ReplayClient)]
-    if accepted(out) or not live or not out.get("calls"):
+    rounds = (out.get("lifecycle") or {}).get("rounds") or []
+    back = [r for r in rounds if r.get("route") == "revise"]
+    ok = accepted(out)
+    if (ok and not back) or not live or not out.get("calls"):
         return None
     replay = {}
     for call in out["calls"]:
@@ -748,12 +754,24 @@ def candidate(out: dict, flow, state_dir: Path):
     folder = state_dir / "evolution" / "candidates"
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{len(list(folder.glob('*.json'))) + 1:03d}.json"
+    answers = {}
+    for h in out.get("human") or []:
+        if h.get("answer") is not None:
+            answers.setdefault(h["point"], []).append(h["answer"])
+        elif h.get("on_timeout") == "apply_rule":           # the point's rule answered, as it would again
+            rule = next((g.get("rule") for g in flow.doc["hurm"]["human"]["gates"] if g["id"] == h["point"]), None)
+            answers.setdefault(h["point"], []).append({"choice": "rule", "rule": rule, "timed_out": True})
     target.write_text(json.dumps({
-        "why": "a live run that was not accepted",
+        "why": "a live run that was not accepted" if not ok else
+               f"a live run accepted after {len(back)} of its {len(rounds)} rounds were sent back",
+        "accepted": ok, "rounds": len(rounds),
+        "sent_back_by": sorted({"owner" if r.get("by_human") else "itself" for r in back}),
+        "models": {n: getattr(c, "model", None) for n, c in flow.clients.items()},
+        "answers": answers,
         "verdict": (out.get("payload") or {}).get("verdict"), "lifecycle": out.get("lifecycle"),
         "variables": {k: v for k, v in flow.vars.items() if k != "workdir"},
         "files": files, "replay": replay}, indent=2, ensure_ascii=False, default=str) + "\n")
-    flow.sys.emit(f"[E] not accepted: kept as a candidate replay case, {target}")
+    flow.sys.emit(f"[E] {'sent back' if ok else 'not accepted'}: kept as a candidate replay case, {target}")
     return target
 
 
