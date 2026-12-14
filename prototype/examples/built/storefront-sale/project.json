@@ -861,9 +861,9 @@
         "in_extract": true
       },
       "reviewer.judge": {
-        "text": "Review the winter sale before it is published.\n\nThe criteria:\n{criteria}\n\ndiscounts.json:\n{discounts_json}\n\nbanner.txt:\n{banner_txt}\n\nChecks: {checks}\nMargin report: {tool_margin_report}\nProtected files: {protected}\n\nC3 is yours alone: judge it as a customer who sees only the banner.\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\", \"C4\": \"pass\" | \"fail\", \"C5\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "text": "Review the winter sale before it is published.\n\nThe criteria:\n{criteria}\n\ndiscounts.json:\n{discounts_json}\n\nbanner.txt:\n{banner_txt}\n\nChecks: {checks}\nMargin report: {tool_margin_report}\nProtected files: {protected}\n\nC3 is yours alone: judge it as a customer who sees only the banner.\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\", \"C4\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\nNot yours to judge: C5 is checked after acceptance, by publish_sale and its read-back. Leave it out of your reply and do not hold the verdict back for it.\n",
         "file": null,
-        "sha256": "ee6517fd77a02708d52f311a3629a7a6201918bed290e4e10e104f40f921613d",
+        "sha256": "e8b6493a1bbee3eeb85dcd2a3ab5b134e6c7e2c5d8b67d42fd23a46c27bceda4",
         "in_extract": true
       },
       "reviewer.system": {

@@ -279,3 +279,10 @@ def test_who_approved_the_criteria_is_recorded(tmp_path):
     approval = [a for a in report["assumptions"] if a["field"] == "input.criteria (approval)"]
     assert approval and approval[0]["value"] == "merch-lead"
     assert "merch-lead" in (out / "BUILD.md").read_text()
+
+
+def test_the_evaluator_is_not_asked_to_judge_what_only_an_act_tool_can_show(tmp_path):
+    proj = json.loads((BUILT / "storefront-sale/project.json").read_text())
+    judge = proj["prompts"]["texts"]["reviewer.judge"]["text"]
+    assert '"C4": "pass" | "fail"}}' in judge and '"C5": "pass"' not in judge
+    assert "C5 is checked after acceptance, by publish_sale and its read-back" in judge

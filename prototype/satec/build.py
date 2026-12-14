@@ -825,6 +825,13 @@ CONTRACTS = {
 }
 
 
+def _after_acceptance(p: Plan) -> dict:
+    """{criterion id: act tool name} for the criteria an act tool checks: they hold, or not, only
+    after the verdict, so the evaluator is not asked to judge them."""
+    acts = {t["fn"]: t["name"] for t in p.tools if t["mode"] == "act"}
+    return {cid: acts[fn] for cid, fn in p.tests.items() if fn in acts}
+
+
 def tools_module(p: Plan, doc_name: str) -> str:
     imports = "".join(f"import {m}\n" for m in sorted({t["module"] for t in p.tools}
                                                     | {t["rb"][0] for t in p.tools if t["rb"]}))
@@ -971,10 +978,17 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     def put(key, text):
         texts[key] = {"text": text, "file": None, "sha256": _sha(text), "in_extract": True}
 
-    pairs = ", ".join(f'"{c["id"]}": "pass" | "fail"' for c in p.doc["criteria"])
+    later = _after_acceptance(p)
+    pairs = ", ".join(f'"{c["id"]}": "pass" | "fail"' for c in p.doc["criteria"] if c["id"] not in later)
+    contract = JUDGE_CONTRACT.replace("PAIRS", pairs)
+    if later:
+        contract += ("Not yours to judge: " + "; ".join(f"{cid} is checked after acceptance, by {tool}"
+                     + (" and its read-back" if any(t["name"] == tool and t["rb"] for t in p.tools) else "")
+                     for cid, tool in later.items()) + ". Leave it out of your reply and do not hold the "
+                     "verdict back for it.\n")
     for a, step, writes in [(w, "work", "run.work") for w in p.workers] + \
             ([(p.evaluator, "judge", "run.verdict")] if p.evaluator else []):
-        text = a["prompt"] if step == "work" else a["prompt"].rstrip("\n") + JUDGE_CONTRACT.replace("PAIRS", pairs)
+        text = a["prompt"] if step == "work" else a["prompt"].rstrip("\n") + contract
         put(f"{a['id']}.{step}", text)
         if a["system"]:
             put(f"{a['id']}.system", a["system"])
@@ -1128,13 +1142,14 @@ def cases(p: Plan) -> tuple[list, dict]:
     """Cases derived from the criteria, and the replay files they use (name -> table)."""
     E = p.evaluator["id"] if p.evaluator else None
     ids = [c["id"] for c in p.doc["criteria"]]
+    judged = [c for c in ids if c not in _after_acceptance(p)]
     by_kind = lambda k: [c["id"] for c in p.doc["criteria"] if c["check"] == k]  # noqa: E731
     seed = {f["owner"]: {"file": f"../../seed/{f['name']}"} for f in p.artifacts}
     good = {f["owner"]: {"file": f"../known-good/{f['name']}"} for f in p.artifacts}
     first = p.artifacts[0]["owner"]
     note = "REVIEW-1: the criteria are not met yet; change the artifact."
-    accept = {"criteria": {c: "pass" for c in ids}, "route": "accept", "notes": "every criterion passes"}
-    revise = {"criteria": {c: "fail" for c in ids}, "route": "revise", "notes": note}
+    accept = {"criteria": {c: "pass" for c in judged}, "route": "accept", "notes": "every criterion passes"}
+    revise = {"criteria": {c: "fail" for c in judged}, "route": "revise", "notes": note}
     instruments = [k for k, f in (("checks.passed", p.files["checks"]), ("probe.ok", p.files["probe"])) if f]
     instruments += [f"tool_{t['key']}.ok" for t in p.tools if t["mode"] == "observe"]
     acts = [t["name"] for t in p.tools if t["mode"] == "act"]
