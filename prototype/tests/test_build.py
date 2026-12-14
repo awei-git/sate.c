@@ -354,13 +354,38 @@ def test_a_file_with_fences_of_its_own_gets_a_longer_fence(tmp_path):
     assert (tmp_path / "q/prompts/w.md").read_text() == inner
 
 
+def test_a_fence_inside_a_file_as_long_as_its_own_does_not_cut_the_file(tmp_path):
+    """A model's reply that wraps a prompt holding a ``` block in a ``` fence: the file ends at its
+    last fence line before the next file, not at the first (a live reply lost half a prompt so)."""
+    from satec.package import unpack
+    prompt = "Write summary.md in this form:\n\n```\n# Summary\n类别: X\n```\n\n## Criteria\n\n{criteria}\n"
+    text = f"File: project.json\n```json\n{{}}\n```\n\nFile: prompts/desk.md\n```markdown\n{prompt}```\n\n" \
+           "File: notes.md\n```\nn\n```\n"
+    unpack(text, tmp_path / "p")
+    assert (tmp_path / "p/prompts/desk.md").read_text() == prompt
+    assert (tmp_path / "p/notes.md").read_text() == "n\n"
+
+
 @pytest.mark.parametrize("text,why", [
     ("no files here", "no file in the reply"),
     ("File: ../x.md\n```\nx\n```\n", "outside the package"),
     ("File: a.md\n```\nx\n```\n\nFile: a.md\n```\ny\n```\n", "files given twice: a.md"),
+    ("File: a.md\n```\nx\n", "a.md: its fenced block is not closed"),
+    ("File: a.md\n```\nx\n```\ny\n\nFile: b.md\n```\nz\n```\n", "a.md: text after its closing fence"),
 ])
 def test_a_text_that_is_not_a_package_is_refused(tmp_path, text, why):
     from satec.package import unpack
     with pytest.raises(ValueError, match=why):
         unpack(text, tmp_path / "p")
     assert not (tmp_path / "x.md").exists()
+
+
+def test_a_worker_prompt_that_shows_no_feedback_is_refused(tmp_path):
+    """A worker that never sees its last checks or review revises blind. A live reply once lost the
+    second half of a worker's prompt (its form, criteria and feedback) and still built: no more."""
+    def cut(root, index):
+        f = root / "prompts" / "fixer.md"
+        f.write_text("".join(x for x in f.read_text().splitlines(keepends=True) if "{last_" not in x))
+    report, _ = build_text(tmp_path, edit(DUP, cut))
+    assert not report["built"]
+    assert any("fixer" in n["what"] and "no feedback" in n["what"] and n["blocking"] for n in report["needs_human"])

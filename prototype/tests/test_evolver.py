@@ -87,9 +87,9 @@ def _system(tmp_path):
 def _proposal(meta, new, base=None):
     """The proposal's reply: the JSON line, ---, then each file of NEW (a package's text form) that
     differs from BASE, whole (every file when BASE is None)."""
-    from satec.package import FILE_LINE
-    old = {n: t for n, _, t in FILE_LINE.findall(base or "")}
-    keep = [(n, f, t) for n, f, t in FILE_LINE.findall(new) if old.get(n) != t]
+    from satec.package import files_in
+    old = {n: t for n, _, t in files_in(base)}
+    keep = [(n, f, t) for n, f, t in files_in(new) if old.get(n) != t]
     return json.dumps(meta) + "\n---\n" + "\n".join(f"File: {n}\n{f}\n{t}{f}\n" for n, f, t in keep)
 
 

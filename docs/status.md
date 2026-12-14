@@ -16,7 +16,7 @@ What has been run with a real model, what has not, and what this repository is n
 | The architect's own Evolution, on two of its runs | One the owner sent back, one that never got its criteria approved. Each change showed a gain in three live architect runs, and the owner adopted both into [the architect's prompts](../prototype/architect/prompts/) |
 | One model per agent | The architect on Opus wrote the refund desk with its judge on Sonnet and the rest on Haiku; right on five tickets |
 | A system that calls two others as tools, on [`front-desk`](../prototype/examples/packages/front-desk/), five messages | The call, the grant, the called system's own state and its own approval gate all held, and the called system's calls and cost are listed apart. Two of the five were delivered: see the limits below |
-| The architect writing a system that calls two others, then that system on five messages | The architect on Opus, pointed to `refund-desk` and `order-reply`, wrote a front desk in one round; the two packages were copied unchanged, and it built and passed its replay set. Live, it delivered none of the five: its worker never wrote its summary in the form its own check asks for, and each revision called the systems below again |
+| The architect writing a system that calls two others, then that system on five messages | The architect on Opus, pointed to `refund-desk` and `order-reply`, wrote a front desk in one round; the two packages were copied unchanged, and it built and passed its replay set. Live, it delivered none of the five: its worker never wrote its summary in the form its own check asks for, and each revision called the systems below again. The architect had written that form into the worker's prompt; reading its reply cut the prompt at the form's fence, so the worker never saw it (below) |
 
 | Not run yet | Where it stands |
 |---|---|
@@ -43,6 +43,12 @@ Limits the live runs showed:
   plain text of the criteria ([`architect.md`](architect.md) §4). In the one live run since,
   the rule did not hold: the owner accepted 2 rounds and 8 model calls, the package has 3 and 12,
   and notes.md lists no departures.
+- **A file of the architect's reply was cut short, silently.** In one live run the architect wrote
+  the worker's prompt with the exact form its check requires as a three-backtick block, inside a
+  three-backtick fence; reading the reply ended the file at the inner fence, so the worker never
+  saw the form, the criteria or the feedback, and the system delivered none of five messages.
+  Fixed since: a file ends at its last fence line before the next file, and text left over
+  refuses the reply; not yet rerun live.
 - A caller sent back to revise called the system again. On `front-desk` this ran a called system a
   second time for the same message, and started again a refund its owner had just refused; the
   called system's own guards stopped both. Fixed in the engine since: within one run, a call of

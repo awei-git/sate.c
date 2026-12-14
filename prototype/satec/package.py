@@ -475,7 +475,31 @@ def refresh(root, changed=None) -> dict:
 
 # --- the transport form ----------------------------------------------------------------------------
 
-FILE_LINE = re.compile(r"^File: (\S+)[ \t]*\n(`{3,})[^\n]*\n(.*?)^\2[ \t]*$", re.M | re.S)
+FILE_LINE = re.compile(r"^File: (\S+)[ \t]*\n(`{3,})[^\n]*\n", re.M)     # a file's first two lines
+
+
+def files_in(text: str) -> list:
+    """The files of a transport text: [(PATH, FENCE, TEXT)]. A file ends at the last line that is its
+    fence before the next `File:` line (or the end), so a fence inside it as long as its own does not
+    end it early. Text left after that line, a file with no closing fence, or a path given twice
+    raises ValueError: nothing is cut silently."""
+    heads = list(FILE_LINE.finditer(text or ""))
+    found = []
+    for i, head in enumerate(heads):
+        part = text[head.end():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        ends = list(re.finditer(r"^" + head.group(2) + r"[ \t]*$", part, re.M))
+        if not ends:
+            raise ValueError(f"{head.group(1)}: its fenced block is not closed")
+        left = part[ends[-1].end():].strip()
+        if left:
+            raise ValueError(f"{head.group(1)}: text after its closing fence ({left[:60]!r}); a file's fence "
+                             "must be longer than any fence inside it, and nothing stands between files")
+        found.append((head.group(1), head.group(2), part[:ends[-1].start()]))
+    names = [n for n, _, _ in found]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        raise ValueError("files given twice: " + ", ".join(twice))
+    return found
 
 
 def _fence(text: str) -> str:
@@ -504,15 +528,13 @@ def pack(root, hashes=True) -> str:
 
 def unpack(text: str, root) -> list:
     """Write the files of a transport text into ROOT (emptied first). Returns the paths written.
-    A path outside ROOT, a path given twice, or text with no file raises ValueError."""
+    A path outside ROOT, a path given twice, a file cut short (files_in), or text with no file
+    raises ValueError."""
     root = Path(root)
-    found = FILE_LINE.findall(text or "")
+    found = files_in(text)
     if not found:
         raise ValueError("no file in the reply: each file is a line `File: PATH` followed by one fenced block")
     names = [n for n, _, _ in found]
-    twice = sorted({n for n in names if names.count(n) > 1})
-    if twice:
-        raise ValueError("files given twice: " + ", ".join(twice))
     if root.exists():
         import shutil
         shutil.rmtree(root)

@@ -130,15 +130,11 @@ def _definition(package):
 def _proposed_files(body):
     """The files a proposal changes: after the line ---, for each file a line `File: PATH` and the
     file's whole new content in one fenced block (docs/builder.md §2.3). {path: text}."""
-    from satec.package import FILE_LINE
-    found = FILE_LINE.findall(body or "")
+    from satec.package import files_in
+    found = files_in(body)
     if not found:
         raise ValueError("the proposal names no file: after ---, each changed file is a line `File: PATH` and "
                          "its whole new content in one fenced block")
-    names = [n for n, _, _ in found]
-    twice = sorted({n for n in names if names.count(n) > 1})
-    if twice:
-        raise ValueError("files given twice: " + ", ".join(twice))
     return {n: t for n, _, t in found}
 
 
