@@ -137,6 +137,12 @@ def check_index(index) -> list:
     """What is wrong with the index's keys and types: one line each; [] when it is right."""
     out = []
     _check(index, SCHEMA, "", out)
+    part = (lambda k: index.get(k) if isinstance(index, dict) and isinstance(index.get(k), dict) else {})
+    old = ["runtime." + k for k in ("model", "effort") if k in part("runtime")]
+    old += ["memory without keep_delivered"] if part("memory") and "keep_delivered" not in part("memory") else []
+    if old:
+        out.append(", ".join(old) + ": the index's earlier form. `python -m satec convert PACKAGE --out NEW` "
+                   "writes the package in the current form, with the same values")
     if not out and index["sate_c"] != 1:
         out.append("sate_c: this builder reads version 1")
     if not out and index["memory"]["keep_delivered"] is not None and index["memory"]["keep_delivered"] < 1:

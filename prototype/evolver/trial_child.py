@@ -101,15 +101,48 @@ def live(job_path) -> int:
         except ValueError:
             continue
         text = json.dumps(q.get("payload", q), ensure_ascii=False, default=str)
-        result["questions"].append({"point": q.get("point"), "shown": text[:4000]})
+        result["questions"].append({"point": q.get("point"), "shown": _whole(text, p)})
+    result["agents"] = _agents(doc, Path(job["work"]))
     try:
         from satec.flow import _artifacts
-        result["outputs"] = {n: t[:4000] for n, t in _artifacts(doc, job["work"]).items()}
+        result["outputs"] = {n: _whole(t, Path(job["work"]) / n) for n, t in _artifacts(doc, job["work"]).items()}
     except Exception as exc:  # noqa: BLE001 - the outputs are for the owner's eyes; a run without them still ran
         result["outputs"] = {"(not read)": f"{type(exc).__name__}: {exc}"}
     Path(job["result"]).write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n")
     requests.close()
     return 0
+
+
+SHOWN_CHARS = 20000     # what the owner reads at adopt, per question or output; past it, a marked cut
+
+
+def _whole(text, path):
+    """TEXT as the owner reads it at adopt: whole, or cut at SHOWN_CHARS with the cut marked and the
+    file that holds all of it named (it stays in the trial's run directory)."""
+    if len(text) <= SHOWN_CHARS:
+        return text
+    return (text[:SHOWN_CHARS] + f"\n[... cut here: {SHOWN_CHARS} of {len(text)} characters shown; the whole "
+            f"text is in {path}]")
+
+
+def _agents(doc, work):
+    """Each agent of what the live run built or ran, with its role, model, effort and tools. An
+    architect run builds a system in WORKDIR/built: its agents are the ones the owner judges; any
+    other system's are its own."""
+    built = work / "built" / "project.json"
+    try:
+        src = json.loads(built.read_text()) if built.is_file() else doc
+        clients = {c["id"]: c for c in src["hurm"]["runtime"]["clients"]}
+        out = []
+        for a in src["agents"]:
+            pick = [clients[c] for c in (a.get("model") or {}).get("prefer") or [] if c in clients]
+            model = f"{pick[0]['model']}, {pick[0]['effort'] or 'default'} effort" if pick else "no model"
+            tools = ", ".join(t if isinstance(t, str) else str(t.get("tool") or t.get("id") or t)
+                              for t in a.get("tools") or []) or "none"
+            out.append(f"{a['id']} ({a.get('role')}): {model}; tools: {tools}")
+        return out
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"(not read: {type(exc).__name__}: {exc})"]
 
 
 if __name__ == "__main__":
