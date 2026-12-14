@@ -24,6 +24,11 @@ as it was. Rules:
   that names what is wrong, before any model call.
 - Otherwise you may change a prompt, a tool, a file role (an input the owner supplies each run is
   `input`), a budget line, or add notes. Keep every replay case the build already has.
+- The trial replays the run with the model replies it recorded, and requires a gain: the run is
+  accepted now, or refused before the model calls it made. So only a change that makes the run
+  end differently on those same replies can pass (an input check, a tool, a file role). If the
+  cause is in a prompt or the brief, no change can pass this trial: say so in "why", and propose
+  the smallest such change anyway; it will be refused here and needs a live trial.
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 

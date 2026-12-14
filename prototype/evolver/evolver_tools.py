@@ -145,6 +145,16 @@ def try_change(workdir, doc, proposal, candidate, built):
                 and result["model_calls"] != expect["model_calls"]:
             failed.append(f"the candidate made {result['model_calls']} model calls; the proposal said "
                           f"{expect['model_calls']}")
+        # A gain on the candidate (the framework's compare_baseline, E1): it is accepted now, or it
+        # is refused before the model calls it made. Replayed with the same recorded replies, a
+        # change that leaves it refused after the same calls shows nothing; a prompt change needs
+        # a live trial, which this one is not.
+        before = sum(len(v) for t in (c.get("replay") or {}).values() for v in t.values())
+        if result["accepted"] is False and result["model_calls"] is not None and result["model_calls"] >= before:
+            failed.append(f"no gain on the candidate: still refused, after {result['model_calls']} model calls "
+                          f"(it made {before}). Replayed on its recorded replies, a change to a prompt or "
+                          "brief cannot show a gain; that needs a live trial")
+        result["calls_before"] = before
     diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "doc (now)", "doc (proposed)"))
     return {"ok": r["built"] and not failed, "failed": failed, "definition_unchanged": unchanged,
             "sha256": hashlib.sha256(new.encode()).hexdigest(),
