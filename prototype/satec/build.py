@@ -284,9 +284,13 @@ def read_doc(text: str) -> dict:
                     rest = j.group(3)
                     wait = re.search(r"waits?\s+(\d+(?:\.\d+)?)\s*s", rest, re.I)
                     then = re.search(r"on timeout\s+(freeze|skip)", rest, re.I)
+                    when = re.search(r"only when\s+`?([A-Za-z][\w-]*)\.([A-Za-z_]\w*)`?\s+is\s+(true|false)",
+                                     rest, re.I)
                     doc["points"].append({"name": j.group(1), "before": j.group(2),
                                           "timeout_s": float(wait.group(1)) if wait else None,
-                                          "on_timeout": then.group(1).lower() if then else None})
+                                          "on_timeout": then.group(1).lower() if then else None,
+                                          "when": ({"tool": when.group(1), "field": when.group(2),
+                                                    "is": when.group(3).lower() == "true"} if when else None)})
                 else:
                     doc["unread"].append(f"human line \"{item[:60]}\" (the builder reads Owner:, "
                                          "Criteria approved by: and Judgment point:)")
@@ -500,12 +504,21 @@ def plan(doc: dict) -> Plan:
                      "a run that ends in revise never calls it")
     # judgment points (Human): each one before an act tool of the doc
     acts_by_name = {t["name"]: t for t in p.tools if t["mode"] == "act"}
+    observe_by_name = {t["name"]: t for t in p.tools if t["mode"] == "observe"}
     p.points = []
     for j in doc["points"]:
         if j["before"] not in acts_by_name:
             p.ask(f"judgment point {j['name']}: it comes before {j['before']}, which is not an act tool of the doc "
                   f"({', '.join(acts_by_name) or 'there is none'})", blocking=True)
             continue
+        if j["when"] and j["when"]["tool"] not in observe_by_name:
+            p.ask(f"judgment point {j['name']}: its condition reads {j['when']['tool']}, which is not an observe "
+                  f"tool of the doc ({', '.join(observe_by_name) or 'there is none'})", blocking=True)
+            continue
+        if j["when"]:
+            p.assume(f"replay.{j['name']}-refused", "not built",
+                     "whether a conditional judgment point is asked depends on the run, so the replay set has no "
+                     "refusal case for it; the build's tests of the condition are the doc's own")
         timeout = j["timeout_s"] or p.assume(f"hurm.human.gates.{j['name']}.timeout_s", 3600.0,
                                              "the doc says not how long the judgment point waits")
         then = j["on_timeout"] or p.assume(f"hurm.human.gates.{j['name']}.on_timeout", "freeze",
@@ -1186,6 +1199,11 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             j = before.get(t["name"])
             if j:
                 proposal = {"before": t["name"], "verdict": "$run.verdict", "work": "$run.artifacts.files"}
+                if j["when"]:
+                    w = {o["name"]: o for o in p.tools}[j["when"]["tool"]]
+                    flow.append(step(f"{j['name']}-needed", "branch", args={
+                        "when": {"bool": f"${w['source']}.{j['when']['field']}"},
+                        "equals": not j["when"]["is"], "to": t["name"]}))
                 flow.append(step(f"{j['name']}-work", "tool", tool=tid("read_artifacts"), args=wd,
                                  store="run.artifacts"))
                 flow.append(step(j["name"], "tool", tool=tid(j["name"]), args={"proposal": proposal},
@@ -1356,7 +1374,7 @@ def cases(p: Plan) -> tuple[list, dict]:
         scenario("failed-call", "a model call that fails stores nothing; the next round still runs", ids,
                  [failed, dict(good)], [revise, accept],
                  {"verdict.route": "accept", "rounds": 2, "log.apply_patch.0.applied": False})
-        for j in p.points:
+        for j in [j for j in p.points if not j["when"]]:
             gated = [t["name"] for t in p.tools if t["mode"] == "act"]
             gated = gated[gated.index(j["before"]):]
             scenario(f"{j['name']}-refused", f"the owner refuses at judgment point {j['name']}: the work is "
