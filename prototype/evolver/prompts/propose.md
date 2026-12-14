@@ -66,6 +66,10 @@ sent_back_by). Then:
 - A change to a prompt cannot show a gain on recorded replies, so it is always tried live, from
   the run's idea, with the owner's recorded answers at each judgment point. Name the cause the
   candidate shows (a check's failure, the owner's note) and change what led to it.
+- When the owner sent the run back with a note, the note is what to answer: the trial passes
+  that point for its own purpose only, and the owner judges the result against their note at
+  adopt. When the build failed in every round (no criteria reached the owner), make the build
+  pass.
 - The rule on examples above holds: no line of the run's own output.
 - Reply as below, naming only files under prompts/. Set "live_trial": true.
 

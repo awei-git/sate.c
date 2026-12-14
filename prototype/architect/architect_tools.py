@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -25,11 +26,13 @@ from pathlib import Path
 def with_approver(package: Path, approval) -> None:
     """Set the index's `human.criteria_approved_by` from the owner's answer at the criteria
     judgment point, never from what the model wrote: whatever the model put there is replaced, by
-    the answer's `by` when the owner approved, else by null."""
+    the answer's `by` when the owner approved, else by null. An answer the Evolver's trial marked
+    trial_only is no approval outside a trial run."""
     path = Path(package) / "project.json"
     index = json.loads(path.read_text())
     a = approval if isinstance(approval, dict) else {}
-    index["human"]["criteria_approved_by"] = (a.get("by") or "owner") if a.get("choice") == "approve" else None
+    real = a.get("choice") == "approve" and (not a.get("trial_only") or os.environ.get("SATEC_TRIAL_RUN") == "1")
+    index["human"]["criteria_approved_by"] = (a.get("by") or "owner") if real else None
     path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
 
 
@@ -203,6 +206,12 @@ def criteria_approved(run):
                                         "each point, done or not done and why)"}
     if not (run.get("build") or {}).get("ok"):
         return {"passed": False, "why": "not asked: the build did not pass, so there were no criteria to approve"}
+    if choice == "approve" and a.get("trial_only"):
+        # the Evolver's trial passed this point for its own purpose only (evolver_tools.trial_only)
+        if os.environ.get("SATEC_TRIAL_RUN") == "1":
+            return {"passed": True, "trial_only": True, "why": "passed for the Evolver's trial only: no owner "
+                    "approved these criteria, and nothing here counts as an approval outside the trial"}
+        return {"passed": False, "why": "a trial-only answer is no approval outside the Evolver's trial"}
     if choice == "approve":
         return {"passed": True, "why": f"approved by {a.get('by') or 'the owner'}"}
     note = a.get("note") or ("no answer; the criteria are not approved" if not a else "")
