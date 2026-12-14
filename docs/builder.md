@@ -158,7 +158,9 @@ What a prompt may read, written as `{name}` (Python format; a literal brace is `
 | `{orders_csv}` | yes | yes | the data file `orders.csv`: its id with every non-letter, non-digit as `_` |
 
 Each agent gets read rights to exactly what its prompt reads; the engine's check refuses a prompt
-that reads more. The builder appends one paragraph to the evaluator's prompt: the JSON reply the
+that reads more. A worker's prompt reads any of its row's placeholders it needs, but at least one
+of `{last_checks}`, `{last_probe}` or `{last_review}`: without one, a second attempt would be made
+blind, and the build refuses the package. The builder appends one paragraph to the evaluator's prompt: the JSON reply the
 flow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption
 in every build that has an evaluator.
 
@@ -260,6 +262,9 @@ A package travels as text in one form: for each file, a line `File: PATH` and th
 whole content in one fenced block, the index first. A file that itself holds a fence of three
 backticks goes in a fence of four. This is the form the architect replies in and the Evolver
 proposes in; the Markdown is only a container, and `satec.package.unpack` writes the files back.
+A file ends at the last line that is its own fence before the next `File:` line, so a reply that
+puts a three-backtick block inside a three-backtick fence still keeps the whole file; text after
+that line, or a fence never closed, refuses the reply rather than cutting the file.
 Written this way the sha256 values may be left empty (`""`): the architect's `build_system` fills
 each one in from the file as it writes the package, before the build checks them.
 

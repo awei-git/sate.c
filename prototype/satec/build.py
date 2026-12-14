@@ -412,7 +412,7 @@ def plan(doc: dict) -> Plan:
     for w in workers:
         if w["prompt"] and not ({"last_review", "last_checks", "last_probe"} & set(p.reads.get(w["id"], []))):
             p.ask(f"agent {w['id']}: the prompt shows no feedback ({{last_review}}, {{last_checks}} or "
-                  "{last_probe}); a second attempt is made blind")
+                  "{last_probe}); a second attempt would be made blind", blocking=True)
     if p.evaluator and p.evaluator["prompt"] and not ({"checks", "probe", "protected"} | observe_keys) \
             & set(p.reads.get(p.evaluator["id"], [])):
         p.ask(f"agent {p.evaluator['id']}: the prompt shows no instrument result; the verdict rests on the "

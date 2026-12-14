@@ -158,8 +158,8 @@ def build_system(workdir, doc, approval=None, idea="", systems=None):
         names = unpack(doc or "", pkg)
     except ValueError as exc:
         return refused([f"the reply is not a package: {exc}"])
-    from satec.package import FILE_LINE
-    for name, _, body in FILE_LINE.findall(doc or ""):
+    from satec.package import files_in
+    for name, _, body in files_in(doc):
         if (pkg / name).read_text() != body:
             raise OSError(f"{pkg / name}: read back differs from what was written")
     try:

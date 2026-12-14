@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A package read from text keeps a file whole when it holds a fence as long as its own: the file
+  ends at its last fence line before the next file. Text left after it, or a fence never closed,
+  refuses the text; before, the file was cut at the inner fence without a word.
+- A worker's prompt that shows no feedback (`{last_checks}`, `{last_probe}` or `{last_review}`) is
+  a blocking question at build; before, it was listed and the package still built.
 - In any trial run of the Evolver, a judgment point that authorizes an act carries none out: the
   run is accepted and not carried out, and the adopt question says which acts were held.
 - One call, one result within a run: a caller that calls the same system with the same input files
