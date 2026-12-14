@@ -12,6 +12,11 @@ are; the desk gives question.txt or ticket.json.
 
 - One message goes to one system. When the called system does not accept its run, the reply says
   only that staff will follow up (checks.py: test_not_accepted_goes_to_staff).
+- A message that is neither a refund request nor an order question goes to no system, and the
+  reply says only that it was received and staff will follow up. Which kind a message is, is a
+  judgment: the reviewer judges it (C4); code checks that a run with no call says 客服会跟进
+  (test_no_call_goes_to_staff). A call of a system that accepts runs its acts, so routing such a
+  message is not harmless.
 - The known-good reply carries refund-desk's known-good reply for the sample ticket T-1001.
 - Model calls: at most 20 in one run, in all, the called systems' included. Grants: order-reply
   at most 8 of them in one call (one full run of it is 3 attempts of 2 agents: 6), refund-desk

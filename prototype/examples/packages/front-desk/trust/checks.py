@@ -35,6 +35,11 @@ class Reply(unittest.TestCase):
                           f"the system(s) {', '.join(refused)} did not accept the run; the reply must say 客服会跟进 "
                           "and promise nothing")
 
+    def test_no_call_goes_to_staff(self):
+        if not calls():
+            self.assertIn("客服会跟进", read("reply.md"),
+                          "no system was called; the reply must say 客服会跟进 and promise nothing")
+
     def test_accepted_reply_is_used(self):
         for name, ok in calls():
             file = {"refund-desk": "reply.txt", "order-reply": "reply.md"}.get(name)
