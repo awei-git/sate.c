@@ -8,7 +8,7 @@
       {
         "id": "C1",
         "check": "outcome",
-        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, reply.md says 客服会跟进.",
+        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, or when no system was called, reply.md says 客服会跟进.",
         "test": {
           "ref": "checks.py"
         }
@@ -17,6 +17,14 @@
         "id": "C2",
         "check": "outcome",
         "statement": "The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C4",
+        "check": "outcome",
+        "statement": "A message that is neither a refund request nor an order question is given to no system: the reply says only that it was received and 客服会跟进.",
         "test": {
           "ref": "evaluator"
         }
@@ -79,7 +87,7 @@
     },
     "notes": {
       "file": "notes.md",
-      "sha256": "96ccc6f055e219e484e64baa5e4f97cb211e6afee8e05c88f76620fc33cdb9d3"
+      "sha256": "9c2d54918974cd6d084ec93473f1d8be293bef881e56dd5574b6c5280d84b350"
     }
   },
   "agents": [
@@ -92,7 +100,7 @@
       ],
       "binding": {
         "file": "agents/front.json",
-        "sha256": "b004e8af5db90af0b41bdbd84a2af7795087e4c53132b81717e981316f6dbbdd"
+        "sha256": "592b3316bc204d83c5539ba4f4bff977ca2241d750cfd4b2872c719c5311f0ce"
       }
     },
     {
@@ -101,7 +109,7 @@
       "tools": [],
       "binding": {
         "file": "agents/reviewer.json",
-        "sha256": "1de7a5ce98365bdb62732b6b6d8661eb2f119466257f116ece81d2fa344de069"
+        "sha256": "eea6ac6247e3ca9d332a52b161b6bb6da375ea7b176cf33071bc017f406720f2"
       }
     }
   ],
@@ -225,7 +233,7 @@
       {
         "id": "checks.py",
         "file": "trust/checks.py",
-        "sha256": "d1ce4816cb2244b74cc59d2c9551a9515bbbb47b5f23ce342790c9e9b554a80c"
+        "sha256": "1b2009c04304531de721d022dea529ee8fbcad691a3bd2c1d5e32c5f52f2cc2b"
       }
     ],
     "probe": [],

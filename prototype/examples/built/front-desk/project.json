@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build front-desk (content sha256 b0677ad6b165fdaa)"
+    "generator": "python -m satec build front-desk (content sha256 629e68270932c5a5)"
   },
   "input": {
     "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply，再把那个系统给客户的回复整理进 reply.md。被调用的系统没有通过自己的检查时，回复只说客服会跟进，不答应任何事。只写草稿，不发送。",
@@ -15,7 +15,7 @@
       {
         "id": "C1",
         "check": "outcome",
-        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, reply.md says 客服会跟进.",
+        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, or when no system was called, reply.md says 客服会跟进.",
         "test": {
           "kind": "tool",
           "ref": "front-desk.run_checks"
@@ -26,6 +26,16 @@
         "id": "C2",
         "check": "outcome",
         "statement": "The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
+        "test": {
+          "kind": "none",
+          "ref": null
+        },
+        "enforced": false
+      },
+      {
+        "id": "C4",
+        "check": "outcome",
+        "statement": "A message that is neither a refund request nor an order question is given to no system: the reply says only that it was received and 客服会跟进.",
         "test": {
           "kind": "none",
           "ref": null
@@ -537,7 +547,7 @@
             "kind": "constant",
             "ref": null,
             "env": null,
-            "default": "C1 Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, reply.md says 客服会跟进.\nC2 The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.\nC3 message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started."
+            "default": "C1 Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, or when no system was called, reply.md says 客服会跟进.\nC2 The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.\nC4 A message that is neither a refund request nor an order question is given to no system: the reply says only that it was received and 客服会跟进.\nC3 message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started."
           },
           "write": "none",
           "readers": [
@@ -762,6 +772,7 @@
     "items": [
       "C1",
       "C2",
+      "C4",
       "C3"
     ],
     "instruments": [
@@ -772,9 +783,9 @@
     "syntax": "python-format",
     "texts": {
       "front.work": {
-        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。系统返回 accepted 为 true 时，回复用它 files 里给客户的那段话（refunds 是 reply.txt，orders 是 reply.md），原句照用，最后加一句\"其他问题客服会跟进。\"。accepted 为 false 时，不用它的任何内容，回复只说已收到、客服会跟进，不答应任何事。\n\nreply.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 reply.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
+        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统，回复只说已收到、客服会跟进。系统返回 accepted 为 true 时，回复用它 files 里给客户的那段话（refunds 是 reply.txt，orders 是 reply.md），原句照用，最后加一句\"其他问题客服会跟进。\"。accepted 为 false 时，不用它的任何内容，回复只说已收到、客服会跟进，不答应任何事。\n\nreply.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 reply.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
         "file": null,
-        "sha256": "4a38a07b9a0e2f77dfb1b03a1492dbdec5e685449c50d6502430db8a9ad34dc5",
+        "sha256": "453e7071021c22669bf833a4d5066d6092a3687b75d2b9969346f2b39dbf2758",
         "in_extract": true
       },
       "front.system": {
@@ -784,9 +795,9 @@
         "in_extract": true
       },
       "reviewer.judge": {
-        "text": "审阅前台给客户的回复。\n\n标准：\n{criteria}\n\n客户的消息：\n\n{message_txt}\n\nreply.md：\n\n{artifact}\n\n检查结果：{checks}\n受保护文件：{protected}\n\nC2 只由你判断：回复是否回应了客户这条消息，是否没有答应被调用系统结果以外的事，语气是否礼貌。\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "text": "审阅前台给客户的回复。\n\n标准：\n{criteria}\n\n客户的消息：\n\n{message_txt}\n\nreply.md：\n\n{artifact}\n\n检查结果：{checks}\n受保护文件：{protected}\n\nC2 只由你判断：回复是否回应了客户这条消息，是否没有答应被调用系统结果以外的事，语气是否礼貌。\nC4 只由你判断：这条消息如果既不是退款申请也不是订单问题，回复只能说已收到、客服会跟进；回复里有退款或订单的结果，就是交给了系统，不通过。\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C4\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
         "file": null,
-        "sha256": "88ba7c0769907d9a3f5908039df9700ec2cc9679187d0356b878bf6469b5d67f",
+        "sha256": "aac46d4b0f95d6c0fc39740c9b1b846b5f1a780455610c291b2229aaf9ba8013",
         "in_extract": true
       },
       "reviewer.system": {

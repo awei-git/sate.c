@@ -1,6 +1,6 @@
 # Build report: front-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `d99a07dbc274e2e2`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `0979db83e847edc2`). Rebuild instead of editing these files.
 
 ## What was written
 

@@ -12,6 +12,8 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- `front-desk`: a message that is neither a refund request nor an order question goes to no
+  system (criterion C4, judged by the reviewer; a run with no call must say 客服会跟进, by code).
 - A grant of model calls below one full run of the called system (its attempts times its agents)
   is a blocking question at build; `front-desk` now grants `refund-desk` 9.
 - A called system's files travel by code: the caller's tool-log line for a call carries the files

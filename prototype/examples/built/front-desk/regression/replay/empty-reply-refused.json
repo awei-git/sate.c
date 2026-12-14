@@ -13,6 +13,7 @@
         "criteria": {
           "C1": "fail",
           "C2": "fail",
+          "C4": "fail",
           "C3": "fail"
         },
         "route": "revise",
@@ -22,6 +23,7 @@
         "criteria": {
           "C1": "pass",
           "C2": "pass",
+          "C4": "pass",
           "C3": "pass"
         },
         "route": "accept",

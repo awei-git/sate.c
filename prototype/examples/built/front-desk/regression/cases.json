@@ -6,7 +6,8 @@
       "replay": "replay/starting-artifact-refused.json",
       "criteria": [
         "C1",
-        "C2"
+        "C2",
+        "C4"
       ],
       "why": "the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted",
       "expect": {
@@ -25,6 +26,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "the package's known-good files pass every instrument and are accepted in one round",
@@ -43,6 +45,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
@@ -75,6 +78,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is not accepted, and comes back as not accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
@@ -107,6 +111,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "front calls the system order-reply, replayed from its own recorded replies (no model call); its run is accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
@@ -129,6 +134,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "front calls the system order-reply, replayed from its own recorded replies (no model call); its run is not accepted, and comes back as not accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
@@ -151,6 +157,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "a first attempt is sent back and the feedback reaches the second",
@@ -187,6 +194,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "a model call that fails stores nothing; the next round still runs",
@@ -204,6 +212,7 @@
       "criteria": [
         "C1",
         "C2",
+        "C4",
         "C3"
       ],
       "why": "a review that is not JSON counts as failed; nothing passes on it",

@@ -93,6 +93,11 @@ Limits the live runs showed:
   returns are in the caller's tool log, and an artifact whose writer is the calling tool gets the
   returned file by code, which the caller's checks and reviewer read; `front-desk` itself still
   copies, and nothing has been rerun live.
+- On `front-desk`, a message that was neither a refund request nor an order question was given to
+  a called system, which accepted it, and the desk was accepted. Nothing in its criteria said
+  otherwise. It has one since (C4): such a message goes to no system, and the reply says only that
+  it was received and staff will follow up. Which kind a message is, is a judgment, so the reviewer
+  judges it; code checks that a run with no call says so. Not yet rerun live.
 
 One directory per system, a JSON index and the files it refers to by hash, is the only source.
 The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/issues/58)).

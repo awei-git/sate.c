@@ -13,6 +13,7 @@
         "criteria": {
           "C1": "pass",
           "C2": "pass",
+          "C4": "pass",
           "C3": "pass"
         },
         "route": "accept",
