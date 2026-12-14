@@ -1,0 +1,28 @@
+name: ci-alert
+# A finished `check` run on main opens, updates or closes the "CI is red on main" issue
+# (docs/ci.md). workflow_run only fires for workflow files on the default branch.
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+    branches: [main]
+permissions:
+  issues: write
+concurrency:
+  group: ci-alert
+  cancel-in-progress: false
+jobs:
+  alert:
+    if: github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: .github/scripts/ci-alert.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          EVENT: ${{ github.event.workflow_run.event }}

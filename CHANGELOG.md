@@ -1,0 +1,53 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major version is 0, a minor
+version may change the project-file format or the command line, and says so here.
+
+One version number covers the repository: the specification, the samples and the `satec`
+package (`prototype/pyproject.toml`). A test requires the package's version, `satec --version`
+and the newest entry below to agree.
+
+## [Unreleased]
+
+## [0.1.0] - not yet tagged
+
+The first release.
+
+### Specification
+
+- The SATE.C lifecycle as a contract (`framework/core.md`): Create, Act ⇄ Eval, Output, Deliver,
+  with Improve and Adopt change; per-stage input, output and evidence; invariants I-1 to I-17.
+- The four supports (Human, toolUse, Runtime, Memory) and the interface they enter through, the
+  four roles (Worker, Orchestrator, Evaluator, Evolver) as bindings of one lifecycle, and the
+  project-file schema with its one template.
+
+### Engine (`satec`)
+
+- Installable with pip from the repository: `pip install ./prototype` gives the `satec` command
+  (`python -m satec` is the same).
+- `build` turns one project package into a project file, its tools and a replay set, and lists
+  what the package left open; `exec` runs it, offline from a replay or `--live` on a model.
+- The architect, which turns an idea in plain words into a package and builds it, and the
+  Evolver, which proposes a change from a refused live run and asks the owner before adopting it.
+  Both are themselves systems defined by project files and run by the same engine.
+- `contrast`: eight situations, each run without the mechanism that handles it and with the
+  lifecycle, printing what each run left behind.
+
+### Checks
+
+- `tools/check_samples.py` checks project files against the invariants, with one fixture per
+  invariant that its self-test requires it to refuse.
+- `docs/invariants-tests.md` maps each invariant to the tests that check it and says what no test
+  asserts; a test keeps the map true.
+- CI on every push and pull request (Python 3.10 and 3.12) and every Monday: the checks, the
+  tests, the package build, and the README quickstart run as written. A red run on `main` opens
+  an issue assigned to the owner (`docs/ci.md`).
+
+### Essays and evidence
+
+- Parts 1 to 3 (Part 3: fifteen incident reports with stable IDs) and Part 4 (draft), with the
+  evidence archive rule.
+
+[Unreleased]: https://github.com/awei-git/sate.c/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/awei-git/sate.c/releases/tag/v0.1.0

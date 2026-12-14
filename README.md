@@ -1,4 +1,8 @@
+<img src="docs/icon/icon.svg" alt="" width="72" align="right">
+
 # SATE.C
+
+[![check](https://github.com/awei-git/sate.c/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
 
 **SATE.C is a checkable spec for agentic systems, distilled from nine months of running one:
 one project file as the only input, seventeen invariants, fifteen incident reports, and an
@@ -11,13 +15,24 @@ are all rights reserved ([`essays/LICENSE`](essays/LICENSE)); details under [Lic
 
 ## Run it
 
+<!-- quickstart: CI runs this block as written, in a fresh clone (tools/run_quickstart.py) -->
 ```bash
-cd prototype && pip install pyyaml pytest
-python -m satec build examples/packages/dupcharge --out /tmp/dupcharge  # one project package in
-python -m satec exec /tmp/dupcharge/project.json --repo /tmp/dupcharge \
+git clone https://github.com/awei-git/sate.c && cd sate.c
+python3 -m venv .venv && . .venv/bin/activate
+pip install ./prototype                                  # the engine, as the `satec` command
+satec --version
+satec build prototype/examples/packages/dupcharge --out /tmp/dupcharge   # one project package in
+satec exec /tmp/dupcharge/project.json --repo /tmp/dupcharge \
   --replay /tmp/dupcharge/regression/replay/revise-then-known-good.json --var workdir=/tmp/dupcharge-run
-python -m satec contrast                                       # wrong and right, side by side
+satec contrast                                           # wrong and right, side by side
 ```
+<!-- /quickstart -->
+
+Python 3.10 or later; the one dependency is PyYAML. No API key and no network: the model calls
+are answered by a stub or from a recorded replay. `build` and `contrast` read the template and
+the examples from the checkout, so run them inside it. `python -m satec` is the same command as
+`satec`. The tests, all offline, and what each of the seventeen invariants is checked by:
+[Check](#check).
 
 The architect turns an idea in plain words into such a package and builds it: it asks the owner what
 the idea leaves open, has the owner approve the criteria, and checks the built system
@@ -306,11 +321,21 @@ prototype choice: the essays define none).
 ## Check
 
 ```bash
-pip install pyyaml
+pip install "./prototype[test]"
 python tools/check_samples.py                    # all samples + fixture self-test + links
 python tools/check_quotes.py                     # every quotation is in the source it cites
 python tools/check_samples.py --strict my.yaml   # your own project file, no gaps allowed
+cd prototype && python -m pytest -q              # the prototype's tests, offline
 ```
+
+Each of the seventeen invariants is checked twice: by `check_samples.py` on project files, with
+a fixture per invariant that the self-test requires it to refuse, and by tests that run the
+prototype. [`docs/invariants-tests.md`](docs/invariants-tests.md) names the tests for each
+invariant, says which part of an invariant no test asserts and why, and a test keeps the page
+true. CI ([`check.yml`](.github/workflows/check.yml)) runs all of it on every push and pull
+request, on Python 3.10 and 3.12, builds the package, runs the quickstart above as written, and
+also runs every Monday; how a red run on `main` reaches the owner is in
+[`docs/ci.md`](docs/ci.md). Changes by version: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

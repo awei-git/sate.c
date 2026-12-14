@@ -328,6 +328,37 @@ def test_create_refuses_a_binding_without_version_locks(tmp_path):
         build(proj, tmp_path / "state")
 
 
+def test_create_refuses_a_binding_with_a_stage_of_its_own(tmp_path):
+    proj = copy_example(tmp_path)
+    edit_yaml(proj.parent / "agents" / "writer.yaml",
+              lambda d: d["stages"].update(review={"note": "a stage the lifecycle does not have"}))
+    with pytest.raises(BindingError, match=r"\(I-6\)"):
+        build(proj, tmp_path / "state")
+
+
+def test_create_refuses_a_worker_that_would_recommend_changes_to_the_human(tmp_path):
+    proj = copy_example(tmp_path)
+    edit_yaml(proj.parent / "agents" / "writer.yaml",
+              lambda d: d["authority"].update(changes_to_human="recommend_only"))
+    with pytest.raises(BindingError, match=r"\(I-14\)"):
+        build(proj, tmp_path / "state")
+
+
+def test_create_refuses_a_binding_that_writes_governed_memory_directly(tmp_path):
+    proj = copy_example(tmp_path)
+    edit_yaml(proj.parent / "agents" / "writer.yaml",
+              lambda d: d["authority"].update(writes_governed_memory_via="direct"))
+    with pytest.raises(BindingError, match=r"\(I-1\)"):
+        build(proj, tmp_path / "state")
+
+
+def test_a_project_whose_budget_an_agent_may_widen_is_refused(tmp_path):
+    proj = copy_example(tmp_path)
+    edit_yaml(proj, lambda d: d["input"]["budget"].update(widen_authority="writer"))
+    with pytest.raises(BindingError, match="only a human may widen"):
+        build(proj, tmp_path / "state")
+
+
 def test_create_refuses_a_provider_other_than_the_pinned_model(tmp_path):
     s, lines = build(EXAMPLE / "project.yaml", tmp_path / "state", provider=StubProvider("0.2"))
     with pytest.raises(BindingError, match="pinned"):
