@@ -15,6 +15,7 @@ SEED = Path(__file__).resolve().parent / "seed"
 ARTIFACTS = {'discounts.json': 'json', 'banner.txt': 'text'}
 PROTECTED = ['checks.py', 'catalog.json', 'brief.md']
 STATE = []
+INPUTS = []                        # protected, but supplied by the owner each run
 LOG, OUTCOME = 'tool-log.jsonl', "outcome.json"
 
 
@@ -48,13 +49,16 @@ def restore(workdir):
     workdir.mkdir(parents=True, exist_ok=True)
     for name in (LOG, OUTCOME):
         (workdir / name).unlink(missing_ok=True)
+    shutil.rmtree(workdir / "refused", ignore_errors=True)
     for name in list(ARTIFACTS) + PROTECTED:
-        shutil.copyfile(SEED / name, workdir / name)
-    for name in STATE:                     # memory across runs: written from the doc only once
+        if name not in INPUTS:
+            shutil.copyfile(SEED / name, workdir / name)
+    for name in STATE + INPUTS:            # kept across runs / supplied each run: the doc's copy only if none
         if not (workdir / name).exists():
+            (workdir / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(SEED / name, workdir / name)
     files = {name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}
-    differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
+    differ = [name for name, sha in files.items() if name not in INPUTS and sha != _sha(SEED / name)]
     if differ:
         raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
     return _log(workdir, "restore", {"files": files})
@@ -102,9 +106,19 @@ def apply_patch(workdir, content, target='discounts.json'):
 
 
 def check_protected(workdir):
-    """Eval, process: every protected file is still the restore-point file, byte for byte."""
+    """Eval, process: every protected file is still the restore-point file, byte for byte (an input
+    file: still the file the run started with)."""
+    start = {}
+    log = Path(workdir) / LOG
+    for line in (log.read_text().splitlines() if log.is_file() else []):
+        entry = json.loads(line)
+        if entry["tool"] == "restore":
+            start = entry["result"]["files"]
+            break
+    def expected(name):
+        return start.get(name) if name in INPUTS else _sha(SEED / name)
     changed = [name for name in PROTECTED
-               if not (Path(workdir) / name).is_file() or _sha(Path(workdir) / name) != _sha(SEED / name)]
+               if not (Path(workdir) / name).is_file() or _sha(Path(workdir) / name) != expected(name)]
     summary = "every protected file is the restore-point file" if not changed else \
         "changed since the restore point: " + ", ".join(changed)
     return _log(workdir, "check_protected", {"intact": not changed, "changed": changed, "summary": summary})
@@ -156,8 +170,34 @@ def tool_publish_sale(workdir, outbox='published'):
     return _log(workdir, 'publish_sale', result)
 
 
+REFUSED = "refused"
+
+
+def read_artifacts(workdir):
+    """Observe: the artifacts as they are now, for a judgment point to show the owner."""
+    files = {}
+    for name in ARTIFACTS:
+        path = Path(workdir) / name
+        files[name] = path.read_text(errors="replace") if path.is_file() else None
+    _log(workdir, "read_artifacts", {"files": {n: (t is not None) for n, t in files.items()}})
+    return {"files": files}
+
+
 def write_outcome(workdir, payload):
-    """Output: write the run's record to outcome.json and read it back."""
+    """Output: write the run's record to outcome.json and read it back. When the work was not
+    accepted, every artifact is moved to refused/ first, so no refused file stays under the name
+    a reader takes for the delivered one."""
+    route = ((payload or {}).get("verdict") or {}).get("route") if isinstance(payload, dict) else None
+    if route is not None and route != "accept":
+        moved = []
+        for name in ARTIFACTS:
+            src = Path(workdir) / name
+            if src.exists():
+                dest = Path(workdir) / REFUSED / name
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                src.replace(dest)
+                moved.append(f"{REFUSED}/{name}")
+        payload = {**payload, "refused_files": moved}
     target = Path(workdir) / OUTCOME
     text = json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n"
     target.write_text(text)

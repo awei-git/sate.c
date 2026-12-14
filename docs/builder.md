@@ -63,6 +63,7 @@ File roles:
 | `checks` | a `unittest` module, run in the working directory against the artifact | nobody: protected |
 | `probe` | a Python script run in the working directory; its last output line is JSON with a boolean `ok` and any other keys it reports | nobody: protected |
 | `fixture` | any other file the checks, the probe or an agent reads | nobody: protected |
+| `input` | what the owner supplies for each run (today's export, the ticket to answer): put in the working directory before the run; restore writes the doc's copy only when there is none; agents read it like a fixture, and nobody may change it during the run (`check_protected` compares it with the file the run started with) | nobody |
 | `state` | memory across runs: written from the doc only when the working directory has none, then kept by every later run; agents read it like a fixture | the doc's act tools |
 | `known-good` | a finished artifact under the same name, used only by the replay set; no agent sees it | nobody |
 | `tool` | Python code of the doc's own tools, written next to the generated module | nobody: no agent writes it |
@@ -124,7 +125,8 @@ and every instrument passes, and that is an assumption. `again` goes back to `wo
 verdict is `revise`, at most `Fix attempts` times. A judgment point named before an act tool
 (Human) is a step right before it: the run asks the owner through a file in its state directory
 (`python -m satec answer --state DIR` answers it), and unless the answer is `approve` it skips
-that act tool and every later one; the gate's own wait and timeout action apply (`freeze` stops
+that act tool and every later one; the owner is shown the artifacts as they are and the verdict;
+the gate's own wait and timeout action apply (`freeze` stops
 the run, `skip` skips the act tools). With `## Schedule`, the project file gets an interval entry
 in `hurm.runtime.scheduler`, and `python -m satec queue add project.json --every N --var
 workdir=DIR --live --state QUEUE` followed by `queue tick` (from cron, launchd or a loop) runs it
@@ -146,7 +148,8 @@ instrument is recorded as not enforced and listed for a human.
 | `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |
 | `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
-| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back |
+| `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
+| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3 |
 | `tool_<name>` | the doc's | calls the doc's function; for an act tool, then its read-back |
 
 Every tool appends one line to `tool-log.jsonl` in the working directory. Each whitelisted tool
