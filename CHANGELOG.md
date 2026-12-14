@@ -10,7 +10,7 @@ and the newest entry below to agree.
 
 ## [Unreleased]
 
-## [0.1.0] - not yet tagged
+## [0.1.0] - 2026-12-14
 
 The first release.
 
@@ -38,6 +38,12 @@ The first release.
 - One model and effort per agent, in a package's `runtime/models.json`.
 - `convert` writes a package from an earlier form of the index in the current form; an older
   package also builds as it is, each later key taking its default.
+- A system calls another system as a tool: a package names the systems it calls and what it
+  grants each; the called system keeps its own state, its own budget lines and its own owner at
+  its judgment points, and its calls and cost are listed apart in the caller's run record.
+- The architect can be pointed to systems that exist (`--var systems=PATH[,PATH]`) and write a
+  system that calls them. A value that departs from a default the owner accepted is to be named
+  in the package's notes and in the criteria.
 - `evals`: every recorded case in the repository in one offline command.
 - `contrast`: eight situations, each run without the mechanism that handles it and with the
   lifecycle, printing what each run left behind.

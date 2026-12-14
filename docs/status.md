@@ -47,6 +47,13 @@ Limits the live runs showed:
 - A caller sent back to revise calls the system again. On `front-desk` this ran a called system a
   second time for the same message, and started again a refund its owner had just refused; the
   called system's own guards stopped both. To be fixed in the engine: one call, one result, within a run.
+- **A caller's cap does not yet cover the systems it calls.** What a caller grants a called system
+  is on top of its own line: in one run the caller made 4 model calls and the called system 9,
+  against a caller's cap of 8. To be changed so that a run's cap covers everything done in it.
+- **A called system acts when it is accepted, whatever becomes of the caller.** In one run the
+  called system sent its reply and the caller then ended not accepted. The called system has its
+  own gates and owner, so this is allowed, but the caller's record does not yet say which acts
+  already happened.
 - `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
   three runs of four. A fact should travel by code.
 

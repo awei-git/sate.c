@@ -9,7 +9,7 @@ bold=lambda sz: f(sz,1)
 ink="#1b1f24"; mute="#57606a"; red="#b42318"; grn="#1a7f37"; line="#d0d7de"
 x0=64
 d.text((x0*S,44*S),"SATE.C",font=bold(46),fill=ink)
-d.text((250*S,62*S),"a framework for building agentic systems",font=f(24),fill=mute)
+d.text((250*S,62*S),"a recursive architecture for agentic organizations",font=f(24),fill=mute)
 d.text((x0*S,108*S),"python -m satec contrast  —  the same situation, run without and with the mechanism",font=f(18),fill=mute)
 rows=[("Interrupted after a charge went out","2 charges","1 charge"),
 ("A brief that misses a source","delivered as done","sent back, revised"),
