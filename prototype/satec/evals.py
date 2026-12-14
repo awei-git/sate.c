@@ -29,7 +29,12 @@ import sys
 import tempfile
 from pathlib import Path
 
-PROTO = Path(__file__).resolve().parents[1]
+from . import checkout
+
+# The recorded cases stay in the repository: beside this package in a clone, or, when the package
+# is installed, in the checkout (satec/checkout.py).
+_BESIDE = Path(__file__).resolve().parents[1]
+PROTO = _BESIDE if (_BESIDE / "examples" / "built").is_dir() else (checkout.find() or _BESIDE) / "prototype"
 BUILT = PROTO / "examples" / "built"
 ARCH = PROTO / "architect"
 DUP = PROTO / "examples" / "dupcharge"
@@ -201,6 +206,8 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     for k in LIVE_ENV:
         os.environ.pop(k, None)
+    if not BUILT.is_dir():
+        checkout.require("evals")                  # raises, saying what to do
     os.chdir(PROTO)
     results, counts = [], []
     for name in a.suite or list(SUITES):

@@ -1,15 +1,26 @@
 name: check
+# Every push and pull request, and every Monday so that a change outside the repository (a new
+# PyYAML, a runner image) shows up without a commit. A red run on main opens an issue for the
+# owner: .github/workflows/ci-alert.yml, docs/ci.md.
 on:
   push:
   pull_request:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
 jobs:
   check:
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    name: check (Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - run: pip install pyyaml pytest
       - name: samples, fixtures, links, source tags
         run: python tools/check_samples.py
@@ -37,3 +48,27 @@ jobs:
         run: cd prototype && python -m satec evals
       - name: figure text matches the architecture page
         run: python docs/figures/check_figure_text.py
+
+  package:
+    # The package as a user gets it: built, installed from the wheel into an empty environment,
+    # and the README quickstart run as written in a fresh clone of this commit.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: build the sdist and the wheel
+        run: pip install build && python -m build --outdir dist prototype
+      - name: the wheel installs and runs in an empty environment
+        run: |
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/pip install dist/*.whl
+          /tmp/wheel-env/bin/satec --version
+          /tmp/wheel-env/bin/satec contrast 1
+      - name: the README quickstart, as written
+        run: python tools/run_quickstart.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: satec-dist
+          path: dist/

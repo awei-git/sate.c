@@ -149,9 +149,11 @@ def llms_txt(m, commit):
     titles = {n: (ROOT / p).read_text().splitlines()[0][2:] for n, p in parts.items()}
     lines = [
         "# SATE.C", "",
-        "> A checkable spec for agentic systems, distilled from nine months of running one: one "
-        "project file as the only input, seventeen invariants, fifteen incident reports, and an "
-        "offline prototype. Four essays explain it; read them in the order 3, 2, 1, 4.", "",
+        "> A framework for building agentic systems, and the code that builds them: an architect "
+        "agent that turns an idea into a system, an engine that runs it from one project file, and "
+        "an Evolver that improves it. It comes from nine months of running a real system, with "
+        "seventeen invariants and fifteen incident reports. Four essays explain it; read them in "
+        "the order 3, 2, 1, 4.", "",
         "## Start here", "",
         f"- [Entry page]({raw}/docs/entry.md): what this is, three incidents, which rule answers "
         "which incident, how to run the prototype",

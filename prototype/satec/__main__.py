@@ -15,6 +15,9 @@
     python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
     python -m satec correct PROJECT.json --state DIR [RUN --by ID --note TEXT [--input NAME=PATH]
                                        [--expected NAME=PATH]]   correct a delivered run
+    python -m satec --version
+
+Installed with pip, `satec` is the same command.
 """
 
 from __future__ import annotations
@@ -25,6 +28,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from . import __version__
+from .checkout import CheckoutMissing
 from .hurm.human import ConsoleHuman, ScriptedHuman
 from .hurm.runtime import fleet_view
 from .project import load_project
@@ -154,6 +159,14 @@ def answer_main(argv=None) -> int:
 
 
 def main(argv=None) -> int:
+    try:
+        return _main(argv)
+    except CheckoutMissing as e:                   # installed, and run outside a checkout
+        print(f"satec: {e}", file=sys.stderr)
+        return 2
+
+
+def _main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv[:1] == ["exec"] or (argv[:1] == ["run"] and argv[1:2] and argv[1].endswith(".json")):
         from .execjson import main as exec_main    # a JSON project file: the same engine
@@ -175,7 +188,8 @@ def main(argv=None) -> int:
     if argv[:1] == ["evals"]:                      # every recorded case in the prototype, offline
         from .evals import main as evals_main
         return evals_main(argv[1:])
-    ap =argparse.ArgumentParser(prog="python -m satec")
+    ap = argparse.ArgumentParser(prog="python -m satec")
+    ap.add_argument("--version", action="version", version=f"satec {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a system from its project file")
     r.add_argument("project")

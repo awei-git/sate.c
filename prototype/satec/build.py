@@ -45,7 +45,9 @@ import tempfile
 import textwrap
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+from . import checkout
+
+ROOT = checkout.find()                       # the repository: the template and its checker
 SYSTEMS_DIR = "systems"           # a called system: its package in PACKAGE/systems/NAME, built into OUT/systems/NAME
 DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
 from .flow import KEEP_DELIVERED  # noqa: E402  the engine's default, when the package sets none
@@ -64,6 +66,8 @@ class BuildError(Exception):
 
 
 def _project_file():
+    if ROOT is None:
+        checkout.require("build")                # raises, saying what to do
     sys.path.insert(0, str(ROOT / "tools"))
     try:
         import project_file
@@ -1499,7 +1503,7 @@ def regress(out_dir) -> list:
 def _doc_name(path: Path):
     try:
         return str(path.resolve().relative_to(ROOT))
-    except ValueError:
+    except (ValueError, TypeError):
         return path.name
 
 

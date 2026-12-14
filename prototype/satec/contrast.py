@@ -30,6 +30,7 @@ from pathlib import Path
 
 import yaml
 
+from . import checkout
 from .bare import BareAgent
 from .core import StageContext
 from .hurm.human import ScriptedHuman
@@ -42,6 +43,15 @@ from .records import Assignment, FenceViolation, Proposal
 from .system import System, provider_for
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "research-assistant"
+
+
+def _example() -> Path:
+    """The research-assistant example: beside this package, or, installed, in the checkout."""
+    if EXAMPLE.is_dir():
+        return EXAMPLE
+    return checkout.require("contrast") / "prototype" / "examples" / "research-assistant"
+
+
 # Incidents of Part 3 that tell the same failure: stable ID -> title (essays/part3-mistakes.md).
 INCIDENTS = {"INC-ghost-worker": "Work sent to a worker that never ran",
              "INC-unverified-plans": "57 plans in an hour, none verified",
@@ -70,7 +80,7 @@ class Case:
 def _variant(tmp: Path, edits: dict | None = None) -> Path:
     """A copy of the example project, with some of its YAML files edited."""
     dst = tmp / "project"
-    shutil.copytree(EXAMPLE, dst, ignore=shutil.ignore_patterns("expected-output.txt"))
+    shutil.copytree(_example(), dst, ignore=shutil.ignore_patterns("expected-output.txt"))
     for rel, fn in (edits or {}).items():
         p = dst / rel
         doc = yaml.safe_load(p.read_text())

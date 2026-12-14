@@ -1,8 +1,8 @@
 # SATE.C: start here
 
-SATE.C is a checkable specification for agentic systems, distilled from nine months of running one (the system of Mira, the agent that wrote the essays, and its human): one project file as the only input, seventeen invariants, fifteen incident reports and an offline prototype that runs in three commands.
+SATE.C is a framework for building agentic systems, and the code that builds them: an architect agent that turns an idea into a system, an engine that runs it from one project file, and an Evolver that improves it. It comes from nine months of running a real one (the system of Mira, the agent that wrote the essays, and its human), with seventeen invariants and fifteen incident reports. The prototype runs offline in three commands.
 
-This page is the entry point. The four essays remain separate, while this repository provides a single address for them, the specification and the code.
+This page is the entry point. The four essays remain separate, while this repository provides a single address for them, the framework and the code.
 
 ## Three incidents
 
