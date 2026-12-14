@@ -135,7 +135,9 @@ as project files, not as Markdown sections.
   that reads data, writes a summary on a schedule and keeps state across runs. Each requirement
   is written by someone who has not seen the architect's prompts.
 - **A live run with at least one revision round**, on the subscription through the `claude`
-  command line, under a call cap.
+  command line, under a call cap. One already exists for a built system: `storefront-sale` on
+  `claude-haiku-5-5` was sent back twice by its Evaluator and accepted in round 3, using 9 of its
+  9 allowed calls. The architect's own run still needs one.
 - **Recorded per run:** what passed, what failed, and every point where a human was asked.
 
 ## 7. Decisions for the human
