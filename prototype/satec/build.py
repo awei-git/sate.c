@@ -232,6 +232,14 @@ def plan(doc: dict) -> Plan:
                           "args": {}, "given": [n for n in x["inputs"] if n not in held], "held": held,
                           "params": [(n, _REQ) for n in x["inputs"] if n not in held],
                           "grant": x["grant_lines"], "goal": x["goal"]})
+        # a grant below one full run of the system (its attempts, each a call of every agent) stops it
+        # before it can finish, and before any judgment point at its end
+        rounds = min(x["attempts"], x["grant"].get("attempts") or x["attempts"])
+        full = rounds * x["agents"]
+        if x["grant"].get("model_calls") is not None and x["grant"]["model_calls"] < full:
+            p.ask(f"tool {t['name']}: the grant of {x['grant']['model_calls']:g} model calls to {x['name']} is below one "
+                  f"full run of it: {rounds} attempts of {x['agents']} agents, {full} calls; grant at least {full}",
+                  blocking=True)
         if held:
             p.assume(f"tooluse.{t['name']}", held,
                      f"{x['name']} reads {', '.join(held)}, which this system holds too: the call passes this "

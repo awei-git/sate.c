@@ -1,6 +1,6 @@
 # Build report: front-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `707042c80db1f8d0`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `d99a07dbc274e2e2`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -50,7 +50,7 @@ Nothing.
 
 Each is built from its own package and checked on its own first; its report is its BUILD.md. It runs within the smaller of its own Budget lines and what this system grants it; its model calls count against this system's own line, and the grant is the most one call may take out of it.
 
-- `refunds` calls [`refund-desk`](systems/refund-desk/BUILD.md): built clean; granted model calls in one run at most 6 calls
+- `refunds` calls [`refund-desk`](systems/refund-desk/BUILD.md): built clean; granted model calls in one run at most 9 calls
 - `orders` calls [`order-reply`](systems/order-reply/BUILD.md): built clean; granted model calls in one run at most 8 calls
 
 ## Checks
