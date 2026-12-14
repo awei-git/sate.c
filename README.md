@@ -7,7 +7,7 @@
 
 # SATE.C
 
-[![tests](https://github.com/awei-git/sate.c/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
+[![tests](https://img.shields.io/github/actions/workflow/status/awei-git/sate.c/check.yml?branch=main&label=tests)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
 [![version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fawei-git%2Fsate.c%2Fmain%2Fprototype%2Fpyproject.toml&query=%24.project.version&label=version&color=0f5c63)](CHANGELOG.md)
 [![release](https://img.shields.io/badge/release-not%20tagged%20yet-lightgrey)](CHANGELOG.md)
 [![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](prototype/pyproject.toml)
