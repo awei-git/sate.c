@@ -814,6 +814,16 @@ class Flow(Run):
             return {**{n: given.get(n) or ReplayClient(n, {}) for n in need}, **deeper}
         return live_clients(doc, built)
 
+    def carry(self, tool, got):
+        """A fact travels by code: each artifact of this run whose writer is TOOL (a Memory source
+        written by the tool that calls a system) gets the file of the same name the call returned,
+        as returned; empty when the call was not accepted."""
+        for s in self.doc["hurm"]["memory"]["sources"]:
+            ref = (s.get("locator") or {}).get("ref") or ""
+            if tool in (s.get("writers") or []) and s["id"].startswith("artifact.") and ref.startswith("$workdir/"):
+                name = ref[len("$workdir/"):]
+                (Path(self.vars["workdir"]) / name).write_text((got.get("files") or {}).get(name, ""))
+
     def call_system(self, entry, args):
         """One call of a system this one calls (C, recursion). Its input files are the call's
         arguments, and each file this system holds by the same name (`default_source`); it runs in
@@ -858,6 +868,7 @@ class Flow(Run):
                     "call": n, "answered_from": first, "accepted": earlier["accepted"], "outcome": earlier["outcome"]}},
                     sort_keys=True, ensure_ascii=False) + "\n")
             self.sys.emit(f"[U] system:{name} call {n}: the same input as call {first}; its result, not run again")
+            self.carry(entry["tool"], earlier)
             return {**earlier, "answered_from": first}
         doc, grant = granted(load(project), self.doc, entry["tool"])
         # The run's own line covers what it delegates: the grant is the most one call may take out of
@@ -946,7 +957,8 @@ class Flow(Run):
         log = Path(self.vars["workdir"]) / "tool-log.jsonl"
         with open(log, "a") as f:
             f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, "accepted": ok, "outcome": outcome,
-                                                                       "acts": acts}},
+                                                                       "acts": acts,
+                                                                       "files": _artifacts(doc, work) if ok else {}}},
                                sort_keys=True, ensure_ascii=False) + "\n")
         self.sys.emit(f"[U] system:{name} call {n}: {outcome}; {len(calls)} model call(s)"
                       + (f"; acts carried out: {', '.join(acts)}" if acts else ""))
@@ -956,6 +968,7 @@ class Flow(Run):
                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
         with self.lock:
             self.system_results[key] = got
+        self.carry(entry["tool"], got)
         return got
 
     # ------------------------------------------------------------------ Runtime's tool calls

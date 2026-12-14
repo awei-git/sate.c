@@ -16,7 +16,7 @@ What has been run with a real model, what has not, and what this repository is n
 | The architect's own Evolution, on two of its runs | One the owner sent back, one that never got its criteria approved. Each change showed a gain in three live architect runs, and the owner adopted both into [the architect's prompts](../prototype/architect/prompts/) |
 | One model per agent | The architect on Opus wrote the refund desk with its judge on Sonnet and the rest on Haiku; right on five tickets |
 | A system that calls two others as tools, on [`front-desk`](../prototype/examples/packages/front-desk/), five messages | The call, the grant, the called system's own state and its own approval gate all held, and the called system's calls and cost are listed apart. Two of the five were delivered: see the limits below |
-| The architect writing a system that calls two others, then that system on five messages | The architect on Opus, pointed to `refund-desk` and `order-reply`, wrote a front desk in one round; the two packages were copied unchanged, and it built and passed its replay set. Live, it delivered none of the five: its worker never wrote its summary in the form its own check asks for, and each revision called the systems below again. The architect had written that form into the worker's prompt; reading its reply cut the prompt at the form's fence, so the worker never saw it (below) |
+| The architect writing a system that calls two others, then that system on five messages | The architect on Opus, pointed to `refund-desk` and `order-reply`, wrote a front desk in one round; the two packages were copied unchanged, and it built and passed its replay set. Live, it delivered none of the five: its worker never wrote its summary in the form its own check asks for, and each revision called the systems below again. The architect had written that form into the worker's prompt; reading its reply cut the prompt at the form's fence, so the worker never saw it (below). A second run, on the fixed engine, wrote the desk again and was measured on 72 unseen tickets against a flat system on the same model and budget: 25 right against 71. In 40 of the 44 runs not delivered, the caller's reviewer refused a summary that reported the called system's reply, because it was not shown the text that system returned ([measurement](https://github.com/awei-git/sate.c/issues/85#issuecomment-7716111992)) |
 
 | Not run yet | Where it stands |
 |---|---|
@@ -67,7 +67,10 @@ Limits the live runs showed:
   own gates and owner, so this is allowed. Since then the caller's record, the call's result and
   the last line of a run not accepted name each act already carried out below; not yet rerun live.
 - `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
-  three runs of four. A fact should travel by code.
+  three runs of four. A fact should travel by code. Since then it can: the files a called system
+  returns are in the caller's tool log, and an artifact whose writer is the calling tool gets the
+  returned file by code, which the caller's checks and reviewer read; `front-desk` itself still
+  copies, and nothing has been rerun live.
 
 One directory per system, a JSON index and the files it refers to by hash, is the only source.
 The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/issues/58)).

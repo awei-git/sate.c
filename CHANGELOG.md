@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A called system's files travel by code: the caller's tool-log line for a call carries the files
+  it returned, and an artifact whose `writers` is the calling tool gets the returned file of the
+  same name, written by the engine (empty when the call was not accepted), for the caller's checks,
+  its reviewer and its output. The architect is told to use it instead of having a model copy.
 - The architect's departures from a default the person accepted are checked by code at build: a
   question's default gives the Budget numbers, models and efforts it commits to as `sets` (checked
   when the questions are written); the person takes a default by answering `default`; a package
