@@ -220,7 +220,14 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   lines, scope `TOOL: SCOPE`.
 - **Run (C).** The call runs the called system on its own file in `WORKDIR/systems/NAME`, within
   the smaller of its Budget lines and the grant (model calls in one run, attempts, a model call's
-  and a check's time). What comes back to the agent is its outcome as its own checks stamped it:
+  and a check's time). The caller's own line covers what it delegates: the called system's model
+  calls (and those of the systems it calls, every level down) count against the caller's line
+  "model calls in one run", and the grant is the most one call may take out of that line, never
+  extra. A called system runs within what is left of it; when the line runs out inside it, it
+  stops as at its own cap, and the caller then stops at its own. The run record's `budget` shows
+  the line with what the run spent itself and what each called system spent. The index check
+  refuses a grant larger than the caller's own line of the same scope, and the criteria question
+  shows the owner the one total. What comes back to the agent is its outcome as its own checks stamped it:
   `accepted`, its files only when accepted, its evidence (checks, probe, verdict, tool results),
   and the points its owner refused. A run it did not accept, or that stopped, comes back as not
   accepted, never as success. Its model calls and cost are in the caller's run record under

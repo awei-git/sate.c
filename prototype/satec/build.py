@@ -1657,7 +1657,8 @@ def build_md(r: dict, p: Plan) -> str:
     if r.get("systems"):
         lines += ["", "## Systems it calls", "",
                   "Each is built from its own package and checked on its own first; its report is its BUILD.md. It "
-                  "runs within the smaller of its own Budget lines and what this system grants it.", ""]
+                  "runs within the smaller of its own Budget lines and what this system grants it; its model calls count against "
+                  "this system's own line, and the grant is the most one call may take out of it.", ""]
         lines += [f"- `{s['tool']}` calls [`{s['name']}`]({SYSTEMS_DIR}/{s['name']}/BUILD.md): "
                   + ("built clean" if s["built"] and not s["failed"] else "**not built clean**") + "; granted "
                   + ("; ".join(f"{g['scope']} at most {g['hard_cap']:g} {g['unit']}" for g in s["grant"]) or "nothing beyond "
