@@ -73,6 +73,20 @@ Compare, test, then submit to H for adoption
 
 For this pass every source got one more question after Fit: what does it say against us.
 
+## The nine gaps at a glance
+
+The reading exposed nine places where the design is silent, partial, or unproven. They are tagged G1 to G9 wherever they come up below; the full evidence for each is in “Nine gaps” near the end.
+
+- **G1 · Population search** — Evolution compares one proposal against a baseline; it has no way to select across a whole population of candidates.
+- **G2 · Changing agents mid-run** — Adopting a new version says nothing about instances still running the old one.
+- **G3 · Fleet-level observation** — The slot for watching the whole fleet is defined; nobody, including us, has demonstrated it working.
+- **G4 · Error decorrelation** — Two reviewers only help if their errors differ; no source we read actually measures that.
+- **G5 · The permissions half of the fence** — Protected criteria sit with the human, but the boundary must also cover the evidence a checker reads — and no source shows that boundary holding.
+- **G6 · Context engineering** — The design says what memory holds, not what enters one call’s context, in what order, or how it is compacted.
+- **G7 · Judgment-point quota and timeout** — The human at the judgment point has no budget for how many decisions arrive, and no rule for when they don’t answer.
+- **G8 · When not to build, and cost data** — There is a test for whether a team beats a solo baseline, but no decision rule and no cost data of our own.
+- **G9 · Removal conditions** — Parts 1 to 3 only ever add mechanisms; nothing says when one should be removed.
+
 ## The supporting side
 
 ### The first nine
