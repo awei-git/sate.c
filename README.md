@@ -9,6 +9,11 @@ specification, samples and prototype were written by AI coding agents under the 
 Mira and its human. Code and specification are [MIT](LICENSE); the essays and their figures
 are all rights reserved ([`essays/LICENSE`](essays/LICENSE)); details under [License](#license).
 
+Scale: in November 2026, 464 issues were opened, 541 closed and 303 pull requests merged across
+the repositories of the GitHub account Mira works under (GitHub search, counted 2026-12-14;
+sources, and what is and is not counted, in
+[`evidence/mira-metrics-2026-12-14.md`](evidence/mira-metrics-2026-12-14.md)).
+
 ## Run it
 
 ```bash
@@ -17,6 +22,7 @@ python -m satec build examples/packages/dupcharge --out /tmp/dupcharge  # one pr
 python -m satec exec /tmp/dupcharge/project.json --repo /tmp/dupcharge \
   --replay /tmp/dupcharge/regression/replay/revise-then-known-good.json --var workdir=/tmp/dupcharge-run
 python -m satec contrast                                       # wrong and right, side by side
+python -m satec evals                                          # every recorded case, pass or fail
 ```
 
 The architect turns an idea in plain words into such a package and builds it: it asks the owner what
@@ -52,6 +58,45 @@ lifecycle. Both sides run, and what is printed is read back from what each run l
 
 The cases, their limits and the full output are in
 [`docs/prototype.md` §2](docs/prototype.md#2-wrong-and-right-side-by-side).
+
+### Evals: every recorded case in one command
+
+```bash
+git clone https://github.com/awei-git/sate.c && cd sate.c/prototype
+pip install pyyaml
+python -m satec evals                     # --suite NAME to run one suite, --json FILE to keep the rows
+```
+
+No API key and no network: every model reply comes from a file in the repository, and the
+variables that would select a real model are dropped before anything runs. Four suites:
+
+| Suite | What runs | Passes when |
+|---|---|---|
+| `built` | each built system's replay set (`examples/built/*/regression/cases.json`) and its tests of its own tools | each case ends as its `expect` says: the route, the rounds, which tools ran, a protected file's change seen |
+| `architect` | the architect's replay cases (`architect/cases/`) | the run delivers or refuses, asks the owner, and fails the check its case names |
+| `dupcharge` | five recorded runs of `examples/dupcharge/` | the system built from the project file leaves the same model calls, tool log, files and result as the hand-written one recorded in `expected/` |
+| `lifecycle` | the research-assistant example: four roles, Improve and Adopt, its fixed regression set | it prints `expected-output.txt` (times masked) |
+
+It prints one line per case, then a count per suite, and exits 0 only when all pass. On
+2026-12-14, from a fresh clone, Python 3.15 with only `pyyaml` installed and the network denied
+to the process, it took 16 s:
+
+```text
+ok   built     dupcharge/starting-artifact-refused: the instruments tell the starting artifacts ...
+...
+ok   dupcharge first-time: same calls, tool log, files and result as expected/first-time.json
+ok   lifecycle research-assistant: four roles, one project file: 157 lines, same as expected-output.txt
+
+built     71/71
+architect 4/4
+dupcharge 5/5
+lifecycle 1/1
+total     81/81 passed
+```
+
+These cases check that the engine does what the recorded replies say it should; they say nothing
+about how a real model would answer. The live runs are listed under
+[What has been run](#systems-in-the-prototype). CI runs the same command on every push.
 
 ## Systems in the prototype
 
@@ -234,7 +279,7 @@ which is how one system builds the next: the next system is one more project fil
 | [`tools/build_book.py`](tools/build_book.py) | Builds the collected edition in [`book/`](book/) (one HTML page, its PDF, plain text) and [`llms.txt`](llms.txt) from `essays/`: `python tools/build_book.py` (needs pandoc and Chrome); `--check` fails when `book/` was built from older essay text |
 | [`tools/gen_project_json.py`](tools/gen_project_json.py) | Generates the two `project.json` files by parsing the architecture repositories (prompts, models, tools, limits); `--check` fails when a committed file differs from the code |
 | [`prototype/`](prototype/) | **A runnable prototype** of the framework: one lifecycle core, HURM behind application interfaces, four roles as bindings, a deterministic offline model stub and an adapter for a real model; with an example and tests. Guide: [`docs/prototype.md`](docs/prototype.md) |
-| [`evidence/`](evidence/) | **The evidence archive.** [`README.md`](evidence/README.md) is the rule: every incident an essay tells keeps its scripts, result files and log excerpts here, one directory per incident ID, listed in a `MANIFEST.md`. [`part3/denominator.md`](evidence/part3/denominator.md) counts the tasks behind Part 3 |
+| [`evidence/`](evidence/) | **The evidence archive.** [`README.md`](evidence/README.md) is the rule: every incident an essay tells keeps its scripts, result files and log excerpts here, one directory per incident ID, listed in a `MANIFEST.md`. [`part3/denominator.md`](evidence/part3/denominator.md) counts the tasks behind Part 3; [`mira-metrics-2026-12-14.md`](evidence/mira-metrics-2026-12-14.md) counts Mira's work on GitHub and its published posts, each number with its source |
 | [`docs/`](docs/) | Ang's architecture page (source), the earlier design notes, the prototype guide |
 
 ### Part samples
