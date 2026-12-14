@@ -407,3 +407,33 @@ def test_a_trial_runs_whole_in_the_sandbox(tmp_path, monkeypatch):
                       {"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
     assert (tmp_path / "trial" / "replay-result.json").is_file() and not out["payload"]["trial"]["outside"]
+
+
+def test_an_example_made_of_the_candidate_s_own_answer_is_flagged():
+    """Trial b2, day 3: the Evolver's example in the reporter prompt was the refused run's own
+    answer. Three live runs on that input pass whether the format was fixed or the answer copied."""
+    old = "# report\n\n## 与上次相比：\n三行：新超标、继续超标、已恢复。\n"
+    reply = "## 与上次相比\n新超标：黄金\n继续超标：债券\n已恢复：股票"
+    candidate = {"replay": {"model-reporter": {"reporter.work": [reply, reply]}}}
+    copied = old + "每一行以“- ”开头，例如：\n- 新超标：黄金\n- 继续超标：债券\n- 已恢复：股票\n"
+    assert evolver_tools.copied_answers(old, copied, candidate) == ["已恢复：股票", "新超标：黄金", "继续超标：债券"]
+    inline = old + "例如“- 新超标：黄金”“- 已恢复：无”。\n"
+    assert evolver_tools.copied_answers(old, inline, candidate) == ["新超标：黄金"]
+    other = old + "每一行以“- ”开头，例如：\n- 新超标：现金\n- 继续超标：股票\n- 已恢复：无\n"
+    assert evolver_tools.copied_answers(old, other, candidate) == []
+    assert evolver_tools.copied_answers(old, old.replace("report", "report (v2)"), candidate) == []
+
+
+def test_a_proposal_that_copies_the_candidate_s_output_is_sent_back_before_any_live_run(tmp_path, monkeypatch):
+    made = _live(monkeypatch, lambda doc: {})
+
+    def replies(t):
+        cand = json.loads((tmp_path / "system" / "state" / "evolution" / "candidates" / "001.json").read_text())
+        line = cand["replay"]["model-reviewer"]["reviewer.judge"][0]
+        meta = {**PROMPT_ONLY, "change": "show the reviewer an example"}
+        return [_proposal(meta, t.replace("## Out of bounds\n", f"## Out of bounds\n\n- Example: {line}\n", 1))] * 3
+    out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
+    trial = out["payload"]["trial"]
+    assert any(f.startswith("an example the change adds copies the refused run's own output") for f in trial["failed"])
+    assert trial["live"] is None and not made and out["human"] == []
+    assert out["lifecycle"]["rounds"][0]["route"] == "revise"

@@ -178,6 +178,11 @@ def _replay_part(workdir, doc, proposal, candidate, built):
     path.write_text(new)
     if hashlib.sha256(path.read_bytes()).hexdigest() != hashlib.sha256(new.encode()).hexdigest():
         raise OSError(f"{path}: read back differs from what was written")
+    copied = copied_answers(old, new, json.loads(Path(candidate).read_text()))
+    if copied:
+        failed.append("an example the change adds copies the refused run's own output (" + "; ".join(copied[:5])
+                      + "): a run on the same input cannot tell a fixed format from a copied answer. Give the "
+                        "example values of another input")
     before, after = _definition(old), _definition(new)
     unchanged = before == after
     if not unchanged:
@@ -228,6 +233,29 @@ def _replay_part(workdir, doc, proposal, candidate, built):
             "sha256": hashlib.sha256(new.encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
             "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
+
+
+def _line(text):
+    """A line as compared for copying: stripped, without a leading list marker."""
+    return re.sub(r"^(?:[-*+]|\d+[.)])\s+", "", text.strip()).strip()
+
+
+def copied_answers(old, new, candidate):
+    """Lines of the candidate's recorded replies that the change adds to the doc verbatim (inside an
+    added line), leaving out lines the doc already had (headings and phrases of the form) and lines
+    of fewer than 4 letters or digits. An example in a prompt or the brief made of the refused
+    run's own answer passes a live trial on that same input whether or not the change works."""
+    have = {_line(t) for t in old.splitlines()}
+    added = [t for t in difflib.ndiff(old.splitlines(), new.splitlines()) if t.startswith("+ ")]
+    replies = {_line(t) for table in (candidate.get("replay") or {}).values() for v in table.values()
+               for r in (v if isinstance(v, list) else [v]) for t in str(r).splitlines()}
+    found = []
+    for line in sorted(replies):
+        if sum(ch.isalnum() for ch in line) < 4 or line in have or any(line in h for h in have):
+            continue
+        if any(line in a for a in added):
+            found.append(line)
+    return found
 
 
 # --- the live trial -----------------------------------------------------------------------------

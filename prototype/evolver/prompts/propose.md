@@ -31,6 +31,10 @@ as it was. Rules:
   set "live_trial": true, and propose the smallest such change. The trial then runs the changed
   system live from the run's input, a few times under the owner's budget; the change is put to
   the owner only if every live run is accepted, and otherwise the run ends with no gain.
+- An example you put in a prompt or the brief must not use the refused run's own values (its
+  answer, its names, its numbers): make one up from another input. A live trial runs on the same
+  input, so an example that is the candidate's answer passes it whether or not the change works.
+  The trial refuses a change that adds a line of the run's recorded output.
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 
