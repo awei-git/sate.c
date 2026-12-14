@@ -744,3 +744,46 @@ def test_a_rejection_at_a_gate_that_guards_an_act_tool_is_passed_for_the_trial_o
     assert len(got["go-live"]) == 1 + evolver_tools.EXTRA_TRIAL_ANSWERS
     assert evolver_tools.owner_said({"answers": {"go-live": [{"choice": "reject", "note": "not this week"}]}}) \
         == ["go-live: not this week"]
+
+
+def test_a_live_trial_also_runs_the_other_candidates_of_the_state(tmp_path, monkeypatch):
+    doc, built, cpath = _corrected(tmp_path)
+    produced = json.loads(cpath.read_text())["outputs"]["discounts.json"]
+    doc, built, cpath = _corrected(tmp_path / "b", {"discounts.json": produced})
+    rule = {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    other = json.loads(cpath.read_text())
+    (cpath.parent / "007.json").write_text(json.dumps(other))
+    (cpath.parent / "008.json").write_text(json.dumps({**other, "models": {"model-x": "other"}}))
+    others = evolver_tools.other_cases(cpath)
+    assert [o["case"] for o in others] == ["008.json", "007.json"]
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    live = evolver_tools.live_trial(tmp_path / "t1", built, json.loads(cpath.read_text()), built, rule, others=others)
+    assert live["gain"] and [r["case"] for r in live["runs"]] == ["the candidate", "007.json", "the candidate"]
+    assert live["skipped"][0].startswith("008.json: the candidate's model is not the system's")
+    wrong = {**other, "corrected": {**other["corrected"], "expected": {"discounts.json": json.dumps({"mug": 99})}}}
+    (cpath.parent / "007.json").write_text(json.dumps(wrong))
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    live = evolver_tools.live_trial(tmp_path / "t2", built, json.loads(cpath.read_text()), built, rule,
+                                    others=evolver_tools.other_cases(cpath))
+    assert not live["gain"] and live["why"].endswith("(from the other candidate 007.json)")
+    assert len(live["runs"]) == 2
+
+
+def test_the_package_sets_how_many_delivered_runs_are_kept(tmp_path):
+    from satec.flow import KEEP_DELIVERED, candidate, keep_delivered
+    _, _, state, project, out, flow = _delivered(tmp_path)
+    assert keep_delivered(project) == KEEP_DELIVERED == 30          # the package sets none: the default
+    pkg = put(edit(package_text("storefront-sale"),
+                   lambda root, index: index["memory"].update(keep_delivered=2)), tmp_path / "p")
+    r = build(pkg, tmp_path / "b")
+    assert r["built"] and not any("delivered-runs" in a["field"] for a in r["assumptions"])
+    two = execjson.load(tmp_path / "b" / "project.json")
+    assert keep_delivered(two) == 2
+    flow.doc = two
+    for _ in range(4):
+        candidate(out, flow, state)
+    assert sorted(p.name for p in (state / "evolution" / "runs").glob("*.json")) == ["004.json", "005.json"]
+    bad = put(edit(package_text("storefront-sale"),
+                   lambda root, index: index["memory"].update(keep_delivered=0)), tmp_path / "bad")
+    r = build(bad, tmp_path / "bad-b")
+    assert not r["built"] and any("memory.keep_delivered: at least 1" in n["what"] for n in r["needs_human"])

@@ -89,6 +89,7 @@ The index:
 | `runtime.scheduler[]` `{schedule}` | `hurm.runtime.scheduler[].schedule` | `every 86400 s`: the system runs on that interval (§3); `[]` for none |
 | **Memory** | | |
 | `memory.sources[]` `{id, file, sha256, supplied_by, writers}` | `hurm.memory.sources[]` `id`, `writers` | the data files (below). `id` is the file's name in the working directory |
+| `memory.keep_delivered` | `hurm.memory.sources[delivered-runs.keep]`, a constant | how many delivered runs the system keeps so the owner can still correct one (`python -m satec correct`); null keeps 30, an assumption BUILD.md lists. A run older than that can no longer be corrected |
 | **Trust** | | |
 | `trust.checks[]`, `trust.probe[]` `{id, file, sha256}` | `input.criteria[].test` (their instruments) | at most one each: the `unittest` module of checks, the probe script |
 | `trust.known_good[]` `{id, file, sha256}` | (the replay set) | a finished file under the same `id` as the data file it finishes; only the replay set reads it |

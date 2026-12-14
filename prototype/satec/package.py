@@ -59,7 +59,8 @@ SCHEMA = {
                                "runs": ("null", ("first",)), "args": dict}],
                 "files": [FILE]},
     "runtime": {"models": ("null", REF), "scheduler": [{"schedule": str}]},
-    "memory": {"sources": [{"id": str, "file": str, "sha256": str, "supplied_by": SUPPLIED, "writers": [str]}]},
+    "memory": {"sources": [{"id": str, "file": str, "sha256": str, "supplied_by": SUPPLIED, "writers": [str]}],
+               "keep_delivered": ("null", int)},
     "trust": {"checks": [FILE], "probe": [FILE], "known_good": [FILE], "tool_tests": [FILE]},
 }
 BINDING = {"id": str, "system_prompt": ("null", REF), "prompt": ("null", REF)}
@@ -138,6 +139,8 @@ def check_index(index) -> list:
     _check(index, SCHEMA, "", out)
     if not out and index["sate_c"] != 1:
         out.append("sate_c: this builder reads version 1")
+    if not out and index["memory"]["keep_delivered"] is not None and index["memory"]["keep_delivered"] < 1:
+        out.append("memory.keep_delivered: at least 1 (the delivered runs the owner can still correct)")
     if not out and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", index["name"]):
         out.append(f"name: {index['name']!r} is not lower-case words joined by hyphens")
     if not out:
@@ -296,7 +299,8 @@ def _doc(index, bindings, text, models=None) -> dict:
         "tools": [{"name": t["tool"], "mode": t["mode"], "function": t["entrypoint"]["ref"], "contract": t["contract"],
                    "readback": t["readback"]["ref"], "first": t["runs"] == "first", "args": dict(t["args"])}
                   for t in index["tooluse"]["whitelist"]],
-        "budget": budget, "model": model, "models": given["agents"], "owner": (h["authorities"][0]["id"] if h["authorities"] else None),
+        "budget": budget, "model": model, "models": given["agents"],
+        "keep_delivered": index["memory"]["keep_delivered"], "owner": (h["authorities"][0]["id"] if h["authorities"] else None),
         "out_of_bounds": [o["value"] for o in index["input"]["scope"]["out_of_bounds"]],
         "approval": h["criteria_approved_by"],
         "points": [{"name": g["id"], "before": g["before"],

@@ -1,6 +1,6 @@
 # Build report: release-notes
 
-Built by `python -m satec build` from the package `prototype/examples/packages/release-notes` (index sha256 `9a0f289b0a029bfe`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/release-notes` (index sha256 `3c8841b508fb5bea`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -20,6 +20,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 
 - `input.criteria.C3.test` = `"run_checks"`: the criterion names no instrument; an outcome criterion is read by run_checks. Write `(outcome; evaluator)` if the evaluator alone judges it
 - `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
 

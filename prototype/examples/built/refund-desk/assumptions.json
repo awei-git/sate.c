@@ -31,6 +31,11 @@
       "why": "replier reads the artifact of judge; each worker's reply is applied before the next worker runs, so it sees this round's file, not the last round's"
     },
     {
+      "field": "hurm.memory.sources[delivered-runs.keep].locator.default",
+      "value": 30,
+      "why": "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)"
+    },
+    {
       "field": "tools.apply_patch (json)",
       "value": "refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence",
       "why": "the builder's rule for a json artifact; the package does not say what to refuse"

@@ -718,7 +718,17 @@ class Flow(Run):
             self.run[step["store"][4:]] = self.tool_results[step["id"]]
 
 
-KEEP_DELIVERED = 30          # delivered runs kept for a later correction (STATE/evolution/runs/)
+KEEP_DELIVERED = 30          # delivered runs kept for a later correction (STATE/evolution/runs/), unless
+                             # the project file's Memory has the constant delivered-runs.keep
+
+
+def keep_delivered(doc) -> int:
+    """How many delivered runs the system keeps for a later correction: the project file's Memory
+    constant delivered-runs.keep, else KEEP_DELIVERED."""
+    for s in ((doc or {}).get("hurm") or {}).get("memory", {}).get("sources") or []:
+        if s.get("id") == "delivered-runs.keep" and isinstance(s["locator"].get("default"), int):
+            return s["locator"]["default"]
+    return KEEP_DELIVERED
 
 
 def _artifacts(doc, work) -> dict:
@@ -801,7 +811,7 @@ def candidate(out: dict, flow, state_dir: Path):
     if the replay set, with this case added, stays green and the owner approves.
 
     A live run accepted with no round sent back is delivered: its record is kept in
-    STATE/evolution/runs/ (the last KEEP_DELIVERED of them), so the owner can still correct it
+    STATE/evolution/runs/ (the last `keep_delivered(doc)` of them), so the owner can still correct it
     later (`python -m satec correct`); a corrected run becomes a candidate then. Replay runs keep
     nothing."""
     from .execjson import ReplayClient
@@ -813,7 +823,7 @@ def candidate(out: dict, flow, state_dir: Path):
         folder = state_dir / "evolution" / "runs"
         target = _write(folder, {"why": "a delivered run", "corrected": None, **rec})
         kept = sorted((p for p in folder.glob("*.json") if p.stem.isdigit()), key=lambda p: int(p.stem))
-        for old in kept[:-KEEP_DELIVERED]:
+        for old in kept[:-keep_delivered(getattr(flow, "doc", None))]:
             old.unlink()
         flow.sys.emit(f"[E] delivered: kept for a later correction, {target}")
         return None

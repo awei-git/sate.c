@@ -135,7 +135,8 @@
         "supplied_by": "package",
         "writers": []
       }
-    ]
+    ],
+    "keep_delivered": null
   },
   "trust": {
     "checks": [

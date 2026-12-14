@@ -6,6 +6,11 @@
       "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
     },
     {
+      "field": "hurm.memory.sources[delivered-runs.keep].locator.default",
+      "value": 30,
+      "why": "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)"
+    },
+    {
       "field": "hurm.human.authorities[0].id",
       "value": "owner",
       "why": "the package names no owner; one authority holds every right"

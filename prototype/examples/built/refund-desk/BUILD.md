@@ -1,6 +1,6 @@
 # Build report: refund-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/refund-desk` (index sha256 `b55a76f79f1e86b2`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/refund-desk` (index sha256 `d82cbdf7e3ec6aae`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -36,6 +36,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `input.criteria.C5.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the package records who approved its criteria and the checks that enforce them before the build
 - `flow.work` = `"in turn: judge, then replier"`: replier reads the artifact of judge; each worker's reply is applied before the next worker runs, so it sees this round's file, not the last round's
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch (json)` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the package does not say what to refuse
 - `tools.apply_patch (text)` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt

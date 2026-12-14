@@ -21,6 +21,11 @@
       "why": "the package names no effort"
     },
     {
+      "field": "hurm.memory.sources[delivered-runs.keep].locator.default",
+      "value": 30,
+      "why": "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)"
+    },
+    {
       "field": "tools.apply_patch",
       "value": "refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence",
       "why": "the builder's rule for a json artifact; the package does not say what to refuse"

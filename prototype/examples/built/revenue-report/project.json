@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build revenue-report (content sha256 9459acff7b095e9f)"
+    "generator": "python -m satec build revenue-report (content sha256 f12bc30f49a9233f)"
   },
   "input": {
     "goal": "The monthly revenue report overstates revenue. Finance compared January with the ledger and the report was high for APAC and showed AMER revenue for an order that was refunded. Deliver a corrected report.sql: one read-only SQLite query that returns revenue in cents per calendar month and region, counting each paid order's items once, with the evidence that it holds.",
@@ -483,6 +483,19 @@
           "writers": [
             "revenue-report.restore"
           ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
         },
         {
           "id": "tool-log",

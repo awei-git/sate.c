@@ -20,6 +20,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "prototype"))
+from satec.flow import KEEP_DELIVERED  # noqa: E402
 from satec.package import assignment, check_models, pack  # noqa: E402
 OWNER = "owner"
 # the architect's model and effort: one file, architect/models.json, in the same form as a package's
@@ -89,6 +90,8 @@ def project(prompts=None) -> dict:
                       pack(ROOT / "prototype" / "examples" / "packages" / "storefront-sale", hashes=False),
                       readers=[me])]
     sources += [source(sid, "workspace", "run", readers=[me], writers=[me] + w) for sid, w in runs.items()]
+    # the delivered runs the owner can still correct (satec/correct.py): how many are kept
+    sources.append(source("delivered-runs.keep", "definitions", "constant", KEEP_DELIVERED))
     criteria = [
         ("A1", "outcome", "The written system builds: the template check, the engine's check, every tool "
                           "imports, the package's tests of its own tools pass, and every regression case passes. The "
