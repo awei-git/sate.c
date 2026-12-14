@@ -464,12 +464,35 @@ def main(argv=None):
         a.out.write_text(text + "\n")
     else:
         print(text)
-    return 0 if accepted(out) else 3
+    if not accepted(out):
+        return 3
+    refused = refused_points(out)
+    if refused:
+        # accepted, but the owner refused the act a judgment point guards: nothing was carried out
+        # past that point. A caller tells this from "sent" by the exit status; the last line says it.
+        print("accepted, not carried out: the owner refused at judgment point " + "; ".join(
+            p + (f" ({note})" if note else "") for p, note in refused.items()), file=sys.stderr)
+        return 4
+    return 0
+
+
+def refused_points(out: dict) -> dict:
+    """The judgment points whose last answer in the run was the owner's refusal: {point: note}. In a
+    run that delivered, each guarded an act that therefore did not run (exit status 4)."""
+    last = {}
+    for h in out.get("human") or []:                  # a file one agent runs alone: every question asked
+        if isinstance(h.get("answer"), dict):
+            last[h["point"]] = h["answer"]
+    for key, answer in (out.get("payload") or {}).items():   # a built system: each point's answer
+        if key.startswith("point_") and isinstance(answer, dict) and answer:
+            last.setdefault(key[len("point_"):], answer)
+    return {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject"}
 
 
 def accepted(out: dict) -> bool:
     """Whether a finished run delivered: a file one agent runs alone, by its lifecycle; another,
-    by its payload's verdict when it has one. Exit status 3 says the run was not accepted."""
+    by its payload's verdict when it has one. Exit status 3 says the run was not accepted; 4 that
+    it was, but the owner refused an act at a judgment point (`refused_points`)."""
     life = out.get("lifecycle")
     if life is not None:
         return life.get("status") == "delivered"

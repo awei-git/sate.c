@@ -40,6 +40,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -777,6 +778,12 @@ def _record(out: dict, flow) -> dict:
         elif h.get("on_timeout") == "apply_rule":           # the point's rule answered, as it would again
             rule = next((g.get("rule") for g in flow.doc["hurm"]["human"]["gates"] if g["id"] == h["point"]), None)
             answers.setdefault(h["point"], []).append({"choice": "rule", "rule": rule, "timed_out": True})
+    if not out.get("human"):                    # a built system: each judgment point's answer is in its payload
+        gates = {re.sub(r"[^A-Za-z0-9]+", "_", g["id"]).strip("_").lower(): g["id"]
+                 for g in ((getattr(flow, "doc", None) or {}).get("hurm") or {}).get("human", {}).get("gates") or []}
+        for key, answer in (out.get("payload") or {}).items():
+            if key.startswith("point_") and isinstance(answer, dict) and answer:
+                answers.setdefault(gates.get(key[len("point_"):], key[len("point_"):]), []).append(answer)
     rounds = (out.get("lifecycle") or {}).get("rounds") or []
     back = [r for r in rounds if r.get("route") == "revise"]
     return {"accepted": accepted_out(out), "rounds": len(rounds),

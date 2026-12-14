@@ -314,6 +314,12 @@ corrected run is Evolution's input.
   workers produced. The last 30 are kept, or the number the package sets in `memory.keep_delivered`
   (builder.md §2; the project file's Memory constant `delivered-runs.keep`); a new one past that
   deletes the oldest, which the owner can then no longer correct.
+- **An act the owner refused.** When the owner refuses at a judgment point that guards an act
+  (sending a reply, publishing), the run is still accepted and nothing past the point is carried
+  out. That is the gate doing its job, not a wrong run, so it is not a candidate: it is kept as a
+  delivered run, with the refusal among its answers, and the owner can correct it like any other
+  when the work itself was wrong. `satec exec` exits 4 for such a run (0: accepted and carried
+  out; 3: not accepted), and its last line on stderr names the point and the owner's note.
 - **Filing it.** Only an authority that holds `correction` may file one. It is recorded as a
   Human record (`STATE/human/correction-NNN.json`). From then on the run is not counted as
   accepted (`satec/correct.py` `counted`), and it becomes a candidate with the owner's words and
