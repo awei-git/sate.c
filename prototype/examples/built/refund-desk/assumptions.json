@@ -8,12 +8,12 @@
     {
       "field": "replay.approve_large_refund-refused",
       "value": "not built",
-      "why": "whether a conditional judgment point is asked depends on the run, so the replay set has no refusal case for it; the build's tests of the condition are the doc's own"
+      "why": "whether a conditional judgment point is asked depends on the run, so the replay set has no refusal case for it; the build's tests of the condition are the package's own"
     },
     {
       "field": "restore (input files)",
       "value": "supplied by the owner each run",
-      "why": "an input file is put in the working directory before a run; restore writes the doc's copy only when there is none, and no agent or tool may change it during the run"
+      "why": "an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run"
     },
     {
       "field": "input.criteria.C5.test",
@@ -23,7 +23,7 @@
     {
       "field": "input.criteria (approval)",
       "value": "coordinating Claude session, standing in for the owner at WA's instruction",
-      "why": "the doc records who approved its criteria and the checks that enforce them before the build"
+      "why": "the package records who approved its criteria and the checks that enforce them before the build"
     },
     {
       "field": "flow.work",
@@ -33,12 +33,12 @@
     {
       "field": "tools.apply_patch (json)",
       "value": "refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence",
-      "why": "the builder's rule for a json artifact; the doc does not say what to refuse"
+      "why": "the builder's rule for a json artifact; the package does not say what to refuse"
     },
     {
       "field": "tools.apply_patch (text)",
       "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
-      "why": "the builder's rule for a text artifact; the doc does not say what to refuse"
+      "why": "the builder's rule for a text artifact; the package does not say what to refuse"
     },
     {
       "field": "prompts.reviewer.judge",
@@ -48,7 +48,6 @@
   ],
   "needs_human": [],
   "unread": [
-    "section \"Background\" (not one the builder reads; kept as context only)",
-    "section \"Notes\" (not one the builder reads; kept as context only)"
+    "notes.md (input.notes: kept for a human reader; the builder does not read it)"
   ]
 }

@@ -1,6 +1,6 @@
 """The architect's tools (docs/architect.md §4).
 
-Act calls `build_system`: the doc the architect wrote goes to `satec build`, which writes the
+Act calls `build_system`: the package the architect wrote goes to `satec build`, which writes the
 system (project file, tools, regression cases) and checks it. Eval calls the three instruments of
 the architect's own criteria on what Act stored (`run`):
 
@@ -13,7 +13,6 @@ Each returns `passed` and the reasons, which a revise round reads as feedback.
 """
 from __future__ import annotations
 
-import hashlib
 import importlib
 import json
 import re
@@ -23,33 +22,15 @@ import tempfile
 from pathlib import Path
 
 
-def _unfence(text: str) -> str:
-    """The doc as written, without one fence around the whole of it."""
-    t = text.strip()
-    if t.startswith("```") and t.endswith("```"):
-        first, _, rest = t.partition("\n")
-        if first.strip("`").strip() in ("", "markdown", "md"):
-            return rest.rsplit("```", 1)[0].strip() + "\n"
-    return text if text.endswith("\n") else text + "\n"
-
-
-APPROVED_BY = re.compile(r"^- Criteria approved by:.*\n?", re.M)
-
-
-def with_approver(text: str, approval) -> str:
-    """The doc with its `Criteria approved by:` bullet taken from the owner's answer at the
-    criteria judgment point, never from what the model wrote: any such bullet the model wrote is
-    removed, and the answer's `by` is put after the Owner bullet when the owner approved."""
-    text = APPROVED_BY.sub("", text)
+def with_approver(package: Path, approval) -> None:
+    """Set the index's `human.criteria_approved_by` from the owner's answer at the criteria
+    judgment point, never from what the model wrote: whatever the model put there is replaced, by
+    the answer's `by` when the owner approved, else by null."""
+    path = Path(package) / "project.json"
+    index = json.loads(path.read_text())
     a = approval if isinstance(approval, dict) else {}
-    if a.get("choice") != "approve":
-        return text
-    line = f"- Criteria approved by: {a.get('by') or 'owner'}\n"
-    owner = re.search(r"^- Owner:.*\n", text, re.M)
-    if owner:
-        return text[:owner.end()] + line + text[owner.end():]
-    human = re.search(r"^## Human\s*\n\n?", text, re.M)
-    return text[:human.end()] + line + text[human.end():] if human else text
+    index["human"]["criteria_approved_by"] = (a.get("by") or "owner") if a.get("choice") == "approve" else None
+    path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
 
 
 def _agent_tools(built: Path) -> dict:
@@ -65,21 +46,51 @@ def _agent_tools(built: Path) -> dict:
 
 
 def build_system(workdir, doc, approval=None):
-    """Act: write the doc to WORKDIR/system.md and build it into WORKDIR/built with `satec
-    build`. The doc is read back before the build (I-13): a file that differs raises. The
-    approver comes from `approval`, the owner's answer (see with_approver)."""
+    """Act: write the package the architect replied with (its transport form, one fence per file)
+    into WORKDIR/package and build it into WORKDIR/built with `satec build`. Before anything is
+    built the index is checked for its keys and types; any problem is a failure A1 reads. The
+    architect writes no sha256: each reference's hash is the one of the file as written here, and
+    the build then checks every reference against it. Every file is read back (I-13): one that
+    differs from what was written raises. The approver comes from `approval`, the owner's answer
+    (see with_approver)."""
     from satec.build import build
+    from satec.package import INDEX, check_index, files_of, refresh, unpack
 
     work = Path(workdir)
     work.mkdir(parents=True, exist_ok=True)
-    text = with_approver(_unfence(doc or ""), approval)
-    path = work / "system.md"
-    path.write_text(text)
-    if hashlib.sha256(path.read_bytes()).hexdigest() != hashlib.sha256(text.encode()).hexdigest():
-        raise OSError(f"{path}: read back differs from what was written")
-    out = work / "built"
+    pkg, out = work / "package", work / "built"
     shutil.rmtree(out, ignore_errors=True)
-    r = build(path, out)
+
+    def refused(why):
+        return {"ok": False, "dir": str(out), "doc": str(pkg), "name": None, "agent_tools": {}, "failed": why,
+                "checks": [], "regression": [], "assumptions": [], "unread": []}
+    try:
+        names = unpack(doc or "", pkg)
+    except ValueError as exc:
+        return refused([f"the reply is not a package: {exc}"])
+    from satec.package import FILE_LINE
+    for name, _, body in FILE_LINE.findall(doc or ""):
+        if (pkg / name).read_text() != body:
+            raise OSError(f"{pkg / name}: read back differs from what was written")
+    try:
+        index = json.loads((pkg / INDEX).read_text()) if INDEX in names else None
+    except ValueError as exc:
+        return refused([f"index check: {INDEX} is not JSON: {exc}"])
+    if index is None:
+        return refused([f"index check: the package has no {INDEX}"])
+    problems = check_index(index)
+    if problems:
+        return refused([f"index check: {x}" for x in problems])
+    from satec.package import _inside
+    refs = _referenced(index, pkg)
+    outside = [f for f in refs if _inside(pkg, f) is None]
+    missing = [f for f in refs if f not in outside and not (pkg / f).is_file()]
+    if outside or missing:
+        return refused([f"index check: {f} is outside the package (references do not leave it)" for f in outside]
+                       + [f"index check: {f} is referenced but not in the package" for f in missing])
+    refresh(pkg)
+    with_approver(pkg, approval)
+    r = build(pkg, out)
     failed = [f"{name}: {detail}" for name, ok, detail in r["checks"] if not ok]
     failed += [f"regression case {cid}: {detail}" for cid, ok, detail in r["regression"] if not ok]
     failed += [f"needs a human: {n['what']}" for n in r["needs_human"] if n["blocking"]]
@@ -87,13 +98,27 @@ def build_system(workdir, doc, approval=None):
         failed += _known_good_report(out)
     if not r["built"] and not failed:
         failed.append("not built")
-    return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(path), "name": r["name"],
+    return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(pkg), "name": r["name"],
+            "files": files_of(pkg),
             "agent_tools": _agent_tools(out) if r["built"] else {},
             "failed": failed, "checks": [[n, ok] for n, ok, _ in r["checks"]],
             "regression": [[c, ok] for c, ok, _ in r["regression"]],
             "assumptions": [f"{a['field']} = {json.dumps(a['value'], ensure_ascii=False)[:200]}"
                             for a in r["assumptions"]],
             "unread": r["unread"]}
+
+
+def _referenced(index, pkg: Path) -> list:
+    """The files the index and its bindings name (a binding that is not JSON yet is left to the build)."""
+    from satec.package import _refs
+    out = [ref["file"] for _, ref in _refs(index)]
+    for a in index["agents"]:
+        try:
+            b = json.loads((pkg / a["binding"]["file"]).read_text())
+        except (OSError, ValueError):
+            continue
+        out += [b[k]["file"] for k in ("system_prompt", "prompt") if isinstance(b.get(k), dict) and "file" in b[k]]
+    return out
 
 
 class _Imported:

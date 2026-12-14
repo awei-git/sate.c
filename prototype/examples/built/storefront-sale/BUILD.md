@@ -1,6 +1,6 @@
 # Build report: storefront-sale
 
-Built by `python -m satec build` from `prototype/examples/docs/storefront-sale.md` (sha256 `e60771111d728357`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/storefront-sale` (index sha256 `2d53ae32321ad69a`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -27,13 +27,13 @@ Built by `python -m satec build` from `prototype/examples/docs/storefront-sale.m
 
 ## Assumptions
 
-Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
+Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
 - `flow.publish_sale` = `"after acceptance"`: an act tool runs once, after the evaluator or the mechanical verdict accepts the work; a run that ends in revise never calls it
 - `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `flow.work` = `"in turn: pricer, then copywriter"`: copywriter reads the artifact of pricer; each worker's reply is applied before the next worker runs, so it sees this round's file, not the last round's
-- `tools.apply_patch (json)` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the doc does not say what to refuse
-- `tools.apply_patch (text)` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the doc does not say what to refuse
+- `tools.apply_patch (json)` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the package does not say what to refuse
+- `tools.apply_patch (text)` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
 
 ## Needs a human
@@ -42,7 +42,7 @@ Nothing.
 
 ## Not read
 
-- section "Background" (not one the builder reads; kept as context only)
+- notes.md (input.notes: kept for a human reader; the builder does not read it)
 
 ## Checks
 
@@ -51,14 +51,14 @@ Nothing.
 | template: same keys, same order, right types | pass |  |
 | engine check: prompts, inputs, read rights, whitelist, flow | pass |  |
 | tools: every whitelisted entrypoint and read-back imports | pass |  |
-| the doc's tests of its own tools | pass | 3 ran, all passed |
+| the package's tests of its own tools | pass | 3 ran, all passed |
 
 ## Replay set, offline
 
 | Case | Result | What it shows |
 |---|---|---|
 | `starting-artifact-refused` | pass | the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted; no act tool runs |
-| `known-good-accepted` | pass | the doc's known-good files pass every instrument and are accepted in one round; the act tools run once, after acceptance |
+| `known-good-accepted` | pass | the package's known-good files pass every instrument and are accepted in one round; the act tools run once, after acceptance |
 | `revise-then-known-good` | pass | a first attempt is sent back and the feedback reaches the second |
 | `empty-reply-refused` | pass | an empty reply changes nothing and is not accepted |
 | `failed-call` | pass | a model call that fails stores nothing; the next round still runs |

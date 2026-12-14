@@ -1,30 +1,43 @@
-"""Three additions to the doc form (docs/builder.md §2), each one part of the framework:
+"""Three additions to the package form (docs/builder.md §2), each one part of the framework:
 
-    `name` (state)                      Memory: a file kept across runs; restore writes it only once
-    Judgment point: NAME before TOOL    Human: a gate the run asks before that act tool runs
-    ## Schedule / Every: N s|min|h|d    Runtime: an interval entry in hurm.runtime.scheduler
+    memory source, supplied_by system   Memory: a file kept across runs; restore writes it only once
+    human.gates[] before TOOL           Human: a gate the run asks before that act tool runs
+    runtime.scheduler "every N s"       Runtime: an interval entry in hurm.runtime.scheduler
 
-Built from storefront-sale.md with the three added; the replay set must pass, including the
-case where the owner refuses at the judgment point."""
+Built from the storefront-sale package with the three added; the replay set must pass, including
+the case where the owner refuses at the judgment point."""
 import json
+import sys
 from pathlib import Path
 
 from satec import execjson
 from satec.build import build
 
 HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pkgtext import edit, put, text as package_text  # noqa: E402
 
 
-def variant(tmp_path) -> Path:
-    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
-    text = text.replace("## Human\n\n- Owner: merch-lead\n",
-                        "## Human\n\n- Owner: merch-lead\n"
-                        "- Judgment point: go-live before publish_sale; waits 600 s; on timeout skip\n")
-    text = text.replace("## Files\n", "## Files\n\n### `history.md` (state)\n\n```markdown\n# Past sales\n```\n", 1)
-    text = text.replace("## Out of bounds", "## Schedule\n\n- Every: 1 d\n\n## Out of bounds")
-    doc = tmp_path / "storefront-sale.md"
-    doc.write_text(text)
-    return doc
+def _additions(root, index, only_when=None):
+    index["human"]["gates"].append({"id": "go-live", "before": "publish_sale", "timeout_s": 600,
+                                    "on_timeout": "skip", "only_when": only_when})
+    (root / "memory/history.md").write_text("# Past sales\n")
+    index["memory"]["sources"].insert(0, {"id": "history.md", "file": "memory/history.md", "sha256": "",
+                                          "supplied_by": "system", "writers": []})
+    index["runtime"]["scheduler"] = [{"schedule": "every 86400 s"}]
+
+
+def variant(tmp_path, change=None, name="storefront-sale") -> Path:
+    """The storefront-sale package with the three additions, then CHANGE(root, index), as a package."""
+    def both(root, index):
+        _additions(root, index)
+        if change:
+            change(root, index)
+    return put(edit(package_text("storefront-sale"), both), tmp_path / name)
+
+
+def _source(index, sid):
+    return next(s for s in index["memory"]["sources"] if s["id"] == sid)
 
 
 def test_the_additions_build_and_regress(tmp_path):
@@ -58,8 +71,7 @@ def test_a_state_file_is_kept_across_runs(tmp_path):
 
 
 def test_a_judgment_point_before_a_tool_that_is_not_an_act_tool_is_refused(tmp_path):
-    doc = variant(tmp_path)
-    doc.write_text(doc.read_text().replace("before publish_sale", "before margin_report"))
+    doc = variant(tmp_path, lambda root, index: index["human"]["gates"][0].update(before="margin_report"))
     r = build(doc, tmp_path / "built")
     assert not r["built"]
     assert any("margin_report, which is not an act tool" in n["what"] for n in r["needs_human"])
@@ -92,9 +104,10 @@ def test_the_queue_runs_a_json_system_on_its_schedule(tmp_path):
 
 
 def test_a_four_backtick_fence_holds_a_doc_with_fences_of_its_own():
-    """A file whose content is itself a doc (the architect, built from a doc) is fenced with four
-    backticks; its own headings and three-backtick fences stay inside it."""
-    from satec.build import _fences, _split
+    """In the retired single-document form (read only by `satec convert`), a file whose content is
+    itself a doc is fenced with four backticks; its own headings and three-backtick fences stay
+    inside it."""
+    from satec.convert import _fences, _split
     inner = "# x: y\n\n## Goal\n\nz\n\n```python\nprint(1)\n```\n"
     text = f"## Files\n\n### `system.md` (artifact)\n\n````markdown\n{inner}````\n\n## Criteria\n\n- C1 (outcome): ok\n"
     parts = _split(text, 2)
@@ -126,9 +139,8 @@ def test_an_input_file_is_supplied_each_run_and_protected_during_it(tmp_path):
     """Found in trials (a) and (c): a run's input (the day's issues, the ticket) was a fixture,
     restored from the doc on every run, so the system could only ever see its own example. An
     `input` file is the owner's for each run: restore leaves it, and no one may change it."""
-    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
-    doc = tmp_path / "storefront-sale.md"
-    doc.write_text(text.replace("### `catalog.json` (fixture)", "### `catalog.json` (input)"))
+    doc = put(edit(package_text("storefront-sale"),
+                   lambda root, index: _source(index, "catalog.json").update(supplied_by="owner")), tmp_path / "pkg")
     out = tmp_path / "built"
     r = build(doc, out)
     assert r["built"] and all(ok for _, ok, _ in r["checks"]), r["checks"]
@@ -191,9 +203,8 @@ def test_the_judgment_point_shows_the_owner_the_work_itself(tmp_path):
 
 
 def _conditional(tmp_path, cond):
-    doc = variant(tmp_path)
-    doc.write_text(doc.read_text().replace("waits 600 s; on timeout skip",
-                                           f"waits 600 s; on timeout skip; only when margin_report.ok is {cond}"))
+    when = {"tool": "margin_report", "field": "ok", "is": cond == "true"}
+    doc = variant(tmp_path, lambda root, index: index["human"]["gates"][0].update(only_when=when), f"pkg-{cond}")
     out = tmp_path / f"built-{cond}"
     r = build(doc, out)
     assert r["built"] and all(ok for _, ok, _ in r["checks"]) and all(ok for _, ok, _ in r["regression"]), r
@@ -211,7 +222,7 @@ def _conditional(tmp_path, cond):
 
 def test_a_judgment_point_with_a_condition_is_asked_only_when_it_holds(tmp_path):
     """Found in trial (c): the owner asked to be asked only about refunds above 200 dollars, and the
-    point was asked on every run. `only when TOOL.FIELD is true|false` reads a doc's observe tool."""
+    point was asked on every run. A gate's only_when {tool, field, is} reads an observe tool of the package."""
     asked, work = _conditional(tmp_path, "false")          # the known-good passes the margin report
     assert asked == [] and (work / "published" / "sale.json").exists()
     asked, work = _conditional(tmp_path, "true")
@@ -219,8 +230,8 @@ def test_a_judgment_point_with_a_condition_is_asked_only_when_it_holds(tmp_path)
 
 
 def test_a_condition_on_a_tool_that_is_not_an_observe_tool_is_refused(tmp_path):
-    doc = variant(tmp_path)
-    doc.write_text(doc.read_text().replace("on timeout skip", "on timeout skip; only when publish_sale.ok is true"))
+    when = {"tool": "publish_sale", "field": "ok", "is": True}
+    doc = variant(tmp_path, lambda root, index: index["human"]["gates"][0].update(only_when=when))
     r = build(doc, tmp_path / "built")
     assert not r["built"] and any("not an observe tool" in n["what"] for n in r["needs_human"])
 
@@ -252,10 +263,7 @@ def test_a_refused_live_run_is_kept_as_a_candidate_replay_case(tmp_path):
     assert candidate(out, flow, tmp_path / "state") is None
 
 
-INPUT_TOOLS = '''### `input_tools.py` (tool)
-
-```python
-import json
+INPUT_TOOLS = '''import json
 from pathlib import Path
 
 
@@ -267,33 +275,30 @@ def check_catalog(workdir):
     bad = [name for name, item in items.items() if not isinstance(item.get("price"), int) or item["price"] <= 0]
     return {"ok": not bad, "summary": "every price is a positive whole number of cents" if not bad
             else "price is not a positive whole number of cents: " + ", ".join(bad)}
-```
-
 '''
 
-CHECK_TOOL = '''### check_catalog (observe)
+CHECK_CONTRACT = ('reads catalog.json and reports every item whose price is not a positive whole number of cents; ok is false when any is. Writes nothing.')
 
-Function: `input_tools.py:check_catalog`
 
-Contract: reads catalog.json and reports every item whose price is not a positive whole number
-of cents; ok is false when any is. Writes nothing.
-
-Runs: first
-
-'''
+def add_input_check(root, index):
+    """The observe tool check_catalog, in its own tool file, run first: the input check."""
+    (root / "tools").mkdir(exist_ok=True)
+    (root / "tools/input_tools.py").write_text(INPUT_TOOLS)
+    index["tooluse"]["files"].insert(0, {"id": "input_tools.py", "file": "tools/input_tools.py", "sha256": ""})
+    index["tooluse"]["whitelist"].insert(0, {"tool": "check_catalog", "mode": "observe", "contract": CHECK_CONTRACT,
+                                             "entrypoint": {"ref": "input_tools.py:check_catalog"},
+                                             "readback": {"ref": None}, "runs": "first", "args": {}})
 
 
 def test_an_input_check_refuses_bad_input_before_any_model_call(tmp_path):
     """Trial (b), day 4: a malformed input cost two model calls and was refused with a Python error.
-    An observe tool with `Runs: first` checks the input right after the restore."""
+    An observe tool with "runs": "first" checks the input right after the restore."""
     import subprocess
-    import sys
-    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
-    text = text.replace("### `catalog.json` (fixture)", "### `catalog.json` (input)")
-    text = text.replace("### `checks.py` (checks)", INPUT_TOOLS + "### `checks.py` (checks)", 1)
-    text = text.replace("## Tools\n\n", "## Tools\n\n" + CHECK_TOOL, 1)
-    doc = tmp_path / "storefront-sale.md"
-    doc.write_text(text)
+
+    def check(root, index):
+        _source(index, "catalog.json").update(supplied_by="owner")
+        add_input_check(root, index)
+    doc = put(edit(package_text("storefront-sale"), check), tmp_path / "pkg")
     out = tmp_path / "built"
     r = build(doc, out)
     assert r["built"] and all(ok for _, ok, _ in r["checks"]) and all(ok for _, ok, _ in r["regression"]), r

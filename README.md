@@ -13,22 +13,23 @@ are all rights reserved ([`essays/LICENSE`](essays/LICENSE)); details under [Lic
 
 ```bash
 cd prototype && pip install pyyaml pytest
-python -m satec build examples/docs/dupcharge.md --out /tmp/dupcharge   # one engineering doc in
+python -m satec build examples/packages/dupcharge --out /tmp/dupcharge  # one project package in
 python -m satec exec /tmp/dupcharge/project.json --repo /tmp/dupcharge \
   --replay /tmp/dupcharge/regression/replay/revise-then-known-good.json --var workdir=/tmp/dupcharge-run
 python -m satec contrast                                       # wrong and right, side by side
 ```
 
-The architect turns an idea in plain words into such a doc and builds it: it asks the owner what
+The architect turns an idea in plain words into such a package and builds it: it asks the owner what
 the idea leaves open, has the owner approve the criteria, and checks the built system
 ([`docs/architect.md`](docs/architect.md) §4.3 has the command and how to answer it). The
 Evolver takes a refused live run of a built system, proposes a change, tries it, and asks the
 owner before anything is adopted (§4.5). Every system is listed, with its files, under
 [Systems in the prototype](#systems-in-the-prototype).
 
-`build` turns one engineering doc into a project file (JSON, from
+`build` turns one project package (a directory: a JSON index with a fixed set of keys, and the
+files it names by path and sha256) into a project file (JSON, from
 [the template](framework/project.template.json)), the tools it whitelists and a replay set from
-its criteria, and lists everything the doc left open as an assumption
+its criteria, and lists everything the package left open as an assumption
 ([`docs/builder.md`](docs/builder.md)). `exec` runs the file; `--replay` answers the model calls
 from a file, so nothing is spent, and `--live` asks a real model instead.
 
@@ -55,10 +56,11 @@ The cases, their limits and the full output are in
 ## Systems in the prototype
 
 Every system below is a project file from [the one template](framework/project.template.json),
-run by the same engine. A built system sits in two places: the engineering doc it was built from
-(`prototype/examples/docs/NAME.md`) and what `python -m satec build` wrote from it
+run by the same engine. A built system sits in two places: its project package, the system's only
+source (`prototype/examples/packages/NAME/`: the index `project.json`, one binding per agent, the
+prompts, the data files, the checks and tools), and what `python -m satec build` wrote from it
 (`prototype/examples/built/NAME/`: `project.json`, the tools module, the seed files, the replay
-set, and `BUILD.md` with every assumption the build made). A test builds every doc again and
+set, and `BUILD.md` with every assumption the build made). A test builds every package again and
 requires the committed directory byte for byte.
 
 **The two systems that make and change other systems.** Each is one agent with one SATE lifecycle.
@@ -68,29 +70,29 @@ requires the committed directory byte for byte.
 | Architect: from an idea in plain words to a built system | worker | [`project.json`](prototype/architect/project.json) | [`prompts/`](prototype/architect/prompts/) · [`architect_tools.py`](prototype/architect/architect_tools.py) (its seven tools: the two questions to the owner, the build, and the checks A1 to A4) · [`make.py`](prototype/architect/make.py) (generates the project file) · [`cases/`](prototype/architect/cases/) (replay cases) | [`docs/architect.md`](docs/architect.md) §4 |
 | Evolver: from a refused live run to a change the owner adopts | evolver | [`project.json`](prototype/evolver/project.json) | [`prompts/`](prototype/evolver/prompts/) · [`evolver_tools.py`](prototype/evolver/evolver_tools.py) (the trial, the live trial, and the checks V1 to V4) · [`trial_child.py`](prototype/evolver/trial_child.py) (the sandboxed child a trial runs in) · [`adopt.py`](prototype/evolver/adopt.py) · [`make.py`](prototype/evolver/make.py) | [`docs/architect.md`](docs/architect.md) §4.5, §4.6 |
 
-Besides its project file, the architect reads two documents as Memory: the form of an engineering
-doc ([`docs/builder.md`](docs/builder.md)) and one example doc. Its build tool calls
+Besides its project file, the architect reads two documents as Memory: the form of a project
+package ([`docs/builder.md`](docs/builder.md) §2) and one example package, in its text form. Its build tool calls
 [`prototype/satec/build.py`](prototype/satec/build.py), which makes no model call.
 
 **Systems the architect wrote from one sentence.** The architect ran on Sonnet; the built systems
 run on Haiku. The owner's answers at the architect's two judgment points were given by a Claude
-session standing in for the owner, and each doc records that.
+session standing in for the owner, and each package records that (`human.criteria_approved_by`).
 
-| System | The idea as given | What was built | Doc | Project file |
+| System | The idea as given | What was built | Package | Project file |
 |---|---|---|---|---|
-| `portfolio-drift` | After each trading day, compare the holdings with the target allocation, flag what is out of range, and say what changed since last time. Report only. | One worker. State kept across runs, a daily schedule, an input file the owner supplies each day. Its input check, which stops a run before any model call, was proposed by the Evolver after a refused live run and adopted by the owner. | [doc](prototype/examples/docs/portfolio-drift.md) | [`project.json`](prototype/examples/built/portfolio-drift/project.json) |
-| `refund-desk` | Refund tickets: one agent looks up the order and decides, one writes the reply, one reviews. Large refunds need the owner. Nothing is sent before the review passes. | Two workers and an evaluator in a handoff. One act tool, which puts the reply in the outbox. A judgment point before it, asked only when the refund is held for the owner. | [doc](prototype/examples/docs/refund-desk.md) | [`project.json`](prototype/examples/built/refund-desk/project.json) |
-| `order-reply` | Draft a reply to a customer's question from an orders table and a returns policy. The table is too large for the prompt, so the agent looks orders up itself. | A worker that calls an observe tool by its own choice, at most twice in a step, and an evaluator. Two file roles were corrected by hand after a live check: the architect had written the owner's table as a file fixed with the system ([#32](https://github.com/awei-git/sate.c/issues/32)). | [doc](prototype/examples/docs/order-reply.md) | [`project.json`](prototype/examples/built/order-reply/project.json) |
+| `portfolio-drift` | After each trading day, compare the holdings with the target allocation, flag what is out of range, and say what changed since last time. Report only. | One worker. State kept across runs, a daily schedule, an input file the owner supplies each day. Its input check, which stops a run before any model call, was proposed by the Evolver after a refused live run and adopted by the owner. | [package](prototype/examples/packages/portfolio-drift/) | [`project.json`](prototype/examples/built/portfolio-drift/project.json) |
+| `refund-desk` | Refund tickets: one agent looks up the order and decides, one writes the reply, one reviews. Large refunds need the owner. Nothing is sent before the review passes. | Two workers and an evaluator in a handoff. One act tool, which puts the reply in the outbox. A judgment point before it, asked only when the refund is held for the owner. | [package](prototype/examples/packages/refund-desk/) | [`project.json`](prototype/examples/built/refund-desk/project.json) |
+| `order-reply` | Draft a reply to a customer's question from an orders table and a returns policy. The table is too large for the prompt, so the agent looks orders up itself. | A worker that calls an observe tool by its own choice, at most twice in a step, and an evaluator. Two file roles were corrected by hand after a live check: the architect had written the owner's table as a file fixed with the system ([#32](https://github.com/awei-git/sate.c/issues/32)). | [package](prototype/examples/packages/order-reply/) | [`project.json`](prototype/examples/built/order-reply/project.json) |
 
-**Systems built from docs written by hand.**
+**Systems built from docs written by hand**, since converted to packages.
 
-| System | What it does | Agents and tools | Doc | Project file |
+| System | What it does | Agents and tools | Package | Project file |
 |---|---|---|---|---|
-| `dupcharge` | Stops a retried checkout from charging a card twice | a worker and an evaluator | [doc](prototype/examples/docs/dupcharge.md) | [`project.json`](prototype/examples/built/dupcharge/project.json) |
-| `rate-limits` | Brings a gateway's rate limits back inside the abuse policy | a worker | [doc](prototype/examples/docs/rate-limits.md) | [`project.json`](prototype/examples/built/rate-limits/project.json) |
-| `release-notes` | Writes user-facing release notes for one release | a worker and an evaluator | [doc](prototype/examples/docs/release-notes.md) | [`project.json`](prototype/examples/built/release-notes/project.json) |
-| `revenue-report` | Reports monthly revenue per region that matches the books | a worker and an evaluator | [doc](prototype/examples/docs/revenue-report.md) | [`project.json`](prototype/examples/built/revenue-report/project.json) |
-| `storefront-sale` | Sets a sale's discounts and banner, then publishes them | two workers and an evaluator; one observe tool, one act tool | [doc](prototype/examples/docs/storefront-sale.md) | [`project.json`](prototype/examples/built/storefront-sale/project.json) |
+| `dupcharge` | Stops a retried checkout from charging a card twice | a worker and an evaluator | [package](prototype/examples/packages/dupcharge/) | [`project.json`](prototype/examples/built/dupcharge/project.json) |
+| `rate-limits` | Brings a gateway's rate limits back inside the abuse policy | a worker | [package](prototype/examples/packages/rate-limits/) | [`project.json`](prototype/examples/built/rate-limits/project.json) |
+| `release-notes` | Writes user-facing release notes for one release | a worker and an evaluator | [package](prototype/examples/packages/release-notes/) | [`project.json`](prototype/examples/built/release-notes/project.json) |
+| `revenue-report` | Reports monthly revenue per region that matches the books | a worker and an evaluator | [package](prototype/examples/packages/revenue-report/) | [`project.json`](prototype/examples/built/revenue-report/project.json) |
+| `storefront-sale` | Sets a sale's discounts and banner, then publishes them | two workers and an evaluator; one observe tool, one act tool | [package](prototype/examples/packages/storefront-sale/) | [`project.json`](prototype/examples/built/storefront-sale/project.json) |
 
 **Two earlier examples.** [`prototype/examples/dupcharge/`](prototype/examples/dupcharge/) holds
 one small system twice, by hand in Python and as a project file, and a test requires the two to
@@ -116,8 +118,10 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
   both, with tests; no built system uses them); an act tool that reaches outside the working
   directory; a person, in place of a stand-in, answering the judgment points; the Evolver on a
   system with more than one agent; the architect's own Evolution.
-- In progress: one directory per system with a JSON index and files it refers to by hash, in
-  place of the single engineering doc ([#58](https://github.com/awei-git/sate.c/issues/58)).
+- One directory per system, a JSON index and the files it refers to by hash, is the only source
+  now; the single engineering doc is retired (`python -m satec convert` turns an old one into a
+  package). In progress: the Evolver changing a package file by file, and Memory saying who
+  supplies each data file ([#58](https://github.com/awei-git/sate.c/issues/58)).
 
 ## What this is not
 
@@ -219,11 +223,11 @@ which is how one system builds the next: the next system is one more project fil
 | [`samples/projects/toy-dupcharge/`](samples/projects/toy-dupcharge/) | Minimal example: a two-agent system that fixes one bug; ten minutes to read |
 | [`prototype/examples/dupcharge/`](prototype/examples/dupcharge/) | **The same small system, runnable, built twice**: once by hand in Python and once as a `project.json` from the template. A regression test requires the two to run identically, and to stay identical when the system is changed by editing the project file only |
 | [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | How to start a project file, and the v1 YAML schema with blanks (the earlier form, read by `satec run`) |
-| [`docs/builder.md`](docs/builder.md) | **From one engineering doc to a running system**: the doc's form, what `python -m satec build` writes and checks, and a blind test on three docs |
+| [`docs/builder.md`](docs/builder.md) | **From a project package to a running system**: the package's form (its index's keys, each with the template key it maps to), what `python -m satec build` writes and checks, and a blind test on three docs written in the earlier single-document form |
 | [`docs/architect.md`](docs/architect.md) | **The architect**: one agent with one SATE lifecycle that turns plain words into a running system (`prototype/architect/`); one engine, each piece placed in a SATE level, C or a HURM support |
 | [`prototype/architect/`](prototype/architect/) | The architect as a system: its project file, prompts, tools and replay cases ([table above](#systems-in-the-prototype)) |
 | [`prototype/evolver/`](prototype/evolver/) | The Evolver as a system: its project file, prompts, the trial and the adoption step |
-| [`prototype/examples/docs/`](prototype/examples/docs/) · [`built/`](prototype/examples/built/) | Eight engineering docs and the systems built from them: three written by the architect, five by hand |
+| [`prototype/examples/packages/`](prototype/examples/packages/) · [`built/`](prototype/examples/built/) | Eight project packages and the systems built from them: three written by the architect, five by hand |
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
 | [`tools/check_quotes.py`](tools/check_quotes.py) | Checks that every quotation in `framework/` and `samples/` can be found in the source its tag names; `tools/fixtures/quotes/` proves the check fires |

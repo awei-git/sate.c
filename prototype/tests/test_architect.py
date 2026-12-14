@@ -170,15 +170,17 @@ def test_calibration_judges_each_example_by_its_own_criterions_instrument(tmp_pa
 
 
 def test_a_refused_known_good_is_explained_in_the_feedback(tmp_path):
-    """Found in the fixed-point trial: the doc's checks imported a tool file, which the working
+    """Found in the fixed-point trial: the checks imported a tool file, which the working
     directory does not hold, and the feedback said only that the known-good was refused."""
     sys.path.insert(0, str(ARCH))
     try:
         import architect_tools as t
     finally:
         sys.path.remove(str(ARCH))
-    doc = (HERE / "examples" / "docs" / "dupcharge.md").read_text()
+    from satec.package import pack
+    doc = pack(HERE / "examples" / "packages" / "dupcharge", hashes=False)
     doc = doc.replace("import unittest\n\nfrom charge import", "import unittest\n\nimport charge_tools  # noqa\nfrom charge import", 1)
+    assert "import charge_tools" in doc
     got = t.build_system(str(tmp_path / "w"), doc)
     assert not got["ok"]
     assert any("No module named 'charge_tools'" in f for f in got["failed"]), got["failed"]
@@ -272,7 +274,7 @@ def test_owner_rejections_do_not_spend_the_architects_own_revisions(tmp_path):
 
 
 def test_the_owner_is_not_asked_to_approve_criteria_for_a_build_that_failed(tmp_path):
-    _, out, clients = _run(ARCH / "cases" / "broken-doc-refused.json", tmp_path)
+    _, out, clients = _run(ARCH / "cases" / "broken-package-refused.json", tmp_path)
     asked = [json.loads(p.read_text())["point"] for p in sorted((tmp_path / "state" / "human").glob("*.question.json"))]
     assert "criteria" not in asked
     assert "architect.criteria" not in [x["key"] for x in clients["model-architect"].calls]
@@ -294,10 +296,14 @@ def test_the_approver_comes_from_the_owners_answer_not_from_the_model(tmp_path):
         import architect_tools as t
     finally:
         sys.path.remove(str(ARCH))
-    doc = "# x: y\n\n## Human\n\n- Owner: owner\n- Criteria approved by: none yet; to approve\n\n## Budget\n"
-    assert "Criteria approved by" not in t.with_approver(doc, None)
-    got = t.with_approver(doc, {"choice": "approve", "by": "merch-lead"})
-    assert got.count("Criteria approved by") == 1 and "- Owner: owner\n- Criteria approved by: merch-lead\n" in got
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    index = {"human": {"authorities": [{"id": "owner"}], "criteria_approved_by": "none yet; to approve", "gates": []}}
+    (pkg / "project.json").write_text(json.dumps(index))
+    t.with_approver(pkg, None)
+    assert json.loads((pkg / "project.json").read_text())["human"]["criteria_approved_by"] is None
+    t.with_approver(pkg, {"choice": "approve", "by": "merch-lead"})
+    assert json.loads((pkg / "project.json").read_text())["human"]["criteria_approved_by"] == "merch-lead"
     _, out, _ = _run(ARCH / "cases" / "refused-then-approved.json", tmp_path)
     built = Path(out["payload"]["built"])
     assumptions = json.loads((built / "assumptions.json").read_text())["assumptions"]
@@ -311,3 +317,46 @@ def test_a_branch_may_go_to_the_end_of_the_flow():
     assert built["args"]["to"] == "end" and not execjson.check(doc)
     built["args"]["to"] = "questions"
     assert any("not a later step" in p for p in execjson.check(doc))
+
+
+def _tools():
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    return t
+
+
+def test_a1_covers_the_index_check(tmp_path):
+    """A package whose index has a key the form does not have, or lacks one, is refused before
+    anything is built, and every problem is one line of A1's feedback."""
+    from satec.package import pack
+    t = _tools()
+    text = pack(HERE / "examples" / "packages" / "dupcharge", hashes=False)
+    bad = text.replace('"interactions": {},', '"interactions": {},\n  "files": [],', 1).replace('"kind": "package"', '"kind": "doc"', 1)
+    got = t.build_system(str(tmp_path / "w"), bad)
+    assert not got["ok"] and not (tmp_path / "w" / "built").exists()
+    assert "index check: the index: unknown key files (it has exactly the keys " in got["failed"][0], got["failed"]
+    assert any(f.startswith("index check: kind:") for f in got["failed"]), got["failed"]
+    assert t.built_ok({"build": got})["passed"] is False
+    missing = text.replace("File: trust/checks.py\n", "File: trust/other.py\n", 1)
+    got = t.build_system(str(tmp_path / "w2"), missing)
+    assert got["failed"] == ["index check: trust/checks.py is referenced but not in the package"], got["failed"]
+    escape = text.replace('"file": "trust/checks.py"', '"file": "../checks.py"', 1)
+    got = t.build_system(str(tmp_path / "w3"), escape)
+    assert not got["ok"] and any("outside the package" in f for f in got["failed"]), got["failed"]
+
+
+def test_the_architect_writes_no_hash_and_the_build_checks_them(tmp_path):
+    """The reply carries "sha256": ""; build_system fills each from the file as written, so the
+    package it leaves is one `satec build` reads on its own, and the approver is the owner's answer."""
+    from satec.package import pack, read_package
+    t = _tools()
+    text = pack(HERE / "examples" / "packages" / "dupcharge", hashes=False)
+    assert '"sha256": ""' in text
+    got = t.build_system(str(tmp_path / "w"), text, {"choice": "approve", "by": "ops-lead"})
+    assert got["ok"], got["failed"]
+    doc, problems = read_package(got["doc"])
+    assert problems == [] and doc["approval"] == "ops-lead"
+    assert "trust/checks.py" in got["files"] and "project.json" in got["files"]

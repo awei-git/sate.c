@@ -4,12 +4,12 @@
 [`framework/project.template.json`](../framework/project.template.json), the one template: every
 project file has exactly its keys, in its order, and differs only in content
 ([`framework/project-file.md`](../framework/project-file.md) §13). Start a new project from the
-template, or from an engineering doc:
+template, or from a project package (a directory: a JSON index and the files it names by hash):
 
 ```bash
 python tools/project_file.py new NAME -o project.json            # every key, no content
 python tools/project_file.py check project.json                  # same keys, same order, right types
-cd prototype && python -m satec build DOC.md --out DIR           # a doc in, a project file + tools out
+cd prototype && python -m satec build PACKAGE --out DIR         # a package in, a project file + tools out
 ```
 
 [`docs/builder.md`](../docs/builder.md) describes the doc and the build. `python -m satec exec`

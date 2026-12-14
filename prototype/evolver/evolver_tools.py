@@ -1,16 +1,16 @@
 """The Evolver's tools (docs/architect.md §4.4): Evolution for a built system.
 
 A live run that was not accepted is kept as a candidate replay case (satec/flow.py `candidate`).
-The Evolver reads one, proposes one change to the system's doc, and tries it here: the changed
-doc must build, its replay set must pass and keep every case the old system had, the candidate
-must now end as the proposal says, and the definition of done (the doc's criteria, checks and
-probe) must be unchanged. Only then is the owner asked.
+The Evolver reads one, proposes one change to the system's project package, and tries it here: the
+changed package must build, its replay set must pass and keep every case the old system had, the
+candidate must now end as the proposal says, and the definition of done (the package's criteria,
+checks and probe) must be unchanged. Only then is the owner asked.
 
 An Evolver holds no act tool (framework: it proposes; governed writes go through Adopt change).
 The trial writes only in its own scratch directory, which the system never reads: it is the
-Runtime's final check, so `try_change` is an observe tool. Replacing the doc is `adopt`, run after
+Runtime's final check, so `try_change` is an observe tool. Replacing the package is `adopt`, run after
 the Evolver's run by `python evolver/adopt.py`, with no model call: it refuses unless the run was
-delivered with the owner's approval, and writes exactly the doc that was tried and approved.
+delivered with the owner's approval, and writes exactly the package that was tried and approved.
 
 A change to a prompt or the brief cannot show a gain on the candidate's recorded replies. When the
 Evolver says so (`"live_trial": true`) and everything else holds, the trial runs the changed system
@@ -48,8 +48,8 @@ PROMPT_FILE = re.compile(r"^=== (\S+) ===$", re.M)
 
 
 def target(doc):
-    """What the Evolver changes: "doc" (a built system's doc, a file) or ARCHITECT (a directory
-    with make.py and prompts/: the architect)."""
+    """What the Evolver changes: "doc" (a built system's project package, a directory with
+    project.json) or ARCHITECT (a directory with make.py and prompts/: the architect)."""
     d = Path(doc)
     return ARCHITECT if d.is_dir() and (d / "make.py").is_file() and (d / "prompts").is_dir() else "doc"
 
@@ -66,8 +66,8 @@ def _clip(text, n):
 
 
 def read_inputs(doc, candidate):
-    """Observe: the doc as it is, and the candidate in short (its verdict, the run's input files,
-    the replies it got)."""
+    """Observe: the package as it is, in its text form, and the candidate in short (its verdict, the
+    run's input files, the replies it got)."""
     c = json.loads(Path(candidate).read_text())
     if target(doc) == ARCHITECT:
         arch = json.loads((Path(doc) / "project.json").read_text())
@@ -75,7 +75,8 @@ def read_inputs(doc, candidate):
                 "prompts": {f"prompts/{f.name}": f.read_text() for f in sorted((Path(doc) / "prompts").glob("*.md"))},
                 "definition": [f"{x['id']}: {x['statement']}" for x in arch["input"]["criteria"]]}
     else:
-        head = {"target": "doc", "doc": Path(doc).read_text()}
+        from satec.package import pack
+        head = {"target": "doc", "doc": pack(doc, hashes=False)}
     return {**head,
             "candidate": {"why": c.get("why"), "accepted": c.get("accepted"), "rounds": c.get("rounds"),
                           "sent_back_by": c.get("sent_back_by"), "models": c.get("models"),
@@ -90,11 +91,11 @@ def read_inputs(doc, candidate):
 
 def split_proposal(text):
     """The proposal's reply: a first line of JSON (change, why, expect), a line `---`, then the
-    whole changed doc."""
+    whole changed package in its text form (docs/builder.md §2.3)."""
     text = (text or "").strip()
     head, sep, doc = text.partition("\n---\n")
     if not sep:
-        raise ValueError("the proposal has no line --- between its JSON line and the doc")
+        raise ValueError("the proposal has no line --- between its JSON line and the package")
     meta = json.loads(head.strip().strip("`").strip())
     if not isinstance(meta.get("expect"), dict) or "accepted" not in meta["expect"]:
         raise ValueError("the proposal's JSON line has no expect.accepted")
@@ -104,11 +105,14 @@ def split_proposal(text):
     return meta, doc.strip() + "\n"
 
 
-def _definition(text):
-    """The definition of done: the Criteria section, and every file of role checks or probe."""
-    from satec.build import read_doc
-    doc = read_doc(text)
-    return {"criteria": [(c["id"], c["check"], c["statement"]) for c in doc["criteria"]],
+def _definition(package):
+    """The definition of done: the criteria, and every checks or probe file. None when the package
+    cannot be read."""
+    from satec.package import read_package
+    doc, problems = read_package(package)
+    if problems:
+        return None
+    return {"criteria": [(c["id"], c["check"], c["statement"], c["instrument"]) for c in doc["criteria"]],
             "files": {f["name"]: f["text"] for f in doc["files"] if f["role"] in ("checks", "probe")}}
 
 
@@ -140,7 +144,7 @@ def _run_candidate(built: Path, candidate: dict, work: Path):
 
 def try_change(workdir, doc, proposal, candidate, built, budget=None):
     """The trial (Runtime's final check), in the scratch directory WORKDIR only: build the changed
-    doc and replay the candidate on it (`_replay_part`).
+    package and replay the candidate on it (`_replay_part`).
     ok when it builds, every check and replay case passes, no case of the old system is dropped,
     the candidate ends as the proposal expects, and the definition of done is unchanged.
     With "live_trial", when only the gain is missing on the recorded replies, the changed system
@@ -195,10 +199,11 @@ REPLAY_ONLY = ("no gain on the candidate", "the candidate was ", "the candidate 
 
 
 def _replay_part(workdir, doc, proposal, candidate, built):
-    """The trial on the recorded replies: the changed doc written to WORKDIR/system.md and built
+    """The trial on the recorded replies: the changed package written to WORKDIR/package and built
     into WORKDIR/built, its checks and replay set, the old system's cases kept, the definition of
     done unchanged, and the candidate replayed on the changed system. (The architect: `_replay_prompts`.)"""
     from satec.build import build
+    from satec.package import FILE_LINE, check_index, pack, refresh, unpack
     if target(doc) == ARCHITECT:
         return _replay_prompts(workdir, doc, proposal, candidate)
     work = Path(workdir)
@@ -207,19 +212,28 @@ def _replay_part(workdir, doc, proposal, candidate, built):
         meta, new = split_proposal(proposal)
     except (ValueError, json.JSONDecodeError) as exc:
         return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
-    old = Path(doc).read_text()
-    path = work / "system.md"
-    path.write_text(new)
-    if hashlib.sha256(path.read_bytes()).hexdigest() != hashlib.sha256(new.encode()).hexdigest():
-        raise OSError(f"{path}: read back differs from what was written")
+    path = work / "package"
+    try:
+        unpack(new, path)
+        problems = check_index(json.loads((path / "project.json").read_text()))
+    except (ValueError, OSError) as exc:
+        return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
+    if problems:
+        return {"ok": False, "failed": [f"the proposal cannot be read: index check: {x}" for x in problems],
+                "definition_unchanged": None}
+    for name, _, body in FILE_LINE.findall(new):
+        if (path / name).read_text() != body:
+            raise OSError(f"{path / name}: read back differs from what was written")
+    refresh(path)
+    old, new = pack(doc, hashes=False), pack(path, hashes=False)
     copied = copied_answers(old, new, json.loads(Path(candidate).read_text()))
     if copied:
         failed.append("an example the change adds copies the refused run's own output (" + "; ".join(copied[:5])
                       + "): a run on the same input cannot tell a fixed format from a copied answer. Give the "
                         "example values of another input")
-    before, after = _definition(old), _definition(new)
-    unchanged = before == after
-    if not unchanged:
+    before, after = _definition(doc), _definition(path)
+    unchanged = before == after if after is not None else None
+    if unchanged is False:
         what = [k for k in ("criteria", "files") if before[k] != after[k]]
         failed.append("the change touches the definition of done (" + ", ".join(what) + "): criteria, checks and "
                       "probe change only through the architect, with the owner approving the criteria again")
@@ -266,11 +280,12 @@ def _replay_part(workdir, doc, proposal, candidate, built):
                           f"(it made {before}, with a round sent back). A change to a prompt or brief cannot "
                           "show a gain on its recorded replies; that needs a live trial")
         result["calls_before"] = before
-    diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "doc (now)", "doc (proposed)"))
+    diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "package (now)",
+                                        "package (proposed)"))
     no_gain_only = any(f.startswith(REPLAY_ONLY[0]) for f in failed) and all(f.startswith(REPLAY_ONLY) for f in failed)
     return {"built": bool(r["built"]), "failed": failed, "definition_unchanged": unchanged,
             "needs_live_trial": bool(meta.get("live_trial")) and no_gain_only,
-            "sha256": hashlib.sha256(new.encode()).hexdigest(),
+            "sha256": hashlib.sha256(pack(path).encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
             "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
 
@@ -397,8 +412,8 @@ def _line(text):
 
 
 def copied_answers(old, new, candidate):
-    """Lines of the candidate's recorded replies that the change adds to the doc verbatim (inside an
-    added line), leaving out lines the doc already had (headings and phrases of the form) and lines
+    """Lines of the candidate's recorded replies that the change adds to the package verbatim (inside
+    an added line), leaving out lines the package already had (headings and phrases of the form) and lines
     of fewer than 4 letters or digits. An example in a prompt or the brief made of the refused
     run's own answer passes a live trial on that same input whether or not the change works."""
     have = {_line(t) for t in old.splitlines()}
@@ -630,10 +645,12 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
 
 def adopt(result, doc, built):
     """Adopt change, after the Evolver's run: refuses unless the run was delivered, the owner
-    approved, and the tried doc is still the one approved (its sha256). Then the doc is replaced
-    (the old one kept as DOC.before-evolve.md), read back, and the system rebuilt into BUILT; when
-    the rebuilt system fails any check or case, the old doc and system are put back."""
+    approved, and the tried package is still the one approved (the sha256 of its text form). Then
+    the package is replaced (the old one kept as PACKAGE.before-evolve), read back, and the system
+    rebuilt into BUILT; when the rebuilt system fails any check or case, the old package and
+    system are put back."""
     from satec.build import build
+    from satec.package import pack
     life, pay = result.get("lifecycle") or {}, result.get("payload") or {}
     trial, approval = pay.get("trial") or {}, pay.get("approval") or {}
     if life.get("status") != "delivered":
@@ -643,21 +660,23 @@ def adopt(result, doc, built):
     if trial.get("target") == ARCHITECT:
         return _adopt_prompts(trial, approval, Path(doc))
     tried = Path(trial["doc"])
-    if hashlib.sha256(tried.read_bytes()).hexdigest() != trial.get("sha256"):
-        raise ValueError(f"not adopted: {tried} is not the doc that was tried and approved")
+    if hashlib.sha256(pack(tried).encode()).hexdigest() != trial.get("sha256"):
+        raise ValueError(f"not adopted: {tried} is not the package that was tried and approved")
     doc, built = Path(doc), Path(built)
-    backup = doc.with_name(doc.stem + ".before-evolve.md")
+    backup = doc.with_name(doc.name + ".before-evolve")
     old_built = built.with_name(built.name + ".before-evolve")
-    shutil.copyfile(doc, backup)
-    shutil.rmtree(old_built, ignore_errors=True)
-    shutil.copytree(built, old_built)
-    shutil.copyfile(tried, doc)
-    if doc.read_bytes() != tried.read_bytes():
-        raise OSError(f"{doc}: read back differs from the approved doc")
+    for src, dst in ((doc, backup), (built, old_built)):
+        shutil.rmtree(dst, ignore_errors=True)
+        shutil.copytree(src, dst)
+    shutil.rmtree(doc)
+    shutil.copytree(tried, doc)
+    if pack(doc) != pack(tried):
+        raise OSError(f"{doc}: read back differs from the approved package")
     r = build(doc, built)
     ok = r["built"] and all(o for _, o, _ in r["checks"]) and all(o for _, o, _ in r["regression"])
     if not ok:
-        shutil.copyfile(backup, doc)
+        shutil.rmtree(doc)
+        shutil.copytree(backup, doc)
         shutil.rmtree(built, ignore_errors=True)
         shutil.copytree(old_built, built)
     return {"adopted": ok, "doc": str(doc), "backup": str(backup), "sha256": trial["sha256"],
@@ -708,9 +727,9 @@ def _adopt_prompts(trial, approval, arch: Path):
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="python evolver/adopt.py",
-                                 description="Adopt change: write the doc the owner approved in an Evolver run")
+                                 description="Adopt change: write the package the owner approved in an Evolver run")
     ap.add_argument("result", help="the Evolver run's result file (satec run --out)")
-    ap.add_argument("--doc", required=True, help="the system's doc, or the architect's directory")
+    ap.add_argument("--doc", required=True, help="the system's package, or the architect's directory")
     ap.add_argument("--built", help="the system's built directory (not for the architect)")
     a = ap.parse_args(argv)
     try:
@@ -725,7 +744,7 @@ def main(argv=None) -> int:
 # --- the Evolver's Eval -------------------------------------------------------------------------
 
 def trial_passed(run):
-    """V1: the changed doc builds, its replay set passes and keeps every old case, and the candidate
+    """V1: the changed package builds, its replay set passes and keeps every old case, and the candidate
     ends as the proposal said."""
     t = (run or {}).get("trial") or {}
     if not t:

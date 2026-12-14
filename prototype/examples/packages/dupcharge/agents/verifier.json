@@ -1,0 +1,11 @@
+{
+  "id": "verifier",
+  "system_prompt": {
+    "file": "prompts/verifier.system.md",
+    "sha256": "7a58b0e9bfa25302ffbe67f655e361abd04ae69f8f12772418f26242707034b4"
+  },
+  "prompt": {
+    "file": "prompts/verifier.md",
+    "sha256": "41f7da7e6d15029f3cb67fe1f13dd012ab2225d2b0edd12154ac597a895e51a0"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "tuner",
+  "system_prompt": {
+    "file": "prompts/tuner.system.md",
+    "sha256": "0f4b9ec3573b4bfac37029a2a65108eff8a8dda2e00747cc6345d73d059b8a9b"
+  },
+  "prompt": {
+    "file": "prompts/tuner.md",
+    "sha256": "a3dec3b7b47d8b1ccc6ba22cdc95af96cfe2c257819cb00ca57410ef77bf18bb"
+  }
+}

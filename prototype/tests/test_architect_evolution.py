@@ -20,8 +20,8 @@ import evolver_tools  # noqa: E402
 from evolver_tools import ARCHITECT  # noqa: E402
 
 SONNET = execjson.load(ARCH / "project.json")["hurm"]["runtime"]["clients"][0]["model"]
-FIRST = {"A person wants a system built": "architect.questions", "Write the doc for this system": "architect.write",
-         "This doc describes a system you wrote": "architect.criteria"}
+FIRST = {"A person wants a system built": "architect.questions", "Write the project package for this system": "architect.write",
+         "This project package describes a system you wrote": "architect.criteria"}
 
 
 @pytest.fixture(autouse=True)
@@ -157,7 +157,7 @@ def test_with_no_recorded_answer_left_the_point_stops_the_run(tmp_path, monkeypa
      "the candidate's model is not the system's"),
     ("miscalibrated-refused", lambda c: c.pop("models"), "does not say which model"),
     ("refused-then-approved", lambda c: None, "the owner sent back"),
-    ("broken-doc-refused", lambda c: None, "the owner approved no criteria"),
+    ("broken-package-refused", lambda c: None, "the owner approved no criteria"),
 ])
 def test_a_candidate_a_live_trial_cannot_speak_for_is_refused_before_any_run(tmp_path, monkeypatch, name, change, why):
     _, cand, _ = live_run(tmp_path, name)
@@ -169,7 +169,7 @@ def test_a_candidate_a_live_trial_cannot_speak_for_is_refused_before_any_run(tmp
 def test_a_built_system_s_candidate_on_another_model_is_not_tried_live(tmp_path):
     from satec.build import build
     built = tmp_path / "built"
-    assert build(HERE / "examples" / "docs" / "storefront-sale.md", built)["built"]
+    assert build(HERE / "examples" / "packages" / "storefront-sale", built)["built"]
     got = evolver_tools.live_trial(tmp_path / "live", built, {"files": {}, "models": {
         "model-pricer": "claude-sonnet-5-5", "model-copywriter": "claude-haiku-5-5", "model-reviewer": "claude-haiku-5-5"}},
         built, {"runs": 3, "cap_usd": 0.10, "accepted": 3})

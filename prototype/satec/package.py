@@ -1,0 +1,371 @@
+"""The project package: the one source of a built system (docs/builder.md §2).
+
+A package is one directory. Its index, `project.json`, is JSON with a fixed set of keys in the
+framework's eight parts (Input, Agents, C, Human, toolUse, Runtime, Memory, Trust); every other
+file it holds is referenced from the index by path and sha256: the agent bindings (JSON, one per
+agent), the prompt texts, the data files, the checks and tools. `check_index` checks the index's
+keys and types with no reading of prose; `read_package` checks every reference (inside the
+package, present, its sha256) and gives the builder what it builds from. `satec build` completes
+the package to the full project file of the framework's template.
+
+A package travels as text in the transport form, one fence per file (`pack`, `unpack`): the
+architect replies with it and the Evolver proposes in it. The Markdown there is only a container.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+INDEX = "project.json"
+ROLES = ("worker", "evaluator", "orchestrator", "evolver")
+CHECKS = ("outcome", "process", "real_effects")
+SUPPLIED = ("package", "owner", "system")
+# the Budget lines an author sets, by scope: (dimension, the builder's name for the value)
+BUDGET = {"attempts in one run": ("attempts", "attempts"),
+          "model calls in one run": ("attempts", "model_calls"),
+          "one check or probe run": ("time", "tool_s"),
+          "one model call": ("time", "model_call_s"),
+          "tool calls in one agent step": ("attempts", "tool_calls")}
+
+# --- the index's keys and types -----------------------------------------------------------------
+# A type is: str, int, float (a number), bool, dict (any object), a tuple of allowed literal values,
+# a schema dict (exactly these keys), a one-item list (a list of that), or ("null", type).
+
+NUM = (int, float)
+REF = {"file": str, "sha256": str}
+FILE = {"id": str, "file": str, "sha256": str}
+SCHEMA = {
+    "sate_c": int, "kind": ("package",), "name": str,
+    "input": {
+        "goal": str,
+        "criteria": [{"id": str, "check": CHECKS, "statement": str, "test": {"ref": ("null", str)}}],
+        "scope": {"out_of_bounds": [{"value": str}]},
+        "budget": {"lines": [{"dimension": ("attempts", "time"), "scope": tuple(BUDGET), "hard_cap": NUM,
+                              "unit": str}]},
+        "notes": ("null", REF)},
+    "agents": [{"id": str, "role": ROLES, "tools": [str], "binding": REF}],
+    "interactions": {},
+    "human": {"authorities": [{"id": str}], "criteria_approved_by": ("null", str),
+              "gates": [{"id": str, "before": str, "timeout_s": ("null", NUM), "on_timeout": ("null", ("freeze", "skip")),
+                         "only_when": ("null", {"tool": str, "field": str, "is": bool})}]},
+    "tooluse": {"whitelist": [{"tool": str, "mode": ("observe", "act"), "contract": ("null", str),
+                               "entrypoint": {"ref": ("null", str)}, "readback": {"ref": ("null", str)},
+                               "runs": ("null", ("first",)), "args": dict}],
+                "files": [FILE]},
+    "runtime": {"model": ("null", str), "effort": ("null", str), "scheduler": [{"schedule": str}]},
+    "memory": {"sources": [{"id": str, "file": str, "sha256": str, "supplied_by": SUPPLIED, "writers": [str]}]},
+    "trust": {"checks": [FILE], "probe": [FILE], "known_good": [FILE], "tool_tests": [FILE]},
+}
+BINDING = {"id": str, "system_prompt": ("null", REF), "prompt": ("null", REF)}
+
+
+def _check(value, schema, where, out):
+    if isinstance(schema, tuple) and schema and schema[0] == "null":
+        if value is not None:
+            _check(value, schema[1], where, out)
+        return
+    if isinstance(schema, tuple) and all(isinstance(s, str) for s in schema) and schema and schema != NUM:
+        if value not in schema:
+            out.append(f"{where}: {json.dumps(value)} is not one of {', '.join(schema)}")
+        return
+    if schema == NUM:
+        if isinstance(value, bool) or not isinstance(value, NUM):
+            out.append(f"{where}: expected a number, got {type(value).__name__}")
+        return
+    if isinstance(schema, dict):
+        if not isinstance(value, dict):
+            out.append(f"{where or 'the index'}: expected an object, got {type(value).__name__}")
+            return
+        missing, extra = [k for k in schema if k not in value], [k for k in value if k not in schema]
+        label = where or "the index"
+        if missing:
+            out.append(f"{label}: missing key{'s' if len(missing) > 1 else ''} {', '.join(missing)}")
+        if extra:
+            out.append(f"{label}: unknown key{'s' if len(extra) > 1 else ''} {', '.join(extra)} (it has "
+                       f"exactly the keys {', '.join(schema) or 'none'})")
+        for k in schema:
+            if k in value:
+                _check(value[k], schema[k], f"{where}.{k}" if where else k, out)
+        return
+    if isinstance(schema, list):
+        if not isinstance(value, list):
+            out.append(f"{where}: expected a list, got {type(value).__name__}")
+            return
+        for i, v in enumerate(value):
+            _check(v, schema[0], f"{where}[{i}]", out)
+        return
+    if schema is bool and not isinstance(value, bool):
+        out.append(f"{where}: expected true or false, got {type(value).__name__}")
+    elif schema in (int, str, dict) and (not isinstance(value, schema) or isinstance(value, bool)):
+        out.append(f"{where}: expected {'a string' if schema is str else 'an integer' if schema is int else 'an object'}, "
+                   f"got {type(value).__name__}")
+
+
+def check_index(index) -> list:
+    """What is wrong with the index's keys and types: one line each; [] when it is right."""
+    out = []
+    _check(index, SCHEMA, "", out)
+    if not out and index["sate_c"] != 1:
+        out.append("sate_c: this builder reads version 1")
+    if not out and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", index["name"]):
+        out.append(f"name: {index['name']!r} is not lower-case words joined by hyphens")
+    if not out:
+        for i, line in enumerate(index["input"]["budget"]["lines"]):
+            if BUDGET[line["scope"]][0] != line["dimension"]:
+                out.append(f"input.budget.lines[{i}]: scope {line['scope']!r} is a line of dimension "
+                           f"{BUDGET[line['scope']][0]}")
+        for i, s in enumerate(index["memory"]["sources"]):
+            if s["writers"] and s["supplied_by"] != "package":
+                out.append(f"memory.sources[{i}] ({s['id']}): only a file the package supplies is rewritten by a "
+                           "worker; one the owner supplies each run, or the system keeps across runs, has no writers")
+    return out
+
+
+def sha(data) -> str:
+    return hashlib.sha256(data if isinstance(data, bytes) else data.encode()).hexdigest()
+
+
+def _refs(index) -> list:
+    """Every file the index references: (where, ref)."""
+    out = []
+    if index["input"]["notes"]:
+        out.append(("input.notes", index["input"]["notes"]))
+    out += [(f"agents[{i}].binding", a["binding"]) for i, a in enumerate(index["agents"])]
+    out += [(f"tooluse.files[{i}]", f) for i, f in enumerate(index["tooluse"]["files"])]
+    out += [(f"memory.sources[{i}]", f) for i, f in enumerate(index["memory"]["sources"])]
+    for part in ("checks", "probe", "known_good", "tool_tests"):
+        out += [(f"trust.{part}[{i}]", f) for i, f in enumerate(index["trust"][part])]
+    return out
+
+
+def _inside(root: Path, rel: str):
+    """The file REL names in the package ROOT, or None when it would leave the package."""
+    if not rel or rel.startswith("/") or "\\" in rel:
+        return None
+    path = (root / rel).resolve()
+    return path if root.resolve() in path.parents else None
+
+
+def _read(root: Path, ref: dict, where: str, problems: list):
+    """A referenced file's text, checked: inside the package, present, its sha256."""
+    path = _inside(root, ref["file"])
+    if path is None:
+        problems.append(f"{where}: {ref['file']} is outside the package (references do not leave it)")
+        return None
+    if not path.is_file():
+        problems.append(f"{where}: {ref['file']} is not in the package")
+        return None
+    data = path.read_bytes()
+    if sha(data) != ref["sha256"]:
+        problems.append(f"{where}: {ref['file']} does not match its sha256 in the index")
+        return None
+    return data.decode()
+
+
+def files_of(root) -> list:
+    """The package's own files, as paths relative to it (not built/, caches or dotfiles)."""
+    root = Path(root)
+    return sorted(str(p.relative_to(root)) for p in root.rglob("*")
+                  if p.is_file() and not any(part.startswith(".") or part in ("built", "__pycache__")
+                                             for part in p.relative_to(root).parts))
+
+
+def read_package(root) -> tuple[dict | None, list]:
+    """(what the builder builds from, problems). Problems are the index's keys and types first;
+    with those right, every reference, every binding, and every file not referenced."""
+    root = Path(root)
+    try:
+        index = json.loads((root / INDEX).read_text())
+    except FileNotFoundError:
+        return None, [f"the package has no {INDEX} (its index)"]
+    except ValueError as exc:
+        return None, [f"{INDEX} is not JSON: {exc}"]
+    problems = check_index(index)
+    if problems:
+        return None, problems
+    text = {}
+    for where, ref in _refs(index):
+        got = _read(root, ref, where, problems)
+        if got is not None:
+            text[ref["file"]] = got
+    bindings, prompts = {}, []
+    for i, a in enumerate(index["agents"]):
+        raw = text.get(a["binding"]["file"])
+        if raw is None:
+            continue
+        try:
+            b = json.loads(raw)
+        except ValueError as exc:
+            problems.append(f"agents[{i}].binding: {a['binding']['file']} is not JSON: {exc}")
+            continue
+        bad = []
+        _check(b, BINDING, a["binding"]["file"], bad)
+        if not bad and b["id"] != a["id"]:
+            bad.append(f"{a['binding']['file']}: id {b['id']!r} is not the agent's id {a['id']!r}")
+        problems += bad
+        if bad:
+            continue
+        bindings[a["id"]] = b
+        for key in ("system_prompt", "prompt"):
+            if b[key]:
+                prompts.append(b[key]["file"])
+                got = _read(root, b[key], f"{a['binding']['file']}.{key}", problems)
+                if got is not None:
+                    text[b[key]["file"]] = got
+    named = {r["file"] for _, r in _refs(index)} | set(prompts) | {INDEX}
+    loose = [f for f in files_of(root) if f not in named]
+    if loose:
+        problems.append("files the index does not reference: " + ", ".join(loose)
+                        + " (every file of the package is referenced, with its sha256)")
+    if problems:
+        return None, problems
+    return _doc(index, bindings, text), []
+
+
+def _doc(index, bindings, text) -> dict:
+    """The package as the builder reads it (the same shape the builder has always built from)."""
+    def body(ref):
+        return text[ref["file"]] if ref else None
+    files = []
+    for s in index["memory"]["sources"]:
+        role = {"owner": "input", "system": "state"}.get(s["supplied_by"]) or ("artifact" if s["writers"] else "fixture")
+        files.append({"name": s["id"], "role": role, "owner": (s["writers"][0] if s["writers"] else None),
+                      "text": body(s)})
+    for part, role in (("checks", "checks"), ("probe", "probe"), ("known_good", "known-good"),
+                       ("tool_tests", "tool-tests")):
+        files += [{"name": f["id"], "role": role, "owner": None, "text": body(f)} for f in index["trust"][part]]
+    files += [{"name": f["id"], "role": "tool", "owner": None, "text": body(f)} for f in index["tooluse"]["files"]]
+    budget = {BUDGET[ln["scope"]][1]: ln["hard_cap"] for ln in index["input"]["budget"]["lines"]}
+    model = {k: index["runtime"][k] for k in ("model", "effort") if index["runtime"][k] is not None}
+    every = None
+    for s in index["runtime"]["scheduler"]:
+        m = re.fullmatch(r"every (\d+(?:\.\d+)?) s", s["schedule"])
+        every = float(m.group(1)) if m else every
+    h = index["human"]
+    return {
+        "name": index["name"], "goal": index["input"]["goal"], "files": files,
+        "criteria": [{"id": c["id"], "check": c["check"], "instrument": c["test"]["ref"], "statement": c["statement"]}
+                     for c in index["input"]["criteria"]],
+        "agents": [{"id": a["id"], "role": a["role"],
+                    "system": (body(bindings[a["id"]]["system_prompt"]) or "").strip() or None,
+                    "prompt": body(bindings[a["id"]]["prompt"]), "tools": list(a["tools"])}
+                   for a in index["agents"]],
+        "tools": [{"name": t["tool"], "mode": t["mode"], "function": t["entrypoint"]["ref"], "contract": t["contract"],
+                   "readback": t["readback"]["ref"], "first": t["runs"] == "first", "args": dict(t["args"])}
+                  for t in index["tooluse"]["whitelist"]],
+        "budget": budget, "model": model, "owner": (h["authorities"][0]["id"] if h["authorities"] else None),
+        "out_of_bounds": [o["value"] for o in index["input"]["scope"]["out_of_bounds"]],
+        "approval": h["criteria_approved_by"],
+        "points": [{"name": g["id"], "before": g["before"],
+                    "timeout_s": float(g["timeout_s"]) if g["timeout_s"] is not None else None,
+                    "on_timeout": g["on_timeout"], "when": dict(g["only_when"]) if g["only_when"] else None}
+                   for g in h["gates"]],
+        "every_s": every,
+        "unread": [f"{index['input']['notes']['file']} (input.notes: kept for a human reader; the builder does not "
+                   "read it)"] if index["input"]["notes"] else []}
+
+
+def content_sha(doc: dict) -> str:
+    """The sha256 of what the builder builds from: the same for the same content, whatever carried it.
+    The builder reads the files by role, so they are compared by role, each role's in its own
+    order; an artifact with no owner named belongs to the only worker, as the builder reads it."""
+    workers = [a["id"] for a in doc["agents"] if a["role"] == "worker"]
+    files = []
+    for role in sorted({f["role"] for f in doc["files"]}):
+        for f in doc["files"]:
+            if f["role"] == role:
+                owner = f["owner"] or (workers[0] if role == "artifact" and len(workers) == 1 else None)
+                files.append({**f, "owner": owner})
+    body = {k: v for k, v in doc.items() if k not in ("unread", "title")}
+    return sha(json.dumps({**body, "files": files}, sort_keys=True, ensure_ascii=False))
+
+
+def refresh(root, changed=None) -> dict:
+    """Write each referenced file's sha256 into the index (and the bindings' prompt hashes into the
+    bindings, then the bindings' hashes into the index). CHANGED: only these files, else all.
+    Returns {file: sha256} of what changed."""
+    root = Path(root)
+    index = json.loads((root / INDEX).read_text())
+    done = {}
+
+    def fix(ref):                       # a file outside the package, or missing, is left to read_package
+        ok = isinstance(ref, dict) and isinstance(ref.get("file"), str)
+        path = _inside(root, ref["file"]) if ok else None
+        if path is not None and path.is_file() and (changed is None or ref["file"] in changed):
+            new = sha(path.read_bytes())
+            if new != ref["sha256"]:
+                ref["sha256"] = new
+                done[ref["file"]] = new
+    for a in index["agents"]:
+        bpath = _inside(root, a["binding"]["file"])
+        try:
+            b = json.loads(bpath.read_text())
+        except (AttributeError, OSError, ValueError):
+            continue
+        if not isinstance(b, dict):
+            continue
+        before = json.dumps(b)
+        for key in ("system_prompt", "prompt"):
+            fix(b.get(key))
+        if json.dumps(b) != before:
+            bpath.write_text(json.dumps(b, indent=2, ensure_ascii=False) + "\n")
+            changed = None if changed is None else set(changed) | {a["binding"]["file"]}
+    for _, ref in _refs(index):
+        fix(ref)
+    (root / INDEX).write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    return done
+
+
+# --- the transport form ----------------------------------------------------------------------------
+
+FILE_LINE = re.compile(r"^File: (\S+)[ \t]*\n(`{3,})[^\n]*\n(.*?)^\2[ \t]*$", re.M | re.S)
+
+
+def _fence(text: str) -> str:
+    runs = [len(m.group(0)) for m in re.finditer(r"^`{3,}", text, re.M)]
+    return "`" * max([3] + [n + 1 for n in runs])
+
+
+def pack(root, hashes=True) -> str:
+    """The package as text: for each file, a line `File: PATH` and the file in one fence (longer
+    than any fence inside it). The index comes first. HASHES false: every sha256 in the index and
+    the bindings is written as "", the way an author writes a package by hand (`refresh` fills them)."""
+    root = Path(root)
+    names = [INDEX] + [f for f in files_of(root) if f != INDEX]
+    parts = []
+    for name in names:
+        text = (root / name).read_text()
+        if not hashes and name.endswith(".json"):
+            text = re.sub(r'("sha256": )"[0-9a-f]{64}"', r'\1""', text)
+        if not text.endswith("\n"):
+            text += "\n"
+        fence = _fence(text)
+        lang = {"json": "json", "py": "python", "md": "markdown"}.get(name.rsplit(".", 1)[-1], "")
+        parts.append(f"File: {name}\n{fence}{lang}\n{text}{fence}\n")
+    return "\n".join(parts)
+
+
+def unpack(text: str, root) -> list:
+    """Write the files of a transport text into ROOT (emptied first). Returns the paths written.
+    A path outside ROOT, a path given twice, or text with no file raises ValueError."""
+    root = Path(root)
+    found = FILE_LINE.findall(text or "")
+    if not found:
+        raise ValueError("no file in the reply: each file is a line `File: PATH` followed by one fenced block")
+    names = [n for n, _, _ in found]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        raise ValueError("files given twice: " + ", ".join(twice))
+    if root.exists():
+        import shutil
+        shutil.rmtree(root)
+    root.mkdir(parents=True)
+    for name, _, body in found:
+        path = _inside(root, name)
+        if path is None:
+            raise ValueError(f"{name}: a path outside the package")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body)
+    return names

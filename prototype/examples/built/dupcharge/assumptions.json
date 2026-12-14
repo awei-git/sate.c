@@ -8,7 +8,7 @@
     {
       "field": "tools.apply_patch",
       "value": "refuse an empty reply or one that does not compile; take the inside of a reply wrapped in one code fence",
-      "why": "the builder's rule for a python artifact; the doc does not say what to refuse"
+      "why": "the builder's rule for a python artifact; the package does not say what to refuse"
     },
     {
       "field": "prompts.verifier.judge",
@@ -18,6 +18,6 @@
   ],
   "needs_human": [],
   "unread": [
-    "section \"Background\" (not one the builder reads; kept as context only)"
+    "notes.md (input.notes: kept for a human reader; the builder does not read it)"
   ]
 }

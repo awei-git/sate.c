@@ -1,0 +1,11 @@
+{
+  "id": "editor",
+  "system_prompt": {
+    "file": "prompts/editor.system.md",
+    "sha256": "a6c182750a4a944598c81070edffa75aad5aba550f5bc1f38c5b6d0bb7dbf8df"
+  },
+  "prompt": {
+    "file": "prompts/editor.md",
+    "sha256": "5954f831fdef000dee5b1b2089e4423ef19b60fc0fb8cec69e161d228578648d"
+  }
+}

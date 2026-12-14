@@ -1,6 +1,7 @@
 """Tools an agent calls by its own choice (docs/builder.md §2.1): toolUse inside a prompt step.
 
-The storefront sale with `Tools: margin_report` under the pricer and `Tool calls per step: 2`.
+The storefront sale with "tools": ["margin_report"] on the pricer and a budget line "tool calls in
+one agent step" of 2.
 A reply {"call": ..., "args": ...} goes through the pricer's own interface; the result is in its
 next prompt. Every model reply is recorded under the step's key and the tool results are computed
 again on replay, so runs with calls replay offline, a refused one is kept as a candidate, and the
@@ -17,18 +18,25 @@ from satec.build import _front, _modules, _put_back, _set_aside, build
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "evolver"))
 import evolver_tools  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pkgtext import budget as set_budget, edit, put, text as package_text  # noqa: E402
+
+STEP = "tool calls in one agent step"
 
 
-def doc_text(tools="Tools: margin_report\n", budget="- Tool calls per step: 2\n"):
-    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
-    text = text.replace("### pricer (worker)\n", f"### pricer (worker)\n\n{tools}", 1)
-    return text.replace("## Budget\n\n", f"## Budget\n\n{budget}", 1)
+def doc_text(tools=("margin_report",), calls=2, model_calls=None):
+    """The storefront-sale package as text, the pricer with TOOLS and a budget line of CALLS per step."""
+    def change(root, index):
+        next(a for a in index["agents"] if a["id"] == "pricer")["tools"] = list(tools)
+        set_budget(index, STEP, calls)
+        if model_calls:
+            set_budget(index, "model calls in one run", model_calls)
+    return edit(package_text("storefront-sale"), change)
 
 
 def built(tmp_path, text=None):
-    doc = tmp_path / "sale.md"
-    doc.write_text(text or doc_text())
-    r = build(doc, tmp_path / "built")
+    put(text or doc_text(), tmp_path / "sale")
+    r = build(tmp_path / "sale", tmp_path / "built")
     return r, tmp_path / "built"
 
 
@@ -64,13 +72,13 @@ def test_an_agent_with_tools_builds_and_its_call_case_passes(tmp_path):
     assert "margin_report:" in text and '{{"call": "TOOL"' in text
 
 
-@pytest.mark.parametrize("tools,budget,asks", [
-    ("Tools: publish_sale\n", "- Tool calls per step: 2\n", "is an act tool"),
-    ("Tools: price_lookup\n", "- Tool calls per step: 2\n", "not an observe tool of the doc"),
-    ("Tools: margin_report\n", "", "Tool calls per step"),
+@pytest.mark.parametrize("tools,calls,asks", [
+    (["publish_sale"], 2, "is an act tool"),
+    (["price_lookup"], 2, "not an observe tool of the package"),
+    (["margin_report"], None, "tool calls in one agent step"),
 ])
-def test_a_tools_line_the_builder_cannot_wire_is_a_blocking_question(tmp_path, tools, budget, asks):
-    r, _ = built(tmp_path, doc_text(tools, budget))
+def test_tools_the_builder_cannot_wire_are_a_blocking_question(tmp_path, tools, calls, asks):
+    r, _ = built(tmp_path, doc_text(tools, calls))
     assert not r["built"]
     assert any(asks in n["what"] and n["blocking"] for n in r["needs_human"]), r["needs_human"]
 
@@ -121,7 +129,7 @@ class Live:
 
 def test_a_refused_run_with_tool_calls_is_kept_and_replays_the_same(tmp_path):
     from satec.flow import run as flow_run
-    _, out = built(tmp_path, doc_text().replace("Model calls per run: 9", "Model calls per run: 12"))
+    _, out = built(tmp_path, doc_text(model_calls=12))
     kg = known_good(out)
     good = {n: {k: (v if isinstance(v, str) else v[0]) for k, v in t.items()} for n, t in kg.items()}
     revise = json.dumps({"criteria": {"C1": "fail"}, "route": "revise", "notes": "C1: raise the floor"})

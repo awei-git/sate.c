@@ -1,10 +1,10 @@
-A system sent back one of its live runs. Here is the system (a built system's doc, or the
-architect's prompts), and the run, kept as a candidate replay case (its verdict, the input files it
+A system sent back one of its live runs. Here is the system (a built system's project
+package in its text form, or the architect's prompts), and the run, kept as a candidate replay case (its verdict, the input files it
 had, the model replies it got, the owner's answers):
 
 {inputs}
 
-The form the doc follows, and its limits:
+The form the package follows, and its limits:
 
 {form}
 
@@ -16,15 +16,15 @@ Why the previous round was sent back (empty on the first round). Fix every point
 
 {feedback}
 
-Propose exactly one change to the doc that makes this run end right, and keeps every other run
+Propose exactly one change to the package that makes this run end right, and keeps every other run
 as it was. Rules:
-- Do not change the definition of done: the ## Criteria section and every file of role checks or
-  probe stay exactly as they are. If the run was refused rightly but late or with an unclear
+- Do not change the definition of done: the index's input.criteria and the trust checks and probe
+  files stay exactly as they are. If the run was refused rightly but late or with an unclear
   reason (bad input caught by a check after model calls), the change is an input check: an
-  observe tool with `Runs: first` in a tool file of the doc, refusing the input with a summary
+  observe tool with "runs": "first" in a tool file of the package, refusing the input with a summary
   that names what is wrong, before any model call.
-- Otherwise you may change a prompt, a tool, a file role (an input the owner supplies each run is
-  `input`), a budget line, or add notes. Keep every replay case the build already has.
+- Otherwise you may change a prompt, a tool, who supplies a data file (an input the owner supplies
+  each run has "supplied_by": "owner"), a budget line, or the notes. Keep every replay case the build already has.
 - The trial replays the run with the model replies it recorded, and requires a gain: the run is
   accepted now, or refused before the model calls it made. So only a change that makes the run
   end differently on those same replies can pass (an input check, a tool, a file role). If the
@@ -51,7 +51,11 @@ sent_back_by). Then:
 - Reply with the JSON line, the line ---, then for each file you change a line
   `=== prompts/NAME.md ===` followed by that file's whole new content. Set "live_trial": true.
 
-Otherwise, reply with one line of JSON, then a line with three dashes, then the whole changed doc:
+Otherwise, reply with one line of JSON, then a line with three dashes, then the whole changed
+package in the form's text form (every file, changed or not; "sha256": "" may stay empty):
 {{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false}}
 ---
-# name: ... (the whole doc, starting with its level-1 title; no fence around it)
+File: project.json
+```json
+... (then every other file of the package)
+```
