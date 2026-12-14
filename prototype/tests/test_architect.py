@@ -225,3 +225,23 @@ def test_an_example_the_architect_wrote_never_crashes_the_architect(tmp_path):
     outside = {"id": "e9", "criterion": "C2", "expect": "fail", "files": {"../escape.txt": "x"}}
     got = t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [outside]}})
     assert not got["passed"] and "outside the working directory" in got["why"], got
+
+
+def test_a4_refuses_an_email_address_anywhere_the_architect_wrote(tmp_path):
+    """Found in trials (b) and (c) on Sonnet: the command line gives the model the signed-in
+    account's address, and the model proposed it as the owner id. (The address is assembled here,
+    so this file holds none.)"""
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    address = "someone" + "@" + "example" + ".org"
+    assert t.no_personal_data({"questions": {"questions": [{"ask": "Owner?"}]}, "doc": "- Owner: owner"})["passed"]
+    got = t.no_personal_data({"questions": {"questions": [{"default": f"Owner: {address}"}]}})
+    assert not got["passed"] and "questions" in got["why"] and address not in got["why"]
+    built = tmp_path / "built"
+    (built / "seed").mkdir(parents=True)
+    (built / "seed" / "notes.md").write_text(f"contact {address}\n")
+    got = t.no_personal_data({"build": {"ok": True, "dir": str(built)}})
+    assert not got["passed"] and "seed/notes.md" in got["why"]

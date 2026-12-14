@@ -16,6 +16,7 @@ from __future__ import annotations
 import hashlib
 import importlib
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -228,3 +229,38 @@ def _calibrate(built: Path, examples: list):
             wrong.append(f"example {e.get('id')} ({cid}) expected {e.get('expect')}, {name} said {got}"
                          + (f" ({summary})" if summary else "") + ": the instrument, or the example, is wrong")
     return rows, wrong, seen
+
+
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+
+
+def emails_in(text: str) -> list:
+    """Email addresses in a text. The project's commits use a GitHub noreply address; nothing in
+    a doc, a question or a built system has a reason to hold one."""
+    return sorted(set(EMAIL.findall(text or "")))
+
+
+def no_personal_data(run):
+    """A4: no email address anywhere in what the architect wrote or built: its questions, the doc,
+    the criteria in plain words, and every file of the built directory. The `claude` command line
+    gives the model the signed-in account's identity, and a model may copy it into its output; the
+    owner is a plain id the idea's author gives, never an address."""
+    run = run or {}
+    found = []
+    for key in ("questions", "doc", "plain"):
+        value = run.get(key)
+        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+        found += [f"{key}: an email address" for _ in emails_in(text)[:1]]
+    built = (run.get("build") or {}).get("dir")
+    if built and Path(built).is_dir():
+        for path in sorted(Path(built).rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                try:
+                    text = path.read_text(encoding="utf-8")
+                except (OSError, UnicodeDecodeError):
+                    continue
+                if emails_in(text):
+                    found.append(f"built/{path.relative_to(built)}: an email address")
+    return {"passed": not found, "found": found,
+            "why": "; ".join(found) + ("; write the owner as a plain id such as owner, never an address"
+                                       if found else "") or "no email address in the questions, doc, criteria or built files"}
