@@ -349,6 +349,7 @@ class Flow(Run):
         self.steps = {s["id"]: s for s in self.doc["flow"]}
         self.single = single_agent(self.doc)
         self.rounds: list = []          # one agent's Eval, round by round: route and checks
+        self.spent_before: dict = {}    # client -> its cost figure before the call in flight
         self.enable, self.tool_args = (), {}
         system.flow = self
 
@@ -534,6 +535,7 @@ class Flow(Run):
             if isinstance(client, ReplayClient):
                 client.current = f"{agent['id']}.{step['step']}"
             t0 = time.monotonic()
+            self.spent_before[id(client)] = getattr(client, "cost_usd", None)
             try:
                 value = _parse(await self.ask(client, prompt, system, spec["temperature"]), spec["response"])
                 attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
@@ -570,9 +572,13 @@ class Flow(Run):
         if ctx is None:
             return
         who = self.identity(client)
+        before, after = self.spent_before.get(id(client)), getattr(client, "cost_usd", None)
+        cost = (after - before) if isinstance(before, (int, float)) and isinstance(after, (int, float)) else None
         resp = ModelResponse(content={}, tokens=0, model=client.name, version=str(who["model"]),
                              family=who["provider"], call={"served_model": who["model"], "outcome": outcome,
-                                                           "cost_usd": 0.0, "cost_basis": "not reported"})
+                                                           "cost_usd": round(cost, 6) if cost is not None else 0.0,
+                                                           "cost_basis": "the client's own figure" if cost is not None
+                                                           else "not reported"})
         self.sys.runtime.charge_model(ctx.run_id, resp, f"{ctx.agent.id}.{step['step']}",
                                       time.monotonic() - t0)
 
