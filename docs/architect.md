@@ -184,8 +184,11 @@ directory; it does not rebuild from nothing.
 
 ### 4.5 The Evolver of a built system (Evolution)
 
-A built system keeps every live run it did not accept as a candidate replay case, in
-`STATE/evolution/candidates/NNN.json` (`satec/flow.py` `candidate`). The Evolver reads one and
+A built system keeps every live run it sent back as a candidate replay case, in
+`STATE/evolution/candidates/NNN.json` (`satec/flow.py` `candidate`): a run it did not accept, and a
+run it accepted after a round was sent back. The candidate says who sent it back (`sent_back_by`:
+the owner at a judgment point, or the system's own checks), the model each client ran on, and the
+owner's answers at each judgment point, in order. The Evolver reads one and
 proposes one change to the system's doc. It is the fourth role, one agent with one SATE
 lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools.py`, prompts,
 `project.json`).
@@ -195,11 +198,14 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
 - **The trial** (`try_change`) is the Runtime's final check, in a scratch directory the system
   never reads: the changed doc builds, its replay set passes and keeps every case the system had,
   and the candidate, replayed, ends as the proposal said and shows a gain (`compare_baseline`,
-  E1): accepted now, or refused before the model calls it made. The candidate replays its
+  E1): accepted now, or refused before the model calls it made (for a candidate that was
+  accepted, accepted after fewer model calls). The candidate replays its
   recorded replies, so a change to a prompt or the brief cannot show a gain here.
 - **The live trial.** When the Evolver says the change needs one (`"live_trial": true`) and the
   trial agrees (it builds, every case passes, the definition of done is unchanged, and only the
-  gain is missing), the changed system runs live, on its own model (Haiku today), under three
+  gain is missing), the changed system runs live, on its own model (Haiku today; a candidate that
+  ran on another model is refused before any run, since a run on one model says nothing about
+  another), under three
   lines of the Evolver's Budget, the owner's values: at most 3 live runs, $0.10 for them, and 3
   accepted for a gain. Each run starts in its own copy from the candidate's input and state files
   as the refused run started, so no run feeds the next. The first run not accepted, or the cap,
@@ -223,8 +229,8 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   before every call, and records the cost. The model command line runs with no tools. A system
   whose tools write or connect outside is stopped by the sandbox at the first attempt; the trial
   ends with that as its outcome and the system is not tried again. A judgment point in a trial run
-  is not put to the owner: it waits 0 s and freezes, and its question stays in the run's own
-  state directory. Where no sandbox exists, the build and replay run as `satec build` runs them,
+  is not put to the owner: it gets the owner's answers the candidate recorded there, in order;
+  with none left, it waits 0 s and freezes. Its questions stay in the run's own state directory. Where no sandbox exists, the build and replay run as `satec build` runs them,
   and no live run is made.
 - **Eval**: V1 the trial passed; V2 the definition of done is unchanged (the Criteria section
   and every checks and probe file); V3 the owner approved at the judgment point `adopt`; V4 no
@@ -311,6 +317,50 @@ To repeat it without a model, run the same commands with `--replay FILE` (the mo
 `agent.step`) and `--answers FILE` (the owner's answers, by judgment point) in place of `--live`;
 `tests/test_architect.py` and `tests/test_evolver.py` do that, and
 `python -m satec regress WORK/built` runs a built system's replay set.
+
+### 4.7 The architect's own Evolution
+
+The architect is itself a SATE.C system, so the same Evolver changes it. `doc` and `built` name
+`prototype/architect`. Because that is a directory with `make.py` and `prompts/`, the trial takes
+the architect as its target.
+
+- **Candidates.** The architect's live runs with `--state` keep the runs that were sent back, as
+  any system's do (§4.5). A rejection by the owner at `criteria` is recorded as
+  `sent_back_by: owner`; a failed A1, A3 or A4 as `itself`.
+- **What may change.** Only the files in `prompts/`.
+  - The proposal is the JSON line, then `---`, then, for each file it changes, a line
+    `=== prompts/NAME.md ===` followed by the whole new file.
+  - A1 to A4, `architect_tools.py` and `make.py` are the definition of done (V2). The trial makes
+    the project file from the changed prompts in a copy, and refuses any difference beyond the
+    prompt texts.
+  - The copy runs the architect's replay cases (`architect/cases`).
+- **Always live.** The candidate's recorded replies do not depend on the prompts, so a prompt
+  change cannot show a gain on them. When everything else passes, the trial runs the changed
+  architect live under its own lines of the Evolver's Budget: at most 3 live runs, $2.00 for
+  them, and 3 accepted for a gain. Built systems keep $0.10. For a candidate that the architect
+  accepted after a round was sent back, each live run must be accepted in fewer rounds.
+- **The owner's answers.** In a live run, `details` and `criteria` get the owner's answers from
+  the candidate's run, in order; when none are left, the run freezes.
+  - What a gain shows: three times, given the idea and the answers the owner gave in that run,
+    the changed architect builds a system that passes A1, A3 and A4 and reaches A2 with an
+    approval in hand.
+  - What it does not show: that the owner would approve what the changed architect now shows.
+    The approval was given to the old run's criteria. That judgment stays with the owner at
+    `adopt`, who sees the diff and the live runs.
+  - Two kinds of candidate are refused before any run, because no trial can speak for them:
+    - one sent back by the owner alone: the recorded rejection would come again, so the run
+      cannot be accepted sooner;
+    - one in which the owner approved no criteria, such as a run whose build never passed: A2
+      needs an approval, and the trial does not give one.
+- **Model.** The architect runs on Sonnet. A candidate that ran on another model (for instance
+  with `SATEC_ARCHITECT_MODEL` set to Haiku) is refused, as for any system (§4.5).
+- **Adopt.** `python evolver/adopt.py RESULT --doc prototype/architect` does three things:
+  - writes each prompt file that was tried and approved (checked by its sha256), keeping the old
+    ones in `prompts.before-evolve/`;
+  - runs `make.py`;
+  - runs `tests/test_architect.py`.
+
+  If either `make.py` or the tests fail, the old prompts and project file are put back.
 
 ## 5. The Markdown doc and `satec build`
 

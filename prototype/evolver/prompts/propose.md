@@ -1,5 +1,6 @@
-A built system refused one of its live runs. Here is its doc, and the run, kept as a candidate
-replay case (its verdict, the input files it had, the model replies it got):
+A system sent back one of its live runs. Here is the system (a built system's doc, or the
+architect's prompts), and the run, kept as a candidate replay case (its verdict, the input files it
+had, the model replies it got, the owner's answers):
 
 {inputs}
 
@@ -38,7 +39,19 @@ as it was. Rules:
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 
-Reply with one line of JSON, then a line with three dashes, then the whole changed doc:
+If inputs.target is "the architect's prompts", the system is the architect itself, and the run is
+one of its own that was sent back (by the owner, or by its own checks A1 to A4: candidate
+sent_back_by). Then:
+- Change only files under prompts/ (inputs.prompts). A1 to A4, architect_tools.py and make.py are
+  its definition of done and stay as they are.
+- A change to a prompt cannot show a gain on recorded replies, so it is always tried live, from
+  the run's idea, with the owner's recorded answers at each judgment point. Name the cause the
+  candidate shows (a check's failure, the owner's note) and change what led to it.
+- The rule on examples above holds: no line of the run's own output.
+- Reply with the JSON line, the line ---, then for each file you change a line
+  `=== prompts/NAME.md ===` followed by that file's whole new content. Set "live_trial": true.
+
+Otherwise, reply with one line of JSON, then a line with three dashes, then the whole changed doc:
 {{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false}}
 ---
 # name: ... (the whole doc, starting with its level-1 title; no fence around it)

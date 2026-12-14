@@ -155,7 +155,8 @@ def test_the_evolver_s_live_trial_runs_a_system_with_tool_calls(tmp_path, monkey
                         lambda doc: {c["id"]: execjson.ReplayClient(c["id"], tables[c["id"]], model=c["model"])
                                      for c in doc["hurm"]["runtime"]["clients"]})
     monkeypatch.setattr(evolver_tools, "_sandbox", lambda argv, root: list(argv))
-    cand = {"files": {}, "replay": {}, "variables": {}}
+    cand = {"files": {}, "replay": {}, "variables": {},
+            "models": {c["id"]: c["model"] for c in execjson.load(out / "project.json")["hurm"]["runtime"]["clients"]}}
     got = evolver_tools.live_trial(tmp_path / "live", out, cand, out, {"runs": 3, "cap_usd": 0.10, "accepted": 3})
     assert got["gain"], got
     assert all(r["calls"] == 4 for r in got["runs"])          # pricer: a call and an answer; two more agents

@@ -18,6 +18,13 @@ live, under the owner's values in the Evolver's Budget: at most so many live run
 how many must be accepted for a gain. Each run starts from the candidate's inputs and state in its
 own copy, in a child process sandboxed to its run directory with no network (`trial_child.py`);
 its model calls come back here, where the cap is checked before each one.
+
+A second target is the architect itself (`doc` names its directory, with make.py and prompts/):
+the change may replace files under prompts/ only; A1 to A4 and architect_tools.py are its
+definition of done. Its candidates come from architect runs that were sent back. A prompt change
+never shows a gain on recorded replies, so every such trial that passes the rest is tried live,
+under the Budget lines of that target. In every live trial the candidate's model must be the
+system's, and the judgment points are answered with the owner's recorded answers, in order.
 """
 from __future__ import annotations
 
@@ -36,6 +43,20 @@ HERE = Path(__file__).resolve().parent
 PROTOTYPE = HERE.parent
 # the owner's values for a live trial: lines of the Evolver's Budget, read through "$budget"
 LIVE_RUNS, LIVE_ACCEPTED = "live runs in one trial", "accepted live runs for a gain"
+ARCHITECT = "the architect's prompts"           # the second target; its Budget lines end with this
+PROMPT_FILE = re.compile(r"^=== (\S+) ===$", re.M)
+
+
+def target(doc):
+    """What the Evolver changes: "doc" (a built system's doc, a file) or ARCHITECT (a directory
+    with make.py and prompts/: the architect)."""
+    d = Path(doc)
+    return ARCHITECT if d.is_dir() and (d / "make.py").is_file() and (d / "prompts").is_dir() else "doc"
+
+
+def scope(name, what):
+    """A live-trial Budget line's scope for a target: the built systems' lines carry no suffix."""
+    return name if what == "doc" else f"{name}, {what}"
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
@@ -48,8 +69,18 @@ def read_inputs(doc, candidate):
     """Observe: the doc as it is, and the candidate in short (its verdict, the run's input files,
     the replies it got)."""
     c = json.loads(Path(candidate).read_text())
-    return {"doc": Path(doc).read_text(),
-            "candidate": {"why": c.get("why"), "verdict": c.get("verdict"), "lifecycle": c.get("lifecycle"),
+    if target(doc) == ARCHITECT:
+        arch = json.loads((Path(doc) / "project.json").read_text())
+        head = {"target": ARCHITECT,
+                "prompts": {f"prompts/{f.name}": f.read_text() for f in sorted((Path(doc) / "prompts").glob("*.md"))},
+                "definition": [f"{x['id']}: {x['statement']}" for x in arch["input"]["criteria"]]}
+    else:
+        head = {"target": "doc", "doc": Path(doc).read_text()}
+    return {**head,
+            "candidate": {"why": c.get("why"), "accepted": c.get("accepted"), "rounds": c.get("rounds"),
+                          "sent_back_by": c.get("sent_back_by"), "models": c.get("models"),
+                          "answers": c.get("answers"),
+                          "verdict": c.get("verdict"), "lifecycle": c.get("lifecycle"),
                           "variables": c.get("variables"),
                           "files": {n: _clip(t, 3000) for n, t in (c.get("files") or {}).items()},
                           "replies": {f"{client}/{key}": [_clip(r, 1500) for r in replies]
@@ -118,7 +149,8 @@ def try_change(workdir, doc, proposal, candidate, built, budget=None):
     Where a sandbox exists, the replay part runs in a child process that writes only under
     WORKDIR and has no network, and each live run in its own; a system whose tools write or
     connect outside is stopped there, and the trial ends with that as its outcome."""
-    work = Path(workdir)
+    # absolute: the replay part's child runs in WORKDIR, and paths given relative to here would not resolve there
+    work, doc, candidate, built = (Path(x).resolve() for x in (workdir, doc, candidate, built))
     work.mkdir(parents=True, exist_ok=True)
     args = {"workdir": str(work), "doc": str(doc), "proposal": proposal, "candidate": str(candidate),
             "built": str(built)}
@@ -145,7 +177,7 @@ def try_change(workdir, doc, proposal, candidate, built, budget=None):
     t["live"] = None
     if t["needs_live_trial"]:
         live = live_trial(work / "live", Path(t["dir"]), json.loads(Path(candidate).read_text()), built,
-                          live_rule(budget))
+                          live_rule(budget, target(doc)), target(doc))
         t["live"] = live
         if live["gain"]:
             t["failed"] = [f for f in t["failed"] if not f.startswith(REPLAY_ONLY)]
@@ -165,8 +197,10 @@ REPLAY_ONLY = ("no gain on the candidate", "the candidate was ", "the candidate 
 def _replay_part(workdir, doc, proposal, candidate, built):
     """The trial on the recorded replies: the changed doc written to WORKDIR/system.md and built
     into WORKDIR/built, its checks and replay set, the old system's cases kept, the definition of
-    done unchanged, and the candidate replayed on the changed system."""
+    done unchanged, and the candidate replayed on the changed system. (The architect: `_replay_prompts`.)"""
     from satec.build import build
+    if target(doc) == ARCHITECT:
+        return _replay_prompts(workdir, doc, proposal, candidate)
     work = Path(workdir)
     failed = []
     try:
@@ -225,6 +259,12 @@ def _replay_part(workdir, doc, proposal, candidate, built):
             failed.append(f"no gain on the candidate: still refused, after {result['model_calls']} model calls "
                           f"(it made {before}). Replayed on its recorded replies, a change to a prompt or "
                           "brief cannot show a gain; that needs a live trial")
+        elif c.get("accepted") and result["accepted"] and result["model_calls"] is not None \
+                and result["model_calls"] >= before:
+            # a run accepted after a round was sent back: the gain is getting there sooner
+            failed.append(f"no gain on the candidate: accepted again after {result['model_calls']} model calls "
+                          f"(it made {before}, with a round sent back). A change to a prompt or brief cannot "
+                          "show a gain on its recorded replies; that needs a live trial")
         result["calls_before"] = before
     diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "doc (now)", "doc (proposed)"))
     no_gain_only = any(f.startswith(REPLAY_ONLY[0]) for f in failed) and all(f.startswith(REPLAY_ONLY) for f in failed)
@@ -233,6 +273,122 @@ def _replay_part(workdir, doc, proposal, candidate, built):
             "sha256": hashlib.sha256(new.encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
             "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
+
+
+def _prompt_files(body):
+    """The changed files of an architect proposal: each `=== prompts/NAME.md ===` line, then the
+    whole new file up to the next such line."""
+    parts = PROMPT_FILE.split(body)
+    if parts[0].strip():
+        raise ValueError("the proposal's text after --- must start with a line === prompts/NAME.md ===")
+    return {name: text.strip("\n") + "\n" for name, text in zip(parts[1::2], parts[2::2])}
+
+
+def _architect_make(where: Path):
+    """The architect's make.py, loaded under its own name (the Evolver's own make.py is `make`)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("architect_make_for_trial", where / "make.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _architect_case(arch: Path, case: Path, work: Path):
+    """One of the architect's replay cases (architect/cases), run on the architect in ARCH: what
+    differs from the case's `expect` (tests/test_architect.py holds the same rules)."""
+    from satec import execjson
+    c = json.loads(case.read_text())
+    clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
+    out = execjson.run(execjson.load(arch / "project.json"), clients=clients, repo=arch, state_dir=work / "state",
+                       variables={"idea": c["idea"], "workdir": str(work / "work")}, answers=c["answers"])
+    exp, life, wrong = c["expect"], out["lifecycle"], []
+    if "status" in exp and life["status"] != exp["status"]:
+        wrong.append(f"status {life['status']}, expected {exp['status']}")
+    if "status_not" in exp and life["status"] == exp["status_not"]:
+        wrong.append(f"status {life['status']}")
+    if "rounds" in exp and [r["route"] for r in life["rounds"]] != exp["rounds"][:len(life["rounds"])]:
+        wrong.append(f"rounds {[r['route'] for r in life['rounds']]}, expected {exp['rounds']}")
+    if "calls" in exp and len(out["calls"]) != exp["calls"]:
+        wrong.append(f"{len(out['calls'])} model calls, expected {exp['calls']}")
+    if "asked" in exp and [h["point"] for h in out["human"]] != exp["asked"]:
+        wrong.append(f"asked {[h['point'] for h in out['human']]}, expected {exp['asked']}")
+    if "failed" in exp and not all(r["checks"][exp["failed"]] == "fail" for r in life["rounds"]):
+        wrong.append(f"{exp['failed']} did not fail every round")
+    if "feedback_has" in exp:
+        writes = [x for x in clients["model-architect"].calls if x["key"] == "architect.write"]
+        if len(writes) < 2 or exp["feedback_has"] not in writes[1]["prompt"]:
+            wrong.append(f"the second write prompt does not show {exp['feedback_has'][:40]!r}")
+    return wrong
+
+
+def _replay_prompts(workdir, doc, proposal, candidate):
+    """The trial of a change to the architect's prompts, on the recorded replies: the prompt files
+    replaced in a copy (WORKDIR/architect), its project file made from them, the definition of done
+    (A1 to A4, architect_tools.py, and every other part of the project file) unchanged, and the
+    architect's replay cases passing on the copy. The candidate's recorded replies do not depend on
+    the prompts, so replaying it shows nothing: such a change always needs a live trial."""
+    work, arch = Path(workdir), Path(doc)
+    try:
+        meta, body = split_proposal(proposal)
+        files = _prompt_files(body)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
+    failed = []
+    known = {f"prompts/{f.name}" for f in (arch / "prompts").glob("*.md")}
+    outside = sorted(n for n in files if n not in known)
+    if outside:
+        failed.append("the architect's change may replace files under prompts/ only, and only those that exist ("
+                      + ", ".join(sorted(known)) + "); not " + ", ".join(outside) + ". A1 to A4, architect_tools.py "
+                      "and make.py are its definition of done")
+    if not files:
+        failed.append("the proposal changes no prompt file")
+    new = work / "architect"
+    shutil.rmtree(new, ignore_errors=True)
+    shutil.copytree(arch / "prompts", new / "prompts")
+    shutil.copyfile(arch / "architect_tools.py", new / "architect_tools.py")
+    old_text = "".join((arch / n).read_text() for n in sorted(known))
+    for name, text in files.items():
+        if name in known:
+            (new / name).write_text(text)
+            if (new / name).read_text() != text:
+                raise OSError(f"{new / name}: read back differs from what was written")
+    new_text = "".join((new / n).read_text() for n in sorted(known))
+    if files and old_text == new_text:
+        failed.append("the proposal leaves every prompt file as it is")
+    copied = copied_answers(old_text, new_text, json.loads(Path(candidate).read_text()))
+    if copied:
+        failed.append("an example the change adds copies the refused run's own output (" + "; ".join(copied[:5])
+                      + "): a run on the same input cannot tell a fixed format from a copied answer. Give the "
+                        "example values of another input")
+    made = _architect_make(arch)
+    before, after = made.project(), made.project(new / "prompts")
+    (new / "project.json").write_text(json.dumps(after, indent=2, ensure_ascii=False) + "\n")
+    rest = lambda d: {**d, "prompts": None}  # noqa: E731 - everything but the prompt texts
+    same_tools = (arch / "architect_tools.py").read_bytes() == (new / "architect_tools.py").read_bytes()
+    unchanged = rest(before) == rest(after) and same_tools
+    if not unchanged:
+        failed.append("the change touches the definition of done (A1 to A4, architect_tools.py, or the project "
+                      "file beyond its prompt texts)")
+    cases = sorted((arch / "cases").glob("*.json"))
+    for case in cases:
+        try:
+            wrong = _architect_case(new, case, work / "cases" / case.stem)
+        except Exception as exc:  # noqa: BLE001 - a case that cannot run is a failed case
+            wrong = [f"{type(exc).__name__}: {exc}"]
+        failed += [f"regression case {case.stem}: {w}" for w in wrong]
+    others = list(failed)
+    failed.append("no gain on the candidate: a change to the architect's prompts cannot show one on its recorded "
+                  "replies (they do not depend on the prompts); that needs a live trial")
+    changed = {n: hashlib.sha256((new / n).read_bytes()).hexdigest() for n in sorted(files) if n in known}
+    diff = "".join("".join(difflib.unified_diff((arch / n).read_text().splitlines(True), (new / n).read_text().splitlines(True),
+                                                 f"{n} (now)", f"{n} (proposed)")) for n in changed)
+    return {"built": True, "failed": failed, "definition_unchanged": unchanged, "needs_live_trial": not others,
+            "target": ARCHITECT, "files": changed,
+            "sha256": hashlib.sha256(json.dumps(changed, sort_keys=True).encode()).hexdigest(),
+            "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"],
+            "candidate": {"accepted": None, "model_calls": None, "verdict": None},
+            "cases": [c.stem for c in cases], "dropped": [], "dir": str(new), "doc": str(new / "prompts"),
+            "diff": _clip(diff, 12000)}
 
 
 def _line(text):
@@ -260,9 +416,10 @@ def copied_answers(old, new, candidate):
 
 # --- the live trial -----------------------------------------------------------------------------
 
-def live_rule(budget):
-    """The owner's values, from the Evolver's Budget lines (scope LIVE_RUNS: attempts and money;
-    scope LIVE_ACCEPTED: attempts). None when a line is missing: then no live run is made."""
+def live_rule(budget, what="doc"):
+    """The owner's values for a target, from the Evolver's Budget lines (scope LIVE_RUNS: attempts
+    and money; scope LIVE_ACCEPTED: attempts; for the architect, each scope ends with ARCHITECT).
+    None when a line is missing: then no live run is made."""
     from satec.project import parse_amount
 
     def cap(dimension, scope):
@@ -270,7 +427,8 @@ def live_rule(budget):
             if line.get("dimension") == dimension and line.get("scope") == scope and line.get("hard_cap") is not None:
                 return parse_amount(dimension, line["hard_cap"])
         return None
-    runs, usd, need = cap("attempts", LIVE_RUNS), cap("money", LIVE_RUNS), cap("attempts", LIVE_ACCEPTED)
+    runs, usd = cap("attempts", scope(LIVE_RUNS, what)), cap("money", scope(LIVE_RUNS, what))
+    need = cap("attempts", scope(LIVE_ACCEPTED, what))
     if None in (runs, usd, need):
         return None
     return {"runs": int(runs), "cap_usd": float(usd), "accepted": int(need)}
@@ -326,7 +484,8 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
     req_r, req_w = os.pipe()
     rep_r, rep_w = os.pipe()
     job = {"prototype": str(PROTOTYPE), "built": str(built), "work": str(work), "state": str(state),
-           "variables": candidate.get("variables") or {}, "result": str(root / "result.json"),
+           "variables": candidate.get("variables") or {}, "answers": candidate.get("answers") or {},
+           "result": str(root / "result.json"),
            "requests": req_w, "replies": rep_r}
     (root / "job.json").write_text(json.dumps(job, indent=2) + "\n")
     argv = _sandbox([sys.executable, "-B", str(HERE / "trial_child.py"), "live", str(root / "job.json")], root)
@@ -376,7 +535,7 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
     got = root / "result.json"
     if got.is_file():
         res = json.loads(got.read_text())
-        run.update(accepted=bool(res["accepted"]), verdict=res["verdict"], calls=res["calls"],
+        run.update(accepted=bool(res["accepted"]), verdict=res["verdict"], calls=res["calls"], rounds=res.get("rounds"),
                    asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"))
     elif not run["error"]:
         run["error"] = f"the run wrote no result (exit {child.returncode}); see {root / 'child.log'}"
@@ -384,20 +543,48 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
     return run
 
 
-def live_trial(root, built, candidate, old_built, rule):
+def live_trial(root, built, candidate, old_built, rule, what="doc"):
     """Run the changed system BUILT live, from the candidate's inputs and state, under RULE (runs,
-    cap_usd, accepted). A gain: RULE's number of runs accepted. The first run not accepted, or the
-    cap, ends the trial with no gain. Nothing is put to the owner here."""
+    cap_usd, accepted). A gain: RULE's number of runs accepted (for a candidate that was accepted
+    after a round was sent back: accepted in fewer rounds). The first run that is not, or the cap,
+    ends the trial with no gain.
+
+    Nothing is put to the owner here: each judgment point gets the owner's answers recorded in the
+    candidate, in order, and a point with none left stops the run. So a gain shows the changed
+    system gets through with the answers the owner gave that run; it does not show the owner would
+    give them to what the changed system now shows. The candidate's model must be the system's:
+    a live trial runs the system's model, and a run on another model says nothing about it."""
     from satec import execjson
     root, built = Path(root), Path(built)
     res = {"rule": rule, "runs": [], "spent_usd": 0.0, "gain": False, "why": None}
     if rule is None:
-        res["why"] = (f"the Evolver's Budget has no lines {LIVE_RUNS!r} (attempts, money) and "
-                      f"{LIVE_ACCEPTED!r} (attempts): no live run was made")
+        res["why"] = (f"the Evolver's Budget has no lines {scope(LIVE_RUNS, what)!r} (attempts, money) and "
+                      f"{scope(LIVE_ACCEPTED, what)!r} (attempts): no live run was made")
         return res
     doc = execjson.load(built / "project.json")
     if doc["hurm"]["runtime"].get("clients_factory"):
         res["why"] = "the changed system builds its clients with a factory, which a trial cannot hold to the cap"
+        return res
+    ran = candidate.get("models")
+    if not isinstance(ran, dict):
+        res["why"] = ("the candidate does not say which model it ran on (it was kept before candidates recorded "
+                      "it); a live trial runs the system's model and cannot be compared with it")
+        return res
+    other = [f"{c['id']} ran on {ran.get(c['id'])}, the system's model is {c['model']}"
+             for c in doc["hurm"]["runtime"]["clients"] if ran.get(c["id"]) != c["model"]]
+    if other:
+        res["why"] = ("the candidate's model is not the system's (" + "; ".join(other) + "): a live trial runs "
+                      "the system's model, so it cannot show the change fixes what the other model did")
+        return res
+    back = candidate.get("sent_back_by") or []
+    if back == ["owner"]:
+        res["why"] = ("every round of the candidate that was sent back, the owner sent back: the trial gives the "
+                      "owner's recorded answers in order, so it cannot show the owner would accept sooner; "
+                      "only the owner can")
+        return res
+    if what == ARCHITECT and not any(a.get("choice") == "approve" for a in (candidate.get("answers") or {}).get("criteria") or []):
+        res["why"] = ("the owner approved no criteria in the candidate's run, and A2 needs an approval: the trial "
+                      "does not approve for the owner, so no live run could be accepted")
         return res
     missing = [n for n in _state_files(Path(old_built)) if n not in (candidate.get("files") or {})]
     if missing:
@@ -427,6 +614,10 @@ def live_trial(root, built, candidate, old_built, rule):
             v = run["verdict"] or {}
             res["why"] = f"live run {n} was not accepted ({v.get('route')}: {_clip(v.get('notes') or '', 300)})"
             break
+        if candidate.get("accepted") and (run.get("rounds") or 0) >= (candidate.get("rounds") or 0):
+            res["why"] = (f"live run {n} was accepted in {run.get('rounds')} rounds; the candidate took "
+                          f"{candidate.get('rounds')}, so this is no gain")
+            break
         if sum(r["accepted"] for r in res["runs"]) >= rule["accepted"]:
             break
     res["spent_usd"] = round(spent[0], 6)
@@ -449,6 +640,8 @@ def adopt(result, doc, built):
         raise ValueError(f"not adopted: the Evolver's run was not delivered ({life.get('status')})")
     if approval.get("choice") != "approve":
         raise ValueError("not adopted: the owner did not approve")
+    if trial.get("target") == ARCHITECT:
+        return _adopt_prompts(trial, approval, Path(doc))
     tried = Path(trial["doc"])
     if hashlib.sha256(tried.read_bytes()).hexdigest() != trial.get("sha256"):
         raise ValueError(f"not adopted: {tried} is not the doc that was tried and approved")
@@ -472,13 +665,53 @@ def adopt(result, doc, built):
             "regression": [[c, o] for c, o, _ in r["regression"]]}
 
 
+def _remake_and_test(arch: Path):
+    """After the architect's prompts are replaced: its project file made again, then its tests.
+    (ok, what failed)."""
+    for argv, cwd in (([sys.executable, str(arch / "make.py")], arch),
+                      ([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+                        str(PROTOTYPE / "tests" / "test_architect.py")], PROTOTYPE)):
+        done = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=1800)
+        if done.returncode:
+            return False, f"{' '.join(argv[1:3])}: " + (done.stdout + done.stderr)[-2000:]
+    return True, ""
+
+
+def _adopt_prompts(trial, approval, arch: Path):
+    """Adopt change for the architect: each prompt file tried and approved (by its sha256) written
+    over the architect's own, read back; then make.py and the architect's tests. When either fails,
+    the old prompts and project file are put back."""
+    tried = Path(trial["dir"])
+    for name, sha in (trial.get("files") or {}).items():
+        if not name.startswith("prompts/") or hashlib.sha256((tried / name).read_bytes()).hexdigest() != sha:
+            raise ValueError(f"not adopted: {tried / name} is not the file that was tried and approved")
+    if not trial.get("files"):
+        raise ValueError("not adopted: the trial changed no prompt file")
+    backup = arch / "prompts.before-evolve"
+    shutil.rmtree(backup, ignore_errors=True)
+    shutil.copytree(arch / "prompts", backup)
+    shutil.copyfile(arch / "project.json", backup / "project.json")
+    for name in trial["files"]:
+        shutil.copyfile(tried / name, arch / name)
+        if (arch / name).read_bytes() != (tried / name).read_bytes():
+            raise OSError(f"{arch / name}: read back differs from the approved file")
+    ok, why = _remake_and_test(arch)
+    if not ok:
+        for name in trial["files"]:
+            shutil.copyfile(backup / Path(name).name, arch / name)
+        shutil.copyfile(backup / "project.json", arch / "project.json")
+    return {"adopted": ok, "doc": str(arch / "prompts"), "backup": str(backup), "sha256": trial["sha256"],
+            "files": sorted(trial["files"]), "approved_by": approval.get("by"), "change": trial.get("change"),
+            "failed": why or None}
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser(prog="python evolver/adopt.py",
                                  description="Adopt change: write the doc the owner approved in an Evolver run")
     ap.add_argument("result", help="the Evolver run's result file (satec run --out)")
-    ap.add_argument("--doc", required=True)
-    ap.add_argument("--built", required=True)
+    ap.add_argument("--doc", required=True, help="the system's doc, or the architect's directory")
+    ap.add_argument("--built", help="the system's built directory (not for the architect)")
     a = ap.parse_args(argv)
     try:
         got = adopt(json.loads(Path(a.result).read_text()), a.doc, a.built)
