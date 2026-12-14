@@ -13,6 +13,12 @@ The form the package must follow, and its limits:
 
 {form}
 
+Systems the person pointed to, for this system to call as tools ("none" when there are none; for
+each: its name, goal, the files its owner supplies each run, its artifacts, its Budget lines, its
+owner and judgment points):
+
+{systems}
+
 A complete package in that form, for another system, to show the shape (do not copy its domain):
 
 {example}
@@ -63,6 +69,21 @@ Rules:
   reports on the current files), name observe tools of the package in that agent's "tools" and
   add a budget line "tool calls in one agent step". Act tools never go there: the flow runs them
   after acceptance. Leave "tools" empty when the agent's prompt already shows it what it needs.
+- When the person pointed to a system and part of the idea is what that system already does, the
+  package calls it and does not do that part again itself. For each system it calls: an entry of
+  "tooluse.systems" with the system's name, "index": {{"file": "systems/NAME/project.json",
+  "sha256": ""}} and a "grant" of Budget lines (at least "model calls in one run", no larger than
+  the system's own line); one whitelist entry with "mode": "delegate", "entrypoint": {{"ref":
+  "system:NAME"}}, no read-back, "runs" null and "args" {{}}; and that tool in the "tools" of the
+  agent that decides when to call it, with a budget line "tool calls in one agent step". Write
+  none of its files: they are copied from the package the person pointed to. The agent gives each
+  of its input files as whole text; an input file this package also has under the same name is
+  passed as it is, so the agent does not repeat it. The call returns "accepted", and the system's
+  files only when accepted: the agent's prompt says what to write when it is not accepted, and the
+  reply never presents that work as done. A check of the package's own can read the calls from
+  tool-log.jsonl (one line per call: {{"tool": "system:NAME", "result": {{"accepted": true}}}}). Its
+  judgment points stay with its own owner. A system marked "cannot_be_called", or one the idea
+  does not need, is not called: say which and why in notes.md.
 - When the person asks for a judgment no script can make (whether a label fits, whether a reply is
   polite), add an evaluator agent and give that criterion "test": {{"ref": "evaluator"}}.
 - Every default you stated in your questions is a commitment once the person answered "use the
@@ -72,6 +93,9 @@ Rules:
   has the evaluator agent, its prompt, and a criterion for that judgment with "test": {{"ref":
   "evaluator"}}; do not leave it for a later round. Likewise every default about a check, a tool or
   a data file's supplier appears in the package or in notes.md as "Not built: ... (why)".
+- A value that differs from a default you stated and the person accepted (they answered "use the
+  default" or did not answer) is a departure: name it in notes.md under "Departures", with the
+  default, the value you wrote and why. Never change such a value silently.
 - When the artifact is free text for a person (a reply, a report), check its facts with code (the
   order number, the date, the amount, each one present) and add an evaluator that judges whether
   it reads right. Never check such text by matching whole phrases: a right reply worded another

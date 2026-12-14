@@ -20,6 +20,8 @@ from satec.hurm.human import FileHuman, HumanFrozen, open_questions
 
 HERE = Path(__file__).resolve().parents[1]
 ARCH = HERE / "architect"
+sys.path.insert(0, str(ARCH))
+from architect_tools import case_variables  # noqa: E402
 CASES = sorted((ARCH / "cases").glob("*.json"))
 
 
@@ -27,8 +29,8 @@ def _run(case, tmp_path):
     c = json.loads(case.read_text())
     doc = execjson.load(ARCH / "project.json")
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
-    out = run(doc, clients=clients, variables={"idea": c["idea"], "workdir": str(tmp_path / "work")},
-              repo=ARCH, state_dir=tmp_path / "state", answers=c["answers"])
+    out = run(doc, clients=clients, repo=ARCH, state_dir=tmp_path / "state", answers=c["answers"],
+              variables={**case_variables(c, HERE), "idea": c["idea"], "workdir": str(tmp_path / "work")})
     return c, out, clients
 
 

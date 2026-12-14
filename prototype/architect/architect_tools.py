@@ -55,14 +55,97 @@ def _clients(built: Path) -> dict:
     return {cid[len("model-"):]: v for cid, v in by_id.items() if cid.startswith("model-")}
 
 
-def build_system(workdir, doc, approval=None, idea=""):
+def pointed(systems) -> list:
+    """The packages the person pointed to (run variable `systems`): paths, comma-separated."""
+    return [Path(x.strip()).expanduser().resolve() for x in str(systems or "").split(",") if x.strip()]
+
+
+def case_variables(case: dict, root) -> dict:
+    """A replay case's run variables (architect/cases): its `systems` paths are relative to ROOT,
+    the prototype directory, so the case runs from any working directory."""
+    out = dict(case.get("variables") or {})
+    if out.get("systems"):
+        out["systems"] = ",".join(str((Path(root) / x.strip()).resolve()) for x in out["systems"].split(","))
+    return out
+
+
+def describe_systems(systems) -> str:
+    """What the architect reads about each system the person pointed to (docs/architect.md §4): its
+    name, goal, the files its owner supplies each run (the call's arguments), its artifacts, its
+    Budget lines, its owner and judgment points; or why it cannot be called. JSON text."""
+    from satec.package import INDEX, read_package
+    paths = pointed(systems)
+    if not paths:
+        return "none: the person pointed to no system"
+    out = []
+    for path in paths:
+        entry = {"path": str(path)}
+        try:
+            index = json.loads((path / INDEX).read_text())
+        except (OSError, ValueError):
+            index = None
+        if not isinstance(index, dict) or index.get("kind") != "package":
+            entry["cannot_be_called"] = (f"{path} holds no package index ({INDEX} of kind package); point to the "
+                                         "package directory, not to its built system")
+            out.append(entry)
+            continue
+        doc, problems = read_package(path)
+        if problems:
+            entry.update(name=index.get("name"), cannot_be_called="the package does not read clean: "
+                         + "; ".join(problems[:5]))
+            out.append(entry)
+            continue
+        entry.update(
+            name=doc["name"], goal=doc["goal"],
+            inputs=[{"file": f["name"], "start": f["text"][:300]} for f in doc["files"] if f["role"] == "input"],
+            artifacts=[f["name"] for f in doc["files"] if f["role"] == "artifact"],
+            budget=[{k: ln[k] for k in ("dimension", "scope", "hard_cap", "unit")}
+                    for ln in index["input"]["budget"]["lines"]],
+            owner=doc["owner"], judgment_points=doc["points"])
+        out.append(entry)
+    return json.dumps(out, indent=2, ensure_ascii=False)
+
+
+def _copy_systems(index, pkg: Path, systems, names) -> list:
+    """Copy each system the index calls from the path the person gave into PKG/systems/NAME.
+    What is wrong, as build failures (an empty list when the copy is done)."""
+    from satec.package import INDEX, SYSTEMS_DIR, read_package
+    wanted = [s.get("name") for s in (index.get("tooluse") or {}).get("systems") or [] if isinstance(s, dict)]
+    written = sorted(n for n in names if n.startswith(SYSTEMS_DIR + "/"))
+    if written:
+        return [f"index check: the reply writes {written[0]}: the files of a system it calls are copied from the "
+                "path the person gave; write none of them"]
+    by_name = {}
+    for path in pointed(systems):
+        try:
+            by_name[json.loads((path / INDEX).read_text()).get("name")] = path
+        except (OSError, ValueError, AttributeError):
+            continue
+    failed = []
+    for name in wanted:
+        if name not in by_name:
+            failed.append(f"index check: tooluse.systems names {name}, but the person pointed to no package of that "
+                          f"name (pointed to: {', '.join(sorted(map(str, by_name))) or 'none'})")
+            continue
+        problems = read_package(by_name[name])[1]
+        if problems:
+            failed.append(f"index check: the system {name} cannot be called: " + "; ".join(problems[:3]))
+            continue
+        shutil.copytree(by_name[name], pkg / SYSTEMS_DIR / name,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    return failed
+
+
+def build_system(workdir, doc, approval=None, idea="", systems=None):
     """Act: write the package the architect replied with (its transport form, one fence per file)
     into WORKDIR/package and build it into WORKDIR/built with `satec build`. Before anything is
     built the index is checked for its keys and types; any problem is a failure A1 reads. The
     architect writes no sha256: each reference's hash is the one of the file as written here, and
     the build then checks every reference against it. Every file is read back (I-13): one that
     differs from what was written raises. The approver comes from `approval`, the owner's answer
-    (see with_approver). `data_files` says, for each data file, who supplies it and who may change
+    (see with_approver). SYSTEMS, the run variable the person gives (paths of packages,
+    comma-separated): each system the index's tooluse.systems names is copied from there into
+    WORKDIR/package/systems/NAME before the check; the reply itself writes none of its files. `data_files` says, for each data file, who supplies it and who may change
     it, in plain words in the language of IDEA: the owner reads it at the judgment point criteria,
     with `agents` (each agent's role, the model and effort the built project file binds, its tools)
     and `budget` (each Budget line), the spend the owner approves with the criteria."""
@@ -96,6 +179,9 @@ def build_system(workdir, doc, approval=None, idea=""):
     problems = check_index(index)
     if problems:
         return refused([f"index check: {x}" for x in problems])
+    failed = _copy_systems(index, pkg, systems, names)
+    if failed:
+        return refused(failed)
     from satec.package import _inside
     refs = _referenced(index, pkg)
     outside = [f for f in refs if _inside(pkg, f) is None]
