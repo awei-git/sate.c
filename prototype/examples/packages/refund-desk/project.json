@@ -207,8 +207,10 @@
     ]
   },
   "runtime": {
-    "model": "claude-haiku-5-5",
-    "effort": "low",
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "3cabf5ab194463273affa5c23a4442aa28d77e6f90dd4cdc6e9b8faf40f9bb28"
+    },
     "scheduler": []
   },
   "memory": {

@@ -21,7 +21,7 @@ from .build import BuildError, FILE_ROLES
 CHECK_KINDS = {"outcome": "outcome", "process": "process", "real effects": "real_effects",
                "real_effects": "real_effects", "real-effects": "real_effects"}
 SECTIONS = ("goal", "files", "criteria", "agents", "tools", "budget", "model", "human", "out of bounds", "schedule")
-from .package import INDEX, check_index, sha
+from .package import INDEX, MODELS_FILE, check_index, sha
 
 
 
@@ -362,7 +362,9 @@ def convert(text: str, out) -> dict:
                                    "entrypoint": {"ref": t["function"]}, "readback": {"ref": t["readback"]},
                                    "runs": "first" if t["first"] else None, "args": t["args"]} for t in doc["tools"]],
                     "files": [ref(f, "tools") for f in by_role["tool"]]},
-        "runtime": {"model": doc["model"].get("model"), "effort": doc["model"].get("effort"),
+        "runtime": {"models": put(MODELS_FILE, json.dumps(
+                        {"default": {"model": doc["model"].get("model"), "effort": doc["model"].get("effort")},
+                         "agents": {}}, indent=2) + "\n") if doc["model"] else None,
                     "scheduler": [{"schedule": f"every {doc['every_s']:g} s"}] if doc["every_s"] else []},
         "memory": {"sources": sources},
         "trust": {"checks": [ref(f, "trust") for f in by_role["checks"]],

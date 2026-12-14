@@ -88,7 +88,8 @@ def test_the_built_dupcharge_fixes_the_bug_on_the_known_good_reply(tmp_path):
 def test_what_the_package_leaves_open_is_an_assumption_and_strict_refuses_it(tmp_path):
     def open_(root, index):                                  # no budget, model or owner
         index["input"]["budget"]["lines"] = []
-        index["runtime"].update(model=None, effort=None)
+        index["runtime"]["models"] = None
+        (root / "runtime" / "models.json").unlink()
         index["human"]["authorities"] = []
     text = edit(DUP, open_)
     report, out = build_text(tmp_path, text)

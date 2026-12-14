@@ -26,9 +26,16 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "architect"))
 from make import flow, form_text, inp, source, step  # noqa: E402  the architect's helpers
 from evolver_tools import ARCHITECT, LIVE_ACCEPTED, LIVE_RUNS, scope  # noqa: E402
+from satec.package import assignment, check_models  # noqa: E402
 
 OWNER = "owner"
-MODEL = "claude-sonnet-5-5"
+# the evolver's model and effort: one file, evolver/models.json, in the same form as a package's
+# runtime/models.json (satec.package.check_models); edit it and run this script again
+MODELS = json.loads((HERE / "models.json").read_text())
+_BAD = check_models(MODELS, ["evolver"], "evolver/models.json")
+if _BAD:
+    raise SystemExit("; ".join(_BAD))
+MODEL = assignment(MODELS)["agents"].get("evolver", MODELS["default"])
 ME = "evolver"
 
 
@@ -112,7 +119,7 @@ def project() -> dict:
                 # the same for the architect's own Evolution (its prompts)
                 {"dimension": "attempts", "scope": scope(LIVE_RUNS, ARCHITECT), "warning": None, "hard_cap": 3,
                  "unit": "runs"},
-                {"dimension": "money", "scope": scope(LIVE_RUNS, ARCHITECT), "warning": None, "hard_cap": 2.00,
+                {"dimension": "money", "scope": scope(LIVE_RUNS, ARCHITECT), "warning": None, "hard_cap": 5.00,
                  "unit": "USD"},
                 {"dimension": "attempts", "scope": scope(LIVE_ACCEPTED, ARCHITECT), "warning": None, "hard_cap": 3,
                  "unit": "runs"}],
@@ -127,8 +134,8 @@ def project() -> dict:
             "tooluse": {"whitelist": whitelist, "on_unlisted": "block_log_hold"},
             "runtime": {"clients": [{"id": "model-evolver", "provider": "anthropic",
                                      "entrypoint": "satec.clients:ClaudeCli",
-                                     "requires": {"env": None, "binary": "claude"}, "model": MODEL,
-                                     "model_env": "SATEC_EVOLVER_MODEL", "aliases": {}, "effort": "medium",
+                                     "requires": {"env": None, "binary": "claude"}, "model": MODEL["model"],
+                                     "model_env": None, "aliases": {}, "effort": MODEL["effort"],
                                      "max_tokens": None, "temperature_default": None, "timeout_s": 600,
                                      "retry": {"attempts": 1, "on": [], "wait": None}}],
                         "clients_factory": None, "call": None, "routing": {}, "scheduler": [],

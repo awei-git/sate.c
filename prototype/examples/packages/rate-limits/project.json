@@ -99,8 +99,7 @@
     "files": []
   },
   "runtime": {
-    "model": null,
-    "effort": null,
+    "models": null,
     "scheduler": []
   },
   "memory": {

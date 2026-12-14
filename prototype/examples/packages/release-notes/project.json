@@ -116,8 +116,10 @@
     "files": []
   },
   "runtime": {
-    "model": "claude-haiku-5-5",
-    "effort": "medium",
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "0ff238a4604b4cd8d95a5b384abedb453105c78cb0e89cd6c941270b846b9cf2"
+    },
     "scheduler": []
   },
   "memory": {

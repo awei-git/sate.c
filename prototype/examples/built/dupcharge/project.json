@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build dupcharge (content sha256 a253775d49f01ddf)"
+    "generator": "python -m satec build dupcharge (content sha256 c3f13f25b2447d37)"
   },
   "input": {
     "goal": "A checkout request that is sent again with the same request id must not charge the card a second time. Deliver a patched charge.py with the evidence that it holds.",

@@ -22,6 +22,10 @@ INDEX = "project.json"
 ROLES = ("worker", "evaluator", "orchestrator", "evolver")
 CHECKS = ("outcome", "process", "real_effects")
 SUPPLIED = ("package", "owner", "system")
+# the models a package may assign, and the efforts the `claude` command line takes
+MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5", "claude-fable-5-2")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
+MODELS_FILE = "runtime/models.json"
 # the Budget lines an author sets, by scope: (dimension, the builder's name for the value)
 BUDGET = {"attempts in one run": ("attempts", "attempts"),
           "model calls in one run": ("attempts", "model_calls"),
@@ -54,11 +58,36 @@ SCHEMA = {
                                "entrypoint": {"ref": ("null", str)}, "readback": {"ref": ("null", str)},
                                "runs": ("null", ("first",)), "args": dict}],
                 "files": [FILE]},
-    "runtime": {"model": ("null", str), "effort": ("null", str), "scheduler": [{"schedule": str}]},
+    "runtime": {"models": ("null", REF), "scheduler": [{"schedule": str}]},
     "memory": {"sources": [{"id": str, "file": str, "sha256": str, "supplied_by": SUPPLIED, "writers": [str]}]},
     "trust": {"checks": [FILE], "probe": [FILE], "known_good": [FILE], "tool_tests": [FILE]},
 }
 BINDING = {"id": str, "system_prompt": ("null", REF), "prompt": ("null", REF)}
+CHOICE = {"model": ("null", MODELS), "effort": ("null", EFFORTS)}
+
+
+def check_models(models, agents, where=MODELS_FILE) -> list:
+    """What is wrong with a model assignment: {"default": {model, effort}, "agents": {AGENT: {model,
+    effort}}}. Each agent it names is one of AGENTS; one it does not name takes the default."""
+    out = []
+    _check(models, {"default": CHOICE, "agents": dict}, where, out)
+    if out:
+        return out
+    for aid, choice in models["agents"].items():
+        if aid not in agents:
+            out.append(f"{where}: agents.{aid} is not an agent of the package ({', '.join(agents)})")
+        else:
+            _check(choice, CHOICE, f"{where}: agents.{aid}", out)
+    return out
+
+
+def assignment(models) -> dict:
+    """The default and each named agent's model and effort, with None for what the file leaves out."""
+    if not models:
+        return {"default": {"model": None, "effort": None}, "agents": {}}
+    d = models["default"]
+    return {"default": dict(d), "agents": {a: {"model": c["model"] or d["model"], "effort": c["effort"] or d["effort"]}
+                                           for a, c in models["agents"].items()}}
 
 
 def _check(value, schema, where, out):
@@ -130,6 +159,8 @@ def sha(data) -> str:
 def _refs(index) -> list:
     """Every file the index references: (where, ref)."""
     out = []
+    if index["runtime"]["models"]:
+        out.append(("runtime.models", index["runtime"]["models"]))
     if index["input"]["notes"]:
         out.append(("input.notes", index["input"]["notes"]))
     out += [(f"agents[{i}].binding", a["binding"]) for i, a in enumerate(index["agents"])]
@@ -214,6 +245,15 @@ def read_package(root) -> tuple[dict | None, list]:
                 got = _read(root, b[key], f"{a['binding']['file']}.{key}", problems)
                 if got is not None:
                     text[b[key]["file"]] = got
+    models = None
+    if index["runtime"]["models"] and index["runtime"]["models"]["file"] in text:
+        where = index["runtime"]["models"]["file"]
+        try:
+            models = json.loads(text[where])
+        except ValueError as exc:
+            problems.append(f"runtime.models: {where} is not JSON: {exc}")
+        else:
+            problems += check_models(models, [a["id"] for a in index["agents"]], where)
     named = {r["file"] for _, r in _refs(index)} | set(prompts) | {INDEX}
     loose = [f for f in files_of(root) if f not in named]
     if loose:
@@ -221,10 +261,10 @@ def read_package(root) -> tuple[dict | None, list]:
                         + " (every file of the package is referenced, with its sha256)")
     if problems:
         return None, problems
-    return _doc(index, bindings, text), []
+    return _doc(index, bindings, text, models), []
 
 
-def _doc(index, bindings, text) -> dict:
+def _doc(index, bindings, text, models=None) -> dict:
     """The package as the builder reads it (the same shape the builder has always built from)."""
     def body(ref):
         return text[ref["file"]] if ref else None
@@ -238,7 +278,8 @@ def _doc(index, bindings, text) -> dict:
         files += [{"name": f["id"], "role": role, "owner": None, "text": body(f)} for f in index["trust"][part]]
     files += [{"name": f["id"], "role": "tool", "owner": None, "text": body(f)} for f in index["tooluse"]["files"]]
     budget = {BUDGET[ln["scope"]][1]: ln["hard_cap"] for ln in index["input"]["budget"]["lines"]}
-    model = {k: index["runtime"][k] for k in ("model", "effort") if index["runtime"][k] is not None}
+    given = assignment(models)
+    model = {k: v for k, v in given["default"].items() if v is not None}
     every = None
     for s in index["runtime"]["scheduler"]:
         m = re.fullmatch(r"every (\d+(?:\.\d+)?) s", s["schedule"])
@@ -255,7 +296,7 @@ def _doc(index, bindings, text) -> dict:
         "tools": [{"name": t["tool"], "mode": t["mode"], "function": t["entrypoint"]["ref"], "contract": t["contract"],
                    "readback": t["readback"]["ref"], "first": t["runs"] == "first", "args": dict(t["args"])}
                   for t in index["tooluse"]["whitelist"]],
-        "budget": budget, "model": model, "owner": (h["authorities"][0]["id"] if h["authorities"] else None),
+        "budget": budget, "model": model, "models": given["agents"], "owner": (h["authorities"][0]["id"] if h["authorities"] else None),
         "out_of_bounds": [o["value"] for o in index["input"]["scope"]["out_of_bounds"]],
         "approval": h["criteria_approved_by"],
         "points": [{"name": g["id"], "before": g["before"],
@@ -417,3 +458,38 @@ def data_files(root, idea=""):
         out.append(words[kind].format(id=s["id"], size=size, writer=", ".join(s["writers"]),
                                       tools=", ".join(acts) or words["no_tool"]))
     return out
+
+
+# Agents and Budget, as the owner reads them at the judgment point criteria: what each agent is
+# for, which model it calls at which effort (runtime/models.json), and the caps the run is held to.
+
+_ROLE = {"en": {"worker": "worker", "evaluator": "evaluator", "orchestrator": "orchestrator", "evolver": "evolver"},
+         "zh": {"worker": "执行者", "evaluator": "评审者", "orchestrator": "编排者", "evolver": "演化者"}}
+_SCOPE_ZH = {"attempts in one run": "一次运行的尝试轮数", "model calls in one run": "一次运行的模型调用",
+             "one check or probe run": "一次检查或探针运行", "one model call": "一次模型调用",
+             "tool calls in one agent step": "一个 agent 步骤里的工具调用"}
+_UNIT_ZH = {"attempts": "轮", "calls": "次", "s": "秒", "USD": "美元"}
+
+
+def agents_and_budget(root, clients, idea="") -> dict:
+    """{"agents": one sentence per agent, "budget": one sentence per Budget line}. CLIENTS: each
+    agent's (model, effort) as the built project file has them. Chinese when the idea is."""
+    index = json.loads((Path(root) / INDEX).read_text())
+    zh = bool(_CJK.search(idea or ""))
+    lang = "zh" if zh else "en"
+    agents = []
+    for a in index["agents"]:
+        model, effort = clients.get(a["id"], (None, None))
+        tools = ", ".join(a["tools"])
+        if zh:
+            agents.append(f"{a['id']}（{_ROLE[lang][a['role']]}）：{model or '未指定模型'}，{effort or '默认'} 强度；"
+                          f"工具：{tools or '无'}")
+        else:
+            agents.append(f"{a['id']} ({_ROLE[lang][a['role']]}): {model or 'no model named'}, "
+                          f"{effort or 'default'} effort; tools: {tools or 'none'}")
+    budget = []
+    for ln in index["input"]["budget"]["lines"]:
+        cap = f"{ln['hard_cap']:g}"
+        budget.append(f"{_SCOPE_ZH.get(ln['scope'], ln['scope'])}：最多 {cap} {_UNIT_ZH.get(ln['unit'], ln['unit'])}"
+                      if zh else f"{ln['scope']}: at most {cap} {ln['unit']}")
+    return {"agents": agents, "budget": budget}

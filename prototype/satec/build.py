@@ -437,6 +437,9 @@ def plan(doc: dict) -> Plan:
                                                     "the package names no model; the cheapest one")
     p.effort = doc["model"].get("effort") or p.assume("hurm.runtime.clients[].effort", DEFAULT_EFFORT,
                                                       "the package names no effort")
+    # each agent's own client: what runtime/models.json assigns it, else the default above
+    p.models = {a: {"model": c["model"] or p.model, "effort": c["effort"] or p.effort}
+                for a, c in (doc.get("models") or {}).items()}
     p.owner = doc["owner"] or p.assume("hurm.human.authorities[0].id", "owner",
                                        "the package names no owner; one authority holds every right")
     rules = {"python": " or one that does not compile", "json": " or one that is not JSON", "text": ""}
@@ -1088,7 +1091,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                       for i, text in enumerate(p.doc["out_of_bounds"], 1)]
     clients = [pf.item("hurm.runtime.clients", id=f"model-{a['id']}", provider="anthropic",
                        entrypoint="satec.clients:ClaudeCli", requires={"env": None, "binary": "claude"},
-                       model=p.model, aliases={}, effort=p.effort, timeout_s=p.model_s,
+                       model=p.models.get(a["id"], {}).get("model") or p.model, aliases={},
+                       effort=p.models.get(a["id"], {}).get("effort") or p.effort, timeout_s=p.model_s,
                        retry={"attempts": 1, "on": [], "wait": None})
                for a in p.workers + ([p.evaluator] if p.evaluator else [])]
     lines = [{"dimension": "attempts", "scope": "attempts in one run", "warning": None,
@@ -1538,10 +1542,20 @@ def build_md(r: dict, p: Plan) -> str:
               "--var workdir=/tmp/" + r["name"] + "-run",
               "python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/" + r["name"] + "-live",
               "```", "",
-              f"A live run calls `{p.model}` through the `claude` command line, at most "
+              f"A live run calls {_who_calls(p)} through the `claude` command line, at most "
               f"{p.calls_max} times; the run leaves {arts}, `tool-log.jsonl` and `outcome.json` in the working "
               "directory.", ""]
     return "\n".join(lines)
+
+
+def _who_calls(p) -> str:
+    """Which model each agent calls, as BUILD.md says it: one model for all, or each agent's."""
+    agents = [a["id"] for a in p.workers + ([p.evaluator] if p.evaluator else [])]
+    pick = {a: (p.models.get(a, {}).get("model") or p.model, p.models.get(a, {}).get("effort") or p.effort)
+            for a in agents}
+    if len(set(pick.values())) <= 1:
+        return f"`{p.model}`"
+    return ", ".join(f"`{m}` ({e} effort) for {a}" for a, (m, e) in pick.items())
 
 
 def main(argv=None) -> int:

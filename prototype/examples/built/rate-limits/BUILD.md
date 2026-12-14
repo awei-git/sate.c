@@ -1,6 +1,6 @@
 # Build report: rate-limits
 
-Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `5713d9ff22ce81c4`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `ab830d9be62c24a4`). Rebuild instead of editing these files.
 
 ## What was written
 

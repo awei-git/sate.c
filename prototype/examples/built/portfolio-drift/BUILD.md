@@ -1,6 +1,6 @@
 # Build report: portfolio-drift
 
-Built by `python -m satec build` from the package `prototype/examples/packages/portfolio-drift` (index sha256 `a56939f6e9fc7847`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/portfolio-drift` (index sha256 `98d7ce6a63cff19b`). Rebuild instead of editing these files.
 
 ## What was written
 

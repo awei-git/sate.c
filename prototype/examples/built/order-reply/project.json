@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build order-reply (content sha256 c3945e2fbb1c4a73)"
+    "generator": "python -m satec build order-reply (content sha256 38240e46cf1e6138)"
   },
   "input": {
     "goal": "每次把客户的一个问题放进 question.txt，系统写一份回复草稿 reply.md。question.txt 第一行是\"今天\"的日期（`日期: 2026-12-14`），第二行起是客户的问题。订单表 orders.csv 有几百行，不整张交给模型。模型拿到问题里的订单号后，自己调用查询工具按订单号查那一行。回复里的事实（发货日期、状态、能不能退或取消）必须和订单表、退换货政策 policy.md 一致，并按 question.txt 第一行的日期计算。回复用中文，称呼订单表里的客户姓名，不超过 200 字。只写草稿，不发送。",
