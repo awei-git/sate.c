@@ -615,17 +615,26 @@ def agents_and_budget(root, clients, idea="") -> dict:
     tools = {(t["entrypoint"]["ref"] or "")[len("system:"):]: t["tool"] for t in index["tooluse"]["whitelist"]
              if t["mode"] == "delegate"}
     for x in index["tooluse"].get("systems") or []:
+        try:
+            below = json.loads((Path(root) / x["index"]["file"]).read_text())["tooluse"]["whitelist"]
+        except (OSError, ValueError, KeyError, TypeError):
+            below = []
+        acts = [t["tool"] for t in below if t.get("mode") == "act"]
         grant = [(f"{_SCOPE_ZH.get(g['scope'], g['scope'])}最多 {g['hard_cap']:g} {_UNIT_ZH.get(g['unit'], g['unit'])}"
                   if zh else f"{g['scope']} at most {g['hard_cap']:g} {g['unit']}") for g in x["grant"]]
         if zh:
             systems.append(f"调用系统 {x['name']}（工具 {tools.get(x['name'], '?')}，它的包在 {SYSTEMS_DIR}/{x['name']}/）："
                            f"授予{'，'.join(grant) or '不超出它自己的预算行'}（从本系统自己的预算里扣，不额外增加）；"
                            "它按自己的预算行和这里授予的取较小者运行，"
-                           "它的审批点仍问它自己的负责人")
+                           "它的审批点仍问它自己的负责人；"
+                           + (f"它的动作工具：{'，'.join(acts)}，在它自己被接受时就执行，不等本系统被接受"
+                              if acts else "它没有动作工具"))
         else:
             systems.append(f"calls the system {x['name']} (tool {tools.get(x['name'], '?')}, its package in "
                            f"{SYSTEMS_DIR}/{x['name']}/): granted {'; '.join(grant) or 'nothing beyond its own lines'}, "
                            "taken out of this system's own lines, never extra; it "
                            "runs within the smaller of its own Budget lines and this grant, and its judgment points still "
-                           "go to its own owner")
+                           "go to its own owner; "
+                           + (f"its act tools: {', '.join(acts)}; they act when it is accepted, not when this system is"
+                              if acts else "it has no act tools"))
     return {"agents": agents, "budget": budget, "systems": systems}

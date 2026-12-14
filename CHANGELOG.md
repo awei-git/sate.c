@@ -20,6 +20,11 @@ and the newest entry below to agree.
   may take out of the caller's line, and the index check refuses a grant larger than that line. The
   run record shows the line with what the run and each called system spent. Replies for a system
   two levels down now reach it in a replay.
+- A called system's acts are named: what the call returns, the caller's tool log and its record
+  name each act carried out below, every level down, whatever the caller's run ends in, and the
+  last line of a caller's run that is not accepted says which. The criteria question lists each
+  called system's act tools and says they act when that system is accepted; the architect puts an
+  act that must wait for the whole system in the caller, and says which it chose in notes.md.
 
 ## [0.1.0] - 2026-12-14
 

@@ -344,11 +344,13 @@ def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
     assert execjson.accepted(out)
     assert out["budget"] == [{"scope": "model calls in one run", "hard_cap": 20, "itself": 3,
                               "systems": {"front-desk": 6}, "total": 9}]    # 6: 3 of the desk's own, 3 in refund-desk
+    assert out["acts_in_called_systems"] == [{"act": "system:front-desk/system:refund-desk/send_reply", "call": 1}]
     # The line runs out inside the called system: it stops as at its own cap, then the caller at its own
     with pytest.raises(ProjectError, match=r"6 calls in this run \(5 of them in the systems it called\)"):
         _outer_run(built, tables, tmp_path / "six", cap=6)
     assert _called(tmp_path / "six") == ["not accepted: the run stopped: ProjectError: model call limit reached: "
-                                         "5 calls in this run (3 of them in the systems it called)"]
+                                         "5 calls in this run (3 of them in the systems it called); acts it already "
+                                         "carried out: system:refund-desk/send_reply"]
     assert _called(tmp_path / "six", "front-desk") == ["accepted"]
     # ... and two levels down
     with pytest.raises(ProjectError, match=r"3 calls in this run \(2 of them in the systems it called\)"):
@@ -371,3 +373,39 @@ def test_the_criteria_question_shows_one_total():
     assert "从本系统自己的预算里扣，不额外增加" in got["systems"][0]
     en = agents_and_budget(PKG, {}, "a front desk")
     assert "model calls in one run: at most 20 calls in all, the systems it calls included" in en["budget"]
+
+
+def test_a_called_system_s_acts_are_named_in_the_call_s_result_and_the_caller_s_record(tmp_path):
+    out = _run(BUILT, "front-calls-refunds", tmp_path)
+    s = out["systems"][0]
+    assert s["acts"] == ["send_reply"]
+    assert out["acts_in_called_systems"] == [{"act": "system:refund-desk/send_reply", "call": 1}]
+    log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines() if '"system:' in x]
+    assert log[0]["result"]["acts"] == ["send_reply"]            # what the caller's agent got back names it too
+
+
+def test_a_caller_not_accepted_says_on_its_last_line_which_acts_already_happened_below(tmp_path, capsys):
+    _, replay = _case(BUILT, "front-calls-refunds")
+    call = replay["model-front"]["front.work"][0]
+    tables = json.loads(json.dumps(replay))
+    tables["model-front"]["front.work"] = [call, "您好，{order_id} 已处理。"] * 2     # its own check refuses both
+    revise = {**replay["model-reviewer"]["reviewer.judge"][0], "route": "revise", "notes": "a brace"}
+    tables["model-reviewer"]["reviewer.judge"] = [revise, revise]
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()})
+    assert not execjson.accepted(out)
+    assert out["acts_in_called_systems"] == [{"act": "system:refund-desk/send_reply", "call": 1}]   # once: one call, one result
+    file = tmp_path / "tables.json"
+    file.write_text(json.dumps(tables, ensure_ascii=False))
+    code = execjson.main(["exec", str(BUILT / "project.json"), "--repo", str(BUILT), "--replay", str(file),
+                          "--var", f"workdir={tmp_path / 'w2'}"][1:])
+    assert code == 3
+    assert capsys.readouterr().err.strip().splitlines()[-1] == (
+        "not accepted; acts already carried out in called systems: system:refund-desk/send_reply (call 1)")
+
+
+def test_the_criteria_question_names_each_called_system_s_act_tools_and_when_they_act():
+    zh = agents_and_budget(PKG, {}, "每条客户消息交给已有的系统")["systems"]
+    assert "它的动作工具：send_reply，在它自己被接受时就执行，不等本系统被接受" in zh[0]
+    assert zh[1].endswith("它没有动作工具")
+    en = agents_and_budget(PKG, {}, "a front desk")["systems"]
+    assert en[0].endswith("its act tools: send_reply; they act when it is accepted, not when this system is")

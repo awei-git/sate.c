@@ -115,8 +115,12 @@ agents, tools and human judgment points.
 each one is (name, goal, the files its owner supplies each run, its artifacts, Budget lines, owner
 and judgment points; `architect_tools.describe_systems`) in its questions and its writing. When
 part of the idea is what such a system does, the package calls it as a tool (builder.md §2.2.1):
-an entry of `tooluse.systems` with a grant no larger than the system's own line, and a `delegate`
-whitelist entry an agent names in its `tools`. The reply writes none of its files: `build_system`
+an entry of `tooluse.systems` with a grant no larger than the system's own line nor the
+package's own, and a `delegate` whitelist entry an agent names in its `tools`. It reads each
+system's act tools too: they act when that system is accepted, not when the caller is. When an
+act must wait until the whole system is accepted, the act tool belongs to the caller, after its
+own evaluation, and the called system only prepares; notes.md says under "Acts" which it chose
+for each act, and why. The reply writes none of its files: `build_system`
 copies the package from the path given into `package/systems/NAME` before the check, and refuses
 a reply that writes such a file or names a system nobody pointed to. A system that does not read
 clean, or one the idea does not need, is not called, and notes.md says which and why. The owner
