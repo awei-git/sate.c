@@ -145,14 +145,15 @@ def project(prompts=None) -> dict:
                      "every file back, checks the index's keys and types, fills in each reference's sha256 and "
                      "builds it into WORKDIR/built with satec build; returns ok and every failed check, case or "
                      "index problem, each data file in one plain sentence: who supplies it and who may change "
-                     "it, each agent with its role, model, effort and tools, and each Budget line. The approver is written into the index from the owner's answer, not from the model",
+                     "it, each agent with its role, model, effort and tools, each Budget line, and each system it calls with what it is granted. The approver is written into the index from the owner's answer, not from the model",
                      "architect_tools:build_system", ["workdir", "doc", "approval", "idea"], writes=["run.build"],
                      readback="architect_tools:build_system", timeout_s=600),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
                      "that passes and one that fails, the tools each agent may call by its own choice, and each data "
                      "file: who supplies it and who may change it, each agent with its role, model, effort and "
-                     "tools, and the Budget lines (judgment point criteria); returns approve or reject with a note",
-                     "human:criteria", ["criteria", "idea", "agent_tools", "data_files", "agents", "budget"],
+                     "tools, the Budget lines, and each system it calls with what it is granted (judgment point "
+                     "criteria); returns approve or reject with a note",
+                     "human:criteria", ["criteria", "idea", "agent_tools", "data_files", "agents", "budget", "systems"],
                      writes=["run.approval"]),
                 tool("built_ok", "observe", "A1: whether the build passed every check and regression case",
                      "architect_tools:built_ok", ["run"], timeout_s=30),
@@ -211,7 +212,7 @@ def project(prompts=None) -> dict:
             flow("ask-approval", "tool", tool="ask_approval",
                  args={"criteria": "$run.plain", "idea": "$var.idea", "agent_tools": "$run.build.agent_tools",
                        "data_files": "$run.build.data_files", "agents": "$run.build.agents",
-                       "budget": "$run.build.budget"},
+                       "budget": "$run.build.budget", "systems": "$run.build.systems"},
                  store="run.approval"),
             flow("approved", "branch", args={"to": "end", "when": {"any": ["$run.approval"],
                                                                    "where": {"choice": "approve"}},

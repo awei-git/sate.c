@@ -101,7 +101,8 @@
   },
   "tooluse": {
     "whitelist": [],
-    "files": []
+    "files": [],
+    "systems": []
   },
   "runtime": {
     "models": {

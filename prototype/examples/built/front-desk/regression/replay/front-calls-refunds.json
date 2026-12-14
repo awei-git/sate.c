@@ -1,0 +1,52 @@
+{
+  "model-front": {
+    "front.work": [
+      "{\"call\": \"refunds\", \"args\": {\"ticket.json\": \"{\\n  \\\"ticket_id\\\": \\\"T-1001\\\",\\n  \\\"order_id\\\": \\\"A1001\\\",\\n  \\\"date\\\": \\\"2026-12-14\\\",\\n  \\\"message\\\": \\\"我收到的耳机不太合适，想退款。\\\"\\n}\\n\"}}",
+      {
+        "file": "../known-good/reply.md"
+      }
+    ]
+  },
+  "model-reviewer": {
+    "reviewer.judge": [
+      {
+        "criteria": {
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass"
+        },
+        "route": "accept",
+        "notes": "every criterion passes"
+      }
+    ]
+  },
+  "system:refund-desk/model-judge": {
+    "judge.work": [
+      {
+        "file": "../../systems/refund-desk/regression/known-good/decision.json"
+      }
+    ]
+  },
+  "system:refund-desk/model-replier": {
+    "replier.work": [
+      {
+        "file": "../../systems/refund-desk/regression/known-good/reply.txt"
+      }
+    ]
+  },
+  "system:refund-desk/model-reviewer": {
+    "reviewer.judge": [
+      {
+        "criteria": {
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass",
+          "C4": "pass",
+          "C5": "pass"
+        },
+        "route": "accept",
+        "notes": "every criterion passes"
+      }
+    ]
+  }
+}

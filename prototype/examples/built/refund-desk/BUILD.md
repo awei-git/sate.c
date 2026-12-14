@@ -1,6 +1,6 @@
 # Build report: refund-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/refund-desk` (index sha256 `d82cbdf7e3ec6aae`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/refund-desk` (index sha256 `5e2cde97b916d0a0`). Rebuild instead of editing these files.
 
 ## What was written
 

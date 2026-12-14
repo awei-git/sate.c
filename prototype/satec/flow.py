@@ -43,6 +43,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -363,6 +364,59 @@ def human_tool(entry: dict, system) -> Tool:
     return Tool(entry["tool"], entry["mode"], fn, doc=entry["contract"] or f"ask the human at {point}")
 
 
+def system_tool(entry: dict, system) -> Tool:
+    """A system this one calls as a tool (toolUse; framework/bindings.md §5): a whitelisted
+    `delegate` tool whose entrypoint is `builtin` `system:NAME`, `file` the called system's built
+    project file. The call runs that system on its own file and its own Human, within the smaller of
+    its own Budget lines and what this system grants it (`Flow.call_system`)."""
+    name = entry["entrypoint"]["ref"][len("system:"):]
+
+    def fn(ctx, **args):
+        return system.flow.call_system(entry, args)
+
+    return Tool(entry["tool"], "delegate", fn, doc=entry["contract"] or f"call the system {name}")
+
+
+GRANT_SEP = ": "                 # a caller's Budget line for a called system: scope "TOOL: SCOPE"
+
+
+def granted(doc: dict, caller: dict, tool: str) -> tuple[dict, list]:
+    """(the called system's file DOC with each of its Budget lines lowered to what CALLER grants the
+    call through TOOL, where that is less; the lines granted). A line the called system does not
+    have is added. The engine reads a line where it applies: the model calls in one run, the
+    attempts (revise rounds), a model call's time, a check's time, the tool calls of a step."""
+    doc = json.loads(json.dumps(doc))
+    prefix = tool + GRANT_SEP
+    lines = [ln for ln in caller["input"]["budget"]["lines"] if ln["scope"].startswith(prefix)]
+    own = doc["input"]["budget"]["lines"]
+    applied = []
+    for ln in lines:
+        scope, cap = ln["scope"][len(prefix):], ln["hard_cap"]
+        if cap is None:
+            continue
+        mine = next((x for x in own if x["scope"] == scope and x["dimension"] == ln["dimension"]), None)
+        if mine is None:
+            own.append({**ln, "scope": scope})
+        elif mine["hard_cap"] is None or cap < mine["hard_cap"]:
+            mine["hard_cap"] = cap
+        cap = next(x["hard_cap"] for x in own if x["scope"] == scope and x["dimension"] == ln["dimension"])
+        applied.append({"dimension": ln["dimension"], "scope": scope, "hard_cap": cap, "unit": ln["unit"]})
+        if scope == "model calls in one run":
+            limits = doc["hurm"]["runtime"]["limits"]
+            have = limits.get("model_calls_per_run")
+            limits["model_calls_per_run"] = cap if have is None else min(have, cap)
+        elif scope == "attempts in one run":
+            doc["lifecycle"]["revise_max"] = min(doc["lifecycle"].get("revise_max") or cap, cap)
+        elif scope == "one model call":
+            for c in doc["hurm"]["runtime"]["clients"]:
+                c["timeout_s"] = cap if c.get("timeout_s") is None else min(c["timeout_s"], cap)
+        elif scope == "one check or probe run":
+            for t in doc["hurm"]["tooluse"]["whitelist"]:
+                if t.get("timeout_s") is not None:
+                    t["timeout_s"] = min(t["timeout_s"], cap)
+    return doc, applied
+
+
 def runtime_interface(system) -> ApplicationInterface:
     """The interface Runtime calls the flow's tools through: the tools whose callers the file
     lists as `runtime`, nothing else."""
@@ -388,6 +442,8 @@ class Flow(Run):
         self.rounds: list = []          # one agent's Eval, round by round: route and checks
         self.spent_before: dict = {}    # client -> its cost figure before the call in flight
         self.enable, self.tool_args = (), {}
+        self.systems: list = []         # each call of a system this one calls, as `call_system` records it
+        self.answers, self.never_wait = None, False
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
@@ -426,6 +482,8 @@ class Flow(Run):
         out = {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
                "calls": self.calls, "commands": self.commands, "events": self.events,
                "tool_results": self.tool_results}
+        if self.systems:
+            out["systems"] = list(self.systems)
         if self.single:
             a, o = self.outputs[-1]
             out["lifecycle"] = {"task": a.task_id, "status": o.status, "error": o.error_class,
@@ -558,10 +616,11 @@ class Flow(Run):
         return held.get(self.entry(agent_id)["id"]) if keyed else held
 
     def agent_tools(self, agent):
-        """The tools an agent may call by its own choice, and how many calls one step may make."""
+        """The tools an agent may call by its own choice, and how many calls one step may make: its
+        observe tools, and the systems it calls (delegate)."""
         n = next((ln["hard_cap"] for ln in self.doc["input"]["budget"]["lines"]
                   if ln["scope"] == TOOL_CALLS and ln["dimension"] == "attempts" and ln["hard_cap"] is not None), 0)
-        tools = [t for t in agent["tools"] if (self.tools.get(t) or {}).get("mode") == "observe"]
+        tools = [t for t in agent["tools"] if (self.tools.get(t) or {}).get("mode") in ("observe", "delegate")]
         return (tools, int(n)) if tools and n else ([], 0)
 
     def agent_tool(self, ctx, agent, call, allowed):
@@ -676,6 +735,113 @@ class Flow(Run):
         self.sys.runtime.charge_model(ctx.run_id, resp, f"{ctx.agent.id}.{step['step']}",
                                       time.monotonic() - t0)
 
+    # ------------------------------------------------------------------ a system called as a tool
+
+    def child_clients(self, name, doc, built):
+        """The called system's model clients: the ones this run was given for it (`system:NAME/ID`),
+        else its own, as its file names them. A replay never goes live: a client it was not given
+        is a replay client with no replies."""
+        from .execjson import ReplayClient, live_clients
+        prefix = f"system:{name}/"
+        given = {k[len(prefix):]: c for k, c in self.clients.items() if k.startswith(prefix)}
+        need = [c["id"] for c in doc["hurm"]["runtime"]["clients"]]
+        if all(n in given for n in need):
+            return {n: given[n] for n in need}
+        if any(isinstance(c, ReplayClient) for c in self.clients.values()):
+            return {n: given.get(n) or ReplayClient(n, {}) for n in need}
+        return live_clients(doc, built)
+
+    def call_system(self, entry, args):
+        """One call of a system this one calls (C, recursion). Its input files are the call's
+        arguments, and each file this system holds by the same name (`default_source`); it runs in
+        WORKDIR/systems/NAME on its own built file, with its own Human (its judgment points go to
+        the authority its own file names, its act tools keep their gates) and its own state
+        (STATE/systems/NAME: its kept runs and candidates, for an Evolver of its own), within the
+        smaller of its Budget lines and the grant. What comes back is its outcome as its own checks
+        stamped it: accepted or not (never success when not), its files when accepted, its evidence."""
+        from .build import _front, _modules, _put_back, _set_aside
+        from .execjson import accepted, load, refused_points
+        name = entry["entrypoint"]["ref"][len("system:"):]
+        repo = Path(self.repo or ".").resolve()
+        project = repo / entry["entrypoint"]["file"]
+        built = project.parent
+        held = {p["name"]: p["default_source"] for p in entry["parameters"] if p["default_source"]}
+        missing = [p["name"] for p in entry["parameters"] if p["required"] and p["name"] not in args]
+        if set(args) & set(held) or missing:
+            why = ("held by this system, not given: " + ", ".join(sorted(set(args) & set(held)))
+                   if set(args) & set(held) else "give each input file's whole text: " + ", ".join(missing))
+            return {"system": name, "accepted": False, "outcome": f"not called: {why}"}
+        doc, grant = granted(load(project), self.doc, entry["tool"])
+        work = Path(self.vars["workdir"]) / "systems" / name
+        work.mkdir(parents=True, exist_ok=True)
+        for k, v in args.items():
+            (work / k).write_text(v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2))
+        for k, src in held.items():
+            source = Path(str(src).replace("$workdir", self.vars["workdir"], 1))
+            shutil.copyfile(source, work / k)
+        clients = self.child_clients(name, doc, built)
+        before = {k: getattr(c, "cost_usd", None) for k, c in clients.items()}
+        with self.lock:
+            n = sum(1 for c in self.systems if c["system"] == name) + 1
+        state = Path(self.sys.memory.dir) / "systems" / name
+        holder, out, stopped = {}, None, None
+        names, saved = _modules(doc), list(sys.path)
+        aside = _set_aside(names)
+        try:
+            _front(built)
+            out = run(doc, clients=clients, repo=built, variables={"workdir": str(work)}, state_dir=state,
+                      answers=(self.answers or {}).get(f"system:{name}"), never_wait=self.never_wait,
+                      emit=lambda m: self.sys.emit(f"  | {name}: {m}"), keep=holder)
+        except Exception as exc:  # noqa: BLE001 - a called system that stops is a call not accepted
+            stopped = f"{type(exc).__name__}: {str(exc)[:300]}"
+        finally:
+            _put_back(names, aside)
+            sys.path[:] = saved
+        child = holder.get("flow")
+        calls = list(child.calls) if child is not None else []
+        payload = (out or {}).get("payload") or {}
+        ok = out is not None and accepted(out)
+        refused = refused_points(out) if out is not None else {}
+        rounds = payload.get("rounds")
+        route = (payload.get("verdict") or {}).get("route") if isinstance(payload.get("verdict"), dict) else None
+        if stopped:
+            outcome = f"not accepted: the run stopped: {stopped}"
+        elif not ok:
+            outcome = f"not accepted: its run ended with route {route} after {rounds} round(s)"
+        elif refused:
+            outcome = ("accepted, not carried out: the owner refused at " +
+                       ", ".join(f"{p} ({note})" if note else p for p, note in refused.items()))
+        else:
+            outcome = "accepted"
+        cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
+                if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
+        replay = {}
+        for c in calls:
+            if "reply" in c:
+                cid = c["client"].split("/", 1)[1] if c["client"].startswith("system:") else c["client"]
+                replay.setdefault(cid, {}).setdefault(f"{c['agent']}.{c['step']}", []).append(c["reply"])
+        answers = {}
+        if out is not None and child is not None:
+            answers = _record(out, child)["answers"]
+        evidence = {k: v for k, v in payload.items()
+                    if k in ("checks", "probe", "protected", "verdict", "rounds") or k.startswith(("tool_", "point_"))}
+        record = {"tool": entry["tool"], "system": name, "call": n, "accepted": ok, "outcome": outcome,
+                  "refused": refused, "granted": grant, "state": str(state),
+                  "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
+                             "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
+                  "cost_usd": cost, "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
+                  "replay": replay, "answers": answers}
+        with self.lock:
+            self.systems.append(record)
+        log = Path(self.vars["workdir"]) / "tool-log.jsonl"
+        with open(log, "a") as f:
+            f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, "accepted": ok, "outcome": outcome}},
+                               sort_keys=True, ensure_ascii=False) + "\n")
+        self.sys.emit(f"[U] system:{name} call {n}: {outcome}; {len(calls)} model call(s)")
+        return {"system": name, "accepted": ok, "outcome": outcome,
+                "files": _artifacts(doc, work) if ok else {}, "evidence": evidence, "refused_at": refused,
+                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
+
     # ------------------------------------------------------------------ Runtime's tool calls
 
     def tool(self, step, extra, ctx=None):
@@ -784,6 +950,12 @@ def _record(out: dict, flow) -> dict:
         for key, answer in (out.get("payload") or {}).items():
             if key.startswith("point_") and isinstance(answer, dict) and answer:
                 answers.setdefault(gates.get(key[len("point_"):], key[len("point_"):]), []).append(answer)
+    for s in out.get("systems") or []:                     # each called system's, under system:NAME
+        for client, table in s["replay"].items():
+            for key, replies in table.items():
+                replay.setdefault(f"system:{s['system']}/{client}", {}).setdefault(key, []).extend(replies)
+        for point, given in (s.get("answers") or {}).items():
+            answers.setdefault(f"system:{s['system']}", {}).setdefault(point, []).extend(given)
     rounds = (out.get("lifecycle") or {}).get("rounds") or []
     back = [r for r in rounds if r.get("route") == "revise"]
     return {"accepted": accepted_out(out), "rounds": len(rounds),
@@ -794,7 +966,9 @@ def _record(out: dict, flow) -> dict:
             "variables": {k: v for k, v in flow.vars.items() if k != "workdir"},
             "files": files, "outputs": _artifacts(getattr(flow, "doc", None), work) if work else {},
             "payload": {k: v for k, v in (out.get("payload") or {}).items() if k != "verdict"},
-            "replay": replay}
+            "replay": replay,
+            **({"systems": [{k: v for k, v in s.items() if k not in ("replay", "answers")}
+                            for s in out["systems"]]} if out.get("systems") else {})}
 
 
 def accepted_out(out):
@@ -860,6 +1034,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
                           doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)
         system = System(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
+        flow.answers, flow.never_wait = answers, never_wait
         if keep is not None:
             keep.update(system=system, flow=flow)
         out = asyncio.run(flow.go(enable, tool_args))

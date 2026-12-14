@@ -48,6 +48,7 @@ from pathlib import Path
 from . import checkout
 
 ROOT = checkout.find()                       # the repository: the template and its checker
+SYSTEMS_DIR = "systems"           # a called system: its package in PACKAGE/systems/NAME, built into OUT/systems/NAME
 DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
 from .flow import KEEP_DELIVERED  # noqa: E402  the engine's default, when the package sets none
 FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fixture": "fixture",
@@ -200,7 +201,29 @@ def plan(doc: dict) -> Plan:
     # the package's own tools
     p.tools = []
     code = {f["name"]: f["text"] for f in p.tool_files}
+    # the systems this one calls as tools (toolUse, recursion; framework/bindings.md §5): each a
+    # package of its own in systems/NAME/, built and checked before this one (`build`)
+    p.systems = []
+    called = {x["name"]: x for x in doc.get("systems") or []}
+    mine = {f["name"] for f in doc["files"]}
+    for t in [t for t in doc["tools"] if t["mode"] == "delegate"]:
+        x = called[t["function"][len("system:"):]]
+        held = [n for n in x["inputs"] if n in mine]
+        p.systems.append({"name": t["name"], "key": _key(t["name"]), "system": x["name"], "mode": "delegate",
+                          "contract": t["contract"] or (
+                              f"Runs the system {x['name']} on the input files you give and returns its outcome: "
+                              "whether its own checks accepted the run, its files when they did, and its evidence. "
+                              "Give each input file's whole text."),
+                          "args": {}, "given": [n for n in x["inputs"] if n not in held], "held": held,
+                          "params": [(n, _REQ) for n in x["inputs"] if n not in held],
+                          "grant": x["grant_lines"], "goal": x["goal"]})
+        if held:
+            p.assume(f"tooluse.{t['name']}", held,
+                     f"{x['name']} reads {', '.join(held)}, which this system holds too: the call passes this "
+                     "system's copy as it is, and the agent gives only the rest")
     for t in doc["tools"]:
+        if t["mode"] == "delegate":
+            continue
         where = f"tool {t['name']}"
         fn = t["function"]
         if not fn or ":" not in fn:
@@ -397,6 +420,7 @@ def plan(doc: dict) -> Plan:
 
     # tools an agent calls by its own choice (toolUse): observe tools of the package, at most N a step
     observe_doc = {t["name"]: t for t in p.tools if t["mode"] == "observe"}
+    observe_doc.update({x["name"]: x for x in p.systems})          # a called system, by the agent's choice
     p.agent_tools = {}
     for a in workers + evaluators:
         for name in a.get("tools") or []:
@@ -406,8 +430,12 @@ def plan(doc: dict) -> Plan:
                 p.ask(f"agent {a['id']}: {name} is an act tool; act tools run only in the flow, at fixed places "
                       "(after acceptance, after a judgment point)", blocking=True)
             else:
-                p.ask(f"agent {a['id']}: `tools` names {name}, which is not an observe tool of the package "
-                      f"({', '.join(observe_doc) or 'there is none'})", blocking=True)
+                p.ask(f"agent {a['id']}: `tools` names {name}, which is not an observe tool or a called system of "
+                      f"the package ({', '.join(observe_doc) or 'there is none'})", blocking=True)
+    for x in p.systems:
+        if not any(x in ts for ts in p.agent_tools.values()):
+            p.ask(f"tool {x['name']}: no agent lists it in `tools`; a called system is called by an agent's choice",
+                  blocking=True)
     p.tool_calls = doc["budget"].get("tool_calls")
     if p.agent_tools and not p.tool_calls:
         p.ask("an agent has `tools`; the budget needs a line `tool calls in one agent step`, the most tool calls one agent "
@@ -889,6 +917,16 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                                                  keyword_only=False, default=None)],
                              writes=[f"run.point_{j['key']}"], readback={"when": "none", "ref": None},
                              timeout_s=None))
+    for x in p.systems:
+        param = lambda n, held: pf.item("hurm.tooluse.whitelist.parameters", name=n, required=not held,  # noqa: E731
+                                        keyword_only=False, default=None,
+                                        default_source=f"$workdir/{n}" if held else None)
+        tools.append(pf.item("hurm.tooluse.whitelist", tool=tid(x["name"]), mode="delegate", contract=x["contract"],
+                             callers=[aid for aid, ts in p.agent_tools.items() if x in ts],
+                             entrypoint={"kind": "builtin", "ref": f"system:{x['system']}", "argv": [],
+                                         "file": f"{SYSTEMS_DIR}/{x['system']}/project.json", "line": None},
+                             parameters=[param(n, False) for n in x["given"]] + [param(n, True) for n in x["held"]],
+                             writes=["tool-log"], readback={"when": "none", "ref": None}, timeout_s=None))
     tools.append(tool("write_outcome", "act", [("workdir", _REQ), ("payload", _REQ)], ["outcome", "tool-log"],
                       readback="after_write"))
     writers_of = lambda sid: [t["tool"] for t in tools if sid in t["writes"]]  # noqa: E731
@@ -1119,6 +1157,10 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         from .flow import TOOL_CALLS
         lines.append({"dimension": "attempts", "scope": TOOL_CALLS, "warning": None, "hard_cap": p.tool_calls,
                       "unit": "calls"})
+    from .flow import GRANT_SEP
+    for x in p.systems:                 # what this system grants each system it calls, as its own lines
+        lines += [{"dimension": g["dimension"], "scope": tid(x["name"]) + GRANT_SEP + g["scope"], "warning": None,
+                   "hard_cap": g["hard_cap"], "unit": g["unit"]} for g in x["grant"]]
     may_read = list(dict.fromkeys(s for r in reads.values() for s in r))
     doc = {
         "sate_c": 1, "kind": "project", "format": "json/1", "name": name,
@@ -1197,13 +1239,16 @@ def cases(p: Plan) -> tuple[list, dict]:
     acts = [t["name"] for t in p.tools if t["mode"] == "act"]
     replays, out = {}, []
 
-    def scenario(cid, why, criteria, rounds, judge, expect, prompt_has=None, answers=None):
-        """`rounds`: one {worker id: reply} per round."""
+    def scenario(cid, why, criteria, rounds, judge, expect, prompt_has=None, answers=None, called=None):
+        """`rounds`: one {worker id: reply} per round. CALLED: (the replies, the answers) of each system
+        the case calls, by `system:NAME`."""
         table = {f"model-{w['id']}": {f"{w['id']}.work": [x for r in rounds for x in
                                                          (r[w["id"]] if isinstance(r[w["id"]], list) else [r[w["id"]]])]}
                  for w in p.workers}
         if E:
             table[f"model-{E}"] = {f"{E}.judge": [x for j in judge for x in (j if isinstance(j, list) else [j])]}
+        for ref, (replies, _) in (called or {}).items():
+            table.update({f"{ref}/{client}": t for client, t in replies.items()})
         replays[cid] = table
         turns = sum(len(x) - 1 for r in rounds for x in r.values() if isinstance(x, list)) + \
             sum(len(x) - 1 for x in judge if isinstance(x, list))
@@ -1214,6 +1259,9 @@ def cases(p: Plan) -> tuple[list, dict]:
         if p.points:
             row["answers"] = answers if answers is not None else {
                 j["name"]: [{"choice": "approve", "by": p.owner}] for j in p.points}
+        given = {ref: a for ref, (_, a) in (called or {}).items() if a}
+        if given:
+            row["answers"] = {**row.get("answers", {}), **given}
         out.append(row)
 
     n = p.revise_max
@@ -1247,6 +1295,25 @@ def cases(p: Plan) -> tuple[list, dict]:
                      "its next prompt and the work is accepted as before", ids, rounds, judge,
                      {k: v for k, v in passes.items()},
                      [{"agent": aid, "call": 1, "text": "Your tool calls in this step, with their results"}])
+        for aid, ts in p.agent_tools.items():
+            for x in [t for t in ts if t.get("mode") == "delegate"]:
+                child = _called_cases(p, x["system"])
+                if child is None:
+                    continue
+                call = json.dumps({"call": x["name"], "args": child["args"]}, ensure_ascii=False)
+                rounds = [{**good, aid: [call, good[aid]]}] if aid != E else [dict(good)]
+                judge = [[call, accept]] if aid == E else [accept]
+                for tag, which, shown in (("", "accepted", '"accepted": true'),
+                                          ("-not-accepted", "refused", '"accepted": false')):
+                    if which not in child:
+                        continue
+                    scenario(f"{aid}-calls-{x['name']}{tag}",
+                             f"{aid} calls the system {x['system']}, replayed from its own recorded replies (no model "
+                             f"call); its run {'is accepted' if tag == '' else 'is not accepted, and comes back as not accepted'}"
+                             ", and that reaches the next prompt (the caller's own checks are not asked of the "
+                             "known-good answer here: what it should say after this call is not known)", ids, rounds, judge,
+                             {"rounds": 1, "protected.intact": True},
+                             [{"agent": aid, "call": 1, "text": shown}], called={f"system:{x['system']}": child[which]})
         first_reads = set(p.reads[first])
         has = [{"call": len(p.workers), "text": note}] if ("last_review" in first_reads and E) else []
         if not has and first_reads & {"last_checks", "last_probe", "last_review"}:
@@ -1280,6 +1347,31 @@ def cases(p: Plan) -> tuple[list, dict]:
                     "why": f"a change to {f['name']} after the restore is seen by check_protected",
                     "expect": {"intact": False}})
     return out, replays
+
+
+def _called_cases(p, name):
+    """What a replay case of the caller needs from the built system NAME it calls (p.called): the
+    input files of its known-good case as the call's arguments, and (replies, answers) of its
+    known-good-accepted and starting-artifact-refused cases, each reply file's path rewritten to
+    reach it from the caller's regression/replay/."""
+    import posixpath
+    built = (getattr(p, "called", None) or {}).get(name)
+    if built is None:
+        return None
+    rows = {c["id"]: c for c in json.loads((built / "regression" / "cases.json").read_text())["cases"]}
+    x = next(t for t in p.systems if t["system"] == name)
+    out = {"args": {n: (built / "seed" / n).read_text() for n in x["given"] if (built / "seed" / n).is_file()}}
+
+    def moved(reply):
+        if isinstance(reply, dict) and set(reply) == {"file"}:
+            return {"file": posixpath.normpath(f"../../{SYSTEMS_DIR}/{name}/regression/replay/{reply['file']}")}
+        return reply
+    for key, cid in (("accepted", "known-good-accepted"), ("refused", "starting-artifact-refused")):
+        if cid in rows:
+            table = json.loads((built / "regression" / rows[cid]["replay"]).read_text())
+            out[key] = ({client: {k: [moved(r) for r in v] if isinstance(v, list) else moved(v) for k, v in t.items()}
+                         for client, t in table.items()}, rows[cid].get("answers"))
+    return out
 
 
 def _get(record, path):
@@ -1353,7 +1445,7 @@ def regress(out_dir) -> list:
                 clients = {n: execjson.ReplayClient(n, r) for n, r in replay.items()}
                 try:
                     res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir,
-                                       answers=case.get("answers"))
+                                       answers=case.get("answers"), never_wait=True)
                     stopped = None
                 except execjson.ProjectError as exc:
                     res, stopped = None, str(exc)
@@ -1462,6 +1554,27 @@ def build(package, out_dir, verify=True) -> dict:
         return report
 
     module = f"{_key(doc['name'])}_built_tools"
+    shutil.rmtree(out_dir / SYSTEMS_DIR, ignore_errors=True)
+    p.called, seen = {}, {module: doc["name"], **{Path(f["name"]).stem: doc["name"] for f in p.tool_files}}
+    for x in p.systems:                 # each system this one calls: built and checked first, on its own
+        child = build(package / SYSTEMS_DIR / x["system"], out_dir / SYSTEMS_DIR / x["system"], verify)
+        failed = [n for n, ok, _ in child["checks"] + child["regression"] if not ok]
+        report.setdefault("systems", []).append({"name": x["system"], "tool": x["name"], "built": child["built"],
+                                                 "failed": failed, "grant": x["grant"]})
+        if not child["built"] or failed:
+            p.ask(f"tool {x['name']}: the system {x['system']} it calls does not build clean ("
+                  + ("; ".join(n["what"] for n in child["needs_human"] if n["blocking"])[:400] if not child["built"]
+                     else "failed: " + ", ".join(failed)) + f"); see {SYSTEMS_DIR}/{x['system']}/BUILD.md", blocking=True)
+            continue
+        built = out_dir / SYSTEMS_DIR / x["system"]
+        for m in _modules(json.loads((built / "project.json").read_text())):
+            if m in seen:               # one import path: a module name is one module
+                p.ask(f"tool {x['name']}: the module {m} of {x['system']} has the name of one of {seen[m]}; two "
+                      "systems that run together cannot both import a module of one name", blocking=True)
+            seen[m] = x["system"]
+        p.called[x["system"]] = built
+    if any(n["blocking"] for n in p.needs_human):
+        return report
     module_text = tools_module(p, doc_name)
     proj = project(p, module, module_text, doc_name, doc_sha)
     case_list, replays = cases(p)
@@ -1541,6 +1654,14 @@ def build_md(r: dict, p: Plan) -> str:
     lines += [f"- {'**blocking** ' if n['blocking'] else ''}{n['what']}" for n in r["needs_human"]] or ["Nothing."]
     if r["unread"]:
         lines += ["", "## Not read", ""] + [f"- {u}" for u in r["unread"]]
+    if r.get("systems"):
+        lines += ["", "## Systems it calls", "",
+                  "Each is built from its own package and checked on its own first; its report is its BUILD.md. It "
+                  "runs within the smaller of its own Budget lines and what this system grants it.", ""]
+        lines += [f"- `{s['tool']}` calls [`{s['name']}`]({SYSTEMS_DIR}/{s['name']}/BUILD.md): "
+                  + ("built clean" if s["built"] and not s["failed"] else "**not built clean**") + "; granted "
+                  + ("; ".join(f"{g['scope']} at most {g['hard_cap']:g} {g['unit']}" for g in s["grant"]) or "nothing beyond "
+                     "its own lines") for s in r["systems"]]
     lines += ["", "## Checks", "", "| Check | Result | Detail |", "|---|---|---|"]
     lines += [f"| {name} | {'pass' if ok else 'FAIL'} | {detail} |" for name, ok, detail in r["checks"]]
     lines += ["", "## Replay set, offline", "", "| Case | Result | What it shows |", "|---|---|---|"]

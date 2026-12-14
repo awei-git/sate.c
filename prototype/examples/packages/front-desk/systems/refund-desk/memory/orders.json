@@ -1,0 +1,10 @@
+{
+  "orders": [
+    {"order_id": "A1001", "amount": 80, "delivered_date": "2026-12-02", "opened": false},
+    {"order_id": "A1002", "amount": 120, "delivered_date": "2026-10-30", "opened": false},
+    {"order_id": "A1003", "amount": 350, "delivered_date": "2026-12-04", "opened": false},
+    {"order_id": "A1004", "amount": 60, "delivered_date": "2026-12-08", "opened": true},
+    {"order_id": "A1005", "amount": 100, "delivered_date": "2026-11-14", "opened": false},
+    {"order_id": "A1006", "amount": 100, "delivered_date": "2026-11-13", "opened": false}
+  ]
+}

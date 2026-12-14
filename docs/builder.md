@@ -82,7 +82,8 @@ The index:
 | `human.criteria_approved_by` | `protected_criteria.owner` (recorded as `input.criteria (approval)`) | who approved the criteria and the checks that enforce them, or null |
 | `human.gates[]` `{id, before, timeout_s, on_timeout, only_when}` | `hurm.human.gates[]` `id`, `timeout_s`, `on_timeout` | a judgment point: the owner is asked before the act tool `before` runs (§3). `on_timeout` is `freeze` or `skip`. `only_when` `{tool, field, is}` or null: ask only when that observe tool's result has `field` equal to `is`. `before` and `only_when` have no gate key in the template; the builder turns them into the flow's placement and its branch |
 | **toolUse** | | |
-| `tooluse.whitelist[]` `{tool, mode, contract, entrypoint.ref, readback.ref, runs, args}` | `hurm.tooluse.whitelist[]` | a tool of the package's own (§2.2). `mode` is `observe` or `act`; `entrypoint.ref` is `file.py:function` in a tool file; `readback.ref` the same, act tools only; `runs` is `"first"` (the input check) or null; `args` an object |
+| `tooluse.whitelist[]` `{tool, mode, contract, entrypoint.ref, readback.ref, runs, args}` | `hurm.tooluse.whitelist[]` | a tool of the package's own (§2.2). `mode` is `observe` or `act`; `entrypoint.ref` is `file.py:function` in a tool file; `readback.ref` the same, act tools only; `runs` is `"first"` (the input check) or null; `args` an object. Or a system it calls (§2.2.1): `mode` `delegate`, `entrypoint.ref` `system:NAME` |
+| `tooluse.systems[]` `{name, index, grant}` | a `delegate` entry of `hurm.tooluse.whitelist[]`, `builtin` `system:NAME`; the grant as Budget lines `TOOL: SCOPE` | each system it calls (§2.2.1): its package in `systems/NAME/`, its index pinned by sha256, and the Budget lines granted to the call. Absent in a package written before it: read as none (§2 keys added later) |
 | `tooluse.files[]` `{id, file, sha256}` | (the entrypoints' files) | the Python files the entrypoints name, by `id` |
 | **Runtime** | | |
 | `runtime.models` `{file, sha256}` | `hurm.runtime.clients[].model`, `.effort` | the model assignment, `runtime/models.json` (below): each agent's model and effort; null leaves the builder's default (`claude-haiku-5-5`, `low`), an assumption |
@@ -126,8 +127,8 @@ The model assignment, `runtime/models.json`, is one file per system:
 **Keys added later.** A key added to the index after its first form always comes with a default.
 An index written without it is read with that default, and BUILD.md lists it as an assumption
 (`satec.package.LATER_KEYS`; `--strict` refuses assumptions). So far: `runtime.models` (null: the
-builder's default model) and `memory.keep_delivered` (null: 30 runs kept). A new key never makes a
-package written earlier refuse to build.
+builder's default model), `memory.keep_delivered` (null: 30 runs kept) and `tooluse.systems`
+(none: it calls no other system). A new key never makes a package written earlier refuse to build.
 
 The data files, by who supplies them and who may change them:
 
@@ -194,6 +195,46 @@ the same arguments, and has to return `True` or `{"ok": true}`; anything else st
 observe tool at most has `"runs": "first"`: the input check (§3).
 [`storefront-sale`](../prototype/examples/packages/storefront-sale/) is a package with two
 workers, an evaluator, one observe tool and one act tool.
+
+### 2.2.1 A system it calls (toolUse, recursion)
+
+A system may call another system as a tool (framework `bindings.md` §5). The package names each one
+in `tooluse.systems`: `{"name": "refund-desk", "index": {"file": "systems/refund-desk/project.json",
+"sha256": "…"}, "grant": [Budget lines]}`. The called system is a whole package of its own in
+`systems/NAME/` inside the caller's package, so the package still travels as one directory (§2.3)
+and the Evolver's trial copies it whole. Its index is pinned by sha256 like every other file, and
+its own index pins its files, so a changed called system is a changed caller: its content sha256
+changes, and the caller does not build until `refresh` has pinned it again. A whitelist entry with
+`mode: delegate` and `"entrypoint": {"ref": "system:refund-desk"}` is the tool, and an agent names
+it in `tools`, as for an observe tool (§2.1); it has no read-back, `runs` or `args` (its own
+checks are its read-back). [`front-desk`](../prototype/examples/packages/front-desk/) calls
+`refund-desk` and `order-reply`, copied from the examples.
+
+- **Build.** `satec build` builds and checks each called system first, into
+  `OUT/systems/NAME`, with its own BUILD.md; one that does not build clean, or whose module would
+  share a name with one of the caller's, is a blocking question. The caller's whitelist entry is
+  `builtin` `system:NAME` with `file` the called system's built project file. Its parameters are
+  the called system's input files (those its owner supplies each run); one the caller also holds,
+  by the same name, is passed as the caller has it (`default_source`, an assumption in BUILD.md),
+  and the agent gives the rest, each as its whole text. The grant becomes the caller's own Budget
+  lines, scope `TOOL: SCOPE`.
+- **Run (C).** The call runs the called system on its own file in `WORKDIR/systems/NAME`, within
+  the smaller of its Budget lines and the grant (model calls in one run, attempts, a model call's
+  and a check's time). What comes back to the agent is its outcome as its own checks stamped it:
+  `accepted`, its files only when accepted, its evidence (checks, probe, verdict, tool results),
+  and the points its owner refused. A run it did not accept, or that stopped, comes back as not
+  accepted, never as success. Its model calls and cost are in the caller's run record under
+  `systems`, apart from the caller's own; its replies are kept under the client `system:NAME/ID`
+  and its answers under `system:NAME`, so the caller's run replays whole.
+- **Human.** Its judgment points are asked of the authority its own file names, in
+  `STATE/systems/NAME/human/`; an act tool inside it keeps its gate. A refusal there is carried
+  up: the caller's run ends with exit status 4, its last line naming `system:NAME/POINT`.
+- **Memory.** It keeps its own state in `STATE/systems/NAME` (its kept runs and candidates), so
+  an Evolver can work on it alone, from its own package.
+- **Replay.** Each agent that calls it gets two cases: `<agent>-calls-<tool>`, the called system
+  replayed from its own `known-good-accepted` replies, and `<agent>-calls-<tool>-not-accepted`,
+  from its `starting-artifact-refused` replies. No case makes a model call; a client a replay was
+  not given answers nothing rather than going live.
 
 ### 2.3 A package as text
 
@@ -296,6 +337,7 @@ it costs nothing and gives the same result every time.
 | `protected-<file>-changed` | one per protected file | a change after the restore is seen by `check_protected` |
 | `<point>-refused` | one per judgment point, with a known-good file | the owner refuses: the work is accepted, and the act tools from that point on do not run |
 | `<agent>-calls-<tool>` | one per agent with `tools` (its first tool), with a known-good file, unless the tool needs an argument the package does not give | the agent calls the tool, then answers with the known-good file: the result is in its second prompt, and the work is accepted as in `known-good-accepted` |
+| `<agent>-calls-<tool>` and `…-not-accepted` | one pair per system an agent calls (§2.2.1), with a known-good file | the agent calls the system with its known-good input files; the system replays from its own recorded replies, accepted (`"accepted": true` reaches the next prompt) or not (`"accepted": false`). The caller's own checks are not asked of the known-good answer here: what it should say after that call is not known |
 
 When a case needs more model calls than the package's cap allows, the case expects the run to stop
 at the cap instead.
@@ -306,8 +348,8 @@ at the cap instead.
   and probes the package supplies, and tools of the package's own that run at fixed places in the flow
   (observe tools before the verdict, act tools after acceptance, a judgment point right before an
   act tool). A role other than worker and
-  evaluator is refused with the reason. An agent calls only the observe tools its `tools`
-  names (§2.1); every other tool is called by the flow.
+  evaluator is refused with the reason. An agent calls only the observe tools and the systems its
+  `tools` names (§2.1, §2.2.1); every other tool is called by the flow.
 - `restore` resets the artifacts, the protected files and the run's own record; it does not
   know what an act tool wrote. Give each run its own working directory.
 - Checks are `unittest` modules and probes are Python scripts; the tools run them in a fresh

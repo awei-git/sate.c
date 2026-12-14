@@ -199,7 +199,7 @@ session standing in for the owner, and each package records that (`human.criteri
 | `refund-desk` | Refund tickets: one agent looks up the order and decides, one writes the reply, one reviews. Large refunds need the owner. Nothing is sent before the review passes. | Two workers and an evaluator in a handoff. One act tool, which puts the reply in the outbox. A judgment point before it, asked only when the refund is held for the owner. | [package](prototype/examples/packages/refund-desk/) | [`project.json`](prototype/examples/built/refund-desk/project.json) |
 | `order-reply` | Draft a reply to a customer's question from an orders table and a returns policy. The table is too large for the prompt, so the agent looks orders up itself. | A worker that calls an observe tool by its own choice, at most twice in a step, and an evaluator. Two file roles were corrected by hand after a live check: the architect had written the owner's table as a file fixed with the system ([#32](https://github.com/awei-git/sate.c/issues/32)). | [package](prototype/examples/packages/order-reply/) | [`project.json`](prototype/examples/built/order-reply/project.json) |
 
-**Systems built from docs written by hand**, since converted to packages.
+**Systems written by hand**: the first five as docs, since converted to packages; `front-desk` as a package.
 
 | System | What it does | Agents and tools | Package | Project file |
 |---|---|---|---|---|
@@ -208,6 +208,7 @@ session standing in for the owner, and each package records that (`human.criteri
 | `release-notes` | Writes user-facing release notes for one release | a worker and an evaluator | [package](prototype/examples/packages/release-notes/) | [`project.json`](prototype/examples/built/release-notes/project.json) |
 | `revenue-report` | Reports monthly revenue per region that matches the books | a worker and an evaluator | [package](prototype/examples/packages/revenue-report/) | [`project.json`](prototype/examples/built/revenue-report/project.json) |
 | `storefront-sale` | Sets a sale's discounts and banner, then publishes them | two workers and an evaluator; one observe tool, one act tool | [package](prototype/examples/packages/storefront-sale/) | [`project.json`](prototype/examples/built/storefront-sale/project.json) |
+| `front-desk` | Hands each customer message to a system that already exists, `refund-desk` or `order-reply`, and writes the reply from what it returns | a worker that calls two systems as tools, and an evaluator; each called system is a package of its own inside it ([`systems/`](prototype/examples/packages/front-desk/systems/)), built and checked first | [package](prototype/examples/packages/front-desk/) | [`project.json`](prototype/examples/built/front-desk/project.json) |
 
 **Two earlier examples.** [`prototype/examples/dupcharge/`](prototype/examples/dupcharge/) holds
 one small system twice, by hand in Python and as a project file, and a test requires the two to
@@ -239,7 +240,7 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
 
 | Not run yet | Where it stands |
 |---|---|
-| A system that calls another system as a tool | The engine runs it from the earlier YAML form, with tests. A package cannot express it yet, so the architect cannot write one. In progress |
+| A system that calls another system as a tool, live | A package names the systems it calls; the build, the JSON engine and the replay set have it, and [`front-desk`](prototype/examples/packages/front-desk/), written by hand, calls `refund-desk` and `order-reply` and replays offline. The architect has written no such package yet |
 | The Orchestrator role, and parallel fan-out | The same: in the engine, with tests; the build wires workers and evaluators in a handoff only |
 | An act tool that reaches outside the working directory | Every act tool so far writes a file there |
 | A person answering the judgment points | A Claude session stood in for the owner in every live run |

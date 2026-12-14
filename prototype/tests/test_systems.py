@@ -1,0 +1,223 @@
+"""A built system that calls another system as a tool (toolUse, recursion: framework/bindings.md §5).
+
+examples/packages/front-desk calls refund-desk and order-reply, each a package of its own in
+systems/NAME/. The tests follow what a called system must be: pinned by its sha256, built and checked
+first, replayed with no model call, run within the smaller of its own lines and the grant, reported
+as not accepted when its own checks did not accept, counted in the caller's record, with its own
+state and its own Human (its gates kept, a refusal there carried up as exit status 4).
+"""
+import json
+import shutil
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE))
+
+from satec import execjson  # noqa: E402
+from satec.build import _front, build  # noqa: E402
+from satec.flow import Flow, _record, granted  # noqa: E402
+from satec.package import agents_and_budget, check_index, content_sha, read_package, refresh  # noqa: E402
+
+PKG = HERE / "examples" / "packages" / "front-desk"
+BUILT = HERE / "examples" / "built" / "front-desk"
+REFUNDS, ORDERS = "front-desk.refunds", "front-desk.orders"
+
+
+def _case(built, cid):
+    case = next(c for c in json.loads((built / "regression" / "cases.json").read_text())["cases"] if c["id"] == cid)
+    return case, execjson.load_replay(built / "regression" / case["replay"])
+
+
+def _run(built, cid, tmp_path, answers=None, doc=None, clients=None, state=None):
+    case, replay = _case(built, cid)
+    _front(built.resolve())
+    return execjson.run(doc or execjson.load(built / "project.json"),
+                        clients=clients or {n: execjson.ReplayClient(n, t) for n, t in replay.items()},
+                        repo=built.resolve(), variables={"workdir": str(tmp_path / "work")},
+                        answers=case.get("answers") if answers is None else answers, never_wait=True,
+                        state_dir=state)
+
+
+def _front_prompts(out):
+    return [c["prompt"] for c in out["calls"] if c["agent"] == "front"]
+
+
+def test_the_package_names_and_pins_the_systems_it_calls(tmp_path):
+    index = json.loads((PKG / "project.json").read_text())
+    assert check_index(index) == []
+    wrong = json.loads(json.dumps(index))
+    wrong["tooluse"]["systems"][0]["index"]["file"] = "elsewhere/project.json"
+    wrong["tooluse"]["whitelist"].append({"tool": "x", "mode": "delegate", "contract": None,
+                                         "entrypoint": {"ref": "system:nobody"}, "readback": {"ref": None},
+                                         "runs": None, "args": {}})
+    said = " ".join(check_index(wrong))
+    assert "systems/refund-desk/" in said and "nobody is not in tooluse.systems" in said
+    before = content_sha(read_package(PKG)[0])
+    # a changed called system is a changed caller: unpinned until refreshed, then another content sha
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    prompt = pkg / "systems" / "refund-desk" / "prompts" / "judge.md"
+    prompt.write_text(prompt.read_text() + "\nOne more line.\n")
+    _, problems = read_package(pkg)
+    assert any(p.startswith("tooluse.systems[0] (refund-desk)") and "sha256" in p for p in problems), problems
+    refresh(pkg)
+    doc, problems = read_package(pkg)
+    assert problems == [] and content_sha(doc) != before
+
+
+def test_the_build_builds_each_called_system_first_and_replays_it_with_no_model_call(tmp_path):
+    r = build(PKG, tmp_path / "out")
+    assert r["built"] and all(ok for _, ok, _ in r["checks"] + r["regression"]), r["regression"]
+    assert [s["name"] for s in r["systems"]] == ["refund-desk", "order-reply"]
+    for name in ("refund-desk", "order-reply"):
+        assert (tmp_path / "out" / "systems" / name / "BUILD.md").is_file()
+    ids = [cid for cid, _, _ in r["regression"]]
+    assert {"front-calls-refunds", "front-calls-refunds-not-accepted", "front-calls-orders"} <= set(ids)
+    table = json.loads((tmp_path / "out" / "regression" / "replay" / "front-calls-refunds.json").read_text())
+    assert "system:refund-desk/model-judge" in table           # the called system's own recorded replies
+    entry = next(t for t in json.loads((tmp_path / "out" / "project.json").read_text())["hurm"]["tooluse"]["whitelist"]
+                 if t["tool"] == ORDERS)
+    assert entry["mode"] == "delegate" and entry["entrypoint"] == {
+        "kind": "builtin", "ref": "system:order-reply", "argv": [], "file": "systems/order-reply/project.json",
+        "line": None}
+    held = {p["name"]: p["default_source"] for p in entry["parameters"]}
+    assert held == {"question.txt": None, "orders.csv": "$workdir/orders.csv", "policy.md": "$workdir/policy.md"}
+    assert "## Systems it calls" in (tmp_path / "out" / "BUILD.md").read_text()
+
+
+def test_the_call_returns_the_called_system_s_outcome_and_files(tmp_path):
+    out = _run(BUILT, "front-calls-refunds", tmp_path)
+    s = out["systems"][0]
+    assert s["system"] == "refund-desk" and s["accepted"] and s["outcome"] == "accepted"
+    shown = _front_prompts(out)[1]
+    assert '"accepted": true' in shown and "reply.txt" in shown and '"checks"' in shown
+    assert (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").is_file()
+
+
+def test_a_run_the_called_system_did_not_accept_comes_back_as_not_accepted(tmp_path):
+    out = _run(BUILT, "front-calls-refunds-not-accepted", tmp_path)
+    s = out["systems"][0]
+    # refused every round, it would make 9 calls; the grant (6) stops it first: not accepted either way
+    assert not s["accepted"] and s["outcome"].startswith("not accepted: "), s["outcome"]
+    shown = _front_prompts(out)[1]
+    assert '"accepted": false' in shown and '"files": {}' in shown
+
+
+def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tmp_path):
+    child = execjson.load(BUILT / "systems" / "refund-desk" / "project.json")
+    caller = execjson.load(BUILT / "project.json")
+    doc, lines = granted(child, caller, REFUNDS)
+    assert doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] == 6          # granted 6, its own 10
+    assert lines == [{"dimension": "attempts", "scope": "model calls in one run", "hard_cap": 6, "unit": "calls"}]
+    for ln in caller["input"]["budget"]["lines"]:
+        if ln["scope"] == REFUNDS + ": model calls in one run":
+            ln["hard_cap"] = 1
+    out = _run(BUILT, "front-calls-refunds", tmp_path, doc=caller)
+    s = out["systems"][0]
+    assert not s["accepted"] and "model call limit reached: 1 calls" in s["outcome"], s["outcome"]
+    assert s["granted"][0]["hard_cap"] == 1 and len(s["calls"]) == 1
+    assert '"accepted": false' in _front_prompts(out)[1]
+
+
+def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path):
+    caller = execjson.load(BUILT / "project.json")
+    entry = next(t for t in caller["hurm"]["tooluse"]["whitelist"] if t["tool"] == ORDERS)
+    fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}})()
+    got = Flow.call_system(fake, entry, {"question.txt": "x", "orders.csv": "made up"})
+    assert got == {"system": "order-reply", "accepted": False,
+                   "outcome": "not called: held by this system, not given: orders.csv"}
+    got = Flow.call_system(fake, entry, {})
+    assert got["outcome"] == "not called: give each input file's whole text: question.txt"
+
+
+class Priced:
+    """A client that is not a replay client (so the run is kept): each client here answers one agent
+    step, so it gives its table's replies in order, at COST a call."""
+
+    def __init__(self, name, table, cost):
+        (replies,) = table.values()
+        self.replies = list(replies) if isinstance(replies, list) else [replies]
+        self.name, self.model, self.cost_usd, self.cost = name, "claude-haiku-5-5", 0.0, cost
+
+    async def generate(self, prompt, system=None, temperature=None):
+        self.cost_usd += self.cost
+        reply = self.replies.pop(0)
+        return reply if isinstance(reply, str) else json.dumps(reply)
+
+
+def test_the_caller_s_record_counts_the_called_system_s_calls_and_cost_and_it_keeps_its_own_state(tmp_path):
+    _, replay = _case(BUILT, "front-calls-refunds")
+    clients = {n: Priced(n, t, 0.01) for n, t in replay.items()}
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients, state=tmp_path / "state")
+    s = out["systems"][0]
+    assert len(s["calls"]) == 3 and {c["model"] for c in s["calls"]} == {"claude-haiku-5-5"}
+    assert set(s["cost_usd"]) == {"model-judge", "model-replier", "model-reviewer"}
+    assert round(sum(s["cost_usd"].values()), 6) == 0.03
+    kept = json.loads((tmp_path / "state" / "evolution" / "runs" / "001.json").read_text())
+    assert kept["systems"][0]["system"] == "refund-desk" and kept["systems"][0]["cost_usd"] == s["cost_usd"]
+    assert "system:refund-desk/model-judge" in kept["replay"] and "model-front" in kept["replay"]
+    own = tmp_path / "state" / "systems" / "refund-desk" / "evolution" / "runs" / "001.json"
+    assert json.loads(own.read_text())["accepted"]               # the called system's own kept run
+
+
+def _gated(tmp_path):
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    f = pkg / "systems" / "refund-desk" / "project.json"
+    index = json.loads(f.read_text())
+    index["human"]["gates"][0]["only_when"] = None             # the gate is asked on every run
+    f.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    out = tmp_path / "built"
+    r = build(pkg, out)
+    assert r["built"] and all(ok for _, ok, _ in r["regression"]), r["regression"]
+    return out
+
+
+def test_the_called_system_s_gate_is_its_own_owner_s_and_a_refusal_there_is_exit_4(tmp_path, capsys):
+    built = _gated(tmp_path)
+    reject = {"system:refund-desk": {"approve_large_refund": [{"choice": "reject", "note": "not this one",
+                                                               "by": "owner"}]}}
+    out = _run(built, "front-calls-refunds", tmp_path, answers=reject, state=tmp_path / "state")
+    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": "not this one"}
+    assert not (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").exists()  # its act did not run
+    asked = next((tmp_path / "state" / "systems" / "refund-desk" / "human").glob("*approve_large_refund.question.json"))
+    owner = json.loads((PKG / "systems" / "refund-desk" / "project.json").read_text())["human"]["authorities"][0]["id"]
+    assert json.loads(asked.read_text())["authority"] == owner
+    kept = _record(out, type("F", (), {"vars": {"workdir": str(tmp_path / "work")}, "clients": {}, "doc": None})())
+    assert kept["answers"]["system:refund-desk"]["approve_large_refund"][0]["choice"] == "reject"
+    answers = tmp_path / "answers.json"
+    answers.write_text(json.dumps(reject))
+    code = execjson.main(["run", str(built / "project.json"), "--repo", str(built),
+                          "--replay", str(built / "regression" / "replay" / "front-calls-refunds.json"),
+                          "--answers", str(answers), "--var", f"workdir={tmp_path / 'w2'}"][1:])
+    assert code == 4
+    assert "system:refund-desk/approve_large_refund" in capsys.readouterr().err.strip().splitlines()[-1]
+
+
+def test_a_gate_with_no_answer_in_a_called_system_never_waits_in_a_replay(tmp_path):
+    built = _gated(tmp_path)
+    start = time.monotonic()
+    out = _run(built, "front-calls-refunds", tmp_path, answers={})
+    assert time.monotonic() - start < 30
+    s = out["systems"][0]
+    assert not s["accepted"] and "never waits for a person" in s["outcome"], s["outcome"]
+
+
+def test_the_criteria_question_shows_each_called_system_and_its_grant():
+    zh = agents_and_budget(PKG, {}, "每条客户消息交给已有的系统")["systems"]
+    assert zh[0].startswith("调用系统 refund-desk（工具 refunds") and "一次运行的模型调用最多 6 次" in zh[0]
+    en = agents_and_budget(PKG, {}, "a front desk")["systems"]
+    assert en[1].startswith("calls the system order-reply (tool orders") and "model calls in one run at most 8 calls" in en[1]
+
+
+def test_a_trial_gives_a_called_system_its_recorded_answers():
+    sys.path.insert(0, str(HERE / "evolver"))
+    import evolver_tools
+    doc = execjson.load(BUILT / "project.json")
+    got = evolver_tools.trial_answers({"answers": {"system:refund-desk": {"approve_large_refund": [
+        {"choice": "reject", "note": "no", "by": "owner"}]}}}, doc)
+    first = got["system:refund-desk"]["approve_large_refund"][0]
+    assert first["trial_only"] and first["choice"] == "approve"
