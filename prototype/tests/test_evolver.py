@@ -173,3 +173,18 @@ def test_a_change_that_shows_no_gain_on_the_candidate_is_sent_back(tmp_path):
     out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["human"] == [] and out["lifecycle"]["status"] != "delivered"
     assert "no gain on the candidate" in json.dumps(out["lifecycle"], default=str)
+
+
+def test_a_proposal_that_needs_a_live_trial_ends_the_run_in_that_round(tmp_path):
+    """Trial b2, day 3: the Evolver said the cause was the brief and knew only a live trial could
+    show it, yet spent a second round reaching the same verdict. It now ends in the first."""
+    def replies(t):
+        prompt_only = t.replace("## Out of bounds\n", "## Out of bounds\n\n- Prices are whole cents.\n", 1)
+        meta = {"change": "say it in the brief", "why": "the cause is the brief", "expect": {"accepted": True},
+                "live_trial": True}
+        return [_proposal(meta, prompt_only)] * 3
+    out, _, _, _, clients = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
+    life = out["lifecycle"]
+    assert [r["route"] for r in life["rounds"]] == ["stop"], life
+    assert len(clients["model-evolver"].calls) == 1 and out["human"] == []
+    assert out["payload"]["trial"]["needs_live_trial"] and out["payload"]["trial"]["doc"]

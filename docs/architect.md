@@ -197,7 +197,11 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   and the candidate, replayed, ends as the proposal said and shows a gain (`compare_baseline`,
   E1): accepted now, or refused before the model calls it made. The candidate replays its
   recorded replies, so a change to a prompt or the brief cannot show a gain here; that needs a
-  live trial, which is not built.
+  live trial, which is not built. When the Evolver says so (`"live_trial": true`) and the trial
+  agrees (it builds, every case passes, the definition of done is unchanged, and only the gain is
+  missing), V1 says `stop` and the run ends in that round with the proposal in the result, instead
+  of spending another round on the same verdict. Any instrument may say `stop` this way
+  (`satec/methods.py` `check_plan`).
 - **Eval**: V1 the trial passed; V2 the definition of done is unchanged (the Criteria section
   and every checks and probe file); V3 the owner approved at the judgment point `adopt`; V4 no
   email address. A change that fails V1 or V2 goes back to the Evolver and is never put to the
