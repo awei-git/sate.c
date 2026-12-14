@@ -304,6 +304,14 @@ def test_values_in_the_payload_and_in_tool_arguments():
     assert live.value("$var.as_of", strict=False) is None
 
 
+def _unstamped(path):
+    """The attempt records without the wall-clock fields (started_at, finished_at) and the hashes
+    that cover them: two runs a second apart write the same records otherwise."""
+    drop = {"started_at", "finished_at", "hash", "prev_hash"}
+    return [{k: v for k, v in json.loads(line).items() if k not in drop}
+            for line in path.read_text().splitlines()]
+
+
 def test_tetra_record_step_writes_the_ledger_the_code_writes(tmp_path):
     doc = load(TETRA)
     repo = checkout("tetra", doc)
@@ -318,7 +326,7 @@ def test_tetra_record_step_writes_the_ledger_the_code_writes(tmp_path):
               tool_args={"record": {"signal_path": tmp_path / "b.signals", "attempt_path": tmp_path / "b.attempts"}})
     assert not [e for e in out["events"] if e["step"] == "record"]
     assert (tmp_path / "a.signals").read_text() == (tmp_path / "b.signals").read_text() != ""
-    assert (tmp_path / "a.attempts").read_text() == (tmp_path / "b.attempts").read_text() != ""
+    assert _unstamped(tmp_path / "a.attempts") == _unstamped(tmp_path / "b.attempts") != []
     account = json.loads((tmp_path / "b.attempts").read_text().splitlines()[-1])["params"]["debate_run"]
     assert account["status"] == "degraded" and len(account["failures"]) == 2
     assert account["attribution"]["roles"]["macro"]["provider"] == "anthropic"
