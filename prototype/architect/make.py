@@ -70,6 +70,12 @@ def tool(name, mode, contract, ref, params, writes=(), readback=None, timeout_s=
             "timeout_s": timeout_s}
 
 
+BAD_QUESTIONS = {"any": ["$run.questions_check"], "where": {"ok": False}}
+# How the person answers the questions (in the question file); architect_tools.TAKES_DEFAULT reads `default`
+ANSWER = ("Answer each question by its id, in your own words; answer `default` to take the default it states. "
+          "A question you leave unanswered, or no answer in time, takes its default.")
+
+
 def flow(sid, op, *, agents=(), step=None, tool=None, args=None, store=None):
     return {"id": sid, "op": op, "agents": list(agents), "step": step, "tool": tool, "args": args or {},
             "store": store, "mode": "sequential" if op == "agent_step" else None, "optional": False,
@@ -88,7 +94,8 @@ def project(prompts=None) -> dict:
         texts[f"architect.{key}"] = {"text": t, "file": f"prototype/architect/prompts/{key}.md",
                                      "sha256": hashlib.sha256(t.encode()).hexdigest(), "in_extract": True}
     me = "architect"
-    runs = {"run.questions": [], "run.details": ["ask_details"], "run.doc": [], "run.plain": [],
+    runs = {"run.questions": [], "run.questions_check": ["check_questions"], "run.details": ["ask_details"],
+            "run.doc": [], "run.plain": [],
             "run.build": ["build_system"], "run.approval": ["ask_approval"], "run.feedback": [],
             "run.attempt": []}
     sources = [source("form", "definitions", "constant", form_text(), readers=[me]),
@@ -144,16 +151,21 @@ def project(prompts=None) -> dict:
                            "enforced_by": "satec.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 7200,
                            "on_timeout": "freeze", "rule": None, "escalate_to": []}]},
             "tooluse": {"whitelist": [
+                tool("check_questions", "observe", "checks what each question's default commits the package to "
+                     "(sets): only Budget scopes and models the form knows; otherwise the questions go back",
+                     "architect_tools:check_questions", ["questions"], writes=["run.questions_check"], timeout_s=30),
                 tool("ask_details", "observe", "asks the owner the questions the idea leaves open (judgment point "
-                     "details); returns their answers, or the rule when they do not answer in time",
-                     "human:details", ["idea", "questions"], writes=["run.details"]),
+                     "details), with how to answer (answer `default` to take a default); returns their answers, "
+                     "or the rule when they do not answer in time",
+                     "human:details", ["idea", "questions", "answer"], writes=["run.details"]),
                 tool("build_system", "act", "writes the package the architect replied with to WORKDIR/package, reads "
                      "every file back, checks the index's keys and types, fills in each reference's sha256 and "
                      "builds it into WORKDIR/built with satec build (each system it calls copied first from the package the person pointed to); returns ok and every failed check, case or "
                      "index problem, each data file in one plain sentence: who supplies it and who may change "
                      "it, each agent with its role, model, effort and tools, each Budget line, and each system it calls with what it is granted. The approver is written into the index from the owner's answer, not from the model",
                      "architect_tools:build_system", ["workdir", "doc", "approval", "idea"], writes=["run.build"],
-                     readback="architect_tools:build_system", timeout_s=600, optional=["systems"]),
+                     readback="architect_tools:build_system", timeout_s=600,
+                     optional=["systems", "questions", "details"]),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
                      "that passes and one that fails, the tools each agent may call by its own choice, and each data "
                      "file: who supplies it and who may change it, each agent with its role, model, effort and "
@@ -192,7 +204,8 @@ def project(prompts=None) -> dict:
             "system_prompt": "architect.system",
             "steps": {
                 "questions": step("architect.questions", {"idea": inp("var:idea"), "form": inp("memory:form"),
-                                                          "systems": SYSTEMS},
+                                                          "systems": SYSTEMS,
+                                                          "feedback": inp("run:feedback", "json")},
                                   "run.questions", "json"),
                 "write": step("architect.write", {
                     "idea": inp("var:idea"), "details": inp("run:details", "json"), "form": inp("memory:form"),
@@ -202,16 +215,22 @@ def project(prompts=None) -> dict:
                                                         "details": inp("run:details", "json"),
                                                         "feedback": inp("run:feedback", "json")},
                                  "run.plain", "json")},
-            "tools": ["ask_details", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated", "no_personal_data"],
+            "tools": ["check_questions", "ask_details", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated", "no_personal_data"],
             "memory": {"read": ["form", "example"] + list(runs), "write": list(runs)}}],
         "flow": [
+            # questions that named what the form does not know are asked again, with their feedback
+            flow("requestion", "branch", args={"to": "questions", "when": BAD_QUESTIONS, "equals": True}),
             flow("revising", "branch", args={"to": "write", "when": {"bool": "$run.feedback"}, "equals": True}),
             flow("questions", "agent_step", agents=[me], step="questions"),
+            flow("check-questions", "tool", tool="check_questions", args={"questions": "$run.questions"},
+                 store="run.questions_check"),
+            flow("questions-ok", "branch", args={"to": "end", "when": BAD_QUESTIONS, "equals": True}),
             flow("ask-details", "tool", tool="ask_details",
-                 args={"idea": "$var.idea", "questions": "$run.questions"}, store="run.details"),
+                 args={"idea": "$var.idea", "questions": "$run.questions", "answer": ANSWER}, store="run.details"),
             flow("write", "agent_step", agents=[me], step="write"),
             flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc",
-                                                            "idea": "$var.idea", "systems": "$var.systems"},
+                                                            "idea": "$var.idea", "systems": "$var.systems",
+                                                            "questions": "$run.questions", "details": "$run.details"},
                  store="run.build"),
             # The owner is asked to approve criteria only for a system that builds.
             flow("built", "branch", args={"to": "end", "when": {"bool": "$run.build.ok"}, "equals": False}),
@@ -227,7 +246,8 @@ def project(prompts=None) -> dict:
             # Built again with the approver from the owner's answer (A2 is recorded in the system).
             flow("record-approval", "tool", tool="build_system",
                  args={"workdir": "$var.workdir", "doc": "$run.doc", "approval": "$run.approval",
-                       "idea": "$var.idea", "systems": "$var.systems"},
+                       "idea": "$var.idea", "systems": "$var.systems",
+                       "questions": "$run.questions", "details": "$run.details"},
                  store="run.build")],
         "lifecycle": {"revise_max": 2, "improve_n": None},
         "interactions": {"assembly": "handoff", "fan_out_max": 1, "wait_max_s": None, "failed_assignment": "report"},

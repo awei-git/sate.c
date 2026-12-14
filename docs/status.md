@@ -40,9 +40,13 @@ Limits the live runs showed:
 - **The architect keeps a default it stated when the default is about an agent.** For a number it
   has written a different value (a cap of 16 model calls where the accepted default said 20)
   without marking it. Its prompts now require such a departure to be named in notes.md and in the
-  plain text of the criteria ([`architect.md`](architect.md) §4). In the one live run since,
-  the rule did not hold: the owner accepted 2 rounds and 8 model calls, the package has 3 and 12,
-  and notes.md lists no departures.
+  plain text of the criteria ([`architect.md`](architect.md) §4). In the two live runs since,
+  the rule did not hold: the owner accepted 2 rounds and 8 model calls, and the package has 3 and
+  12; the owner accepted Sonnet at medium for one worker, and the package has every agent on Haiku
+  at low. Both times notes.md listed no departures. Since then, code checks it at build, for
+  Budget numbers, models and efforts a question's default names (`sets`); not yet rerun live. An
+  answer that takes part of a default in the person's own words ("default, but 20 calls") is not
+  checked by code.
 - **A file of the architect's reply was cut short, silently.** In one live run the architect wrote
   the worker's prompt with the exact form its check requires as a three-backtick block, inside a
   three-backtick fence; reading the reply ended the file at the inner fence, so the worker never

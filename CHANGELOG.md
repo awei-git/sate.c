@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The architect's departures from a default the person accepted are checked by code at build: a
+  question's default gives the Budget numbers, models and efforts it commits to as `sets` (checked
+  when the questions are written); the person takes a default by answering `default`; a package
+  value that differs, not named in notes.md's "Departures", sends the round back.
 - A package read from text keeps a file whole when it holds a fence as long as its own: the file
   ends at its last fence line before the next file. Text left after it, or a fence never closed,
   refuses the text; before, the file was cut at the inner fence without a word.
