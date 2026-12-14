@@ -100,3 +100,23 @@ def test_a_four_backtick_fence_holds_a_doc_with_fences_of_its_own():
     parts = _split(text, 2)
     assert [h for h, _ in parts] == ["", "Files", "Criteria"]
     assert _fences(parts[1][1]) == [inner]
+
+
+def test_building_puts_back_the_callers_own_module_of_the_same_name(tmp_path):
+    """Found in the fixed-point trial: the architect built a system whose tools module had the
+    architect's own module name, and afterwards the architect's tool calls reached the built one."""
+    import sys
+    import types
+    from satec.build import _modules
+    out = tmp_path / "built"
+    build(variant(tmp_path), out, verify=False)
+    names = _modules(execjson.load(out / "project.json"))
+    mine = {n: types.ModuleType(n) for n in names}
+    sys.modules.update(mine)
+    try:
+        r = build(variant(tmp_path), tmp_path / "again")
+        assert r["built"] and all(ok for _, ok, _ in r["regression"])
+        assert all(sys.modules.get(n) is m for n, m in mine.items())
+    finally:
+        for n in names:
+            sys.modules.pop(n, None)

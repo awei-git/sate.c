@@ -5,6 +5,7 @@ replay cases run offline: model replies from a table, the owner's answers from a
 writes the answer files the way the Terminal front end does. Also tested: the file-based Human
 (timeout rules, daily cap) and the engine's single-agent form."""
 import json
+import shutil
 import subprocess
 import sys
 import threading
@@ -179,3 +180,26 @@ def test_a_refused_known_good_is_explained_in_the_feedback(tmp_path):
     got = t.build_system(str(tmp_path / "w"), doc)
     assert not got["ok"]
     assert any("No module named 'charge_tools'" in f for f in got["failed"]), got["failed"]
+
+
+def test_a_built_tools_module_named_like_the_architects_own_is_its_own(tmp_path):
+    """Found in the fixed-point trial: the architect's doc built a system whose tools module is
+    also called architect_tools. Judging it must import the built one, and leave this one loaded."""
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    built = tmp_path / "built"
+    shutil.copytree(HERE / "examples" / "built" / "dupcharge", built)
+    doc = json.loads((built / "project.json").read_text())
+    names = {t_["entrypoint"]["ref"].split(":")[0] for t_ in doc["hurm"]["tooluse"]["whitelist"]
+             if t_["entrypoint"]["kind"] == "python"}
+    mod = next(n for n in names if n.endswith("_built_tools"))
+    (built / f"{mod}.py").rename(built / "architect_tools.py")
+    text = (built / "project.json").read_text().replace(f"{mod}:", "architect_tools:")
+    (built / "project.json").write_text(text)
+    before = sys.modules.get("architect_tools")
+    with t._Imported(built) as imp:
+        assert imp.module("architect_tools").__file__ == str(built / "architect_tools.py")
+    assert sys.modules.get("architect_tools") is before

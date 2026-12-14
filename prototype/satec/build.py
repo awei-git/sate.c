@@ -1351,6 +1351,19 @@ def _modules(doc):
     return names
 
 
+def _set_aside(names) -> dict:
+    """The caller's own modules of these names, taken out of sys.modules so the built system's
+    are imported in their place. `_put_back` restores them: a built tools module may share a name
+    with one of the caller's (the architect builds systems whose tools are called like its own)."""
+    return {n: sys.modules.pop(n) for n in list(names) if n in sys.modules}
+
+
+def _put_back(names, aside: dict):
+    for n in names:
+        sys.modules.pop(n, None)
+    sys.modules.update(aside)
+
+
 def regress(out_dir) -> list:
     """Run a built directory's replay set offline. One row per case: (id, ok, detail)."""
     from . import execjson
@@ -1360,6 +1373,7 @@ def regress(out_dir) -> list:
     table = json.loads((out_dir / "regression" / "cases.json").read_text())
     module = Path(doc["hurm"]["tooluse"]["whitelist"][0]["entrypoint"]["file"]).stem
     rows, saved = [], list(sys.path)
+    aside = _set_aside(_modules(doc))
     for case in table["cases"]:
         for m in _modules(doc):
             sys.modules.pop(m, None)
@@ -1416,8 +1430,7 @@ def regress(out_dir) -> list:
                         if "text_not" in h and h["text_not"] in text:
                             problems.append(f"worker call {h['call'] + 1} still shows {h['text_not']!r}")
             rows.append((case["id"], not problems, "; ".join(problems) or case["why"]))
-    for m in _modules(doc):
-        sys.modules.pop(m, None)
+    _put_back(_modules(doc), aside)
     sys.path[:] = saved
     return rows
 
@@ -1514,9 +1527,8 @@ def build(doc_path, out_dir, verify=True) -> dict:
     report["checks"].append(("engine check: prompts, inputs, read rights, whitelist, flow", not problems,
                              "; ".join(problems[:5])))
     saved = list(sys.path)
+    aside = _set_aside(_modules(proj))
     try:
-        for m in _modules(proj):
-            sys.modules.pop(m, None)
         _front(out_dir.resolve())
         for t in proj["hurm"]["tooluse"]["whitelist"]:
             if t["entrypoint"]["kind"] == "builtin":       # a judgment point: Human, not code
@@ -1528,8 +1540,7 @@ def build(doc_path, out_dir, verify=True) -> dict:
     except Exception as exc:  # noqa: BLE001
         report["checks"].append(("tools: every whitelisted entrypoint and read-back imports", False,
                                  f"{type(exc).__name__}: {exc}"))
-    for m in _modules(proj):
-        sys.modules.pop(m, None)
+    _put_back(_modules(proj), aside)
     sys.path[:] = saved
     if p.tool_tests:
         ok, detail = _run_tool_tests(out_dir.resolve(), p.tool_tests)
