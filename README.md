@@ -9,6 +9,11 @@ specification, samples and prototype were written by AI coding agents under the 
 Mira and its human. Code and specification are [MIT](LICENSE); the essays and their figures
 are all rights reserved ([`essays/LICENSE`](essays/LICENSE)); details under [License](#license).
 
+**Scale.** In November 2026 the system's four main repositories had 297 issues opened (296 of
+them tasks routed to an agent), 268 closed and 215 pull requests merged, counted from GitHub on
+2026-12-14; sources, method and what was not counted are in
+[`evidence/mira-metrics-2026-12-14.md`](evidence/mira-metrics-2026-12-14.md).
+
 ## Run it
 
 ```bash
@@ -51,6 +56,59 @@ lifecycle. Both sides run, and what is printed is read back from what each run l
 
 The cases, their limits and the full output are in
 [`docs/prototype.md` §2](docs/prototype.md#2-wrong-and-right-side-by-side).
+
+### Every recorded case, one command
+
+```bash
+cd prototype && pip install pyyaml
+python -m satec eval                      # 78 cases, offline, about 15 seconds
+python -m satec eval --suite architect    # one suite; --list names them; --json FILE writes the rows
+```
+
+Every case is a recorded input with a stated expectation. The model replies come from replay files
+committed next to the case, and the owner's answers from the case itself, so the run calls no
+model, needs no API key and no network, and gives the same result every time. It prints one line
+per case and a count per suite; the exit status is 0 only if every case passed.
+
+| Suite | Cases | What each case checks | Where the cases are |
+|---|---|---|---|
+| `built/<name>`, 8 systems | 67 | a built system on a replay derived from its doc's criteria: the starting artifact is refused, the known-good one accepted, feedback reaches the next round, an empty reply, a failed call and a review that is not JSON pass nothing, a protected file changed after the restore is seen | `prototype/examples/built/<name>/regression/` |
+| `dupcharge` | 5 | the hand-written system and the file-built one, given the same replies, leave the same run (every model call, tool call, file and the final record), and it is the recorded run | `prototype/examples/dupcharge/replay/`, `expected/` |
+| `architect` | 4 | the architect from an idea to a built system: questions, the owner's answers and approval, rounds, model calls, what is refused | `prototype/architect/cases/` |
+| `lifecycle` | 2 | the four roles on the research assistant, run on the deterministic stub model: it delivers, and the fixed regression set shows no regression before the change is adopted | `prototype/examples/research-assistant/regression/` |
+
+What it printed on 2026-12-14 (78 of 78 passed; the middle is cut):
+
+```text
+PASS  built/dupcharge/starting-artifact-refused: the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted
+PASS  built/dupcharge/known-good-accepted: the doc's known-good files pass every instrument and are accepted in one round
+...
+PASS  dupcharge/never-fixed: route revise after 3 round(s), 6 model calls; both systems leave the recorded run
+...
+PASS  architect/refused-then-approved: the owner refuses the criteria with a note; the note comes back as feedback, the doc is rewritten without asking the questions again, and the second round is approved (status delivered, rounds ['revise', 'accept'])
+      architect: 4/4 passed in 8.19s
+PASS  lifecycle/delivered: status delivered
+PASS  lifecycle/final-check-P-r006-evolver: fixed set ['seed-wal-two-notes']: regressions none, gains ['caselaw-r001-coordinator'], recommend adopt
+      lifecycle: 2/2 passed in 0.08s
+
+=== Summary ===
+built/dupcharge                8/8   ok
+built/order-reply             11/11  ok
+built/portfolio-drift          8/8   ok
+built/rate-limits              9/9   ok
+built/refund-desk             10/10  ok
+built/release-notes            3/3   ok
+built/revenue-report           9/9   ok
+built/storefront-sale          9/9   ok
+dupcharge                      5/5   ok
+architect                      4/4   ok
+lifecycle                      2/2   ok
+total                         78/78  ok
+```
+
+Not in this run: the tests that build their replies inside the test (the Evolver, the architect's
+own Evolution, editing the dupcharge file) and the live tests, which call a model.
+`python -m pytest` in `prototype/` runs all of them except the live ones.
 
 ## Systems in the prototype
 

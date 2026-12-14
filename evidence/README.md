@@ -49,5 +49,6 @@ Later parts follow the same layout under `evidence/part<n>/`.
 
 | Path | What it is |
 |---|---|
+| [`mira-metrics-2026-12-14.md`](mira-metrics-2026-12-14.md) | How much work the system did in November 2026: issues, tasks routed to agents, pull requests, posts; sources and what was not counted |
 | [`part3/denominator.md`](part3/denominator.md) | How many tasks ran while Part 3's incidents happened: counts, method, and what could not be counted |
 | `part3/<incident-id>/MANIFEST.md` | One placeholder per Part 3 incident. All fifteen are `pending`: the files were not archived when the essay was written |

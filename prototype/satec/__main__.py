@@ -10,6 +10,7 @@
                                        (the same as run, for a JSON file)
     python -m satec build DOC.md --out DIR [--strict] [--no-verify]
     python -m satec regress DIR
+    python -m satec eval [--suite NAME ...] [--json FILE]   every recorded case, offline
     python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
 """
 
@@ -162,6 +163,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["regress"]:                    # a built directory's replay set, offline
         from .build import regress_main
         return regress_main(argv[1:])
+    if argv[:1] == ["eval"]:                       # every recorded case of the prototype, offline
+        from .evals import main as eval_main
+        return eval_main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m satec")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a system from its project file")
