@@ -15,6 +15,15 @@ Runtime carries out with no model call of its own:
 | repeat                       | Trust: the route revise, at most lifecycle.revise_max passes  |
 | branch                       | a step of the plan: skip ahead (or to `end`) when a stored value says so |
 
+An agent may also call tools by its own choice inside a prompt step: the observe tools in its
+`tools` list, at most N times in one step, where N is the Budget line of scope
+TOOL_CALLS ("tool calls in one agent step"); without that line it calls none. A reply that is
+exactly {"call": TOOL, "args": {...}} is such a call: it goes through the agent's own interface
+(whitelist, mode, log), parameters named like a run variable (workdir) take the run's value,
+and the result goes into the step's next prompt. Any other reply is the step's answer. Each turn
+is one model call, recorded under the step's key like any other, and the tool results are
+computed again on replay, so a run with agent tool calls still replays offline.
+
 A file whose one agent calls every tool of its flow itself (execjson.single_agent) runs as that
 agent's single lifecycle (docs/architect.md §4): one assignment, whose Act is the whole flow
 (prompt steps are model calls, tool steps the agent's own calls through its interface, a
@@ -48,6 +57,25 @@ from .provider import ModelResponse
 from .records import Assignment
 
 RUNTIME = SimpleNamespace(name="runtime", act_tools=True)
+TOOL_CALLS = "tool calls in one agent step"     # the Budget line's scope (dimension attempts)
+
+
+def _tool_call(raw):
+    """A reply that asks for a tool: exactly {"call": name, "args": {...}} (args optional), as
+    JSON, possibly in one code fence. None for any other reply."""
+    text = (raw or "").strip()
+    if text.startswith("```"):
+        text = text.split("\n", 1)[-1].rsplit("```", 1)[0].strip()
+    if not text.startswith("{"):
+        return None
+    try:
+        value = json.loads(text)
+    except ValueError:
+        return None
+    if isinstance(value, dict) and set(value) <= {"call", "args"} and isinstance(value.get("call"), str) \
+            and isinstance(value.get("args", {}), dict):
+        return {"call": value["call"], "args": value.get("args") or {}}
+    return None
 
 
 # ---------------------------------------------------------------------- the run's record
@@ -522,27 +550,80 @@ class Flow(Run):
         held = self.run.get(sid[4:], {})
         return held.get(self.entry(agent_id)["id"]) if keyed else held
 
+    def agent_tools(self, agent):
+        """The tools an agent may call by its own choice, and how many calls one step may make."""
+        n = next((ln["hard_cap"] for ln in self.doc["input"]["budget"]["lines"]
+                  if ln["scope"] == TOOL_CALLS and ln["dimension"] == "attempts" and ln["hard_cap"] is not None), 0)
+        tools = [t for t in agent["tools"] if (self.tools.get(t) or {}).get("mode") == "observe"]
+        return (tools, int(n)) if tools and n else ([], 0)
+
+    def agent_tool(self, ctx, agent, call, allowed):
+        """One tool call the agent asked for, through its own interface. The result, or what went
+        wrong, is what the agent reads next."""
+        name = call["call"]
+        if name not in allowed:                      # a tool's short name, as the prompt lists it
+            name = next((t for t in allowed if t.rsplit(".", 1)[-1] == name), name)
+        if name not in allowed:
+            return {"error": f"{call['call']} is not a tool you may call; yours: "
+                             + ", ".join(t.rsplit('.', 1)[-1] for t in allowed)}
+        params = {p["name"] for p in self.tools[name]["parameters"]}
+        fixed = {k: self.vars[k] for k in params if k in self.vars}
+        given = call["args"]
+        if set(given) & set(fixed):
+            return {"error": "set by the run, not by you: " + ", ".join(sorted(set(given) & set(fixed)))}
+        if set(given) - params:
+            return {"error": "not parameters of " + call["call"] + ": " + ", ".join(sorted(set(given) - params))}
+        if ctx is None:
+            return {"error": "no interface to call through outside an assignment"}
+        try:
+            return ctx.iface.call(ctx.run_id, name, **given, **fixed)
+        except Exception as exc:  # noqa: BLE001 - the agent reads what went wrong
+            return {"error": f"{type(exc).__name__}: {str(exc)[:500]}"}
+
+    @staticmethod
+    def follow_up(prompt, made, left):
+        """The step's prompt again, with the tool calls made so far and their results."""
+        lines = [prompt, "", "Your tool calls in this step, with their results:"]
+        for i, c in enumerate(made, 1):
+            result = json.dumps(c["result"], ensure_ascii=False, default=str)
+            lines += [f"{i}. {json.dumps({'call': c['call'], 'args': c['args']}, ensure_ascii=False)}",
+                      "   result: " + (result if len(result) <= 20000 else result[:20000] + " ...")]
+        lines += ["", f"You may make {left} more tool call(s) the same way, or reply with your final answer."
+                  if left else "No tool calls are left in this step: reply with your final answer."]
+        return "\n".join(lines)
+
     async def model_step(self, step, agent, spec, keyed, ctx=None):
         prompt = self.prompt(agent, spec)
+        allowed, per_step = self.agent_tools(agent)
         system = self.texts[agent["system_prompt"]] if agent["system_prompt"] else None
         value, last = None, None
         limit = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
         attempts = self.attempts.setdefault(agent["id"], [])
         self.answered[agent["id"]] = None
         for client in self.chain(agent):
-            with self.lock:
-                if limit is not None and len(self.calls) >= limit:
-                    raise ProjectError(f"model call limit reached: {limit} calls in this run")
-                self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
-                                   "system": system, "prompt": prompt, "temperature": spec["temperature"]})
-                mine = self.calls[-1]
-            if isinstance(client, ReplayClient):
-                client.current = f"{agent['id']}.{step['step']}"
-            t0 = time.monotonic()
-            self.spent_before[id(client)] = getattr(client, "cost_usd", None)
+            made, turn = [], prompt
             try:
-                raw = await self.ask(client, prompt, system, spec["temperature"])
-                mine["reply"] = raw
+                while True:                          # one model call a turn; a tool call adds a turn
+                    with self.lock:
+                        if limit is not None and len(self.calls) >= limit:
+                            raise ProjectError(f"model call limit reached: {limit} calls in this run")
+                        self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
+                                           "system": system, "prompt": turn, "temperature": spec["temperature"]})
+                        mine = self.calls[-1]
+                    if isinstance(client, ReplayClient):
+                        client.current = f"{agent['id']}.{step['step']}"
+                    t0 = time.monotonic()
+                    self.spent_before[id(client)] = getattr(client, "cost_usd", None)
+                    raw = await self.ask(client, turn, system, spec["temperature"])
+                    mine["reply"] = raw
+                    call = _tool_call(raw) if allowed and len(made) < per_step else None
+                    if call is None:
+                        break
+                    self._charge(ctx, client, step, "ok", t0)
+                    result = await asyncio.to_thread(self.agent_tool, ctx, agent, call, allowed)
+                    made.append({**call, "result": result})
+                    mine["tool_call"] = made[-1]
+                    turn = self.follow_up(prompt, made, per_step - len(made))
                 value = _parse(raw, spec["response"])
                 attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
                 self.answered[agent["id"]] = self.identity(client)

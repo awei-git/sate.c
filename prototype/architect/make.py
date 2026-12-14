@@ -129,8 +129,9 @@ def project() -> dict:
                      "architect_tools:build_system", ["workdir", "doc", "approval"], writes=["run.build"],
                      readback="architect_tools:build_system", timeout_s=600),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
-                     "that passes and one that fails (judgment point criteria); returns approve or reject with a note",
-                     "human:criteria", ["criteria", "idea"], writes=["run.approval"]),
+                     "that passes and one that fails, and the tools each agent may call by its own choice (judgment "
+                     "point criteria); returns approve or reject with a note",
+                     "human:criteria", ["criteria", "idea", "agent_tools"], writes=["run.approval"]),
                 tool("built_ok", "observe", "A1: whether the build passed every check and regression case",
                      "architect_tools:built_ok", ["run"], timeout_s=30),
                 tool("criteria_approved", "observe", "A2: whether the owner approved the criteria",
@@ -185,7 +186,8 @@ def project() -> dict:
             flow("built", "branch", args={"to": "end", "when": {"bool": "$run.build.ok"}, "equals": False}),
             flow("criteria", "agent_step", agents=[me], step="criteria"),
             flow("ask-approval", "tool", tool="ask_approval",
-                 args={"criteria": "$run.plain", "idea": "$var.idea"}, store="run.approval"),
+                 args={"criteria": "$run.plain", "idea": "$var.idea", "agent_tools": "$run.build.agent_tools"},
+                 store="run.approval"),
             flow("approved", "branch", args={"to": "end", "when": {"any": ["$run.approval"],
                                                                    "where": {"choice": "approve"}},
                                              "equals": False}),
