@@ -182,7 +182,9 @@ refresh; it has no shared replanning between agents.
 
 ## 4. Writing a project file
 
-A project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
+This section is about the YAML form of the project file, which `satec run` reads. A new project
+file is JSON from the one template and runs with `satec exec`; it can be built from an
+engineering doc ([`builder.md`](builder.md)). For `satec run`, the project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
 check yours with `python tools/check_samples.py --strict path/to/project.yaml`. To make it run,
 the prototype reads a few extra fields (marked `# prototype` in the example):
 

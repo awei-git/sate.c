@@ -1,11 +1,29 @@
-# PROJECT.spec — the only input SATE.C needs
+# PROJECT.spec — the v1 schema with blanks (YAML, earlier form)
 
-Copy the block below, fill it in, hand it to the system. The schema and the meaning of every
-field are in [`framework/project-file.md`](../framework/project-file.md); two filled-in examples
-are in [`samples/projects/`](../samples/projects/). Everything the system assumes beyond this file
-must appear as an explicit assumption in its plan.
+**The project file is JSON.** It has the structure of
+[`framework/project.template.json`](../framework/project.template.json), the one template: every
+project file has exactly its keys, in its order, and differs only in content
+([`framework/project-file.md`](../framework/project-file.md) §13). Start a new project from the
+template, or from an engineering doc:
 
-Check it before use: `python tools/check_samples.py --strict your-project.yaml`.
+```bash
+python tools/project_file.py new NAME -o project.json            # every key, no content
+python tools/project_file.py check project.json                  # same keys, same order, right types
+cd prototype && python -m satec build DOC.md --out DIR           # a doc in, a project file + tools out
+```
+
+[`docs/builder.md`](../docs/builder.md) describes the doc and the build. `python -m satec exec`
+runs the JSON file.
+
+The YAML below is the v1 schema as it was written before the template. It is kept, not deleted,
+because one runner still reads it: `python -m satec run` (the prototype's full lifecycle with
+Improve, Adopt and the four roles, [`docs/prototype.md`](../docs/prototype.md)) takes a YAML file
+in this form, and `tools/check_samples.py` checks the YAML samples against the invariants. Until
+`satec run` reads the JSON file, YAML is the input of that one runner and nothing else; a new
+project starts from the template. Everything the system assumes beyond its project file must
+appear as an explicit assumption in its plan, in either form.
+
+Check a YAML file: `python tools/check_samples.py --strict your-project.yaml`.
 
 ```yaml
 sate_c: 1

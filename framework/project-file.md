@@ -9,6 +9,10 @@ constraint master copy (P2 §Specializations).
 Anything the file leaves open must surface as an explicit assumption in the plan, never as a
 silent decision.
 
+A project file is written in JSON from the one template (§13). Sections 1–12 give the meaning of
+each part in the YAML of the v1 schema; that YAML is also the form the prototype's
+`python -m satec run` reads, and only that runner.
+
 ## 1. Top-level shape
 
 ```yaml

@@ -13,9 +13,20 @@ are all rights reserved ([`essays/LICENSE`](essays/LICENSE)); details under [Lic
 
 ```bash
 cd prototype && pip install pyyaml pytest
-python -m satec run examples/research-assistant/project.yaml   # offline, no API key
+python -m satec build examples/docs/dupcharge.md --out /tmp/dupcharge   # one engineering doc in
+python -m satec exec /tmp/dupcharge/project.json --repo /tmp/dupcharge \
+  --replay /tmp/dupcharge/regression/replay/revise-then-known-good.json --var workdir=/tmp/dupcharge-run
 python -m satec contrast                                       # wrong and right, side by side
 ```
+
+`build` turns one engineering doc into a project file (JSON, from
+[the template](framework/project.template.json)), the tools it whitelists and a replay set from
+its criteria, and lists everything the doc left open as an assumption
+([`docs/builder.md`](docs/builder.md)). `exec` runs the file; `--replay` answers the model calls
+from a file, so nothing is spent, and `--live` asks a real model instead.
+
+The full lifecycle (Improve, Adopt, the four roles) runs from the earlier YAML form of the project
+file: `python -m satec run examples/research-assistant/project.yaml`, offline, no API key.
 
 `contrast` runs eight situations through two systems each: one that lacks a mechanism, and the
 lifecycle. Both sides run, and what is printed is read back from what each run left behind.
@@ -131,7 +142,8 @@ which is how one system builds the next: the next system is one more project fil
 | [`samples/projects/tetra/`](samples/projects/tetra/) | Reference implementation: the research platform that Mira's agents build, the child in Part 2's pair of systems. `project.json` is the project file, generated from its public [architecture repository](https://github.com/awei-git/tetra-architecture) and run as written; `reading.yaml` is the sourced reading |
 | [`samples/projects/toy-dupcharge/`](samples/projects/toy-dupcharge/) | Minimal example: a two-agent system that fixes one bug; ten minutes to read |
 | [`prototype/examples/dupcharge/`](prototype/examples/dupcharge/) | **The same small system, runnable, built twice**: once by hand in Python and once as a `project.json` from the template. A regression test requires the two to run identically, and to stay identical when the system is changed by editing the project file only |
-| [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | Blank project-file template |
+| [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | How to start a project file, and the v1 YAML schema with blanks (the earlier form, read by `satec run`) |
+| [`docs/builder.md`](docs/builder.md) | **From one engineering doc to a running system**: the doc's form, what `python -m satec build` writes and checks, and a blind test on three docs |
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
 | [`tools/check_quotes.py`](tools/check_quotes.py) | Checks that every quotation in `framework/` and `samples/` can be found in the source its tag names; `tools/fixtures/quotes/` proves the check fires |
