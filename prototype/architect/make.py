@@ -135,14 +135,15 @@ def project(prompts=None) -> dict:
                 tool("build_system", "act", "writes the package the architect replied with to WORKDIR/package, reads "
                      "every file back, checks the index's keys and types, fills in each reference's sha256 and "
                      "builds it into WORKDIR/built with satec build; returns ok and every failed check, case or "
-                     "index problem. The approver is written into the index from the owner's answer, not from "
-                     "the model",
-                     "architect_tools:build_system", ["workdir", "doc", "approval"], writes=["run.build"],
+                     "index problem, and each data file in one plain sentence: who supplies it and who may change "
+                     "it. The approver is written into the index from the owner's answer, not from the model",
+                     "architect_tools:build_system", ["workdir", "doc", "approval", "idea"], writes=["run.build"],
                      readback="architect_tools:build_system", timeout_s=600),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
-                     "that passes and one that fails, and the tools each agent may call by its own choice (judgment "
-                     "point criteria); returns approve or reject with a note",
-                     "human:criteria", ["criteria", "idea", "agent_tools"], writes=["run.approval"]),
+                     "that passes and one that fails, the tools each agent may call by its own choice, and each data "
+                     "file: who supplies it and who may change it (judgment point criteria); returns approve or "
+                     "reject with a note",
+                     "human:criteria", ["criteria", "idea", "agent_tools", "data_files"], writes=["run.approval"]),
                 tool("built_ok", "observe", "A1: whether the build passed every check and regression case",
                      "architect_tools:built_ok", ["run"], timeout_s=30),
                 tool("criteria_approved", "observe", "A2: whether the owner approved the criteria",
@@ -191,20 +192,23 @@ def project(prompts=None) -> dict:
             flow("ask-details", "tool", tool="ask_details",
                  args={"idea": "$var.idea", "questions": "$run.questions"}, store="run.details"),
             flow("write", "agent_step", agents=[me], step="write"),
-            flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc"},
+            flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc",
+                                                            "idea": "$var.idea"},
                  store="run.build"),
             # The owner is asked to approve criteria only for a system that builds.
             flow("built", "branch", args={"to": "end", "when": {"bool": "$run.build.ok"}, "equals": False}),
             flow("criteria", "agent_step", agents=[me], step="criteria"),
             flow("ask-approval", "tool", tool="ask_approval",
-                 args={"criteria": "$run.plain", "idea": "$var.idea", "agent_tools": "$run.build.agent_tools"},
+                 args={"criteria": "$run.plain", "idea": "$var.idea", "agent_tools": "$run.build.agent_tools",
+                       "data_files": "$run.build.data_files"},
                  store="run.approval"),
             flow("approved", "branch", args={"to": "end", "when": {"any": ["$run.approval"],
                                                                    "where": {"choice": "approve"}},
                                              "equals": False}),
             # Built again with the approver from the owner's answer (A2 is recorded in the system).
             flow("record-approval", "tool", tool="build_system",
-                 args={"workdir": "$var.workdir", "doc": "$run.doc", "approval": "$run.approval"},
+                 args={"workdir": "$var.workdir", "doc": "$run.doc", "approval": "$run.approval",
+                       "idea": "$var.idea"},
                  store="run.build")],
         "lifecycle": {"revise_max": 2, "improve_n": None},
         "interactions": {"assembly": "handoff", "fan_out_max": 1, "wait_max_s": None, "failed_assignment": "report"},

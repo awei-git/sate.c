@@ -369,3 +369,51 @@ def unpack(text: str, root) -> list:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(body)
     return names
+
+
+# Memory, as the owner reads it at the judgment point criteria (issue 58, step 3).
+
+_CJK = re.compile(r"[㐀-鿿]")
+
+_PLAIN = {
+    "en": {
+        "owner": "{id}: you supply it for each run, in the working directory. Nothing changes it during a run. "
+                 "The system holds a starting copy ({size}), used only when you supply none.",
+        "fixed": "{id}: fixed in the system, as the architect wrote it ({size}). Every run reads this copy, not "
+                 "one of yours, and nothing changes it during a run. It changes only through a change you approve.",
+        "artifact": "{id}: what the system produces. {writer} rewrites it in each run, starting from the copy "
+                    "the system holds ({size}).",
+        "system": "{id}: kept by the system from one run to the next. The first run starts from the copy the "
+                  "system holds ({size}); after that only {tools} change it.",
+        "no_tool": "no tool of the system",
+        "size": lambda lines, size: f"{lines} lines" if lines > 1 else f"{size} bytes",
+    },
+    "zh": {
+        "owner": "{id}：每次运行由你提供，放在工作目录里。运行中谁也不改它。系统里只有一份起始样本（{size}），你没提供时才用。",
+        "fixed": "{id}：固定在系统里，内容是架构师写的（{size}）。每次运行读的都是这一份，不是你手里的那份。运行中谁也不改它，"
+                 "只有经你批准的改动才能改。",
+        "artifact": "{id}：系统的产出。每次运行由 {writer} 重写，从系统里那份（{size}）开始。",
+        "system": "{id}：系统在两次运行之间保存的记录。第一次运行从系统里那份（{size}）开始，之后只有 {tools} 会改它。",
+        "no_tool": "没有任何工具",
+        "size": lambda lines, size: f"{lines} 行" if lines > 1 else f"{size} 字节",
+    },
+}
+
+
+def data_files(root, idea=""):
+    """Each data file of the package in one plain sentence for the owner: who supplies it and who
+    may change it (docs/builder.md §2, the table of supplied_by). Deterministic: the same package
+    gives the same sentences; Chinese when the owner's idea is written in Chinese."""
+    root = Path(root)
+    index = json.loads((root / INDEX).read_text())
+    words = _PLAIN["zh" if _CJK.search(idea or "") else "en"]
+    acts = [t["tool"] for t in index["tooluse"]["whitelist"] if t["mode"] == "act"]
+    out = []
+    for s in index["memory"]["sources"]:
+        path = _inside(root, s["file"])
+        data = path.read_bytes() if path and path.is_file() else b""
+        size = words["size"](data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0), len(data))
+        kind = s["supplied_by"] if s["supplied_by"] != "package" else ("artifact" if s["writers"] else "fixed")
+        out.append(words[kind].format(id=s["id"], size=size, writer=", ".join(s["writers"]),
+                                      tools=", ".join(acts) or words["no_tool"]))
+    return out

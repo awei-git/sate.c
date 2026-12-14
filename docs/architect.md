@@ -114,6 +114,12 @@ agents, tools and human judgment points.
 
 - The criteria reach the human in plain words, each with one example that passes and one that
   fails. No test code goes to the human.
+- Next to them, the human reads each data file of the package (Memory) in one sentence: who
+  supplies it and who may change it, with its size. The sentences come from the index's
+  `supplied_by` and `writers` (docs/builder.md §2), not from the model, in Chinese when the idea is
+  written in Chinese. A table the human meant to hand over each run but that the architect wrote
+  as a fixed file reads "fixed in the system, as the architect wrote it (12 lines). Every run
+  reads this copy, not one of yours", so the human can refuse it with a note before approving.
 - The human approves them at a judgment point held by the owner of the protected criteria. Its
   timeout action is `freeze`: no default is safe here.
 - Approved criteria become the built system's `protected_criteria` (I-2).

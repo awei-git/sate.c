@@ -37,7 +37,16 @@ Rules:
   plausible wrong answer.
 - Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call
   cap that leaves room for at least two revision rounds.
+- Data the person has and will hand to each run (their table, today's export, the question to
+  answer) is "supplied_by": "owner": the package holds only a small sample of it. Never write it as a
+  package file the system keeps fixed: every run would read your sample, not theirs. The person
+  is shown, for each data file, who supplies it and who may change it before they approve.
 - Every prompt placeholder must be one the form allows for that agent.
+- {{last_checks}}, {{last_review}} and {{last_probe}} are feedback for the worker alone. On the first
+  round each reads "none yet". In the worker's prompt, put them under a heading that says they
+  are feedback on the previous attempt, and say that the reply never repeats them or their
+  heading: a labelled line such as "Last checks: {{last_checks}}" written next to the artifact's own
+  lines ends up in the artifact.
 - Checks and probes run in the working directory, which holds only the package's data files,
   checks and probe: they may import the standard library and those files, never a tool file of
   the package or satec.
