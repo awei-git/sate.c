@@ -43,9 +43,13 @@ def source(sid, form, kind, default=None, readers=(), writers=()):
             "write": "direct" if kind == "run" else "none", "readers": list(readers), "writers": list(writers)}
 
 
-def inp(frm, render="text", select=None, missing=None):
+def inp(frm, render="text", select=None, missing=None, call=None):
     return {"from": frm, "select": select, "missing": missing, "render": render, "indent": 2 if render == "json" else None,
-            "default": None, "call": None}
+            "default": None, "call": call}
+
+
+# The systems the person points to (run variable `systems`, optional): what the architect reads of each
+SYSTEMS = inp("var:systems", "call", missing="", call="architect_tools:describe_systems")
 
 
 def step(prompt, inputs, writes, fmt):
@@ -54,12 +58,14 @@ def step(prompt, inputs, writes, fmt):
             "on_error": {"store": None, "record": {"client": "{client}", "error": "{error_class}"}}}
 
 
-def tool(name, mode, contract, ref, params, writes=(), readback=None, timeout_s=None):
+def tool(name, mode, contract, ref, params, writes=(), readback=None, timeout_s=None, optional=()):
     kind = "builtin" if ref.startswith("human:") else "python"
     return {"tool": name, "mode": mode, "contract": contract, "callers": ["architect"],
             "entrypoint": {"kind": kind, "ref": ref, "argv": [], "file": None, "line": None},
             "parameters": [{"name": p, "required": True, "keyword_only": False, "default": None,
-                            "default_source": None} for p in params],
+                            "default_source": None} for p in params]
+                          + [{"name": p, "required": False, "keyword_only": False, "default": None,
+                              "default_source": None} for p in optional],
             "writes": list(writes), "readback": {"when": "after_write" if readback else "none", "ref": readback},
             "timeout_s": timeout_s}
 
@@ -143,11 +149,11 @@ def project(prompts=None) -> dict:
                      "human:details", ["idea", "questions"], writes=["run.details"]),
                 tool("build_system", "act", "writes the package the architect replied with to WORKDIR/package, reads "
                      "every file back, checks the index's keys and types, fills in each reference's sha256 and "
-                     "builds it into WORKDIR/built with satec build; returns ok and every failed check, case or "
+                     "builds it into WORKDIR/built with satec build (each system it calls copied first from the package the person pointed to); returns ok and every failed check, case or "
                      "index problem, each data file in one plain sentence: who supplies it and who may change "
                      "it, each agent with its role, model, effort and tools, each Budget line, and each system it calls with what it is granted. The approver is written into the index from the owner's answer, not from the model",
                      "architect_tools:build_system", ["workdir", "doc", "approval", "idea"], writes=["run.build"],
-                     readback="architect_tools:build_system", timeout_s=600),
+                     readback="architect_tools:build_system", timeout_s=600, optional=["systems"]),
                 tool("ask_approval", "observe", "shows the owner the criteria in plain words, each with an example "
                      "that passes and one that fails, the tools each agent may call by its own choice, and each data "
                      "file: who supplies it and who may change it, each agent with its role, model, effort and "
@@ -185,11 +191,12 @@ def project(prompts=None) -> dict:
             "model": {"policy": "fallback_chain_first_valid_reply", "prefer": ["model-architect"], "entrypoint": None},
             "system_prompt": "architect.system",
             "steps": {
-                "questions": step("architect.questions", {"idea": inp("var:idea"), "form": inp("memory:form")},
+                "questions": step("architect.questions", {"idea": inp("var:idea"), "form": inp("memory:form"),
+                                                          "systems": SYSTEMS},
                                   "run.questions", "json"),
                 "write": step("architect.write", {
                     "idea": inp("var:idea"), "details": inp("run:details", "json"), "form": inp("memory:form"),
-                    "example": inp("memory:example"), "previous": inp("run:doc"),
+                    "systems": SYSTEMS, "example": inp("memory:example"), "previous": inp("run:doc"),
                     "feedback": inp("run:feedback", "json")}, "run.doc", "text"),
                 "criteria": step("architect.criteria", {"doc": inp("run:doc"), "idea": inp("var:idea"),
                                                         "details": inp("run:details", "json"),
@@ -204,7 +211,7 @@ def project(prompts=None) -> dict:
                  args={"idea": "$var.idea", "questions": "$run.questions"}, store="run.details"),
             flow("write", "agent_step", agents=[me], step="write"),
             flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc",
-                                                            "idea": "$var.idea"},
+                                                            "idea": "$var.idea", "systems": "$var.systems"},
                  store="run.build"),
             # The owner is asked to approve criteria only for a system that builds.
             flow("built", "branch", args={"to": "end", "when": {"bool": "$run.build.ok"}, "equals": False}),
@@ -220,7 +227,7 @@ def project(prompts=None) -> dict:
             # Built again with the approver from the owner's answer (A2 is recorded in the system).
             flow("record-approval", "tool", tool="build_system",
                  args={"workdir": "$var.workdir", "doc": "$run.doc", "approval": "$run.approval",
-                       "idea": "$var.idea"},
+                       "idea": "$var.idea", "systems": "$var.systems"},
                  store="run.build")],
         "lifecycle": {"revise_max": 2, "improve_n": None},
         "interactions": {"assembly": "handoff", "fan_out_max": 1, "wait_max_s": None, "failed_assignment": "report"},

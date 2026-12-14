@@ -20,6 +20,10 @@ If the person's answers ask for something about how the system is written (for i
 to put in a prompt as is), say in plain words, in the plain text of the nearest criterion or in one
 extra sentence of it, where it was put (which file) so the person does not have to search the notes.
 
+If notes.md names a departure from a default the person accepted, say so in the plain text of the
+nearest criterion (for a budget value, the criterion about cost or rounds, or one extra sentence of
+any): the default, the value written, and why, so the person sees it before approving.
+
 Then give concrete examples the system's own checks (and probe, if the package has one) will be run
 on: each example names the artifact files it replaces (whole content) and whether it should pass
 (every check passes) or fail (at least one check refuses it). Give at least one pass example and

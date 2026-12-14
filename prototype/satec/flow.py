@@ -164,7 +164,8 @@ class Run:
     def render(self, agent, spec):
         kind, _, sid = spec["from"].partition(":")
         if kind == "var":
-            value = self.variable(sid)
+            # a run variable not given takes the input's `missing` value when it has one
+            value = spec["missing"] if sid not in self.vars and spec["missing"] is not None else self.variable(sid)
         elif kind == "run":
             value = self.read(agent, "run." + sid)
             if spec["select"] == "self":
@@ -859,7 +860,10 @@ class Flow(Run):
             return names[key]
 
         args = {}
+        optional = {p["name"] for p in tool["parameters"] if not p["required"]}
         for key, ref in step["args"].items():
+            if isinstance(ref, str) and ref.startswith("$var.") and key in optional and ref[5:] not in self.vars:
+                continue                   # a run variable not given leaves an optional parameter at its default
             if not isinstance(ref, str):
                 args[key] = self.value(ref)
             elif ref in ("$as_of", "$known_at"):

@@ -408,11 +408,12 @@ def _architect_case(arch: Path, case: Path, work: Path):
     """One of the architect's replay cases (architect/cases), run on the architect in ARCH: what
     differs from the case's `expect` (tests/test_architect.py holds the same rules)."""
     from satec import execjson
+    from satec.evals import case_variables
     c = json.loads(case.read_text())
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
     out = execjson.run(execjson.load(arch / "project.json"), clients=clients, repo=arch, state_dir=work / "state",
-                       variables={"idea": c["idea"], "workdir": str(work / "work")}, answers=c["answers"],
-                       never_wait=True)
+                       variables={**case_variables(c), "idea": c["idea"], "workdir": str(work / "work")},
+                       answers=c["answers"], never_wait=True)
     exp, life, wrong = c["expect"], out["lifecycle"], []
     if "status" in exp and life["status"] != exp["status"]:
         wrong.append(f"status {life['status']}, expected {exp['status']}")
