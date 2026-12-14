@@ -238,3 +238,56 @@ def test_a_trial_gives_a_called_system_its_recorded_answers():
         {"choice": "reject", "note": "no", "by": "owner"}]}}}, doc)
     first = got["system:refund-desk"]["approve_large_refund"][0]
     assert first["trial_only"] and first["choice"] == "approve"
+
+
+def _sent_back_once(replay):
+    """The case's tables with the caller sent back once: it calls the system, answers with a brace
+    (its own check refuses that), is sent back, calls the system again with the same input, answers right."""
+    call, good = replay["model-front"]["front.work"]
+    replay = json.loads(json.dumps(replay))
+    replay["model-front"]["front.work"] = [call, "您好，{order_id} 已处理。", call, good]
+    accept = replay["model-reviewer"]["reviewer.judge"][0]
+    replay["model-reviewer"]["reviewer.judge"] = [{**accept, "route": "revise", "notes": "a brace"}, accept]
+    return replay
+
+
+def test_a_caller_sent_back_gets_the_earlier_result_and_the_system_runs_once(tmp_path):
+    _, replay = _case(BUILT, "front-calls-refunds")
+    tables = _sent_back_once(replay)
+    out = _run(BUILT, "front-calls-refunds", tmp_path,
+               clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()})
+    assert out["payload"]["rounds"] == 2                          # sent back once
+    first, second = out["systems"]
+    assert first["accepted"] and "answered_from" not in first and len(first["calls"]) == 3
+    assert second["answered_from"] == 1 and second["calls"] == [] and second["outcome"] == first["outcome"]
+    outbox = json.loads((tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").read_text())
+    assert outbox                                                # one act: the outbox is written once
+    log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()
+           if '"system:' in x]
+    assert log[-1]["result"]["answered_from"] == 1
+    assert execjson.accepted(out)
+
+
+def test_after_a_refusal_in_the_called_system_its_owner_is_not_asked_again(tmp_path):
+    built = _gated(tmp_path)
+    _, replay = _case(built, "front-calls-refunds")
+    reject = {"system:refund-desk": {"approve_large_refund": [{"choice": "reject", "note": "not this one",
+                                                               "by": "owner"}]}}
+    out = _run(built, "front-calls-refunds", tmp_path, answers=reject, state=tmp_path / "state",
+               clients={n: execjson.ReplayClient(n, t) for n, t in _sent_back_once(replay).items()})
+    assert [s.get("answered_from") for s in out["systems"]] == [None, 1]
+    asked = list((tmp_path / "state" / "systems" / "refund-desk" / "human").glob("*.question.json"))
+    assert len(asked) == 1
+    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": "not this one"}
+
+
+def test_a_kept_caller_run_replays_whole_from_its_record(tmp_path):
+    _, replay = _case(BUILT, "front-calls-refunds")
+    clients = {n: Priced(n, t, 0.01) for n, t in replay.items()}
+    first = _run(BUILT, "front-calls-refunds", tmp_path / "a", clients=clients, state=tmp_path / "state")
+    kept = json.loads((tmp_path / "state" / "evolution" / "runs" / "001.json").read_text())
+    again = _run(BUILT, "front-calls-refunds", tmp_path / "b", answers=kept["answers"],
+                 clients={n: execjson.ReplayClient(n, t) for n, t in kept["replay"].items()})
+    assert execjson.accepted(again) == execjson.accepted(first) is True
+    assert [s["outcome"] for s in again["systems"]] == [s["outcome"] for s in first["systems"]]
+    assert len(again["systems"][0]["calls"]) == len(first["systems"][0]["calls"]) == 3
