@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- `python -m satec --help` lists every command: the ones that parse their own options (`exec`,
+  `build`, `regress`, `evals`, `convert`, `answer`, `correct`) were missing. One table now hands
+  them their arguments and lists them.
 - The run record gives the total cost: `cost_usd` with what the run's own calls cost, what each
   system it called cost (every level down) and the total; each call's record has `cost_usd_in_all`.
 - `front-desk`: a message that is neither a refund request nor an order question goes to no

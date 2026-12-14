@@ -23,6 +23,7 @@ Installed with pip, `satec` is the same command.
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import sys
 import tempfile
@@ -166,31 +167,30 @@ def main(argv=None) -> int:
         return 2
 
 
+# command -> (module, function, what it does): each parses its own options
+HANDED_ON = {
+    "exec": (".execjson", "main", "run a JSON project file (run does the same for a .json file)"),
+    "build": (".build", "main", "build a package into a project file, and run its replay set"),
+    "regress": (".build", "regress_main", "run a built directory's replay set, offline"),
+    "evals": (".evals", "main", "every recorded case in the prototype, offline"),
+    "convert": (".convert", "main", "a doc in the retired single-document form, to a package"),
+    "answer": (".__main__", "answer_main", "answer a question a run asked"),
+    "correct": (".correct", "main", "the owner corrects a delivered run"),
+}
+
+
 def _main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv[:1] == ["exec"] or (argv[:1] == ["run"] and argv[1:2] and argv[1].endswith(".json")):
-        from .execjson import main as exec_main    # a JSON project file: the same engine
-        return exec_main(argv[1:])
-    if argv[:1] == ["build"]:                      # a project package, built into a project file
-        from .build import main as build_main
-        return build_main(argv[1:])
-    if argv[:1] == ["convert"]:                    # a doc in the retired single-document form, to a package
-        from .convert import main as convert_main
-        return convert_main(argv[1:])
-    if argv[:1] == ["correct"]:                    # the owner corrects a delivered run (Human, Evolution)
-        from .correct import main as correct_main
-        return correct_main(argv[1:])
-    if argv[:1] == ["answer"]:                     # the Terminal front end of Human
-        return answer_main(argv[1:])
-    if argv[:1] == ["regress"]:                    # a built directory's replay set, offline
-        from .build import regress_main
-        return regress_main(argv[1:])
-    if argv[:1] == ["evals"]:                      # every recorded case in the prototype, offline
-        from .evals import main as evals_main
-        return evals_main(argv[1:])
+    if argv[:1] == ["run"] and argv[1:2] and argv[1].endswith(".json"):
+        argv[0] = "exec"                           # a JSON project file: the same engine
+    if argv[:1] and argv[0] in HANDED_ON:          # a command with its own options, handed its arguments
+        module, fn, _ = HANDED_ON[argv[0]]
+        return getattr(importlib.import_module(module, __package__), fn)(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m satec")
     ap.add_argument("--version", action="version", version=f"satec {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
+    for name, (_, _, what) in HANDED_ON.items():  # listed here, so --help shows every command
+        sub.add_parser(name, help=what, add_help=False)
     r = sub.add_parser("run", help="run a system from its project file")
     r.add_argument("project")
     r.add_argument("--state", help="Memory/Runtime directory (default: a new temp dir)")
