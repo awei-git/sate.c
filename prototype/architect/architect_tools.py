@@ -62,19 +62,46 @@ def build_system(workdir, doc):
             "unread": r["unread"]}
 
 
+class _Imported:
+    """The built system's own modules, imported from its directory for the length of a `with`.
+
+    A built system's tool file may share a name with a module already loaded here (this file
+    included). Every module the built project names is taken out of sys.modules while it runs
+    and put back afterwards, so each side sees its own."""
+
+    def __init__(self, built: Path):
+        from satec.build import _modules
+        self.built = str(built)
+        self.names = _modules(json.loads((built / "project.json").read_text()))
+
+    def __enter__(self):
+        self.saved = {n: sys.modules.pop(n) for n in list(self.names) if n in sys.modules}
+        sys.path.insert(0, self.built)
+        return self
+
+    def module(self, name):
+        return importlib.import_module(name)
+
+    def __exit__(self, *exc):
+        for n in self.names:
+            sys.modules.pop(n, None)
+        sys.modules.update(self.saved)
+        sys.path.remove(self.built)
+        return False
+
+
 def _known_good_report(built: Path) -> list:
     """Why the doc's known-good files fail: its own checks and probe, run on them in a copy of the
     seed, with what they print. A regression row says only that the known-good was refused."""
-    import importlib
     doc = json.loads((built / "project.json").read_text())
     module = next(t["entrypoint"]["ref"].split(":")[0] for t in doc["hurm"]["tooluse"]["whitelist"]
                   if t["entrypoint"]["ref"] and t["entrypoint"]["ref"].endswith("_built_tools:restore"))
     tmp = Path(tempfile.mkdtemp(prefix="satec-known-good-"))
     out = []
-    sys.path.insert(0, str(built))
+    imported = _Imported(built)
     try:
-        sys.modules.pop(module, None)
-        m = importlib.import_module(module)
+        imported.__enter__()
+        m = imported.module(module)
         shutil.copytree(built / "seed", tmp, dirs_exist_ok=True)
         shutil.copytree(built / "regression" / "known-good", tmp, dirs_exist_ok=True)
         for fn in ("run_checks", "run_probe"):
@@ -85,7 +112,7 @@ def _known_good_report(built: Path) -> list:
     except Exception as exc:  # noqa: BLE001 - this report only explains; the build result stands
         out.append(f"the known-good files could not be checked: {type(exc).__name__}: {exc}")
     finally:
-        sys.path.remove(str(built))
+        imported.__exit__(None, None, None)
         shutil.rmtree(tmp, ignore_errors=True)
     if out:
         out.append("checks and probes run in the working directory, which holds the doc's artifact, checks, "
@@ -119,23 +146,19 @@ def _instruments(built: Path):
     import inspect
     doc = json.loads((built / "project.json").read_text())
     refs = {t["tool"]: t["entrypoint"]["ref"] for t in doc["hurm"]["tooluse"]["whitelist"]}
-    sys.path.insert(0, str(built))
-    try:
+    if True:                           # the caller holds the built system's imports (_Imported)
         out = {}
         for c in doc["input"]["criteria"]:
             ref = refs.get((c["test"] or {}).get("ref") or "")
             if c["test"]["kind"] != "tool" or ref is None:
                 continue
             module, _, fn = ref.partition(":")
-            sys.modules.pop(module, None)
             f = getattr(importlib.import_module(module), fn)
             needs = [p for p in inspect.signature(f).parameters.values()
                      if p.default is inspect.Parameter.empty]
             if len(needs) == 1:
                 out[c["id"]] = (fn, f)
         return out
-    finally:
-        sys.path.remove(str(built))
 
 
 def _verdict(result: dict):
@@ -157,6 +180,15 @@ def calibrated(run):
     if not b.get("ok"):
         return {"passed": False, "why": "nothing to calibrate: the build did not pass"}
     built = Path(b["dir"])
+    with _Imported(built):
+        rows, wrong, seen = _calibrate(built, examples)
+    if not {"pass", "fail"} <= seen:
+        wrong.append("calibration needs at least one pass example and one fail example of a criterion a tool judges")
+    return {"passed": not wrong, "rows": rows,
+            "why": "; ".join(wrong) or f"{len([r for r in rows if 'agrees' in r])} examples, every one judged as the human was shown"}
+
+
+def _calibrate(built: Path, examples: list):
     tools = _instruments(built)
     rows, wrong, seen = [], [], set()
     for e in examples:
@@ -183,7 +215,4 @@ def calibrated(run):
                      "said": got, "agrees": ok})
         if not ok:
             wrong.append(f"example {e.get('id')} ({cid}) expected {e.get('expect')}, {name} said {got}")
-    if not {"pass", "fail"} <= seen:
-        wrong.append("calibration needs at least one pass example and one fail example of a criterion a tool judges")
-    return {"passed": not wrong, "rows": rows,
-            "why": "; ".join(wrong) or f"{len([r for r in rows if 'agrees' in r])} examples, every one judged as the human was shown"}
+    return rows, wrong, seen
