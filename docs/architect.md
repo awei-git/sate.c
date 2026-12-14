@@ -196,12 +196,30 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   never reads: the changed doc builds, its replay set passes and keeps every case the system had,
   and the candidate, replayed, ends as the proposal said and shows a gain (`compare_baseline`,
   E1): accepted now, or refused before the model calls it made. The candidate replays its
-  recorded replies, so a change to a prompt or the brief cannot show a gain here; that needs a
-  live trial, which is not built. When the Evolver says so (`"live_trial": true`) and the trial
-  agrees (it builds, every case passes, the definition of done is unchanged, and only the gain is
-  missing), V1 says `stop` and the run ends in that round with the proposal in the result, instead
-  of spending another round on the same verdict. Any instrument may say `stop` this way
-  (`satec/methods.py` `check_plan`).
+  recorded replies, so a change to a prompt or the brief cannot show a gain here.
+- **The live trial.** When the Evolver says the change needs one (`"live_trial": true`) and the
+  trial agrees (it builds, every case passes, the definition of done is unchanged, and only the
+  gain is missing), the changed system runs live, on its own model (Haiku today), under three
+  lines of the Evolver's Budget, the owner's values: at most 3 live runs, $0.10 for them, and 3
+  accepted for a gain. Each run starts in its own copy from the candidate's input and state files
+  as the refused run started, so no run feeds the next. The first run not accepted, or the cap,
+  ends the trial with no gain: V1 says `stop`, and the run ends in that round with the proposal and
+  every live run (verdict, model, calls, cost) in the result. A gain puts the change to the owner
+  at `adopt`, as any passed trial; adoption stays the owner's (I-1). Any instrument may say `stop`
+  this way (`satec/methods.py` `check_plan`). A candidate needs the state its run started from:
+  a built system's `restore` keeps a copy of each state file as the run starts
+  (`WORKDIR/run-start/`), and the candidate holds those copies. A candidate kept before that has
+  no state; its live trial is refused until the files are added by hand.
+- **Where a trial may act.** The trial's build and replay run in a child process under a sandbox
+  (macOS `sandbox-exec`) that may write only in the trial directory and has no network; each live
+  run runs in its own, rooted at its run directory. The model calls of a live run are not made
+  there: the child sends each one to the trial, which holds the system's clients, checks the cap
+  before every call, and records the cost. The model command line runs with no tools. A system
+  whose tools write or connect outside is stopped by the sandbox at the first attempt; the trial
+  ends with that as its outcome and the system is not tried again. A judgment point in a trial run
+  is not put to the owner: it waits 0 s and freezes, and its question stays in the run's own
+  state directory. Where no sandbox exists, the build and replay run as `satec build` runs them,
+  and no live run is made.
 - **Eval**: V1 the trial passed; V2 the definition of done is unchanged (the Criteria section
   and every checks and probe file); V3 the owner approved at the judgment point `adopt`; V4 no
   email address. A change that fails V1 or V2 goes back to the Evolver and is never put to the
@@ -273,6 +291,12 @@ step needs the `claude` command line signed in. Costs are from that run.
    rebuilds; 8 of 8 cases passed. Then step 2 again: the same bad file was refused before any
    model call ("positions.csv 第 3 行（国债ETF）的 market_value 为空"), and a good file was
    accepted in one call.
+
+A refusal whose cause is the brief goes through the live trial instead. Trial (b) on day 3 was
+refused because the report's comparison lines lacked the leading `- ` that the checks require. The
+Evolver changed the reporter's prompt and said `"live_trial": true`; the trial built the doc,
+passed every replay case, then ran it live three times on Haiku from the day's input and state:
+three runs accepted, one call each, $0.0033 of the $0.10 cap.
 
 To repeat it without a model, run the same commands with `--replay FILE` (the model replies, by
 `agent.step`) and `--answers FILE` (the owner's answers, by judgment point) in place of `--live`;

@@ -153,7 +153,7 @@
             "ref": "revenue_report_built_tools:restore",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 45
+            "line": 46
           },
           "parameters": [
             {
@@ -186,7 +186,7 @@
             "ref": "revenue_report_built_tools:apply_patch",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 73
+            "line": 84
           },
           "parameters": [
             {
@@ -234,7 +234,7 @@
             "ref": "revenue_report_built_tools:check_protected",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 107
+            "line": 118
           },
           "parameters": [
             {
@@ -267,7 +267,7 @@
             "ref": "revenue_report_built_tools:run_checks",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 139
+            "line": 150
           },
           "parameters": [
             {
@@ -307,7 +307,7 @@
             "ref": "revenue_report_built_tools:write_outcome",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 166
+            "line": 177
           },
           "parameters": [
             {

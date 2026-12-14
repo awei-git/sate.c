@@ -64,7 +64,7 @@ File roles:
 | `probe` | a Python script run in the working directory; its last output line is JSON with a boolean `ok` and any other keys it reports | nobody: protected |
 | `fixture` | any other file the checks, the probe or an agent reads | nobody: protected |
 | `input` | Memory: what the owner supplies for each run (today's export, the ticket to answer): put in the working directory before the run; restore writes the doc's copy only when there is none; agents read it like a fixture, and nobody may change it during the run (`check_protected` compares it with the file the run started with) | nobody |
-| `state` | Memory: what the system keeps across runs: written from the doc only when the working directory has none, then kept by every later run; agents read it like a fixture | the doc's act tools |
+| `state` | Memory: what the system keeps across runs: written from the doc only when the working directory has none, then kept by every later run; agents read it like a fixture. `restore` keeps a copy of each as the run starts, in `run-start/`, so a refused run is kept with the state it started from | the doc's act tools |
 | `known-good` | a finished artifact under the same name, used only by the replay set; no agent sees it | nobody |
 | `tool` | Python code of the doc's own tools, written next to the generated module | nobody: no agent writes it |
 | `tool-tests` | a `unittest` module that tests the doc's tools; the build runs it and fails when it fails | nobody |
@@ -133,8 +133,8 @@ runs, when its condition does not hold. An observe tool with `Runs: first` is th
 (Create): it runs right after the restore, and when its result's `ok` is false the run stops
 there, before any model call, with the check's summary as the reason (`refuse_input`), and
 nothing is delivered. A live run that is not accepted is kept as a candidate
-replay case in `STATE/evolution/candidates/` (every reply it got, its variables, and its input
-and protected files as they were): Evolution's input, so a change to the doc can be tested
+replay case in `STATE/evolution/candidates/` (every reply it got, its variables, its input
+and protected files as they were, and its state files as the run started them): Evolution's input, so a change to the doc can be tested
 against the refusal before it is adopted. With `## Schedule`, the project file gets an interval entry
 in `hurm.runtime.scheduler`, and `python -m satec queue add project.json --every N --var
 workdir=DIR --live --state QUEUE` followed by `queue tick` (from cron, launchd or a loop) runs it

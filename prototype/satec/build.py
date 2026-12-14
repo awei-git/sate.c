@@ -53,6 +53,7 @@ FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fix
 CHECK_KINDS = {"outcome": "outcome", "process": "process", "real effects": "real_effects",
                "real_effects": "real_effects", "real-effects": "real_effects"}
 SECTIONS = ("goal", "files", "criteria", "agents", "tools", "budget", "model", "human", "out of bounds", "schedule")
+RUN_START = "run-start"     # in the working directory: the state files as the run started them
 WORKER_INPUTS = {"artifact", "last_checks", "last_review", "last_probe", "criteria"}
 EVALUATOR_INPUTS = {"artifact", "patch", "protected", "checks", "probe", "criteria"}
 EVALUATOR = "evaluator"                      # a criterion's instrument when the evaluator alone judges it
@@ -708,6 +709,7 @@ PROTECTED = {protected!r}
 STATE = {state!r}
 INPUTS = {inputs!r}                        # protected, but supplied by the owner each run
 LOG, OUTCOME = {log!r}, "outcome.json"
+RUN_START = {run_start!r}                 # the state files as this run started them (flow.candidate)
 
 
 def _sha(path):
@@ -752,7 +754,17 @@ def restore(workdir):
     differ = [name for name, sha in files.items() if name not in INPUTS and sha != _sha(SEED / name)]
     if differ:
         raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
-    return _log(workdir, "restore", {{"files": files}})
+    # Memory: a copy of each state file as this run starts, so a refused run can be replayed (and
+    # tried live by the Evolver) from the state it had, not the state it left
+    shutil.rmtree(workdir / RUN_START, ignore_errors=True)
+    state = {{}}
+    for name in STATE:
+        (workdir / RUN_START / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(workdir / name, workdir / RUN_START / name)
+        state[name] = _sha(workdir / RUN_START / name)
+        if state[name] != _sha(workdir / name):
+            raise OSError(f"read-back after the restore: {{RUN_START}}/{{name}} is not the state file")
+    return _log(workdir, "restore", {{"files": files, "state": state}})
 
 
 def _unfence(text):
@@ -983,7 +995,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
                              first=p.artifacts[0]["name"],
                              protected=[f["name"] for f in p.protected], state=[f["name"] for f in p.states],
                              inputs=[f["name"] for f in p.inputs],
-                             log="tool-log.jsonl")
+                             log="tool-log.jsonl", run_start=RUN_START)
     if p.files["checks"]:
         name = p.files["checks"]["name"]
         text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s)
