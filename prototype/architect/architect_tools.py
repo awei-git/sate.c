@@ -80,56 +80,77 @@ def criteria_approved(run):
 
 
 def _instruments(built: Path):
-    """The built system's own checks and probe, as its tools module runs them."""
+    """Criterion id -> (instrument name, the function the built tools module runs for it), for
+    every criterion the built system judges with a tool that takes the working directory alone:
+    its checks, its probe, its protected-file check, or a tool of the doc's own."""
+    import inspect
     doc = json.loads((built / "project.json").read_text())
-    refs = {t["tool"].split(".", 1)[1]: t["entrypoint"]["ref"] for t in doc["hurm"]["tooluse"]["whitelist"]}
-    module = next(r.split(":")[0] for r in refs.values() if r.endswith("_built_tools:restore"))
+    refs = {t["tool"]: t["entrypoint"]["ref"] for t in doc["hurm"]["tooluse"]["whitelist"]}
     sys.path.insert(0, str(built))
     try:
-        sys.modules.pop(module, None)
-        m = importlib.import_module(module)
+        out = {}
+        for c in doc["input"]["criteria"]:
+            ref = refs.get((c["test"] or {}).get("ref") or "")
+            if c["test"]["kind"] != "tool" or ref is None:
+                continue
+            module, _, fn = ref.partition(":")
+            sys.modules.pop(module, None)
+            f = getattr(importlib.import_module(module), fn)
+            needs = [p for p in inspect.signature(f).parameters.values()
+                     if p.default is inspect.Parameter.empty]
+            if len(needs) == 1:
+                out[c["id"]] = (fn, f)
+        return out
     finally:
         sys.path.remove(str(built))
-    return {name: getattr(m, name) for name in ("run_checks", "run_probe") if name in refs}
+
+
+def _verdict(result: dict):
+    for key in ("passed", "ok", "intact"):
+        if isinstance(result, dict) and isinstance(result.get(key), bool):
+            return result[key]
+    return None
 
 
 def calibrated(run):
-    """A3 (I-9): every example the architect showed the human, run through the built system's
-    own instruments in a copy of its seed. A pass example must pass all of them; a fail example
-    must be refused by at least one. At least one example of each kind is needed."""
+    """A3 (I-9): every example the architect showed the human, run in a copy of the built
+    system's seed through the instrument of the criterion it illustrates. A pass example must
+    pass it; a fail example must be refused by it. An example of a criterion no tool judges (the
+    evaluator alone) is listed as not calibrated. At least one pass and one fail example must be
+    calibrated."""
     run = run or {}
     b = run.get("build") or {}
     examples = ((run.get("plain") or {}).get("examples") or []) if isinstance(run.get("plain"), dict) else []
     if not b.get("ok"):
         return {"passed": False, "why": "nothing to calibrate: the build did not pass"}
-    kinds = {e.get("expect") for e in examples if isinstance(e, dict)}
-    if not {"pass", "fail"} <= kinds:
-        return {"passed": False, "why": "calibration needs at least one pass example and one fail example"}
     built = Path(b["dir"])
     tools = _instruments(built)
-    rows, wrong = [], []
+    rows, wrong, seen = [], [], set()
     for e in examples:
+        cid = e.get("criterion")
+        if cid not in tools:
+            rows.append({"id": e.get("id"), "criterion": cid, "expect": e.get("expect"),
+                         "calibrated": False, "why": "no tool judges this criterion"})
+            continue
+        name, fn = tools[cid]
         tmp = Path(tempfile.mkdtemp(prefix="satec-calibrate-"))
         try:
             shutil.copytree(built / "seed", tmp, dirs_exist_ok=True)
-            for name, content in (e.get("files") or {}).items():
-                target = (tmp / name).resolve()
+            for fname, content in (e.get("files") or {}).items():
+                target = (tmp / fname).resolve()
                 if tmp.resolve() not in target.parents:
-                    raise ValueError(f"example {e.get('id')}: {name} is outside the working directory")
+                    raise ValueError(f"example {e.get('id')}: {fname} is outside the working directory")
                 target.write_text(content if isinstance(content, str) else json.dumps(content))
-            got = {}
-            if "run_checks" in tools:
-                got["checks"] = bool(tools["run_checks"](str(tmp))["passed"])
-            if "run_probe" in tools:
-                got["probe"] = bool(tools["run_probe"](str(tmp))["ok"])
+            got = _verdict(fn(str(tmp)))
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-        passed = all(got.values()) if got else None
-        ok = passed is True if e.get("expect") == "pass" else passed is False
-        rows.append({"id": e.get("id"), "criterion": e.get("criterion"), "expect": e.get("expect"),
-                     "instruments": got, "agrees": ok})
+        ok = got is True if e.get("expect") == "pass" else got is False
+        seen.add(e.get("expect"))
+        rows.append({"id": e.get("id"), "criterion": cid, "expect": e.get("expect"), "instrument": name,
+                     "said": got, "agrees": ok})
         if not ok:
-            wrong.append(f"example {e.get('id')} ({e.get('criterion')}) expected {e.get('expect')}, "
-                         f"instruments said {got or 'nothing (no checks or probe)'}")
+            wrong.append(f"example {e.get('id')} ({cid}) expected {e.get('expect')}, {name} said {got}")
+    if not {"pass", "fail"} <= seen:
+        wrong.append("calibration needs at least one pass example and one fail example of a criterion a tool judges")
     return {"passed": not wrong, "rows": rows,
-            "why": "; ".join(wrong) or f"{len(rows)} examples, every one judged as the human was shown"}
+            "why": "; ".join(wrong) or f"{len([r for r in rows if 'agrees' in r])} examples, every one judged as the human was shown"}

@@ -143,3 +143,24 @@ def test_file_human_over_the_daily_cap_takes_the_timeout_action_at_once(tmp_path
     with pytest.raises(HumanFrozen, match="daily cap"):
         h.ask("hard", {})
     assert time.monotonic() - t0 < 5
+
+
+def test_calibration_judges_each_example_by_its_own_criterions_instrument(tmp_path):
+    """Found in the first live run: an example of a protected-file criterion was judged by the
+    checks, which do not enforce it. Each example goes to the instrument of its criterion."""
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    _, out, _ = _run(ARCH / "cases" / "accepted-first-round.json", tmp_path)
+    built = out["payload"]["built"]
+    known = json.loads((ARCH / "cases" / "accepted-first-round.json").read_text())
+    examples = known["replay"]["model-architect"]["architect.criteria"]["examples"]
+    changed = {"id": "e3", "criterion": "C2", "expect": "fail", "files": {"checks.py": "# emptied\n"}}
+    got = t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [changed]}})
+    assert got["passed"], got
+    row = next(r for r in got["rows"] if r["id"] == "e3")
+    assert row["instrument"] == "check_protected" and row["said"] is False
+    wrong = dict(changed, expect="pass")
+    assert not t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [wrong]}})["passed"]
