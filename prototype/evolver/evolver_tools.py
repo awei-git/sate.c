@@ -156,7 +156,13 @@ def try_change(workdir, doc, proposal, candidate, built):
                           "brief cannot show a gain; that needs a live trial")
         result["calls_before"] = before
     diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "doc (now)", "doc (proposed)"))
+    # With "live_trial", what the proposal expects is about a live run, so on the recorded replies
+    # only the build, the replay set and the definition of done can be held to it.
+    replay_only = ("no gain on the candidate", "the candidate was ", "the candidate made ")
+    no_gain_only = any(f.startswith(replay_only[0]) for f in failed) and \
+        all(f.startswith(replay_only) for f in failed)
     return {"ok": r["built"] and not failed, "failed": failed, "definition_unchanged": unchanged,
+            "needs_live_trial": bool(meta.get("live_trial")) and no_gain_only,
             "sha256": hashlib.sha256(new.encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
             "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
@@ -223,8 +229,14 @@ def trial_passed(run):
     if not t:
         return {"passed": False, "why": "nothing was tried"}
     rest = [f for f in t.get("failed") or [] if not f.startswith("the change touches the definition of done")]
-    return {"passed": not rest and bool(t.get("dir")), "why": "; ".join(rest) or "built; every case passed; the "
-            f"candidate ended as expected ({t.get('candidate')})"}
+    got = {"passed": not rest and bool(t.get("dir")), "why": "; ".join(rest) or "built; every case passed; the "
+           f"candidate ended as expected ({t.get('candidate')})"}
+    if t.get("needs_live_trial"):
+        # The Evolver said the cause is in a prompt or the brief, and the trial agrees: no change can
+        # show a gain on the recorded replies, so another round cannot pass. The run ends: no gain.
+        got["stop"] = ("no gain: the proposal changes a prompt or the brief, which only a live trial can "
+                       "show; the proposal is in the result for the owner")
+    return got
 
 
 def definition_unchanged(run):

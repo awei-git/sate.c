@@ -27,12 +27,13 @@ as it was. Rules:
 - The trial replays the run with the model replies it recorded, and requires a gain: the run is
   accepted now, or refused before the model calls it made. So only a change that makes the run
   end differently on those same replies can pass (an input check, a tool, a file role). If the
-  cause is in a prompt or the brief, no change can pass this trial: say so in "why", and propose
-  the smallest such change anyway; it will be refused here and needs a live trial.
+  cause is in a prompt or the brief, no change can pass this trial: say so in "why", set
+  "live_trial": true, and propose the smallest such change anyway. The run then ends with your
+  proposal kept for a live trial.
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 
 Reply with one line of JSON, then a line with three dashes, then the whole changed doc:
-{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}}}
+{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false}}
 ---
 # name: ... (the whole doc, starting with its level-1 title; no fence around it)

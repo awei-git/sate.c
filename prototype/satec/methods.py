@@ -543,6 +543,14 @@ def check_plan(ctx, cand: Candidate) -> Verdict:
     by_human = route == "revise" and bool(failing) and all(
         (r.evidence.get("result") or {}).get("refused_by_human") for r in failing)
     flow.rounds[-1]["by_human"] = by_human
+    # An instrument may say no revision of this run can pass it (`stop`: its reason), as an
+    # Evolver's trial does when only a live trial could show a gain: the run stops in this round.
+    stop = next(((r.evidence.get("result") or {}).get("stop") for r in failing
+                 if (r.evidence.get("result") or {}).get("stop")), None)
+    if stop:
+        flow.rounds[-1]["route"] = "stop"
+        ctx.emit("T", f"self-check {_show(results)} -> stop: {stop}")
+        return Verdict("stop", results, feedback_from(results), reason=stop)
     ctx.emit("T", f"self-check {_show(results)} -> {route}" + (" (a human refused)" if by_human else ""))
     return Verdict(route, results, feedback_from(results), by_human=by_human)
 
