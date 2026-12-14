@@ -149,7 +149,7 @@
         {
           "tool": "release-notes.restore",
           "mode": "act",
-          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file",
+          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file, each read back against the restore point",
           "callers": [
             "runtime"
           ],
@@ -174,8 +174,8 @@
             "tool-log"
           ],
           "readback": {
-            "when": "none",
-            "ref": null
+            "when": "after_write",
+            "ref": "release_notes_built_tools:restore"
           },
           "timeout_s": null
         },
@@ -191,7 +191,7 @@
             "ref": "release_notes_built_tools:apply_patch",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 61
+            "line": 65
           },
           "parameters": [
             {
@@ -239,7 +239,7 @@
             "ref": "release_notes_built_tools:check_protected",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 95
+            "line": 99
           },
           "parameters": [
             {
@@ -272,7 +272,7 @@
             "ref": "release_notes_built_tools:run_checks",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 117
+            "line": 121
           },
           "parameters": [
             {
@@ -312,7 +312,7 @@
             "ref": "release_notes_built_tools:write_outcome",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 131
+            "line": 135
           },
           "parameters": [
             {

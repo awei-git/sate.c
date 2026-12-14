@@ -489,9 +489,39 @@ def none(ctx, out):
     return None
 
 
-ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose}
+# ====================================================================== a JSON project file
+
+
+def prompt_step(ctx) -> Candidate:
+    """Act for an agent of a JSON project file (satec/flow.py): the prompt step its assignment
+    names, through the clients Create pinned; the reply is stored where the file says."""
+    art = ctx.sys.flow.act(ctx)
+    ctx.emit("A", f"step {art['step']}: reply "
+                  + (f"stored in {art['writes']}" if art["writes"] else "not stored"))
+    return Candidate(art)
+
+
+def check_reply(ctx, cand: Candidate) -> Verdict:
+    """Eval for a prompt step: the stored reply reads back as the reply Act received (I-13).
+    What the reply is worth is judged where the file judges it: by an Evaluator's step and the
+    flow's repeat, against the criteria."""
+    art = cand.artifact
+    if art["writes"] is None:
+        ctx.emit("T", "nothing stored -> accept")
+        return Verdict("accept", [])
+    held = ctx.sys.flow.stored(art["writes"], ctx.agent.id, art["keyed"])
+    ok = held == art["value"]
+    check = CheckResult("STORED", "process", ok,
+                        f"{art['writes']} read back {'matches' if ok else 'differs from'} the reply")
+    ctx.emit("T", f"read-back {_show([check])} -> {'accept' if ok else 'stop'}")
+    return Verdict("accept" if ok else "stop", [check], reason="" if ok else check.observation)
+
+
+ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose,
+       "prompt_step": prompt_step}
 EVAL = {"check_criteria": check_criteria, "check_judgment": check_judgment,
-        "check_combined": check_combined, "compare_baseline": compare_baseline}
+        "check_combined": check_combined, "compare_baseline": compare_baseline,
+        "check_reply": check_reply}
 IMPROVE = {"delegate_target": delegate_target, "improve_own_method": improve_own_method,
            "none": none}
 

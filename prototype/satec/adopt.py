@@ -128,6 +128,10 @@ class AdoptGate:
     def writeback(self, agent, ctx, out):
         s = self.sys
         scope = set(ctx.record.memory_write)
+        if not scope & {"restore-point", "run-log"}:
+            agent.emit("D", "write-back: no state or log source in this agent's write scope; "
+                            "nothing to write, nothing to approve")
+            return
         package = {str(x).split(":")[0].strip()
                    for x in s.project.hurm["human"].get("permission_package") or []}
         approval = s.project.raw["output"]["writeback"]["approval"]

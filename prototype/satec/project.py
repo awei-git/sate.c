@@ -32,6 +32,7 @@ class Project:
     path: Path
     raw: dict
     bindings: dict = field(default_factory=dict)   # agent id -> binding dict
+    doc: dict | None = None                        # a JSON project file as written (from_template)
 
     @property
     def root(self) -> Path:
@@ -152,3 +153,93 @@ def load_project(path) -> Project:
             raise BindingError(f"agent {a['id']}: binding role {b.get('role')} != {a['role']}")
         proj.bindings[a["id"]] = b
     return proj
+
+
+# ---------------------------------------------------------------------- the JSON template
+
+# The names a criterion's machine test may be given (satec/methods.py run_criteria).
+EVIDENCE = ("candidate", "workspace", "before", "tool_calls", "whitelist")
+
+
+def from_template(doc: dict, path) -> Project:
+    """Bind a JSON project file (framework/project.template.json) for the role engine.
+
+    The file keeps its own form in `Project.doc`; `Project.raw` holds what the engine reads,
+    in the names the YAML form uses, so one engine runs both. Every agent gets the binding its
+    role gives by default (framework/bindings.md §1): its stage methods run the agent's prompt
+    steps, its tools are the ones the file lists for it, its memory rights are the file's.
+
+    Only what the template states is bound. A budget line is enforced by Runtime's budget when
+    its scope is the whole run; a line scoped to one call, one check or one attempt is held by
+    the timeout or limit of that call, which the template states separately."""
+    path = Path(path).resolve()
+    rt = doc["hurm"]["runtime"]
+    tools = {t["tool"]: t for t in doc["hurm"]["tooluse"]["whitelist"]}
+
+    def criterion(c):
+        out = {"id": c["id"], "check": c["check"], "text": c["statement"]}
+        t = c["test"]
+        if t["kind"] == "tool" and t["ref"] in tools:
+            names = [p["name"] for p in tools[t["ref"]]["parameters"]]
+            out["test"] = {"tool": t["ref"], "args": {n: f"${n}" for n in names if n in EVIDENCE}}
+        return out
+
+    lines = [{"dimension": ln["dimension"],
+              "warning": ln["hard_cap"] if ln["warning"] is None else ln["warning"],
+              "hard_cap": ln["hard_cap"]}
+             for ln in doc["input"]["budget"]["lines"]
+             if ln["scope"] == "run" and ln["hard_cap"] is not None]
+    cfg = rt["config_version"]
+    raw = {
+        "sate_c": 1, "kind": "project", "name": doc["name"],
+        "input": {"goal": doc["input"]["goal"], "criteria": [criterion(c) for c in doc["input"]["criteria"]],
+                  "scope": doc["input"]["scope"],
+                  "budget": {"lines": lines, "widen_authority": doc["input"]["budget"]["widen_authority"]}},
+        "hurm": {
+            "human": {"authorities": doc["hurm"]["human"]["authorities"],
+                      "gates": doc["hurm"]["human"]["gates"]},
+            "tooluse": {"whitelist": [{"tool": t["tool"], "mode": t["mode"],
+                                       "config": {"timeout_s": t["timeout_s"]} if t["timeout_s"] else {}}
+                                      for t in tools.values()],
+                        "on_unlisted": doc["hurm"]["tooluse"]["on_unlisted"]},
+            "runtime": {"model": {"name": "clients", "version": fingerprint(rt["clients"]),
+                                  "family": "", "provider": "clients"},
+                        "config_version": f"{cfg['kind']}:{cfg['ref']}" if cfg["ref"] else cfg["kind"],
+                        "seed": rt["seed"] or 0, "temperature": 0,
+                        "timeouts": {"external_call_s": rt["timeouts"].get("tool_s") or 60}},
+            "memory": {"sources": [{"id": s["id"], "form": s["form"], "read": True,
+                                    "write": "local" if s["locator"]["kind"] == "run" else "none"}
+                                   for s in doc["hurm"]["memory"]["sources"]]},
+        },
+        "protected_criteria": doc["protected_criteria"],
+        "agents": [{"id": a["id"], "role": a["role"], "binding": f"{path.name}#agents/{a['id']}",
+                    "pool": a["pool"] or 1} for a in doc["agents"]],
+        "lifecycle": {"revise_max": doc["lifecycle"]["revise_max"] or 3,
+                      "improve_n": doc["lifecycle"]["improve_n"] or 1},
+        "interactions": {k: v for k, v in doc["interactions"].items() if v is not None},
+        "output": {"writeback": {"approval": doc["protected_criteria"]["owner"]}},
+        "prototype": {},
+    }
+    proj = Project(path=path, raw=raw, doc=doc)
+    for a in doc["agents"]:
+        proj.bindings[a["id"]] = template_binding(a)
+    return proj
+
+
+def template_binding(agent: dict) -> dict:
+    """The binding a template agent gets from its role (framework/bindings.md §1): the five
+    stages, the version locks, its own tools and memory rights. Act runs the agent's prompt
+    step; Eval reads the stored reply back (I-13)."""
+    from .roles import ROLES as SPECS
+    r = SPECS[agent["role"]]
+    return {
+        "role": agent["role"],
+        "stages": {"create": {"binds": ["model_version", "config_version", "seed", "temperature"]},
+                   "act": {"method": "prompt_step"}, "eval": {"method": "check_reply"},
+                   "improve": {"method": "none"}, "adopt_change": {}},
+        "hurm": {"tooluse": {"allow": list(agent["tools"]), "deny": []},
+                 "memory": {"read": list(agent["memory"]["read"]),
+                            "write": {"items": list(agent["memory"]["write"])}}},
+        "authority": {"writes_candidate": r.writes_candidate, "changes_to_human": r.changes_to_human,
+                      "writes_governed_memory_via": "adopt_change"},
+    }

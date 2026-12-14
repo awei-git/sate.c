@@ -147,8 +147,8 @@
             "tool-log"
           ],
           "readback": {
-            "when": "none",
-            "ref": null
+            "when": "after_write",
+            "ref": "dupcharge_tools:restore"
           },
           "timeout_s": null
         },
@@ -164,7 +164,7 @@
             "ref": "dupcharge_tools:apply_patch",
             "argv": [],
             "file": "dupcharge_tools.py",
-            "line": 39
+            "line": 43
           },
           "parameters": [
             {
@@ -205,7 +205,7 @@
             "ref": "dupcharge_tools:run_checks",
             "argv": [],
             "file": "dupcharge_tools.py",
-            "line": 91
+            "line": 95
           },
           "parameters": [
             {
@@ -245,7 +245,7 @@
             "ref": "dupcharge_tools:replay_retry",
             "argv": [],
             "file": "dupcharge_tools.py",
-            "line": 120
+            "line": 124
           },
           "parameters": [
             {
@@ -292,7 +292,7 @@
             "ref": "dupcharge_tools:write_outcome",
             "argv": [],
             "file": "dupcharge_tools.py",
-            "line": 134
+            "line": 138
           },
           "parameters": [
             {

@@ -167,7 +167,7 @@
         {
           "tool": "storefront-sale.restore",
           "mode": "act",
-          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file",
+          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file, each read back against the restore point",
           "callers": [
             "runtime"
           ],
@@ -193,8 +193,8 @@
             "tool-log"
           ],
           "readback": {
-            "when": "none",
-            "ref": null
+            "when": "after_write",
+            "ref": "storefront_sale_built_tools:restore"
           },
           "timeout_s": null
         },
@@ -210,7 +210,7 @@
             "ref": "storefront_sale_built_tools:apply_patch",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 62
+            "line": 66
           },
           "parameters": [
             {
@@ -260,7 +260,7 @@
             "ref": "storefront_sale_built_tools:check_protected",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 96
+            "line": 100
           },
           "parameters": [
             {
@@ -293,7 +293,7 @@
             "ref": "storefront_sale_built_tools:run_checks",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 118
+            "line": 122
           },
           "parameters": [
             {
@@ -333,7 +333,7 @@
             "ref": "storefront_sale_built_tools:tool_margin_report",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 132
+            "line": 136
           },
           "parameters": [
             {
@@ -373,7 +373,7 @@
             "ref": "storefront_sale_built_tools:tool_publish_sale",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 140
+            "line": 144
           },
           "parameters": [
             {
@@ -413,7 +413,7 @@
             "ref": "storefront_sale_built_tools:write_outcome",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 151
+            "line": 155
           },
           "parameters": [
             {

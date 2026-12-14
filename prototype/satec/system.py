@@ -23,7 +23,7 @@ from . import methods
 from .interaction import Contact
 from .interface import ADMITS, ApplicationInterface
 from .methods import run_criteria
-from .project import load_project
+from .project import Project, load_project
 from .provider import ExternalProvider, ModelRequest, StubProvider, provider_from_env
 from .records import Assignment, BindingError, Output, SatecError
 from .roles import ROLES
@@ -59,8 +59,9 @@ def bind_external(project, provider: ExternalProvider, timeout_s: str | None) ->
 
 class System:
     def __init__(self, project_path, state_dir, human=None, provider=None, emit=print):
-        self.project = load_project(project_path)
-        if provider is None:                  # SATEC_PROVIDER picks a real model; unset = stub
+        self.project = project_path if isinstance(project_path, Project) else load_project(project_path)
+        template = self.project.doc is not None   # a JSON project file: its clients answer
+        if provider is None and not template:  # SATEC_PROVIDER picks a real model; unset = stub
             provider = provider_from_env()
             if provider is not None:
                 emit(bind_external(self.project, provider, os.environ.get("SATEC_TIMEOUT_S")))
@@ -74,7 +75,8 @@ class System:
         self.human.consensus = p.hurm["human"].get("consensus", "precedence")
         self.memory = Memory(Path(state_dir), p.hurm["memory"]["sources"], p.root, p.protected)
         self.runtime = Runtime(Path(state_dir), p, self.human, emit)
-        self.provider = provider or provider_for(p)
+        self.provider = None if template else (provider or provider_for(p))
+        self.flow = None                      # a JSON file's flow, while it runs (satec/flow.py)
         self.registry = base_registry()
         self.contact = Contact(self)
         self.gate = AdoptGate(self)
@@ -106,6 +108,12 @@ class System:
                                          self, emit)
             self.agents[aid] = Agent(aid, a["role"], p.bindings[a["id"]], self, iface)
         self.entry = proto.get("entry") or p.agents[0]["id"]
+        if template:                          # the file's Python tools, called through interfaces
+            from .flow import python_tool, runtime_interface
+            for entry in p.doc["hurm"]["tooluse"]["whitelist"]:
+                if entry["entrypoint"]["kind"] == "python":
+                    self.registry.register(python_tool(entry, p.root))
+            self.runtime_iface = runtime_interface(self)
         # Recursion follows from toolUse (P2 §Interface, recursion, and defence): a whitelist
         # entry `system.<name>` is another system, built from its own project file and called
         # as a scoped tool; `auditor.<name>` attaches an external auditor by the same route.
@@ -119,6 +127,22 @@ class System:
             elif name.startswith("auditor."):
                 self.registry.register(Tool(name, "observe", self._audit_fn(name, cfg),
                                             doc="external audit with declared access"))
+
+    def bound_model(self, agent) -> dict:
+        """The model Create pins for an agent (I-4). A YAML project pins one model, and the
+        provider that answers must be it. A JSON project file pins, per agent, the clients the
+        flow gave it."""
+        if self.project.doc is not None:
+            if self.flow is None:
+                raise BindingError("a JSON project file runs through its flow (satec/flow.py)")
+            return self.flow.bound(self.flow.entry(agent.id))
+        m = self.project.hurm["runtime"]["model"]
+        model = {"name": m["name"], "version": str(m["version"]), "family": m.get("family", "")}
+        prov = self.provider
+        if (prov.name, prov.version) != (model["name"], model["version"]):
+            raise BindingError(f"provider {prov.name}@{prov.version} does not match the pinned "
+                               f"model {model['name']}@{model['version']} (I-4)")
+        return model
 
     def _system_fn(self, name: str, cfg: dict):
         def fn(ctx):

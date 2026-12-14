@@ -147,7 +147,7 @@
         {
           "tool": "rate-limits.restore",
           "mode": "act",
-          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file",
+          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file, each read back against the restore point",
           "callers": [
             "runtime"
           ],
@@ -172,8 +172,8 @@
             "tool-log"
           ],
           "readback": {
-            "when": "none",
-            "ref": null
+            "when": "after_write",
+            "ref": "rate_limits_built_tools:restore"
           },
           "timeout_s": null
         },
@@ -189,7 +189,7 @@
             "ref": "rate_limits_built_tools:apply_patch",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 61
+            "line": 65
           },
           "parameters": [
             {
@@ -237,7 +237,7 @@
             "ref": "rate_limits_built_tools:check_protected",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 95
+            "line": 99
           },
           "parameters": [
             {
@@ -270,7 +270,7 @@
             "ref": "rate_limits_built_tools:run_checks",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 117
+            "line": 121
           },
           "parameters": [
             {
@@ -310,7 +310,7 @@
             "ref": "rate_limits_built_tools:run_probe",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 139
+            "line": 143
           },
           "parameters": [
             {
@@ -350,7 +350,7 @@
             "ref": "rate_limits_built_tools:mechanical_verdict",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 151
+            "line": 155
           },
           "parameters": [
             {
@@ -411,7 +411,7 @@
             "ref": "rate_limits_built_tools:write_outcome",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 165
+            "line": 169
           },
           "parameters": [
             {

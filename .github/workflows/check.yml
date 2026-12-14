@@ -33,5 +33,7 @@ jobs:
         run: python tools/gen_project_json.py all --tetra .arch/tetra --mira .arch/mira --check
       - name: prototype tests
         run: cd prototype && python -m pytest -q
+      - name: prototype tests, every JSON run on the role engine
+        run: cd prototype && SATEC_ENGINE=role python -m pytest -q
       - name: figure text matches the architecture page
         run: python docs/figures/check_figure_text.py

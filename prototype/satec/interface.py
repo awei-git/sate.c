@@ -15,6 +15,7 @@ One interface per agent instance. Five jobs (framework/support.md §1):
 from __future__ import annotations
 
 import contextvars
+import functools
 import threading
 
 from .records import (Assignment, Output, Probe, ReadbackMismatch, Receipt, ToolBlocked,
@@ -120,8 +121,10 @@ class ApplicationInterface:
                 return done["world"]
             self._journal(run_id, std, args, confirmed=False)
         try:
-            result = self.runtime.call(tool.fn, ctx, timeout_s=timeout, what=std,
-                                       isolate=mode != "delegate", **args)
+            # the tool's own arguments are bound first: a tool may have a parameter that
+            # shares a name with Runtime.call's (timeout_s, what)
+            result = self.runtime.call(functools.partial(tool.fn, **args), ctx, timeout_s=timeout,
+                                       what=std, isolate=mode != "delegate")
         except Exception as e:
             self._record(run_id, std, mode, args, "timeout" if "Timeout" in type(e).__name__
                          else "error", note=f"{type(e).__name__}: {e}")
