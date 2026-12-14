@@ -1,6 +1,6 @@
 # The architect: from plain words to a running system (design)
 
-Status: design, for review before the build. Nothing on this page is implemented yet.
+Status: design, approved; the build follows §6. Nothing on this page is implemented yet.
 
 "Architect" is the name of one system, not a concept. It is a SATE.C system whose output is
 another SATE.C system ([`bindings.md`](../framework/bindings.md) §5, a system that builds
@@ -52,10 +52,25 @@ Adopt change and the judgment points a second time, so this page recommends agai
 
 | Capability | Part | How |
 |---|---|---|
-| Ask the human during a run | Human: judgment points with a daily cap, a timeout, a default action and an escalation path (`support.md` §2.1, I-17). A Worker's Human binding covers task intent and acceptance criteria (`bindings.md` §2) | One `hurm.human.gates` entry per point; the template already has every field. The answer comes from the Terminal, from a file in the run's state directory, or from a script for replay |
+| Ask the human during a run | Human: judgment points with a daily cap, a timeout, a default action and an escalation path (`support.md` §2.1, I-17). A Worker's Human binding covers task intent and acceptance criteria (`bindings.md` §2) | One `hurm.human.gates` entry per point; the template already has every field. How the question is asked and answered is in §2.1 |
 | An agent calls whitelisted tools itself | toolUse: the interface enforces the whitelist (`support.md` §1). An unlisted tool is blocked, logged and held (I-10). Every write is read back (I-13) | An agent's reply may ask for a call. The interface checks the agent's `tools`, runs the call and returns the result within the same Act. A budget line bounds the calls. No new key |
 | Call another system | toolUse: a system as a tool, under C (`bindings.md` §5) | A whitelist entry with `mode: delegate` whose entrypoint is a project file. The child runs inside the smaller of its own budget and the caller's grant, and returns its stamped probe. Template: `entrypoint.kind` gains `system` |
 | Improve the system's own methods | Evolution: Improve and Adopt change. The Evolver binding as written (`samples/agents/evolver.yaml`). Writes enter only through Adopt change (I-1). The protected criteria stay out of reach (I-2). Changes to Human are only recommended (I-14) | `lifecycle.improve_n` turns it on. Prompts are versioned `definitions` in Memory. Runtime's final check runs the system's own regression cases (I-7). The human decides adopt or roll back at that judgment point |
+
+### 2.1 How a run asks the human (Human, Runtime, Memory)
+
+- **The base is a file in the run's state directory (Memory).** The question is written there
+  with its evidence. The answer is read from there.
+- **While no answer has come, the judgment point's own rules apply.**
+  - Runtime keeps the run waiting up to `timeout_s`. For a timeout in hours, the run hibernates:
+    it ends with a checkpoint in the restore point, and the next Create wakes it once the answer
+    is in the file. Hibernation is in `support.md` (Runtime); the YAML engine already has it.
+  - At the timeout, `on_timeout` applies. Over `daily_cap`, the question takes `on_timeout` at
+    once.
+- **The Terminal is one front end over that file.** It shows the question and writes the answer
+  there. A script is another front end, which answers for replay. A process blocked on its own
+  input is not enough: questions wait for hours, and the human may answer from elsewhere.
+- **The live proof may use the Terminal front end.**
 
 ## 3. What PR 29 and PR 30 added to `framework/` and the template
 
@@ -78,7 +93,22 @@ Four roles only, as `bindings.md` defines them. The agent names are ids, not rol
 | `designer` | Worker | Writes the system: `project.json` with its flow, the tools and their tests, the regression cases. It may call `satec build` as a toolUse tool for a requirement that fits the Markdown doc of [`builder.md`](builder.md) | a built directory |
 | `checker` | Evaluator, binding as written | Judges the built directory with its instruments (§4.2) | verdict per criterion, or abstention |
 | `evolver` | Evolver, binding as written | Proposes changes to the Workers' methods from the failures they were sent back with, through Adopt change | versioned proposal |
-| `coordinator` | Orchestrator | Plan: asker → the human approves the criteria → designer ⇄ checker → Output | the combined result |
+
+**No Orchestrator (C: a handoff assembly).** The architect runs as a handoff chain:
+
+1. `asker` hands the approved requirement to `designer`.
+2. `designer` hands the built directory to `checker`. A `revise` verdict sends it back to
+   `designer`, at most `lifecycle.revise_max` times.
+3. After Output, the failures the Workers were sent back with go to `evolver`.
+
+Handoffs are an assembly with no manager (`bindings.md` §4). Runtime schedules the chain, so
+coordination costs no model call.
+
+- **Where an Orchestrator is used.** A system that needs one (several Workers whose returns
+  have to be combined) has one. Its plan is the project file's `flow`. Carrying out a fixed plan
+  makes no model call.
+- **Implementation.** The engine's handoff chain takes two agents today. It is extended to a
+  longer chain. That is implementation of C, not a new concept.
 
 ### 4.1 The human fixes the criteria (Human; protected criteria, I-2)
 
@@ -112,6 +142,22 @@ The `designer` writes the checks, and a model could write checks that pass anyth
 - What the human answers during a live run stays in the run's state directory, outside the
   repository. It is committed only as a deliberate example.
 
+### 4.4 Changing a system that already exists (Survival, Evolution)
+
+The human says in plain words what to change. The architect works on the existing built
+directory; it does not rebuild from nothing.
+
+- **(re)Create** binds the existing system from Memory's restore point: its project file, tools,
+  regression cases and adopted versions.
+- **`asker`** writes the change as a requirement. A changed or new criterion goes back to the
+  human for approval, as in §4.1. Unchanged criteria stay protected.
+- **`designer`** changes the existing directory.
+- **`checker`** runs the existing regression cases, which Runtime selects (I-7), plus any new
+  ones. Every existing case must still pass, unless the human approved changing the criterion
+  it checks.
+- **The change lands through Adopt change** (Evolution) as a versioned change to the built
+  system, with a record and a rollback, and the human's authorization.
+
 ## 5. The Markdown doc and `satec build`
 
 [`builder.md`](builder.md) stays as it is, and nothing more is added to it. `satec build`
@@ -142,9 +188,9 @@ the result goes through the same Eval (§4.2). None of this goes into `framework
   - The architect's own live run still needs one.
 - **Recorded per run:** what passed, what failed, and every point where a human was asked.
 
-## 8. Decisions for the human
+## 8. Decisions (taken)
 
-1. Should the one engine come from the `satec run` engine (recommended, §1), or from growing
-   `satec exec`?
-2. How should a live run ask the human? Recommended: in the Terminal. A file in the run's state
-   directory works for runs nobody is watching. Which should the live proof use?
+1. Should the one engine come from the `satec run` engine or from growing `satec exec`?
+   Decided: the `satec run` engine reads the JSON template (§1).
+2. How should a live run ask the human? Decided: a file in the run's state directory, with the
+   Terminal and a script as front ends over it (§2.1).
