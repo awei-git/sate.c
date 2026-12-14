@@ -76,12 +76,16 @@ def _project_file():
 def _split(text: str, level: int):
     """[(heading, body)] for the headings of exactly `level` #'s; text before the first is ''.
     A heading inside a fenced block is the block's content, not a heading."""
-    parts, head, body, fence = [], "", [], False
+    parts, head, body, fence = [], "", [], None
     mark = "#" * level + " "
     for line in text.splitlines():
-        if line.startswith("```"):
-            fence = not fence
-        if not fence and line.startswith(mark):
+        ticks = re.match(r"^(`{3,})", line)
+        if ticks:                       # a fence closes only with a run of backticks as long as its own
+            if fence is None:
+                fence = ticks.group(1)
+            elif line.strip() == fence:
+                fence = None
+        if fence is None and line.startswith(mark):
             parts.append((head, "\n".join(body)))
             head, body = line[len(mark):].strip(), []
         else:
@@ -91,7 +95,9 @@ def _split(text: str, level: int):
 
 
 def _fences(body: str):
-    return [m.group(2) for m in re.finditer(r"^```([^\n]*)\n(.*?)^```\s*$", body, re.M | re.S)]
+    """Fenced blocks. A block opened with four backticks closes with four, so it may hold a doc
+    with fences of its own."""
+    return [m.group(3) for m in re.finditer(r"^(`{3,})([^\n`]*)\n(.*?)^\1[ \t]*$", body, re.M | re.S)]
 
 
 def _bullets(body: str):
