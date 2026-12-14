@@ -319,7 +319,13 @@ def python_tool(entry: dict, repo) -> Tool:
 
     def fn(ctx, **args):
         target = resolve(entry["entrypoint"]["ref"], repo)
-        positional = [args.pop(p["name"]) for p in params if not p["keyword_only"] and p["name"] in args]
+        # by position only up to the first parameter the call leaves out; the rest by name (a
+        # positional list that skipped one would bind each later value to the wrong parameter)
+        positional = []
+        for p in params:
+            if p["keyword_only"] or p["name"] not in args:
+                break
+            positional.append(args.pop(p["name"]))
         return target(*positional, **args)
 
     return Tool(entry["tool"], entry["mode"], fn, readback=readback(entry, repo),

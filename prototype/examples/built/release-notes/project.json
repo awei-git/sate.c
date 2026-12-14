@@ -272,7 +272,7 @@
             "ref": "release_notes_built_tools:run_checks",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 150
+            "line": 159
           },
           "parameters": [
             {
@@ -312,7 +312,7 @@
             "ref": "release_notes_built_tools:write_outcome",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 177
+            "line": 186
           },
           "parameters": [
             {

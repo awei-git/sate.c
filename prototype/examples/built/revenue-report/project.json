@@ -267,7 +267,7 @@
             "ref": "revenue_report_built_tools:run_checks",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 150
+            "line": 159
           },
           "parameters": [
             {
@@ -307,7 +307,7 @@
             "ref": "revenue_report_built_tools:write_outcome",
             "argv": [],
             "file": "revenue_report_built_tools.py",
-            "line": 177
+            "line": 186
           },
           "parameters": [
             {

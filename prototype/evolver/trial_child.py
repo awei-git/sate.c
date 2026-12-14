@@ -75,6 +75,10 @@ def live(job_path) -> int:
         verdict = (out.get("payload") or {}).get("verdict")
         result.update(accepted=execjson.accepted(out), verdict=verdict, calls=len(out.get("calls") or []),
                       rounds=len((out.get("lifecycle") or {}).get("rounds") or []),
+                      round_log=[{"route": r.get("route"), "by_human": r.get("by_human"),
+                                  "failed": {c: str((r.get("why") or {}).get(c) or "")[:1500]
+                                             for c, v in (r.get("checks") or {}).items() if v != "pass"}}
+                                 for r in (out.get("lifecycle") or {}).get("rounds") or []],
                       status=(out.get("lifecycle") or {}).get("status"), events=out.get("events") or [])
     except BaseException as exc:  # noqa: BLE001 - every way a run can end is recorded for the trial
         result["error"] = f"{type(exc).__name__}: {exc}"

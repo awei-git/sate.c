@@ -295,7 +295,7 @@
             "ref": "order_reply_built_tools:run_checks",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 151
+            "line": 160
           },
           "parameters": [
             {
@@ -335,7 +335,7 @@
             "ref": "order_reply_built_tools:tool_check_question",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 165
+            "line": 174
           },
           "parameters": [
             {
@@ -369,7 +369,7 @@
             "ref": "order_reply_built_tools:tool_lookup_order",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 174
+            "line": 183
           },
           "parameters": [
             {
@@ -409,7 +409,7 @@
             "ref": "order_reply_built_tools:refuse_input",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 185
+            "line": 194
           },
           "parameters": [
             {
@@ -449,7 +449,7 @@
             "ref": "order_reply_built_tools:write_outcome",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 205
+            "line": 214
           },
           "parameters": [
             {

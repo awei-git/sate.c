@@ -596,6 +596,8 @@ def check_protected(workdir):
     return _log(workdir, "check_protected", {{"intact": not changed, "changed": changed, "summary": summary}})
 '''
 
+CHECK_CHARS = 1500   # a failing check's message reaches the worker whole, up to this many characters
+
 TOOLS_CHECKS = '''
 
 CHECKS = {checks!r}
@@ -605,7 +607,16 @@ sys.path.insert(0, ".")
 suite = unittest.defaultTestLoader.loadTestsFromName({module!r})
 result = unittest.TestResult()
 suite.run(result)
-failed = [{{"check": test.id().split(".")[-1], "error": (trace.strip().splitlines() or ["?"])[-1]}}
+def message(trace, limit={check_chars}):
+    # the exception and its whole message: every line after the traceback's last frame
+    lines = trace.strip().splitlines()
+    frames = [i for i, line in enumerate(lines) if line.startswith("  File ")]
+    rest = lines[frames[-1] + 1:] if frames else lines[-1:]
+    while rest and rest[0][:1].isspace():
+        rest = rest[1:]
+    text = chr(10).join(rest) or "?"
+    return text if len(text) <= limit else text[:limit] + " ... (clipped at " + str(limit) + " characters)"
+failed = [{{"check": test.id().split(".")[-1], "error": message(trace)}}
           for test, trace in result.failures + result.errors]
 print(json.dumps({{"ran": result.testsRun, "failed": sorted(failed, key=lambda f: f["check"])}}))
 """
@@ -776,7 +787,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
                              log="tool-log.jsonl", run_start=RUN_START)
     if p.files["checks"]:
         name = p.files["checks"]["name"]
-        text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s)
+        text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s, check_chars=CHECK_CHARS)
     if p.files["probe"]:
         text += TOOLS_PROBE.format(probe=p.files["probe"]["name"], tool_s=p.tool_s)
     for t in p.tools:
@@ -1360,8 +1371,17 @@ def regress(out_dir) -> list:
                         text = mine[h["call"]]["prompt"] if h["call"] < len(mine) else ""
                         if "text" in h and h["text"] not in text:
                             problems.append(f"worker call {h['call'] + 1} does not show {h['text'][:40]!r}")
-                        if "text_not" in h and h["text_not"] in text:
-                            problems.append(f"worker call {h['call'] + 1} still shows {h['text_not']!r}")
+                        if "text_not" in h:
+                            # the placeholder renders text_not while it has nothing to show; the
+                            # prompt's own words may say it too, so compare with the first call
+                            first = mine[0]["prompt"] if mine else ""
+                            now, then = text.count(h["text_not"]), first.count(h["text_not"])
+                            if now and now >= then:
+                                problems.append(
+                                    f"worker call {h['call'] + 1} shows {h['text_not']!r} {now} time(s), as often as "
+                                    f"call 1: the feedback placeholder ({{last_checks}}, {{last_review}} or "
+                                    "{last_probe}) still renders as it does before any feedback (the prompt's own "
+                                    "words are counted in both calls, so they are not the cause)")
             rows.append((case["id"], not problems, "; ".join(problems) or case["why"]))
     _put_back(_modules(doc), aside)
     sys.path[:] = saved

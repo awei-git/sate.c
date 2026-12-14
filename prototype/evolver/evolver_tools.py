@@ -705,7 +705,7 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
         run.update(accepted=bool(res["accepted"]), verdict=res["verdict"], calls=res["calls"], rounds=res.get("rounds"),
                    asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"),
                    questions=res.get("questions") or [], outputs=res.get("outputs") or {},
-                   trial_only=res.get("trial_only") or [])
+                   trial_only=res.get("trial_only") or [], round_log=res.get("round_log") or [])
     elif not run["error"]:
         run["error"] = f"the run wrote no result (exit {child.returncode}); see {root / 'child.log'}"
     run["cost_usd"] = round(run["cost_usd"], 6)
@@ -729,6 +729,19 @@ def same_output(name, got, want):
         rows = lambda t: [[c.strip() for c in r] for r in csv.reader(io.StringIO(t)) if any(c.strip() for c in r)]  # noqa: E731
         return rows(got) == rows(want)
     return None
+
+
+def _why_refused(run):
+    """Why a live run was not accepted, from its verdict or else from its last round's failed checks."""
+    v = run.get("verdict") or {}
+    if v.get("notes"):
+        return f"{v.get('route')}: {_clip(v['notes'], 600)}"
+    last = (run.get("round_log") or [{}])[-1]
+    failed = last.get("failed") or {}
+    if failed:
+        return f"{last.get('route')}, round {len(run['round_log'])}: " + "; ".join(
+            f"{c}: {_clip(w, 400)}" for c, w in failed.items())
+    return f"{last.get('route') or v.get('route') or 'no verdict'} (no failed check recorded)"
 
 
 def live_trial(root, built, candidate, old_built, rule, what="doc"):
@@ -798,8 +811,7 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
             res["why"] = f"live run {n} failed: {run['error']}"
             break
         if not run["accepted"]:
-            v = run["verdict"] or {}
-            res["why"] = f"live run {n} was not accepted ({v.get('route')}: {_clip(v.get('notes') or '', 300)})"
+            res["why"] = f"live run {n} was not accepted: " + _why_refused(run)
             break
         expected = (candidate.get("corrected") or {}).get("expected") or {}
         checked = {n: same_output(n, (run.get("outputs") or {}).get(n), want) for n, want in expected.items()}
