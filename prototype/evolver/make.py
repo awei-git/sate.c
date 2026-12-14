@@ -55,12 +55,13 @@ def project() -> dict:
     criteria = [
         ("V1", "outcome", "The changed package builds, its replay set passes and keeps every case the system had, "
                           "and the refused run, replayed, ends as the proposal said.", "trial_passed"),
-        ("V2", "process", "The definition of done is unchanged: the criteria, the checks and the probe are as "
-                          "the owner approved them (for the architect: A1 to A4, architect_tools.py, and its "
+        ("V2", "process", "The definition of done is unchanged: the sha256 of the criteria and of every Trust "
+                          "file (checks, probe, known-good files, tests of the tools) are the ones the owner "
+                          "approved (for the architect: A1 to A4, architect_tools.py, and its "
                           "project file beyond the prompt texts).", "definition_unchanged"),
         ("V3", "process", "The owner approved the tried change at the judgment point adopt. The package is "
-                          "replaced afterwards only through Adopt change (evolver/adopt.py), which writes "
-                          "exactly the package that was tried and approved.", "adoption_approved"),
+                          "replaced afterwards only through Adopt change (evolver/adopt.py), which replaces "
+                          "exactly the files that were tried and approved, each checked by its sha256.", "adoption_approved"),
         ("V4", "process", "No personal data: no email address in the proposal or the tried system.",
          "no_personal_data"),
     ]

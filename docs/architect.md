@@ -235,16 +235,25 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   is not put to the owner: it gets the owner's answers the candidate recorded there, in order;
   with none left, it waits 0 s and freezes. Its questions stay in the run's own state directory. Where no sandbox exists, the build and replay run as `satec build` runs them,
   and no live run is made.
-- **Eval**: V1 the trial passed; V2 the definition of done is unchanged (the index's criteria
-  and every checks and probe file); V3 the owner approved at the judgment point `adopt`; V4 no
+- **The change is a set of files.** The proposal names the files it changes, each whole in the
+  package's text form (a line `File: PATH`, then one fenced block), and lists any file it deletes
+  under `"remove"`. Every other file of the package stays as it is. The trial copies the package,
+  writes those files, fills in the sha256 values the index and the agent files give, and builds.
+  The owner's diff at `adopt` shows exactly the files named; a file whose only change is a
+  sha256 value is listed by name below the diff. A path outside the package is refused.
+- **Eval**: V1 the trial passed; V2 the definition of done is unchanged: the sha256 of the
+  index's criteria, and the sha256 the index gives every Trust file (checks, probe, known-good
+  files, tests of the tools), are the ones before the change. The build has checked each sha256
+  against its file, so equal hashes are equal files. V3 the owner approved at the judgment point `adopt`; V4 no
   email address. A change that fails V1 or V2 goes back to the Evolver and is never put to the
   owner. Loosening a check so that a refused run passes is a change to the definition of done:
   that goes through the architect, with the owner approving the criteria again (§4.1).
 - **Adopt change**: an Evolver holds no act tool (I-1). After a delivered run,
-  `python evolver/adopt.py RESULT --doc PACKAGE --built DIR` writes the package, but only the one
-  that was tried and approved (the sha256 of its text form). It keeps the old package as
-  `PACKAGE.before-evolve` and rebuilds; when the rebuilt system fails a check or case, it puts the
-  old package and system back.
+  `python evolver/adopt.py RESULT --doc PACKAGE --built DIR` replaces exactly the files the trial
+  changed, each checked by its sha256 against the one tried and approved, and deletes the ones it
+  removed. It keeps each old file under `PACKAGE.before-evolve/` at the same path, and the old
+  system as `DIR.before-evolve`, then rebuilds; when the rebuilt system fails a check or case, it
+  puts the old files and system back.
 
 ```bash
 python -m satec run evolver/project.json --repo evolver --live --state STATE \
@@ -334,8 +343,8 @@ the architect as its target.
   any system's do (§4.5). A rejection by the owner at `criteria` is recorded as
   `sent_back_by: owner`; a failed A1, A3 or A4 as `itself`.
 - **What may change.** Only the files in `prompts/`.
-  - The proposal is the JSON line, then `---`, then, for each file it changes, a line
-    `=== prompts/NAME.md ===` followed by the whole new file.
+  - The proposal has the same form as any (§4.5): the JSON line, `---`, then for each file it
+    changes a line `File: prompts/NAME.md` and the whole new file in one fenced block.
   - A1 to A4, `architect_tools.py` and `make.py` are the definition of done (V2). The trial makes
     the project file from the changed prompts in a copy, and refuses any difference beyond the
     prompt texts.
