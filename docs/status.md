@@ -57,7 +57,11 @@ Limits the live runs showed:
   second time for the same message, and started again a refund its owner had just refused; the
   called system's own guards stopped both. Fixed in the engine since: within one run, a call of
   the same system with the same input files returns the earlier result, and the record says so
-  (`answered_from`); not yet rerun live.
+  (`answered_from`). Live, it answered from the earlier call twice. It does not hold when the worker
+  rewrites the input between attempts: the key is the input files as given, so a ticket with one
+  word changed is a new call and runs the system again. The key stays as it is; what removes the
+  case is an input built by code where the package says so, and no step builds an input before a
+  call today (a called system's output can already reach the caller by code).
 - **A caller's cap did not cover the systems it calls.** What a caller granted a called system was
   on top of its own line: in one run the caller made 4 model calls and the called system 9,
   against a caller's cap of 8. Changed since: a run's line covers everything done in it, every
@@ -66,10 +70,24 @@ Limits the live runs showed:
   system less than one full run of it (7 where its 3 attempts of 3 agents need 9): it ran out 7
   times, and 3 of 6 times before its approval point. Such a grant is now a blocking question at
   build; not yet rerun live.
-- **A called system acts when it is accepted, whatever becomes of the caller.** In one run the
-  called system sent its reply and the caller then ended not accepted. The called system has its
-  own gates and owner, so this is allowed. Since then the caller's record, the call's result and
-  the last line of a run not accepted name each act already carried out below; not yet rerun live.
+- **A called system acts when it is accepted, whatever becomes of the caller.** A called system's
+  act tool runs when that system accepts its own run, under its own owner's judgment points; the
+  caller is judged afterwards, and its result cannot undo the act. The caller's record, the call's
+  result and the last line of a caller not accepted name each act already carried out below; this
+  held live. In the levels measurement the refund desk sent 23 replies, and 17 of them were in
+  caller runs that were not delivered
+  ([measurement](https://github.com/awei-git/sate.c/issues/85#issuecomment-7716111992)). The
+  architect is told to keep an act that must wait for the whole system in the caller; in that run
+  it did not. Two honest options, for the owner to decide before any code:
+  1. *The caller's acceptance cannot undo a called system's act.* So an act that must wait for
+     the whole system is not given to a called system: the called system only prepares, and the
+     act tool is the caller's, after its own evaluation. The build would refuse a caller that
+     calls a system with an act tool, unless the owner accepted that at the criteria question,
+     where each called system's act tools are already listed with when they act.
+  2. *A called system's act is its own owner's.* The called system is a whole system with its own
+     owner and gates, and what its owner approved happens when it is accepted; the caller failing
+     afterwards is the caller's failure, and the record names the act so a person can follow it
+     up. Nothing changes in code; this is stated, not fixed.
 - `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
   three runs of four. A fact should travel by code. Since then it can: the files a called system
   returns are in the caller's tool log, and an artifact whose writer is the calling tool gets the
