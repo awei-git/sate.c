@@ -1,6 +1,12 @@
-"""Convert an engineering doc in the retired single-document form into a project package.
+"""Convert an engineering doc in the retired single-document form into a project package, or a
+package in an earlier form of the index into the current one.
 
     python -m satec convert DOC.md --out DIR
+    python -m satec convert OLD_PACKAGE_DIR --out DIR
+
+An earlier package is copied to DIR and its index brought up to date (`upgrade`): `runtime.model`
+and `runtime.effort` move into runtime/models.json, and `memory.keep_delivered` is added as null.
+Every value stays the same. The old package is not changed.
 
 The single Markdown doc (one file with Files, Criteria, Agents, Tools, Budget, Model, Human,
 Out of bounds and Schedule sections) was the builder's input until the project package replaced
@@ -380,11 +386,63 @@ def convert(text: str, out) -> dict:
     return {"name": doc["name"], "files": written, "lost": lost}
 
 
+def upgrade(old, out) -> list:
+    """Copy the package OLD to OUT and bring its index to the current form. Returns what changed,
+    one line each; [] when it was current."""
+    import shutil
+    from .package import files_of, refresh
+    old, out = Path(old), Path(out)
+    if out.exists():
+        raise BuildError(f"{out} exists; give a new directory")
+    out.mkdir(parents=True)
+    for rel in files_of(old):
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(old / rel, out / rel)
+    index = json.loads((out / INDEX).read_text())
+    done = []
+    rt = index.get("runtime") or {}
+    if "model" in rt or "effort" in rt:
+        model, effort = rt.pop("model", None), rt.pop("effort", None)
+        sched = rt.pop("scheduler", [])
+        if model or effort:
+            put = out / MODELS_FILE
+            put.parent.mkdir(parents=True, exist_ok=True)
+            put.write_text(json.dumps({"default": {"model": model, "effort": effort}, "agents": {}}, indent=2) + "\n")
+            rt["models"] = {"file": MODELS_FILE, "sha256": ""}
+            done.append(f"runtime.model {model!r} and runtime.effort {effort!r} moved to {MODELS_FILE} (default)")
+        else:
+            rt["models"] = None
+            done.append("runtime.model and runtime.effort were null: runtime.models is null")
+        rt["scheduler"] = sched
+        index["runtime"] = rt
+    mem = index.get("memory") or {}
+    if "keep_delivered" not in mem:
+        mem["keep_delivered"] = None
+        index["memory"] = mem
+        done.append("memory.keep_delivered added as null (30 delivered runs kept)")
+    (out / INDEX).write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(out)
+    problems = check_index(index)
+    if problems:
+        raise BuildError("the upgraded index does not check: " + "; ".join(problems))
+    return done
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m satec convert", description=__doc__.split("\n\n")[0])
     ap.add_argument("doc", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if a.doc.is_dir():
+        try:
+            done = upgrade(a.doc, a.out)
+        except BuildError as exc:
+            print(f"not converted: {exc}")
+            return 2
+        print(f"{a.out}: the package of {a.doc}, in the current form")
+        for line in done or ["it was already current"]:
+            print(f"  {line}")
+        return 0
     try:
         got = convert(a.doc.read_text(), a.out)
     except BuildError as exc:

@@ -77,6 +77,8 @@ Rules:
   it reads right. Never check such text by matching whole phrases: a right reply worded another
   way is refused, and a garbled one that holds the phrases is accepted.
 - An evaluator you describe in notes.md is not built: every agent the package has is in "agents".
+- A reply to a person never claims an action the system does not take (a refund made, an order
+  sent): the system only drafts. Give that a criterion the evaluator judges.
 - When the person asks for something the form cannot express, do not drop it silently: write it
   in notes.md as "Not built: ... (why)".
 - The owner is the id the person gives, or `owner`. Never an email address or a name you were not

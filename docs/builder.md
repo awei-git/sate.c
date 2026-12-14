@@ -118,6 +118,9 @@ The model assignment, `runtime/models.json`, is one file per system:
   [`architect/models.json`](../prototype/architect/models.json) (Opus, medium) and
   [`evolver/models.json`](../prototype/evolver/models.json) (Sonnet, medium). To change one, edit the
   file and run its `make.py`; CI checks that the project file agrees.
+- A package written before this file existed (`runtime.model` and `runtime.effort` in the index,
+  no `memory.keep_delivered`) is refused with that said. `python -m satec convert OLD --out NEW`
+  writes it in the current form, with the same values; the old package is not changed.
 
 The data files, by who supplies them and who may change them:
 

@@ -269,6 +269,10 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   is on the system's own checks alone, and the trial says so (`owner_judges`).
   - The question shows the owner's own earlier words (`owner_said`: each rejection's note, a
     correction) next to what each live run would have put to them and what it produced.
+    For each live run it also names the candidate the run was made from (`case`), so a gain on
+    one case is not read as a gain on another, and lists the agents the run built or ran, each
+    with its role, model, effort and tools (`agents`). Each question and output is shown whole up
+    to 20000 characters; past that the cut is marked and the file that holds all of it is named.
   - A run the owner alone sent back gains only if each live run gets through in fewer rounds
     than the candidate did and passes everything but the owner's judgment.
 - **The change is a set of files.** The proposal names the files it changes, each whole in the

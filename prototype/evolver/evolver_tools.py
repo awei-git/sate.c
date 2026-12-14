@@ -705,6 +705,7 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
         run.update(accepted=bool(res["accepted"]), verdict=res["verdict"], calls=res["calls"], rounds=res.get("rounds"),
                    asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"),
                    questions=res.get("questions") or [], outputs=res.get("outputs") or {},
+                   agents=res.get("agents") or [],
                    trial_only=res.get("trial_only") or [], round_log=res.get("round_log") or [])
     elif not run["error"]:
         run["error"] = f"the run wrote no result (exit {child.returncode}); see {root / 'child.log'}"
