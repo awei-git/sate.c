@@ -787,3 +787,21 @@ def test_the_package_sets_how_many_delivered_runs_are_kept(tmp_path):
                    lambda root, index: index["memory"].update(keep_delivered=0)), tmp_path / "bad")
     r = build(bad, tmp_path / "bad-b")
     assert not r["built"] and any("memory.keep_delivered: at least 1" in n["what"] for n in r["needs_human"])
+
+
+def test_a_change_with_criteria_missed_is_tried_and_the_owner_still_reads_it(tmp_path, monkeypatch):
+    """The owner's note says a criterion is wrong; the Evolver fixes the prompt and says, beside it,
+    that the criterion was left alone. Both reach the owner at adopt."""
+    doc, built, cpath = _corrected(tmp_path)
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    text = pack(doc, hashes=False)
+    meta = {**PROMPT_ONLY, "criteria_missed": "C2 still asks for the exact phrase; only you can change that"}
+    clients = {"model-evolver": execjson.ReplayClient(
+        "model-evolver", {"evolver.propose": [_proposal(meta, _prompt_only(text), text)] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={"adopt": [{"choice": "approve", "by": "owner"}]})
+    assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
+    assert out["payload"]["trial"]["criteria_missed"].startswith("C2 still asks")
+    q = next(json.loads(p.read_text()) for p in (tmp_path / "evo-state" / "human").glob("*.question.json"))
+    assert "C2 still asks for the exact phrase" in json.dumps(q, ensure_ascii=False)
