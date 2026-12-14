@@ -114,12 +114,14 @@ def _param(name, default, keyword_only):
         try:
             p["default"] = ast.literal_eval(default)
         except ValueError:
-            p["default_source"] = ast.unparse(default)
+            p["default_source"] = src(default)
     return I("hurm.tooluse.whitelist.parameters", **p)
 
 
 def src(node) -> str:
-    return ast.unparse(node)
+    """The node as source. Python 3.10 writes a lambda with no parameters as `lambda : x`;
+    3.11 and later write `lambda: x`, which is what the committed files hold."""
+    return re.sub(r"\blambda :", "lambda:", ast.unparse(node))
 
 
 def tree(code) -> str:
