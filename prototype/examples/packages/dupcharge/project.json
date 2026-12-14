@@ -105,8 +105,10 @@
     "files": []
   },
   "runtime": {
-    "model": "claude-haiku-5-5",
-    "effort": "low",
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "27989353d91b7eb0aeaedf0c1aee96dc0b44a4419702848f4bf8c93f6a9ba2d0"
+    },
     "scheduler": []
   },
   "memory": {
@@ -120,7 +122,8 @@
           "fixer"
         ]
       }
-    ]
+    ],
+    "keep_delivered": null
   },
   "trust": {
     "checks": [

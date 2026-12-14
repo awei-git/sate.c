@@ -40,6 +40,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import tempfile
@@ -319,7 +320,13 @@ def python_tool(entry: dict, repo) -> Tool:
 
     def fn(ctx, **args):
         target = resolve(entry["entrypoint"]["ref"], repo)
-        positional = [args.pop(p["name"]) for p in params if not p["keyword_only"] and p["name"] in args]
+        # by position only up to the first parameter the call leaves out; the rest by name (a
+        # positional list that skipped one would bind each later value to the wrong parameter)
+        positional = []
+        for p in params:
+            if p["keyword_only"] or p["name"] not in args:
+                break
+            positional.append(args.pop(p["name"]))
         return target(*positional, **args)
 
     return Tool(entry["tool"], entry["mode"], fn, readback=readback(entry, repo),
@@ -712,7 +719,17 @@ class Flow(Run):
             self.run[step["store"][4:]] = self.tool_results[step["id"]]
 
 
-KEEP_DELIVERED = 30          # delivered runs kept for a later correction (STATE/evolution/runs/)
+KEEP_DELIVERED = 30          # delivered runs kept for a later correction (STATE/evolution/runs/), unless
+                             # the project file's Memory has the constant delivered-runs.keep
+
+
+def keep_delivered(doc) -> int:
+    """How many delivered runs the system keeps for a later correction: the project file's Memory
+    constant delivered-runs.keep, else KEEP_DELIVERED."""
+    for s in ((doc or {}).get("hurm") or {}).get("memory", {}).get("sources") or []:
+        if s.get("id") == "delivered-runs.keep" and isinstance(s["locator"].get("default"), int):
+            return s["locator"]["default"]
+    return KEEP_DELIVERED
 
 
 def _artifacts(doc, work) -> dict:
@@ -761,6 +778,12 @@ def _record(out: dict, flow) -> dict:
         elif h.get("on_timeout") == "apply_rule":           # the point's rule answered, as it would again
             rule = next((g.get("rule") for g in flow.doc["hurm"]["human"]["gates"] if g["id"] == h["point"]), None)
             answers.setdefault(h["point"], []).append({"choice": "rule", "rule": rule, "timed_out": True})
+    if not out.get("human"):                    # a built system: each judgment point's answer is in its payload
+        gates = {re.sub(r"[^A-Za-z0-9]+", "_", g["id"]).strip("_").lower(): g["id"]
+                 for g in ((getattr(flow, "doc", None) or {}).get("hurm") or {}).get("human", {}).get("gates") or []}
+        for key, answer in (out.get("payload") or {}).items():
+            if key.startswith("point_") and isinstance(answer, dict) and answer:
+                answers.setdefault(gates.get(key[len("point_"):], key[len("point_"):]), []).append(answer)
     rounds = (out.get("lifecycle") or {}).get("rounds") or []
     back = [r for r in rounds if r.get("route") == "revise"]
     return {"accepted": accepted_out(out), "rounds": len(rounds),
@@ -795,7 +818,7 @@ def candidate(out: dict, flow, state_dir: Path):
     if the replay set, with this case added, stays green and the owner approves.
 
     A live run accepted with no round sent back is delivered: its record is kept in
-    STATE/evolution/runs/ (the last KEEP_DELIVERED of them), so the owner can still correct it
+    STATE/evolution/runs/ (the last `keep_delivered(doc)` of them), so the owner can still correct it
     later (`python -m satec correct`); a corrected run becomes a candidate then. Replay runs keep
     nothing."""
     from .execjson import ReplayClient
@@ -807,7 +830,7 @@ def candidate(out: dict, flow, state_dir: Path):
         folder = state_dir / "evolution" / "runs"
         target = _write(folder, {"why": "a delivered run", "corrected": None, **rec})
         kept = sorted((p for p in folder.glob("*.json") if p.stem.isdigit()), key=lambda p: int(p.stem))
-        for old in kept[:-KEEP_DELIVERED]:
+        for old in kept[:-keep_delivered(getattr(flow, "doc", None))]:
             old.unlink()
         flow.sys.emit(f"[E] delivered: kept for a later correction, {target}")
         return None
@@ -820,9 +843,10 @@ def candidate(out: dict, flow, state_dir: Path):
 
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(),
-        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None):
+        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None, never_wait=False):
     """Run a JSON project file on the role engine. The result has the keys satec/execjson.py's
-    `run` returns. `keep`, a dict, receives the system and the flow for inspection."""
+    `run` returns. `keep`, a dict, receives the system and the flow for inspection. `never_wait`:
+    a judgment point with no answer in ANSWERS takes its on_timeout at once (a trial: nobody answers)."""
     from .project import from_template
     from .system import System
     project = from_template(doc, Path(repo or ".") / "project.json")
@@ -833,7 +857,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
         from .hurm.human import FileHuman
         emit = emit or (lambda line: None)
         human = FileHuman(doc["hurm"]["human"]["authorities"], Path(state_dir) / "human",
-                          doc["hurm"]["human"]["gates"], answers, emit)
+                          doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)
         system = System(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
         if keep is not None:

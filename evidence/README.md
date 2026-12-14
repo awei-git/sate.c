@@ -51,3 +51,4 @@ Later parts follow the same layout under `evidence/part<n>/`.
 |---|---|
 | [`part3/denominator.md`](part3/denominator.md) | How many tasks ran while Part 3's incidents happened: counts, method, and what could not be counted |
 | `part3/<incident-id>/MANIFEST.md` | One placeholder per Part 3 incident. All fifteen are `pending`: the files were not archived when the essay was written |
+| [`mira-metrics-2026-12-14.md`](mira-metrics-2026-12-14.md) | Mira in operation: issues, pull requests and published posts per month, each with its source, query and date |

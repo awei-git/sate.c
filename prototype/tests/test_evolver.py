@@ -650,7 +650,7 @@ def test_the_correct_command_lists_and_files(tmp_path, capsys):
     assert "candidate for the Evolver" in capsys.readouterr().out
 
 
-def _corrected(tmp_path, expected=None):
+def _corrected(tmp_path, expected=None, note="the banner promised a sale the owner never planned"):
     from satec.correct import correct
     doc, built, state, project, _, _ = _delivered(tmp_path)
     pairs = []
@@ -659,7 +659,7 @@ def _corrected(tmp_path, expected=None):
         f.write_text(text)
         pairs.append(f"{name}={f}")
     _, cpath = correct(project, state, "1", project["hurm"]["human"]["authorities"][0]["id"],
-                       "the banner promised a sale the owner never planned", expected=pairs)
+                       note, expected=pairs)
     return doc, built, cpath
 
 
@@ -724,10 +724,128 @@ def test_a_correction_the_criteria_missed_ends_the_run_and_says_so(tmp_path, mon
     assert len(clients["model-evolver"].calls) == 1
     trial = out["payload"]["trial"]
     assert trial["criteria_missed"].startswith("the criteria never say")
-    assert "The Evolver cannot change criteria or checks" in trial["failed"][0]
+    assert "The Evolver changes no criterion or check" in trial["failed"][0]
 
 
 def test_an_example_made_of_the_owner_s_expected_output_is_flagged():
     candidate = {"replay": {}, "corrected": {"expected": {"banner.txt": "Spring sale: 10% off every mug\n"}}}
     old = "Write the banner.\n"
     assert evolver_tools.copied_answers(old, old + "Example: Spring sale: 10% off every mug\n", candidate)
+
+
+def test_a_rejection_at_a_gate_that_guards_an_act_tool_is_passed_for_the_trial_only():
+    """A built system's gate before an act tool (go-live before publish_sale): a recorded
+    rejection cannot stand in a trial of the changed system; the run goes on, for the trial only,
+    and that is allowed only because a live run is confined to its directory (no sandbox: no run)."""
+    doc = {"hurm": {"human": {"gates": [{"id": "go-live", "on_timeout": "freeze", "rule": None}]}}}
+    got = evolver_tools.trial_answers({"answers": {"go-live": [{"choice": "reject", "note": "not this week"}]}}, doc)
+    first = got["go-live"][0]
+    assert first["choice"] == "approve" and first["trial_only"] and first["by"] == evolver_tools.TRIAL_ONLY
+    assert len(got["go-live"]) == 1 + evolver_tools.EXTRA_TRIAL_ANSWERS
+    assert evolver_tools.owner_said({"answers": {"go-live": [{"choice": "reject", "note": "not this week"}]}}) \
+        == ["go-live: not this week"]
+
+
+def test_a_live_trial_also_runs_the_other_candidates_of_the_state(tmp_path, monkeypatch):
+    doc, built, cpath = _corrected(tmp_path)
+    produced = json.loads(cpath.read_text())["outputs"]["discounts.json"]
+    doc, built, cpath = _corrected(tmp_path / "b", {"discounts.json": produced})
+    rule = {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    other = json.loads(cpath.read_text())
+    (cpath.parent / "007.json").write_text(json.dumps(other))
+    (cpath.parent / "008.json").write_text(json.dumps({**other, "models": {"model-x": "other"}}))
+    others = evolver_tools.other_cases(cpath)
+    assert [o["case"] for o in others] == ["008.json", "007.json"]
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    live = evolver_tools.live_trial(tmp_path / "t1", built, json.loads(cpath.read_text()), built, rule, others=others)
+    assert live["gain"] and [r["case"] for r in live["runs"]] == ["the candidate", "007.json", "the candidate"]
+    assert live["skipped"][0].startswith("008.json: the candidate's model is not the system's")
+    wrong = {**other, "corrected": {**other["corrected"], "expected": {"discounts.json": json.dumps({"mug": 99})}}}
+    (cpath.parent / "007.json").write_text(json.dumps(wrong))
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    live = evolver_tools.live_trial(tmp_path / "t2", built, json.loads(cpath.read_text()), built, rule,
+                                    others=evolver_tools.other_cases(cpath))
+    assert not live["gain"] and live["why"].endswith("(from the other candidate 007.json)")
+    assert len(live["runs"]) == 2
+
+
+def test_the_package_sets_how_many_delivered_runs_are_kept(tmp_path):
+    from satec.flow import KEEP_DELIVERED, candidate, keep_delivered
+    _, _, state, project, out, flow = _delivered(tmp_path)
+    assert keep_delivered(project) == KEEP_DELIVERED == 30          # the package sets none: the default
+    pkg = put(edit(package_text("storefront-sale"),
+                   lambda root, index: index["memory"].update(keep_delivered=2)), tmp_path / "p")
+    r = build(pkg, tmp_path / "b")
+    assert r["built"] and not any("delivered-runs" in a["field"] for a in r["assumptions"])
+    two = execjson.load(tmp_path / "b" / "project.json")
+    assert keep_delivered(two) == 2
+    flow.doc = two
+    for _ in range(4):
+        candidate(out, flow, state)
+    assert sorted(p.name for p in (state / "evolution" / "runs").glob("*.json")) == ["004.json", "005.json"]
+    bad = put(edit(package_text("storefront-sale"),
+                   lambda root, index: index["memory"].update(keep_delivered=0)), tmp_path / "bad")
+    r = build(bad, tmp_path / "bad-b")
+    assert not r["built"] and any("memory.keep_delivered: at least 1" in n["what"] for n in r["needs_human"])
+
+
+def test_a_change_with_criteria_missed_is_tried_and_the_owner_still_reads_it(tmp_path, monkeypatch):
+    """The owner's note says a criterion is wrong; the Evolver fixes the prompt and says, beside it,
+    that the criterion was left alone. Both reach the owner at adopt."""
+    doc, built, cpath = _corrected(tmp_path)
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    text = pack(doc, hashes=False)
+    meta = {**PROMPT_ONLY, "criteria_missed": "C2 still asks for the exact phrase; only you can change that"}
+    clients = {"model-evolver": execjson.ReplayClient(
+        "model-evolver", {"evolver.propose": [_proposal(meta, _prompt_only(text), text)] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={"adopt": [{"choice": "approve", "by": "owner"}]})
+    assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
+    assert out["payload"]["trial"]["criteria_missed"].startswith("C2 still asks")
+    q = next(json.loads(p.read_text()) for p in (tmp_path / "evo-state" / "human").glob("*.question.json"))
+    assert "C2 still asks for the exact phrase" in json.dumps(q, ensure_ascii=False)
+
+
+# A recorded owner's note that says the check itself is wrong (a fixed phrase it does not want).
+CHECK_IS_WRONG = ("只要清楚地请客户提供订单号就行，不需要一字不差的固定短语。")
+SAID = "C2 asks for the exact phrase; the owner wants a clear request for the order id in any words"
+
+
+def test_the_criterion_the_owner_says_is_wrong_is_the_outcome(tmp_path):
+    doc, built, cpath = _corrected(tmp_path, note=CHECK_IS_WRONG)
+    meta = {"change": "none", "why": "the check needs the literal phrase", "expect": {"accepted": True},
+            "criteria_missed": SAID}
+    clients = {"model-evolver": execjson.ReplayClient("model-evolver",
+                                                      {"evolver.propose": [json.dumps(meta) + "\n---\n"] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={})
+    assert json.dumps(CHECK_IS_WRONG)[1:-1] in clients["model-evolver"].calls[0]["prompt"]   # the note is read
+    stop = json.dumps(out["lifecycle"]["rounds"][-1]["why"], ensure_ascii=False)
+    assert f"the criteria: {SAID}" in stop and "through the architect, with the criteria approved again" in stop
+
+
+def test_the_criterion_stays_the_outcome_when_a_change_beside_it_has_no_gain(tmp_path, monkeypatch):
+    """The Evolver names the wrong check and also changes a prompt; the live trial shows no gain. The
+    owner reads the criterion first, then what the change did: not a bare "no gain"."""
+    doc, built, cpath = _corrected(tmp_path, note=CHECK_IS_WRONG)
+
+    def tables(b):
+        t = {n: {k: v * 4 for k, v in tt.items()} for n, tt in _known_good(built, 1).items()}
+        refuse = json.dumps({"criteria": {"C1": "fail", "C2": "pass", "C3": "pass", "C4": "pass"},
+                             "route": "revise", "notes": "C1: not the phrase"})
+        t["model-reviewer"]["reviewer.judge"] = [refuse] * 4
+        return t
+    _live(monkeypatch, tables)
+    text = pack(doc, hashes=False)
+    meta = {**PROMPT_ONLY, "criteria_missed": SAID}
+    clients = {"model-evolver": execjson.ReplayClient(
+        "model-evolver", {"evolver.propose": [_proposal(meta, _prompt_only(text), text)] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={})
+    assert [r["route"] for r in out["lifecycle"]["rounds"]] == ["stop"] and out["human"] == []
+    v1 = out["lifecycle"]["rounds"][-1]["why"]["V1"]
+    assert v1.index(f"the criteria: {SAID}") < v1.index("the change tried beside it"), v1
+    assert "no gain" in v1.split("the change tried beside it", 1)[1]

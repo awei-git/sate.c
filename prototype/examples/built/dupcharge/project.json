@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build dupcharge (content sha256 a253775d49f01ddf)"
+    "generator": "python -m satec build dupcharge (content sha256 6c75ab2948cedf73)"
   },
   "input": {
     "goal": "A checkout request that is sent again with the same request id must not charge the card a second time. Deliver a patched charge.py with the evidence that it holds.",
@@ -257,7 +257,7 @@
             "ref": "dupcharge_built_tools:run_checks",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 150
+            "line": 159
           },
           "parameters": [
             {
@@ -297,7 +297,7 @@
             "ref": "dupcharge_built_tools:run_probe",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 172
+            "line": 181
           },
           "parameters": [
             {
@@ -337,7 +337,7 @@
             "ref": "dupcharge_built_tools:write_outcome",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 197
+            "line": 206
           },
           "parameters": [
             {
@@ -496,6 +496,19 @@
           "writers": [
             "dupcharge.restore"
           ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
         },
         {
           "id": "tool-log",

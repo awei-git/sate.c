@@ -142,7 +142,16 @@ sys.path.insert(0, ".")
 suite = unittest.defaultTestLoader.loadTestsFromName('checks')
 result = unittest.TestResult()
 suite.run(result)
-failed = [{"check": test.id().split(".")[-1], "error": (trace.strip().splitlines() or ["?"])[-1]}
+def message(trace, limit=1500):
+    # the exception and its whole message: every line after the traceback's last frame
+    lines = trace.strip().splitlines()
+    frames = [i for i, line in enumerate(lines) if line.startswith("  File ")]
+    rest = lines[frames[-1] + 1:] if frames else lines[-1:]
+    while rest and rest[0][:1].isspace():
+        rest = rest[1:]
+    text = chr(10).join(rest) or "?"
+    return text if len(text) <= limit else text[:limit] + " ... (clipped at " + str(limit) + " characters)"
+failed = [{"check": test.id().split(".")[-1], "error": message(trace)}
           for test, trace in result.failures + result.errors]
 print(json.dumps({"ran": result.testsRun, "failed": sorted(failed, key=lambda f: f["check"])}))
 """

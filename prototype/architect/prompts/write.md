@@ -35,8 +35,11 @@ Rules:
 - Give a known-good file for every artifact, and checks that pass it and refuse the starting
   artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a
   plausible wrong answer.
-- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call
-  cap that leaves room for at least two revision rounds.
+- Assign each agent its model in runtime/models.json, referenced from "runtime": "models". The
+  default is claude-haiku-5-5 with effort low. Give an agent claude-sonnet-5-5 or claude-opus-5-5
+  only when its work is hard for a small model (a judgment with many conditions, long reasoning
+  over a table), and say why in notes.md. The owner sees each agent's model and effort before
+  approving. Set a model-call cap that leaves room for at least two revision rounds.
 - Data the person has and will hand to each run (their table, today's export, the question to
   answer) is "supplied_by": "owner": the package holds only a small sample of it. Never write it as a
   package file the system keeps fixed: every run would read your sample, not theirs. The person
@@ -47,6 +50,9 @@ Rules:
   are feedback on the previous attempt, and say that the reply never repeats them or their
   heading: a labelled line such as "Last checks: {{last_checks}}" written next to the artifact's own
   lines ends up in the artifact.
+- When the person asks for a sentence to be written into an agent's prompt "as is" (verbatim), copy
+  it character for character, in their language, into the prompt file of that agent, and mention in
+  notes.md which file holds it. Never paraphrase it, translate it or leave it only in notes.md.
 - Checks and probes run in the working directory, which holds only the package's data files,
   checks and probe: they may import the standard library and those files, never a tool file of
   the package or satec.
@@ -59,6 +65,20 @@ Rules:
   after acceptance. Leave "tools" empty when the agent's prompt already shows it what it needs.
 - When the person asks for a judgment no script can make (whether a label fits, whether a reply is
   polite), add an evaluator agent and give that criterion "test": {{"ref": "evaluator"}}.
+- Every default you stated in your questions is a commitment once the person answered "use the
+  default" or did not answer: read each question's default again and make sure the package carries
+  it out. In particular, if a default said an evaluator (a reviewer agent) would judge something
+  (tone, whether the reply answers the question, whether a label fits), the first draft already
+  has the evaluator agent, its prompt, and a criterion for that judgment with "test": {{"ref":
+  "evaluator"}}; do not leave it for a later round. Likewise every default about a check, a tool or
+  a data file's supplier appears in the package or in notes.md as "Not built: ... (why)".
+- When the artifact is free text for a person (a reply, a report), check its facts with code (the
+  order number, the date, the amount, each one present) and add an evaluator that judges whether
+  it reads right. Never check such text by matching whole phrases: a right reply worded another
+  way is refused, and a garbled one that holds the phrases is accepted.
+- An evaluator you describe in notes.md is not built: every agent the package has is in "agents".
+- A reply to a person never claims an action the system does not take (a refund made, an order
+  sent): the system only drafts. Give that a criterion the evaluator judges.
 - When the person asks for something the form cannot express, do not drop it silently: write it
   in notes.md as "Not built: ... (why)".
 - The owner is the id the person gives, or `owner`. Never an email address or a name you were not

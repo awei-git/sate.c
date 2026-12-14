@@ -11,6 +11,11 @@
       "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
     },
     {
+      "field": "hurm.memory.sources[delivered-runs.keep].locator.default",
+      "value": 30,
+      "why": "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)"
+    },
+    {
       "field": "tools.apply_patch",
       "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
       "why": "the builder's rule for a text artifact; the package does not say what to refuse"

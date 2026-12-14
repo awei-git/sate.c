@@ -142,6 +142,13 @@ def _proposed_files(body):
     return {n: t for n, _, t in found}
 
 
+def criteria_outcome(said):
+    """What the owner reads when the correction shows a criterion or check is what is wrong. Trust's
+    definition is not Evolution's to change (I-2): the matter goes back to Human."""
+    return (f"the criteria: {said}. The Evolver changes no criterion or check; changing it is the owner's, "
+            "through the architect, with the criteria approved again")
+
+
 def _criteria_missed(meta, body):
     """A proposal that says the owner's correction shows the criteria themselves missed something,
     and changes nothing: the Evolver cannot change criteria or checks (I-2), so that part ends
@@ -151,8 +158,7 @@ def _criteria_missed(meta, body):
     if not said or FILE_LINE.search(body or "") or (meta.get("remove") or []):
         return None
     return {"ok": False, "definition_unchanged": None, "criteria_missed": said,
-            "failed": [f"the criteria missed it: {said}. The Evolver cannot change criteria or checks; that is "
-                       "the owner's, through the architect, with the criteria approved again"]}
+            "failed": [criteria_outcome(said)]}
 
 
 def _blank(name, text):
@@ -170,7 +176,9 @@ def _file_diff(old_root, new_root, names):
 
 def _run_candidate(built: Path, candidate: dict, work: Path):
     """The candidate, replayed on a built system: the run's input files put back, its replies
-    given in order. (accepted, model calls, verdict)."""
+    given in order, and at each judgment point the owner's recorded answers as a live trial run
+    gets them (`trial_answers`). Nothing is put to a person: a point with no answer takes its
+    on_timeout at once. (accepted, model calls, verdict)."""
     from satec import execjson
     from satec.build import _front, _modules, _put_back, _set_aside
     shutil.rmtree(work, ignore_errors=True)
@@ -186,8 +194,8 @@ def _run_candidate(built: Path, candidate: dict, work: Path):
     aside, saved = _set_aside(names), list(sys.path)
     try:
         _front(built)
-        out = execjson.run(doc, clients=clients, repo=built,
-                           variables={**(candidate.get("variables") or {}), "workdir": str(work)})
+        out = execjson.run(doc, clients=clients, repo=built, answers=trial_answers(candidate, doc),
+                           variables={**(candidate.get("variables") or {}), "workdir": str(work)}, never_wait=True)
     finally:
         _put_back(names, aside)
         sys.path[:] = saved
@@ -240,7 +248,7 @@ def try_change(workdir, doc, proposal, candidate, built, budget=None):
     t["live"] = None
     if t["needs_live_trial"]:
         live = live_trial(work / "live", Path(t["dir"]), json.loads(Path(candidate).read_text()), built,
-                          live_rule(budget, target(doc)), target(doc))
+                          live_rule(budget, target(doc)), target(doc), others=other_cases(candidate))
         t["live"] = live
         if live["gain"]:
             t["failed"] = [f for f in t["failed"] if not f.startswith(REPLAY_ONLY)]
@@ -403,7 +411,8 @@ def _architect_case(arch: Path, case: Path, work: Path):
     c = json.loads(case.read_text())
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
     out = execjson.run(execjson.load(arch / "project.json"), clients=clients, repo=arch, state_dir=work / "state",
-                       variables={"idea": c["idea"], "workdir": str(work / "work")}, answers=c["answers"])
+                       variables={"idea": c["idea"], "workdir": str(work / "work")}, answers=c["answers"],
+                       never_wait=True)
     exp, life, wrong = c["expect"], out["lifecycle"], []
     if "status" in exp and life["status"] != exp["status"]:
         wrong.append(f"status {life['status']}, expected {exp['status']}")
@@ -580,7 +589,62 @@ def _outside(run):
     return "PermissionError" in text or "Operation not permitted" in text
 
 
-def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: dict, spent: list):
+TRIAL_ONLY = "trial only"
+EXTRA_TRIAL_ANSWERS = 12        # a judgment point asked more often than the candidate's run asked it
+
+
+def trial_only(gate):
+    """What a trial run gets at a judgment point whose recorded answer cannot stand (a rejection of
+    the old work, or none left): the run goes on for the trial's purpose only. Marked trial_only;
+    no instrument outside a trial counts it as an approval (architect_tools.criteria_approved),
+    and the trial records it on the run. A point whose own rule answers on timeout gets that rule."""
+    if gate.get("on_timeout") == "apply_rule":
+        return {"choice": "rule", "rule": gate.get("rule"), "timed_out": True, "trial_only": True}
+    return {"choice": "approve", "by": TRIAL_ONLY, "trial_only": True,
+            "note": "passed for the Evolver's trial only; the owner judges once, at adopt"}
+
+
+def trial_answers(candidate: dict, doc: dict, what="doc") -> dict:
+    """The answers a trial run gets at each judgment point of DOC (the changed system's project
+    file): the owner's recorded answers in order, each rejection replaced by `trial_only`, then
+    `trial_only` for any further asking. For the architect, each recorded answer to its questions
+    carries the questions it answered (`asked_then`), so an answer such as "default" still refers to
+    something when the trial's architect asks differently."""
+    recorded = candidate.get("answers") or {}
+    asked = []
+    if what == ARCHITECT:
+        replies = ((candidate.get("replay") or {}).get("model-architect") or {}).get("architect.questions") or []
+        for reply in replies if isinstance(replies, list) else [replies]:
+            try:
+                asked.append((reply if isinstance(reply, dict) else json.loads(reply)).get("questions"))
+            except (ValueError, AttributeError, TypeError):
+                asked.append(None)
+    out = {}
+    for gate in doc["hurm"]["human"]["gates"]:
+        point, got = gate["id"], []
+        for i, a in enumerate(recorded.get(gate["id"]) or []):
+            if isinstance(a, dict) and a.get("choice") == "reject":
+                got.append(trial_only(gate))
+            elif what == ARCHITECT and point == "details" and isinstance(a, dict) and i < len(asked) and asked[i]:
+                got.append({**a, "asked_then": asked[i]})
+            else:
+                got.append(a)
+        out[point] = got + [trial_only(gate) for _ in range(EXTRA_TRIAL_ANSWERS)]
+    return out
+
+
+def owner_said(candidate: dict) -> list:
+    """The owner's own earlier words in the candidate's run: each rejection's note, and the
+    correction's note."""
+    said = [f"{point}: {a.get('note')}" for point, answers in (candidate.get("answers") or {}).items()
+            for a in answers if isinstance(a, dict) and a.get("choice") == "reject" and a.get("note")]
+    if (candidate.get("corrected") or {}).get("note"):
+        said.append("correction: " + candidate["corrected"]["note"])
+    return said
+
+
+def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: dict, spent: list,
+              answers=None):
     """Live run N: the candidate's input and state files in a fresh copy under ROOT, the changed
     system run in a sandboxed child, its model calls made here under the spend cap."""
     shutil.rmtree(root, ignore_errors=True)
@@ -595,7 +659,8 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
     req_r, req_w = os.pipe()
     rep_r, rep_w = os.pipe()
     job = {"prototype": str(PROTOTYPE), "built": str(built), "work": str(work), "state": str(state),
-           "variables": candidate.get("variables") or {}, "answers": candidate.get("answers") or {},
+           "variables": candidate.get("variables") or {},
+           "answers": candidate.get("answers") or {} if answers is None else answers,
            "result": str(root / "result.json"),
            "requests": req_w, "replies": rep_r}
     (root / "job.json").write_text(json.dumps(job, indent=2) + "\n")
@@ -648,7 +713,9 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
         res = json.loads(got.read_text())
         run.update(accepted=bool(res["accepted"]), verdict=res["verdict"], calls=res["calls"], rounds=res.get("rounds"),
                    asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"),
-                   questions=res.get("questions") or [], outputs=res.get("outputs") or {})
+                   questions=res.get("questions") or [], outputs=res.get("outputs") or {},
+                   agents=res.get("agents") or [],
+                   trial_only=res.get("trial_only") or [], round_log=res.get("round_log") or [])
     elif not run["error"]:
         run["error"] = f"the run wrote no result (exit {child.returncode}); see {root / 'child.log'}"
     run["cost_usd"] = round(run["cost_usd"], 6)
@@ -674,7 +741,71 @@ def same_output(name, got, want):
     return None
 
 
-def live_trial(root, built, candidate, old_built, rule, what="doc"):
+def _why_refused(run):
+    """Why a live run was not accepted, from its verdict or else from its last round's failed checks."""
+    v = run.get("verdict") or {}
+    if v.get("notes"):
+        return f"{v.get('route')}: {_clip(v['notes'], 600)}"
+    last = (run.get("round_log") or [{}])[-1]
+    failed = last.get("failed") or {}
+    if failed:
+        return f"{last.get('route')}, round {len(run['round_log'])}: " + "; ".join(
+            f"{c}: {_clip(w, 400)}" for c, w in failed.items())
+    return f"{last.get('route') or v.get('route') or 'no verdict'} (no failed check recorded)"
+
+
+def other_cases(candidate_path, limit=None) -> list:
+    """The other candidates in the same state (STATE/evolution/candidates/), newest first: each a
+    record with its file name under "case". A live trial runs them too, so a change shows a gain on
+    more than the one input it was proposed from."""
+    path = Path(candidate_path)
+    out = []
+    for p in sorted((q for q in path.parent.glob("*.json") if q.stem.isdigit() and q.resolve() != path.resolve()),
+                    key=lambda q: int(q.stem), reverse=True):
+        try:
+            out.append({**json.loads(p.read_text()), "case": p.name})
+        except ValueError:
+            continue
+        if limit is not None and len(out) >= limit:
+            break
+    return out
+
+
+def _unfit(case, doc, old_built):
+    """Why a candidate cannot be run live against this system, or None."""
+    ran = case.get("models")
+    if not isinstance(ran, dict):
+        return ("the candidate does not say which model it ran on (it was kept before candidates recorded "
+                "it); a live trial runs the system's model and cannot be compared with it")
+    other = [f"{c['id']} ran on {ran.get(c['id'])}, the system's model is {c['model']}"
+             for c in doc["hurm"]["runtime"]["clients"] if ran.get(c["id"]) != c["model"]]
+    if other:
+        return ("the candidate's model is not the system's (" + "; ".join(other) + "): a live trial runs "
+                "the system's model, so it cannot show the change fixes what the other model did")
+    missing = [n for n in _state_files(Path(old_built)) if n not in (case.get("files") or {})]
+    if missing:
+        return ("the candidate does not hold the state the refused run started from (" + ", ".join(missing)
+                + "): it was kept before candidates saved it. Add those files, as they were before that "
+                  "run, to the candidate's files")
+    return None
+
+
+def _no_gain(n, run, case):
+    """Why live run N, made from CASE, shows no gain on that case, or None."""
+    expected = (case.get("corrected") or {}).get("expected") or {}
+    checked = {f: same_output(f, (run.get("outputs") or {}).get(f), want) for f, want in expected.items()}
+    run["matches_correction"] = {f: v for f, v in checked.items() if v is not None}
+    wrong = sorted(f for f, v in checked.items() if v is False)
+    if wrong:
+        return f"live run {n} was accepted, but its {', '.join(wrong)} is not the one the owner's correction gives"
+    owner_only = (case.get("sent_back_by") or []) == ["owner"]
+    if (case.get("accepted") or owner_only) and case.get("rounds") and (run.get("rounds") or 0) >= case["rounds"]:
+        return (f"live run {n} was accepted in {run.get('rounds')} rounds; the candidate took "
+                f"{case.get('rounds')}, so this is no gain")
+    return None
+
+
+def live_trial(root, built, candidate, old_built, rule, what="doc", others=()):
     """Run the changed system BUILT live, from the candidate's inputs and state, under RULE (runs,
     cap_usd, accepted). A gain: RULE's number of runs accepted (for a candidate that was accepted
     after a round was sent back: accepted in fewer rounds). The first run that is not, or the cap,
@@ -684,7 +815,12 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
     candidate, in order, and a point with none left stops the run. So a gain shows the changed
     system gets through with the answers the owner gave that run; it does not show the owner would
     give them to what the changed system now shows. The candidate's model must be the system's:
-    a live trial runs the system's model, and a run on another model says nothing about it."""
+    a live trial runs the system's model, and a run on another model says nothing about it.
+
+    OTHERS: the other candidates of the same state, newest first (`other_cases`). Run 1 is the
+    candidate; each later run is made from the next other candidate that can run here (the same
+    model, its state held), and from the candidate again when none is left. Each run must show the
+    gain on its own case. The same Budget lines hold for all of them."""
     from satec import execjson
     root, built = Path(root), Path(built)
     res = {"rule": rule, "runs": [], "spent_usd": 0.0, "gain": False, "why": None}
@@ -696,39 +832,42 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
     if doc["hurm"]["runtime"].get("clients_factory"):
         res["why"] = "the changed system builds its clients with a factory, which a trial cannot hold to the cap"
         return res
-    ran = candidate.get("models")
-    if not isinstance(ran, dict):
-        res["why"] = ("the candidate does not say which model it ran on (it was kept before candidates recorded "
-                      "it); a live trial runs the system's model and cannot be compared with it")
+    unfit = _unfit(candidate, doc, old_built)
+    if unfit and not unfit.startswith("the candidate does not hold the state"):
+        res["why"] = unfit
         return res
-    other = [f"{c['id']} ran on {ran.get(c['id'])}, the system's model is {c['model']}"
-             for c in doc["hurm"]["runtime"]["clients"] if ran.get(c["id"]) != c["model"]]
-    if other:
-        res["why"] = ("the candidate's model is not the system's (" + "; ".join(other) + "): a live trial runs "
-                      "the system's model, so it cannot show the change fixes what the other model did")
+    if _sandbox(["true"], root) is None:
+        # A trial run goes on past a judgment point the owner's recorded answer cannot pass, and
+        # that point may guard an act tool: only a run confined to its directory, with no network,
+        # may do so. Where no sandbox confines it, no live run is made.
+        res["why"] = ("no sandbox on this machine: a live run, and a judgment point passed for the trial only "
+                      "(which may guard an act tool), must be confined to the run's directory with no network")
         return res
-    back = candidate.get("sent_back_by") or []
-    if back == ["owner"]:
-        res["why"] = ("every round of the candidate that was sent back, the owner sent back: the trial gives the "
-                      "owner's recorded answers in order, so it cannot show the owner would accept sooner; "
-                      "only the owner can")
+    if unfit:
+        res["why"] = unfit
         return res
-    if what == ARCHITECT and not any(a.get("choice") == "approve" for a in (candidate.get("answers") or {}).get("criteria") or []):
-        res["why"] = ("the owner approved no criteria in the candidate's run, and A2 needs an approval: the trial "
-                      "does not approve for the owner, so no live run could be accepted")
-        return res
-    missing = [n for n in _state_files(Path(old_built)) if n not in (candidate.get("files") or {})]
-    if missing:
-        res["why"] = ("the candidate does not hold the state the refused run started from (" + ", ".join(missing)
-                      + "): it was kept before candidates saved it. Add those files, as they were before that "
-                        "run, to the candidate's files")
-        return res
+    cases, skipped = [candidate], []
+    for o in others:
+        why = _unfit(o, doc, old_built)
+        if why:
+            skipped.append(f"{o.get('case')}: {why}")
+        elif len(cases) < rule["runs"]:
+            cases.append(o)
+    if len(cases) > 1 or skipped:
+        res["cases"] = [c.get("case") or "the candidate" for c in cases]
+    if skipped:
+        res["skipped"] = skipped
     clients, spent = _live_clients(doc), [0.0]
+    answers = [trial_answers(c, doc, what) for c in cases]
+    res["owner_said"] = owner_said(candidate) + [f"{c['case']}: {w}" for c in cases[1:] for w in owner_said(c)]
     for n in range(1, rule["runs"] + 1):
+        k = n - 1 if n - 1 < len(cases) else 0
+        case = cases[k]
         if spent[0] >= rule["cap_usd"]:
             res["why"] = f"the spend cap ${rule['cap_usd']:.2f} was reached after {n - 1} live runs"
             break
-        run = _live_run(n, root / f"run-{n}", built, candidate, clients, rule, spent)
+        run = _live_run(n, root / f"run-{n}", built, case, clients, rule, spent, answers[k])
+        run["case"] = case.get("case") or "the candidate"
         res["runs"].append(run)
         if run.get("capped"):
             res["why"] = f"the spend cap ${rule['cap_usd']:.2f} was reached in live run {n}"
@@ -741,21 +880,13 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
         if run["error"] and not run["accepted"]:
             res["why"] = f"live run {n} failed: {run['error']}"
             break
+        of = "" if k == 0 else f" (from the other candidate {case['case']})"
         if not run["accepted"]:
-            v = run["verdict"] or {}
-            res["why"] = f"live run {n} was not accepted ({v.get('route')}: {_clip(v.get('notes') or '', 300)})"
+            res["why"] = f"live run {n}{of} was not accepted: " + _why_refused(run)
             break
-        expected = (candidate.get("corrected") or {}).get("expected") or {}
-        checked = {n: same_output(n, (run.get("outputs") or {}).get(n), want) for n, want in expected.items()}
-        run["matches_correction"] = {n: v for n, v in checked.items() if v is not None}
-        wrong = sorted(n for n, v in checked.items() if v is False)
-        if wrong:
-            res["why"] = (f"live run {n} was accepted, but its {', '.join(wrong)} is not the one the owner's "
-                          "correction gives")
-            break
-        if candidate.get("accepted") and (run.get("rounds") or 0) >= (candidate.get("rounds") or 0):
-            res["why"] = (f"live run {n} was accepted in {run.get('rounds')} rounds; the candidate took "
-                          f"{candidate.get('rounds')}, so this is no gain")
+        why = _no_gain(n, run, case)
+        if why:
+            res["why"] = why + of
             break
         if sum(r["accepted"] for r in res["runs"]) >= rule["accepted"]:
             break
@@ -764,16 +895,24 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
     res["gain"] = res["why"] is None and accepted >= rule["accepted"]
     if not res["gain"] and res["why"] is None:
         res["why"] = f"{accepted} of {rule['accepted']} live runs needed were accepted"
+    passed = sorted({p for r in res["runs"] for p in r.get("trial_only") or []})
+    if passed:
+        res["trial_only"] = passed
+        res["owner_judges"] = ("the trial passed the judgment point " + ", ".join(passed) + " for its own purpose "
+                               "only, where your recorded answer could not stand (a rejection of the old work, or "
+                               "no answer): nothing in it is an approval. The gain is on the system's own checks; "
+                               "judge each live run's questions and outputs against your earlier words before "
+                               "approving")
     fix = candidate.get("corrected")
     if fix:
         expected = fix.get("expected") or {}
         judged = [n for n in expected if same_output(n, "", expected[n]) is None] if expected else None
         if judged is None:
-            res["owner_judges"] = ("the system's own checks accepted the run the owner corrected, so live runs "
+            res["owner_judges"] = (res.get("owner_judges", "") + "; " if res.get("owner_judges") else "") + ("the system's own checks accepted the run the owner corrected, so live runs "
                                    "accepted by the same checks prove nothing on their own: compare what each live "
                                    "run produced with the correction before approving")
         elif judged:
-            res["owner_judges"] = ("checked against the correction only where a file can be compared exactly "
+            res["owner_judges"] = (res.get("owner_judges", "") + "; " if res.get("owner_judges") else "") + ("checked against the correction only where a file can be compared exactly "
                                    "(JSON, CSV); " + ", ".join(judged) + ": compare each live run's with the "
                                    "correction before approving")
     return res
@@ -910,9 +1049,9 @@ def trial_passed(run):
     got = {"passed": not rest and bool(t.get("dir")), "why": "; ".join(rest) or "built; every case passed; the "
            f"candidate ended as expected ({t.get('candidate')})"}
     live = t.get("live") or {}
-    if t.get("criteria_missed") and not t.get("dir"):
-        got["stop"] = ("the owner's correction shows the criteria missed something, and the Evolver changes no "
-                       "criteria: " + t["criteria_missed"])
+    missed = t.get("criteria_missed")
+    if missed and not t.get("dir"):
+        got["stop"] = criteria_outcome(missed)
     elif t.get("outside"):
         # The changed system wrote or connected outside its trial directory, and the sandbox stopped
         # it. Such a system is not tried (live or again); that is the run's outcome.
@@ -925,6 +1064,15 @@ def trial_passed(run):
     elif live.get("gain"):
         got["why"] += (f"; live trial: {len(live['runs'])} runs accepted, ${live['spent_usd']:.4f} of "
                        f"${live['rule']['cap_usd']:.2f}")
+    if missed and t.get("dir"):
+        # A change was tried beside it. The criterion is the outcome the owner reads first, whatever
+        # the change did: the half the Evolver could not touch is not lost behind a "no gain".
+        if "stop" in got:
+            got["stop"] = criteria_outcome(missed) + "; the change tried beside it: " + got["stop"]
+        elif not got["passed"]:
+            got["stop"] = criteria_outcome(missed) + "; the change tried beside it did not pass: " + got["why"]
+        else:
+            got["why"] = criteria_outcome(missed) + "; the change tried beside it: " + got["why"]
     return got
 
 

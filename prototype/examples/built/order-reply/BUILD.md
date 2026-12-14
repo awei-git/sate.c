@@ -1,6 +1,6 @@
 # Build report: order-reply
 
-Built by `python -m satec build` from the package `prototype/examples/packages/order-reply` (index sha256 `91b985d50f3d927d`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/order-reply` (index sha256 `696fa1abd7d5676b`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -34,6 +34,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the package records who approved its criteria and the checks that enforce them before the build
 - `agents[].tools` = `"agent tool calls"`: an agent with `tools` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap; the package's `args` apply only to the flow's own call of a tool
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
 

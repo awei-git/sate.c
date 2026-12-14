@@ -31,6 +31,14 @@ The first release.
 - The architect, which turns an idea in plain words into a package and builds it, and the
   Evolver, which proposes a change from a refused live run and asks the owner before adopting it.
   Both are themselves systems defined by project files and run by the same engine.
+- `correct`: the owner corrects a run the system delivered; the run stops counting as accepted
+  and becomes a case for the Evolver.
+- A run's exit status: 0 delivered, 2 the project file was refused, 3 not accepted, 4 accepted
+  and not carried out because the owner refused at a judgment point.
+- One model and effort per agent, in a package's `runtime/models.json`.
+- `convert` writes a package from an earlier form of the index in the current form; an older
+  package also builds as it is, each later key taking its default.
+- `evals`: every recorded case in the repository in one offline command.
 - `contrast`: eight situations, each run without the mechanism that handles it and with the
   lifecycle, printing what each run left behind.
 

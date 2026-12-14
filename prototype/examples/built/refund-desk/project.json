@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build refund-desk (content sha256 5a76433d72612d34)"
+    "generator": "python -m satec build refund-desk (content sha256 546973af2df4140c)"
   },
   "input": {
     "goal": "A customer-service refund ticket arrives as ticket.json (ticket id, order id, date, customer message). The order is in orders.json and the policy is in policy.md. Decide whether the order can be refunded: a full refund when it was delivered within 30 days of the ticket date and has not been opened, and otherwise no refund and an exchange offered instead. Write a Chinese reply that states the order id, the decision and the reason. A reviewer checks the reply. Only after review is the reply written once to the outbox file. A refund above 200 USD is written only after the owner approves. If the owner does not answer, the run freezes and nothing is sent.",
@@ -332,7 +332,7 @@
             "ref": "refund_desk_built_tools:run_checks",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 151
+            "line": 160
           },
           "parameters": [
             {
@@ -372,7 +372,7 @@
             "ref": "refund_desk_built_tools:tool_lookup_order",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 165
+            "line": 174
           },
           "parameters": [
             {
@@ -405,7 +405,7 @@
             "ref": "refund_desk_built_tools:tool_report",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 174
+            "line": 183
           },
           "parameters": [
             {
@@ -438,7 +438,7 @@
             "ref": "refund_desk_built_tools:tool_send_reply",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 185
+            "line": 194
           },
           "parameters": [
             {
@@ -478,7 +478,7 @@
             "ref": "refund_desk_built_tools:read_artifacts",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 200
+            "line": 209
           },
           "parameters": [
             {
@@ -543,7 +543,7 @@
             "ref": "refund_desk_built_tools:write_outcome",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 210
+            "line": 219
           },
           "parameters": [
             {
@@ -584,10 +584,10 @@
             "env": null,
             "binary": "claude"
           },
-          "model": "claude-haiku-5-5",
+          "model": "claude-sonnet-5-5",
           "model_env": null,
           "aliases": {},
-          "effort": "low",
+          "effort": "medium",
           "max_tokens": null,
           "temperature_default": null,
           "timeout_s": 120,
@@ -783,6 +783,19 @@
           "writers": [
             "refund-desk.restore"
           ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
         },
         {
           "id": "tool-log",

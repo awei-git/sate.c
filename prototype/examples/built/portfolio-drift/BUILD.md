@@ -1,6 +1,6 @@
 # Build report: portfolio-drift
 
-Built by `python -m satec build` from the package `prototype/examples/packages/portfolio-drift` (index sha256 `a56939f6e9fc7847`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/portfolio-drift` (index sha256 `52ca921c89bef8aa`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -34,6 +34,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `restore (state files)` = `"kept across runs"`: a state file is written from the package only when the working directory has none; after that the run keeps what the package's act tools wrote, so the next run starts from it
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the package records who approved its criteria and the checks that enforce them before the build
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 
 ## Needs a human

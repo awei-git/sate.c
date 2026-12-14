@@ -168,10 +168,13 @@ uses deterministic instruments:
   next to the question: `{"choice": "answered", "answers": {"q1": "..."}}` for `details`,
   `{"choice": "approve", "by": "ID"}` or `{"choice": "reject", "note": "..."}` for `criteria`.
   The built system is in `WORKDIR/built`; run it and its regression cases as any built system.
-- The model is `claude-sonnet-5-5` at medium effort, capped at 13 calls a run. In the overnight
-  trials Sonnet delivered 2 of 2 ideas in one round (about $0.46 each), Haiku 1 of 5 runs (about
-  $0.05 each); the built systems run on Haiku;
-  `SATEC_ARCHITECT_MODEL` names another model for one run (the client's `model_env`).
+- The model is set in [`architect/models.json`](../prototype/architect/models.json), the same form
+  as a package's `runtime/models.json` (builder.md §2): `claude-opus-5-5` at medium effort, capped
+  at 13 calls a run. To change it, edit that file and run `python prototype/architect/make.py`;
+  nothing else names the model. Earlier trials: Sonnet delivered 2 of 2 ideas in one round (about
+  $0.46 each), Haiku 1 of 5 runs (about $0.05 each). The systems it builds default to Haiku, and
+  the architect may put one agent on a larger model; the owner sees each agent's model and effort,
+  and the Budget lines, at the criteria question.
 - What the human answers during a live run stays in the run's state directory, outside the
   repository. It is committed only as a deliberate example.
 
@@ -217,7 +220,15 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   another), under three
   lines of the Evolver's Budget, the owner's values: at most 3 live runs, $0.10 for them, and 3
   accepted for a gain. Each run starts in its own copy from the candidate's input and state files
-  as the refused run started, so no run feeds the next. The first run not accepted, or the cap,
+  as the refused run started, so no run feeds the next.
+  - **The other candidates.** When the state holds other candidates, the later runs are made from
+    them, newest first: run 1 from the candidate the change was proposed for, run 2 from the newest
+    other one, and so on, with the candidate again when none is left. Each must show the gain on
+    its own case (accepted; in fewer rounds when that case was accepted after a round was sent
+    back; the correction's files when it is a corrected run). One on another model, or without its
+    state, is skipped and listed (`skipped`). So a change that fixes one input but breaks the next
+    day's shows no gain. The same Budget lines hold for all the runs.
+  - The first run not accepted, or the cap,
   ends the trial with no gain: V1 says `stop`, and the run ends in that round with the proposal and
   every live run (verdict, model, calls, cost) in the result. A gain puts the change to the owner
   at `adopt`, as any passed trial; adoption stays the owner's (I-1). Any instrument may say `stop`
@@ -237,10 +248,33 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   there: the child sends each one to the trial, which holds the system's clients, checks the cap
   before every call, and records the cost. The model command line runs with no tools. A system
   whose tools write or connect outside is stopped by the sandbox at the first attempt; the trial
-  ends with that as its outcome and the system is not tried again. A judgment point in a trial run
-  is not put to the owner: it gets the owner's answers the candidate recorded there, in order;
-  with none left, it waits 0 s and freezes. Its questions stay in the run's own state directory. Where no sandbox exists, the build and replay run as `satec build` runs them,
+  ends with that as its outcome and the system is not tried again. Where no sandbox exists, the build and replay run as `satec build` runs them,
   and no live run is made.
+- **Judgment points in a trial run** (`trial_answers`). The trial never answers for the owner,
+  and nothing is put to the owner during it.
+  - Each point gets the owner's answers the candidate recorded there, in order.
+  - Where a recorded answer cannot stand, the run goes on for the trial's purpose only, with an
+    answer marked `trial_only`. That is a rejection, which was of the old work, or no answer left.
+    A point whose own rule answers on timeout gets that rule instead.
+  - Nothing from a `trial_only` answer counts as an approval anywhere else.
+    - The child sets `SATEC_TRIAL_RUN`, and only there does A2 accept such an answer.
+    - Outside a trial, `criteria_approved` refuses it and `with_approver` writes no approver.
+  - Each live run keeps, for every round, its route and each failed check with its reason (`round_log`). Why a run was not accepted is read from there when it has no verdict.
+  - The run lists the points it passed `trial_only`. The trial keeps what the run would have
+    put to the owner there (each question) and what it produced.
+  - A point passed this way may guard an act tool. That is acceptable only because the run is
+    confined to its directory with no network. Where no sandbox exists, the trial makes no live
+    run at all (it says so before any run).
+- **The owner judges once, at `adopt`.** When any live run passed a point `trial_only`, the gain
+  is on the system's own checks alone, and the trial says so (`owner_judges`).
+  - The question shows the owner's own earlier words (`owner_said`: each rejection's note, a
+    correction) next to what each live run would have put to them and what it produced.
+    For each live run it also names the candidate the run was made from (`case`), so a gain on
+    one case is not read as a gain on another, and lists the agents the run built or ran, each
+    with its role, model, effort and tools (`agents`). Each question and output is shown whole up
+    to 20000 characters; past that the cut is marked and the file that holds all of it is named.
+  - A run the owner alone sent back gains only if each live run gets through in fewer rounds
+    than the candidate did and passes everything but the owner's judgment.
 - **The change is a set of files.** The proposal names the files it changes, each whole in the
   package's text form (a line `File: PATH`, then one fenced block), and lists any file it deletes
   under `"remove"`. Every other file of the package stays as it is. The trial copies the package,
@@ -277,7 +311,15 @@ corrected run is Evolution's input.
 - **What a delivered run leaves.** A live run with `--state` that the system accepted with no
   round sent back keeps a record in `STATE/evolution/runs/NNN.json`: what a candidate holds (the
   replies, the models, the owner's answers, the input and state files), plus the files its
-  workers produced. The last 30 are kept; a new one past that deletes the oldest.
+  workers produced. The last 30 are kept, or the number the package sets in `memory.keep_delivered`
+  (builder.md §2; the project file's Memory constant `delivered-runs.keep`); a new one past that
+  deletes the oldest, which the owner can then no longer correct.
+- **An act the owner refused.** When the owner refuses at a judgment point that guards an act
+  (sending a reply, publishing), the run is still accepted and nothing past the point is carried
+  out. That is the gate doing its job, not a wrong run, so it is not a candidate: it is kept as a
+  delivered run, with the refusal among its answers, and the owner can correct it like any other
+  when the work itself was wrong. `satec exec` exits 4 for such a run (0: accepted and carried
+  out; 3: not accepted), and its last line on stderr names the point and the owner's note.
 - **Filing it.** Only an authority that holds `correction` may file one. It is recorded as a
   Human record (`STATE/human/correction-NNN.json`). From then on the run is not counted as
   accepted (`satec/correct.py` `counted`), and it becomes a candidate with the owner's words and
@@ -294,9 +336,12 @@ corrected run is Evolution's input.
 
 - **The Evolver reads it.** The proposal answers the owner's note; the change is always tried
   live, on the input as the owner supplied it. It still changes no criteria and no check (V2).
-  When the correction shows that the criteria themselves missed something, the proposal says so
-  in `criteria_missed`, in one plain sentence. With no other change, the run stops there:
-  changing the criteria is the owner's, through the architect, with the criteria approved again.
+  When the correction shows that the criteria themselves missed something, or that a criterion
+  or check is itself wrong (the owner's note says so, or the Evolver's own reason does), the
+  proposal says so in `criteria_missed`, in one plain sentence, and proposes no change that works
+  around that check. That sentence is the run's outcome the owner reads first: changing the
+  criteria is the owner's, through the architect, with the criteria approved again. A change to
+  another part of the correction is still tried; its result follows the sentence.
 - **What the trial can show.** The system's own checks accepted the output the owner corrected,
   so live runs accepted by the same checks prove nothing on their own.
   - Where the owner gave the output as it should have been and the file can be compared without
@@ -315,7 +360,8 @@ corrected run is Evolution's input.
   answers. For each live run, the question at `adopt` shows what it would have put to the owner
   at `criteria`: the criteria in plain words and who supplies each data file.
 
-Model: Sonnet, medium effort, at most 6 calls (`SATEC_EVOLVER_MODEL`). An owner's rejection
+Model: [`evolver/models.json`](../prototype/evolver/models.json), Sonnet at medium effort, at most 6
+calls; change it the same way as the architect's. An owner's rejection
 sends the proposal back with the note; as with the architect, rejections do not spend the
 Evolver's own revise rounds, and the call cap ends the run.
 
@@ -404,24 +450,26 @@ the architect as its target.
   - The copy runs the architect's replay cases (`architect/cases`).
 - **Always live.** The candidate's recorded replies do not depend on the prompts, so a prompt
   change cannot show a gain on them. When everything else passes, the trial runs the changed
-  architect live under its own lines of the Evolver's Budget: at most 3 live runs, $2.00 for
+  architect live under its own lines of the Evolver's Budget: at most 3 live runs, $5.00 for
   them, and 3 accepted for a gain. Built systems keep $0.10. For a candidate that the architect
   accepted after a round was sent back, each live run must be accepted in fewer rounds.
 - **The owner's answers.** In a live run, `details` and `criteria` get the owner's answers from
-  the candidate's run, in order; when none are left, the run freezes.
+  the candidate's run, in order. A rejection, or no answer left, is passed for the trial only
+  (§4.5, "Judgment points in a trial run"). Each recorded answer to the architect's questions
+  carries the questions it answered (`asked_then`). So an answer such as "use the default"
+  still refers to something when the trial's architect asks differently.
   - What a gain shows: three times, given the idea and the answers the owner gave in that run,
-    the changed architect builds a system that passes A1, A3 and A4 and reaches A2 with an
-    approval in hand.
+    the changed architect builds a system that passes A1, A3 and A4, and reaches A2.
   - What it does not show: that the owner would approve what the changed architect now shows.
-    The approval was given to the old run's criteria. That judgment stays with the owner at
-    `adopt`, who sees the diff and the live runs.
-  - Two kinds of candidate are refused before any run, because no trial can speak for them:
-    - one sent back by the owner alone: the recorded rejection would come again, so the run
-      cannot be accepted sooner;
-    - one in which the owner approved no criteria, such as a run whose build never passed: A2
-      needs an approval, and the trial does not give one.
-- **Model.** The architect runs on Sonnet. A candidate that ran on another model (for instance
-  with `SATEC_ARCHITECT_MODEL` set to Haiku) is refused, as for any system (§4.5).
+    The approval was given to the old run's criteria, or the trial passed the point for its own
+    purpose only. That judgment stays with the owner at `adopt`, who sees the diff, their earlier
+    words, and each live run's question at `criteria`.
+  - A run sent back by the owner alone (they rejected the criteria with a note): each live run
+    must reach `criteria` in fewer rounds and pass A1, A3 and A4.
+  - A run in which the owner approved no criteria, because the build failed in every round: the
+    gain is that the build passes, with A3 and A4, in each live run.
+- **Model.** The architect runs on the model of `architect/models.json` (Opus). A candidate that
+  ran on another model, before that file changed, is refused, as for any system (§4.5).
 - **Adopt.** `python evolver/adopt.py RESULT --doc prototype/architect` does three things:
   - writes each prompt file that was tried and approved (checked by its sha256), keeping the old
     ones in `prompts.before-evolve/`;

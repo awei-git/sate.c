@@ -2,7 +2,7 @@
 
 The package holds the engine. The template every project file follows
 (framework/project.template.json), its checker (tools/project_file.py) and the examples stay in
-the repository, one copy each. `build` and `contrast` read them from a checkout:
+the repository, one copy each. `build`, `contrast` and `evals` read them from a checkout:
 
 1. the one this package sits in (a clone, or `pip install -e prototype`);
 2. else the directory SATEC_HOME names;

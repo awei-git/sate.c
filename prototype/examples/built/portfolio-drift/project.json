@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build portfolio-drift (content sha256 4ee721574cd78b70)"
+    "generator": "python -m satec build portfolio-drift (content sha256 cdeadac26f70e184)"
   },
   "input": {
     "goal": "每个交易日收盘后读取 positions.csv（每行一个资产：asset、class、market_value）和 targets.json（资产类别到目标占比），按资产类别（不按单个标的）算出实际占比和偏离。偏离等于实际占比减目标占比，单位是百分点，高于或低于都算。绝对值超过 5 个百分点就是超标，所有类别用同一个阈值。不动产类别不计入总额，算占比之前先把它去掉。 然后写一份中文 Markdown 报告 report.md：偏离表，超标类别，以及与上一次成功运行记下的超标名单相比，哪些是新超标、哪些继续超标、哪些已恢复。如果当天没有新的 positions 文件，报告只说明这一点，并且不改保存的状态。 只报告，不给任何买卖建议，更不能下单。数字必须与按文件做的确定性计算完全一致。",
@@ -285,7 +285,7 @@
             "ref": "portfolio_drift_built_tools:run_checks",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 151
+            "line": 160
           },
           "parameters": [
             {
@@ -325,7 +325,7 @@
             "ref": "portfolio_drift_built_tools:tool_check_input",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 165
+            "line": 174
           },
           "parameters": [
             {
@@ -358,7 +358,7 @@
             "ref": "portfolio_drift_built_tools:tool_save_state",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 175
+            "line": 184
           },
           "parameters": [
             {
@@ -392,7 +392,7 @@
             "ref": "portfolio_drift_built_tools:refuse_input",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 202
+            "line": 211
           },
           "parameters": [
             {
@@ -432,7 +432,7 @@
             "ref": "portfolio_drift_built_tools:mechanical_verdict",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 188
+            "line": 197
           },
           "parameters": [
             {
@@ -493,7 +493,7 @@
             "ref": "portfolio_drift_built_tools:write_outcome",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 222
+            "line": 231
           },
           "parameters": [
             {
@@ -678,6 +678,19 @@
             "portfolio-drift.restore",
             "portfolio-drift.save_state"
           ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
         },
         {
           "id": "tool-log",

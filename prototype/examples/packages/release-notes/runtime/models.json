@@ -1,0 +1,7 @@
+{
+  "default": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium"
+  },
+  "agents": {}
+}

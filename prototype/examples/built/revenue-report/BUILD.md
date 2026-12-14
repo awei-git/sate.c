@@ -1,6 +1,6 @@
 # Build report: revenue-report
 
-Built by `python -m satec build` from the package `prototype/examples/packages/revenue-report` (index sha256 `ac828a90785f18ca`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/revenue-report` (index sha256 `8f8d51350e139ef3`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -26,6 +26,7 @@ Built by `python -m satec build` from the package `prototype/examples/packages/r
 Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
+- `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `hurm.human.authorities[0].id` = `"owner"`: the package names no owner; one authority holds every right
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt

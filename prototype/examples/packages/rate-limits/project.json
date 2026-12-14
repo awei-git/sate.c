@@ -99,8 +99,7 @@
     "files": []
   },
   "runtime": {
-    "model": null,
-    "effort": null,
+    "models": null,
     "scheduler": []
   },
   "memory": {
@@ -128,7 +127,8 @@
         "supplied_by": "package",
         "writers": []
       }
-    ]
+    ],
+    "keep_delivered": null
   },
   "trust": {
     "checks": [

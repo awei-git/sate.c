@@ -11,6 +11,7 @@
     python -m satec build PACKAGE --out DIR [--strict] [--no-verify]
     python -m satec convert DOC.md --out PACKAGE
     python -m satec regress DIR
+    python -m satec evals [--suite NAME ...] [--json FILE]   every recorded case, offline
     python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
     python -m satec correct PROJECT.json --state DIR [RUN --by ID --note TEXT [--input NAME=PATH]
                                        [--expected NAME=PATH]]   correct a delivered run
@@ -184,6 +185,9 @@ def _main(argv=None) -> int:
     if argv[:1] == ["regress"]:                    # a built directory's replay set, offline
         from .build import regress_main
         return regress_main(argv[1:])
+    if argv[:1] == ["evals"]:                      # every recorded case in the prototype, offline
+        from .evals import main as evals_main
+        return evals_main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m satec")
     ap.add_argument("--version", action="version", version=f"satec {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)

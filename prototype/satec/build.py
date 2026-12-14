@@ -49,6 +49,7 @@ from . import checkout
 
 ROOT = checkout.find()                       # the repository: the template and its checker
 DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
+from .flow import KEEP_DELIVERED  # noqa: E402  the engine's default, when the package sets none
 FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fixture": "fixture",
               "known-good": "known-good", "known good": "known-good", "reference": "known-good",
               "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests", "state": "state",
@@ -437,10 +438,18 @@ def plan(doc: dict) -> Plan:
                                            "the package sets no time limit for one check or probe run")
     p.model_s = b.get("model_call_s") or p.assume("hurm.runtime.timeouts.model_call_s", 120,
                                                   "the package sets no time limit for one model call")
+    for field, value, why in doc.get("defaults_taken") or []:      # keys the index was written without
+        p.assume(field, value, why)
     p.model = doc["model"].get("model") or p.assume("hurm.runtime.clients[].model", DEFAULT_MODEL,
                                                     "the package names no model; the cheapest one")
     p.effort = doc["model"].get("effort") or p.assume("hurm.runtime.clients[].effort", DEFAULT_EFFORT,
                                                       "the package names no effort")
+    # each agent's own client: what runtime/models.json assigns it, else the default above
+    p.models = {a: {"model": c["model"] or p.model, "effort": c["effort"] or p.effort}
+                for a, c in (doc.get("models") or {}).items()}
+    p.keep = doc.get("keep_delivered") or p.assume(
+        "hurm.memory.sources[delivered-runs.keep].locator.default", KEEP_DELIVERED,
+        "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)")
     p.owner = doc["owner"] or p.assume("hurm.human.authorities[0].id", "owner",
                                        "the package names no owner; one authority holds every right")
     rules = {"python": " or one that does not compile", "json": " or one that is not JSON", "text": ""}
@@ -600,6 +609,8 @@ def check_protected(workdir):
     return _log(workdir, "check_protected", {{"intact": not changed, "changed": changed, "summary": summary}})
 '''
 
+CHECK_CHARS = 1500   # a failing check's message reaches the worker whole, up to this many characters
+
 TOOLS_CHECKS = '''
 
 CHECKS = {checks!r}
@@ -609,7 +620,16 @@ sys.path.insert(0, ".")
 suite = unittest.defaultTestLoader.loadTestsFromName({module!r})
 result = unittest.TestResult()
 suite.run(result)
-failed = [{{"check": test.id().split(".")[-1], "error": (trace.strip().splitlines() or ["?"])[-1]}}
+def message(trace, limit={check_chars}):
+    # the exception and its whole message: every line after the traceback's last frame
+    lines = trace.strip().splitlines()
+    frames = [i for i, line in enumerate(lines) if line.startswith("  File ")]
+    rest = lines[frames[-1] + 1:] if frames else lines[-1:]
+    while rest and rest[0][:1].isspace():
+        rest = rest[1:]
+    text = chr(10).join(rest) or "?"
+    return text if len(text) <= limit else text[:limit] + " ... (clipped at " + str(limit) + " characters)"
+failed = [{{"check": test.id().split(".")[-1], "error": message(trace)}}
           for test, trace in result.failures + result.errors]
 print(json.dumps({{"ran": result.testsRun, "failed": sorted(failed, key=lambda f: f["check"])}}))
 """
@@ -780,7 +800,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
                              log="tool-log.jsonl", run_start=RUN_START)
     if p.files["checks"]:
         name = p.files["checks"]["name"]
-        text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s)
+        text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s, check_chars=CHECK_CHARS)
     if p.files["probe"]:
         text += TOOLS_PROBE.format(probe=p.files["probe"]["name"], tool_s=p.tool_s)
     for t in p.tools:
@@ -927,6 +947,9 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     for f in p.states:
         sources.append(mem(f"state.{_key(f['name'])}", "state", "file", ref=f"$workdir/{f['name']}",
                            writers=[tid("restore")] + [tid(t["name"]) for t in p.tools if t["mode"] == "act"]))
+    # the delivered runs the owner can still correct (satec/correct.py): how many are kept
+    sources.append(mem("delivered-runs.keep", "definitions", "constant", default=p.keep, write="none",
+                       writers=[], readers=[]))
     sources += [mem("tool-log", "log", "file", ref="$workdir/tool-log.jsonl", write="append"),
                 mem("outcome", "state", "file", ref="$workdir/outcome.json")]
     runs = ["run.work"] + list(patch_of.values()) + ["run.protected"] + (["run.checks"] if has_checks else []) + \
@@ -1081,7 +1104,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                       for i, text in enumerate(p.doc["out_of_bounds"], 1)]
     clients = [pf.item("hurm.runtime.clients", id=f"model-{a['id']}", provider="anthropic",
                        entrypoint="satec.clients:ClaudeCli", requires={"env": None, "binary": "claude"},
-                       model=p.model, aliases={}, effort=p.effort, timeout_s=p.model_s,
+                       model=p.models.get(a["id"], {}).get("model") or p.model, aliases={},
+                       effort=p.models.get(a["id"], {}).get("effort") or p.effort, timeout_s=p.model_s,
                        retry={"attempts": 1, "on": [], "wait": None})
                for a in p.workers + ([p.evaluator] if p.evaluator else [])]
     lines = [{"dimension": "attempts", "scope": "attempts in one run", "warning": None,
@@ -1364,8 +1388,17 @@ def regress(out_dir) -> list:
                         text = mine[h["call"]]["prompt"] if h["call"] < len(mine) else ""
                         if "text" in h and h["text"] not in text:
                             problems.append(f"worker call {h['call'] + 1} does not show {h['text'][:40]!r}")
-                        if "text_not" in h and h["text_not"] in text:
-                            problems.append(f"worker call {h['call'] + 1} still shows {h['text_not']!r}")
+                        if "text_not" in h:
+                            # the placeholder renders text_not while it has nothing to show; the
+                            # prompt's own words may say it too, so compare with the first call
+                            first = mine[0]["prompt"] if mine else ""
+                            now, then = text.count(h["text_not"]), first.count(h["text_not"])
+                            if now and now >= then:
+                                problems.append(
+                                    f"worker call {h['call'] + 1} shows {h['text_not']!r} {now} time(s), as often as "
+                                    f"call 1: the feedback placeholder ({{last_checks}}, {{last_review}} or "
+                                    "{last_probe}) still renders as it does before any feedback (the prompt's own "
+                                    "words are counted in both calls, so they are not the cause)")
             rows.append((case["id"], not problems, "; ".join(problems) or case["why"]))
     _put_back(_modules(doc), aside)
     sys.path[:] = saved
@@ -1522,10 +1555,20 @@ def build_md(r: dict, p: Plan) -> str:
               "--var workdir=/tmp/" + r["name"] + "-run",
               "python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/" + r["name"] + "-live",
               "```", "",
-              f"A live run calls `{p.model}` through the `claude` command line, at most "
+              f"A live run calls {_who_calls(p)} through the `claude` command line, at most "
               f"{p.calls_max} times; the run leaves {arts}, `tool-log.jsonl` and `outcome.json` in the working "
               "directory.", ""]
     return "\n".join(lines)
+
+
+def _who_calls(p) -> str:
+    """Which model each agent calls, as BUILD.md says it: one model for all, or each agent's."""
+    agents = [a["id"] for a in p.workers + ([p.evaluator] if p.evaluator else [])]
+    pick = {a: (p.models.get(a, {}).get("model") or p.model, p.models.get(a, {}).get("effort") or p.effort)
+            for a in agents}
+    if len(set(pick.values())) <= 1:
+        return f"`{p.model}`"
+    return ", ".join(f"`{m}` ({e} effort) for {a}" for a, (m, e) in pick.items())
 
 
 def main(argv=None) -> int:

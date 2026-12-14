@@ -1,7 +1,7 @@
 """The architect's own Evolution (docs/architect.md §4.7), on recorded replies only: no test makes a
 live model call. The architect's runs that were sent back are its candidates; the Evolver may
 replace its prompt files only (A1 to A4 and architect_tools.py are its definition of done); every
-such change is tried live, under the Budget lines of that target ($2.00), with the owner's
+such change is tried live, under the Budget lines of that target ($5.00), with the owner's
 recorded answers at each judgment point, and only when the candidate ran on the architect's model."""
 import json
 import re
@@ -125,7 +125,7 @@ def test_a_change_beyond_the_prompts_is_sent_back(tmp_path, files, why):
 def test_the_architect_s_live_trial_has_its_own_budget_lines():
     lines = execjson.load(EVO / "project.json")["input"]["budget"]["lines"]
     assert evolver_tools.live_rule(lines) == {"runs": 3, "cap_usd": 0.10, "accepted": 3}
-    assert evolver_tools.live_rule(lines, ARCHITECT) == {"runs": 3, "cap_usd": 2.00, "accepted": 3}
+    assert evolver_tools.live_rule(lines, ARCHITECT) == {"runs": 3, "cap_usd": 5.00, "accepted": 3}
 
 
 def _trial_live(tmp_path, monkeypatch, cand, times=3):
@@ -134,7 +134,7 @@ def _trial_live(tmp_path, monkeypatch, cand, times=3):
     monkeypatch.setattr(evolver_tools, "_live_clients",
                         lambda doc: {"model-architect": execjson.ReplayClient("model-architect", accepting(times),
                                                                               model=SONNET)})
-    return evolver_tools.live_trial(tmp_path / "live", ARCH, cand, ARCH, {"runs": 3, "cap_usd": 2.0, "accepted": 3},
+    return evolver_tools.live_trial(tmp_path / "live", ARCH, cand, ARCH, {"runs": 3, "cap_usd": 5.0, "accepted": 3},
                                          ARCHITECT)
 
 
@@ -148,25 +148,87 @@ def test_three_runs_accepted_with_the_owner_s_recorded_answers_are_a_gain(tmp_pa
     assert [json.loads(a.read_text())["choice"] for a in asked] == ["answered", "approve"]
 
 
-def test_with_no_recorded_answer_left_the_point_stops_the_run(tmp_path, monkeypatch):
+def test_with_no_recorded_answer_left_the_point_is_passed_for_the_trial_only(tmp_path, monkeypatch):
     _, cand, _ = live_run(tmp_path, "miscalibrated-refused")
     cand["answers"]["details"] = []
     got = _trial_live(tmp_path, monkeypatch, cand)
-    assert not got["gain"] and len(got["runs"]) == 1 and "HumanFrozen" in (got["runs"][0]["error"] or ""), got
+    assert got["gain"] and got["trial_only"] == ["details"], got
+    assert all(r["trial_only"] == ["details"] for r in got["runs"])
+    assert "nothing in it is an approval" in got["owner_judges"]
 
 
 @pytest.mark.parametrize("name,change,why", [
     ("miscalibrated-refused", lambda c: c["models"].update({"model-architect": "claude-haiku-5-5"}),
      "the candidate's model is not the system's"),
     ("miscalibrated-refused", lambda c: c.pop("models"), "does not say which model"),
-    ("refused-then-approved", lambda c: None, "the owner sent back"),
-    ("broken-package-refused", lambda c: None, "the owner approved no criteria"),
 ])
 def test_a_candidate_a_live_trial_cannot_speak_for_is_refused_before_any_run(tmp_path, monkeypatch, name, change, why):
     _, cand, _ = live_run(tmp_path, name)
     change(cand)
     got = _trial_live(tmp_path, monkeypatch, cand)
     assert not got["gain"] and got["runs"] == [] and why in got["why"], got["why"]
+
+
+def test_with_no_sandbox_no_live_run_is_made(tmp_path, monkeypatch):
+    _, cand, _ = live_run(tmp_path, "refused-then-approved")
+    monkeypatch.setattr(evolver_tools, "_sandbox", lambda argv, root: None)
+    got = _trial_live(tmp_path, monkeypatch, cand)
+    assert got["runs"] == [] and "no sandbox on this machine" in got["why"]
+
+
+def test_a_run_only_the_owner_sent_back_is_tried_with_its_rejection_passed_for_the_trial_only(tmp_path, monkeypatch):
+    """Limit 2: the owner's recorded rejection used to come back in every trial run."""
+    _, cand, _ = live_run(tmp_path, "refused-then-approved")
+    assert cand["sent_back_by"] == ["owner"] and cand["rounds"] == 2
+    got = _trial_live(tmp_path, monkeypatch, cand)
+    assert got["gain"], got
+    assert [(r["accepted"], r["rounds"], r["trial_only"]) for r in got["runs"]] == [(True, 1, ["criteria"])] * 3
+    assert got["owner_said"] == ["criteria: say what happens to the second request's response"]
+    assert "criteria" in got["owner_judges"]
+    shown = [q for r in got["runs"] for q in r["questions"] if q["point"] == "criteria"]
+    assert len(shown) == 3                                    # what each run would have put to the owner
+
+
+def test_a_trial_needing_the_same_rounds_as_the_owner_s_is_no_gain(tmp_path, monkeypatch):
+    _, cand, _ = live_run(tmp_path, "refused-then-approved")
+    cand["rounds"] = 1
+    got = _trial_live(tmp_path, monkeypatch, cand)
+    assert not got["gain"] and "no gain" in got["why"]
+
+
+def test_an_architect_run_with_no_approved_criteria_is_tried_on_its_build(tmp_path, monkeypatch):
+    """Limit 3: the build failed in every round, so the owner approved no criteria."""
+    _, cand, _ = live_run(tmp_path, "broken-package-refused")
+    assert not cand["accepted"] and not (cand["answers"].get("criteria") or [])
+    got = _trial_live(tmp_path, monkeypatch, cand)
+    assert got["gain"] and got["trial_only"] == ["criteria"], got
+    assert all(r["accepted"] and r["trial_only"] == ["criteria"] for r in got["runs"])
+
+
+def test_a_trial_only_answer_is_no_approval_outside_a_trial(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ARCH))
+    import architect_tools
+    monkeypatch.delenv("SATEC_TRIAL_RUN", raising=False)
+    passed = evolver_tools.trial_only({"on_timeout": "freeze"})
+    run_ = {"approval": passed, "build": {"ok": True}}
+    assert architect_tools.criteria_approved(run_)["passed"] is False
+    pkg = tmp_path / "p"
+    shutil.copytree(HERE / "examples" / "packages" / "dupcharge", pkg)
+    architect_tools.with_approver(pkg, passed)
+    assert json.loads((pkg / "project.json").read_text())["human"]["criteria_approved_by"] is None
+    monkeypatch.setenv("SATEC_TRIAL_RUN", "1")
+    assert architect_tools.criteria_approved(run_)["trial_only"] is True
+
+
+def test_the_trial_keeps_each_answer_with_the_questions_it_answered():
+    cand = case("refused-then-approved")
+    cand = {"answers": cand["answers"], "replay": cand["replay"]}
+    got = evolver_tools.trial_answers(cand, execjson.load(ARCH / "project.json"), ARCHITECT)
+    first = got["details"][0]
+    assert first["answers"] == {"q1": "no", "q2": "default"}
+    assert [q["id"] for q in first["asked_then"]] == ["q1", "q2"] and "default" in first["asked_then"][1]
+    assert got["criteria"][0]["trial_only"] and got["criteria"][1] == {"choice": "approve", "by": "owner"}
+    assert got["details"][1]["choice"] == "rule" and got["details"][1]["trial_only"]
 
 
 def test_a_built_system_s_candidate_on_another_model_is_not_tried_live(tmp_path):
@@ -204,7 +266,7 @@ def test_the_evolver_tries_a_prompt_change_live_and_puts_it_to_the_owner(tmp_pat
                          "workdir": str(tmp_path / "trial")}, answers={"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
     trial = out["payload"]["trial"]
-    assert trial["ok"] and trial["live"]["gain"] and trial["live"]["rule"]["cap_usd"] == 2.0
+    assert trial["ok"] and trial["live"]["gain"] and trial["live"]["rule"]["cap_usd"] == 5.0
     assert round(trial["live"]["spent_usd"], 2) == 1.80 and len(trial["live"]["runs"]) == 3
     inputs = evo["model-evolver"].calls[0]["prompt"]
     assert "the architect's prompts" in inputs and "sent_back_by" in inputs

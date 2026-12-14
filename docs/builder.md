@@ -57,6 +57,7 @@ storefront-sale/
   trust/checks.py               the instruments and the known-good files (Trust)
   trust/known-good/discounts.json
   tools/sale_tools.py           the package's own tool code (toolUse)
+  runtime/models.json           which model each agent calls, at which effort (Runtime)
   notes.md                      background for a human reader; the builder does not read it
 ```
 
@@ -84,14 +85,49 @@ The index:
 | `tooluse.whitelist[]` `{tool, mode, contract, entrypoint.ref, readback.ref, runs, args}` | `hurm.tooluse.whitelist[]` | a tool of the package's own (§2.2). `mode` is `observe` or `act`; `entrypoint.ref` is `file.py:function` in a tool file; `readback.ref` the same, act tools only; `runs` is `"first"` (the input check) or null; `args` an object |
 | `tooluse.files[]` `{id, file, sha256}` | (the entrypoints' files) | the Python files the entrypoints name, by `id` |
 | **Runtime** | | |
-| `runtime.model`, `runtime.effort` | `hurm.runtime.clients[].model`, `.effort` | `claude-haiku-5-5`, `low`; null leaves the builder's default, an assumption |
+| `runtime.models` `{file, sha256}` | `hurm.runtime.clients[].model`, `.effort` | the model assignment, `runtime/models.json` (below): each agent's model and effort; null leaves the builder's default (`claude-haiku-5-5`, `low`), an assumption |
 | `runtime.scheduler[]` `{schedule}` | `hurm.runtime.scheduler[].schedule` | `every 86400 s`: the system runs on that interval (§3); `[]` for none |
 | **Memory** | | |
 | `memory.sources[]` `{id, file, sha256, supplied_by, writers}` | `hurm.memory.sources[]` `id`, `writers` | the data files (below). `id` is the file's name in the working directory |
+| `memory.keep_delivered` | `hurm.memory.sources[delivered-runs.keep]`, a constant | how many delivered runs the system keeps so the owner can still correct one (`python -m satec correct`); null keeps 30, an assumption BUILD.md lists. A run older than that can no longer be corrected |
 | **Trust** | | |
 | `trust.checks[]`, `trust.probe[]` `{id, file, sha256}` | `input.criteria[].test` (their instruments) | at most one each: the `unittest` module of checks, the probe script |
 | `trust.known_good[]` `{id, file, sha256}` | (the replay set) | a finished file under the same `id` as the data file it finishes; only the replay set reads it |
 | `trust.tool_tests[]` `{id, file, sha256}` | (the build's own check) | a `unittest` module that tests the package's tools; the build runs it and fails when it fails |
+
+The model assignment, `runtime/models.json`, is one file per system:
+
+```json
+{
+  "default": {"model": "claude-haiku-5-5", "effort": "low"},
+  "agents": {"judge": {"model": "claude-sonnet-5-5", "effort": "medium"}}
+}
+```
+
+- Every agent gets its own client in the project file (`hurm.runtime.clients[]`, id `model-AGENT`).
+  An agent the file names calls its own model at its own effort; every other agent takes `default`.
+  A null value takes the default's, and a null default takes the builder's (an assumption).
+- The file is checked like the index: exactly these keys; each agent a known agent of the package;
+  each model one of `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`
+  (`satec.package.MODELS`); each effort one of `low`, `medium`, `high`, `xhigh`, `max`.
+- It is spend the owner approves: the architect writes it and the criteria question shows each
+  agent with its model and effort, next to the Budget lines. `BUILD.md` names each agent's model.
+- [`refund-desk`](../prototype/examples/packages/refund-desk/runtime/models.json) puts its judge on
+  Sonnet and its replier and reviewer on Haiku.
+- The architect and the Evolver have one each, in the same form:
+  [`architect/models.json`](../prototype/architect/models.json) (Opus, medium) and
+  [`evolver/models.json`](../prototype/evolver/models.json) (Sonnet, medium). To change one, edit the
+  file and run its `make.py`; CI checks that the project file agrees.
+- A package written before this file existed, with `runtime.model` and `runtime.effort` in the
+  index, still builds: they are read as the default of every agent, an assumption BUILD.md lists.
+  `python -m satec convert OLD --out NEW` writes it in the current form, with the same values; the
+  old package is not changed.
+
+**Keys added later.** A key added to the index after its first form always comes with a default.
+An index written without it is read with that default, and BUILD.md lists it as an assumption
+(`satec.package.LATER_KEYS`; `--strict` refuses assumptions). So far: `runtime.models` (null: the
+builder's default model) and `memory.keep_delivered` (null: 30 runs kept). A new key never makes a
+package written earlier refuse to build.
 
 The data files, by who supplies them and who may change them:
 
@@ -114,7 +150,7 @@ What a prompt may read, written as `{name}` (Python format; a literal brace is `
 | `{artifact}` | yes | yes, with one artifact | the worker's own artifact as it is in the working directory now |
 | `{banner_txt}` | yes | yes | the artifact `banner.txt`, named as any data file is (below). A worker that reads another worker's artifact runs after that worker (§3) |
 | `{criteria}` | yes | yes | the criteria, one per line, as the index states them |
-| `{last_checks}`, `{last_probe}` | yes | | the summary of the last check or probe run, or `none yet` |
+| `{last_checks}`, `{last_probe}` | yes | | the summary of the last check or probe run, or `none yet` before the first. For checks: how many ran and, for each that failed, its name and its whole assertion message, every line of it, clipped at 1500 characters per check (`CHECK_CHARS`). A check that lists what the artifact must hold, line by line, reaches the worker that way |
 | `{last_review}` | yes | | the evaluator's last note, or `none yet` |
 | `{patch}`, `{protected}`, `{checks}`, `{probe}` | | yes | the tool records of this round, as JSON; with several artifacts, `{patch_banner_txt}` for each |
 | `{tool_margin_report}` | | yes | the record of the package's observe tool `margin_report` this round, as JSON |
@@ -237,7 +273,7 @@ instrument is recorded as not enforced and listed for a human.
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
 | `refuse_input` | observe | with an input check: stops the run before any model call, with the check's summary |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
-| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3 |
+| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
 | `tool_<name>` | the package's | calls the package's function; for an act tool, then its read-back |
 
 Every tool appends one line to `tool-log.jsonl` in the working directory. Each whitelisted tool
