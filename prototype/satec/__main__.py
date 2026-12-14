@@ -200,6 +200,10 @@ def main(argv=None) -> int:
     q.add_argument("--every", type=float, metavar="SECONDS")
     q.add_argument("--in", dest="delay", type=float, default=0.0, metavar="SECONDS")
     q.add_argument("--name")
+    q.add_argument("--var", action="append", default=[], metavar="NAME=VALUE",
+                   help="a JSON project file: a run variable, kept for every run of the entry")
+    q.add_argument("--live", action="store_true", help="a JSON project file: run with real model clients")
+    q.add_argument("--repo", help="a JSON project file: the directory of its tools")
     args = ap.parse_args(argv)
     if args.cmd == "alive":
         from .hurm.runtime import liveness
@@ -231,8 +235,12 @@ def main(argv=None) -> int:
         if args.action == "add":
             if not args.project:
                 ap.error("queue add needs a project file")
+            run_args = None
+            if args.project.endswith(".json"):
+                run_args = {"vars": dict(v.split("=", 1) for v in args.var), "live": args.live,
+                            "repo": str(Path(args.repo).resolve()) if args.repo else None}
             row = sch.submit(args.project, not_before=time.time() + args.delay,
-                             every_s=args.every, name=args.name)
+                             every_s=args.every, name=args.name, run_args=run_args)
             print(f"{row['id']} {row['name']} queued")
         elif args.action == "tick":
             sch.tick(lambda project, state: System(project, state))

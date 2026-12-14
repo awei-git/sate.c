@@ -1,0 +1,91 @@
+"""Three additions to the doc form (docs/builder.md §2), each one part of the framework:
+
+    `name` (state)                      Memory: a file kept across runs; restore writes it only once
+    Judgment point: NAME before TOOL    Human: a gate the run asks before that act tool runs
+    ## Schedule / Every: N s|min|h|d    Runtime: an interval entry in hurm.runtime.scheduler
+
+Built from storefront-sale.md with the three added; the replay set must pass, including the
+case where the owner refuses at the judgment point."""
+import json
+from pathlib import Path
+
+from satec import execjson
+from satec.build import build
+
+HERE = Path(__file__).resolve().parents[1]
+
+
+def variant(tmp_path) -> Path:
+    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
+    text = text.replace("## Human\n\n- Owner: merch-lead\n",
+                        "## Human\n\n- Owner: merch-lead\n"
+                        "- Judgment point: go-live before publish_sale; waits 600 s; on timeout skip\n")
+    text = text.replace("## Files\n", "## Files\n\n### `history.md` (state)\n\n```markdown\n# Past sales\n```\n", 1)
+    text = text.replace("## Out of bounds", "## Schedule\n\n- Every: 1 d\n\n## Out of bounds")
+    doc = tmp_path / "storefront-sale.md"
+    doc.write_text(text)
+    return doc
+
+
+def test_the_additions_build_and_regress(tmp_path):
+    out = tmp_path / "built"
+    r = build(variant(tmp_path), out)
+    assert r["built"] and all(ok for _, ok, _ in r["checks"]), r["checks"]
+    rows = {cid: (ok, detail) for cid, ok, detail in r["regression"]}
+    assert all(ok for ok, _ in rows.values()), rows
+    assert "go-live-refused" in rows
+    doc = execjson.load(out / "project.json")
+    gate = doc["hurm"]["human"]["gates"][0]
+    assert (gate["id"], gate["timeout_s"], gate["on_timeout"]) == ("go-live", 600, "apply_rule")
+    assert doc["hurm"]["runtime"]["scheduler"][0]["schedule"] == "every 86400 s"
+    assert any(s["id"] == "state.history_md" and s["form"] == "state" for s in doc["hurm"]["memory"]["sources"])
+    ids = [s["id"] for s in doc["flow"]]
+    assert ids.index("go-live") < ids.index("publish_sale")
+
+
+def test_a_state_file_is_kept_across_runs(tmp_path):
+    out = tmp_path / "built"
+    build(variant(tmp_path), out, verify=False)
+    work = tmp_path / "work"
+    restore = execjson.resolve("storefront_sale_built_tools:restore", out)
+    restore(work)
+    assert (work / "history.md").read_text() == "# Past sales\n"
+    (work / "history.md").write_text("# Past sales\n- winter\n")
+    (work / "banner.txt").write_text("changed")
+    restore(work)
+    assert (work / "history.md").read_text() == "# Past sales\n- winter\n"
+    assert (work / "banner.txt").read_text() == (out / "seed" / "banner.txt").read_text()
+
+
+def test_a_judgment_point_before_a_tool_that_is_not_an_act_tool_is_refused(tmp_path):
+    doc = variant(tmp_path)
+    doc.write_text(doc.read_text().replace("before publish_sale", "before margin_report"))
+    r = build(doc, tmp_path / "built")
+    assert not r["built"]
+    assert any("margin_report, which is not an act tool" in n["what"] for n in r["needs_human"])
+
+
+def test_the_queue_runs_a_json_system_on_its_schedule(tmp_path):
+    """Runtime's scheduler (satec queue) runs a built JSON system every interval, in the same
+    working directory, so a state file carries over from one run to the next."""
+    from satec.schedule import Scheduler
+    out = tmp_path / "built"
+    build(variant(tmp_path), out, verify=False)
+    case = next(c for c in json.loads((out / "regression" / "cases.json").read_text())["cases"]
+                if c["id"] == "known-good-accepted")
+    now = [1000.0]
+    sch = Scheduler(tmp_path / "queue", clock=lambda: now[0], emit=lambda m: None)
+    work = tmp_path / "work"
+    sch.submit(out / "project.json", every_s=86400, name="sale", run_args={
+        "vars": {"workdir": str(work)}, "repo": str(out),
+        "replay": str(out / "regression" / case["replay"]),
+        "answers": {"go-live": [{"choice": "approve", "by": "merch-lead"}]}})
+    sch.tick(None)
+    (work / "history.md").write_text("# Past sales\n- winter\n")
+    now[0] += 86400
+    sch.tick(None)
+    row = sch.entries()[0]
+    assert [h["status"] for h in row["history"]] == ["delivered", "delivered"]
+    assert row["due"] == now[0] + 86400
+    assert (work / "history.md").read_text() == "# Past sales\n- winter\n"
+    assert (work / "published" / "sale.json").exists()
