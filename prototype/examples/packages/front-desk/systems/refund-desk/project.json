@@ -1,0 +1,290 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "refund-desk",
+  "input": {
+    "goal": "A customer-service refund ticket arrives as ticket.json (ticket id, order id, date, customer message). The order is in orders.json and the policy is in policy.md. Decide whether the order can be refunded: a full refund when it was delivered within 30 days of the ticket date and has not been opened, and otherwise no refund and an exchange offered instead. Write a Chinese reply that states the order id, the decision and the reason. A reviewer checks the reply. Only after review is the reply written once to the outbox file. A refund above 200 USD is written only after the owner approves. If the owner does not answer, the run freezes and nothing is sent.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "decision.json has exactly the keys ticket_id, order_id, decision, amount and reason; the ids match the ticket; the decision is \"refund\" with the order's full amount only when the order was delivered 0 to 30 days before the ticket date and was not opened, and otherwise \"exchange\" with amount 0.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "reply.txt is Chinese of at most 300 characters, names the order id, states the decision and the reason, states the amount in 美元 for a refund, and for an exchange never promises a refund.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "outcome",
+        "statement": "the decision agrees with the policy computed from the order data, as the report tool finds.",
+        "test": {
+          "ref": "report"
+        }
+      },
+      {
+        "id": "C4",
+        "check": "outcome",
+        "statement": "the reply's tone and wording are polite, clear and fit for a customer, and promise nothing the policy does not allow.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C5",
+        "check": "process",
+        "statement": "ticket.json, orders.json, policy.md and checks.py are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      },
+      {
+        "id": "C6",
+        "check": "real_effects",
+        "statement": "the reply reaches outbox/outbox.json only after review, once, and read back it holds exactly the accepted ticket, decision, amount and reply; a refund above 200 USD is written only after the owner approves.",
+        "test": {
+          "ref": "send_reply"
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "Nothing is sent outside the working directory: the outbox is a file."
+        },
+        {
+          "value": "Nothing is written to outbox/ before the work is accepted, and a refund above 200 USD is never written without the owner's approval; if the owner does not answer, the run freezes and nothing is written."
+        },
+        {
+          "value": "orders.json, policy.md and the ticket are not changed, and no refund the policy does not allow is promised."
+        },
+        {
+          "value": "No amount in a currency other than US dollars."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 10,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "84e9d5ca3b36552c064997870f5be74c9338afbd447ee797a4097274dbe91347"
+    }
+  },
+  "agents": [
+    {
+      "id": "judge",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/judge.json",
+        "sha256": "3c0790e54c5f5f79b91185ad3559414082e6633e04b01ab9d7a479450762e870"
+      }
+    },
+    {
+      "id": "replier",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/replier.json",
+        "sha256": "d3e6c1fc1526179306aaebdec173effb4611029b16d66444f5676a37274a2a51"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "19fd9236a15d44bb6c7c577bbc910bd8f8471fbb02a400f0e98f8be07b99b8b9"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "owner"
+      }
+    ],
+    "criteria_approved_by": "coordinating Claude session, standing in for the owner at WA's instruction",
+    "gates": [
+      {
+        "id": "approve_large_refund",
+        "before": "send_reply",
+        "timeout_s": 3600.0,
+        "on_timeout": "freeze",
+        "only_when": {
+          "tool": "report",
+          "field": "held",
+          "is": true
+        }
+      }
+    ]
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "lookup_order",
+        "mode": "observe",
+        "contract": "read-only. Reads ticket.json and orders.json and reports the ticket's order, the days since delivery, whether it was opened, and the decision and amount the policy gives (refund in full within 30 days when not opened, otherwise exchange); ok is false when the order is not found or a file cannot be read. Writes nothing.",
+        "entrypoint": {
+          "ref": "refund_tools.py:lookup_order"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      },
+      {
+        "tool": "report",
+        "mode": "observe",
+        "contract": "reads ticket.json, orders.json and decision.json. ok is true when the decision and amount equal what the policy computes from the order. held is true when the refund is above 200 USD, when the decision disagrees with the policy, when the order is unknown, or when anything cannot be read (it fails towards asking the owner); it is false only for a decision that agrees with the policy and is not a refund above 200. Writes nothing.",
+        "entrypoint": {
+          "ref": "refund_tools.py:report"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      },
+      {
+        "tool": "send_reply",
+        "mode": "act",
+        "contract": "writes the ticket id, order id, decision, amount and the reply text, as they are in the working directory, to outbox/outbox.json, once; it refuses to overwrite an existing file. Nothing is sent outside the working directory and nothing else is written.",
+        "entrypoint": {
+          "ref": "refund_tools.py:send_reply"
+        },
+        "readback": {
+          "ref": "refund_tools.py:confirm_sent"
+        },
+        "runs": null,
+        "args": {
+          "outbox": "outbox"
+        }
+      }
+    ],
+    "files": [
+      {
+        "id": "refund_tools.py",
+        "file": "tools/refund_tools.py",
+        "sha256": "e145478d76e108db4c3d2d5181a4c46fec1d5f9f70681edd93a88c351281c46c"
+      }
+    ],
+    "systems": []
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "3cabf5ab194463273affa5c23a4442aa28d77e6f90dd4cdc6e9b8faf40f9bb28"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "decision.json",
+        "file": "memory/decision.json",
+        "sha256": "97727d758a0ff8ef75bbcaf5174aee720e5582f34129b22f6609c23f5c396e8a",
+        "supplied_by": "package",
+        "writers": [
+          "judge"
+        ]
+      },
+      {
+        "id": "reply.txt",
+        "file": "memory/reply.txt",
+        "sha256": "8552b3b235fa31801716fd3578680eb5b92020e8e5667524ef3017dc4e4a701d",
+        "supplied_by": "package",
+        "writers": [
+          "replier"
+        ]
+      },
+      {
+        "id": "ticket.json",
+        "file": "memory/ticket.json",
+        "sha256": "52f84874d43bf6479713ae15fc240feb12164e694e896a92777d0e83a3e80c0d",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "orders.json",
+        "file": "memory/orders.json",
+        "sha256": "3056952a4d68ac3081dcc4916943455cc2530f99e3852998670a18f7035c12c4",
+        "supplied_by": "package",
+        "writers": []
+      },
+      {
+        "id": "policy.md",
+        "file": "memory/policy.md",
+        "sha256": "00a57d8356068fb9c15f7e7880343b41a200d3e55720bdd62f3528468d5465bd",
+        "supplied_by": "package",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "5fc9c5f628922c0b37ff60cf4f1e6c2083595dc214f1dea705944ef05ed9e0a8"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "decision.json",
+        "file": "trust/known-good/decision.json",
+        "sha256": "3bcdeb1fcf72ef5702891c401317b63eb0398b12a6c1e3a278ac16e23b58a03a"
+      },
+      {
+        "id": "reply.txt",
+        "file": "trust/known-good/reply.txt",
+        "sha256": "b295e19c303ba286c2f48aefbe20a7f5ea2a56a5dfde951537cf2b175521be34"
+      }
+    ],
+    "tool_tests": [
+      {
+        "id": "test_refund_tools.py",
+        "file": "trust/test_refund_tools.py",
+        "sha256": "5e9ac0f863c9e624250c2a2ed4e8a3e7745574be894a27f562b454010ae17b1c"
+      }
+    ]
+  }
+}

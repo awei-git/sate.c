@@ -1,0 +1,34 @@
+{
+  "model-front": {
+    "front.work": [
+      {
+        "file": "../../seed/reply.md"
+      },
+      {
+        "file": "../../seed/reply.md"
+      }
+    ]
+  },
+  "model-reviewer": {
+    "reviewer.judge": [
+      {
+        "criteria": {
+          "C1": "fail",
+          "C2": "fail",
+          "C3": "fail"
+        },
+        "route": "revise",
+        "notes": "REVIEW-1: the criteria are not met yet; change the artifact."
+      },
+      {
+        "criteria": {
+          "C1": "fail",
+          "C2": "fail",
+          "C3": "fail"
+        },
+        "route": "revise",
+        "notes": "REVIEW-1: the criteria are not met yet; change the artifact."
+      }
+    ]
+  }
+}

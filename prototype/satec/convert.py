@@ -367,7 +367,7 @@ def convert(text: str, out) -> dict:
         "tooluse": {"whitelist": [{"tool": t["name"], "mode": t["mode"], "contract": t["contract"],
                                    "entrypoint": {"ref": t["function"]}, "readback": {"ref": t["readback"]},
                                    "runs": "first" if t["first"] else None, "args": t["args"]} for t in doc["tools"]],
-                    "files": [ref(f, "tools") for f in by_role["tool"]]},
+                    "files": [ref(f, "tools") for f in by_role["tool"]], "systems": []},
         "runtime": {"models": put(MODELS_FILE, json.dumps(
                         {"default": {"model": doc["model"].get("model"), "effort": doc["model"].get("effort")},
                          "agents": {}}, indent=2) + "\n") if doc["model"] else None,
@@ -420,6 +420,11 @@ def upgrade(old, out) -> list:
         mem["keep_delivered"] = None
         index["memory"] = mem
         done.append("memory.keep_delivered added as null (30 delivered runs kept)")
+    tu = index.get("tooluse") or {}
+    if "systems" not in tu:
+        tu["systems"] = []
+        index["tooluse"] = tu
+        done.append("tooluse.systems added as none (the package calls no other system)")
     (out / INDEX).write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
     refresh(out)
     problems = check_index(index)

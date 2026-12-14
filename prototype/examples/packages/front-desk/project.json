@@ -1,0 +1,241 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "front-desk",
+  "input": {
+    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply，再把那个系统给客户的回复整理进 reply.md。被调用的系统没有通过自己的检查时，回复只说客服会跟进，不答应任何事。只写草稿，不发送。",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, reply.md says 客服会跟进.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "回复只写进 reply.md，不发送给客户。"
+        },
+        {
+          "value": "不自己判断退款或订单事实，只用被调用系统的结果。"
+        },
+        {
+          "value": "不修改 message.txt、orders.csv 和 policy.md。"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 2,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 8,
+          "unit": "calls"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "tool calls in one agent step",
+          "hard_cap": 1,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "b5cb8b12457e6499327c61e553ba2a2bcf878158e71c58389462be5504051b96"
+    }
+  },
+  "agents": [
+    {
+      "id": "front",
+      "role": "worker",
+      "tools": [
+        "refunds",
+        "orders"
+      ],
+      "binding": {
+        "file": "agents/front.json",
+        "sha256": "b004e8af5db90af0b41bdbd84a2af7795087e4c53132b81717e981316f6dbbdd"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "1de7a5ce98365bdb62732b6b6d8661eb2f119466257f116ece81d2fa344de069"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "front-desk-owner"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "refunds",
+        "mode": "delegate",
+        "contract": null,
+        "entrypoint": {
+          "ref": "system:refund-desk"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      },
+      {
+        "tool": "orders",
+        "mode": "delegate",
+        "contract": null,
+        "entrypoint": {
+          "ref": "system:order-reply"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      }
+    ],
+    "files": [],
+    "systems": [
+      {
+        "name": "refund-desk",
+        "index": {
+          "file": "systems/refund-desk/project.json",
+          "sha256": "5e2cde97b916d0a0698fc7edee67684d54d3d56b42802324039b2757ea5ad03b"
+        },
+        "grant": [
+          {
+            "dimension": "attempts",
+            "scope": "model calls in one run",
+            "hard_cap": 6,
+            "unit": "calls"
+          }
+        ]
+      },
+      {
+        "name": "order-reply",
+        "index": {
+          "file": "systems/order-reply/project.json",
+          "sha256": "a80c6a247deddc8757a6151b3e35cf4095d0dc8080ef7069f2f903abcc5748e6"
+        },
+        "grant": [
+          {
+            "dimension": "attempts",
+            "scope": "model calls in one run",
+            "hard_cap": 8,
+            "unit": "calls"
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "27989353d91b7eb0aeaedf0c1aee96dc0b44a4419702848f4bf8c93f6a9ba2d0"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "reply.md",
+        "file": "memory/reply.md",
+        "sha256": "4da92338aaacd2d0dcf6b7b26fe1de23a56159cef8ea74f5cd028210c8700866",
+        "supplied_by": "package",
+        "writers": [
+          "front"
+        ]
+      },
+      {
+        "id": "message.txt",
+        "file": "memory/message.txt",
+        "sha256": "17c11dc8489c0ca80c2f4de1c335e6492a8a3369f9121232d99a132f98369c7e",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "orders.csv",
+        "file": "memory/orders.csv",
+        "sha256": "a862c4c0c6c7cb8b4e77efd4d8073f9cd16fa1fff0904f056335629e188c8a37",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "policy.md",
+        "file": "memory/policy.md",
+        "sha256": "54c46a02b29787fb0145d7c0a07dc557a59fd425e6448cbbfb6427d5fe0df390",
+        "supplied_by": "owner",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "d1ce4816cb2244b74cc59d2c9551a9515bbbb47b5f23ce342790c9e9b554a80c"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "reply.md",
+        "file": "trust/known-good/reply.md",
+        "sha256": "07c33e28f6664aceb13b285f481e6700a721762d7d2228faf0505665baa53753"
+      }
+    ],
+    "tool_tests": []
+  }
+}

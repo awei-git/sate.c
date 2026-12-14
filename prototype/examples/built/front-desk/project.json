@@ -1,0 +1,1130 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "front-desk",
+  "source": {
+    "repository": null,
+    "commit": null,
+    "tree_clean": null,
+    "generator": "python -m satec build front-desk (content sha256 aa053cfda06a667b)"
+  },
+  "input": {
+    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply，再把那个系统给客户的回复整理进 reply.md。被调用的系统没有通过自己的检查时，回复只说客服会跟进，不答应任何事。只写草稿，不发送。",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, reply.md says 客服会跟进.",
+        "test": {
+          "kind": "tool",
+          "ref": "front-desk.run_checks"
+        },
+        "enforced": true
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
+        "test": {
+          "kind": "none",
+          "ref": null
+        },
+        "enforced": false
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started.",
+        "test": {
+          "kind": "tool",
+          "ref": "front-desk.check_protected"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "fixture.message_txt",
+        "artifact",
+        "run.checks",
+        "run.verdict",
+        "criteria",
+        "run.protected"
+      ],
+      "may_write": [
+        "artifact",
+        "outcome",
+        "tool-log"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "checks.py",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "message.txt",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "orders.csv",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "policy.md",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "OB1",
+          "setting": null,
+          "value": "回复只写进 reply.md，不发送给客户。"
+        },
+        {
+          "id": "OB2",
+          "setting": null,
+          "value": "不自己判断退款或订单事实，只用被调用系统的结果。"
+        },
+        {
+          "id": "OB3",
+          "setting": null,
+          "value": "不修改 message.txt、orders.csv 和 policy.md。"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "warning": null,
+          "hard_cap": 2,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "warning": null,
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "warning": null,
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "warning": null,
+          "hard_cap": 8,
+          "unit": "calls"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "tool calls in one agent step",
+          "warning": null,
+          "hard_cap": 1,
+          "unit": "calls"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "front-desk.refunds: model calls in one run",
+          "warning": null,
+          "hard_cap": 6,
+          "unit": "calls"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "front-desk.orders: model calls in one run",
+          "warning": null,
+          "hard_cap": 8,
+          "unit": "calls"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "front-desk-owner"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "front-desk-owner",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": []
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "front-desk.restore",
+          "mode": "act",
+          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file, each read back against the restore point",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "front_desk_built_tools:restore",
+            "argv": [],
+            "file": "front_desk_built_tools.py",
+            "line": 46
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "front_desk_built_tools:restore"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "front-desk.apply_patch",
+          "mode": "act",
+          "contract": "writes a worker's reply as the whole of one artifact and reads it back; refuses an empty or invalid reply and leaves the file as it was",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "front_desk_built_tools:apply_patch",
+            "argv": [],
+            "file": "front_desk_built_tools.py",
+            "line": 84
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "content",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "target",
+              "required": false,
+              "keyword_only": false,
+              "default": "reply.md",
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "run.patch",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "front_desk_built_tools:apply_patch"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "front-desk.check_protected",
+          "mode": "observe",
+          "contract": "reports whether every protected file is the restore-point file, byte for byte",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "front_desk_built_tools:check_protected",
+            "argv": [],
+            "file": "front_desk_built_tools.py",
+            "line": 118
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.protected",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "front-desk.run_checks",
+          "mode": "observe",
+          "contract": "runs the doc's checks against the artifacts and reports what ran and what failed",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "front_desk_built_tools:run_checks",
+            "argv": [],
+            "file": "front_desk_built_tools.py",
+            "line": 159
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "timeout_s",
+              "required": false,
+              "keyword_only": false,
+              "default": 30,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.checks",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "front-desk.refunds",
+          "mode": "delegate",
+          "contract": "Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text.",
+          "callers": [
+            "front"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "system:refund-desk",
+            "argv": [],
+            "file": "systems/refund-desk/project.json",
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "ticket.json",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "front-desk.orders",
+          "mode": "delegate",
+          "contract": "Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text.",
+          "callers": [
+            "front"
+          ],
+          "entrypoint": {
+            "kind": "builtin",
+            "ref": "system:order-reply",
+            "argv": [],
+            "file": "systems/order-reply/project.json",
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "question.txt",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "orders.csv",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": "$workdir/orders.csv"
+            },
+            {
+              "name": "policy.md",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": "$workdir/policy.md"
+            }
+          ],
+          "writes": [
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "front-desk.write_outcome",
+          "mode": "act",
+          "contract": "writes the run's record to outcome.json and reads it back",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "front_desk_built_tools:write_outcome",
+            "argv": [],
+            "file": "front_desk_built_tools.py",
+            "line": 186
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "payload",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "outcome",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "front_desk_built_tools:write_outcome"
+          },
+          "timeout_s": null
+        }
+      ],
+      "on_unlisted": "refused_by_runtime"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "model-front",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        },
+        {
+          "id": "model-reviewer",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        }
+      ],
+      "clients_factory": null,
+      "call": null,
+      "routing": {},
+      "scheduler": [],
+      "timeouts": {
+        "tool_s": 30,
+        "model_call_s": 120
+      },
+      "limits": {
+        "model_calls_per_run": 8
+      },
+      "environment": {},
+      "seed": null,
+      "config_version": {
+        "kind": "none",
+        "ref": null
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "artifact",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/reply.md",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "front",
+            "reviewer"
+          ],
+          "writers": [
+            "front-desk.restore",
+            "front-desk.apply_patch"
+          ]
+        },
+        {
+          "id": "criteria",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": "C1 Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, reply.md says 客服会跟进.\nC2 The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.\nC3 message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started."
+          },
+          "write": "none",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": []
+        },
+        {
+          "id": "checks-instrument",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/checks.py",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "front-desk.restore"
+          ]
+        },
+        {
+          "id": "fixture.message_txt",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/message.txt",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [
+            "front",
+            "reviewer"
+          ],
+          "writers": [
+            "front-desk.restore"
+          ]
+        },
+        {
+          "id": "fixture.orders_csv",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/orders.csv",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "front-desk.restore"
+          ]
+        },
+        {
+          "id": "fixture.policy_md",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/policy.md",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "front-desk.restore"
+          ]
+        },
+        {
+          "id": "delivered-runs.keep",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": 30
+          },
+          "write": "none",
+          "readers": [],
+          "writers": []
+        },
+        {
+          "id": "tool-log",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/tool-log.jsonl",
+            "env": null,
+            "default": null
+          },
+          "write": "append",
+          "readers": [],
+          "writers": [
+            "front-desk.restore",
+            "front-desk.apply_patch",
+            "front-desk.check_protected",
+            "front-desk.run_checks",
+            "front-desk.refunds",
+            "front-desk.orders",
+            "front-desk.write_outcome"
+          ]
+        },
+        {
+          "id": "outcome",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/outcome.json",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "front-desk.write_outcome"
+          ]
+        },
+        {
+          "id": "run.work",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "front-desk.apply_patch"
+          ],
+          "writers": [
+            "front"
+          ]
+        },
+        {
+          "id": "run.patch",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "front-desk.apply_patch"
+          ]
+        },
+        {
+          "id": "run.protected",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "front-desk.check_protected"
+          ]
+        },
+        {
+          "id": "run.checks",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "front",
+            "reviewer"
+          ],
+          "writers": [
+            "front-desk.run_checks"
+          ]
+        },
+        {
+          "id": "run.verdict",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "front"
+          ],
+          "writers": [
+            "reviewer"
+          ]
+        },
+        {
+          "id": "run.rounds",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": []
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "front-desk-owner",
+    "items": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "instruments": [
+      "checks.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "python-format",
+    "texts": {
+      "front.work": {
+        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。系统返回 accepted 为 true 时，回复用它 files 里给客户的那段话（refunds 是 reply.txt，orders 是 reply.md），原句照用，最后加一句\"其他问题客服会跟进。\"。accepted 为 false 时，不用它的任何内容，回复只说已收到、客服会跟进，不答应任何事。\n\nreply.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 reply.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
+        "file": null,
+        "sha256": "4a38a07b9a0e2f77dfb1b03a1492dbdec5e685449c50d6502430db8a9ad34dc5",
+        "in_extract": true
+      },
+      "front.system": {
+        "text": "你是客服前台。你把客户的一条消息交给合适的系统处理，再把它的结果整理成给客户的回复。你只改 reply.md，不发送任何东西，不自己判断退款或订单事实。",
+        "file": null,
+        "sha256": "27df05f035229e97c4d1c55e74c06623303536532cc697f37515aedc753ce1b4",
+        "in_extract": true
+      },
+      "reviewer.judge": {
+        "text": "审阅前台给客户的回复。\n\n标准：\n{criteria}\n\n客户的消息：\n\n{message_txt}\n\nreply.md：\n\n{artifact}\n\n检查结果：{checks}\n受保护文件：{protected}\n\nC2 只由你判断：回复是否回应了客户这条消息，是否没有答应被调用系统结果以外的事，语气是否礼貌。\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "file": null,
+        "sha256": "88ba7c0769907d9a3f5908039df9700ec2cc9679187d0356b878bf6469b5d67f",
+        "in_extract": true
+      },
+      "reviewer.system": {
+        "text": "你审阅前台给客户的回复是否可以交出去。你只做判断，不改任何文件。",
+        "file": null,
+        "sha256": "72831bfeef476e16428d41c50d68b46599c608a35f6004ade73021868bbe6164",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "front",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-front"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "front.system",
+      "steps": {
+        "work": {
+          "prompt": "front.work",
+          "inputs": {
+            "message_txt": {
+              "from": "memory:fixture.message_txt",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_checks": {
+              "from": "run:checks",
+              "select": "summary",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_review": {
+              "from": "run:verdict",
+              "select": "notes",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "text",
+            "strip_code_fence": false
+          },
+          "writes": "run.work",
+          "on_error": {
+            "store": "",
+            "record": null
+          }
+        }
+      },
+      "tools": [
+        "front-desk.refunds",
+        "front-desk.orders"
+      ],
+      "memory": {
+        "read": [
+          "fixture.message_txt",
+          "artifact",
+          "run.checks",
+          "run.verdict"
+        ],
+        "write": [
+          "run.work"
+        ]
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-reviewer"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "reviewer.system",
+      "steps": {
+        "judge": {
+          "prompt": "reviewer.judge",
+          "inputs": {
+            "criteria": {
+              "from": "memory:criteria",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "message_txt": {
+              "from": "memory:fixture.message_txt",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "checks": {
+              "from": "run:checks",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "protected": {
+              "from": "run:protected",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.verdict",
+          "on_error": {
+            "store": {
+              "criteria": {},
+              "route": "revise",
+              "notes": "review failed: {error}"
+            },
+            "record": null
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "criteria",
+          "fixture.message_txt",
+          "artifact",
+          "run.checks",
+          "run.protected"
+        ],
+        "write": [
+          "run.verdict"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "restore",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "front-desk.restore",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "work",
+      "op": "agent_step",
+      "agents": [
+        "front"
+      ],
+      "step": "work",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "apply",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "front-desk.apply_patch",
+      "args": {
+        "workdir": "$var.workdir",
+        "content": "$run.work"
+      },
+      "store": "run.patch",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "front-desk.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "checks",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "front-desk.run_checks",
+      "args": {
+        "workdir": "$var.workdir",
+        "timeout_s": 30
+      },
+      "store": "run.checks",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "judge",
+      "op": "agent_step",
+      "agents": [
+        "reviewer"
+      ],
+      "step": "judge",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "again",
+      "op": "repeat",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "work",
+        "while": "$run.verdict.route",
+        "equals": "revise"
+      },
+      "store": "run.rounds",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "outcome",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "front-desk.write_outcome",
+      "args": {
+        "workdir": "$var.workdir",
+        "payload": "$payload"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": 2,
+    "improve_n": null
+  },
+  "interactions": {
+    "assembly": "handoff",
+    "fan_out_max": 1,
+    "wait_max_s": null,
+    "failed_assignment": "report"
+  },
+  "output": {
+    "entrypoint": null,
+    "payload": {
+      "patch": "$run.patch",
+      "protected": "$run.protected",
+      "checks": "$run.checks",
+      "verdict": "$run.verdict",
+      "rounds": "$run.rounds"
+    }
+  }
+}

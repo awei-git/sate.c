@@ -54,10 +54,16 @@ SCHEMA = {
     "human": {"authorities": [{"id": str}], "criteria_approved_by": ("null", str),
               "gates": [{"id": str, "before": str, "timeout_s": ("null", NUM), "on_timeout": ("null", ("freeze", "skip")),
                          "only_when": ("null", {"tool": str, "field": str, "is": bool})}]},
-    "tooluse": {"whitelist": [{"tool": str, "mode": ("observe", "act"), "contract": ("null", str),
+    "tooluse": {"whitelist": [{"tool": str, "mode": ("observe", "act", "delegate"), "contract": ("null", str),
                                "entrypoint": {"ref": ("null", str)}, "readback": {"ref": ("null", str)},
                                "runs": ("null", ("first",)), "args": dict}],
-                "files": [FILE]},
+                "files": [FILE],
+                # the systems this one calls as tools (toolUse, recursion): each a whole package in
+                # systems/NAME/, its index pinned by sha256; GRANT, Budget lines of this system for
+                # the call, so the called system runs within the smaller of its own lines and these
+                "systems": [{"name": str, "index": REF, "grant": [{"dimension": ("attempts", "time"),
+                                                                   "scope": tuple(BUDGET), "hard_cap": NUM,
+                                                                   "unit": str}]}]},
     "runtime": {"models": ("null", REF), "scheduler": [{"schedule": str}]},
     "memory": {"sources": [{"id": str, "file": str, "sha256": str, "supplied_by": SUPPLIED, "writers": [str]}],
                "keep_delivered": ("null", int)},
@@ -141,7 +147,10 @@ LATER_KEYS = {
                                          "the default number of delivered runs kept"),
     ("runtime", "models"): (None, "the index has no runtime.models (added later): read as null, the "
                                   "builder's default model for every agent"),
+    ("tooluse", "systems"): ([], "the index has no tooluse.systems (added later): read as none, the "
+                                 "package calls no other system"),
 }
+SYSTEMS_DIR = "systems"          # a called system's package: SYSTEMS_DIR/NAME/ inside the caller's
 
 
 def with_defaults(index):
@@ -188,6 +197,33 @@ def check_index(index) -> list:
             if BUDGET[line["scope"]][0] != line["dimension"]:
                 out.append(f"input.budget.lines[{i}]: scope {line['scope']!r} is a line of dimension "
                            f"{BUDGET[line['scope']][0]}")
+        names = [x["name"] for x in index["tooluse"]["systems"]]
+        for i, x in enumerate(index["tooluse"]["systems"]):
+            if x["index"]["file"] != f"{SYSTEMS_DIR}/{x['name']}/{INDEX}":
+                out.append(f"tooluse.systems[{i}]: the package of {x['name']} is {SYSTEMS_DIR}/{x['name']}/, its "
+                           f"index {SYSTEMS_DIR}/{x['name']}/{INDEX}")
+            if names.count(x["name"]) > 1:
+                out.append(f"tooluse.systems[{i}]: {x['name']} is named twice")
+            for j, line in enumerate(x["grant"]):
+                if BUDGET[line["scope"]][0] != line["dimension"]:
+                    out.append(f"tooluse.systems[{i}].grant[{j}]: scope {line['scope']!r} is a line of dimension "
+                               f"{BUDGET[line['scope']][0]}")
+        for i, t in enumerate(index["tooluse"]["whitelist"]):
+            ref = t["entrypoint"]["ref"] or ""
+            if (t["mode"] == "delegate") != ref.startswith("system:"):
+                out.append(f"tooluse.whitelist[{i}] ({t['tool']}): a delegate tool, and only one, has entrypoint.ref "
+                           "system:NAME, NAME one of tooluse.systems")
+            elif t["mode"] == "delegate" and ref[len("system:"):] not in names:
+                out.append(f"tooluse.whitelist[{i}] ({t['tool']}): {ref[len('system:'):]} is not in tooluse.systems "
+                           f"({', '.join(names) or 'none'})")
+            elif t["mode"] == "delegate" and (t["readback"]["ref"] or t["runs"] or t["args"]):
+                out.append(f"tooluse.whitelist[{i}] ({t['tool']}): a called system has no readback, runs or args; "
+                           "its own checks are its read-back")
+        called = [(t["entrypoint"]["ref"] or "")[len("system:"):] for t in index["tooluse"]["whitelist"]
+                  if t["mode"] == "delegate"]
+        out += [f"tooluse.systems: {n} has no delegate tool on the whitelist" for n in names if n not in called]
+        out += [f"tooluse.whitelist: system:{n} is called by more than one tool" for n in set(called)
+                if called.count(n) > 1]
         for i, s in enumerate(index["memory"]["sources"]):
             if s["writers"] and s["supplied_by"] != "package":
                 out.append(f"memory.sources[{i}] ({s['id']}): only a file the package supplies is rewritten by a "
@@ -208,6 +244,7 @@ def _refs(index) -> list:
         out.append(("input.notes", index["input"]["notes"]))
     out += [(f"agents[{i}].binding", a["binding"]) for i, a in enumerate(index["agents"])]
     out += [(f"tooluse.files[{i}]", f) for i, f in enumerate(index["tooluse"]["files"])]
+    out += [(f"tooluse.systems[{i}].index", x["index"]) for i, x in enumerate(index["tooluse"].get("systems") or [])]
     out += [(f"memory.sources[{i}]", f) for i, f in enumerate(index["memory"]["sources"])]
     for part in ("checks", "probe", "known_good", "tool_tests"):
         out += [(f"trust.{part}[{i}]", f) for i, f in enumerate(index["trust"][part])]
@@ -298,8 +335,20 @@ def read_package(root) -> tuple[dict | None, list]:
             problems.append(f"runtime.models: {where} is not JSON: {exc}")
         else:
             problems += check_models(models, [a["id"] for a in index["agents"]], where)
+    systems = []
+    for i, x in enumerate(index["tooluse"]["systems"]):
+        if x["index"]["file"] not in text:
+            continue
+        child, bad = read_package(root / SYSTEMS_DIR / x["name"])
+        problems += [f"tooluse.systems[{i}] ({x['name']}): {b}" for b in bad]
+        if child is not None:
+            systems.append({"name": x["name"], "content_sha256": content_sha(child), "goal": child["goal"],
+                            "inputs": [f["name"] for f in child["files"] if f["role"] == "input"],
+                            "grant": {BUDGET[ln["scope"]][1]: ln["hard_cap"] for ln in x["grant"]},
+                            "grant_lines": [dict(ln) for ln in x["grant"]]})
     named = {r["file"] for _, r in _refs(index)} | set(prompts) | {INDEX}
-    loose = [f for f in files_of(root) if f not in named]
+    theirs = tuple(f"{SYSTEMS_DIR}/{x['name']}/" for x in index["tooluse"]["systems"])   # each checked above
+    loose = [f for f in files_of(root) if f not in named and not f.startswith(theirs)]
     if loose:
         problems.append("files the index does not reference: " + ", ".join(loose)
                         + " (every file of the package is referenced, with its sha256)")
@@ -310,6 +359,8 @@ def read_package(root) -> tuple[dict | None, list]:
         doc["model"] = {k: v for k, v in earlier.items() if v is not None}
     if taken:                     # only then: a current index reads to the same doc, and the same hash
         doc["defaults_taken"] = taken
+    if systems:                   # likewise; a changed called system is a changed caller (its content sha)
+        doc["systems"] = systems
     return doc, []
 
 
@@ -403,6 +454,14 @@ def refresh(root, changed=None) -> dict:
         if json.dumps(b) != before:
             bpath.write_text(json.dumps(b, indent=2, ensure_ascii=False) + "\n")
             changed = None if changed is None else set(changed) | {a["binding"]["file"]}
+    for x in index["tooluse"].get("systems") or []:          # a called system's own hashes first
+        child = _inside(root, f"{SYSTEMS_DIR}/{x.get('name')}")
+        if child is not None and (child / INDEX).is_file():
+            prefix = f"{SYSTEMS_DIR}/{x['name']}/"
+            mine = None if changed is None else {f[len(prefix):] for f in changed if f.startswith(prefix)}
+            if mine is None or mine:
+                done.update({prefix + f: v for f, v in refresh(child, mine).items()})
+                changed = None if changed is None else set(changed) | {prefix + INDEX}
     for _, ref in _refs(index):
         fix(ref)
     (root / INDEX).write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
@@ -522,7 +581,8 @@ _UNIT_ZH = {"attempts": "轮", "calls": "次", "s": "秒", "USD": "美元"}
 
 
 def agents_and_budget(root, clients, idea="") -> dict:
-    """{"agents": one sentence per agent, "budget": one sentence per Budget line}. CLIENTS: each
+    """{"agents": one sentence per agent, "budget": one sentence per Budget line, "systems": one sentence
+    per system it calls, with what it is granted}. CLIENTS: each
     agent's (model, effort) as the built project file has them. Chinese when the idea is."""
     index = json.loads((Path(root) / INDEX).read_text())
     zh = bool(_CJK.search(idea or ""))
@@ -542,4 +602,19 @@ def agents_and_budget(root, clients, idea="") -> dict:
         cap = f"{ln['hard_cap']:g}"
         budget.append(f"{_SCOPE_ZH.get(ln['scope'], ln['scope'])}：最多 {cap} {_UNIT_ZH.get(ln['unit'], ln['unit'])}"
                       if zh else f"{ln['scope']}: at most {cap} {ln['unit']}")
-    return {"agents": agents, "budget": budget}
+    systems = []
+    tools = {(t["entrypoint"]["ref"] or "")[len("system:"):]: t["tool"] for t in index["tooluse"]["whitelist"]
+             if t["mode"] == "delegate"}
+    for x in index["tooluse"].get("systems") or []:
+        grant = [(f"{_SCOPE_ZH.get(g['scope'], g['scope'])}最多 {g['hard_cap']:g} {_UNIT_ZH.get(g['unit'], g['unit'])}"
+                  if zh else f"{g['scope']} at most {g['hard_cap']:g} {g['unit']}") for g in x["grant"]]
+        if zh:
+            systems.append(f"调用系统 {x['name']}（工具 {tools.get(x['name'], '?')}，它的包在 {SYSTEMS_DIR}/{x['name']}/）："
+                           f"授予{'，'.join(grant) or '不超出它自己的预算行'}；它按自己的预算行和这里授予的取较小者运行，"
+                           "它的审批点仍问它自己的负责人")
+        else:
+            systems.append(f"calls the system {x['name']} (tool {tools.get(x['name'], '?')}, its package in "
+                           f"{SYSTEMS_DIR}/{x['name']}/): granted {'; '.join(grant) or 'nothing beyond its own lines'}; it "
+                           "runs within the smaller of its own Budget lines and this grant, and its judgment points still "
+                           "go to its own owner")
+    return {"agents": agents, "budget": budget, "systems": systems}

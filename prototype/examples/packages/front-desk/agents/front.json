@@ -1,0 +1,11 @@
+{
+  "id": "front",
+  "system_prompt": {
+    "file": "prompts/front.system.md",
+    "sha256": "ba0992ced61dcbd5e597ccde9948529ab30470cfab5eb6be6c694cf12b4d9039"
+  },
+  "prompt": {
+    "file": "prompts/front.md",
+    "sha256": "62f0ce71d12f897a8246e38a0b8c8eaa0456919f068b84025d8fcd0d49b94c81"
+  }
+}
