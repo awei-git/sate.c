@@ -23,7 +23,11 @@ The architect turns an idea in plain words into such a package and builds it: it
 the idea leaves open, has the owner approve the criteria, and checks the built system
 ([`docs/architect.md`](docs/architect.md) §4.3 has the command and how to answer it). The
 Evolver takes a refused live run of a built system, proposes a change, tries it, and asks the
-owner before anything is adopted (§4.5). Every system is listed, with its files, under
+owner before anything is adopted (§4.5). The owner can also correct a run the system delivered:
+`python -m satec correct BUILT/project.json --state STATE` lists the delivered runs kept, and
+`python -m satec correct BUILT/project.json --state STATE RUN --by OWNER --note "..." [--input NAME=FILE] [--expected NAME=FILE]`
+files the correction, which the Evolver then works from (§4.5, "The owner's correction of a
+delivered run"). Every system is listed, with its files, under
 [Systems in the prototype](#systems-in-the-prototype).
 
 `build` turns one project package (a directory: a JSON index with a fixed set of keys, and the
@@ -68,7 +72,7 @@ requires the committed directory byte for byte.
 | System | Role | Project file | Its other files | Guide |
 |---|---|---|---|---|
 | Architect: from an idea in plain words to a built system | worker | [`project.json`](prototype/architect/project.json) | [`prompts/`](prototype/architect/prompts/) · [`architect_tools.py`](prototype/architect/architect_tools.py) (its seven tools: the two questions to the owner, the build, and the checks A1 to A4) · [`make.py`](prototype/architect/make.py) (generates the project file) · [`cases/`](prototype/architect/cases/) (replay cases) | [`docs/architect.md`](docs/architect.md) §4 |
-| Evolver: from a refused live run to a change the owner adopts | evolver | [`project.json`](prototype/evolver/project.json) | [`prompts/`](prototype/evolver/prompts/) · [`evolver_tools.py`](prototype/evolver/evolver_tools.py) (the trial, the live trial, and the checks V1 to V4) · [`trial_child.py`](prototype/evolver/trial_child.py) (the sandboxed child a trial runs in) · [`adopt.py`](prototype/evolver/adopt.py) · [`make.py`](prototype/evolver/make.py) | [`docs/architect.md`](docs/architect.md) §4.5, §4.6 |
+| Evolver: from a refused or corrected live run to a change the owner adopts | evolver | [`project.json`](prototype/evolver/project.json) | [`prompts/`](prototype/evolver/prompts/) · [`satec/correct.py`](prototype/satec/correct.py) (the owner's correction of a delivered run) · [`evolver_tools.py`](prototype/evolver/evolver_tools.py) (the trial, the live trial, and the checks V1 to V4) · [`trial_child.py`](prototype/evolver/trial_child.py) (the sandboxed child a trial runs in) · [`adopt.py`](prototype/evolver/adopt.py) · [`make.py`](prototype/evolver/make.py) | [`docs/architect.md`](docs/architect.md) §4.5, §4.6 |
 
 Besides its project file, the architect reads two documents as Memory: the form of a project
 package ([`docs/builder.md`](docs/builder.md) §2) and one example package, in its text form. Its build tool calls

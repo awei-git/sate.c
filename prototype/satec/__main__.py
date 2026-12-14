@@ -12,6 +12,8 @@
     python -m satec convert DOC.md --out PACKAGE
     python -m satec regress DIR
     python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
+    python -m satec correct PROJECT.json --state DIR [RUN --by ID --note TEXT [--input NAME=PATH]
+                                       [--expected NAME=PATH]]   correct a delivered run
 """
 
 from __future__ import annotations
@@ -161,6 +163,9 @@ def main(argv=None) -> int:
     if argv[:1] == ["convert"]:                    # a doc in the retired single-document form, to a package
         from .convert import main as convert_main
         return convert_main(argv[1:])
+    if argv[:1] == ["correct"]:                    # the owner corrects a delivered run (Human, Evolution)
+        from .correct import main as correct_main
+        return correct_main(argv[1:])
     if argv[:1] == ["answer"]:                     # the Terminal front end of Human
         return answer_main(argv[1:])
     if argv[:1] == ["regress"]:                    # a built directory's replay set, offline

@@ -712,23 +712,26 @@ class Flow(Run):
             self.run[step["store"][4:]] = self.tool_results[step["id"]]
 
 
-def candidate(out: dict, flow, state_dir: Path):
-    """Evolution's input: a live run that was sent back is kept as a candidate replay case, in
-    STATE/evolution/candidates/: one that was not accepted, or one accepted after a round was sent
-    back (by the owner at a judgment point, or by the system's own checks: `sent_back_by`). It
-    holds every model reply the run got, the model each client ran on, the owner's answers at each
-    judgment point in order, its variables, the files its restore recorded that are still as they
-    were (the run's inputs and protected files), and each state file as the run started it (the
-    copy restore kept). Replayed, it reproduces the run offline; a change is adopted only if the
-    replay set, with this case added, stays green and the owner approves. Replay runs make no
-    candidate."""
-    from .execjson import ReplayClient, accepted
-    live = [c for c in flow.clients.values() if not isinstance(c, ReplayClient)]
-    rounds = (out.get("lifecycle") or {}).get("rounds") or []
-    back = [r for r in rounds if r.get("route") == "revise"]
-    ok = accepted(out)
-    if (ok and not back) or not live or not out.get("calls"):
-        return None
+KEEP_DELIVERED = 30          # delivered runs kept for a later correction (STATE/evolution/runs/)
+
+
+def _artifacts(doc, work) -> dict:
+    """The files a run's workers wrote (the Memory sources artifact and artifact.*), as the run left them."""
+    out = {}
+    for s in ((doc or {}).get("hurm") or {}).get("memory", {}).get("sources") or []:
+        ref = (s.get("locator") or {}).get("ref") or ""
+        if ref.startswith("$workdir/") and (s["id"] == "artifact" or s["id"].startswith("artifact.")):
+            path = Path(work) / ref[len("$workdir/"):]
+            if path.is_file():
+                out[ref[len("$workdir/"):]] = path.read_text(errors="replace")
+    return out
+
+
+def _record(out: dict, flow) -> dict:
+    """What a live run leaves for Evolution: every model reply it got, the model each client ran on,
+    the owner's answers at each judgment point in order, its variables, the files its restore
+    recorded that are still as they were (the run's inputs and protected files), each state file as
+    the run started it (the copy restore kept), and the files its workers wrote."""
     replay = {}
     for call in out["calls"]:
         if "reply" in call:
@@ -751,9 +754,6 @@ def candidate(out: dict, flow, state_dir: Path):
                     if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha:
                         files[name] = path.read_text(errors="replace")
                 break
-    folder = state_dir / "evolution" / "candidates"
-    folder.mkdir(parents=True, exist_ok=True)
-    target = folder / f"{len(list(folder.glob('*.json'))) + 1:03d}.json"
     answers = {}
     for h in out.get("human") or []:
         if h.get("answer") is not None:
@@ -761,17 +761,61 @@ def candidate(out: dict, flow, state_dir: Path):
         elif h.get("on_timeout") == "apply_rule":           # the point's rule answered, as it would again
             rule = next((g.get("rule") for g in flow.doc["hurm"]["human"]["gates"] if g["id"] == h["point"]), None)
             answers.setdefault(h["point"], []).append({"choice": "rule", "rule": rule, "timed_out": True})
-    target.write_text(json.dumps({
-        "why": "a live run that was not accepted" if not ok else
-               f"a live run accepted after {len(back)} of its {len(rounds)} rounds were sent back",
-        "accepted": ok, "rounds": len(rounds),
-        "sent_back_by": sorted({"owner" if r.get("by_human") else "itself" for r in back}),
-        "models": {n: getattr(c, "model", None) for n, c in flow.clients.items()},
-        "answers": answers,
-        "verdict": (out.get("payload") or {}).get("verdict"), "lifecycle": out.get("lifecycle"),
-        "variables": {k: v for k, v in flow.vars.items() if k != "workdir"},
-        "files": files, "replay": replay}, indent=2, ensure_ascii=False, default=str) + "\n")
-    flow.sys.emit(f"[E] {'sent back' if ok else 'not accepted'}: kept as a candidate replay case, {target}")
+    rounds = (out.get("lifecycle") or {}).get("rounds") or []
+    back = [r for r in rounds if r.get("route") == "revise"]
+    return {"accepted": accepted_out(out), "rounds": len(rounds),
+            "sent_back_by": sorted({"owner" if r.get("by_human") else "itself" for r in back}),
+            "models": {n: getattr(c, "model", None) for n, c in flow.clients.items()},
+            "answers": answers,
+            "verdict": (out.get("payload") or {}).get("verdict"), "lifecycle": out.get("lifecycle"),
+            "variables": {k: v for k, v in flow.vars.items() if k != "workdir"},
+            "files": files, "outputs": _artifacts(getattr(flow, "doc", None), work) if work else {},
+            "payload": {k: v for k, v in (out.get("payload") or {}).items() if k != "verdict"},
+            "replay": replay}
+
+
+def accepted_out(out):
+    from .execjson import accepted
+    return accepted(out)
+
+
+def _write(folder: Path, record: dict) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    numbers = [int(p.stem) for p in folder.glob("*.json") if p.stem.isdigit()]
+    target = folder / f"{max(numbers, default=0) + 1:03d}.json"
+    target.write_text(json.dumps(record, indent=2, ensure_ascii=False, default=str) + "\n")
+    return target
+
+
+def candidate(out: dict, flow, state_dir: Path):
+    """Evolution's input: a live run that was sent back is kept as a candidate replay case, in
+    STATE/evolution/candidates/: one that was not accepted, or one accepted after a round was sent
+    back (by the owner at a judgment point, or by the system's own checks: `sent_back_by`). It
+    holds what `_record` keeps. Replayed, it reproduces the run offline; a change is adopted only
+    if the replay set, with this case added, stays green and the owner approves.
+
+    A live run accepted with no round sent back is delivered: its record is kept in
+    STATE/evolution/runs/ (the last KEEP_DELIVERED of them), so the owner can still correct it
+    later (`python -m satec correct`); a corrected run becomes a candidate then. Replay runs keep
+    nothing."""
+    from .execjson import ReplayClient
+    live = [c for c in flow.clients.values() if not isinstance(c, ReplayClient)]
+    if not live or not out.get("calls"):
+        return None
+    rec = _record(out, flow)
+    if rec["accepted"] and not rec["sent_back_by"]:
+        folder = state_dir / "evolution" / "runs"
+        target = _write(folder, {"why": "a delivered run", "corrected": None, **rec})
+        kept = sorted((p for p in folder.glob("*.json") if p.stem.isdigit()), key=lambda p: int(p.stem))
+        for old in kept[:-KEEP_DELIVERED]:
+            old.unlink()
+        flow.sys.emit(f"[E] delivered: kept for a later correction, {target}")
+        return None
+    target = _write(state_dir / "evolution" / "candidates", {
+        "why": "a live run that was not accepted" if not rec["accepted"] else
+               f"a live run accepted after {sum(r.get('route') == 'revise' for r in (rec['lifecycle'] or {}).get('rounds') or [])} "
+               f"of its {rec['rounds']} rounds were sent back", **rec})
+    flow.sys.emit(f"[E] {'sent back' if rec['accepted'] else 'not accepted'}: kept as a candidate replay case, {target}")
     return target
 
 

@@ -66,7 +66,9 @@ def _clip(text, n):
 
 def read_inputs(doc, candidate):
     """Observe: the package as it is, in its text form, and the candidate in short (its verdict, the
-    run's input files, the replies it got)."""
+    run's input files, the replies it got, what it produced, and the owner's correction when the
+    owner corrected a delivered run: their words, the input as they really supplied it (already in
+    the files), the output as it should have been)."""
     c = json.loads(Path(candidate).read_text())
     if target(doc) == ARCHITECT:
         arch = json.loads((Path(doc) / "project.json").read_text())
@@ -83,6 +85,12 @@ def read_inputs(doc, candidate):
                           "verdict": c.get("verdict"), "lifecycle": c.get("lifecycle"),
                           "variables": c.get("variables"),
                           "files": {n: _clip(t, 3000) for n, t in (c.get("files") or {}).items()},
+                          "produced": {n: _clip(t, 3000) for n, t in (c.get("outputs") or {}).items()},
+                          "correction": None if not c.get("corrected") else {
+                              "note": c["corrected"].get("note"), "by": c["corrected"].get("by"),
+                              "input_as_supplied": c["corrected"].get("input") or [],
+                              "expected": {n: _clip(t, 3000) for n, t in
+                                           (c["corrected"].get("expected") or {}).items()}},
                           "replies": {f"{client}/{key}": [_clip(r, 1500) for r in replies]
                                       for client, table in (c.get("replay") or {}).items()
                                       for key, replies in table.items()}}}
@@ -92,7 +100,7 @@ def split_proposal(text):
     """The proposal's reply: a first line of JSON (change, why, expect; optionally live_trial and
     remove), a line `---`, then each file it changes, whole, in the package's text form
     (docs/builder.md §2.3)."""
-    text = (text or "").strip()
+    text = (text or "").strip() + "\n"
     head, sep, doc = text.partition("\n---\n")
     if not sep:
         raise ValueError("the proposal has no line --- between its JSON line and the package")
@@ -132,6 +140,19 @@ def _proposed_files(body):
     if twice:
         raise ValueError("files given twice: " + ", ".join(twice))
     return {n: t for n, _, t in found}
+
+
+def _criteria_missed(meta, body):
+    """A proposal that says the owner's correction shows the criteria themselves missed something,
+    and changes nothing: the Evolver cannot change criteria or checks (I-2), so that part ends
+    there, said plainly; changing the criteria is the owner's (through the architect)."""
+    from satec.package import FILE_LINE
+    said = (meta.get("criteria_missed") or "").strip()
+    if not said or FILE_LINE.search(body or "") or (meta.get("remove") or []):
+        return None
+    return {"ok": False, "definition_unchanged": None, "criteria_missed": said,
+            "failed": [f"the criteria missed it: {said}. The Evolver cannot change criteria or checks; that is "
+                       "the owner's, through the architect, with the criteria approved again"]}
 
 
 def _blank(name, text):
@@ -208,6 +229,13 @@ def try_change(workdir, doc, proposal, candidate, built, budget=None):
         t = json.loads((work / "replay-result.json").read_text())
     if "sha256" not in t:                                    # the proposal could not be read
         return t
+    c = json.loads(Path(candidate).read_text())
+    if c.get("corrected"):
+        fix = c["corrected"]
+        t["correction"] = {"by": fix.get("by"), "note": fix.get("note"), "run": fix.get("run"),
+                           "input": fix.get("input") or [],
+                           "expected": {n: _clip(x, 3000) for n, x in (fix.get("expected") or {}).items()},
+                           "produced_then": {n: _clip(x, 3000) for n, x in (c.get("outputs") or {}).items()}}
     t["outside"] = any("Operation not permitted" in f or "PermissionError" in f for f in t["failed"])
     t["live"] = None
     if t["needs_live_trial"]:
@@ -241,6 +269,9 @@ def _replay_part(workdir, doc, proposal, candidate, built):
     failed = []
     try:
         meta, body = split_proposal(proposal)
+        missed = _criteria_missed(meta, body)
+        if missed:
+            return missed
         files = _proposed_files(body)
     except (ValueError, json.JSONDecodeError) as exc:
         return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
@@ -331,6 +362,10 @@ def _replay_part(workdir, doc, proposal, candidate, built):
             failed.append(f"no gain on the candidate: accepted again after {result['model_calls']} model calls "
                           f"(it made {before}, with a round sent back). A change to a prompt or brief cannot "
                           "show a gain on its recorded replies; that needs a live trial")
+        if c.get("corrected") and not any(f.startswith(REPLAY_ONLY[0]) for f in failed):
+            failed.append("no gain on the candidate: the owner corrected this run after the system accepted it, so "
+                          "its recorded replies, accepted or refused, show nothing about the change; that needs "
+                          "a live trial")
         result["calls_before"] = before
     diff = _file_diff(old_root, path, [n for n in named if n in changed])
     if hashes_only:
@@ -341,6 +376,7 @@ def _replay_part(workdir, doc, proposal, candidate, built):
     return {"built": bool(r["built"]), "failed": failed, "definition_unchanged": unchanged,
             "needs_live_trial": bool(meta.get("live_trial")) and no_gain_only,
             "files": tried, "named": named, "hashes_only": hashes_only,
+            "criteria_missed": (meta.get("criteria_missed") or "").strip() or None,
             "sha256": hashlib.sha256(json.dumps(tried, sort_keys=True).encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
             "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
@@ -397,6 +433,9 @@ def _replay_prompts(workdir, doc, proposal, candidate):
     work, arch = Path(workdir), Path(doc)
     try:
         meta, body = split_proposal(proposal)
+        missed = _criteria_missed(meta, body)
+        if missed:
+            return missed
         files = _prompt_files(body)
     except (ValueError, json.JSONDecodeError) as exc:
         return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
@@ -451,6 +490,7 @@ def _replay_prompts(workdir, doc, proposal, candidate):
                                                  f"{n} (now)", f"{n} (proposed)")) for n in changed)
     return {"built": True, "failed": failed, "definition_unchanged": unchanged, "needs_live_trial": not others,
             "target": ARCHITECT, "files": changed,
+            "criteria_missed": (meta.get("criteria_missed") or "").strip() or None,
             "sha256": hashlib.sha256(json.dumps(changed, sort_keys=True).encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"],
             "candidate": {"accepted": None, "model_calls": None, "verdict": None},
@@ -467,11 +507,15 @@ def copied_answers(old, new, candidate):
     """Lines of the candidate's recorded replies that the change adds to the package verbatim (inside
     an added line), leaving out lines the package already had (headings and phrases of the form) and lines
     of fewer than 4 letters or digits. An example in a prompt or the brief made of the refused
-    run's own answer passes a live trial on that same input whether or not the change works."""
+    run's own answer passes a live trial on that same input whether or not the change works; so does
+    one made of the output the owner's correction says the run should have produced."""
     have = {_line(t) for t in old.splitlines()}
     added = [t for t in difflib.ndiff(old.splitlines(), new.splitlines()) if t.startswith("+ ")]
     replies = {_line(t) for table in (candidate.get("replay") or {}).values() for v in table.values()
                for r in (v if isinstance(v, list) else [v]) for t in str(r).splitlines()}
+    # a corrected run: the output as the owner says it should have been is an answer too
+    replies |= {_line(t) for text in ((candidate.get("corrected") or {}).get("expected") or {}).values()
+                for t in text.splitlines()}
     found = []
     for line in sorted(replies):
         if sum(ch.isalnum() for ch in line) < 4 or line in have or any(line in h for h in have):
@@ -603,11 +647,31 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
     if got.is_file():
         res = json.loads(got.read_text())
         run.update(accepted=bool(res["accepted"]), verdict=res["verdict"], calls=res["calls"], rounds=res.get("rounds"),
-                   asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"))
+                   asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"),
+                   questions=res.get("questions") or [], outputs=res.get("outputs") or {})
     elif not run["error"]:
         run["error"] = f"the run wrote no result (exit {child.returncode}); see {root / 'child.log'}"
     run["cost_usd"] = round(run["cost_usd"], 6)
     return run
+
+
+def same_output(name, got, want):
+    """Whether a produced file is the one the owner's correction says it should have been, where
+    that can be decided without judgment: a JSON file by its parsed value, a CSV file row by row
+    (cells stripped). None for any other file: whether it is right is the owner's to judge."""
+    import csv
+    import io
+    if got is None:
+        return False
+    if name.endswith(".json"):
+        try:
+            return json.loads(got) == json.loads(want)
+        except ValueError:
+            return False
+    if name.endswith(".csv"):
+        rows = lambda t: [[c.strip() for c in r] for r in csv.reader(io.StringIO(t)) if any(c.strip() for c in r)]  # noqa: E731
+        return rows(got) == rows(want)
+    return None
 
 
 def live_trial(root, built, candidate, old_built, rule, what="doc"):
@@ -681,6 +745,14 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
             v = run["verdict"] or {}
             res["why"] = f"live run {n} was not accepted ({v.get('route')}: {_clip(v.get('notes') or '', 300)})"
             break
+        expected = (candidate.get("corrected") or {}).get("expected") or {}
+        checked = {n: same_output(n, (run.get("outputs") or {}).get(n), want) for n, want in expected.items()}
+        run["matches_correction"] = {n: v for n, v in checked.items() if v is not None}
+        wrong = sorted(n for n, v in checked.items() if v is False)
+        if wrong:
+            res["why"] = (f"live run {n} was accepted, but its {', '.join(wrong)} is not the one the owner's "
+                          "correction gives")
+            break
         if candidate.get("accepted") and (run.get("rounds") or 0) >= (candidate.get("rounds") or 0):
             res["why"] = (f"live run {n} was accepted in {run.get('rounds')} rounds; the candidate took "
                           f"{candidate.get('rounds')}, so this is no gain")
@@ -692,6 +764,18 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
     res["gain"] = res["why"] is None and accepted >= rule["accepted"]
     if not res["gain"] and res["why"] is None:
         res["why"] = f"{accepted} of {rule['accepted']} live runs needed were accepted"
+    fix = candidate.get("corrected")
+    if fix:
+        expected = fix.get("expected") or {}
+        judged = [n for n in expected if same_output(n, "", expected[n]) is None] if expected else None
+        if judged is None:
+            res["owner_judges"] = ("the system's own checks accepted the run the owner corrected, so live runs "
+                                   "accepted by the same checks prove nothing on their own: compare what each live "
+                                   "run produced with the correction before approving")
+        elif judged:
+            res["owner_judges"] = ("checked against the correction only where a file can be compared exactly "
+                                   "(JSON, CSV); " + ", ".join(judged) + ": compare each live run's with the "
+                                   "correction before approving")
     return res
 
 
@@ -826,7 +910,10 @@ def trial_passed(run):
     got = {"passed": not rest and bool(t.get("dir")), "why": "; ".join(rest) or "built; every case passed; the "
            f"candidate ended as expected ({t.get('candidate')})"}
     live = t.get("live") or {}
-    if t.get("outside"):
+    if t.get("criteria_missed") and not t.get("dir"):
+        got["stop"] = ("the owner's correction shows the criteria missed something, and the Evolver changes no "
+                       "criteria: " + t["criteria_missed"])
+    elif t.get("outside"):
         # The changed system wrote or connected outside its trial directory, and the sandbox stopped
         # it. Such a system is not tried (live or again); that is the run's outcome.
         got["stop"] = "the changed system acts outside its trial directory, and is not tried: " + got["why"]

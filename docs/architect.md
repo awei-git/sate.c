@@ -268,6 +268,53 @@ python -m satec run evolver/project.json --repo evolver --live --state STATE \
 python evolver/adopt.py evolve.json --doc PACKAGE --built BUILT
 ```
 
+#### The owner's correction of a delivered run
+
+A run the system accepted and delivered can still be wrong, and only the owner can tell. The
+correction is a right of Human (`correction`, held by the authorities the project file names); the
+corrected run is Evolution's input.
+
+- **What a delivered run leaves.** A live run with `--state` that the system accepted with no
+  round sent back keeps a record in `STATE/evolution/runs/NNN.json`: what a candidate holds (the
+  replies, the models, the owner's answers, the input and state files), plus the files its
+  workers produced. The last 30 are kept; a new one past that deletes the oldest.
+- **Filing it.** Only an authority that holds `correction` may file one. It is recorded as a
+  Human record (`STATE/human/correction-NNN.json`). From then on the run is not counted as
+  accepted (`satec/correct.py` `counted`), and it becomes a candidate with the owner's words and
+  files in it. `--input` gives a file as the owner really supplied it: it replaces the run's copy
+  in the candidate, so the trial runs on it. `--expected` gives a file the run produced as it
+  should have been.
+
+  ```bash
+  python -m satec correct BUILT/project.json --state STATE                 # the delivered runs kept
+  python -m satec correct BUILT/project.json --state STATE 004 --by OWNER \
+      --note "in your own words: what was wrong" \
+      --input orders.csv=MY_TABLE.csv --expected reply.md=RIGHT_REPLY.md
+  ```
+
+- **The Evolver reads it.** The proposal answers the owner's note; the change is always tried
+  live, on the input as the owner supplied it. It still changes no criteria and no check (V2).
+  When the correction shows that the criteria themselves missed something, the proposal says so
+  in `criteria_missed`, in one plain sentence. With no other change, the run stops there:
+  changing the criteria is the owner's, through the architect, with the criteria approved again.
+- **What the trial can show.** The system's own checks accepted the output the owner corrected,
+  so live runs accepted by the same checks prove nothing on their own.
+  - Where the owner gave the output as it should have been and the file can be compared without
+    judgment (a JSON file by its value, a CSV file row by row), every live run's file must equal
+    it. Otherwise the run is no gain.
+  - Any other file, or no `--expected` at all, is the owner's to judge. The question at `adopt`
+    shows the correction (their note, the input they supplied, the output they gave, what the
+    run produced then) next to what each live run produced and what it would have put to the
+    owner at each judgment point.
+  - The trial refuses a change that copies a line of the owner's expected output into the
+    package, as it refuses one that copies the run's own output.
+  - Adoption stays the owner's (I-1).
+- **For the architect** the delivered run is the architect's own. A system it built that the owner
+  finds wrong is corrected against that run, with `architect/project.json` as PROJECT and the
+  architect's state directory. Its live trial runs the architect with the owner's recorded
+  answers. For each live run, the question at `adopt` shows what it would have put to the owner
+  at `criteria`: the criteria in plain words and who supplies each data file.
+
 Model: Sonnet, medium effort, at most 6 calls (`SATEC_EVOLVER_MODEL`). An owner's rejection
 sends the proposal back with the note; as with the architect, rejections do not spend the
 Evolver's own revise rounds, and the call cap ends the run.
