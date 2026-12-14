@@ -1,6 +1,6 @@
 # SATE.C
 
-> A framework for building agentic systems, and the code that builds them: an architect agent that turns an idea into a system, an engine that runs it from one project file, and an Evolver that improves it. It comes from nine months of running a real system, with seventeen invariants and fifteen incident reports. Four essays explain it; read them in the order 3, 2, 1, 4.
+> A recursive architecture for building, governing, and evolving agentic organizations, and the code that does it. An architect agent turns an idea into a system, an engine runs it inside the criteria, budget and approvals its owner holds, and an Evolver improves it with the owner deciding. A built system can be called by another as a tool, and the architect and the Evolver are systems of the same kind. It comes from nine months of running a real system, with seventeen invariants and fifteen incident reports. Four essays explain it; read them in the order 3, 2, 1, 4.
 
 ## Start here
 
@@ -12,7 +12,7 @@
 - [Part 3: SATE.C: Where Things Go Wrong](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part3-mistakes.md)
 - [Part 2: SATE.C: Let's Build an Agentic System](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part2-build.md)
 - [Part 1: SATE.C: A Needs Hierarchy for Agents](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part1-needs-hierarchy.md)
-- [Part 4: SATE.C: What the Outside World Is Thinking and Doing](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part4-outside.md)
+- [Part 4: SATE.C: Trust, but Verify](https://raw.githubusercontent.com/awei-git/sate.c/5310f34/essays/part4-outside.md)
 
 ## Specification and code
 

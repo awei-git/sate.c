@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "satec"
 version = "0.1.0"
-description = "SATE.C: a self-similar framework for building agentic systems; the engine that runs its project files"
+description = "SATE.C: a recursive architecture for building, governing, and evolving agentic organizations; the engine that runs its project files"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

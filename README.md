@@ -13,13 +13,17 @@
 [![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](prototype/pyproject.toml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
-**SATE.C is a framework for building agentic systems, and the code that builds them.**
+**SATE.C is a recursive architecture for building, governing, and evolving agentic organizations, and the code that does it.**
 
-You describe a system in plain words. An architect agent asks what you left open, writes the
-system as one project file, and builds it. An engine runs it. When a run goes wrong, an Evolver
-agent proposes a change, tries it, and you decide whether it is adopted. The architect and the
-Evolver are systems of the same kind as the ones they build: the framework is used to build
-itself.
+- **Build.** You describe a system in plain words. An architect agent asks what you left open,
+  writes the system as one project file, and builds it.
+- **Govern.** You hold the criteria, the budget and every approval. An engine runs the system
+  inside them and keeps the evidence.
+- **Evolve.** When a run goes wrong, an Evolver agent proposes a change and tries it. You decide
+  whether it is adopted.
+- **Recursive.** A built system can be called by another as a tool, with its own criteria,
+  budget, state and owner. The architect and the Evolver are themselves systems of this kind:
+  the architecture is used to build itself.
 
 | | What is here | Where |
 |---|---|---|
