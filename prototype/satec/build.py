@@ -17,7 +17,7 @@ writes, into DIR:
   BUILD.md               what was read, every assumption, what needs a human, and the results of
                          the checks below
 
-Then it checks what it wrote: the template check, the executor's own check, an import of every
+Then it checks what it wrote: the template check, the engine's own check, an import of every
 tool, the doc's tests of its own tools, and the replay set, offline. Nothing the doc leaves open
 is decided silently: it is an assumption in assumptions.json and BUILD.md, and `--strict`
 refuses to finish with any.
@@ -1401,7 +1401,7 @@ def build(doc_path, out_dir, verify=True) -> dict:
     problems = pf.conforms(pf.template(), json.loads((out_dir / "project.json").read_text()))
     report["checks"].append(("template: same keys, same order, right types", not problems, "; ".join(problems[:5])))
     problems = execjson.check(proj)
-    report["checks"].append(("executor: prompts, inputs, read rights, whitelist, flow", not problems,
+    report["checks"].append(("engine check: prompts, inputs, read rights, whitelist, flow", not problems,
                              "; ".join(problems[:5])))
     saved = list(sys.path)
     try:

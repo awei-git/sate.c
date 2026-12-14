@@ -49,7 +49,7 @@ def test_each_doc_builds_into_the_committed_directory(doc, tmp_path):
 
 
 @pytest.mark.parametrize("doc", sorted(p.name for p in BUILT.iterdir() if p.is_dir()))
-def test_each_built_system_passes_the_template_the_executor_and_its_replay_set(doc):
+def test_each_built_system_passes_the_template_the_engine_check_and_its_replay_set(doc):
     proj = json.loads((BUILT / doc / "project.json").read_text())
     assert project_file.conforms(project_file.template(), proj) == []
     assert execjson.check(proj) == []

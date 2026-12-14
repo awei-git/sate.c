@@ -183,7 +183,7 @@ refresh; it has no shared replanning between agents.
 ## 4. Writing a project file
 
 This section is about the YAML form of the project file, which `satec run` reads. A new project
-file is JSON from the one template and runs with `satec exec`; it can be built from an
+file is JSON from the one template and runs with `satec run` (or `satec exec`); it can be built from an
 engineering doc ([`builder.md`](builder.md)). There is one engine
 ([`architect.md`](architect.md) §1): a JSON file runs on the same role engine as the YAML form
 (`satec/flow.py`). Runtime carries out the file's `flow`; each agent step is an assignment

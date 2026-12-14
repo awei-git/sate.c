@@ -114,3 +114,12 @@ def test_an_act_tool_with_no_read_back_is_refused_at_the_call():
              if t["tool"] == "storefront-sale.apply_patch")["readback"] = {"when": "none", "ref": None}
     with pytest.raises(ReadbackMismatch, match="apply_patch"):
         edited(no_readback)
+
+
+def test_satec_run_takes_a_json_project_file(capsys):
+    from satec.__main__ import main
+    path = str(BUILT / "storefront-sale" / "project.json")
+    assert main(["exec", path, "--plan"]) == 0
+    planned = capsys.readouterr().out
+    assert main(["run", path, "--plan"]) == 0
+    assert capsys.readouterr().out == planned and "access" in planned

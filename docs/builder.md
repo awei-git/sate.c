@@ -1,7 +1,7 @@
 # From one engineering doc to a running system
 
 `python -m satec build` takes one engineering doc, written in Markdown in the form below, and
-writes a system the executor runs: a project file from
+writes a system the engine runs: a project file from
 [the template](../framework/project.template.json), the Python tools that file whitelists, and a
 replay set derived from the doc's criteria. It then checks what it wrote and runs the replay set
 offline.
@@ -24,7 +24,7 @@ cases. Anything the doc leaves open is written down as an assumption, never fill
 
 | File | What it is |
 |---|---|
-| `project.json` | the project file; passes `tools/project_file.py check` and the executor's own check |
+| `project.json` | the project file; passes `tools/project_file.py check` and the engine's own check (`execjson.check`) |
 | `<name>_built_tools.py` | the tools, generated from a fixed set of kinds, and a wrapper around each tool of the doc's own (§4) |
 | the doc's tool files | the doc's own tool code, as the doc gives it (§2, Tools) |
 | `seed/` | the doc's files: the artifacts, the checks, the probe, the fixtures. `restore` copies them into the working directory |
@@ -79,7 +79,7 @@ What a prompt may read, written as `{name}` (Python format; a literal brace is `
 | `{tool_margin_report}` | | yes | the record of the doc's observe tool `margin_report` this round, as JSON |
 | `{orders_csv}` | yes | yes | the fixture `orders.csv`: its name with every non-letter, non-digit as `_` |
 
-Each agent gets read rights to exactly what its prompt reads; the executor refuses a prompt
+Each agent gets read rights to exactly what its prompt reads; the engine's check refuses a prompt
 that reads more. The builder appends one paragraph to the evaluator's prompt: the JSON reply the
 flow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption
 in every build that has an evaluator.
@@ -91,7 +91,7 @@ Function: `sale_tools.py:publish_sale`        the function, in a file of role to
 Contract: what it reads and writes, and what its result means
 Read-back: `sale_tools.py:confirm_published`  act tools only: confirms what the tool wrote
 Args:
-- outbox: "published"                         a JSON value, or a $ reference the executor reads
+- outbox: "published"                         a JSON value, or a $ reference the run reads
 ```
 
 The builder reads the function's parameters from its source without running it. The first,
