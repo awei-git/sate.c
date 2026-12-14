@@ -1,9 +1,9 @@
 """One engine (docs/architect.md §1): a JSON project file runs on the role engine.
 
 Runtime schedules the file's flow. Each agent step is an assignment to that agent's own
-lifecycle, and each tool step is Runtime's call through the interface. The results are the ones
-satec/execjson.py gives for the same file and the same replies. The whole test suite also runs
-with SATEC_ENGINE=role, which sends every `execjson.run` here.
+lifecycle, and each tool step is Runtime's call through the interface. Before the executor's
+interpreter was removed, every replay case of every built system gave the same run on both
+engines; what each run must give is in the systems' own regression sets and in the other tests.
 """
 import copy
 import json
@@ -18,8 +18,6 @@ from satec.records import ReadbackMismatch, ToolBlocked
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILT = ROOT / "examples" / "built"
-SYSTEMS = sorted(p.name for p in BUILT.iterdir() if (p / "project.json").is_file())
-KEYS = ("assignment", "run", "payload", "calls", "commands", "events", "tool_results")
 
 
 def replay_cases(name):
@@ -37,30 +35,11 @@ def fresh_modules(doc):
         sys.modules.pop(t["entrypoint"]["ref"].split(":")[0], None)
 
 
-def both(out, case, workdir):
-    """The same case on both engines, in the same working directory (restore resets it)."""
-    doc = execjson.load(out / "project.json")
-    got = {}
-    for engine, run in (("exec", execjson.Run), ("role", None)):
-        fresh_modules(doc)
-        clients = clients_for(out, case)
-        try:
-            if run is not None:
-                import asyncio
-                res = asyncio.run(run(doc, clients, None, {"workdir": str(workdir)}, out).go())
-            else:
-                res = flow.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out)
-            got[engine] = json.loads(json.dumps({k: res[k] for k in KEYS}, default=str))
-        except Exception as exc:  # noqa: BLE001 - a stopped run must stop the same way
-            got[engine] = {"stopped": type(exc).__name__, "message": str(exc)}
-    return got
-
-
-@pytest.mark.parametrize("name,case", [(n, c["id"]) for n in SYSTEMS for c in replay_cases(n)])
-def test_every_built_system_gives_the_same_run_on_the_role_engine(name, case, tmp_path):
-    out = (BUILT / name).resolve()
-    got = both(out, next(c for c in replay_cases(name) if c["id"] == case), tmp_path / "work")
-    assert got["role"] == got["exec"]
+def test_execjson_run_is_the_role_engine(monkeypatch):
+    seen = []
+    monkeypatch.setattr(flow, "run", lambda doc, **kw: seen.append(doc["name"]) or {})
+    execjson.run({"name": "x"})
+    assert seen == ["x"]
 
 
 def known_good(keep):
@@ -129,17 +108,9 @@ def test_a_tool_the_file_does_not_give_to_runtime_is_blocked_at_the_call():
 
 
 def test_an_act_tool_with_no_read_back_is_refused_at_the_call():
-    """I-13. The executor ran such a tool; the role engine does not."""
+    """I-13. The executor this engine replaced ran such a tool; the role engine refuses it."""
     def no_readback(doc):
         next(t for t in doc["hurm"]["tooluse"]["whitelist"]
              if t["tool"] == "storefront-sale.apply_patch")["readback"] = {"when": "none", "ref": None}
     with pytest.raises(ReadbackMismatch, match="apply_patch"):
         edited(no_readback)
-
-
-def test_satec_engine_role_sends_execjson_run_to_the_role_engine(monkeypatch):
-    seen = []
-    monkeypatch.setattr(flow, "run", lambda doc, **kw: seen.append(doc["name"]) or {})
-    monkeypatch.setenv("SATEC_ENGINE", "role")
-    execjson.run({"name": "x"})
-    assert seen == ["x"]

@@ -18,7 +18,8 @@ from pathlib import Path
 import pytest
 
 from satec import execjson
-from satec.execjson import AccessDenied, ProjectError, ReplayClient, Run, check, command, expand_shell, load, run
+from satec.execjson import AccessDenied, ProjectError, ReplayClient, check, command, expand_shell, load, run
+from satec.flow import Run
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
