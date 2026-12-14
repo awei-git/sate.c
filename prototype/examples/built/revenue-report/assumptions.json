@@ -3,7 +3,7 @@
     {
       "field": "input.criteria.C3.test",
       "value": "check_protected",
-      "why": "the criterion names no instrument; a process criterion is read by check_protected"
+      "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
     },
     {
       "field": "hurm.human.authorities[0].id",

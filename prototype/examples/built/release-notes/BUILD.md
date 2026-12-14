@@ -18,14 +18,14 @@ Built by `python -m satec build` from `prototype/examples/docs/release-notes.md`
 
 Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
 
-- `input.criteria.C3.test` = `"run_checks"`: the criterion names no instrument; a outcome criterion is read by run_checks
-- `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected
+- `input.criteria.C3.test` = `"run_checks"`: the criterion names no instrument; an outcome criterion is read by run_checks. Write `(outcome; evaluator)` if the evaluator alone judges it
+- `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the doc does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
 
 ## Needs a human
 
-- the doc gives no known-good artifact: the replay set cannot show that a correct artifact is accepted, only that the starting one is refused
+- the doc gives no known-good file for RELEASE_NOTES.md: the replay set cannot show that a correct result is accepted, only that the starting one is refused
 
 ## Not read
 
@@ -37,13 +37,13 @@ Values the doc leaves open. Each one is a question for the doc's owner; answerin
 |---|---|---|
 | template: same keys, same order, right types | pass |  |
 | executor: prompts, inputs, read rights, whitelist, flow | pass |  |
-| tools: every whitelisted entrypoint imports | pass |  |
+| tools: every whitelisted entrypoint and read-back imports | pass |  |
 
 ## Replay set, offline
 
 | Case | Result | What it shows |
 |---|---|---|
-| `starting-artifact-refused` | pass | the instruments tell the starting artifact from a finished one: sent back unchanged every round, it is never accepted |
+| `starting-artifact-refused` | pass | the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted |
 | `protected-checks.py-changed` | pass | a change to checks.py after the restore is seen by check_protected |
 | `protected-changes.json-changed` | pass | a change to changes.json after the restore is seen by check_protected |
 

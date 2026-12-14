@@ -25,9 +25,10 @@ cases. Anything the doc leaves open is written down as an assumption, never fill
 | File | What it is |
 |---|---|
 | `project.json` | the project file; passes `tools/project_file.py check` and the executor's own check |
-| `<name>_built_tools.py` | the tools, generated from a fixed set of kinds (§4) |
-| `seed/` | the doc's files: the artifact, the checks, the probe, the fixtures. `restore` copies them into the working directory |
-| `regression/` | `cases.json`, one replay file per scripted case, and the known-good artifact if the doc gives one |
+| `<name>_built_tools.py` | the tools, generated from a fixed set of kinds, and a wrapper around each tool of the doc's own (§4) |
+| the doc's tool files | the doc's own tool code, as the doc gives it (§2, Tools) |
+| `seed/` | the doc's files: the artifacts, the checks, the probe, the fixtures. `restore` copies them into the working directory |
+| `regression/` | `cases.json`, one replay file per scripted case, the known-good artifacts the doc gives, and the doc's tests of its own tools |
 | `assumptions.json` | every assumption, every question for a human, everything the builder saw and did not read |
 | `BUILD.md` | the same in prose, with the result of every check and every case |
 
@@ -45,32 +46,37 @@ stop charging a card twice`). Under it, level-2 sections, read by their name. An
 |---|---|
 | `## Goal` | prose; becomes `input.goal` |
 | `## Files` | one level-3 heading per file, `` ### `name` (role) ``, followed by exactly one fenced block with the file's content |
-| `## Criteria` | one bullet per criterion: `- C1 (outcome): statement`, `- C2 (process): ...`, `- C3 (real effects; probe.py): ...`. The part after `;` names the instrument file |
-| `## Agents` | one level-3 heading per agent, `### name (worker)` or `### name (evaluator)`; under it a `System:` line and a `Prompt:` line followed by a fenced block |
+| `## Criteria` | one bullet per criterion: `- C1 (outcome): statement`, `- C2 (process): ...`, `- C3 (real effects; probe.py): ...`. The part after `;` names the instrument: the checks or probe file, a tool of the doc's own, or `evaluator` when the evaluator alone judges it |
+| `## Agents` | one level-3 heading per agent, `### name (worker)` or `### name (evaluator)`; under it a `System:` line and a `Prompt:` line followed by a fenced block. One or more workers, at most one evaluator |
+| `## Tools` | optional: one level-3 heading per tool of the doc's own, `### name (observe)` or `### name (act)`, with the lines below |
 | `## Budget` | bullets `Label: number unit`: `Fix attempts: 3`, `Model calls per run: 6`, `Check timeout: 30 s`, `Model call timeout: 120 s` |
 | `## Model` | bullets `Model: claude-haiku-5-5`, `Effort: low` |
-| `## Human` | bullet `Owner: id`: the one authority, holding every right |
+| `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)` |
 | `## Out of bounds` | bullets in prose; copied into `input.scope.out_of_bounds` |
 
 File roles:
 
 | Role | What it is | Who may change it |
 |---|---|---|
-| `artifact` | the file the worker rewrites: its whole content is the worker's reply. Exactly one | the worker, through `apply_patch` |
+| `artifact` | the file a worker rewrites: its whole content is the worker's reply. Each worker owns exactly one; with more than one worker the heading names the owner: `` ### `banner.txt` (artifact; copywriter) `` | its worker, through `apply_patch` |
 | `checks` | a `unittest` module, run in the working directory against the artifact | nobody: protected |
 | `probe` | a Python script run in the working directory; its last output line is JSON with a boolean `ok` and any other keys it reports | nobody: protected |
 | `fixture` | any other file the checks, the probe or an agent reads | nobody: protected |
-| `known-good` | a finished artifact, used only by the replay set; no agent sees it | nobody |
+| `known-good` | a finished artifact under the same name, used only by the replay set; no agent sees it | nobody |
+| `tool` | Python code of the doc's own tools, written next to the generated module | nobody: no agent writes it |
+| `tool-tests` | a `unittest` module that tests the doc's tools; the build runs it and fails when it fails | nobody |
 
 What a prompt may read, written as `{name}` (Python format; a literal brace is `{{` or `}}`):
 
 | Placeholder | Worker | Evaluator | Value |
 |---|---|---|---|
-| `{artifact}` | yes | yes | the artifact as it is in the working directory now |
+| `{artifact}` | yes | yes, with one artifact | the worker's own artifact as it is in the working directory now |
+| `{banner_txt}` | yes | yes | the artifact `banner.txt`, named as a fixture is (below). A worker that reads another worker's artifact runs after that worker (§3) |
 | `{criteria}` | yes | yes | the criteria, one per line, as the doc states them |
 | `{last_checks}`, `{last_probe}` | yes | | the summary of the last check or probe run, or `none yet` |
 | `{last_review}` | yes | | the evaluator's last note, or `none yet` |
-| `{patch}`, `{protected}`, `{checks}`, `{probe}` | | yes | the tool records of this round, as JSON |
+| `{patch}`, `{protected}`, `{checks}`, `{probe}` | | yes | the tool records of this round, as JSON; with several artifacts, `{patch_banner_txt}` for each |
+| `{tool_margin_report}` | | yes | the record of the doc's observe tool `margin_report` this round, as JSON |
 | `{orders_csv}` | yes | yes | the fixture `orders.csv`: its name with every non-letter, non-digit as `_` |
 
 Each agent gets read rights to exactly what its prompt reads; the executor refuses a prompt
@@ -78,35 +84,65 @@ that reads more. The builder appends one paragraph to the evaluator's prompt: th
 flow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption
 in every build that has an evaluator.
 
+A tool of the doc's own takes these lines under its heading:
+
+```text
+Function: `sale_tools.py:publish_sale`        the function, in a file of role tool
+Contract: what it reads and writes, and what its result means
+Read-back: `sale_tools.py:confirm_published`  act tools only: confirms what the tool wrote
+Args:
+- outbox: "published"                         a JSON value, or a $ reference the executor reads
+```
+
+The builder reads the function's parameters from its source without running it. The first,
+`workdir`, is the working directory; every other parameter without a default needs a line under
+`Args:`, and an argument the function does not take is refused. An act tool without a contract
+or a read-back is refused. The read-back is called with the tool's result and the same
+arguments, and has to return `True` or `{"ok": true}`; anything else stops the run.
+[`storefront-sale.md`](../prototype/examples/docs/storefront-sale.md) is a doc with two
+workers, an evaluator, one observe tool and one act tool.
+
 ## 3. The flow it wires
 
 ```text
-restore → work (worker) → apply → protected → checks → probe → judge → again → outcome
+restore → work → apply → protected → checks → probe → observe tools → judge → again
+        → accepted → act tools → outcome
 ```
 
-`checks` and `probe` are there when the doc gives those files. `judge` is the evaluator when
+`checks` and `probe` are there when the doc gives those files. With several workers, `work` is
+a fan-out: their calls run at the same time and each reply is applied to its own artifact. A
+worker whose prompt reads another worker's artifact runs after that worker instead, with that
+worker's reply already applied (`work → apply-discounts_json → work-copywriter →
+apply-banner_txt`); workers that read each other in a circle are refused. Both are
+assumptions. The doc's observe tools run after the probe, and the evaluator may read their
+records. `accepted` is a branch: when the final verdict is `revise` it skips to `outcome`, so
+an act tool runs once, after acceptance, or not at all. `judge` is the evaluator when
 the doc names one; without one, a generated tool accepts when every protected file is intact
 and every instrument passes, and that is an assumption. `again` goes back to `work` while the
 verdict is `revise`, at most `Fix attempts` times. Criteria map to instruments: an outcome
 criterion to the checks (or the probe, when there are no checks), a process criterion to
 `check_protected`, a real-effects criterion to the probe. A criterion that names its
 instrument after `;` is mapped as named; one that does not is mapped by its kind, and the
-mapping is an assumption. A criterion with no instrument is recorded as not enforced and listed
-for a human.
+mapping is an assumption. A criterion marked `(…; evaluator)` is judged by the evaluator alone:
+it is recorded as not enforced by a tool, and nothing is assumed. A criterion with no
+instrument is recorded as not enforced and listed for a human.
 
 ## 4. The tools it generates
 
 | Tool | Mode | What it does |
 |---|---|---|
 | `restore` | act | puts the working directory back at the doc's files |
-| `apply_patch` | act | writes the worker's reply as the whole artifact, then reads it back. Refuses an empty reply, and for a `.py` artifact one that does not compile, for a `.json` artifact one that is not JSON. A reply wrapped in one code fence is unwrapped |
+| `apply_patch` | act | writes a worker's reply as the whole of one artifact (`target`), then reads it back. Refuses an empty reply, and for a `.py` artifact one that does not compile, for a `.json` artifact one that is not JSON. A reply wrapped in one code fence is unwrapped |
 | `check_protected` | observe | compares every protected file with the doc's copy |
 | `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |
 | `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
 | `write_outcome` | act | writes the run's record to `outcome.json` and reads it back |
+| `tool_<name>` | the doc's | calls the doc's function; for an act tool, then its read-back |
 
-Every tool appends one line to `tool-log.jsonl` in the working directory.
+Every tool appends one line to `tool-log.jsonl` in the working directory. Each whitelisted tool
+carries its contract in the project file: the generated ones a fixed sentence, the doc's own
+the doc's `Contract:` line.
 
 ## 5. The replay set
 
@@ -115,8 +151,8 @@ it costs nothing and gives the same result every time.
 
 | Case | Built when | What has to hold |
 |---|---|---|
-| `starting-artifact-refused` | always | the worker sends the starting artifact back unchanged every round: at least one instrument fails, the verdict stays `revise` after the last attempt. This is the check that the instruments have teeth |
-| `known-good-accepted` | the doc gives a known-good artifact | every instrument passes, accepted in one round |
+| `starting-artifact-refused` | always | every worker sends its starting artifact back unchanged every round: at least one instrument fails (an observe tool counts when its record has `ok`), the verdict stays `revise` after the last attempt, and no act tool runs. This is the check that the instruments have teeth |
+| `known-good-accepted` | the doc gives a known-good file for every artifact | every instrument passes, accepted in one round, every act tool runs |
 | `revise-then-known-good` | same | sent back once, accepted in the second round, and the second prompt shows the first round's feedback |
 | `empty-reply-refused` | same | an empty reply is refused by `apply_patch` |
 | `failed-call` | same | a failed model call stores nothing; the next round runs |
@@ -128,10 +164,13 @@ at the cap instead.
 
 ## 6. Limits
 
-- One shape of system: one worker that rewrites one text file, an optional evaluator, checks
-  and probes the doc supplies. A doc that names two workers or another role is refused with the
-  reason. The form has no place for a tool of the doc's own (an API call, a deploy, a schedule):
-  a section that describes one is listed as not read, and the system is built without it.
+- One shape of system: workers that each rewrite one text file, at most one evaluator, checks
+  and probes the doc supplies, and tools of the doc's own that run at fixed places in the flow
+  (observe tools before the verdict, act tools after acceptance). A role other than worker and
+  evaluator is refused with the reason. An agent cannot call a tool itself: the flow calls
+  every tool.
+- `restore` resets the artifacts, the protected files and the run's own record; it does not
+  know what an act tool wrote. Give each run its own working directory.
 - Checks are `unittest` modules and probes are Python scripts; the tools run them in a fresh
   interpreter in the working directory, with no further isolation
   ([`prototype.md` §6](prototype.md#6-known-boundaries)).
@@ -168,7 +207,8 @@ The builds are in [`prototype/examples/built/`](../prototype/examples/built/), e
   only judge. The builder mapped every outcome criterion to the checks, so C3 is recorded as
   enforced by `run_checks`, which tests structure only. The mapping is in the assumptions list,
   which is how it was found; a reader who trusts `enforced: true` without reading that list is
-  misled. The form needs a way to say "judged by the evaluator".
+  misled. The form needs a way to say "judged by the evaluator". It has one now,
+  `(outcome; evaluator)` (§3); `release-notes.md` is kept as it was written.
 - **No known-good file.** `release-notes.md` leaves it out on purpose, so that a reference text
   does not anchor the evaluator. The build says so as an open question: its replay set shows
   only that the starting artifact is refused, not that a good one is accepted.

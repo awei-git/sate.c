@@ -3,12 +3,12 @@
     {
       "field": "input.criteria.C3.test",
       "value": "run_checks",
-      "why": "the criterion names no instrument; a outcome criterion is read by run_checks"
+      "why": "the criterion names no instrument; an outcome criterion is read by run_checks. Write `(outcome; evaluator)` if the evaluator alone judges it"
     },
     {
       "field": "input.criteria.C4.test",
       "value": "check_protected",
-      "why": "the criterion names no instrument; a process criterion is read by check_protected"
+      "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
     },
     {
       "field": "tools.apply_patch",
@@ -23,7 +23,7 @@
   ],
   "needs_human": [
     {
-      "what": "the doc gives no known-good artifact: the replay set cannot show that a correct artifact is accepted, only that the starting one is refused",
+      "what": "the doc gives no known-good file for RELEASE_NOTES.md: the replay set cannot show that a correct result is accepted, only that the starting one is refused",
       "blocking": false
     }
   ],

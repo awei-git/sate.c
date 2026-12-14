@@ -9,7 +9,7 @@
         "C2",
         "C3"
       ],
-      "why": "the instruments tell the starting artifact from a finished one: sent back unchanged every round, it is never accepted",
+      "why": "the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted",
       "expect": {
         "verdict.route": "revise",
         "rounds": 3,

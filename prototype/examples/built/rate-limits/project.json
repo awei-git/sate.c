@@ -147,6 +147,7 @@
         {
           "tool": "rate-limits.restore",
           "mode": "act",
+          "contract": "puts the working directory back at the doc's files: the artifacts and every protected file",
           "callers": [
             "runtime"
           ],
@@ -155,7 +156,7 @@
             "ref": "rate_limits_built_tools:restore",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 44
+            "line": 43
           },
           "parameters": [
             {
@@ -179,6 +180,7 @@
         {
           "tool": "rate-limits.apply_patch",
           "mode": "act",
+          "contract": "writes a worker's reply as the whole of one artifact and reads it back; refuses an empty or invalid reply and leaves the file as it was",
           "callers": [
             "runtime"
           ],
@@ -187,7 +189,7 @@
             "ref": "rate_limits_built_tools:apply_patch",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 62
+            "line": 61
           },
           "parameters": [
             {
@@ -202,6 +204,13 @@
               "required": true,
               "keyword_only": false,
               "default": null,
+              "default_source": null
+            },
+            {
+              "name": "target",
+              "required": false,
+              "keyword_only": false,
+              "default": "limits.json",
               "default_source": null
             }
           ],
@@ -219,6 +228,7 @@
         {
           "tool": "rate-limits.check_protected",
           "mode": "observe",
+          "contract": "reports whether every protected file is the restore-point file, byte for byte",
           "callers": [
             "runtime"
           ],
@@ -227,7 +237,7 @@
             "ref": "rate_limits_built_tools:check_protected",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 93
+            "line": 95
           },
           "parameters": [
             {
@@ -251,6 +261,7 @@
         {
           "tool": "rate-limits.run_checks",
           "mode": "observe",
+          "contract": "runs the doc's checks against the artifacts and reports what ran and what failed",
           "callers": [
             "runtime"
           ],
@@ -259,7 +270,7 @@
             "ref": "rate_limits_built_tools:run_checks",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 115
+            "line": 117
           },
           "parameters": [
             {
@@ -290,6 +301,7 @@
         {
           "tool": "rate-limits.run_probe",
           "mode": "observe",
+          "contract": "runs the doc's probe against the artifacts and reports its result; ok is false when it fails",
           "callers": [
             "runtime"
           ],
@@ -298,7 +310,7 @@
             "ref": "rate_limits_built_tools:run_probe",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 137
+            "line": 139
           },
           "parameters": [
             {
@@ -329,6 +341,7 @@
         {
           "tool": "rate-limits.mechanical_verdict",
           "mode": "observe",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed",
           "callers": [
             "runtime"
           ],
@@ -337,7 +350,7 @@
             "ref": "rate_limits_built_tools:mechanical_verdict",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 149
+            "line": 151
           },
           "parameters": [
             {
@@ -367,6 +380,13 @@
               "keyword_only": false,
               "default": null,
               "default_source": null
+            },
+            {
+              "name": "observed",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
             }
           ],
           "writes": [
@@ -382,6 +402,7 @@
         {
           "tool": "rate-limits.write_outcome",
           "mode": "act",
+          "contract": "writes the run's record to outcome.json and reads it back",
           "callers": [
             "runtime"
           ],
@@ -390,7 +411,7 @@
             "ref": "rate_limits_built_tools:write_outcome",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 160
+            "line": 165
           },
           "parameters": [
             {
@@ -638,7 +659,9 @@
             "default": null
           },
           "write": "direct",
-          "readers": [],
+          "readers": [
+            "rate-limits.mechanical_verdict"
+          ],
           "writers": [
             "rate-limits.check_protected"
           ]
@@ -654,7 +677,8 @@
           },
           "write": "direct",
           "readers": [
-            "tuner"
+            "tuner",
+            "rate-limits.mechanical_verdict"
           ],
           "writers": [
             "rate-limits.run_checks"
@@ -671,7 +695,8 @@
           },
           "write": "direct",
           "readers": [
-            "tuner"
+            "tuner",
+            "rate-limits.mechanical_verdict"
           ],
           "writers": [
             "rate-limits.run_probe"

@@ -279,9 +279,11 @@ What the keys hold, beyond sections 1–12:
   and the limits of [`support.md`](support.md) §2.1: `daily_cap`, `timeout_s`, `on_timeout`,
   `rule` and `escalate_to`. `null` in `daily_cap` or `timeout_s` means the system sets none: the
   question waits until someone answers. The Mira and Tetra files read `null` there today.
-- `hurm.tooluse.whitelist[]`: one entry per callable tool: `entrypoint` (a Python reference, a
-  command line or a built-in name, with file and line), `parameters` as the signature gives them,
-  `callers`, the memory sources it `writes`, its read-back and timeout.
+- `hurm.tooluse.whitelist[]`: one entry per callable tool: `contract` (what the tool promises,
+  in prose, or `null` where the source states none; §5.2 asks one of every `act` tool),
+  `entrypoint` (a Python reference, a command line or a built-in name, with file and line),
+  `parameters` as the signature gives them, `callers`, the memory sources it `writes`, its
+  read-back and timeout.
 - `prompts.texts`: every prompt as text with its SHA-256 and the file it comes from. `syntax` says
   how placeholders are written. A prompt the repository does not contain is `"text": null,
   "in_extract": false`.
@@ -306,9 +308,12 @@ What the keys hold, beyond sections 1–12:
   `hurm.runtime.timeouts.run_s` is the time limit of one run, counted from its start and handed
   to that function with every call; a file that sets the limit and names no function is refused.
 - `flow[]`: the steps in order. `op` is one of: `assign_models`; `agent_step` (run a step of some
-  agents); `tool` (call a whitelisted tool with `args`); `repeat` (go back to the earlier step
-  `args.to` while the reference `args.while` equals `args.equals`, at most `lifecycle.revise_max`
-  passes). A string argument starting with `$` is a reference: `$var.NAME` a run variable,
+  agents; with `mode: "parallel"` and more than one model-call agent the calls run at the same
+  time, a fan-out, and each reply is kept under its agent's id, at most
+  `interactions.fan_out_max` agents); `tool` (call a whitelisted tool with `args`); `repeat` (go
+  back to the earlier step `args.to` while the reference `args.while` equals `args.equals`, at
+  most `lifecycle.revise_max` passes); `branch` (skip ahead to the later step `args.to` when the
+  reference `args.when` equals `args.equals`). A string argument starting with `$` is a reference: `$var.NAME` a run variable,
   `$run.NAME` or `$run.NAME.key` a stored value, `$payload` the output payload. `store` names the
   `run.*` source that keeps a tool's result, or a `repeat` step's number of passes.
 - `output.payload`: the payload, key by key. A value is a reference, a literal, a list or an

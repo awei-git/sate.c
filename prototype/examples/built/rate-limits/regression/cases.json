@@ -8,7 +8,7 @@
         "C1",
         "C3"
       ],
-      "why": "the instruments tell the starting artifact from a finished one: sent back unchanged every round, it is never accepted",
+      "why": "the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted",
       "expect": {
         "verdict.route": "revise",
         "rounds": 4,
@@ -28,7 +28,7 @@
         "C2",
         "C3"
       ],
-      "why": "the doc's known-good artifact passes every instrument and is accepted in one round",
+      "why": "the doc's known-good files pass every instrument and are accepted in one round",
       "expect": {
         "verdict.route": "accept",
         "rounds": 1,

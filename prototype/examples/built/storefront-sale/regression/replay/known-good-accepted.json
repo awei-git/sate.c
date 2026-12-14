@@ -1,0 +1,30 @@
+{
+  "model-pricer": {
+    "pricer.work": [
+      {
+        "file": "../known-good/discounts.json"
+      }
+    ]
+  },
+  "model-copywriter": {
+    "copywriter.work": [
+      {
+        "file": "../known-good/banner.txt"
+      }
+    ]
+  },
+  "model-reviewer": {
+    "reviewer.judge": [
+      {
+        "criteria": {
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass",
+          "C4": "pass"
+        },
+        "route": "accept",
+        "notes": "every criterion passes"
+      }
+    ]
+  }
+}
