@@ -52,3 +52,18 @@ def test_build_finds_the_checkout_from_inside_it_and_says_what_to_do_outside(
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("SATEC_HOME", str(REPO))
     assert checkout.find() == REPO
+
+
+def test_evals_says_what_to_do_when_installed_and_run_outside_a_checkout(tmp_path, monkeypatch, capsys):
+    """Installed, the recorded cases are not beside the package: evals reads them from the checkout,
+    and outside one it refuses with the same sentence as build, before running anything."""
+    from satec import __main__ as cli, evals
+    monkeypatch.delenv("SATEC_HOME", raising=False)
+    assert evals.BUILT == PROTO / "examples" / "built"   # in a clone: beside the package
+    monkeypatch.setattr(checkout, "__file__", str(tmp_path / "site" / "satec" / "checkout.py"))
+    monkeypatch.setattr(evals, "BUILT", tmp_path / "site" / "examples" / "built")
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["evals"]) == 2
+    err = capsys.readouterr().err
+    assert "evals reads" in err and "set SATEC_HOME" in err
+    assert Path.cwd() == tmp_path.resolve() or Path.cwd() == tmp_path   # it changed no directory
