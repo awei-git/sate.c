@@ -109,10 +109,12 @@ class System:
             self.agents[aid] = Agent(aid, a["role"], p.bindings[a["id"]], self, iface)
         self.entry = proto.get("entry") or p.agents[0]["id"]
         if template:                          # the file's Python tools, called through interfaces
-            from .flow import python_tool, runtime_interface
+            from .flow import human_tool, python_tool, runtime_interface
             for entry in p.doc["hurm"]["tooluse"]["whitelist"]:
                 if entry["entrypoint"]["kind"] == "python":
                     self.registry.register(python_tool(entry, p.root))
+                elif entry["entrypoint"]["kind"] == "builtin" and (entry["entrypoint"]["ref"] or "").startswith("human:"):
+                    self.registry.register(human_tool(entry, self))
             self.runtime_iface = runtime_interface(self)
         # Recursion follows from toolUse (P2 §Interface, recursion, and defence): a whitelist
         # entry `system.<name>` is another system, built from its own project file and called

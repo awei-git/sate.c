@@ -15,6 +15,12 @@ Runtime carries out with no model call of its own:
 | repeat                       | Trust: the route revise, at most lifecycle.revise_max passes  |
 | branch                       | a step of the plan: skip ahead when a stored value says so    |
 
+A file whose one agent calls every tool of its flow itself (execjson.single_agent) runs as that
+agent's single lifecycle (docs/architect.md §4): one assignment, whose Act is the whole flow
+(prompt steps are model calls, tool steps the agent's own calls through its interface, a
+judgment point a builtin `human:POINT` tool) and whose Eval runs the criteria's instruments. A
+revise route sends the failures back to Act, where a prompt reads them as `run:feedback`.
+
 `Run` is the run's record: what a value, a reference or a prompt input means, and each agent's
 memory rights (the vocabulary satec/execjson.py documents). `Flow` is Runtime carrying the plan
 out over it. Reading and checking the file stays in satec/execjson.py.
@@ -35,7 +41,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from .execjson import (AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
-                       resolve)
+                       resolve, single_agent)
 from .hurm.tooluse import Tool
 from .interface import ADMITS, ApplicationInterface
 from .provider import ModelResponse
@@ -304,6 +310,22 @@ def readback(entry: dict, repo):
     return lambda ctx, args, result: {"matches": True, "by": note}
 
 
+def human_tool(entry: dict, system) -> Tool:
+    """A judgment point as the agent reaches it: a whitelisted tool whose entrypoint is
+    `builtin` `human:POINT`. The call asks the system's Human at that point (hurm.human.gates)
+    and returns the answer; the point's own timeout, cap and timeout action apply."""
+    point = entry["entrypoint"]["ref"][len("human:"):]
+
+    def fn(ctx, **args):
+        human = system.human
+        if hasattr(human, "ask"):
+            return human.ask(point, args)
+        d = human.decide(point, args, next(iter(human.authorities), "human"))
+        return {"choice": d.choice, "note": d.note, **(d.modified or {})}
+
+    return Tool(entry["tool"], entry["mode"], fn, doc=entry["contract"] or f"ask the human at {point}")
+
+
 def runtime_interface(system) -> ApplicationInterface:
     """The interface Runtime calls the flow's tools through: the tools whose callers the file
     lists as `runtime`, nothing else."""
@@ -325,12 +347,24 @@ class Flow(Run):
         self.run_id = None
         self.failed_by: list = []       # the agent of each entry of self.failures
         self.steps = {s["id"]: s for s in self.doc["flow"]}
+        self.single = single_agent(self.doc)
+        self.rounds: list = []          # one agent's Eval, round by round: route and checks
+        self.enable, self.tool_args = (), {}
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
         flow, i = self.doc["flow"], 0
         self.run_id = self.sys.runtime.new_run_id("runtime")
         self.deadline = time.monotonic() + self.deadline_s if self.deadline_s is not None else None
+        self.enable, self.tool_args = enable, tool_args or {}
+        if self.single:
+            for step in flow:
+                if step["op"] == "assign_models":
+                    self.assign(step)
+            aid = self.doc["agents"][0]["id"]
+            await asyncio.to_thread(self.dispatch, aid, {"plan": True, "step": None, "keyed": False},
+                                    "the whole flow, as its Act")
+            return self.result()
         while i < len(flow):
             step = flow[i]
             i += 1
@@ -347,9 +381,45 @@ class Flow(Run):
             elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
                 self.events.append({"step": step["id"], "branch": step["args"]["to"]})
                 i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
-        return {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
-                "calls": self.calls, "commands": self.commands, "events": self.events,
-                "tool_results": self.tool_results}
+        return self.result()
+
+    def result(self) -> dict:
+        out = {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
+               "calls": self.calls, "commands": self.commands, "events": self.events,
+               "tool_results": self.tool_results}
+        if self.single:
+            a, o = self.outputs[-1]
+            out["lifecycle"] = {"task": a.task_id, "status": o.status, "error": o.error_class,
+                                "rounds": list(self.rounds)}
+            human = self.sys.human
+            out["human"] = list(getattr(human, "asked", []))
+        return out
+
+    def plan(self, ctx) -> dict:
+        """The one agent's Act: the whole flow, in order. Prompt steps are its model calls; tool
+        steps are its own calls through its interface; a branch skips ahead. On a revise round
+        the Eval's failures are in run:feedback before the first step."""
+        flow, i = self.doc["flow"], 0
+        agent = self.entry(ctx.agent.id)
+        if self.bound(agent)["name"] != ctx.record.model["name"]:
+            raise ProjectError(f"{agent['id']}: the clients changed after Create (I-4)")
+        self.run["feedback"] = [{"criterion": f["criterion"], "why": f["why"]} for f in ctx.feedback]
+        self.run["attempt"] = ctx.attempt
+        while i < len(flow):
+            step = flow[i]
+            i += 1
+            if step["op"] == "assign_models":
+                continue
+            if step["optional"] and step["id"] not in self.enable:
+                self.events.append({"step": step["id"], "skipped": "optional step not enabled"})
+            elif step["op"] == "agent_step":
+                asyncio.run(self.model_step(step, agent, agent["steps"][step["step"]], False, ctx))
+            elif step["op"] == "tool":
+                self.tool(step, self.tool_args.get(step["id"]), ctx)
+            elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
+                self.events.append({"step": step["id"], "branch": step["args"]["to"]})
+                i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
+        return {"step": "plan", "writes": None, "keyed": False, "value": dict(self.run)}
 
     # ------------------------------------------------------------------ agent steps (C)
 
@@ -369,12 +439,15 @@ class Flow(Run):
     def assign_step(self, step, aid, keyed):
         """One agent step is one assignment: admitted by the agent's interface, run through
         Create, Act ⇄ Eval, Output and Deliver, returned with its evidence stamped."""
+        self.dispatch(aid, {"flow_step": step["id"], "step": step["step"], "keyed": keyed},
+                      f"flow {step['id']}", f" (step {step['step']})")
+
+    def dispatch(self, aid, payload, label, what=""):
         member = self.sys.contact.pick(aid)            # a pool's next member, or the agent
         agent = self.sys.agents[member]
         a = Assignment(self.sys.contact.new_task_id(), "runtime", member, ADMITS[agent.role.name],
-                       self.sys.project.goal, [c["id"] for c in self.sys.project.criteria],
-                       {"flow_step": step["id"], "step": step["step"], "keyed": keyed})
-        self.sys.emit(f"[R] flow {step['id']}: {a.task_id} to {member} (step {step['step']})")
+                       self.sys.project.goal, [c["id"] for c in self.sys.project.criteria], payload)
+        self.sys.emit(f"[R] {label}: {a.task_id} to {member}{what}")
         res = self.sys.dispatch(a, 0)
         with self.lock:
             self.outputs.append((a, res["output"]))
@@ -432,6 +505,13 @@ class Flow(Run):
             self.raised[ctx.assignment.task_id] = e
             raise
         return {"step": p["step"], "writes": spec["writes"], "keyed": p["keyed"], "value": value}
+
+    def plan_act(self, ctx) -> dict:
+        try:
+            return self.plan(ctx)
+        except Exception as e:  # noqa: BLE001 - handed to the run, which stops on it
+            self.raised[ctx.assignment.task_id] = e
+            raise
 
     def stored(self, sid: str, agent_id: str, keyed: bool):
         held = self.run.get(sid[4:], {})
@@ -498,10 +578,13 @@ class Flow(Run):
 
     # ------------------------------------------------------------------ Runtime's tool calls
 
-    def tool(self, step, extra):
+    def tool(self, step, extra, ctx=None):
+        """A tool step: Runtime's call through its interface, or, when one agent runs the whole
+        flow (`ctx`), that agent's own call through its interface."""
         tool = self.tools[step["tool"]]
-        if tool["entrypoint"]["kind"] != "python":
-            raise ProjectError(f"flow {step['id']}: only python tools run inside a flow")
+        ep = tool["entrypoint"]
+        if ep["kind"] != "python" and not (ep["kind"] == "builtin" and (ep["ref"] or "").startswith("human:")):
+            raise ProjectError(f"flow {step['id']}: only python tools and judgment points run inside a flow")
         names = {}                         # as_of and known_at, read once for the whole call
 
         def name(key):
@@ -523,8 +606,9 @@ class Flow(Run):
         unknown = set(args) - {p["name"] for p in tool["parameters"]}
         if unknown:
             raise ProjectError(f"tool {step['tool']}: unknown arguments {sorted(unknown)}")
+        iface, run_id = (ctx.iface, ctx.run_id) if ctx is not None else (self.sys.runtime_iface, self.run_id)
         try:
-            self.tool_results[step["id"]] = self.sys.runtime_iface.call(self.run_id, step["tool"], **args)
+            self.tool_results[step["id"]] = iface.call(run_id, step["tool"], **args)
         except Exception as exc:  # noqa: BLE001
             if step["on_error"] != "log_and_continue":
                 raise
@@ -536,7 +620,7 @@ class Flow(Run):
 
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(),
-        tool_args=None, execute=False, state_dir=None, emit=None, keep=None):
+        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None):
     """Run a JSON project file on the role engine. The result has the keys satec/execjson.py's
     `run` returns. `keep`, a dict, receives the system and the flow for inspection."""
     from .project import from_template
@@ -546,7 +630,11 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
     if state_dir is None:
         scratch = state_dir = tempfile.mkdtemp(prefix="satec-flow-")
     try:
-        system = System(project, state_dir, emit=emit or (lambda line: None))
+        from .hurm.human import FileHuman
+        emit = emit or (lambda line: None)
+        human = FileHuman(doc["hurm"]["human"]["authorities"], Path(state_dir) / "human",
+                          doc["hurm"]["human"]["gates"], answers, emit)
+        system = System(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
         if keep is not None:
             keep.update(system=system, flow=flow)

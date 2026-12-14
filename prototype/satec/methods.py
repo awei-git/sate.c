@@ -517,11 +517,37 @@ def check_reply(ctx, cand: Candidate) -> Verdict:
     return Verdict("accept" if ok else "stop", [check], reason="" if ok else check.observation)
 
 
+def run_plan(ctx) -> Candidate:
+    """Act for the one agent of a JSON project file (satec/flow.py `plan`): the whole flow, its
+    prompt steps as model calls and its tool steps as its own calls through its interface."""
+    art = ctx.sys.flow.plan_act(ctx)
+    ctx.emit("A", f"plan done (attempt {ctx.attempt}): stored {', '.join(sorted(art['value'])) or 'nothing'}")
+    return Candidate(art)
+
+
+def check_plan(ctx, cand: Candidate) -> Verdict:
+    """Eval for the one agent: each criterion's instrument, run through its own interface on
+    what its Act stored (`$run`). A failure sends the failures back to Act (route revise)."""
+    flow = ctx.sys.flow
+    subs = {"run": dict(flow.run), "tool_calls": [c.__dict__ for c in ctx.iface.calls_for(ctx.run_id)],
+            "whitelist": ctx.record.whitelist}
+    if "workdir" in flow.vars:
+        subs["workspace"] = flow.vars["workdir"]
+    results = run_criteria(ctx, ctx.record.criteria, subs)
+    route = route_for(results)
+    flow.rounds.append({"attempt": ctx.attempt, "route": route,
+                        "checks": {r.criterion: {True: "pass", False: "fail", None: "abstain"}[r.passed]
+                                   for r in results},
+                        "why": {r.criterion: r.observation for r in results if r.passed is not True}})
+    ctx.emit("T", f"self-check {_show(results)} -> {route}")
+    return Verdict(route, results, feedback_from(results))
+
+
 ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose,
-       "prompt_step": prompt_step}
+       "prompt_step": prompt_step, "run_plan": run_plan}
 EVAL = {"check_criteria": check_criteria, "check_judgment": check_judgment,
         "check_combined": check_combined, "compare_baseline": compare_baseline,
-        "check_reply": check_reply}
+        "check_reply": check_reply, "check_plan": check_plan}
 IMPROVE = {"delegate_target": delegate_target, "improve_own_method": improve_own_method,
            "none": none}
 

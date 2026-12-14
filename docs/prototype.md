@@ -188,7 +188,9 @@ engineering doc ([`builder.md`](builder.md)). There is one engine
 ([`architect.md`](architect.md) §1): a JSON file runs on the same role engine as the YAML form
 (`satec/flow.py`). Runtime carries out the file's `flow`; each agent step is an assignment
 through Contact to that agent's own lifecycle, and each tool step is Runtime's call through the
-interface, with act tools read back (I-13). For `satec run`, the project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
+interface, with act tools read back (I-13). A file whose one agent calls every tool of its flow
+itself runs as that agent's single lifecycle instead (`architect.md` §4: the architect is one).
+For `satec run`, the project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
 check yours with `python tools/check_samples.py --strict path/to/project.yaml`. To make it run,
 the prototype reads a few extra fields (marked `# prototype` in the example):
 

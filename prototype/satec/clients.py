@@ -44,7 +44,9 @@ class ClaudeCli:
     def __init__(self, entry: dict):
         if not entry["model"]:
             raise ValueError(f"client {entry['id']}: the project file names no model")
-        self.name, self.model, self.effort = entry["id"], entry["model"], entry["effort"]
+        self.name, self.effort = entry["id"], entry["effort"]
+        # model_env, when the entry names one and it is set, picks the model for this run
+        self.model = (os.environ.get(entry["model_env"]) if entry.get("model_env") else None) or entry["model"]
         self.timeout_s = entry["timeout_s"]
         self.binary = entry["requires"]["binary"] or "claude"
         self.requests, self.cost_usd, self.answered_by = 0, 0.0, set()

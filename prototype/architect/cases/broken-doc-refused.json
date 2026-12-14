@@ -1,0 +1,137 @@
+{
+  "why": "a doc the builder cannot build fails A1 and is sent back; the owner is still asked, and the run never accepts",
+  "replay": {
+    "model-architect": {
+      "architect.questions": {
+        "questions": [
+          {
+            "id": "q1",
+            "ask": "Should a retry with the same request id but a different amount be charged?",
+            "why": "decides the check",
+            "default": "no: the first charge is returned"
+          },
+          {
+            "id": "q2",
+            "ask": "Which model should the built system use?",
+            "why": "cost",
+            "default": "claude-haiku-5-5, effort low"
+          }
+        ]
+      },
+      "architect.write": [
+        "# nothing\n\nno sections",
+        "# nothing\n\nno sections",
+        "# nothing\n\nno sections"
+      ],
+      "architect.criteria": [
+        {
+          "criteria": [
+            {
+              "id": "C1",
+              "plain": "Sending the same checkout again charges the card once.",
+              "passes": "Two identical requests leave one charge.",
+              "fails": "Two identical requests leave two charges."
+            }
+          ],
+          "examples": [
+            {
+              "id": "e1",
+              "criterion": "C1",
+              "expect": "pass",
+              "files": {
+                "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n"
+              }
+            },
+            {
+              "id": "e2",
+              "criterion": "C1",
+              "expect": "fail",
+              "files": {
+                "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n"
+              }
+            }
+          ]
+        },
+        {
+          "criteria": [
+            {
+              "id": "C1",
+              "plain": "Sending the same checkout again charges the card once.",
+              "passes": "Two identical requests leave one charge.",
+              "fails": "Two identical requests leave two charges."
+            }
+          ],
+          "examples": [
+            {
+              "id": "e1",
+              "criterion": "C1",
+              "expect": "pass",
+              "files": {
+                "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n"
+              }
+            },
+            {
+              "id": "e2",
+              "criterion": "C1",
+              "expect": "fail",
+              "files": {
+                "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n"
+              }
+            }
+          ]
+        },
+        {
+          "criteria": [
+            {
+              "id": "C1",
+              "plain": "Sending the same checkout again charges the card once.",
+              "passes": "Two identical requests leave one charge.",
+              "fails": "Two identical requests leave two charges."
+            }
+          ],
+          "examples": [
+            {
+              "id": "e1",
+              "criterion": "C1",
+              "expect": "pass",
+              "files": {
+                "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n"
+              }
+            },
+            {
+              "id": "e2",
+              "criterion": "C1",
+              "expect": "fail",
+              "files": {
+                "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and expects not to be charged twice.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` and return the charge.\"\"\"\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    return charge\n"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "answers": {
+    "details": [
+      {
+        "choice": "rule"
+      }
+    ],
+    "criteria": [
+      {
+        "choice": "approve"
+      },
+      {
+        "choice": "approve"
+      },
+      {
+        "choice": "approve"
+      }
+    ]
+  },
+  "expect": {
+    "status_not": "delivered",
+    "failed": "A1"
+  },
+  "idea": "Our checkout sometimes charges a card twice when the client retries a request. Fix charge.py so a retried request is charged once, and prove it."
+}

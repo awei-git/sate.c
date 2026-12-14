@@ -10,6 +10,7 @@
                                        (the same as run, for a JSON file)
     python -m satec build DOC.md --out DIR [--strict] [--no-verify]
     python -m satec regress DIR
+    python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
 """
 
 from __future__ import annotations
@@ -108,6 +109,46 @@ def cmd_rollback(args) -> int:
     return 0
 
 
+def answer_main(argv=None) -> int:
+    """Show the oldest open question in STATE/human and write the answer file. With --json the
+    answer is given on the command line (a script or another session); without it, it is asked
+    on the Terminal: a choice and a note, or one answer per question when the point asks some."""
+    from .hurm.human import open_questions
+    ap = argparse.ArgumentParser(prog="python -m satec answer")
+    ap.add_argument("--state", required=True, type=Path, help="the run's state directory")
+    ap.add_argument("--json", help="the answer, a JSON object")
+    ap.add_argument("--list", action="store_true", help="only list the open questions")
+    a = ap.parse_args(argv)
+    d = a.state / "human" if (a.state / "human").is_dir() else a.state
+    waiting = open_questions(d)
+    if a.list or not waiting:
+        for q in waiting:
+            print(q)
+        if not waiting:
+            print(f"no open question in {d}")
+        return 0
+    qpath = waiting[0]
+    q = json.loads(qpath.read_text())
+    print(f"[H] {q['point']} (for {q['authority']}; waits {q['timeout_s']:g}s, then {q['on_timeout']})")
+    print(json.dumps(q["question"], indent=2, ensure_ascii=False)[:6000])
+    if a.json is not None:
+        answer = json.loads(a.json)
+    else:
+        asks = (q["question"].get("questions") or {}) if isinstance(q["question"], dict) else {}
+        asks = asks.get("questions", asks) if isinstance(asks, dict) else asks
+        if isinstance(asks, list) and asks:
+            answer = {"choice": "answered", "answers": {}}
+            for item in asks:
+                got = input(f"[H] {item.get('id')}: {item.get('ask')} [{item.get('default', '')}] ").strip()
+                answer["answers"][item.get("id")] = got or "use your default"
+        else:
+            choice = input("[H] approve/reject [reject]? ").strip() or "reject"
+            answer = {"choice": choice, "note": input("[H] note: ").strip(), "by": q["authority"]}
+    (d / q["answer_file"]).write_text(json.dumps(answer, ensure_ascii=False, indent=2) + "\n")
+    print(f"[H] answer written: {d / q['answer_file']}")
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv[:1] == ["exec"] or (argv[:1] == ["run"] and argv[1:2] and argv[1].endswith(".json")):
@@ -116,6 +157,8 @@ def main(argv=None) -> int:
     if argv[:1] == ["build"]:                      # an engineering doc, built into a project file
         from .build import main as build_main
         return build_main(argv[1:])
+    if argv[:1] == ["answer"]:                     # the Terminal front end of Human
+        return answer_main(argv[1:])
     if argv[:1] == ["regress"]:                    # a built directory's replay set, offline
         from .build import regress_main
         return regress_main(argv[1:])
