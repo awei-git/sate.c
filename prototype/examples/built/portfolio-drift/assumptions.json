@@ -1,0 +1,49 @@
+{
+  "assumptions": [
+    {
+      "field": "judge",
+      "value": "mechanical verdict",
+      "why": "the doc names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise"
+    },
+    {
+      "field": "flow.save_state",
+      "value": "after acceptance",
+      "why": "an act tool runs once, after the evaluator or the mechanical verdict accepts the work; a run that ends in revise never calls it"
+    },
+    {
+      "field": "flow.check_input",
+      "value": "before any model call",
+      "why": "the input check runs right after the restore; when its result's ok is false the run stops with that result as the reason, before any model call, and nothing is delivered"
+    },
+    {
+      "field": "restore (input files)",
+      "value": "supplied by the owner each run",
+      "why": "an input file is put in the working directory before a run; restore writes the doc's copy only when there is none, and no agent or tool may change it during the run"
+    },
+    {
+      "field": "restore (state files)",
+      "value": "kept across runs",
+      "why": "a state file is written from the doc only when the working directory has none; after that the run keeps what the doc's act tools wrote, so the next run starts from it"
+    },
+    {
+      "field": "input.criteria.C3.test",
+      "value": "check_protected",
+      "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
+    },
+    {
+      "field": "input.criteria (approval)",
+      "value": "coordinating Claude session, standing in for the owner at WA's instruction",
+      "why": "the doc records who approved its criteria and the checks that enforce them before the build"
+    },
+    {
+      "field": "tools.apply_patch",
+      "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a text artifact; the doc does not say what to refuse"
+    }
+  ],
+  "needs_human": [],
+  "unread": [
+    "section \"Background\" (not one the builder reads; kept as context only)",
+    "section \"Notes\" (not one the builder reads; kept as context only)"
+  ]
+}

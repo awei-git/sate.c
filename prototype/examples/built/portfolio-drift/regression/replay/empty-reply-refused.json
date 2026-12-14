@@ -1,0 +1,10 @@
+{
+  "model-reporter": {
+    "reporter.work": [
+      "",
+      {
+        "file": "../known-good/report.md"
+      }
+    ]
+  }
+}

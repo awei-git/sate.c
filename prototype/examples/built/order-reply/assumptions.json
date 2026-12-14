@@ -1,0 +1,44 @@
+{
+  "assumptions": [
+    {
+      "field": "flow.check_question",
+      "value": "before any model call",
+      "why": "the input check runs right after the restore; when its result's ok is false the run stops with that result as the reason, before any model call, and nothing is delivered"
+    },
+    {
+      "field": "restore (input files)",
+      "value": "supplied by the owner each run",
+      "why": "an input file is put in the working directory before a run; restore writes the doc's copy only when there is none, and no agent or tool may change it during the run"
+    },
+    {
+      "field": "input.criteria.C3.test",
+      "value": "check_protected",
+      "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
+    },
+    {
+      "field": "input.criteria (approval)",
+      "value": "coordinating Claude session, standing in for the owner at WA's instruction",
+      "why": "the doc records who approved its criteria and the checks that enforce them before the build"
+    },
+    {
+      "field": "agents[].tools",
+      "value": "agent tool calls",
+      "why": "an agent with `Tools:` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap; the doc's `Args:` values apply only to the flow's own call of a tool"
+    },
+    {
+      "field": "tools.apply_patch",
+      "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a text artifact; the doc does not say what to refuse"
+    },
+    {
+      "field": "prompts.reviewer.judge",
+      "value": "reply contract appended",
+      "why": "the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt"
+    }
+  ],
+  "needs_human": [],
+  "unread": [
+    "section \"Background\" (not one the builder reads; kept as context only)",
+    "section \"Notes\" (not one the builder reads; kept as context only)"
+  ]
+}
