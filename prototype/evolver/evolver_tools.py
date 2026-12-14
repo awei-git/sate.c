@@ -142,6 +142,13 @@ def _proposed_files(body):
     return {n: t for n, _, t in found}
 
 
+def criteria_outcome(said):
+    """What the owner reads when the correction shows a criterion or check is what is wrong. Trust's
+    definition is not Evolution's to change (I-2): the matter goes back to Human."""
+    return (f"the criteria: {said}. The Evolver changes no criterion or check; changing it is the owner's, "
+            "through the architect, with the criteria approved again")
+
+
 def _criteria_missed(meta, body):
     """A proposal that says the owner's correction shows the criteria themselves missed something,
     and changes nothing: the Evolver cannot change criteria or checks (I-2), so that part ends
@@ -151,8 +158,7 @@ def _criteria_missed(meta, body):
     if not said or FILE_LINE.search(body or "") or (meta.get("remove") or []):
         return None
     return {"ok": False, "definition_unchanged": None, "criteria_missed": said,
-            "failed": [f"the criteria missed it: {said}. The Evolver cannot change criteria or checks; that is "
-                       "the owner's, through the architect, with the criteria approved again"]}
+            "failed": [criteria_outcome(said)]}
 
 
 def _blank(name, text):
@@ -170,7 +176,9 @@ def _file_diff(old_root, new_root, names):
 
 def _run_candidate(built: Path, candidate: dict, work: Path):
     """The candidate, replayed on a built system: the run's input files put back, its replies
-    given in order. (accepted, model calls, verdict)."""
+    given in order, and at each judgment point the owner's recorded answers as a live trial run
+    gets them (`trial_answers`). Nothing is put to a person: a point with no answer takes its
+    on_timeout at once. (accepted, model calls, verdict)."""
     from satec import execjson
     from satec.build import _front, _modules, _put_back, _set_aside
     shutil.rmtree(work, ignore_errors=True)
@@ -186,8 +194,8 @@ def _run_candidate(built: Path, candidate: dict, work: Path):
     aside, saved = _set_aside(names), list(sys.path)
     try:
         _front(built)
-        out = execjson.run(doc, clients=clients, repo=built,
-                           variables={**(candidate.get("variables") or {}), "workdir": str(work)})
+        out = execjson.run(doc, clients=clients, repo=built, answers=trial_answers(candidate, doc),
+                           variables={**(candidate.get("variables") or {}), "workdir": str(work)}, never_wait=True)
     finally:
         _put_back(names, aside)
         sys.path[:] = saved
@@ -403,7 +411,8 @@ def _architect_case(arch: Path, case: Path, work: Path):
     c = json.loads(case.read_text())
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
     out = execjson.run(execjson.load(arch / "project.json"), clients=clients, repo=arch, state_dir=work / "state",
-                       variables={"idea": c["idea"], "workdir": str(work / "work")}, answers=c["answers"])
+                       variables={"idea": c["idea"], "workdir": str(work / "work")}, answers=c["answers"],
+                       never_wait=True)
     exp, life, wrong = c["expect"], out["lifecycle"], []
     if "status" in exp and life["status"] != exp["status"]:
         wrong.append(f"status {life['status']}, expected {exp['status']}")
@@ -1040,9 +1049,9 @@ def trial_passed(run):
     got = {"passed": not rest and bool(t.get("dir")), "why": "; ".join(rest) or "built; every case passed; the "
            f"candidate ended as expected ({t.get('candidate')})"}
     live = t.get("live") or {}
-    if t.get("criteria_missed") and not t.get("dir"):
-        got["stop"] = ("the owner's correction shows the criteria missed something, and the Evolver changes no "
-                       "criteria: " + t["criteria_missed"])
+    missed = t.get("criteria_missed")
+    if missed and not t.get("dir"):
+        got["stop"] = criteria_outcome(missed)
     elif t.get("outside"):
         # The changed system wrote or connected outside its trial directory, and the sandbox stopped
         # it. Such a system is not tried (live or again); that is the run's outcome.
@@ -1055,6 +1064,15 @@ def trial_passed(run):
     elif live.get("gain"):
         got["why"] += (f"; live trial: {len(live['runs'])} runs accepted, ${live['spent_usd']:.4f} of "
                        f"${live['rule']['cap_usd']:.2f}")
+    if missed and t.get("dir"):
+        # A change was tried beside it. The criterion is the outcome the owner reads first, whatever
+        # the change did: the half the Evolver could not touch is not lost behind a "no gain".
+        if "stop" in got:
+            got["stop"] = criteria_outcome(missed) + "; the change tried beside it: " + got["stop"]
+        elif not got["passed"]:
+            got["stop"] = criteria_outcome(missed) + "; the change tried beside it did not pass: " + got["why"]
+        else:
+            got["why"] = criteria_outcome(missed) + "; the change tried beside it: " + got["why"]
     return got
 
 

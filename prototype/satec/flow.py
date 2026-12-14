@@ -843,9 +843,10 @@ def candidate(out: dict, flow, state_dir: Path):
 
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(),
-        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None):
+        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None, never_wait=False):
     """Run a JSON project file on the role engine. The result has the keys satec/execjson.py's
-    `run` returns. `keep`, a dict, receives the system and the flow for inspection."""
+    `run` returns. `keep`, a dict, receives the system and the flow for inspection. `never_wait`:
+    a judgment point with no answer in ANSWERS takes its on_timeout at once (a trial: nobody answers)."""
     from .project import from_template
     from .system import System
     project = from_template(doc, Path(repo or ".") / "project.json")
@@ -856,7 +857,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
         from .hurm.human import FileHuman
         emit = emit or (lambda line: None)
         human = FileHuman(doc["hurm"]["human"]["authorities"], Path(state_dir) / "human",
-                          doc["hurm"]["human"]["gates"], answers, emit)
+                          doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)
         system = System(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
         if keep is not None:

@@ -59,10 +59,13 @@ file as it should have been.
   the language of the note. Propose a change for any other part of the correction; when there is
   none, reply with the JSON line and --- alone, with no file: the run ends there, and changing the
   criteria is the owner's.
-- When the owner's note says a criterion or a check is itself wrong (it asks for what the owner
-  does not want, or refuses what the owner accepts), fill "criteria_missed" with that, in one
-  plain sentence, even when you also propose a change to another file: the owner must see that
-  the criterion was left as it is.
+- When the owner's note, or your own "why", says that a criterion or a check is itself what is
+  wrong (it asks for what the owner does not want, or refuses what the owner accepts), fill
+  "criteria_missed" with that, in one plain sentence: which criterion or check, and what the
+  owner wants instead. Do not propose a change that works around that check (a prompt that makes
+  the system satisfy it another way): the check stays wrong, and the owner would not see it.
+  Propose a change only for another part of the correction, if there is one; the owner reads
+  "criteria_missed" as the run's outcome either way.
 
 If inputs.target is "the architect's prompts", the system is the architect itself, and the run is
 one of its own that was sent back (by the owner, or by its own checks A1 to A4: candidate

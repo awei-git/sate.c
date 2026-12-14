@@ -71,7 +71,7 @@ def live(job_path) -> int:
     try:
         out = execjson.run(doc, clients=clients, repo=built, state_dir=job["state"],
                            variables={**(job.get("variables") or {}), "workdir": job["work"]},
-                           answers=job.get("answers") or None)
+                           answers=job.get("answers") or None, never_wait=True)
         verdict = (out.get("payload") or {}).get("verdict")
         result.update(accepted=execjson.accepted(out), verdict=verdict, calls=len(out.get("calls") or []),
                       rounds=len((out.get("lifecycle") or {}).get("rounds") or []),
