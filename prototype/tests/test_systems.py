@@ -470,3 +470,26 @@ def test_a_grant_below_one_full_run_of_the_called_system_is_refused(tmp_path):
     assert any(n["blocking"] and n["what"] == (
         "tool refunds: the grant of 7 model calls to refund-desk is below one full run of it: 3 attempts of 3 "
         "agents, 9 calls; grant at least 9") for n in r["needs_human"])
+
+
+class _Priced(execjson.ReplayClient):
+    """A replay client that reports a cost, one cent a call, as a live client does."""
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self.cost_usd = 0.0
+
+    async def generate(self, prompt, system=None, temperature=None):
+        reply = await super().generate(prompt, system=system, temperature=temperature)
+        self.cost_usd += 0.01
+        return reply
+
+
+def test_the_run_record_gives_the_total_cost_with_the_called_systems_included(tmp_path):
+    _, replay = _case(BUILT, "front-calls-refunds")
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients={n: _Priced(n, t) for n, t in replay.items()})
+    own, below = len(out["calls"]), out["systems"][0]["model_calls"]
+    assert own and below
+    assert out["systems"][0]["cost_usd_in_all"] == round(below * 0.01, 6)
+    assert out["cost_usd"] == {"itself": round(own * 0.01, 6), "systems": {"refund-desk": round(below * 0.01, 6)},
+                               "total": round((own + below) * 0.01, 6)}

@@ -231,7 +231,9 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   system would stop before it finishes, and before any judgment point at its end. A called
   system runs within what is left of it; when the line runs out inside it, it
   stops as at its own cap, and the caller then stops at its own. The run record's `budget` shows
-  the line with what the run spent itself and what each called system spent. The index check
+  the line with what the run spent itself and what each called system spent; its `cost_usd` shows
+  the cost the same way, `itself`, each system's (every level down) and the `total`, from the
+  clients' own figures (a client that reports none counts 0). The index check
   refuses a grant larger than the caller's own line of the same scope, and the criteria question
   shows the owner the one total. What comes back to the agent is its outcome as its own checks stamped it:
   `accepted`, its files only when accepted, its evidence (checks, probe, verdict, tool results),
