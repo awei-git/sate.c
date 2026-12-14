@@ -157,6 +157,7 @@ class Verdict:
     checks: list                     # [CheckResult]
     feedback: list = field(default_factory=list)
     reason: str = ""
+    by_human: bool = False           # revise only because a human refused at a judgment point
 
     def summary(self) -> dict:
         return {

@@ -539,8 +539,12 @@ def check_plan(ctx, cand: Candidate) -> Verdict:
                         "checks": {r.criterion: {True: "pass", False: "fail", None: "abstain"}[r.passed]
                                    for r in results},
                         "why": {r.criterion: r.observation for r in results if r.passed is not True}})
-    ctx.emit("T", f"self-check {_show(results)} -> {route}")
-    return Verdict(route, results, feedback_from(results))
+    failing = [r for r in results if r.passed is False]
+    by_human = route == "revise" and bool(failing) and all(
+        (r.evidence.get("result") or {}).get("refused_by_human") for r in failing)
+    flow.rounds[-1]["by_human"] = by_human
+    ctx.emit("T", f"self-check {_show(results)} -> {route}" + (" (a human refused)" if by_human else ""))
+    return Verdict(route, results, feedback_from(results), by_human=by_human)
 
 
 ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose,

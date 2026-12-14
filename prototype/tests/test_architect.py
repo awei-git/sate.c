@@ -245,3 +245,69 @@ def test_a4_refuses_an_email_address_anywhere_the_architect_wrote(tmp_path):
     (built / "seed" / "notes.md").write_text(f"contact {address}\n")
     got = t.no_personal_data({"build": {"ok": True, "dir": str(built)}})
     assert not got["passed"] and "seed/notes.md" in got["why"]
+
+
+def _case_file(tmp_path, change):
+    c = json.loads((ARCH / "cases" / "refused-then-approved.json").read_text())
+    change(c)
+    path = tmp_path / "case.json"
+    path.write_text(json.dumps(c))
+    return path
+
+
+def test_owner_rejections_do_not_spend_the_architects_own_revisions(tmp_path):
+    """Trials (b) and (c): one rejection used one of the two revisions, and the architect had no
+    attempt left for its own build failure. Two rejections, then an approval: delivered."""
+    def change(c):
+        r = c["replay"]["model-architect"]
+        r["architect.write"].insert(1, r["architect.write"][1])
+        second = dict(r["architect.criteria"][1])
+        r["architect.criteria"].insert(1, second)
+        c["answers"]["criteria"].insert(0, {"choice": "reject", "note": "say it in plain words"})
+    c, out, _ = _run(_case_file(tmp_path, change), tmp_path)
+    life = out["lifecycle"]
+    assert life["status"] == "delivered", life
+    assert [r["route"] for r in life["rounds"]] == ["revise", "revise", "accept"]
+    assert [r.get("by_human") for r in life["rounds"][:2]] == [True, True]
+
+
+def test_the_owner_is_not_asked_to_approve_criteria_for_a_build_that_failed(tmp_path):
+    _, out, clients = _run(ARCH / "cases" / "broken-doc-refused.json", tmp_path)
+    asked = [json.loads(p.read_text())["point"] for p in sorted((tmp_path / "state" / "human").glob("*.question.json"))]
+    assert "criteria" not in asked
+    assert "architect.criteria" not in [x["key"] for x in clients["model-architect"].calls]
+    assert "not asked" in out["lifecycle"]["rounds"][0]["why"]["A2"]
+
+
+def test_a_rejection_note_must_be_answered_point_by_point(tmp_path):
+    def change(c):
+        c["replay"]["model-architect"]["architect.criteria"][1].pop("note_answers")
+    _, out, _ = _run(_case_file(tmp_path, change), tmp_path)
+    rounds = out["lifecycle"]["rounds"]
+    assert rounds[1]["checks"]["A2"] == "fail" and not rounds[1]["by_human"]
+    assert "point by point" in rounds[1]["why"]["A2"]
+
+
+def test_the_approver_comes_from_the_owners_answer_not_from_the_model(tmp_path):
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    doc = "# x: y\n\n## Human\n\n- Owner: owner\n- Criteria approved by: none yet; to approve\n\n## Budget\n"
+    assert "Criteria approved by" not in t.with_approver(doc, None)
+    got = t.with_approver(doc, {"choice": "approve", "by": "merch-lead"})
+    assert got.count("Criteria approved by") == 1 and "- Owner: owner\n- Criteria approved by: merch-lead\n" in got
+    _, out, _ = _run(ARCH / "cases" / "refused-then-approved.json", tmp_path)
+    built = Path(out["payload"]["built"])
+    assumptions = json.loads((built / "assumptions.json").read_text())["assumptions"]
+    approval = [a for a in assumptions if a["field"] == "input.criteria (approval)"]
+    assert approval and approval[0]["value"] == "owner", approval
+
+
+def test_a_branch_may_go_to_the_end_of_the_flow():
+    doc = execjson.load(ARCH / "project.json")
+    built = next(s for s in doc["flow"] if s["id"] == "built")
+    assert built["args"]["to"] == "end" and not execjson.check(doc)
+    built["args"]["to"] = "questions"
+    assert any("not a later step" in p for p in execjson.check(doc))

@@ -13,7 +13,7 @@ Runtime carries out with no model call of its own:
 | tool                         | toolUse: Runtime's call through the interface, under the      |
 |                              | whitelist, act tools read back (I-13)                         |
 | repeat                       | Trust: the route revise, at most lifecycle.revise_max passes  |
-| branch                       | a step of the plan: skip ahead when a stored value says so    |
+| branch                       | a step of the plan: skip ahead (or to `end`) when a stored value says so |
 
 A file whose one agent calls every tool of its flow itself (execjson.single_agent) runs as that
 agent's single lifecycle (docs/architect.md §4): one assignment, whose Act is the whole flow
@@ -381,7 +381,8 @@ class Flow(Run):
                 i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
             elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
                 self.events.append({"step": step["id"], "branch": step["args"]["to"]})
-                i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
+                i = len(flow) if step["args"]["to"] == "end" else next(
+                    k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
         return self.result()
 
     def result(self) -> dict:
@@ -419,7 +420,8 @@ class Flow(Run):
                 self.tool(step, self.tool_args.get(step["id"]), ctx)
             elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
                 self.events.append({"step": step["id"], "branch": step["args"]["to"]})
-                i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
+                i = len(flow) if step["args"]["to"] == "end" else next(
+                    k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
         return {"step": "plan", "writes": None, "keyed": False, "value": dict(self.run)}
 
     # ------------------------------------------------------------------ agent steps (C)

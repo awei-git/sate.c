@@ -33,14 +33,34 @@ def _unfence(text: str) -> str:
     return text if text.endswith("\n") else text + "\n"
 
 
-def build_system(workdir, doc):
+APPROVED_BY = re.compile(r"^- Criteria approved by:.*\n?", re.M)
+
+
+def with_approver(text: str, approval) -> str:
+    """The doc with its `Criteria approved by:` bullet taken from the owner's answer at the
+    criteria judgment point, never from what the model wrote: any such bullet the model wrote is
+    removed, and the answer's `by` is put after the Owner bullet when the owner approved."""
+    text = APPROVED_BY.sub("", text)
+    a = approval if isinstance(approval, dict) else {}
+    if a.get("choice") != "approve":
+        return text
+    line = f"- Criteria approved by: {a.get('by') or 'owner'}\n"
+    owner = re.search(r"^- Owner:.*\n", text, re.M)
+    if owner:
+        return text[:owner.end()] + line + text[owner.end():]
+    human = re.search(r"^## Human\s*\n\n?", text, re.M)
+    return text[:human.end()] + line + text[human.end():] if human else text
+
+
+def build_system(workdir, doc, approval=None):
     """Act: write the doc to WORKDIR/system.md and build it into WORKDIR/built with `satec
-    build`. The doc is read back before the build (I-13): a file that differs raises."""
+    build`. The doc is read back before the build (I-13): a file that differs raises. The
+    approver comes from `approval`, the owner's answer (see with_approver)."""
     from satec.build import build
 
     work = Path(workdir)
     work.mkdir(parents=True, exist_ok=True)
-    text = _unfence(doc or "")
+    text = with_approver(_unfence(doc or ""), approval)
     path = work / "system.md"
     path.write_text(text)
     if hashlib.sha256(path.read_bytes()).hexdigest() != hashlib.sha256(text.encode()).hexdigest():
@@ -132,12 +152,22 @@ def built_ok(run):
 def criteria_approved(run):
     """A2: the human approved the criteria in plain words. A refusal comes back with the
     human's note, which the next round reads."""
-    a = (run or {}).get("approval") or {}
+    run = run or {}
+    a = run.get("approval") or {}
     choice = a.get("choice")
+    plain = run.get("plain") if isinstance(run.get("plain"), dict) else {}
+    noted = [f for f in (run.get("feedback") or []) if isinstance(f, dict) and f.get("criterion") == "A2"
+             and "not approved (reject)" in str(f.get("why"))]
+    if noted and not plain.get("note_answers"):
+        return {"passed": False, "why": "the owner's last note was not answered point by point (note_answers: "
+                                        "each point, done or not done and why)"}
+    if not (run.get("build") or {}).get("ok"):
+        return {"passed": False, "why": "not asked: the build did not pass, so there were no criteria to approve"}
     if choice == "approve":
         return {"passed": True, "why": f"approved by {a.get('by') or 'the owner'}"}
     note = a.get("note") or ("no answer; the criteria are not approved" if not a else "")
-    return {"passed": False, "why": f"not approved ({choice}): {note}".strip()}
+    return {"passed": False, "refused_by_human": choice == "reject",
+            "why": f"not approved ({choice}): {note}".strip()}
 
 
 def _instruments(built: Path):
