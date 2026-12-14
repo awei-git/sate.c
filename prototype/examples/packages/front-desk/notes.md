@@ -18,3 +18,10 @@ are; the desk gives question.txt or ticket.json.
   line, the grant and what is left of the 20. Two attempts of the desk (a call turn, an answer and
   a review: 3) with one system run each (up to 8) fit in 20 only if the second attempt gets the
   first call's result, which it does (one call, one result within a run).
+
+## Acts
+
+- refund-desk's send_reply carries out when refund-desk accepts its run, not when the desk does.
+  Chosen because the refund reply is refund-desk's own work, and its owner's judgment point
+  already guards a large refund; the desk only says to the customer what came back. order-reply
+  has no act tool.

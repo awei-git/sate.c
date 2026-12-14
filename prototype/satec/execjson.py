@@ -469,14 +469,18 @@ def main(argv=None):
         a.out.write_text(text + "\n")
     else:
         print(text)
+    below = "; ".join(f"{b['act']} (call {b['call']})" for b in out.get("acts_in_called_systems") or [])
     if not accepted(out):
+        if below:                    # the last line: what already happened in the systems it called
+            print(f"not accepted; acts already carried out in called systems: {below}", file=sys.stderr)
         return 3
     refused = refused_points(out)
     if refused:
         # accepted, but the owner refused the act a judgment point guards: nothing was carried out
         # past that point. A caller tells this from "sent" by the exit status; the last line says it.
         print("accepted, not carried out: the owner refused at judgment point " + "; ".join(
-            p + (f" ({note})" if note else "") for p, note in refused.items()), file=sys.stderr)
+            p + (f" ({note})" if note else "") for p, note in refused.items())
+            + (f"; acts already carried out in called systems: {below}" if below else ""), file=sys.stderr)
         return 4
     return 0
 

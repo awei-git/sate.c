@@ -240,6 +240,13 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
 - **Human.** Its judgment points are asked of the authority its own file names, in
   `STATE/systems/NAME/human/`; an act tool inside it keeps its gate. A refusal there is carried
   up: the caller's run ends with exit status 4, its last line naming `system:NAME/POINT`.
+- **Acts.** An act tool of the called system carries out when that system accepts its run, not
+  when the caller does. Each act it carried out in a call is named in what the call returns, in
+  the caller's tool log and in its record (`acts`, and `acts_in_called_systems` for the whole run,
+  `system:NAME/ACT`, every level down), whatever the caller's run then ends in. The last line of
+  a caller's run that is not accepted, or is not carried out, names them. The tools on the run's
+  own working files (restore, apply_patch, write_outcome) are not acts on the world and are not
+  named. The criteria question lists each called system's act tools and says when they act.
 - **Memory.** It keeps its own state in `STATE/systems/NAME` (its kept runs and candidates), so
   an Evolver can work on it alone, from its own package.
 - **Replay.** Each agent that calls it gets two cases: `<agent>-calls-<tool>`, the called system

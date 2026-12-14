@@ -92,7 +92,9 @@ def describe_systems(systems) -> str:
             artifacts=[f["name"] for f in doc["files"] if f["role"] == "artifact"],
             budget=[{k: ln[k] for k in ("dimension", "scope", "hard_cap", "unit")}
                     for ln in index["input"]["budget"]["lines"]],
-            owner=doc["owner"], judgment_points=doc["points"])
+            owner=doc["owner"], judgment_points=doc["points"],
+            acts=[{"tool": t["tool"], "contract": t["contract"]} for t in index["tooluse"]["whitelist"]
+                  if t["mode"] == "act"])
         out.append(entry)
     return json.dumps(out, indent=2, ensure_ascii=False)
 

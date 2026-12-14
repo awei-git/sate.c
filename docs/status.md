@@ -51,8 +51,8 @@ Limits the live runs showed:
   level down, and a grant is taken out of it (`front-desk` now has 20 in all); not yet rerun live.
 - **A called system acts when it is accepted, whatever becomes of the caller.** In one run the
   called system sent its reply and the caller then ended not accepted. The called system has its
-  own gates and owner, so this is allowed, but the caller's record does not yet say which acts
-  already happened.
+  own gates and owner, so this is allowed. Since then the caller's record, the call's result and
+  the last line of a run not accepted name each act already carried out below; not yet rerun live.
 - `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
   three runs of four. A fact should travel by code.
 

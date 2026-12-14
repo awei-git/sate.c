@@ -355,6 +355,23 @@ TRIAL_HOLD = {"choice": "reject", "by": "trial", "trial": True,
               "note": "not carried out: a trial carries out no act; acts are authorized by the owner, not by a trial"}
 
 
+OWN_FILES = ("restore", "apply_patch", "write_outcome")   # act tools on the run's own working files only
+
+
+def acts_done(doc, work, since, child) -> list:
+    """The acts a called system carried out in one call: each line its tool log gained during the call
+    (from line SINCE) for an act tool of its own package, then those of the systems it called in turn,
+    as `system:NAME/ACT`. The engine's tools on the run's own working files are not acts on the world."""
+    modes = {t["tool"].split(".", 1)[-1]: t["mode"] for t in doc["hurm"]["tooluse"]["whitelist"]}
+    log = Path(work) / "tool-log.jsonl"
+    lines = log.read_text().splitlines()[since:] if log.exists() else []
+    acts = [e["tool"] for e in map(json.loads, lines)
+            if modes.get(e["tool"]) == "act" and e["tool"] not in OWN_FILES]
+    for c in (child.systems if child is not None else []):
+        acts += [f"system:{c['system']}/{a}" for a in c.get("acts") or []]
+    return acts
+
+
 def guarded_act(flow, args) -> str | None:
     """The act tool a judgment point's call authorizes: the flow step its `proposal.before` names,
     when that step calls an act tool (the form `satec build` writes); else None."""
@@ -525,6 +542,9 @@ class Flow(Run):
                                            for c in self.systems for h in c.get("held_in_trial") or []]
         if held:
             out["held_in_trial"] = held
+        below = [{"act": f"system:{c['system']}/{a}", "call": c["call"]} for c in self.systems for a in c.get("acts") or []]
+        if below:                         # acts already carried out in called systems, whatever this run's end
+            out["acts_in_called_systems"] = below
         if self.single:
             a, o = self.outputs[-1]
             out["lifecycle"] = {"task": a.task_id, "status": o.status, "error": o.error_class,
@@ -830,7 +850,7 @@ class Flow(Run):
                 first = earlier["stamp"]["call"]
                 self.systems.append({"tool": entry["tool"], "system": name, "call": n, "answered_from": first,
                                      "accepted": earlier["accepted"], "outcome": earlier["outcome"],
-                                     "refused": earlier["refused_at"], "calls": [], "cost_usd": {}})
+                                     "refused": earlier["refused_at"], "acts": [], "calls": [], "cost_usd": {}})
         if earlier is not None:
             log = Path(self.vars["workdir"]) / "tool-log.jsonl"
             with open(log, "a") as f:
@@ -851,6 +871,7 @@ class Flow(Run):
                 limits["model_calls_per_run"], left)
         work = Path(self.vars["workdir"]) / "systems" / name
         work.mkdir(parents=True, exist_ok=True)
+        since = len((work / "tool-log.jsonl").read_text().splitlines()) if (work / "tool-log.jsonl").exists() else 0
         for k, v in args.items():
             (work / k).write_text(v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2))
         for k, src in held.items():
@@ -884,6 +905,7 @@ class Flow(Run):
         ok = out is not None and accepted(out)
         refused = refused_points(out) if out is not None else {}
         held = list((out or {}).get("held_in_trial") or [])
+        acts = acts_done(doc, work, since, child)     # named whatever the outcome: they already happened
         rounds = payload.get("rounds")
         route = (payload.get("verdict") or {}).get("route") if isinstance(payload.get("verdict"), dict) else None
         if stopped:
@@ -898,6 +920,8 @@ class Flow(Run):
                        ", ".join(f"{h['act']} at {h['point']}" for h in held) + ")")
         else:
             outcome = "accepted"
+        if acts and not ok:
+            outcome += "; acts it already carried out: " + ", ".join(acts)
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
                 if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
         replay = {}
@@ -911,7 +935,7 @@ class Flow(Run):
         evidence = {k: v for k, v in payload.items()
                     if k in ("checks", "probe", "protected", "verdict", "rounds") or k.startswith(("tool_", "point_"))}
         record = {"tool": entry["tool"], "system": name, "call": n, "accepted": ok, "outcome": outcome,
-                  "refused": refused, "held_in_trial": held, "granted": grant, "state": str(state),
+                  "refused": refused, "held_in_trial": held, "acts": acts, "granted": grant, "state": str(state),
                   "model_calls": spent, "model_call_cap": doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"),
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
@@ -921,11 +945,14 @@ class Flow(Run):
             self.systems.append(record)
         log = Path(self.vars["workdir"]) / "tool-log.jsonl"
         with open(log, "a") as f:
-            f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, "accepted": ok, "outcome": outcome}},
+            f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, "accepted": ok, "outcome": outcome,
+                                                                       "acts": acts}},
                                sort_keys=True, ensure_ascii=False) + "\n")
-        self.sys.emit(f"[U] system:{name} call {n}: {outcome}; {len(calls)} model call(s)")
+        self.sys.emit(f"[U] system:{name} call {n}: {outcome}; {len(calls)} model call(s)"
+                      + (f"; acts carried out: {', '.join(acts)}" if acts else ""))
         got = {"system": name, "accepted": ok, "outcome": outcome,
                "files": _artifacts(doc, work) if ok else {}, "evidence": evidence, "refused_at": refused,
+               "acts": acts,
                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
         with self.lock:
             self.system_results[key] = got

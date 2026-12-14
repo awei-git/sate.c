@@ -73,7 +73,8 @@ Rules:
   package calls it and does not do that part again itself. For each system it calls: an entry of
   "tooluse.systems" with the system's name, "index": {{"file": "systems/NAME/project.json",
   "sha256": ""}} and a "grant" of Budget lines (at least "model calls in one run", no larger than
-  the system's own line); one whitelist entry with "mode": "delegate", "entrypoint": {{"ref":
+  the system's own line nor this package's own line of that scope: what it grants is taken out of
+  this package's line); one whitelist entry with "mode": "delegate", "entrypoint": {{"ref":
   "system:NAME"}}, no read-back, "runs" null and "args" {{}}; and that tool in the "tools" of the
   agent that decides when to call it, with a budget line "tool calls in one agent step". Write
   none of its files: they are copied from the package the person pointed to. The agent gives each
@@ -82,8 +83,11 @@ Rules:
   files only when accepted: the agent's prompt says what to write when it is not accepted, and the
   reply never presents that work as done. A check of the package's own can read the calls from
   tool-log.jsonl (one line per call: {{"tool": "system:NAME", "result": {{"accepted": true}}}}). Its
-  judgment points stay with its own owner. A system marked "cannot_be_called", or one the idea
-  does not need, is not called: say which and why in notes.md.
+  judgment points stay with its own owner. Its "acts" carry out when it is accepted, not when this
+  system is: when an act must wait until this whole system is accepted, call a system that only
+  prepares, and give the act tool to this package, after its own evaluation; say in notes.md, under
+  "Acts", which you chose for each act of each system it calls, and why. A system marked
+  "cannot_be_called", or one the idea does not need, is not called: say which and why in notes.md.
 - When the person asks for a judgment no script can make (whether a label fits, whether a reply is
   polite), add an evaluator agent and give that criterion "test": {{"ref": "evaluator"}}.
 - Every default you stated in your questions is a commitment once the person answered "use the
