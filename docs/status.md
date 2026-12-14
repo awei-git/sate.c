@@ -1,0 +1,75 @@
+# Status
+
+What has been run with a real model, what has not, and what this repository is not.
+
+**What has been run, and what has not.** Live means a real model answered. The records are in
+[#32](https://github.com/awei-git/sate.c/issues/32).
+
+| Run live | What happened |
+|---|---|
+| The architect on each idea above | Each built, on Sonnet in one or two rounds. Two of the ideas were also built by the architect on Haiku and on Opus |
+| Each of the three built systems, on inputs the architect never saw | Correct on most cases tried; what went wrong is in the rows below and in the tables above |
+| The Evolver on refused runs of `portfolio-drift` | A bad input file: an input check, adopted. A prompt that left a format unclear: fixed, three live runs of three |
+| The owner's correction of a delivered run, on `order-reply` | The system had answered from its sample table in place of the owner's. One line of the index changed; right in three live runs on the owner's table |
+| The owner refusing an act, on `refund-desk` | Nothing sent, exit 4, the refusal and its note kept in the run. Approved: sent, exit 0 |
+| A correction that says a criterion is wrong, on `refund-desk` and `order-reply` | The Evolver changed nothing in the criteria and said which check stands in the way |
+| The architect's own Evolution, on two of its runs | One the owner sent back, one that never got its criteria approved. Each change showed a gain in three live architect runs, and the owner adopted both into [the architect's prompts](../prototype/architect/prompts/) |
+| One model per agent | The architect on Opus wrote the refund desk with its judge on Sonnet and the rest on Haiku; right on five tickets |
+| A system that calls two others as tools, on [`front-desk`](../prototype/examples/packages/front-desk/), five messages | The call, the grant, the called system's own state and its own approval gate all held, and the called system's calls and cost are listed apart. Two of the five were delivered: see the limits below |
+
+| Not run yet | Where it stands |
+|---|---|
+| The Orchestrator role, and parallel fan-out | The same: in the engine, with tests; the build wires workers and evaluators in a handoff only |
+| An act tool that reaches outside the working directory | Every act tool so far writes a file there |
+| A person answering the judgment points | A Claude session stood in for the owner in every live run |
+| A system running on its schedule | `portfolio-drift` declares a daily interval and the run queue has tests; no scheduled run has been made |
+
+Limits the live runs showed:
+
+- **The counts are small.** Each result above rests on one to three runs. One Evolver case went
+  three of three, then failed at its first live run, then three of three again; the cause was a
+  check that asked for a literal phrase, which the owner had already said was wrong.
+- **An approval covers the files the trial ran on.** `adopt.py` refuses when a file has changed
+  since. The two changes to the architect's prompts were applied by hand to newer files and
+  confirmed with one architect run each; one part of the second was left out because it described
+  a rule of the build that had been fixed in the meantime.
+- **The architect keeps a default it stated when the default is about an agent.** For a number it
+  has written a different value (a cap of 16 model calls where the accepted default said 20)
+  without marking it; the owner sees the budget lines before approving.
+- **In a trial, a refusal the owner gave is passed for the trial only.** That is right for the
+  architect's two points, where what passes is a draft, and wrong for a point that authorizes an
+  act. Today an act tool writes only inside the working directory and a trial is confined to its
+  own; the rule is being changed so that a trial never carries out such an act.
+- A caller sent back to revise calls the system again. On `front-desk` this ran a called system a
+  second time for the same message, and started again a refund its owner had just refused; the
+  called system's own guards stopped both. To be fixed in the engine: one call, one result, within a run.
+- `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
+  three runs of four. A fact should travel by code.
+
+One directory per system, a JSON index and the files it refers to by hash, is the only source.
+The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/issues/58)).
+
+## What this is not
+
+- **Not a production framework.** The prototype runs offline by default: the model is a
+  deterministic stub, and nothing calls a network. A real model can be put behind the same seam
+  by environment variable ([`docs/prototype.md` §5](prototype.md#5-what-is-a-stub)); that
+  makes the example real, not the prototype a product.
+- **Not a sandbox.** Isolation is by process at most: a tool call can run in its own process
+  and be killed at its timeout, but nothing confines its file system or network access
+  ([known boundaries](prototype.md#6-known-boundaries)). The one exception is the Evolver's
+  trial: on macOS it runs the changed system in a child process that can write only in its own
+  directory and has no network; on other systems it makes no live run.
+- **Not a measurement.** The fifteen incidents were chosen by the author from its own system.
+  Ten of them have a partial count of the tasks behind them
+  ([`evidence/part3/denominator.md`](../evidence/part3/denominator.md)), which is not a failure
+  rate. They show that these failures happen, not how often.
+
+## Open in the framework
+
+**Open in v1** (Part 4's gaps): G1 population search, G2 changing agents mid-run, G3 fleet
+observation shown in practice, G4 measured error decorrelation, G5 the permissions half of the
+fence shown holding, G6 context engineering, G7 judgment-point quota and timeout, G8 when not to
+build and cost data, G9 removal conditions. Since Part 4 was drafted, G7 has a rule in the
+framework (I-17, [`framework/support.md`](../framework/support.md) §2.1), and
+[`docs/evidence/`](evidence/) holds a first experiment for G4 and first records for G5.
