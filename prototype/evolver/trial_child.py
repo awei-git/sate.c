@@ -13,9 +13,11 @@ Each call is sent to the trial, which holds the clients and the spend cap, as on
 ({client, key, prompt, system, temperature}), and the reply comes back as one line ({reply} or
 {error}). The run's result is written to JOB's `result`.
 
-A judgment point in a trial run is not put to the owner: it gets the owner's answers the candidate
-recorded there (JOB's `answers`), in order; with none left, the gate waits 0 s and freezes. The
-questions stay in the run's own state directory.
+A judgment point in a trial run is not put to the owner: it gets the answers the trial gives
+(JOB's `answers`, evolver_tools.trial_answers): the owner's recorded answers in order, a
+rejection replaced by an answer marked trial_only, then trial_only ones. SATEC_TRIAL_RUN is set
+here, so an instrument may count a trial_only answer inside this run, and nowhere else. The
+questions stay in the run's own state directory; the result lists the points passed trial_only.
 """
 from __future__ import annotations
 
@@ -37,6 +39,8 @@ def replay(job_path) -> int:
 
 def live(job_path) -> int:
     job = json.loads(Path(job_path).read_text())
+    # an answer marked trial_only passes a point here, for the trial's purpose only (evolver_tools.trial_only)
+    os.environ["SATEC_TRIAL_RUN"] = "1"
     sys.path[:0] = [job["prototype"], job["built"]]
     from satec import execjson
 
@@ -77,6 +81,14 @@ def live(job_path) -> int:
         result["trace"] = traceback.format_exc()[-2000:]
     asked = sorted((Path(job["state"]) / "human").glob("*.question.json"))
     result["asked"] = [p.name for p in asked]
+    result["trial_only"] = []
+    for p in asked:
+        answer = p.with_name(p.name.replace(".question.json", ".answer.json"))
+        try:
+            if answer.is_file() and json.loads(answer.read_text()).get("trial_only"):
+                result["trial_only"].append(json.loads(p.read_text()).get("point"))
+        except (ValueError, AttributeError):
+            continue
     # what the run would have put to the owner, and what it produced: shown to the owner at adopt
     result["questions"] = []
     for p in asked:

@@ -731,3 +731,16 @@ def test_an_example_made_of_the_owner_s_expected_output_is_flagged():
     candidate = {"replay": {}, "corrected": {"expected": {"banner.txt": "Spring sale: 10% off every mug\n"}}}
     old = "Write the banner.\n"
     assert evolver_tools.copied_answers(old, old + "Example: Spring sale: 10% off every mug\n", candidate)
+
+
+def test_a_rejection_at_a_gate_that_guards_an_act_tool_is_passed_for_the_trial_only():
+    """A built system's gate before an act tool (go-live before publish_sale): a recorded
+    rejection cannot stand in a trial of the changed system; the run goes on, for the trial only,
+    and that is allowed only because a live run is confined to its directory (no sandbox: no run)."""
+    doc = {"hurm": {"human": {"gates": [{"id": "go-live", "on_timeout": "freeze", "rule": None}]}}}
+    got = evolver_tools.trial_answers({"answers": {"go-live": [{"choice": "reject", "note": "not this week"}]}}, doc)
+    first = got["go-live"][0]
+    assert first["choice"] == "approve" and first["trial_only"] and first["by"] == evolver_tools.TRIAL_ONLY
+    assert len(got["go-live"]) == 1 + evolver_tools.EXTRA_TRIAL_ANSWERS
+    assert evolver_tools.owner_said({"answers": {"go-live": [{"choice": "reject", "note": "not this week"}]}}) \
+        == ["go-live: not this week"]
