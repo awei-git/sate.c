@@ -434,6 +434,8 @@ def plan(doc: dict) -> Plan:
                                            "the package sets no time limit for one check or probe run")
     p.model_s = b.get("model_call_s") or p.assume("hurm.runtime.timeouts.model_call_s", 120,
                                                   "the package sets no time limit for one model call")
+    for field, value, why in doc.get("defaults_taken") or []:      # keys the index was written without
+        p.assume(field, value, why)
     p.model = doc["model"].get("model") or p.assume("hurm.runtime.clients[].model", DEFAULT_MODEL,
                                                     "the package names no model; the cheapest one")
     p.effort = doc["model"].get("effort") or p.assume("hurm.runtime.clients[].effort", DEFAULT_EFFORT,

@@ -67,7 +67,8 @@ def build_system(workdir, doc, approval=None, idea=""):
     with `agents` (each agent's role, the model and effort the built project file binds, its tools)
     and `budget` (each Budget line), the spend the owner approves with the criteria."""
     from satec.build import build
-    from satec.package import INDEX, agents_and_budget, check_index, data_files, files_of, refresh, unpack
+    from satec.package import (INDEX, agents_and_budget, check_index, data_files, files_of, refresh, unpack,
+                               with_defaults)
 
     work = Path(workdir)
     work.mkdir(parents=True, exist_ok=True)
@@ -91,6 +92,7 @@ def build_system(workdir, doc, approval=None, idea=""):
         return refused([f"index check: {INDEX} is not JSON: {exc}"])
     if index is None:
         return refused([f"index check: the package has no {INDEX}"])
+    index = with_defaults(index)[0]          # an index without a later key is read with its default
     problems = check_index(index)
     if problems:
         return refused([f"index check: {x}" for x in problems])

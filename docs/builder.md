@@ -118,9 +118,16 @@ The model assignment, `runtime/models.json`, is one file per system:
   [`architect/models.json`](../prototype/architect/models.json) (Opus, medium) and
   [`evolver/models.json`](../prototype/evolver/models.json) (Sonnet, medium). To change one, edit the
   file and run its `make.py`; CI checks that the project file agrees.
-- A package written before this file existed (`runtime.model` and `runtime.effort` in the index,
-  no `memory.keep_delivered`) is refused with that said. `python -m satec convert OLD --out NEW`
-  writes it in the current form, with the same values; the old package is not changed.
+- A package written before this file existed, with `runtime.model` and `runtime.effort` in the
+  index, still builds: they are read as the default of every agent, an assumption BUILD.md lists.
+  `python -m satec convert OLD --out NEW` writes it in the current form, with the same values; the
+  old package is not changed.
+
+**Keys added later.** A key added to the index after its first form always comes with a default.
+An index written without it is read with that default, and BUILD.md lists it as an assumption
+(`satec.package.LATER_KEYS`; `--strict` refuses assumptions). So far: `runtime.models` (null: the
+builder's default model) and `memory.keep_delivered` (null: 30 runs kept). A new key never makes a
+package written earlier refuse to build.
 
 The data files, by who supplies them and who may change them:
 

@@ -133,6 +133,40 @@ def _check(value, schema, where, out):
                    f"got {type(value).__name__}")
 
 
+# Keys added to the index after its first form. An index written before one was added is read
+# with that key's default, and the build lists it as an assumption: a new key never makes an
+# existing package refuse to build. Every key added from here on comes with a default here.
+LATER_KEYS = {
+    ("memory", "keep_delivered"): (None, "the index has no memory.keep_delivered (added later): read as null, "
+                                         "the default number of delivered runs kept"),
+    ("runtime", "models"): (None, "the index has no runtime.models (added later): read as null, the "
+                                  "builder's default model for every agent"),
+}
+
+
+def with_defaults(index):
+    """(INDEX with each later key it lacks set to its default, [(field, value, why)] taken, the model
+    and effort of the earlier form or None). The earlier form named one model for every agent in
+    runtime.model and runtime.effort; it is read as the default of runtime/models.json."""
+    if not isinstance(index, dict):
+        return index, [], None
+    index = json.loads(json.dumps(index))
+    taken, earlier = [], None
+    rt = index.get("runtime")
+    if isinstance(rt, dict) and ("model" in rt or "effort" in rt) and "models" not in rt:
+        earlier = {"model": rt.pop("model", None), "effort": rt.pop("effort", None)}
+        taken.append(("runtime.models", None, f"the index names runtime.model {earlier['model']!r} and "
+                      f"runtime.effort {earlier['effort']!r} (its earlier form): read as the default model and "
+                      "effort of every agent; `python -m satec convert` writes the current form"))
+        index["runtime"] = {"models": None, **rt}
+    for (part, key), (value, why) in LATER_KEYS.items():
+        if isinstance(index.get(part), dict) and key not in index[part]:
+            index[part][key] = value
+            if not (part == "runtime" and earlier is not None):
+                taken.append((f"{part}.{key}", value, why))
+    return index, taken, earlier
+
+
 def check_index(index) -> list:
     """What is wrong with the index's keys and types: one line each; [] when it is right."""
     out = []
@@ -222,6 +256,7 @@ def read_package(root) -> tuple[dict | None, list]:
         return None, [f"the package has no {INDEX} (its index)"]
     except ValueError as exc:
         return None, [f"{INDEX} is not JSON: {exc}"]
+    index, taken, earlier = with_defaults(index)
     problems = check_index(index)
     if problems:
         return None, problems
@@ -270,7 +305,12 @@ def read_package(root) -> tuple[dict | None, list]:
                         + " (every file of the package is referenced, with its sha256)")
     if problems:
         return None, problems
-    return _doc(index, bindings, text, models), []
+    doc = _doc(index, bindings, text, models)
+    if earlier and not models:
+        doc["model"] = {k: v for k, v in earlier.items() if v is not None}
+    if taken:                     # only then: a current index reads to the same doc, and the same hash
+        doc["defaults_taken"] = taken
+    return doc, []
 
 
 def _doc(index, bindings, text, models=None) -> dict:
