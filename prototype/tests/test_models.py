@@ -103,3 +103,22 @@ def test_the_lists_follow_the_idea_s_language(tmp_path):
                             {"judge": ("claude-sonnet-5-5", "medium")}, "退款请求的回复")
     assert got["agents"][0] == "judge（执行者）：claude-sonnet-5-5，medium 强度；工具：无"
     assert all("最多" in line for line in got["budget"])
+
+
+def test_a_package_in_the_earlier_form_is_named_and_converted(tmp_path):
+    from satec.convert import main as convert_main
+    old = put(text("refund-desk"), tmp_path / "old")
+    index = json.loads((old / "project.json").read_text())
+    del index["memory"]["keep_delivered"]
+    index["runtime"] = {"model": "claude-haiku-5-5", "effort": "low", "scheduler": []}
+    (old / "project.json").write_text(json.dumps(index, indent=2))
+    (old / "runtime" / "models.json").unlink()
+    (old / "runtime").rmdir()
+    _, problems = read_package(old)
+    assert any("earlier form" in p and "satec convert" in p for p in problems)
+    assert convert_main([str(old), "--out", str(tmp_path / "new")]) == 0
+    doc, problems = read_package(tmp_path / "new")
+    assert not problems and doc["model"] == {"model": "claude-haiku-5-5", "effort": "low"}
+    assert doc["keep_delivered"] is None and build(tmp_path / "new", tmp_path / "b")["built"]
+    assert json.loads((old / "project.json").read_text())["runtime"]["model"] == "claude-haiku-5-5"
+    assert convert_main([str(old), "--out", str(tmp_path / "new")]) == 2      # an existing directory is refused

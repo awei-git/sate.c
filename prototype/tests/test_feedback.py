@@ -96,3 +96,29 @@ def test_correct_exits_non_zero_when_it_files_nothing(tmp_path):
                            "--state", str(tmp_path), "--by", "nobody", "--note", "x"],
                           cwd=HERE, capture_output=True, text=True)
     assert done.returncode == 2 and "not filed" in done.stdout
+
+
+def test_the_owner_reads_each_question_whole_or_with_the_cut_marked(tmp_path):
+    sys.path.insert(0, str(HERE / "evolver"))
+    import trial_child
+    assert trial_child._whole("x" * 5000, tmp_path / "q.json") == "x" * 5000
+    cut = trial_child._whole("y" * (trial_child.SHOWN_CHARS + 10), tmp_path / "q.json")
+    assert cut.startswith("y" * trial_child.SHOWN_CHARS)
+    assert f"{trial_child.SHOWN_CHARS} of {trial_child.SHOWN_CHARS + 10} characters shown" in cut
+    assert str(tmp_path / "q.json") in cut
+
+
+def test_each_live_run_lists_the_agents_it_built_or_ran(tmp_path):
+    sys.path.insert(0, str(HERE / "evolver"))
+    import trial_child
+    from satec import execjson
+    refund = execjson.load(HERE / "examples" / "built" / "refund-desk" / "project.json")
+    assert trial_child._agents(refund, tmp_path) == [
+        "judge (worker): claude-sonnet-5-5, medium effort; tools: none",
+        "replier (worker): claude-haiku-5-5, low effort; tools: none",
+        "reviewer (evaluator): claude-haiku-5-5, low effort; tools: none"]
+    (tmp_path / "built").mkdir()                       # an architect run: the system it built
+    (tmp_path / "built" / "project.json").write_text(
+        (HERE / "examples" / "built" / "order-reply" / "project.json").read_text())
+    got = trial_child._agents(execjson.load(HERE / "architect" / "project.json"), tmp_path)
+    assert got[0] == "replier (worker): claude-haiku-5-5, low effort; tools: order-reply.lookup_order"

@@ -163,14 +163,27 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
   architect never saw; the Evolver on two refused runs of `portfolio-drift` (a bad input file,
   and, on an earlier build of the same idea, a prompt that left a format unclear, which a live
   trial of three runs showed fixed). The records are in [#32](https://github.com/awei-git/sate.c/issues/32).
-- Not run yet: the Orchestrator role and parallel fan-out inside a built system (the engine has
-  both, with tests; no built system uses them); an act tool that reaches outside the working
-  directory; a person, in place of a stand-in, answering the judgment points; the Evolver on a
-  system with more than one agent; the architect's own Evolution.
+- Also run live, with records in [#32](https://github.com/awei-git/sate.c/issues/32):
+  - The owner's correction of a delivered run (`python -m satec correct`) on `order-reply`, a
+    system with two agents: the Evolver's change gave the right reply in three live runs on the
+    owner's own table.
+  - The architect's own Evolution, on two refused architect runs: one the owner rejected at the
+    criteria question, and one whose build failed in every round. Each change showed a gain in a
+    live trial of three runs. Both were adopted on scratch copies only; neither is in this
+    repository, which is the owner's decision.
+  - Per-agent models (`runtime/models.json`): the architect on Opus wrote the refund desk with its
+    judge on Sonnet and the other agents on Haiku, and the built system ran correctly on five
+    tickets.
+- Not run yet:
+  - the Orchestrator role and parallel fan-out inside a built system (the engine has both, with
+    tests; no built system uses them);
+  - an act tool that reaches outside the working directory;
+  - a person, in place of a stand-in, answering the judgment points.
 - One directory per system, a JSON index and the files it refers to by hash, is the only source
-  now; the single engineering doc is retired (`python -m satec convert` turns an old one into a
-  package). In progress: the Evolver changing a package file by file, and Memory saying who
-  supplies each data file ([#58](https://github.com/awei-git/sate.c/issues/58)).
+  now. The single engineering doc is retired: `python -m satec convert` turns an old one into a
+  package, and a package written in an earlier form of the index into the current form. The
+  Evolver changes a package file by file, and Memory says who supplies each data file
+  ([#58](https://github.com/awei-git/sate.c/issues/58)).
 
 ## What this is not
 
