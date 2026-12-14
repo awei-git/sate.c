@@ -25,16 +25,10 @@ python -m satec contrast                                       # wrong and right
 python -m satec evals                                          # every recorded case, pass or fail
 ```
 
-The architect turns an idea in plain words into such a package and builds it: it asks the owner what
-the idea leaves open, has the owner approve the criteria, and checks the built system
-([`docs/architect.md`](docs/architect.md) §4.3 has the command and how to answer it). The
-Evolver takes a refused live run of a built system, proposes a change, tries it, and asks the
-owner before anything is adopted (§4.5). The owner can also correct a run the system delivered:
-`python -m satec correct BUILT/project.json --state STATE` lists the delivered runs kept, and
-`python -m satec correct BUILT/project.json --state STATE RUN --by OWNER --note "..." [--input NAME=FILE] [--expected NAME=FILE]`
-files the correction, which the Evolver then works from (§4.5, "The owner's correction of a
-delivered run"). Every system is listed, with its files, under
-[Systems in the prototype](#systems-in-the-prototype).
+A package does not have to be written by hand: the architect writes one from an idea in plain
+words, and the Evolver changes one after a run went wrong. Both are under
+[From an idea to a system that improves](#from-an-idea-to-a-system-that-improves). Every system is
+listed, with its files, under [Systems in the prototype](#systems-in-the-prototype).
 
 `build` turns one project package (a directory: a JSON index with a fixed set of keys, and the
 files it names by path and sha256) into a project file (JSON, from
@@ -102,6 +96,62 @@ These cases check that the engine does what the recorded replies say it should; 
 about how a real model would answer. The live runs are listed under
 [What has been run](#systems-in-the-prototype). CI runs the same command on every push.
 
+## From an idea to a system that improves
+
+One loop, and every arrow in it has been run live (the records are in
+[#32](https://github.com/awei-git/sate.c/issues/32)):
+
+```text
+an idea, in plain words
+   │  the architect, one agent: asks what the idea leaves open, writes the package,
+   ▼  builds it, and has the owner approve the criteria
+project package ──► build ──► built system ──► run ──► delivered, or refused
+(the only source)  no model call                          │            │
+      ▲                                     the owner corrects it      │
+      │                                                   ▼            ▼
+    adopt ◄── the owner approves ◄── trial ◄── the Evolver, one agent: a change
+```
+
+The architect and the Evolver are systems of the same kind as the ones they work on: each is one
+project file from [the template](framework/project.template.json), run by the same engine. The
+Evolver has changed the architect too
+([`docs/architect.md`](docs/architect.md) §4.7).
+
+| Step | Command, from `prototype/` | Who decides |
+|---|---|---|
+| An idea becomes a built system | `python -m satec run architect/project.json --repo architect --live --state STATE --var idea="..." --var workdir=WORK` | The owner, twice: the details the idea left open, then the criteria. Questions appear in `STATE/human/`; `python -m satec answer --state STATE` answers them |
+| Build a package again | `python -m satec build WORK/package --out WORK/built` | No one. No model call; the same package gives the same files |
+| Run the system | `python -m satec run WORK/built/project.json --repo WORK/built --live --state S --var workdir=RUN` | The system's own judgment points, when it has any |
+| Correct a run it delivered | `python -m satec correct WORK/built/project.json --state S RUN --by OWNER --note "..."` (without `RUN`: lists the delivered runs kept) | The owner. The run stops counting as accepted and becomes a case for the Evolver |
+| Propose a change and try it | `python -m satec run evolver/project.json --repo evolver --live --state E --var doc=WORK/package --var candidate=S/evolution/candidates/001.json --var built=WORK/built --var workdir=TRIAL --out evolve.json` | The owner, at `adopt`, after seeing what each trial run produced |
+| Adopt it | `python evolver/adopt.py evolve.json --doc WORK/package --built WORK/built` | Refused without the owner's approval |
+
+`python -m satec run` on a built system ends with one of four statuses:
+
+| Exit | Meaning |
+|---|---|
+| 0 | delivered: accepted by the system's own criteria, and every act it was allowed was carried out |
+| 2 | refused: the project file was not accepted, and nothing ran |
+| 3 | not accepted: the run is kept as a case for the Evolver |
+| 4 | accepted, not carried out: the owner refused at a judgment point; the last line names the point |
+
+What holds at each step:
+
+- **The owner fixes what "done" means.** The criteria are approved before a system counts as
+  built, and the Evolver cannot change a criterion or a check. When the owner's correction says a
+  criterion is itself wrong, the Evolver proposes no way around it: its outcome is that sentence,
+  handed back to the owner.
+- **A change is tried before it is adopted.** The trial builds the changed package, replays the
+  old cases, and runs it live under budget lines of its own. It never waits for a person.
+- **Each agent has its own model and effort**, set in the package's `runtime/models.json` and
+  shown to the owner before approval. The architect's and the Evolver's are in their
+  `models.json`.
+- **An older package still builds.** A key added to the index later has a default, and
+  `python -m satec convert` writes a package in the current form.
+
+The guide to all of it is [`docs/architect.md`](docs/architect.md) §4; the form of a package is
+[`docs/builder.md`](docs/builder.md) §2.
+
 ## Systems in the prototype
 
 Every system below is a project file from [the one template](framework/project.template.json),
@@ -123,8 +173,9 @@ Besides its project file, the architect reads two documents as Memory: the form 
 package ([`docs/builder.md`](docs/builder.md) §2) and one example package, in its text form. Its build tool calls
 [`prototype/satec/build.py`](prototype/satec/build.py), which makes no model call.
 
-**Systems the architect wrote from one sentence.** The architect ran on Sonnet; the built systems
-run on Haiku. The owner's answers at the architect's two judgment points were given by a Claude
+**Systems the architect wrote from one sentence.** These three were written while the architect
+ran on Sonnet; its default is now Opus. The built systems run on Haiku, and `refund-desk` has its
+judge on Sonnet. The owner's answers at the architect's two judgment points were given by a Claude
 session standing in for the owner, and each package records that (`human.criteria_approved_by`).
 
 | System | The idea as given | What was built | Package | Project file |
@@ -157,37 +208,47 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
   --live --state /tmp/refund-state --var workdir=/tmp/refund-work   # a live run on the model the file names
 ```
 
-**What has been run, and what has not.**
+**What has been run, and what has not.** Live means a real model answered. The records are in
+[#32](https://github.com/awei-git/sate.c/issues/32).
 
-- Run live: the architect on each idea above; each of the three built systems on inputs the
-  architect never saw; the Evolver on two refused runs of `portfolio-drift` (a bad input file,
-  and, on an earlier build of the same idea, a prompt that left a format unclear, which a live
-  trial of three runs showed fixed). The records are in [#32](https://github.com/awei-git/sate.c/issues/32).
-- Also run live, with records in [#32](https://github.com/awei-git/sate.c/issues/32):
-  - The owner's correction of a delivered run (`python -m satec correct`) on `order-reply`, a
-    system with two agents: the Evolver's change gave the right reply in three live runs on the
-    owner's own table.
-  - The architect's own Evolution, on two refused architect runs: one the owner rejected at the
-    criteria question, and one whose build failed in every round. Each change showed a gain in a
-    live trial of three runs, and the owner adopted both into
-    [the architect's prompts](prototype/architect/prompts/). One part of the second change was
-    left out at adoption: it described a rule of the build that had been fixed in the meantime.
-  - Per-agent models (`runtime/models.json`): the architect on Opus wrote the refund desk with its
-    judge on Sonnet and the other agents on Haiku, and the built system ran correctly on five
-    tickets.
-- Not run yet:
-  - the Orchestrator role and parallel fan-out inside a built system (the engine has both, with
-    tests; no built system uses them);
-  - an act tool that reaches outside the working directory;
-  - a person, in place of a stand-in, answering the judgment points;
-  - a system that calls another system as a tool (the engine has it, with tests; the architect
-    has written no package that uses it);
-  - a system running on its schedule.
-- One directory per system, a JSON index and the files it refers to by hash, is the only source
-  now. The single engineering doc is retired: `python -m satec convert` turns an old one into a
-  package, and a package written in an earlier form of the index into the current form. The
-  Evolver changes a package file by file, and Memory says who supplies each data file
-  ([#58](https://github.com/awei-git/sate.c/issues/58)).
+| Run live | What happened |
+|---|---|
+| The architect on each idea above | Each built, on Sonnet in one or two rounds. Two of the ideas were also built by the architect on Haiku and on Opus |
+| Each of the three built systems, on inputs the architect never saw | Correct on most cases tried; what went wrong is in the rows below and in the tables above |
+| The Evolver on refused runs of `portfolio-drift` | A bad input file: an input check, adopted. A prompt that left a format unclear: fixed, three live runs of three |
+| The owner's correction of a delivered run, on `order-reply` | The system had answered from its sample table in place of the owner's. One line of the index changed; right in three live runs on the owner's table |
+| The owner refusing an act, on `refund-desk` | Nothing sent, exit 4, the refusal and its note kept in the run. Approved: sent, exit 0 |
+| A correction that says a criterion is wrong, on `refund-desk` and `order-reply` | The Evolver changed nothing in the criteria and said which check stands in the way |
+| The architect's own Evolution, on two of its runs | One the owner sent back, one that never got its criteria approved. Each change showed a gain in three live architect runs, and the owner adopted both into [the architect's prompts](prototype/architect/prompts/) |
+| One model per agent | The architect on Opus wrote the refund desk with its judge on Sonnet and the rest on Haiku; right on five tickets |
+
+| Not run yet | Where it stands |
+|---|---|
+| A system that calls another system as a tool | The engine runs it from the earlier YAML form, with tests. A package cannot express it yet, so the architect cannot write one. In progress |
+| The Orchestrator role, and parallel fan-out | The same: in the engine, with tests; the build wires workers and evaluators in a handoff only |
+| An act tool that reaches outside the working directory | Every act tool so far writes a file there |
+| A person answering the judgment points | A Claude session stood in for the owner in every live run |
+| A system running on its schedule | `portfolio-drift` declares a daily interval and the run queue has tests; no scheduled run has been made |
+
+Limits the live runs showed:
+
+- **The counts are small.** Each result above rests on one to three runs. One Evolver case went
+  three of three, then failed at its first live run, then three of three again; the cause was a
+  check that asked for a literal phrase, which the owner had already said was wrong.
+- **An approval covers the files the trial ran on.** `adopt.py` refuses when a file has changed
+  since. The two changes to the architect's prompts were applied by hand to newer files and
+  confirmed with one architect run each; one part of the second was left out because it described
+  a rule of the build that had been fixed in the meantime.
+- **The architect keeps a default it stated when the default is about an agent.** For a number it
+  has written a different value (a cap of 16 model calls where the accepted default said 20)
+  without marking it; the owner sees the budget lines before approving.
+- **In a trial, a refusal the owner gave is passed for the trial only.** That is right for the
+  architect's two points, where what passes is a draft, and wrong for a point that authorizes an
+  act. Today an act tool writes only inside the working directory and a trial is confined to its
+  own; the rule is being changed so that a trial never carries out such an act.
+
+One directory per system, a JSON index and the files it refers to by hash, is the only source.
+The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/issues/58)).
 
 ## What this is not
 
@@ -291,6 +352,7 @@ which is how one system builds the next: the next system is one more project fil
 | [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | How to start a project file, and the v1 YAML schema with blanks (the earlier form, read by `satec run`) |
 | [`docs/builder.md`](docs/builder.md) | **From a project package to a running system**: the package's form (its index's keys, each with the template key it maps to), what `python -m satec build` writes and checks, and a blind test on three docs written in the earlier single-document form |
 | [`docs/architect.md`](docs/architect.md) | **The architect**: one agent with one SATE lifecycle that turns plain words into a running system (`prototype/architect/`); one engine, each piece placed in a SATE level, C or a HURM support |
+| [`prototype/satec/`](prototype/satec/) | The engine. Its commands: `build`, `run` (`exec` for a JSON file with replay options), `regress`, `evals`, `correct`, `convert`, `answer`, `contrast`, `queue`, `fleet`, `history`, `rollback`, `alive`, `audit`, `signal` |
 | [`prototype/architect/`](prototype/architect/) | The architect as a system: its project file, prompts, tools and replay cases ([table above](#systems-in-the-prototype)) |
 | [`prototype/evolver/`](prototype/evolver/) | The Evolver as a system: its project file, prompts, the trial and the adoption step |
 | [`prototype/examples/packages/`](prototype/examples/packages/) · [`built/`](prototype/examples/built/) | Eight project packages and the systems built from them: three written by the architect, five by hand |
