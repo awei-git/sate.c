@@ -169,8 +169,9 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
     owner's own table.
   - The architect's own Evolution, on two refused architect runs: one the owner rejected at the
     criteria question, and one whose build failed in every round. Each change showed a gain in a
-    live trial of three runs. Both were adopted on scratch copies only; neither is in this
-    repository, which is the owner's decision.
+    live trial of three runs, and the owner adopted both into
+    [the architect's prompts](prototype/architect/prompts/). One part of the second change was
+    left out at adoption: it described a rule of the build that had been fixed in the meantime.
   - Per-agent models (`runtime/models.json`): the architect on Opus wrote the refund desk with its
     judge on Sonnet and the other agents on Haiku, and the built system ran correctly on five
     tickets.
@@ -178,7 +179,10 @@ python -m satec run examples/built/refund-desk/project.json --repo examples/buil
   - the Orchestrator role and parallel fan-out inside a built system (the engine has both, with
     tests; no built system uses them);
   - an act tool that reaches outside the working directory;
-  - a person, in place of a stand-in, answering the judgment points.
+  - a person, in place of a stand-in, answering the judgment points;
+  - a system that calls another system as a tool (the engine has it, with tests; the architect
+    has written no package that uses it);
+  - a system running on its schedule.
 - One directory per system, a JSON index and the files it refers to by hash, is the only source
   now. The single engineering doc is retired: `python -m satec convert` turns an old one into a
   package, and a package written in an earlier form of the index into the current form. The
