@@ -174,7 +174,7 @@ def _file_diff(old_root, new_root, names):
         f"{n} (now)", f"{n} (proposed)")) for n in names)
 
 
-def _run_candidate(built: Path, candidate: dict, work: Path):
+def _run_candidate(built: Path, candidate: dict, work: Path, held: list | None = None):
     """The candidate, replayed on a built system: the run's input files put back, its replies
     given in order, and at each judgment point the owner's recorded answers as a live trial run
     gets them (`trial_answers`). Nothing is put to a person: a point with no answer takes its
@@ -195,7 +195,10 @@ def _run_candidate(built: Path, candidate: dict, work: Path):
     try:
         _front(built)
         out = execjson.run(doc, clients=clients, repo=built, answers=trial_answers(candidate, doc),
-                           variables={**(candidate.get("variables") or {}), "workdir": str(work)}, never_wait=True)
+                           variables={**(candidate.get("variables") or {}), "workdir": str(work)}, never_wait=True,
+                           trial=True)
+        if held is not None:          # each act a judgment point did not authorize, because it is a trial
+            held.extend(out.get("held_in_trial") or [])
     finally:
         _put_back(names, aside)
         sys.path[:] = saved
@@ -344,8 +347,11 @@ def _replay_part(workdir, doc, proposal, candidate, built):
     if r["built"] and not failed:
         c = json.loads(Path(candidate).read_text())
         try:
-            acc, calls, verdict = _run_candidate(out, c, work / "candidate-run")
+            held = []
+            acc, calls, verdict = _run_candidate(out, c, work / "candidate-run", held)
             result = {"accepted": acc, "model_calls": calls, "verdict": verdict}
+            if held:
+                result["not_carried_out"] = [f"{h['act']} (at {h['point']}): a trial carries out no act" for h in held]
         except Exception as exc:  # noqa: BLE001 - a candidate that cannot be replayed is a failed trial
             failed.append(f"the candidate could not be replayed: {type(exc).__name__}: {exc}")
         expect = meta["expect"]
@@ -415,7 +421,7 @@ def _architect_case(arch: Path, case: Path, work: Path):
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
     out = execjson.run(execjson.load(arch / "project.json"), clients=clients, repo=arch, state_dir=work / "state",
                        variables={**case_variables(c), "idea": c["idea"], "workdir": str(work / "work")},
-                       answers=c["answers"], never_wait=True)
+                       answers=c["answers"], never_wait=True, trial=True)
     exp, life, wrong = c["expect"], out["lifecycle"], []
     if "status" in exp and life["status"] != exp["status"]:
         wrong.append(f"status {life['status']}, expected {exp['status']}")
@@ -600,7 +606,8 @@ EXTRA_TRIAL_ANSWERS = 12        # a judgment point asked more often than the can
 
 def trial_only(gate):
     """What a trial run gets at a judgment point whose recorded answer cannot stand (a rejection of
-    the old work, or none left): the run goes on for the trial's purpose only. Marked trial_only;
+    the old work, or none left): the run goes on for the trial's purpose only. A point that
+    authorizes an act never gets here: the engine holds it in any trial run (flow.TRIAL_HOLD). Marked trial_only;
     no instrument outside a trial counts it as an approval (architect_tools.criteria_approved),
     and the trial records it on the run. A point whose own rule answers on timeout gets that rule."""
     if gate.get("on_timeout") == "apply_rule":
@@ -725,7 +732,8 @@ def _live_run(n, root: Path, built: Path, candidate: dict, clients: dict, rule: 
                    asked=res.get("asked") or [], error=run["error"] or res.get("error"), events=res.get("events"),
                    questions=res.get("questions") or [], outputs=res.get("outputs") or {},
                    agents=res.get("agents") or [],
-                   trial_only=res.get("trial_only") or [], round_log=res.get("round_log") or [])
+                   trial_only=res.get("trial_only") or [], round_log=res.get("round_log") or [],
+                   held_in_trial=res.get("held_in_trial") or [])
     elif not run["error"]:
         run["error"] = f"the run wrote no result (exit {child.returncode}); see {root / 'child.log'}"
     run["cost_usd"] = round(run["cost_usd"], 6)
@@ -905,10 +913,17 @@ def live_trial(root, built, candidate, old_built, rule, what="doc", others=()):
     res["gain"] = res["why"] is None and accepted >= rule["accepted"]
     if not res["gain"] and res["why"] is None:
         res["why"] = f"{accepted} of {rule['accepted']} live runs needed were accepted"
+    held = [f"live run {i}: {h['act']} (at {h['point']})" for i, r in enumerate(res["runs"], 1)
+            for h in r.get("held_in_trial") or []]
+    if held:
+        res["not_carried_out"] = held
+        res["owner_judges"] = ("not carried out because this was a trial: " + "; ".join(held) + ". A trial "
+                               "authorizes no act; what each run produced up to that point is what was judged")
     passed = sorted({p for r in res["runs"] for p in r.get("trial_only") or []})
     if passed:
         res["trial_only"] = passed
-        res["owner_judges"] = ("the trial passed the judgment point " + ", ".join(passed) + " for its own purpose "
+        res["owner_judges"] = (res.get("owner_judges", "") + "; " if res.get("owner_judges") else "") + (
+                               "the trial passed the judgment point " + ", ".join(passed) + " for its own purpose "
                                "only, where your recorded answer could not stand (a rejection of the old work, or "
                                "no answer): nothing in it is an approval. The gain is on the system's own checks; "
                                "judge each live run's questions and outputs against your earlier words before "

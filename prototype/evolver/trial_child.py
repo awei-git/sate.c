@@ -13,7 +13,8 @@ Each call is sent to the trial, which holds the clients and the spend cap, as on
 ({client, key, prompt, system, temperature}), and the reply comes back as one line ({reply} or
 {error}). The run's result is written to JOB's `result`.
 
-A judgment point in a trial run is not put to the owner: it gets the answers the trial gives
+A judgment point in a trial run is not put to the owner. One that authorizes an act carries none
+out (flow.TRIAL_HOLD; the result's held_in_trial). The others get the answers the trial gives
 (JOB's `answers`, evolver_tools.trial_answers): the owner's recorded answers in order, a
 rejection replaced by an answer marked trial_only, then trial_only ones. SATEC_TRIAL_RUN is set
 here, so an instrument may count a trial_only answer inside this run, and nowhere else. The
@@ -71,7 +72,7 @@ def live(job_path) -> int:
     try:
         out = execjson.run(doc, clients=clients, repo=built, state_dir=job["state"],
                            variables={**(job.get("variables") or {}), "workdir": job["work"]},
-                           answers=job.get("answers") or None, never_wait=True)
+                           answers=job.get("answers") or None, never_wait=True, trial=True)
         verdict = (out.get("payload") or {}).get("verdict")
         result.update(accepted=execjson.accepted(out), verdict=verdict, calls=len(out.get("calls") or []),
                       rounds=len((out.get("lifecycle") or {}).get("rounds") or []),
@@ -79,7 +80,8 @@ def live(job_path) -> int:
                                   "failed": {c: str((r.get("why") or {}).get(c) or "")[:1500]
                                              for c, v in (r.get("checks") or {}).items() if v != "pass"}}
                                  for r in (out.get("lifecycle") or {}).get("rounds") or []],
-                      status=(out.get("lifecycle") or {}).get("status"), events=out.get("events") or [])
+                      status=(out.get("lifecycle") or {}).get("status"), events=out.get("events") or [],
+                      held_in_trial=out.get("held_in_trial") or [])
     except BaseException as exc:  # noqa: BLE001 - every way a run can end is recorded for the trial
         result["error"] = f"{type(exc).__name__}: {exc}"
         result["trace"] = traceback.format_exc()[-2000:]

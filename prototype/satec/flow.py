@@ -349,13 +349,39 @@ def readback(entry: dict, repo):
     return lambda ctx, args, result: {"matches": True, "by": note}
 
 
+# What a judgment point that authorizes an act answers in a trial run, without asking anyone: an
+# authorization is the owner's (Human), and a trial cannot make one, nor reuse one given for another run.
+TRIAL_HOLD = {"choice": "reject", "by": "trial", "trial": True,
+              "note": "not carried out: a trial carries out no act; acts are authorized by the owner, not by a trial"}
+
+
+def guarded_act(flow, args) -> str | None:
+    """The act tool a judgment point's call authorizes: the flow step its `proposal.before` names,
+    when that step calls an act tool (the form `satec build` writes); else None."""
+    proposal = args.get("proposal")
+    before = proposal.get("before") if isinstance(proposal, dict) else None
+    if not before or flow is None:
+        return None
+    step = next((s for s in flow.doc["flow"] if s["id"] == before and s["op"] == "tool"), None)
+    tool = flow.tools.get(step["tool"]) if step else None
+    return step["tool"] if tool and tool["mode"] == "act" else None
+
+
 def human_tool(entry: dict, system) -> Tool:
     """A judgment point as the agent reaches it: a whitelisted tool whose entrypoint is
     `builtin` `human:POINT`. The call asks the system's Human at that point (hurm.human.gates)
-    and returns the answer; the point's own timeout, cap and timeout action apply."""
+    and returns the answer; the point's own timeout, cap and timeout action apply. In a trial run
+    (the Evolver's), a point that authorizes an act is not asked: it answers TRIAL_HOLD, the act is
+    not carried out, and the run records it (`held_in_trial`)."""
     point = entry["entrypoint"]["ref"][len("human:"):]
 
     def fn(ctx, **args):
+        flow = system.flow
+        if flow is not None and flow.trial:
+            act = guarded_act(flow, args)
+            if act:
+                flow.held_in_trial.append({"point": point, "act": act})
+                return dict(TRIAL_HOLD)
         human = system.human
         if hasattr(human, "ask"):
             return human.ask(point, args)
@@ -444,7 +470,8 @@ class Flow(Run):
         self.spent_before: dict = {}    # client -> its cost figure before the call in flight
         self.enable, self.tool_args = (), {}
         self.systems: list = []         # each call of a system this one calls, as `call_system` records it
-        self.answers, self.never_wait = None, False
+        self.answers, self.never_wait, self.trial = None, False, False
+        self.held_in_trial = []           # in a trial run: each act a judgment point did not authorize
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
@@ -485,6 +512,10 @@ class Flow(Run):
                "tool_results": self.tool_results}
         if self.systems:
             out["systems"] = list(self.systems)
+        held = list(self.held_in_trial) + [{**h, "point": f"system:{c['system']}/{h['point']}"}
+                                           for c in self.systems for h in c.get("held_in_trial") or []]
+        if held:
+            out["held_in_trial"] = held
         if self.single:
             a, o = self.outputs[-1]
             out["lifecycle"] = {"task": a.task_id, "status": o.status, "error": o.error_class,
@@ -792,6 +823,7 @@ class Flow(Run):
             _front(built)
             out = run(doc, clients=clients, repo=built, variables={"workdir": str(work)}, state_dir=state,
                       answers=(self.answers or {}).get(f"system:{name}"), never_wait=self.never_wait,
+                      trial=self.trial,
                       emit=lambda m: self.sys.emit(f"  | {name}: {m}"), keep=holder)
         except Exception as exc:  # noqa: BLE001 - a called system that stops is a call not accepted
             stopped = f"{type(exc).__name__}: {str(exc)[:300]}"
@@ -803,6 +835,7 @@ class Flow(Run):
         payload = (out or {}).get("payload") or {}
         ok = out is not None and accepted(out)
         refused = refused_points(out) if out is not None else {}
+        held = list((out or {}).get("held_in_trial") or [])
         rounds = payload.get("rounds")
         route = (payload.get("verdict") or {}).get("route") if isinstance(payload.get("verdict"), dict) else None
         if stopped:
@@ -812,6 +845,9 @@ class Flow(Run):
         elif refused:
             outcome = ("accepted, not carried out: the owner refused at " +
                        ", ".join(f"{p} ({note})" if note else p for p, note in refused.items()))
+        elif held:
+            outcome = ("accepted, not carried out: a trial carries out no act (" +
+                       ", ".join(f"{h['act']} at {h['point']}" for h in held) + ")")
         else:
             outcome = "accepted"
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
@@ -827,7 +863,7 @@ class Flow(Run):
         evidence = {k: v for k, v in payload.items()
                     if k in ("checks", "probe", "protected", "verdict", "rounds") or k.startswith(("tool_", "point_"))}
         record = {"tool": entry["tool"], "system": name, "call": n, "accepted": ok, "outcome": outcome,
-                  "refused": refused, "granted": grant, "state": str(state),
+                  "refused": refused, "held_in_trial": held, "granted": grant, "state": str(state),
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
                   "cost_usd": cost, "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
@@ -1021,10 +1057,12 @@ def candidate(out: dict, flow, state_dir: Path):
 
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(),
-        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None, never_wait=False):
+        tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None, never_wait=False,
+        trial=False):
     """Run a JSON project file on the role engine. The result has the keys satec/execjson.py's
     `run` returns. `keep`, a dict, receives the system and the flow for inspection. `never_wait`:
-    a judgment point with no answer in ANSWERS takes its on_timeout at once (a trial: nobody answers)."""
+    a judgment point with no answer in ANSWERS takes its on_timeout at once (a trial: nobody answers).
+    `trial`: the Evolver's trial run; a judgment point that authorizes an act carries none out (TRIAL_HOLD)."""
     from .project import from_template
     from .system import System
     project = from_template(doc, Path(repo or ".") / "project.json")
@@ -1038,7 +1076,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
                           doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)
         system = System(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
-        flow.answers, flow.never_wait = answers, never_wait
+        flow.answers, flow.never_wait, flow.trial = answers, never_wait, trial
         if keep is not None:
             keep.update(system=system, flow=flow)
         out = asyncio.run(flow.go(enable, tool_args))

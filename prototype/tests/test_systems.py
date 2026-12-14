@@ -206,6 +206,23 @@ def test_a_gate_with_no_answer_in_a_called_system_never_waits_in_a_replay(tmp_pa
     assert not s["accepted"] and "never waits for a person" in s["outcome"], s["outcome"]
 
 
+def test_in_a_trial_a_called_system_s_gated_act_is_not_carried_out(tmp_path):
+    built = _gated(tmp_path)
+    case, replay = _case(built, "front-calls-refunds")
+    _front(built.resolve())
+    approve = {"system:refund-desk": {"approve_large_refund": [{"choice": "approve", "by": "owner"}]}}
+    out = execjson.run(execjson.load(built / "project.json"), repo=built.resolve(), answers=approve,
+                       clients={n: execjson.ReplayClient(n, t) for n, t in replay.items()},
+                       variables={"workdir": str(tmp_path / "work")}, never_wait=True, trial=True)
+    s = out["systems"][0]
+    assert s["accepted"] and s["outcome"] == ("accepted, not carried out: a trial carries out no act "
+                                              "(refund-desk.send_reply at approve_large_refund)")
+    assert out["held_in_trial"] == [{"point": "system:refund-desk/approve_large_refund",
+                                     "act": "refund-desk.send_reply"}]
+    assert execjson.refused_points(out) == {}                    # no refusal of the owner's
+    assert not (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").exists()
+
+
 def test_the_criteria_question_shows_each_called_system_and_its_grant():
     zh = agents_and_budget(PKG, {}, "每条客户消息交给已有的系统")["systems"]
     assert zh[0].startswith("调用系统 refund-desk（工具 refunds") and "一次运行的模型调用最多 6 次" in zh[0]
