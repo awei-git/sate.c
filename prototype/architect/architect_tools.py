@@ -60,15 +60,6 @@ def pointed(systems) -> list:
     return [Path(x.strip()).expanduser().resolve() for x in str(systems or "").split(",") if x.strip()]
 
 
-def case_variables(case: dict, root) -> dict:
-    """A replay case's run variables (architect/cases): its `systems` paths are relative to ROOT,
-    the prototype directory, so the case runs from any working directory."""
-    out = dict(case.get("variables") or {})
-    if out.get("systems"):
-        out["systems"] = ",".join(str((Path(root) / x.strip()).resolve()) for x in out["systems"].split(","))
-    return out
-
-
 def describe_systems(systems) -> str:
     """What the architect reads about each system the person pointed to (docs/architect.md §4): its
     name, goal, the files its owner supplies each run (the call's arguments), its artifacts, its

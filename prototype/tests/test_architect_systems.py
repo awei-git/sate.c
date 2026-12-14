@@ -13,6 +13,7 @@ sys.path.insert(0, str(ARCH))
 
 import architect_tools  # noqa: E402
 from satec import execjson  # noqa: E402
+from satec.evals import case_variables  # noqa: E402
 from satec.flow import run  # noqa: E402
 
 CASE = ARCH / "cases" / "calls-two-systems.json"
@@ -24,7 +25,7 @@ def _run(case, tmp_path, **variables):
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
     out = run(execjson.load(ARCH / "project.json"), clients=clients, repo=ARCH, state_dir=tmp_path / "state",
               answers=c["answers"], never_wait=True,
-              variables={**architect_tools.case_variables(c, HERE), "idea": c["idea"],
+              variables={**case_variables(c), "idea": c["idea"],
                          "workdir": str(tmp_path / "work"), **variables})
     return out, clients["model-architect"]
 
@@ -71,7 +72,7 @@ def _write_reply(tmp_path, edit):
     c = json.loads(CASE.read_text())
     reply = c["replay"]["model-architect"]["architect.write"]
     return architect_tools.build_system(tmp_path / "w", edit(reply), {"choice": "approve", "by": "owner"},
-                                        c["idea"], architect_tools.case_variables(c, HERE)["systems"])
+                                        c["idea"], case_variables(c)["systems"])
 
 
 def test_a_reply_that_writes_a_called_system_s_files_is_refused(tmp_path):

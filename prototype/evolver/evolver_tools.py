@@ -404,22 +404,15 @@ def _architect_make(where: Path):
     return module
 
 
-def _case_variables(arch: Path, case: dict) -> dict:
-    """The case's run variables, its `systems` paths read from the prototype directory (architect_tools)."""
-    out = dict(case.get("variables") or {})
-    if out.get("systems"):
-        out["systems"] = ",".join(str((PROTOTYPE / x.strip()).resolve()) for x in out["systems"].split(","))
-    return out
-
-
 def _architect_case(arch: Path, case: Path, work: Path):
     """One of the architect's replay cases (architect/cases), run on the architect in ARCH: what
     differs from the case's `expect` (tests/test_architect.py holds the same rules)."""
     from satec import execjson
+    from satec.evals import case_variables
     c = json.loads(case.read_text())
     clients = {n: execjson.ReplayClient(n, r) for n, r in c["replay"].items()}
     out = execjson.run(execjson.load(arch / "project.json"), clients=clients, repo=arch, state_dir=work / "state",
-                       variables={**_case_variables(arch, c), "idea": c["idea"], "workdir": str(work / "work")},
+                       variables={**case_variables(c), "idea": c["idea"], "workdir": str(work / "work")},
                        answers=c["answers"], never_wait=True)
     exp, life, wrong = c["expect"], out["lifecycle"], []
     if "status" in exp and life["status"] != exp["status"]:
