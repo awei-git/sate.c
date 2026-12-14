@@ -472,6 +472,7 @@ class Flow(Run):
         self.systems: list = []         # each call of a system this one calls, as `call_system` records it
         self.answers, self.never_wait, self.trial = None, False, False
         self.held_in_trial = []           # in a trial run: each act a judgment point did not authorize
+        self.system_results = {}          # a called system's result by (tool, input content): one call, one result
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
@@ -790,7 +791,11 @@ class Flow(Run):
         the authority its own file names, its act tools keep their gates) and its own state
         (STATE/systems/NAME: its kept runs and candidates, for an Evolver of its own), within the
         smaller of its Budget lines and the grant. What comes back is its outcome as its own checks
-        stamped it: accepted or not (never success when not), its files when accepted, its evidence."""
+        stamped it: accepted or not (never success when not), its files when accepted, its evidence.
+        One call, one result within a run: a call of the same tool with the same input files (by
+        content) returns the result already obtained, and the system is not run again; the record
+        says which call answered it (`answered_from`). A caller sent back to revise thus gets the
+        earlier outcome: no second act, no second question to the owner."""
         from .build import _front, _modules, _put_back, _set_aside
         from .execjson import accepted, load, refused_points
         name = entry["entrypoint"]["ref"][len("system:"):]
@@ -803,6 +808,27 @@ class Flow(Run):
             why = ("held by this system, not given: " + ", ".join(sorted(set(args) & set(held)))
                    if set(args) & set(held) else "give each input file's whole text: " + ", ".join(missing))
             return {"system": name, "accepted": False, "outcome": f"not called: {why}"}
+        inputs = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2) for k, v in args.items()}
+        for k, src in held.items():
+            source = Path(str(src).replace("$workdir", self.vars["workdir"], 1))
+            inputs[k] = source.read_text() if source.is_file() else None
+        key = hashlib.sha256(json.dumps([entry["tool"], inputs], sort_keys=True).encode()).hexdigest()
+        with self.lock:
+            earlier = self.system_results.get(key)
+            if earlier is not None:
+                n = sum(1 for c in self.systems if c["system"] == name) + 1
+                first = earlier["stamp"]["call"]
+                self.systems.append({"tool": entry["tool"], "system": name, "call": n, "answered_from": first,
+                                     "accepted": earlier["accepted"], "outcome": earlier["outcome"],
+                                     "refused": earlier["refused_at"], "calls": [], "cost_usd": {}})
+        if earlier is not None:
+            log = Path(self.vars["workdir"]) / "tool-log.jsonl"
+            with open(log, "a") as f:
+                f.write(json.dumps({"tool": f"system:{name}", "result": {
+                    "call": n, "answered_from": first, "accepted": earlier["accepted"], "outcome": earlier["outcome"]}},
+                    sort_keys=True, ensure_ascii=False) + "\n")
+            self.sys.emit(f"[U] system:{name} call {n}: the same input as call {first}; its result, not run again")
+            return {**earlier, "answered_from": first}
         doc, grant = granted(load(project), self.doc, entry["tool"])
         work = Path(self.vars["workdir"]) / "systems" / name
         work.mkdir(parents=True, exist_ok=True)
@@ -875,9 +901,12 @@ class Flow(Run):
             f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, "accepted": ok, "outcome": outcome}},
                                sort_keys=True, ensure_ascii=False) + "\n")
         self.sys.emit(f"[U] system:{name} call {n}: {outcome}; {len(calls)} model call(s)")
-        return {"system": name, "accepted": ok, "outcome": outcome,
-                "files": _artifacts(doc, work) if ok else {}, "evidence": evidence, "refused_at": refused,
-                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
+        got = {"system": name, "accepted": ok, "outcome": outcome,
+               "files": _artifacts(doc, work) if ok else {}, "evidence": evidence, "refused_at": refused,
+               "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
+        with self.lock:
+            self.system_results[key] = got
+        return got
 
     # ------------------------------------------------------------------ Runtime's tool calls
 
@@ -991,7 +1020,7 @@ def _record(out: dict, flow) -> dict:
             if key.startswith("point_") and isinstance(answer, dict) and answer:
                 answers.setdefault(gates.get(key[len("point_"):], key[len("point_"):]), []).append(answer)
     for s in out.get("systems") or []:                     # each called system's, under system:NAME
-        for client, table in s["replay"].items():
+        for client, table in (s.get("replay") or {}).items():
             for key, replies in table.items():
                 replay.setdefault(f"system:{s['system']}/{client}", {}).setdefault(key, []).extend(replies)
         for point, given in (s.get("answers") or {}).items():

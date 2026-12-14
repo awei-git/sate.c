@@ -40,9 +40,11 @@ Limits the live runs showed:
   without marking it. Its prompts now require such a departure to be named in notes.md and in the
   plain text of the criteria ([`architect.md`](architect.md) §4); no live run has
   tested that rule yet.
-- A caller sent back to revise calls the system again. On `front-desk` this ran a called system a
+- A caller sent back to revise called the system again. On `front-desk` this ran a called system a
   second time for the same message, and started again a refund its owner had just refused; the
-  called system's own guards stopped both. To be fixed in the engine: one call, one result, within a run.
+  called system's own guards stopped both. Fixed in the engine since: within one run, a call of
+  the same system with the same input files returns the earlier result, and the record says so
+  (`answered_from`); not yet rerun live.
 - **A caller's cap does not yet cover the systems it calls.** What a caller grants a called system
   is on top of its own line: in one run the caller made 4 model calls and the called system 9,
   against a caller's cap of 8. To be changed so that a run's cap covers everything done in it.

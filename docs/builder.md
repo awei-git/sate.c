@@ -225,7 +225,11 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   and the points its owner refused. A run it did not accept, or that stopped, comes back as not
   accepted, never as success. Its model calls and cost are in the caller's run record under
   `systems`, apart from the caller's own; its replies are kept under the client `system:NAME/ID`
-  and its answers under `system:NAME`, so the caller's run replays whole.
+  and its answers under `system:NAME`, so the caller's run replays whole. One call, one result
+  within a run: a call of the same tool with the same input files (by content) returns the result
+  already obtained, and the system is not run again (`answered_from` in the record and the tool
+  log). A caller sent back to revise gets the earlier outcome: no second act, and the owner is not
+  asked twice.
 - **Human.** Its judgment points are asked of the authority its own file names, in
   `STATE/systems/NAME/human/`; an act tool inside it keeps its gate. A refusal there is carried
   up: the caller's run ends with exit status 4, its last line naming `system:NAME/POINT`.

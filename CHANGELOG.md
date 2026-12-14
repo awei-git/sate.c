@@ -60,6 +60,8 @@ The first release.
   command that runs the trial again (#83).
 - In any trial run of the Evolver, a judgment point that authorizes an act carries none out: the
   run is accepted and not carried out, and the adopt question says which acts were held.
+- One call, one result within a run: a caller that calls the same system with the same input files
+  again (a revise round) gets the earlier result; the system is not run again.
 
 ### Checks
 
