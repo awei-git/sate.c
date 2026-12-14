@@ -89,3 +89,14 @@ def test_the_queue_runs_a_json_system_on_its_schedule(tmp_path):
     assert row["due"] == now[0] + 86400
     assert (work / "history.md").read_text() == "# Past sales\n- winter\n"
     assert (work / "published" / "sale.json").exists()
+
+
+def test_a_four_backtick_fence_holds_a_doc_with_fences_of_its_own():
+    """A file whose content is itself a doc (the architect, built from a doc) is fenced with four
+    backticks; its own headings and three-backtick fences stay inside it."""
+    from satec.build import _fences, _split
+    inner = "# x: y\n\n## Goal\n\nz\n\n```python\nprint(1)\n```\n"
+    text = f"## Files\n\n### `system.md` (artifact)\n\n````markdown\n{inner}````\n\n## Criteria\n\n- C1 (outcome): ok\n"
+    parts = _split(text, 2)
+    assert [h for h, _ in parts] == ["", "Files", "Criteria"]
+    assert _fences(parts[1][1]) == [inner]
