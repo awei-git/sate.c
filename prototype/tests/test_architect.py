@@ -164,3 +164,18 @@ def test_calibration_judges_each_example_by_its_own_criterions_instrument(tmp_pa
     assert row["instrument"] == "check_protected" and row["said"] is False
     wrong = dict(changed, expect="pass")
     assert not t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [wrong]}})["passed"]
+
+
+def test_a_refused_known_good_is_explained_in_the_feedback(tmp_path):
+    """Found in the fixed-point trial: the doc's checks imported a tool file, which the working
+    directory does not hold, and the feedback said only that the known-good was refused."""
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    doc = (HERE / "examples" / "docs" / "dupcharge.md").read_text()
+    doc = doc.replace("import unittest\n\nfrom charge import", "import unittest\n\nimport charge_tools  # noqa\nfrom charge import", 1)
+    got = t.build_system(str(tmp_path / "w"), doc)
+    assert not got["ok"]
+    assert any("No module named 'charge_tools'" in f for f in got["failed"]), got["failed"]

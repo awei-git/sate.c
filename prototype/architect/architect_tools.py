@@ -50,6 +50,8 @@ def build_system(workdir, doc):
     failed = [f"{name}: {detail}" for name, ok, detail in r["checks"] if not ok]
     failed += [f"regression case {cid}: {detail}" for cid, ok, detail in r["regression"] if not ok]
     failed += [f"needs a human: {n['what']}" for n in r["needs_human"] if n["blocking"]]
+    if any(not ok for _, ok, _ in r["regression"]) and (out / "regression" / "known-good").is_dir():
+        failed += _known_good_report(out)
     if not r["built"] and not failed:
         failed.append("not built")
     return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(path), "name": r["name"],
@@ -58,6 +60,37 @@ def build_system(workdir, doc):
             "assumptions": [f"{a['field']} = {json.dumps(a['value'], ensure_ascii=False)[:200]}"
                             for a in r["assumptions"]],
             "unread": r["unread"]}
+
+
+def _known_good_report(built: Path) -> list:
+    """Why the doc's known-good files fail: its own checks and probe, run on them in a copy of the
+    seed, with what they print. A regression row says only that the known-good was refused."""
+    import importlib
+    doc = json.loads((built / "project.json").read_text())
+    module = next(t["entrypoint"]["ref"].split(":")[0] for t in doc["hurm"]["tooluse"]["whitelist"]
+                  if t["entrypoint"]["ref"] and t["entrypoint"]["ref"].endswith("_built_tools:restore"))
+    tmp = Path(tempfile.mkdtemp(prefix="satec-known-good-"))
+    out = []
+    sys.path.insert(0, str(built))
+    try:
+        sys.modules.pop(module, None)
+        m = importlib.import_module(module)
+        shutil.copytree(built / "seed", tmp, dirs_exist_ok=True)
+        shutil.copytree(built / "regression" / "known-good", tmp, dirs_exist_ok=True)
+        for fn in ("run_checks", "run_probe"):
+            if hasattr(m, fn):
+                res = getattr(m, fn)(str(tmp))
+                if not (res.get("passed") if fn == "run_checks" else res.get("ok")):
+                    out.append(f"the known-good files under {fn}: {res.get('summary')}")
+    except Exception as exc:  # noqa: BLE001 - this report only explains; the build result stands
+        out.append(f"the known-good files could not be checked: {type(exc).__name__}: {exc}")
+    finally:
+        sys.path.remove(str(built))
+        shutil.rmtree(tmp, ignore_errors=True)
+    if out:
+        out.append("checks and probes run in the working directory, which holds the doc's artifact, checks, "
+                   "probe, fixture and state files only; they cannot import a tool file")
+    return out
 
 
 def built_ok(run):
