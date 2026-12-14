@@ -278,7 +278,17 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   and no live run is made.
 - **Judgment points in a trial run** (`trial_answers`). The trial never answers for the owner,
   and nothing is put to the owner during it.
-  - Each point gets the owner's answers the candidate recorded there, in order.
+  - **A point that authorizes an act carries none out.** An authorization is the owner's (Human),
+    and a trial cannot make one: a refusal stays the owner's, and an approval was given for that
+    run's content, not for what a changed system produces. So in any trial run (the candidate's
+    replay, each live run, the other cases, and inside a system it calls) such a point is not
+    asked and no recorded answer is reused: the act is not carried out, and the run is accepted
+    and not carried out (`held_in_trial`, each point and act). The trial judges what the run
+    produced up to the point. A point authorizes an act when its call names the act tool it comes
+    before (`proposal.before`, as `satec build` writes it). The question at `adopt` says, per live
+    run, which acts were not carried out because it was a trial (`not_carried_out`).
+  - The other points (the architect's `details` and `criteria`, where what passes is a draft)
+    get the owner's answers the candidate recorded there, in order.
   - Where a recorded answer cannot stand, the run goes on for the trial's purpose only, with an
     answer marked `trial_only`. That is a rejection, which was of the old work, or no answer left.
     A point whose own rule answers on timeout gets that rule instead.
@@ -288,9 +298,10 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   - Each live run keeps, for every round, its route and each failed check with its reason (`round_log`). Why a run was not accepted is read from there when it has no verdict.
   - The run lists the points it passed `trial_only`. The trial keeps what the run would have
     put to the owner there (each question) and what it produced.
-  - A point passed this way may guard an act tool. That is acceptable only because the run is
-    confined to its directory with no network. Where no sandbox exists, the trial makes no live
-    run at all (it says so before any run).
+  - An act tool behind no judgment point runs in a trial as in any run. Where a sandbox exists
+    (macOS `sandbox-exec`), the replay part and each live run write only under the trial
+    directory and open no network connection. Where none exists, the trial makes no live run at
+    all (it says so before any run), but the replay part runs in this process, unconfined.
 - **The owner judges once, at `adopt`.** When any live run passed a point `trial_only`, the gain
   is on the system's own checks alone, and the trial says so (`owner_judges`).
   - The question shows the owner's own earlier words (`owner_said`: each rejection's note, a

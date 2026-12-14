@@ -380,13 +380,13 @@ def resolve(ref: str, repo=None):
 
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(), tool_args=None,
-        execute=False, answers=None, state_dir=None, never_wait=False):
+        execute=False, answers=None, state_dir=None, never_wait=False, trial=False):
     """Run the file. There is one engine: the role engine runs it (satec/flow.py). `answers`:
     judgment point -> the answers a script gives there, in order (the replay front end of Human)."""
     from .flow import run as role_run
     return role_run(doc, clients=clients, data=data, variables=variables, repo=repo, clock=clock,
                     enable=enable, tool_args=tool_args, execute=execute, answers=answers, state_dir=state_dir,
-                    never_wait=never_wait)
+                    never_wait=never_wait, trial=trial)
 
 
 def command(agent: dict, values: dict) -> list:
@@ -491,7 +491,8 @@ def refused_points(out: dict) -> dict:
     for key, answer in (out.get("payload") or {}).items():   # a built system: each point's answer
         if key.startswith("point_") and isinstance(answer, dict) and answer:
             last.setdefault(key[len("point_"):], answer)
-    refused = {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject"}
+    # a point a trial held (flow.TRIAL_HOLD) is no refusal of the owner's: the run lists it in held_in_trial
+    refused = {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject" and not a.get("trial")}
     for s in out.get("systems") or []:                        # a system it called: its own refusals
         refused.update({f"system:{s['system']}/{p}": note for p, note in (s.get("refused") or {}).items()})
     return refused

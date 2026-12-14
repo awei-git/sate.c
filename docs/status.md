@@ -40,10 +40,6 @@ Limits the live runs showed:
   without marking it. Its prompts now require such a departure to be named in notes.md and in the
   plain text of the criteria ([`architect.md`](architect.md) §4); no live run has
   tested that rule yet.
-- **In a trial, a refusal the owner gave is passed for the trial only.** That is right for the
-  architect's two points, where what passes is a draft, and wrong for a point that authorizes an
-  act. Today an act tool writes only inside the working directory and a trial is confined to its
-  own; the rule is being changed so that a trial never carries out such an act.
 - A caller sent back to revise calls the system again. On `front-desk` this ran a called system a
   second time for the same message, and started again a refund its owner had just refused; the
   called system's own guards stopped both. To be fixed in the engine: one call, one result, within a run.

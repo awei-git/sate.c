@@ -47,6 +47,19 @@ The first release.
 - `evals`: every recorded case in the repository in one offline command.
 - `contrast`: eight situations, each run without the mechanism that handles it and with the
   lifecycle, printing what each run left behind.
+- A system calls another system as a tool (#81). A package names each one in `tooluse.systems`,
+  as a package of its own in `systems/NAME/`, pinned by sha256. The build builds and checks it
+  first and replays it from its own recorded replies. At run time it runs within the smaller of
+  its own Budget lines and the grant, with its own Human and state, and it is reported as not
+  accepted when its own checks did not accept it. Example: `front-desk`.
+- The architect takes the packages a person points to (`--var systems=PATH[,PATH]`) and calls
+  them as tools. A value that departs from a default the person accepted is named in notes.md and
+  in the criteria's plain text (#82). A run variable that is not given takes its input's `missing`
+  value.
+- `adopt` refuses when the files a trial ran on have changed since the trial, and prints the
+  command that runs the trial again (#83).
+- In any trial run of the Evolver, a judgment point that authorizes an act carries none out: the
+  run is accepted and not carried out, and the adopt question says which acts were held.
 
 ### Checks
 
