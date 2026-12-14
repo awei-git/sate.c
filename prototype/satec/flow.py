@@ -539,7 +539,9 @@ class Flow(Run):
             t0 = time.monotonic()
             self.spent_before[id(client)] = getattr(client, "cost_usd", None)
             try:
-                value = _parse(await self.ask(client, prompt, system, spec["temperature"]), spec["response"])
+                raw = await self.ask(client, prompt, system, spec["temperature"])
+                mine["reply"] = raw
+                value = _parse(raw, spec["response"])
                 attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
                 self.answered[agent["id"]] = self.identity(client)
                 self._charge(ctx, client, step, "ok", t0)
@@ -627,6 +629,44 @@ class Flow(Run):
             self.run[step["store"][4:]] = self.tool_results[step["id"]]
 
 
+def candidate(out: dict, flow, state_dir: Path):
+    """Evolution's input: a live run that was not accepted is kept as a candidate replay case, in
+    STATE/evolution/candidates/, with every model reply it got, its variables, and the files its
+    restore recorded that are still as they were (the run's inputs and protected files). Replayed,
+    it reproduces the refusal offline; a change to the doc is adopted only if the replay set,
+    with this case added, stays green and the owner approves. Replay runs make no candidate."""
+    from .execjson import ReplayClient, accepted
+    live = [c for c in flow.clients.values() if not isinstance(c, ReplayClient)]
+    if accepted(out) or not live or not out.get("calls"):
+        return None
+    replay = {}
+    for call in out["calls"]:
+        if "reply" in call:
+            replay.setdefault(call["client"], {}).setdefault(f"{call['agent']}.{call['step']}", []).append(call["reply"])
+    files = {}
+    work = flow.vars.get("workdir")
+    log = Path(work) / "tool-log.jsonl" if work else None
+    if log is not None and log.is_file():
+        for line in log.read_text().splitlines():
+            entry = json.loads(line)
+            if entry["tool"] == "restore":
+                for name, sha in (entry["result"].get("files") or {}).items():
+                    path = Path(work) / name
+                    if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha:
+                        files[name] = path.read_text(errors="replace")
+                break
+    folder = state_dir / "evolution" / "candidates"
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / f"{len(list(folder.glob('*.json'))) + 1:03d}.json"
+    target.write_text(json.dumps({
+        "why": "a live run that was not accepted",
+        "verdict": (out.get("payload") or {}).get("verdict"), "lifecycle": out.get("lifecycle"),
+        "variables": {k: v for k, v in flow.vars.items() if k != "workdir"},
+        "files": files, "replay": replay}, indent=2, ensure_ascii=False, default=str) + "\n")
+    flow.sys.emit(f"[E] not accepted: kept as a candidate replay case, {target}")
+    return target
+
+
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(),
         tool_args=None, execute=False, state_dir=None, emit=None, keep=None, answers=None):
     """Run a JSON project file on the role engine. The result has the keys satec/execjson.py's
@@ -646,7 +686,10 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
         flow = Flow(system, clients, data, variables, repo, clock, execute)
         if keep is not None:
             keep.update(system=system, flow=flow)
-        return asyncio.run(flow.go(enable, tool_args))
+        out = asyncio.run(flow.go(enable, tool_args))
+        if scratch is None:
+            candidate(out, flow, Path(state_dir))
+        return out
     finally:
         if scratch is not None:
             shutil.rmtree(scratch, ignore_errors=True)

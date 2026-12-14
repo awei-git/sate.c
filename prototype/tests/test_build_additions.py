@@ -188,3 +188,65 @@ def test_the_judgment_point_shows_the_owner_the_work_itself(tmp_path):
     work = q["question"]["proposal"]["work"]
     assert set(work) == {"discounts.json", "banner.txt"} and all(work.values()), work
     assert work["banner.txt"] == (out / "regression" / "known-good" / "banner.txt").read_text()
+
+
+def _conditional(tmp_path, cond):
+    doc = variant(tmp_path)
+    doc.write_text(doc.read_text().replace("waits 600 s; on timeout skip",
+                                           f"waits 600 s; on timeout skip; only when margin_report.ok is {cond}"))
+    out = tmp_path / f"built-{cond}"
+    r = build(doc, out)
+    assert r["built"] and all(ok for _, ok, _ in r["checks"]) and all(ok for _, ok, _ in r["regression"]), r
+    assert "go-live-refused" not in {cid for cid, _, _ in r["regression"]}
+    case = next(c for c in json.loads((out / "regression" / "cases.json").read_text())["cases"]
+                if c["id"] == "known-good-accepted")
+    clients = {n: execjson.ReplayClient(n, rr)
+               for n, rr in execjson.load_replay(out / "regression" / case["replay"]).items()}
+    state = tmp_path / f"state-{cond}"
+    execjson.run(execjson.load(out / "project.json"), clients=clients, repo=out,
+                 variables={"workdir": str(tmp_path / f"work-{cond}")}, state_dir=state,
+                 answers={"go-live": [{"choice": "approve", "by": "merch-lead"}]})
+    return sorted((state / "human").glob("*.question.json")), tmp_path / f"work-{cond}"
+
+
+def test_a_judgment_point_with_a_condition_is_asked_only_when_it_holds(tmp_path):
+    """Found in trial (c): the owner asked to be asked only about refunds above 200 dollars, and the
+    point was asked on every run. `only when TOOL.FIELD is true|false` reads a doc's observe tool."""
+    asked, work = _conditional(tmp_path, "false")          # the known-good passes the margin report
+    assert asked == [] and (work / "published" / "sale.json").exists()
+    asked, work = _conditional(tmp_path, "true")
+    assert len(asked) == 1 and (work / "published" / "sale.json").exists()
+
+
+def test_a_condition_on_a_tool_that_is_not_an_observe_tool_is_refused(tmp_path):
+    doc = variant(tmp_path)
+    doc.write_text(doc.read_text().replace("on timeout skip", "on timeout skip; only when publish_sale.ok is true"))
+    r = build(doc, tmp_path / "built")
+    assert not r["built"] and any("not an observe tool" in n["what"] for n in r["needs_human"])
+
+
+def test_a_refused_live_run_is_kept_as_a_candidate_replay_case(tmp_path):
+    """Evolution's input: a live run that is not accepted is written to STATE/evolution/candidates
+    with every reply it got and the input files, so it can be replayed offline."""
+    from satec.flow import candidate
+    from types import SimpleNamespace
+
+    class Live:                                       # stands for a live client
+        name = "model-patcher"
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "orders.csv").write_text("a,b\n")
+    import hashlib
+    sha = hashlib.sha256(b"a,b\n").hexdigest()
+    (work / "tool-log.jsonl").write_text(json.dumps({"tool": "restore", "result": {"files": {"orders.csv": sha}}}) + "\n")
+    flow = SimpleNamespace(clients={"model-patcher": Live()}, vars={"workdir": str(work), "as_of": "2026-12-14"},
+                           sys=SimpleNamespace(emit=lambda m: None))
+    out = {"payload": {"verdict": {"route": "revise"}},
+           "calls": [{"agent": "patcher", "step": "work", "client": "model-patcher", "reply": "x"},
+                     {"agent": "patcher", "step": "work", "client": "model-patcher", "reply": "y"}]}
+    path = candidate(out, flow, tmp_path / "state")
+    got = json.loads(path.read_text())
+    assert got["replay"] == {"model-patcher": {"patcher.work": ["x", "y"]}}
+    assert got["files"] == {"orders.csv": "a,b\n"} and got["variables"] == {"as_of": "2026-12-14"}
+    out["payload"]["verdict"]["route"] = "accept"
+    assert candidate(out, flow, tmp_path / "state") is None

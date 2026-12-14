@@ -51,7 +51,7 @@ stop charging a card twice`). Under it, level-2 sections, read by their name. An
 | `## Tools` | optional: one level-3 heading per tool of the doc's own, `### name (observe)` or `### name (act)`, with the lines below |
 | `## Budget` | bullets `Label: number unit`: `Fix attempts: 3`, `Model calls per run: 6`, `Check timeout: 30 s`, `Model call timeout: 120 s` |
 | `## Model` | bullets `Model: claude-haiku-5-5`, `Effort: low` |
-| `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)`. Bullet `Judgment point: name before tool; waits 3600 s; on timeout freeze` (or `skip`): the owner is asked before that act tool of the doc runs (§3) |
+| `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)`. Bullet `Judgment point: name before tool; waits 3600 s; on timeout freeze` (or `skip`): the owner is asked before that act tool of the doc runs (§3). Add `; only when report.held is true` (an observe tool of the doc and a key of its result) to ask only when that holds |
 | `## Schedule` | optional: bullet `Every: 1 d` (`s`, `min`, `h`, `d`): the system runs on that interval, an entry of Runtime's scheduler (§3) |
 | `## Out of bounds` | bullets in prose; copied into `input.scope.out_of_bounds` |
 
@@ -127,7 +127,11 @@ verdict is `revise`, at most `Fix attempts` times. A judgment point named before
 (`python -m satec answer --state DIR` answers it), and unless the answer is `approve` it skips
 that act tool and every later one; the owner is shown the artifacts as they are and the verdict;
 the gate's own wait and timeout action apply (`freeze` stops
-the run, `skip` skips the act tools). With `## Schedule`, the project file gets an interval entry
+the run, `skip` skips the act tools). A point with `only when` is skipped, and the act tool
+runs, when its condition does not hold. A live run that is not accepted is kept as a candidate
+replay case in `STATE/evolution/candidates/` (every reply it got, its variables, and its input
+and protected files as they were): Evolution's input, so a change to the doc can be tested
+against the refusal before it is adopted. With `## Schedule`, the project file gets an interval entry
 in `hurm.runtime.scheduler`, and `python -m satec queue add project.json --every N --var
 workdir=DIR --live --state QUEUE` followed by `queue tick` (from cron, launchd or a loop) runs it
 in the same working directory each time, so its state files carry over. Criteria map to instruments: an outcome
