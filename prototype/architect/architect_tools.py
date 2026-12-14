@@ -206,13 +206,16 @@ def _calibrate(built: Path, examples: list):
                 if tmp.resolve() not in target.parents:
                     raise ValueError(f"example {e.get('id')}: {fname} is outside the working directory")
                 target.write_text(content if isinstance(content, str) else json.dumps(content))
-            got = _verdict(fn(str(tmp)))
+            result = fn(str(tmp))
+            got = _verdict(result)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         ok = got is True if e.get("expect") == "pass" else got is False
         seen.add(e.get("expect"))
+        summary = str(result.get("summary") or "")[:300] if isinstance(result, dict) else ""
         rows.append({"id": e.get("id"), "criterion": cid, "expect": e.get("expect"), "instrument": name,
-                     "said": got, "agrees": ok})
+                     "said": got, "summary": summary, "agrees": ok})
         if not ok:
-            wrong.append(f"example {e.get('id')} ({cid}) expected {e.get('expect')}, {name} said {got}")
+            wrong.append(f"example {e.get('id')} ({cid}) expected {e.get('expect')}, {name} said {got}"
+                         + (f" ({summary})" if summary else "") + ": the instrument, or the example, is wrong")
     return rows, wrong, seen

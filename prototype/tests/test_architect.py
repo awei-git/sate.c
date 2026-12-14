@@ -164,7 +164,9 @@ def test_calibration_judges_each_example_by_its_own_criterions_instrument(tmp_pa
     row = next(r for r in got["rows"] if r["id"] == "e3")
     assert row["instrument"] == "check_protected" and row["said"] is False
     wrong = dict(changed, expect="pass")
-    assert not t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [wrong]}})["passed"]
+    refused = t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [wrong]}})
+    assert not refused["passed"]
+    assert "checks.py" in refused["why"], refused["why"]      # the instrument's own summary is in the feedback
 
 
 def test_a_refused_known_good_is_explained_in_the_feedback(tmp_path):
