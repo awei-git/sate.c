@@ -360,3 +360,38 @@ def test_the_architect_writes_no_hash_and_the_build_checks_them(tmp_path):
     doc, problems = read_package(got["doc"])
     assert problems == [] and doc["approval"] == "ops-lead"
     assert "trust/checks.py" in got["files"] and "project.json" in got["files"]
+
+
+def test_the_owner_sees_who_supplies_each_data_file_at_the_criteria_point(tmp_path):
+    _, out, _ = _run(ARCH / "cases" / "accepted-first-round.json", tmp_path)
+    q = next(json.loads(p.read_text()) for p in sorted((tmp_path / "state" / "human").glob("*.question.json"))
+             if json.loads(p.read_text())["point"] == "criteria")
+    shown = json.dumps(q, ensure_ascii=False)
+    assert "charge.py: what the system produces. fixer rewrites it in each run" in shown
+
+
+def test_data_files_say_who_supplies_each_file_and_who_may_change_it(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from pkgtext import edit, put, text
+    from satec.package import data_files
+
+    def fixed_orders(root, index):           # trial-d, finding 1: the owner's table written as fixed
+        src = next(s for s in index["memory"]["sources"] if s["id"] == "orders.csv")
+        src["supplied_by"] = "package"
+    pkg = put(edit(text("order-reply"), fixed_orders), tmp_path / "order-reply")
+    zh = data_files(pkg, "我想要一个按我的订单表回复问题的系统")
+    orders = next(line for line in zh if line.startswith("orders.csv"))
+    assert "固定在系统里" in orders and "不是你手里的那份" in orders and "行）" in orders
+    assert any(line.startswith("policy.md：每次运行由你提供") for line in zh)
+    assert any(line.startswith("reply.md：系统的产出。每次运行由 replier 重写") for line in zh)
+    en = data_files(pkg, "Answer questions from my order table")
+    assert any(line.startswith("orders.csv: fixed in the system") and "not one of yours" in line for line in en)
+    assert data_files(pkg, "x") == en                      # deterministic: the same package, the same words
+    state = put(text("portfolio-drift"), tmp_path / "portfolio-drift")
+    index = json.loads((state / "project.json").read_text())
+    kept = [s["id"] for s in index["memory"]["sources"] if s["supplied_by"] == "system"]
+    acts = [t["tool"] for t in index["tooluse"]["whitelist"] if t["mode"] == "act"]
+    assert kept
+    line = next(x for x in data_files(state) if x.startswith(kept[0] + ":"))
+    assert "kept by the system from one run to the next" in line
+    assert all(a in line for a in acts) if acts else "no tool of the system" in line

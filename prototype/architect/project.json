@@ -207,7 +207,7 @@
         {
           "tool": "build_system",
           "mode": "act",
-          "contract": "writes the package the architect replied with to WORKDIR/package, reads every file back, checks the index's keys and types, fills in each reference's sha256 and builds it into WORKDIR/built with satec build; returns ok and every failed check, case or index problem. The approver is written into the index from the owner's answer, not from the model",
+          "contract": "writes the package the architect replied with to WORKDIR/package, reads every file back, checks the index's keys and types, fills in each reference's sha256 and builds it into WORKDIR/built with satec build; returns ok and every failed check, case or index problem, and each data file in one plain sentence: who supplies it and who may change it. The approver is written into the index from the owner's answer, not from the model",
           "callers": [
             "architect"
           ],
@@ -239,6 +239,13 @@
               "keyword_only": false,
               "default": null,
               "default_source": null
+            },
+            {
+              "name": "idea",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
             }
           ],
           "writes": [
@@ -253,7 +260,7 @@
         {
           "tool": "ask_approval",
           "mode": "observe",
-          "contract": "shows the owner the criteria in plain words, each with an example that passes and one that fails, and the tools each agent may call by its own choice (judgment point criteria); returns approve or reject with a note",
+          "contract": "shows the owner the criteria in plain words, each with an example that passes and one that fails, the tools each agent may call by its own choice, and each data file: who supplies it and who may change it (judgment point criteria); returns approve or reject with a note",
           "callers": [
             "architect"
           ],
@@ -281,6 +288,13 @@
             },
             {
               "name": "agent_tools",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "data_files",
               "required": true,
               "keyword_only": false,
               "default": null,
@@ -663,9 +677,9 @@
         "in_extract": true
       },
       "architect.write": {
-        "text": "Write the project package for this system.\n\nThe idea, in the person's words:\n\n{idea}\n\nYour questions and the person's answers (an answer of \"rule\" means they did not answer in time:\nuse your stated default and list it in the package's notes.md as an assumption):\n\n{details}\n\nThe form the package must follow, and its limits:\n\n{form}\n\nA complete package in that form, for another system, to show the shape (do not copy its domain):\n\n{example}\n\nYour previous package, if this is a revision:\n\n{previous}\n\nWhy the previous round was sent back (empty on the first round). Fix every point:\n\n{feedback}\n\nRules:\n- Follow the form exactly. The index, project.json, has exactly the keys of the form's table, no\n  others and none missing; a key with nothing to say is null, [] or {{}} as the table allows. The\n  build checks its keys and types before anything else and refuses the package on any mistake.\n- Every file the index or a binding names is in your reply under that path, and every file in\n  your reply is named by the index or a binding. Write \"sha256\": \"\" everywhere: the hashes are\n  filled in from the files as they are written.\n- Give a known-good file for every artifact, and checks that pass it and refuse the starting\n  artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a\n  plausible wrong answer.\n- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call\n  cap that leaves room for at least two revision rounds.\n- Every prompt placeholder must be one the form allows for that agent.\n- Checks and probes run in the working directory, which holds only the package's data files,\n  checks and probe: they may import the standard library and those files, never a tool file of\n  the package or satec.\n- A tool's parameter defaults must be constants (a string, a number, True, False or None).\n- Every assertion message says what the artifact must contain, format included (for example\n  \"each change line starts with '- ' then the label\"), so a worker that reads it can fix the file.\n- When an agent needs to look something up before it answers (what a check of the package's own\n  reports on the current files), name observe tools of the package in that agent's \"tools\" and\n  add a budget line \"tool calls in one agent step\". Act tools never go there: the flow runs them\n  after acceptance. Leave \"tools\" empty when the agent's prompt already shows it what it needs.\n- When the person asks for a judgment no script can make (whether a label fits, whether a reply is\n  polite), add an evaluator agent and give that criterion \"test\": {{\"ref\": \"evaluator\"}}.\n- When the person asks for something the form cannot express, do not drop it silently: write it\n  in notes.md as \"Not built: ... (why)\".\n- The owner is the id the person gives, or `owner`. Never an email address or a name you were not\n  given. Leave \"criteria_approved_by\" null: it is filled in from the owner's answer.\n\nReply with the package only, in the form's text form: for each file a line `File: PATH` and then\nthe whole file in one fenced block, project.json first. Nothing before the first file or after\nthe last.\n",
+        "text": "Write the project package for this system.\n\nThe idea, in the person's words:\n\n{idea}\n\nYour questions and the person's answers (an answer of \"rule\" means they did not answer in time:\nuse your stated default and list it in the package's notes.md as an assumption):\n\n{details}\n\nThe form the package must follow, and its limits:\n\n{form}\n\nA complete package in that form, for another system, to show the shape (do not copy its domain):\n\n{example}\n\nYour previous package, if this is a revision:\n\n{previous}\n\nWhy the previous round was sent back (empty on the first round). Fix every point:\n\n{feedback}\n\nRules:\n- Follow the form exactly. The index, project.json, has exactly the keys of the form's table, no\n  others and none missing; a key with nothing to say is null, [] or {{}} as the table allows. The\n  build checks its keys and types before anything else and refuses the package on any mistake.\n- Every file the index or a binding names is in your reply under that path, and every file in\n  your reply is named by the index or a binding. Write \"sha256\": \"\" everywhere: the hashes are\n  filled in from the files as they are written.\n- Give a known-good file for every artifact, and checks that pass it and refuse the starting\n  artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a\n  plausible wrong answer.\n- Use the model claude-haiku-5-5 with effort low for the built system's agents, and a model-call\n  cap that leaves room for at least two revision rounds.\n- Data the person has and will hand to each run (their table, today's export, the question to\n  answer) is \"supplied_by\": \"owner\": the package holds only a small sample of it. Never write it as a\n  package file the system keeps fixed: every run would read your sample, not theirs. The person\n  is shown, for each data file, who supplies it and who may change it before they approve.\n- Every prompt placeholder must be one the form allows for that agent.\n- {{last_checks}}, {{last_review}} and {{last_probe}} are feedback for the worker alone. On the first\n  round each reads \"none yet\". In the worker's prompt, put them under a heading that says they\n  are feedback on the previous attempt, and say that the reply never repeats them or their\n  heading: a labelled line such as \"Last checks: {{last_checks}}\" written next to the artifact's own\n  lines ends up in the artifact.\n- Checks and probes run in the working directory, which holds only the package's data files,\n  checks and probe: they may import the standard library and those files, never a tool file of\n  the package or satec.\n- A tool's parameter defaults must be constants (a string, a number, True, False or None).\n- Every assertion message says what the artifact must contain, format included (for example\n  \"each change line starts with '- ' then the label\"), so a worker that reads it can fix the file.\n- When an agent needs to look something up before it answers (what a check of the package's own\n  reports on the current files), name observe tools of the package in that agent's \"tools\" and\n  add a budget line \"tool calls in one agent step\". Act tools never go there: the flow runs them\n  after acceptance. Leave \"tools\" empty when the agent's prompt already shows it what it needs.\n- When the person asks for a judgment no script can make (whether a label fits, whether a reply is\n  polite), add an evaluator agent and give that criterion \"test\": {{\"ref\": \"evaluator\"}}.\n- When the person asks for something the form cannot express, do not drop it silently: write it\n  in notes.md as \"Not built: ... (why)\".\n- The owner is the id the person gives, or `owner`. Never an email address or a name you were not\n  given. Leave \"criteria_approved_by\" null: it is filled in from the owner's answer.\n\nReply with the package only, in the form's text form: for each file a line `File: PATH` and then\nthe whole file in one fenced block, project.json first. Nothing before the first file or after\nthe last.\n",
         "file": "prototype/architect/prompts/write.md",
-        "sha256": "56378c5397679b3b7791770496b023edeafe4bd822ee08e984d7add32c34802e",
+        "sha256": "e6f9d02eb2ef5dd249f9e962fae9808e3c9c84c3bfb2a819dcb95bcf13f115bb",
         "in_extract": true
       },
       "architect.criteria": {
@@ -966,7 +980,8 @@
       "tool": "build_system",
       "args": {
         "workdir": "$var.workdir",
-        "doc": "$run.doc"
+        "doc": "$run.doc",
+        "idea": "$var.idea"
       },
       "store": "run.build",
       "mode": null,
@@ -1014,7 +1029,8 @@
       "args": {
         "criteria": "$run.plain",
         "idea": "$var.idea",
-        "agent_tools": "$run.build.agent_tools"
+        "agent_tools": "$run.build.agent_tools",
+        "data_files": "$run.build.data_files"
       },
       "store": "run.approval",
       "mode": null,
@@ -1053,7 +1069,8 @@
       "args": {
         "workdir": "$var.workdir",
         "doc": "$run.doc",
-        "approval": "$run.approval"
+        "approval": "$run.approval",
+        "idea": "$var.idea"
       },
       "store": "run.build",
       "mode": null,

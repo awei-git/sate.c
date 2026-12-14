@@ -45,16 +45,17 @@ def _agent_tools(built: Path) -> dict:
             for a in doc["agents"] if a["tools"]}
 
 
-def build_system(workdir, doc, approval=None):
+def build_system(workdir, doc, approval=None, idea=""):
     """Act: write the package the architect replied with (its transport form, one fence per file)
     into WORKDIR/package and build it into WORKDIR/built with `satec build`. Before anything is
     built the index is checked for its keys and types; any problem is a failure A1 reads. The
     architect writes no sha256: each reference's hash is the one of the file as written here, and
     the build then checks every reference against it. Every file is read back (I-13): one that
     differs from what was written raises. The approver comes from `approval`, the owner's answer
-    (see with_approver)."""
+    (see with_approver). `data_files` says, for each data file, who supplies it and who may change
+    it, in plain words in the language of IDEA: the owner reads it at the judgment point criteria."""
     from satec.build import build
-    from satec.package import INDEX, check_index, files_of, refresh, unpack
+    from satec.package import INDEX, check_index, data_files, files_of, refresh, unpack
 
     work = Path(workdir)
     work.mkdir(parents=True, exist_ok=True)
@@ -101,6 +102,7 @@ def build_system(workdir, doc, approval=None):
     return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(pkg), "name": r["name"],
             "files": files_of(pkg),
             "agent_tools": _agent_tools(out) if r["built"] else {},
+            "data_files": data_files(pkg, idea),
             "failed": failed, "checks": [[n, ok] for n, ok, _ in r["checks"]],
             "regression": [[c, ok] for c, ok, _ in r["regression"]],
             "assumptions": [f"{a['field']} = {json.dumps(a['value'], ensure_ascii=False)[:200]}"
