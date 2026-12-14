@@ -1,6 +1,6 @@
 # Build report: front-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `34052d2c7f8a4b8f`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `baedc7a8b1aa238a`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -48,7 +48,7 @@ Nothing.
 
 ## Systems it calls
 
-Each is built from its own package and checked on its own first; its report is its BUILD.md. It runs within the smaller of its own Budget lines and what this system grants it.
+Each is built from its own package and checked on its own first; its report is its BUILD.md. It runs within the smaller of its own Budget lines and what this system grants it; its model calls count against this system's own line, and the grant is the most one call may take out of it.
 
 - `refunds` calls [`refund-desk`](systems/refund-desk/BUILD.md): built clean; granted model calls in one run at most 6 calls
 - `orders` calls [`order-reply`](systems/order-reply/BUILD.md): built clean; granted model calls in one run at most 8 calls
@@ -91,4 +91,4 @@ python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/
 python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/front-desk-live
 ```
 
-A live run calls `claude-haiku-5-5` through the `claude` command line, at most 8 times; the run leaves `reply.md`, `tool-log.jsonl` and `outcome.json` in the working directory.
+A live run calls `claude-haiku-5-5` through the `claude` command line, at most 20 times; the run leaves `reply.md`, `tool-log.jsonl` and `outcome.json` in the working directory.

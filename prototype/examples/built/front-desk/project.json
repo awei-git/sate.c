@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build front-desk (content sha256 aa053cfda06a667b)"
+    "generator": "python -m satec build front-desk (content sha256 28b478ac51609a8f)"
   },
   "input": {
     "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply，再把那个系统给客户的回复整理进 reply.md。被调用的系统没有通过自己的检查时，回复只说客服会跟进，不答应任何事。只写草稿，不发送。",
@@ -122,7 +122,7 @@
           "dimension": "attempts",
           "scope": "model calls in one run",
           "warning": null,
-          "hard_cap": 8,
+          "hard_cap": 20,
           "unit": "calls"
         },
         {
@@ -500,7 +500,7 @@
         "model_call_s": 120
       },
       "limits": {
-        "model_calls_per_run": 8
+        "model_calls_per_run": 20
       },
       "environment": {},
       "seed": null,

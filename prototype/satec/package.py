@@ -204,10 +204,15 @@ def check_index(index) -> list:
                            f"index {SYSTEMS_DIR}/{x['name']}/{INDEX}")
             if names.count(x["name"]) > 1:
                 out.append(f"tooluse.systems[{i}]: {x['name']} is named twice")
+            own = {ln["scope"]: ln["hard_cap"] for ln in index["input"]["budget"]["lines"]}
             for j, line in enumerate(x["grant"]):
                 if BUDGET[line["scope"]][0] != line["dimension"]:
                     out.append(f"tooluse.systems[{i}].grant[{j}]: scope {line['scope']!r} is a line of dimension "
                                f"{BUDGET[line['scope']][0]}")
+                elif own.get(line["scope"]) is not None and line["hard_cap"] > own[line["scope"]]:
+                    out.append(f"tooluse.systems[{i}].grant[{j}]: {line['hard_cap']:g} {line['unit']} for "
+                               f"{line['scope']!r} is more than this system's own line ({own[line['scope']]:g}); a "
+                               "grant is the most one call may take out of that line, never extra")
         for i, t in enumerate(index["tooluse"]["whitelist"]):
             ref = t["entrypoint"]["ref"] or ""
             if (t["mode"] == "delegate") != ref.startswith("system:"):
@@ -598,10 +603,14 @@ def agents_and_budget(root, clients, idea="") -> dict:
             agents.append(f"{a['id']} ({_ROLE[lang][a['role']]}): {model or 'no model named'}, "
                           f"{effort or 'default'} effort; tools: {tools or 'none'}")
     budget = []
+    calls_others = bool(index["tooluse"].get("systems"))
     for ln in index["input"]["budget"]["lines"]:
         cap = f"{ln['hard_cap']:g}"
+        total = calls_others and ln["scope"] == "model calls in one run"     # one total: the systems it calls included
         budget.append(f"{_SCOPE_ZH.get(ln['scope'], ln['scope'])}：最多 {cap} {_UNIT_ZH.get(ln['unit'], ln['unit'])}"
-                      if zh else f"{ln['scope']}: at most {cap} {ln['unit']}")
+                      + ("（总数，含它调用的系统）" if total else "")
+                      if zh else f"{ln['scope']}: at most {cap} {ln['unit']}"
+                      + (" in all, the systems it calls included" if total else ""))
     systems = []
     tools = {(t["entrypoint"]["ref"] or "")[len("system:"):]: t["tool"] for t in index["tooluse"]["whitelist"]
              if t["mode"] == "delegate"}
@@ -610,11 +619,13 @@ def agents_and_budget(root, clients, idea="") -> dict:
                   if zh else f"{g['scope']} at most {g['hard_cap']:g} {g['unit']}") for g in x["grant"]]
         if zh:
             systems.append(f"调用系统 {x['name']}（工具 {tools.get(x['name'], '?')}，它的包在 {SYSTEMS_DIR}/{x['name']}/）："
-                           f"授予{'，'.join(grant) or '不超出它自己的预算行'}；它按自己的预算行和这里授予的取较小者运行，"
+                           f"授予{'，'.join(grant) or '不超出它自己的预算行'}（从本系统自己的预算里扣，不额外增加）；"
+                           "它按自己的预算行和这里授予的取较小者运行，"
                            "它的审批点仍问它自己的负责人")
         else:
             systems.append(f"calls the system {x['name']} (tool {tools.get(x['name'], '?')}, its package in "
-                           f"{SYSTEMS_DIR}/{x['name']}/): granted {'; '.join(grant) or 'nothing beyond its own lines'}; it "
+                           f"{SYSTEMS_DIR}/{x['name']}/): granted {'; '.join(grant) or 'nothing beyond its own lines'}, "
+                           "taken out of this system's own lines, never extra; it "
                            "runs within the smaller of its own Budget lines and this grant, and its judgment points still "
                            "go to its own owner")
     return {"agents": agents, "budget": budget, "systems": systems}

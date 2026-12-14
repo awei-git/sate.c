@@ -473,6 +473,7 @@ class Flow(Run):
         self.answers, self.never_wait, self.trial = None, False, False
         self.held_in_trial = []           # in a trial run: each act a judgment point did not authorize
         self.system_results = {}          # a called system's result by (tool, input content): one call, one result
+        self.delegated = 0                # model calls made inside called systems (every level), on this run's line
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
@@ -513,6 +514,13 @@ class Flow(Run):
                "tool_results": self.tool_results}
         if self.systems:
             out["systems"] = list(self.systems)
+        mine = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
+        if self.systems:                  # the run's line, with what it spent itself and each system it called
+            by = {}
+            for c in self.systems:
+                by[c["system"]] = by.get(c["system"], 0) + (c.get("model_calls") or 0)
+            out["budget"] = [{"scope": "model calls in one run", "hard_cap": mine, "itself": len(self.calls),
+                              "systems": by, "total": len(self.calls) + self.delegated}]
         held = list(self.held_in_trial) + [{**h, "point": f"system:{c['system']}/{h['point']}"}
                                            for c in self.systems for h in c.get("held_in_trial") or []]
         if held:
@@ -704,8 +712,9 @@ class Flow(Run):
             try:
                 while True:                          # one model call a turn; a tool call adds a turn
                     with self.lock:
-                        if limit is not None and len(self.calls) >= limit:
-                            raise ProjectError(f"model call limit reached: {limit} calls in this run")
+                        if limit is not None and len(self.calls) + self.delegated >= limit:
+                            raise ProjectError(f"model call limit reached: {limit} calls in this run" + (
+                                f" ({self.delegated} of them in the systems it called)" if self.delegated else ""))
                         self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
                                            "system": system, "prompt": turn, "temperature": spec["temperature"]})
                         mine = self.calls[-1]
@@ -778,10 +787,11 @@ class Flow(Run):
         prefix = f"system:{name}/"
         given = {k[len(prefix):]: c for k, c in self.clients.items() if k.startswith(prefix)}
         need = [c["id"] for c in doc["hurm"]["runtime"]["clients"]]
+        deeper = {k: c for k, c in given.items() if k.startswith("system:")}   # for the systems it calls in turn
         if all(n in given for n in need):
-            return {n: given[n] for n in need}
+            return {**{n: given[n] for n in need}, **deeper}
         if any(isinstance(c, ReplayClient) for c in self.clients.values()):
-            return {n: given.get(n) or ReplayClient(n, {}) for n in need}
+            return {**{n: given.get(n) or ReplayClient(n, {}) for n in need}, **deeper}
         return live_clients(doc, built)
 
     def call_system(self, entry, args):
@@ -830,6 +840,15 @@ class Flow(Run):
             self.sys.emit(f"[U] system:{name} call {n}: the same input as call {first}; its result, not run again")
             return {**earlier, "answered_from": first}
         doc, grant = granted(load(project), self.doc, entry["tool"])
+        # The run's own line covers what it delegates: the grant is the most one call may take out of
+        # it, never extra. The called system runs within what is left of it (and so on, every level).
+        mine = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
+        if mine is not None:
+            with self.lock:
+                left = max(mine - len(self.calls) - self.delegated, 0)
+            limits = doc["hurm"]["runtime"]["limits"]
+            limits["model_calls_per_run"] = left if limits.get("model_calls_per_run") is None else min(
+                limits["model_calls_per_run"], left)
         work = Path(self.vars["workdir"]) / "systems" / name
         work.mkdir(parents=True, exist_ok=True)
         for k, v in args.items():
@@ -858,6 +877,9 @@ class Flow(Run):
             sys.path[:] = saved
         child = holder.get("flow")
         calls = list(child.calls) if child is not None else []
+        spent = len(calls) + (child.delegated if child is not None else 0)
+        with self.lock:
+            self.delegated += spent
         payload = (out or {}).get("payload") or {}
         ok = out is not None and accepted(out)
         refused = refused_points(out) if out is not None else {}
@@ -890,6 +912,7 @@ class Flow(Run):
                     if k in ("checks", "probe", "protected", "verdict", "rounds") or k.startswith(("tool_", "point_"))}
         record = {"tool": entry["tool"], "system": name, "call": n, "accepted": ok, "outcome": outcome,
                   "refused": refused, "held_in_trial": held, "granted": grant, "state": str(state),
+                  "model_calls": spent, "model_call_cap": doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"),
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
                   "cost_usd": cost, "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),

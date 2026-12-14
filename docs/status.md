@@ -45,9 +45,10 @@ Limits the live runs showed:
   called system's own guards stopped both. Fixed in the engine since: within one run, a call of
   the same system with the same input files returns the earlier result, and the record says so
   (`answered_from`); not yet rerun live.
-- **A caller's cap does not yet cover the systems it calls.** What a caller grants a called system
-  is on top of its own line: in one run the caller made 4 model calls and the called system 9,
-  against a caller's cap of 8. To be changed so that a run's cap covers everything done in it.
+- **A caller's cap did not cover the systems it calls.** What a caller granted a called system was
+  on top of its own line: in one run the caller made 4 model calls and the called system 9,
+  against a caller's cap of 8. Changed since: a run's line covers everything done in it, every
+  level down, and a grant is taken out of it (`front-desk` now has 20 in all); not yet rerun live.
 - **A called system acts when it is accepted, whatever becomes of the caller.** In one run the
   called system sent its reply and the caller then ended not accepted. The called system has its
   own gates and owner, so this is allowed, but the caller's record does not yet say which acts

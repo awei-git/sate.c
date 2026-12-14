@@ -291,3 +291,83 @@ def test_a_kept_caller_run_replays_whole_from_its_record(tmp_path):
     assert execjson.accepted(again) == execjson.accepted(first) is True
     assert [s["outcome"] for s in again["systems"]] == [s["outcome"] for s in first["systems"]]
     assert len(again["systems"][0]["calls"]) == len(first["systems"][0]["calls"]) == 3
+
+
+def _outer(tmp_path):
+    """Two levels: a copy of the front desk whose refunds tool calls the front desk itself (which
+    calls refund-desk in turn), and the replay tables of one message through all three."""
+    from satec.package import refresh
+    outer = tmp_path / "outer"
+    shutil.copytree(PKG, outer)
+    shutil.rmtree(outer / "systems" / "refund-desk")
+    shutil.copytree(PKG, outer / "systems" / "front-desk")
+    index = json.loads((outer / "project.json").read_text())
+    index["name"] = "outer"
+    for x in index["tooluse"]["systems"]:
+        if x["name"] == "refund-desk":
+            x.update(name="front-desk", index={"file": "systems/front-desk/project.json", "sha256": ""},
+                     grant=[{**x["grant"][0], "hard_cap": 20}])
+    for t in index["tooluse"]["whitelist"]:
+        if t["entrypoint"]["ref"] == "system:refund-desk":
+            t["entrypoint"]["ref"] = "system:front-desk"
+    (outer / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(outer)
+    r = build(outer, tmp_path / "outer-built")
+    assert r["built"] and all(ok for _, ok, _ in r["checks"] + r["regression"]), r["regression"]
+    _, inner = _case(BUILT, "front-calls-refunds")
+    tables = {"model-front": {"front.work": [json.dumps({"call": "refunds", "args": {}}),
+                                             inner["model-front"]["front.work"][1]]},
+              "model-reviewer": inner["model-reviewer"],
+              **{f"system:front-desk/{n}": t for n, t in inner.items()}}
+    return tmp_path / "outer-built", tables
+
+
+def _outer_run(built, tables, work, cap=None):
+    doc = execjson.load(built / "project.json")
+    if cap is not None:
+        doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] = cap
+    _front(built.resolve())
+    return execjson.run(doc, clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()},
+                        repo=built.resolve(), variables={"workdir": str(work)}, never_wait=True)
+
+
+def _called(work, *path):
+    log = work.joinpath(*[p for name in path for p in ("systems", name)]) / "tool-log.jsonl"
+    return [json.loads(x)["result"]["outcome"] for x in log.read_text().splitlines() if '"system:' in x]
+
+
+def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
+    import pytest
+    from satec.execjson import ProjectError
+    built, tables = _outer(tmp_path)
+    out = _outer_run(built, tables, tmp_path / "all")              # replayed whole, three levels deep
+    assert execjson.accepted(out)
+    assert out["budget"] == [{"scope": "model calls in one run", "hard_cap": 20, "itself": 3,
+                              "systems": {"front-desk": 6}, "total": 9}]    # 6: 3 of the desk's own, 3 in refund-desk
+    # The line runs out inside the called system: it stops as at its own cap, then the caller at its own
+    with pytest.raises(ProjectError, match=r"6 calls in this run \(5 of them in the systems it called\)"):
+        _outer_run(built, tables, tmp_path / "six", cap=6)
+    assert _called(tmp_path / "six") == ["not accepted: the run stopped: ProjectError: model call limit reached: "
+                                         "5 calls in this run (3 of them in the systems it called)"]
+    assert _called(tmp_path / "six", "front-desk") == ["accepted"]
+    # ... and two levels down
+    with pytest.raises(ProjectError, match=r"3 calls in this run \(2 of them in the systems it called\)"):
+        _outer_run(built, tables, tmp_path / "three", cap=3)
+    assert _called(tmp_path / "three", "front-desk") == [
+        "not accepted: the run stopped: ProjectError: model call limit reached: 1 calls in this run"]
+
+
+def test_a_grant_larger_than_the_caller_s_own_line_is_refused():
+    index = json.loads((PKG / "project.json").read_text())
+    index["tooluse"]["systems"][0]["grant"][0]["hard_cap"] = 21
+    said = " ".join(check_index(index))
+    assert "21 calls for 'model calls in one run' is more than this system's own line (20)" in said
+    assert "never extra" in said
+
+
+def test_the_criteria_question_shows_one_total():
+    got = agents_and_budget(PKG, {}, "每条客户消息交给已有的系统")
+    assert "一次运行的模型调用：最多 20 次（总数，含它调用的系统）" in got["budget"]
+    assert "从本系统自己的预算里扣，不额外增加" in got["systems"][0]
+    en = agents_and_budget(PKG, {}, "a front desk")
+    assert "model calls in one run: at most 20 calls in all, the systems it calls included" in en["budget"]

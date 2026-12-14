@@ -13,5 +13,8 @@ are; the desk gives question.txt or ticket.json.
 - One message goes to one system. When the called system does not accept its run, the reply says
   only that staff will follow up (checks.py: test_not_accepted_goes_to_staff).
 - The known-good reply carries refund-desk's known-good reply for the sample ticket T-1001.
-- Grants: order-reply at most 8 model calls in one run, refund-desk at most 6; each runs within
-  the smaller of its own line and the grant.
+- Model calls: at most 20 in one run, in all, the called systems' included. Grants: order-reply
+  at most 8 of them in one call, refund-desk at most 6; each runs within the smaller of its own
+  line, the grant and what is left of the 20. Two attempts of the desk (a call turn, an answer and
+  a review: 3) with one system run each (up to 8) fit in 20 only if the second attempt gets the
+  first call's result, which it does (one call, one result within a run).

@@ -54,7 +54,7 @@
         {
           "dimension": "attempts",
           "scope": "model calls in one run",
-          "hard_cap": 8,
+          "hard_cap": 20,
           "unit": "calls"
         },
         {
@@ -79,7 +79,7 @@
     },
     "notes": {
       "file": "notes.md",
-      "sha256": "b5cb8b12457e6499327c61e553ba2a2bcf878158e71c58389462be5504051b96"
+      "sha256": "74a4ee8d2eeaa0e710f0f53dc16dad96245a45c326c9e7708457d1aba5945d73"
     }
   },
   "agents": [

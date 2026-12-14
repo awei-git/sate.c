@@ -62,6 +62,10 @@ The first release.
   run is accepted and not carried out, and the adopt question says which acts were held.
 - One call, one result within a run: a caller that calls the same system with the same input files
   again (a revise round) gets the earlier result; the system is not run again.
+- A run's cap on model calls covers what it delegates, every level down; a grant is the most one call
+  may take out of the caller's line, and the index check refuses a grant larger than that line. The
+  run record shows the line with what the run and each called system spent. Replies for a system
+  two levels down now reach it in a replay.
 
 ### Checks
 
