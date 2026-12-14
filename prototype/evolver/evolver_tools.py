@@ -290,6 +290,7 @@ def _replay_part(workdir, doc, proposal, candidate, built):
         return {"ok": False, "failed": ["the proposal names a path outside the package: " + ", ".join(outside)],
                 "definition_unchanged": None}
     shutil.rmtree(path, ignore_errors=True)
+    base = started_from(old_root)
     shutil.copytree(old_root, path, ignore=shutil.ignore_patterns("built", "__pycache__", ".*"))
     for name, text in files.items():
         (path / name).parent.mkdir(parents=True, exist_ok=True)
@@ -387,7 +388,8 @@ def _replay_part(workdir, doc, proposal, candidate, built):
             "criteria_missed": (meta.get("criteria_missed") or "").strip() or None,
             "sha256": hashlib.sha256(json.dumps(tried, sort_keys=True).encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
-            "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
+            "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000),
+            "base": base, "rerun": {"doc": str(old_root), "candidate": str(candidate), "built": str(built)}}
 
 
 def _prompt_files(body):
@@ -459,6 +461,7 @@ def _replay_prompts(workdir, doc, proposal, candidate):
     if not files:
         failed.append("the proposal changes no prompt file")
     new = work / "architect"
+    base = started_from(arch, ARCHITECT)
     shutil.rmtree(new, ignore_errors=True)
     shutil.copytree(arch / "prompts", new / "prompts")
     shutil.copyfile(arch / "architect_tools.py", new / "architect_tools.py")
@@ -505,7 +508,8 @@ def _replay_prompts(workdir, doc, proposal, candidate):
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"],
             "candidate": {"accepted": None, "model_calls": None, "verdict": None},
             "cases": [c.stem for c in cases], "dropped": [], "dir": str(new), "doc": str(new / "prompts"),
-            "diff": _clip(diff, 12000)}
+            "diff": _clip(diff, 12000), "base": base,
+            "rerun": {"doc": str(arch), "candidate": str(candidate), "built": str(arch)}}
 
 
 def _line(text):
@@ -924,6 +928,31 @@ def live_trial(root, built, candidate, old_built, rule, what="doc", others=()):
     return res
 
 
+def started_from(root, kind=None) -> dict:
+    """The sha256 of each file a trial starts from: every file of the package, or for the architect
+    its prompts and architect_tools.py. Adopt compares them with the files as they are then."""
+    from satec.package import files_of
+    root = Path(root)
+    names = (sorted(f"prompts/{f.name}" for f in (root / "prompts").glob("*.md")) + ["architect_tools.py"]
+             if kind == ARCHITECT else files_of(root))
+    return {n: hashlib.sha256((root / n).read_bytes()).hexdigest() for n in names if (root / n).is_file()}
+
+
+def moved_since(trial, doc) -> list:
+    """The files of DOC that differ from the ones the trial started from (changed, added or gone)."""
+    base = trial["base"]
+    now = started_from(doc, trial.get("target"))
+    return sorted(n for n in set(base) | set(now) if base.get(n) != now.get(n))
+
+
+def rerun_command(trial, doc, built) -> str:
+    """The command that runs the Evolver again on the current files, with the same candidate."""
+    r = trial.get("rerun") or {}
+    return ("python -m satec run evolver/project.json --repo evolver --live --state STATE "
+            f"--var doc={doc} --var candidate={r.get('candidate') or 'CANDIDATE'} "
+            f"--var built={built or doc} --var workdir=TRIAL --out evolve.json")
+
+
 def adopt(result, doc, built):
     """Adopt change, after the Evolver's run: refuses unless the run was delivered, the owner
     approved, and every file the trial changed is still the one tried and approved (its sha256).
@@ -937,6 +966,17 @@ def adopt(result, doc, built):
         raise ValueError(f"not adopted: the Evolver's run was not delivered ({life.get('status')})")
     if approval.get("choice") != "approve":
         raise ValueError("not adopted: the owner did not approve")
+    # An approval covers the change on the files the trial ran on. When those have moved, the trial
+    # says nothing about the change on the files as they are now: it is run again, never patched in.
+    if "base" not in trial:
+        raise ValueError("not adopted: the trial did not record the files it started from, so whether they have "
+                         "changed since cannot be told. Run the trial again on the current files: "
+                         + rerun_command(trial, doc, built))
+    moved = moved_since(trial, doc)
+    if moved:
+        raise ValueError(f"not adopted: {', '.join(moved)} changed since the trial (in {doc}); the approval covers "
+                         "the change on the files it was tried on. Run the trial again on the current files: "
+                         + rerun_command(trial, doc, built))
     if trial.get("target") == ARCHITECT:
         return _adopt_prompts(trial, approval, Path(doc))
     tried, doc, built = Path(trial["doc"]), Path(doc), Path(built)

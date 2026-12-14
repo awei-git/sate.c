@@ -314,6 +314,19 @@ def test_adopt_refuses_a_prompt_file_that_is_not_the_one_approved(tmp_path, monk
     assert (arch / "prompts" / "write.md").read_text() == (ARCH / "prompts" / "write.md").read_text()
 
 
+def test_adopt_refuses_when_the_architect_s_prompts_moved_since_the_trial(tmp_path, monkeypatch):
+    arch, result = _arch_copy(tmp_path), _approved(tmp_path)
+    monkeypatch.setattr(evolver_tools, "_remake_and_test", lambda a: (True, ""))
+    criteria = arch / "prompts" / "criteria.md"                   # another prompt, changed after the trial
+    criteria.write_text(criteria.read_text() + "One more rule.\n")
+    with pytest.raises(ValueError) as refused:
+        evolver_tools.adopt(result, arch, None)
+    said = str(refused.value)
+    assert said.startswith("not adopted: prompts/criteria.md changed since the trial")
+    assert f"--var doc={arch} " in said and "--var candidate=" in said
+    assert (arch / "prompts" / "write.md").read_text() == (ARCH / "prompts" / "write.md").read_text()
+
+
 def test_a_delivered_system_the_owner_finds_wrong_is_a_correction_against_the_architect_s_run(tmp_path, monkeypatch):
     from satec.correct import correct, counted, runs
     out, cand, _ = live_run(tmp_path, "accepted-first-round")

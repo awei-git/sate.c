@@ -317,7 +317,10 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
 - **Adopt change**: an Evolver holds no act tool (I-1). After a delivered run,
   `python evolver/adopt.py RESULT --doc PACKAGE --built DIR` replaces exactly the files the trial
   changed, each checked by its sha256 against the one tried and approved, and deletes the ones it
-  removed. It keeps each old file under `PACKAGE.before-evolve/` at the same path, and the old
+  removed. The trial records the sha256 of every file of the package it started from; when any
+  of them has changed since (or a file was added or removed), adopt refuses, names the files, and
+  prints the command that runs the Evolver again on the current files with the same candidate. It
+  never applies the change to files it was not tried on. It keeps each old file under `PACKAGE.before-evolve/` at the same path, and the old
   system as `DIR.before-evolve`, then rebuilds; when the rebuilt system fails a check or case, it
   puts the old files and system back.
 
@@ -496,7 +499,9 @@ the architect as its target.
     gain is that the build passes, with A3 and A4, in each live run.
 - **Model.** The architect runs on the model of `architect/models.json` (Opus). A candidate that
   ran on another model, before that file changed, is refused, as for any system (§4.5).
-- **Adopt.** `python evolver/adopt.py RESULT --doc prototype/architect` does three things:
+- **Adopt.** `python evolver/adopt.py RESULT --doc prototype/architect` first refuses when a prompt
+  file or `architect_tools.py` has changed since the trial, naming it and printing the command that
+  runs the trial again on the current files (as for any package, §4.5). Then it does three things:
   - writes each prompt file that was tried and approved (checked by its sha256), keeping the old
     ones in `prompts.before-evolve/`;
   - runs `make.py`;
