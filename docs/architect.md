@@ -206,7 +206,13 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   ends the trial with no gain: V1 says `stop`, and the run ends in that round with the proposal and
   every live run (verdict, model, calls, cost) in the result. A gain puts the change to the owner
   at `adopt`, as any passed trial; adoption stays the owner's (I-1). Any instrument may say `stop`
-  this way (`satec/methods.py` `check_plan`). A candidate needs the state its run started from:
+  this way (`satec/methods.py` `check_plan`). The cap is checked before each model call, so a
+  trial can spend past it by one call: a few tenths of a cent on Haiku, more on a costlier model.
+  The live runs use the refused run's own input, so an example the change puts in a prompt or
+  the brief must not be that run's answer: three runs would pass whether the change fixed the
+  format or copied the answer. The trial refuses a change that adds, verbatim, a line of the
+  candidate's recorded output that the doc did not already have (`copied_answers`), and the
+  proposal goes back to the Evolver before any live run. A candidate needs the state its run started from:
   a built system's `restore` keeps a copy of each state file as the run starts
   (`WORKDIR/run-start/`), and the candidate holds those copies. A candidate kept before that has
   no state; its live trial is refused until the files are added by hand.
@@ -296,7 +302,10 @@ A refusal whose cause is the brief goes through the live trial instead. Trial (b
 refused because the report's comparison lines lacked the leading `- ` that the checks require. The
 Evolver changed the reporter's prompt and said `"live_trial": true`; the trial built the doc,
 passed every replay case, then ran it live three times on Haiku from the day's input and state:
-three runs accepted, one call each, $0.0033 of the $0.10 cap.
+three runs accepted, one call each, $0.0033 of the $0.10 cap. The example lines it put in the
+prompt were that run's own answer, which three runs on the same input cannot tell from a fixed
+format; a second input with a different answer was accepted too, so here the format held. Such a
+change is now sent back before any live run (§4.5).
 
 To repeat it without a model, run the same commands with `--replay FILE` (the model replies, by
 `agent.step`) and `--answers FILE` (the owner's answers, by judgment point) in place of `--live`;
