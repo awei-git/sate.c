@@ -248,6 +248,7 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   - Nothing from a `trial_only` answer counts as an approval anywhere else.
     - The child sets `SATEC_TRIAL_RUN`, and only there does A2 accept such an answer.
     - Outside a trial, `criteria_approved` refuses it and `with_approver` writes no approver.
+  - Each live run keeps, for every round, its route and each failed check with its reason (`round_log`). Why a run was not accepted is read from there when it has no verdict.
   - The run lists the points it passed `trial_only`. The trial keeps what the run would have
     put to the owner there (each question) and what it produced.
   - A point passed this way may guard an act tool. That is acceptable only because the run is

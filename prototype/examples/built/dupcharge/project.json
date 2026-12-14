@@ -257,7 +257,7 @@
             "ref": "dupcharge_built_tools:run_checks",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 150
+            "line": 159
           },
           "parameters": [
             {
@@ -297,7 +297,7 @@
             "ref": "dupcharge_built_tools:run_probe",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 172
+            "line": 181
           },
           "parameters": [
             {
@@ -337,7 +337,7 @@
             "ref": "dupcharge_built_tools:write_outcome",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 197
+            "line": 206
           },
           "parameters": [
             {

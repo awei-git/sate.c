@@ -37,6 +37,8 @@ as it was. Rules:
   answer, its names, its numbers): make one up from another input. A live trial runs on the same
   input, so an example that is the candidate's answer passes it whether or not the change works.
   The trial refuses a change that adds a line of the run's recorded output.
+- Do not quote a check's failure message, or any words of the run's feedback, into a prompt: a
+  model that reads them is invited to repeat them. Say what the work must do instead.
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 

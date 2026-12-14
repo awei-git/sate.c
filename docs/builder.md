@@ -114,7 +114,7 @@ What a prompt may read, written as `{name}` (Python format; a literal brace is `
 | `{artifact}` | yes | yes, with one artifact | the worker's own artifact as it is in the working directory now |
 | `{banner_txt}` | yes | yes | the artifact `banner.txt`, named as any data file is (below). A worker that reads another worker's artifact runs after that worker (§3) |
 | `{criteria}` | yes | yes | the criteria, one per line, as the index states them |
-| `{last_checks}`, `{last_probe}` | yes | | the summary of the last check or probe run, or `none yet` |
+| `{last_checks}`, `{last_probe}` | yes | | the summary of the last check or probe run, or `none yet` before the first. For checks: how many ran and, for each that failed, its name and its whole assertion message, every line of it, clipped at 1500 characters per check (`CHECK_CHARS`). A check that lists what the artifact must hold, line by line, reaches the worker that way |
 | `{last_review}` | yes | | the evaluator's last note, or `none yet` |
 | `{patch}`, `{protected}`, `{checks}`, `{probe}` | | yes | the tool records of this round, as JSON; with several artifacts, `{patch_banner_txt}` for each |
 | `{tool_margin_report}` | | yes | the record of the package's observe tool `margin_report` this round, as JSON |

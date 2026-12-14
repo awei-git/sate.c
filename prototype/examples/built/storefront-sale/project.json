@@ -293,7 +293,7 @@
             "ref": "storefront_sale_built_tools:run_checks",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 151
+            "line": 160
           },
           "parameters": [
             {
@@ -333,7 +333,7 @@
             "ref": "storefront_sale_built_tools:tool_margin_report",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 165
+            "line": 174
           },
           "parameters": [
             {
@@ -373,7 +373,7 @@
             "ref": "storefront_sale_built_tools:tool_publish_sale",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 173
+            "line": 182
           },
           "parameters": [
             {
@@ -413,7 +413,7 @@
             "ref": "storefront_sale_built_tools:write_outcome",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 197
+            "line": 206
           },
           "parameters": [
             {
