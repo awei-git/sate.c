@@ -144,6 +144,7 @@ which is how one system builds the next: the next system is one more project fil
 | [`prototype/examples/dupcharge/`](prototype/examples/dupcharge/) | **The same small system, runnable, built twice**: once by hand in Python and once as a `project.json` from the template. A regression test requires the two to run identically, and to stay identical when the system is changed by editing the project file only |
 | [`spec/PROJECT.spec.md`](spec/PROJECT.spec.md) | How to start a project file, and the v1 YAML schema with blanks (the earlier form, read by `satec run`) |
 | [`docs/builder.md`](docs/builder.md) | **From one engineering doc to a running system**: the doc's form, what `python -m satec build` writes and checks, and a blind test on three docs |
+| [`docs/architect.md`](docs/architect.md) | **The architect (design, not built yet)**: a SATE.C system that turns plain words into a running system; one engine, each piece placed in a SATE level, C or a HURM support, and the build order |
 | [`tools/check_samples.py`](tools/check_samples.py) | Checks every sample against the invariants; `tools/fixtures/` proves each check fires |
 | [`tools/check_arch_refs.py`](tools/check_arch_refs.py) | Checks that every file-and-line citation into the two architecture repositories exists at the pinned commit |
 | [`tools/check_quotes.py`](tools/check_quotes.py) | Checks that every quotation in `framework/` and `samples/` can be found in the source its tag names; `tools/fixtures/quotes/` proves the check fires |
