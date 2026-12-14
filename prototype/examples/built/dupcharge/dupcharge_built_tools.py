@@ -13,6 +13,7 @@ from pathlib import Path
 SEED = Path(__file__).resolve().parent / "seed"
 ARTIFACTS = {'charge.py': 'python'}
 PROTECTED = ['checks.py', 'probe.py']
+STATE = []
 LOG, OUTCOME = 'tool-log.jsonl', "outcome.json"
 
 
@@ -48,6 +49,9 @@ def restore(workdir):
         (workdir / name).unlink(missing_ok=True)
     for name in list(ARTIFACTS) + PROTECTED:
         shutil.copyfile(SEED / name, workdir / name)
+    for name in STATE:                     # memory across runs: written from the doc only once
+        if not (workdir / name).exists():
+            shutil.copyfile(SEED / name, workdir / name)
     files = {name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}
     differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
     if differ:

@@ -375,11 +375,12 @@ def resolve(ref: str, repo=None):
 
 
 def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, enable=(), tool_args=None,
-        execute=False):
-    """Run the file. There is one engine: the role engine runs it (satec/flow.py)."""
+        execute=False, answers=None, state_dir=None):
+    """Run the file. There is one engine: the role engine runs it (satec/flow.py). `answers`:
+    judgment point -> the answers a script gives there, in order (the replay front end of Human)."""
     from .flow import run as role_run
     return role_run(doc, clients=clients, data=data, variables=variables, repo=repo, clock=clock,
-                    enable=enable, tool_args=tool_args, execute=execute)
+                    enable=enable, tool_args=tool_args, execute=execute, answers=answers, state_dir=state_dir)
 
 
 def command(agent: dict, values: dict) -> list:

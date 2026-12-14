@@ -51,7 +51,8 @@ stop charging a card twice`). Under it, level-2 sections, read by their name. An
 | `## Tools` | optional: one level-3 heading per tool of the doc's own, `### name (observe)` or `### name (act)`, with the lines below |
 | `## Budget` | bullets `Label: number unit`: `Fix attempts: 3`, `Model calls per run: 6`, `Check timeout: 30 s`, `Model call timeout: 120 s` |
 | `## Model` | bullets `Model: claude-haiku-5-5`, `Effort: low` |
-| `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)` |
+| `## Human` | bullet `Owner: id`: the one authority, holding every right. Bullet `Criteria approved by: who`: the person who approved the criteria and the checks that enforce them, recorded in the build's assumptions as `input.criteria (approval)`. Bullet `Judgment point: name before tool; waits 3600 s; on timeout freeze` (or `skip`): the owner is asked before that act tool of the doc runs (§3) |
+| `## Schedule` | optional: bullet `Every: 1 d` (`s`, `min`, `h`, `d`): the system runs on that interval, an entry of Runtime's scheduler (§3) |
 | `## Out of bounds` | bullets in prose; copied into `input.scope.out_of_bounds` |
 
 File roles:
@@ -62,6 +63,7 @@ File roles:
 | `checks` | a `unittest` module, run in the working directory against the artifact | nobody: protected |
 | `probe` | a Python script run in the working directory; its last output line is JSON with a boolean `ok` and any other keys it reports | nobody: protected |
 | `fixture` | any other file the checks, the probe or an agent reads | nobody: protected |
+| `state` | memory across runs: written from the doc only when the working directory has none, then kept by every later run; agents read it like a fixture | the doc's act tools |
 | `known-good` | a finished artifact under the same name, used only by the replay set; no agent sees it | nobody |
 | `tool` | Python code of the doc's own tools, written next to the generated module | nobody: no agent writes it |
 | `tool-tests` | a `unittest` module that tests the doc's tools; the build runs it and fails when it fails | nobody |
@@ -106,7 +108,7 @@ workers, an evaluator, one observe tool and one act tool.
 
 ```text
 restore → work → apply → protected → checks → probe → observe tools → judge → again
-        → accepted → act tools → outcome
+        → accepted → [judgment point →] act tools → outcome
 ```
 
 `checks` and `probe` are there when the doc gives those files. With several workers, `work` is
@@ -119,7 +121,14 @@ records. `accepted` is a branch: when the final verdict is `revise` it skips to 
 an act tool runs once, after acceptance, or not at all. `judge` is the evaluator when
 the doc names one; without one, a generated tool accepts when every protected file is intact
 and every instrument passes, and that is an assumption. `again` goes back to `work` while the
-verdict is `revise`, at most `Fix attempts` times. Criteria map to instruments: an outcome
+verdict is `revise`, at most `Fix attempts` times. A judgment point named before an act tool
+(Human) is a step right before it: the run asks the owner through a file in its state directory
+(`python -m satec answer --state DIR` answers it), and unless the answer is `approve` it skips
+that act tool and every later one; the gate's own wait and timeout action apply (`freeze` stops
+the run, `skip` skips the act tools). With `## Schedule`, the project file gets an interval entry
+in `hurm.runtime.scheduler`, and `python -m satec queue add project.json --every N --var
+workdir=DIR --live --state QUEUE` followed by `queue tick` (from cron, launchd or a loop) runs it
+in the same working directory each time, so its state files carry over. Criteria map to instruments: an outcome
 criterion to the checks (or the probe, when there are no checks), a process criterion to
 `check_protected`, a real-effects criterion to the probe. A criterion that names its
 instrument after `;` is mapped as named; one that does not is mapped by its kind, and the
@@ -158,6 +167,7 @@ it costs nothing and gives the same result every time.
 | `failed-call` | same | a failed model call stores nothing; the next round runs |
 | `review-not-json` | same, with an evaluator | a review that is not JSON counts as failed |
 | `protected-<file>-changed` | one per protected file | a change after the restore is seen by `check_protected` |
+| `<point>-refused` | one per judgment point, with a known-good file | the owner refuses: the work is accepted, and the act tools from that point on do not run |
 
 When a case needs more model calls than the doc's cap allows, the case expects the run to stop
 at the cap instead.
@@ -166,7 +176,8 @@ at the cap instead.
 
 - One shape of system: workers that each rewrite one text file, at most one evaluator, checks
   and probes the doc supplies, and tools of the doc's own that run at fixed places in the flow
-  (observe tools before the verdict, act tools after acceptance). A role other than worker and
+  (observe tools before the verdict, act tools after acceptance, a judgment point right before an
+  act tool). A role other than worker and
   evaluator is refused with the reason. An agent cannot call a tool itself: the flow calls
   every tool.
 - `restore` resets the artifacts, the protected files and the run's own record; it does not

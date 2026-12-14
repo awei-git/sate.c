@@ -178,7 +178,10 @@ directory; it does not rebuild from nothing.
 
 ## 5. The Markdown doc and `satec build`
 
-[`builder.md`](builder.md) stays as it is, and nothing more is added to it. `satec build`
+[`builder.md`](builder.md) is the form the architect writes in. Three additions were made for
+the architect's trials, each one part of the framework and none in `framework/`: a `state` file
+kept across runs (Memory), a judgment point before an act tool (Human), and `## Schedule`
+(Runtime's scheduler). Decided overnight; open for WA. `satec build`
 compiles a doc written that way into a project file, and is one toolUse tool the architect
 calls. Any system it does not cover, the architect writes as `project.json` directly. Either way
 the result goes through the same Eval (§4.2). None of this goes into `framework/`.

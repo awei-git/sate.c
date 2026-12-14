@@ -41,12 +41,16 @@ class Scheduler:
         tmp.replace(self.path)
 
     def submit(self, project, not_before: float | None = None, every_s: float | None = None,
-               name: str | None = None) -> dict:
+               name: str | None = None, run_args: dict | None = None) -> dict:
+        """`run_args`, for a JSON project file: what each run is given (variables, live or not,
+        the directory of its tools), kept in the entry."""
         rows = self.entries()
         row = {"id": f"Q{len(rows) + 1}", "name": name or Path(project).parent.name,
                "project": str(Path(project).resolve()),
                "due": self.clock() if not_before is None else float(not_before),
                "every_s": every_s, "status": "queued", "attempts": 0, "history": []}
+        if run_args:
+            row["run_args"] = run_args
         self._save(rows + [row])
         return row
 
@@ -86,7 +90,10 @@ class Scheduler:
                 row["attempts"] += 1
                 started = self.clock()
                 try:
-                    out = build(row["project"], self.dir / "systems" / row["name"]).run()
+                    if row["project"].endswith(".json"):
+                        out = JsonRun(row, self.dir / "systems" / row["name"], self.emit).run()
+                    else:
+                        out = build(row["project"], self.dir / "systems" / row["name"]).run()
                     result = {"status": out.status, "error_class": out.error_class,
                               "run": out.evidence.run_id if out.evidence else None}
                 except SatecError as e:
@@ -114,3 +121,38 @@ class Scheduler:
         finally:
             self.lock.unlink(missing_ok=True)
         return done
+
+
+class JsonRun:
+    """One scheduled run of a JSON project file on the role engine, as the queue sees it: a status
+    and an error class. `delivered` when the run ends with its verdict accepted (or, for a file one
+    agent runs alone, its Output delivered)."""
+
+    def __init__(self, row: dict, state_dir: Path, emit=print):
+        self.row, self.state, self.emit = row, Path(state_dir), emit
+
+    def run(self):
+        from types import SimpleNamespace
+
+        from . import execjson
+        args = self.row.get("run_args") or {}
+        path = Path(self.row["project"])
+        repo = Path(args.get("repo") or path.parent)
+        doc = execjson.load(path)
+        clients = execjson.live_clients(doc, repo) if args.get("live") else None
+        if clients is None and args.get("replay"):
+            clients = {n: execjson.ReplayClient(n, r) for n, r in execjson.load_replay(args["replay"]).items()}
+        n = len(self.row["history"]) + 1
+        try:
+            res = execjson.run(doc, clients=clients, variables=dict(args.get("vars") or {}), repo=repo,
+                               state_dir=self.state / f"run-{n}", answers=args.get("answers"))
+        except Exception as e:  # noqa: BLE001 - the queue records how the run ended
+            return SimpleNamespace(status="no_output", error_class=type(e).__name__, evidence=None)
+        life = res.get("lifecycle")
+        if life is not None:
+            ok = life["status"] == "delivered"
+        else:
+            ok = ((res["payload"].get("verdict") or {}).get("route") == "accept")
+        (self.state / f"run-{n}.json").write_text(json.dumps(res["payload"], indent=2, default=str) + "\n")
+        return SimpleNamespace(status="delivered" if ok else "partial",
+                               error_class=None if ok else "not_accepted", evidence=None)

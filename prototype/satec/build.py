@@ -48,10 +48,10 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MODEL, DEFAULT_EFFORT = "claude-haiku-5-5", "low"
 FILE_ROLES = {"artifact": "artifact", "checks": "checks", "probe": "probe", "fixture": "fixture",
               "known-good": "known-good", "known good": "known-good", "reference": "known-good",
-              "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests"}
+              "tool": "tool", "tool-tests": "tool-tests", "tool tests": "tool-tests", "state": "state"}
 CHECK_KINDS = {"outcome": "outcome", "process": "process", "real effects": "real_effects",
                "real_effects": "real_effects", "real-effects": "real_effects"}
-SECTIONS = ("goal", "files", "criteria", "agents", "tools", "budget", "model", "human", "out of bounds")
+SECTIONS = ("goal", "files", "criteria", "agents", "tools", "budget", "model", "human", "out of bounds", "schedule")
 WORKER_INPUTS = {"artifact", "last_checks", "last_review", "last_probe", "criteria"}
 EVALUATOR_INPUTS = {"artifact", "patch", "protected", "checks", "probe", "criteria"}
 EVALUATOR = "evaluator"                      # a criterion's instrument when the evaluator alone judges it
@@ -176,7 +176,8 @@ def read_doc(text: str) -> dict:
     name = _slug(title.split(":")[0])
     body = "\n".join(b for h, b in top if h == title)
     doc = {"title": title, "name": name, "goal": None, "files": [], "criteria": [], "agents": [], "tools": [],
-           "budget": {}, "model": {}, "owner": None, "out_of_bounds": [], "unread": [], "approval": None}
+           "budget": {}, "model": {}, "owner": None, "out_of_bounds": [], "unread": [], "approval": None,
+           "points": [], "every_s": None}
     for head, sec in _split(body, 2):
         if not head:
             continue
@@ -195,7 +196,7 @@ def read_doc(text: str) -> dict:
                 blocks = _fences(fbody)
                 if not m or role not in FILE_ROLES:
                     doc["unread"].append(f"file heading \"{fhead}\" (expected `name` (artifact | checks | probe | "
-                                         "fixture | known-good | tool | tool-tests))")
+                                         "fixture | state | known-good | tool | tool-tests))")
                     continue
                 if len(blocks) != 1:
                     doc["unread"].append(f"file {m.group(1)}: {len(blocks)} fenced blocks, expected one")
@@ -266,15 +267,33 @@ def read_doc(text: str) -> dict:
             for item in _bullets(sec):
                 m = re.match(r"^owner\s*:\s*`?([A-Za-z][\w-]*)`?", item, re.I)
                 a = re.match(r"^criteria approved by\s*:\s*(.+)$", item, re.I)
+                j = re.match(r"^judgment point\s*:\s*`?([A-Za-z][\w-]*)`?\s+before\s+`?([A-Za-z][\w-]*)`?(.*)$",
+                             item, re.I)
                 if m:
                     doc["owner"] = m.group(1)
                 elif a:
                     doc["approval"] = a.group(1).strip()
+                elif j:
+                    rest = j.group(3)
+                    wait = re.search(r"waits?\s+(\d+(?:\.\d+)?)\s*s", rest, re.I)
+                    then = re.search(r"on timeout\s+(freeze|skip)", rest, re.I)
+                    doc["points"].append({"name": j.group(1), "before": j.group(2),
+                                          "timeout_s": float(wait.group(1)) if wait else None,
+                                          "on_timeout": then.group(1).lower() if then else None})
                 else:
-                    doc["unread"].append(f"human line \"{item[:60]}\" (the builder reads Owner: and "
-                                         "Criteria approved by:)")
+                    doc["unread"].append(f"human line \"{item[:60]}\" (the builder reads Owner:, "
+                                         "Criteria approved by: and Judgment point:)")
         elif kind == "out of bounds":
             doc["out_of_bounds"] += _bullets(sec)
+        elif kind == "schedule":
+            for item in _bullets(sec):
+                m = re.match(r"^every\s*:\s*(\d+(?:\.\d+)?)\s*(s|seconds?|min|minutes?|h|hours?|d|days?)\b",
+                             item, re.I)
+                if m:
+                    unit = {"s": 1, "m": 60, "h": 3600, "d": 86400}[m.group(2)[0].lower()]
+                    doc["every_s"] = float(m.group(1)) * unit
+                else:
+                    doc["unread"].append(f"schedule line \"{item[:60]}\" (the builder reads Every: N s|min|h|d)")
     return doc
 
 
@@ -405,6 +424,10 @@ def plan(doc: dict) -> Plan:
         f["known_good"] = good[f["name"]]["text"] if f["name"] in good else None
     p.files = {r: (files[r][0] if files[r] else None) for r in ("checks", "probe")}
     p.fixtures = files["fixture"]
+    p.states = files["state"]
+    for f in p.states:
+        if f["name"] in {a["name"] for a in arts}:
+            p.ask(f"state file {f['name']} is also an artifact; a file is one or the other", blocking=True)
     p.tool_files = files["tool"]
     p.tool_tests = files["tool-tests"]
     p.workers = workers
@@ -467,6 +490,24 @@ def plan(doc: dict) -> Plan:
             p.assume(f"flow.{t['name']}", "after acceptance",
                      "an act tool runs once, after the evaluator or the mechanical verdict accepts the work; "
                      "a run that ends in revise never calls it")
+    # judgment points (Human): each one before an act tool of the doc
+    acts_by_name = {t["name"]: t for t in p.tools if t["mode"] == "act"}
+    p.points = []
+    for j in doc["points"]:
+        if j["before"] not in acts_by_name:
+            p.ask(f"judgment point {j['name']}: it comes before {j['before']}, which is not an act tool of the doc "
+                  f"({', '.join(acts_by_name) or 'there is none'})", blocking=True)
+            continue
+        timeout = j["timeout_s"] or p.assume(f"hurm.human.gates.{j['name']}.timeout_s", 3600.0,
+                                             "the doc says not how long the judgment point waits")
+        then = j["on_timeout"] or p.assume(f"hurm.human.gates.{j['name']}.on_timeout", "freeze",
+                                           "the doc says not what happens when nobody answers; the run stops")
+        p.points.append({**j, "key": _key(j["name"]), "timeout_s": timeout, "on_timeout": then})
+    if p.states:
+        p.assume("restore (state files)", "kept across runs",
+                 "a state file is written from the doc only when the working directory has none; after that "
+                 "the run keeps what the doc's act tools wrote, so the next run starts from it")
+    p.every_s = doc["every_s"]
     if p.tool_files and not p.tool_tests:
         p.ask("the doc gives its own tool code without a `tool-tests` file; nothing tests those tools before a run")
     if any(n["blocking"] for n in p.needs_human):
@@ -508,7 +549,7 @@ def plan(doc: dict) -> Plan:
                  "the doc records who approved its criteria and the checks that enforce them before the build")
 
     # prompts -> inputs
-    fixture_keys = {_key(f["name"]) for f in p.fixtures}
+    fixture_keys = {_key(f["name"]) for f in p.fixtures} | {_key(f["name"]) for f in p.states}
     art_keys = {f["key"] for f in p.artifacts}
     observe_keys = {f"tool_{t['key']}" for t in p.tools if t["mode"] == "observe"}
     patch_keys = {f"patch_{k}" for k in art_keys} if not p.single else set()
@@ -622,6 +663,7 @@ from pathlib import Path
 SEED = Path(__file__).resolve().parent / "seed"
 ARTIFACTS = {artifacts!r}
 PROTECTED = {protected!r}
+STATE = {state!r}
 LOG, OUTCOME = {log!r}, "outcome.json"
 
 
@@ -657,6 +699,9 @@ def restore(workdir):
         (workdir / name).unlink(missing_ok=True)
     for name in list(ARTIFACTS) + PROTECTED:
         shutil.copyfile(SEED / name, workdir / name)
+    for name in STATE:                     # memory across runs: written from the doc only once
+        if not (workdir / name).exists():
+            shutil.copyfile(SEED / name, workdir / name)
     files = {{name: _sha(workdir / name) for name in list(ARTIFACTS) + PROTECTED}}
     differ = [name for name, sha in files.items() if sha != _sha(SEED / name)]
     if differ:
@@ -842,7 +887,8 @@ def tools_module(p: Plan, doc_name: str) -> str:
     text = TOOLS_HEAD.format(name=p.doc["name"], doc=doc_name, imports=imports,
                              artifacts={f["name"]: f["validate"] for f in p.artifacts},
                              first=p.artifacts[0]["name"],
-                             protected=[f["name"] for f in p.protected], log="tool-log.jsonl")
+                             protected=[f["name"] for f in p.protected], state=[f["name"] for f in p.states],
+                             log="tool-log.jsonl")
     if p.files["checks"]:
         name = p.files["checks"]["name"]
         text += TOOLS_CHECKS.format(checks=name, module=Path(name).stem, tool_s=p.tool_s)
@@ -906,7 +952,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     for t in p.tools:
         rest = [(n, d) for n, d in t["params"] if n != "workdir"]
         params = [("workdir", _REQ)] + [x for x in rest if x[1] is _REQ] + [x for x in rest if x[1] is not _REQ]
-        tools.append(tool(t["fn"], t["mode"], params, [t["source"], "tool-log"], contract=t["contract"],
+        states = [f"state.{_key(f['name'])}" for f in p.states] if t["mode"] == "act" else []
+        tools.append(tool(t["fn"], t["mode"], params, [t["source"], "tool-log"] + states, contract=t["contract"],
                           readback="after_write" if t["rb"] else "none", label=t["name"]))
         if t["rb"]:
             tools[-1]["readback"]["ref"] = f"{t['rb'][0]}:{t['rb'][1]}"
@@ -915,12 +962,24 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
                                                             ("probe", None), ("observed", None)],
                           ["run.verdict", "tool-log"]))
+    for j in p.points:
+        tools.append(pf.item("hurm.tooluse.whitelist", tool=tid(j["name"]), mode="observe",
+                             contract=f"judgment point {j['name']}: asks {p.owner} whether {j['before']} may run, "
+                                      "showing the accepted work and the verdict; returns the answer",
+                             callers=["runtime"],
+                             entrypoint={"kind": "builtin", "ref": f"human:{j['name']}", "argv": [], "file": None,
+                                         "line": None},
+                             parameters=[pf.item("hurm.tooluse.whitelist.parameters", name="proposal", required=True,
+                                                 keyword_only=False, default=None)],
+                             writes=[f"run.point_{j['key']}"], readback={"when": "none", "ref": None},
+                             timeout_s=None))
     tools.append(tool("write_outcome", "act", [("workdir", _REQ), ("payload", _REQ)], ["outcome", "tool-log"],
                       readback="after_write"))
     writers_of = lambda sid: [t["tool"] for t in tools if sid in t["writes"]]  # noqa: E731
 
     # what each agent reads, from its prompt
     fixture_by_key = {_key(f["name"]): f for f in p.fixtures}
+    state_by_key = {_key(f["name"]): f for f in p.states}
     art_by_key = {f["key"]: f for f in p.artifacts}
     own = {f["owner"]: f for f in p.artifacts}
     criteria_text = "\n".join(f"{c['id']} {c['statement']}" for c in p.doc["criteria"])
@@ -937,6 +996,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             return art_by_key[n]["source"]
         if n.startswith("patch_") or n.startswith("tool_"):
             return f"run.{n}"
+        if n in state_by_key:
+            return f"state.{n}"
         return f"fixture.{_key(fixture_by_key[n]['name'])}"
 
     def spec(n, aid):
@@ -967,10 +1028,14 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         sid = f"fixture.{_key(f['name'])}" if f["role"] == "fixture" else f"{f['role']}-instrument"
         sources.append(mem(sid, "definitions", "file", ref=f"$workdir/{f['name']}", write="none",
                            writers=[tid("restore")]))
+    for f in p.states:
+        sources.append(mem(f"state.{_key(f['name'])}", "state", "file", ref=f"$workdir/{f['name']}",
+                           writers=[tid("restore")] + [tid(t["name"]) for t in p.tools if t["mode"] == "act"]))
     sources += [mem("tool-log", "log", "file", ref="$workdir/tool-log.jsonl", write="append"),
                 mem("outcome", "state", "file", ref="$workdir/outcome.json")]
     runs = ["run.work"] + list(patch_of.values()) + ["run.protected"] + (["run.checks"] if has_checks else []) + \
-        (["run.probe"] if has_probe else []) + [t["source"] for t in p.tools] + ["run.verdict", "run.rounds"]
+        (["run.probe"] if has_probe else []) + [t["source"] for t in p.tools] + \
+        [f"run.point_{j['key']}" for j in p.points] + ["run.verdict", "run.rounds"]
     for sid in runs:
         writers = W if sid == "run.work" else [E] if (sid == "run.verdict" and E) else writers_of(sid)
         readers = readers_of(sid) + run_readers.get(sid, [])
@@ -1055,7 +1120,18 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     if acts:
         flow.append(step("accepted", "branch", args={"when": "$run.verdict.route", "equals": "revise",
                                                      "to": "outcome"}))
+        before = {j["before"]: j for j in p.points}
         for t in acts:
+            j = before.get(t["name"])
+            if j:
+                proposal = {"before": t["name"], "verdict": "$run.verdict",
+                            "work": {f["name"]: "$run.work" + ("" if p.single else f".{f['owner']}")
+                                     for f in p.artifacts}}
+                flow.append(step(j["name"], "tool", tool=tid(j["name"]), args={"proposal": proposal},
+                                 store=f"run.point_{j['key']}"))
+                flow.append(step(f"{j['name']}-approved", "branch", args={
+                    "when": {"any": [f"$run.point_{j['key']}"], "where": {"choice": "approve"}},
+                    "equals": False, "to": "outcome"}))
             flow.append(step(t["name"], "tool", tool=tid(t["name"]), args={**wd, **t["args"]}, store=t["source"]))
     flow.append(step("outcome", "tool", tool=tid("write_outcome"), args={**wd, "payload": "$payload"}))
 
@@ -1064,6 +1140,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     payload.update({"checks": "$run.checks"} if has_checks else {})
     payload.update({"probe": "$run.probe"} if has_probe else {})
     payload.update({f"tool_{t['key']}": f"$run.tool_{t['key']}" for t in p.tools})
+    payload.update({f"point_{j['key']}": f"$run.point_{j['key']}" for j in p.points})
     payload.update({"verdict": "$run.verdict", "rounds": "$run.rounds"})
 
     def test_ref(c):
@@ -1106,9 +1183,21 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         "hurm": {
             "human": {"authorities": [{"id": p.owner, "holds": ["direction", "authorization", "correction",
                                                                  "pause_stop", "rubric", "adopt_rollback"]}],
-                      "gates": []},
+                      "gates": [pf.item("hurm.human.gates", id=j["name"], mechanism="file_flag", authority=p.owner,
+                                        enforced_by="satec.hurm.human:FileHuman", daily_cap=None,
+                                        timeout_s=int(j["timeout_s"]),
+                                        on_timeout="freeze" if j["on_timeout"] == "freeze" else "apply_rule",
+                                        rule=None if j["on_timeout"] == "freeze" else
+                                        f"{j['before']} does not run; the run ends with the accepted work",
+                                        escalate_to=[]) for j in p.points]},
             "tooluse": {"whitelist": tools, "on_unlisted": "refused_by_runtime"},
-            "runtime": {"clients": clients, "clients_factory": None, "call": None, "routing": {}, "scheduler": [],
+            "runtime": {"clients": clients, "clients_factory": None, "call": None, "routing": {}, "scheduler": [
+                pf.item("hurm.runtime.scheduler", id=f"{name}-every", file="project.json", kind="interval",
+                        schedule=f"every {p.every_s:g} s",
+                        command="python -m satec queue add project.json --every " + f"{p.every_s:g}"
+                                + " --var workdir=WORKDIR --live --repo . --state QUEUE",
+                        timeout_s=None, jitter_s=None, persistent=True, restart=None, user=None)]
+                if p.every_s else [],
                         "timeouts": {"tool_s": p.tool_s, "model_call_s": p.model_s},
                         "limits": {"model_calls_per_run": p.calls_max}, "environment": {}, "seed": None,
                         "config_version": {"kind": "none", "ref": None}},
@@ -1159,7 +1248,7 @@ def cases(p: Plan) -> tuple[list, dict]:
     acts = [t["name"] for t in p.tools if t["mode"] == "act"]
     replays, out = {}, []
 
-    def scenario(cid, why, criteria, rounds, judge, expect, prompt_has=None):
+    def scenario(cid, why, criteria, rounds, judge, expect, prompt_has=None, answers=None):
         """`rounds`: one {worker id: reply} per round."""
         table = {f"model-{w['id']}": {f"{w['id']}.work": [r[w["id"]] for r in rounds]} for w in p.workers}
         if E:
@@ -1167,8 +1256,12 @@ def cases(p: Plan) -> tuple[list, dict]:
         replays[cid] = table
         if len(rounds) * p.per_round > p.calls_max:
             expect = {"stopped": "model call limit reached"}
-        out.append({"id": cid, "kind": "replay", "replay": f"replay/{cid}.json", "criteria": criteria,
-                    "why": why, "expect": expect, "prompt_has": prompt_has or []})
+        row = {"id": cid, "kind": "replay", "replay": f"replay/{cid}.json", "criteria": criteria,
+               "why": why, "expect": expect, "prompt_has": prompt_has or []}
+        if p.points:
+            row["answers"] = answers if answers is not None else {
+                j["name"]: [{"choice": "approve", "by": p.owner}] for j in p.points}
+        out.append(row)
 
     n = p.revise_max
     fails = {"verdict.route": "revise", "rounds": n}
@@ -1202,6 +1295,15 @@ def cases(p: Plan) -> tuple[list, dict]:
         scenario("failed-call", "a model call that fails stores nothing; the next round still runs", ids,
                  [failed, dict(good)], [revise, accept],
                  {"verdict.route": "accept", "rounds": 2, "log.apply_patch.0.applied": False})
+        for j in p.points:
+            gated = [t["name"] for t in p.tools if t["mode"] == "act"]
+            gated = gated[gated.index(j["before"]):]
+            scenario(f"{j['name']}-refused", f"the owner refuses at judgment point {j['name']}: the work is "
+                     f"accepted, and {', '.join(gated)} does not run", ids, [dict(good)], [accept],
+                     {"verdict.route": "accept", "rounds": 1, "not_ran": gated,
+                      f"point_{j['key']}.choice": "reject"},
+                     answers={**{k["name"]: [{"choice": "approve", "by": p.owner}] for k in p.points},
+                              j["name"]: [{"choice": "reject", "note": "not now", "by": p.owner}]})
         if E:
             scenario("review-not-json", "a review that is not JSON counts as failed; nothing passes on it", ids,
                      [dict(good), dict(good)], ["Looks good to me.", accept],
@@ -1236,7 +1338,8 @@ def _front(directory):
 
 def _modules(doc):
     """The modules a built system imports from its own directory."""
-    names = {t["entrypoint"]["ref"].partition(":")[0] for t in doc["hurm"]["tooluse"]["whitelist"]}
+    names = {t["entrypoint"]["ref"].partition(":")[0] for t in doc["hurm"]["tooluse"]["whitelist"]
+             if t["entrypoint"]["kind"] == "python"}
     names |= {t["readback"]["ref"].partition(":")[0] for t in doc["hurm"]["tooluse"]["whitelist"]
               if t["readback"]["ref"]}
     return names
@@ -1269,7 +1372,8 @@ def regress(out_dir) -> list:
                 replay = execjson.load_replay(out_dir / "regression" / case["replay"])
                 clients = {n: execjson.ReplayClient(n, r) for n, r in replay.items()}
                 try:
-                    res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir)
+                    res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir,
+                                       answers=case.get("answers"))
                     stopped = None
                 except execjson.ProjectError as exc:
                     res, stopped = None, str(exc)
@@ -1383,7 +1487,7 @@ def build(doc_path, out_dir, verify=True) -> dict:
     write(f"{module}.py", module_text)
     for f in p.tool_files:
         write(f["name"], f["text"])
-    for f in p.artifacts + p.protected:
+    for f in p.artifacts + p.protected + p.states:
         write(f"seed/{f['name']}", f["text"])
     for f in p.artifacts:
         if f["known_good"] is not None:
@@ -1409,6 +1513,8 @@ def build(doc_path, out_dir, verify=True) -> dict:
             sys.modules.pop(m, None)
         _front(out_dir.resolve())
         for t in proj["hurm"]["tooluse"]["whitelist"]:
+            if t["entrypoint"]["kind"] == "builtin":       # a judgment point: Human, not code
+                continue
             execjson.resolve(t["entrypoint"]["ref"], out_dir.resolve())
             if t["readback"]["ref"]:
                 execjson.resolve(t["readback"]["ref"], out_dir.resolve())
