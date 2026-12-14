@@ -10,6 +10,17 @@ and the newest entry below to agree.
 
 ## [Unreleased]
 
+### Engine (`satec`)
+
+- In any trial run of the Evolver, a judgment point that authorizes an act carries none out: the
+  run is accepted and not carried out, and the adopt question says which acts were held.
+- One call, one result within a run: a caller that calls the same system with the same input files
+  again (a revise round) gets the earlier result; the system is not run again.
+- A run's cap on model calls covers what it delegates, every level down; a grant is the most one call
+  may take out of the caller's line, and the index check refuses a grant larger than that line. The
+  run record shows the line with what the run and each called system spent. Replies for a system
+  two levels down now reach it in a replay.
+
 ## [0.1.0] - 2026-12-14
 
 The first release.
@@ -58,14 +69,6 @@ The first release.
   value.
 - `adopt` refuses when the files a trial ran on have changed since the trial, and prints the
   command that runs the trial again (#83).
-- In any trial run of the Evolver, a judgment point that authorizes an act carries none out: the
-  run is accepted and not carried out, and the adopt question says which acts were held.
-- One call, one result within a run: a caller that calls the same system with the same input files
-  again (a revise round) gets the earlier result; the system is not run again.
-- A run's cap on model calls covers what it delegates, every level down; a grant is the most one call
-  may take out of the caller's line, and the index check refuses a grant larger than that line. The
-  run record shows the line with what the run and each called system spent. Replies for a system
-  two levels down now reach it in a replay.
 
 ### Checks
 
