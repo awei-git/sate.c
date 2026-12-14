@@ -79,7 +79,7 @@ The reading exposed nine places where the design is silent, partial, or unproven
 
 - **G1 · Population search:** Evolution compares one proposal against a baseline; it has no way to select across a whole population of candidates.
 - **G2 · Changing agents mid-run:** Adopting a new version says nothing about instances still running the old one.
-- **G3 · Fleet-level observation:** The slot for watching the whole fleet is defined; nobody, including us, has demonstrated it working.
+- **G3 · Fleet-level observation:** The slot for watching the whole fleet is defined; its stamped-probe design, the interface-stamped evidence half of every output, has not been demonstrated by any sampled source or by us.
 - **G4 · Error decorrelation:** Two reviewers only help if their errors differ; no source we read actually measures that.
 - **G5 · The permissions half of the fence:** Protected criteria sit with the human, but the boundary must also cover the evidence a checker reads, and no source shows that boundary holding.
 - **G6 · Context engineering:** The design says what memory holds, not what enters one call’s context, in what order, or how it is compacted.
