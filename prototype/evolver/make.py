@@ -78,7 +78,8 @@ def project() -> dict:
              "Writes nothing outside WORKDIR, and the system never reads WORKDIR", "evolver_tools:try_change",
              ["workdir", "doc", "proposal", "candidate", "built", "budget"], writes=["run.trial"], timeout_s=7200),
         tool("ask_adoption", "observe", "shows the owner the change, the diff and the trial (judgment point "
-             "adopt); returns approve or reject with a note", "human:adopt", ["change", "trial"],
+             "adopt): for a run the owner corrected, their correction next to what each live run "
+             "produced and would have put to them; returns approve or reject with a note", "human:adopt", ["change", "trial"],
              writes=["run.approval"]),
     ] + [tool(ref, "observe", f"{cid}: {text}", f"evolver_tools:{ref}", ["run"], timeout_s=60)
          for cid, _, text, ref in criteria]

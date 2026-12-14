@@ -250,3 +250,36 @@ def test_adopt_refuses_a_prompt_file_that_is_not_the_one_approved(tmp_path, monk
     with pytest.raises(ValueError, match="not the file that was tried and approved"):
         evolver_tools.adopt(result, arch, None)
     assert (arch / "prompts" / "write.md").read_text() == (ARCH / "prompts" / "write.md").read_text()
+
+
+def test_a_delivered_system_the_owner_finds_wrong_is_a_correction_against_the_architect_s_run(tmp_path, monkeypatch):
+    from satec.correct import correct, counted, runs
+    out, cand, _ = live_run(tmp_path, "accepted-first-round")
+    assert execjson.accepted(out) and cand is None
+    state = tmp_path / "state"
+    assert [counted(r) for _, r in runs(state)] == [True]
+    real = tmp_path / "charge-log.txt"
+    real.write_text("a retried request was charged twice on 12-03\n")
+    _, path = correct(execjson.load(ARCH / "project.json"), state, "1", "owner",
+                      "the delivered system still charges twice when the retry comes after a timeout",
+                      inputs=[f"charge-log.txt={real}"])
+    assert [counted(r) for _, r in runs(state)] == [False]
+    corrected = json.loads(path.read_text())
+    assert corrected["answers"]["criteria"][0]["choice"] == "approve" and corrected["models"]["model-architect"] == SONNET
+    monkeypatch.setattr(evolver_tools, "_live_clients",
+                        lambda doc: {"model-architect": execjson.ReplayClient("model-architect", accepting(3),
+                                                                              model=SONNET)})
+    evo = {"model-evolver": execjson.ReplayClient("model-evolver",
+                                                  {"evolver.propose": [proposal({"prompts/write.md": changed_write()})]})}
+    out = run(execjson.load(EVO / "project.json"), clients=evo, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(ARCH), "candidate": str(path), "built": str(ARCH),
+                         "workdir": str(tmp_path / "trial")}, answers={"adopt": [{"choice": "approve", "by": "owner"}]})
+    assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
+    assert "charges twice when the retry comes after a timeout" in evo["model-evolver"].calls[0]["prompt"]
+    trial = out["payload"]["trial"]
+    assert trial["correction"]["note"].startswith("the delivered system still charges twice")
+    live = trial["live"]
+    assert live["gain"] and "prove nothing on their own" in live["owner_judges"]
+    # what each live run would have put to the owner: the criteria, and who supplies each data file
+    shown = [q for r in live["runs"] for q in r["questions"] if q["point"] == "criteria"]
+    assert len(shown) == 3 and all("data_files" in q["shown"] and "charge.py" in q["shown"] for q in shown)

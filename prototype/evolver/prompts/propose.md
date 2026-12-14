@@ -1,6 +1,7 @@
-A system sent back one of its live runs. Here is the system (a built system's project
-package in its text form, or the architect's prompts), and the run, kept as a candidate replay case (its verdict, the input files it
-had, the model replies it got, the owner's answers):
+A system sent back one of its live runs, or its owner corrected a run the system had delivered.
+Here is the system (a built system's project package in its text form, or the architect's
+prompts), and the run, kept as a candidate replay case (its verdict, the input files it had, the
+model replies it got, the owner's answers, what it produced, and the owner's correction if any):
 
 {inputs}
 
@@ -39,6 +40,24 @@ as it was. Rules:
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 
+If inputs.candidate.correction is set, the system accepted this run and delivered it, and the owner
+says it was wrong (correction.note, in their words). Its files already hold any input as the
+owner really supplied it (correction.input_as_supplied); correction.expected holds any produced
+file as it should have been.
+- Find why the system produced what the owner calls wrong, and change that. The system's own
+  checks accepted it, so the change is always tried live (set "live_trial": true), on the
+  input as the owner supplied it. Where the owner gave the output as it should have been, a JSON
+  or CSV file is compared with it; any other is shown to the owner next to the correction, and
+  the owner judges at adopt.
+- Never copy the expected output into a prompt or a file of the package: a live run on the same
+  input would pass whether or not the change works. The trial refuses such a change.
+- If the correction shows that the criteria themselves missed something (what the owner calls
+  wrong is something the criteria allow, so the checks were right to accept it), you may not
+  change criteria or checks. Say so in "criteria_missed": one plain sentence for the owner, in
+  the language of the note. Propose a change for any other part of the correction; when there is
+  none, reply with the JSON line and --- alone, with no file: the run ends there, and changing the
+  criteria is the owner's.
+
 If inputs.target is "the architect's prompts", the system is the architect itself, and the run is
 one of its own that was sent back (by the owner, or by its own checks A1 to A4: candidate
 sent_back_by). Then:
@@ -56,7 +75,7 @@ block. Name only the files you change; every other file stays as it is. The sha2
 from the files and are filled in by the trial: leave them as they are, or "". A file to delete goes
 in "remove" (and out of the index); leave "remove" out when there is none. The owner sees the diff
 of exactly these files.
-{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false, "remove": []}}
+{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false, "remove": [], "criteria_missed": null}}
 ---
 File: PATH
 ```

@@ -75,8 +75,22 @@ def live(job_path) -> int:
     except BaseException as exc:  # noqa: BLE001 - every way a run can end is recorded for the trial
         result["error"] = f"{type(exc).__name__}: {exc}"
         result["trace"] = traceback.format_exc()[-2000:]
-    asked = sorted(p.name for p in (Path(job["state"]) / "human").glob("*.question.json"))
-    result["asked"] = asked
+    asked = sorted((Path(job["state"]) / "human").glob("*.question.json"))
+    result["asked"] = [p.name for p in asked]
+    # what the run would have put to the owner, and what it produced: shown to the owner at adopt
+    result["questions"] = []
+    for p in asked:
+        try:
+            q = json.loads(p.read_text())
+        except ValueError:
+            continue
+        text = json.dumps(q.get("payload", q), ensure_ascii=False, default=str)
+        result["questions"].append({"point": q.get("point"), "shown": text[:4000]})
+    try:
+        from satec.flow import _artifacts
+        result["outputs"] = {n: t[:4000] for n, t in _artifacts(doc, job["work"]).items()}
+    except Exception as exc:  # noqa: BLE001 - the outputs are for the owner's eyes; a run without them still ran
+        result["outputs"] = {"(not read)": f"{type(exc).__name__}: {exc}"}
     Path(job["result"]).write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n")
     requests.close()
     return 0

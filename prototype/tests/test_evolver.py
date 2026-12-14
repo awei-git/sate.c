@@ -549,3 +549,185 @@ def test_a_file_the_proposal_removes_is_removed_and_shown(tmp_path):
     assert not (doc / "notes.md").exists() and json.loads((doc / "project.json").read_text())["input"]["notes"] is None
     backup = doc.with_name("storefront-sale.before-evolve")
     assert (backup / "notes.md").read_text().startswith("# ") and (backup / "project.json").is_file()
+
+
+# --- the owner's correction of a delivered run ------------------------------------------------------
+
+def _delivered(tmp_path):
+    """The storefront sale built, and one delivered run of it (the known-good case, accepted with no
+    round sent back) kept in STATE/evolution/runs/ as a live run leaves it."""
+    from types import SimpleNamespace
+
+    from satec.flow import candidate
+    doc = put(package_text("storefront-sale"), tmp_path / "system" / "storefront-sale")
+    built = tmp_path / "system" / "built"
+    assert build(doc, built)["built"]
+    project = execjson.load(built / "project.json")
+    work = tmp_path / "live"
+    work.mkdir()
+    names = _modules(project)
+    aside, saved = _set_aside(names), list(sys.path)
+    try:
+        _front(built)
+        out = execjson.run(project, repo=built, variables={"workdir": str(work)},
+                           clients={n: execjson.ReplayClient(n, t) for n, t in _known_good(built, 1).items()})
+    finally:
+        _put_back(names, aside)
+        sys.path[:] = saved
+    assert execjson.accepted(out)
+
+    class Live:
+        def __init__(self, model):
+            self.model = model
+    flow = SimpleNamespace(clients={c["id"]: Live(c["model"]) for c in project["hurm"]["runtime"]["clients"]},
+                           vars={"workdir": str(work)}, sys=SimpleNamespace(emit=lambda m: None), doc=project)
+    state = tmp_path / "system" / "state"
+    assert candidate(out, flow, state) is None                    # delivered: no candidate, a record
+    return doc, built, state, project, out, flow
+
+
+def test_a_delivered_run_is_kept_for_a_later_correction(tmp_path):
+    from satec.flow import KEEP_DELIVERED, candidate
+    _, _, state, _, out, flow = _delivered(tmp_path)
+    rec = json.loads((state / "evolution" / "runs" / "001.json").read_text())
+    assert rec["accepted"] and rec["corrected"] is None and rec["sent_back_by"] == []
+    assert set(rec["outputs"]) == {"discounts.json", "banner.txt"} and "catalog.json" in rec["files"]
+    assert not (state / "evolution" / "candidates").exists()
+    for _ in range(KEEP_DELIVERED + 2):
+        candidate(out, flow, state)
+    kept = sorted(p.name for p in (state / "evolution" / "runs").glob("*.json"))
+    assert len(kept) == KEEP_DELIVERED and kept[0] == "004.json" and kept[-1] == f"{KEEP_DELIVERED + 3:03d}.json"
+
+
+def test_only_an_authority_that_holds_correction_files_one(tmp_path):
+    from satec.correct import correct, counted, runs
+    _, _, state, project, _, _ = _delivered(tmp_path)
+    owner = project["hurm"]["human"]["authorities"][0]["id"]
+    with pytest.raises(PermissionError, match="does not hold the right correction"):
+        correct(project, state, "1", "someone-else", "wrong")
+    with pytest.raises(ValueError, match="say what was wrong"):
+        correct(project, state, "1", owner, " ")
+    with pytest.raises(ValueError, match="no delivered run 7"):
+        correct(project, state, "7", owner, "wrong")
+    other = tmp_path / "x.txt"
+    other.write_text("x")
+    with pytest.raises(ValueError, match="not a file the run produced"):
+        correct(project, state, "1", owner, "wrong", expected=[f"catalog.json={other}"])
+    assert [counted(r) for _, r in runs(state)] == [True]
+
+
+def test_a_correction_is_a_human_record_and_makes_the_run_a_candidate(tmp_path):
+    from satec.correct import correct, counted, runs
+    _, _, state, project, _, _ = _delivered(tmp_path)
+    owner = project["hurm"]["human"]["authorities"][0]["id"]
+    real = tmp_path / "real-catalog.json"
+    real.write_text(json.dumps({"items": {"mug": {"price": 1500, "cost": 600}}}))
+    right = tmp_path / "discounts.json"
+    right.write_text(json.dumps({"mug": 10}))
+    hpath, cpath = correct(project, state, "001", owner, "我的目录里只有马克杯，折扣不对",
+                           inputs=[f"catalog.json={real}"], expected=[f"discounts.json={right}"])
+    human = json.loads(hpath.read_text())
+    assert (human["point"], human["right"], human["authority"]) == ("correction", "correction", owner)
+    assert human["run"] == "001" and human["note"].startswith("我的目录")
+    cand = json.loads(cpath.read_text())
+    assert cand["accepted"] is False and cand["corrected"]["note"] == human["note"]
+    assert cand["files"]["catalog.json"] == real.read_text()               # the input as the owner supplied it
+    assert cand["corrected"]["expected"] == {"discounts.json": right.read_text()}
+    assert cand["replay"] and cand["outputs"]["discounts.json"]          # what the run produced then
+    assert [counted(r) for _, r in runs(state)] == [False]               # no longer counted as accepted
+    with pytest.raises(ValueError, match="corrected already"):
+        correct(project, state, "1", owner, "again")
+
+
+def test_the_correct_command_lists_and_files(tmp_path, capsys):
+    from satec.correct import main
+    doc, built, state, project, _, _ = _delivered(tmp_path)
+    assert main([str(built / "project.json"), "--state", str(state)]) == 0
+    assert "1 delivered runs kept, 1 counted as accepted" in capsys.readouterr().out
+    owner = project["hurm"]["human"]["authorities"][0]["id"]
+    assert main([str(built / "project.json"), "1", "--state", str(state), "--by", "nobody", "--note", "x"]) == 2
+    assert main([str(built / "project.json"), "1", "--state", str(state), "--by", owner, "--note", "wrong"]) == 0
+    assert "candidate for the Evolver" in capsys.readouterr().out
+
+
+def _corrected(tmp_path, expected=None):
+    from satec.correct import correct
+    doc, built, state, project, _, _ = _delivered(tmp_path)
+    pairs = []
+    for name, text in (expected or {}).items():
+        f = tmp_path / f"expected-{name}"
+        f.write_text(text)
+        pairs.append(f"{name}={f}")
+    _, cpath = correct(project, state, "1", project["hurm"]["human"]["authorities"][0]["id"],
+                       "the banner promised a sale the owner never planned", expected=pairs)
+    return doc, built, cpath
+
+
+def test_a_correction_with_the_right_json_output_is_checked_deterministically(tmp_path, monkeypatch):
+    doc, built, cpath = _corrected(tmp_path)
+    produced = json.loads(cpath.read_text())["outputs"]["discounts.json"]
+    doc, built, cpath = _corrected(tmp_path / "b", {"discounts.json": produced})
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    rule = {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    live = evolver_tools.live_trial(tmp_path / "t1", built, json.loads(cpath.read_text()), built, rule)
+    assert live["gain"] and all(r["matches_correction"] == {"discounts.json": True} for r in live["runs"])
+    assert "owner_judges" not in live and all(r["outputs"]["discounts.json"] for r in live["runs"])
+    doc, built, cpath = _corrected(tmp_path / "c", {"discounts.json": json.dumps({"mug": 99})})
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    live = evolver_tools.live_trial(tmp_path / "t2", built, json.loads(cpath.read_text()), built, rule)
+    assert not live["gain"] and "is not the one the owner's correction gives" in live["why"]
+
+
+def test_where_no_file_can_be_compared_the_owner_judges_at_adopt(tmp_path, monkeypatch):
+    doc, built, cpath = _corrected(tmp_path, {"banner.txt": "Spring sale: 10% off mugs\n"})
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    rule = {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    live = evolver_tools.live_trial(tmp_path / "t", built, json.loads(cpath.read_text()), built, rule)
+    assert live["gain"] and "banner.txt" in live["owner_judges"]
+    doc, built, cpath = _corrected(tmp_path / "b")
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    live = evolver_tools.live_trial(tmp_path / "t2", built, json.loads(cpath.read_text()), built, rule)
+    assert live["gain"] and "prove nothing on their own" in live["owner_judges"]
+
+
+def test_the_evolver_tries_a_corrected_run_live_and_shows_the_owner_the_correction(tmp_path, monkeypatch):
+    doc, built, cpath = _corrected(tmp_path)
+    _live(monkeypatch, lambda d: _known_good(built, 3))
+    text = pack(doc, hashes=False)
+    clients = {"model-evolver": execjson.ReplayClient(
+        "model-evolver", {"evolver.propose": [_proposal(PROMPT_ONLY, _prompt_only(text), text)] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={"adopt": [{"choice": "approve", "by": "owner"}]})
+    assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
+    prompt = clients["model-evolver"].calls[0]["prompt"]
+    assert "the banner promised a sale the owner never planned" in prompt      # the Evolver reads it
+    trial = out["payload"]["trial"]
+    assert trial["correction"]["note"] == "the banner promised a sale the owner never planned"
+    assert trial["correction"]["produced_then"]["banner.txt"]
+    assert trial["live"]["gain"] and "prove nothing on their own" in trial["live"]["owner_judges"]
+    q = next(json.loads(p.read_text()) for p in (tmp_path / "evo-state" / "human").glob("*.question.json"))
+    shown = json.dumps(q, ensure_ascii=False)
+    assert "the banner promised a sale" in shown and "banner.txt" in shown and "owner_judges" in shown
+
+
+def test_a_correction_the_criteria_missed_ends_the_run_and_says_so(tmp_path, monkeypatch):
+    doc, built, cpath = _corrected(tmp_path)
+    meta = {"change": "none", "why": "the criteria allow any banner", "expect": {"accepted": True},
+            "criteria_missed": "the criteria never say the banner must match a sale you planned"}
+    clients = {"model-evolver": execjson.ReplayClient("model-evolver",
+                                                      {"evolver.propose": [json.dumps(meta) + "\n---\n"] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={})
+    assert [r["route"] for r in out["lifecycle"]["rounds"]] == ["stop"] and out["human"] == []
+    assert len(clients["model-evolver"].calls) == 1
+    trial = out["payload"]["trial"]
+    assert trial["criteria_missed"].startswith("the criteria never say")
+    assert "The Evolver cannot change criteria or checks" in trial["failed"][0]
+
+
+def test_an_example_made_of_the_owner_s_expected_output_is_flagged():
+    candidate = {"replay": {}, "corrected": {"expected": {"banner.txt": "Spring sale: 10% off every mug\n"}}}
+    old = "Write the banner.\n"
+    assert evolver_tools.copied_answers(old, old + "Example: Spring sale: 10% off every mug\n", candidate)
