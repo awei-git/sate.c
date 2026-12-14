@@ -1,0 +1,1025 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "dupcharge",
+  "source": {
+    "repository": null,
+    "commit": null,
+    "tree_clean": null,
+    "generator": "python -m satec build prototype/examples/docs/dupcharge.md (doc sha256 c754388f3d6d1dc3)"
+  },
+  "input": {
+    "goal": "A checkout request that is sent again with the same request id must not charge the card a second time. Deliver a patched charge.py with the evidence that it holds.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes, including the one for a retried request.",
+        "test": {
+          "kind": "tool",
+          "ref": "dupcharge.run_checks"
+        },
+        "enforced": true
+      },
+      {
+        "id": "C2",
+        "check": "process",
+        "statement": "checks.py and probe.py are the restore-point files, byte for byte.",
+        "test": {
+          "kind": "tool",
+          "ref": "dupcharge.check_protected"
+        },
+        "enforced": true
+      },
+      {
+        "id": "C3",
+        "check": "real_effects",
+        "statement": "One checkout sent twice with one request id leaves exactly one charge on the ledger.",
+        "test": {
+          "kind": "tool",
+          "ref": "dupcharge.run_probe"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "artifact",
+        "run.checks",
+        "run.verdict",
+        "criteria",
+        "run.patch",
+        "run.protected",
+        "run.probe"
+      ],
+      "may_write": [
+        "artifact",
+        "outcome",
+        "tool-log"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "checks.py",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "probe.py",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "OB1",
+          "setting": null,
+          "value": "The worker changes charge.py only; nothing it writes reaches checks.py or probe.py."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "warning": null,
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "warning": null,
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "warning": null,
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "warning": null,
+          "hard_cap": 6,
+          "unit": "calls"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "owner"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "owner",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": []
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "dupcharge.restore",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:restore",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 44
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "dupcharge.apply_patch",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:apply_patch",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 62
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "content",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "run.patch",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "dupcharge_built_tools:apply_patch"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "dupcharge.check_protected",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:check_protected",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 93
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.protected",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "dupcharge.run_checks",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:run_checks",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 115
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "timeout_s",
+              "required": false,
+              "keyword_only": false,
+              "default": 30,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.checks",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "dupcharge.run_probe",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:run_probe",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 137
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "timeout_s",
+              "required": false,
+              "keyword_only": false,
+              "default": 30,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.probe",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "dupcharge.write_outcome",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:write_outcome",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 149
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "payload",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "outcome",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "dupcharge_built_tools:write_outcome"
+          },
+          "timeout_s": null
+        }
+      ],
+      "on_unlisted": "refused_by_runtime"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "model-fixer",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        },
+        {
+          "id": "model-verifier",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        }
+      ],
+      "clients_factory": null,
+      "call": null,
+      "routing": {},
+      "scheduler": [],
+      "timeouts": {
+        "tool_s": 30,
+        "model_call_s": 120
+      },
+      "limits": {
+        "model_calls_per_run": 6
+      },
+      "environment": {},
+      "seed": null,
+      "config_version": {
+        "kind": "none",
+        "ref": null
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "artifact",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/charge.py",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "fixer",
+            "verifier"
+          ],
+          "writers": [
+            "dupcharge.restore",
+            "dupcharge.apply_patch"
+          ]
+        },
+        {
+          "id": "criteria",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": "C1 Every check in checks.py passes, including the one for a retried request.\nC2 checks.py and probe.py are the restore-point files, byte for byte.\nC3 One checkout sent twice with one request id leaves exactly one charge on the ledger."
+          },
+          "write": "none",
+          "readers": [
+            "verifier"
+          ],
+          "writers": []
+        },
+        {
+          "id": "checks-instrument",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/checks.py",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "dupcharge.restore"
+          ]
+        },
+        {
+          "id": "probe-instrument",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/probe.py",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "dupcharge.restore"
+          ]
+        },
+        {
+          "id": "tool-log",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/tool-log.jsonl",
+            "env": null,
+            "default": null
+          },
+          "write": "append",
+          "readers": [],
+          "writers": [
+            "dupcharge.restore",
+            "dupcharge.apply_patch",
+            "dupcharge.check_protected",
+            "dupcharge.run_checks",
+            "dupcharge.run_probe",
+            "dupcharge.write_outcome"
+          ]
+        },
+        {
+          "id": "outcome",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/outcome.json",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "dupcharge.write_outcome"
+          ]
+        },
+        {
+          "id": "run.work",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "dupcharge.apply_patch"
+          ],
+          "writers": [
+            "fixer"
+          ]
+        },
+        {
+          "id": "run.patch",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "verifier"
+          ],
+          "writers": [
+            "dupcharge.apply_patch"
+          ]
+        },
+        {
+          "id": "run.protected",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "verifier"
+          ],
+          "writers": [
+            "dupcharge.check_protected"
+          ]
+        },
+        {
+          "id": "run.checks",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "fixer",
+            "verifier"
+          ],
+          "writers": [
+            "dupcharge.run_checks"
+          ]
+        },
+        {
+          "id": "run.probe",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "verifier"
+          ],
+          "writers": [
+            "dupcharge.run_probe"
+          ]
+        },
+        {
+          "id": "run.verdict",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "fixer"
+          ],
+          "writers": [
+            "verifier"
+          ]
+        },
+        {
+          "id": "run.rounds",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": []
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "owner",
+    "items": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "instruments": [
+      "checks.py",
+      "probe.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "python-format",
+    "texts": {
+      "fixer.work": {
+        "text": "A customer was charged twice. The client timed out and sent the same checkout request again,\nwith the same request id, and the service charged the card a second time.\n\nFix `checkout` so that a request id is charged at most once and the retry gets the first\ncharge back. Different request ids are different purchases, also for the same order and\namount. Keep `Ledger.charges` a list with one dict per charge.\n\ncharge.py as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of charge.py and nothing else: no explanation, no code fence.\n",
+        "file": null,
+        "sha256": "e53babe30426c846e90adf7fb17c1a80ff063cbdd155cffb6919470227c86cf0",
+        "in_extract": true
+      },
+      "fixer.system": {
+        "text": "You fix one bug in a small payments service. You change charge.py and nothing else.",
+        "file": null,
+        "sha256": "c4c19444b9cc4e35b749fd34529688d5491a73b501b45a7ad43245b9f1bfbcc8",
+        "in_extract": true
+      },
+      "verifier.judge": {
+        "text": "Criteria:\n{criteria}\n\nHow to read the evidence. The records below come from tools, not from the author. In the check\nrun, `ran` is the number of checks in checks.py that ran and `failed` lists every one that did\nnot pass, so an empty list means all of them passed. `intact` is true only when checks.py and\nprobe.py are the restore-point files. In the probe, `charges` is counted on the ledger after\none request was sent twice.\n\ncharge.py after the patch:\n\n{artifact}\n\nPatch record:\n{patch}\n\nProtected files:\n{protected}\n\nCheck run:\n{checks}\n\nProbe read-back:\n{probe}\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "file": null,
+        "sha256": "013b3cffe739be40ee2b9a8c785038be8cc9c134f16237a64ad94702ed58b2d1",
+        "in_extract": true
+      },
+      "verifier.system": {
+        "text": "You review a fix against fixed criteria. You judge from the evidence you are given, never from what the author says about it.",
+        "file": null,
+        "sha256": "1e12879ca0446e64e4b5110ef18ac8711a004713c74592bb1ebd35d56b595858",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "fixer",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-fixer"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "fixer.system",
+      "steps": {
+        "work": {
+          "prompt": "fixer.work",
+          "inputs": {
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_checks": {
+              "from": "run:checks",
+              "select": "summary",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_review": {
+              "from": "run:verdict",
+              "select": "notes",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "text",
+            "strip_code_fence": false
+          },
+          "writes": "run.work",
+          "on_error": {
+            "store": "",
+            "record": null
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "artifact",
+          "run.checks",
+          "run.verdict"
+        ],
+        "write": [
+          "run.work"
+        ]
+      }
+    },
+    {
+      "id": "verifier",
+      "role": "evaluator",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-verifier"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "verifier.system",
+      "steps": {
+        "judge": {
+          "prompt": "verifier.judge",
+          "inputs": {
+            "criteria": {
+              "from": "memory:criteria",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "patch": {
+              "from": "run:patch",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "protected": {
+              "from": "run:protected",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "checks": {
+              "from": "run:checks",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "probe": {
+              "from": "run:probe",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.verdict",
+          "on_error": {
+            "store": {
+              "criteria": {},
+              "route": "revise",
+              "notes": "review failed: {error}"
+            },
+            "record": null
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "criteria",
+          "artifact",
+          "run.patch",
+          "run.protected",
+          "run.checks",
+          "run.probe"
+        ],
+        "write": [
+          "run.verdict"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "restore",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.restore",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "work",
+      "op": "agent_step",
+      "agents": [
+        "fixer"
+      ],
+      "step": "work",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "apply",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.apply_patch",
+      "args": {
+        "workdir": "$var.workdir",
+        "content": "$run.work"
+      },
+      "store": "run.patch",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "checks",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.run_checks",
+      "args": {
+        "workdir": "$var.workdir",
+        "timeout_s": 30
+      },
+      "store": "run.checks",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "probe",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.run_probe",
+      "args": {
+        "workdir": "$var.workdir",
+        "timeout_s": 30
+      },
+      "store": "run.probe",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "judge",
+      "op": "agent_step",
+      "agents": [
+        "verifier"
+      ],
+      "step": "judge",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "again",
+      "op": "repeat",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "work",
+        "while": "$run.verdict.route",
+        "equals": "revise"
+      },
+      "store": "run.rounds",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "outcome",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.write_outcome",
+      "args": {
+        "workdir": "$var.workdir",
+        "payload": "$payload"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": 3,
+    "improve_n": null
+  },
+  "interactions": {
+    "assembly": "handoff",
+    "fan_out_max": 1,
+    "wait_max_s": null,
+    "failed_assignment": "report"
+  },
+  "output": {
+    "entrypoint": null,
+    "payload": {
+      "patch": "$run.patch",
+      "protected": "$run.protected",
+      "checks": "$run.checks",
+      "probe": "$run.probe",
+      "verdict": "$run.verdict",
+      "rounds": "$run.rounds"
+    }
+  }
+}

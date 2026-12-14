@@ -1,1 +1,5 @@
 __pycache__/
+
+# Local secrets (a Claude subscription token for live runs). Never committed; see secrets.example.yaml.
+secrets.yaml
+**/secrets.yaml

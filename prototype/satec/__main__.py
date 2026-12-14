@@ -6,6 +6,8 @@
     python -m satec rollback PROJECT.yaml --state DIR NAME VERSION --authority ID
     python -m satec contrast [N ...]
     python -m satec exec PROJECT.json [--plan] [--replay FILE | --live] [--var NAME=VALUE ...]
+    python -m satec build DOC.md --out DIR [--strict] [--no-verify]
+    python -m satec regress DIR
 """
 
 from __future__ import annotations
@@ -109,6 +111,12 @@ def main(argv=None) -> int:
     if argv[:1] == ["exec"]:                       # a JSON project file, run as written
         from .execjson import main as exec_main
         return exec_main(argv[1:])
+    if argv[:1] == ["build"]:                      # an engineering doc, built into a project file
+        from .build import main as build_main
+        return build_main(argv[1:])
+    if argv[:1] == ["regress"]:                    # a built directory's replay set, offline
+        from .build import regress_main
+        return regress_main(argv[1:])
     ap = argparse.ArgumentParser(prog="python -m satec")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="run a system from its project file")

@@ -1,0 +1,26 @@
+{
+  "model-analyst": {
+    "analyst.work": [
+      {
+        "file": "../known-good/report.sql"
+      },
+      {
+        "file": "../known-good/report.sql"
+      }
+    ]
+  },
+  "model-reviewer": {
+    "reviewer.judge": [
+      "Looks good to me.",
+      {
+        "criteria": {
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass"
+        },
+        "route": "accept",
+        "notes": "every criterion passes"
+      }
+    ]
+  }
+}

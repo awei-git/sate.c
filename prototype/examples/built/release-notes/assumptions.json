@@ -1,0 +1,33 @@
+{
+  "assumptions": [
+    {
+      "field": "input.criteria.C3.test",
+      "value": "run_checks",
+      "why": "the criterion names no instrument; a outcome criterion is read by run_checks"
+    },
+    {
+      "field": "input.criteria.C4.test",
+      "value": "check_protected",
+      "why": "the criterion names no instrument; a process criterion is read by check_protected"
+    },
+    {
+      "field": "tools.apply_patch",
+      "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a text artifact; the doc does not say what to refuse"
+    },
+    {
+      "field": "prompts.reviewer.judge",
+      "value": "reply contract appended",
+      "why": "the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt"
+    }
+  ],
+  "needs_human": [
+    {
+      "what": "the doc gives no known-good artifact: the replay set cannot show that a correct artifact is accepted, only that the starting one is refused",
+      "blocking": false
+    }
+  ],
+  "unread": [
+    "section \"Background\" (not one the builder reads; kept as context only)"
+  ]
+}

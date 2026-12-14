@@ -1,0 +1,61 @@
+# Build report: release-notes
+
+Built by `python -m satec build` from `prototype/examples/docs/release-notes.md` (sha256 `4d5ff3e79b29609e`). Rebuild instead of editing these files.
+
+## What was written
+
+- `project.json`
+- `release_notes_built_tools.py`
+- `seed/RELEASE_NOTES.md`
+- `seed/checks.py`
+- `seed/changes.json`
+- `regression/replay/starting-artifact-refused.json`
+- `regression/cases.json`
+- `assumptions.json`
+- `BUILD.md`
+
+## Assumptions
+
+Values the doc leaves open. Each one is a question for the doc's owner; answering it in the doc removes it from this list.
+
+- `input.criteria.C3.test` = `"run_checks"`: the criterion names no instrument; a outcome criterion is read by run_checks
+- `input.criteria.C4.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected
+- `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the doc does not say what to refuse
+- `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
+
+## Needs a human
+
+- the doc gives no known-good artifact: the replay set cannot show that a correct artifact is accepted, only that the starting one is refused
+
+## Not read
+
+- section "Background" (not one the builder reads; kept as context only)
+
+## Checks
+
+| Check | Result | Detail |
+|---|---|---|
+| template: same keys, same order, right types | pass |  |
+| executor: prompts, inputs, read rights, whitelist, flow | pass |  |
+| tools: every whitelisted entrypoint imports | pass |  |
+
+## Replay set, offline
+
+| Case | Result | What it shows |
+|---|---|---|
+| `starting-artifact-refused` | pass | the instruments tell the starting artifact from a finished one: sent back unchanged every round, it is never accepted |
+| `protected-checks.py-changed` | pass | a change to checks.py after the restore is seen by check_protected |
+| `protected-changes.json-changed` | pass | a change to changes.json after the restore is seen by check_protected |
+
+## Run it
+
+From `prototype/`, with this directory as `DIR`:
+
+```bash
+python -m satec exec DIR/project.json --plan
+python -m satec regress DIR
+python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/starting-artifact-refused.json --var workdir=/tmp/release-notes-run
+python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/release-notes-live
+```
+
+A live run calls `claude-haiku-5-5` through the `claude` command line, at most 6 times; the run leaves `RELEASE_NOTES.md`, `tool-log.jsonl` and `outcome.json` in the working directory.

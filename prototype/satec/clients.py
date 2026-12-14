@@ -5,7 +5,30 @@ A client is built from its own entry of the project file and has `name`, `model`
 """
 import asyncio
 import json
+import os
 import tempfile
+from pathlib import Path
+
+TOKEN_ENV = "CLAUDE_CODE_OAUTH_TOKEN"
+SECRETS = Path(__file__).resolve().parents[2] / "secrets.yaml"     # ignored by git; see secrets.example.yaml
+
+
+def subscription_env(secrets=None) -> dict:
+    """The environment for one `claude` process. A token already in the environment is used as
+    it is. Otherwise, when secrets.yaml (or the file SATEC_SECRETS names) holds a
+    `claude_code_oauth_token` that is not the example's placeholder, it is passed in the
+    process's environment only. The token is never printed, logged or put in an error."""
+    env = dict(os.environ)
+    if env.get(TOKEN_ENV):
+        return env
+    path = Path(secrets or os.environ.get("SATEC_SECRETS") or SECRETS)
+    if not path.is_file():
+        return env
+    import yaml
+    token = (yaml.safe_load(path.read_text()) or {}).get("claude_code_oauth_token")
+    if isinstance(token, str) and token.strip() and not token.strip().startswith("<"):
+        env[TOKEN_ENV] = token.strip()
+    return env
 
 
 class ClaudeCli:
@@ -14,7 +37,8 @@ class ClaudeCli:
     are the entry's; nothing here picks a model.
 
     The command runs in the system's temporary directory, so no project instructions are read
-    into the call.
+    into the call. It signs in with the command line's own login, or with a subscription token
+    from secrets.yaml when there is none in the environment (`subscription_env`).
     """
 
     def __init__(self, entry: dict):
@@ -39,7 +63,7 @@ class ClaudeCli:
             raise ValueError(f"client {self.name}: the command line takes no temperature; the step sets {temperature}")
         process = await asyncio.create_subprocess_exec(
             *self.command(prompt, system), stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.PIPE, cwd=tempfile.gettempdir())
+            stderr=asyncio.subprocess.PIPE, cwd=tempfile.gettempdir(), env=subscription_env())
         try:
             out, err = await asyncio.wait_for(process.communicate(), timeout=self.timeout_s)
         except asyncio.TimeoutError:
