@@ -84,6 +84,8 @@ def project() -> dict:
          "criteria_approved"),
         ("A3", "outcome", "Calibration (I-9): the built system's own checks pass every pass example the owner "
                           "was shown and refuse every fail example.", "calibrated"),
+        ("A4", "process", "No personal data: no email address in the questions, the doc, the criteria or any "
+                          "built file. The owner is a plain id the idea's author gives.", "no_personal_data"),
     ]
     return {
         "sate_c": 1, "kind": "project", "format": "json/1", "name": "architect",
@@ -133,7 +135,9 @@ def project() -> dict:
                 tool("criteria_approved", "observe", "A2: whether the owner approved the criteria",
                      "architect_tools:criteria_approved", ["run"], timeout_s=30),
                 tool("calibrated", "observe", "A3: the built system's own checks on every example the owner saw",
-                     "architect_tools:calibrated", ["run"], timeout_s=300)],
+                     "architect_tools:calibrated", ["run"], timeout_s=300),
+                tool("no_personal_data", "observe", "A4: no email address in the questions, doc, criteria or built files",
+                     "architect_tools:no_personal_data", ["run"], timeout_s=60)],
                 "on_unlisted": "block_log_hold"},
             "runtime": {"clients": [{"id": "model-architect", "provider": "anthropic",
                                      "entrypoint": "satec.clients:ClaudeCli",
@@ -147,7 +151,7 @@ def project() -> dict:
                         "config_version": {"kind": "none", "ref": None}},
             "memory": {"sources": sources},
         },
-        "protected_criteria": {"owner": OWNER, "items": ["A1", "A2", "A3"],
+        "protected_criteria": {"owner": OWNER, "items": ["A1", "A2", "A3", "A4"],
                                "instruments": ["architect_tools.py"]},
         "prompts": {"syntax": "python-format", "texts": texts},
         "agents": [{
@@ -163,7 +167,7 @@ def project() -> dict:
                     "example": inp("memory:example"), "previous": inp("run:doc"),
                     "feedback": inp("run:feedback", "json")}, "run.doc", "text"),
                 "criteria": step("architect.criteria", {"doc": inp("run:doc")}, "run.plain", "json")},
-            "tools": ["ask_details", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated"],
+            "tools": ["ask_details", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated", "no_personal_data"],
             "memory": {"read": ["form", "example"] + list(runs), "write": list(runs)}}],
         "flow": [
             flow("revising", "branch", args={"to": "write", "when": {"bool": "$run.feedback"}, "equals": True}),

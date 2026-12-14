@@ -41,6 +41,16 @@
           "ref": "calibrated"
         },
         "enforced": true
+      },
+      {
+        "id": "A4",
+        "check": "process",
+        "statement": "No personal data: no email address in the questions, the doc, the criteria or any built file. The owner is a plain id the idea's author gives.",
+        "test": {
+          "kind": "tool",
+          "ref": "no_personal_data"
+        },
+        "enforced": true
       }
     ],
     "scope": {
@@ -361,6 +371,36 @@
             "ref": null
           },
           "timeout_s": 300
+        },
+        {
+          "tool": "no_personal_data",
+          "mode": "observe",
+          "contract": "A4: no email address in the questions, doc, criteria or built files",
+          "callers": [
+            "architect"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "architect_tools:no_personal_data",
+            "argv": [],
+            "file": null,
+            "line": null
+          },
+          "parameters": [
+            {
+              "name": "run",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 60
         }
       ],
       "on_unlisted": "block_log_hold"
@@ -586,7 +626,8 @@
     "items": [
       "A1",
       "A2",
-      "A3"
+      "A3",
+      "A4"
     ],
     "instruments": [
       "architect_tools.py"
@@ -596,9 +637,9 @@
     "syntax": "python-format",
     "texts": {
       "architect.system": {
-        "text": "You are the architect: you turn a person's idea into a working agentic system. You write the\nsystem as one Markdown doc in a fixed form, which a deterministic builder compiles into a project\nfile, tools and regression cases. You never invent what the person did not say: what you decide\non their behalf, you write down as an assumption they can see.\n",
+        "text": "You are the architect: you turn a person's idea into a working agentic system. You write the\nsystem as one Markdown doc in a fixed form, which a deterministic builder compiles into a project\nfile, tools and regression cases. You never invent what the person did not say: what you decide\non their behalf, you write down as an assumption they can see.\nThe owner is whoever the idea's author names, written as a plain id such as `owner`. Never write\nan email address, an account name or a real name you were not given in the idea or the answers,\neven if one appears in your context: such a doc is refused.\n",
         "file": "prototype/architect/prompts/system.md",
-        "sha256": "c0e5223e74280e81385d68a9dfefc7801aec14d0d7e99eea7a4c509215a16244",
+        "sha256": "c91b0879c3a5f18c0a931f1160fbdbb7c1223f1a1d4f681a87b809e6b0aac38d",
         "in_extract": true
       },
       "architect.questions": {
@@ -785,7 +826,8 @@
         "ask_approval",
         "built_ok",
         "criteria_approved",
-        "calibrated"
+        "calibrated",
+        "no_personal_data"
       ],
       "memory": {
         "read": [

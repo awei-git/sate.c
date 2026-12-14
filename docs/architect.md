@@ -143,7 +143,11 @@ uses deterministic instruments:
   judgment points reached as builtin tools, `ask_details` (gate `details`: on timeout the
   architect's stated defaults apply and are listed as assumptions) and `ask_approval` (gate
   `criteria`: on timeout the run freezes); the instruments of its criteria, `built_ok` (A1),
-  `criteria_approved` (A2) and `calibrated` (A3, I-9).
+  `criteria_approved` (A2), `calibrated` (A3, I-9) and `no_personal_data` (A4: no email
+  address in its questions, doc, criteria or built files. The `claude` command line gives the
+  model the signed-in account's identity, and no flag of it withholds that under a subscription
+  login, so the check is deterministic; `prototype/tests/test_privacy.py` holds the repository to
+  the same rule).
 - A run, from `prototype/`:
 
   ```text
