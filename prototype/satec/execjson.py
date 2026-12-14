@@ -50,6 +50,14 @@ Flow steps:
                  (below), or a text with {as_of} / {known_at} in it
   repeat         go back to step args.to while the value at args.while equals args.equals, for
                  at most lifecycle.revise_max passes; `store` keeps the number of passes
+  branch         skip ahead to the later step args.to when the value at args.when equals
+                 args.equals; otherwise go on to the next step. Only forward: going back is
+                 repeat's, with its limit
+
+An agent_step with mode "parallel" and more than one model_call agent is a fan-out: the agents'
+calls run at the same time and each reply is kept under its agent's id in the step's `writes`
+source (the collect). interactions.fan_out_max, when set, is the most agents one such step may
+list. Every other agent_step runs its agents one after another.
 
 A value, in a tool's `args` and in output.payload, is one of:
   "$run.NAME" or "$run.NAME.key", "$var.NAME", "$memory.ID", "$payload" or "$payload.KEY",
@@ -221,6 +229,12 @@ def check(doc: dict) -> list:
                 bad.append(f"flow {step['id']}: the runtime is not a caller of {step['tool']}")
             elif step["store"] is not None and step["store"] not in tools[step["tool"]]["writes"]:
                 bad.append(f"flow {step['id']}: {step['tool']} does not write {step['store']}")
+        elif step["op"] == "branch":
+            later = [s["id"] for s in doc["flow"][doc["flow"].index(step) + 1:]]
+            if set(step["args"]) != {"to", "when", "equals"}:
+                bad.append(f"flow {step['id']}: branch takes args to, when and equals")
+            elif step["args"]["to"] not in later:
+                bad.append(f"flow {step['id']}: branch goes to {step['args']['to']}, which is not a later step")
         elif step["op"] == "repeat":
             earlier = [s["id"] for s in doc["flow"][:doc["flow"].index(step)]]
             if set(step["args"]) != {"to", "while", "equals"}:
@@ -232,6 +246,11 @@ def check(doc: dict) -> list:
                 bad.append(f"flow {step['id']}: repeat needs lifecycle.revise_max, a whole number of passes")
         else:
             bad.append(f"flow {step['id']}: unknown op {step['op']}")
+        if step["op"] == "agent_step" and step["mode"] == "parallel":
+            cap = doc["interactions"]["fan_out_max"]
+            if cap is not None and len(step["agents"]) > cap:
+                bad.append(f"flow {step['id']}: fans out to {len(step['agents'])} agents, more than "
+                           f"interactions.fan_out_max ({cap})")
         if step["store"] is not None:
             if step["op"] not in ("tool", "repeat"):
                 bad.append(f"flow {step['id']}: only a tool or a repeat step stores a value")
@@ -527,6 +546,10 @@ class Run:
 
     async def agent_step(self, step):
         keyed = len(step["agents"]) > 1
+        agents = [self.agents[aid] for aid in step["agents"]]
+        if step["mode"] == "parallel" and keyed and all(a["runtime"]["kind"] == "model_call" for a in agents):
+            await asyncio.gather(*(self.model_step(step, a, a["steps"][step["step"]], keyed) for a in agents))
+            return
         for aid in step["agents"]:
             agent = self.agents[aid]
             spec = agent["steps"][step["step"]]
@@ -655,6 +678,9 @@ class Run:
             elif step["op"] == "tool":
                 self.tool(step, (tool_args or {}).get(step["id"]))
             elif step["op"] == "repeat" and self.repeat(step):
+                i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
+            elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
+                self.events.append({"step": step["id"], "branch": step["args"]["to"]})
                 i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
         return {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
                 "calls": self.calls, "commands": self.commands, "events": self.events,

@@ -306,9 +306,12 @@ What the keys hold, beyond sections 1–12:
   `hurm.runtime.timeouts.run_s` is the time limit of one run, counted from its start and handed
   to that function with every call; a file that sets the limit and names no function is refused.
 - `flow[]`: the steps in order. `op` is one of: `assign_models`; `agent_step` (run a step of some
-  agents); `tool` (call a whitelisted tool with `args`); `repeat` (go back to the earlier step
-  `args.to` while the reference `args.while` equals `args.equals`, at most `lifecycle.revise_max`
-  passes). A string argument starting with `$` is a reference: `$var.NAME` a run variable,
+  agents; with `mode: "parallel"` and more than one model-call agent the calls run at the same
+  time, a fan-out, and each reply is kept under its agent's id, at most
+  `interactions.fan_out_max` agents); `tool` (call a whitelisted tool with `args`); `repeat` (go
+  back to the earlier step `args.to` while the reference `args.while` equals `args.equals`, at
+  most `lifecycle.revise_max` passes); `branch` (skip ahead to the later step `args.to` when the
+  reference `args.when` equals `args.equals`). A string argument starting with `$` is a reference: `$var.NAME` a run variable,
   `$run.NAME` or `$run.NAME.key` a stored value, `$payload` the output payload. `store` names the
   `run.*` source that keeps a tool's result, or a `repeat` step's number of passes.
 - `output.payload`: the payload, key by key. A value is a reference, a literal, a list or an

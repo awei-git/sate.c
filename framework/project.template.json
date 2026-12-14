@@ -242,7 +242,7 @@
   "flow": [
     {
       "id": "<string>",
-      "op": "<enum:assign_models|agent_step|tool|repeat>",
+      "op": "<enum:assign_models|agent_step|tool|repeat|branch>",
       "agents": ["<string>"],
       "step": "<string|null>",
       "tool": "<string|null>",
