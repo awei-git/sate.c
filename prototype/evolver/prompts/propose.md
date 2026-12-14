@@ -48,14 +48,17 @@ sent_back_by). Then:
   the run's idea, with the owner's recorded answers at each judgment point. Name the cause the
   candidate shows (a check's failure, the owner's note) and change what led to it.
 - The rule on examples above holds: no line of the run's own output.
-- Reply with the JSON line, the line ---, then for each file you change a line
-  `=== prompts/NAME.md ===` followed by that file's whole new content. Set "live_trial": true.
+- Reply as below, naming only files under prompts/. Set "live_trial": true.
 
-Otherwise, reply with one line of JSON, then a line with three dashes, then the whole changed
-package in the form's text form (every file, changed or not; "sha256": "" may stay empty):
-{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false}}
+Reply with one line of JSON, then a line with three dashes, then each file you change or add,
+whole, in the form's text form: a line `File: PATH` and the file's whole new content in one fenced
+block. Name only the files you change; every other file stays as it is. The sha256 values follow
+from the files and are filled in by the trial: leave them as they are, or "". A file to delete goes
+in "remove" (and out of the index); leave "remove" out when there is none. The owner sees the diff
+of exactly these files.
+{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}, "live_trial": false, "remove": []}}
 ---
-File: project.json
-```json
-... (then every other file of the package)
+File: PATH
+```
+... (the file's whole new content)
 ```

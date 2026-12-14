@@ -84,8 +84,13 @@ def _system(tmp_path):
     return doc, built, candidate, text
 
 
-def _proposal(meta, doc_text):
-    return json.dumps(meta) + "\n---\n" + doc_text
+def _proposal(meta, new, base=None):
+    """The proposal's reply: the JSON line, ---, then each file of NEW (a package's text form) that
+    differs from BASE, whole (every file when BASE is None)."""
+    from satec.package import FILE_LINE
+    old = {n: t for n, _, t in FILE_LINE.findall(base or "")}
+    keep = [(n, f, t) for n, f, t in FILE_LINE.findall(new) if old.get(n) != t]
+    return json.dumps(meta) + "\n---\n" + "\n".join(f"File: {n}\n{f}\n{t}{f}\n" for n, f, t in keep)
 
 
 def _input_check(text):
@@ -126,7 +131,7 @@ def test_the_project_file_is_current_and_conforms():
 def test_an_input_check_is_tried_approved_and_adopted(tmp_path):
     good = {"change": "add an input check on catalog.json", "why": "a malformed price was caught only after a "
             "model call, with a Python error", "expect": {"accepted": False, "model_calls": 0}}
-    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))],
+    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t), t)],
                                        {"adopt": [{"choice": "approve", "by": "owner"}]})
     life = out["lifecycle"]
     assert life["status"] == "delivered", life
@@ -138,7 +143,11 @@ def test_an_input_check_is_tried_approved_and_adopted(tmp_path):
     got = _adopt(out, doc, built)
     assert got["adopted"] and got["approved_by"] == "owner"
     assert '"runs": "first"' in (doc / "project.json").read_text()
-    assert pack(doc.with_name("storefront-sale.before-evolve"), hashes=False) == text
+    backup = doc.with_name("storefront-sale.before-evolve")
+    assert sorted(got["files"]) == ["project.json", "tools/input_tools.py"]
+    assert (backup / "project.json").read_text() == put(text, tmp_path / "orig").joinpath("project.json").read_text()
+    assert not (backup / "tools/input_tools.py").exists()          # a new file: nothing to back up
+    assert sorted(str(f.relative_to(backup)) for f in backup.rglob("*") if f.is_file()) == ["project.json"]
     flow_ids = [s["id"] for s in execjson.load(built / "project.json")["flow"]]
     assert "check_catalog" in flow_ids                       # the system was rebuilt from the adopted package
 
@@ -154,7 +163,7 @@ def test_a_change_to_the_definition_of_done_is_never_put_to_the_owner(tmp_path):
             checks = root / "trust/checks.py"
             assert "import json" in checks.read_text()
             checks.write_text(checks.read_text().replace("import json", "import json  # skip bad rows", 1))
-        return [_proposal(loose, edit(t, loosen)), _proposal(good, _input_check(t))]
+        return [_proposal(loose, edit(t, loosen), t), _proposal(good, _input_check(t), t)]
     out, doc, _, _, clients = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     life = out["lifecycle"]
     assert [r["route"] for r in life["rounds"]] == ["revise", "accept"], life
@@ -165,7 +174,7 @@ def test_a_change_to_the_definition_of_done_is_never_put_to_the_owner(tmp_path):
 
 def test_a_rejected_change_leaves_the_package_as_it_was(tmp_path):
     good = {"change": "add an input check", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
-    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))] * 3,
+    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t), t)] * 3,
                                    {"adopt": [{"choice": "reject", "note": "not now"}] * 3})
     assert out["lifecycle"]["status"] != "delivered"
     assert pack(doc, hashes=False) == text and not doc.with_name("storefront-sale.before-evolve").exists()
@@ -174,21 +183,32 @@ def test_a_rejected_change_leaves_the_package_as_it_was(tmp_path):
         _adopt(out, doc, built)
 
 
-def test_adopt_writes_only_the_package_that_was_tried_and_approved(tmp_path):
+def test_adopt_writes_only_the_files_that_were_tried_and_approved(tmp_path):
     import pytest
     good = {"change": "add an input check", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
-    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))],
+    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t), t)],
                                        {"adopt": [{"choice": "approve", "by": "owner"}]})
-    tried = Path(out["payload"]["trial"]["doc"]) / "notes.md"
-    tried.write_text(tried.read_text() + "\n- one more line after the approval\n")
-    with pytest.raises(ValueError, match="not the package that was tried and approved"):
+    trial = out["payload"]["trial"]
+    assert sorted(trial["files"]) == ["project.json", "tools/input_tools.py"]
+    assert "File: tools/input_tools.py" not in trial["diff"] and "tools/input_tools.py (proposed)" in trial["diff"]
+    assert "notes.md" not in trial["diff"]                          # the owner sees only the changed files
+    tried = Path(trial["doc"])
+    changed = tried / "tools/input_tools.py"
+    original = changed.read_text()
+    changed.write_text(original + "\n# one more line after the approval\n")
+    with pytest.raises(ValueError, match="not the file that was tried and approved"):
         _adopt(out, doc, built)
     assert pack(doc, hashes=False) == text
+    changed.write_text(original)
+    notes = tried / "notes.md"                                       # not part of the change
+    notes.write_text(notes.read_text() + "\n- a line nobody approved\n")
+    assert _adopt(out, doc, built)["adopted"]
+    assert "a line nobody approved" not in (doc / "notes.md").read_text()
 
 
 def test_a_proposal_whose_expectation_is_wrong_is_sent_back(tmp_path):
     wrong = {"change": "add an input check", "why": "x", "expect": {"accepted": False, "model_calls": 1}}
-    out, *_ = _evolve(tmp_path, lambda t: [_proposal(wrong, _input_check(t))] * 3,
+    out, *_ = _evolve(tmp_path, lambda t: [_proposal(wrong, _input_check(t), t)] * 3,
                       {"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["human"] == [] and out["lifecycle"]["status"] != "delivered"
 
@@ -199,7 +219,7 @@ def test_a_change_that_shows_no_gain_on_the_candidate_is_sent_back(tmp_path):
     def replies(t):
         prompt_only = _append(t, "prompts/pricer.md", "Prices are whole cents.\n")
         assert prompt_only != t
-        return [_proposal({"change": "note it", "why": "x", "expect": {"accepted": False}}, prompt_only)] * 3
+        return [_proposal({"change": "note it", "why": "x", "expect": {"accepted": False}}, prompt_only, t)] * 3
     out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["human"] == [] and out["lifecycle"]["status"] != "delivered"
     assert "no gain on the candidate" in json.dumps(out["lifecycle"], default=str)
@@ -212,7 +232,7 @@ def test_a_proposal_that_needs_a_live_trial_ends_the_run_in_that_round(tmp_path)
         prompt_only = _append(t, "prompts/pricer.md", "Prices are whole cents.\n")
         meta = {"change": "say it in the brief", "why": "the cause is the brief", "expect": {"accepted": True},
                 "live_trial": True}
-        return [_proposal(meta, prompt_only)] * 3
+        return [_proposal(meta, prompt_only, t)] * 3
     out, _, _, _, clients = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     life = out["lifecycle"]
     assert [r["route"] for r in life["rounds"]] == ["stop"], life
@@ -264,7 +284,7 @@ def _evolve_live(tmp_path, monkeypatch, tables, cost=0.0, answers=None):
 
     def replies(t):
         holder["text"] = t
-        return [_proposal(PROMPT_ONLY, _prompt_only(t))] * 3
+        return [_proposal(PROMPT_ONLY, _prompt_only(t), t)] * 3
     built = tmp_path / "system" / "built"
     _live(monkeypatch, lambda doc: tables(built), cost)
     return _evolve(tmp_path, replies, answers or {"adopt": [{"choice": "approve", "by": "owner"}]})
@@ -389,7 +409,7 @@ def test_a_system_whose_act_tool_writes_outside_is_not_tried_live(tmp_path, monk
     def replies(t):
         moved = edit(t, lambda root, index: tool(index, "publish_sale")["args"].update(outbox=str(outside)))
         assert moved != t
-        return [_proposal(PROMPT_ONLY, _prompt_only(moved))] * 3
+        return [_proposal(PROMPT_ONLY, _prompt_only(moved), t)] * 3
     _live(monkeypatch, lambda doc: _known_good(tmp_path / "system" / "built", 3))
     out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     trial = out["payload"]["trial"]
@@ -417,7 +437,7 @@ def test_a_trial_runs_whole_in_the_sandbox(tmp_path, monkeypatch):
     """The input-check change of the first test, with the build and its replay set in the sandbox."""
     monkeypatch.setattr(evolver_tools, "_sandbox", REAL_SANDBOX)
     good = {"change": "add an input check on catalog.json", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
-    out, *_ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))],
+    out, *_ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t), t)],
                       {"adopt": [{"choice": "approve", "by": "owner"}]})
     assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
     assert (tmp_path / "trial" / "replay-result.json").is_file() and not out["payload"]["trial"]["outside"]
@@ -445,9 +465,87 @@ def test_a_proposal_that_copies_the_candidate_s_output_is_sent_back_before_any_l
         cand = json.loads((tmp_path / "system" / "state" / "evolution" / "candidates" / "001.json").read_text())
         line = cand["replay"]["model-reviewer"]["reviewer.judge"][0]
         meta = {**PROMPT_ONLY, "change": "show the reviewer an example"}
-        return [_proposal(meta, _append(t, "notes.md", f"\n- Example: {line}\n"))] * 3
+        return [_proposal(meta, _append(t, "notes.md", f"\n- Example: {line}\n"), t)] * 3
     out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
     trial = out["payload"]["trial"]
     assert any(f.startswith("an example the change adds copies the refused run's own output") for f in trial["failed"])
     assert trial["live"] is None and not made and out["human"] == []
     assert out["lifecycle"]["rounds"][0]["route"] == "revise"
+
+
+# The proposal names the files it changes (issue 58, step 2).
+
+def _part(tmp_path, reply):
+    doc, built, candidate, text = _system(tmp_path)
+    return evolver_tools._replay_part(tmp_path / "trial", doc, reply, candidate, built), doc, text
+
+
+NOTE = {"change": "a note", "why": "x", "expect": {"accepted": False}}
+
+
+def test_only_the_files_named_change_and_the_rest_stay_as_they_are(tmp_path):
+    reply = json.dumps(NOTE) + "\n---\nFile: notes.md\n```\n# Storefront sale\n\nA new note.\n```\n"
+    got, doc, _ = _part(tmp_path, reply)
+    assert got["named"] == ["notes.md"]
+    assert sorted(got["files"]) == ["notes.md", "project.json"]          # the index's sha256 follows
+    assert got["hashes_only"] == ["project.json"] and "project.json (proposed)" not in got["diff"]
+    assert "+A new note." in got["diff"] and "notes.md (proposed)" in got["diff"]
+    tried = Path(got["doc"])
+    for f in ("prompts/pricer.md", "memory/catalog.json", "trust/checks.py"):
+        assert (tried / f).read_bytes() == (doc / f).read_bytes()
+    assert got["definition_unchanged"] is True
+
+
+@pytest.mark.parametrize("path", ["../outside.md", "/etc/x", "built/project.json"])
+def test_a_path_outside_the_package_is_refused(tmp_path, path):
+    reply = json.dumps(NOTE) + f"\n---\nFile: {path}\n```\nx\n```\n"
+    got, *_ = _part(tmp_path, reply)
+    assert got["ok"] is False and "outside the package" in got["failed"][0]
+
+
+def test_a_proposal_with_no_file_or_an_unchanged_file_is_sent_back(tmp_path):
+    got, *_ = _part(tmp_path, json.dumps(NOTE) + "\n---\nno files here\n")
+    assert got["ok"] is False and "names no file" in got["failed"][0]
+    doc = tmp_path / "system" / "storefront-sale"
+    same = (doc / "notes.md").read_text()
+    got = evolver_tools._replay_part(tmp_path / "trial2", doc,
+                                     json.dumps(NOTE) + f"\n---\nFile: notes.md\n```\n{same}```\n",
+                                     tmp_path / "system/state/evolution/candidates/001.json", tmp_path / "system/built")
+    assert any("leaves every file it names as it is" in f for f in got["failed"])
+
+
+@pytest.mark.parametrize("path", ["trust/known-good/banner.txt", "trust/test_sale_tools.py", "trust/checks.py"])
+def test_a_change_to_any_trust_file_touches_the_definition_of_done(tmp_path, path):
+    doc, built, candidate, text = _system(tmp_path)
+    body = (doc / path).read_text() + "\n"
+    reply = json.dumps(NOTE) + f"\n---\nFile: {path}\n````\n{body}````\n"
+    got = evolver_tools._replay_part(tmp_path / "trial", doc, reply, candidate, built)
+    assert got["definition_unchanged"] is False
+    assert any("definition of done" in f and path.split("/", 1)[1].rsplit("/", 1)[-1] in f for f in got["failed"]), got["failed"]
+
+
+def test_a_change_to_the_criteria_touches_the_definition_of_done(tmp_path):
+    doc, built, candidate, text = _system(tmp_path)
+    index = json.loads((doc / "project.json").read_text())
+    index["input"]["criteria"][0]["statement"] += " (or close to it)"
+    reply = json.dumps(NOTE) + "\n---\nFile: project.json\n```json\n" + json.dumps(index, indent=2) + "\n```\n"
+    got = evolver_tools._replay_part(tmp_path / "trial", doc, reply, candidate, built)
+    assert got["definition_unchanged"] is False and any("the criteria" in f for f in got["failed"])
+
+
+def test_a_file_the_proposal_removes_is_removed_and_shown(tmp_path):
+    doc, built, candidate, text = _system(tmp_path)
+    index = json.loads((doc / "project.json").read_text())
+    index["input"]["notes"] = None
+    meta = {**NOTE, "remove": ["notes.md"]}
+    reply = json.dumps(meta) + "\n---\nFile: project.json\n```json\n" + json.dumps(index, indent=2) + "\n```\n"
+    got = evolver_tools._replay_part(tmp_path / "trial", doc, reply, candidate, built)
+    assert got["files"]["notes.md"] is None and not (Path(got["doc"]) / "notes.md").exists()
+    assert "notes.md (now)" in got["diff"] and got["definition_unchanged"] is True
+    approved = {"lifecycle": {"status": "delivered"},
+                "payload": {"trial": got, "approval": {"choice": "approve", "by": "owner"}}}
+    done = _adopt(approved, doc, built)
+    assert done["adopted"], done
+    assert not (doc / "notes.md").exists() and json.loads((doc / "project.json").read_text())["input"]["notes"] is None
+    backup = doc.with_name("storefront-sale.before-evolve")
+    assert (backup / "notes.md").read_text().startswith("# ") and (backup / "project.json").is_file()

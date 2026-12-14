@@ -44,7 +44,6 @@ PROTOTYPE = HERE.parent
 # the owner's values for a live trial: lines of the Evolver's Budget, read through "$budget"
 LIVE_RUNS, LIVE_ACCEPTED = "live runs in one trial", "accepted live runs for a gain"
 ARCHITECT = "the architect's prompts"           # the second target; its Budget lines end with this
-PROMPT_FILE = re.compile(r"^=== (\S+) ===$", re.M)
 
 
 def target(doc):
@@ -90,8 +89,9 @@ def read_inputs(doc, candidate):
 
 
 def split_proposal(text):
-    """The proposal's reply: a first line of JSON (change, why, expect), a line `---`, then the
-    whole changed package in its text form (docs/builder.md §2.3)."""
+    """The proposal's reply: a first line of JSON (change, why, expect; optionally live_trial and
+    remove), a line `---`, then each file it changes, whole, in the package's text form
+    (docs/builder.md §2.3)."""
     text = (text or "").strip()
     head, sep, doc = text.partition("\n---\n")
     if not sep:
@@ -106,14 +106,45 @@ def split_proposal(text):
 
 
 def _definition(package):
-    """The definition of done: the criteria, and every checks or probe file. None when the package
-    cannot be read."""
-    from satec.package import read_package
-    doc, problems = read_package(package)
+    """The definition of done, as hashes: the sha256 of the index's criteria, and the sha256 the
+    index gives every Trust file (checks, probe, known-good files, tests of the tools). The
+    hashes are checked against the files when the package is read, so equal hashes are equal
+    files. None when the package cannot be read."""
+    from satec.package import INDEX, read_package, sha
+    _, problems = read_package(package)
     if problems:
         return None
-    return {"criteria": [(c["id"], c["check"], c["statement"], c["instrument"]) for c in doc["criteria"]],
-            "files": {f["name"]: f["text"] for f in doc["files"] if f["role"] in ("checks", "probe")}}
+    index = json.loads((Path(package) / INDEX).read_text())
+    return {"criteria": sha(json.dumps(index["input"]["criteria"], sort_keys=True, ensure_ascii=False)),
+            "trust": {f"{part}/{f['id']}": f["sha256"] for part, refs in index["trust"].items() for f in refs}}
+
+
+def _proposed_files(body):
+    """The files a proposal changes: after the line ---, for each file a line `File: PATH` and the
+    file's whole new content in one fenced block (docs/builder.md §2.3). {path: text}."""
+    from satec.package import FILE_LINE
+    found = FILE_LINE.findall(body or "")
+    if not found:
+        raise ValueError("the proposal names no file: after ---, each changed file is a line `File: PATH` and "
+                         "its whole new content in one fenced block")
+    names = [n for n, _, _ in found]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        raise ValueError("files given twice: " + ", ".join(twice))
+    return {n: t for n, _, t in found}
+
+
+def _blank(name, text):
+    """A file as the owner reads its diff: in a JSON file of the package, the sha256 values are
+    left out (they follow from the files)."""
+    return re.sub(r'("sha256": )"[0-9a-f]{64}"', r'\1"…"', text) if name.endswith(".json") else text
+
+
+def _file_diff(old_root, new_root, names):
+    return "".join("".join(difflib.unified_diff(
+        _blank(n, (old_root / n).read_text()).splitlines(True) if (old_root / n).is_file() else [],
+        _blank(n, (new_root / n).read_text()).splitlines(True) if (new_root / n).is_file() else [],
+        f"{n} (now)", f"{n} (proposed)")) for n in names)
 
 
 def _run_candidate(built: Path, candidate: dict, work: Path):
@@ -203,38 +234,59 @@ def _replay_part(workdir, doc, proposal, candidate, built):
     into WORKDIR/built, its checks and replay set, the old system's cases kept, the definition of
     done unchanged, and the candidate replayed on the changed system. (The architect: `_replay_prompts`.)"""
     from satec.build import build
-    from satec.package import FILE_LINE, check_index, pack, refresh, unpack
+    from satec.package import INDEX, _inside, check_index, files_of, refresh
     if target(doc) == ARCHITECT:
         return _replay_prompts(workdir, doc, proposal, candidate)
     work = Path(workdir)
     failed = []
     try:
-        meta, new = split_proposal(proposal)
+        meta, body = split_proposal(proposal)
+        files = _proposed_files(body)
     except (ValueError, json.JSONDecodeError) as exc:
         return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
-    path = work / "package"
+    old_root, path = Path(doc), work / "package"
+    remove = [str(x) for x in (meta.get("remove") or [])]
+    outside = sorted(n for n in list(files) + remove if _inside(path, n) is None or n.split("/")[0] == "built")
+    if outside:
+        return {"ok": False, "failed": ["the proposal names a path outside the package: " + ", ".join(outside)],
+                "definition_unchanged": None}
+    shutil.rmtree(path, ignore_errors=True)
+    shutil.copytree(old_root, path, ignore=shutil.ignore_patterns("built", "__pycache__", ".*"))
+    for name, text in files.items():
+        (path / name).parent.mkdir(parents=True, exist_ok=True)
+        (path / name).write_text(text)
+        if (path / name).read_text() != text:
+            raise OSError(f"{path / name}: read back differs from what was written")
+    for name in remove:
+        (path / name).unlink(missing_ok=True)
     try:
-        unpack(new, path)
-        problems = check_index(json.loads((path / "project.json").read_text()))
-    except (ValueError, OSError) as exc:
-        return {"ok": False, "failed": [f"the proposal cannot be read: {exc}"], "definition_unchanged": None}
+        problems = check_index(json.loads((path / INDEX).read_text()))
+    except ValueError as exc:
+        problems = [f"{INDEX} is not JSON: {exc}"]
     if problems:
         return {"ok": False, "failed": [f"the proposal cannot be read: index check: {x}" for x in problems],
                 "definition_unchanged": None}
-    for name, _, body in FILE_LINE.findall(new):
-        if (path / name).read_text() != body:
-            raise OSError(f"{path / name}: read back differs from what was written")
     refresh(path)
-    old, new = pack(doc, hashes=False), pack(path, hashes=False)
-    copied = copied_answers(old, new, json.loads(Path(candidate).read_text()))
+    changed = sorted(n for n in set(files_of(path)) | set(files_of(old_root))
+                     if not (path / n).is_file() or not (old_root / n).is_file()
+                     or (path / n).read_bytes() != (old_root / n).read_bytes())
+    named = sorted(set(files) | set(remove))
+    same = [n for n in named if n not in changed]
+    if same and len(same) == len(named):
+        failed.append("the proposal leaves every file it names as it is")
+    hashes_only = [n for n in changed if n not in named]
+    old_text = "".join((old_root / n).read_text() for n in named if (old_root / n).is_file())
+    new_text = "".join((path / n).read_text() for n in named if (path / n).is_file())
+    copied = copied_answers(old_text, new_text, json.loads(Path(candidate).read_text()))
     if copied:
         failed.append("an example the change adds copies the refused run's own output (" + "; ".join(copied[:5])
                       + "): a run on the same input cannot tell a fixed format from a copied answer. Give the "
                         "example values of another input")
-    before, after = _definition(doc), _definition(path)
+    before, after = _definition(old_root), _definition(path)
     unchanged = before == after if after is not None else None
     if unchanged is False:
-        what = [k for k in ("criteria", "files") if before[k] != after[k]]
+        what = (["the criteria"] if before["criteria"] != after["criteria"] else []) + sorted(
+            k for k in set(before["trust"]) | set(after["trust"]) if before["trust"].get(k) != after["trust"].get(k))
         failed.append("the change touches the definition of done (" + ", ".join(what) + "): criteria, checks and "
                       "probe change only through the architect, with the owner approving the criteria again")
     out = work / "built"
@@ -280,23 +332,23 @@ def _replay_part(workdir, doc, proposal, candidate, built):
                           f"(it made {before}, with a round sent back). A change to a prompt or brief cannot "
                           "show a gain on its recorded replies; that needs a live trial")
         result["calls_before"] = before
-    diff = "".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), "package (now)",
-                                        "package (proposed)"))
+    diff = _file_diff(old_root, path, [n for n in named if n in changed])
+    if hashes_only:
+        diff += "\n(sha256 values updated to match, nothing else changed: " + ", ".join(hashes_only) + ")\n"
     no_gain_only = any(f.startswith(REPLAY_ONLY[0]) for f in failed) and all(f.startswith(REPLAY_ONLY) for f in failed)
+    tried = {n: (hashlib.sha256((path / n).read_bytes()).hexdigest() if (path / n).is_file() else None)
+             for n in changed}
     return {"built": bool(r["built"]), "failed": failed, "definition_unchanged": unchanged,
             "needs_live_trial": bool(meta.get("live_trial")) and no_gain_only,
-            "sha256": hashlib.sha256(pack(path).encode()).hexdigest(),
+            "files": tried, "named": named, "hashes_only": hashes_only,
+            "sha256": hashlib.sha256(json.dumps(tried, sort_keys=True).encode()).hexdigest(),
             "change": meta.get("change"), "why": meta.get("why"), "expect": meta["expect"], "candidate": result,
             "cases": sorted(new_cases), "dropped": dropped, "dir": str(out), "doc": str(path), "diff": _clip(diff, 12000)}
 
 
 def _prompt_files(body):
-    """The changed files of an architect proposal: each `=== prompts/NAME.md ===` line, then the
-    whole new file up to the next such line."""
-    parts = PROMPT_FILE.split(body)
-    if parts[0].strip():
-        raise ValueError("the proposal's text after --- must start with a line === prompts/NAME.md ===")
-    return {name: text.strip("\n") + "\n" for name, text in zip(parts[1::2], parts[2::2])}
+    """The changed files of an architect proposal, in the same form as any proposal (`_proposed_files`)."""
+    return _proposed_files(body)
 
 
 def _architect_make(where: Path):
@@ -645,12 +697,11 @@ def live_trial(root, built, candidate, old_built, rule, what="doc"):
 
 def adopt(result, doc, built):
     """Adopt change, after the Evolver's run: refuses unless the run was delivered, the owner
-    approved, and the tried package is still the one approved (the sha256 of its text form). Then
-    the package is replaced (the old one kept as PACKAGE.before-evolve), read back, and the system
-    rebuilt into BUILT; when the rebuilt system fails any check or case, the old package and
-    system are put back."""
+    approved, and every file the trial changed is still the one tried and approved (its sha256).
+    Then exactly those files are replaced in the package (each old one kept under
+    PACKAGE.before-evolve/, at the same path), read back, and the system rebuilt into BUILT; when
+    the rebuilt system fails any check or case, the old files and system are put back."""
     from satec.build import build
-    from satec.package import pack
     life, pay = result.get("lifecycle") or {}, result.get("payload") or {}
     trial, approval = pay.get("trial") or {}, pay.get("approval") or {}
     if life.get("status") != "delivered":
@@ -659,29 +710,51 @@ def adopt(result, doc, built):
         raise ValueError("not adopted: the owner did not approve")
     if trial.get("target") == ARCHITECT:
         return _adopt_prompts(trial, approval, Path(doc))
-    tried = Path(trial["doc"])
-    if hashlib.sha256(pack(tried).encode()).hexdigest() != trial.get("sha256"):
-        raise ValueError(f"not adopted: {tried} is not the package that was tried and approved")
-    doc, built = Path(doc), Path(built)
+    tried, doc, built = Path(trial["doc"]), Path(doc), Path(built)
+    files = trial.get("files") or {}
+    if not files:
+        raise ValueError("not adopted: the trial changed no file")
+    if hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest() != trial.get("sha256"):
+        raise ValueError("not adopted: the trial's list of files is not the one that was approved")
+    for name, want in files.items():
+        got = hashlib.sha256((tried / name).read_bytes()).hexdigest() if (tried / name).is_file() else None
+        if got != want:
+            raise ValueError(f"not adopted: {tried / name} is not the file that was tried and approved")
     backup = doc.with_name(doc.name + ".before-evolve")
     old_built = built.with_name(built.name + ".before-evolve")
-    for src, dst in ((doc, backup), (built, old_built)):
-        shutil.rmtree(dst, ignore_errors=True)
-        shutil.copytree(src, dst)
-    shutil.rmtree(doc)
-    shutil.copytree(tried, doc)
-    if pack(doc) != pack(tried):
-        raise OSError(f"{doc}: read back differs from the approved package")
+    shutil.rmtree(backup, ignore_errors=True)
+    for name in files:                                  # a backup of each file the change replaces
+        if (doc / name).is_file():
+            (backup / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(doc / name, backup / name)
+    shutil.rmtree(old_built, ignore_errors=True)
+    shutil.copytree(built, old_built)
+
+    def put_back():
+        for name in files:
+            if (backup / name).is_file():
+                shutil.copyfile(backup / name, doc / name)
+            else:
+                (doc / name).unlink(missing_ok=True)
+        shutil.rmtree(built, ignore_errors=True)
+        shutil.copytree(old_built, built)
+    for name, want in files.items():
+        if want is None:
+            (doc / name).unlink(missing_ok=True)
+            continue
+        (doc / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(tried / name, doc / name)
+        if hashlib.sha256((doc / name).read_bytes()).hexdigest() != want:
+            put_back()
+            raise OSError(f"{doc / name}: read back differs from the approved file")
     r = build(doc, built)
     ok = r["built"] and all(o for _, o, _ in r["checks"]) and all(o for _, o, _ in r["regression"])
     if not ok:
-        shutil.rmtree(doc)
-        shutil.copytree(backup, doc)
-        shutil.rmtree(built, ignore_errors=True)
-        shutil.copytree(old_built, built)
+        put_back()
     return {"adopted": ok, "doc": str(doc), "backup": str(backup), "sha256": trial["sha256"],
-            "approved_by": approval.get("by"), "change": trial.get("change"),
-            "regression": [[c, o] for c, o, _ in r["regression"]]}
+            "files": sorted(files), "approved_by": approval.get("by"), "change": trial.get("change"),
+            "regression": [[c, o] for c, o, _ in r["regression"]],
+            "failed": [n["what"] for n in r["needs_human"] if n["blocking"]] or None}
 
 
 def _remake_and_test(arch: Path):
@@ -769,14 +842,14 @@ def trial_passed(run):
 
 
 def definition_unchanged(run):
-    """V2: criteria, checks and probe are as the owner approved them. Loosening a check to let a
-    refused run through is not an Evolver's change."""
+    """V2: the criteria and every Trust file have the sha256 the owner approved. Loosening a check
+    to let a refused run through is not an Evolver's change."""
     t = (run or {}).get("trial") or {}
     if t.get("definition_unchanged") is None:
         return {"passed": False, "why": "not tried"}
     return {"passed": bool(t["definition_unchanged"]),
-            "why": "criteria, checks and probe unchanged" if t["definition_unchanged"] else
-            "the change touches the criteria, the checks or the probe"}
+            "why": "the criteria and the Trust files unchanged (by sha256)" if t["definition_unchanged"] else
+            "the change touches the criteria or a Trust file (checks, probe, known-good, tool tests)"}
 
 
 def adoption_approved(run):

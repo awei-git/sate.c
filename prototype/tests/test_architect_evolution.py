@@ -4,6 +4,7 @@ replace its prompt files only (A1 to A4 and architect_tools.py are its definitio
 such change is tried live, under the Budget lines of that target ($2.00), with the owner's
 recorded answers at each judgment point, and only when the candidate ran on the architect's model."""
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -66,7 +67,9 @@ def live_run(tmp_path, name, model=SONNET):
 def proposal(files, meta=None):
     meta = meta or {"change": "the write prompt asks for checks that refuse every fail example", "why": "A3 "
                     "refused the run", "expect": {"accepted": True, "model_calls": 3}, "live_trial": True}
-    return json.dumps(meta) + "\n---\n" + "".join(f"=== {n} ===\n{t}" for n, t in files.items())
+    fence = lambda t: "`" * max([3] + [len(m) + 1 for m in re.findall(r"`{3,}", t)])  # noqa: E731
+    return json.dumps(meta) + "\n---\n" + "\n".join(f"File: {n}\n{fence(t)}\n{t}{fence(t)}\n"
+                                                    for n, t in files.items())
 
 
 def changed_write():
