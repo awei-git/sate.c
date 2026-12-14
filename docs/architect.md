@@ -336,9 +336,12 @@ corrected run is Evolution's input.
 
 - **The Evolver reads it.** The proposal answers the owner's note; the change is always tried
   live, on the input as the owner supplied it. It still changes no criteria and no check (V2).
-  When the correction shows that the criteria themselves missed something, the proposal says so
-  in `criteria_missed`, in one plain sentence. With no other change, the run stops there:
-  changing the criteria is the owner's, through the architect, with the criteria approved again.
+  When the correction shows that the criteria themselves missed something, or that a criterion
+  or check is itself wrong (the owner's note says so, or the Evolver's own reason does), the
+  proposal says so in `criteria_missed`, in one plain sentence, and proposes no change that works
+  around that check. That sentence is the run's outcome the owner reads first: changing the
+  criteria is the owner's, through the architect, with the criteria approved again. A change to
+  another part of the correction is still tried; its result follows the sentence.
 - **What the trial can show.** The system's own checks accepted the output the owner corrected,
   so live runs accepted by the same checks prove nothing on their own.
   - Where the owner gave the output as it should have been and the file can be compared without

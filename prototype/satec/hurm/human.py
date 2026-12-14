@@ -235,7 +235,8 @@ class FileHuman(Human):
     POLL_S = 0.5
 
     def __init__(self, authorities: list, directory, gates: list | None = None,
-                 script: dict | None = None, emit=print, wait_default_s: float = 86400):
+                 script: dict | None = None, emit=print, wait_default_s: float = 86400,
+                 never_wait: bool = False):
         super().__init__(authorities, emit)
         from pathlib import Path
         self.dir = Path(directory)
@@ -243,6 +244,9 @@ class FileHuman(Human):
         self.gates = {g["id"]: g for g in gates or []}
         self.script = {k: list(v) for k, v in (script or {}).items()}
         self.wait_default_s = wait_default_s
+        # In a trial nobody is there to answer: a point with no scripted answer takes its
+        # on_timeout at once (a rule answers, anything else stops the run) and never waits.
+        self.never_wait = never_wait
         self.asked: list = []
 
     def _seq(self) -> int:
@@ -279,7 +283,8 @@ class FileHuman(Human):
         self.emit(f"[H {who}] asked at {point}: {qpath}")
         if not over and self.script.get(point):
             apath.write_text(json.dumps(self.script[point].pop(0), ensure_ascii=False) + "\n")
-        deadline = time.monotonic() + (0 if over else timeout)
+        unscripted = self.never_wait and not apath.exists()
+        deadline = time.monotonic() + (0 if over or unscripted else timeout)
         while not apath.exists() and time.monotonic() < deadline:
             time.sleep(self.POLL_S)
         if apath.exists():
@@ -289,7 +294,8 @@ class FileHuman(Human):
             self.asked.append({"point": point, "authority": who, "question": str(qpath), "answer": answer})
             self._record(point, Decision(who, str(answer.get("choice", "answered")), "file"))
             return answer
-        why = f"daily cap {cap} reached" if over else f"no answer in {timeout:g}s"
+        why = (f"daily cap {cap} reached" if over else
+               "no recorded answer, and a trial never waits for a person" if unscripted else f"no answer in {timeout:g}s")
         rule = gate.get("on_timeout") or "freeze"
         self.asked.append({"point": point, "authority": who, "question": str(qpath), "answer": None,
                            "on_timeout": rule, "why": why})

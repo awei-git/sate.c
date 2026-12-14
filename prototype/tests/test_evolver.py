@@ -650,7 +650,7 @@ def test_the_correct_command_lists_and_files(tmp_path, capsys):
     assert "candidate for the Evolver" in capsys.readouterr().out
 
 
-def _corrected(tmp_path, expected=None):
+def _corrected(tmp_path, expected=None, note="the banner promised a sale the owner never planned"):
     from satec.correct import correct
     doc, built, state, project, _, _ = _delivered(tmp_path)
     pairs = []
@@ -659,7 +659,7 @@ def _corrected(tmp_path, expected=None):
         f.write_text(text)
         pairs.append(f"{name}={f}")
     _, cpath = correct(project, state, "1", project["hurm"]["human"]["authorities"][0]["id"],
-                       "the banner promised a sale the owner never planned", expected=pairs)
+                       note, expected=pairs)
     return doc, built, cpath
 
 
@@ -724,7 +724,7 @@ def test_a_correction_the_criteria_missed_ends_the_run_and_says_so(tmp_path, mon
     assert len(clients["model-evolver"].calls) == 1
     trial = out["payload"]["trial"]
     assert trial["criteria_missed"].startswith("the criteria never say")
-    assert "The Evolver cannot change criteria or checks" in trial["failed"][0]
+    assert "The Evolver changes no criterion or check" in trial["failed"][0]
 
 
 def test_an_example_made_of_the_owner_s_expected_output_is_flagged():
@@ -805,3 +805,47 @@ def test_a_change_with_criteria_missed_is_tried_and_the_owner_still_reads_it(tmp
     assert out["payload"]["trial"]["criteria_missed"].startswith("C2 still asks")
     q = next(json.loads(p.read_text()) for p in (tmp_path / "evo-state" / "human").glob("*.question.json"))
     assert "C2 still asks for the exact phrase" in json.dumps(q, ensure_ascii=False)
+
+
+# A recorded owner's note that says the check itself is wrong (a fixed phrase it does not want).
+CHECK_IS_WRONG = ("只要清楚地请客户提供订单号就行，不需要一字不差的固定短语。")
+SAID = "C2 asks for the exact phrase; the owner wants a clear request for the order id in any words"
+
+
+def test_the_criterion_the_owner_says_is_wrong_is_the_outcome(tmp_path):
+    doc, built, cpath = _corrected(tmp_path, note=CHECK_IS_WRONG)
+    meta = {"change": "none", "why": "the check needs the literal phrase", "expect": {"accepted": True},
+            "criteria_missed": SAID}
+    clients = {"model-evolver": execjson.ReplayClient("model-evolver",
+                                                      {"evolver.propose": [json.dumps(meta) + "\n---\n"] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={})
+    assert json.dumps(CHECK_IS_WRONG)[1:-1] in clients["model-evolver"].calls[0]["prompt"]   # the note is read
+    stop = json.dumps(out["lifecycle"]["rounds"][-1]["why"], ensure_ascii=False)
+    assert f"the criteria: {SAID}" in stop and "through the architect, with the criteria approved again" in stop
+
+
+def test_the_criterion_stays_the_outcome_when_a_change_beside_it_has_no_gain(tmp_path, monkeypatch):
+    """The Evolver names the wrong check and also changes a prompt; the live trial shows no gain. The
+    owner reads the criterion first, then what the change did: not a bare "no gain"."""
+    doc, built, cpath = _corrected(tmp_path, note=CHECK_IS_WRONG)
+
+    def tables(b):
+        t = {n: {k: v * 4 for k, v in tt.items()} for n, tt in _known_good(built, 1).items()}
+        refuse = json.dumps({"criteria": {"C1": "fail", "C2": "pass", "C3": "pass", "C4": "pass"},
+                             "route": "revise", "notes": "C1: not the phrase"})
+        t["model-reviewer"]["reviewer.judge"] = [refuse] * 4
+        return t
+    _live(monkeypatch, tables)
+    text = pack(doc, hashes=False)
+    meta = {**PROMPT_ONLY, "criteria_missed": SAID}
+    clients = {"model-evolver": execjson.ReplayClient(
+        "model-evolver", {"evolver.propose": [_proposal(meta, _prompt_only(text), text)] * 3})}
+    out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
+              variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
+                         "workdir": str(tmp_path / "trial")}, answers={})
+    assert [r["route"] for r in out["lifecycle"]["rounds"]] == ["stop"] and out["human"] == []
+    v1 = out["lifecycle"]["rounds"][-1]["why"]["V1"]
+    assert v1.index(f"the criteria: {SAID}") < v1.index("the change tried beside it"), v1
+    assert "no gain" in v1.split("the change tried beside it", 1)[1]

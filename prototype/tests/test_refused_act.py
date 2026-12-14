@@ -73,3 +73,41 @@ def test_the_refused_run_is_kept_as_delivered_so_the_owner_can_correct_it(tmp_pa
     assert kept["verdict"]["route"] == "accept"
     assert kept["answers"]["approve_large_refund"][0]["choice"] == "reject"     # the refusal, recorded
     assert not (tmp_path / "state" / "evolution" / "candidates").exists()
+
+
+def _candidate(built, answers):
+    replay = execjson.load_replay(built / "regression" / "replay" / "known-good-accepted.json")
+    return {"replay": replay, "answers": answers, "files": {}, "variables": {}}
+
+
+def test_a_trial_replays_a_candidate_whose_gate_fired_without_waiting(tmp_path):
+    """A corrected delivered run is a candidate, and its gate answers are recorded (PR 77). The
+    trial's replay gives them to the gate as a live trial run gets them; nothing is put to a person."""
+    import time
+    sys.path.insert(0, str(HERE / "evolver"))
+    import evolver_tools
+    built = _always_gated(tmp_path)
+    for choice in ("approve", "reject"):
+        start = time.monotonic()
+        got = evolver_tools._run_candidate(built, _candidate(built, {"approve_large_refund": [
+            {"choice": choice, "note": "not this one", "by": "owner"}]}), tmp_path / f"replay-{choice}")
+        assert time.monotonic() - start < 30 and got[0] is True, (choice, got)
+        # a recorded refusal is passed for the trial only, as in a live trial run (PR 68)
+        assert (tmp_path / f"replay-{choice}" / "outbox" / "outbox.json").is_file()
+
+
+def test_a_judgment_point_with_no_answer_stops_a_trial_at_once(tmp_path):
+    import time
+
+    from satec.hurm.human import FileHuman, HumanFrozen
+    gates = [{"id": "approve_large_refund", "timeout_s": 86400, "on_timeout": "freeze"},
+             {"id": "details", "timeout_s": 86400, "on_timeout": "apply_rule", "rule": "the default of each"}]
+    human = FileHuman([{"id": "owner"}], tmp_path / "human", gates, {}, emit=lambda m: None, never_wait=True)
+    start = time.monotonic()
+    try:
+        human.ask("approve_large_refund", {"q": 1})
+        raise AssertionError("a point with no answer did not stop the trial")
+    except HumanFrozen as exc:
+        assert "a trial never waits for a person" in str(exc)
+    assert human.ask("details", {"q": 2}) == {"choice": "rule", "rule": "the default of each", "timed_out": True}
+    assert time.monotonic() - start < 2
