@@ -1,0 +1,83 @@
+"""The parts of the Evolver's trial (docs/architect.md §4.5) that run the changed system, each in a
+child process the trial starts inside a sandbox: it may write only in its own directory, and has
+no network.
+
+    python -B evolver/trial_child.py replay JOB    the build, its replay set and the candidate replayed
+    python -B evolver/trial_child.py live JOB      one live run
+
+replay: JOB (JSON) holds prototype, args (for evolver_tools._replay_part) and result.
+
+live: JOB holds prototype, built, work, state, variables, result, and the two file descriptors of
+the pipes to the trial (`requests`, `replies`). The system runs here; its model calls do not.
+Each call is sent to the trial, which holds the clients and the spend cap, as one JSON line
+({client, key, prompt, system, temperature}), and the reply comes back as one line ({reply} or
+{error}). The run's result is written to JOB's `result`.
+
+A judgment point in a trial run is not put to the owner: every gate waits 0 s and freezes, and
+the question stays in the run's own state directory.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+import traceback
+from pathlib import Path
+
+
+def replay(job_path) -> int:
+    job = json.loads(Path(job_path).read_text())
+    sys.path[:0] = [job["prototype"], str(Path(__file__).resolve().parent)]
+    from evolver_tools import _replay_part
+    got = _replay_part(**job["args"])
+    Path(job["result"]).write_text(json.dumps(got, indent=2, ensure_ascii=False, default=str) + "\n")
+    return 0
+
+
+def live(job_path) -> int:
+    job = json.loads(Path(job_path).read_text())
+    sys.path[:0] = [job["prototype"], job["built"]]
+    from satec import execjson
+
+    requests = os.fdopen(job["requests"], "w", buffering=1)
+    replies = os.fdopen(job["replies"], "r")
+
+    class PipeClient(execjson.ReplayClient):
+        """A model client whose calls the trial makes (the flow sets `current`, the step's key)."""
+
+        def __init__(self, name):
+            super().__init__(name, {}, model="via the trial")
+
+        async def generate(self, prompt, system=None, temperature=None):
+            requests.write(json.dumps({"client": self.name, "key": self.current, "prompt": prompt,
+                                       "system": system, "temperature": temperature}) + "\n")
+            got = json.loads(replies.readline() or '{"error": "the trial closed the pipe"}')
+            if "error" in got:
+                raise RuntimeError(got["error"])
+            self.requests += 1
+            return got["reply"]
+
+    built = Path(job["built"])
+    doc = execjson.load(built / "project.json")
+    for gate in doc["hurm"]["human"]["gates"]:
+        gate["timeout_s"], gate["on_timeout"] = 0, "freeze"
+    clients = {c["id"]: PipeClient(c["id"]) for c in doc["hurm"]["runtime"]["clients"]}
+    result = {"accepted": False, "verdict": None, "calls": 0, "status": None, "error": None, "events": []}
+    try:
+        out = execjson.run(doc, clients=clients, repo=built, state_dir=job["state"],
+                           variables={**(job.get("variables") or {}), "workdir": job["work"]})
+        verdict = (out.get("payload") or {}).get("verdict")
+        result.update(accepted=execjson.accepted(out), verdict=verdict, calls=len(out.get("calls") or []),
+                      status=(out.get("lifecycle") or {}).get("status"), events=out.get("events") or [])
+    except BaseException as exc:  # noqa: BLE001 - every way a run can end is recorded for the trial
+        result["error"] = f"{type(exc).__name__}: {exc}"
+        result["trace"] = traceback.format_exc()[-2000:]
+    asked = sorted(p.name for p in (Path(job["state"]) / "human").glob("*.question.json"))
+    result["asked"] = asked
+    Path(job["result"]).write_text(json.dumps(result, indent=2, ensure_ascii=False, default=str) + "\n")
+    requests.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit({"replay": replay, "live": live}[sys.argv[1]](sys.argv[2]))

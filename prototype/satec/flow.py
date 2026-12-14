@@ -254,6 +254,8 @@ class Run:
             return value.get(key) if isinstance(value, dict) else None
         if head == "memory" and rest in self.sources:
             return self.data[rest] if rest in self.data else self.sources[rest]["locator"]["default"]
+        if ref == "$budget":
+            return [dict(line) for line in self.doc["input"]["budget"]["lines"]]
         if ref == "$clients.stats":
             return {n: c.get_stats() for n, c in self.clients.items()}
         if ref == "$agent.returncode":
@@ -631,8 +633,9 @@ class Flow(Run):
 
 def candidate(out: dict, flow, state_dir: Path):
     """Evolution's input: a live run that was not accepted is kept as a candidate replay case, in
-    STATE/evolution/candidates/, with every model reply it got, its variables, and the files its
-    restore recorded that are still as they were (the run's inputs and protected files). Replayed,
+    STATE/evolution/candidates/, with every model reply it got, its variables, the files its
+    restore recorded that are still as they were (the run's inputs and protected files), and each
+    state file as the run started it (the copy restore kept). Replayed,
     it reproduces the refusal offline; a change to the doc is adopted only if the replay set,
     with this case added, stays green and the owner approves. Replay runs make no candidate."""
     from .execjson import ReplayClient, accepted
@@ -650,8 +653,14 @@ def candidate(out: dict, flow, state_dir: Path):
         for line in log.read_text().splitlines():
             entry = json.loads(line)
             if entry["tool"] == "restore":
+                from .build import RUN_START
                 for name, sha in (entry["result"].get("files") or {}).items():
                     path = Path(work) / name
+                    if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha:
+                        files[name] = path.read_text(errors="replace")
+                # each state file as the run started it (restore kept a copy), not as the run left it
+                for name, sha in (entry["result"].get("state") or {}).items():
+                    path = Path(work) / RUN_START / name
                     if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha:
                         files[name] = path.read_text(errors="replace")
                 break

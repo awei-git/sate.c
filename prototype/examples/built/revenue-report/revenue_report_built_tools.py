@@ -16,6 +16,7 @@ PROTECTED = ['checks.py', 'schema.sql', 'data.sql']
 STATE = []
 INPUTS = []                        # protected, but supplied by the owner each run
 LOG, OUTCOME = 'tool-log.jsonl', "outcome.json"
+RUN_START = 'run-start'                 # the state files as this run started them (flow.candidate)
 
 
 def _sha(path):
@@ -60,7 +61,17 @@ def restore(workdir):
     differ = [name for name, sha in files.items() if name not in INPUTS and sha != _sha(SEED / name)]
     if differ:
         raise OSError("read-back after the restore: not the restore-point file: " + ", ".join(differ))
-    return _log(workdir, "restore", {"files": files})
+    # Memory: a copy of each state file as this run starts, so a refused run can be replayed (and
+    # tried live by the Evolver) from the state it had, not the state it left
+    shutil.rmtree(workdir / RUN_START, ignore_errors=True)
+    state = {}
+    for name in STATE:
+        (workdir / RUN_START / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(workdir / name, workdir / RUN_START / name)
+        state[name] = _sha(workdir / RUN_START / name)
+        if state[name] != _sha(workdir / name):
+            raise OSError(f"read-back after the restore: {RUN_START}/{name} is not the state file")
+    return _log(workdir, "restore", {"files": files, "state": state})
 
 
 def _unfence(text):

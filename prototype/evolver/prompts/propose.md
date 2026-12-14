@@ -27,9 +27,10 @@ as it was. Rules:
 - The trial replays the run with the model replies it recorded, and requires a gain: the run is
   accepted now, or refused before the model calls it made. So only a change that makes the run
   end differently on those same replies can pass (an input check, a tool, a file role). If the
-  cause is in a prompt or the brief, no change can pass this trial: say so in "why", set
-  "live_trial": true, and propose the smallest such change anyway. The run then ends with your
-  proposal kept for a live trial.
+  cause is in a prompt or the brief, no change can pass on the recorded replies: say so in "why",
+  set "live_trial": true, and propose the smallest such change. The trial then runs the changed
+  system live from the run's input, a few times under the owner's budget; the change is put to
+  the owner only if every live run is accepted, and otherwise the run ends with no gain.
 - State what the candidate will do on the changed system: accepted or not, and how many model
   calls it will make (0 when the input check refuses it).
 

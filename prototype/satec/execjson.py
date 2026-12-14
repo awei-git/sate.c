@@ -63,7 +63,8 @@ list. Every other agent_step runs its agents one after another.
 
 A value, in a tool's `args` and in output.payload, is one of:
   "$run.NAME" or "$run.NAME.key", "$var.NAME", "$memory.ID", "$payload" or "$payload.KEY",
-  "$clients.stats", "$agent.returncode", and the names of the run's own record above
+  "$clients.stats", "$agent.returncode", "$budget" (the lines of input.budget, every scope),
+  and the names of the run's own record above
   {"bool": value}                    whether the value is non-empty
   {"sha256_json": value}             SHA-256 of the value as JSON with sorted keys; null when
                                      the value is empty

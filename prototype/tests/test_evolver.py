@@ -9,6 +9,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 from satec import execjson
 from satec.build import _front, _modules, _put_back, _set_aside, build
 from satec.flow import run
@@ -17,6 +19,22 @@ HERE = Path(__file__).resolve().parents[1]
 EVO = HERE / "evolver"
 sys.path.insert(0, str(HERE / "tests"))
 from test_build_additions import CHECK_TOOL, INPUT_TOOLS  # noqa: E402
+sys.path.insert(0, str(EVO))
+import evolver_tools  # noqa: E402
+
+REAL_SANDBOX = evolver_tools._sandbox
+MAC_SANDBOX = pytest.mark.skipif(sys.platform != "darwin" or not __import__("shutil").which("sandbox-exec"),
+                                 reason="the sandbox is macOS sandbox-exec; elsewhere no live trial runs")
+
+
+@pytest.fixture(autouse=True)
+def _no_live_model(monkeypatch):
+    """No test makes a live model call: the live trial's clients are recorded ones (empty unless a
+    test gives replies), and its child runs without the sandbox (one test below runs the sandbox)."""
+    monkeypatch.setattr(evolver_tools, "_live_clients",
+                        lambda doc: {c["id"]: execjson.ReplayClient(c["id"], {})
+                                     for c in doc["hurm"]["runtime"]["clients"]})
+    monkeypatch.setattr(evolver_tools, "_sandbox", lambda argv, root: list(argv))
 
 
 def _system(tmp_path):
@@ -187,4 +205,205 @@ def test_a_proposal_that_needs_a_live_trial_ends_the_run_in_that_round(tmp_path)
     life = out["lifecycle"]
     assert [r["route"] for r in life["rounds"]] == ["stop"], life
     assert len(clients["model-evolver"].calls) == 1 and out["human"] == []
-    assert out["payload"]["trial"]["needs_live_trial"] and out["payload"]["trial"]["doc"]
+    trial = out["payload"]["trial"]
+    assert trial["needs_live_trial"] and trial["doc"]
+    assert not trial["live"]["gain"] and len(trial["live"]["runs"]) == 1     # the live run failed: no reply
+
+
+# --- the live trial (WA's rule: at most 3 live runs, $0.10, all 3 accepted for a gain) ------------
+
+PROMPT_ONLY = {"change": "say it in the brief", "why": "the cause is the brief", "expect": {"accepted": True},
+               "live_trial": True}
+
+
+def _prompt_only(t):
+    return t.replace("## Out of bounds\n", "## Out of bounds\n\n- Prices are whole cents.\n", 1)
+
+
+def _known_good(built, times):
+    """The replies of the build's accepted case, each given TIMES over: a model that accepts."""
+    case = next(c for c in json.loads((built / "regression" / "cases.json").read_text())["cases"]
+                if c["id"] == "known-good-accepted")
+    table = execjson.load_replay(built / "regression" / case["replay"])
+    return {n: {k: (v if isinstance(v, list) else [v]) * times for k, v in t.items()} for n, t in table.items()}
+
+
+def _live(monkeypatch, tables, cost=0.0):
+    """The live trial's model: recorded replies; COST dollars a call, counted as a live client's."""
+    class Priced(execjson.ReplayClient):
+        cost_usd = 0.0
+
+        async def generate(self, prompt, system=None, temperature=None):
+            reply = await super().generate(prompt, system, temperature)
+            self.cost_usd += cost
+            return reply
+    made = {}
+
+    def clients(doc):
+        made.update({c["id"]: Priced(c["id"], tables(doc).get(c["id"], {}), model=c["model"])
+                     for c in doc["hurm"]["runtime"]["clients"]})
+        return made
+    monkeypatch.setattr(evolver_tools, "_live_clients", clients)
+    return made
+
+
+def _evolve_live(tmp_path, monkeypatch, tables, cost=0.0, answers=None):
+    holder = {}
+
+    def replies(t):
+        holder["text"] = t
+        return [_proposal(PROMPT_ONLY, _prompt_only(t))] * 3
+    built = tmp_path / "system" / "built"
+    _live(monkeypatch, lambda doc: tables(built), cost)
+    return _evolve(tmp_path, replies, answers or {"adopt": [{"choice": "approve", "by": "owner"}]})
+
+
+def test_the_owner_s_values_are_lines_of_the_evolver_s_budget():
+    doc = execjson.load(EVO / "project.json")
+    rule = evolver_tools.live_rule(doc["input"]["budget"]["lines"])
+    assert rule == {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    assert evolver_tools.live_rule([]) is None
+    step = next(s for s in doc["flow"] if s["id"] == "try")
+    assert step["args"]["budget"] == "$budget"
+
+
+def test_a_prompt_change_with_three_accepted_live_runs_is_put_to_the_owner(tmp_path, monkeypatch):
+    out, doc, built, text, clients = _evolve_live(tmp_path, monkeypatch, lambda b: _known_good(b, 3), cost=0.002)
+    assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
+    assert [h["point"] for h in out["human"]] == ["adopt"]
+    live = out["payload"]["trial"]["live"]
+    assert live["gain"] and [r["accepted"] for r in live["runs"]] == [True, True, True]
+    assert all(r["models"] and r["calls"] >= 1 and r["cost_usd"] > 0 for r in live["runs"])
+    assert live["spent_usd"] <= 0.10 and live["rule"] == {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    # each run in its own copy, from the candidate's input; none feeds the next
+    trial = tmp_path / "trial" / "live"
+    candidate = json.loads((tmp_path / "system" / "state" / "evolution" / "candidates" / "001.json").read_text())
+    for n in (1, 2, 3):
+        assert (trial / f"run-{n}" / "work" / "catalog.json").read_text() == candidate["files"]["catalog.json"]
+        assert (trial / f"run-{n}" / "work" / "outcome.json").is_file()
+    assert doc.read_text() == text                            # adoption is still the owner's, afterwards
+    assert _adopt(out, doc, built)["adopted"]
+
+
+def test_the_first_refused_live_run_ends_the_trial_with_no_gain(tmp_path, monkeypatch):
+    def tables(built):
+        t = _known_good(built, 1)
+        refuse = json.dumps({"criteria": {"C1": "fail", "C2": "pass", "C3": "pass", "C4": "pass"},
+                             "route": "revise", "notes": "C1: mug is below the margin floor"})
+        t = {n: {k: v * 4 for k, v in tt.items()} for n, tt in t.items()}
+        t["model-reviewer"]["reviewer.judge"] = t["model-reviewer"]["reviewer.judge"][:1] + [refuse] * 3
+        return t
+    out, *_ = _evolve_live(tmp_path, monkeypatch, tables)
+    assert [r["route"] for r in out["lifecycle"]["rounds"]] == ["stop"] and out["human"] == []
+    live = out["payload"]["trial"]["live"]
+    assert [r["accepted"] for r in live["runs"]] == [True, False] and not live["gain"]
+    assert "live run 2 was not accepted" in live["why"]
+    assert not (tmp_path / "trial" / "live" / "run-3").exists()
+
+
+def test_the_spend_cap_ends_the_trial_with_no_gain(tmp_path, monkeypatch):
+    out, *_ = _evolve_live(tmp_path, monkeypatch, lambda b: _known_good(b, 3), cost=0.04)
+    live = out["payload"]["trial"]["live"]
+    assert not live["gain"] and "spend cap $0.10" in live["why"], live["why"]
+    assert live["spent_usd"] < 0.10 + 0.04                    # a call is not started once the cap is reached
+    assert out["human"] == [] and [r["route"] for r in out["lifecycle"]["rounds"]] == ["stop"]
+
+
+def test_a_candidate_without_the_state_its_run_started_from_is_not_tried_live(tmp_path):
+    from test_build_additions import variant
+    built = tmp_path / "built"
+    assert build(variant(tmp_path), built)["built"]
+    rule = {"runs": 3, "cap_usd": 0.10, "accepted": 3}
+    got = evolver_tools.live_trial(tmp_path / "live", built, {"files": {"catalog.json": "{}"}}, built, rule)
+    assert not got["gain"] and got["runs"] == [] and "history.md" in got["why"]
+    assert "no live run" in evolver_tools.live_trial(tmp_path / "live", built, {}, built, None)["why"]
+
+
+def test_restore_keeps_the_state_the_run_started_from_for_the_candidate(tmp_path):
+    """A state file changes during a run; the candidate holds it as the run started it."""
+    from types import SimpleNamespace
+
+    from satec.flow import candidate
+    from test_build_additions import variant
+    built = tmp_path / "built"
+    build(variant(tmp_path), built, verify=False)
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / "history.md").write_text("# Past sales\n- winter\n")
+    names = _modules(execjson.load(built / "project.json"))
+    aside, saved = _set_aside(names), list(sys.path)
+    try:                                       # this build's tools, not a module of the same name
+        _front(built)
+        execjson.resolve("storefront_sale_built_tools:restore", built)(work)
+    finally:
+        _put_back(names, aside)
+        sys.path[:] = saved
+    (work / "history.md").write_text("# Past sales\n- winter\n- today\n")       # the run saves its state
+
+    class Live:
+        name = "model-patcher"
+    flow = SimpleNamespace(clients={"model-patcher": Live()}, vars={"workdir": str(work)},
+                           sys=SimpleNamespace(emit=lambda m: None))
+    out = {"payload": {"verdict": {"route": "revise"}},
+           "calls": [{"agent": "patcher", "step": "work", "client": "model-patcher", "reply": "x"}]}
+    got = json.loads(candidate(out, flow, tmp_path / "state").read_text())
+    assert got["files"]["history.md"] == "# Past sales\n- winter\n"
+
+
+@MAC_SANDBOX
+def test_the_sandbox_confines_a_live_run_to_its_directory(tmp_path):
+    import subprocess
+    root, outside = tmp_path / "run", tmp_path / "outside.txt"
+    root.mkdir()
+    code = (f"from pathlib import Path\nimport socket\nPath({str(root / 'in.txt')!r}).write_text('x')\n"
+            f"try:\n    Path({str(outside)!r}).write_text('x'); print('wrote outside')\n"
+            "except PermissionError:\n    print('outside refused')\n"
+            "try:\n    socket.create_connection(('127.0.0.1', 9), timeout=2)\n"
+            "except PermissionError:\n    print('network refused')\nexcept OSError:\n    print('network open')\n")
+    done = subprocess.run(REAL_SANDBOX([sys.executable, "-B", "-c", code], root), capture_output=True, text=True)
+    assert done.stdout.split() == ["outside", "refused", "network", "refused"], done.stdout + done.stderr
+    assert (root / "in.txt").is_file() and not outside.exists()
+
+
+@MAC_SANDBOX
+def test_a_system_whose_act_tool_writes_outside_is_not_tried_live(tmp_path, monkeypatch):
+    """publish_sale given an outbox outside the working directory: the sandbox stops the write (in
+    the replay set, before any live run), and the run ends there with that as its outcome."""
+    outside = tmp_path / "elsewhere"
+    monkeypatch.setattr(evolver_tools, "_sandbox", REAL_SANDBOX)
+
+    def replies(t):
+        moved = t.replace('- outbox: "published"', f'- outbox: "{outside}"', 1)
+        assert moved != t
+        return [_proposal(PROMPT_ONLY, _prompt_only(moved))] * 3
+    _live(monkeypatch, lambda doc: _known_good(tmp_path / "system" / "built", 3))
+    out, *_ = _evolve(tmp_path, replies, {"adopt": [{"choice": "approve", "by": "owner"}]})
+    trial = out["payload"]["trial"]
+    assert trial["outside"] and not trial["ok"] and trial["live"] is None, trial["failed"]
+    assert [r["route"] for r in out["lifecycle"]["rounds"]] == ["stop"] and out["human"] == []
+    assert "outside its trial directory" in json.dumps(out["lifecycle"], default=str)
+    assert not outside.exists()                                    # nothing was written there
+
+
+@MAC_SANDBOX
+def test_a_live_run_that_writes_outside_ends_the_trial(tmp_path, monkeypatch):
+    """The same write, made only in a live run (the trial's run directory is the sandbox's root)."""
+    import subprocess
+    monkeypatch.setattr(evolver_tools, "_sandbox", REAL_SANDBOX)
+    root, outside = tmp_path / "run", tmp_path / "outside.txt"
+    root.mkdir()
+    code = f"from pathlib import Path\nPath({str(outside)!r}).write_text('x')\n"
+    done = subprocess.run(REAL_SANDBOX([sys.executable, "-B", "-c", code], root), capture_output=True, text=True)
+    run = {"error": done.stderr.strip().splitlines()[-1], "events": []}
+    assert evolver_tools._outside(run) and not outside.exists()
+
+
+@MAC_SANDBOX
+def test_a_trial_runs_whole_in_the_sandbox(tmp_path, monkeypatch):
+    """The input-check change of the first test, with the build and its replay set in the sandbox."""
+    monkeypatch.setattr(evolver_tools, "_sandbox", REAL_SANDBOX)
+    good = {"change": "add an input check on catalog.json", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
+    out, *_ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t))],
+                      {"adopt": [{"choice": "approve", "by": "owner"}]})
+    assert out["lifecycle"]["status"] == "delivered", out["lifecycle"]
+    assert (tmp_path / "trial" / "replay-result.json").is_file() and not out["payload"]["trial"]["outside"]

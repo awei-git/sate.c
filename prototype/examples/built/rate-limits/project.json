@@ -156,7 +156,7 @@
             "ref": "rate_limits_built_tools:restore",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 45
+            "line": 46
           },
           "parameters": [
             {
@@ -189,7 +189,7 @@
             "ref": "rate_limits_built_tools:apply_patch",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 73
+            "line": 84
           },
           "parameters": [
             {
@@ -237,7 +237,7 @@
             "ref": "rate_limits_built_tools:check_protected",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 107
+            "line": 118
           },
           "parameters": [
             {
@@ -270,7 +270,7 @@
             "ref": "rate_limits_built_tools:run_checks",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 139
+            "line": 150
           },
           "parameters": [
             {
@@ -310,7 +310,7 @@
             "ref": "rate_limits_built_tools:run_probe",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 161
+            "line": 172
           },
           "parameters": [
             {
@@ -350,7 +350,7 @@
             "ref": "rate_limits_built_tools:mechanical_verdict",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 173
+            "line": 184
           },
           "parameters": [
             {
@@ -411,7 +411,7 @@
             "ref": "rate_limits_built_tools:write_outcome",
             "argv": [],
             "file": "rate_limits_built_tools.py",
-            "line": 200
+            "line": 211
           },
           "parameters": [
             {

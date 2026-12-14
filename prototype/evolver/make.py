@@ -8,7 +8,8 @@ The Evolver is one agent with one SATE lifecycle, the fourth role (docs/architec
 reads a candidate replay case a built system kept from a refused live run, proposes one change to
 the system's doc, tries it (build, replay set, the candidate), and puts it to the owner. It holds
 no act tool: the doc is replaced afterwards by Adopt change (python evolver/adopt.py), only when
-the run was delivered with the owner's approval. Run variables: doc (the system's doc), candidate (the candidate file),
+the run was delivered with the owner's approval. A proposal that only a live run can show (a
+prompt or the brief) is tried live under the Budget's live-trial lines. Run variables: doc (the system's doc), candidate (the candidate file),
 built (the system's built directory), workdir (a scratch directory for the trial).
 """
 from __future__ import annotations
@@ -22,6 +23,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "architect"))
 from make import flow, form_text, inp, source, step  # noqa: E402  the architect's helpers
+from evolver_tools import LIVE_ACCEPTED, LIVE_RUNS  # noqa: E402
 
 OWNER = "owner"
 MODEL = "claude-sonnet-5-5"
@@ -63,9 +65,11 @@ def project() -> dict:
         tool("read_inputs", "observe", "reads the system's doc and the candidate replay case; writes nothing",
              "evolver_tools:read_inputs", ["doc", "candidate"], writes=["run.inputs"], timeout_s=30),
         tool("try_change", "observe", "the trial (Runtime's final check): builds the proposed doc in the "
-             "scratch directory WORKDIR, runs its replay set and the candidate on it; writes nothing outside "
-             "WORKDIR, and the system never reads WORKDIR", "evolver_tools:try_change",
-             ["workdir", "doc", "proposal", "candidate", "built"], writes=["run.trial"], timeout_s=900),
+             "scratch directory WORKDIR, runs its replay set and the candidate on it; with live_trial, runs the "
+             "changed system live under the Budget's live-trial lines, each run in a sandbox that writes only "
+             "in its own directory under WORKDIR and has no network; writes nothing outside WORKDIR, and the "
+             "system never reads WORKDIR", "evolver_tools:try_change",
+             ["workdir", "doc", "proposal", "candidate", "built", "budget"], writes=["run.trial"], timeout_s=2400),
         tool("ask_adoption", "observe", "shows the owner the change, the diff and the trial (judgment point "
              "adopt); returns approve or reject with a note", "human:adopt", ["change", "trial"],
              writes=["run.approval"]),
@@ -91,7 +95,11 @@ def project() -> dict:
             "budget": {"lines": [
                 {"dimension": "attempts", "scope": "model calls in one run", "warning": None, "hard_cap": 6, "unit": "calls"},
                 {"dimension": "attempts", "scope": "revise rounds", "warning": None, "hard_cap": 2, "unit": "rounds"},
-                {"dimension": "time", "scope": "one model call", "warning": None, "hard_cap": 600, "unit": "s"}],
+                {"dimension": "time", "scope": "one model call", "warning": None, "hard_cap": 600, "unit": "s"},
+                # the live trial (try_change reads these through "$budget"): the owner's values
+                {"dimension": "attempts", "scope": LIVE_RUNS, "warning": None, "hard_cap": 3, "unit": "runs"},
+                {"dimension": "money", "scope": LIVE_RUNS, "warning": None, "hard_cap": 0.10, "unit": "USD"},
+                {"dimension": "attempts", "scope": LIVE_ACCEPTED, "warning": None, "hard_cap": 3, "unit": "runs"}],
                 "on_warning": [], "on_hard_cap": "runtime_stops", "widen_authority": OWNER},
         },
         "hurm": {
@@ -108,7 +116,7 @@ def project() -> dict:
                                      "max_tokens": None, "temperature_default": None, "timeout_s": 600,
                                      "retry": {"attempts": 1, "on": [], "wait": None}}],
                         "clients_factory": None, "call": None, "routing": {}, "scheduler": [],
-                        "timeouts": {"tool_s": 900, "model_call_s": 600},
+                        "timeouts": {"tool_s": 2400, "model_call_s": 600},
                         "limits": {"model_calls_per_run": 6}, "environment": {}, "seed": None,
                         "config_version": {"kind": "none", "ref": None}},
             "memory": {"sources": sources},
@@ -132,7 +140,7 @@ def project() -> dict:
             flow("propose", "agent_step", agents=[ME], step="propose"),
             flow("try", "tool", tool="try_change",
                  args={"workdir": "$var.workdir", "doc": "$var.doc", "proposal": "$run.proposal",
-                       "candidate": "$var.candidate", "built": "$var.built"}, store="run.trial"),
+                       "candidate": "$var.candidate", "built": "$var.built", "budget": "$budget"}, store="run.trial"),
             # The owner is asked only about a change that passed its trial.
             flow("tried", "branch", args={"to": "end", "when": {"bool": "$run.trial.ok"}, "equals": False}),
             flow("ask-adoption", "tool", tool="ask_adoption",
