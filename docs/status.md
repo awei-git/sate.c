@@ -30,8 +30,9 @@ Limits the live runs showed:
 - **The counts are small.** Each result above rests on one to three runs. One Evolver case went
   three of three, then failed at its first live run, then three of three again; the cause was a
   check that asked for a literal phrase, which the owner had already said was wrong.
-- **An approval covers the files the trial ran on.** `adopt.py` refuses when a file has changed
-  since. The two changes to the architect's prompts were applied by hand to newer files and
+- **An approval covers the files the trial ran on.** `adopt.py` refuses when any file the trial
+  started from has changed since, names it, and prints the command that runs the trial again on
+  the current files; it never applies a change to files it was not tried on. The two changes to the architect's prompts were applied by hand to newer files and
   confirmed with one architect run each; one part of the second was left out because it described
   a rule of the build that had been fixed in the meantime.
 - **The architect keeps a default it stated when the default is about an agent.** For a number it

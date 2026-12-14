@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parents[1]
 EVO = HERE / "evolver"
 sys.path.insert(0, str(HERE / "tests"))
 from pkgtext import edit, put, text as package_text, tool  # noqa: E402
-from satec.package import pack  # noqa: E402
+from satec.package import files_of, pack  # noqa: E402
 from test_build_additions import add_input_check  # noqa: E402
 sys.path.insert(0, str(EVO))
 import evolver_tools  # noqa: E402
@@ -204,6 +204,32 @@ def test_adopt_writes_only_the_files_that_were_tried_and_approved(tmp_path):
     notes.write_text(notes.read_text() + "\n- a line nobody approved\n")
     assert _adopt(out, doc, built)["adopted"]
     assert "a line nobody approved" not in (doc / "notes.md").read_text()
+
+
+def test_adopt_refuses_when_the_package_moved_since_the_trial_and_says_how_to_rerun_it(tmp_path):
+    import pytest
+    good = {"change": "add an input check", "why": "x", "expect": {"accepted": False, "model_calls": 0}}
+    out, doc, built, text, _ = _evolve(tmp_path, lambda t: [_proposal(good, _input_check(t), t)],
+                                       {"adopt": [{"choice": "approve", "by": "owner"}]})
+    trial = out["payload"]["trial"]
+    assert set(trial["base"]) == set(files_of(doc)) and trial["rerun"]["doc"] == str(doc)
+    notes = doc / "notes.md"                                       # a file the change does not touch
+    notes.write_text(notes.read_text() + "\n- written after the trial\n")
+    moved = notes.read_text()
+    with pytest.raises(ValueError) as refused:
+        _adopt(out, doc, built)
+    said = str(refused.value)
+    assert said.startswith("not adopted: notes.md changed since the trial")
+    assert (f"python -m satec run evolver/project.json --repo evolver --live --state STATE --var doc={doc} "
+            f"--var candidate={trial['rerun']['candidate']} --var built={built}") in said
+    assert notes.read_text() == moved and not doc.with_name("storefront-sale.before-evolve").exists()
+    assert '"runs": "first"' not in (doc / "project.json").read_text()     # nothing was applied
+    (doc / "extra.md").write_text("new\n")
+    with pytest.raises(ValueError, match="extra.md, notes.md changed since the trial"):
+        _adopt(out, doc, built)
+    del out["payload"]["trial"]["base"]                          # a trial from before the rule
+    with pytest.raises(ValueError, match="did not record the files it started from"):
+        _adopt(out, doc, built)
 
 
 def test_a_proposal_whose_expectation_is_wrong_is_sent_back(tmp_path):
