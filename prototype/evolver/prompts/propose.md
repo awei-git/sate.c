@@ -1,0 +1,33 @@
+A built system refused one of its live runs. Here is its doc, and the run, kept as a candidate
+replay case (its verdict, the input files it had, the model replies it got):
+
+{inputs}
+
+The form the doc follows, and its limits:
+
+{form}
+
+Your previous proposal, if this is a revision:
+
+{previous}
+
+Why the previous round was sent back (empty on the first round). Fix every point:
+
+{feedback}
+
+Propose exactly one change to the doc that makes this run end right, and keeps every other run
+as it was. Rules:
+- Do not change the definition of done: the ## Criteria section and every file of role checks or
+  probe stay exactly as they are. If the run was refused rightly but late or with an unclear
+  reason (bad input caught by a check after model calls), the change is an input check: an
+  observe tool with `Runs: first` in a tool file of the doc, refusing the input with a summary
+  that names what is wrong, before any model call.
+- Otherwise you may change a prompt, a tool, a file role (an input the owner supplies each run is
+  `input`), a budget line, or add notes. Keep every replay case the build already has.
+- State what the candidate will do on the changed system: accepted or not, and how many model
+  calls it will make (0 when the input check refuses it).
+
+Reply with one line of JSON, then a line with three dashes, then the whole changed doc:
+{{"change": "one sentence", "why": "one sentence", "expect": {{"accepted": false, "model_calls": 0}}}}
+---
+# name: ... (the whole doc, starting with its level-1 title; no fence around it)
