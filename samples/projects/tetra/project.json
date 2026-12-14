@@ -315,6 +315,7 @@
         {
           "tool": "data.macro",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -344,6 +345,7 @@
         {
           "tool": "data.micro",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -373,6 +375,7 @@
         {
           "tool": "data.crowd",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -402,6 +405,7 @@
         {
           "tool": "data.book",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -423,6 +427,7 @@
         {
           "tool": "data.quant_signals",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -452,6 +457,7 @@
         {
           "tool": "model.generate",
           "mode": "delegate",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -495,6 +501,7 @@
         {
           "tool": "pit.as_of",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -538,6 +545,7 @@
         {
           "tool": "model.call",
           "mode": "delegate",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -595,6 +603,7 @@
         {
           "tool": "signal-ledger.record_debate",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -669,6 +678,7 @@
         {
           "tool": "signal-ledger.append",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -707,6 +717,7 @@
         {
           "tool": "prereg.require_frozen",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -750,6 +761,7 @@
         {
           "tool": "pipeline.run_day",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler",
             "operator"
@@ -810,6 +822,7 @@
         {
           "tool": "paper.run_book",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler",
             "operator"
@@ -891,6 +904,7 @@
         {
           "tool": "paper.post_alerts",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -941,6 +955,7 @@
         {
           "tool": "paper.observation_period",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime",
             "operator"
@@ -978,6 +993,7 @@
         {
           "tool": "score.track_record_blocks",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -1025,6 +1041,7 @@
         {
           "tool": "account.conflict_rulings",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1056,6 +1073,7 @@
         {
           "tool": "account.independence",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1087,6 +1105,7 @@
         {
           "tool": "account.status",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1132,6 +1151,7 @@
         {
           "tool": "pipeline.scheduled_chain",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler"
           ],
@@ -1179,6 +1199,7 @@
         {
           "tool": "forward.capture",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler"
           ],
@@ -1205,6 +1226,7 @@
         {
           "tool": "deploy.install_export",
           "mode": "act",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -1228,6 +1250,7 @@
         {
           "tool": "cli.paper_daily",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler",
             "operator"
@@ -1340,6 +1363,7 @@
         {
           "tool": "cli.signal_eval_run",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler",
             "operator"
@@ -1453,6 +1477,7 @@
         {
           "tool": "cli.anchor",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler",
             "operator"
@@ -1516,6 +1541,7 @@
         {
           "tool": "cli.run_platform_day",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler",
             "operator"

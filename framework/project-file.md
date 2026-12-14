@@ -279,9 +279,11 @@ What the keys hold, beyond sections 1–12:
   and the limits of [`support.md`](support.md) §2.1: `daily_cap`, `timeout_s`, `on_timeout`,
   `rule` and `escalate_to`. `null` in `daily_cap` or `timeout_s` means the system sets none: the
   question waits until someone answers. The Mira and Tetra files read `null` there today.
-- `hurm.tooluse.whitelist[]`: one entry per callable tool: `entrypoint` (a Python reference, a
-  command line or a built-in name, with file and line), `parameters` as the signature gives them,
-  `callers`, the memory sources it `writes`, its read-back and timeout.
+- `hurm.tooluse.whitelist[]`: one entry per callable tool: `contract` (what the tool promises,
+  in prose, or `null` where the source states none; §5.2 asks one of every `act` tool),
+  `entrypoint` (a Python reference, a command line or a built-in name, with file and line),
+  `parameters` as the signature gives them, `callers`, the memory sources it `writes`, its
+  read-back and timeout.
 - `prompts.texts`: every prompt as text with its SHA-256 and the file it comes from. `syntax` says
   how placeholders are written. A prompt the repository does not contain is `"text": null,
   "in_extract": false`.

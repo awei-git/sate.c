@@ -134,6 +134,7 @@
         {
           "tool": "dupcharge.restore",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -166,6 +167,7 @@
         {
           "tool": "dupcharge.apply_patch",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -206,6 +208,7 @@
         {
           "tool": "dupcharge.check_protected",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -238,6 +241,7 @@
         {
           "tool": "dupcharge.run_checks",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -277,6 +281,7 @@
         {
           "tool": "dupcharge.run_probe",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -316,6 +321,7 @@
         {
           "tool": "dupcharge.write_outcome",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],

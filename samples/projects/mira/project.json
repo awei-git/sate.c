@@ -285,6 +285,7 @@
         {
           "tool": "worker.read",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -306,6 +307,7 @@
         {
           "tool": "worker.edit",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -329,6 +331,7 @@
         {
           "tool": "worker.write",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -352,6 +355,7 @@
         {
           "tool": "worker.bash.gh",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -375,6 +379,7 @@
         {
           "tool": "worker.bash.git",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -398,6 +403,7 @@
         {
           "tool": "worker.bash.python3",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -419,6 +425,7 @@
         {
           "tool": "worker.bash.ls",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -440,6 +447,7 @@
         {
           "tool": "worker.bash.cat",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -461,6 +469,7 @@
         {
           "tool": "worker.bash.grep",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -482,6 +491,7 @@
         {
           "tool": "worker.bash.mkdir",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -503,6 +513,7 @@
         {
           "tool": "worker.bash.shasum",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -524,6 +535,7 @@
         {
           "tool": "worker.bash.curl",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -545,6 +557,7 @@
         {
           "tool": "worker.webfetch",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -566,6 +579,7 @@
         {
           "tool": "worker.bash.file",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -587,6 +601,7 @@
         {
           "tool": "worker.bash.sips",
           "mode": "act",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -608,6 +623,7 @@
         {
           "tool": "worker.bash.find",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -629,6 +645,7 @@
         {
           "tool": "worker.bash.wc",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -650,6 +667,7 @@
         {
           "tool": "worker.bash.head",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "claude-worker"
           ],
@@ -671,6 +689,7 @@
         {
           "tool": "dispatch.poller",
           "mode": "delegate",
+          "contract": null,
           "callers": [
             "scheduler"
           ],
@@ -763,6 +782,7 @@
         {
           "tool": "dispatch.launch",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler"
           ],
@@ -824,6 +844,7 @@
         {
           "tool": "dispatch.probe",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler"
           ],
@@ -879,6 +900,7 @@
         {
           "tool": "evals.runner",
           "mode": "act",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -934,6 +956,7 @@
         {
           "tool": "evals.check_contract",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -966,6 +989,7 @@
         {
           "tool": "evals.loop_rule",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -990,6 +1014,7 @@
         {
           "tool": "evals.paired_accept",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -1071,6 +1096,7 @@
         {
           "tool": "evals.calibrate",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -1117,6 +1143,7 @@
         {
           "tool": "runtime.survival_kernel",
           "mode": "act",
+          "contract": null,
           "callers": [
             "scheduler"
           ],
@@ -1193,6 +1220,7 @@
         {
           "tool": "release.entrypoint",
           "mode": "act",
+          "contract": null,
           "callers": [
             "operator"
           ],
@@ -1220,6 +1248,7 @@
         {
           "tool": "evals.receipt.write",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1258,6 +1287,7 @@
         {
           "tool": "evals.ledger.append",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1296,6 +1326,7 @@
         {
           "tool": "evals.gate.decide",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1374,6 +1405,7 @@
         {
           "tool": "evals.loop_rule.round_state",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1403,6 +1435,7 @@
         {
           "tool": "release.parse_candidate",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1446,6 +1479,7 @@
         {
           "tool": "release.authorize",
           "mode": "observe",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1517,6 +1551,7 @@
         {
           "tool": "release.execute_once",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],
@@ -1570,6 +1605,7 @@
         {
           "tool": "bridge.open",
           "mode": "act",
+          "contract": null,
           "callers": [
             "runtime"
           ],

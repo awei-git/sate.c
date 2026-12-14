@@ -76,6 +76,7 @@
         {
           "tool": "<string>",
           "mode": "<enum:observe|act|delegate>",
+          "contract": "<string|null>",
           "callers": ["<string>"],
           "entrypoint": {
             "kind": "<enum:python|command|builtin>",
