@@ -205,3 +205,23 @@ def test_a_built_tools_module_named_like_the_architects_own_is_its_own(tmp_path)
     with t._Imported(built) as imp:
         assert imp.module("architect_tools").__file__ == str(built / "architect_tools.py")
     assert sys.modules.get("architect_tools") is before
+
+
+def test_an_example_the_architect_wrote_never_crashes_the_architect(tmp_path):
+    """Found in trial (c): an example file in a subdirectory crashed calibration (FileNotFoundError).
+    A file in a subdirectory is written; an example that cannot be judged is an A3 failure."""
+    sys.path.insert(0, str(ARCH))
+    try:
+        import architect_tools as t
+    finally:
+        sys.path.remove(str(ARCH))
+    _, out, _ = _run(ARCH / "cases" / "accepted-first-round.json", tmp_path)
+    built = out["payload"]["built"]
+    known = json.loads((ARCH / "cases" / "accepted-first-round.json").read_text())
+    examples = known["replay"]["model-architect"]["architect.criteria"]["examples"]
+    nested = {"id": "e9", "criterion": "C2", "expect": "pass", "files": {"outbox/T-1.json": "{}"}}
+    got = t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [nested]}})
+    assert got["passed"], got
+    outside = {"id": "e9", "criterion": "C2", "expect": "fail", "files": {"../escape.txt": "x"}}
+    got = t.calibrated({"build": {"ok": True, "dir": built}, "plain": {"examples": examples + [outside]}})
+    assert not got["passed"] and "outside the working directory" in got["why"], got

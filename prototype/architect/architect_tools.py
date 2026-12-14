@@ -180,8 +180,11 @@ def calibrated(run):
     if not b.get("ok"):
         return {"passed": False, "why": "nothing to calibrate: the build did not pass"}
     built = Path(b["dir"])
-    with _Imported(built):
-        rows, wrong, seen = _calibrate(built, examples)
+    try:
+        with _Imported(built):
+            rows, wrong, seen = _calibrate(built, examples)
+    except Exception as exc:  # noqa: BLE001 - the built system's instruments could not be loaded
+        return {"passed": False, "rows": [], "why": f"the instruments could not be loaded: {type(exc).__name__}: {exc}"}
     if not {"pass", "fail"} <= seen:
         wrong.append("calibration needs at least one pass example and one fail example of a criterion a tool judges")
     return {"passed": not wrong, "rows": rows,
@@ -204,10 +207,16 @@ def _calibrate(built: Path, examples: list):
             for fname, content in (e.get("files") or {}).items():
                 target = (tmp / fname).resolve()
                 if tmp.resolve() not in target.parents:
-                    raise ValueError(f"example {e.get('id')}: {fname} is outside the working directory")
+                    raise ValueError(f"{fname} is outside the working directory")
+                target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(content if isinstance(content, str) else json.dumps(content))
             result = fn(str(tmp))
             got = _verdict(result)
+        except Exception as exc:  # noqa: BLE001 - an example the architect wrote is judged, never fatal
+            rows.append({"id": e.get("id"), "criterion": cid, "expect": e.get("expect"), "instrument": name,
+                         "agrees": False, "why": f"{type(exc).__name__}: {exc}"})
+            wrong.append(f"example {e.get('id')} ({cid}) could not be judged by {name}: {type(exc).__name__}: {exc}")
+            continue
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         ok = got is True if e.get("expect") == "pass" else got is False
