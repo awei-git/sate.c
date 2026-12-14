@@ -1,0 +1,22 @@
+{
+  "model-analyst": {
+    "analyst.work": [
+      {
+        "file": "../known-good/report.sql"
+      }
+    ]
+  },
+  "model-reviewer": {
+    "reviewer.judge": [
+      {
+        "criteria": {
+          "C1": "pass",
+          "C2": "pass",
+          "C3": "pass"
+        },
+        "route": "accept",
+        "notes": "every criterion passes"
+      }
+    ]
+  }
+}

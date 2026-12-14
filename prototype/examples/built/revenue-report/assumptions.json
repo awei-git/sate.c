@@ -1,0 +1,28 @@
+{
+  "assumptions": [
+    {
+      "field": "input.criteria.C3.test",
+      "value": "check_protected",
+      "why": "the criterion names no instrument; a process criterion is read by check_protected"
+    },
+    {
+      "field": "hurm.human.authorities[0].id",
+      "value": "owner",
+      "why": "the doc names no owner; one authority holds every right"
+    },
+    {
+      "field": "tools.apply_patch",
+      "value": "refuse an empty reply; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a text artifact; the doc does not say what to refuse"
+    },
+    {
+      "field": "prompts.reviewer.judge",
+      "value": "reply contract appended",
+      "why": "the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt"
+    }
+  ],
+  "needs_human": [],
+  "unread": [
+    "section \"Background\" (not one the builder reads; kept as context only)"
+  ]
+}

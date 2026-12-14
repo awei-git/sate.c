@@ -1,0 +1,33 @@
+{
+  "assumptions": [
+    {
+      "field": "judge",
+      "value": "mechanical verdict",
+      "why": "the doc names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise"
+    },
+    {
+      "field": "input.criteria.C2.test",
+      "value": "check_protected",
+      "why": "the criterion names no instrument; a process criterion is read by check_protected"
+    },
+    {
+      "field": "hurm.runtime.clients[].model",
+      "value": "claude-haiku-5-5",
+      "why": "the doc names no model; the cheapest one"
+    },
+    {
+      "field": "hurm.runtime.clients[].effort",
+      "value": "low",
+      "why": "the doc names no effort"
+    },
+    {
+      "field": "tools.apply_patch",
+      "value": "refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence",
+      "why": "the builder's rule for a json artifact; the doc does not say what to refuse"
+    }
+  ],
+  "needs_human": [],
+  "unread": [
+    "section \"Background\" (not one the builder reads; kept as context only)"
+  ]
+}

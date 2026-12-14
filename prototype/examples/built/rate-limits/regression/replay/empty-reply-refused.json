@@ -1,0 +1,10 @@
+{
+  "model-tuner": {
+    "tuner.work": [
+      "",
+      {
+        "file": "../known-good/limits.json"
+      }
+    ]
+  }
+}

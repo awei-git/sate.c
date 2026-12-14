@@ -1,0 +1,12 @@
+{
+  "model-tuner": {
+    "tuner.work": [
+      {
+        "raise": "connection reset"
+      },
+      {
+        "file": "../known-good/limits.json"
+      }
+    ]
+  }
+}

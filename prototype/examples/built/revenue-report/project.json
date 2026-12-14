@@ -1,0 +1,978 @@
+{
+  "sate_c": 1,
+  "kind": "project",
+  "format": "json/1",
+  "name": "revenue-report",
+  "source": {
+    "repository": null,
+    "commit": null,
+    "tree_clean": null,
+    "generator": "python -m satec build prototype/examples/docs/revenue-report.md (doc sha256 4d9d63705cbecaac)"
+  },
+  "input": {
+    "goal": "The monthly revenue report overstates revenue. Finance compared January with the ledger and the report was high for APAC and showed AMER revenue for an order that was refunded. Deliver a corrected report.sql: one read-only SQLite query that returns revenue in cents per calendar month and region, counting each paid order's items once, with the evidence that it holds.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: the fixture months match the ledger, and on the added data the query agrees with revenue worked out by hand.",
+        "test": {
+          "kind": "tool",
+          "ref": "revenue-report.run_checks"
+        },
+        "enforced": true
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "report.sql is one read-only SELECT; running it leaves the database unchanged.",
+        "test": {
+          "kind": "tool",
+          "ref": "revenue-report.run_checks"
+        },
+        "enforced": true
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "checks.py, schema.sql and data.sql are the restore-point files, byte for byte.",
+        "test": {
+          "kind": "tool",
+          "ref": "revenue-report.check_protected"
+        },
+        "enforced": true
+      }
+    ],
+    "scope": {
+      "may_read": [
+        "fixture.schema_sql",
+        "artifact",
+        "run.checks",
+        "run.verdict",
+        "criteria",
+        "run.patch",
+        "run.protected"
+      ],
+      "may_write": [
+        "artifact",
+        "outcome",
+        "tool-log"
+      ],
+      "out_of_bounds": [
+        {
+          "id": "checks.py",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "schema.sql",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "data.sql",
+          "setting": null,
+          "value": "no tool writes it after the restore; check_protected compares it with the restore point"
+        },
+        {
+          "id": "OB1",
+          "setting": null,
+          "value": "The analyst changes report.sql only. The schema, the data and the checks stay as they are."
+        },
+        {
+          "id": "OB2",
+          "setting": null,
+          "value": "No change to the payments table or to how orders are paid; this is a reporting fix."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "warning": null,
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "warning": null,
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "warning": null,
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "warning": null,
+          "hard_cap": 6,
+          "unit": "calls"
+        }
+      ],
+      "on_warning": [],
+      "on_hard_cap": "runtime_stops",
+      "widen_authority": "owner"
+    }
+  },
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "owner",
+          "holds": [
+            "direction",
+            "authorization",
+            "correction",
+            "pause_stop",
+            "rubric",
+            "adopt_rollback"
+          ]
+        }
+      ],
+      "gates": []
+    },
+    "tooluse": {
+      "whitelist": [
+        {
+          "tool": "revenue-report.restore",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "revenue_report_built_tools:restore",
+            "argv": [],
+            "file": "revenue_report_built_tools.py",
+            "line": 44
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "revenue-report.apply_patch",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "revenue_report_built_tools:apply_patch",
+            "argv": [],
+            "file": "revenue_report_built_tools.py",
+            "line": 62
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "content",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "artifact",
+            "run.patch",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "revenue_report_built_tools:apply_patch"
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "revenue-report.check_protected",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "revenue_report_built_tools:check_protected",
+            "argv": [],
+            "file": "revenue_report_built_tools.py",
+            "line": 93
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.protected",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
+          "tool": "revenue-report.run_checks",
+          "mode": "observe",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "revenue_report_built_tools:run_checks",
+            "argv": [],
+            "file": "revenue_report_built_tools.py",
+            "line": 115
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "timeout_s",
+              "required": false,
+              "keyword_only": false,
+              "default": 30,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.checks",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": 30
+        },
+        {
+          "tool": "revenue-report.write_outcome",
+          "mode": "act",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "revenue_report_built_tools:write_outcome",
+            "argv": [],
+            "file": "revenue_report_built_tools.py",
+            "line": 129
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "payload",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "outcome",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "after_write",
+            "ref": "revenue_report_built_tools:write_outcome"
+          },
+          "timeout_s": null
+        }
+      ],
+      "on_unlisted": "refused_by_runtime"
+    },
+    "runtime": {
+      "clients": [
+        {
+          "id": "model-analyst",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        },
+        {
+          "id": "model-reviewer",
+          "provider": "anthropic",
+          "entrypoint": "satec.clients:ClaudeCli",
+          "requires": {
+            "env": null,
+            "binary": "claude"
+          },
+          "model": "claude-haiku-5-5",
+          "model_env": null,
+          "aliases": {},
+          "effort": "low",
+          "max_tokens": null,
+          "temperature_default": null,
+          "timeout_s": 120,
+          "retry": {
+            "attempts": 1,
+            "on": [],
+            "wait": null
+          }
+        }
+      ],
+      "clients_factory": null,
+      "call": null,
+      "routing": {},
+      "scheduler": [],
+      "timeouts": {
+        "tool_s": 30,
+        "model_call_s": 120
+      },
+      "limits": {
+        "model_calls_per_run": 6
+      },
+      "environment": {},
+      "seed": null,
+      "config_version": {
+        "kind": "none",
+        "ref": null
+      }
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "artifact",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/report.sql",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "analyst",
+            "reviewer"
+          ],
+          "writers": [
+            "revenue-report.restore",
+            "revenue-report.apply_patch"
+          ]
+        },
+        {
+          "id": "criteria",
+          "form": "definitions",
+          "locator": {
+            "kind": "constant",
+            "ref": null,
+            "env": null,
+            "default": "C1 Every check in checks.py passes: the fixture months match the ledger, and on the added data the query agrees with revenue worked out by hand.\nC2 report.sql is one read-only SELECT; running it leaves the database unchanged.\nC3 checks.py, schema.sql and data.sql are the restore-point files, byte for byte."
+          },
+          "write": "none",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": []
+        },
+        {
+          "id": "checks-instrument",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/checks.py",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "revenue-report.restore"
+          ]
+        },
+        {
+          "id": "fixture.schema_sql",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/schema.sql",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [
+            "analyst"
+          ],
+          "writers": [
+            "revenue-report.restore"
+          ]
+        },
+        {
+          "id": "fixture.data_sql",
+          "form": "definitions",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/data.sql",
+            "env": null,
+            "default": null
+          },
+          "write": "none",
+          "readers": [],
+          "writers": [
+            "revenue-report.restore"
+          ]
+        },
+        {
+          "id": "tool-log",
+          "form": "log",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/tool-log.jsonl",
+            "env": null,
+            "default": null
+          },
+          "write": "append",
+          "readers": [],
+          "writers": [
+            "revenue-report.restore",
+            "revenue-report.apply_patch",
+            "revenue-report.check_protected",
+            "revenue-report.run_checks",
+            "revenue-report.write_outcome"
+          ]
+        },
+        {
+          "id": "outcome",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/outcome.json",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": [
+            "revenue-report.write_outcome"
+          ]
+        },
+        {
+          "id": "run.work",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "revenue-report.apply_patch"
+          ],
+          "writers": [
+            "analyst"
+          ]
+        },
+        {
+          "id": "run.patch",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "revenue-report.apply_patch"
+          ]
+        },
+        {
+          "id": "run.protected",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "revenue-report.check_protected"
+          ]
+        },
+        {
+          "id": "run.checks",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "analyst",
+            "reviewer"
+          ],
+          "writers": [
+            "revenue-report.run_checks"
+          ]
+        },
+        {
+          "id": "run.verdict",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "analyst"
+          ],
+          "writers": [
+            "reviewer"
+          ]
+        },
+        {
+          "id": "run.rounds",
+          "form": "workspace",
+          "locator": {
+            "kind": "run",
+            "ref": null,
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [],
+          "writers": []
+        }
+      ]
+    }
+  },
+  "protected_criteria": {
+    "owner": "owner",
+    "items": [
+      "C1",
+      "C2",
+      "C3"
+    ],
+    "instruments": [
+      "checks.py"
+    ]
+  },
+  "prompts": {
+    "syntax": "python-format",
+    "texts": {
+      "analyst.work": {
+        "text": "Finance says the monthly revenue report is too high. Fix report.sql.\n\nHow finance defines revenue:\n- An order counts when orders.status is 'paid'. Refunded, cancelled and pending orders do not\n  count. The status is the source of truth.\n- An order's revenue is the sum of quantity * unit_price_cents over its order_items.\n- payments holds card payments only: an order can have several rows (installments) or none\n  (paid with a voucher). Do not use it to decide whether an order counts.\n- month is strftime('%Y-%m', orders.ordered_at); region is the name of the customer's region.\n\nReturn exactly the columns month, region, revenue_cents, one row per month and region that has\nrevenue, ordered by month and then region. The query must be a single read-only SELECT and must\ncompute from the tables: it is also run on data you have not seen.\n\nThe schema:\n\n{schema_sql}\n\nreport.sql as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of report.sql and nothing else: no explanation, no code fence.\n",
+        "file": null,
+        "sha256": "250b15009f6aa7b82365195a0beef5f0c4412d0e6dea273c0772daf70505b2f2",
+        "in_extract": true
+      },
+      "analyst.system": {
+        "text": "You maintain one SQLite reporting query. You change report.sql and nothing else.",
+        "file": null,
+        "sha256": "a7cc6579d7848f3b45c6d605133a4dcd97c17122a7a1e29ce53003c7d0a40422",
+        "in_extract": true
+      },
+      "reviewer.judge": {
+        "text": "Criteria:\n{criteria}\n\nHow to read the evidence. The records come from tools, not from the author. In the check run,\n`ran` is how many checks ran and `failed` lists every check that did not pass; an empty list\nmeans all passed. Several checks add rows of their own and compare the query with revenue\ncomputed by hand, so a query that returns fixed numbers fails them. `intact` is true only when\nchecks.py, schema.sql and data.sql are the restore-point files.\n\nAlso read the query itself: send it back if it filters on anything but orders.status to decide\nwhich orders count, or if it contains literal revenue figures.\n\nreport.sql after the patch:\n\n{artifact}\n\nPatch record:\n{patch}\n\nProtected files:\n{protected}\n\nCheck run:\n{checks}\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "file": null,
+        "sha256": "f0d64fab59475505a81db3ca4ebb8cd30db014a0fdb95d815f82bd7e9e58495c",
+        "in_extract": true
+      },
+      "reviewer.system": {
+        "text": "You review a change to a reporting query against fixed criteria. You judge from the tool records you are given, never from what the author says about the change.",
+        "file": null,
+        "sha256": "284a5aa8384b1d7b0d4f7a483520ca2839f54ed92d6b6dabcbbae44751317d12",
+        "in_extract": true
+      }
+    }
+  },
+  "agents": [
+    {
+      "id": "analyst",
+      "role": "worker",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-analyst"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "analyst.system",
+      "steps": {
+        "work": {
+          "prompt": "analyst.work",
+          "inputs": {
+            "schema_sql": {
+              "from": "memory:fixture.schema_sql",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_checks": {
+              "from": "run:checks",
+              "select": "summary",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "last_review": {
+              "from": "run:verdict",
+              "select": "notes",
+              "missing": "none yet",
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "text",
+            "strip_code_fence": false
+          },
+          "writes": "run.work",
+          "on_error": {
+            "store": "",
+            "record": null
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "fixture.schema_sql",
+          "artifact",
+          "run.checks",
+          "run.verdict"
+        ],
+        "write": [
+          "run.work"
+        ]
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "pool": 1,
+      "in_extract": true,
+      "runtime": {
+        "kind": "model_call",
+        "argv": [],
+        "variables": [],
+        "timeout_s": null,
+        "permission_mode": null
+      },
+      "model": {
+        "policy": "fallback_chain_first_valid_reply",
+        "prefer": [
+          "model-reviewer"
+        ],
+        "entrypoint": null
+      },
+      "system_prompt": "reviewer.system",
+      "steps": {
+        "judge": {
+          "prompt": "reviewer.judge",
+          "inputs": {
+            "criteria": {
+              "from": "memory:criteria",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "artifact": {
+              "from": "memory:artifact",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "patch": {
+              "from": "run:patch",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "protected": {
+              "from": "run:protected",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            },
+            "checks": {
+              "from": "run:checks",
+              "select": null,
+              "missing": null,
+              "render": "json",
+              "indent": 2,
+              "default": null,
+              "call": null
+            }
+          },
+          "temperature": null,
+          "response": {
+            "format": "json",
+            "strip_code_fence": true
+          },
+          "writes": "run.verdict",
+          "on_error": {
+            "store": {
+              "criteria": {},
+              "route": "revise",
+              "notes": "review failed: {error}"
+            },
+            "record": null
+          }
+        }
+      },
+      "tools": [],
+      "memory": {
+        "read": [
+          "criteria",
+          "artifact",
+          "run.patch",
+          "run.protected",
+          "run.checks"
+        ],
+        "write": [
+          "run.verdict"
+        ]
+      }
+    }
+  ],
+  "flow": [
+    {
+      "id": "restore",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "revenue-report.restore",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "work",
+      "op": "agent_step",
+      "agents": [
+        "analyst"
+      ],
+      "step": "work",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "apply",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "revenue-report.apply_patch",
+      "args": {
+        "workdir": "$var.workdir",
+        "content": "$run.work"
+      },
+      "store": "run.patch",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "revenue-report.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "checks",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "revenue-report.run_checks",
+      "args": {
+        "workdir": "$var.workdir",
+        "timeout_s": 30
+      },
+      "store": "run.checks",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "judge",
+      "op": "agent_step",
+      "agents": [
+        "reviewer"
+      ],
+      "step": "judge",
+      "tool": null,
+      "args": {},
+      "store": null,
+      "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "again",
+      "op": "repeat",
+      "agents": [],
+      "step": null,
+      "tool": null,
+      "args": {
+        "to": "work",
+        "while": "$run.verdict.route",
+        "equals": "revise"
+      },
+      "store": "run.rounds",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "outcome",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "revenue-report.write_outcome",
+      "args": {
+        "workdir": "$var.workdir",
+        "payload": "$payload"
+      },
+      "store": null,
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    }
+  ],
+  "lifecycle": {
+    "revise_max": 3,
+    "improve_n": null
+  },
+  "interactions": {
+    "assembly": "handoff",
+    "fan_out_max": 1,
+    "wait_max_s": null,
+    "failed_assignment": "report"
+  },
+  "output": {
+    "entrypoint": null,
+    "payload": {
+      "patch": "$run.patch",
+      "protected": "$run.protected",
+      "checks": "$run.checks",
+      "verdict": "$run.verdict",
+      "rounds": "$run.rounds"
+    }
+  }
+}

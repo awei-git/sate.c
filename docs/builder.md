@@ -144,4 +144,42 @@ at the cap instead.
 
 ## 7. Blind proof
 
-To be filled in by the blind run.
+### Docs written in the form
+
+Three docs were written by an agent that had read only §2–6 of this page and
+[`dupcharge.md`](../prototype/examples/docs/dupcharge.md), with three domains named and nothing
+else: a SQL report over SQLite, an API gateway's rate-limit configuration, and release notes
+from a changelog. It had not seen the builder's code and did not run it. It tested its own checks
+with plain Python: each starting artifact fails them and its own finished version passes. The
+builder, as committed before the docs were written, then ran once on each doc. Nobody edited the docs, the
+builder or the output between that run and the results below.
+
+| Doc | What the starting artifact gets wrong | Build | Replay set, offline | Live, `claude-haiku-5-5` |
+|---|---|---|---|---|
+| [`revenue-report.md`](../prototype/examples/docs/revenue-report.md) | the query counts orders paid in installments several times, counts refunds as revenue, drops orders paid by voucher | built; 4 assumptions | 9 of 9 cases pass | accepted in round 1; 2 calls of 6 allowed; 7 of 7 checks |
+| [`rate-limits.md`](../prototype/examples/docs/rate-limits.md) | the broad `/v1/` rule matches first, so login gets 649 requests a minute against a cap of 10 | built; 5 assumptions (no evaluator: mechanical verdict; no model named) | 9 of 9 | accepted in round 1; 1 call of 4; 9 of 9 checks, probe ok |
+| [`release-notes.md`](../prototype/examples/docs/release-notes.md) | a flat list with internal changes in it, no Breaking section, no replacement named for a breaking change | built; 4 assumptions; 1 question | 3 of 3 (no known-good file, so no acceptance cases) | accepted in round 1; 2 calls of 6; 7 of 7 checks |
+
+The builds are in [`prototype/examples/built/`](../prototype/examples/built/), each with its
+`BUILD.md`. What needed a human, or would have:
+
+- **A default that went against the author.** `release-notes.md` names no instrument for C3
+  ("plain words for someone who runs the tool") because its author meant the evaluator to be the
+  only judge. The builder mapped every outcome criterion to the checks, so C3 is recorded as
+  enforced by `run_checks`, which tests structure only. The mapping is in the assumptions list,
+  which is how it was found; a reader who trusts `enforced: true` without reading that list is
+  misled. The form needs a way to say "judged by the evaluator".
+- **No known-good file.** `release-notes.md` leaves it out on purpose, so that a reference text
+  does not anchor the evaluator. The build says so as an open question: its replay set shows
+  only that the starting artifact is refused, not that a good one is accepted.
+- **Context the builder does not read.** All three docs have a Background section. Two repeat
+  what matters in the prompts; the builder lists the section as not read, and nothing in the
+  build depends on it.
+- **Live runs needed a signed-in command line.** They ran in a terminal where the `claude`
+  command line was logged in to a subscription; without that, or a token in `secrets.yaml`,
+  `--live` stops at the first call.
+
+What this does not show: each live run was accepted in its first round, so the live runs did not
+exercise revision, which only the replay sets do. Three docs in one shape are not a measure of how
+often the builder succeeds; they show that a doc written without the builder's code in view
+compiles and runs without a hand edit.
