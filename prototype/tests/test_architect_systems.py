@@ -95,3 +95,15 @@ def test_a_departure_from_an_accepted_default_is_named_in_notes_and_criteria():
     assert "departure from a default the person accepted" in criteria
     doc = execjson.load(ARCH / "project.json")
     assert "Departures" in doc["prompts"]["texts"]["architect.write"]["text"]
+
+
+def test_the_architect_is_told_that_its_line_covers_the_systems_it_calls():
+    """#88: a caller's "model calls in one run" covers its called systems' calls, and a grant is
+    taken out of it. The architect reads that where it sizes the budget, and each system's own line."""
+    write = (ARCH / "prompts" / "write.md").read_text()
+    assert "covers its own calls and every\n  call of the systems it calls" in write
+    assert "nor this package's own line of that scope" in write
+    assert "is one total: its own calls and theirs" in (ARCH / "prompts" / "questions.md").read_text()
+    seen = json.loads(architect_tools.describe_systems(str(PACKAGES / "refund-desk")))[0]
+    assert {"scope": "model calls in one run", "hard_cap": 6} == {k: seen["budget"][1][k] for k in ("scope", "hard_cap")} \
+        or any(b["scope"] == "model calls in one run" for b in seen["budget"])
