@@ -266,7 +266,7 @@ instrument is recorded as not enforced and listed for a human.
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
 | `refuse_input` | observe | with an input check: stops the run before any model call, with the check's summary |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
-| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3 |
+| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
 | `tool_<name>` | the package's | calls the package's function; for an act tool, then its read-back |
 
 Every tool appends one line to `tool-log.jsonl` in the working directory. Each whitelisted tool
