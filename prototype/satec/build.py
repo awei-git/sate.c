@@ -255,6 +255,7 @@ def read_doc(text: str) -> dict:
                                      "function": (_paragraph_after(tbody, "Function") or "").strip("` ") or None,
                                      "contract": _paragraph_after(tbody, "Contract"),
                                      "readback": (_paragraph_after(tbody, "Read-back") or "").strip("` ") or None,
+                                     "first": (_paragraph_after(tbody, "Runs") or "").strip("` ").lower() == "first",
                                      "args": args})
         elif kind == "budget":
             for item in _bullets(sec):
@@ -502,6 +503,18 @@ def plan(doc: dict) -> Plan:
             p.assume(f"flow.{t['name']}", "after acceptance",
                      "an act tool runs once, after the evaluator or the mechanical verdict accepts the work; "
                      "a run that ends in revise never calls it")
+    # an input check (Create): an observe tool that runs right after the restore, before any model call
+    firsts = [t for t in p.tools if t.get("first")]
+    for t in firsts:
+        if t["mode"] != "observe":
+            p.ask(f"tool {t['name']}: `Runs: first` is for an observe tool that checks the run's input", blocking=True)
+    if len(firsts) > 1:
+        p.ask("more than one tool says `Runs: first`; give one input check", blocking=True)
+    p.first = firsts[0] if len(firsts) == 1 and firsts[0]["mode"] == "observe" else None
+    if p.first:
+        p.assume(f"flow.{p.first['name']}", "before any model call",
+                 "the input check runs right after the restore; when its result's ok is false the run stops "
+                 "with that result as the reason, before any model call, and nothing is delivered")
     # judgment points (Human): each one before an act tool of the doc
     acts_by_name = {t["name"]: t for t in p.tools if t["mode"] == "act"}
     observe_by_name = {t["name"]: t for t in p.tools if t["mode"] == "observe"}
@@ -882,6 +895,15 @@ def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=Non
     return _log(workdir, "mechanical_verdict", verdict)
 '''
 
+TOOLS_REFUSE_INPUT = '''
+
+def refuse_input(workdir, check):
+    """Create: the input check refused the run's input. The run stops here, before any model call,
+    with the check's own words as the reason."""
+    reason = (check or {{}}).get("summary") or json.dumps(check, sort_keys=True, default=str)[:300]
+    return _log(workdir, "refuse_input", {{"route": "stop", "notes": "input refused: " + reason}})
+'''
+
 TOOLS_TAIL = '''
 
 REFUSED = "refused"
@@ -941,6 +963,8 @@ CONTRACTS = {
                           "revise, with what failed",
     "write_outcome": "writes the run's record to outcome.json and reads it back",
     "read_artifacts": "reads the artifacts as they are now, for a judgment point to show the owner",
+    "refuse_input": "the input check refused the run's input: stops the run before any model call, with the "
+                    "check's summary as the reason",
 }
 
 
@@ -977,6 +1001,8 @@ def tools_module(p: Plan, doc_name: str) -> str:
                                     module=t["module"], func=t["func"], call=call, readback=rb)
     if p.evaluator is None:
         text += TOOLS_VERDICT.format()
+    if p.first:
+        text += TOOLS_REFUSE_INPUT.format()
     return text + TOOLS_TAIL.format()
 
 
@@ -1028,7 +1054,9 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                           readback="after_write" if t["rb"] else "none", label=t["name"]))
         if t["rb"]:
             tools[-1]["readback"]["ref"] = f"{t['rb'][0]}:{t['rb'][1]}"
-    observed = [t for t in p.tools if t["mode"] == "observe"]
+    observed = [t for t in p.tools if t["mode"] == "observe" and t is not p.first]
+    if p.first:
+        tools.append(tool("refuse_input", "observe", [("workdir", _REQ), ("check", _REQ)], ["run.verdict", "tool-log"]))
     if E is None:
         tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
                                                             ("probe", None), ("observed", None)],
@@ -1155,6 +1183,15 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
 
     wd = {"workdir": "$var.workdir"}
     flow = [step("restore", "tool", tool=tid("restore"), args=dict(wd))]
+    if p.first:
+        t = p.first
+        flow.append(step(t["name"], "tool", tool=tid(t["name"]), args={**wd, **t["args"]}, store=t["source"]))
+        flow.append(step("input-ok", "branch", args={"when": {"bool": f"${t['source']}.ok"}, "equals": True,
+                                                     "to": "work"}))
+        flow.append(step("input-refused", "tool", tool=tid("refuse_input"),
+                         args={**wd, "check": f"${t['source']}"}, store="run.verdict"))
+        flow.append(step("input-refused-end", "branch", args={"when": {"bool": "$run.verdict"}, "equals": True,
+                                                              "to": "outcome"}))
     if not p.chain:
         flow.append(step("work", "agent_step", agents=W, step="work", mode="parallel" if len(W) > 1 else "sequential"))
     for i, f in enumerate(p.artifacts):

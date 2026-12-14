@@ -250,3 +250,70 @@ def test_a_refused_live_run_is_kept_as_a_candidate_replay_case(tmp_path):
     assert got["files"] == {"orders.csv": "a,b\n"} and got["variables"] == {"as_of": "2026-12-14"}
     out["payload"]["verdict"]["route"] = "accept"
     assert candidate(out, flow, tmp_path / "state") is None
+
+
+INPUT_TOOLS = '''### `input_tools.py` (tool)
+
+```python
+import json
+from pathlib import Path
+
+
+def check_catalog(workdir):
+    try:
+        items = json.loads((Path(workdir) / "catalog.json").read_text())["items"]
+    except (OSError, ValueError, KeyError) as error:
+        return {"ok": False, "summary": f"catalog.json cannot be read: {error}"}
+    bad = [name for name, item in items.items() if not isinstance(item.get("price"), int) or item["price"] <= 0]
+    return {"ok": not bad, "summary": "every price is a positive whole number of cents" if not bad
+            else "price is not a positive whole number of cents: " + ", ".join(bad)}
+```
+
+'''
+
+CHECK_TOOL = '''### check_catalog (observe)
+
+Function: `input_tools.py:check_catalog`
+
+Contract: reads catalog.json and reports every item whose price is not a positive whole number
+of cents; ok is false when any is. Writes nothing.
+
+Runs: first
+
+'''
+
+
+def test_an_input_check_refuses_bad_input_before_any_model_call(tmp_path):
+    """Trial (b), day 4: a malformed input cost two model calls and was refused with a Python error.
+    An observe tool with `Runs: first` checks the input right after the restore."""
+    import subprocess
+    import sys
+    text = (HERE / "examples" / "docs" / "storefront-sale.md").read_text()
+    text = text.replace("### `catalog.json` (fixture)", "### `catalog.json` (input)")
+    text = text.replace("### `checks.py` (checks)", INPUT_TOOLS + "### `checks.py` (checks)", 1)
+    text = text.replace("## Tools\n\n", "## Tools\n\n" + CHECK_TOOL, 1)
+    doc = tmp_path / "storefront-sale.md"
+    doc.write_text(text)
+    out = tmp_path / "built"
+    r = build(doc, out)
+    assert r["built"] and all(ok for _, ok, _ in r["checks"]) and all(ok for _, ok, _ in r["regression"]), r
+    ids = [s["id"] for s in execjson.load(out / "project.json")["flow"]]
+    assert ids[:3] == ["restore", "check_catalog", "input-ok"]
+    work = tmp_path / "work"
+    work.mkdir()
+    bad = json.loads((out / "seed" / "catalog.json").read_text())
+    bad["items"]["mug"]["price"] = "24.00"
+    (work / "catalog.json").write_text(json.dumps(bad))
+    case = next(c for c in json.loads((out / "regression" / "cases.json").read_text())["cases"]
+                if c["id"] == "known-good-accepted")
+    done = subprocess.run([sys.executable, "-m", "satec", "run", str(out / "project.json"), "--repo", str(out),
+                           "--replay", str(out / "regression" / case["replay"]), "--var", f"workdir={work}",
+                           "--out", str(tmp_path / "out.json")], cwd=HERE, capture_output=True, text=True)
+    assert done.returncode == 3, done.stderr[-800:]
+    res = json.loads((tmp_path / "out.json").read_text())
+    assert res["payload"]["verdict"]["route"] == "stop"
+    assert "mug" in res["payload"]["verdict"]["notes"]
+    tools_run = [json.loads(line)["tool"] for line in (work / "tool-log.jsonl").read_text().splitlines()]
+    assert tools_run == ["restore", "check_catalog", "refuse_input", "write_outcome"], tools_run
+    assert "apply_patch" not in tools_run                   # no worker reply was ever applied
+    assert (work / "refused").exists() and not (work / "published").exists()

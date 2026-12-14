@@ -93,6 +93,7 @@ A tool of the doc's own takes these lines under its heading:
 Function: `sale_tools.py:publish_sale`        the function, in a file of role tool
 Contract: what it reads and writes, and what its result means
 Read-back: `sale_tools.py:confirm_published`  act tools only: confirms what the tool wrote
+Runs: first                                   one observe tool at most: the input check (below)
 Args:
 - outbox: "published"                         a JSON value, or a $ reference the run reads
 ```
@@ -128,7 +129,10 @@ verdict is `revise`, at most `Fix attempts` times. A judgment point named before
 that act tool and every later one; the owner is shown the artifacts as they are and the verdict;
 the gate's own wait and timeout action apply (`freeze` stops
 the run, `skip` skips the act tools). A point with `only when` is skipped, and the act tool
-runs, when its condition does not hold. A live run that is not accepted is kept as a candidate
+runs, when its condition does not hold. An observe tool with `Runs: first` is the input check
+(Create): it runs right after the restore, and when its result's `ok` is false the run stops
+there, before any model call, with the check's summary as the reason (`refuse_input`), and
+nothing is delivered. A live run that is not accepted is kept as a candidate
 replay case in `STATE/evolution/candidates/` (every reply it got, its variables, and its input
 and protected files as they were): Evolution's input, so a change to the doc can be tested
 against the refusal before it is adopted. With `## Schedule`, the project file gets an interval entry
@@ -152,6 +156,7 @@ instrument is recorded as not enforced and listed for a human.
 | `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |
 | `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
+| `refuse_input` | observe | with an input check: stops the run before any model call, with the check's summary |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
 | `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3 |
 | `tool_<name>` | the doc's | calls the doc's function; for an act tool, then its read-back |
