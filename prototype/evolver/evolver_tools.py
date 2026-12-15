@@ -1049,6 +1049,7 @@ def adopt(result, doc, built, into=None):
         got = hashlib.sha256((tried / name).read_bytes()).hexdigest() if (tried / name).is_file() else None
         if got != want:
             raise ValueError(f"not adopted: {tried / name} is not the file that was tried and approved")
+    chain = _chain(doc, Path(into), trial) if into is not None else None    # refused before any file is written
     # each backup sits beside the outermost package, never inside a caller's (whose index would refuse it)
     up, outer = callers(doc), built.resolve()
     root = up[-1] if up else doc.resolve()
@@ -1090,8 +1091,15 @@ def adopt(result, doc, built, into=None):
            "files": sorted(files), "approved_by": approval.get("by"), "change": trial.get("change"),
            "regression": [[c, o] for c, o, _ in r["regression"]],
            "failed": [n["what"] for n in r["needs_human"] if n["blocking"]] or None}
-    if ok and into is not None:
-        got.update(_re_pin(doc, built, Path(into), trial))
+    if ok and chain is not None:            # all or nothing for the organization
+        try:
+            got.update(_re_pin(doc, built, *chain))
+        except BaseException:
+            put_back()
+            raise
+        if "re_pin_failed" in got:
+            put_back()
+            got["adopted"] = False
     return got
 
 
@@ -1099,23 +1107,28 @@ def _ok(r):
     return r["built"] and all(o for _, o, _ in r["checks"]) and all(o for _, o, _ in r["regression"])
 
 
-def _re_pin(doc: Path, built: Path, top: Path, trial: dict) -> dict:
+def _chain(doc: Path, top: Path, trial: dict):
+    """DOC's callers up to TOP and their names, when they are the ones the owner's approval covered
+    (the trial listed them, `re_pins`); refused otherwise."""
+    up, top = callers(doc), top.resolve()
+    if not up or up[-1] != top:
+        raise ValueError(f"not adopted: {doc} is not a system {top} calls (through systems/NAME)")
+    names = [json.loads((c / "project.json").read_text())["name"] for c in up]
+    if names != trial.get("re_pins"):
+        raise ValueError(f"not adopted: the approval covered re-pinning {trial.get('re_pins') or 'no caller'}, "
+                         f"not {names}; run the trial on the system where it sits under {top}")
+    return top, up, names
+
+
+def _re_pin(doc: Path, built: Path, top: Path, up: list, names: list) -> dict:
     """Each caller of DOC up to TOP pins the adopted version: in a copy of TOP, each caller's sha256
     of the package it calls is written again (package.refresh), nearest first, and each is built
     with no model call. Only when every level builds and passes its regression are the new pins
-    written into TOP and TOP's built system replaced; otherwise nothing above DOC changes, and the
-    level and its failing cases are named. The owner's approval covered these callers: the trial
-    listed them (`re_pins`)."""
+    written into TOP and TOP's built system replaced; otherwise the level and its failing cases
+    are named, and adopt puts the system back too."""
     import tempfile
     from satec.build import build
     from satec.package import refresh
-    up, top = callers(doc), top.resolve()
-    if not up or up[-1] != top:
-        raise ValueError(f"not re-pinned: {doc} is not a system {top} calls (through systems/NAME)")
-    names = [json.loads((c / "project.json").read_text())["name"] for c in up]
-    if names != trial.get("re_pins"):
-        raise ValueError(f"not re-pinned: the approval covered re-pinning {trial.get('re_pins') or 'no caller'}, "
-                         f"not {names}; run the trial on the system where it sits under {top}")
     top_built = built.resolve()
     for _ in up:                                        # TOP_BUILT/systems/A/systems/B -> TOP_BUILT
         top_built = top_built.parent.parent

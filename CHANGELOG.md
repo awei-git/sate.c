@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Evolver: `adopt --into` is all or nothing for the organization. It checks the callers against
+  the approval before writing any file, and when a level fails after the re-pin it puts the
+  system's own files and built directory back too.
 - Evolver: a case kept below the top maps to its system (`place`); a system run where it sits
   lists its callers in the trial, and the adoption question names them. `adopt --into TOP`
   re-pins each caller up the chain, only when every level still builds and passes its
