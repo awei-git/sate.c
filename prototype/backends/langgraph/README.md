@@ -57,5 +57,10 @@ functions: `Flow.go`, `Flow.plan` and `Agent.task_loop`.
 - **The guarantees come from the node bodies, not from the graph.** A node added to the graph by
   hand is ordinary Python: it can write any file and call any model without a line in the budget.
   A system keeps what SATE.C promises only while every node is one the project file declares.
+- **The adapter repeats a little of the engine.** What one step does and where the flow goes
+  next, and the stop rules of the Act and Eval loop, are written once in the engine and once here
+  (about 120 lines). CI runs the whole suite on both executors, so a change made to one and not
+  the other shows as a failing test. The cleaner form is for the engine to offer "run this one
+  step" as a function both executors call.
 
 Written against LangGraph 1.3.
