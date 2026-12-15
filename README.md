@@ -109,6 +109,8 @@ python evolver/adopt.py evolve.json --doc WORK/package --built WORK/built
   the working directory and scheduled runs have not. The
   full list, with the limits the live runs showed, is in [`docs/status.md`](docs/status.md).
 - It is a prototype: not a production framework and not a sandbox.
+- **Where it goes next**: [`docs/ROADMAP.md`](docs/ROADMAP.md). A smaller core, many small
+  examples, and measurements of what holds whatever model is inside a unit.
 
 ## License
 
