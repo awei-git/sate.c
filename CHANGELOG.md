@@ -19,12 +19,15 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+<<<<<<< HEAD
 - A worker that is one agent run is run by the engine, in `satec/engine/agentrun.py`: the command
   started in one place (`launch`, now handed the environment it runs with), the copy of only the
   files it may read and write, the comparison, the write scope taken back and everything else
   refused, the command's report read and the whole spend limit charged when it gives none.
   `satec/flow.py` keeps `Flow.agent_run` and a short `Flow.run_copy` that works out the paths from
   the file's sources and passes the subscription's environment. Nothing runs differently.
+=======
+>>>>>>> origin/main
 - The boundary functions a built system runs are the engine's, in `satec/engine/boundary.py`:
   restore, the protected-file check, the checks, the probe, the verdict without a model, the
   artifacts read for a judgment point, the Output record, and applying a reply. A built tools
@@ -55,6 +58,8 @@ and the newest entry below to agree.
   apply step, and lists the run in BUILD.md as an assumption with its tools and spend limit. Its
   recorded cases replay what came out of its copy. An agent run's call records the prompt it was
   given. A package without these keys builds byte for byte as before.
+- docs/builder.md says that an agent run's prompt must tell it to change its file in place: its
+  reply is not read, so a prompt asking for the file's content as the reply changes nothing.
 - A worker can be one whole agent run: a `cli` agent whose variables include `spend_usd`. Its
   command runs in a copy holding only the files it may read and write. Only its write scope comes
   back, written and read back. Every other change, and each call its command line refused, is
