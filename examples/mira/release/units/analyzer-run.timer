@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the analyzer once a day
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Persistent=true
+AccuracySec=30s
+Unit=analyzer-run.service
+
+[Install]
+WantedBy=timers.target

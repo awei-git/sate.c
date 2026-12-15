@@ -1,0 +1,47 @@
+{
+ "harness": "draft-eval",
+ "harness_version": "1",
+ "artifact_ref": "samples/queue-migration.draft.md",
+ "artifact_hash": "sha256:085fc231d47bd4f3aef1e6b6cd1b338293b3d7eae89972621853f1c70ad0cd43",
+ "rubric_version": "draft-gate-v1",
+ "judge": {
+  "model": "deterministic",
+  "version": "C1_draft_gate v1"
+ },
+ "criteria": [
+  {
+   "criterion": "title_repeated_in_body",
+   "verdict": "fail",
+   "set": "must_fix",
+   "evidence": {
+    "quote": "Moving the queue workers without dropping a job",
+    "locator": "line 3"
+   },
+   "directive": {
+    "action": "delete",
+    "target": "line 3",
+    "instruction": "Remove the body line that repeats the title."
+   }
+  },
+  {
+   "criterion": "placeholder_line",
+   "verdict": "fail",
+   "set": "new",
+   "evidence": {
+    "quote": "TODO: add the drain-time graph here",
+    "locator": "line 8"
+   },
+   "directive": {
+    "action": "replace",
+    "target": "line 8",
+    "instruction": "Insert the graph or drop the sentence."
+   }
+  },
+  {
+   "criterion": "empty_section",
+   "verdict": "pass",
+   "set": "no_regression"
+  }
+ ],
+ "overall": "revise"
+}

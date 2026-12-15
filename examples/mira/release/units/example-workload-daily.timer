@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the example workload on weekdays
+
+[Timer]
+OnCalendar=Mon..Fri *-*-* 17:30:00
+Persistent=true
+AccuracySec=30s
+Unit=example-workload-daily.service
+
+[Install]
+WantedBy=timers.target

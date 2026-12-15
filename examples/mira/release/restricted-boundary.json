@@ -1,0 +1,309 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Review-only frozen-role read-only ceiling, independent signing keys and fixed SSM document. No host install or dispatch grant.",
+  "Resources": {
+    "FrozenOperators": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "PolicyName": "MiraFrozenOperatorsReadOnlyBoundary",
+        "Roles": [
+          "MiraContentOperator",
+          "MiraMigrationDeploy"
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Deny",
+              "NotAction": [
+                "sts:GetCallerIdentity",
+                "ec2:Describe*",
+                "iam:Get*",
+                "iam:List*",
+                "ssm:Describe*",
+                "ssm:GetCommandInvocation",
+                "ssm:ListCommands",
+                "ssm:ListCommandInvocations",
+                "s3:GetObject",
+                "s3:GetObjectVersion",
+                "s3:ListBucket",
+                "s3:GetBucketLocation",
+                "logs:Get*",
+                "logs:Describe*",
+                "logs:FilterLogEvents",
+                "cloudwatch:Get*",
+                "cloudwatch:List*",
+                "ce:GetCostAndUsage"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    },
+    "FixedReleaseDocument": {
+      "Type": "AWS::SSM::Document",
+      "Properties": {
+        "Name": "MiraRestrictedReleaseV1",
+        "DocumentType": "Command",
+        "DocumentFormat": "JSON",
+        "UpdateMethod": "NewVersion",
+        "Content": {
+          "schemaVersion": "2.2",
+          "description": "Fixed signed release only; requires separately reviewed infrastructure installation.",
+          "parameters": {
+            "ExecutionId": {
+              "type": "String",
+              "interpolationType": "ENV_VAR",
+              "allowedPattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            },
+            "ManifestDigest": {
+              "type": "String",
+              "interpolationType": "ENV_VAR",
+              "allowedPattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "mainSteps": [
+            {
+              "action": "aws:runShellScript",
+              "name": "ApplyIndependentlyApprovedRelease",
+              "precondition": {
+                "StringEquals": [
+                  "platformType",
+                  "Linux"
+                ]
+              },
+              "inputs": {
+                "timeoutSeconds": "600",
+                "runCommand": [
+                  "set -eu",
+                  "test -n \"${SSM_ExecutionId:-}\" && test -n \"${SSM_ManifestDigest:-}\"",
+                  "exec /opt/mira-infrastructure/venv/bin/python -I /opt/mira-infrastructure/restricted_entrypoint.py \"$SSM_ExecutionId\" \"$SSM_ManifestDigest\""
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ApprovalSigningKey": {
+      "Type": "AWS::KMS::Key",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Description": "ApprovalSigningKey for exact restricted releases",
+        "KeySpec": "RSA_3072",
+        "KeyUsage": "SIGN_VERIFY",
+        "KeyPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AccountAdministration",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": [
+                "kms:Create*",
+                "kms:Describe*",
+                "kms:Enable*",
+                "kms:List*",
+                "kms:PutKeyPolicy",
+                "kms:Update*",
+                "kms:Revoke*",
+                "kms:Disable*",
+                "kms:Get*",
+                "kms:Delete*",
+                "kms:TagResource",
+                "kms:UntagResource",
+                "kms:ScheduleKeyDeletion",
+                "kms:CancelKeyDeletion"
+              ],
+              "Resource": "*"
+            },
+            {
+              "Sid": "OnlyReviewedSigner",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "IndependentApproverArn"
+                }
+              },
+              "Action": [
+                "kms:Sign"
+              ],
+              "Resource": "*",
+              "Condition": {
+                "StringEquals": {
+                  "kms:SigningAlgorithm": "RSASSA_PSS_SHA_256"
+                }
+              }
+            },
+            {
+              "Sid": "DenyAllOtherSigners",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "kms:Sign",
+              "Resource": "*",
+              "Condition": {
+                "ArnNotEquals": {
+                  "aws:PrincipalArn": {
+                    "Ref": "IndependentApproverArn"
+                  }
+                }
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "IndependentApproverArn"
+                }
+              },
+              "Action": "kms:GetPublicKey",
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    },
+    "BuildSigningKey": {
+      "Type": "AWS::KMS::Key",
+      "DeletionPolicy": "Retain",
+      "UpdateReplacePolicy": "Retain",
+      "Properties": {
+        "Description": "BuildSigningKey for exact restricted releases",
+        "KeySpec": "RSA_3072",
+        "KeyUsage": "SIGN_VERIFY",
+        "KeyPolicy": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "AccountAdministration",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+                }
+              },
+              "Action": [
+                "kms:Create*",
+                "kms:Describe*",
+                "kms:Enable*",
+                "kms:List*",
+                "kms:PutKeyPolicy",
+                "kms:Update*",
+                "kms:Revoke*",
+                "kms:Disable*",
+                "kms:Get*",
+                "kms:Delete*",
+                "kms:TagResource",
+                "kms:UntagResource",
+                "kms:ScheduleKeyDeletion",
+                "kms:CancelKeyDeletion"
+              ],
+              "Resource": "*"
+            },
+            {
+              "Sid": "OnlyReviewedSigner",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "TrustedBuilderRoleArn"
+                }
+              },
+              "Action": [
+                "kms:Sign"
+              ],
+              "Resource": "*",
+              "Condition": {
+                "StringEquals": {
+                  "kms:SigningAlgorithm": "RSASSA_PSS_SHA_256"
+                }
+              }
+            },
+            {
+              "Sid": "DenyAllOtherSigners",
+              "Effect": "Deny",
+              "Principal": "*",
+              "Action": "kms:Sign",
+              "Resource": "*",
+              "Condition": {
+                "ArnNotEquals": {
+                  "aws:PrincipalArn": {
+                    "Ref": "TrustedBuilderRoleArn"
+                  }
+                }
+              }
+            },
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "TrustedBuilderRoleArn"
+                }
+              },
+              "Action": "kms:GetPublicKey",
+              "Resource": "*"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Parameters": {
+    "IndependentApproverArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+",
+      "Description": "Independent human approval role; cannot be either frozen agent role."
+    },
+    "TrustedBuilderRoleArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:aws:iam::[0-9]{12}:role/[A-Za-z0-9+=,.@_/-]+",
+      "Description": "Reviewed builder service role, never an agent or submitter."
+    }
+  },
+  "Rules": {
+    "DistinctPrincipals": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Equals": [
+                  {
+                    "Ref": "IndependentApproverArn"
+                  },
+                  {
+                    "Ref": "TrustedBuilderRoleArn"
+                  }
+                ]
+              }
+            ]
+          },
+          "AssertDescription": "Builder and human approval principals must differ."
+        }
+      ]
+    }
+  },
+  "Outputs": {
+    "ApprovalSigningKey": {
+      "Value": {
+        "Fn::GetAtt": [
+          "ApprovalSigningKey",
+          "Arn"
+        ]
+      }
+    },
+    "BuildSigningKey": {
+      "Value": {
+        "Fn::GetAtt": [
+          "BuildSigningKey",
+          "Arn"
+        ]
+      }
+    }
+  }
+}

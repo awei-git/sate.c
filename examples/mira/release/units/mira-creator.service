@@ -1,0 +1,13 @@
+[Unit]
+Description=Mira agent wake (one bounded tick)
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mira-content/images.conf
+TimeoutStartSec=30min
+UMask=0077
+ExecStart=/usr/bin/docker run --rm --name mira-creator --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 1500m --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,noexec,size=128m --env-file /etc/mira-creator/credentials --mount type=bind,src=/var/lib/mira-content/creator,dst=/state --mount type=bind,src=/etc/mira-creator/runtime.json,dst=/opt/content/runtime.json,readonly --mount type=bind,src=/var/lib/mira-budget,dst=/var/lib/mira-budget,readonly --mount type=bind,src=/etc/mira-budget/approvals,dst=/etc/mira-budget/approvals,readonly ${MIRA_CREATOR_IMAGE} --state /state/runtime tick --runtime-config /opt/content/runtime.json
+ExecStopPost=-/usr/bin/docker stop --time 30 mira-creator

@@ -1,0 +1,1173 @@
+{
+ "AWSTemplateFormatVersion": "2010-09-09",
+ "Description": "Review-only G2 signer identities: human approval role, and a three-project CodeBuild pipeline where only the no-source signer can use the build key. No default principals; nothing here may start a build.",
+ "Parameters": {
+  "HumanApproverIamUserArn": {
+   "Type": "String",
+   "AllowedPattern": "(arn:aws:iam::[0-9]{12}:user/[A-Za-z0-9+=,.@_-]+)?",
+   "Description": "Set exactly one of the two human-approver parameters. Existing IAM user held only by the human approver; trust requires MFA. Pass an empty string when using the Identity Center parameter. Never root, an agent identity, a workload role, the observer user or GitHub OIDC."
+  },
+  "HumanApproverSsoRoleArn": {
+   "Type": "String",
+   "AllowedPattern": "(arn:aws:iam::[0-9]{12}:role/aws-reserved/sso\\.amazonaws\\.com/([a-z0-9-]+/)?AWSReservedSSO_[A-Za-z0-9_]+_[0-9a-f]{16})?",
+   "Description": "Set exactly one of the two human-approver parameters. Existing Identity Center permission-set role assigned only to the human approver; MFA is enforced by Identity Center settings verified at acceptance. Pass an empty string when using the IAM-user parameter."
+  },
+  "ApprovalSigningKeyArn": {
+   "Type": "String",
+   "AllowedPattern": "arn:aws:kms:[a-z0-9-]+:[0-9]{12}:key/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+   "Description": "Existing ApprovalSigningKey ARN."
+  },
+  "BuildSigningKeyArn": {
+   "Type": "String",
+   "AllowedPattern": "arn:aws:kms:[a-z0-9-]+:[0-9]{12}:key/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+   "Description": "Existing BuildSigningKey ARN."
+  },
+  "EcrRepositoryName": {
+   "Type": "String",
+   "AllowedPattern": "[a-z0-9][a-z0-9._/-]{1,200}",
+   "Description": "Fixed ECR repository for this pipeline (tag immutability required)."
+  },
+  "SourceRepositoryUrl": {
+   "Type": "String",
+   "AllowedPattern": "https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\\.git",
+   "Description": "Fixed source repository."
+  },
+  "SourceConnectionArn": {
+   "Type": "String",
+   "AllowedPattern": "arn:aws:(codeconnections|codestar-connections):[a-z0-9-]+:[0-9]{12}:connection/[0-9a-f-]{36}",
+   "Description": "Existing reviewed source connection; read-only repository scope."
+  },
+  "AttestationRepository": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",
+   "Description": "Must equal policy.json repository on the host."
+  },
+  "ReviewedTemplateCommit": {
+   "Type": "String",
+   "AllowedPattern": "[0-9a-f]{40}",
+   "Description": "Reviewed commit of this template; must equal policy.json builder_workflow_commit."
+  },
+  "DockerfilePath": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9_./-]+",
+   "Description": "Repository-relative Dockerfile path."
+  },
+  "TestCommand": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9 _./=:,-]+",
+   "Description": "Fixed test command. Runs only in mira-release-test, whose role has no KMS, ECR or S3 access."
+  },
+  "ComputeType": {
+   "Type": "String",
+   "AllowedValues": [
+    "BUILD_GENERAL1_SMALL",
+    "BUILD_GENERAL1_MEDIUM"
+   ]
+  },
+  "BuildImage": {
+   "Type": "String",
+   "AllowedValues": [
+    "aws/codebuild/amazonlinux-x86_64-standard:5.0",
+    "aws/codebuild/amazonlinux-aarch64-standard:3.0"
+   ]
+  },
+  "ObserverUserName": {
+   "Type": "String",
+   "AllowedPattern": "[A-Za-z0-9+=,.@_-]{1,64}",
+   "Description": "Existing read-only observer IAM user."
+  },
+  "ArchiveBucketName": {
+   "Type": "String",
+   "AllowedPattern": "[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]",
+   "Description": "Release archive bucket (policy.json archive_bucket)."
+  },
+  "ApprovedBucketName": {
+   "Type": "String",
+   "AllowedPattern": "[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]",
+   "Description": "Bucket holding approved/ bundles (policy.json approved_bucket)."
+  }
+ },
+ "Rules": {
+  "DistinctSigningKeys": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "ApprovalSigningKeyArn"
+         },
+         {
+          "Ref": "BuildSigningKeyArn"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "Approval and build signing keys must differ."
+    }
+   ]
+  },
+  "ExactlyOneHumanApprover": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Or": [
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "HumanApproverIamUserArn"
+         },
+         ""
+        ]
+       },
+       {
+        "Fn::Equals": [
+         {
+          "Ref": "HumanApproverSsoRoleArn"
+         },
+         ""
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "Set only one human approver parameter."
+    },
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::And": [
+         {
+          "Fn::Equals": [
+           {
+            "Ref": "HumanApproverIamUserArn"
+           },
+           ""
+          ]
+         },
+         {
+          "Fn::Equals": [
+           {
+            "Ref": "HumanApproverSsoRoleArn"
+           },
+           ""
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "One human approver parameter is required."
+    }
+   ]
+  }
+ },
+ "Conditions": {
+  "ApproverIsIamUser": {
+   "Fn::Not": [
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "HumanApproverIamUserArn"
+      },
+      ""
+     ]
+    }
+   ]
+  },
+  "IsArm": {
+   "Fn::Equals": [
+    {
+     "Ref": "BuildImage"
+    },
+    "aws/codebuild/amazonlinux-aarch64-standard:3.0"
+   ]
+  }
+ },
+ "Resources": {
+  "ApproverBoundary": {
+   "Type": "AWS::IAM::ManagedPolicy",
+   "Properties": {
+    "Description": "Ceiling for MiraReleaseApprover: approval-key signing only.",
+    "PolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Sid": "SignOwnKeyOnly",
+       "Effect": "Allow",
+       "Action": "kms:Sign",
+       "Resource": {
+        "Ref": "ApprovalSigningKeyArn"
+       },
+       "Condition": {
+        "StringEquals": {
+         "kms:SigningAlgorithm": "RSASSA_PSS_SHA_256"
+        }
+       }
+      },
+      {
+       "Sid": "ReadOwnPublicKey",
+       "Effect": "Allow",
+       "Action": "kms:GetPublicKey",
+       "Resource": {
+        "Ref": "ApprovalSigningKeyArn"
+       }
+      },
+      {
+       "Sid": "DenyEscalationAndOtherPlanes",
+       "Effect": "Deny",
+       "Action": [
+        "iam:*",
+        "sts:*",
+        "organizations:*",
+        "kms:PutKeyPolicy",
+        "kms:CreateGrant",
+        "kms:RetireGrant",
+        "kms:ScheduleKeyDeletion",
+        "kms:DisableKey",
+        "kms:UpdateKeyDescription",
+        "ssm:*",
+        "s3:*",
+        "cloudformation:*",
+        "ec2:*",
+        "lambda:*",
+        "secretsmanager:*",
+        "codebuild:*"
+       ],
+       "Resource": "*"
+      }
+     ]
+    }
+   }
+  },
+  "MiraReleaseApprover": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "RoleName": "MiraReleaseApprover",
+    "MaxSessionDuration": 3600,
+    "PermissionsBoundary": {
+     "Ref": "ApproverBoundary"
+    },
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Fn::If": [
+        "ApproverIsIamUser",
+        {
+         "Effect": "Allow",
+         "Principal": {
+          "AWS": {
+           "Ref": "HumanApproverIamUserArn"
+          }
+         },
+         "Action": "sts:AssumeRole",
+         "Condition": {
+          "Bool": {
+           "aws:MultiFactorAuthPresent": "true"
+          },
+          "NumericLessThanEquals": {
+           "aws:MultiFactorAuthAge": "900"
+          }
+         }
+        },
+        {
+         "Effect": "Allow",
+         "Principal": {
+          "AWS": {
+           "Fn::Sub": "arn:${AWS::Partition}:iam::${AWS::AccountId}:root"
+          }
+         },
+         "Action": "sts:AssumeRole",
+         "Condition": {
+          "ArnEquals": {
+           "aws:PrincipalArn": {
+            "Ref": "HumanApproverSsoRoleArn"
+           }
+          }
+         }
+        }
+       ]
+      }
+     ]
+    },
+    "Policies": [
+     {
+      "PolicyName": "ApprovalSignOnly",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Sid": "SignOwnKeyOnly",
+         "Effect": "Allow",
+         "Action": "kms:Sign",
+         "Resource": {
+          "Ref": "ApprovalSigningKeyArn"
+         },
+         "Condition": {
+          "StringEquals": {
+           "kms:SigningAlgorithm": "RSASSA_PSS_SHA_256"
+          }
+         }
+        },
+        {
+         "Sid": "ReadOwnPublicKey",
+         "Effect": "Allow",
+         "Action": "kms:GetPublicKey",
+         "Resource": {
+          "Ref": "ApprovalSigningKeyArn"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "MiraReleaseTestRunnerBoundary": {
+   "Type": "AWS::IAM::ManagedPolicy",
+   "Properties": {
+    "Description": "Ceiling for the test project: own logs and the source connection only. Repository test code runs here, so no KMS, ECR or S3.",
+    "PolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Sid": "OwnBuildLogs",
+       "Effect": "Allow",
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-release-test:*"
+       }
+      },
+      {
+       "Sid": "FixedSourceConnection",
+       "Effect": "Allow",
+       "Action": [
+        "codeconnections:UseConnection",
+        "codeconnections:GetConnection",
+        "codeconnections:GetConnectionToken",
+        "codestar-connections:UseConnection",
+        "codestar-connections:GetConnection",
+        "codestar-connections:GetConnectionToken"
+       ],
+       "Resource": {
+        "Ref": "SourceConnectionArn"
+       }
+      },
+      {
+       "Sid": "DenyEscalationAndOtherPlanes",
+       "Effect": "Deny",
+       "Action": [
+        "iam:*",
+        "sts:*",
+        "organizations:*",
+        "kms:PutKeyPolicy",
+        "kms:CreateGrant",
+        "kms:RetireGrant",
+        "kms:ScheduleKeyDeletion",
+        "kms:DisableKey",
+        "kms:UpdateKeyDescription",
+        "ssm:*",
+        "s3:*",
+        "cloudformation:*",
+        "ec2:*",
+        "lambda:*",
+        "secretsmanager:*",
+        "kms:*",
+        "codebuild:*"
+       ],
+       "Resource": "*"
+      }
+     ]
+    }
+   }
+  },
+  "MiraReleaseTestRunner": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "RoleName": "MiraReleaseTestRunner",
+    "MaxSessionDuration": 3600,
+    "PermissionsBoundary": {
+     "Ref": "MiraReleaseTestRunnerBoundary"
+    },
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "codebuild.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        },
+        "ArnEquals": {
+         "aws:SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-test"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "Policies": [
+     {
+      "PolicyName": "MiraReleaseTestRunnerOnly",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Sid": "OwnBuildLogs",
+         "Effect": "Allow",
+         "Action": [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+         ],
+         "Resource": {
+          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-release-test:*"
+         }
+        },
+        {
+         "Sid": "FixedSourceConnection",
+         "Effect": "Allow",
+         "Action": [
+          "codeconnections:UseConnection",
+          "codeconnections:GetConnection",
+          "codeconnections:GetConnectionToken",
+          "codestar-connections:UseConnection",
+          "codestar-connections:GetConnection",
+          "codestar-connections:GetConnectionToken"
+         ],
+         "Resource": {
+          "Ref": "SourceConnectionArn"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "MiraReleaseImageBuilderBoundary": {
+   "Type": "AWS::IAM::ManagedPolicy",
+   "Properties": {
+    "Description": "Ceiling for the image project: push to one ECR repository, own logs, source connection. No signing.",
+    "PolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Sid": "RegistryToken",
+       "Effect": "Allow",
+       "Action": "ecr:GetAuthorizationToken",
+       "Resource": "*"
+      },
+      {
+       "Sid": "PushFixedRepository",
+       "Effect": "Allow",
+       "Action": [
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:PutImage",
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:DescribeImages"
+       ],
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${EcrRepositoryName}"
+       }
+      },
+      {
+       "Sid": "OwnBuildLogs",
+       "Effect": "Allow",
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-release-image:*"
+       }
+      },
+      {
+       "Sid": "FixedSourceConnection",
+       "Effect": "Allow",
+       "Action": [
+        "codeconnections:UseConnection",
+        "codeconnections:GetConnection",
+        "codeconnections:GetConnectionToken",
+        "codestar-connections:UseConnection",
+        "codestar-connections:GetConnection",
+        "codestar-connections:GetConnectionToken"
+       ],
+       "Resource": {
+        "Ref": "SourceConnectionArn"
+       }
+      },
+      {
+       "Sid": "DenyEscalationAndOtherPlanes",
+       "Effect": "Deny",
+       "Action": [
+        "iam:*",
+        "sts:*",
+        "organizations:*",
+        "kms:PutKeyPolicy",
+        "kms:CreateGrant",
+        "kms:RetireGrant",
+        "kms:ScheduleKeyDeletion",
+        "kms:DisableKey",
+        "kms:UpdateKeyDescription",
+        "ssm:*",
+        "s3:*",
+        "cloudformation:*",
+        "ec2:*",
+        "lambda:*",
+        "secretsmanager:*",
+        "kms:*",
+        "codebuild:*"
+       ],
+       "Resource": "*"
+      }
+     ]
+    }
+   }
+  },
+  "MiraReleaseImageBuilder": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "RoleName": "MiraReleaseImageBuilder",
+    "MaxSessionDuration": 3600,
+    "PermissionsBoundary": {
+     "Ref": "MiraReleaseImageBuilderBoundary"
+    },
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "codebuild.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        },
+        "ArnEquals": {
+         "aws:SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-image"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "Policies": [
+     {
+      "PolicyName": "MiraReleaseImageBuilderOnly",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Sid": "RegistryToken",
+         "Effect": "Allow",
+         "Action": "ecr:GetAuthorizationToken",
+         "Resource": "*"
+        },
+        {
+         "Sid": "PushFixedRepository",
+         "Effect": "Allow",
+         "Action": [
+          "ecr:BatchCheckLayerAvailability",
+          "ecr:InitiateLayerUpload",
+          "ecr:UploadLayerPart",
+          "ecr:CompleteLayerUpload",
+          "ecr:PutImage",
+          "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer",
+          "ecr:DescribeImages"
+         ],
+         "Resource": {
+          "Fn::Sub": "arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${EcrRepositoryName}"
+         }
+        },
+        {
+         "Sid": "OwnBuildLogs",
+         "Effect": "Allow",
+         "Action": [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+         ],
+         "Resource": {
+          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-release-image:*"
+         }
+        },
+        {
+         "Sid": "FixedSourceConnection",
+         "Effect": "Allow",
+         "Action": [
+          "codeconnections:UseConnection",
+          "codeconnections:GetConnection",
+          "codeconnections:GetConnectionToken",
+          "codestar-connections:UseConnection",
+          "codestar-connections:GetConnection",
+          "codestar-connections:GetConnectionToken"
+         ],
+         "Resource": {
+          "Ref": "SourceConnectionArn"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "MiraTrustedBuilderBoundary": {
+   "Type": "AWS::IAM::ManagedPolicy",
+   "Properties": {
+    "Description": "Ceiling for the signer project: read the two build records and the image, then sign with the build key. Runs no repository code.",
+    "PolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Sid": "SignOwnKeyOnly",
+       "Effect": "Allow",
+       "Action": "kms:Sign",
+       "Resource": {
+        "Ref": "BuildSigningKeyArn"
+       },
+       "Condition": {
+        "StringEquals": {
+         "kms:SigningAlgorithm": "RSASSA_PSS_SHA_256"
+        }
+       }
+      },
+      {
+       "Sid": "ReadOwnPublicKey",
+       "Effect": "Allow",
+       "Action": "kms:GetPublicKey",
+       "Resource": {
+        "Ref": "BuildSigningKeyArn"
+       }
+      },
+      {
+       "Sid": "ReadBuildRecords",
+       "Effect": "Allow",
+       "Action": [
+        "codebuild:BatchGetBuilds",
+        "codebuild:BatchGetProjects"
+       ],
+       "Resource": [
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-test"
+        },
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-image"
+        }
+       ]
+      },
+      {
+       "Sid": "ReadFixedRepository",
+       "Effect": "Allow",
+       "Action": "ecr:DescribeImages",
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${EcrRepositoryName}"
+       }
+      },
+      {
+       "Sid": "OwnBuildLogs",
+       "Effect": "Allow",
+       "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+       ],
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-trusted-builder:*"
+       }
+      },
+      {
+       "Sid": "DenyEscalationAndOtherPlanes",
+       "Effect": "Deny",
+       "Action": [
+        "iam:*",
+        "sts:*",
+        "organizations:*",
+        "kms:PutKeyPolicy",
+        "kms:CreateGrant",
+        "kms:RetireGrant",
+        "kms:ScheduleKeyDeletion",
+        "kms:DisableKey",
+        "kms:UpdateKeyDescription",
+        "ssm:*",
+        "s3:*",
+        "cloudformation:*",
+        "ec2:*",
+        "lambda:*",
+        "secretsmanager:*",
+        "codebuild:StartBuild",
+        "codebuild:StartBuildBatch",
+        "codebuild:RetryBuild",
+        "codebuild:RetryBuildBatch",
+        "codebuild:StopBuild",
+        "codebuild:StopBuildBatch",
+        "codebuild:CreateProject",
+        "codebuild:UpdateProject",
+        "codebuild:DeleteProject",
+        "codebuild:CreateWebhook",
+        "codebuild:UpdateWebhook",
+        "codebuild:DeleteWebhook",
+        "codebuild:ImportSourceCredentials",
+        "codebuild:DeleteSourceCredentials",
+        "codebuild:PutResourcePolicy",
+        "codebuild:UpdateProjectVisibility",
+        "codebuild:InvalidateProjectCache",
+        "ecr:PutImage",
+        "ecr:BatchDeleteImage",
+        "ecr:SetRepositoryPolicy"
+       ],
+       "Resource": "*"
+      }
+     ]
+    }
+   }
+  },
+  "MiraTrustedBuilder": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "RoleName": "MiraTrustedBuilder",
+    "MaxSessionDuration": 3600,
+    "PermissionsBoundary": {
+     "Ref": "MiraTrustedBuilderBoundary"
+    },
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "codebuild.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole",
+       "Condition": {
+        "StringEquals": {
+         "aws:SourceAccount": {
+          "Ref": "AWS::AccountId"
+         }
+        },
+        "ArnEquals": {
+         "aws:SourceArn": {
+          "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-trusted-builder"
+         }
+        }
+       }
+      }
+     ]
+    },
+    "Policies": [
+     {
+      "PolicyName": "MiraTrustedBuilderOnly",
+      "PolicyDocument": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Sid": "SignOwnKeyOnly",
+         "Effect": "Allow",
+         "Action": "kms:Sign",
+         "Resource": {
+          "Ref": "BuildSigningKeyArn"
+         },
+         "Condition": {
+          "StringEquals": {
+           "kms:SigningAlgorithm": "RSASSA_PSS_SHA_256"
+          }
+         }
+        },
+        {
+         "Sid": "ReadOwnPublicKey",
+         "Effect": "Allow",
+         "Action": "kms:GetPublicKey",
+         "Resource": {
+          "Ref": "BuildSigningKeyArn"
+         }
+        },
+        {
+         "Sid": "ReadBuildRecords",
+         "Effect": "Allow",
+         "Action": [
+          "codebuild:BatchGetBuilds",
+          "codebuild:BatchGetProjects"
+         ],
+         "Resource": [
+          {
+           "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-test"
+          },
+          {
+           "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-image"
+          }
+         ]
+        },
+        {
+         "Sid": "ReadFixedRepository",
+         "Effect": "Allow",
+         "Action": "ecr:DescribeImages",
+         "Resource": {
+          "Fn::Sub": "arn:${AWS::Partition}:ecr:${AWS::Region}:${AWS::AccountId}:repository/${EcrRepositoryName}"
+         }
+        },
+        {
+         "Sid": "OwnBuildLogs",
+         "Effect": "Allow",
+         "Action": [
+          "logs:CreateLogStream",
+          "logs:PutLogEvents"
+         ],
+         "Resource": {
+          "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-trusted-builder:*"
+         }
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  "MiraReleaseTestRunnerLogs": {
+   "Type": "AWS::Logs::LogGroup",
+   "DeletionPolicy": "Retain",
+   "UpdateReplacePolicy": "Retain",
+   "Properties": {
+    "LogGroupName": "/aws/codebuild/mira-release-test",
+    "RetentionInDays": 365
+   }
+  },
+  "MiraReleaseImageBuilderLogs": {
+   "Type": "AWS::Logs::LogGroup",
+   "DeletionPolicy": "Retain",
+   "UpdateReplacePolicy": "Retain",
+   "Properties": {
+    "LogGroupName": "/aws/codebuild/mira-release-image",
+    "RetentionInDays": 365
+   }
+  },
+  "MiraTrustedBuilderLogs": {
+   "Type": "AWS::Logs::LogGroup",
+   "DeletionPolicy": "Retain",
+   "UpdateReplacePolicy": "Retain",
+   "Properties": {
+    "LogGroupName": "/aws/codebuild/mira-trusted-builder",
+    "RetentionInDays": 365
+   }
+  },
+  "TestProject": {
+   "Type": "AWS::CodeBuild::Project",
+   "Properties": {
+    "Name": "mira-release-test",
+    "ServiceRole": {
+     "Fn::GetAtt": [
+      "MiraReleaseTestRunner",
+      "Arn"
+     ]
+    },
+    "Source": {
+     "Type": "GITHUB",
+     "Location": {
+      "Ref": "SourceRepositoryUrl"
+     },
+     "GitCloneDepth": 1,
+     "Auth": {
+      "Type": "CODECONNECTIONS",
+      "Resource": {
+       "Ref": "SourceConnectionArn"
+      }
+     },
+     "BuildSpec": {
+      "Fn::Sub": "version: 0.2\nenv:\n  shell: bash\nphases:\n  build:\n    commands:\n      - |\n        set -euo pipefail\n        SOURCE_COMMIT=\"$CODEBUILD_RESOLVED_SOURCE_VERSION\"\n        [[ \"$SOURCE_COMMIT\" =~ ^[0-9a-f]{40}$ ]] || { echo unresolved_source_commit; exit 1; }\n        test \"$(git rev-parse HEAD)\" = \"$SOURCE_COMMIT\"\n        test -z \"$(git status --porcelain --ignored)\"\n        ${TestCommand}\n"
+     }
+    },
+    "Artifacts": {
+     "Type": "NO_ARTIFACTS"
+    },
+    "Environment": {
+     "Type": {
+      "Fn::If": [
+       "IsArm",
+       "ARM_CONTAINER",
+       "LINUX_CONTAINER"
+      ]
+     },
+     "ComputeType": {
+      "Ref": "ComputeType"
+     },
+     "Image": {
+      "Ref": "BuildImage"
+     },
+     "PrivilegedMode": false,
+     "ImagePullCredentialsType": "CODEBUILD"
+    },
+    "LogsConfig": {
+     "CloudWatchLogs": {
+      "Status": "ENABLED",
+      "GroupName": {
+       "Ref": "MiraReleaseTestRunnerLogs"
+      }
+     }
+    },
+    "TimeoutInMinutes": 30,
+    "ConcurrentBuildLimit": 1
+   }
+  },
+  "ImageProject": {
+   "Type": "AWS::CodeBuild::Project",
+   "Properties": {
+    "Name": "mira-release-image",
+    "ServiceRole": {
+     "Fn::GetAtt": [
+      "MiraReleaseImageBuilder",
+      "Arn"
+     ]
+    },
+    "Source": {
+     "Type": "GITHUB",
+     "Location": {
+      "Ref": "SourceRepositoryUrl"
+     },
+     "GitCloneDepth": 1,
+     "Auth": {
+      "Type": "CODECONNECTIONS",
+      "Resource": {
+       "Ref": "SourceConnectionArn"
+      }
+     },
+     "BuildSpec": {
+      "Fn::Sub": "version: 0.2\nenv:\n  shell: bash\n  exported-variables:\n    - IMAGE_TAG\n    - IMAGE_DIGEST\nphases:\n  build:\n    commands:\n      - |\n        set -euo pipefail\n        SOURCE_COMMIT=\"$CODEBUILD_RESOLVED_SOURCE_VERSION\"\n        [[ \"$SOURCE_COMMIT\" =~ ^[0-9a-f]{40}$ ]] || { echo unresolved_source_commit; exit 1; }\n        test \"$(git rev-parse HEAD)\" = \"$SOURCE_COMMIT\"\n        test -z \"$(git status --porcelain --ignored)\"\n        REGISTRY=\"${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com\"\n        IMAGE_TAG=\"$SOURCE_COMMIT-$CODEBUILD_BUILD_NUMBER\"\n        IMAGE=\"$REGISTRY/${EcrRepositoryName}:$IMAGE_TAG\"\n        aws ecr get-login-password | docker login --username AWS --password-stdin \"$REGISTRY\"\n        docker build --pull --target creator -f '${DockerfilePath}' -t \"$IMAGE\" .\n        docker push \"$IMAGE\"\n        IMAGE_DIGEST=\"$(aws ecr describe-images --repository-name '${EcrRepositoryName}' --image-ids imageTag=\"$IMAGE_TAG\" --query 'imageDetails[0].imageDigest' --output text)\"\n        [[ \"$IMAGE_DIGEST\" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo image_digest_unresolved; exit 1; }\n        export IMAGE_TAG IMAGE_DIGEST\n"
+     }
+    },
+    "Artifacts": {
+     "Type": "NO_ARTIFACTS"
+    },
+    "Environment": {
+     "Type": {
+      "Fn::If": [
+       "IsArm",
+       "ARM_CONTAINER",
+       "LINUX_CONTAINER"
+      ]
+     },
+     "ComputeType": {
+      "Ref": "ComputeType"
+     },
+     "Image": {
+      "Ref": "BuildImage"
+     },
+     "PrivilegedMode": true,
+     "ImagePullCredentialsType": "CODEBUILD"
+    },
+    "LogsConfig": {
+     "CloudWatchLogs": {
+      "Status": "ENABLED",
+      "GroupName": {
+       "Ref": "MiraReleaseImageBuilderLogs"
+      }
+     }
+    },
+    "TimeoutInMinutes": 30,
+    "ConcurrentBuildLimit": 1
+   }
+  },
+  "TrustedBuilderProject": {
+   "Type": "AWS::CodeBuild::Project",
+   "Properties": {
+    "Name": "mira-trusted-builder",
+    "ServiceRole": {
+     "Fn::GetAtt": [
+      "MiraTrustedBuilder",
+      "Arn"
+     ]
+    },
+    "Source": {
+     "Type": "NO_SOURCE",
+     "BuildSpec": {
+      "Fn::Sub": [
+       "version: 0.2\nenv:\n  shell: bash\nphases:\n  build:\n    commands:\n      - |\n        set -euo pipefail\n        [[ \"$TEST_BUILD_ID\" =~ ^mira-release-test:[0-9a-f-]{36}$ ]] || { echo invalid_test_build_id; exit 1; }\n        [[ \"$IMAGE_BUILD_ID\" =~ ^mira-release-image:[0-9a-f-]{36}$ ]] || { echo invalid_image_build_id; exit 1; }\n        WORK=\"$(mktemp -d)\"\n        cd \"$WORK\"\n        set -- /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=\"$WORK\" AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_REGION=${AWS::Region} AWS_DEFAULT_REGION=${AWS::Region} AWS_PAGER=\n        for v in AWS_CONTAINER_CREDENTIALS_RELATIVE_URI AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_AUTHORIZATION_TOKEN; do\n          val=\"$(printenv \"$v\" || true)\"\n          [[ -z \"$val\" ]] || set -- \"$@\" \"$v=$val\"\n        done\n        \"$@\" TEST_BUILD_ID=\"$TEST_BUILD_ID\" IMAGE_BUILD_ID=\"$IMAGE_BUILD_ID\" python3 -I -c 'import base64,json,os,re,subprocess\n        E=os.environ\n        def aws(*a):\n            return json.loads(subprocess.run((\"aws\",)+a+(\"--output\",\"json\"),check=True,capture_output=True).stdout)\n        def need(ok,code):\n            if not ok:\n                raise SystemExit(code)\n        T,I=E[\"TEST_BUILD_ID\"],E[\"IMAGE_BUILD_ID\"]\n        B={b[\"id\"]:b for b in aws(\"codebuild\",\"batch-get-builds\",\"--ids\",T,I)[\"builds\"]}\n        R={\"mira-release-test\":(\"${TestSpecB64}\",\"${MiraReleaseTestRunner.Arn}\",False),\"mira-release-image\":(\"${ImageSpecB64}\",\"${MiraReleaseImageBuilder.Arn}\",True)}\n        P={p[\"name\"]:p for p in aws(\"codebuild\",\"batch-get-projects\",\"--names\",\"mira-release-test\",\"mira-release-image\")[\"projects\"]}\n        need(set(B)=={T,I} and set(P)=={\"mira-release-test\",\"mira-release-image\"},\"missing_build_or_project\")\n        def bound(bid,name):\n            b,p=B[bid],P[name]\n            need(b.get(\"projectName\")==name and b.get(\"buildStatus\")==\"SUCCEEDED\" and b.get(\"buildComplete\") is True,\"build_not_succeeded\")\n            need(p.get(\"arn\")==\"arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/\"+name,\"wrong_project\")\n            need(b[\"source\"].get(\"location\")==\"${SourceRepositoryUrl}\",\"wrong_repository\")\n            spec,role,priv=R[name]\n            src={\"type\":\"GITHUB\",\"location\":\"${SourceRepositoryUrl}\",\"buildspec\":base64.b64decode(spec,validate=True).decode()}\n            env={\"type\":\"${EnvironmentType}\",\"image\":\"${BuildImage}\",\"computeType\":\"${ComputeType}\",\"privilegedMode\":priv}\n            def reviewed(x,part,want):\n                return all(x.get(part,{}).get(k)==v for k,v in want.items())\n            need(reviewed(b,\"source\",src),\"source_overridden\")\n            need(reviewed(b,\"environment\",env),\"environment_overridden\")\n            need(not b[\"environment\"].get(\"environmentVariables\"),\"environment_overridden\")\n            need(b.get(\"serviceRole\")==role,\"role_overridden\")\n            need(reviewed(p,\"source\",src) and reviewed(p,\"environment\",env) and not p[\"environment\"].get(\"environmentVariables\") and p.get(\"serviceRole\")==role,\"project_drift\")\n            need(not b.get(\"secondarySources\") and not b.get(\"secondarySourceVersions\"),\"secondary_source\")\n            c=b.get(\"resolvedSourceVersion\") or \"\"\n            need(re.fullmatch(\"[0-9a-f]{40}\",c) is not None,\"unresolved_source_commit\")\n            return b,c\n        tb,tc=bound(T,\"mira-release-test\")\n        ib,ic=bound(I,\"mira-release-image\")\n        need(tc==ic,\"tests_and_image_commit_differ\")\n        X={v[\"name\"]:v[\"value\"] for v in ib.get(\"exportedEnvironmentVariables\") or []}\n        d,tag=X.get(\"IMAGE_DIGEST\",\"\"),X.get(\"IMAGE_TAG\",\"\")\n        need(re.fullmatch(\"sha256:[0-9a-f]{64}\",d) is not None and tag==ic+\"-\"+str(ib.get(\"buildNumber\")),\"image_binding\")\n        img=aws(\"ecr\",\"describe-images\",\"--registry-id\",\"${AWS::AccountId}\",\"--repository-name\",\"${EcrRepositoryName}\",\"--image-ids\",\"imageDigest=\"+d)[\"imageDetails\"]\n        need(len(img)==1 and img[0].get(\"imageDigest\")==d and tag in (img[0].get(\"imageTags\") or []),\"image_not_in_repository\")\n        r,w=\"${AttestationRepository}\",\"${ReviewedTemplateCommit}\"\n        need(re.fullmatch(\"[0-9a-f]{40}\",w) is not None,\"invalid_binding\")\n        print(json.dumps({\"schema\":1,\"source_commit\":ic,\"image_digest\":d,\"tests_passed\":True,\"repository\":r,\"builder_workflow_commit\":w},sort_keys=True,separators=(\",\",\":\")),end=\"\")\n        ' > payload.json\n        \"$@\" aws kms sign --key-id '${BuildSigningKeyArn}' --message fileb://payload.json --message-type RAW --signing-algorithm RSASSA_PSS_SHA_256 --query Signature --output text > signature.b64\n        python3 -I -c 'import base64,json;p=open(\"payload.json\",\"rb\").read();s=open(\"signature.b64\").read().strip();base64.b64decode(s,validate=True);print(json.dumps({\"payload\":base64.b64encode(p).decode(),\"signature\":s},sort_keys=True,separators=(\",\",\":\")),end=\"\")' > attestation.json\n        echo \"ATTESTATION_SHA256=$(sha256sum attestation.json | cut -d\" \" -f1)\"\n        echo \"ATTESTATION=$(cat attestation.json)\"\n",
+       {
+        "TestSpecB64": {
+         "Fn::Base64": {
+          "Fn::Sub": "version: 0.2\nenv:\n  shell: bash\nphases:\n  build:\n    commands:\n      - |\n        set -euo pipefail\n        SOURCE_COMMIT=\"$CODEBUILD_RESOLVED_SOURCE_VERSION\"\n        [[ \"$SOURCE_COMMIT\" =~ ^[0-9a-f]{40}$ ]] || { echo unresolved_source_commit; exit 1; }\n        test \"$(git rev-parse HEAD)\" = \"$SOURCE_COMMIT\"\n        test -z \"$(git status --porcelain --ignored)\"\n        ${TestCommand}\n"
+         }
+        },
+        "ImageSpecB64": {
+         "Fn::Base64": {
+          "Fn::Sub": "version: 0.2\nenv:\n  shell: bash\n  exported-variables:\n    - IMAGE_TAG\n    - IMAGE_DIGEST\nphases:\n  build:\n    commands:\n      - |\n        set -euo pipefail\n        SOURCE_COMMIT=\"$CODEBUILD_RESOLVED_SOURCE_VERSION\"\n        [[ \"$SOURCE_COMMIT\" =~ ^[0-9a-f]{40}$ ]] || { echo unresolved_source_commit; exit 1; }\n        test \"$(git rev-parse HEAD)\" = \"$SOURCE_COMMIT\"\n        test -z \"$(git status --porcelain --ignored)\"\n        REGISTRY=\"${AWS::AccountId}.dkr.ecr.${AWS::Region}.amazonaws.com\"\n        IMAGE_TAG=\"$SOURCE_COMMIT-$CODEBUILD_BUILD_NUMBER\"\n        IMAGE=\"$REGISTRY/${EcrRepositoryName}:$IMAGE_TAG\"\n        aws ecr get-login-password | docker login --username AWS --password-stdin \"$REGISTRY\"\n        docker build --pull --target creator -f '${DockerfilePath}' -t \"$IMAGE\" .\n        docker push \"$IMAGE\"\n        IMAGE_DIGEST=\"$(aws ecr describe-images --repository-name '${EcrRepositoryName}' --image-ids imageTag=\"$IMAGE_TAG\" --query 'imageDetails[0].imageDigest' --output text)\"\n        [[ \"$IMAGE_DIGEST\" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo image_digest_unresolved; exit 1; }\n        export IMAGE_TAG IMAGE_DIGEST\n"
+         }
+        },
+        "EnvironmentType": {
+         "Fn::If": [
+          "IsArm",
+          "ARM_CONTAINER",
+          "LINUX_CONTAINER"
+         ]
+        }
+       }
+      ]
+     }
+    },
+    "Artifacts": {
+     "Type": "NO_ARTIFACTS"
+    },
+    "Environment": {
+     "Type": {
+      "Fn::If": [
+       "IsArm",
+       "ARM_CONTAINER",
+       "LINUX_CONTAINER"
+      ]
+     },
+     "ComputeType": {
+      "Ref": "ComputeType"
+     },
+     "Image": {
+      "Ref": "BuildImage"
+     },
+     "PrivilegedMode": false,
+     "ImagePullCredentialsType": "CODEBUILD"
+    },
+    "LogsConfig": {
+     "CloudWatchLogs": {
+      "Status": "ENABLED",
+      "GroupName": {
+       "Ref": "MiraTrustedBuilderLogs"
+      }
+     }
+    },
+    "TimeoutInMinutes": 10,
+    "ConcurrentBuildLimit": 1
+   }
+  },
+  "RestrictedReleaseObserverReadOnly": {
+   "Type": "AWS::IAM::ManagedPolicy",
+   "Properties": {
+    "Description": "Read-only view of restricted-release state for the existing observer user. No write, no sign, no approve.",
+    "Users": [
+     {
+      "Ref": "ObserverUserName"
+     }
+    ],
+    "PolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Sid": "ReadPipelineLogs",
+       "Effect": "Allow",
+       "Action": [
+        "logs:DescribeLogStreams",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents"
+       ],
+       "Resource": [
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-release-test:*"
+        },
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-release-image:*"
+        },
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/codebuild/mira-trusted-builder:*"
+        }
+       ]
+      },
+      {
+       "Sid": "ReadPipelineBuilds",
+       "Effect": "Allow",
+       "Action": [
+        "codebuild:BatchGetBuilds",
+        "codebuild:ListBuildsForProject",
+        "codebuild:BatchGetProjects"
+       ],
+       "Resource": [
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-test"
+        },
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-release-image"
+        },
+        {
+         "Fn::Sub": "arn:${AWS::Partition}:codebuild:${AWS::Region}:${AWS::AccountId}:project/mira-trusted-builder"
+        }
+       ]
+      },
+      {
+       "Sid": "ListArchivedVersions",
+       "Effect": "Allow",
+       "Action": "s3:ListBucket",
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:s3:::${ArchiveBucketName}"
+       },
+       "Condition": {
+        "StringLike": {
+         "s3:prefix": [
+          "versions/*"
+         ]
+        }
+       }
+      },
+      {
+       "Sid": "ListApprovedBundles",
+       "Effect": "Allow",
+       "Action": "s3:ListBucket",
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:s3:::${ApprovedBucketName}"
+       },
+       "Condition": {
+        "StringLike": {
+         "s3:prefix": [
+          "approved/*"
+         ]
+        }
+       }
+      },
+      {
+       "Sid": "ReadApprovedBundles",
+       "Effect": "Allow",
+       "Action": "s3:GetObject",
+       "Resource": {
+        "Fn::Sub": "arn:${AWS::Partition}:s3:::${ApprovedBucketName}/approved/*"
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "Outputs": {
+  "IndependentApproverArn": {
+   "Value": {
+    "Fn::GetAtt": [
+     "MiraReleaseApprover",
+     "Arn"
+    ]
+   },
+   "Description": "Bind as IndependentApproverArn in restricted-boundary.json only after acceptance."
+  },
+  "TrustedBuilderRoleArn": {
+   "Value": {
+    "Fn::GetAtt": [
+     "MiraTrustedBuilder",
+     "Arn"
+    ]
+   },
+   "Description": "Bind as TrustedBuilderRoleArn in restricted-boundary.json only after acceptance."
+  }
+ }
+}

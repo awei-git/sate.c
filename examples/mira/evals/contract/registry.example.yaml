@@ -1,0 +1,24 @@
+# Machine-readable registry of eval harnesses: the single source of truth that
+# check_contract.py compares with evals/harnesses/. This example registry covers
+# every rule the check enforces (see check_contract.py and evals/tests/test_contract.py).
+# status: running | intermittent | uncalibrated | code_only | not_ignited
+# data_class: public | private | mixed
+harnesses:
+  - name: DraftEval
+    slug: draft-eval
+    artifact: blog post draft
+    entrypoint: harnesses/draft-eval
+    data_class: public
+    status: running
+  - name: DispatchEval
+    slug: dispatch-eval
+    artifact: agent issue thread on the dispatch board
+    entrypoint: harnesses/dispatch-eval
+    data_class: mixed
+    status: code_only
+  - name: ReviewEval
+    slug: review-eval
+    artifact: code review of a change
+    entrypoint: harnesses/review-eval
+    data_class: private
+    status: uncalibrated

@@ -1,0 +1,11 @@
+[Unit]
+Description=Fetch collector input twice a day
+
+[Timer]
+OnCalendar=*-*-* 07,16:00:00
+Persistent=true
+AccuracySec=30s
+Unit=collector-fetch.service
+
+[Install]
+WantedBy=timers.target

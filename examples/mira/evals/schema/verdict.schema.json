@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "mira.eval/1 verdict set",
+  "type": "object",
+  "required": [
+    "harness",
+    "harness_version",
+    "artifact_hash",
+    "criteria",
+    "overall"
+  ],
+  "properties": {
+    "harness": {
+      "type": "string"
+    },
+    "harness_version": {
+      "type": "string"
+    },
+    "artifact_ref": {
+      "type": "string"
+    },
+    "artifact_hash": {
+      "type": "string"
+    },
+    "rubric_version": {
+      "type": "string"
+    },
+    "judge": {
+      "type": "object",
+      "properties": {
+        "model": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "evaluated",
+        "not_evaluated"
+      ],
+      "properties": {
+        "evaluated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "not_evaluated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterion",
+          "verdict"
+        ],
+        "properties": {
+          "criterion": {
+            "type": "string"
+          },
+          "verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              "partial",
+              "not_evaluated"
+            ]
+          },
+          "set": {
+            "enum": [
+              "must_fix",
+              "no_regression",
+              "new"
+            ]
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "quote": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              }
+            }
+          },
+          "directive": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              },
+              "instruction": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "overall": {
+      "enum": [
+        "pass",
+        "revise",
+        "kill_recommended",
+        "incomplete"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "partial verdict: a criterion left not_evaluated needs coverage and can never yield overall pass",
+      "if": {
+        "properties": {
+          "criteria": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "verdict": {
+                  "const": "not_evaluated"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            }
+          }
+        },
+        "required": [
+          "criteria"
+        ]
+      },
+      "then": {
+        "required": [
+          "coverage"
+        ],
+        "properties": {
+          "overall": {
+            "enum": [
+              "revise",
+              "incomplete",
+              "kill_recommended"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "$comment": "incomplete = some criterion not_evaluated and nothing evaluated failed",
+      "if": {
+        "properties": {
+          "overall": {
+            "const": "incomplete"
+          }
+        },
+        "required": [
+          "overall"
+        ]
+      },
+      "then": {
+        "properties": {
+          "criteria": {
+            "contains": {
+              "type": "object",
+              "properties": {
+                "verdict": {
+                  "const": "not_evaluated"
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "not": {
+              "contains": {
+                "type": "object",
+                "properties": {
+                  "verdict": {
+                    "const": "fail"
+                  }
+                },
+                "required": [
+                  "verdict"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Example workload with a private image configuration
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/example-workload/image.conf
+TimeoutStartSec=60min
+UMask=0077
+ExecStart=/usr/bin/docker run --rm --name example-workload-daily --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 1g --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,noexec,size=128m --mount type=bind,src=/var/lib/example-workload,dst=/state ${EXAMPLE_WORKLOAD_IMAGE}
+ExecStopPost=-/usr/bin/docker stop --time 30 example-workload-daily

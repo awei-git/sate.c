@@ -1,0 +1,13 @@
+[Unit]
+Description=Example analyzer: daily analysis run
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/mira-content/images.conf
+TimeoutStartSec=28min
+UMask=0077
+ExecStart=/usr/bin/docker run --rm --name analyzer-run --read-only --network bridge --user 10001:10001 --log-driver local --log-opt max-size=10m --log-opt max-file=3 --cap-drop ALL --security-opt no-new-privileges --memory 1536m --cpus 1 --pids-limit 128 --tmpfs /tmp:rw,nosuid,noexec,size=128m --mount type=bind,src=/var/lib/mira-content/analyzer,dst=/state --mount type=bind,src=/var/lib/mira-content/collector,dst=/input,readonly ${ANALYZER_IMAGE} python -m analyzer.run --input /input --state /state
+ExecStopPost=-/usr/bin/docker stop --time 30 analyzer-run

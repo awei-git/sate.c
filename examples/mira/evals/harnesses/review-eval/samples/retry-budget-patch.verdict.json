@@ -1,0 +1,43 @@
+{
+ "harness": "review-eval",
+ "harness_version": "1",
+ "artifact_ref": "synthetic: patch adding a token-bucket retry budget to an HTTP client",
+ "artifact_hash": "sha256:6d47bea445732843f4916fc92cf6c0f0cb4477e3589c631669f5485bb112efc3",
+ "rubric_version": "review-v1",
+ "judge": {
+  "model": "human",
+  "version": "checklist-v1"
+ },
+ "coverage": {
+  "evaluated": [
+   "tests_cover_change",
+   "no_secrets_committed"
+  ],
+  "not_evaluated": [
+   "latency_regression"
+  ],
+  "reason": "no benchmark run was attached to the change"
+ },
+ "criteria": [
+  {
+   "criterion": "tests_cover_change",
+   "verdict": "pass",
+   "set": "must_fix",
+   "evidence": {
+    "quote": "test_bucket_empty_fails_fast",
+    "locator": "tests/test_retry.py"
+   }
+  },
+  {
+   "criterion": "no_secrets_committed",
+   "verdict": "pass",
+   "set": "no_regression"
+  },
+  {
+   "criterion": "latency_regression",
+   "verdict": "not_evaluated",
+   "set": "new"
+  }
+ ],
+ "overall": "incomplete"
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Wake the Mira agent every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00
+Persistent=true
+AccuracySec=30s
+Unit=mira-creator.service
+
+[Install]
+WantedBy=timers.target

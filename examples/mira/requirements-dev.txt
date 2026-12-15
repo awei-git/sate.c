@@ -1,0 +1,18 @@
+# Test dependencies, pinned. The code itself is stdlib-only except:
+#   evals/     jsonschema (verdict schema), PyYAML (harness registry)
+#   release/   cryptography (RSA-PSS release signatures)
+pytest==9.2.0
+jsonschema==4.26.0
+PyYAML==6.0.4
+cryptography==51.0.1
+# transitive, pinned for reproducibility
+attrs==26.1.0
+cffi==2.1.1
+iniconfig==2.3.1
+jsonschema-specifications==2025.9.1
+packaging==26.4
+pluggy==1.7.0
+pycparser==3.12
+Pygments==2.21.0
+referencing==0.37.0
+rpds-py==2026.9.1

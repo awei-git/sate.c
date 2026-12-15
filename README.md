@@ -37,6 +37,8 @@ there yet. What exists today is below, and the way there is the [roadmap](docs/R
 | The architect | From an idea in plain words to a built system, with the owner approving the criteria | [`prototype/architect/`](prototype/architect/) |
 | The Evolver | From a run that was refused, or that the owner corrected, to a change the owner adopts | [`prototype/evolver/`](prototype/evolver/) |
 | Example systems | Nine systems, each one directory: three written by the architect from one sentence, six by hand | [`docs/systems.md`](docs/systems.md) |
+| Application example: Mira | A multi-agent production system (dispatch, evals, signed releases), design documents and modules, read through the five layers and HURM | [`examples/mira/`](examples/mira/) |
+| Application example: Tetra | A point-in-time research platform (append-only data, pre-registration, scored model calls), read the same way | [`examples/tetra/`](examples/tetra/) |
 
 <p align="center">
   <img src="docs/figures/fig2-satec.png" alt="The SATE.C stack: Survival, Action, Trust, Evolution, with C beside them" width="420">

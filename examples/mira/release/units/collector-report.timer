@@ -1,0 +1,11 @@
+[Unit]
+Description=Build the collector report after each fetch
+
+[Timer]
+OnCalendar=*-*-* 07,16:30:00
+Persistent=true
+AccuracySec=30s
+Unit=collector-report.service
+
+[Install]
+WantedBy=timers.target
