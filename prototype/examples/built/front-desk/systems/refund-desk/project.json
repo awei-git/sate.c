@@ -192,7 +192,7 @@
           "id": "approve_large_refund",
           "mechanism": "file_flag",
           "authority": "owner",
-          "enforced_by": "satec.hurm.human:FileHuman",
+          "enforced_by": "satec.engine.hurm.human:FileHuman",
           "daily_cap": null,
           "timeout_s": 3600,
           "on_timeout": "freeze",

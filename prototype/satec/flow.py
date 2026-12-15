@@ -59,10 +59,10 @@ from types import SimpleNamespace
 
 from .execjson import (admission, deliver, delivers, in_copy, AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
                        resolve, single_agent)
-from .hurm.tooluse import Tool
-from .interface import ADMITS, ApplicationInterface
+from .engine.hurm.tooluse import Tool
+from .engine.interface import ADMITS, ApplicationInterface
 from .provider import ModelResponse
-from .records import Assignment, HardCapReached
+from .engine.records import Assignment, HardCapReached
 
 RUNTIME = SimpleNamespace(name="runtime", act_tools=True)
 TOOL_CALLS = "tool calls in one agent step"     # the Budget line's scope (dimension attempts)
@@ -1688,13 +1688,13 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
     a judgment point with no answer in ANSWERS takes its on_timeout at once (a trial: nobody answers).
     `trial`: the Evolver's trial run; a judgment point that authorizes an act carries none out (TRIAL_HOLD)."""
     from .project import from_template
-    from .system import System
+    from .engine.system import System
     project = from_template(doc, Path(repo or ".") / "project.json")
     scratch = None
     if state_dir is None:
         scratch = state_dir = tempfile.mkdtemp(prefix="satec-flow-")
     try:
-        from .hurm.human import FileHuman, HumanFrozen
+        from .engine.hurm.human import FileHuman, HumanFrozen
         emit = emit or (lambda line: None)
         human = FileHuman(doc["hurm"]["human"]["authorities"], Path(state_dir) / "human",
                           doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)

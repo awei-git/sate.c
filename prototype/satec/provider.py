@@ -27,7 +27,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
-from .records import BindingError, ModelCallFailed, ModelOutputInvalid
+from .engine.records import BindingError, ModelCallFailed, ModelOutputInvalid
 
 
 @dataclass

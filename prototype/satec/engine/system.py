@@ -13,7 +13,7 @@ import os
 import time
 from pathlib import Path
 
-from .adopt import AdoptGate
+from ..adopt import AdoptGate
 from .core import Agent
 from .hurm.human import ScriptedHuman
 from .hurm.memory import Memory
@@ -23,8 +23,8 @@ from . import methods
 from .interaction import Contact
 from .interface import ADMITS, ApplicationInterface
 from .methods import run_criteria
-from .project import Project, load_project
-from .provider import ExternalProvider, ModelRequest, StubProvider, provider_from_env
+from ..project import Project, load_project
+from ..provider import ExternalProvider, ModelRequest, StubProvider, provider_from_env
 from .records import Assignment, BindingError, Output, SatecError
 from .roles import ROLES
 
@@ -109,7 +109,7 @@ class System:
             self.agents[aid] = Agent(aid, a["role"], p.bindings[a["id"]], self, iface)
         self.entry = proto.get("entry") or p.agents[0]["id"]
         if template:                          # the file's Python tools, called through interfaces
-            from .flow import human_tool, python_tool, runtime_interface, system_tool
+            from ..flow import human_tool, python_tool, runtime_interface, system_tool
             for entry in p.doc["hurm"]["tooluse"]["whitelist"]:
                 if entry["entrypoint"]["kind"] == "python":
                     self.registry.register(python_tool(entry, p.root))
@@ -185,7 +185,7 @@ class System:
 
     def _audit_fn(self, name: str, cfg: dict):
         def fn(ctx):
-            from .audit import audit
+            from ..audit import audit
             report = audit(self.memory.dir, cfg.get("access") or [], auditor=name)
             self.audits.append(report)
             self.emit(f"[U] {name}: access {', '.join(report['access']) or 'none'}; "

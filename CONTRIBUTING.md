@@ -52,7 +52,7 @@ One task that is self-contained and needs no knowledge of the system the essays 
 **Process isolation on Windows.** With `isolation: process`, each tool call runs in its own
 process and is killed at its timeout, but this uses `fork`, which Windows does not have
 ([`docs/prototype.md` §6](docs/prototype.md#6-known-boundaries), boundary 1). Without
-`fork`, `Runtime` in `prototype/satec/hurm/runtime.py` quietly runs the call in a thread
+`fork`, `Runtime` in `prototype/satec/engine/hurm/runtime.py` quietly runs the call in a thread
 instead. Make process isolation work with the `spawn` start method, or refuse at Create with
 a clear message when it cannot, and add a test for each path. No issue yet; open one before you start.
 

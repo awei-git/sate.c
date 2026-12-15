@@ -18,7 +18,7 @@ import os
 import time
 from pathlib import Path
 
-from .records import SatecError
+from .engine.records import SatecError
 
 
 class Scheduler:

@@ -12,11 +12,11 @@ from pathlib import Path
 import pytest
 import yaml
 
-from satec.hurm.human import ScriptedHuman
-from satec.hurm.runtime import liveness
-from satec.hurm.tooluse import Tool
-from satec.records import Assignment, ToolTimeout
-from satec.system import System
+from satec.engine.hurm.human import ScriptedHuman
+from satec.engine.hurm.runtime import liveness
+from satec.engine.hurm.tooluse import Tool
+from satec.engine.records import Assignment, ToolTimeout
+from satec.engine.system import System
 
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE.parent / "examples" / "research-assistant"
@@ -165,8 +165,8 @@ def test_act_replans_when_reality_contradicts_the_plan(tmp_path):
         return fn(ctx, doc)
     read.fn = gone
     w = s.agents["writer"]
-    from satec.core import StageContext
-    from satec import methods
+    from satec.engine.core import StageContext
+    from satec.engine import methods
     a = task(s)
     ctx = StageContext(w, w.create(a), a, attempt=1)
     cand = methods.produce(ctx)
@@ -304,7 +304,7 @@ def test_a_handoff_names_the_contexts_built_on_the_old_owners_work(tmp_path):
     def dies_on_the_revision(a):
         n.append(a.task_id)
         if len(n) == 2:
-            from satec.records import BindingError
+            from satec.engine.records import BindingError
             raise BindingError("store unreachable at Create")
         return create(a)
     w.create = dies_on_the_revision
@@ -380,7 +380,7 @@ def test_a_failed_child_run_is_retried_as_a_new_task(tmp_path):
     def flaky(a):
         calls.append(a.task_id)
         if len(calls) == 1:
-            from satec.records import BindingError
+            from satec.engine.records import BindingError
             raise BindingError("store unreachable at Create")
         return create(a)
     w.create = flaky
@@ -397,7 +397,7 @@ def test_a_failed_task_is_handed_to_another_member_with_a_record(tmp_path):
     w = s.agents["writer.1"]
 
     def dead(a):
-        from satec.records import BindingError
+        from satec.engine.records import BindingError
         raise BindingError("store unreachable at Create")
     w.create = dead
     out = s.run()
@@ -447,7 +447,7 @@ def test_handoff_assembly_passes_ownership_without_a_manager(tmp_path):
 
 
 def test_a_handoff_needs_the_receiver_on_the_senders_whitelist(tmp_path):
-    from satec.records import BindingError
+    from satec.engine.records import BindingError
     proj = copy_example(tmp_path, {"project.yaml": chain("handoff")})
     s, _ = build(proj, tmp_path / "state")
     with pytest.raises(BindingError, match="agent.checker is not on its whitelist"):
@@ -775,7 +775,7 @@ def test_a_worker_without_the_write_scope_cannot_adopt_its_own_change(tmp_path):
 
 
 def two_systems(tmp_path):
-    from satec.interaction import Commutation
+    from satec.engine.interaction import Commutation
     a, _ = build(EXAMPLE / "project.yaml", tmp_path / "a")
     a.run()                                                       # A learns: summarize@v2
     proj_b = copy_example(tmp_path / "b-proj", {"project.yaml": lambda d: (
@@ -822,10 +822,10 @@ def test_workers_exchange_an_artifact_and_ownership_stays_put(tmp_path):
                                        "allow"].append("agent.writer")})
     s, lines = build(proj, tmp_path / "state")
     w = s.agents["writer.1"]
-    from satec.core import StageContext
+    from satec.engine.core import StageContext
     a = task(s, "writer.1")
     ctx = StageContext(w, w.create(a), a, attempt=1)
-    from satec import methods
+    from satec.engine import methods
     art = methods.produce(ctx).artifact
     row = s.contact.give(ctx, "writer.2", art["path"])
     assert row["owner"] == "writer.1" and row["sha"] == art["sha"]
@@ -870,7 +870,7 @@ def test_command_line_alive_audit_and_queue(tmp_path, capsys):
 
 
 def test_the_console_human_can_modify_an_adoption(monkeypatch):
-    from satec.hurm.human import ConsoleHuman
+    from satec.engine.hurm.human import ConsoleHuman
     answers = iter(["modify", '{"max_points": 3, "cover_all_sources": true}'])
     monkeypatch.setattr("builtins.input", lambda _p: next(answers))
     h = ConsoleHuman([{"id": "owner", "holds": ["adopt_rollback", "authorization"]}],
