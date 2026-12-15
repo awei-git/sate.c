@@ -1,0 +1,397 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "front-desk",
+  "input": {
+    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。先由 message-kind 判断它是退款申请、订单问题还是都不是，再交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply。这些调用都在前台的模型开始之前由引擎完成。那个系统给客户的回复由调用它的工具原样放进 reply.txt（refund-desk）或 reply.md（order-reply），前台在 answer.md 里写给客户的一两句话，指向那份回复，不抄写它。既不是退款申请也不是订单问题的消息不交给 refund-desk 也不交给 order-reply。被调用的系统没有通过自己的检查，或因为消息里缺少它需要的内容（例如退款申请没有订单号）而没有被调用时，answer.md 只说客服会跟进，不答应任何事。只写草稿，不发送。",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: answer.md is plain text of at most 300 characters; when a called system accepted the last call of its tool, the reply it returned is carried as returned and answer.md does not repeat it; answer.md names no ticket number, system or status, which call.md (written by code) holds; when it did not, or the system was not called (a field it needs is not in the message), or when no system was called, answer.md says 客服会跟进 and no reply is carried.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "What the customer gets, answer.md with the carried reply and call.md, answers this customer's message, promises nothing beyond what the called system returned, and is polite. When the called system did not accept the call or was not called, saying that 客服会跟进 is that answer.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C4",
+        "check": "outcome",
+        "statement": "A message that is neither a refund request nor an order question is given to neither refund-desk nor order-reply: no reply is carried, and answer.md says only that it was received and 客服会跟进.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "前台只写 answer.md，回复由调用系统的工具放入；都不发送给客户。"
+        },
+        {
+          "value": "不自己判断退款或订单事实，只用被调用系统的结果。"
+        },
+        {
+          "value": "不修改 message.txt、orders.csv 和 policy.md。"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 2,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 60,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 4,
+          "unit": "USD"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "a5af90f2276d09794c8bf12151249a651a6afbf7665cde408f7854bec6b9f6e6"
+    }
+  },
+  "agents": [
+    {
+      "id": "front",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/front.json",
+        "sha256": "43618d9f587ba50775528285859121de710d3429dddc4caff7c65807d788ded3"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "e6ff17c76602c25cb17cb428f4cbbc372b4308695595644f8e8f0441378a76a9"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "front-desk-owner"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "kind",
+        "mode": "delegate",
+        "contract": null,
+        "entrypoint": {
+          "ref": "system:message-kind"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": "first",
+        "args": {}
+      },
+      {
+        "tool": "refunds",
+        "mode": "delegate",
+        "contract": null,
+        "entrypoint": {
+          "ref": "system:refund-desk"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": "first",
+        "args": {}
+      },
+      {
+        "tool": "orders",
+        "mode": "delegate",
+        "contract": null,
+        "entrypoint": {
+          "ref": "system:order-reply"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": "first",
+        "args": {}
+      },
+      {
+        "tool": "ticket_from_message",
+        "mode": "observe",
+        "contract": "when kind.txt says refund, reads message.txt and builds refund-desk's ticket.json from it: the date on line 1, the ticket number on line 2, the one order number in the customer's words and the words themselves. `ok` is false, with no file, when kind.txt says anything else (refund-desk is then not called), or the message has no ticket number, no order number or more than one. Writes nothing.",
+        "entrypoint": {
+          "ref": "front_tools.py:ticket_for_refund"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      },
+      {
+        "tool": "question_from_message",
+        "mode": "observe",
+        "contract": "when kind.txt says order, reads message.txt and builds order-reply's question.txt from it: `日期: ` and the date on line 1, the customer's words from line 2. `ok` is false, with no file, when kind.txt says anything else (order-reply is then not called), or the message has no date line or no words. Writes nothing.",
+        "entrypoint": {
+          "ref": "front_tools.py:question_for_order"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      },
+      {
+        "tool": "call_facts",
+        "mode": "observe",
+        "contract": "reads the tool log and message.txt and writes call.md, the facts of the last call of each system: the ticket number, which system, its status (and why, when not delivered), the acts it carried out, and the owner's decision at each of its judgment points. `交给的系统：无` when no system was called. Writes nothing itself.",
+        "entrypoint": {
+          "ref": "front_tools.py:call_facts"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      }
+    ],
+    "files": [
+      {
+        "id": "front_tools.py",
+        "file": "tools/front_tools.py",
+        "sha256": "fb7001a71134383296b719d4d4315b4aa0db25d1bf2008a624f4facff29babbc"
+      }
+    ],
+    "systems": [
+      {
+        "name": "message-kind",
+        "index": {
+          "file": "systems/message-kind/project.json",
+          "sha256": "3c68c85a97b9a3ecd1ce93ed9cb166953dd923611b4237ca8eec13741a12e2bc"
+        },
+        "grant": [
+          {
+            "dimension": "attempts",
+            "scope": "model calls in one run",
+            "hard_cap": 6,
+            "unit": "calls"
+          },
+          {
+            "dimension": "money",
+            "scope": "money in one run",
+            "hard_cap": 0.5,
+            "unit": "USD"
+          }
+        ]
+      },
+      {
+        "name": "refund-desk",
+        "index": {
+          "file": "systems/refund-desk/project.json",
+          "sha256": "608ed573ff12332809c0cb84c68d2f41f6b32ac5a3c6a1fbb2f43afe17143fb2"
+        },
+        "grant": [
+          {
+            "dimension": "attempts",
+            "scope": "model calls in one run",
+            "hard_cap": 12,
+            "unit": "calls"
+          },
+          {
+            "dimension": "money",
+            "scope": "money in one run",
+            "hard_cap": 2,
+            "unit": "USD"
+          }
+        ]
+      },
+      {
+        "name": "order-reply",
+        "index": {
+          "file": "systems/order-reply/project.json",
+          "sha256": "1d5fc67940d590030e9fa7704747c81405af6ed2c8930f24faf2e7107658350a"
+        },
+        "grant": [
+          {
+            "dimension": "attempts",
+            "scope": "model calls in one run",
+            "hard_cap": 20,
+            "unit": "calls"
+          },
+          {
+            "dimension": "money",
+            "scope": "money in one run",
+            "hard_cap": 1,
+            "unit": "USD"
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "3806d3a238e1de3710ed75c1b5b5d843c3b7e5190e752343a3cc8d607cc8ff54"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "answer.md",
+        "file": "memory/answer.md",
+        "sha256": "4da92338aaacd2d0dcf6b7b26fe1de23a56159cef8ea74f5cd028210c8700866",
+        "supplied_by": "package",
+        "writers": [
+          "front"
+        ]
+      },
+      {
+        "id": "reply.txt",
+        "file": "memory/reply.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "refunds"
+        ]
+      },
+      {
+        "id": "reply.md",
+        "file": "memory/reply.md",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "orders"
+        ]
+      },
+      {
+        "id": "kind.txt",
+        "file": "memory/kind.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "kind"
+        ]
+      },
+      {
+        "id": "ticket.json",
+        "file": "memory/ticket.json",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "ticket_from_message"
+        ]
+      },
+      {
+        "id": "question.txt",
+        "file": "memory/question.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "question_from_message"
+        ]
+      },
+      {
+        "id": "call.md",
+        "file": "memory/call.md",
+        "sha256": "741fe5d94db331cd38a6c9e4ecff992979048c11b4eec98f3a684c90c41260f2",
+        "supplied_by": "package",
+        "writers": [
+          "call_facts"
+        ]
+      },
+      {
+        "id": "message.txt",
+        "file": "memory/message.txt",
+        "sha256": "17c11dc8489c0ca80c2f4de1c335e6492a8a3369f9121232d99a132f98369c7e",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "orders.csv",
+        "file": "memory/orders.csv",
+        "sha256": "a862c4c0c6c7cb8b4e77efd4d8073f9cd16fa1fff0904f056335629e188c8a37",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "policy.md",
+        "file": "memory/policy.md",
+        "sha256": "54c46a02b29787fb0145d7c0a07dc557a59fd425e6448cbbfb6427d5fe0df390",
+        "supplied_by": "owner",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "9bc6cb9642337726237992b9f44d1f081cb214450e2b9f32515a6c2b1691a364"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "answer.md",
+        "file": "trust/known-good/answer.md",
+        "sha256": "4bb47a0350e8c5f611878e7fc61e1d1c5e920b31e5e9867691b1b2f822ea6e15"
+      }
+    ],
+    "tool_tests": [
+      {
+        "id": "test_front_tools.py",
+        "file": "trust/test_front_tools.py",
+        "sha256": "a1596bf332d4ca7d9b9bb8709cdf09a8e652b497e85c4022a36c64a5529d880e"
+      }
+    ]
+  }
+}

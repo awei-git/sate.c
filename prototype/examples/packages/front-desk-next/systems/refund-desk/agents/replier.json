@@ -1,0 +1,11 @@
+{
+  "id": "replier",
+  "system_prompt": {
+    "file": "prompts/replier.system.md",
+    "sha256": "c7f4302fa2931b640fcacd5e88b56fdd4337b9a530497a49f752824e09da9146"
+  },
+  "prompt": {
+    "file": "prompts/replier.md",
+    "sha256": "b6ae6e00abc87d86a41a31edbdff25bf6beb8aa68f931812585e4bd691ef9342"
+  }
+}

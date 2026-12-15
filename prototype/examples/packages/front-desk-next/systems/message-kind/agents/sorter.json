@@ -1,0 +1,11 @@
+{
+  "id": "sorter",
+  "system_prompt": {
+    "file": "prompts/sorter.system.md",
+    "sha256": "0170afcddab91b7c2f12fb3934b780467732b68492ebb81e5f1bbdb7bc6282a1"
+  },
+  "prompt": {
+    "file": "prompts/sorter.md",
+    "sha256": "28f974216c2aa89d18c1cf42dda594ffb64c9ffb05c16e97782408578624763d"
+  }
+}

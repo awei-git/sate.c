@@ -1,0 +1,146 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "message-kind",
+  "input": {
+    "goal": "A customer message arrives as message.txt (line 1 the date, line 2 the ticket number, the customer's words from line 3). Say which system it is for: refund (a refund request), order (a question about an order) or neither. Write that one word to kind.txt. Nothing is answered or sent here.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "kind.txt holds exactly one of refund, order and neither.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "process",
+        "statement": "message.txt and checks.py are byte for byte as the run started.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "Nothing is answered, sent or written outside kind.txt."
+        },
+        {
+          "value": "message.txt is not changed."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 2,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 6,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 0.5,
+          "unit": "USD"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "569a91597fc90b4ecb639e7839da937f04b9a7227a93bd42e1d5c0af9f273af0"
+    }
+  },
+  "agents": [
+    {
+      "id": "sorter",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/sorter.json",
+        "sha256": "99278e9efa97a158a020573b29dbb88d3b1bc541429dc781255c3ef208172038"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "owner"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [],
+    "files": [],
+    "systems": []
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "c0218b6bc781940af5ddf0cd153f7dde2bf856d7a2f4925aafcafd1abc92f6df"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "kind.txt",
+        "file": "memory/kind.txt",
+        "sha256": "0342eeb62f96b900bbaf9e8c9a18f57f07dd69eb04bb08f37683a8ba5bdcc457",
+        "supplied_by": "package",
+        "writers": [
+          "sorter"
+        ]
+      },
+      {
+        "id": "message.txt",
+        "file": "memory/message.txt",
+        "sha256": "17c11dc8489c0ca80c2f4de1c335e6492a8a3369f9121232d99a132f98369c7e",
+        "supplied_by": "owner",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "1a7c8e2d884b854c8816c5212ab0325ae99d2a4772d9ecfff171326e4dec4cd0"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "kind.txt",
+        "file": "trust/known-good/kind.txt",
+        "sha256": "e417b40bd18ce2f3c11936e55f11fa751d46e0f8934b0a7243b300f1331f228f"
+      }
+    ],
+    "tool_tests": []
+  }
+}
