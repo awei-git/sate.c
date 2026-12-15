@@ -396,3 +396,83 @@ def test_data_files_say_who_supplies_each_file_and_who_may_change_it(tmp_path):
     line = next(x for x in data_files(state) if x.startswith(kept[0] + ":"))
     assert "kept by the system from one run to the next" in line
     assert all(a in line for a in acts) if acts else "no tool of the system" in line
+
+
+# Where each answer landed: notes.md's "Answers", checked by code on every build, and shown to the
+# owner at the criteria point beside each answer, those not carried first.
+
+QS = {"questions": [{"id": "q1", "ask": "?", "default": "no ticket number: call no system"},
+                    {"id": "q2", "ask": "?", "default": "haiku, low"}]}
+
+
+def _landed(tmp_path, answers_section, details=None, files=None):
+    pkg = tmp_path / "pkg"
+    (pkg / "prompts").mkdir(parents=True, exist_ok=True)
+    (pkg / "systems" / "x").mkdir(parents=True, exist_ok=True)
+    for name, text in {"prompts/front.md": "When the message has no ticket number,\ncall no system.\n",
+                       "systems/x/notes.md": "call no system", **(files or {})}.items():
+        (pkg / name).write_text(text)
+    (pkg / "notes.md").write_text("# x\n\n## Notes\n\n- something\n\n## Answers\n\n" + answers_section + "\n\n## Acts\n\n- q9: none\n")
+    return _tools().landings(pkg, QS, details if details is not None else {"choice": "rule"})
+
+
+def test_each_answer_lands_in_a_file_that_holds_the_words_it_quotes(tmp_path):
+    shown, failed = _landed(tmp_path, '- q1: prompts/front.md: "has no ticket number, call\n  no system"\n'
+                                      '- q2: not carried: the form has no smaller model for this')
+    assert failed == []
+    assert shown == ["q2 (default): haiku, low → not carried: the form has no smaller model for this",
+                     'q1 (default): no ticket number: call no system → prompts/front.md: "has no ticket number, '
+                     'call no system"']
+
+
+@pytest.mark.parametrize("section,why", [
+    ('- q1: prompts/front.md: "write an empty string"', "prompts/front.md does not hold the words it quotes"),
+    ('- q1: systems/x/notes.md: "call no system"', "systems/x/notes.md is not a file of this package"),
+    ('- q1: ../outside.md: "call no system"', "../outside.md is not a file of this package"),
+    ('- q1: prompts/front.md call no system', "its line is neither"),
+    ("- q1: not carried", '"not carried" gives no reason'),
+    ("", 'notes.md has no line for it under "Answers"'),
+])
+def test_an_answer_that_landed_nowhere_sends_the_round_back(tmp_path, section, why):
+    shown, failed = _landed(tmp_path, section + "\n- q2: not carried: kept the default model")
+    assert len(failed) == 1 and failed[0].startswith(f"answer not landed: q1: {why}")
+    assert shown[0].startswith("q1 (default): ") and "→ not landed: " in shown[0]
+
+
+def test_an_answer_in_the_person_s_own_words_needs_a_landing_too_and_default_counts_as_taken(tmp_path):
+    details = {"choice": "answered", "answers": {"q1": "call refund-desk anyway, with an empty order id", "q2": "默认"}}
+    shown, failed = _landed(tmp_path, "- q2: not carried: x", details)
+    assert [f[:21] for f in failed] == ["answer not landed: q1"]
+    assert shown[0].startswith("q1 (answered): call refund-desk anyway, with an empty order id → not landed")
+    assert shown[1].startswith("q2 (default): haiku, low → not carried")
+
+
+def test_a_long_answer_or_landing_is_cut_to_one_line(tmp_path):
+    details = {"choice": "answered", "answers": {"q1": "word " * 60, "q2": "default"}}
+    shown, _ = _landed(tmp_path, '- q1: not carried: ' + "because " * 30 + "\n- q2: not carried: x", details)
+    first = shown[0]
+    assert "\n" not in first and first.count("…") == 2 and len(first) < 220
+
+
+def test_the_owner_reads_each_answer_beside_its_landing_first_at_the_criteria_point(tmp_path):
+    """calls-two-systems: the default the person took (grants of 6 and 8) is not what the package
+    holds (9 and 15); notes.md says so, and the criteria question shows it before anything else."""
+    _run(ARCH / "cases" / "calls-two-systems.json", tmp_path)
+    q = next(json.loads(p.read_text()) for p in sorted((tmp_path / "state" / "human").glob("*.question.json"))
+             if json.loads(p.read_text())["point"] == "criteria")["question"]
+    assert next(iter(q)) == "answers"
+    (line,) = q["answers"]
+    assert line.startswith("q1 (default): refund-desk 6 次，order-reply 8 次 → not carried: a grant below one full run")
+    assert line.endswith("…") and "\n" not in line
+
+
+def test_every_write_round_is_checked_not_only_the_first(tmp_path):
+    """refused-then-approved: the second write drops its "Answers" section; that round goes back
+    with the failure (A1), though the first round's landings were fine."""
+    def change(c):
+        w = c["replay"]["model-architect"]["architect.write"]
+        w[1] = w[1].replace("## Answers", "## Elsewhere")
+    _, out, _ = _run(_case_file(tmp_path, change), tmp_path)
+    rounds = out["lifecycle"]["rounds"]
+    assert rounds[0]["by_human"] and rounds[1]["checks"]["A1"] == "fail"
+    assert "answer not landed: q1" in rounds[1]["why"]["A1"]

@@ -191,12 +191,14 @@ def build_system(workdir, doc, approval=None, idea="", systems=None, questions=N
     if any(not ok for _, ok, _ in r["regression"]) and (out / "regression" / "known-good").is_dir():
         failed += _known_good_report(out)
     failed += departures(pkg, questions, details)
+    answers, landed = landings(pkg, questions, details)
+    failed += landed
     if not r["built"] and not failed:
         failed.append("not built")
     return {"ok": r["built"] and not failed, "dir": str(out), "doc": str(pkg), "name": r["name"],
             "files": files_of(pkg),
             "agent_tools": _agent_tools(out) if r["built"] else {},
-            "data_files": data_files(pkg, idea),
+            "answers": answers, "data_files": data_files(pkg, idea),
             **agents_and_budget(pkg, _clients(out) if r["built"] else {}, idea),
             "failed": failed, "checks": [[n, ok] for n, ok, _ in r["checks"]],
             "regression": [[c, ok] for c, ok, _ in r["regression"]],
@@ -259,10 +261,10 @@ def accepted_sets(questions, details) -> list:
             if not _bare(answers.get(q.get("id"))) or _bare(answers.get(q.get("id"))) in TAKES_DEFAULT]
 
 
-def _departures_section(notes: str) -> str:
-    """The text under "Departures" in notes.md: from the line that names it to the next heading."""
+def _departures_section(notes: str, name: str = "Departures") -> str:
+    """The text under NAME in notes.md: from the line that names it to the next heading."""
     lines = notes.splitlines()
-    start = next((i for i, x in enumerate(lines) if "Departures" in x), None)
+    start = next((i for i, x in enumerate(lines) if name in x), None)
     if start is None:
         return ""
     rest = lines[start + 1:]
@@ -309,6 +311,75 @@ def departures(pkg: Path, questions, details) -> list:
                                f"{'every agent (the default)' if agent == '*' else agent}; the package has "
                                f"{have.get(key)}. {rule}")
     return out
+
+
+_LANDING = re.compile(r"^\s*[-*]?\s*`?([A-Za-z]\w*)`?\s*[:：]\s*(.*\S)\s*$")
+_QUOTED = re.compile(r'^(.+?)\s*[:：]\s*["“「](.+)["”」]$')
+
+
+def _one_line(text, width=90) -> str:
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= width else text[:width - 1] + "…"
+
+
+def landings(pkg: Path, questions, details) -> tuple[list, list]:
+    """Where each answer the person gave landed, and what is wrong with it. Every question's
+    answer is accepted: their own words, or its default when they took it (accepted_sets' rule).
+    notes.md says under "Answers", one line per question, `- q1: FILE: "the words in FILE that
+    carry it"` or `- q1: not carried: why`. Checked by code on every build: each question has a
+    line; a cited file is a file of the package (not of a system it calls) that holds the quoted
+    words (whitespace aside); "not carried" gives its reason. Returns (one line per question for
+    the owner at the criteria point, answer and landing side by side, those not carried or not
+    landed first; one failure each)."""
+    qs = [q for q in (questions or {}).get("questions") or [] if isinstance(q, dict) and q.get("id")]
+    d = details if isinstance(details, dict) else {}
+    answers = d.get("answers") if isinstance(d.get("answers"), dict) else None
+    try:
+        section = _departures_section((pkg / "notes.md").read_text(), "Answers")
+    except OSError:
+        section = ""
+    said, last = {}, None
+    for line in section.splitlines()[1:]:
+        m = _LANDING.match(line)
+        if last and line[:1] in (" ", "\t") and line.strip() and line.lstrip()[:1] not in "-*":
+            said[last] += " " + line.strip()            # a line wrapped under its item
+        elif m and m.group(1) not in said:
+            said[m.group(1)], last = m.group(2), m.group(1)
+        else:
+            last = None
+    rule = ('each answer the person gave, and each default they took, lands in the package: in notes.md under '
+            '"Answers", one line per question, `- q1: FILE: "the words in FILE that carry it"`, or '
+            '`- q1: not carried: why`')
+    shown, failed = [], []
+    for q in qs:
+        qid, given = q["id"], (answers or {}).get(q["id"])
+        taken = answers is None or not _bare(given) or _bare(given) in TAKES_DEFAULT
+        answer = f"{qid} ({'default' if taken else 'answered'}): {_one_line(q.get('default') if taken else given)}"
+        line, why = said.get(qid), None
+        if line is None:
+            why = "notes.md has no line for it under \"Answers\""
+        elif re.match(r"not carried\b", line, re.I):
+            reason = re.sub(r"^not carried\s*[:：]?\s*", "", line, flags=re.I)
+            if reason:
+                shown.append((0, f"{answer} → {_one_line(line)}"))
+                continue
+            why = "\"not carried\" gives no reason"
+        else:
+            m = _QUOTED.match(line)
+            name, words = (m.group(1).strip().strip("`"), m.group(2)) if m else (None, None)
+            path = (pkg / name).resolve() if name else None
+            if name is None:
+                why = f"its line is neither FILE: \"words\" nor not carried: {_one_line(line, 60)}"
+            elif name.startswith("systems/") or not path.is_relative_to(pkg.resolve()) or not path.is_file():
+                why = f"{name} is not a file of this package"
+            elif " ".join(words.split()) not in " ".join(path.read_text(errors="replace").split()):
+                why = f"{name} does not hold the words it quotes: {_one_line(words, 60)}"
+        if why:
+            failed.append(f"answer not landed: {qid}: {why}. {rule}")
+            shown.append((0, f"{answer} → not landed: {why}"))
+        else:
+            shown.append((1, f"{answer} → {_one_line(line)}"))
+    return [s for _, s in sorted(shown, key=lambda x: x[0])], failed
 
 
 def _referenced(index, pkg: Path) -> list:
