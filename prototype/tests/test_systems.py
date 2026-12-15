@@ -848,3 +848,65 @@ def test_a_derived_input_has_its_tool_as_its_only_writer_and_is_read_by_a_called
     r = _derived_variant(tmp_path / "b", unread)
     assert not r["built"] and any(n["blocking"] and "its writer ticket_from_message is an observe tool, which writes "
                                   "only an input of a system this one calls" in n["what"] for n in r["needs_human"])
+
+
+# Only route "accept" from the reviewer's own reply lets an act run or a run count as accepted.
+# Anything else is a failed review: the step stores its on_error (route revise), so the run revises
+# and, when its rounds run out, is not accepted; no act runs and its files go to refused/.
+
+REFUND_BUILT = HERE / "examples" / "built" / "refund-desk"
+NOT_REVIEWS = [{"criteria": {"C1": "fail", "C2": "fail"}, "notes": "all wrong"}, {"criteria": {}, "route": "Accept"},
+               {"criteria": {}, "route": "stop"}, {"criteria": {}, "route": "reject"}, ["accept"], '"accept"', "3", {},
+               {"criteria": {"C1": "pass", "C2": "fail"}, "route": "accept", "notes": "fine"}]
+
+
+def _reviewed(built, cid, tmp_path, reply, prefix=""):
+    """Run case CID with every reply of the reviewer's step (`.judge`, under PREFIX) set to REPLY."""
+    _, table = _case(built, cid)
+    table = {n: {s: ([reply] if n.startswith(prefix) and s.endswith(".judge") else r) for s, r in t.items()}
+             for n, t in table.items()}
+    out = _run(built, cid, tmp_path, clients={n: execjson.ReplayClient(n, t) for n, t in table.items()})
+    return out, tmp_path / "work"
+
+
+def _tools_run(work):
+    return [json.loads(x)["tool"] for x in (work / "tool-log.jsonl").read_text().splitlines()]
+
+
+@pytest.mark.parametrize("reply", NOT_REVIEWS, ids=lambda r: json.dumps(r)[:30])
+def test_a_reviewer_reply_that_is_not_an_accept_runs_no_act_and_is_not_accepted(tmp_path, reply):
+    out, work = _reviewed(REFUND_BUILT, "known-good-accepted", tmp_path, reply)
+    assert not execjson.accepted(out)
+    assert "send_reply" not in _tools_run(work)
+    verdict = out["payload"]["verdict"]
+    assert verdict["route"] == "revise" and verdict["notes"].startswith("review failed:")
+    assert (work / "refused").is_dir()
+
+
+def test_the_accept_reply_still_runs_the_act(tmp_path):
+    out, work = _reviewed(REFUND_BUILT, "known-good-accepted", tmp_path, _case(REFUND_BUILT, "known-good-accepted")[1]
+                          ["model-reviewer"]["reviewer.judge"][0])
+    assert execjson.accepted(out) and "send_reply" in _tools_run(work)
+
+
+def test_a_reply_with_no_route_one_level_down_is_not_accepted_and_carries_nothing(tmp_path):
+    """front-desk: refund-desk's reviewer leaves out the route. refund-desk sends nothing; the
+    caller sees "not accepted" and its carried reply is empty."""
+    out, work = _reviewed(BUILT, "front-calls-refunds", tmp_path, NOT_REVIEWS[0], prefix="system:refund-desk/")
+    assert "send_reply" not in _tools_run(work / "systems" / "refund-desk")
+    assert [(r["accepted"], r["files"]) for r in _log(tmp_path)] == [(False, {})]
+    assert (work / "reply.txt").read_text() == ""
+    assert out["systems"][0]["outcome"].startswith("not accepted")
+
+
+def test_a_reply_with_no_route_moves_the_work_to_refused(tmp_path):
+    out, work = _reviewed(ORDER_BUILT, "known-good-accepted", tmp_path, NOT_REVIEWS[0])
+    assert not execjson.accepted(out)
+    assert (work / "refused" / "reply.md").is_file() and not (work / "reply.md").exists()
+
+
+def test_a_run_counts_as_accepted_by_its_verdict_only_when_it_says_accept():
+    assert execjson.accepted({"payload": {"verdict": {"route": "accept"}}})
+    for verdict in (None, {}, {"route": None}, {"route": "stop"}, ["accept"], "accept"):
+        assert not execjson.accepted({"payload": {"verdict": verdict}}), verdict
+    assert execjson.accepted({"payload": {"report": "x"}})      # a file that declares no review: by finishing

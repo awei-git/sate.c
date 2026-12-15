@@ -12,6 +12,14 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Only route `accept` from the evaluator's own reply lets an act run or a run count as accepted.
+  Before, a reply that parsed as JSON but had no route (or `stop`, or another word) was accepted
+  and its act tools ran; a list crashed `write_outcome`. Now any reply that is not an object with
+  route `accept` or `revise`, or that accepts while it marks a criterion `fail`, is a failed review
+  and stores the step's `on_error` (route `revise`). `execjson.accepted`, the built flow's
+  `accepted` branch and `write_outcome` each go on route `accept` only; a called system follows
+  the same rule, so its caller sees it not accepted and carries no file. Every built example is
+  rebuilt (the branch and `write_outcome`); no recorded reply changes.
 - An input of a called system can be built by code from the caller's own files: an artifact whose
   `writers` is an observe tool of the caller, alone. The engine runs that tool right before each
   call (in the tool log and the run record, not one of the agent's tool calls) and passes the file
