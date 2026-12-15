@@ -390,7 +390,9 @@ class ReplayClient:
 
     async def generate(self, prompt, system=None, temperature=None):
         self.calls.append({"key": self.current, "prompt": prompt, "system": system, "temperature": temperature})
-        if self.current not in self.replies:
+        if self.current not in self.replies:       # the recording never reached this client: the same fact
+            self.not_covered = (f"the recording does not cover this path: client {self.name} has no reply "
+                                f"for {self.current}")
             raise ProjectError(f"client {self.name}: the replay table has no reply for {self.current}")
         reply = self.replies[self.current]
         if isinstance(reply, list):

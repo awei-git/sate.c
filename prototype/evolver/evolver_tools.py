@@ -231,7 +231,8 @@ def _run_candidate(built: Path, candidate: dict, work: Path, held: list | None =
     finally:
         _put_back(names, aside)
         sys.path[:] = saved
-    short = next((c.not_covered for c in clients.values() if c.not_covered), None)
+    short = next((c.not_covered for c in clients.values() if c.not_covered), None) or next(
+        (s["not_covered"] for s in out.get("systems") or [] if s.get("not_covered")), None)   # at any depth
     if short:                          # what the run did after that is not the candidate's: only live shows it
         raise execjson.NotRecorded(short)
     o = out.get("output") or {}
@@ -687,10 +688,16 @@ def trial_answers(candidate: dict, doc: dict, what="doc") -> dict:
         out[point] = got + [trial_only(gate) for _ in range(EXTRA_TRIAL_ANSWERS)]
     for ref, given in recorded.items():     # a system it calls: that system's own answers, the same way
         if ref.startswith("system:") and isinstance(given, dict):
-            out[ref] = {point: [trial_only({}) if isinstance(a, dict) and a.get("choice") == "reject" else a
-                                for a in answers] + [trial_only({}) for _ in range(EXTRA_TRIAL_ANSWERS)]
-                        for point, answers in given.items()}
+            out[ref] = _trial_below(given)
     return out
+
+
+def _trial_below(given: dict) -> dict:
+    """A called system's recorded answers as a trial gives them, and so for each system below it."""
+    return {point: _trial_below(answers) if isinstance(answers, dict) else
+            [trial_only({}) if isinstance(a, dict) and a.get("choice") == "reject" else a for a in answers]
+            + [trial_only({}) for _ in range(EXTRA_TRIAL_ANSWERS)]
+            for point, answers in given.items()}
 
 
 def owner_said(candidate: dict) -> list:

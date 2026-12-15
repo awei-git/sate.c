@@ -12,6 +12,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A run's record covers every level below it: replies and the owner's answers of a system two or
+  more doors down are kept under their whole path (one `_merge`, used at each level), so a
+  three-level run replays from the top record alone. A recording that ends at some level is
+  carried up (`not_covered`) and refused at the top as NotRecorded, naming the client's whole path.
+  Nested answers no longer flatten (the AttributeError on replaying a refusal two doors down), in
+  the record and in the Evolver's trial answers.
 - Evolver: `adopt --into` is all or nothing for the organization. It checks the callers against
   the approval before writing any file, and when a level fails after the re-pin it puts the
   system's own files and built directory back too.

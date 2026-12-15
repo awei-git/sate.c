@@ -1,0 +1,85 @@
+"""A record covers every level below it: a run of outer, which calls front-desk, which calls
+refund-desk, keeps refund-desk's replies and its owner's answers under their whole path, so the top
+record alone replays all three levels; and a recording that ends at some level refuses at the top
+(NotRecorded, naming the client by its whole path) instead of taking another path."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE / "evolver"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evolver_tools  # noqa: E402
+from test_systems import Priced, _called, _outer, _outer_run, _two_doors  # noqa: E402
+
+from satec import execjson  # noqa: E402
+from satec.build import _front, _modules  # noqa: E402
+
+BOTTOM = "system:front-desk/system:refund-desk/"
+
+
+def _own(built):
+    """This build's modules on the path, and none of the same name left by an earlier test's build
+    (a module front_tools of another package, without this one's call_facts): a run in a process
+    of its own never has one."""
+    _front(built.resolve())
+    for name in _modules(execjson.load(built / "project.json")) | {x.stem for x in built.glob("*.py")}:
+        where = Path(getattr(sys.modules.get(name), "__file__", None) or "/").resolve().parent
+        if name in sys.modules and where != built.resolve():
+            sys.modules.pop(name)
+
+
+def _kept(tmp_path, choice):
+    """Three levels run with clients that are not replay clients (so the run is kept), the owner
+    answering CHOICE two doors down: the run's Output and its kept record."""
+    built, tables = _outer(tmp_path, gated=True)
+    _own(built)
+    out = execjson.run(execjson.load(built / "project.json"),
+                       clients={n: Priced(n, t, 0.01) for n, t in tables.items()}, repo=built.resolve(),
+                       variables={"workdir": str(tmp_path / "live")}, never_wait=True,
+                       answers=_two_doors(choice), state_dir=tmp_path / "state")
+    (kept,) = (tmp_path / "state" / "evolution" / "runs").glob("*.json")
+    return built, out, json.loads(kept.read_text())
+
+
+def test_a_three_level_run_replays_whole_from_the_top_record(tmp_path):
+    built, live, rec = _kept(tmp_path, "approve")
+    assert {n for n in rec["replay"] if n.startswith(BOTTOM)} == {
+        BOTTOM + n for n in ("model-judge", "model-replier", "model-reviewer")}
+    assert rec["answers"]["system:front-desk"]["system:refund-desk"]["approve_large_refund"][0]["choice"] == "approve"
+    again = _outer_run(built, rec["replay"], tmp_path / "again", answers=rec["answers"])
+    assert execjson.accepted(again) == execjson.accepted(live) is True
+    assert again["output"]["evidence"]["acts"] == live["output"]["evidence"]["acts"] == [BOTTOM + "send_reply"]
+    assert again["output"]["evidence"]["answers"] == live["output"]["evidence"]["answers"] == {
+        BOTTOM + "approve_large_refund": {"choice": "approve", "authority": "owner"}}
+    acc, _, _ = evolver_tools._run_candidate(built, rec, tmp_path / "candidate")    # as the Evolver replays it
+    assert acc is True
+
+
+def test_a_refusal_two_levels_down_replays_from_the_top_record_and_exits_4(tmp_path):
+    built, live, rec = _kept(tmp_path, "reject")
+    point = BOTTOM + "approve_large_refund"
+    assert execjson.refused_points(live) == [point]
+    (tmp_path / "replay.json").write_text(json.dumps(rec["replay"], ensure_ascii=False))
+    (tmp_path / "answers.json").write_text(json.dumps(rec["answers"], ensure_ascii=False))
+    _own(built)
+    code = execjson.main([str(built / "project.json"), "--repo", str(built), "--replay", str(tmp_path / "replay.json"),
+                          "--var", f"workdir={tmp_path / 'again'}", "--answers", str(tmp_path / "answers.json"),
+                          "--out", str(tmp_path / "o.json")])
+    assert code == 4
+    again = json.loads((tmp_path / "o.json").read_text())
+    assert again["output"]["evidence"]["answers"] == live["output"]["evidence"]["answers"]
+    assert "AttributeError" not in json.dumps(again)
+    # as the Evolver replays it: the refusal two doors down becomes the trial's own answer, no crash
+    acc, _, _ = evolver_tools._run_candidate(built, rec, tmp_path / "candidate")
+    assert acc is True
+    assert _called(tmp_path / "candidate", "front-desk") == [("delivered", None, [])]
+
+
+def test_a_record_that_ends_one_level_short_refuses_at_the_top_naming_the_client_s_whole_path(tmp_path):
+    built, _, rec = _kept(tmp_path, "approve")
+    short = {**rec, "replay": {n: t for n, t in rec["replay"].items() if not n.startswith(BOTTOM)}}
+    with pytest.raises(execjson.NotRecorded, match=f"client {BOTTOM}model-"):
+        evolver_tools._run_candidate(built, short, tmp_path / "candidate")
