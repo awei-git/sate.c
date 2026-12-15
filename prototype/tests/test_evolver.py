@@ -138,6 +138,7 @@ def test_an_input_check_is_tried_approved_and_adopted(tmp_path):
     assert [h["point"] for h in out["human"]] == ["adopt"]
     got = out["payload"]["candidate"]
     assert (got["accepted"], got["model_calls"], got["calls_before"]) == (False, 0, 9)
+    assert got["path"]["compared"] == "acceptance only: the record keeps no call outcomes"   # an older record, said
     v = out["payload"]["candidate"]["verdict"]
     assert (v["status"], v["error_class"]) == ("no_output", "input.refused") and "mug" in v["reason"]
     assert pack(doc, hashes=False) == text                     # the run itself writes nothing

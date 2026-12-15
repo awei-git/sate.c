@@ -54,8 +54,11 @@ def test_a_three_level_run_replays_whole_from_the_top_record(tmp_path):
     assert again["output"]["evidence"]["acts"] == live["output"]["evidence"]["acts"] == [BOTTOM + "send_reply"]
     assert again["output"]["evidence"]["answers"] == live["output"]["evidence"]["answers"] == {
         BOTTOM + "approve_large_refund": {"choice": "approve", "authority": "owner"}}
-    acc, _, _ = evolver_tools._run_candidate(built, rec, tmp_path / "candidate")    # as the Evolver replays it
+    acc, _, _, path = evolver_tools._run_candidate(built, rec, tmp_path / "candidate")    # as the Evolver replays it
     assert acc is True
+    assert [(p, [o["status"] for o in v]) for p, v in sorted(rec["outcomes"].items())] == [
+        ("system:front-desk", ["delivered"]), ("system:front-desk/system:refund-desk", ["delivered"])]
+    assert path == {"compared": "call outcomes at every level", "same": True, "differs": []}   # not only accepted
 
 
 def test_a_refusal_two_levels_down_replays_from_the_top_record_and_exits_4(tmp_path):
@@ -73,7 +76,7 @@ def test_a_refusal_two_levels_down_replays_from_the_top_record_and_exits_4(tmp_p
     assert again["output"]["evidence"]["answers"] == live["output"]["evidence"]["answers"]
     assert "AttributeError" not in json.dumps(again)
     # as the Evolver replays it: the refusal two doors down becomes the trial's own answer, no crash
-    acc, _, _ = evolver_tools._run_candidate(built, rec, tmp_path / "candidate")
+    acc, _, _, _ = evolver_tools._run_candidate(built, rec, tmp_path / "candidate")
     assert acc is True
     assert _called(tmp_path / "candidate", "front-desk") == [("delivered", None, [])]
 
@@ -94,3 +97,36 @@ def test_a_record_whose_answers_below_are_not_a_table_refuses_at_the_top_naming_
     old["answers"]["system:front-desk"]["system:refund-desk"] = ["approve_large_refund"]
     with pytest.raises(execjson.NotRecorded, match="answers recorded for system:front-desk/system:refund-desk are not"):
         evolver_tools._run_candidate(built, old, tmp_path / "candidate")
+
+
+def test_a_replay_that_stops_inside_a_system_where_the_live_run_did_not_refuses_with_the_path(tmp_path, monkeypatch):
+    """Whatever breaks a replay inside a called system (here: its run raises), the call ends as
+    run.stopped where the live run's record says delivered: the replay's own failure, refused at
+    the top with the path and both outcomes, never acceptance by another path."""
+    import satec.flow as F
+    built, _, rec = _kept(tmp_path, "approve")
+    real = F.run
+
+    def broken(doc, *a, **k):
+        if doc.get("name") == "refund-desk":
+            raise RuntimeError("the replay itself broke")
+        return real(doc, *a, **k)
+    monkeypatch.setattr(F, "run", broken)
+    with pytest.raises(execjson.NotRecorded, match=r"the replay stopped in system:front-desk/system:refund-desk "
+                                                   r"\(call 1\) where the live run did not: RuntimeError: the replay "
+                                                   r"itself broke; live: delivered"):
+        evolver_tools._run_candidate(built, rec, tmp_path / "candidate")
+
+
+def test_a_replay_reports_what_it_compared_so_another_path_is_never_taken_for_the_live_one(tmp_path):
+    built, _, rec = _kept(tmp_path, "approve")
+    other = json.loads(json.dumps(rec))                    # as if the live run's bottom call had not been accepted
+    other["outcomes"]["system:front-desk/system:refund-desk"][0].update(status="no_output", error_class="eval.not_accepted")
+    acc, _, _, path = evolver_tools._run_candidate(built, other, tmp_path / "a")
+    assert acc is True and path["same"] is False
+    assert path["differs"] == ["system:front-desk/system:refund-desk call 1: live no_output (eval.not_accepted), "
+                               "replay delivered"]
+    old = {k: v for k, v in rec.items() if k != "outcomes"}   # a record made before outcomes were kept
+    acc, _, _, path = evolver_tools._run_candidate(built, old, tmp_path / "b")
+    assert acc is True and path == {"compared": "acceptance only: the record keeps no call outcomes", "same": None,
+                                    "differs": []}

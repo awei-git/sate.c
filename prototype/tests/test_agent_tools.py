@@ -155,7 +155,7 @@ def test_a_refused_run_with_tool_calls_is_kept_and_replays_the_same(tmp_path):
     assert not execjson.accepted(res)
     cand = json.loads(next((tmp_path / "state" / "evolution" / "candidates").glob("*.json")).read_text())
     assert cand["replay"]["model-pricer"]["pricer.work"][0] == call
-    accepted, calls, verdict = evolver_tools._run_candidate(out, cand, tmp_path / "again")
+    accepted, calls, verdict, _ = evolver_tools._run_candidate(out, cand, tmp_path / "again")
     assert (accepted, calls, verdict["route"]) == (False, len(res["calls"]), "revise")
 
 
