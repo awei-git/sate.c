@@ -1,7 +1,11 @@
-"""SATE.C run by LangGraph: a second executor for the same project file.
+"""An example: SATE.C run by LangGraph. The same project file, a second executor.
+
+This file is an example and is not part of the engine. Nothing in `satec` imports it, the
+prototype's tests and CI do not run it, and the engine's own executor stays the one that every
+result in this repository was produced with.
 
     python -m satec_langgraph run BUILT/project.json --repo BUILT --live --state STATE --var workdir=WORK
-    python -m satec_langgraph evals            # any `satec` command, with LangGraph doing the walking
+    python -m satec_langgraph regress BUILT        # any `satec` command, with LangGraph doing the walking
 
 What moves to LangGraph, and nothing else:
 
@@ -15,8 +19,9 @@ and its whitelist, write scopes, the budget lines, evidence, the judgment points
 run leaves: none of it is rewritten here, and none of it is LangGraph's. LangGraph decides which
 node runs next and keeps a checkpoint after each one; SATE.C decides what a node may do.
 
-`install()` swaps the three functions in; `uninstall()` puts the engine's own back. Needs
-`pip install langgraph` (written against 1.3).
+`install()` swaps the three functions in, in this process only; `uninstall()` puts the engine's
+own back. Needs `pip install langgraph` (written against 1.3, checked against engine commit
+0690e98).
 """
 
 from __future__ import annotations

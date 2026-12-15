@@ -1,6 +1,9 @@
-"""The LangGraph executor (backends/langgraph): the same project file, the same run.
+"""The LangGraph example: the same project file, the same run.
 
-Skipped where LangGraph is not installed. Every built example's own regression set is run twice,
+    pip install langgraph pytest
+    python -m pytest prototype/examples/langgraph
+
+Not part of the prototype's own tests. Every built example's own regression set is run twice,
 once by the engine's executor and once with LangGraph deciding which step runs next; the two give
 the same row for every case, and LangGraph did walk the steps.
 """
@@ -12,8 +15,9 @@ import pytest
 
 pytest.importorskip("langgraph")
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "backends" / "langgraph"))
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]                      # prototype/
+sys.path[:0] = [str(HERE), str(ROOT)]
 
 import satec_langgraph as lg  # noqa: E402
 from satec import build, core, flow  # noqa: E402
@@ -23,8 +27,7 @@ BUILT = sorted(p.name for p in (ROOT / "examples" / "built").iterdir() if (p / "
 
 @pytest.fixture
 def langgraph():
-    """The adapter, with the executor that was in place put back afterwards (the suite itself may
-    be running on LangGraph: SATEC_EXECUTOR=langgraph)."""
+    """The adapter, with the executor that was in place put back afterwards."""
     was = lg.installed()
     yield lg
     (lg.install if was else lg.uninstall)()

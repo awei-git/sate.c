@@ -1,16 +1,21 @@
-# SATE.C on LangGraph
+# Example: SATE.C on LangGraph
 
 The same project file, run by [LangGraph](https://github.com/langchain-ai/langgraph) instead of
 the engine's own loop.
 
+**This is an example. It is not part of the engine.** Nothing in `satec` imports it, the
+prototype's tests and CI do not run it, and LangGraph is not a dependency. Every result in this
+repository was produced by the engine's own executor, which stays the only one the engine has.
+
 LangGraph answers one question: which step runs next. SATE.C answers the others: what a step may
 read and write, which tools it may call, what the run may spend, who is asked before an act, what
-evidence the run leaves, and what may be changed afterwards. This adapter keeps the two apart.
+evidence the run leaves, and what may be changed afterwards. The example shows that the two can
+be kept apart.
 
 ```bash
 # from the repository root
 pip install -e prototype langgraph
-export PYTHONPATH=prototype/backends/langgraph
+export PYTHONPATH=prototype/examples/langgraph
 
 # a built example's recorded cases, no model call: a refund desk, then a desk that calls two systems
 python -m satec_langgraph regress prototype/examples/built/refund-desk
@@ -45,19 +50,26 @@ After every node LangGraph keeps a checkpoint.
 Everything a node does. The body of each node is the engine's own code for that step, so the
 interface and its whitelist, write scopes, the budget lines and the cap across called systems,
 judgment points, the trial that carries out no gated act, the evidence and the run record are the
-same code on both executors. The adapter is one file, `satec_langgraph.py`, and replaces three
-functions: `Flow.go`, `Flow.plan` and `Agent.task_loop`.
+same code on both executors. The example is one file, `satec_langgraph.py`. In the process that
+imports it, it replaces three functions: `Flow.go`, `Flow.plan` and `Agent.task_loop`.
 
-## Checked
+## Checked, at engine commit `0690e98` with LangGraph 1.3
 
-- The prototype's test suite passes with LangGraph walking the steps, and CI runs it that way on
-  every push: `cd prototype && SATEC_EXECUTOR=langgraph python -m pytest -q`.
-- Every built example's regression set gives the same row for every case on both executors
-  (`tests/test_langgraph_backend.py`, skipped where LangGraph is not installed).
+- The prototype's test suite with LangGraph walking the steps: the same tests pass as with the
+  engine's own executor.
+- Every built example's regression set gives the same row for every case on both executors:
+  `python -m pytest prototype/examples/langgraph` (needs LangGraph).
+- 143 recorded live runs replayed through both executors ended the same, file for file.
+- Live, a six-agent system on a set of 24 tickets, three runs: 71 of 72 right on LangGraph, 71 of
+  72 on the engine's own executor.
 - The cost of the extra layer is about 1 ms a step.
 
 ## Limits
 
+- **It follows the engine by hand.** What one step does and where the flow goes next, and the
+  stop rules of the Act and Eval loop, are written once in the engine and once here (about 120
+  lines). Nothing keeps the two in step: after a change to those three functions this example has
+  to be updated, and until then it is checked only at the commit named above.
 - **A dead process cannot be resumed from the checkpoint.** The checkpoint holds the position in
   the flow. The run's working values are held by the engine, in memory. To resume from LangGraph's
   checkpoint they have to be part of the graph's state.
@@ -68,10 +80,3 @@ functions: `Flow.go`, `Flow.plan` and `Agent.task_loop`.
 - **The guarantees come from the node bodies, not from the graph.** A node added to the graph by
   hand is ordinary Python: it can write any file and call any model without a line in the budget.
   A system keeps what SATE.C promises only while every node is one the project file declares.
-- **The adapter repeats a little of the engine.** What one step does and where the flow goes
-  next, and the stop rules of the Act and Eval loop, are written once in the engine and once here
-  (about 120 lines). CI runs the whole suite on both executors, so a change made to one and not
-  the other shows as a failing test. The cleaner form is for the engine to offer "run this one
-  step" as a function both executors call.
-
-Written against LangGraph 1.3.
