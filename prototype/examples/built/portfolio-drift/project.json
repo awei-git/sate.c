@@ -171,7 +171,7 @@
             "ref": "portfolio_drift_built_tools:restore",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 47
+            "line": 21
           },
           "parameters": [
             {
@@ -204,7 +204,7 @@
             "ref": "portfolio_drift_built_tools:apply_patch",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 85
+            "line": 26
           },
           "parameters": [
             {
@@ -252,7 +252,7 @@
             "ref": "portfolio_drift_built_tools:check_protected",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 119
+            "line": 33
           },
           "parameters": [
             {
@@ -285,7 +285,7 @@
             "ref": "portfolio_drift_built_tools:run_checks",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 160
+            "line": 39
           },
           "parameters": [
             {
@@ -325,7 +325,7 @@
             "ref": "portfolio_drift_built_tools:tool_check_input",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 174
+            "line": 44
           },
           "parameters": [
             {
@@ -358,7 +358,7 @@
             "ref": "portfolio_drift_built_tools:tool_save_state",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 184
+            "line": 54
           },
           "parameters": [
             {
@@ -392,7 +392,7 @@
             "ref": "portfolio_drift_built_tools:mechanical_verdict",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 197
+            "line": 67
           },
           "parameters": [
             {
@@ -460,7 +460,7 @@
             "ref": "portfolio_drift_built_tools:write_outcome",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 229
+            "line": 80
           },
           "parameters": [
             {

@@ -215,7 +215,7 @@
             "ref": "refund_desk_built_tools:restore",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 47
+            "line": 21
           },
           "parameters": [
             {
@@ -249,7 +249,7 @@
             "ref": "refund_desk_built_tools:apply_patch",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 85
+            "line": 26
           },
           "parameters": [
             {
@@ -299,7 +299,7 @@
             "ref": "refund_desk_built_tools:check_protected",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 119
+            "line": 33
           },
           "parameters": [
             {
@@ -332,7 +332,7 @@
             "ref": "refund_desk_built_tools:run_checks",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 160
+            "line": 39
           },
           "parameters": [
             {
@@ -372,7 +372,7 @@
             "ref": "refund_desk_built_tools:tool_lookup_order",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 174
+            "line": 44
           },
           "parameters": [
             {
@@ -405,7 +405,7 @@
             "ref": "refund_desk_built_tools:tool_report",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 183
+            "line": 53
           },
           "parameters": [
             {
@@ -438,7 +438,7 @@
             "ref": "refund_desk_built_tools:tool_send_reply",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 194
+            "line": 64
           },
           "parameters": [
             {
@@ -478,7 +478,7 @@
             "ref": "refund_desk_built_tools:mechanical_verdict",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 206
+            "line": 76
           },
           "parameters": [
             {
@@ -546,7 +546,7 @@
             "ref": "refund_desk_built_tools:read_artifacts",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 228
+            "line": 84
           },
           "parameters": [
             {
@@ -611,7 +611,7 @@
             "ref": "refund_desk_built_tools:write_outcome",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 238
+            "line": 89
           },
           "parameters": [
             {

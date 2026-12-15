@@ -181,7 +181,7 @@
             "ref": "order_reply_built_tools:restore",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 47
+            "line": 21
           },
           "parameters": [
             {
@@ -214,7 +214,7 @@
             "ref": "order_reply_built_tools:apply_patch",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 85
+            "line": 26
           },
           "parameters": [
             {
@@ -262,7 +262,7 @@
             "ref": "order_reply_built_tools:check_protected",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 119
+            "line": 33
           },
           "parameters": [
             {
@@ -295,7 +295,7 @@
             "ref": "order_reply_built_tools:run_checks",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 160
+            "line": 39
           },
           "parameters": [
             {
@@ -335,7 +335,7 @@
             "ref": "order_reply_built_tools:tool_check_question",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 174
+            "line": 44
           },
           "parameters": [
             {
@@ -369,7 +369,7 @@
             "ref": "order_reply_built_tools:tool_lookup_order",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 183
+            "line": 53
           },
           "parameters": [
             {
@@ -409,7 +409,7 @@
             "ref": "order_reply_built_tools:mechanical_verdict",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 194
+            "line": 64
           },
           "parameters": [
             {
@@ -477,7 +477,7 @@
             "ref": "order_reply_built_tools:write_outcome",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 226
+            "line": 77
           },
           "parameters": [
             {
