@@ -1,0 +1,11 @@
+{
+  "id": "judge",
+  "system_prompt": {
+    "file": "prompts/judge.system.md",
+    "sha256": "90054aba036584334e5916959c0734f8b4b39af1b68521c57314b42416a31d4b"
+  },
+  "prompt": {
+    "file": "prompts/judge.md",
+    "sha256": "11bf2ef1df51c9d4e55b7a07d09a06df6ca39757dc927042fa7f0b2a6e37abf8"
+  }
+}
