@@ -229,7 +229,11 @@ def check_index(index) -> list:
         out += [f"tooluse.systems: {n} has no delegate tool on the whitelist" for n in names if n not in called]
         out += [f"tooluse.whitelist: system:{n} is called by more than one tool" for n in set(called)
                 if called.count(n) > 1]
+        delegates = {t["tool"] for t in index["tooluse"]["whitelist"] if t["mode"] == "delegate"}
         for i, s in enumerate(index["memory"]["sources"]):
+            if set(s["writers"]) & delegates and len(s["writers"]) > 1:
+                out.append(f"memory.sources[{i}] ({s['id']}): writers {', '.join(s['writers'])}: a file a called "
+                           "system returns is written by its tool alone, not with an agent or another tool")
             if s["writers"] and s["supplied_by"] != "package":
                 out.append(f"memory.sources[{i}] ({s['id']}): only a file the package supplies is rewritten by a "
                            "worker; one the owner supplies each run, or the system keeps across runs, has no writers")
@@ -520,7 +524,7 @@ def pack(root, hashes=True) -> str:
         text = (root / name).read_text()
         if not hashes and name.endswith(".json"):
             text = re.sub(r'("sha256": )"[0-9a-f]{64}"', r'\1""', text)
-        if not text.endswith("\n"):
+        if text and not text.endswith("\n"):     # an empty file stays empty: its fence lines meet
             text += "\n"
         fence = _fence(text)
         lang = {"json": "json", "py": "python", "md": "markdown"}.get(name.rsplit(".", 1)[-1], "")

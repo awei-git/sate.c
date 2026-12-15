@@ -1,6 +1,16 @@
 {
   "assumptions": [
     {
+      "field": "memory.reply.txt",
+      "value": "written by refunds",
+      "why": "when a call of refunds is accepted, the engine writes the reply.txt refund-desk returned into it, as returned; a call not accepted leaves it empty. No worker writes it"
+    },
+    {
+      "field": "memory.reply.md",
+      "value": "written by orders",
+      "why": "when a call of orders is accepted, the engine writes the reply.md order-reply returned into it, as returned; a call not accepted leaves it empty. No worker writes it"
+    },
+    {
       "field": "tooluse.orders",
       "value": [
         "orders.csv",

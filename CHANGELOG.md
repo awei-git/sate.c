@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A carried artifact shows its tool's last call only: a later call not accepted, or not made, empties
+  it, and a repeat call's tool-log line carries its files too. `writers` that name a delegate tool
+  with anything else are refused. `front-desk` now carries the called system's reply (`reply.txt`
+  from refund-desk, `reply.md` from order-reply); its worker writes `answer.md`, which points to it.
 - A second executor, outside the package: `prototype/backends/langgraph` runs the same project
   file with LangGraph deciding which step runs next (`python -m satec_langgraph run ...`). Every
   step's body is still the engine's own code, so scopes, the budget, judgment points and the run

@@ -3,7 +3,7 @@
     "front.work": [
       "{\"call\": \"orders\", \"args\": {\"question.txt\": \"日期: 2026-12-14\\n订单 A1023 发货了吗，还能退吗\\n\"}}",
       {
-        "file": "../known-good/reply.md"
+        "file": "../known-good/answer.md"
       }
     ]
   },

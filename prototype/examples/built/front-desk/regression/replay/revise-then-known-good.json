@@ -2,10 +2,10 @@
   "model-front": {
     "front.work": [
       {
-        "file": "../../seed/reply.md"
+        "file": "../../seed/answer.md"
       },
       {
-        "file": "../known-good/reply.md"
+        "file": "../known-good/answer.md"
       }
     ]
   },
