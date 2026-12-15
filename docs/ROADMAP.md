@@ -1,8 +1,10 @@
 # Roadmap
 
 Written 2026-12-15. This page says where the project goes after version 0.1.0 and in what order.
-It replaces nothing in the framework: the four needs, C, the four supports and the four roles
-stay as they are, and nothing here adds a concept to them.
+It replaces nothing in the framework ([`framework/core.md`](../framework/core.md)): the four
+needs, C, the four supports and the four roles stay as they are, and nothing here adds a concept
+to them. A *unit* below is one agent, or one system of agents, with its boundary: what comes in,
+what it may do, what it hands back.
 
 ## The claim
 
