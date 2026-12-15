@@ -1157,29 +1157,6 @@
       "on_error": "raise"
     },
     {
-      "id": "accepted",
-      "op": "branch",
-      "agents": [],
-      "step": null,
-      "tool": null,
-      "args": {
-        "when": {
-          "any": [
-            "$run.verdict"
-          ],
-          "where": {
-            "route": "accept"
-          }
-        },
-        "equals": false,
-        "to": "outcome"
-      },
-      "store": null,
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
       "id": "save_state",
       "op": "tool",
       "agents": [],

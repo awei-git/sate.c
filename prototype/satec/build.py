@@ -1183,9 +1183,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     flow.append(step("again", "repeat", args={"to": "work", "while": "$run.verdict.route", "equals": "revise"},
                      store="run.rounds"))
     acts = [t for t in p.tools if t["mode"] == "act"]
-    if acts:
-        flow.append(step("accepted", "branch", args={                 # an act runs on "accept" only
-            "when": {"any": ["$run.verdict"], "where": {"route": "accept"}}, "equals": False, "to": "outcome"}))
+    if acts:        # Deliver: after Eval and before write_outcome, so the walker runs them only on "accept"
         before = {j["before"]: j for j in p.points}
         for t in acts:
             j = before.get(t["name"])

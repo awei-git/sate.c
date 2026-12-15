@@ -372,7 +372,8 @@ file it built before.
 
 ```text
 restore → work → apply → protected → checks → probe → observe tools → judge → again
-        → accepted → [judgment point →] act tools → outcome
+        → [judgment point →] act tools → outcome
+          └──────────── Deliver ────────────┘
 ```
 
 `checks` and `probe` are there when the package gives those files. With several workers, `work` is
@@ -381,8 +382,14 @@ worker whose prompt reads another worker's artifact runs after that worker inste
 worker's reply already applied (`work → apply-discounts_json → work-copywriter →
 apply-banner_txt`); workers that read each other in a circle are refused. Both are
 assumptions. The package's observe tools run after the probe, and the evaluator may read their
-records. `accepted` is a branch: unless the final verdict's route is `accept` it skips to `outcome`, so
-an act tool runs once, after acceptance, or not at all. `judge` is the evaluator when
+records. The steps after `again` and before `outcome` are the file's Deliver: the walker
+runs them only when the Output is delivered (the final verdict's route is `accept`, the one rule
+`execjson.delivers`), and otherwise goes straight to `outcome`, so an act tool runs once, after
+acceptance, or not at all. This holds by place, for any file with a step that writes the verdict,
+built or hand-written: nothing before that step is held, whatever its mode, and `outcome`
+(`write_outcome`) is the Output and is not held. A file with no such step has no Deliver. The
+file check refuses a judgment point that guards an act placed outside Deliver. Each act of
+Deliver that did not run is in the Output's evidence, `not_carried_out`, with why. `judge` is the evaluator when
 the package names one; without one, a generated tool accepts when every protected file is intact
 and every instrument passes, and that is an assumption. `again` goes back to `work` while the
 verdict is `revise`, at most `attempts in one run` times. A judgment point named before an act tool

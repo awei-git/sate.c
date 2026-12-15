@@ -178,6 +178,41 @@ def _needs(spec: dict):
     return sid if kind == "memory" else "run." + sid if kind == "run" else None
 
 
+def delivers(verdict) -> bool:
+    """The one rule: a verdict delivers only when its route is "accept"."""
+    return isinstance(verdict, dict) and verdict.get("route") == "accept"
+
+
+def eval_at(doc: dict) -> int | None:
+    """The index of the file's Eval: the last flow step that writes the verdict, or None."""
+    agents = {a["id"]: a for a in doc["agents"]}
+
+    def writes(s):
+        if s["op"] == "tool":
+            return s.get("store") == "run.verdict"
+        return s["op"] == "agent_step" and any(
+            ((agents.get(a) or {}).get("steps") or {}).get(s.get("step"), {}).get("writes") == "run.verdict"
+            for a in s.get("agents") or [])
+    at = [i for i, s in enumerate(doc["flow"]) if writes(s)]
+    return at[-1] if at else None
+
+
+def deliver(doc: dict) -> tuple | None:
+    """The file's Deliver, (first, end) flow indices: the steps after its Eval (and the repeat that
+    goes back from it) and before write_outcome, which is the Output and is not held. None when the
+    file has no Eval, or nothing stands between it and write_outcome. The walker runs them only when
+    the Output is delivered."""
+    flow, v = doc["flow"], eval_at(doc)
+    if v is None:
+        return None
+    first = v + 1
+    while first < len(flow) and flow[first]["op"] == "repeat":
+        first += 1
+    end = next((i for i in range(first, len(flow)) if flow[i]["op"] == "tool"
+                and flow[i]["tool"].rsplit(".", 1)[-1] == "write_outcome"), len(flow))
+    return (first, end) if first < end else None
+
+
 def check(doc: dict) -> list:
     """Everything the run relies on, checked before anything runs. Returns the problems found."""
     if doc.get("sate_c") != 1 or doc.get("kind") != "project" or doc.get("format") != "json/1":
@@ -192,6 +227,18 @@ def check(doc: dict) -> list:
     agents = {a["id"]: a for a in doc["agents"]}
     single = single_agent(doc)
     gates = {g["id"] for g in doc["hurm"]["human"]["gates"]}
+    v, held = eval_at(doc), deliver(doc)
+    at = {s["id"]: i for i, s in enumerate(doc["flow"])}
+    for s in doc["flow"]:               # an act behind a judgment point is held by its place: after Eval
+        proposal = (s.get("args") or {}).get("proposal") if s["op"] == "tool" else None
+        before = proposal.get("before") if isinstance(proposal, dict) else None
+        act = doc["flow"][at[before]] if before in at else None
+        if (v is not None and act is not None and act["op"] == "tool"
+                and (tools.get(act["tool"]) or {}).get("mode") == "act"
+                and not (held and held[0] <= at[before] < held[1])):
+            bad.append(f"flow step {s['id']}: the judgment point guards {before}, which is not in Deliver (after "
+                       f"the step that writes the verdict, {doc['flow'][v]['id']}, and before write_outcome): an "
+                       "act behind a judgment point runs only once the Output is delivered")
     for t in tools.values():
         ep = t["entrypoint"]
         if ep["kind"] == "builtin" and (ep["ref"] or "").startswith("human:") and ep["ref"][6:] not in gates:
