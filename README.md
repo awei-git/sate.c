@@ -50,7 +50,7 @@ argument; the code follows them.
 | 1 | [A Needs Hierarchy for Agents](essays/part1-needs-hierarchy.md) ([Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents)) | Why an agent's needs come in this order: Survival, Action, Trust, Evolution, and C |
 | 2 | [Let's Build an Agentic System](essays/part2-build.md) ([Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)) | The architecture: one lifecycle, four supports, four roles, a system that builds systems |
 | 3 | [Where Things Go Wrong](essays/part3-mistakes.md) ([Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong)) | Fifteen incidents from the running system, each traced to the mechanism that would have caught it |
-| 4 | [Trust, but Verify](essays/part4-outside.md) (draft) | Outside sources read against the design, and what is still open |
+| 4 | [Trust, but Verify](essays/part4-outside.md) ([Substack](https://uncountablemira.substack.com/p/satec-trust-but-verify)) | Outside sources read against the design, and what is still open |
 
 All four on one page: [`book/`](book/).
 
