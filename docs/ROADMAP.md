@@ -83,6 +83,11 @@ No second generated file and no step program. The index stays JSON and stays che
 The smallest package is a boundary and one worker. When the model gets stronger the inside is
 deleted and the boundary is kept.
 
+**A unit has one worker.** Work that needs two workers one after the other is two units, and the
+unit above them calls them in order, which is the Orchestrator's role in the framework. Every
+level then has the same simple form, and the engine needs no plan for several workers inside one
+unit. The cost is more levels; what a level costs is one of the things measured.
+
 **The engine is three things**: the lifecycle with its boundary, the four supports, and reading a
 package. The model layer, the examples, the architect and the Evolver are users of the engine.
 
@@ -117,7 +122,8 @@ Two things are claims about these under nesting and are to be measured, not assu
 
 ### 1. Simplify: the package runs directly
 
-The only step that changes the engine. No feature is added and no behaviour is changed in it.
+The only step that changes the engine. No feature is added, and behaviour changes only where a
+guarantee turned out not to hold and in the last item, each in a change of its own.
 
 1. A test for each group of guarantees above, run against a model scripted to misbehave: it tries
    an act without approval, reports done with nothing done, spends until stopped. These come
@@ -130,6 +136,8 @@ The only step that changes the engine. No feature is added and no behaviour is c
 5. What wrote and re-read the second description is deleted, with `convert`.
 6. The 529 lines that help today's models are taken out piece by piece, each with a live check.
 7. Demonstration and recorded-case code moves out of the engine.
+8. Units that hold two workers are split into units of one, and the code that orders several
+   workers inside a unit is deleted. This changes behaviour, so it is done last and by itself.
 
 Each change removes more than it adds and states the line count before and after.
 
@@ -193,8 +201,8 @@ are in, with the ten-minute walk beside it.
 
 ## What is not known
 
-- Whether the step with no clean home on the lifecycle needs a decision about the framework. It
-  is a second worker placed after the first inside one unit.
+- What one worker to a unit costs in levels. Adding a level has cost about three model calls a run
+  so far, with a reviewer at every level. With a thin inside it should cost less. Not measured.
 - Whether the size estimate holds.
 - Whether the guarantees hold past three levels. Nothing deeper has been run.
 - Which guarantee a misbehaving model can break. Finding that is the point of the tests in step 1.
