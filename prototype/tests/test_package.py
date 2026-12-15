@@ -67,3 +67,12 @@ def test_evals_says_what_to_do_when_installed_and_run_outside_a_checkout(tmp_pat
     err = capsys.readouterr().err
     assert "evals reads" in err and "set SATEC_HOME" in err
     assert Path.cwd() == tmp_path.resolve() or Path.cwd() == tmp_path   # it changed no directory
+
+
+def test_help_lists_every_command():
+    from satec.__main__ import HANDED_ON
+    r = subprocess.run([sys.executable, "-m", "satec", "--help"], cwd=PROTO, capture_output=True, text=True)
+    assert r.returncode == 0
+    listed = re.search(r"\{([a-z,]+)\}", r.stdout).group(1).split(",")
+    commands = re.findall(r"^    python -m satec ([a-z]+) ", __import__("satec.__main__").__main__.__doc__, re.M)
+    assert set(HANDED_ON) <= set(listed) and set(commands) <= set(listed), (listed, commands)
