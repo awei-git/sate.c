@@ -70,24 +70,16 @@ Limits the live runs showed:
   system less than one full run of it (7 where its 3 attempts of 3 agents need 9): it ran out 7
   times, and 3 of 6 times before its approval point. Such a grant is now a blocking question at
   build; not yet rerun live.
-- **A called system acts when it is accepted, whatever becomes of the caller.** A called system's
-  act tool runs when that system accepts its own run, under its own owner's judgment points; the
-  caller is judged afterwards, and its result cannot undo the act. The caller's record, the call's
-  result and the last line of a caller not accepted name each act already carried out below; this
-  held live. In the levels measurement the refund desk sent 23 replies, and 17 of them were in
-  caller runs that were not delivered
-  ([measurement](https://github.com/awei-git/sate.c/issues/85#issuecomment-7716111992)). The
-  architect is told to keep an act that must wait for the whole system in the caller; in that run
-  it did not. Two honest options, for the owner to decide before any code:
-  1. *The caller's acceptance cannot undo a called system's act.* So an act that must wait for
-     the whole system is not given to a called system: the called system only prepares, and the
-     act tool is the caller's, after its own evaluation. The build would refuse a caller that
-     calls a system with an act tool, unless the owner accepted that at the criteria question,
-     where each called system's act tools are already listed with when they act.
-  2. *A called system's act is its own owner's.* The called system is a whole system with its own
-     owner and gates, and what its owner approved happens when it is accepted; the caller failing
-     afterwards is the caller's failure, and the record names the act so a person can follow it
-     up. Nothing changes in code; this is stated, not fixed.
+- **A called system acts when it is accepted, whatever becomes of the caller.** This is how it
+  works, and it is kept so. A called system's act tool runs when that system's own run is
+  accepted, under its own owner's approval at its judgment points; the caller is judged
+  afterwards, and its outcome does not undo the act. The caller's record, the call's result and
+  the last line of a caller not accepted name every act already carried out below (#90); this held
+  live. In the levels measurement the refund desk sent 23 replies, 22 of them the right reply, and
+  17 of the 23 were in caller runs that were not delivered
+  ([measurement](https://github.com/awei-git/sate.c/issues/85#issuecomment-7716111992)); in the
+  rerun after the carried reply and the grant floor, 17 sent, all right, 3 of them in caller runs
+  not delivered ([rerun](https://github.com/awei-git/sate.c/issues/85#issuecomment-7719408176)).
 - `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
   three runs of four. A fact should travel by code. Since then it can: the files a called system
   returns are in the caller's tool log, and an artifact whose writer is the calling tool gets the
