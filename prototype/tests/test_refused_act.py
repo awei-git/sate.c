@@ -77,7 +77,8 @@ def test_the_refused_run_is_kept_as_delivered_so_the_owner_can_correct_it(tmp_pa
 
 def _candidate(built, answers):
     replay = execjson.load_replay(built / "regression" / "replay" / "known-good-accepted.json")
-    return {"replay": replay, "answers": answers, "files": {}, "variables": {}}
+    files = {"ticket.json": (built / "seed" / "ticket.json").read_text()}    # the run's input, as recorded
+    return {"replay": replay, "answers": answers, "files": files, "variables": {}}
 
 
 def test_a_trial_carries_out_no_gated_act_whatever_the_owner_answered_then(tmp_path):

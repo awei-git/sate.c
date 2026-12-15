@@ -130,3 +130,13 @@ def test_a_replay_reports_what_it_compared_so_another_path_is_never_taken_for_th
     acc, _, _, path = evolver_tools._run_candidate(built, old, tmp_path / "b")
     assert acc is True and path == {"compared": "acceptance only: the record keeps no call outcomes", "same": None,
                                     "differs": []}
+
+
+def test_a_record_that_lacks_an_input_file_refuses_instead_of_replaying_on_the_built_system_s_copy(tmp_path):
+    """A record without one of the run's input files is a short record: without this the replay ran
+    on the built system's own copy of the file and could compare the same as live."""
+    built, _, rec = _kept(tmp_path, "approve")
+    assert "message.txt" in rec["files"]
+    short = {**rec, "files": {k: v for k, v in rec["files"].items() if k != "message.txt"}}
+    with pytest.raises(execjson.NotRecorded, match=r"the record lacks the run's input or state file message.txt"):
+        evolver_tools._run_candidate(built, short, tmp_path / "candidate")

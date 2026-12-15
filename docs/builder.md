@@ -217,7 +217,9 @@ also keeps each called system's call outcomes, in order, under its path at every
 failure: NotRecorded, naming the path and both outcomes. Any other difference is named in the
 trial's result (`path`: what was compared, whether every outcome is as live, each difference), so
 an accepted replay that took another path is never read as the live one; a record made before
-outcomes were kept says acceptance alone was compared. The model itself
+outcomes were kept says acceptance alone was compared. A record that lacks one of the run's
+input or state files is short too, and refuses the same way (NotRecorded, naming the file): replayed,
+the built system's own copy of the file would stand in for it. The model itself
 still runs with no tools of its own: it reaches only these tools, only through the interface.
 
 ### 2.2 Tools of the package's own

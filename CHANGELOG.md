@@ -12,6 +12,8 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Evolver: a record that lacks one of the run's input or state files refuses as NotRecorded,
+  naming the file; before, its replay ran on the built system's own copy of that file.
 - Architect: notes.md's "Answers" and "Departures" are read from their heading line; before, the
   first line that mentioned the name anywhere was taken as the section, so a sentence above the
   heading hid every landing line.
