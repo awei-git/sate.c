@@ -58,6 +58,12 @@
           "unit": "s"
         },
         {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 1,
+          "unit": "USD"
+        },
+        {
           "dimension": "time",
           "scope": "one model call",
           "hard_cap": 120,
@@ -77,7 +83,7 @@
       "tools": [],
       "binding": {
         "file": "agents/fixer.json",
-        "sha256": "0d700da60b4f294320e281239bd7d4940b9b203e9b379f159efa038e0ab5166f"
+        "sha256": "cedd619fbb27a73ef01db2ea5d1b30fa44b95389f5a4b5859e93b99ee51044f9"
       }
     },
     {
@@ -108,7 +114,7 @@
   "runtime": {
     "models": {
       "file": "runtime/models.json",
-      "sha256": "27989353d91b7eb0aeaedf0c1aee96dc0b44a4419702848f4bf8c93f6a9ba2d0"
+      "sha256": "eb69c2012d1a4b483645fb8fa43d7091939b1bef26c02b738bbf9723159db456"
     },
     "scheduler": []
   },

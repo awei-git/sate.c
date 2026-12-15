@@ -202,8 +202,8 @@ replay applies them and runs the boundary over them again; it never starts the c
 
 **Not a sandbox.** What keeps it from reading or writing outside its copy is its command line's
 own permission rules, not the engine. The engine starts every agent run from one place
-(`flow.launch`) in one fixed form, so a container can later be put there alone. See
-[`status.md`](status.md).
+(`launch` in `satec/engine/agentrun.py`) in one fixed form, so a container can later be put
+there alone. See [`status.md`](status.md).
 
 ## Check
 

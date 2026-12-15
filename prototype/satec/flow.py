@@ -43,11 +43,8 @@ import asyncio
 import dataclasses
 import hashlib
 import json
-import math
-import os
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tempfile
@@ -62,7 +59,8 @@ from .execjson import (admission, deliver, delivers, in_copy, AccessDenied, Proj
 from .engine.hurm.tooluse import Tool
 from .engine.interface import ADMITS, ApplicationInterface
 from .provider import ModelResponse
-from .engine import methods
+from .engine import agentrun, methods
+from .engine.agentrun import LIMIT_CHARGED
 from .engine.methods import feedback_from, route_for, run_criteria, _show
 from .engine.records import Assignment, BindingError, Candidate, CheckResult, HardCapReached, Verdict
 from .engine.system import System
@@ -361,40 +359,6 @@ class Run:
             self.passes[step["id"]] = done + 1
         return again
 
-
-
-CHANGE_SET_MAX = 2_000_000      # characters: a larger change set fails closed
-LIMIT_CHARGED = "no report from the command; the spend limit it was given"
-NOT_READ = "a symlink or not a regular file"
-
-
-def launch(argv, cwd, timeout_s):
-    """The one place an agent run starts: (its stdout, what went wrong or None). Run in a
-    container later, it changes here. A run past its timeout is killed with every process it
-    started (I-15)."""
-    from .clients import subscription_env
-    proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, start_new_session=True, env=subscription_env())
-    try:
-        out, err = proc.communicate(timeout=timeout_s)
-        return out, f"exit {proc.returncode}: {err.decode(errors='replace').strip()[:300]}" if proc.returncode else None
-    except subprocess.TimeoutExpired:
-        os.killpg(proc.pid, signal.SIGKILL)
-        return proc.communicate()[0], f"no end within {timeout_s} s"
-
-
-def files_in(folder: Path) -> dict:
-    """Each file under FOLDER: its bytes, or NOT_READ for a symlink (to a file or a folder) or
-    anything else that is not a regular file. Those are never followed or read."""
-    found = {}
-    for top, dirs, names in os.walk(folder):
-        for name in dirs + names:
-            path = Path(top) / name
-            if path.is_symlink() or (name in names and not path.is_file()):
-                found[path.relative_to(folder).as_posix()] = NOT_READ
-            elif name in names:
-                found[path.relative_to(folder).as_posix()] = path.read_bytes()
-    return found
 
 
 def python_tool(entry: dict, repo) -> Tool:
@@ -1219,80 +1183,21 @@ class Flow(Run):
         return None
 
     def run_copy(self, agent, prompt, work):
-        """Run AGENT's command in a copy: its readable and writable files, nothing else. A directory
-        it was given (a `directory` source it reads) is copied in without .git, and its one artifact
-        is then the change set of that directory, written here from the comparison, never by it."""
+        """Run AGENT's command in a copy (engine/agentrun.py `run_copy`): its readable and writable
+        files and a `directory` source it reads, nothing else. The command is given what is left of
+        the money line, and runs with the subscription's environment."""
+        from .clients import subscription_env
         rel = lambda s: Path(expand_shell(self.sources[s]["locator"]["ref"], self.vars)).relative_to(work).as_posix()  # noqa: E731
         kind = lambda s: (self.sources.get(s) or {}).get("locator", {}).get("kind")  # noqa: E731
         scope = [rel(s) for s in agent["memory"]["write"] if not s.startswith("run.")]
         folder = next((s for s in agent["memory"]["read"] if kind(s) == "directory"), None)
         budget = self.sys.runtime.budget           # the file has a money line (execjson.check)
         left = max(budget.lines["money"].hard_cap - budget.spent["money"], 0.0)
-        with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
-            copy, base = Path(tmp), {}
-            for name in scope + [rel(s) for s in agent["memory"]["read"] if kind(s) == "file"]:
-                if (work / name).is_file():
-                    (copy / name).parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(work / name, copy / name)
-            if folder:
-                shutil.copytree(expand_shell(self.sources[folder]["locator"]["ref"], self.vars), copy / folder,
-                                ignore=shutil.ignore_patterns(".git"))
-                base = files_in(copy / folder)
-                try:                                 # a revise round goes on from the change set it left
-                    left_by_it = json.loads((work / scope[0]).read_text())["files"].items()
-                except (OSError, ValueError, KeyError, TypeError, AttributeError):
-                    left_by_it = []                  # the starting artifact: no change set yet
-                for name, text in left_by_it:
-                    target = copy / folder / name
-                    if text is None:
-                        target.unlink(missing_ok=True)
-                    else:
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        target.write_text(text)
-            given = files_in(copy)
-            out, error = launch(command(agent, {**self.vars, "prompt": prompt,
-                                                "spend_usd": f"{left:.4f}"}), copy, agent["runtime"]["timeout_s"])
-            try:
-                report = json.loads(out)
-            except ValueError:
-                report = None
-            report = report if isinstance(report, dict) else {}
-            cost, turns = report.get("total_cost_usd"), report.get("num_turns")
-            if not isinstance(cost, (int, float)) or isinstance(cost, bool) or not math.isfinite(cost) or cost < 0:
-                cost, basis = left, LIMIT_CHARGED    # no report, or no cost in it: charged the limit it had
-            else:
-                basis = "the command's own report"
-            now = files_in(copy)
-            changed = sorted(r for r in set(given) | set(now) if given.get(r) != now.get(r))
-            mine = (lambda r: r.startswith(folder + "/")) if folder else \
-                (lambda r: r in scope and isinstance(now.get(r), bytes))  # noqa: E731
-            files = {r: now.get(r) for r in changed if mine(r)}
-            if folder:
-                after = files_in(copy / folder)
-                files = {f"{folder}/{r}": after.get(r) for r in sorted(set(base) | set(after)) if base.get(r) != after.get(r)}
-                bad = [r for r, b in files.items() if b == NOT_READ   # .git as a file system that ignores case reads it
-                       or any(part.lower().rstrip(". ") == ".git" for part in r.split("/"))]
-                if bad:                              # it would come back as a link out, or as a git hook
-                    error = error or f"{bad[0]}: {NOT_READ}, or under .git"
-            try:
-                files = {} if error else {r: b.decode() if b is not None else None for r, b in files.items()}
-            except UnicodeDecodeError:
-                error = "a changed file is not text"
-            if folder and not error:
-                text = json.dumps({"directory": folder, "files": {r[len(folder) + 1:]: t for r, t in files.items()}},
-                                  ensure_ascii=False, indent=1, sort_keys=True) + "\n"
-                error = f"its change set is {len(text)} characters, over {CHANGE_SET_MAX}" \
-                    if len(text) > CHANGE_SET_MAX else None
-                files = {scope[0]: text}
-            return {"files": {} if error else files,
-                    "refused": [f"{r}: " + (f"outside {agent['id']}'s write scope" if folder or r not in scope else
-                                            "removed, but this system reads it" if r not in now else f"{NOT_READ}; never read")
-                                for r in changed if not mine(r)],
-                    "denied": [f"{d.get('tool_name')} {json.dumps(d.get('tool_input'), ensure_ascii=False)[:200]}"
-                               for d in report.get("permission_denials") or [] if isinstance(d, dict)],
-                    "cost_usd": float(cost), "turns": turns if isinstance(turns, int) and turns > 0 else 1, "basis": basis,
-                    "models": sorted(m) if isinstance(m := report.get("modelUsage"), dict) else [], "error": error,
-                    "reported": "the command reported an error" if report.get("is_error") is True else None}
+        argv = command(agent, {**self.vars, "prompt": prompt, "spend_usd": f"{left:.4f}"})
+        given = (folder, expand_shell(self.sources[folder]["locator"]["ref"], self.vars)) if folder else None
+        return agentrun.run_copy(argv, work, scope, [rel(s) for s in agent["memory"]["read"] if kind(s) == "file"],
+                                 given, who=agent["id"], left=left, timeout_s=agent["runtime"]["timeout_s"],
+                                 env=subscription_env())
 
     def _charge(self, ctx, client, step, outcome, t0):
         """Runtime keeps every model call against the run that made it."""

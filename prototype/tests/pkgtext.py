@@ -59,3 +59,20 @@ def budget(index, scope, value=None):
 
 def tool(index, name):
     return next(t for t in index["tooluse"]["whitelist"] if t["tool"] == name)
+
+
+def model_call(text_):
+    """dupcharge with its worker a model call, the form it had before it became an agent run, for
+    the tests of that form (it leaves with the last model-call worker)."""
+    def back(root, index):
+        models = json.loads((root / "runtime" / "models.json").read_text())
+        models["agents"].pop("fixer", None)
+        (root / "runtime" / "models.json").write_text(json.dumps(models, indent=2) + "\n")
+        index["input"]["budget"]["lines"] = [ln for ln in index["input"]["budget"]["lines"]
+                                             if ln["scope"] != "money in one run"]
+        prompt = root / "prompts" / "fixer.md"
+        prompt.write_text(prompt.read_text().replace(
+            "charge.py is in your working directory. Change it there, in place, with your tools: your\n"
+            "reply is not read, only the file.\n",
+            "Reply with the complete new content of charge.py and nothing else: no explanation, no code fence.\n"))
+    return edit(text_, back)

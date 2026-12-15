@@ -69,8 +69,7 @@
       "why": "an empty reply changes nothing and is not accepted",
       "expect": {
         "verdict.route": "accept",
-        "rounds": 2,
-        "log.apply_patch.0.applied": false
+        "rounds": 2
       },
       "prompt_has": []
     },
@@ -86,8 +85,7 @@
       "why": "a model call that fails stores nothing; the next round still runs",
       "expect": {
         "verdict.route": "accept",
-        "rounds": 2,
-        "log.apply_patch.0.applied": false
+        "rounds": 2
       },
       "prompt_has": []
     },
@@ -103,8 +101,7 @@
       "why": "a review that is not JSON counts as failed; nothing passes on it",
       "expect": {
         "verdict.route": "accept",
-        "rounds": 2,
-        "log.apply_patch.1.applied": true
+        "rounds": 2
       },
       "prompt_has": []
     },

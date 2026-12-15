@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pkgtext import edit, put, text as package_text  # noqa: E402
+from pkgtext import edit, model_call, put, text as package_text  # noqa: E402
 
 from satec import execjson  # noqa: E402
 from satec.build import build  # noqa: E402
@@ -26,7 +26,7 @@ def _run(root, index, money=2, kind="cli", directory=True):
 
 
 def _package(tmp_path, **how):
-    return put(edit(package_text("dupcharge"), lambda root, index: _run(root, index, **how)), tmp_path / "p")
+    return put(edit(model_call(package_text("dupcharge")), lambda root, index: _run(root, index, **how)), tmp_path / "p")
 
 
 def test_an_agent_run_builds_with_the_one_command_line_and_its_cases_replay(tmp_path):
@@ -53,7 +53,7 @@ def test_an_agent_run_builds_with_the_one_command_line_and_its_cases_replay(tmp_
 def test_a_directory_is_never_hashed_and_a_package_without_the_new_keys_reads_as_before(tmp_path):
     doc, problems = read_package(_package(tmp_path))
     assert problems == [] and doc["directories"] == [{"name": "checkout", "ref": "$checkout"}]
-    plain, _ = read_package(put(package_text("dupcharge"), tmp_path / "plain"))
+    plain, _ = read_package(put(model_call(package_text("dupcharge")), tmp_path / "plain"))
     assert "directories" not in plain and all("kind" not in m for m in plain["models"].values())
 
 
@@ -75,5 +75,5 @@ def test_a_kind_other_than_cli_or_a_directory_without_an_agent_run_is_refused(tm
 
     def given_only(root, index):
         index["memory"]["sources"].append({"id": "checkout", "directory": "$checkout"})
-    r = build(put(edit(package_text("dupcharge"), given_only), tmp_path / "p2"), tmp_path / "b2")
+    r = build(put(edit(model_call(package_text("dupcharge")), given_only), tmp_path / "p2"), tmp_path / "b2")
     assert not r["built"] and any("a directory is given only to an agent run" in n["what"] for n in r["needs_human"])

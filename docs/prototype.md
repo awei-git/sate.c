@@ -189,6 +189,11 @@ project package ([`builder.md`](builder.md)). There is one engine
 through Contact to that agent's own lifecycle, and each tool step is Runtime's call through the
 interface, with act tools read back (I-13). A file whose one agent calls every tool of its flow
 itself runs as that agent's single lifecycle instead (`architect.md` §4: the architect is one).
+A file `satec/fill.py` binds runs without its `flow`: Create puts the working directory back at
+the restore point, Act is the worker's agent run, Eval runs the checks, the probe, the protected
+files' check, the evaluator's review and the verdict without a model, and Output writes the
+run's record. Today that is a file with one worker that is an agent run, at most one evaluator,
+and only the builder's own tools (dupcharge); `fill.fits` names what else a file holds.
 For `satec run`, the project file is the only input. The schema is [`framework/project-file.md`](../framework/project-file.md);
 check yours with `python tools/check_samples.py --strict path/to/project.yaml`. To make it run,
 the prototype reads a few extra fields (marked `# prototype` in the example):
@@ -418,6 +423,8 @@ prototype/
     execjson.py      reads and checks a JSON project file; its clients; python -m satec exec
     flow.py          runs it on the role engine: Runtime schedules its flow, each agent step
                      is an assignment to that agent's lifecycle
+    fill.py          binds a project file to the engine: its lifecycle runs the file, without
+                     its flow (today the files whose one worker is an agent run, as dupcharge)
     clients.py       model clients a JSON project file can name
     records.py       records that cross stage and agent boundaries
     hurm/            human.py · tooluse.py · runtime.py · memory.py
