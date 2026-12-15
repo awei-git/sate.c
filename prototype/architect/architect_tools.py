@@ -279,9 +279,10 @@ def accepted_sets(questions, details) -> list:
 
 
 def _departures_section(notes: str, name: str = "Departures") -> str:
-    """The text under NAME in notes.md: from the line that names it to the next heading."""
+    """The text under NAME in notes.md: from the heading line that names it to the next heading. A
+    line of prose that mentions NAME (above the heading, say) is not the section."""
     lines = notes.splitlines()
-    start = next((i for i, x in enumerate(lines) if name in x), None)
+    start = next((i for i, x in enumerate(lines) if x.lstrip().startswith("#") and name in x), None)
     if start is None:
         return ""
     rest = lines[start + 1:]
@@ -331,6 +332,13 @@ def departures(pkg: Path, questions, details) -> list:
 
 
 _LANDING = re.compile(r'^\s*[-*]?\s*`?([A-Za-z]\w*)`?\s*(?:[(（]\s*["“「](.+?)["”」]\s*[)）])?\s*[:：]\s*(.*\S)\s*$')
+def _holds(text, words) -> bool:
+    """TEXT holds WORDS, whitespace normalized; a quote mark the model escaped (\\") is read as one,
+    unless the file itself holds the escaped form."""
+    flat, said = " ".join(text.split()), " ".join(words.split())
+    return said in flat or ('\\"' not in flat and said.replace('\\"', '"') in flat)
+
+
 _QUOTED = re.compile(r'^(.+?)\s*[:：]\s*["“「](.+)["”」]$')
 
 
@@ -398,7 +406,7 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
                     why = f"its line is neither FILE: \"words\" nor not carried: {_one_line(line, 60)}"
                 elif name.startswith("systems/") or not path.is_relative_to(pkg.resolve()) or not path.is_file():
                     why = f"{name} is not a file of this package"
-                elif " ".join(words.split()) not in " ".join(path.read_text(errors="replace").split()):
+                elif not _holds(path.read_text(errors="replace"), words):
                     why = f"{name} does not hold the words it quotes: {_one_line(words, 60)}"
                 else:
                     landed.append(f'{beside}{name}: "{_one_line(words)}"')       # only the quotations are cut
