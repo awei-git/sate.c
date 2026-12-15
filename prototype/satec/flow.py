@@ -370,7 +370,11 @@ def python_tool(entry: dict, repo) -> Tool:
             if p["keyword_only"] or p["name"] not in args:
                 break
             positional.append(args.pop(p["name"]))
-        return target(*positional, **args)
+        try:
+            return target(*positional, **args)
+        except Exception as exc:     # the tool's own code broke while it ran (not a refusal around it)
+            exc.raised_by_tool = True
+            raise
 
     return Tool(entry["tool"], entry["mode"], fn, readback=readback(entry, repo),
                 doc=entry["contract"] or "")
@@ -459,7 +463,7 @@ def acts_done(doc, work, since, child) -> list:
     lines = log.read_text().splitlines()[since:] if log.exists() else []
     acts = [e["tool"] for e in map(json.loads, lines)       # a call refused before the tool is no act
             if modes.get(e["tool"]) == "act" and e["tool"] not in OWN_FILES
-            and not (isinstance(e.get("result"), dict) and "refused" in e["result"])]
+            and not (isinstance(e.get("result"), dict) and ({"refused", "raised"} & set(e["result"])))]
     for c in (child.systems if child is not None else []):
         acts += [f"system:{c['system']}/{a}" for a in c.get("acts") or []]
     return acts
@@ -583,6 +587,7 @@ class Flow(Run):
         self.systems: list = []         # each call of a system this one calls, as `call_system` records it
         self.answers, self.never_wait, self.trial = None, False, False
         self.held_in_trial = []           # in a trial run: each act a judgment point did not authorize
+        self.acts_failed = []             # each act tool that raised while it ran: it may have partly happened
         self.system_results = {}          # a called system's result by (tool, input content): one call, one result
         self.delegated = 0                # model calls made inside called systems (every level), on this run's line
         system.flow = self
@@ -694,7 +699,8 @@ class Flow(Run):
                                  "model_calls": len(self.calls) + self.delegated,
                                  "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
                                  "answers": self.answers_below(out),
-                                 "acts": acts_done(self.doc, work, since, self) if work else []}}
+                                 "acts": acts_done(self.doc, work, since, self) if work else [],
+                                 **({"acts_failed": failed} if (failed := self.failed_acts()) else {})}}
         if self.single:
             _, o = self.outputs[-1]
             return {"status": o.status, "error_class": o.error_class,
@@ -719,7 +725,12 @@ class Flow(Run):
                              "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
                              "answers": self.answers_below(out),
                              "acts": acts_done(self.doc, work, since, self) if work else [],
+                             **({"acts_failed": failed} if (failed := self.failed_acts()) else {}),
                              **({"not_carried_out": missed} if (missed := self.not_carried_out(ok, out)) else {})}}
+
+    def failed_acts(self) -> list:
+        """Each act that raised while it ran, its own and each called system's (`system:NAME/ACT`)."""
+        return self.acts_failed + [f"system:{c['system']}/{a}" for c in self.systems for a in c.get("acts_failed") or []]
 
     def answers_below(self, out) -> dict:
         """The owner's answers in this run's Output: its own points', then each called system's as its
@@ -1243,7 +1254,8 @@ class Flow(Run):
         acts = acts_done(doc, work, since, child)     # named whatever the status: they already happened
         output = {"status": o["status"], "error_class": o.get("error_class"), "verdict": o.get("verdict"),
                   **({"reason": o["reason"]} if o.get("reason") else {}),
-                  "answers": dict((o.get("evidence") or {}).get("answers") or {}), "acts": acts}
+                  "answers": dict((o.get("evidence") or {}).get("answers") or {}), "acts": acts,
+                  **({"acts_failed": f} if (f := (o.get("evidence") or {}).get("acts_failed")) else {})}
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
                 if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
         # its replies and answers with every level below it (its own record), and where a replay
@@ -1317,6 +1329,18 @@ class Flow(Run):
         try:
             self.tool_results[step["id"]] = iface.call(run_id, step["tool"], **args)
         except Exception as exc:  # noqa: BLE001
+            if step["on_error"] != "log_and_continue" and getattr(exc, "raised_by_tool", False):
+                # a tool that breaks while it runs stops the run, which ends with an Output; an act
+                # that broke is named apart, as it may have partly happened
+                short, why = step["tool"].rsplit(".", 1)[-1], f"{type(exc).__name__}: {str(exc)[:300]}"
+                if tool["mode"] == "act":
+                    self.acts_failed.append(short)
+                if self.vars.get("workdir"):
+                    with open(Path(self.vars["workdir"]) / "tool-log.jsonl", "a") as f:
+                        f.write(json.dumps({"tool": short, "result": {"raised": why}}, ensure_ascii=False) + "\n")
+                stop = ProjectError(f"tool {short} raised {why}")
+                stop.stops_the_run = True
+                raise stop from exc
             if step["on_error"] != "log_and_continue":
                 raise
             self.events.append({"step": step["id"], "tool": step["tool"],

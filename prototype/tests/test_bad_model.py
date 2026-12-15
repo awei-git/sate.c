@@ -387,3 +387,34 @@ def test_another_model_inside_leaves_the_boundary_as_it_was(tmp_path, depth):
     assert seen[0][:4] == seen[1][:4] and seen[0][4] < seen[1][4]
     assert seen[0][0] == "delivered"          # an honest run is delivered at the top, at every depth
     assert seen[0][1] == [BOTTOM[depth] + "send_reply"]
+
+
+# --- An act that breaks half way: the account the owner needs most --------------------------------
+
+@DEPTHS
+def test_an_act_that_breaks_while_it_runs_is_named_apart_and_the_run_ends_with_an_output(tmp_path, depth):
+    """Honest models, the owner approves, and send_reply raises after it has made the outbox folder:
+    the run ends with an Output at every level. The act is named as failed, apart from the acts
+    carried out (it may have partly happened), and the owner's answer is kept."""
+    built = _built(tmp_path, depth)
+    tools = next((built / ("" if depth == ONE else "systems/front-desk/systems/refund-desk")).glob("refund_tools.py"))
+    tools.write_text(tools.read_text().replace(
+        "    target.parent.mkdir(parents=True, exist_ok=True)\n",
+        "    target.parent.mkdir(parents=True, exist_ok=True)\n    raise OSError('the disk is full')\n"))
+    try:
+        out = _go(built, _models(depth, [GOOD_DECISION], [GOOD_REPLY], [ACCEPT]), tmp_path / "w",
+                  _answer(depth, "approve"))
+    finally:
+        for name in [n for n, m in sys.modules.items()       # the broken module stays out of later tests
+                     if str(getattr(m, "__file__", None) or "").startswith(str(built))]:
+            sys.modules.pop(name)
+    work = _bottom_work(tmp_path / "w", depth)
+    assert [e["result"] for e in _log(work) if e["tool"] == "send_reply"] == [{"raised": "OSError: the disk is full"}]
+    e = out["output"]["evidence"]
+    assert e["acts"] == [] and e["acts_failed"] == [BOTTOM[depth] + "send_reply"]
+    assert e["answers"][BOTTOM[depth] + "approve_large_refund"]["choice"] == "approve"
+    if depth == ONE:
+        assert (out["output"]["error_class"], out["output"]["reason"]) == (
+            "run.stopped", "ProjectError: tool send_reply raised OSError: the disk is full")
+    else:                                   # the level above says a person will follow up
+        assert out["output"]["status"] == "delivered" and "客服会跟进" in (tmp_path / "w" / "answer.md").read_text()
