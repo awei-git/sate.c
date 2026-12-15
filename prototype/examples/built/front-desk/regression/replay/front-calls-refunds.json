@@ -1,7 +1,7 @@
 {
   "model-front": {
     "front.work": [
-      "{\"call\": \"refunds\", \"args\": {\"ticket.json\": \"{\\n  \\\"ticket_id\\\": \\\"T-1001\\\",\\n  \\\"order_id\\\": \\\"A1001\\\",\\n  \\\"date\\\": \\\"2026-12-14\\\",\\n  \\\"message\\\": \\\"我收到的耳机不太合适，想退款。\\\"\\n}\\n\"}}",
+      "{\"call\": \"refunds\", \"args\": {}}",
       {
         "file": "../known-good/answer.md"
       }

@@ -83,7 +83,14 @@ Rules:
   agent that decides when to call it, with a budget line "tool calls in one agent step". Write
   none of its files: they are copied from the package the person pointed to. The agent gives each
   of its input files as whole text; an input file this package also has under the same name is
-  passed as it is, so the agent does not repeat it. The call returns "accepted", and the system's
+  passed as it is, so the agent does not repeat it. An input file whose fields are all in this
+  package's own files is built by code, not typed by the agent: give this package an observe tool
+  that builds it and returns {{"ok", "files": {{NAME: text}}, "summary"}}, "runs" null and in no
+  agent's "tools", and an artifact of that name whose "writers" is that tool alone. The engine
+  runs it right before each call and passes the file; the agent gives nothing for it, and its
+  prompt says what the call will be given. The deriving tool returns ok false when a field the
+  called system needs is not in the caller's files, and does not fill it with an empty value; the
+  system is then not called, and the agent's prompt says what to write then. The call returns "accepted", and the system's
   files only when accepted: the agent's prompt says what to write when it is not accepted, and the
   reply never presents that work as done. When this system's output must hold a file the called
   system returns, as it returned it, do not have a model copy it: give this package an artifact

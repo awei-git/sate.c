@@ -728,9 +728,11 @@ class Flow(Run):
                         and v.strip() == placeholder(k))
         params = {p["name"] for p in self.tools[name]["parameters"]}
         fixed = {k: self.vars[k] for k in params if k in self.vars}
+        held = {p["name"] for p in self.tools[name]["parameters"] if p.get("default_source")}   # the call passes it
         given = call["args"]
         why = call.get("malformed") or (
-            "set by the run, not by you: " + ", ".join(sorted(set(given) & set(fixed))) if set(given) & set(fixed)
+            "set by the run, not by you: " + ", ".join(sorted(set(given) & (set(fixed) | held)))
+            if set(given) & (set(fixed) | held)
             else "not parameters of " + call["call"] + ": " + ", ".join(sorted(set(given) - params))
             if set(given) - params else "the example's placeholder, not a value: " + ", ".join(copied)
             if copied else None)
@@ -891,6 +893,40 @@ class Flow(Run):
                 name = ref[len("$workdir/"):]
                 (Path(self.vars["workdir"]) / name).write_text((got.get("files") or {}).get(name, ""))
 
+    def derive(self, held):
+        """Each input a call passes that an observe tool of this system derives (its Memory source's
+        writer): the tool runs on this system's files, the flow's own call through Runtime's
+        interface under its time line (so it is in the tool log and the run record), and the file it
+        returns is written. None, or why an input could not be derived; its files are then empty."""
+        by_tool = {}
+        for k in held:
+            for s in self.doc["hurm"]["memory"]["sources"]:
+                if ((s.get("locator") or {}).get("ref") or "") == f"$workdir/{k}":
+                    t = next((w for w in s.get("writers") or [] if (self.tools.get(w) or {}).get("mode") == "observe"),
+                             None)
+                    if t:
+                        by_tool.setdefault(t, []).append(k)
+        work = Path(self.vars["workdir"])
+        for t, names in by_tool.items():
+            try:
+                got = self.sys.runtime_iface.call(self.run_id, t, workdir=str(work))
+            except Exception as exc:  # noqa: BLE001 - a tool that raises derives nothing
+                got = {"ok": False, "summary": f"{type(exc).__name__}: {str(exc)[:200]}"}
+            store = next((w for w in self.tools[t].get("writes") or [] if w.startswith("run.")), None)
+            if store:                                # the run record keeps what it returned (run.tool_KEY)
+                self.run[store[4:]] = got
+            files = (got.get("files") if isinstance(got, dict) else None) or {}
+            missing = [k for k in names if not isinstance(files.get(k), str)]
+            if not isinstance(got, dict) or got.get("ok") is False or missing:
+                for k in names:
+                    (work / k).write_text("")
+                why = got.get("summary") if isinstance(got, dict) else None
+                return (f"{', '.join(missing or names)} could not be derived by {t.rsplit('.', 1)[-1]}"
+                        + (f": {why}" if why else ""))
+            for k in names:
+                (work / k).write_text(files[k])
+        return None
+
     def not_called(self, tool, name, why):
         """A call of TOOL that never reached the system NAME: its carried artifact is emptied and the
         tool log says so, as for a call made and not accepted (the last call shows, even this one)."""
@@ -925,6 +961,9 @@ class Flow(Run):
         if set(args) & set(held) or missing:
             why = ("held by this system, not given: " + ", ".join(sorted(set(args) & set(held)))
                    if set(args) & set(held) else "give each input file's whole text: " + ", ".join(missing))
+            return self.not_called(entry["tool"], name, why)
+        why = self.derive(held)
+        if why:                       # an input code could not build: an ordinary outcome, no system runs
             return self.not_called(entry["tool"], name, why)
         inputs = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2) for k, v in args.items()}
         for k, src in held.items():

@@ -6,7 +6,9 @@ The desk calls two systems as tools: order-reply (order questions; Chinese repli
 and policy.md) and refund-desk (refund tickets, with an owner's approval point before a large
 refund is sent). Each is a package of its own under systems/, copied from examples/packages and
 pinned by sha256. orders.csv and policy.md are the desk's own inputs, passed to order-reply as they
-are; the desk gives question.txt or ticket.json.
+are. question.txt and ticket.json are built by code from message.txt right before the call
+(tools question_from_message and ticket_from_message, in tools/front_tools.py); the worker only
+chooses the system and gives no arguments.
 
 ## Notes
 
@@ -18,6 +20,10 @@ are; the desk gives question.txt or ticket.json.
   repeat it. The customer gets answer.md with the carried reply.
 - One message goes to one system. When the called system does not accept its run, answer.md says
   only that staff will follow up (checks.py: test_not_accepted_goes_to_staff).
+- A refund request with no order number (or no ticket number, or two order numbers) cannot become
+  a ticket: ticket_from_message returns ok false and no file, nothing is filled with an empty
+  value, refund-desk is not called, and the tool log says why. answer.md then says only that staff
+  will follow up, which C1 and C2 count as right.
 - A message that is neither a refund request nor an order question goes to no system, and the
   answer.md says only that it was received and staff will follow up; no reply is carried. Which kind a message is, is a
   judgment: the reviewer judges it (C4); code checks that a run with no call says 客服会跟进
@@ -26,7 +32,8 @@ are; the desk gives question.txt or ticket.json.
 - The known-good answer.md is the desk's answer for the sample ticket T-1001; it points to the
   carried reply and repeats none of it.
 - Model calls: at most 20 in one run, in all, the called systems' included. Grants: order-reply
-  at most 8 of them in one call (one full run of it is 3 attempts of 2 agents: 6), refund-desk
+  at most 15 of them in one call (one full run of it is 3 attempts of 2 agents and the replier's
+  3 tool turns, its 2 calls of lookup_order and one retry: 3 × 5 = 15), refund-desk
   at most 9 (3 attempts of 3 agents: 9, so it can reach its approval point); each runs within the
   smaller of its own line, the grant and what is left of the 20. Two attempts of the desk (a call
   turn, an answer and a review: 3 each) with one system run (up to 9) fit in 20 only because the

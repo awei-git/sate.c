@@ -89,6 +89,11 @@ Limits the live runs showed:
   system's file, so two called systems that return a file of the same name cannot both be carried
   into one caller (`front-desk`'s own answer is `answer.md` because order-reply returns
   `reply.md`).
+- A called system's input was typed by the caller's model, so a field missing from the message
+  could reach the called system as an empty value. Since then an input whose fields are all in
+  the caller's own files is built by code before the call, and when a field is missing the system
+  is not called. `front-desk` builds `ticket.json` and `question.txt` from `message.txt`; the build
+  checks each on the seed against the called system's input check. Not yet rerun live.
 - On `front-desk`, a message that was neither a refund request nor an order question was given to
   a called system, which accepted it, and the desk was accepted. Nothing in its criteria said
   otherwise. It has one since (C4): such a message goes to no system, no reply is carried, and

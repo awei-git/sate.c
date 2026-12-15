@@ -1,7 +1,7 @@
 {
   "model-front": {
     "front.work": [
-      "{\"call\": \"orders\", \"args\": {\"question.txt\": \"日期: 2026-12-14\\n订单 A1023 发货了吗，还能退吗\\n\"}}",
+      "{\"call\": \"orders\", \"args\": {}}",
       {
         "file": "../known-good/answer.md"
       }
