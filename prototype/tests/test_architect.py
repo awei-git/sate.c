@@ -16,7 +16,7 @@ import pytest
 
 from satec import execjson
 from satec.flow import run
-from satec.hurm.human import FileHuman, HumanFrozen, open_questions
+from satec.engine.hurm.human import FileHuman, HumanFrozen, open_questions
 
 HERE = Path(__file__).resolve().parents[1]
 ARCH = HERE / "architect"

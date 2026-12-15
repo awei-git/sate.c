@@ -1,6 +1,6 @@
 """Stage methods: what Act, Eval and Improve *mean* for a binding.
 
-The core (satec/core.py) decides when each stage runs, what may stop it, and where its output
+The core (satec/engine/core.py) decides when each stage runs, what may stop it, and where its output
 goes. A binding file names one method per stage (`stages.act.method`, ...); the role supplies the
 default. The methods below follow the role table of P2 ("The four roles through SATE.C"):
 
@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .provider import ModelRequest
+from ..provider import ModelRequest
 from .records import Candidate, CheckResult, Proposal, Verdict
 
 # ---------------------------------------------------------------------- shared: criteria tests

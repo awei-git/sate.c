@@ -2,11 +2,11 @@
 
 A role is data: what it owns, what it may write, how it stops, and which stage methods it binds
 by default. There is no Worker class, Orchestrator class, Evaluator class or Evolver class. Every
-agent is a `satec.core.Agent`; the role only changes the binding (P2 §Specializations: "Branching,
+agent is a `satec.engine.core.Agent`; the role only changes the binding (P2 §Specializations: "Branching,
 retry rules, stopping conditions, and handoffs can differ without adding new lifecycle stages").
 
 The `stages` column quotes what each stage means for the role (AP table 02 / P2 "The four roles
-through SATE.C"). The methods named in `default_methods` live in satec/methods.py.
+through SATE.C"). The methods named in `default_methods` live in satec/engine/methods.py.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ class RoleSpec:
     stops_with: tuple
     admits: str                      # the assignment kind its interface admits
     stages: dict                     # what Input / Act / Eval / Improve / Output mean here
-    default_methods: dict            # stage -> method name in satec.methods
+    default_methods: dict            # stage -> method name in satec.engine.methods
 
 
 ROLES = {

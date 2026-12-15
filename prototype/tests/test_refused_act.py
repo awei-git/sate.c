@@ -152,7 +152,7 @@ def test_a_point_that_authorizes_no_act_keeps_its_trial_answers(tmp_path):
 def test_a_judgment_point_with_no_answer_stops_a_trial_at_once(tmp_path):
     import time
 
-    from satec.hurm.human import FileHuman, HumanFrozen
+    from satec.engine.hurm.human import FileHuman, HumanFrozen
     gates = [{"id": "approve_large_refund", "timeout_s": 86400, "on_timeout": "freeze"},
              {"id": "details", "timeout_s": 86400, "on_timeout": "apply_rule", "rule": "the default of each"}]
     human = FileHuman([{"id": "owner"}], tmp_path / "human", gates, {}, emit=lambda m: None, never_wait=True)

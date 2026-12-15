@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-from .records import BindingError, fingerprint
+from .engine.records import BindingError, fingerprint
 
 ROLES = ("worker", "orchestrator", "evaluator", "evolver")
 CHECKS = ("outcome", "process", "real_effects")
@@ -157,7 +157,7 @@ def load_project(path) -> Project:
 
 # ---------------------------------------------------------------------- the JSON template
 
-# The names a criterion's machine test may be given (satec/methods.py run_criteria).
+# The names a criterion's machine test may be given (satec/engine/methods.py run_criteria).
 EVIDENCE = ("candidate", "workspace", "before", "tool_calls", "whitelist", "run")
 
 
@@ -243,7 +243,7 @@ def template_binding(agent: dict, single: bool = False) -> dict:
     stages, the version locks, its own tools and memory rights. Act runs the agent's prompt
     step; Eval reads the stored reply back (I-13). The one agent of a file it runs alone
     (`single`) has the whole flow as its Act and the criteria's instruments as its Eval."""
-    from .roles import ROLES as SPECS
+    from .engine.roles import ROLES as SPECS
     r = SPECS[agent["role"]]
     return {
         "role": agent["role"],

@@ -40,7 +40,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 
 | Essay | Code |
 |---|---|
-| Step 1: Input → Create → Act → Output → Deliver | `satec/core.py` `Agent.run`, `create`, `output`, `deliver` |
+| Step 1: Input → Create → Act → Output → Deliver | `satec/engine/core.py` `Agent.run`, `create`, `output`, `deliver` |
 | Step 2: Eval under Act; "revise returns to Act; accept or stop proceeds to Output" | `Agent.task_loop`; routes `accept` / `revise` / `stop`; `lifecycle.revise_max` |
 | Eval checks three objects: outcome, process, real effects | every criterion names its `check`; `methods.run_criteria` runs its test with the agent's instruments |
 | "Act and Eval are logical responsibilities" | Act and Eval are separate stage methods even when no model call is involved |
@@ -54,17 +54,17 @@ python -m satec contrast                  # eight cases, wrong and right side by
 
 | Essay | Code |
 |---|---|
-| Human: direction, authorization, correction, pause, and stop | `satec/hurm/human.py`. Judgment points: adopt, write-back outside the permission package, held tool requests, budget warnings, adjudication, and pause / stop / hibernate before every stage. A pause the human ends with `resume` continues the run in place. From outside the process: `python -m satec signal --state DIR stop\|hibernate` |
-| toolUse: scoped functions for observing, acting, and delegating, including other agents | `satec/hurm/tooluse.py`: the HURM base (`base_registry`); agents are registered as `agent.<id>` delegate tools |
-| Runtime: inference and execution, scheduling and budgets, recovery and controls | `satec/hurm/runtime.py`: run ids, timeouts, the budget ledger, regression, final check, probe persistence, a heartbeat at every stage boundary (`liveness`, `python -m satec alive`), cancellation; `satec/schedule.py`: a queue of runs and a scheduler (`python -m satec queue add\|list\|tick`) |
-| Memory: informs and retains; "Memory has four forms" (log, state, definitions, task workspace) | `satec/hurm/memory.py`, one directory per source under the state dir; `reference` sources hold the protected instruments |
+| Human: direction, authorization, correction, pause, and stop | `satec/engine/hurm/human.py`. Judgment points: adopt, write-back outside the permission package, held tool requests, budget warnings, adjudication, and pause / stop / hibernate before every stage. A pause the human ends with `resume` continues the run in place. From outside the process: `python -m satec signal --state DIR stop\|hibernate` |
+| toolUse: scoped functions for observing, acting, and delegating, including other agents | `satec/engine/hurm/tooluse.py`: the HURM base (`base_registry`); agents are registered as `agent.<id>` delegate tools |
+| Runtime: inference and execution, scheduling and budgets, recovery and controls | `satec/engine/hurm/runtime.py`: run ids, timeouts, the budget ledger, regression, final check, probe persistence, a heartbeat at every stage boundary (`liveness`, `python -m satec alive`), cancellation; `satec/schedule.py`: a queue of runs and a scheduler (`python -m satec queue add\|list\|tick`) |
+| Memory: informs and retains; "Memory has four forms" (log, state, definitions, task workspace) | `satec/engine/hurm/memory.py`, one directory per source under the state dir; `reference` sources hold the protected instruments |
 | Budget as guidance and boundary (below warning / warning crossed / hard cap crossed); at the warning: "Narrow the plan, return partial work, or request capacity" | `runtime.Budget`: a warning asks the human, who may continue, `narrow` (no further revision, no optional tool request, no improvement step), take the `partial` work now, stop, or widen; at the hard cap Runtime stops and no further stage starts |
 | "The binding locks the model version, configuration version, seed, and temperature" | `Agent.create`; Create refuses a provider that is not the pinned model |
 | Write-back produces two copies (machine-readable state + human-readable log); "Output passes Eval and human approval before write-back" | `AdoptGate.writeback`: `restore-point/<agent>.json` + `run-log/<run>.md`, approved under the permission package or at the judgment point |
 | "The human may accept, reject, or modify the write and issue the next instruction." | `modify` at a write-back corrects the recorded status and leaves an instruction the next Create reports; `modify` at an adoption replaces the proposed parameters, and Runtime's final check runs again on the modified version before anything is written |
 | "The interface standardizes what crosses the boundary and establishes consensus when several sources compete. Several humans may issue instructions. Several stores may disagree about current state." | several holders of one right: `hurm.human.consensus: precedence \| unanimous`, every answer kept in `Human.provenance`; a state source with `mirrors: n` is written to every store and read by `Memory.consensus` (majority, then the latest write), with the losing copies named at Create. "Consensus here does not prove that every source is correct": the line is printed with the binding |
 | "Regression testing belongs to Runtime … On every run, Runtime retrieves a fixed test set. Eval determines whether the results remain within the permitted range." | `Runtime.select_cases` (seeded set + adopted case law) and `methods.regression_check` in the Worker's Eval (`REG`) |
-| The interface: standardize, one binding with provenance, whitelist, writes only through Adopt change | `satec/interface.py` `ApplicationInterface` |
+| The interface: standardize, one binding with provenance, whitelist, writes only through Adopt change | `satec/engine/interface.py` `ApplicationInterface` |
 | The missing-tool sequence: Act stops; request; whitelist check; connect or block and log; held for the human | `ApplicationInterface.request_tool` |
 | "The probe is in the output … stamped by the interface at delivery, not self-reported" | `ApplicationInterface.stamp`; the eight fields; `stamp_failure` writes the no-output record |
 | "The fleet view is an aggregate query over these outputs, so no separate Observer agent is needed" | `runtime.fleet_view`, `python -m satec fleet --state DIR` |
@@ -73,7 +73,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 
 | Essay | Code |
 |---|---|
-| "The single agent specializes into exactly four roles" | `satec/roles.py`: four `RoleSpec` records (owns, write authority, stop states, admitted assignment kind, default stage methods). There is one agent class, `core.Agent`; a role is data plus the stage methods its binding names (`satec/methods.py`) |
+| "The single agent specializes into exactly four roles" | `satec/engine/roles.py`: four `RoleSpec` records (owns, write authority, stop states, admitted assignment kind, default stage methods). There is one agent class, `core.Agent`; a role is data plus the stage methods its binding names (`satec/engine/methods.py`) |
 | Worker "may alternate tools and revisions, then stop with a result, partial work, or explicit blockers" | `produce` / `check_criteria`; a blocker becomes status `blocked`, never `delivered` |
 | Orchestrator: "Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act" | `coordinate` / `check_combined` / `delegate_target`: dispatch, bounded wait, collect, combine. With `stages.act.fan_out: n` the task goes to n members of a pool at once (`Contact.assign_many`); a run not back within `wait_max_s` is cancelled and stops at its next stage boundary |
 | "It bounds fan-out and waits, recovers failed child runs, and checks the integrated result. The Orchestrator records who owns the work and which dependent contexts need refreshing after a handoff." | `interactions.failed_assignment: report \| retry \| handoff`, `retry_max`; `Contact.handoff` records both owners and the agents whose returns were built on the old owner's work |
@@ -101,7 +101,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 | Trust: "Judges are calibrated before they may veto" | `System.calibrate`: the Evaluator's instruments are scored against human-labelled briefs before its rejection counts as a veto; without calibration the human adjudicates |
 | Trust: "Everything leaves a trace" | probe records, tool-call log, run logs, final-check reports |
 | Evolution: allowed "Rewriting lifetime memory: case law, skills, procedures"; locked "The rubric the selection runs on" | `case-law` and `definitions` are writable through Adopt change; criteria and instruments in `protected_criteria` are not writable by anyone |
-| C "hangs off the four by a dot, like a property on an object — not a layer" | no stage is added; `satec/interaction.py` sits on the delegate path |
+| C "hangs off the four by a dot, like a property on an object — not a layer" | no stage is added; `satec/engine/interaction.py` sits on the delegate path |
 
 ## 2. Wrong and right, side by side
 
@@ -213,7 +213,7 @@ Each agent's binding file (schema: [`samples/agents/`](../samples/agents/)) adds
 
 | Field | Meaning |
 |---|---|
-| `stages.act.method`, `stages.eval.method`, `stages.improve.method` | stage methods from `satec/methods.py`; the role supplies defaults |
+| `stages.act.method`, `stages.eval.method`, `stages.improve.method` | stage methods from `satec/engine/methods.py`; the role supplies defaults |
 | `stages.act.task`, `stages.act.definitions` | Worker: the provider task, and which definitions Create binds |
 | `stages.act.route` | Orchestrator: which agent gets the task and which gets the candidate |
 | `stages.improve.evolver`, `stages.improve.proposal_target` | Orchestrator: who receives failures as a target, and what the proposal may change |

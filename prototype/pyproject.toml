@@ -27,7 +27,7 @@ Homepage = "https://github.com/awei-git/sate.c"
 Changelog = "https://github.com/awei-git/sate.c/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
-packages = ["satec", "satec.hurm"]
+packages = ["satec", "satec.engine", "satec.engine.hurm"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

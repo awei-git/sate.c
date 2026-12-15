@@ -1306,7 +1306,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             "human": {"authorities": [{"id": p.owner, "holds": ["direction", "authorization", "correction",
                                                                  "pause_stop", "rubric", "adopt_rollback"]}],
                       "gates": [pf.item("hurm.human.gates", id=j["name"], mechanism="file_flag", authority=p.owner,
-                                        enforced_by="satec.hurm.human:FileHuman", daily_cap=None,
+                                        enforced_by="satec.engine.hurm.human:FileHuman", daily_cap=None,
                                         timeout_s=int(j["timeout_s"]),
                                         on_timeout="freeze" if j["on_timeout"] == "freeze" else "apply_rule",
                                         rule=None if j["on_timeout"] == "freeze" else

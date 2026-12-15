@@ -15,14 +15,14 @@ import pytest
 import yaml
 
 import satec
-from satec import core, methods
+from satec.engine import core, methods
 from satec.__main__ import main as cli
-from satec.hurm.human import ScriptedHuman
-from satec.hurm.memory import AdoptTicket
-from satec.interaction import Commutation
+from satec.engine.hurm.human import ScriptedHuman
+from satec.engine.hurm.memory import AdoptTicket
+from satec.engine.interaction import Commutation
 from satec.provider import StubProvider
-from satec.records import BindingError, FenceViolation, Proposal, ToolBlocked
-from satec.system import System
+from satec.engine.records import BindingError, FenceViolation, Proposal, ToolBlocked
+from satec.engine.system import System
 
 HERE = Path(__file__).resolve().parent
 PROTO = HERE.parent
@@ -303,7 +303,7 @@ def test_four_roles_are_one_core_class(ran):
     assert {type(a) for a in s.agents.values()} == {core.Agent}
     assert {a.role.name for a in s.agents.values()} == {"worker", "orchestrator", "evaluator",
                                                          "evolver"}
-    subclasses = [c for _, c in inspect.getmembers(satec.core, inspect.isclass)
+    subclasses = [c for _, c in inspect.getmembers(satec.engine.core, inspect.isclass)
                   if issubclass(c, core.Agent) and c is not core.Agent]
     assert subclasses == []
     # each role binds the same five stages; only the stage methods differ
@@ -395,7 +395,7 @@ def test_only_a_human_widens_and_a_human_may_stop_at_the_warning(tmp_path):
 
 
 def test_console_human_never_approves_by_default(tmp_path, monkeypatch):
-    from satec.hurm.human import ConsoleHuman
+    from satec.engine.hurm.human import ConsoleHuman
 
     def closed(_prompt):
         raise EOFError
@@ -409,7 +409,7 @@ def test_console_human_never_approves_by_default(tmp_path, monkeypatch):
 def test_timeouts_are_enforced():
     import time
 
-    from satec.records import ToolTimeout
+    from satec.engine.records import ToolTimeout
     s, _ = build(EXAMPLE / "project.yaml", Path(__import__("tempfile").mkdtemp()))
     with pytest.raises(ToolTimeout):
         s.runtime.call(time.sleep, 2, timeout_s=0.1, what="sleepy")
@@ -472,7 +472,7 @@ def test_disagreement_is_traced_and_same_family_agreement_is_correlated(ran):
 def test_assignment_needs_a_receipt(ran):
     s, _, _ = ran
     assert s.contact.receipts and all(r.admission_confirmed for r in s.contact.receipts)
-    from satec.records import Assignment
+    from satec.engine.records import Assignment
     bad = Assignment("T-bad", "coordinator", "checker", "task", "g", ["C1"])
     r = s.agents["checker"].iface.admit(bad)
     assert not r.admission_confirmed and "admits 'candidate'" in r.note
@@ -491,7 +491,7 @@ def test_uncalibrated_judge_has_no_veto_and_the_human_adjudicates(tmp_path):
 def test_commutation_never_writes_without_the_receivers_gate(tmp_path):
     """The protocol is a prototype choice (tests/test_extensions.py covers it). What must hold
     whatever the protocol: nothing is exchanged when the two sides hold the same method."""
-    from satec.interaction import Commutation
+    from satec.engine.interaction import Commutation
     s, _ = build(EXAMPLE / "project.yaml", tmp_path / "state")
     x = Commutation()
     assert x.receive(s, x.offer(s, "definitions", "summarize"), via="evolver") is None
@@ -678,7 +678,7 @@ def _probes(s):
 
 
 def _ctx(s):
-    from satec.records import Assignment
+    from satec.engine.records import Assignment
     agent = s.agents["coordinator"]
     a = Assignment("T-test", "owner", "coordinator", "goal", s.project.goal, ["C1"])
     rec = agent.create(a)

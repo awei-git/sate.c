@@ -19,6 +19,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The lifecycle files move into a subpackage, `satec/engine/`: `core`, `records`, `roles`,
+  `interface`, `interaction`, `methods`, `system` and `hurm/`. Nothing in them changes but their
+  imports. A test keeps the engine from importing anything outside it except the standard
+  library; the eight imports that still cross the line are listed in the test, and the list can
+  only shrink. Code that imported `satec.core`, `satec.hurm` and the rest imports them from
+  `satec.engine` (a built file's `enforced_by` reads `satec.engine.hurm.human:FileHuman`).
 - A package can name an agent run. `"kind": "cli"` beside an agent's model and effort in
   `runtime/models.json`; a budget line `money in one run`, the run's spend limit; and, if it is
   given one, a memory entry `{"id", "directory"}`, a directory given at run time, never hashed.
