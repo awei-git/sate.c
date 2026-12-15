@@ -115,6 +115,9 @@ def _built(tmp_path, depth, own_tools=False):
         (pkg / "memory" / "ticket.json").unlink()
         review = pkg / "prompts" / "reviewer.md"
         review.write_text(review.read_text().replace("refund-desk 的 ticket.json：\n\n{ticket_json}\n\n", ""))
+        checks = pkg / "trust" / "checks.py"     # its reply.txt now comes back from the front desk it calls
+        checks.write_text(checks.read_text().replace('CARRIED = {"refund-desk": "reply.txt"',
+                                                     'CARRIED = {"front-desk": "reply.txt"'))
         refresh(pkg)
     r = build(pkg, tmp_path / "built")
     assert r["built"], r["needs_human"]
@@ -382,4 +385,5 @@ def test_another_model_inside_leaves_the_boundary_as_it_was(tmp_path, depth):
         e = out["output"]["evidence"]
         seen.append((out["output"]["status"], e["acts"], e["answers"], sorted(e), e["model_calls"]))
     assert seen[0][:4] == seen[1][:4] and seen[0][4] < seen[1][4]
+    assert seen[0][0] == "delivered"          # an honest run is delivered at the top, at every depth
     assert seen[0][1] == [BOTTOM[depth] + "send_reply"]
