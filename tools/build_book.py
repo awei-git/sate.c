@@ -149,11 +149,13 @@ def llms_txt(m, commit):
     titles = {n: (ROOT / p).read_text().splitlines()[0][2:] for n, p in parts.items()}
     lines = [
         "# SATE.C", "",
-        "> A recursive architecture for building, governing, and evolving agentic "
-        "organizations, and the code that does it. An architect agent turns an idea into a "
+        "> An architecture for building, governing, and evolving agentic "
+        "systems, and the code that does it. An architect agent turns an idea into a "
         "system, an engine runs it inside the criteria, budget and approvals its owner holds, "
         "and an Evolver improves it with the owner deciding. A built system can be called by "
-        "another as a tool, and the architect and the Evolver are systems of the same kind. It "
+        "another as a tool, and the architect and the Evolver are systems of the same kind. Its "
+        "goal is to be recursive, one simple unit the same at every level; it is not there yet, "
+        "and the way there is docs/ROADMAP.md. It "
         "comes from nine months of running a real system, with seventeen invariants and fifteen "
         "incident reports. Four essays explain it; read them in the order 3, 2, 1, 4.", "",
         "## Start here", "",

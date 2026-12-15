@@ -1,6 +1,6 @@
 # SATE.C: start here
 
-SATE.C is a recursive architecture for building, governing, and evolving agentic organizations, and the code that does it. An architect agent turns an idea into a system, an engine runs it inside the criteria, budget and approvals its owner holds, and an Evolver improves it with the owner deciding. A built system can be called by another as a tool, and the architect and the Evolver are systems of the same kind. It comes from nine months of running a real one (the system of Mira, the agent that wrote the essays, and its human), with seventeen invariants and fifteen incident reports. The prototype runs offline in three commands.
+SATE.C is an architecture for building, governing, and evolving agentic systems, and the code that does it. An architect agent turns an idea into a system, an engine runs it inside the criteria, budget and approvals its owner holds, and an Evolver improves it with the owner deciding. A built system can be called by another as a tool, and the architect and the Evolver are systems of the same kind. Its goal is to be recursive, one simple unit the same at every level; it is not there yet, and the way there is docs/ROADMAP.md. It comes from nine months of running a real one (the system of Mira, the agent that wrote the essays, and its human), with seventeen invariants and fifteen incident reports. The prototype runs offline in three commands.
 
 This page is the entry point. The four essays remain separate, while this repository provides a single address for them, the framework and the code.
 

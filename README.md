@@ -13,7 +13,11 @@
 [![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](prototype/pyproject.toml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
-**SATE.C is a recursive architecture for building, governing, and evolving agentic organizations, and the code that does it.**
+**SATE.C is an architecture for building, governing, and evolving agentic systems, and the code that does it.**
+
+Its goal is to be recursive: one simple unit, the same at every level, so that an organization of
+agents can grow while each person still watches only what is directly under them. It is not
+there yet. What exists today is below, and the way there is the [roadmap](docs/ROADMAP.md).
 
 - **Build.** You describe a system in plain words. An architect agent asks what you left open,
   writes the system as one project file, and builds it.
@@ -21,7 +25,7 @@
   inside them and keeps the evidence.
 - **Evolve.** When a run goes wrong, an Evolver agent proposes a change and tries it. You decide
   whether it is adopted.
-- **Recursive.** A built system can be called by another as a tool, with its own criteria,
+- **Nest.** A built system can be called by another as a tool, with its own criteria,
   budget, state and owner. The architect and the Evolver are themselves systems of this kind,
   and the Evolver has improved the architect: the owner adopted two changes it proposed to the
   architect's prompts ([status](docs/status.md)).
@@ -109,6 +113,8 @@ python evolver/adopt.py evolve.json --doc WORK/package --built WORK/built
   the working directory and scheduled runs have not. The
   full list, with the limits the live runs showed, is in [`docs/status.md`](docs/status.md).
 - It is a prototype: not a production framework and not a sandbox.
+- **Where it goes next**: [`docs/ROADMAP.md`](docs/ROADMAP.md). A smaller core, many small
+  examples, and measurements of what holds whatever model is inside a unit.
 
 ## License
 
