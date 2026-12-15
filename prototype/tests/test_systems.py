@@ -234,7 +234,7 @@ def test_the_criteria_question_shows_each_called_system_and_its_grant():
     zh = agents_and_budget(PKG, {}, "每条客户消息交给已有的系统")["systems"]
     assert zh[0].startswith("调用系统 refund-desk（工具 refunds") and "一次运行的模型调用最多 9 次" in zh[0]
     en = agents_and_budget(PKG, {}, "a front desk")["systems"]
-    assert en[1].startswith("calls the system order-reply (tool orders") and "model calls in one run at most 8 calls" in en[1]
+    assert en[1].startswith("calls the system order-reply (tool orders") and "model calls in one run at most 15 calls" in en[1]
 
 
 def test_a_trial_gives_a_called_system_its_recorded_answers():
@@ -558,3 +558,161 @@ def test_the_evolver_s_live_trial_holds_the_called_systems_clients_too(tmp_path,
     got = evolver_tools.live_trial(tmp_path / "live", BUILT, cand, BUILT, {"runs": 1, "cap_usd": 0.10, "accepted": 1})
     assert [r["accepted"] for r in got["runs"]] == [True], got
     assert made["system:refund-desk/model-judge"].calls and made["system:refund-desk/model-replier"].calls
+
+
+def _front_replay(front, judge=None):
+    """front-calls-refunds with the front worker's replies FRONT (and the reviewer's JUDGE)."""
+    _, kg = _case(BUILT, "front-calls-refunds")
+    return kg, {n: execjson.ReplayClient(n, t) for n, t in {
+        **kg, "model-front": {"front.work": front},
+        **({"model-reviewer": {"reviewer.judge": judge}} if judge else {})}.items()}
+
+
+def test_the_call_form_in_the_prompt_is_filled_from_the_agent_s_own_tools():
+    """One filled line for every tool the agent may call, none of them a placeholder name."""
+    doc = json.dumps(execjson.load(BUILT / "project.json"), ensure_ascii=False)
+    assert '"TOOL"' not in doc
+    for tool, arg in (("refunds", "ticket.json"), ("orders", "question.txt")):
+        line = '{{\\"call\\": \\"%s\\", \\"args\\": {{\\"%s\\": \\"<the whole text of %s>\\"}}}}' % (tool, arg, arg)
+        assert line in doc, tool
+
+
+def test_the_example_s_placeholder_given_as_a_value_is_refused_and_sent_back(tmp_path):
+    """The value copied from the form, word for word, is not a value: refused like any malformed
+    call, with the retry, and the call sent again is made."""
+    _, kg = _case(BUILT, "front-calls-refunds")
+    good, answer = kg["model-front"]["front.work"]
+    copied = '{"call": "refunds", "args": {"ticket.json": "<the whole text of ticket.json>"}}'
+    _, clients = _front_replay([copied, good, answer])
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    first = next(c for c in out["calls"] if c["agent"] == "front")["tool_call"]
+    assert first["result"]["error"] == "the example's placeholder, not a value: ticket.json"
+    assert first["retry"] is True
+    assert [(r["accepted"], r["outcome"][:10]) for r in _log(tmp_path)] == [(False, "not called"), (True, "accepted")]
+    assert execjson.accepted(out) and (tmp_path / "work" / "reply.txt").read_text() != ""
+
+
+def test_a_call_refused_before_a_tool_is_sent_back_with_its_form_and_does_not_use_the_step_s_call(tmp_path):
+    """The literal placeholder a small model copied: refused, shown the forms, and the one tool call
+    of the step is still there for the call sent again."""
+    _, kg = _case(BUILT, "front-calls-refunds")
+    good, answer = kg["model-front"]["front.work"]
+    _, clients = _front_replay(['{"call": "TOOL", "args": {"name": "x"}}', good, answer])
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    assert execjson.accepted(out) and [r["accepted"] for r in _log(tmp_path)] == [True]
+    again = _front_prompts(out)[1]
+    assert "TOOL is not a tool you may call" in again and "refused before it reached a tool" in again
+    assert '"call": "refunds", "args": {"ticket.json": "<the whole text of ticket.json>"}' in again
+    assert "You may make 1 more tool call(s)" in again
+
+
+def test_a_second_refused_call_ends_the_step_s_tool_calls(tmp_path):
+    """Both refusals are in the run record and the tool log, with whether a retry was given."""
+    _, clients = _front_replay(['{"call": "TOOL", "args": {"name": "x"}}',
+                                '{"call": "orders", "args": {"content": "x", "name": "y"}}',
+                                "已收到您的消息，客服会跟进。"])
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    prompts = _front_prompts(out)
+    assert len(prompts) == 3 and "No tool calls are left in this step" in prompts[2]
+    assert "not parameters of orders: content, name" in prompts[2]
+    assert _log(tmp_path) == [{"system": "order-reply", "accepted": False, "files": {},
+                               "outcome": "not called: not parameters of orders: content, name"}]
+    assert execjson.accepted(out)                      # nothing carried, and the answer goes to staff
+    record = [c["tool_call"] for c in out["calls"] if c["agent"] == "front" and "tool_call" in c]
+    assert [(r["call"], r["retry"]) for r in record] == [("TOOL", True), ("orders", False)]
+    assert record[0]["result"]["error"].startswith("TOOL is not a tool you may call")
+    refused = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()
+               if '"refused"' in x]
+    assert [(e["tool"], e["result"]["retry"], e["result"]["agent"]) for e in refused] == [
+        ("TOOL", True, "front"), ("orders", False, "front")]
+    assert refused[1]["result"]["refused"] == "not parameters of orders: content, name"
+
+
+def test_two_refused_calls_that_name_no_tool_leave_every_carried_reply_empty(tmp_path):
+    """No delegate tool named, no call made: the files its delegate tools carry are empty, as
+    for a call never made, and no system is in the tool log."""
+    _, clients = _front_replay(['{"call": "TOOL", "args": {"name": "x"}}', '{"call": "TOOL", "args": {}}',
+                                "已收到您的消息，客服会跟进。"])
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    assert [c["tool_call"]["retry"] for c in out["calls"] if "tool_call" in c] == [True, False]
+    assert _log(tmp_path) == []
+    assert (tmp_path / "work" / "reply.txt").read_text() == "" and (tmp_path / "work" / "reply.md").read_text() == ""
+    assert execjson.accepted(out)
+
+
+ORDER_BUILT = HERE / "examples" / "built" / "order-reply"
+
+
+def test_a_grant_below_the_turns_a_called_system_s_tool_calls_may_take_is_refused(tmp_path):
+    """order-reply: 3 attempts of 2 agents, and its replier's 2 tool calls a step plus the one
+    refused call sent back: 3 × (2 + 3) = 15. A grant of 14 is refused at build."""
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    index = json.loads((pkg / "project.json").read_text())
+    index["tooluse"]["systems"][1]["grant"][0]["hard_cap"] = 14
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    r = build(pkg, tmp_path / "out")
+    assert not r["built"]
+    assert any(n["blocking"] and n["what"] == (
+        "tool orders: the grant of 14 model calls to order-reply is below one full run of it: 3 attempts of 2 "
+        "agents and up to 3 tool-call turns, 15 calls; grant at least 15") for n in r["needs_human"])
+
+
+@pytest.mark.parametrize("cap", [15, 14])
+def test_a_called_system_run_at_the_grant_floor_finishes_on_its_longest_legal_path(tmp_path, cap):
+    """Every attempt takes the most turns a step may: a refused call sent back, then both tool
+    calls, then the answer; the reviewer sends the first two rounds back. At the floor (15) the run
+    finishes its three attempts; one call less and it stops at the cap."""
+    _, kg = _case(ORDER_BUILT, "replier-calls-lookup_order")
+    answer = kg["model-replier"]["replier.work"][1]
+    call = '{"call": "lookup_order", "args": {}}'
+    back = {"criteria": {"C1": "pass", "C2": "fail", "C3": "pass"}, "route": "revise", "notes": "C2: shorter"}
+    replies = {"model-replier": {"replier.work": ['{"call": "TOOL", "args": {}}', call, call, answer] * 3},
+               "model-reviewer": {"reviewer.judge": [back, back, kg["model-reviewer"]["reviewer.judge"][0]]}}
+    doc = execjson.load(ORDER_BUILT / "project.json")
+    doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] = cap
+    clients = {n: execjson.ReplayClient(n, t) for n, t in replies.items()}
+    if cap == 15:
+        out = _run(ORDER_BUILT, "replier-calls-lookup_order", tmp_path, doc=doc, clients=clients)
+        assert len(out["calls"]) == 15 and out["payload"]["rounds"] == 3
+        assert out["payload"]["verdict"]["route"] == "accept"
+        assert execjson.accepted(out)
+    else:
+        with pytest.raises(execjson.ProjectError, match="model call limit reached: 14 calls"):
+            _run(ORDER_BUILT, "replier-calls-lookup_order", tmp_path, doc=doc, clients=clients)
+
+
+def test_a_replay_with_no_reply_left_is_a_failed_call_the_client_keeps_as_not_covered(tmp_path):
+    """front-desk's worker recorded with one reply where the run now asks two: in the run the
+    missing reply is a failed model call, as before; the client says the recording did not cover it."""
+    _, clients = _front_replay(['{"call": "TOOL", "args": {"name": "x"}}'])
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    assert clients["model-front"].not_covered == ("the recording does not cover this path: client model-front "
+                                                  "has no reply left for front.work")
+    assert any(e.get("error") == "NotRecorded" for e in out.get("events") or []) or not execjson.accepted(out)
+
+
+def test_an_attempted_call_that_is_not_json_is_sent_back_not_taken_as_the_answer(tmp_path):
+    _, kg = _case(BUILT, "front-calls-refunds")
+    good, answer = kg["model-front"]["front.work"]
+    _, clients = _front_replay([good[:40], good, answer])
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    assert "not JSON" in _front_prompts(out)[1] and execjson.accepted(out)
+    assert (tmp_path / "work" / "answer.md").read_text().strip() == answer.strip()
+
+
+def test_a_refused_call_of_a_delegate_tool_empties_its_carried_reply(tmp_path):
+    """An accepted call, a revise round, then a call of the same tool refused before it reached the
+    system: the carried reply is emptied and the tool log says so."""
+    kg, _ = _front_replay([])
+    good, answer = kg["model-front"]["front.work"]
+    judge = [{"criteria": {"C1": "pass", "C2": "fail", "C3": "pass", "C4": "pass"}, "route": "revise",
+              "notes": "C2: answer the box too"}, kg["model-reviewer"]["reviewer.judge"][0]]
+    _, clients = _front_replay([good, answer, '{"call": "refunds", "args": {"content": "x"}}',
+                                "已收到您的消息，客服会跟进。"], judge)
+    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+    log = _log(tmp_path)
+    assert [r["accepted"] for r in log] == [True, False] and log[1]["outcome"].startswith("not called: not parameters")
+    assert (tmp_path / "work" / "reply.txt").read_text() == ""
+    assert execjson.accepted(out)
