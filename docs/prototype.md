@@ -23,7 +23,7 @@ a test reruns the example and compares the two, with the elapsed time masked.
 
 The example is one manager-led system. What the essays name beyond it (the human's other
 choices, parallel work, pools, handoffs, peer-led work, a system called as a tool, an auditor,
-consensus among humans, decay, scheduling, commutation) is implemented too and is exercised by
+consensus among humans, decay, scheduling) is implemented too and is exercised by
 [`prototype/tests/test_extensions.py`](../prototype/tests/test_extensions.py), each on a variant
 of the example's project file. §1 says which code answers which sentence; §6 says what is still
 missing.
@@ -161,18 +161,10 @@ path every agent-to-agent exchange already takes (an agent is a delegate tool):
   settled by a calibrated veto or by the human. Agreement between agents of one model family is
   recorded as correlated evidence.
 
-**Commutation is a prototype choice.** Part 1 names it ("Agents exchanging", tending to produce
-"Memories no longer fully their own"); neither essay specifies a protocol, so the one in
-`interaction.Commutation` is this prototype's and can be replaced without touching the core:
-
-- what is exchanged is an adopted definition version and the case law recorded with it; nothing
-  behind the fence is offered;
-- what arrives is a proposal, never a write. It passes the receiver's own Adopt change: Runtime's
-  final check on the receiver's fixed cases, then the receiver's human. One side may adopt and
-  the other refuse;
-- the adopted version keeps its origin (system, version, who authorized it there) in its record.
-  `Commutation.lineage` reads it back, and `shared_origin` tells when two systems' methods come
-  from one source, so that their agreement is not counted as two independent witnesses.
+**Commutation left the engine until an example needs it.** Part 1 names it ("Agents
+exchanging", tending to produce "Memories no longer fully their own"); neither essay specifies a
+protocol. The prototype had one (two systems exchanging an adopted definition through the
+receiver's Adopt change); no example used it, and it was removed.
 
 The [architecture page](ang-architecture-2026-12-09.md) describes commutation differently: agents
 sharing progress and blockers and adjusting plans, roles and handoffs together, then refreshing
@@ -330,8 +322,8 @@ What the prototype does not do, or does only in part:
    over a pool is per process and is not persisted.
 5. **Trial and regression runs are charged to Runtime** (`trials`), so they count against the
    budget and against an assignment's share, but not against any agent's probe cost.
-6. **Commutation is one protocol of several possible** (§3), exchanged between two systems in
-   one process. There is no transport, and no exchange of working context between agents.
+6. **There is no commutation** (§3): it left the engine until an example needs it. There is no
+   exchange of methods or working context between systems or agents.
 7. **A called system takes no arguments.** Its input contract is its own project file: goal,
    criteria and scope are fixed there. The caller chooses which system and how much budget. The
    human is the same person seen with the called system's authorities.
@@ -408,7 +400,7 @@ prototype/
     methods.py       stage methods per role
     interface.py     the application interface
     adopt.py         Adopt change: the only gate for governed writes
-    interaction.py   C: receipts, ownership, fan-out, handoff, disagreement traces, commutation
+    interaction.py   C: receipts, ownership, fan-out, handoff, disagreement traces
     system.py        builds a system from a project file; assemblies; a system as a tool
     audit.py         the external auditor: fixed checks over declared access
     schedule.py      Runtime scheduling: a queue of runs

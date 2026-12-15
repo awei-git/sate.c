@@ -93,8 +93,7 @@ class AdoptGate:
         ticket = mint_ticket(proposal.proposal_id, proposal.kind, d.authority)
         rec = json.dumps({"rationale": proposal.rationale, "final_check": report["proposal"],
                           "comparison": proposal.comparison.get("summary"),
-                          **({"modified_by": modified_by} if modified_by else {}),
-                          **({"origin": proposal.origin} if proposal.origin else {})})
+                          **({"modified_by": modified_by} if modified_by else {})})
         adopted = s.memory.commit_definition(ticket, proposal.target, proposal.key,
                                              proposal.candidate["params"], rec)
         if adopted["params"] != proposal.candidate["params"]:

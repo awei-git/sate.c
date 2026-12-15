@@ -751,51 +751,6 @@ def test_a_worker_without_the_write_scope_cannot_adopt_its_own_change(tmp_path):
     assert s.gate.records[0]["outcome"] == "sent to owner"
 
 
-# ---------------------------------------------------------------- commutation
-
-
-def two_systems(tmp_path):
-    from satec.engine.interaction import Commutation
-    a, _ = build(EXAMPLE / "project.yaml", tmp_path / "a")
-    a.run()                                                       # A learns: summarize@v2
-    proj_b = copy_example(tmp_path / "b-proj", {"project.yaml": lambda d: (
-        once(d), d.update(name="research-assistant-b"))})
-    b, lines = build(proj_b, tmp_path / "b")
-    return Commutation(), a, b, lines
-
-
-def test_what_arrives_by_commutation_is_a_proposal_and_keeps_its_origin(tmp_path):
-    x, a, b, lines = two_systems(tmp_path)
-    assert b.memory.definition("definitions", "summarize")["version"] == "v1"
-    packet = x.offer(a, "definitions", "summarize")
-    assert packet["origin"] == {"system": a.project.name, "version": "v2", "authorized_by": "owner"}
-    got = x.receive(b, packet, via="evolver")
-    assert got["version"] == "v2" and got["params"] == packet["params"]
-    assert any("[R] final check" in ln for ln in lines)             # B's Runtime, B's cases
-    assert any("[H owner] adopt summarize: approve" in ln for ln in lines)   # B's human
-    lin = x.lineage(b, "definitions", "summarize")
-    assert lin[-1] == {"version": "v2", "own": False, "origin": f"{a.project.name}@v2"}
-    assert x.shared_origin(a, b, "definitions", "summarize") == f"{a.project.name}@v2"
-    law = b.memory.read_state("case-law", "cases")["cases"]
-    assert law and all(c["origin_system"] == a.project.name for c in law)
-    assert x.receive(b, x.offer(a, "definitions", "summarize"), via="evolver") is None
-
-
-def test_the_receiver_may_refuse_what_it_is_offered(tmp_path):
-    x, a, b, _ = two_systems(tmp_path)
-    b.human.script["adopt summarize"] = "reject"
-    assert x.receive(b, x.offer(a, "definitions", "summarize"), via="evolver") is None
-    assert b.memory.definition("definitions", "summarize")["version"] == "v1"
-    assert x.shared_origin(a, b, "definitions", "summarize") is None
-    assert x.log[-1]["outcome"] == "not adopted"
-
-
-def test_commutation_cannot_carry_a_change_past_the_receivers_scope(tmp_path):
-    x, a, b, _ = two_systems(tmp_path)
-    assert x.receive(b, x.offer(a, "definitions", "summarize"), via="writer") is None
-    assert b.gate.records[-1]["outcome"] == "sent to owner"          # the writer may not write it
-
-
 # ---------------------------------------------------------------- operator signal, command line
 
 

@@ -17,12 +17,6 @@ What is implemented:
 * collide: when two agents judge the same criterion differently, a disagreement trace records the
   judges, their model family, both conclusions and whether a rerun preserved the conflict (P3 INC-split-judges);
   agreement between judges of one model family is recorded as correlated evidence (I-16).
-
-* commutation: P1 defines it ("Agents exchanging"; what it tends to produce: "Memories no longer
-  fully their own") and neither published essay gives a protocol. `Commutation` below is a
-  prototype choice, stated as one: what is exchanged is an adopted method with the failures
-  that justified it; what arrives is a proposal, never a write; it passes the receiver's own
-  Adopt change; what is adopted keeps the name of where it came from.
 """
 
 from __future__ import annotations
@@ -34,109 +28,6 @@ import time
 
 from .interface import GROUP_WAIT
 from .records import Assignment, DisagreementTrace, Receipt
-
-
-class Commutation:
-    """Commutation: "Agents exchanging", producing "Memories no longer fully their own" (P1 §C).
-
-    A prototype choice, not the essays' protocol (they give none). Three questions a protocol
-    has to answer, and the answers taken here:
-
-    1. What may be exchanged? An adopted definition version, with the case law recorded when
-       it was adopted. Criteria, authorities and anything behind the fence are not offered and
-       are refused on arrival.
-    2. How is a received memory marked as not the agent's own? It arrives as a proposal whose
-       `origin` names the system, version and authorizing human it came from. It passes the
-       receiver's Adopt change in full (Runtime's final check on the receiver's own fixed
-       cases, the receiver's human). The version written keeps the origin in its record.
-    3. How is convergence on a common error noticed? `lineage` reads those records. Two systems
-       whose method shares an origin are not independent witnesses: `shared_origin` says so,
-       the way same-family agreement is marked correlated (I-16).
-    """
-
-    def __init__(self):
-        self.log: list = []
-
-    @staticmethod
-    def offer(system, source: str, key: str) -> dict:
-        """What a system may send: its current version of one definition, and its case law."""
-        doc = system.memory.read_state(source, key)
-        cur = next(v for v in doc["versions"] if v["version"] == doc["current"])
-        own = json.loads(cur["record"]) if cur["record"].startswith("{") else {}
-        law = (system.memory.read_state(system.caselaw_source, "cases", default={"cases": []})
-               if system.caselaw_source else {"cases": []})
-        origin = own.get("origin") or {"system": system.project.name, "version": cur["version"],
-                                       "authorized_by": cur["authorized_by"]}
-        return {"kind": "definition", "source": source, "key": key, "params": cur["params"],
-                "origin": origin, "sent_by": system.project.name,
-                "cases": [dict(c, origin_system=c.get("origin_system", system.project.name))
-                          for c in law["cases"]]}
-
-    def receive(self, system, packet: dict, via: str) -> dict | None:
-        """The receiving side. `via` is the agent that proposes on arrival; the change must be
-        inside that agent's write scope, as for any proposal. Returns the adopted version, or
-        None when the receiver's gate did not adopt it."""
-        from .records import Proposal
-        agent = system.agents[via]
-        base = system.memory.definition(packet["source"], packet["key"])
-        row = {"to": system.project.name, "from": packet["sent_by"], "key": packet["key"],
-               "origin": packet["origin"]}
-        if base["params"] == packet["params"]:
-            row["outcome"] = "nothing to exchange: the two hold the same method"
-            self.log.append(row)
-            system.emit(f"[C] commutation: {packet['key']} from {packet['sent_by']}: "
-                        f"{row['outcome']}")
-            return None
-        have = {c["id"] for c in (system.memory.read_state(
-            system.caselaw_source, "cases", default={"cases": []}) if system.caselaw_source
-            else {"cases": []})["cases"]}
-        n = len(self.log) + 1
-        prop = Proposal(proposal_id=f"X-{n}-{packet['sent_by']}", kind="reusable-change",
-                        target=packet["source"], key=packet["key"], baseline=base,
-                        candidate={"params": dict(packet["params"])},
-                        rationale=f"received from {packet['sent_by']} "
-                                  f"({packet['origin']['system']}@{packet['origin']['version']})",
-                        proposer=agent.id,
-                        additions=[c for c in packet["cases"] if c["id"] not in have],
-                        origin=dict(packet["origin"], received_from=packet["sent_by"]))
-        system.emit(f"[C] commutation: {packet['key']} offered by {packet['sent_by']} (origin "
-                    f"{packet['origin']['system']}@{packet['origin']['version']}, authorized "
-                    f"there by {packet['origin']['authorized_by']}); it enters as a proposal")
-
-        class _Ctx:                                   # Adopt change needs to know who proposes
-            pass
-        ctx = _Ctx()
-        ctx.agent = agent
-        adopted = system.gate.adopt(prop, ctx)
-        row["outcome"] = f"adopted as {adopted['version']}" if adopted else "not adopted"
-        self.log.append(row)
-        return adopted
-
-    def exchange(self, a, b, source: str, key: str, via: str) -> dict:
-        """Both directions. Each side decides for itself; one may adopt and the other not."""
-        to_b, to_a = self.offer(a, source, key), self.offer(b, source, key)
-        return {"a_received": self.receive(a, to_a, via), "b_received": self.receive(b, to_b, via)}
-
-    @staticmethod
-    def lineage(system, source: str, key: str) -> list:
-        """Where each version of a definition came from: this system, or another."""
-        out = []
-        for v in system.memory.read_state(source, key)["versions"]:
-            rec = json.loads(v["record"]) if v["record"].startswith("{") else {}
-            o = rec.get("origin")
-            out.append({"version": v["version"], "own": o is None,
-                        "origin": f"{o['system']}@{o['version']}" if o
-                        else f"{system.project.name}@{v['version']}"})
-        return out
-
-    @classmethod
-    def shared_origin(cls, a, b, source: str, key: str) -> str | None:
-        """The common origin of the two systems' current methods, if they have one."""
-        def current(s):
-            doc = s.memory.read_state(source, key)
-            return next(r["origin"] for r in cls.lineage(s, source, key)
-                        if r["version"] == doc["current"])
-        return current(a) if current(a) == current(b) else None
 
 
 class Contact:

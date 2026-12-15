@@ -271,4 +271,3 @@ class Proposal:
     proposer: str
     additions: list = field(default_factory=list)   # e.g. new case-law entries
     comparison: dict = field(default_factory=dict)
-    origin: dict | None = None       # set when the change came from another system (commutation)

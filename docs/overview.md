@@ -119,9 +119,8 @@ essays it implements, lists what is a stub, and lists what the prototype does no
 manager-led example it also implements, each with tests: the human's modify / narrow / pause /
 hibernate choices, pools and parallel fan-out with cancellation, handoff and peer-led assemblies,
 a system called as a scoped tool, an external auditor with declared access, consensus across
-humans, decay, expiring status claims, a run queue, and a commutation protocol (a prototype
-choice: the essays define none). Consensus between stores and workers handing artifacts to each
-other left the engine until an example needs them.
+humans, decay, expiring status claims and a run queue. Commutation, consensus between stores and
+workers handing artifacts to each other left the engine until an example needs them.
 
 ## License
 
