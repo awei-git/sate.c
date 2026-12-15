@@ -141,6 +141,11 @@ Rules:
   why`. Every line carries the first quote. The two quotes state the
   same rule: before writing a line, read that question's answer again. Code checks each line, and the owner reads the whole answer beside
   its lines before approving the criteria.
+- Quote a JSON value as it stands in the file, its quote marks as they are, with no backslashes:
+  `project.json: ""scope": "model_calls_per_run", "hard_cap": 30"`. Take enough of its object to
+  say which value it is (the scope with its hard_cap, not the hard_cap alone).
+- A setting lands in the setting itself. Never add a sentence (to the goal, say) only so there is
+  something to quote.
 - When the artifact is free text for a person (a reply, a report), check its facts with code (the
   order number, the date, the amount, each one present) and add an evaluator that judges whether
   it reads right. Never check such text by matching whole phrases: a right reply worded another

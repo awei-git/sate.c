@@ -617,3 +617,41 @@ def test_every_write_round_and_the_criteria_step_see_each_question_and_the_defau
         assert '"ask":' in prompt and '"default": "claude-haiku-5-5, effort low"' in prompt
         assert '"taken": true' in prompt and '"answer": "claude-haiku-5-5, effort low"' in prompt
         assert '"answer": "no"' in prompt                                 # the person's own words, as given
+
+
+def test_a_section_is_read_from_its_heading_not_from_prose_above_that_mentions_it(tmp_path):
+    """Seen in a live build: a sentence above `## Answers` mentioned Answers, the section read was
+    that one line, and every answer was refused as not landed. Departures is read the same way."""
+    qs = {"questions": [{"id": "q1", "ask": "which owner id?", "default": "the owner id is duty-lead",
+                         "sets": {"budget": {"calls_per_run": 20}}}]}
+    pkg = tmp_path / "pkg"
+    (pkg / "prompts").mkdir(parents=True)
+    (pkg / "prompts" / "writer.md").write_text("owner: duty-lead\n")
+    (pkg / "notes.md").write_text(
+        "# x\n\n## Assumptions\n\nQuoted verbatim, so the Answers and Departures below can be found in the files.\n\n"
+        "## Answers\n\n- q1 (\"the owner id is duty-lead\"): prompts/writer.md: \"owner: duty-lead\"\n\n"
+        "## Departures\n\n- calls_per_run: 24, the owner's reply needs four more\n")
+    t = _tools()
+    shown, failed = t.landings(pkg, qs, {"choice": "rule"})
+    assert failed == [] and shown
+    assert t._departures_section((pkg / "notes.md").read_text()).splitlines() == [
+        "## Departures", "", "- calls_per_run: 24, the owner's reply needs four more"]
+
+
+def test_a_json_value_is_quoted_as_it_stands_and_an_escaped_quote_mark_is_read_as_one(tmp_path):
+    """Seen in a live build: the model quoted a JSON value with its quote marks escaped (\\"), which
+    the file does not hold, and every such landing was refused."""
+    qs = {"questions": [{"id": "q4", "ask": "how many calls a run?", "default": "at most 30 model calls a run"}]}
+    pkg = tmp_path / "pkg"
+    pkg.mkdir()
+    (pkg / "project.json").write_text(json.dumps(
+        {"input": {"budget": {"lines": [{"scope": "model_calls_per_run", "hard_cap": 30}]}}}, indent=2) + "\n")
+
+    def landed(words):
+        (pkg / "notes.md").write_text(f'# x\n\n## Answers\n\n- q4 ("at most 30 model calls"): project.json: "{words}"\n')
+        return _tools().landings(pkg, qs, {"choice": "rule"})[1]
+    assert landed('"scope": "model_calls_per_run", "hard_cap": 30') == []           # as it stands in the file
+    assert landed('\\"scope\\": \\"model_calls_per_run\\", \\"hard_cap\\": 30') == []   # escaped: read as quote marks
+    assert [f.split(". ", 1)[0] for f in landed('"scope": "model_calls_per_run", "hard_cap": 31')] == [
+        'answer not landed: q4: project.json does not hold the words it quotes: "scope": "model_calls_per_run", '
+        '"hard_cap": 31']

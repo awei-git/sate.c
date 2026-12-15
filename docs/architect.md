@@ -161,10 +161,13 @@ efforts are also checked by code, without reading any free text:
 
 **Where each answer landed.** Every answer the person gave, in their own words or by taking the
 default (as above, including no answer in time), says something the package must carry. notes.md
-says where, under "Answers", for each question asked, a line for each rule the answer states:
+says where, under the heading "Answers" (a section is read from its heading line to the next
+heading; the name mentioned in prose elsewhere is not the section), for each question asked, a
+line for each rule the answer states:
 `- q1 ("the answer's own words for this rule"): FILE: "the words in FILE that carry it"`, the
 first quoted from that question's answer (for a default taken, from the default's own text, never
-the word "default"), the second from a file of the package (not of a system it calls), or
+the word "default"), the second from a file of the package (not of a system it calls; a JSON
+value as it stands in the file, an escaped quote mark read as one), or
 `- q1 ("…"): not carried: why` (for the whole answer or a part of it). The two quotes sit side by
 side, so a line written under the wrong question shows to the model as it writes and to the owner
 as they read. A line may wrap onto indented lines. At every build (`build_system`, every write

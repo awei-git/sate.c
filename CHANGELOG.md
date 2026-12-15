@@ -12,6 +12,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Architect: notes.md's "Answers" and "Departures" are read from their heading line; before, the
+  first line that mentioned the name anywhere was taken as the section, so a sentence above the
+  heading hid every landing line.
+- Architect: a landing line's file words are compared with an escaped quote mark (\\") read as one,
+  unless the file holds the escaped form; write.md says to quote a JSON value as it stands, with
+  enough of its object to say which value, and never to add a sentence only to have something to quote.
 - A known-good file that names a file code writes is refused saying so and what to do (remove it);
   any other known-good name that is no artifact names the artifacts a worker writes.
 - Architect: the write and criteria steps read each question with the answer it got, a default
