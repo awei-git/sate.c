@@ -1,0 +1,11 @@
+{
+  "id": "pricer",
+  "system_prompt": {
+    "file": "prompts/pricer.system.md",
+    "sha256": "3fe3157f68ef8b4d5f94a1f72b36052804e3133f42eec1e3730e58dea07358b5"
+  },
+  "prompt": {
+    "file": "prompts/pricer.md",
+    "sha256": "4add889dd4eb244b24a509aa2555e8bf150badcdd106843b9e9879e518c56493"
+  }
+}
