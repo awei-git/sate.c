@@ -398,6 +398,15 @@ TRIAL_HOLD = {"choice": "reject", "by": "trial", "trial": True,
 OWN_FILES = ("restore", "apply_patch", "write_outcome")   # act tools on the run's own working files only
 
 
+def _shown(got: dict) -> dict:
+    """A call's result as the calling model reads it: each file it returned by name, size and
+    sha256, not its text. The text reaches the caller by code: the artifact the calling tool
+    writes (`carry`), which a model reads through its declared inputs, and the tool log line."""
+    files = {name: {"bytes": len(text.encode()), "sha256": hashlib.sha256(text.encode()).hexdigest()}
+             for name, text in (got.get("files") or {}).items()}
+    return {**got, "files": files}
+
+
 def _output(got: dict) -> dict:
     """The Output part of a call's result: what a caller's tool log and record keep of it."""
     return {k: got[k] for k in ("status", "error_class", "verdict", "reason", "answers", "acts") if k in got}
@@ -887,7 +896,10 @@ class Flow(Run):
                     else:
                         used += 1
                     mine["tool_call"] = made[-1]
-                    turn = self.follow_up(prompt, made, per_step - used if refused <= CALL_RETRIES else 0)
+                    # the prompt again, rendered now: a file a call just carried is read through the
+                    # agent's own declared inputs, not out of the call's result
+                    turn = self.follow_up(self.prompt(agent, spec), made,
+                                          per_step - used if refused <= CALL_RETRIES else 0)
                 parsed = _parse(raw, spec["response"])
                 value = review(parsed) if spec["writes"] == "run.verdict" else parsed
                 attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
@@ -1057,7 +1069,7 @@ class Flow(Run):
                     sort_keys=True, ensure_ascii=False) + "\n")
             self.sys.emit(f"[U] system:{name} call {n}: the same input as call {first}; its result, not run again")
             self.carry(entry["tool"], earlier)
-            return {**earlier, "answered_from": first}
+            return _shown({**earlier, "answered_from": first})
         doc, grant = granted(load(project), self.doc, entry["tool"])
         # The run's own line covers what it delegates: the grant is the most one call may take out of
         # it, never extra. The called system runs within what is left of it (and so on, every level).
@@ -1141,7 +1153,7 @@ class Flow(Run):
         with self.lock:
             self.system_results[key] = got
         self.carry(entry["tool"], got)
-        return got
+        return _shown(got)
 
     # ------------------------------------------------------------------ Runtime's tool calls
 

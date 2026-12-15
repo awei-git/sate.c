@@ -930,3 +930,31 @@ def test_a_run_counts_as_accepted_by_its_output_and_the_output_by_the_verdict_s_
         assert (got["status"], got["error_class"]) == ("partial", "eval.not_accepted"), verdict
     assert output({"report": "x"})["status"] == "delivered"
     assert output({"verdict": {"route": "accept"}})["evidence"]["stamped_by"] == "engine"
+
+
+def test_a_calling_model_reads_a_carried_file_through_its_declared_input_not_the_call_s_result(tmp_path):
+    """The call's result shows each returned file by name, size and sha256 only. A caller whose
+    work needs the text (here a worker told to quote a line of the reply) declares it as an input,
+    {reply_txt}: its prompt is rendered again after the call, so the text is there, carried by code."""
+    from satec.package import refresh
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    front = pkg / "prompts" / "front.md"
+    front.write_text(front.read_text().replace(
+        "answer.md 现在的内容：", "reply.txt 现在的内容（answer.md 要引用其中一句）：\n\n{reply_txt}\n\nanswer.md 现在的内容："))
+    refresh(pkg)
+    built = tmp_path / "built"
+    r = build(pkg, built)
+    assert r["built"], r["needs_human"]
+    out = _run(built, "front-calls-refunds", tmp_path)
+    assert out["systems"][0]["status"] == "delivered"
+    reply = (tmp_path / "work" / "reply.txt").read_text()
+    assert reply.strip()
+    first, second = _front_prompts(out)[:2]
+    line = next(x for x in reply.splitlines() if x.strip())
+    assert line not in first                              # before the call: nothing carried yet
+    assert line in second                                 # after it: read through {reply_txt}
+    made = next(c["tool_call"] for c in out["calls"] if c["agent"] == "front" and "tool_call" in c)
+    shown = made["result"]["files"]["reply.txt"]
+    assert set(shown) == {"bytes", "sha256"} and shown["bytes"] == len(reply.encode())
+    assert line not in json.dumps(made["result"], ensure_ascii=False)     # not in the call's result
