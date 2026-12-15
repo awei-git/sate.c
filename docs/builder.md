@@ -210,7 +210,14 @@ recording that ends at some level (a client below the top with no reply for its 
 left) is carried up in the call record (`not_covered`, the client named by its whole path), and
 the trial refuses it as NotRecorded at the top rather than replay another path. So does a record
 whose answers for a system below are not a table of judgment point to answers (one made before
-every level was kept, with the answers two doors down flattened to their point names). The model itself
+every level was kept, with the answers two doors down flattened to their point names). The record
+also keeps each called system's call outcomes, in order, under its path at every level
+(`flow.outcomes`: status, error_class, reason), and the trial compares the replay's with them
+(`same_path`). A call the replay ends as run.stopped where the live run did not is the replay's own
+failure: NotRecorded, naming the path and both outcomes. Any other difference is named in the
+trial's result (`path`: what was compared, whether every outcome is as live, each difference), so
+an accepted replay that took another path is never read as the live one; a record made before
+outcomes were kept says acceptance alone was compared. The model itself
 still runs with no tools of its own: it reaches only these tools, only through the interface.
 
 ### 2.2 Tools of the package's own

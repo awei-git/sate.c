@@ -18,6 +18,10 @@ and the newest entry below to agree.
 - Architect: a landing line's file words are compared with an escaped quote mark (\\") read as one,
   unless the file holds the escaped form; write.md says to quote a JSON value as it stands, with
   enough of its object to say which value, and never to add a sentence only to have something to quote.
+- A run's record keeps each called system's call outcomes under its path at every level, and the
+  Evolver's trial compares a replay with them: a call the replay ends as run.stopped where the live
+  run did not refuses as NotRecorded with the path and both outcomes; any other difference is named
+  in the result (`path`), so an accepted replay by another path is never read as the live one.
 - A known-good file that names a file code writes is refused saying so and what to do (remove it);
   any other known-good name that is no artifact names the artifacts a worker writes.
 - Architect: the write and criteria steps read each question with the answer it got, a default
