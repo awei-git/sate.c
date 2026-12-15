@@ -31,7 +31,8 @@ BUDGET = {"attempts in one run": ("attempts", "attempts"),
           "model calls in one run": ("attempts", "model_calls"),
           "one check or probe run": ("time", "tool_s"),
           "one model call": ("time", "model_call_s"),
-          "tool calls in one agent step": ("attempts", "tool_calls")}
+          "tool calls in one agent step": ("attempts", "tool_calls"),
+          "money in one run": ("money", "money_usd")}
 
 # --- the index's keys and types -----------------------------------------------------------------
 # A type is: str, int, float (a number), bool, dict (any object), a tuple of allowed literal values,
@@ -46,7 +47,7 @@ SCHEMA = {
         "goal": str,
         "criteria": [{"id": str, "check": CHECKS, "statement": str, "test": {"ref": ("null", str)}}],
         "scope": {"out_of_bounds": [{"value": str}]},
-        "budget": {"lines": [{"dimension": ("attempts", "time"), "scope": tuple(BUDGET), "hard_cap": NUM,
+        "budget": {"lines": [{"dimension": ("attempts", "time", "money"), "scope": tuple(BUDGET), "hard_cap": NUM,
                               "unit": str}]},
         "notes": ("null", REF)},
     "agents": [{"id": str, "role": ROLES, "tools": [str], "binding": REF}],
@@ -71,6 +72,8 @@ SCHEMA = {
 }
 BINDING = {"id": str, "system_prompt": ("null", REF), "prompt": ("null", REF)}
 CHOICE = {"model": ("null", MODELS), "effort": ("null", EFFORTS)}
+# a directory given at run time (`"directory": "$checkout"`): read by an agent run, never hashed or restored
+DIRECTORY = {"id": str, "directory": str}
 
 
 def check_models(models, agents, where=MODELS_FILE) -> list:
@@ -83,8 +86,11 @@ def check_models(models, agents, where=MODELS_FILE) -> list:
     for aid, choice in models["agents"].items():
         if aid not in agents:
             out.append(f"{where}: agents.{aid} is not an agent of the package ({', '.join(agents)})")
-        else:
-            _check(choice, CHOICE, f"{where}: agents.{aid}", out)
+        else:                     # "kind": "cli" makes the agent one agent run (docs/builder.md §2)
+            _check({k: v for k, v in choice.items() if k != "kind"} if isinstance(choice, dict) else choice,
+                   CHOICE, f"{where}: agents.{aid}", out)
+            if isinstance(choice, dict) and choice.get("kind", "cli") != "cli":
+                out.append(f"{where}: agents.{aid}.kind: {json.dumps(choice['kind'])} is not \"cli\"")
     return out
 
 
@@ -93,8 +99,23 @@ def assignment(models) -> dict:
     if not models:
         return {"default": {"model": None, "effort": None}, "agents": {}}
     d = models["default"]
-    return {"default": dict(d), "agents": {a: {"model": c["model"] or d["model"], "effort": c["effort"] or d["effort"]}
+    return {"default": dict(d), "agents": {a: {"model": c["model"] or d["model"], "effort": c["effort"] or d["effort"],
+                                               **({"kind": c["kind"]} if "kind" in c else {})}
                                            for a, c in models["agents"].items()}}
+
+
+def _directories(index) -> tuple[list, list]:
+    """The memory entries that are a directory given at run time, taken out of INDEX (its sources are
+    then files only), and what is wrong with them."""
+    sources = index.get("memory", {}).get("sources") if isinstance(index.get("memory"), dict) else None
+    if not isinstance(sources, list):
+        return [], []
+    dirs = [x for x in sources if isinstance(x, dict) and "directory" in x]
+    index["memory"]["sources"] = [x for x in sources if not (isinstance(x, dict) and "directory" in x)]
+    out = []
+    for d in dirs:
+        _check(d, DIRECTORY, f"memory.sources (directory {d.get('id')})", out)
+    return dirs, out
 
 
 def _check(value, schema, where, out):
@@ -314,7 +335,8 @@ def read_package(root) -> tuple[dict | None, list]:
     except ValueError as exc:
         return None, [f"{INDEX} is not JSON: {exc}"]
     index, taken, earlier = with_defaults(index)
-    problems = check_index(index)
+    dirs, problems = _directories(index) if isinstance(index, dict) else ([], [])
+    problems += check_index(index)
     if problems:
         return None, problems
     text = {}
@@ -384,6 +406,8 @@ def read_package(root) -> tuple[dict | None, list]:
         doc["defaults_taken"] = taken
     if systems:                   # likewise; a changed called system is a changed caller (its content sha)
         doc["systems"] = systems
+    if dirs:
+        doc["directories"] = [{"name": d["id"], "ref": d["directory"]} for d in dirs]
     return doc, []
 
 
@@ -604,7 +628,7 @@ def data_files(root, idea=""):
     words = _PLAIN["zh" if _CJK.search(idea or "") else "en"]
     acts = [t["tool"] for t in index["tooluse"]["whitelist"] if t["mode"] == "act"]
     out = []
-    for s in index["memory"]["sources"]:
+    for s in [x for x in index["memory"]["sources"] if "directory" not in x]:
         path = _inside(root, s["file"])
         data = path.read_bytes() if path and path.is_file() else b""
         size = words["size"](data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0), len(data))

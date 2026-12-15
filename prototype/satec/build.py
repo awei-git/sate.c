@@ -550,6 +550,22 @@ def plan(doc: dict) -> Plan:
     # each agent's own client: what runtime/models.json assigns it, else the default above
     p.models = {a: {"model": c["model"] or p.model, "effort": c["effort"] or p.effort}
                 for a, c in (doc.get("models") or {}).items()}
+    # an agent run (kind cli): the one worker, writing the one artifact, in a copy, given the money left
+    p.money, p.dirs = b.get("money_usd"), doc.get("directories") or []
+    p.runs = [a for a, c in (doc.get("models") or {}).items() if c.get("kind") == "cli"]
+    for aid in p.runs:
+        if [w["id"] for w in p.workers] != [aid] or not p.single or p.agent_tools.get(aid):
+            p.ask(f"agent {aid}: an agent run (kind cli) is the one worker of a package with one artifact, and has no "
+                  "tools", blocking=True)
+        elif p.money is None:
+            p.ask(f"agent {aid}: an agent run is given the money left as its spend limit; the budget needs a line "
+                  "`money in one run`", blocking=True)
+        else:
+            p.assume(f"agents.{aid}.runtime.argv", " ".join(run_argv(p, aid)),
+                     f"runtime/models.json makes {aid} one agent run: file tools only, no shell, the money left of "
+                     f"the {p.money:g} USD line as its spend limit; it works in a copy, and only its artifact comes back")
+    if p.dirs and not p.runs:
+        p.ask("memory.sources: a directory is given only to an agent run", blocking=True)
     p.keep = doc.get("keep_delivered") or p.assume(
         "hurm.memory.sources[delivered-runs.keep].locator.default", KEEP_DELIVERED,
         "the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)")
@@ -571,6 +587,15 @@ def plan(doc: dict) -> Plan:
               + ": the replay set cannot show that a correct result is accepted, only that the starting one is "
               "refused")
     return p
+
+
+def run_argv(p, aid) -> list:
+    """The one form of an agent run's command line: the package never gives one."""
+    from .execjson import FILE_TOOLS
+    m = p.models.get(aid, {})
+    return ["claude", "-p", "$prompt", "--model", m.get("model") or p.model, "--effort", m.get("effort") or p.effort,
+            "--tools", ",".join(sorted(FILE_TOOLS)), "--permission-mode", "acceptEdits",
+            "--max-budget-usd", "$spend_usd", "--output-format", "json"]
 
 
 # --- writing the system ------------------------------------------------------------------------
@@ -1047,7 +1072,10 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                        readers=readers if readers is not None else readers_of(sid),
                        writers=writers if writers is not None else writers_of(sid))
 
-    sources = [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}") for f in p.artifacts]
+    sources = [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}",
+                   writers=writers_of(f["source"]) + [a for a in p.runs if a == f["owner"]]) for f in p.artifacts]
+    sources += [mem(d["name"], "definitions", "directory", ref=d["ref"], write="none", writers=[], readers=p.runs)
+                for d in p.dirs]
     sources += [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}",
                     writers=[tid("restore"), tid(f["owner"])]) for f in p.returned + p.derived]
     sources.append(mem("criteria", "definitions", "constant", default=criteria_text, write="none", writers=[]))
@@ -1068,7 +1096,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         [f"run.point_{j['key']}" for j in p.points] + (["run.artifacts"] if p.points else []) + \
         ["run.verdict", "run.rounds"]
     for sid in runs:
-        writers = W if sid == "run.work" else [E] if (sid == "run.verdict" and E) else writers_of(sid)
+        writers = [w for w in W if w not in p.runs] if sid == "run.work" else [E] if (sid == "run.verdict" and E) \
+            else writers_of(sid)
         readers = readers_of(sid) + run_readers.get(sid, [])
         sources.append(mem(sid, "workspace", "run", writers=writers, readers=readers))
 
@@ -1121,17 +1150,22 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             put(f"{a['id']}.system", a["system"])
         on_error = {"store": "", "record": None} if step == "work" else {
             "store": {"criteria": {}, "route": "revise", "notes": "review failed: {error}"}, "record": None}
+        run = step == "work" and a["id"] in p.runs
         agents.append(pf.item(
             "agents", id=a["id"], role="worker" if step == "work" else "evaluator", pool=1, in_extract=True,
-            runtime={"kind": "model_call", "argv": [], "variables": [], "timeout_s": None, "permission_mode": None},
+            runtime={"kind": "cli", "argv": run_argv(p, a["id"]), "variables": ["prompt", "spend_usd"],
+                     "timeout_s": p.model_s, "permission_mode": "acceptEdits"} if run else
+            {"kind": "model_call", "argv": [], "variables": [], "timeout_s": None, "permission_mode": None},
             model={"policy": "fallback_chain_first_valid_reply", "prefer": [f"model-{a['id']}"], "entrypoint": None},
             system_prompt=f"{a['id']}.system" if a["system"] else None,
             steps={step: pf.item("agents.steps", prompt=f"{a['id']}.{step}",
                                  inputs={n: spec(n, a["id"]) for n in p.reads[a["id"]]}, temperature=None,
                                  response={"format": "text" if step == "work" else "json",
                                            "strip_code_fence": step != "work"},
-                                 writes=writes, on_error=on_error)},
-            tools=[tid(t["name"]) for t in mine], memory={"read": reads[a["id"]], "write": [writes]}))
+                                 writes=None if run else writes, on_error=on_error)},
+            tools=[tid(t["name"]) for t in mine],
+            memory={"read": reads[a["id"]] + ([d["name"] for d in p.dirs] if run else []),
+                    "write": [own[a["id"]]["source"] if run else writes]}))
 
     # flow
     def step(sid, op, **kw):
@@ -1146,6 +1180,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     if not p.chain:
         flow.append(step("work", "agent_step", agents=W, step="work", mode="parallel" if len(W) > 1 else "sequential"))
     for i, f in enumerate(p.artifacts):
+        if f["owner"] in p.runs:        # an agent run's artifact comes back from its copy, read back: no apply
+            continue
         if p.chain:
             flow.append(step("work" if i == 0 else f"work-{f['owner']}", "agent_step", agents=[f["owner"]],
                              step="work", mode="sequential"))
@@ -1246,6 +1282,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
              {"dimension": "time", "scope": "one model call", "warning": None, "hard_cap": p.model_s, "unit": "s"},
              {"dimension": "attempts", "scope": "model calls in one run", "warning": None, "hard_cap": p.calls_max,
               "unit": "calls"}]
+    if p.money is not None:             # the money left is an agent run's spend limit
+        lines.append({"dimension": "money", "scope": "run", "warning": None, "hard_cap": p.money, "unit": "USD"})
     if p.agent_tools:
         from .flow import TOOL_CALLS
         lines.append({"dimension": "attempts", "scope": TOOL_CALLS, "warning": None, "hard_cap": p.tool_calls,
@@ -1332,17 +1370,29 @@ def cases(p: Plan) -> tuple[list, dict]:
     acts = [t["name"] for t in p.tools if t["mode"] == "act"]
     replays, out = {}, []
 
+    def came_out(reply):
+        """An agent run, replayed: its artifact as the reply gives it, or the starting or known-good file;
+        an empty reply is a run that changed nothing, a failed call one whose command failed."""
+        f, failed = p.artifacts[0], reply.get("raise") if isinstance(reply, dict) else None
+        text = reply if isinstance(reply, str) or failed else \
+            f["known_good"] if "known-good/" in reply["file"] else f["text"]
+        return {"files": {f["name"]: text} if text and not failed else {}, "refused": [], "denied": [],
+                "cost_usd": 0.0, "turns": 1, "basis": "recorded", "models": [], "error": failed, "reported": None}
+
     def scenario(cid, why, criteria, rounds, judge, expect, prompt_has=None, answers=None, called=None):
         """`rounds`: one {worker id: reply} per round. CALLED: (the replies, the answers) of each system
         the case calls, by `system:NAME`."""
-        table = {f"model-{w['id']}": {f"{w['id']}.work": [x for r in rounds for x in
-                                                         (r[w["id"]] if isinstance(r[w["id"]], list) else [r[w["id"]]])]}
+        table = {(w["id"] if w["id"] in p.runs else f"model-{w['id']}"):
+                 {f"{w['id']}.work": [came_out(x) if w["id"] in p.runs else x for r in rounds for x in
+                                      (r[w["id"]] if isinstance(r[w["id"]], list) else [r[w["id"]]])]}
                  for w in p.workers}
         if E:
             table[f"model-{E}"] = {f"{E}.judge": [x for j in judge for x in (j if isinstance(j, list) else [j])]}
         for ref, (replies, _) in (called or {}).items():
             table.update({f"{ref}/{client}": t for client, t in replies.items()})
         replays[cid] = table
+        if p.runs:                      # no apply step: what came back is in the tool log as the run's own line
+            expect = {k: v for k, v in expect.items() if not k.startswith("log.apply_patch")}
         turns = sum(len(x) - 1 for r in rounds for x in r.values() if isinstance(x, list)) + \
             sum(len(x) - 1 for x in judge if isinstance(x, list))
         if len(rounds) * p.per_round + turns > p.calls_max:
