@@ -587,7 +587,7 @@ class Flow(Run):
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
-        flow, i = self.doc["flow"], 0
+        flow = self.doc["flow"]
         self.run_id = self.sys.runtime.new_run_id("runtime")
         self.started = time.monotonic()
         log = Path(self.vars["workdir"]) / "tool-log.jsonl" if self.vars.get("workdir") else None
@@ -602,7 +602,16 @@ class Flow(Run):
             aid = self.doc["agents"][0]["id"]
             await asyncio.to_thread(self.dispatch, aid, {"plan": True, "step": None, "keyed": False},
                                     "the whole flow, as its Act")
-            return self.result()
+        else:
+            await asyncio.to_thread(self.walk)
+        return self.result()
+
+    def walk(self, ctx=None):
+        """The one walker, for a file of several agents (Runtime steps it) and for one agent's Act
+        (CTX: the agent's own calls, through its interface). Admission and Deliver are held by
+        place; a branch skips ahead; a repeat goes back while its condition holds and a pass is left."""
+        flow, i = self.doc["flow"], 0
+        agent = self.entry(ctx.agent.id) if ctx else None
         held, checks = deliver(self.doc), admission(self.doc)
         while i < len(flow):
             if held and i == held[0] and not delivers(self.verdict()):
@@ -612,14 +621,16 @@ class Flow(Run):
             step = flow[i]
             self.ran.add(step["id"])
             i += 1
-            if step["optional"] and step["id"] not in enable:
+            if step["op"] == "assign_models":
+                if ctx is None:                     # one agent's models were bound before its Create
+                    self.assign(step)
+            elif step["optional"] and step["id"] not in self.enable:
                 self.events.append({"step": step["id"], "skipped": "optional step not enabled"})
-            elif step["op"] == "assign_models":
-                self.assign(step)
             elif step["op"] == "agent_step":
-                await self.agent_step(step)
+                asyncio.run(self.agent_step(step) if ctx is None else
+                            self.model_step(step, agent, agent["steps"][step["step"]], False, ctx))
             elif step["op"] == "tool":
-                self.tool(step, (tool_args or {}).get(step["id"]))
+                self.tool(step, self.tool_args.get(step["id"]), ctx)
                 got = self.tool_results.get(step["id"])
                 if step["id"] in checks and isinstance(got, dict) and got.get("ok") is False:
                     self.refused = got.get("summary") or json.dumps(got, sort_keys=True, default=str)[:300]
@@ -632,7 +643,6 @@ class Flow(Run):
                 self.events.append({"step": step["id"], "branch": step["args"]["to"]})
                 i = len(flow) if step["args"]["to"] == "end" else next(
                     k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
-        return self.result()
 
     def result(self) -> dict:
         task = getattr(self, "task", None)
@@ -730,27 +740,12 @@ class Flow(Run):
         """The one agent's Act: the whole flow, in order. Prompt steps are its model calls; tool
         steps are its own calls through its interface; a branch skips ahead. On a revise round
         the Eval's failures are in run:feedback before the first step."""
-        flow, i = self.doc["flow"], 0
         agent = self.entry(ctx.agent.id)
         if self.bound(agent)["name"] != ctx.record.model["name"]:
             raise ProjectError(f"{agent['id']}: the clients changed after Create (I-4)")
         self.run["feedback"] = [{"criterion": f["criterion"], "why": f["why"]} for f in ctx.feedback]
         self.run["attempt"] = ctx.attempt
-        while i < len(flow):
-            step = flow[i]
-            i += 1
-            if step["op"] == "assign_models":
-                continue
-            if step["optional"] and step["id"] not in self.enable:
-                self.events.append({"step": step["id"], "skipped": "optional step not enabled"})
-            elif step["op"] == "agent_step":
-                asyncio.run(self.model_step(step, agent, agent["steps"][step["step"]], False, ctx))
-            elif step["op"] == "tool":
-                self.tool(step, self.tool_args.get(step["id"]), ctx)
-            elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
-                self.events.append({"step": step["id"], "branch": step["args"]["to"]})
-                i = len(flow) if step["args"]["to"] == "end" else next(
-                    k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
+        self.walk(ctx)
         return {"step": "plan", "writes": None, "keyed": False, "value": dict(self.run)}
 
     # ------------------------------------------------------------------ agent steps (C)
@@ -1163,17 +1158,11 @@ class Flow(Run):
             if earlier is not None:
                 n = sum(1 for c in self.systems if c["system"] == name) + 1
                 first = earlier["stamp"]["call"]
-                self.systems.append({"tool": entry["tool"], "system": name, "call": n, "answered_from": first,
-                                     **_output(earlier), "acts": [], "calls": [], "cost_usd": {}})
         if earlier is not None:
-            log = Path(self.vars["workdir"]) / "tool-log.jsonl"
-            with open(log, "a") as f:
-                f.write(json.dumps({"tool": f"system:{name}", "result": {
-                    "call": n, "answered_from": first, **_output(earlier), "files": earlier.get("files") or {}}},
-                    sort_keys=True, ensure_ascii=False) + "\n")
-            self.sys.emit(f"[U] system:{name} call {n}: the same input as call {first}; its result, not run again")
-            self.carry(entry["tool"], earlier)
-            return _shown({**earlier, "answered_from": first})
+            return self.returned(entry, {"tool": entry["tool"], "system": name, "call": n, "answered_from": first,
+                                         **_output(earlier), "acts": [], "calls": [], "cost_usd": {}},
+                                 {**earlier, "answered_from": first},
+                                 f"the same input as call {first}; its result, not run again")
         doc, grant = granted(load(project), self.doc, entry["tool"])
         # The run's own line covers what it delegates: the grant is the most one call may take out of
         # it, never extra. The called system runs within what is left of it (and so on, every level).
@@ -1243,19 +1232,24 @@ class Flow(Run):
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
                   "cost_usd": cost, "cost_usd_in_all": round(usd, 6), "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
                   "replay": replay, "replay_answers": answers}
-        with self.lock:
-            self.systems.append(record)
-        log = Path(self.vars["workdir"]) / "tool-log.jsonl"
-        with open(log, "a") as f:
-            f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, **_output(output),
-                                                                       "files": _artifacts(doc, work) if ok else {}}},
-                               sort_keys=True, ensure_ascii=False) + "\n")
-        self.sys.emit(f"[U] system:{name} call {n}: {o['status']}" + (f" ({o['error_class']})" if not ok else "")
-                      + f"; {len(calls)} model call(s)" + (f"; acts carried out: {', '.join(acts)}" if acts else ""))
         got = {"system": name, **output, "files": _artifacts(doc, work) if ok else {},
                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
         with self.lock:
             self.system_results[key] = got
+        return self.returned(entry, record, got, o["status"] + (f" ({o['error_class']})" if not ok else "")
+                             + f"; {len(calls)} model call(s)" + (f"; acts carried out: {', '.join(acts)}" if acts else ""))
+
+    def returned(self, entry, record, got, said):
+        """A call's end, run or answered from an earlier one: its record, its line in the tool log,
+        the files code carries, and what the calling model sees."""
+        with self.lock:
+            self.systems.append(record)
+        line = {"call": record["call"], **({"answered_from": record["answered_from"]} if "answered_from" in record else {}),
+                **_output(got), "files": got.get("files") or {}}
+        with open(Path(self.vars["workdir"]) / "tool-log.jsonl", "a") as f:
+            f.write(json.dumps({"tool": f"system:{record['system']}", "result": line},
+                               sort_keys=True, ensure_ascii=False) + "\n")
+        self.sys.emit(f"[U] system:{record['system']} call {record['call']}: {said}")
         self.carry(entry["tool"], got)
         return _shown(got)
 
