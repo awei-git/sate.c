@@ -19,6 +19,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A worker that is one agent run is run by the engine, in `satec/engine/agentrun.py`: the command
+  started in one place (`launch`, now handed the environment it runs with), the copy of only the
+  files it may read and write, the comparison, the write scope taken back and everything else
+  refused, the command's report read and the whole spend limit charged when it gives none.
+  `satec/flow.py` keeps `Flow.agent_run` and a short `Flow.run_copy` that works out the paths from
+  the file's sources and passes the subscription's environment. Nothing runs differently.
 - The boundary functions a built system runs are the engine's, in `satec/engine/boundary.py`:
   restore, the protected-file check, the checks, the probe, the verdict without a model, the
   artifacts read for a judgment point, the Output record, and applying a reply. A built tools
