@@ -198,9 +198,7 @@ class ApplicationInterface:
         assignment kind this role accepts; criteria must be ones the project file bound."""
         want = ADMITS[self.role.name]
         known = {c["id"] for c in self.project.criteria}
-        peer = (a.kind == "review" and self.role.name == "worker"
-                and self.project.interactions.get("assembly") == "peer-led")
-        if a.kind != want and not peer:
+        if a.kind != want:
             return Receipt(a.task_id, False, "refused", a.from_agent,
                            f"{self.role.name} admits {want!r}, got {a.kind!r}")
         if not set(a.criteria) <= known:

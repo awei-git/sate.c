@@ -232,12 +232,6 @@ def check_judgment(ctx, cand: Candidate) -> Verdict:
                      "detail": {}} for c in checks if not c.passed])
 
 
-def review_peer(ctx) -> Candidate:
-    """Act for a Worker asked to review a peer's artifact (peer-led assembly): the same
-    inspection an Evaluator makes, by a peer that holds no veto."""
-    return judge(ctx)
-
-
 # ====================================================================== Orchestrator
 
 

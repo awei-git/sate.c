@@ -19,7 +19,6 @@ from satec.engine import core, methods
 from satec.__main__ import main as cli
 from satec.engine.hurm.human import ScriptedHuman
 from satec.engine.hurm.memory import AdoptTicket
-from satec.engine.interaction import Commutation
 from satec.provider import StubProvider
 from satec.engine.records import BindingError, FenceViolation, Proposal, ToolBlocked
 from satec.project import open_system
@@ -469,6 +468,33 @@ def test_disagreement_is_traced_and_same_family_agreement_is_correlated(ran):
     assert res["agreements"][0]["evidence"] == "correlated"
 
 
+def test_a_manager_led_run_records_same_family_agreement_as_correlated(ran):
+    s, lines, out = ran
+    assert out.status == "delivered"
+    got = [a for a in s.contact.agreements if a["agents"] == ["writer", "checker"]]
+    assert got and all(a["evidence"] == "correlated" for a in got)
+    assert any("[C coordinator] agreement on" in ln and "recorded as correlated evidence (I-16)" in ln
+               for ln in lines)
+
+
+def test_an_evaluator_that_cannot_test_a_criterion_abstains_and_the_human_is_asked(tmp_path):
+    proj = copy_example(tmp_path)
+    edit_yaml(proj, lambda d: d["lifecycle"].update(improve_n=1))
+    edit_yaml(proj.parent / "agents" / "checker.yaml",               # C2's instrument is not bound
+              lambda d: d["hurm"]["tooluse"]["allow"].remove("check.coverage"))
+    s, lines = build(proj, tmp_path / "state")
+    asked, adjudicate = [], s.human.adjudicate
+
+    def recorded(trace):
+        asked.append(trace)
+        return adjudicate(trace)
+    s.human.adjudicate = recorded
+    out = s.run()
+    assert any("[A checker]" in ln and "C2:abstain" in ln and "verdict ABSTAIN" in ln for ln in lines)
+    assert {"criterion": "verdict", "verdict": "abstain"} in asked
+    assert out.status == "partial" and out.evidence.error_class == "eval.not_accepted"   # not delivered
+
+
 def test_assignment_needs_a_receipt(ran):
     s, _, _ = ran
     assert s.contact.receipts and all(r.admission_confirmed for r in s.contact.receipts)
@@ -486,16 +512,6 @@ def test_uncalibrated_judge_has_no_veto_and_the_human_adjudicates(tmp_path):
     s.run()
     assert any("veto NOT granted" in ln for ln in lines)
     assert any(d["point"].startswith("adjudicate") for d in s.human.decisions)
-
-
-def test_commutation_never_writes_without_the_receivers_gate(tmp_path):
-    """The protocol is a prototype choice (tests/test_extensions.py covers it). What must hold
-    whatever the protocol: nothing is exchanged when the two sides hold the same method."""
-    from satec.engine.interaction import Commutation
-    s, _ = build(EXAMPLE / "project.yaml", tmp_path / "state")
-    x = Commutation()
-    assert x.receive(s, x.offer(s, "definitions", "summarize"), via="evolver") is None
-    assert s.gate.records == []
 
 
 # ---------------------------------------------------------------- project file swaps the system

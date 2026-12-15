@@ -186,7 +186,11 @@ class System:
         for d in self.memory.decay():
             self.emit(f"[M] {d['source']} keeps the last {d['kept_runs']} runs: "
                       f"{d['action']} {len(d['items'])} older item(s)")
-        if self.project.interactions.get("assembly", "manager-led") in ("handoff", "peer-led"):
+        assembly = self.project.interactions.get("assembly", "manager-led")
+        if assembly == "peer-led":
+            raise BindingError("interactions.assembly: peer-led left the engine until an example "
+                               "needs it; use manager-led or handoff")
+        if assembly == "handoff":
             return self.run_chain()
         p, entry = self.project, self.agents[self.entry]
         owner = self.human.holder("direction")
@@ -209,17 +213,15 @@ class System:
         return out
 
     def run_chain(self) -> Output:
-        """Handoff and peer-led assemblies: no manager (P2: "handoffs and peer-led
-        arrangements can use the same lifecycle").
+        """The handoff assembly: no manager (P2: "handoffs and peer-led arrangements can use
+        the same lifecycle"; peer-led left the engine until an example needs it).
 
-        handoff: the producer delivers and passes the work on to the next agent in
-        `interactions.chain`, an Evaluator; ownership moves with it. peer-led: two Workers;
-        one produces, the other reviews, and a peer's verdict is advice, never a veto. In both,
-        every transfer goes out through the sender's own interface (the receiving agent must be
-        on its whitelist), carries a receipt, and is recorded as a handoff. The loop itself is
-        Runtime scheduling: there is no agent above the two."""
+        The producer delivers and passes the work on to the next agent in `interactions.chain`,
+        an Evaluator; ownership moves with it. Every transfer goes out through the sender's own
+        interface (the receiving agent must be on its whitelist), carries a receipt, and is
+        recorded as a handoff. The loop itself is Runtime scheduling: there is no agent above
+        the two."""
         p, ia = self.project, self.project.interactions
-        peer = ia["assembly"] == "peer-led"
         chain = list(ia.get("chain") or [])
         if len(chain) != 2:
             raise BindingError("interactions.chain must name two agents (producer, reviewer)")
@@ -246,15 +248,14 @@ class System:
             before = self.registry.get("corpus.fingerprint").fn(
                 self._tool_ctx(self.tool_config("corpus.read").get("root"), self.memory.dir))["files"]
             b = Assignment(self.contact.new_task_id(), producer.id, reviewer_id,
-                           "review" if peer else "candidate", p.goal, crit,
+                           "candidate", p.goal, crit,
                            methods.candidate_payload(self, res["receipt"], out, before), None,
                            dict(self.contact.assignment_budget))
             row = {"task": a.task_id, "from": producer.id, "to": reviewer_id, "as": b.task_id,
-                   "reason": "review by a peer" if peer else "work delivered; ownership passes on",
+                   "reason": "work delivered; ownership passes on",
                    "refresh": []}
             self.contact.handoffs.append(row)
-            if not peer:
-                self.contact.owners[a.task_id] = f"handed off to {reviewer_id} as {b.task_id}"
+            self.contact.owners[a.task_id] = f"handed off to {reviewer_id} as {b.task_id}"
             self.emit(f"[C] handoff: {a.task_id} from {producer.id} to {reviewer_id} as "
                       f"{b.task_id} ({row['reason']})")
             got = producer.iface.call(out.evidence.run_id, f"agent.{reviewer_id}", assignment=b,
@@ -284,13 +285,12 @@ class System:
                           "evidence (I-16)")
             out.artifact = dict(out.artifact, verdict=verdict, reviewed_by=reviewer_id,
                                 assembly=ia["assembly"], rounds=n,
-                                review_evidence="correlated" if same and peer else "separate judge")
+                                review_evidence="separate judge")
             if verdict == "pass":
                 break
             feedback = judged.artifact["failures"]
             out.status = "partial"                      # delivered by its producer, not accepted
             self.emit(f"[C] {reviewer_id} returned {verdict.upper()} on {a.task_id}: "
-                      + ("advice to a peer; " if peer else "")
                       + (f"back to {chain[0]} with {len(feedback)} finding(s)" if n < rounds
                          else f"revise budget ({rounds}) spent"))
         return out

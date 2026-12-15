@@ -180,13 +180,11 @@ In order, with the expected size of `satec/` and of the engine subpackage after 
 The total rises while the new path runs beside the old one and falls from the fourth change on.
 The last change is the largest because the old path runs every system until the seventh.
 
-Of four capabilities that no example uses, two have left the engine until an example needs
-them: workers handing artifacts to each other, and consensus between stores. The other two,
-systems exchanging definitions and assembly led by peers, stay for now because tests named for
-invariants run through them: the abstention half of I-8 has its only test in the peer-led
-assembly, I-16 has a named test there too, and I-1 has one in the exchange of definitions. They leave once those invariants are
-tested without them. Fan-out and the Orchestrator get an example each. Everything tied to an
-invariant stays.
+Four capabilities that no example used have left the engine until an example needs them:
+systems exchanging definitions, assembly led by peers, workers handing artifacts to each other,
+and consensus between stores. The invariants they carried tests for (I-1, I-8 and I-16) are
+tested on the manager-led path. Fan-out and the Orchestrator get an example each. Everything
+tied to an invariant stays.
 
 Each change states the line count before and after.
 
