@@ -19,8 +19,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from ..provider import ModelRequest
-from .records import Candidate, CheckResult, Proposal, Verdict
+from .records import Candidate, CheckResult, ModelRequest, Proposal, Verdict
 
 # ---------------------------------------------------------------------- shared: criteria tests
 
@@ -489,77 +488,11 @@ def none(ctx, out):
     return None
 
 
-# ====================================================================== a JSON project file
-
-
-def prompt_step(ctx) -> Candidate:
-    """Act for an agent of a JSON project file (satec/flow.py): the prompt step its assignment
-    names, through the clients Create pinned; the reply is stored where the file says."""
-    art = ctx.sys.flow.act(ctx)
-    ctx.emit("A", f"step {art['step']}: reply "
-                  + (f"stored in {art['writes']}" if art["writes"] else "not stored"))
-    return Candidate(art)
-
-
-def check_reply(ctx, cand: Candidate) -> Verdict:
-    """Eval for a prompt step: the stored reply reads back as the reply Act received (I-13).
-    What the reply is worth is judged where the file judges it: by an Evaluator's step and the
-    flow's repeat, against the criteria."""
-    art = cand.artifact
-    if art["writes"] is None:
-        ctx.emit("T", "nothing stored -> accept")
-        return Verdict("accept", [])
-    held = ctx.sys.flow.stored(art["writes"], ctx.agent.id, art["keyed"])
-    ok = held == art["value"]
-    check = CheckResult("STORED", "process", ok,
-                        f"{art['writes']} read back {'matches' if ok else 'differs from'} the reply")
-    ctx.emit("T", f"read-back {_show([check])} -> {'accept' if ok else 'stop'}")
-    return Verdict("accept" if ok else "stop", [check], reason="" if ok else check.observation)
-
-
-def run_plan(ctx) -> Candidate:
-    """Act for the one agent of a JSON project file (satec/flow.py `plan`): the whole flow, its
-    prompt steps as model calls and its tool steps as its own calls through its interface."""
-    art = ctx.sys.flow.plan_act(ctx)
-    ctx.emit("A", f"plan done (attempt {ctx.attempt}): stored {', '.join(sorted(art['value'])) or 'nothing'}")
-    return Candidate(art)
-
-
-def check_plan(ctx, cand: Candidate) -> Verdict:
-    """Eval for the one agent: each criterion's instrument, run through its own interface on
-    what its Act stored (`$run`). A failure sends the failures back to Act (route revise)."""
-    flow = ctx.sys.flow
-    subs = {"run": dict(flow.run), "tool_calls": [c.__dict__ for c in ctx.iface.calls_for(ctx.run_id)],
-            "whitelist": ctx.record.whitelist}
-    if "workdir" in flow.vars:
-        subs["workspace"] = flow.vars["workdir"]
-    results = run_criteria(ctx, ctx.record.criteria, subs)
-    route = route_for(results)
-    flow.rounds.append({"attempt": ctx.attempt, "route": route,
-                        "checks": {r.criterion: {True: "pass", False: "fail", None: "abstain"}[r.passed]
-                                   for r in results},
-                        "why": {r.criterion: r.observation for r in results if r.passed is not True}})
-    failing = [r for r in results if r.passed is False]
-    by_human = route == "revise" and bool(failing) and all(
-        (r.evidence.get("result") or {}).get("refused_by_human") for r in failing)
-    flow.rounds[-1]["by_human"] = by_human
-    # An instrument may say no revision of this run can pass it (`stop`: its reason), as an
-    # Evolver's trial does when only a live trial could show a gain: the run stops in this round.
-    stop = next(((r.evidence.get("result") or {}).get("stop") for r in failing
-                 if (r.evidence.get("result") or {}).get("stop")), None)
-    if stop:
-        flow.rounds[-1]["route"] = "stop"
-        ctx.emit("T", f"self-check {_show(results)} -> stop: {stop}")
-        return Verdict("stop", results, feedback_from(results), reason=stop)
-    ctx.emit("T", f"self-check {_show(results)} -> {route}" + (" (a human refused)" if by_human else ""))
-    return Verdict(route, results, feedback_from(results), by_human=by_human)
-
-
-ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose,
-       "prompt_step": prompt_step, "run_plan": run_plan}
+# A step program outside the engine adds its own Act and Eval methods to these tables
+# (satec/flow.py). The engine names none of them.
+ACT = {"produce": produce, "judge": judge, "coordinate": coordinate, "propose": propose}
 EVAL = {"check_criteria": check_criteria, "check_judgment": check_judgment,
-        "check_combined": check_combined, "compare_baseline": compare_baseline,
-        "check_reply": check_reply, "check_plan": check_plan}
+        "check_combined": check_combined, "compare_baseline": compare_baseline}
 IMPROVE = {"delegate_target": delegate_target, "improve_own_method": improve_own_method,
            "none": none}
 

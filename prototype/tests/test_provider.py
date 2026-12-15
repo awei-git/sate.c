@@ -23,7 +23,7 @@ from satec.__main__ import main as cli
 from satec.provider import (AnthropicTransport, ClaudeCliTransport, ExternalProvider, ModelRequest,
                             OpenAITransport, TASKS, provider_from_env, render)
 from satec.engine.records import BindingError, ModelCallFailed, ModelOutputInvalid
-from satec.engine.system import System
+from satec.project import open_system
 
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE.parent / "examples" / "research-assistant"
@@ -294,7 +294,7 @@ def test_a_reply_from_another_model_is_refused_and_still_charged(tmp_path, monke
 
 def test_stub_calls_are_recorded_with_the_project_price(tmp_path):
     lines = []
-    s = System(EXAMPLE / "project.yaml", tmp_path / "state", emit=lines.append)
+    s = open_system(EXAMPLE / "project.yaml", tmp_path / "state", emit=lines.append)
     s.run()
     calls = s.runtime.model_log
     assert calls and all(c["provider"] == "stub" and c["request_id"] is None for c in calls)

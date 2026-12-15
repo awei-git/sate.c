@@ -37,10 +37,9 @@ from .engine.hurm.human import ScriptedHuman
 from .engine.hurm.runtime import fleet_view
 from .engine.hurm.tooluse import ToolContext, base_registry, sha
 from .engine.methods import run_criteria
-from .project import load_project
+from .project import load_project, open_system, provider_for
 from .provider import StubProvider
 from .engine.records import Assignment, FenceViolation, Proposal
-from .engine.system import System, provider_for
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "research-assistant"
 
@@ -94,7 +93,7 @@ def _system(project: Path, state: Path, **kw):
     loaded = load_project(project)
     auth = loaded.hurm["human"]["authorities"]
     kw.setdefault("provider", provider_for(loaded))    # both sides on the stub, whatever SATEC_PROVIDER says
-    return System(project, state, human=ScriptedHuman(auth), emit=lines.append, **kw), lines
+    return open_system(project, state, human=ScriptedHuman(auth), emit=lines.append, **kw), lines
 
 
 def _once(d):

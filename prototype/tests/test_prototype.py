@@ -22,7 +22,7 @@ from satec.engine.hurm.memory import AdoptTicket
 from satec.engine.interaction import Commutation
 from satec.provider import StubProvider
 from satec.engine.records import BindingError, FenceViolation, Proposal, ToolBlocked
-from satec.engine.system import System
+from satec.project import open_system
 
 HERE = Path(__file__).resolve().parent
 PROTO = HERE.parent
@@ -37,7 +37,7 @@ def build(project, state, **kw):
     human = kw.pop("human", None) or ScriptedHuman(p["hurm"]["human"]["authorities"],
                                                    script=kw.pop("script", None),
                                                    stop_at=kw.pop("stop_at", ()))
-    s = System(project, state, human=human, emit=lines.append, **kw)
+    s = open_system(project, state, human=human, emit=lines.append, **kw)
     return s, lines
 
 

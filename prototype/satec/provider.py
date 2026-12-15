@@ -27,17 +27,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
-from .engine.records import BindingError, ModelCallFailed, ModelOutputInvalid
-
-
-@dataclass
-class ModelRequest:
-    task: str
-    instructions: str
-    inputs: dict
-    response_schema: dict = field(default_factory=dict)
-    seed: int = 0
-    temperature: float = 0.0
+from .engine.records import BindingError, ModelCallFailed, ModelOutputInvalid, ModelRequest
 
 
 @dataclass
