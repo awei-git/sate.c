@@ -1,11 +1,31 @@
 {
-  "model-fixer": {
+  "fixer": {
     "fixer.work": [
       {
-        "file": "../known-good/charge.py"
+        "files": {
+          "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n"
+        },
+        "refused": [],
+        "denied": [],
+        "cost_usd": 0.0,
+        "turns": 1,
+        "basis": "recorded",
+        "models": [],
+        "error": null,
+        "reported": null
       },
       {
-        "file": "../known-good/charge.py"
+        "files": {
+          "charge.py": "\"\"\"A very small payments service.\n\n`checkout` runs once per HTTP request. A client that times out sends the same request again\nwith the same request id, and gets the charge of the first request back.\n\"\"\"\n\n\nclass Ledger:\n    def __init__(self):\n        self.charges = []          # one dict per charge made on a card\n        self.by_request = {}       # request id -> the charge that request made\n\n\ndef checkout(ledger, request_id, order_id, amount):\n    \"\"\"Charge `amount` for `order_id` once per request id and return the charge.\"\"\"\n    if request_id in ledger.by_request:\n        return ledger.by_request[request_id]\n    charge = {\"order\": order_id, \"amount\": amount}\n    ledger.charges.append(charge)\n    ledger.by_request[request_id] = charge\n    return charge\n"
+        },
+        "refused": [],
+        "denied": [],
+        "cost_usd": 0.0,
+        "turns": 1,
+        "basis": "recorded",
+        "models": [],
+        "error": null,
+        "reported": null
       }
     ]
   },

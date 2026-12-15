@@ -1,0 +1,242 @@
+"""Bind a project file to the engine and run it: the lifecycle runs the file, not its `flow`.
+
+    fill.run(doc, repo=BUILT_DIR, variables={"workdir": WORKDIR}, clients=None, answers=None)
+
+`fill` binds what a project file names and hands the engine a running system:
+  - its tools: each whitelisted Python tool of the built directory, called through Runtime's
+    interface (the tools whose callers the file lists as `runtime`);
+  - its worker: Act is one agent run (the command the file gives it, in a copy of its files);
+  - its evaluator: its review, one model call, read inside the worker's Eval;
+  - its recorded runs: a replay table answers in place of the command or the model.
+
+Create puts the working directory back at the restore point (the file's `restore` tool). Eval
+runs the checks, the probe and the protected-file check, asks the evaluator, and takes the
+verdict without a model (`mechanical_verdict`). A revise goes back to Act within the file's
+revise budget. Output writes the run's record (`write_outcome`): what the checks, the probe, the
+protected-file check and the verdict said, and how many rounds ran. The engine holds the rest:
+the attempt and money lines, the Output and its evidence.
+
+It binds what dupcharge needs and refuses anything else, naming it (`fits`): a judgment point, a
+called system, a tool of the package's own, a second worker. Those arrive with the examples
+that need them.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import tempfile
+import time
+from pathlib import Path
+
+from .engine import methods
+from .engine.records import BindingError, Candidate, CheckResult, Verdict
+from .engine.system import System
+from .execjson import AccessDenied, ProjectError, expand_shell, in_copy
+from .flow import _parse, python_tool, review, runtime_interface
+from .project import from_template
+from .provider import ModelResponse
+
+KINDS = ("restore", "check_protected", "run_checks", "run_probe", "mechanical_verdict", "write_outcome")
+
+
+def kind(tool: dict) -> str | None:
+    """A built tool's kind: the name of the function its entrypoint names."""
+    e = tool["entrypoint"]
+    return e["ref"].rpartition(":")[2] if e["kind"] == "python" else None
+
+
+def fits(doc: dict) -> list:
+    """What in DOC this binding does not bind yet. Empty: it runs."""
+    why = []
+    tools = doc["hurm"]["tooluse"]["whitelist"]
+    other = [t["tool"] for t in tools if kind(t) not in KINDS + ("apply_patch",)]
+    if other:
+        why.append("tools other than the builder's own: " + ", ".join(other))
+    if doc["hurm"]["human"]["gates"]:
+        why.append("judgment points")
+    roles = [a["role"] for a in doc["agents"]]
+    workers = [a for a in doc["agents"] if a["role"] == "worker"]
+    if len(workers) != 1 or not in_copy(workers[0]):
+        why.append("a worker that is one agent run, and only one")
+    if roles.count("evaluator") > 1 or set(roles) - {"worker", "evaluator"}:
+        why.append("agents other than one worker and at most one evaluator")
+    if any(a["role"] == "evaluator" and a["runtime"]["kind"] != "model_call" for a in doc["agents"]):
+        why.append("an evaluator that is not one model call")
+    missing = {"restore", "mechanical_verdict", "write_outcome"} - {kind(t) for t in tools}
+    if missing:
+        why.append("the tools " + ", ".join(sorted(missing)))
+    return why
+
+
+class Filled(System):
+    """The engine's System for a project file: the worker is the entry agent; its Act and Eval
+    are the two methods below."""
+
+    def __init__(self, doc, repo, state_dir, variables, clients, human=None, emit=print):
+        project = from_template(doc, Path(repo) / "project.json")
+        project.raw["interactions"].pop("assembly", None)   # one entry agent; nothing hands off
+        self.worker = next(a for a in doc["agents"] if a["role"] == "worker")
+        self.judge = next((a for a in doc["agents"] if a["role"] == "evaluator"), None)
+        stages = project.bindings[self.worker["id"]]["stages"]
+        stages["act"]["method"], stages["eval"]["method"] = "agent_run", "instruments"
+        project.raw["prototype"]["entry"] = self.worker["id"]
+        super().__init__(project, state_dir, human=human, emit=emit)
+        for entry in doc["hurm"]["tooluse"]["whitelist"]:
+            self.registry.register(python_tool(entry, project.root))
+        self.runtime_iface = runtime_interface(self)
+        self.doc, self.repo, self.vars, self.clients = doc, Path(repo), dict(variables), clients or {}
+        self.workdir = Path(self.vars["workdir"])
+        self.tool = {kind(t): t["tool"] for t in doc["hurm"]["tooluse"]["whitelist"]}
+        self.texts = {k: t["text"] for k, t in doc["prompts"]["texts"].items()}
+        self.sources = {s["id"]: s for s in doc["hurm"]["memory"]["sources"]}
+        self.record = {"patch": {}, "protected": None, "checks": None, "probe": None,
+                       "verdict": None, "rounds": 0}
+        self.calls, self.spent_usd, self.run_id = [], 0.0, None
+
+    def bound_model(self, agent) -> dict:
+        argv = self.worker["runtime"]["argv"]
+        return {"name": self.worker["runtime"]["kind"], "version": " ".join(argv[:1]) or "-", "family": ""}
+
+    def call(self, kind_, **args):
+        name = self.tool.get(kind_)
+        if name is None:
+            return None
+        return self.runtime_iface.call(self.run_id, name, workdir=str(self.workdir), **args)
+
+    # -- rendering a prompt: an input reads a memory source or the run's record so far
+    def read(self, sid):
+        src = self.sources[sid]["locator"]
+        if src["kind"] == "constant":
+            return src["default"]
+        path = Path(expand_shell(src["ref"], self.vars))
+        return path.read_text() if path.exists() else None
+
+    def prompt(self, agent, step):
+        spec, inputs = agent["steps"][step], {}
+        for name, s in spec["inputs"].items():
+            where, _, sid = s["from"].partition(":")
+            if (sid if where == "memory" else f"run.{sid}") not in agent["memory"]["read"]:
+                raise AccessDenied(f"{agent['id']} may not read {s['from']}")
+            if where == "memory":
+                value = self.read(sid)
+            elif where == "run":
+                value = self.record.get(sid)
+                value = {} if value is None else value          # nothing yet: an empty record
+                if s["select"] is not None:
+                    value = value.get(s["select"], s["missing"]) if isinstance(value, dict) else s["missing"]
+            else:
+                raise ProjectError(f"{agent['id']}: input {name} reads {s['from']}, which fill does not bind")
+            inputs[name] = (json.dumps(value, indent=s["indent"], ensure_ascii=False) if s["render"] == "json"
+                            else str(value))
+        text = self.texts[spec["prompt"]]
+        return text.format(**inputs) if self.doc["prompts"]["syntax"] == "python-format" else expand_shell(text, inputs)
+
+    def answer(self, agent, step, prompt, system=None):
+        client = self.clients.get(agent["id"]) or self.clients.get(f"model-{agent['id']}")
+        if client is None:
+            return None
+        client.current = f"{agent['id']}.{step}"
+        return asyncio.run(client.generate(prompt, system=system, temperature=None) if system is not None
+                           else client.generate(prompt))
+
+
+def agent_run(ctx) -> Candidate:
+    """Act: the worker's one agent run. What changed in its write scope comes back, written and
+    read back here; everything else it changed is refused."""
+    s, a = ctx.sys, ctx.sys.worker
+    step, t0 = next(iter(a["steps"])), time.monotonic()
+    s.run_id = ctx.run_id
+    prompt = s.prompt(a, step)
+    reply = s.answer(a, step, prompt)
+    if reply is None:
+        from .engine import agentrun       # the live command (satec/engine/agentrun.py)
+        got = agentrun.run_copy(s, a, prompt, s.workdir)
+    else:
+        got = json.loads(reply)
+    s.calls.append({"agent": a["id"], "step": step, "client": a["id"], "prompt": prompt,
+                    "reply": json.dumps(got), "turns": got.get("turns", 1)})
+    for rel, text in got["files"].items():
+        path = s.workdir / rel
+        if text is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+        if (path.read_text() if path.exists() else None) != text:
+            raise ProjectError(f"{rel}: the copy of {a['id']}'s work did not read back")
+    entry = {"files": {rel: hashlib.sha256(t.encode()).hexdigest() if t is not None else None
+                       for rel, t in got["files"].items()}}
+    if got.get("error"):
+        entry["failed"] = got["error"] + "; nothing taken back"
+    log = [{"tool": a["id"], "result": entry}]
+    log += [{"tool": a["id"], "result": {"refused": f"{why}; not taken back"}} for why in got.get("refused", [])]
+    log += [{"tool": f"{a['id']}/{d}", "result": {"refused": "blocked by its command line"}}
+            for d in got.get("denied", [])]
+    with open(s.workdir / "tool-log.jsonl", "a") as f:
+        f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in log)
+    s.spent_usd += got.get("cost_usd", 0.0)
+    resp = ModelResponse(content={}, tokens=0, model=a["id"], version="-", family="",
+                         call={"served_model": ",".join(got.get("models", [])) or None,
+                               "outcome": got.get("error") or "ok", "cost_usd": got.get("cost_usd", 0.0),
+                               "cost_basis": got.get("basis")})
+    s.runtime.charge_model(ctx.run_id, resp, f"{a['id']}.{step}", time.monotonic() - t0)
+    s.record["rounds"] += 1
+    return Candidate({"files": entry["files"]})
+
+
+def instruments(ctx, cand: Candidate) -> Verdict:
+    """Eval: the checks, the probe and the protected-file check; the evaluator's review; then the
+    verdict without a model, which stands unless an instrument failed."""
+    s, rec = ctx.sys, ctx.sys.record
+    rec["checks"], rec["probe"] = s.call("run_checks"), s.call("run_probe")
+    rec["protected"] = s.call("check_protected")
+    reviewed = None
+    if s.judge is not None:
+        step = next(iter(s.judge["steps"]))
+        spec = s.judge["steps"][step]
+        prompt = s.prompt(s.judge, step)
+        try:
+            raw = s.answer(s.judge, step, prompt, system=s.texts.get(s.judge["system_prompt"], ""))
+            if raw is None:
+                raise ProjectError(f"{s.judge['id']}: no client answers its review")
+            reviewed = review(_parse(raw, spec["response"]))
+        except Exception as exc:  # noqa: BLE001  a failed review is a revise, as the file says
+            reviewed = json.loads(json.dumps(spec["on_error"]["store"]).replace("{error}", str(exc)[:300]))
+        s.calls.append({"agent": s.judge["id"], "step": step, "client": s.judge["id"], "prompt": prompt,
+                        "reply": json.dumps(reviewed)})
+    v = s.call("mechanical_verdict", protected=rec["protected"], checks=rec["checks"], probe=rec["probe"],
+               review=reviewed)
+    rec["verdict"] = v
+    kinds = {c["id"]: c["check"] for c in s.doc["input"]["criteria"]}
+    checks = [CheckResult(c, kinds.get(c, "outcome"), m == "pass", str(m))
+              for c, m in (v.get("criteria") or {}).items()]
+    feedback = [{"criterion": c.criterion, "why": v.get("notes") or ""} for c in checks if not c.passed]
+    return Verdict(v["route"] if v["route"] in ("accept", "revise") else "stop", checks, feedback,
+                   reason=v.get("notes") or "")
+
+
+methods.ACT["agent_run"] = agent_run
+methods.EVAL["instruments"] = instruments
+
+
+def run(doc, *, repo, variables, clients=None, answers=None, state_dir=None, emit=None) -> dict:
+    """Run DOC through the engine. The result has the keys the replay set reads: payload (the
+    run's record, as write_outcome wrote it), calls and output."""
+    why = fits(doc)
+    if why:
+        raise BindingError("fill does not bind this file yet: " + "; ".join(why))
+    with tempfile.TemporaryDirectory(prefix="satec-fill-") as scratch:
+        from .engine.hurm.human import FileHuman
+        state = Path(state_dir or scratch)
+        human = FileHuman(doc["hurm"]["human"]["authorities"], state / "human", [], answers,
+                          emit or (lambda line: None), never_wait=True)
+        system = Filled(doc, repo, state, variables, clients, human=human, emit=emit or (lambda line: None))
+        system.run_id = system.runtime.new_run_id("runtime")
+        system.call("restore")
+        out = system.run()
+        system.call("write_outcome", payload=system.record)
+        error = out.error_class
+        return {"payload": dict(system.record), "calls": system.calls, "cost_usd": round(system.spent_usd, 6),
+                "output": {"status": out.status, "error_class": error,
+                           "reason": out.verdict.reason if out.verdict else None}}

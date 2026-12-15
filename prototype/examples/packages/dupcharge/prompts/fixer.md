@@ -12,4 +12,5 @@ charge.py as it is now:
 Checks on your last attempt: {last_checks}
 Reviewer on your last attempt: {last_review}
 
-Reply with the complete new content of charge.py and nothing else: no explanation, no code fence.
+charge.py is in your working directory. Change it there, in place, with your tools: your
+reply is not read, only the file.

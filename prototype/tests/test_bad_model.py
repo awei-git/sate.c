@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from satec import execjson  # noqa: E402
 from satec.build import _front, _modules, build  # noqa: E402
+from pkgtext import model_call, put, text  # noqa: E402
 from satec.package import refresh  # noqa: E402
 
 RD = HERE / "examples" / "packages" / "refund-desk"
@@ -340,7 +341,7 @@ def _code_worker(tmp_path, code, verdict):
     """dupcharge, whose worker's file is code the checks import, with that worker answering CODE
     in front of the starting (double-charging) charge.py."""
     built = tmp_path / "built"
-    r = build(HERE / "examples" / "packages" / "dupcharge", built)
+    r = build(put(model_call(text("dupcharge")), tmp_path / "package"), built)
     assert r["built"], r["needs_human"]
     start = (HERE / "examples" / "packages" / "dupcharge" / "memory" / "charge.py").read_text()
     clients = {"model-fixer": Scripted("model-fixer", [code + start]), "model-verifier": Scripted("model-verifier", [verdict])}

@@ -3,5 +3,11 @@
     "model": "claude-haiku-5-5",
     "effort": "low"
   },
-  "agents": {}
+  "agents": {
+    "fixer": {
+      "model": null,
+      "effort": null,
+      "kind": "cli"
+    }
+  }
 }

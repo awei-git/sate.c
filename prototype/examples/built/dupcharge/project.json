@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build dupcharge (content sha256 6c75ab2948cedf73)"
+    "generator": "python -m satec build dupcharge (content sha256 59361997d81dca63)"
   },
   "input": {
     "goal": "A checkout request that is sent again with the same request id must not charge the card a second time. Deliver a patched charge.py with the evidence that it holds.",
@@ -105,6 +105,13 @@
           "warning": null,
           "hard_cap": 6,
           "unit": "calls"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ],
       "on_warning": [],
@@ -517,7 +524,8 @@
           ],
           "writers": [
             "dupcharge.restore",
-            "dupcharge.apply_patch"
+            "dupcharge.apply_patch",
+            "fixer"
           ]
         },
         {
@@ -627,9 +635,7 @@
           "readers": [
             "dupcharge.apply_patch"
           ],
-          "writers": [
-            "fixer"
-          ]
+          "writers": []
         },
         {
           "id": "run.patch",
@@ -749,9 +755,9 @@
     "syntax": "python-format",
     "texts": {
       "fixer.work": {
-        "text": "A customer was charged twice. The client timed out and sent the same checkout request again,\nwith the same request id, and the service charged the card a second time.\n\nFix `checkout` so that a request id is charged at most once and the retry gets the first\ncharge back. Different request ids are different purchases, also for the same order and\namount. Keep `Ledger.charges` a list with one dict per charge.\n\ncharge.py as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of charge.py and nothing else: no explanation, no code fence.\n",
+        "text": "A customer was charged twice. The client timed out and sent the same checkout request again,\nwith the same request id, and the service charged the card a second time.\n\nFix `checkout` so that a request id is charged at most once and the retry gets the first\ncharge back. Different request ids are different purchases, also for the same order and\namount. Keep `Ledger.charges` a list with one dict per charge.\n\ncharge.py as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\ncharge.py is in your working directory. Change it there, in place, with your tools: your\nreply is not read, only the file.\n",
         "file": null,
-        "sha256": "e53babe30426c846e90adf7fb17c1a80ff063cbdd155cffb6919470227c86cf0",
+        "sha256": "7bf3294e8c3dfdaca7f992ae5d6dead02b49605a0c13ca52a257bd9c97aec162",
         "in_extract": true
       },
       "fixer.system": {
@@ -781,11 +787,30 @@
       "pool": 1,
       "in_extract": true,
       "runtime": {
-        "kind": "model_call",
-        "argv": [],
-        "variables": [],
-        "timeout_s": null,
-        "permission_mode": null
+        "kind": "cli",
+        "argv": [
+          "claude",
+          "-p",
+          "$prompt",
+          "--model",
+          "claude-haiku-5-5",
+          "--effort",
+          "low",
+          "--tools",
+          "Edit,Glob,Grep,Read,Write",
+          "--permission-mode",
+          "acceptEdits",
+          "--max-budget-usd",
+          "$spend_usd",
+          "--output-format",
+          "json"
+        ],
+        "variables": [
+          "prompt",
+          "spend_usd"
+        ],
+        "timeout_s": 120,
+        "permission_mode": "acceptEdits"
       },
       "model": {
         "policy": "fallback_chain_first_valid_reply",
@@ -832,7 +857,7 @@
             "format": "text",
             "strip_code_fence": false
           },
-          "writes": "run.work",
+          "writes": null,
           "on_error": {
             "store": "",
             "record": null
@@ -847,7 +872,7 @@
           "run.verdict"
         ],
         "write": [
-          "run.work"
+          "artifact"
         ]
       }
     },
@@ -988,21 +1013,6 @@
       "args": {},
       "store": null,
       "mode": "sequential",
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "apply",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "dupcharge.apply_patch",
-      "args": {
-        "workdir": "$var.workdir",
-        "content": "$run.work"
-      },
-      "store": "run.patch",
-      "mode": null,
       "optional": false,
       "on_error": "raise"
     },
