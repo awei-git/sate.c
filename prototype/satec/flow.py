@@ -43,6 +43,7 @@ import asyncio
 import dataclasses
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -361,6 +362,7 @@ class Run:
 
 CHANGE_SET_MAX = 2_000_000      # characters: a larger change set fails closed
 LIMIT_CHARGED = "no report from the command; the spend limit it was given"
+NOT_READ = "a symlink or not a regular file"
 
 
 def launch(argv, cwd, timeout_s):
@@ -379,7 +381,17 @@ def launch(argv, cwd, timeout_s):
 
 
 def files_in(folder: Path) -> dict:
-    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in Path(folder).rglob("*") if p.is_file()}
+    """Each file under FOLDER: its bytes, or NOT_READ for a symlink (to a file or a folder) or
+    anything else that is not a regular file. Those are never followed or read."""
+    found = {}
+    for top, dirs, names in os.walk(folder):
+        for name in dirs + names:
+            path = Path(top) / name
+            if path.is_symlink() or (name in names and not path.is_file()):
+                found[path.relative_to(folder).as_posix()] = NOT_READ
+            elif name in names:
+                found[path.relative_to(folder).as_posix()] = path.read_bytes()
+    return found
 
 
 def python_tool(entry: dict, repo) -> Tool:
@@ -1089,7 +1101,8 @@ class Flow(Run):
                 path.write_text(text)
             if (path.read_text() if path.exists() else None) != text:
                 raise ProjectError(f"{rel}: the copy of {agent['id']}'s work did not read back")
-        log.append({"tool": agent["id"], "result": {**({"failed": got["error"] + "; nothing taken back"} if got["error"] else {}), "files": {
+        log.append({"tool": agent["id"], "result": {**({"failed": got["error"] + "; nothing taken back"} if got["error"] else {}),
+                                                    **({"reported": got["reported"]} if got.get("reported") else {}), "files": {
             rel: hashlib.sha256(t.encode()).hexdigest() if t is not None else None for rel, t in got["files"].items()}}})
         log += [{"tool": agent["id"], "result": {"refused": f"{why}; not taken back"}} for why in got["refused"]]
         log += [{"tool": f"{agent['id']}/{d}", "result": {"refused": "blocked by its command line"}} for d in got["denied"]]
@@ -1100,7 +1113,7 @@ class Flow(Run):
         self.spent_usd += got["cost_usd"]
         self.limit_charged += got.get("basis") == LIMIT_CHARGED
         resp = ModelResponse(content={}, tokens=0, model=agent["id"], version=self.bound(agent)["version"], family="",
-                             call={"served_model": ",".join(got["models"]) or None, "outcome": got["error"] or "ok",
+                             call={"served_model": ",".join(got["models"]) or None, "outcome": got["error"] or got.get("reported") or "ok",
                                    "cost_usd": got["cost_usd"], "cost_basis": got.get("basis")})
         self.sys.runtime.charge_model(ctx.run_id, resp, key, time.monotonic() - t0)
         return None
@@ -1141,19 +1154,29 @@ class Flow(Run):
                                                 "spend_usd": f"{left:.4f}"}), copy, agent["runtime"]["timeout_s"])
             try:
                 report = json.loads(out)
-            except ValueError:                       # no report (killed, or broken): charged the limit it had
-                report = {"total_cost_usd": left, "basis": LIMIT_CHARGED}
+            except ValueError:
+                report = None
+            report = report if isinstance(report, dict) else {}
+            cost, turns = report.get("total_cost_usd"), report.get("num_turns")
+            if not isinstance(cost, (int, float)) or isinstance(cost, bool) or not math.isfinite(cost) or cost < 0:
+                cost, basis = left, LIMIT_CHARGED    # no report, or no cost in it: charged the limit it had
+            else:
+                basis = "the command's own report"
             now = files_in(copy)
             changed = sorted(r for r in set(given) | set(now) if given.get(r) != now.get(r))
-            mine = (lambda r: r.startswith(folder + "/")) if folder else (lambda r: r in scope and r in now)  # noqa: E731
+            mine = (lambda r: r.startswith(folder + "/")) if folder else \
+                (lambda r: r in scope and isinstance(now.get(r), bytes))  # noqa: E731
             files = {r: now.get(r) for r in changed if mine(r)}
             if folder:
                 after = files_in(copy / folder)
                 files = {f"{folder}/{r}": after.get(r) for r in sorted(set(base) | set(after)) if base.get(r) != after.get(r)}
+                bad = [r for r, b in files.items() if b == NOT_READ or ".git" in r.split("/")]
+                if bad:                              # it would come back as a link out, or as a git hook
+                    error = error or f"{bad[0]}: {NOT_READ}, or under .git"
             try:
-                files = {r: b.decode() if b is not None else None for r, b in files.items()}
+                files = {} if error else {r: b.decode() if b is not None else None for r, b in files.items()}
             except UnicodeDecodeError:
-                error = error or "a changed file is not text: nothing taken back"
+                error = "a changed file is not text"
             if folder and not error:
                 text = json.dumps({"directory": folder, "files": {r[len(folder) + 1:]: t for r, t in files.items()}},
                                   ensure_ascii=False, indent=1, sort_keys=True) + "\n"
@@ -1161,14 +1184,14 @@ class Flow(Run):
                     if len(text) > CHANGE_SET_MAX else None
                 files = {scope[0]: text}
             return {"files": {} if error else files,
-                    "refused": [f"{r}: outside {agent['id']}'s write scope" for r in changed if not mine(r)
-                                and not (r in scope and r not in now)]
-                    + [f"{r}: removed, but this system reads it" for r in changed if r in scope and r not in now],
+                    "refused": [f"{r}: " + (f"outside {agent['id']}'s write scope" if folder or r not in scope else
+                                            "removed, but this system reads it" if r not in now else f"{NOT_READ}; never read")
+                                for r in changed if not mine(r)],
                     "denied": [f"{d.get('tool_name')} {json.dumps(d.get('tool_input'), ensure_ascii=False)[:200]}"
-                               for d in report.get("permission_denials") or []],
-                    "cost_usd": float(report.get("total_cost_usd") or 0.0), "turns": int(report.get("num_turns") or 1),
-                    "basis": report.get("basis") or "the command's own report",
-                    "models": sorted(report.get("modelUsage") or {}), "error": error}
+                               for d in report.get("permission_denials") or [] if isinstance(d, dict)],
+                    "cost_usd": float(cost), "turns": turns if isinstance(turns, int) and turns > 0 else 1, "basis": basis,
+                    "models": sorted(m) if isinstance(m := report.get("modelUsage"), dict) else [], "error": error,
+                    "reported": "the command reported an error" if report.get("is_error") is True else None}
 
     def _charge(self, ctx, client, step, outcome, t0):
         """Runtime keeps every model call against the run that made it."""

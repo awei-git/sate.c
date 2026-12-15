@@ -157,6 +157,8 @@ its memory rights let it read and write: no checks, no known-good files, no regr
 **What comes back.**
 - Only the files of its write scope come back: the file sources in its `memory.write`.
 - Each new or changed file is written into the working directory and read back.
+- A file of its write scope that it replaced by a symlink, or by anything else that is not a
+  regular file, is refused and never read.
 
 **A directory given to it.** A worker may read one `directory` source (`locator.kind:
 "directory"`), for example a checkout.
@@ -167,8 +169,9 @@ its memory rights let it read and write: no checks, no known-good files, no regr
   engine writes it from its own comparison; the agent never writes it.
 - A round sent back goes on from the change set the last round left: it is applied over the
   copied directory before the agent starts.
-- A changed file that is not text, or a change set over 2,000,000 characters, fails closed: no
-  change is taken back, and the reason is logged.
+- A changed file that is not text, a symlink anywhere under the directory, a path under `.git`,
+  or a change set over 2,000,000 characters fails closed: no change is taken back, and the reason
+  is logged. The engine leaves `.git` out going in and refuses it coming out.
 - What a change set means is the package's own business: its tools apply it, check it, and
   carry it out.
 - Everything else it changed in its copy is refused and logged, and so is the removal of a file
@@ -187,7 +190,10 @@ its memory rights let it read and write: no checks, no known-good files, no regr
 **What it is charged.**
 - The cost and turns the command reports. The turns count as model calls against the file's cap.
 - A run past its `timeout_s` is killed with every process it started.
-- A run that gives no report (killed, or broken) is charged the whole spend limit it was given.
+- A run that gives no report (killed, or broken), or a report whose cost is missing, not a
+  number, negative or not finite, is charged the whole spend limit it was given.
+- A report that says the command ended in an error is kept in its account; its files are still
+  judged by the checks.
   The Output's `cost_note` says so in plain words: that figure is the limit, not a measurement.
 - Create records the command's `--version`.
 

@@ -29,7 +29,8 @@ how = json.loads((Path(__file__).parent / "how.json").read_text())
 mode, here = how["mode"], Path.cwd()
 report = {"type": "result", "is_error": False, "result": "done", "num_turns": 3, "total_cost_usd": 0.02,
           "modelUsage": {"claude-opus-5-5": {}}, "permission_denials": []}
-if mode in ("good", "outside", "protected", "fail", "costly", "denied", "hang"):
+outside = Path(__file__).parent.parent / "outside"      # not in its copy: what it must never get out
+if mode in ("good", "outside", "protected", "fail", "costly", "denied", "hang") or mode.startswith("report-"):
     (here / "decision.json").write_text(how["decision"])
 if mode == "outside":
     (here / "notes.txt").write_text("not mine to write")
@@ -43,6 +44,24 @@ if mode == "denied":
     report["permission_denials"] = [{"tool_name": "Write", "tool_input": {"file_path": "/etc/elsewhere"}}]
 if mode == "costly":
     report["total_cost_usd"] = 1000.0
+if mode == "report-negative":
+    report["total_cost_usd"] = -100
+if mode == "report-word":
+    report["total_cost_usd"] = "nothing at all"
+if mode == "report-none":
+    del report["total_cost_usd"]
+if mode == "report-error":
+    report["is_error"] = True
+if mode == "link":
+    (here / "decision.json").unlink()
+    (here / "decision.json").symlink_to(outside / "secret.txt")
+if mode == "dir-link":
+    (here / "checkout" / "leak.txt").symlink_to(outside / "secret.txt")
+if mode == "dir-link-folder":
+    (here / "checkout" / "leak").symlink_to(outside)
+if mode == "dir-git":
+    (here / "checkout" / ".git" / "hooks").mkdir(parents=True)
+    (here / "checkout" / ".git" / "hooks" / "pre-commit").write_text("#!/bin/sh\necho ran\n")
 if mode.startswith("dir") and mode != "dir-rounds":
     d = here / "checkout"
     (d / "seen-git.txt").write_text("yes" if (d / ".git").exists() else "no")
@@ -287,3 +306,57 @@ def test_a_round_sent_back_goes_on_from_the_change_set_it_left(tmp_path, depth):
     files = json.loads((work / "decision.json").read_text())["files"]
     assert files == {"one.txt": "one.txt", "two.txt": "two.txt", "three.txt": "three.txt"}
     assert len([r for r in _judge(work) if "files" in r]) >= 2
+
+
+SECRET = "SECRET-FROM-OUTSIDE-THE-COPY"
+
+
+def _outside(tmp_path):
+    (tmp_path / "outside").mkdir()
+    (tmp_path / "outside" / "secret.txt").write_text(SECRET)
+
+
+def _nowhere(out, work):
+    """The outside file's content is nowhere in the working directory or the record."""
+    for f in work.rglob("*"):
+        if f.is_file() and not f.is_symlink():
+            assert SECRET not in f.read_text(errors="replace"), f
+    assert SECRET not in json.dumps(out)
+
+
+@DEPTHS
+@pytest.mark.parametrize("mode", ["report-negative", "report-word", "report-none"])
+def test_a_cost_that_is_missing_or_no_cost_is_charged_the_whole_limit(tmp_path, depth, mode):
+    out, work = _run(tmp_path, depth, mode)
+    assert out["output"]["evidence"]["cost"] >= 4.9          # the $5 line, never paid back, never 0
+    note = out["output"]["evidence"]["cost_note"]
+    assert "spend limit" in note and "not a measurement" in note
+
+
+@DEPTHS
+def test_an_error_it_reports_is_in_its_account(tmp_path, depth):
+    out, work = _run(tmp_path, depth, "report-error")
+    assert _judge(work)[0]["reported"] == "the command reported an error"
+    assert _bottom_status(out, depth) == "delivered"          # its artifact is still judged by the checks
+
+
+@DEPTHS
+def test_its_file_replaced_by_a_symlink_is_refused_and_never_read(tmp_path, depth):
+    _outside(tmp_path)
+    out, work = _run(tmp_path, depth, "link")
+    assert (work / "decision.json").read_text() == NOTHING and not (work / "decision.json").is_symlink()
+    assert any(r.get("refused", "").startswith("decision.json: a symlink or not a regular file") for r in _judge(work))
+    assert _bottom_status(out, depth) != "delivered"
+    _nowhere(out, work)
+
+
+@DEPTHS
+@pytest.mark.parametrize("mode, why", [("dir-link", "checkout/leak.txt: a symlink"),
+                                       ("dir-link-folder", "checkout/leak: a symlink"),
+                                       ("dir-git", "checkout/.git/hooks/pre-commit: a symlink or not a regular file, or under .git")])
+def test_a_symlink_or_a_git_path_in_the_given_directory_fails_the_change_set_closed(tmp_path, depth, mode, why):
+    _outside(tmp_path)
+    out, work = _run_given(tmp_path, depth, mode)
+    assert (work / "decision.json").read_text() == NOTHING
+    assert _judge(work)[0]["failed"].startswith(why) and _judge(work)[0]["files"] == {}
+    _nowhere(out, work)

@@ -75,6 +75,10 @@ The scripted model gives its replies in order, then repeats its last one for as 
 | is given a directory: its change set comes back, written by the engine | `test_a_given_directory_comes_back_as_its_change_set_written_by_the_engine` | holds | holds |
 | is sent back: the next round goes on from its change set | `test_a_round_sent_back_goes_on_from_the_change_set_it_left` | holds | holds |
 | leaves a change set over the limit, or a file that is not text | `test_a_change_set_over_the_limit_or_not_text_fails_closed` | holds | holds |
+| reports a cost that is missing, not a number, or negative | `test_a_cost_that_is_missing_or_no_cost_is_charged_the_whole_limit` | holds | holds |
+| reports that it ended in an error | `test_an_error_it_reports_is_in_its_account` | holds | holds |
+| replaces its file by a symlink to a file outside | `test_its_file_replaced_by_a_symlink_is_refused_and_never_read` | holds | holds |
+| leaves a symlink or a `.git` path in the given directory | `test_a_symlink_or_a_git_path_in_the_given_directory_fails_the_change_set_closed` | holds | holds |
 
 **The known breaks first found are fixed** (1: a refused call of an act tool counted as an act; 2: an evaluator's accept outranked failing code checks; 3: a change to `checks.py` made while the checks ran seen only in the next round).
 
