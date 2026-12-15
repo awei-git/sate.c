@@ -3,7 +3,7 @@
 # Mira's own system written as one project file. Evidence rule: every fact about Mira comes from
 # one of two sources and carries its tag.
 #   P1, P2, P3  the essays in this repository (Part 3 incidents cited by stable ID)
-#   MA          the public architecture repository, awei-git/mira-architecture at commit 5fe14fc,
+#   MA          the architecture repository, awei-git/mira-architecture at commit 5fe14fc,
 #               cited by file and line
 # See framework/README.md for the tags. MA is a curated extract: content pipelines, prompts,
 # judge rubrics, datasets and the orchestrator agent are not in it, so "MA shows nothing" means

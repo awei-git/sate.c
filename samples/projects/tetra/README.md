@@ -68,9 +68,10 @@ ledger step on, the same bytes in the signal ledger and the attempt log.
 
 ## Evidence rule
 
-Every fact about Tetra in `reading.yaml` comes from the public architecture repository,
-[awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture), at commit
-`3e1929b`, and carries the tag `TA` with a file and line. That repository is a curated extract:
+Every fact about Tetra in `reading.yaml` comes from the architecture repository `awei-git/tetra-architecture`, at commit `3e1929b`, and
+carries the tag `TA` with a file and line. It was public when this reading was written and is not
+any more: the citations stand as recorded, and a reader cannot open them. That repository is a
+curated extract:
 portfolio code, data, prompts and the agent integration stay private, so "nothing on record"
 means the extract is silent. Where a field holds a framework rule that the repository does not
 show, it is tagged `P1`, `P2` or `FW` and marked `prescribed`. Where the repository is silent, or

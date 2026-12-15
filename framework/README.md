@@ -31,8 +31,8 @@ to choose between two readings, the choice is listed below under "Reconciliation
 | DESIGN | [`docs/DESIGN.md`](../docs/DESIGN.md) §0, the core/support principle committed before the series |
 | R-1211 | Ang's ruling of 2026-12-11: the human approval before run write-back is the permission package, authority bound at Create; it is not a second approval step |
 | R-1212 | Ang's revision plan of 2026-12-12, items M16 and M18: judgment points get a daily cap, a timeout with a default action and an escalation path; incident evidence is archived in the repository with each story |
-| MA | The public architecture repository [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture) at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). Used only in `samples/projects/mira/` |
-| TA | The public architecture repository [awei-git/tetra-architecture](https://github.com/awei-git/tetra-architecture) at commit `3e1929b`, cited the same way. Used only in `samples/projects/tetra/` |
+| MA | The architecture repository `awei-git/mira-architecture` at commit `5fe14fc`, cited by file and line (`MA docs/coordination.md:40`). It was public when the samples were written and is not any more; the citations stand as recorded. Used only in `samples/projects/mira/` |
+| TA | The architecture repository `awei-git/tetra-architecture` at commit `3e1929b`, cited the same way, and no longer public in the same way. Used only in `samples/projects/tetra/` |
 | FW | This framework's own rule. No passage in the current essays states it. Most FW rules were first drawn from incidents in an earlier draft of Part 3 that the current text no longer tells; they stay as design choices and are marked so nobody looks for them in the essays |
 
 Section references use the essay headings, shortened where the heading is long: `P2 §Step 3`

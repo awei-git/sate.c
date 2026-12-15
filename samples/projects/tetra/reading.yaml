@@ -1,7 +1,7 @@
 # Tetra — reference implementation project file (SATE.C v1)
 #
 # Tetra's research platform written as one project file. Evidence rule: every fact about Tetra
-# comes from the public architecture repository and carries the tag TA with a file and line
+# comes from the architecture repository and carries the tag TA with a file and line
 # (TA = awei-git/tetra-architecture at commit 3e1929b; see framework/README.md). Tags P1, P2 and
 # FW mark where a field holds a framework rule that the repository does not show. Where the
 # repository is silent the field is a declared gap, never a guess.
