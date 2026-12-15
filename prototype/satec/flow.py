@@ -1672,7 +1672,7 @@ def _record(out: dict, flow) -> dict:
         for line in log.read_text().splitlines():
             entry = json.loads(line)
             if entry["tool"] == "restore":
-                from .build import RUN_START
+                from .engine.boundary import RUN_START
                 for name, sha in (entry["result"].get("files") or {}).items():
                     path = Path(work) / name
                     if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == sha:

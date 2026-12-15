@@ -143,7 +143,7 @@
             "ref": "dupcharge_built_tools:restore",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 46
+            "line": 20
           },
           "parameters": [
             {
@@ -176,7 +176,7 @@
             "ref": "dupcharge_built_tools:apply_patch",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 84
+            "line": 25
           },
           "parameters": [
             {
@@ -224,7 +224,7 @@
             "ref": "dupcharge_built_tools:check_protected",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 118
+            "line": 32
           },
           "parameters": [
             {
@@ -257,7 +257,7 @@
             "ref": "dupcharge_built_tools:run_checks",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 159
+            "line": 38
           },
           "parameters": [
             {
@@ -297,7 +297,7 @@
             "ref": "dupcharge_built_tools:run_probe",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 181
+            "line": 43
           },
           "parameters": [
             {
@@ -337,7 +337,7 @@
             "ref": "dupcharge_built_tools:mechanical_verdict",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 193
+            "line": 49
           },
           "parameters": [
             {
@@ -405,7 +405,7 @@
             "ref": "dupcharge_built_tools:write_outcome",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 225
+            "line": 62
           },
           "parameters": [
             {
