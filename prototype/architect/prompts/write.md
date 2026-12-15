@@ -90,15 +90,23 @@ Rules:
   runs it right before each call and passes the file; the agent gives nothing for it, and its
   prompt says what the call will be given. The deriving tool returns ok false when a field the
   called system needs is not in the caller's files, and does not fill it with an empty value; the
-  system is then not called, and the agent's prompt says what to write then. The call returns "accepted", and the system's
-  files only when accepted: the agent's prompt says what to write when it is not accepted, and the
-  reply never presents that work as done. When this system's output must hold a file the called
+  system is then not called, and the agent's prompt says what to write then. The call returns the system's Output: its
+  "status" ("delivered" only when its own checks accepted it), and its files only when delivered;
+  the agent's prompt says what to write when it is not delivered, and the reply never presents
+  that work as done. When this system's output must hold a file the called
   system returns, as it returned it, do not have a model copy it: give this package an artifact
   of the same name (one of that system's "artifacts") whose "writers" is the delegate tool, not a
-  worker. The engine writes the returned file into it when the call is accepted, and leaves it
+  worker. The engine writes the returned file into it when the call is delivered, and leaves it
   empty otherwise; the checks and the evaluator read it like any artifact, and the worker's own
   artifact refers to it rather than repeating it. A check of the package's own can read the calls from
-  tool-log.jsonl (one line per call: {{"tool": "system:NAME", "result": {{"accepted": true}}}}). Its
+  tool-log.jsonl (one line per call: {{"tool": "system:NAME", "result": {{"status": "delivered",
+  "acts": [...], "answers": {{...}}}}}}). Facts the engine holds after a call (which system, its
+  status, the files it returned, the acts it carried out, the owner's answer at each of its
+  judgment points, ids built by code) are not a model's to write: give this package an observe
+  tool that writes them from tool-log.jsonl and this package's own files into a file of its own
+  (an artifact whose "writers" is that tool alone, "runs" null, in no agent's "tools"), whose
+  seed is what it returns before any call. The engine runs it after every call. The worker's
+  artifact does not repeat those facts, a check says so, and the evaluator reads the file. Its
   judgment points stay with its own owner. Its "acts" carry out when it is accepted, not when this
   system is: when an act must wait until this whole system is accepted, call a system that only
   prepares, and give the act tool to this package, after its own evaluation; say in notes.md, under

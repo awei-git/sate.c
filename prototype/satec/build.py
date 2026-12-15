@@ -161,8 +161,9 @@ def plan(doc: dict) -> Plan:
     # same name that system returned (a fact travels by code, not through a model retyping it)
     delegates = {t["name"]: t for t in doc["tools"] if t["mode"] == "delegate"}
     p.returned = [f for f in files["artifact"] if f["owner"] in delegates]
-    # an artifact whose writer is an observe tool of the package: an input of a system this one
-    # calls, derived by that tool's code from this system's files right before the call
+    # an artifact whose writer is an observe tool of the package: a file built by code from what
+    # this system already holds. An input of a system this one calls is built right before the
+    # call that takes it; any other (a file of facts) right after every call of a system
     observers = {t["name"] for t in doc["tools"] if t["mode"] == "observe"}
     p.derived = [f for f in files["artifact"] if f["owner"] in observers]
     arts = [f for f in files["artifact"] if f["owner"] not in delegates and f["owner"] not in observers]
@@ -208,9 +209,15 @@ def plan(doc: dict) -> Plan:
         f.update(key=_key(f["name"]), source=f"artifact.{_key(f['name'])}", validate=_validate(f["name"]),
                  known_good=None, systems=readers.get(f["name"], []))
         if not f["systems"]:
-            p.ask(f"artifact {f['name']}: its writer {f['owner']} is an observe tool, which writes only an input of a "
-                  f"system this one calls, derived by code before the call; no system it calls reads {f['name']}",
-                  blocking=True)
+            if not delegates:
+                p.ask(f"artifact {f['name']}: its writer {f['owner']} is an observe tool, which writes a file built by "
+                      "code from what a system holds: an input of a system it calls, or the facts of each call; this "
+                      "system calls none", blocking=True)
+                continue
+            p.assume(f"memory.{f['name']}", f"recorded by {f['owner']}",
+                     f"after every call of a system, made or not, the engine runs {f['owner']} on this system's files "
+                     f"and its tool log and writes the {f['name']} it returns (empty when its ok is false). No agent "
+                     "writes it; before any call it holds its seed")
             continue
         p.assume(f"memory.{f['name']}", f"derived by {f['owner']}",
                  f"before each call of {', '.join(f['systems'])}, the engine runs {f['owner']} on this system's files "
@@ -1079,6 +1086,12 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     later = _after_acceptance(p)
     pairs = ", ".join(f'"{c["id"]}": "pass" | "fail"' for c in p.doc["criteria"] if c["id"] not in later)
     contract = JUDGE_CONTRACT.replace("PAIRS", pairs)
+    facts = [f["name"] for f in p.derived if not f["systems"]]
+    if p.systems:
+        contract += ("A system this one calls was judged by its own checks: its Output says whether they accepted "
+                     "it. Do not judge its work again. "
+                     + (f"What each call returned is written by code in {', '.join(facts)}: judge the work against "
+                        "it, and refuse work that says otherwise or repeats it.\n" if facts else "\n"))
     if later:
         contract += ("Not yours to judge: " + "; ".join(f"{cid} is checked after acceptance, by {tool}"
                      + (" and its read-back" if any(t["name"] == tool and t["rb"] for t in p.tools) else "")
@@ -1436,6 +1449,7 @@ def _derive_check(p, out_dir, module):
     problems, done = [], []
     for f in p.derived:
         t = next(t for t in p.tools if t["name"] == f["owner"])
+        seed = (out_dir / "seed" / f["name"]).read_text() if (out_dir / "seed" / f["name"]).is_file() else ""
         names = _modules(json.loads((out_dir / "project.json").read_text())) | {x.stem for x in out_dir.glob("*.py")}
         aside, saved = _set_aside(names), list(sys.path)
         try:
@@ -1454,11 +1468,14 @@ def _derive_check(p, out_dir, module):
             problems.append(f"{t['name']} returned no {f['name']} on the seed"
                             + (f": {got.get('summary')}" if isinstance(got, dict) and got.get("summary") else ""))
             continue
+        if not f["systems"]:            # a file of facts: before any call, what it says is its seed
+            (problems.append(f"{f['name']} from {t['name']} on the seed, before any call, is not its seed text")
+             if text != seed else done.append(f"{f['name']} (facts, as seeded)"))
         for name in f["systems"]:
             why = _taken_by(p, name, f["name"], text)
             (problems.append(f"{f['name']} from {t['name']}, for {name}: {why}") if why
              else done.append(f"{f['name']} ({name})"))
-    return (not problems, "; ".join(problems) if problems else "derived and taken: " + ", ".join(done))
+    return (not problems, "; ".join(problems) if problems else "built and checked: " + ", ".join(done))
 
 
 def _taken_by(p, name, file, text):
@@ -1785,7 +1802,8 @@ def build(package, out_dir, verify=True) -> dict:
         report["checks"].append(("the package's tests of its own tools", ok, detail))
     if p.derived:
         ok, detail = _derive_check(p, out_dir.resolve(), module)
-        report["checks"].append(("each derived input, built from the seed, is one its called system takes", ok, detail))
+        report["checks"].append(("each file built by code runs on the seed with no model: an input its called system "
+                                 "takes, or facts that read as its seed", ok, detail))
     if verify and all(ok for _, ok, _ in report["checks"]):
         report["regression"] = regress(out_dir)
     write("BUILD.md", build_md(report, p))

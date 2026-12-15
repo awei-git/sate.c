@@ -29,8 +29,16 @@ chooses the system and gives no arguments.
   judgment: the reviewer judges it (C4); code checks that a run with no call says 客服会跟进
   (test_no_call_goes_to_staff). A call of a system that accepts runs its acts, so routing such a
   message is not harmless.
+- The facts of each call are written by code, not by the worker: after every call of a system,
+  made or not, the engine runs call_facts, which reads the tool log and message.txt and writes
+  call.md (the ticket number, which system, its status and why, the acts it carried out, the
+  owner's decision at each of its judgment points). Before any call it holds its seed,
+  `交给的系统：无`. The customer gets it with answer.md and the carried reply. The worker and the
+  reviewer read it ({call_md}); answer.md repeats none of it (C1,
+  test_answer_does_not_restate_the_facts_of_the_call), and the reviewer judges answer.md against it
+  without judging the called system's work again.
 - The known-good answer.md is the desk's answer for the sample ticket T-1001; it points to the
-  carried reply and repeats none of it.
+  carried reply and repeats none of it, nor the ticket number, which call.md holds.
 - Model calls: at most 20 in one run, in all, the called systems' included. Grants: order-reply
   at most 15 of them in one call (one full run of it is 3 attempts of 2 agents and the replier's
   3 tool turns, its 2 calls of lookup_order and one retry: 3 × 5 = 15), refund-desk

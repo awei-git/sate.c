@@ -21,6 +21,11 @@
       "why": "before each call of order-reply, the engine runs question_from_message on this system's files and writes the question.txt it returns, which the call passes; when its ok is false or it returns no question.txt, the system is not called. No agent writes it"
     },
     {
+      "field": "memory.call.md",
+      "value": "recorded by call_facts",
+      "why": "after every call of a system, made or not, the engine runs call_facts on this system's files and its tool log and writes the call.md it returns (empty when its ok is false). No agent writes it; before any call it holds its seed"
+    },
+    {
       "field": "tooluse.refunds",
       "value": [
         "ticket.json"

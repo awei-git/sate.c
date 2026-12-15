@@ -12,7 +12,7 @@ from pathlib import Path
 import front_tools
 
 SEED = Path(__file__).resolve().parent / "seed"
-ARTIFACTS = {'answer.md': 'text', 'reply.txt': 'text', 'reply.md': 'text', 'ticket.json': 'json', 'question.txt': 'text'}
+ARTIFACTS = {'answer.md': 'text', 'reply.txt': 'text', 'reply.md': 'text', 'ticket.json': 'json', 'question.txt': 'text', 'call.md': 'text'}
 PROTECTED = ['checks.py', 'message.txt', 'orders.csv', 'policy.md']
 STATE = []
 INPUTS = ['message.txt', 'orders.csv', 'policy.md']                        # protected, but supplied by the owner each run
@@ -186,6 +186,15 @@ def tool_question_from_message(workdir):
     is false, with no file, when the message has no date line or no words. Writes nothing."""
     result = front_tools.question_from_message(workdir=workdir)
     return _log(workdir, 'question_from_message', result)
+
+
+def tool_call_facts(workdir):
+    """The package's tool `call_facts` (observe): reads the tool log and message.txt and writes
+    call.md, the facts of the last call of each system: the ticket number, which system, its
+    status (and why, when not delivered), the acts it carried out, and the owner's decision at
+    each of its judgment points. `交给的系统：无` when no system was called. Writes nothing itself."""
+    result = front_tools.call_facts(workdir=workdir)
+    return _log(workdir, 'call_facts', result)
 
 
 REFUSED = "refused"
