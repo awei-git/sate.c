@@ -1170,7 +1170,8 @@ class Flow(Run):
             if folder:
                 after = files_in(copy / folder)
                 files = {f"{folder}/{r}": after.get(r) for r in sorted(set(base) | set(after)) if base.get(r) != after.get(r)}
-                bad = [r for r, b in files.items() if b == NOT_READ or ".git" in r.split("/")]
+                bad = [r for r, b in files.items() if b == NOT_READ   # .git as a file system that ignores case reads it
+                       or any(part.lower().rstrip(". ") == ".git" for part in r.split("/"))]
                 if bad:                              # it would come back as a link out, or as a git hook
                     error = error or f"{bad[0]}: {NOT_READ}, or under .git"
             try:

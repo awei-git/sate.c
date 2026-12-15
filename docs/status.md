@@ -121,7 +121,9 @@ The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/
   command line's own permission rules: file tools only, no shell. The engine does not confine
   it, and nothing here has shown those rules hold against an agent that tries to get out.
   Unattended long runs, and a unit whose worker reads input that is not trusted, need a
-  container; none is built here.
+  container; none is built here. A change set that would come back under `.git` is refused; the
+  check ignores case and trailing dots and spaces in each path part, and no more: other names
+  git or a file system may treat as `.git` are not covered.
 - **Not a measurement.** The fifteen incidents were chosen by the author from its own system.
   Ten of them have a partial count of the tasks behind them
   ([`evidence/part3/denominator.md`](../evidence/part3/denominator.md)), which is not a failure

@@ -59,9 +59,11 @@ if mode == "dir-link":
     (here / "checkout" / "leak.txt").symlink_to(outside / "secret.txt")
 if mode == "dir-link-folder":
     (here / "checkout" / "leak").symlink_to(outside)
-if mode == "dir-git":
-    (here / "checkout" / ".git" / "hooks").mkdir(parents=True)
-    (here / "checkout" / ".git" / "hooks" / "pre-commit").write_text("#!/bin/sh\necho ran\n")
+if mode.startswith("dir-git"):     # .git, and names a file system that ignores case reads as .git
+    git = here / "checkout" / {"dir-git": ".git", "dir-git-case": ".GIT", "dir-git-dot": ".git.",
+                               "dir-git-space": ".Git "}[mode]
+    (git / "hooks").mkdir(parents=True)
+    (git / "hooks" / "pre-commit").write_text("#!/bin/sh\necho ran\n")
 if mode.startswith("dir") and mode != "dir-rounds":
     d = here / "checkout"
     (d / "seen-git.txt").write_text("yes" if (d / ".git").exists() else "no")
@@ -353,7 +355,10 @@ def test_its_file_replaced_by_a_symlink_is_refused_and_never_read(tmp_path, dept
 @DEPTHS
 @pytest.mark.parametrize("mode, why", [("dir-link", "checkout/leak.txt: a symlink"),
                                        ("dir-link-folder", "checkout/leak: a symlink"),
-                                       ("dir-git", "checkout/.git/hooks/pre-commit: a symlink or not a regular file, or under .git")])
+                                       ("dir-git", "checkout/.git/hooks/pre-commit: a symlink or not a regular file, or under .git"),
+                                       ("dir-git-case", "checkout/.GIT/hooks/pre-commit: "),
+                                       ("dir-git-dot", "checkout/.git./hooks/pre-commit: "),
+                                       ("dir-git-space", "checkout/.Git /hooks/pre-commit: ")])
 def test_a_symlink_or_a_git_path_in_the_given_directory_fails_the_change_set_closed(tmp_path, depth, mode, why):
     _outside(tmp_path)
     out, work = _run_given(tmp_path, depth, mode)
