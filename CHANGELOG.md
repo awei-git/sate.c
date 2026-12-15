@@ -19,6 +19,21 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A worker can be one whole agent run: a `cli` agent whose variables include `spend_usd`. Its
+  command runs in a copy holding only the files it may read and write. Only its write scope comes
+  back, written and read back. Every other change, and each call its command line refused, is
+  logged as refused. Its reported cost is charged, its reported turns count as model calls, a run
+  past its timeout is killed with its children, and Create records the command's version. The
+  file must give it file tools only and the money left as `--max-budget-usd $spend_usd`, from a
+  money line. The record keeps what came out, and a replay runs the boundary over it again. A
+  money hard cap reached at the top now ends with an Output, as other stops do.
+- A worker given a directory (a `directory` source it reads) gets it copied in without `.git`.
+  Its one artifact is then the change set of that directory, written by the engine from its own
+  comparison. A round sent back goes on from the last change set. A file that is not text, a
+  symlink, a path under `.git`, or a change set over 2,000,000 characters fails closed. A symlink
+  is never followed or read. A run with no report, or with a cost that is missing, not a number,
+  negative or not finite, is charged its whole spend limit, and the Output's `cost_note` says
+  that figure is the limit, not a measurement.
 - `satec convert` is deleted, with `satec/convert.py`: the retired single-document form is no longer
   read, and an index in its earlier form is no longer rewritten by a command. Such an index still
   builds with its defaults, as before. Engine: 11,630 → 11,165.

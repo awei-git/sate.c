@@ -43,8 +43,11 @@ import asyncio
 import dataclasses
 import hashlib
 import json
+import math
+import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -54,12 +57,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from .execjson import (admission, deliver, delivers, AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
+from .execjson import (admission, deliver, delivers, in_copy, AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
                        resolve, single_agent)
 from .hurm.tooluse import Tool
 from .interface import ADMITS, ApplicationInterface
 from .provider import ModelResponse
-from .records import Assignment
+from .records import Assignment, HardCapReached
 
 RUNTIME = SimpleNamespace(name="runtime", act_tools=True)
 TOOL_CALLS = "tool calls in one agent step"     # the Budget line's scope (dimension attempts)
@@ -357,6 +360,40 @@ class Run:
 
 
 
+CHANGE_SET_MAX = 2_000_000      # characters: a larger change set fails closed
+LIMIT_CHARGED = "no report from the command; the spend limit it was given"
+NOT_READ = "a symlink or not a regular file"
+
+
+def launch(argv, cwd, timeout_s):
+    """The one place an agent run starts: (its stdout, what went wrong or None). Run in a
+    container later, it changes here. A run past its timeout is killed with every process it
+    started (I-15)."""
+    from .clients import subscription_env
+    proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, start_new_session=True, env=subscription_env())
+    try:
+        out, err = proc.communicate(timeout=timeout_s)
+        return out, f"exit {proc.returncode}: {err.decode(errors='replace').strip()[:300]}" if proc.returncode else None
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        return proc.communicate()[0], f"no end within {timeout_s} s"
+
+
+def files_in(folder: Path) -> dict:
+    """Each file under FOLDER: its bytes, or NOT_READ for a symlink (to a file or a folder) or
+    anything else that is not a regular file. Those are never followed or read."""
+    found = {}
+    for top, dirs, names in os.walk(folder):
+        for name in dirs + names:
+            path = Path(top) / name
+            if path.is_symlink() or (name in names and not path.is_file()):
+                found[path.relative_to(folder).as_posix()] = NOT_READ
+            elif name in names:
+                found[path.relative_to(folder).as_posix()] = path.read_bytes()
+    return found
+
+
 def python_tool(entry: dict, repo) -> Tool:
     """A whitelisted Python tool of a JSON file, as the interface calls it: `fn(ctx, **args)`."""
     params = entry["parameters"]
@@ -590,6 +627,8 @@ class Flow(Run):
         self.acts_failed = []             # each act tool that raised while it ran: it may have partly happened
         self.system_results = {}          # a called system's result by (tool, input content): one call, one result
         self.delegated = 0                # model calls made inside called systems (every level), on this run's line
+        self.versions = {}                # an agent run's command: its version, asked once at Create
+        self.limit_charged = 0            # agent runs (every level) that gave no report: charged their spend limit
         system.flow = self
 
     async def go(self, enable=(), tool_args=None):
@@ -663,8 +702,8 @@ class Flow(Run):
             by = {}
             for c in self.systems:
                 by[c["system"]] = by.get(c["system"], 0) + (c.get("model_calls") or 0)
-            out["budget"] = [{"scope": "model calls in one run", "hard_cap": mine, "itself": len(self.calls),
-                              "systems": by, "total": len(self.calls) + self.delegated}]
+            out["budget"] = [{"scope": "model calls in one run", "hard_cap": mine, "itself": self.made(),
+                              "systems": by, "total": self.made() + self.delegated}]
         by_usd = {}                       # what the run cost: its own calls and each system's, every level down
         for c in self.systems:
             by_usd[c["system"]] = round(by_usd.get(c["system"], 0.0) + c.get("cost_usd_in_all", 0.0), 6)
@@ -696,11 +735,11 @@ class Flow(Run):
             return {"status": "no_output", "error_class": "run.stopped", "reason": self.stopped, "verdict": None,
                     "evidence": {"stamped_by": "engine", "run_id": self.run_id, "status": "no_output",
                                  "cost": out["cost_usd"]["total"], "elapsed": round(time.monotonic() - self.started, 4),
-                                 "model_calls": len(self.calls) + self.delegated,
+                                 "model_calls": self.made() + self.delegated,
                                  "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
                                  "answers": self.answers_below(out),
                                  "acts": acts_done(self.doc, work, since, self) if work else [],
-                                 **({"acts_failed": failed} if (failed := self.failed_acts()) else {})}}
+                                 **({"acts_failed": failed} if (failed := self.failed_acts()) else {}), **self.cost_note()}}
         if self.single:
             _, o = self.outputs[-1]
             return {"status": o.status, "error_class": o.error_class,
@@ -710,7 +749,7 @@ class Flow(Run):
         if getattr(self, "refused", None) is not None:          # its input check refused: admission
             return {"status": "no_output", "error_class": "input.refused", "reason": self.refused, "verdict": None,
                     "evidence": {"stamped_by": "engine", "run_id": self.run_id, "status": "no_output",
-                                 "cost": out["cost_usd"]["total"], "model_calls": len(self.calls) + self.delegated,
+                                 "cost": out["cost_usd"]["total"], "model_calls": self.made() + self.delegated,
                                  "elapsed": round(time.monotonic() - self.started, 4)}}
         # a file that declares no Eval at its own level: by finishing, for now
         ok = True if "verdict" not in payload else delivers(verdict)
@@ -721,12 +760,16 @@ class Flow(Run):
                            if isinstance(verdict, dict) else None,
                 "evidence": {"stamped_by": "engine", "run_id": self.run_id, "status": "delivered" if ok else "partial",
                              "cost": out["cost_usd"]["total"], "elapsed": round(time.monotonic() - self.started, 4),
-                             "model_calls": len(self.calls) + self.delegated,
+                             "model_calls": self.made() + self.delegated,
                              "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
                              "answers": self.answers_below(out),
                              "acts": acts_done(self.doc, work, since, self) if work else [],
-                             **({"acts_failed": failed} if (failed := self.failed_acts()) else {}),
+                             **({"acts_failed": failed} if (failed := self.failed_acts()) else {}), **self.cost_note(),
                              **({"not_carried_out": missed} if (missed := self.not_carried_out(ok, out)) else {})}}
+
+    def cost_note(self) -> dict:
+        return {"cost_note": f"the cost includes the whole spend limit of {self.limit_charged} agent run(s) that gave no "
+                             "report: that figure is the limit, not a measurement"} if self.limit_charged else {}
 
     def failed_acts(self) -> list:
         """Each act that raised while it ran, its own and each called system's (`system:NAME/ACT`)."""
@@ -830,7 +873,12 @@ class Flow(Run):
         command line."""
         kind = agent["runtime"]["kind"]
         if kind != "model_call":
-            return {"name": kind, "version": " ".join(agent["runtime"]["argv"][:1]) or "-", "family": ""}
+            argv = agent["runtime"]["argv"][:1]
+            if in_copy(agent) and argv and self.here() is None and argv[0] not in self.versions:   # I-4: what ran
+                done = subprocess.run(argv + ["--version"], capture_output=True, text=True, timeout=30)
+                self.versions[argv[0]] = f"{argv[0]} {(done.stdout or done.stderr).strip()[:80]}"
+            return {"name": kind, "version": self.versions.get(argv[0] if argv else None) or " ".join(argv) or "-",
+                    "family": ""}
         chain = self.chain(agent)
         first = self.identity(chain[0])
         return {"name": ",".join(c.name for c in chain), "version": str(first["model"]),
@@ -848,6 +896,8 @@ class Flow(Run):
                 if self.bound(agent)["name"] != ctx.record.model["name"]:
                     raise ProjectError(f"{agent['id']}: the clients changed after Create (I-4)")
                 value = asyncio.run(self.model_step(step, agent, spec, p["keyed"], ctx))
+            elif in_copy(agent):
+                value = self.agent_run(ctx, step, agent, spec)
             else:
                 value = self.cli_step(step, agent, spec)
         except Exception as e:  # noqa: BLE001 - handed to the flow, which stops on it
@@ -954,11 +1004,7 @@ class Flow(Run):
             try:
                 while True:                          # one model call a turn; a tool call adds a turn
                     with self.lock:
-                        if limit is not None and len(self.calls) + self.delegated >= limit:
-                            stop = ProjectError(f"model call limit reached: {limit} calls in this run" + (
-                                f" ({self.delegated} of them in the systems it called)" if self.delegated else ""))
-                            stop.stops_the_run = True        # a stop during the run, not a refusal of the file
-                            raise stop
+                        self.capped(limit)
                         self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
                                            "system": system, "prompt": turn, "temperature": spec["temperature"]})
                         mine = self.calls[-1]
@@ -1016,6 +1062,138 @@ class Flow(Run):
             self.write(agent, spec["writes"], value, keyed)
         return value
 
+    def made(self) -> int:
+        """This run's own model calls: each call, and each turn of an agent run its command reported."""
+        return sum(c.get("turns", 1) for c in self.calls)
+
+    def capped(self, limit):
+        if limit is not None and self.made() + self.delegated >= limit:
+            stop = ProjectError(f"model call limit reached: {limit} calls in this run" + (
+                f" ({self.delegated} of them in the systems it called)" if self.delegated else ""))
+            stop.stops_the_run = True        # a stop during the run, not a refusal of the file
+            raise stop
+
+    def agent_run(self, ctx, step, agent, spec):
+        """A worker that is one whole agent run. Its command runs in a copy of the files it may read
+        and write; only what changed in its write scope comes back, written and read back here (I-1,
+        I-13); every other change, and each call its command line refused, is logged as refused
+        (I-10). Its reported cost and turns are charged (I-3, I-5). A replay answers with what the
+        run left, and the same boundary runs over it again."""
+        work, key, t0 = Path(self.vars["workdir"]), f"{agent['id']}.{step['step']}", time.monotonic()
+        with self.lock:
+            self.capped(self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"))
+        client = self.clients.get(agent["id"]) or (ReplayClient(f"{self.here()}{agent['id']}", {})
+                                                   if self.here() is not None else None)  # a replay never goes live
+        if client is not None:
+            client.current = key
+            got = json.loads(asyncio.run(client.generate("")))
+        else:
+            got = self.run_copy(agent, spec, work)
+        self.calls.append({"agent": agent["id"], "step": step["step"], "client": agent["id"], "system": None,
+                           "prompt": None, "temperature": None, "reply": json.dumps(got), "turns": got["turns"]})
+        log = []
+        for rel, text in got["files"].items():
+            path = work / rel
+            if text is None:
+                path.unlink(missing_ok=True)
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+            if (path.read_text() if path.exists() else None) != text:
+                raise ProjectError(f"{rel}: the copy of {agent['id']}'s work did not read back")
+        log.append({"tool": agent["id"], "result": {**({"failed": got["error"] + "; nothing taken back"} if got["error"] else {}),
+                                                    **({"reported": got["reported"]} if got.get("reported") else {}), "files": {
+            rel: hashlib.sha256(t.encode()).hexdigest() if t is not None else None for rel, t in got["files"].items()}}})
+        log += [{"tool": agent["id"], "result": {"refused": f"{why}; not taken back"}} for why in got["refused"]]
+        log += [{"tool": f"{agent['id']}/{d}", "result": {"refused": "blocked by its command line"}} for d in got["denied"]]
+        with open(work / "tool-log.jsonl", "a") as f:
+            f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in log)
+        if got["error"]:
+            self.events.append({"step": step["id"], "agent": agent["id"], "error": got["error"]})
+        self.spent_usd += got["cost_usd"]
+        self.limit_charged += got.get("basis") == LIMIT_CHARGED
+        resp = ModelResponse(content={}, tokens=0, model=agent["id"], version=self.bound(agent)["version"], family="",
+                             call={"served_model": ",".join(got["models"]) or None, "outcome": got["error"] or got.get("reported") or "ok",
+                                   "cost_usd": got["cost_usd"], "cost_basis": got.get("basis")})
+        self.sys.runtime.charge_model(ctx.run_id, resp, key, time.monotonic() - t0)
+        return None
+
+    def run_copy(self, agent, spec, work):
+        """Run AGENT's command in a copy: its readable and writable files, nothing else. A directory
+        it was given (a `directory` source it reads) is copied in without .git, and its one artifact
+        is then the change set of that directory, written here from the comparison, never by it."""
+        rel = lambda s: Path(expand_shell(self.sources[s]["locator"]["ref"], self.vars)).relative_to(work).as_posix()  # noqa: E731
+        kind = lambda s: (self.sources.get(s) or {}).get("locator", {}).get("kind")  # noqa: E731
+        scope = [rel(s) for s in agent["memory"]["write"] if not s.startswith("run.")]
+        folder = next((s for s in agent["memory"]["read"] if kind(s) == "directory"), None)
+        budget = self.sys.runtime.budget           # the file has a money line (execjson.check)
+        left = max(budget.lines["money"].hard_cap - budget.spent["money"], 0.0)
+        with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
+            copy, base = Path(tmp), {}
+            for name in scope + [rel(s) for s in agent["memory"]["read"] if kind(s) == "file"]:
+                if (work / name).is_file():
+                    (copy / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(work / name, copy / name)
+            if folder:
+                shutil.copytree(expand_shell(self.sources[folder]["locator"]["ref"], self.vars), copy / folder,
+                                ignore=shutil.ignore_patterns(".git"))
+                base = files_in(copy / folder)
+                try:                                 # a revise round goes on from the change set it left
+                    left_by_it = json.loads((work / scope[0]).read_text())["files"].items()
+                except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                    left_by_it = []                  # the starting artifact: no change set yet
+                for name, text in left_by_it:
+                    target = copy / folder / name
+                    if text is None:
+                        target.unlink(missing_ok=True)
+                    else:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        target.write_text(text)
+            given = files_in(copy)
+            out, error = launch(command(agent, {**self.vars, "prompt": self.prompt(agent, spec),
+                                                "spend_usd": f"{left:.4f}"}), copy, agent["runtime"]["timeout_s"])
+            try:
+                report = json.loads(out)
+            except ValueError:
+                report = None
+            report = report if isinstance(report, dict) else {}
+            cost, turns = report.get("total_cost_usd"), report.get("num_turns")
+            if not isinstance(cost, (int, float)) or isinstance(cost, bool) or not math.isfinite(cost) or cost < 0:
+                cost, basis = left, LIMIT_CHARGED    # no report, or no cost in it: charged the limit it had
+            else:
+                basis = "the command's own report"
+            now = files_in(copy)
+            changed = sorted(r for r in set(given) | set(now) if given.get(r) != now.get(r))
+            mine = (lambda r: r.startswith(folder + "/")) if folder else \
+                (lambda r: r in scope and isinstance(now.get(r), bytes))  # noqa: E731
+            files = {r: now.get(r) for r in changed if mine(r)}
+            if folder:
+                after = files_in(copy / folder)
+                files = {f"{folder}/{r}": after.get(r) for r in sorted(set(base) | set(after)) if base.get(r) != after.get(r)}
+                bad = [r for r, b in files.items() if b == NOT_READ   # .git as a file system that ignores case reads it
+                       or any(part.lower().rstrip(". ") == ".git" for part in r.split("/"))]
+                if bad:                              # it would come back as a link out, or as a git hook
+                    error = error or f"{bad[0]}: {NOT_READ}, or under .git"
+            try:
+                files = {} if error else {r: b.decode() if b is not None else None for r, b in files.items()}
+            except UnicodeDecodeError:
+                error = "a changed file is not text"
+            if folder and not error:
+                text = json.dumps({"directory": folder, "files": {r[len(folder) + 1:]: t for r, t in files.items()}},
+                                  ensure_ascii=False, indent=1, sort_keys=True) + "\n"
+                error = f"its change set is {len(text)} characters, over {CHANGE_SET_MAX}" \
+                    if len(text) > CHANGE_SET_MAX else None
+                files = {scope[0]: text}
+            return {"files": {} if error else files,
+                    "refused": [f"{r}: " + (f"outside {agent['id']}'s write scope" if folder or r not in scope else
+                                            "removed, but this system reads it" if r not in now else f"{NOT_READ}; never read")
+                                for r in changed if not mine(r)],
+                    "denied": [f"{d.get('tool_name')} {json.dumps(d.get('tool_input'), ensure_ascii=False)[:200]}"
+                               for d in report.get("permission_denials") or [] if isinstance(d, dict)],
+                    "cost_usd": float(cost), "turns": turns if isinstance(turns, int) and turns > 0 else 1, "basis": basis,
+                    "models": sorted(m) if isinstance(m := report.get("modelUsage"), dict) else [], "error": error,
+                    "reported": "the command reported an error" if report.get("is_error") is True else None}
+
     def _charge(self, ctx, client, step, outcome, t0):
         """Runtime keeps every model call against the run that made it."""
         if ctx is None:
@@ -1042,12 +1220,13 @@ class Flow(Run):
         prefix = f"system:{name}/"
         given = {k[len(prefix):]: c for k, c in self.clients.items() if k.startswith(prefix)}
         need = [c["id"] for c in doc["hurm"]["runtime"]["clients"]]
-        deeper = {k: c for k, c in given.items() if k.startswith("system:")}   # for the systems it calls in turn
+        runs = [a["id"] for a in doc["agents"] if in_copy(a)]          # its agent runs: replayed, never live
+        deeper = {k: c for k, c in given.items() if k.startswith("system:") or k in runs}
         if all(n in given for n in need):
             return {**{n: given[n] for n in need}, **deeper}
         here = self.here()
         if here is not None:          # named by its whole path, so a short recording names its level
-            return {**{n: given.get(n) or ReplayClient(f"{here}{prefix}{n}", {}) for n in need}, **deeper}
+            return {**{n: given.get(n) or ReplayClient(f"{here}{prefix}{n}", {}) for n in need + runs}, **deeper}
         return live_clients(doc, built)
 
     def here(self):
@@ -1203,7 +1382,7 @@ class Flow(Run):
         mine = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
         if mine is not None:
             with self.lock:
-                left = max(mine - len(self.calls) - self.delegated, 0)
+                left = max(mine - self.made() - self.delegated, 0)
             limits = doc["hurm"]["runtime"]["limits"]
             limits["model_calls_per_run"] = left if limits.get("model_calls_per_run") is None else min(
                 limits["model_calls_per_run"], left)
@@ -1242,10 +1421,11 @@ class Flow(Run):
             sys.path[:] = saved
         child = holder.get("flow")
         calls = list(child.calls) if child is not None else []
-        spent = len(calls) + (child.delegated if child is not None else 0)
+        spent = (child.made() + child.delegated) if child is not None else 0
         usd = child.spent_usd + child.delegated_usd if child is not None else 0.0
         with self.lock:
             self.delegated += spent
+            self.limit_charged += child.limit_charged if child is not None else 0
             self.delegated_usd += usd
         o = (out or {}).get("output") or {"status": "no_output", "error_class": "run.stopped",
                                            "reason": stopped or "the run gave no Output"}
@@ -1525,9 +1705,10 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
             keep.update(system=system, flow=flow)
         try:
             out = asyncio.run(flow.go(enable, tool_args))
-        except (ProjectError, HumanFrozen) as exc:
+        except (ProjectError, HumanFrozen, HardCapReached) as exc:
             # a stop during the run ends, as at every level, with an Output: what was spent and why
-            if getattr(flow, "started", None) is None or not (isinstance(exc, HumanFrozen) or getattr(exc, "stops_the_run", False)):
+            if getattr(flow, "started", None) is None or not (isinstance(exc, (HumanFrozen, HardCapReached))
+                                                               or getattr(exc, "stops_the_run", False)):
                 raise
             flow.stopped = f"{type(exc).__name__}: {str(exc)[:300]}"
             return flow.result()

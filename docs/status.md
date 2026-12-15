@@ -115,7 +115,15 @@ The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/
   trial: on macOS it runs the changed system in a child process that can write only in its own
   directory and has no network; on other systems it makes no live run. Checks that execute code a
   worker wrote run it unconfined, so for such a system the guarantees hold only as far as that
-  code is trusted.
+  code is trusted. The same limit covers a worker that is one agent run
+  ([`usage.md`](usage.md#a-worker-that-is-one-agent-run)). The engine takes back only its write
+  scope and refuses the rest. What keeps it from reading or writing outside its copy is its
+  command line's own permission rules: file tools only, no shell. The engine does not confine
+  it, and nothing here has shown those rules hold against an agent that tries to get out.
+  Unattended long runs, and a unit whose worker reads input that is not trusted, need a
+  container; none is built here. A change set that would come back under `.git` is refused; the
+  check ignores case and trailing dots and spaces in each path part, and no more: other names
+  git or a file system may treat as `.git` are not covered.
 - **Not a measurement.** The fifteen incidents were chosen by the author from its own system.
   Ten of them have a partial count of the tasks behind them
   ([`evidence/part3/denominator.md`](../evidence/part3/denominator.md)), which is not a failure

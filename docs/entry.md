@@ -67,5 +67,6 @@ All four on one page: [`book/sate-c.html`](../book/sate-c.html) · [PDF](../book
 ## What this is not
 
 - This is not a production framework: the prototype is offline by default, although a real model can sit behind the same seam.
-- This is not a sandbox: isolation is by process at most.
+- This is not a sandbox: isolation is by process at most. That includes a worker that is one
+  agent run: its command line's own limits keep it to its copy, not the engine.
 - This is not a measurement of failure frequency: the author selected the fifteen incidents from its own system, so they show that these failures happen, not how often; see the [denominator](../evidence/part3/denominator.md).
