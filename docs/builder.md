@@ -316,7 +316,12 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   asked twice.
 - **Human.** Its judgment points are asked of the authority its own file names, in
   `STATE/systems/NAME/human/`; an act tool inside it keeps its gate. A refusal there is carried
-  up: the caller's run ends with exit status 4, its last line naming `system:NAME/POINT`.
+  up: the caller's run ends with exit status 4, its last line naming `system:NAME/POINT`. The
+  owner's answer at each point crosses every door in the Output's `answers`, under the path
+  acts take (`system:NAME/system:INNER/POINT`), with its choice and the point's authority; the
+  note and what the answerer typed stay in each level's own record, and no exit line prints
+  them. `execjson.refused_points` is a filter on those answers, so a refusal any number of
+  levels down ends every level above it with exit status 4.
 - **Its files, by code.** What a call returns reaches the caller without a model retyping it.
   The caller's tool-log line for the call carries `files`, each file the called system returned
   when it delivered, so a check can compare any text with it. An artifact of the caller whose
@@ -328,8 +333,7 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   to the reply carried in `reply.txt` or `reply.md`.
 - **Acts.** An act tool of the called system carries out when that system's Output is delivered,
   not when the caller's is. Each act it carried out in a call is named in what the call returns, in
-  the caller's tool log and in its record (`acts`, and `acts_in_called_systems` for the whole run,
-  `system:NAME/ACT`, every level down), whatever the caller's run then ends in. The last line of
+  the caller's tool log and in its Output's `acts` (`system:NAME/ACT`, every level down), whatever the caller's run then ends in. The last line of
   a caller's run that is not accepted, or is not carried out, names them. The tools on the run's
   own working files (restore, apply_patch, write_outcome) are not acts on the world and are not
   named. The criteria question lists each called system's act tools and says when they act.

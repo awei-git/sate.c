@@ -39,7 +39,7 @@ def test_an_act_the_owner_refused_exits_4_and_names_the_point(tmp_path, capsys):
     built = _always_gated(tmp_path)
     code, err, out = _exec(built, tmp_path, "reject", capsys)
     assert code == 4 and out["payload"]["verdict"]["route"] == "accept"
-    assert err[-1] == "accepted, not carried out: the owner refused at judgment point approve_large_refund (not this one)"
+    assert err[-1] == "accepted, not carried out: the owner refused at judgment point approve_large_refund"
     assert not (tmp_path / "reject" / "outbox").exists()                 # send_reply did not run
     code, err, out = _exec(built, tmp_path, "approve", capsys)
     assert code == 0 and not err and (tmp_path / "approve" / "outbox" / "outbox.json").is_file()
@@ -60,7 +60,7 @@ def test_the_refused_run_is_kept_as_delivered_so_the_owner_can_correct_it(tmp_pa
                   answers={"approve_large_refund": [{"choice": "reject", "note": "not this one", "by": "owner"}]})
     finally:
         sys.path.remove(str(built))
-    assert execjson.refused_points(out) == {"approve_large_refund": "not this one"}
+    assert execjson.refused_points(out) == ["approve_large_refund"]
 
     class Live:
         def __init__(self, model):

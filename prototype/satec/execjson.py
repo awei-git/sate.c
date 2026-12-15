@@ -553,7 +553,8 @@ def main(argv=None):
         a.out.write_text(text + "\n")
     else:
         print(text)
-    below = "; ".join(f"{b['act']} (call {b['call']})" for b in out.get("acts_in_called_systems") or [])
+    below = "; ".join(a for a in ((out.get("output") or {}).get("evidence") or {}).get("acts") or []
+                      if a.startswith("system:"))
     if not accepted(out):
         if below:                    # the last line: what already happened in the systems it called
             print(f"not accepted; acts already carried out in called systems: {below}", file=sys.stderr)
@@ -562,29 +563,18 @@ def main(argv=None):
     if refused:
         # accepted, but the owner refused the act a judgment point guards: nothing was carried out
         # past that point. A caller tells this from "sent" by the exit status; the last line says it.
-        print("accepted, not carried out: the owner refused at judgment point " + "; ".join(
-            p + (f" ({note})" if note else "") for p, note in refused.items())
+        print("accepted, not carried out: the owner refused at judgment point " + "; ".join(refused)
             + (f"; acts already carried out in called systems: {below}" if below else ""), file=sys.stderr)
         return 4
     return 0
 
 
-def refused_points(out: dict) -> dict:
-    """The judgment points whose last answer in the run was the owner's refusal: {point: note}. In a
-    run that delivered, each guarded an act that therefore did not run (exit status 4)."""
-    last = {}
-    for h in out.get("human") or []:                  # a file one agent runs alone: every question asked
-        if isinstance(h.get("answer"), dict):
-            last[h["point"]] = h["answer"]
-    for key, answer in (out.get("payload") or {}).items():   # a built system: each point's answer
-        if key.startswith("point_") and isinstance(answer, dict) and answer:
-            last.setdefault(key[len("point_"):], answer)
-    # a point a trial held (flow.TRIAL_HOLD) is no refusal of the owner's: the run lists it in held_in_trial
-    refused = {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject" and not a.get("trial")}
-    for s in out.get("systems") or []:     # a system it called: its owner's refusals, as its Output carries them
-        refused.update({f"system:{s['system']}/{p}": "" for p, a in (s.get("answers") or {}).items()
-                        if a.get("choice") == "reject" and a.get("authority") != "trial"})
-    return refused
+def refused_points(out: dict) -> list:
+    """The judgment points, at any level, whose last answer in the run was the owner's refusal, read
+    from its Output (`system:NAME/POINT` below it). In a run that delivered, each guarded an act that
+    therefore did not run (exit status 4). A point a trial held is no refusal of the owner's."""
+    answers = ((out.get("output") or {}).get("evidence") or {}).get("answers") or {}
+    return [p for p, a in answers.items() if a.get("choice") == "reject" and a.get("authority") != "trial"]
 
 
 def accepted(out: dict) -> bool:
