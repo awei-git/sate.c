@@ -504,3 +504,22 @@ def test_every_write_round_is_checked_not_only_the_first(tmp_path):
     rounds = out["lifecycle"]["rounds"]
     assert rounds[0]["by_human"] and rounds[1]["checks"]["A1"] == "fail"
     assert "answer not landed: q1" in rounds[1]["why"]["A1"]
+
+
+def test_a_landing_line_quotes_the_answer_s_words_beside_the_file_s_so_a_line_under_the_wrong_question_shows(tmp_path):
+    """Seen twice in live builds: a line under q1 cited q3's sentence and q3 cited q1's. The file
+    held the words both times, so code passed. With the answer's own words beside the file's, the
+    owner reads both quotes side by side, and so does the model as it writes them."""
+    qs = {"questions": [{"id": "q1", "ask": "?", "default": "approval goes to the owner"},
+                        {"id": "q3", "ask": "?", "default": "orders come from orders.csv"}]}
+    pkg = tmp_path / "pkg"
+    (pkg / "prompts").mkdir(parents=True)
+    (pkg / "prompts" / "desk.md").write_text("Its one authority is owner. Read orders.csv for the order.\n")
+    (pkg / "notes.md").write_text('# x\n\n## Answers\n\n'
+                                  '- q1 ("approval goes to the owner"): prompts/desk.md: "Read orders.csv for the order."\n'
+                                  '- q3 ("orders come from orders.csv"): prompts/desk.md: "Its one authority is owner."\n')
+    shown, failed = _tools().landings(pkg, qs, {"choice": "rule"})
+    assert failed == []                                  # no code check of the pairing, as agreed
+    by = {e["answer"].split(" ", 1)[0]: e["landed"] for e in shown}
+    assert by["q1"] == ['"approval goes to the owner" → prompts/desk.md: "Read orders.csv for the order."']
+    assert by["q3"] == ['"orders come from orders.csv" → prompts/desk.md: "Its one authority is owner."']

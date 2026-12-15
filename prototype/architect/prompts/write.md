@@ -105,7 +105,11 @@ Rules:
   judgment points, ids built by code) are not a model's to write: give this package an observe
   tool that writes them from tool-log.jsonl and this package's own files into a file of its own
   (an artifact whose "writers" is that tool alone, "runs" null, in no agent's "tools"), whose
-  seed is what it returns before any call. The engine runs it after every call. The worker's
+  seed is what it returns before any call. The engine runs it after every call. It writes one
+  line per call, made or not (a call the engine did not make is in tool-log.jsonl with
+  status "no_output" and its reason), with its system, status and why; a call answered from an
+  earlier one ("answered_from") is that earlier call, not a second one; "none" only when no call
+  was attempted. The worker's
   artifact does not repeat those facts, a check says so, and the evaluator reads the file. Its
   judgment points stay with its own owner. Its "acts" carry out when it is accepted, not when this
   system is: when an act must wait until this whole system is accepted, call a system that only
@@ -127,8 +131,10 @@ Rules:
 - Say where each answer landed: in notes.md under "Answers", for every question you asked,
   whether the person answered it in their own words or took the default, a line for each rule the
   answer states (an answer that says three things gets three lines):
-  `- q1: FILE: "the words in FILE that carry it"`, quoted exactly from that file of this package,
-  or `- q1: not carried: why`. Code checks each line, and the owner reads the whole answer beside
+  `- q1 ("the answer's own words for this rule"): FILE: "the words in FILE that carry it"`, the
+  first quoted from that question's answer, the second exactly from that file of this package,
+  or `- q1 ("the answer's own words for this rule"): not carried: why`. The two quotes state the
+  same rule: before writing a line, read that question's answer again. Code checks each line, and the owner reads the whole answer beside
   its lines before approving the criteria.
 - When the artifact is free text for a person (a reply, a report), check its facts with code (the
   order number, the date, the amount, each one present) and add an evaluator that judges whether
