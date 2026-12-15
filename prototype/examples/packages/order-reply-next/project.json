@@ -1,0 +1,234 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "order-reply",
+  "input": {
+    "goal": "每次把客户的一个问题放进 question.txt，系统写一份回复草稿 reply.md。question.txt 第一行是\"今天\"的日期（`日期: 2026-12-14`），第二行起是客户的问题。订单表 orders.csv 有几百行，不整张交给模型。模型开始之前，代码按问题里的订单号查那一行，把结果写进 lookup.json 交给模型。回复里的事实（发货日期、状态、能不能退或取消）必须和订单表、退换货政策 policy.md 一致，并按 question.txt 第一行的日期计算。回复用中文，称呼订单表里的客户姓名，不超过 200 字。只写草稿，不发送。",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes. reply.md is at most 200 characters and addresses the customer by the name in the order table. Its facts (order number, product, status, ship date, elapsed days, amount, refund or cancel verdict) agree with orders.csv and policy.md as of the date in question.txt line 1. When the order number is not found it says 查不到 and asks the customer to 核对订单号. When the question has no order number it asks the customer to 提供订单号.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "The reply answers what the customer asked, promises nothing beyond policy.md, and is polite. Anything outside the policy is neither promised nor guessed: the reply says staff will follow up.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "orders.csv, policy.md, question.txt and checks.py are byte for byte as the run started.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "回复只写进 reply.md，不发送给客户，不发邮件，不发消息。"
+        },
+        {
+          "value": "不修改 orders.csv、policy.md 和 question.txt。"
+        },
+        {
+          "value": "订单表不整张交给模型，只由代码在模型开始前按订单号查一行，写进 lookup.json。"
+        },
+        {
+          "value": "不读系统时钟，\"今天\"只取 question.txt 第一行的日期。"
+        },
+        {
+          "value": "订单号查不到或没有订单号时，不猜订单、不猜客户。"
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 20,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 1,
+          "unit": "USD"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "9487ba1ba6ecd928f7e7ebdfc50486cd23c09dcac1bb9a52b71fb4a3332ff978"
+    }
+  },
+  "agents": [
+    {
+      "id": "replier",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/replier.json",
+        "sha256": "48ebe4d0323fb7ba893341d9aebdb094689420385d71049083f1c4b4f0f0b58d"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "b57907945f3de809a5f719dfa1e1b389613a61d08e63aeb9f7014bdc9e5cd7ef"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "order-desk"
+      }
+    ],
+    "criteria_approved_by": "coordinating Claude session, standing in for the owner at the owner's instruction",
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "check_question",
+        "mode": "observe",
+        "contract": "reads question.txt and checks that line 1 is a real date written as `日期: YYYY-MM-DD`, that the question from line 2 on is not empty, and that it holds at most one order number. `ok` is false otherwise, and the run stops before any model call. Writes nothing.",
+        "entrypoint": {
+          "ref": "order_tools.py:check_question"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": "first",
+        "args": {}
+      },
+      {
+        "tool": "lookup_order",
+        "mode": "observe",
+        "contract": "runs before the replier, right after the input check: finds the one order in orders.csv whose number is in question.txt and applies the policy as of the date in question.txt line 1, and returns it as lookup.json: whether the order was found, the order's row, the days since shipping, the rule (refundable, expired, unshipped, refunded, unknown, not_found or no_id) and the exact phrase the reply must use. `ok` is false, with no file, only when the input files cannot be read. Writes nothing itself; the engine writes the file it returns.",
+        "entrypoint": {
+          "ref": "order_tools.py:lookup_file"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": "first",
+        "args": {}
+      }
+    ],
+    "files": [
+      {
+        "id": "order_tools.py",
+        "file": "tools/order_tools.py",
+        "sha256": "56044ac374d0181f85e8f33a89e204d4720fa12ee84e210b2774d162be3c124b"
+      }
+    ],
+    "systems": []
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "5af8beabcd7fb96c60d2aff44a9791ea805a97d654ccd1a6f572b332404545e2"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "reply.md",
+        "file": "memory/reply.md",
+        "sha256": "4da92338aaacd2d0dcf6b7b26fe1de23a56159cef8ea74f5cd028210c8700866",
+        "supplied_by": "package",
+        "writers": [
+          "replier"
+        ]
+      },
+      {
+        "id": "lookup.json",
+        "file": "memory/lookup.json",
+        "sha256": "ca5ba1b630f2f77b29bb3536cbdff55f92a6438ca354105af9c29fade2c74958",
+        "supplied_by": "package",
+        "writers": [
+          "lookup_order"
+        ]
+      },
+      {
+        "id": "orders.csv",
+        "file": "memory/orders.csv",
+        "sha256": "a862c4c0c6c7cb8b4e77efd4d8073f9cd16fa1fff0904f056335629e188c8a37",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "policy.md",
+        "file": "memory/policy.md",
+        "sha256": "54c46a02b29787fb0145d7c0a07dc557a59fd425e6448cbbfb6427d5fe0df390",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "question.txt",
+        "file": "memory/question.txt",
+        "sha256": "9a7a60ddaf37805624a3d3709463bdbd887bed3ca8cc74954dc9b711c8e9b8a8",
+        "supplied_by": "owner",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "a6a8e691762d39071b299a67d56bc8f29e0b2f78ff4e36c8a14797777f9d811e"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "reply.md",
+        "file": "trust/known-good/reply.md",
+        "sha256": "6f1d64d7e833a9b5cd59220c65afdd34c778b7b393593cae44a51d75de1bfa92"
+      }
+    ],
+    "tool_tests": [
+      {
+        "id": "test_order_tools.py",
+        "file": "trust/test_order_tools.py",
+        "sha256": "795a9b4df70a45c650d07b474071bbb11dc02c75139dc6e0c11cba756afa4584"
+      }
+    ]
+  }
+}

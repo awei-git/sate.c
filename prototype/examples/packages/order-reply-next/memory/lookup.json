@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "today": "2026-12-14",
+  "found": true,
+  "order": {
+    "订单号": "A1023",
+    "客户": "张伟",
+    "商品": "无线耳机",
+    "下单日期": "2026-12-01",
+    "发货日期": "2026-12-03",
+    "状态": "已发货",
+    "金额": "299.00"
+  },
+  "rule": "refundable",
+  "reply_phrase": "可以退货",
+  "days_since_shipped": 11,
+  "summary": "order A1023: status 已发货, rule refundable"
+}
