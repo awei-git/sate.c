@@ -457,8 +457,9 @@ def acts_done(doc, work, since, child) -> list:
     modes = {t["tool"].split(".", 1)[-1]: t["mode"] for t in doc["hurm"]["tooluse"]["whitelist"]}
     log = Path(work) / "tool-log.jsonl"
     lines = log.read_text().splitlines()[since:] if log.exists() else []
-    acts = [e["tool"] for e in map(json.loads, lines)
-            if modes.get(e["tool"]) == "act" and e["tool"] not in OWN_FILES]
+    acts = [e["tool"] for e in map(json.loads, lines)       # a call refused before the tool is no act
+            if modes.get(e["tool"]) == "act" and e["tool"] not in OWN_FILES
+            and not (isinstance(e.get("result"), dict) and "refused" in e["result"])]
     for c in (child.systems if child is not None else []):
         acts += [f"system:{c['system']}/{a}" for a in c.get("acts") or []]
     return acts
