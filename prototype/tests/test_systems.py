@@ -205,7 +205,7 @@ def test_the_called_system_s_gate_is_its_own_owner_s_and_a_refusal_there_is_exit
     assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": ""}
     s = out["systems"][0]
     assert s["status"] == "delivered" and s["acts"] == []
-    assert s["answers"] == {"approve_large_refund": {"choice": "reject", "by": "owner"}}
+    assert s["answers"] == {"approve_large_refund": {"choice": "reject", "authority": "owner"}}
     assert "not this one" not in _front_prompts(out)[1]
     assert not (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").exists()  # its act did not run
     asked = next((tmp_path / "state" / "systems" / "refund-desk" / "human").glob("*approve_large_refund.question.json"))
@@ -241,7 +241,7 @@ def test_in_a_trial_a_called_system_s_gated_act_is_not_carried_out(tmp_path):
                        variables={"workdir": str(tmp_path / "work")}, never_wait=True, trial=True)
     s = out["systems"][0]
     assert s["status"] == "delivered" and s["acts"] == []
-    assert s["answers"] == {"approve_large_refund": {"choice": "reject", "by": "trial"}}
+    assert s["answers"] == {"approve_large_refund": {"choice": "reject", "authority": "trial"}}
     assert out["held_in_trial"] == [{"point": "system:refund-desk/approve_large_refund",
                                      "act": "refund-desk.send_reply"}]
     assert execjson.refused_points(out) == {}                    # no refusal of the owner's
@@ -930,7 +930,7 @@ def test_a_run_counts_as_accepted_by_its_output_and_the_output_by_the_verdict_s_
     for status in ("partial", "stopped", "blocked", "no_output", None):
         assert not execjson.accepted({"output": {"status": status}})
     assert not execjson.accepted({"payload": {"verdict": {"route": "accept"}}})    # no Output: not accepted
-    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0)
+    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0, doc={})
 
     def output(payload):
         return Flow.output(me, {"payload": payload, "cost_usd": {"total": 0.0}})
@@ -1023,3 +1023,19 @@ def test_a_file_of_facts_needs_a_system_to_call(tmp_path):
     refresh(pkg)
     r = build(pkg, tmp_path / "out")
     assert not r["built"] and any(n["blocking"] and "this system calls none" in n["what"] for n in r["needs_human"])
+
+
+def test_the_authority_that_crosses_is_the_point_s_own_not_what_the_answerer_typed(tmp_path):
+    """Who may answer at a point is a fact the engine holds: the point names its authority. The
+    answer's own `by` is free text, like the note: it stays with the called system's record, and
+    the caller (its facts, its reviewer) sees the point's authority."""
+    built = _gated(tmp_path)
+    approve = {"system:refund-desk": {"approve_large_refund": [
+        {"choice": "approve", "note": "fine", "by": "a stand-in label"}]}}
+    out = _run(built, "front-calls-refunds", tmp_path, answers=approve)
+    s = out["systems"][0]
+    assert s["answers"] == {"approve_large_refund": {"choice": "approve", "authority": "owner"}}
+    facts = (tmp_path / "work" / "call.md").read_text()
+    assert "approve_large_refund：approve（owner）" in facts
+    seen = json.dumps(out["calls"], ensure_ascii=False)
+    assert "a stand-in label" not in seen and "a stand-in label" not in facts

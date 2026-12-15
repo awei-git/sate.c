@@ -195,7 +195,7 @@
       {
         "id": "front_tools.py",
         "file": "tools/front_tools.py",
-        "sha256": "c18bc05a4e0eaef5bb650068b0636a86b674dbe7f40971148c224b00c3f83f6a"
+        "sha256": "05d8fff707b9a71662632f583f9ea1536c3005be1544b264c6624c768c19226a"
       }
     ],
     "systems": [
@@ -338,7 +338,7 @@
       {
         "id": "test_front_tools.py",
         "file": "trust/test_front_tools.py",
-        "sha256": "c55e6a52419428dca97c3789f55f3fa573895b4218e4c544bab8b40fb16d392c"
+        "sha256": "ef301f291ec89af114e5f1084386b55456770557f80c5ec0b932b35acd6abdd4"
       }
     ]
   }

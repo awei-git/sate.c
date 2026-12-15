@@ -412,17 +412,22 @@ def _output(got: dict) -> dict:
     return {k: got[k] for k in ("status", "error_class", "verdict", "reason", "answers", "acts") if k in got}
 
 
-def answers_at_points(out: dict) -> dict:
-    """The last answer at each judgment point of a run: {point: {"choice", "by"}}, from the questions
-    it asked (`human`) and a built system's points (`point_*` in its payload). The owner's note is
-    not in it."""
+def answers_at_points(out: dict, doc: dict | None = None) -> dict:
+    """The last answer at each judgment point of a run: {point: {"choice", "authority"}}, from the
+    questions it asked (`human`) and a built system's points (`point_*` in its payload). The
+    authority is the point's own, as the file names it (`trial` for a point a trial held), a fact
+    the engine holds; what the answerer typed (`by`, the note) stays with the system's record."""
+    gates = {re.sub(r"[^A-Za-z0-9]+", "_", g["id"]).strip("_").lower(): g
+             for g in ((doc or {}).get("hurm") or {}).get("human", {}).get("gates") or []}
     last = {}
     for h in out.get("human") or []:
         if isinstance(h.get("answer"), dict):
-            last[h["point"]] = {"choice": h["answer"].get("choice"), "by": h.get("authority")}
+            last[h["point"]] = {"choice": h["answer"].get("choice"), "authority": h.get("authority")}
     for key, answer in (out.get("payload") or {}).items():
         if key.startswith("point_") and isinstance(answer, dict) and answer:
-            last.setdefault(key[len("point_"):], {"choice": answer.get("choice"), "by": answer.get("by")})
+            point = key[len("point_"):]
+            authority = "trial" if answer.get("trial") else (gates.get(point) or {}).get("authority")
+            last.setdefault(point, {"choice": answer.get("choice"), "authority": authority})
     return last
 
 
@@ -657,7 +662,7 @@ class Flow(Run):
                              "cost": out["cost_usd"]["total"], "elapsed": round(time.monotonic() - self.started, 4),
                              "model_calls": len(self.calls) + self.delegated,
                              "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
-                             "answers": answers_at_points(out),
+                             "answers": answers_at_points(out, self.doc),
                              "acts": acts_done(self.doc, work, since, self) if work else []}}
 
     def plan(self, ctx) -> dict:
@@ -1159,7 +1164,7 @@ class Flow(Run):
         acts = acts_done(doc, work, since, child)     # named whatever the status: they already happened
         output = {"status": o["status"], "error_class": o.get("error_class"), "verdict": o.get("verdict"),
                   **({"reason": o["reason"]} if o.get("reason") else {}),
-                  "answers": answers_at_points(out) if out is not None else {}, "acts": acts}
+                  "answers": answers_at_points(out, doc) if out is not None else {}, "acts": acts}
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
                 if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
         replay = {}

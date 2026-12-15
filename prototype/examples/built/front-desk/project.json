@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build front-desk (content sha256 c50f939219384905)"
+    "generator": "python -m satec build front-desk (content sha256 2a4857a929858ed7)"
   },
   "input": {
     "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply。那个系统给客户的回复由调用它的工具原样放进 reply.txt（refund-desk）或 reply.md（order-reply），前台在 answer.md 里写给客户的一两句话，指向那份回复，不抄写它。既不是退款申请也不是订单问题的消息不交给任何系统。被调用的系统没有通过自己的检查，或因为消息里缺少它需要的内容（例如退款申请没有订单号）而没有被调用时，answer.md 只说客服会跟进，不答应任何事。只写草稿，不发送。",

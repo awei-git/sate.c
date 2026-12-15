@@ -62,7 +62,7 @@ class FrontTools(unittest.TestCase):
         self.message("日期: 2026-12-14\n工单: T-1001\n订单 A1001 想退款。\n")
         self.log(("system:refund-desk", {"status": "no_output", "error_class": "input.refused", "reason": "x"}),
                  ("system:refund-desk", {"status": "delivered", "error_class": None, "acts": ["send_reply"],
-                                         "answers": {"approve_large_refund": {"choice": "approve", "by": "owner"}}}))
+                                         "answers": {"approve_large_refund": {"choice": "approve", "authority": "owner"}}}))
         self.assertEqual(front_tools.call_facts(self.dir)["files"]["call.md"],
                          "工单：T-1001\n交给的系统：refund-desk\n结果：delivered\n已执行：send_reply\n"
                          "负责人的决定：approve_large_refund：approve（owner）\n")

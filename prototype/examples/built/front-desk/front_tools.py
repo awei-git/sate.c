@@ -99,5 +99,5 @@ def call_facts(workdir):
         lines += [f"交给的系统：{name[len('system:'):]}", f"结果：{status}{why}",
                   "已执行：" + ("、".join(r.get("acts") or []) or "无")]
         for point, a in (r.get("answers") or {}).items():
-            lines.append(f"负责人的决定：{point}：{a.get('choice')}（{a.get('by')}）")
+            lines.append(f"负责人的决定：{point}：{a.get('choice')}（{a.get('authority')}）")
     return {"ok": True, "files": {"call.md": "\n".join(lines) + "\n"}, "summary": f"call.md for {len(last)} system(s)"}
