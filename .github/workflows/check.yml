@@ -49,6 +49,19 @@ jobs:
       - name: figure text matches the architecture page
         run: python docs/figures/check_figure_text.py
 
+  langgraph:
+    # The same tests with LangGraph as the executor (prototype/backends/langgraph).
+    name: check (LangGraph executor)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml pytest "langgraph>=1.3,<2"
+      - name: prototype tests, LangGraph walking the steps
+        run: cd prototype && SATEC_EXECUTOR=langgraph python -m pytest -q
+
   package:
     # The package as a user gets it: built, installed from the wheel into an empty environment,
     # and the README quickstart run as written in a fresh clone of this commit.

@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A second executor, outside the package: `prototype/backends/langgraph` runs the same project
+  file with LangGraph deciding which step runs next (`python -m satec_langgraph run ...`). Every
+  step's body is still the engine's own code, so scopes, the budget, judgment points and the run
+  record are unchanged; the prototype's tests pass on both executors, and CI runs them on both.
+  LangGraph is not a dependency of `satec`.
 - The Evolver's live trial of a system that calls others holds the called systems' clients too,
   every level down, under the one spend cap. Before, the trial's child had no client for them.
 - A prompt input rendered as JSON keeps its own characters: Chinese in the checks' messages
