@@ -23,6 +23,12 @@ def _sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def _tree(root):
+    """Every file under ROOT by its sha256: to say a directory is byte for byte as it was."""
+    return {str(f.relative_to(root)): _sha(f) for f in sorted(Path(root).rglob("*"))
+            if f.is_file() and "__pycache__" not in f.parts}
+
+
 def _pin(caller, name):
     return next(x["index"]["sha256"] for x in json.loads((caller / "project.json").read_text())["tooluse"]["systems"]
                 if x["name"] == name)
@@ -82,12 +88,11 @@ def test_adopt_into_the_top_re_pins_both_callers_and_the_top_builds(tmp_path, ca
     assert "One more line." in (built_top.joinpath(*CHAIN) / "project.json").read_text()   # the built top too
 
 
-def test_a_caller_that_fails_with_the_new_version_leaves_everything_above_the_system_as_it_was(tmp_path, monkeypatch):
+def test_a_caller_that_fails_with_the_new_version_leaves_the_organization_byte_for_byte_as_it_was(tmp_path, monkeypatch):
     built_top, _ = _outer(tmp_path)
     top = tmp_path / "outer"
     doc, built = top.joinpath(*CHAIN), built_top.joinpath(*CHAIN)
-    callers_before = {p: p.read_text() for p in (top / "project.json", top / "systems" / "front-desk" / "project.json")}
-    top_built_before = (built_top / "project.json").read_text()
+    before = _tree(top), _tree(built_top)
     import satec.build as B
     real = B.build
 
@@ -98,19 +103,21 @@ def test_a_caller_that_fails_with_the_new_version_leaves_everything_above_the_sy
         return r
     monkeypatch.setattr(B, "build", failing)
     got = evolver_tools.adopt(_approved(tmp_path, top), doc, built, into=top)
-    assert got["adopted"] and got["repinned"] == []          # the system itself is adopted, as without --into
+    assert not got["adopted"] and got["repinned"] == []      # all or nothing: the system is put back too
     assert got["re_pin_failed"] == {"level": "front-desk", "cases": ["front-calls-refunds"]}
-    assert {p: p.read_text() for p in callers_before} == callers_before
-    assert (built_top / "project.json").read_text() == top_built_before
+    assert (_tree(top), _tree(built_top)) == before
 
 
 def test_adopt_into_refuses_callers_the_approval_did_not_name(tmp_path):
     import pytest
     built_top, _ = _outer(tmp_path)
     top = tmp_path / "outer"
+    before = _tree(top), _tree(built_top)
     with pytest.raises(ValueError, match="the approval covered re-pinning no caller"):
         evolver_tools.adopt(_approved(tmp_path, top, re_pins=None), top.joinpath(*CHAIN),
                             built_top.joinpath(*CHAIN), into=top)
+    assert (_tree(top), _tree(built_top)) == before                  # refused before any file was written
+    assert not (tmp_path / "outer.before-evolve").exists()
 
 
 def test_adopt_without_into_writes_the_system_alone_as_before(tmp_path):

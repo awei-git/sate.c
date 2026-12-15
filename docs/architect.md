@@ -384,8 +384,9 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   (`package.refresh`), building each level with no model call. Only when every level builds and
   passes its regression are the new pins written into TOP and the built top replaced; the result
   lists `repinned: [{caller, file, old, new}]` and prints a line per caller. Otherwise nothing
-  above the system changes, and `re_pin_failed` names the level and its failing cases. Adopt
-  refuses `--into` when the callers differ from those the approval named. Backups of a system in
+  changes: the system's own files and built directory are put back too, the result says
+  `adopted: false`, and `re_pin_failed` names the level and its failing cases. Adopt refuses
+  `--into`, before writing any file, when the callers differ from those the approval named. Backups of a system in
   place sit beside the outermost package (`TOP.before-evolve/systems/A/systems/B`), never inside
   a caller's. Without `--into` adopt writes the system alone, as before.
 
