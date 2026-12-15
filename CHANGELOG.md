@@ -183,6 +183,13 @@ and the newest entry below to agree.
   called system's act tools and says they act when that system is accepted; the architect puts an
   act that must wait for the whole system in the caller, and says which it chose in notes.md.
 
+### Checks
+
+- Tests against a model scripted to misbehave (`tests/test_bad_model.py`), one per group of
+  guarantees, at one level and two doors down. Three breaks and one limit (checks that execute
+  a worker's code run it unconfined: `docs/status.md`) are recorded as strict expected failures,
+  each named in `docs/invariants-tests.md`; none is fixed here.
+
 ### Documentation
 
 - README, Recursive: "the architecture is used to build itself" had no run behind it and is
