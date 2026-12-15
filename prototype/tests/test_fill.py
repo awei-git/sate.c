@@ -71,3 +71,16 @@ def test_a_file_fill_does_not_bind_yet_is_refused_with_what_it_lacks(tmp_path):
     assert why
     with pytest.raises(BindingError, match="fill does not bind this file yet"):
         fill.run(doc, repo=BUILT / "refund-desk", variables={"workdir": str(tmp_path)})
+
+
+def test_the_model_call_line_stops_the_run_counting_each_turn_of_the_agent_run_and_each_review():
+    case = next(c for c in _replays(DUP) if c["id"] == "revise-then-known-good")
+    replay = execjson.load_replay(DUP / "regression" / case["replay"])
+    doc = execjson.load(DUP / "project.json")
+    doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] = 3       # run, review, run: then no review
+    clients = {n: execjson.ReplayClient(n, r) for n, r in replay.items()}
+    with tempfile.TemporaryDirectory() as tmp:
+        res = fill.run(doc, repo=DUP, variables={"workdir": str(Path(tmp) / "work")}, clients=clients)
+    assert res["output"]["status"] == "stopped" and res["output"]["error_class"] == "run.stopped"
+    assert "model call limit reached" in res["output"]["reason"]
+    assert [c["agent"] for c in res["calls"]] == ["fixer", "verifier", "fixer"]

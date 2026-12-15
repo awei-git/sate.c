@@ -19,6 +19,17 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- `satec/fill.py` binds a project file to the engine and its lifecycle runs it, without the
+  file's `flow`: Create restores, Act is the worker's agent run, Eval runs the instruments, the
+  evaluator's review and the verdict without a model, a revise goes back within the revise
+  budget, and Output writes the run's record. It binds a file with one agent-run worker, at
+  most one evaluator and only the builder's own tools, and refuses any other naming what it
+  does not bind. `regress` runs such a file through it. The model-call line counts as the
+  flow counts it: each turn an agent run reports, and each review. Every recorded dupcharge run ends the
+  same way through `fill` as through the flow (`tests/test_fill.py`).
+- dupcharge's worker is an agent run: its prompt tells it to change `charge.py` in place, and
+  the package has a money line of 1 USD. Its eight recorded cases pass. The tests of the
+  model-call form build it back with `pkgtext.model_call`.
 - The builder is three files. `satec/frame.py` reads a package into a project file (`plan`,
   `project`); `satec/evals.py` makes a built system's replay set and runs it (`cases`,
   `regress`), beside the recorded cases it already ran; `satec/build.py` keeps the tools

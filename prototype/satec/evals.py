@@ -523,8 +523,9 @@ def _put_back(names, aside: dict):
 
 
 def regress(out_dir) -> list:
-    """Run a built directory's replay set offline. One row per case: (id, ok, detail)."""
-    from . import execjson
+    """Run a built directory's replay set offline. One row per case: (id, ok, detail). A file
+    fill binds (satec/fill.py) runs through the engine's lifecycle; any other through its flow."""
+    from . import execjson, fill
 
     out_dir = Path(out_dir).resolve()
     doc = execjson.load(out_dir / "project.json")
@@ -550,8 +551,12 @@ def regress(out_dir) -> list:
                 replay = execjson.load_replay(out_dir / "regression" / case["replay"])
                 clients = {n: execjson.ReplayClient(n, r) for n, r in replay.items()}
                 try:
-                    res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir,
-                                       answers=case.get("answers"), never_wait=True)
+                    if not fill.fits(doc):          # the lifecycle runs the file, not its flow
+                        res = fill.run(doc, repo=out_dir, variables={"workdir": str(workdir)}, clients=clients,
+                                       answers=case.get("answers"))
+                    else:
+                        res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir,
+                                           answers=case.get("answers"), never_wait=True)
                     stopped = res["output"]["reason"] if res["output"].get("error_class") == "run.stopped" else None
                 except execjson.ProjectError as exc:
                     res, stopped = None, str(exc)

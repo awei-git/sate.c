@@ -30,7 +30,7 @@ import time
 from pathlib import Path
 
 from .engine import methods
-from .engine.records import BindingError, Candidate, CheckResult, Verdict
+from .engine.records import BindingError, Candidate, CheckResult, HardCapReached, Verdict
 from .engine.system import System
 from .execjson import AccessDenied, ProjectError, expand_shell, in_copy
 from .flow import _parse, python_tool, review, runtime_interface
@@ -92,11 +92,18 @@ class Filled(System):
         self.sources = {s["id"]: s for s in doc["hurm"]["memory"]["sources"]}
         self.record = {"patch": {}, "protected": None, "checks": None, "probe": None,
                        "verdict": None, "rounds": 0}
-        self.calls, self.spent_usd, self.run_id = [], 0.0, None
+        self.calls, self.spent_usd, self.run_id, self.model_calls = [], 0.0, None, 0
 
     def bound_model(self, agent) -> dict:
         argv = self.worker["runtime"]["argv"]
         return {"name": self.worker["runtime"]["kind"], "version": " ".join(argv[:1]) or "-", "family": ""}
+
+    def capped(self):
+        """Before each call: the run's model calls so far, each turn of an agent run counted as the
+        flow counts it, stop the run at the file's cap."""
+        limit = self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run")
+        if limit is not None and self.model_calls >= limit:
+            raise HardCapReached(f"model call limit reached: {limit} calls in this run")
 
     def call(self, kind_, **args):
         name = self.tool.get(kind_)
@@ -147,6 +154,7 @@ def agent_run(ctx) -> Candidate:
     s, a = ctx.sys, ctx.sys.worker
     step, t0 = next(iter(a["steps"])), time.monotonic()
     s.run_id = ctx.run_id
+    s.capped()
     prompt = s.prompt(a, step)
     reply = s.answer(a, step, prompt)
     if reply is None:
@@ -175,6 +183,7 @@ def agent_run(ctx) -> Candidate:
             for d in got.get("denied", [])]
     with open(s.workdir / "tool-log.jsonl", "a") as f:
         f.writelines(json.dumps(x, ensure_ascii=False) + "\n" for x in log)
+    s.model_calls += got.get("turns", 1)
     s.spent_usd += got.get("cost_usd", 0.0)
     resp = ModelResponse(content={}, tokens=0, model=a["id"], version="-", family="",
                          call={"served_model": ",".join(got.get("models", [])) or None,
@@ -196,6 +205,8 @@ def instruments(ctx, cand: Candidate) -> Verdict:
         step = next(iter(s.judge["steps"]))
         spec = s.judge["steps"][step]
         prompt = s.prompt(s.judge, step)
+        s.capped()
+        s.model_calls += 1
         try:
             raw = s.answer(s.judge, step, prompt, system=s.texts.get(s.judge["system_prompt"], ""))
             if raw is None:
@@ -236,7 +247,8 @@ def run(doc, *, repo, variables, clients=None, answers=None, state_dir=None, emi
         system.call("restore")
         out = system.run()
         system.call("write_outcome", payload=system.record)
-        error = out.error_class
+        reason = out.verdict.reason if out.verdict else None
+        # a run stopped on its way (a cap, a human stop) ends as the flow's does: run.stopped
+        error = "run.stopped" if out.status == "stopped" else out.error_class
         return {"payload": dict(system.record), "calls": system.calls, "cost_usd": round(system.spent_usd, 6),
-                "output": {"status": out.status, "error_class": error,
-                           "reason": out.verdict.reason if out.verdict else None}}
+                "output": {"status": out.status, "error_class": error, "reason": reason}}
