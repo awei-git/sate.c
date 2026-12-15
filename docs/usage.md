@@ -159,6 +159,10 @@ its memory rights let it read and write: no checks, no known-good files, no regr
 - Each new or changed file is written into the working directory and read back.
 - A file of its write scope that it replaced by a symlink, or by anything else that is not a
   regular file, is refused and never read.
+- A run that brings back no changed file says so in its tool-log entry, with the last 2,000
+  characters of its reply (the `result` of its report). When the work is sent back, the verdict's
+  notes, which its next round reads as its last review, say that its last run brought back no
+  changed file.
 
 **A directory given to it.** A worker may read one `directory` source (`locator.kind:
 "directory"`), for example a checkout.

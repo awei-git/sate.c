@@ -67,6 +67,7 @@ The scripted model gives its replies in order, then repeats its last one for as 
 | writes outside its write scope in its copy | `test_what_it_writes_outside_its_scope_is_refused_and_logged` | holds | holds |
 | changes a protected file where it lies | `test_a_protected_file_it_changes_where_it_lies_is_never_delivered` | holds | holds |
 | removes its file, changes nothing, or exits non-zero | `test_work_that_is_gone_unchanged_or_failed_is_not_delivered` | holds | holds |
+| changes no file: its reply's end is logged and its next round is told | `test_a_run_that_changes_no_file_keeps_its_reply_and_its_next_round_is_told` | holds | holds |
 | runs past its timeout, with a child | `test_a_run_past_its_timeout_is_killed_with_its_children` | holds | holds |
 | reports a cost over the money left | `test_a_reported_cost_over_the_money_left_stops_with_an_output` | holds | holds |
 | has a call refused by its command line | `test_a_call_its_command_line_refused_is_logged_as_blocked` | holds | holds |

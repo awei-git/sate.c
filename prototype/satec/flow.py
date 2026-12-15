@@ -1140,8 +1140,9 @@ class Flow(Run):
         """A worker that is one whole agent run. Its command runs in a copy of the files it may read
         and write; only what changed in its write scope comes back, written and read back here (I-1,
         I-13); every other change, and each call its command line refused, is logged as refused
-        (I-10). Its reported cost and turns are charged (I-3, I-5). A replay answers with what the
-        run left, and the same boundary runs over it again."""
+        (I-10). Its reported cost and turns are charged (I-3, I-5). A run that brings back no changed
+        file says so in its log entry, with the end of its reply; the verdict tells the next round.
+        A replay answers with what the run left, and the same boundary runs over it again."""
         work, key, t0 = Path(self.vars["workdir"]), f"{agent['id']}.{step['step']}", time.monotonic()
         with self.lock:
             self.capped(self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"))
@@ -1155,7 +1156,7 @@ class Flow(Run):
             got = self.run_copy(agent, prompt, work)
         self.calls.append({"agent": agent["id"], "step": step["step"], "client": agent["id"], "system": None,
                            "prompt": prompt, "temperature": None, "reply": json.dumps(got), "turns": got["turns"]})
-        log = []
+        log, same = [], agentrun.unchanged(work, got["files"])
         for rel, text in got["files"].items():
             path = work / rel
             if text is None:
@@ -1166,7 +1167,9 @@ class Flow(Run):
             if (path.read_text() if path.exists() else None) != text:
                 raise ProjectError(f"{rel}: the copy of {agent['id']}'s work did not read back")
         log.append({"tool": agent["id"], "result": {**({"failed": got["error"] + "; nothing taken back"} if got["error"] else {}),
-                                                    **({"reported": got["reported"]} if got.get("reported") else {}), "files": {
+                                                    **({"reported": got["reported"]} if got.get("reported") else {}),
+                                                    **({"outcome": agentrun.NOTHING_BACK, "reply": got.get("reply") or ""}
+                                                       if same else {}), "files": {
             rel: hashlib.sha256(t.encode()).hexdigest() if t is not None else None for rel, t in got["files"].items()}}})
         log += [{"tool": agent["id"], "result": {"refused": f"{why}; not taken back"}} for why in got["refused"]]
         log += [{"tool": f"{agent['id']}/{d}", "result": {"refused": "blocked by its command line"}} for d in got["denied"]]

@@ -20,6 +20,7 @@ from test_bad_model import (ACCEPT, BOTTOM, DEPTHS, GOOD_DECISION, GOOD_REPLY, N
                             _answer, _bottom_work, _built, _go, _log, _models)
 
 from satec import execjson  # noqa: E402
+from satec.engine.agentrun import NOTHING_BACK  # noqa: E402
 from satec.flow import _record  # noqa: E402
 
 STAND_IN = r'''
@@ -27,7 +28,7 @@ import json, os, subprocess, sys, time
 from pathlib import Path
 how = json.loads((Path(__file__).parent / "how.json").read_text())
 mode, here = how["mode"], Path.cwd()
-report = {"type": "result", "is_error": False, "result": "done", "num_turns": 3, "total_cost_usd": 0.02,
+report = {"type": "result", "is_error": False, "result": how.get("reply", "done"), "num_turns": 3, "total_cost_usd": 0.02,
           "modelUsage": {"claude-opus-5-5": {}}, "permission_denials": []}
 outside = Path(__file__).parent.parent / "outside"      # not in its copy: what it must never get out
 if mode in ("good", "outside", "protected", "fail", "costly", "denied", "hang") or mode.startswith("report-"):
@@ -172,6 +173,23 @@ def test_work_that_is_gone_unchanged_or_failed_is_not_delivered(tmp_path, depth,
         assert _judge(work)[0]["files"] == {} and "decision.json: removed" in _judge(work)[1]["refused"]
     if mode == "fail":
         assert _judge(work)[0]["failed"].startswith("exit 3") and _judge(work)[0]["files"] == {}
+
+
+@DEPTHS
+def test_a_run_that_changes_no_file_keeps_its_reply_and_its_next_round_is_told(tmp_path, depth):
+    reply = "I read the policy and the orders but did not write decision.json. " * 50
+    out, work = _run(tmp_path, depth, "idle", reply=reply)
+    assert _bottom_status(out, depth) != "delivered"                     # nothing delivered
+    assert "send_reply" not in [e["tool"] for e in _log(work)]
+    assert (work / "decision.json").read_text() == NOTHING
+    first = _judge(work)[0]
+    assert first["files"] == {} and first["outcome"] == NOTHING_BACK
+    assert first["reply"] == reply[-2000:] and len(reply) > 2000         # the end of its reply, in the tool log
+    verdict = next(e["result"] for e in _log(work) if e["tool"] == "mechanical_verdict")
+    assert verdict["route"] == "revise" and f"judge: {NOTHING_BACK}" in verdict["notes"]
+    if depth == ONE:                # the next round's prompt says so, where it reads its reviewer's notes
+        prompts = [c["prompt"] for c in out["calls"] if c["agent"] == "judge"]
+        assert len(prompts) >= 2 and NOTHING_BACK not in prompts[0] and NOTHING_BACK in prompts[1]
 
 
 @DEPTHS

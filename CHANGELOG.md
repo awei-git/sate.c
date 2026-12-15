@@ -19,6 +19,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- An agent run that brings back no changed file is named in its tool-log entry (`outcome`), with
+  the last 2,000 characters of the agent's reply (the `result` of the command's report). When the
+  round is sent back, the verdict's notes say which worker's last run brought back no changed file,
+  so its next round reads it where it reads its last review. Before, such a run left only an empty
+  `files` in the log and the worker was not told.
 - A worker that is one agent run is run by the engine, in `satec/engine/agentrun.py`: the command
   started in one place (`launch`, now handed the environment it runs with), the copy of only the
   files it may read and write, the comparison, the write scope taken back and everything else

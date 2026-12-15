@@ -19,6 +19,8 @@ from pathlib import Path
 CHANGE_SET_MAX = 2_000_000      # characters: a larger change set fails closed
 LIMIT_CHARGED = "no report from the command; the spend limit it was given"
 NOT_READ = "a symlink or not a regular file"
+REPLY_KEPT = 2_000              # characters: the end of the agent's reply kept when nothing came back
+NOTHING_BACK = "its last agent run brought back no changed file"
 
 
 def launch(argv, cwd, timeout_s, env):
@@ -49,13 +51,20 @@ def files_in(folder: Path) -> dict:
     return found
 
 
+def unchanged(work: Path, files: dict) -> bool:
+    """True when no file of FILES (path under WORK: its text, or None for a removed one) differs
+    from WORK as it is: the run brought back no changed file."""
+    return all((not (work / r).exists()) if t is None else
+               ((work / r).is_file() and (work / r).read_bytes() == t.encode()) for r, t in files.items())
+
+
 def run_copy(argv, work: Path, scope: list, reads: list, directory=None, *, who, left, timeout_s, env) -> dict:
     """Run ARGV in a copy of WORK holding the files SCOPE (its write scope) and READS (files it
     reads), paths relative to WORK. DIRECTORY, when given, is (its name, the directory): copied in
     under its name without .git, and the one artifact (SCOPE[0]) is then the change set of that
     directory, written here from the comparison, never by the command. LEFT is the spend limit the
     command was given: what a run with no usable report is charged. WHO names the worker in a
-    refusal."""
+    refusal. The end of its reply (the report's `result`) is kept, at most REPLY_KEPT characters."""
     folder, source = directory or (None, None)
     with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
         copy, base = Path(tmp), {}
@@ -119,4 +128,5 @@ def run_copy(argv, work: Path, scope: list, reads: list, directory=None, *, who,
                            for d in report.get("permission_denials") or [] if isinstance(d, dict)],
                 "cost_usd": float(cost), "turns": turns if isinstance(turns, int) and turns > 0 else 1, "basis": basis,
                 "models": sorted(m) if isinstance(m := report.get("modelUsage"), dict) else [], "error": error,
-                "reported": "the command reported an error" if report.get("is_error") is True else None}
+                "reported": "the command reported an error" if report.get("is_error") is True else None,
+                "reply": reply[-REPLY_KEPT:] if isinstance(reply := report.get("result"), str) else ""}

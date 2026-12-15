@@ -16,6 +16,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .agentrun import NOTHING_BACK
+
 LOG, OUTCOME = "tool-log.jsonl", "outcome.json"
 RUN_START = "run-start"      # the state files as this run started them
 REFUSED = "refused"
@@ -208,19 +210,36 @@ def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=Non
     """Eval, without a model: accept when every protected file is intact and every instrument
     passes (an observe tool counts when its result has a boolean `ok`); otherwise send the work
     back with what failed. With REVIEW (the evaluator's verdict), that verdict stands unless an
-    instrument given here failed."""
+    instrument given here failed. Work sent back says too which worker's agent run of this round
+    brought back no changed file, so its next round is told."""
+    told = "; ".join(_nothing_back(workdir))
     results = [(protected, protected.get("intact")), (checks, (checks or {}).get("passed", True)),
                (probe, (probe or {}).get("ok", True))]
     results += [(r, r.get("ok", True)) for r in (observed or {}).values() if isinstance(r, dict)]
     failing = [r.get("summary") or json.dumps(r, sort_keys=True, default=str)[:200] for r, ok in results
                if r and ok is False]
     if review is not None and not failing:
+        if told and isinstance(review, dict) and review.get("route") == "revise":
+            review = {**review, "notes": "; ".join(n for n in (str(review.get("notes") or ""), told) if n)}
         return log(workdir, "mechanical_verdict", review)
     verdict = {"route": "revise" if failing else "accept",
                "notes": "; ".join(failing) if failing else "every instrument passed and the protected files are intact"}
     if review is not None:
         verdict["notes"] += "; the evaluator said: " + str((review or {}).get("notes") or review.get("route"))[:300]
+    if failing and told:
+        verdict["notes"] += "; " + told
     return log(workdir, "mechanical_verdict", verdict)
+
+
+def _nothing_back(workdir):
+    """Each worker whose agent run since the last verdict brought back no changed file, as its
+    tool-log entry says (satec/flow.py `Flow.agent_run`)."""
+    path = Path(workdir) / LOG
+    entries = [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.is_file() else []
+    entries = [e for e in entries if isinstance(e, dict)]
+    since = max((i for i, e in enumerate(entries) if e.get("tool") == "mechanical_verdict"), default=-1)
+    return [f"{e['tool']}: {NOTHING_BACK}" for e in entries[since + 1:]
+            if isinstance(e.get("result"), dict) and e["result"].get("outcome") == NOTHING_BACK]
 
 
 def read_artifacts(at: Layout, workdir):
