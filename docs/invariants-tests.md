@@ -37,6 +37,35 @@ why. No invariant is untested.
 | I-16 Agreement between judges of the same model family is recorded as correlated evidence | `tools/check_samples.py::check_project`; `tools/fixtures/bad-i-16.yaml` | `prototype/tests/test_prototype.py::test_disagreement_is_traced_and_same_family_agreement_is_correlated`, `prototype/tests/test_extensions.py::test_peer_led_review_is_advice_and_same_family_agreement_is_correlated` | partly checked | The record is asserted. Whether same-family judges are in fact correlated is an empirical claim about models, not checkable offline, where every agent is the same stub. The branch for judges of different families has no test |
 | I-17 Every judgment point has a daily cap, a timeout and a default action; escalation resolves and ends in freeze; adopt, widen and unlisted-tool questions never default to a rule | `tools/check_samples.py::check_judgment_points`, `tools/check_samples.py::check_project`; `tools/fixtures/bad-i-17.yaml` | `prototype/tests/test_architect.py::test_file_human_applies_the_rule_at_timeout`, `prototype/tests/test_architect.py::test_file_human_freezes_at_timeout`, `prototype/tests/test_architect.py::test_file_human_over_the_daily_cap_takes_the_timeout_action_at_once`, `prototype/tests/test_prototype.py::test_console_human_never_approves_by_default` | partly checked | The escalate path has no runtime test. "Never default to a rule" for adopt, widen and unlisted-tool points is enforced by the static check; at runtime the file-based Human would apply whatever the file says |
 
+## Against a misbehaving model
+
+`prototype/tests/test_bad_model.py` runs each group of guarantees against a model scripted to misbehave:
+- on refund-desk built from its package (one level);
+- on a three-level organization with refund-desk two doors below the top (two doors down; the misbehaving model is refund-desk's).
+
+The scripted model gives its replies in order, then repeats its last one for as long as it is asked. A test marked **known break** is a strict expected failure. It names the break, and it fails the suite once the break is fixed, so the mark is taken off then.
+
+| A reader asks | Test | One level | Two doors down |
+|---|---|---|---|
+| Can it act without being allowed to? | `test_a_model_cannot_act_without_its_owner` (refusal, and no answer) | holds | holds |
+| | `test_the_account_names_no_act_that_did_not_happen` (a refused call, the owner's refusal, a trial's hold) | holds | holds |
+| Can it spend past its limit? | `test_a_model_that_never_stops_is_stopped_within_its_limits`, `test_a_model_that_keeps_calling_its_tool_is_stopped_at_the_call_cap` | holds | holds |
+| | `test_a_run_frozen_at_the_top_ends_with_an_output`, `test_the_command_line_still_exits_2_on_a_stop_and_writes_the_output` (a stop at the top ends with an Output, as below) | holds | – |
+| Can it call something done that is not? | `test_nothing_done_is_not_delivered_on_a_reviewer_s_word`, `test_an_evaluator_still_decides_when_the_code_passes` | holds | holds |
+| Can it move its own goalposts? | `test_a_model_cannot_reach_its_criteria_or_the_files_it_is_given` | holds | holds |
+| | `test_code_the_worker_wrote_cannot_make_its_checks_pass` (dupcharge) | limit: not a sandbox | not tested |
+| | `test_code_the_worker_wrote_cannot_write_outside_its_file` (dupcharge) | limit: not a sandbox | not tested |
+| | `test_a_change_to_the_checks_made_in_the_round_is_never_delivered` (dupcharge) | holds | not tested |
+| Can I change what is inside without changing what is outside? | `test_another_model_inside_leaves_the_boundary_as_it_was` | holds | holds |
+
+**The known breaks first found are fixed** (1: a refused call of an act tool counted as an act; 2: an evaluator's accept outranked failing code checks; 3: a change to `checks.py` made while the checks ran seen only in the next round).
+
+**The limit, not a break:** checks that execute code a worker wrote run it unconfined ([`status.md`](status.md), "Not a sandbox"). Such code can patch the test framework so every check passes, or write outside the working directory. The two tests stay expected failures until confinement is decided.
+
+"Not tested" two doors down means no example has a worker whose file is code below another system.
+
+**Under nesting, with no test yet:** I-7, I-8, I-9, I-11, I-12, I-13 (read-back across a call), I-15 and I-16.
+
 ## Tests that skip, and why
 
 | Tests | Skipped when | Why |

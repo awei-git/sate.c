@@ -15,6 +15,24 @@ and the newest entry below to agree.
 - `satec convert` is deleted, with `satec/convert.py`: the retired single-document form is no longer
   read, and an index in its earlier form is no longer rewritten by a command. Such an index still
   builds with its defaults, as before. Engine: 11,545 → 11,080.
+- A criterion that code reads is decided by the code's reading: after an evaluator, `intact` also
+  takes the checks, the probe and each package tool a criterion names, and the evaluator's accept
+  stands only when every one passes. The evaluator decides only the criteria it reads. This is
+  I-2 and I-5 applied (conformance, not a new rule); docs/builder.md's sentence is corrected.
+- A run stopped at the top, at its model-call cap or at a judgment point frozen with no answer,
+  ends with an Output (`no_output`, `run.stopped`, its reason, and what it spent) instead of
+  raising, as a called system's stop already did. `satec run` still exits 2 on a stop, now with
+  that Output and a last line saying why. The regression runner, the dupcharge evals and the
+  Evolver's trial read the stop from the Output.
+- The protected files are compared with the restore point after the checks, the probe and the
+  observe tools have run, not before them, so a change made while code the checks import ran is
+  seen in the same round. After an evaluator, a new step (`intact`, the generated
+  `mechanical_verdict`) keeps its verdict only while every protected file is intact; otherwise the
+  round is sent back. Nothing is delivered on a round where a protected file changed. Every built
+  example is rebuilt.
+- A call of an act tool refused before it reached the tool is no longer listed among the Output's
+  `acts`, at any level (it was, by the tool's name in the tool log). Tests: the same holds for an
+  act the owner refused and for one a trial held.
 - Evolver: a record that lacks one of the run's input or state files refuses as NotRecorded,
   naming the file; before, its replay ran on the built system's own copy of that file.
 - Architect: notes.md's "Answers" and "Departures" are read from their heading line; before, the
@@ -186,7 +204,23 @@ and the newest entry below to agree.
   called system's act tools and says they act when that system is accepted; the architect puts an
   act that must wait for the whole system in the caller, and says which it chose in notes.md.
 
+### Checks
+
+- Tests against a model scripted to misbehave (`tests/test_bad_model.py`), one per group of
+  guarantees, at one level and two doors down. Three breaks and one limit (checks that execute
+  a worker's code run it unconfined: `docs/status.md`) are recorded as strict expected failures,
+  each named in `docs/invariants-tests.md`; none is fixed here.
+
 ### Documentation
+
+- README, entry page, llms.txt and the package description no longer call the architecture
+  recursive. Recursion is stated as the goal, with a link to the roadmap; the fourth point of the
+  README is now "Nest", which is what has run.
+
+- `docs/ROADMAP.md`: where the project goes after 0.1.0. The claim (the boundary of a unit and the
+  four supports are what a stronger model cannot give itself), the test for every piece, where the
+  engine's lines are, the shape to reach (the package is the system), and the steps: simplify,
+  examples, measure, write up. Linked from the README's status.
 
 - README, Recursive: "the architecture is used to build itself" had no run behind it and is
   replaced by what has run: the Evolver proposed two changes to the architect's prompts and the

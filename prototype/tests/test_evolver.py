@@ -39,10 +39,12 @@ def _no_live_model(monkeypatch):
     monkeypatch.setattr(evolver_tools, "_sandbox", lambda argv, root: list(argv))
 
 
-def _system(tmp_path):
+def _system(tmp_path, bad_price=True):
     """The storefront sale with the catalog as the owner's per-run input and no input check, built;
     and a candidate: a live run on a catalog with a negative price, refused by the
-    checks after the worker's model call."""
+    checks after the worker's model call. Without BAD_PRICE the catalog is the seed's and the
+    reviewer refused it: a candidate whose input a live run can pass (no discount lifts a negative
+    price above the margin floor, so the margin report fails every live run on that catalog)."""
     def owner_input(root, index):
         next(s for s in index["memory"]["sources"] if s["id"] == "catalog.json")["supplied_by"] = "owner"
     doc = put(edit(package_text("storefront-sale"), owner_input), tmp_path / "system" / "storefront-sale")
@@ -59,7 +61,8 @@ def _system(tmp_path):
     replay = {n: {k: v * 3 for k, v in t.items()} for n, t in replay.items()}
     replay["model-reviewer"]["reviewer.judge"] = [json.dumps(review)] * 3
     catalog = json.loads((built / "seed" / "catalog.json").read_text())
-    catalog["items"]["mug"]["price"] = -2400
+    if bad_price:
+        catalog["items"]["mug"]["price"] = -2400
     work = tmp_path / "live"
     work.mkdir()
     (work / "catalog.json").write_text(json.dumps(catalog))
@@ -104,8 +107,8 @@ def _append(text, path, line):
     return edit(text, change)
 
 
-def _evolve(tmp_path, replies, answers):
-    doc, built, candidate, text = _system(tmp_path)
+def _evolve(tmp_path, replies, answers, bad_price=True):
+    doc, built, candidate, text = _system(tmp_path, bad_price)
     clients = {"model-evolver": execjson.ReplayClient("model-evolver", {"evolver.propose": replies(text)})}
     out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
               variables={"doc": str(doc), "candidate": str(candidate), "built": str(built),
@@ -315,7 +318,7 @@ def _evolve_live(tmp_path, monkeypatch, tables, cost=0.0, answers=None):
         return [_proposal(PROMPT_ONLY, _prompt_only(t), t)] * 3
     built = tmp_path / "system" / "built"
     _live(monkeypatch, lambda doc: tables(built), cost)
-    return _evolve(tmp_path, replies, answers or {"adopt": [{"choice": "approve", "by": "owner"}]})
+    return _evolve(tmp_path, replies, answers or {"adopt": [{"choice": "approve", "by": "owner"}]}, bad_price=False)
 
 
 def test_the_owner_s_values_are_lines_of_the_evolver_s_budget():

@@ -23,7 +23,6 @@ Built by `python -m satec build` from the package `prototype/examples/packages/f
 - `regression/replay/known-good-accepted.json`
 - `regression/replay/front-calls-refunds.json`
 - `regression/replay/front-calls-refunds-not-accepted.json`
-- `regression/replay/front-calls-orders.json`
 - `regression/replay/front-calls-orders-not-accepted.json`
 - `regression/replay/revise-then-known-good.json`
 - `regression/replay/empty-reply-refused.json`
@@ -84,7 +83,6 @@ Each is built from its own package and checked on its own first; its report is i
 | `known-good-accepted` | pass | the package's known-good files pass every instrument and are accepted in one round |
 | `front-calls-refunds` | pass | front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
 | `front-calls-refunds-not-accepted` | pass | front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
-| `front-calls-orders` | pass | front calls the system order-reply, replayed from its own recorded replies (no model call); its run is accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
 | `front-calls-orders-not-accepted` | pass | front calls the system order-reply, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
 | `revise-then-known-good` | pass | a first attempt is sent back and the feedback reaches the second |
 | `empty-reply-refused` | pass | an empty reply changes nothing and is not accepted |
@@ -94,6 +92,8 @@ Each is built from its own package and checked on its own first; its report is i
 | `protected-message.txt-changed` | pass | a change to message.txt after the restore is seen by check_protected |
 | `protected-orders.csv-changed` | pass | a change to orders.csv after the restore is seen by check_protected |
 | `protected-policy.md-changed` | pass | a change to policy.md after the restore is seen by check_protected |
+
+`front-calls-orders` is not written: order-reply's known-good replies are not accepted on this system's input (test_customer_name, test_dates, test_order_numbers, test_verdict failed), so only `front-calls-orders-not-accepted` is kept.
 
 ## Run it
 

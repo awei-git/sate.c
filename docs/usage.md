@@ -128,7 +128,7 @@ Evolver has changed the architect too
 | Exit | Meaning |
 |---|---|
 | 0 | delivered: accepted by the system's own criteria, and every act it was allowed was carried out |
-| 2 | refused: the project file was not accepted, and nothing ran |
+| 2 | refused or stopped: the project file was not accepted and nothing ran, or the run stopped at its model-call cap or at a judgment point nobody answered; a stopped run still writes its Output (`no_output`, `run.stopped`, with why and what it spent), as a called system's does |
 | 3 | not accepted: the run is kept as a case for the Evolver |
 | 4 | accepted, not carried out: the owner refused at a judgment point; the last line names the point |
 

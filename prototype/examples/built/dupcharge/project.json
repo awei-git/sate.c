@@ -326,6 +326,74 @@
           "timeout_s": 30
         },
         {
+          "tool": "dupcharge.mechanical_verdict",
+          "mode": "observe",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless the protected files changed or an instrument a criterion names failed",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "dupcharge_built_tools:mechanical_verdict",
+            "argv": [],
+            "file": "dupcharge_built_tools.py",
+            "line": 193
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "protected",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "checks",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "probe",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "observed",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "review",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.verdict",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
           "tool": "dupcharge.write_outcome",
           "mode": "act",
           "contract": "writes the run's record to outcome.json and reads it back",
@@ -337,7 +405,7 @@
             "ref": "dupcharge_built_tools:write_outcome",
             "argv": [],
             "file": "dupcharge_built_tools.py",
-            "line": 206
+            "line": 225
           },
           "parameters": [
             {
@@ -527,6 +595,7 @@
             "dupcharge.check_protected",
             "dupcharge.run_checks",
             "dupcharge.run_probe",
+            "dupcharge.mechanical_verdict",
             "dupcharge.write_outcome"
           ]
         },
@@ -938,20 +1007,6 @@
       "on_error": "raise"
     },
     {
-      "id": "protected",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "dupcharge.check_protected",
-      "args": {
-        "workdir": "$var.workdir"
-      },
-      "store": "run.protected",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
       "id": "checks",
       "op": "tool",
       "agents": [],
@@ -982,6 +1037,20 @@
       "on_error": "raise"
     },
     {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
       "id": "judge",
       "op": "agent_step",
       "agents": [
@@ -992,6 +1061,24 @@
       "args": {},
       "store": null,
       "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "intact",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "dupcharge.mechanical_verdict",
+      "args": {
+        "workdir": "$var.workdir",
+        "protected": "$run.protected",
+        "review": "$run.verdict",
+        "checks": "$run.checks",
+        "probe": "$run.probe"
+      },
+      "store": "run.verdict",
+      "mode": null,
       "optional": false,
       "on_error": "raise"
     },

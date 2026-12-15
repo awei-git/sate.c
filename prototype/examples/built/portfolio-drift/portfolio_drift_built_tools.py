@@ -194,17 +194,22 @@ def tool_save_state(workdir):
     return _log(workdir, 'save_state', result)
 
 
-def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=None):
+def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=None, review=None):
     """Eval, without a model: accept when every protected file is intact and every instrument
     passes (an observe tool counts when its result has a boolean `ok`); otherwise send the work
-    back with what failed."""
+    back with what failed. With REVIEW (the evaluator's verdict), that verdict stands unless an
+    instrument given here failed."""
     results = [(protected, protected.get("intact")), (checks, (checks or {}).get("passed", True)),
                (probe, (probe or {}).get("ok", True))]
     results += [(r, r.get("ok", True)) for r in (observed or {}).values() if isinstance(r, dict)]
     failing = [r.get("summary") or json.dumps(r, sort_keys=True, default=str)[:200] for r, ok in results
                if r and ok is False]
+    if review is not None and not failing:
+        return _log(workdir, "mechanical_verdict", review)
     verdict = {"route": "revise" if failing else "accept",
                "notes": "; ".join(failing) if failing else "every instrument passed and the protected files are intact"}
+    if review is not None:
+        verdict["notes"] += "; the evaluator said: " + str((review or {}).get("notes") or review.get("route"))[:300]
     return _log(workdir, "mechanical_verdict", verdict)
 
 

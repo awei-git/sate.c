@@ -789,17 +789,22 @@ TOOLS_READBACK = '''    confirmed = {module}.{func}(result, {call_kw})
 
 TOOLS_VERDICT = '''
 
-def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=None):
+def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=None, review=None):
     """Eval, without a model: accept when every protected file is intact and every instrument
     passes (an observe tool counts when its result has a boolean `ok`); otherwise send the work
-    back with what failed."""
+    back with what failed. With REVIEW (the evaluator's verdict), that verdict stands unless an
+    instrument given here failed."""
     results = [(protected, protected.get("intact")), (checks, (checks or {{}}).get("passed", True)),
                (probe, (probe or {{}}).get("ok", True))]
     results += [(r, r.get("ok", True)) for r in (observed or {{}}).values() if isinstance(r, dict)]
     failing = [r.get("summary") or json.dumps(r, sort_keys=True, default=str)[:200] for r, ok in results
                if r and ok is False]
+    if review is not None and not failing:
+        return _log(workdir, "mechanical_verdict", review)
     verdict = {{"route": "revise" if failing else "accept",
                "notes": "; ".join(failing) if failing else "every instrument passed and the protected files are intact"}}
+    if review is not None:
+        verdict["notes"] += "; the evaluator said: " + str((review or {{}}).get("notes") or review.get("route"))[:300]
     return _log(workdir, "mechanical_verdict", verdict)
 '''
 
@@ -869,7 +874,8 @@ CONTRACTS = {
     "run_checks": "runs the doc's checks against the artifacts and reports what ran and what failed",
     "run_probe": "runs the doc's probe against the artifacts and reports its result; ok is false when it fails",
     "mechanical_verdict": "accepts when every protected file is intact and every instrument passes; otherwise "
-                          "revise, with what failed",
+                          "revise, with what failed; after an evaluator, its verdict stands unless the protected files "
+                          "changed or an instrument a criterion names failed",
     "write_outcome": "writes the run's record to outcome.json and reads it back",
     "read_artifacts": "reads the artifacts as they are now, for a judgment point to show the owner",
 }
@@ -906,8 +912,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
                             96, subsequent_indent="    ").replace('"""', "'''").replace("\\", "\\\\")
         text += TOOLS_CUSTOM.format(fn=t["fn"], params=", ".join(params), name=t["name"], doc=doc,
                                     module=t["module"], func=t["func"], call=call, readback=rb)
-    if p.evaluator is None:
-        text += TOOLS_VERDICT.format()
+    text += TOOLS_VERDICT.format()
     return text + TOOLS_TAIL.format()
 
 
@@ -966,10 +971,9 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             tools[-1]["readback"]["ref"] = f"{t['rb'][0]}:{t['rb'][1]}"
     deriving = {f["owner"] for f in p.derived}
     observed = [t for t in p.tools if t["mode"] == "observe" and t is not p.first and t["name"] not in deriving]
-    if E is None:
-        tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
-                                                            ("probe", None), ("observed", None)],
-                          ["run.verdict", "tool-log"]))
+    tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
+                                                        ("probe", None), ("observed", None), ("review", None)],
+                      ["run.verdict", "tool-log"]))
     if p.points:
         tools.append(tool("read_artifacts", "observe", [("workdir", _REQ)], ["run.artifacts", "tool-log"]))
     for j in p.points:
@@ -1154,7 +1158,6 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             flow.append(step(f"apply-{f['key']}", "tool", tool=tid("apply_patch"),
                              args={**wd, "content": f"$run.work.{f['owner']}", "target": f["name"]},
                              store=patch_of[f["name"]]))
-    flow.append(step("protected", "tool", tool=tid("check_protected"), args=dict(wd), store="run.protected"))
     if has_checks:
         flow.append(step("checks", "tool", tool=tid("run_checks"), args={**wd, "timeout_s": p.tool_s},
                          store="run.checks"))
@@ -1163,8 +1166,19 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                          store="run.probe"))
     for t in observed:
         flow.append(step(t["name"], "tool", tool=tid(t["name"]), args={**wd, **t["args"]}, store=t["source"]))
+    # after every instrument has run: a change made while one ran (code the checks import) is seen this round
+    flow.append(step("protected", "tool", tool=tid("check_protected"), args=dict(wd), store="run.protected"))
     if E:
         flow.append(step("judge", "agent_step", agents=[E], step="judge", mode="sequential"))
+        # the evaluator's accept stands only while the protected files are intact and every criterion
+        # code reads passes by that code's reading: the evaluator decides only the criteria it reads
+        read = set(p.tests.values())
+        args = {**wd, "protected": "$run.protected", "review": "$run.verdict"}
+        args.update({"checks": "$run.checks"} if has_checks and "run_checks" in read else {})
+        args.update({"probe": "$run.probe"} if has_probe and "run_probe" in read else {})
+        if any(t["fn"] in read for t in observed):
+            args["observed"] = {t["name"]: f"$run.tool_{t['key']}" for t in observed if t["fn"] in read}
+        flow.append(step("intact", "tool", tool=tid("mechanical_verdict"), args=args, store="run.verdict"))
     else:
         args = {**wd, "protected": "$run.protected"}
         args.update({"checks": "$run.checks"} if has_checks else {})
@@ -1388,6 +1402,8 @@ def cases(p: Plan) -> tuple[list, dict]:
                                           ("-not-accepted", "refused", '"status": "partial"')):
                     if which not in child:
                         continue
+                    if tag == "":           # claimed accepted: kept only if the build's own run of it says so
+                        p.call_cases = {**getattr(p, "call_cases", {}), f"{aid}-calls-{x['name']}": x["system"]}
                     scenario(f"{aid}-calls-{x['name']}{tag}",
                              f"{aid} calls the system {x['system']}, replayed from its own recorded replies (no model "
                              f"call); its run {'is accepted' if tag == '' else 'is not accepted, and its Output comes back partial'}"
@@ -1603,7 +1619,7 @@ def regress(out_dir) -> list:
                 try:
                     res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir,
                                        answers=case.get("answers"), never_wait=True)
-                    stopped = None
+                    stopped = res["output"]["reason"] if res["output"].get("error_class") == "run.stopped" else None
                 except execjson.ProjectError as exc:
                     res, stopped = None, str(exc)
                 except Exception as exc:  # noqa: BLE001  a tool that raises stops the run: a failed case
@@ -1648,6 +1664,11 @@ def regress(out_dir) -> list:
                                     f"call 1: the feedback placeholder ({{last_checks}}, {{last_review}} or "
                                     "{last_probe}) still renders as it does before any feedback (the prompt's own "
                                     "words are counted in both calls, so they are not the cause)")
+            for sub in sorted((workdir / SYSTEMS_DIR).glob("*/tool-log.jsonl")) if problems else []:
+                runs = [json.loads(x)["result"] for x in sub.read_text().splitlines() if '"run_checks"' in x]
+                if runs and runs[-1].get("passed") is False:
+                    problems.append(f"{sub.parent.name}'s checks failed: "
+                                    + ", ".join(f["check"] for f in runs[-1].get("failed") or []))
             rows.append((case["id"], not problems, "; ".join(problems) or case["why"]))
     _put_back(_modules(doc), aside)
     sys.path[:] = saved
@@ -1796,6 +1817,17 @@ def build(package, out_dir, verify=True) -> dict:
                                  "takes, or facts that read as its seed", ok, detail))
     if verify and all(ok for _, ok, _ in report["checks"]):
         report["regression"] = regress(out_dir)
+        # a call claimed accepted that its run does not bear out: only its -not-accepted case is kept
+        unproven = {cid: d for cid, ok, d in report["regression"] if not ok and cid in getattr(p, "call_cases", {})}
+        if unproven:
+            kept = [c for c in case_list if c["id"] not in unproven]
+            (out_dir / "regression" / "cases.json").write_text(json.dumps({"cases": kept}, indent=2,
+                                                                          ensure_ascii=False) + "\n")
+            for cid in unproven:
+                (out_dir / "regression" / "replay" / f"{cid}.json").unlink()
+                report["written"].remove(f"regression/replay/{cid}.json")
+            report["regression"] = [r for r in report["regression"] if r[0] not in unproven]
+            report["unproven"] = [(cid, p.call_cases[cid], d) for cid, d in unproven.items()]
     write("BUILD.md", build_md(report, p))
     return report
 
@@ -1829,6 +1861,9 @@ def build_md(r: dict, p: Plan) -> str:
     lines += ["", "## Replay set, offline", "", "| Case | Result | What it shows |", "|---|---|---|"]
     lines += [f"| `{cid}` | {'pass' if ok else 'FAIL'} | {detail} |" for cid, ok, detail in r["regression"]] \
         or ["| (not run) | | |"]
+    lines += [""] + [f"`{cid}` is not written: {name}'s known-good replies are not accepted on this system's input "
+                     f"({d.split(name + chr(39) + 's checks failed: ', 1)[-1]} failed), so only "
+                     f"`{cid}-not-accepted` is kept." for cid, name, d in r.get("unproven", [])] if r.get("unproven") else []
     arts = ", ".join(f"`{f['name']}`" for f in p.artifacts)
     lines += ["", "## Run it", "", "From `prototype/`, with this directory as `DIR`:", "", "```bash",
               "python -m satec exec DIR/project.json --plan",

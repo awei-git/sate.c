@@ -93,10 +93,9 @@ def from_file(doc, workdir, script):
     """Run the system the project file describes."""
     journal = []
     clients = {name: Scripted(name, answers, journal) for name, answers in script.items()}
-    try:
-        out = run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=EX)
-    except ProjectError as stop:
-        return left_behind(workdir, journal, {"stopped": str(stop)})
+    out = run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=EX)
+    if out["output"].get("error_class") == "run.stopped":      # a stop ends with an Output: its reason
+        return left_behind(workdir, journal, {"stopped": out["output"]["reason"].split(": ", 1)[1]})
     assert [(c["client"], c["system"], c["prompt"], c["temperature"]) for c in out["calls"]] == \
            [(c["client"], c["system"], c["prompt"], c["temperature"]) for c in journal]
     return left_behind(workdir, journal, out["payload"])

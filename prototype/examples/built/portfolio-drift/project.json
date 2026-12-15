@@ -383,7 +383,7 @@
         {
           "tool": "portfolio-drift.mechanical_verdict",
           "mode": "observe",
-          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless the protected files changed or an instrument a criterion names failed",
           "callers": [
             "runtime"
           ],
@@ -429,6 +429,13 @@
               "keyword_only": false,
               "default": null,
               "default_source": null
+            },
+            {
+              "name": "review",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
             }
           ],
           "writes": [
@@ -453,7 +460,7 @@
             "ref": "portfolio_drift_built_tools:write_outcome",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 224
+            "line": 229
           },
           "parameters": [
             {
@@ -1003,20 +1010,6 @@
       "on_error": "raise"
     },
     {
-      "id": "protected",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "portfolio-drift.check_protected",
-      "args": {
-        "workdir": "$var.workdir"
-      },
-      "store": "run.protected",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
       "id": "checks",
       "op": "tool",
       "agents": [],
@@ -1027,6 +1020,20 @@
         "timeout_s": 30
       },
       "store": "run.checks",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "portfolio-drift.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
       "mode": null,
       "optional": false,
       "on_error": "raise"

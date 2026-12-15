@@ -85,6 +85,8 @@ def live(job_path) -> int:
                                  for r in (out.get("lifecycle") or {}).get("rounds") or []],
                       status=(out.get("lifecycle") or {}).get("status"), events=out.get("events") or [],
                       held_in_trial=out.get("held_in_trial") or [])
+        if (out.get("output") or {}).get("error_class") == "run.stopped":   # a stop is an Output now, not a raise
+            result["error"] = out["output"]["reason"]
     except BaseException as exc:  # noqa: BLE001 - every way a run can end is recorded for the trial
         result["error"] = f"{type(exc).__name__}: {exc}"
         result["trace"] = traceback.format_exc()[-2000:]
