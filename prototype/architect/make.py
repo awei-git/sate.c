@@ -95,6 +95,7 @@ def project(prompts=None) -> dict:
                                      "sha256": hashlib.sha256(t.encode()).hexdigest(), "in_extract": True}
     me = "architect"
     runs = {"run.questions": [], "run.questions_check": ["check_questions"], "run.details": ["ask_details"],
+            "run.answers": ["resolve_answers"],
             "run.doc": [], "run.plain": [],
             "run.build": ["build_system"], "run.approval": ["ask_approval"], "run.feedback": [],
             "run.attempt": []}
@@ -158,6 +159,10 @@ def project(prompts=None) -> dict:
                      "details), with how to answer (answer `default` to take a default); returns their answers, "
                      "or the rule when they do not answer in time",
                      "human:details", ["idea", "questions", "answer"], writes=["run.details"]),
+                tool("resolve_answers", "observe", "each question asked with the answer it got, a default taken "
+                     "resolved to the default's own text: what the write and criteria steps read and what the "
+                     "landing check compares with",
+                     "architect_tools:resolve_answers", ["questions", "details"], writes=["run.answers"], timeout_s=30),
                 tool("build_system", "act", "writes the package the architect replied with to WORKDIR/package, reads "
                      "every file back, checks the index's keys and types, fills in each reference's sha256 and "
                      "builds it into WORKDIR/built with satec build (each system it calls copied first from the package the person pointed to); returns ok and every failed check, case or "
@@ -210,14 +215,14 @@ def project(prompts=None) -> dict:
                                                           "feedback": inp("run:feedback", "json")},
                                   "run.questions", "json"),
                 "write": step("architect.write", {
-                    "idea": inp("var:idea"), "details": inp("run:details", "json"), "form": inp("memory:form"),
+                    "idea": inp("var:idea"), "details": inp("run:answers", "json"), "form": inp("memory:form"),
                     "systems": SYSTEMS, "example": inp("memory:example"), "previous": inp("run:doc"),
                     "feedback": inp("run:feedback", "json")}, "run.doc", "text"),
                 "criteria": step("architect.criteria", {"doc": inp("run:doc"), "idea": inp("var:idea"),
-                                                        "details": inp("run:details", "json"),
+                                                        "details": inp("run:answers", "json"),
                                                         "feedback": inp("run:feedback", "json")},
                                  "run.plain", "json")},
-            "tools": ["check_questions", "ask_details", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated", "no_personal_data"],
+            "tools": ["check_questions", "ask_details", "resolve_answers", "build_system", "ask_approval", "built_ok", "criteria_approved", "calibrated", "no_personal_data"],
             "memory": {"read": ["form", "example"] + list(runs), "write": list(runs)}}],
         "flow": [
             # questions that named what the form does not know are asked again, with their feedback
@@ -229,6 +234,8 @@ def project(prompts=None) -> dict:
             flow("questions-ok", "branch", args={"to": "end", "when": BAD_QUESTIONS, "equals": True}),
             flow("ask-details", "tool", tool="ask_details",
                  args={"idea": "$var.idea", "questions": "$run.questions", "answer": ANSWER}, store="run.details"),
+            flow("resolve-answers", "tool", tool="resolve_answers",
+                 args={"questions": "$run.questions", "details": "$run.details"}, store="run.answers"),
             flow("write", "agent_step", agents=[me], step="write"),
             flow("build", "tool", tool="build_system", args={"workdir": "$var.workdir", "doc": "$run.doc",
                                                             "idea": "$var.idea", "systems": "$var.systems",

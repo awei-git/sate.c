@@ -74,9 +74,9 @@ def proposal(files, meta=None):
 
 def changed_write():
     text = (ARCH / "prompts" / "write.md").read_text()
-    return text.replace("- Give a known-good file for every artifact,",
-                        "- Before you reply, check each check against each example you will show.\n"
-                        "- Give a known-good file for every artifact,", 1)
+    anchor = "- Give a known-good file for every artifact"
+    assert anchor in text
+    return text.replace(anchor, "- Before you reply, check each check against each example you will show.\n" + anchor, 1)
 
 
 def accepting(times, q1=None):

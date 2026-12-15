@@ -1107,3 +1107,22 @@ def test_the_authority_that_crosses_is_the_point_s_own_not_what_the_answerer_typ
     assert "approve_large_refund：approve（owner）" in facts
     seen = json.dumps(out["calls"], ensure_ascii=False)
     assert "a stand-in label" not in seen and "a stand-in label" not in facts
+
+
+def test_a_known_good_for_a_file_code_writes_is_refused_saying_what_to_do(tmp_path):
+    """Seen in live builds, and twice not recovered from: the architect listed code-written files
+    as known-good, and the refusal said only that each was not an artifact. A revise round reads
+    this text, so it says what the file is and what to do."""
+    from satec.package import refresh
+    pkg = tmp_path / "front-desk"
+    shutil.copytree(PKG, pkg)
+    (pkg / "trust" / "known-good" / "call.md").write_text("工单：T-1\n")
+    index = json.loads((pkg / "project.json").read_text())
+    index["trust"]["known_good"].append({"id": "call.md", "file": "trust/known-good/call.md", "sha256": ""})
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    r = build(pkg, tmp_path / "built")
+    said = [n["what"] for n in r["needs_human"] if n["blocking"]]
+    assert not r["built"] and said == [
+        "known-good file call.md is written by code (tool call_facts): a file code writes has no known-good, "
+        "since no worker's output is compared with it; remove it from the known-good files"]

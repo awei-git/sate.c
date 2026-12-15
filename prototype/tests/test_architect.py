@@ -589,3 +589,31 @@ def test_a_question_whose_lines_quote_no_words_of_its_answer_is_refused(tmp_path
         'answer not landed: q1: its lines quote no words of the answer; each carries them first, ("…")']
     q1 = next(e for e in shown if e["answer"].startswith("q1"))
     assert q1["landed"][1] == 'prompts/front.md: "has no ticket number, call no system"'   # still shown, read as before
+
+
+def test_a_default_taken_is_resolved_by_code_to_its_own_text():
+    qs = {"questions": [{"id": "q1", "ask": "Charge again?", "default": "no: the first charge is returned"},
+                        {"id": "q2", "ask": "Model?", "default": "claude-haiku-5-5, effort low"}]}
+    got = _tools().resolve_answers(qs, {"choice": "answered", "answers": {"q1": "no, return it", "q2": " 默认。"}})
+    assert got == [{"id": "q1", "ask": "Charge again?", "default": "no: the first charge is returned",
+                    "taken": False, "answer": "no, return it"},
+                   {"id": "q2", "ask": "Model?", "default": "claude-haiku-5-5, effort low",
+                    "taken": True, "answer": "claude-haiku-5-5, effort low"}]
+    rule = _tools().resolve_answers(qs, {"choice": "rule"})               # no answer in time: every default
+    assert [(r["taken"], r["answer"]) for r in rule] == [(True, "no: the first charge is returned"),
+                                                         (True, "claude-haiku-5-5, effort low")]
+
+
+def test_every_write_round_and_the_criteria_step_see_each_question_and_the_default_s_own_text(tmp_path):
+    """Seen in a live build: the write step was given the answers ("default") but not the questions,
+    so the model could not quote a default it never saw, in the first round or the second. The
+    table the steps read is the one the landing check compares with."""
+    _, out, clients = _run(ARCH / "cases" / "refused-then-approved.json", tmp_path)
+    calls = clients["model-architect"].calls
+    writes = [x["prompt"] for x in calls if x["key"] == "architect.write"]
+    criteria = [x["prompt"] for x in calls if x["key"] == "architect.criteria"]
+    assert len(writes) == 2 and criteria
+    for prompt in writes + criteria:
+        assert '"ask":' in prompt and '"default": "claude-haiku-5-5, effort low"' in prompt
+        assert '"taken": true' in prompt and '"answer": "claude-haiku-5-5, effort low"' in prompt
+        assert '"answer": "no"' in prompt                                 # the person's own words, as given

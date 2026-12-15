@@ -12,6 +12,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A known-good file that names a file code writes is refused saying so and what to do (remove it);
+  any other known-good name that is no artifact names the artifacts a worker writes.
+- Architect: the write and criteria steps read each question with the answer it got, a default
+  taken resolved by code to its own text (`resolve_answers`); before, they were given the
+  answers alone, so a default taken was the word "default" to the model that had to carry it.
+  The landing check compares with the same table.
 - A replay whose recorded answers for a system below are not a table of point to answers (an
   older three-level record) refuses at the top as NotRecorded, naming that system's path, instead
   of stopping inside it and passing by another path.
