@@ -30,11 +30,11 @@ from pathlib import Path
 
 from . import __version__
 from .checkout import CheckoutMissing
-from .hurm.human import ConsoleHuman, ScriptedHuman
-from .hurm.runtime import fleet_view
+from .engine.hurm.human import ConsoleHuman, ScriptedHuman
+from .engine.hurm.runtime import fleet_view
 from .project import load_project
-from .records import BindingError
-from .system import System
+from .engine.records import BindingError
+from .engine.system import System
 
 
 def cmd_run(args) -> int:
@@ -122,7 +122,7 @@ def answer_main(argv=None) -> int:
     """Show the oldest open question in STATE/human and write the answer file. With --json the
     answer is given on the command line (a script or another session); without it, it is asked
     on the Terminal: a choice and a note, or one answer per question when the point asks some."""
-    from .hurm.human import open_questions
+    from .engine.hurm.human import open_questions
     ap = argparse.ArgumentParser(prog="python -m satec answer")
     ap.add_argument("--state", required=True, type=Path, help="the run's state directory")
     ap.add_argument("--json", help="the answer, a JSON object")
@@ -231,7 +231,7 @@ def _main(argv=None) -> int:
     q.add_argument("--repo", help="a JSON project file: the directory of its tools")
     args = ap.parse_args(argv)
     if args.cmd == "alive":
-        from .hurm.runtime import liveness
+        from .engine.hurm.runtime import liveness
         print(f"{'agent':14} {'state':7} {'stage':8} {'run':18} {'task':6} age")
         for r in liveness(args.state, stale_after_s=args.stale_after):
             print(f"{r['agent']:14} {r['state']:7} {r['stage']:8} {r['run']:18} "

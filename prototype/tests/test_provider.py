@@ -22,8 +22,8 @@ from conftest import LIVE_ENV
 from satec.__main__ import main as cli
 from satec.provider import (AnthropicTransport, ClaudeCliTransport, ExternalProvider, ModelRequest,
                             OpenAITransport, TASKS, provider_from_env, render)
-from satec.records import BindingError, ModelCallFailed, ModelOutputInvalid
-from satec.system import System
+from satec.engine.records import BindingError, ModelCallFailed, ModelOutputInvalid
+from satec.engine.system import System
 
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE.parent / "examples" / "research-assistant"

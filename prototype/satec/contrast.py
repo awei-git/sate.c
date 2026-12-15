@@ -8,7 +8,7 @@ Each case puts one situation to two systems and reports what the world looked li
 * wrong: a system that lacks one mechanism. Mostly `BareAgent` (satec/bare.py), the Step 1 shape
   of Part 2. Where the mechanism is a setting or a single component, the wrong side is the real
   lifecycle with that one thing changed, and the change is shown in the case;
-* right: the lifecycle in satec/core.py on the same input.
+* right: the lifecycle in satec/engine/core.py on the same input.
 
 Both sides run. Every fact a case prints is read back from what its run left behind: the
 delivered file, the outside service, the stamped probes, the human's decision log. Nothing is a
@@ -32,15 +32,15 @@ import yaml
 
 from . import checkout
 from .bare import BareAgent
-from .core import StageContext
-from .hurm.human import ScriptedHuman
-from .hurm.runtime import fleet_view
-from .hurm.tooluse import ToolContext, base_registry, sha
-from .methods import run_criteria
+from .engine.core import StageContext
+from .engine.hurm.human import ScriptedHuman
+from .engine.hurm.runtime import fleet_view
+from .engine.hurm.tooluse import ToolContext, base_registry, sha
+from .engine.methods import run_criteria
 from .project import load_project
 from .provider import StubProvider
-from .records import Assignment, FenceViolation, Proposal
-from .system import System, provider_for
+from .engine.records import Assignment, FenceViolation, Proposal
+from .engine.system import System, provider_for
 
 EXAMPLE = Path(__file__).resolve().parent.parent / "examples" / "research-assistant"
 

@@ -7,7 +7,7 @@ calls tools if available, and returns an artifact. Something essential is missin
 checks the work." (P2 §Step 1)
 
 `BareAgent` exists to be the wrong side in satec/contrast.py. It reads the same project file,
-calls the same tools and asks the same model stub as the lifecycle in satec/core.py, so a
+calls the same tools and asks the same model stub as the lifecycle in satec/engine/core.py, so a
 difference in the outcome comes from what it lacks:
 
 * no Eval: whatever Act produced is delivered;
@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .hurm.tooluse import ToolContext, base_registry
+from .engine.hurm.tooluse import ToolContext, base_registry
 from .project import load_project
 from .provider import ModelRequest, StubProvider
 

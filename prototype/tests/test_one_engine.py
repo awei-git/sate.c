@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from satec import execjson, flow
-from satec.records import ReadbackMismatch, ToolBlocked
+from satec.engine.records import ReadbackMismatch, ToolBlocked
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILT = ROOT / "examples" / "built"

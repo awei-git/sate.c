@@ -144,12 +144,12 @@ def project(prompts=None) -> dict:
                                                              "pause_stop", "rubric", "adopt_rollback"]}],
                       "gates": [
                           {"id": "details", "mechanism": "file_flag", "authority": OWNER,
-                           "enforced_by": "satec.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 3600,
+                           "enforced_by": "satec.engine.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 3600,
                            "on_timeout": "apply_rule",
                            "rule": "the architect uses the default it stated for each question and lists it as an assumption",
                            "escalate_to": []},
                           {"id": "criteria", "mechanism": "file_flag", "authority": OWNER,
-                           "enforced_by": "satec.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 7200,
+                           "enforced_by": "satec.engine.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 7200,
                            "on_timeout": "freeze", "rule": None, "escalate_to": []}]},
             "tooluse": {"whitelist": [
                 tool("check_questions", "observe", "checks what each question's default commits the package to "

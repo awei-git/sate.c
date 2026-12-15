@@ -4,8 +4,8 @@
                ▲                        │ feedback (improve_n > 1)
                └── refresh ◄── Adopt ◄── Improve
 
-`Agent` is the only agent class. Its role (satec/roles.py) and its binding file decide what each
-stage *means*, by naming the stage methods in satec/methods.py; the control flow below, the stop
+`Agent` is the only agent class. Its role (satec/engine/roles.py) and its binding file decide what each
+stage *means*, by naming the stage methods in satec/engine/methods.py; the control flow below, the stop
 rules, budgets, the fence, Adopt change and the probe are the same for all four roles.
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 from dataclasses import asdict, dataclass, field
 
 from . import methods
-from .project import ROLES as ROLE_NAMES
+from ..project import ROLES as ROLE_NAMES
 from .hurm.tooluse import sha as text_sha
 from .records import (Assignment, AssignmentBudgetExceeded, BindingError, BindingRecord,
                       Cancelled, Candidate, HardCapReached, Hibernated, HumanStop, Output,

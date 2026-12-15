@@ -19,6 +19,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The lifecycle files move into a subpackage, `satec/engine/`: `core`, `records`, `roles`,
+  `interface`, `interaction`, `methods`, `system` and `hurm/`. Nothing in them changes but their
+  imports. A test keeps the engine from importing anything outside it except the standard
+  library; the eight imports that still cross the line are listed in the test, and the list can
+  only shrink. Code that imported `satec.core`, `satec.hurm` and the rest imports them from
+  `satec.engine` (a built file's `enforced_by` reads `satec.engine.hurm.human:FileHuman`).
 - A worker can be one whole agent run: a `cli` agent whose variables include `spend_usd`. Its
   command runs in a copy holding only the files it may read and write. Only its write scope comes
   back, written and read back. Every other change, and each call its command line refused, is

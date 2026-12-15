@@ -180,7 +180,7 @@
           "id": "adopt",
           "mechanism": "file_flag",
           "authority": "owner",
-          "enforced_by": "satec.hurm.human:FileHuman",
+          "enforced_by": "satec.engine.hurm.human:FileHuman",
           "daily_cap": 20,
           "timeout_s": 7200,
           "on_timeout": "freeze",

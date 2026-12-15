@@ -132,7 +132,7 @@ def project() -> dict:
             "human": {"authorities": [{"id": OWNER, "holds": ["direction", "authorization", "correction",
                                                              "pause_stop", "rubric", "adopt_rollback"]}],
                       "gates": [{"id": "adopt", "mechanism": "file_flag", "authority": OWNER,
-                                 "enforced_by": "satec.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 7200,
+                                 "enforced_by": "satec.engine.hurm.human:FileHuman", "daily_cap": 20, "timeout_s": 7200,
                                  "on_timeout": "freeze", "rule": None, "escalate_to": []}]},
             "tooluse": {"whitelist": whitelist, "on_unlisted": "block_log_hold"},
             "runtime": {"clients": [{"id": "model-evolver", "provider": "anthropic",
