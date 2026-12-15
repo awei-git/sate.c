@@ -440,7 +440,8 @@ def answers_at_points(out: dict, doc: dict | None = None) -> dict:
     last = {}
     for h in out.get("human") or []:
         if isinstance(h.get("answer"), dict):
-            last[h["point"]] = {"choice": h["answer"].get("choice"), "authority": h.get("authority")}
+            last[h["point"]] = {"choice": h["answer"].get("choice"),
+                                "authority": "trial" if h["answer"].get("trial") else h.get("authority")}
     for key, answer in (out.get("payload") or {}).items():
         if key.startswith("point_") and isinstance(answer, dict) and answer:
             point = key[len("point_"):]
@@ -657,9 +658,6 @@ class Flow(Run):
                                            for c in self.systems for h in c.get("held_in_trial") or []]
         if held:
             out["held_in_trial"] = held
-        below = [{"act": f"system:{c['system']}/{a}", "call": c["call"]} for c in self.systems for a in c.get("acts") or []]
-        if below:                         # acts already carried out in called systems, whatever this run's end
-            out["acts_in_called_systems"] = below
         if self.single:
             a, o = self.outputs[-1]
             out["lifecycle"] = {"task": a.task_id, "status": o.status, "error": o.error_class,
@@ -680,7 +678,7 @@ class Flow(Run):
             _, o = self.outputs[-1]
             return {"status": o.status, "error_class": o.error_class,
                     "verdict": o.verdict.summary() if o.verdict else None,
-                    "evidence": o.evidence.as_dict() if o.evidence else None}
+                    "evidence": {**(o.evidence.as_dict() if o.evidence else {}), "answers": self.answers_below(out)}}
         verdict = payload.get("verdict")
         if getattr(self, "refused", None) is not None:          # its input check refused: admission
             return {"status": "no_output", "error_class": "input.refused", "reason": self.refused, "verdict": None,
@@ -698,9 +696,17 @@ class Flow(Run):
                              "cost": out["cost_usd"]["total"], "elapsed": round(time.monotonic() - self.started, 4),
                              "model_calls": len(self.calls) + self.delegated,
                              "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
-                             "answers": answers_at_points(out, self.doc),
+                             "answers": self.answers_below(out),
                              "acts": acts_done(self.doc, work, since, self) if work else [],
                              **({"not_carried_out": missed} if (missed := self.not_carried_out(ok, out)) else {})}}
+
+    def answers_below(self, out) -> dict:
+        """The owner's answers in this run's Output: its own points', then each called system's as its
+        Output carries them, under the path acts take (`system:NAME/POINT`), so they cross every door."""
+        got = answers_at_points(out, self.doc)
+        for c in self.systems:
+            got.update({f"system:{c['system']}/{p}": a for p, a in (c.get("answers") or {}).items()})
+        return got
 
     def verdict(self):
         """The verdict as the Output will read it: the payload's, else the run's."""
@@ -1219,7 +1225,7 @@ class Flow(Run):
         acts = acts_done(doc, work, since, child)     # named whatever the status: they already happened
         output = {"status": o["status"], "error_class": o.get("error_class"), "verdict": o.get("verdict"),
                   **({"reason": o["reason"]} if o.get("reason") else {}),
-                  "answers": answers_at_points(out, doc) if out is not None else {}, "acts": acts}
+                  "answers": dict((o.get("evidence") or {}).get("answers") or {}), "acts": acts}
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
                 if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
         replay = {}

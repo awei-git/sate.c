@@ -202,7 +202,7 @@ def test_the_called_system_s_gate_is_its_own_owner_s_and_a_refusal_there_is_exit
                                                                "by": "owner"}]}}
     out = _run(built, "front-calls-refunds", tmp_path, answers=reject, state=tmp_path / "state")
     # the caller reads the owner's answer as the called system's Output carries it: choice and who, no note
-    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": ""}
+    assert execjson.refused_points(out) == ["system:refund-desk/approve_large_refund"]
     s = out["systems"][0]
     assert s["status"] == "delivered" and s["acts"] == []
     assert s["answers"] == {"approve_large_refund": {"choice": "reject", "authority": "owner"}}
@@ -244,7 +244,7 @@ def test_in_a_trial_a_called_system_s_gated_act_is_not_carried_out(tmp_path):
     assert s["answers"] == {"approve_large_refund": {"choice": "reject", "authority": "trial"}}
     assert out["held_in_trial"] == [{"point": "system:refund-desk/approve_large_refund",
                                      "act": "refund-desk.send_reply"}]
-    assert execjson.refused_points(out) == {}                    # no refusal of the owner's
+    assert execjson.refused_points(out) == []                    # no refusal of the owner's
     assert not (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").exists()
 
 
@@ -303,7 +303,7 @@ def test_after_a_refusal_in_the_called_system_its_owner_is_not_asked_again(tmp_p
     assert [s.get("answered_from") for s in out["systems"]] == [None, 1]
     asked = list((tmp_path / "state" / "systems" / "refund-desk" / "human").glob("*.question.json"))
     assert len(asked) == 1
-    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": ""}
+    assert execjson.refused_points(out) == ["system:refund-desk/approve_large_refund"]
 
 
 def test_a_kept_caller_run_replays_whole_from_its_record(tmp_path):
@@ -318,9 +318,10 @@ def test_a_kept_caller_run_replays_whole_from_its_record(tmp_path):
     assert len(again["systems"][0]["calls"]) == len(first["systems"][0]["calls"]) == 3
 
 
-def _outer(tmp_path):
+def _outer(tmp_path, gated=False):
     """Two levels: a copy of the front desk whose refunds tool calls the front desk itself (which
-    calls refund-desk in turn), and the replay tables of one message through all three."""
+    calls refund-desk in turn), and the replay tables of one message through all three. GATED:
+    refund-desk, two doors down, asks its owner on every run."""
     from satec.package import refresh
     outer = tmp_path / "outer"
     shutil.copytree(PKG, outer)
@@ -332,6 +333,12 @@ def _outer(tmp_path):
     index["memory"]["sources"] = [x for x in index["memory"]["sources"] if x["id"] != "ticket.json"]
     index["tooluse"]["whitelist"] = [t for t in index["tooluse"]["whitelist"] if t["tool"] != "ticket_from_message"]
     (outer / "memory" / "ticket.json").unlink()
+    if gated:
+        f = outer / "systems" / "front-desk" / "systems" / "refund-desk" / "project.json"
+        inner = json.loads(f.read_text())
+        inner["human"]["gates"][0]["only_when"] = None
+        f.write_text(json.dumps(inner, indent=2, ensure_ascii=False) + "\n")
+        refresh(outer / "systems" / "front-desk")
     review = outer / "prompts" / "reviewer.md"
     review.write_text(review.read_text().replace("refund-desk 的 ticket.json：\n\n{ticket_json}\n\n", ""))
     for x in index["tooluse"]["systems"]:
@@ -353,13 +360,59 @@ def _outer(tmp_path):
     return tmp_path / "outer-built", tables
 
 
-def _outer_run(built, tables, work, cap=None):
+def _outer_run(built, tables, work, cap=None, answers=None):
     doc = execjson.load(built / "project.json")
     if cap is not None:
         doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] = cap
     _front(built.resolve())
     return execjson.run(doc, clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()},
-                        repo=built.resolve(), variables={"workdir": str(work)}, never_wait=True)
+                        repo=built.resolve(), variables={"workdir": str(work)}, never_wait=True, answers=answers)
+
+
+def _two_doors(choice):
+    return {"system:front-desk": {"system:refund-desk": {"approve_large_refund": [
+        {"choice": choice, "note": "the owner's own words", "by": "a stand-in label"}]}}}
+
+
+def test_the_owner_s_refusal_two_doors_down_reaches_every_level_and_each_exits_4(tmp_path, capsys):
+    """Three levels: outer calls front-desk, which calls refund-desk, whose owner refuses its act.
+    Each level's Output carries the answer under the path acts take, so each reads the refusal
+    (exit 4), and none sees the note or the typed `by`."""
+    built, tables = _outer(tmp_path, gated=True)
+    out = _outer_run(built, tables, tmp_path / "w", answers=_two_doors("reject"))
+    point = "system:front-desk/system:refund-desk/approve_large_refund"
+    assert execjson.accepted(out)
+    assert out["output"]["evidence"]["answers"] == {point: {"choice": "reject", "authority": "owner"}}
+    assert execjson.refused_points(out) == [point]
+    middle = out["systems"][0]                                    # front-desk's Output, as the outer run got it
+    assert middle["status"] == "delivered"
+    assert middle["answers"] == {"system:refund-desk/approve_large_refund": {"choice": "reject", "authority": "owner"}}
+    assert execjson.refused_points({"output": {"evidence": middle}}) == ["system:refund-desk/approve_large_refund"]
+    rows = _called(tmp_path / "w", "front-desk")                  # refund-desk's Output, as front-desk got it
+    assert rows == [("delivered", None, [])]
+    assert out["output"]["evidence"]["acts"] == []
+    # what crosses a door holds neither; the record keeps them for replay (`replay_answers`)
+    seen = json.dumps([out["output"], {k: middle[k] for k in middle if k != "replay_answers"},
+                       _front_prompts(out)], ensure_ascii=False)
+    assert "the owner's own words" not in seen and "a stand-in label" not in seen
+    file = tmp_path / "tables.json"
+    file.write_text(json.dumps(tables, ensure_ascii=False))
+    answers = tmp_path / "answers.json"
+    answers.write_text(json.dumps(_two_doors("reject")))
+    code = execjson.main(["exec", str(built / "project.json"), "--repo", str(built), "--replay", str(file),
+                          "--var", f"workdir={tmp_path / 'x'}", "--answers", str(answers), "--out", str(tmp_path / "o.json")][1:])
+    assert code == 4
+    assert capsys.readouterr().err.strip().splitlines()[-1] == (
+        f"accepted, not carried out: the owner refused at judgment point {point}")
+
+
+def test_the_owner_s_approval_two_doors_down_is_in_the_top_output_with_its_path_and_authority(tmp_path):
+    built, tables = _outer(tmp_path, gated=True)
+    out = _outer_run(built, tables, tmp_path / "w", answers=_two_doors("approve"))
+    assert out["output"]["evidence"]["answers"] == {
+        "system:front-desk/system:refund-desk/approve_large_refund": {"choice": "approve", "authority": "owner"}}
+    assert execjson.refused_points(out) == []
+    assert out["output"]["evidence"]["acts"] == ["system:front-desk/system:refund-desk/send_reply"]
 
 
 def _called(work, *path):
@@ -376,7 +429,7 @@ def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
     assert execjson.accepted(out)
     assert out["budget"] == [{"scope": "model calls in one run", "hard_cap": 20, "itself": 3,
                               "systems": {"front-desk": 6}, "total": 9}]    # 6: 3 of the desk's own, 3 in refund-desk
-    assert out["acts_in_called_systems"] == [{"act": "system:front-desk/system:refund-desk/send_reply", "call": 1}]
+    assert out["output"]["evidence"]["acts"] == ["system:front-desk/system:refund-desk/send_reply"]
     # The line runs out inside the called system: it stops as at its own cap, then the caller at its own
     with pytest.raises(ProjectError, match=r"6 calls in this run \(5 of them in the systems it called\)"):
         _outer_run(built, tables, tmp_path / "six", cap=6)
@@ -410,7 +463,7 @@ def test_a_called_system_s_acts_are_named_in_the_call_s_result_and_the_caller_s_
     out = _run(BUILT, "front-calls-refunds", tmp_path)
     s = out["systems"][0]
     assert s["acts"] == ["send_reply"]
-    assert out["acts_in_called_systems"] == [{"act": "system:refund-desk/send_reply", "call": 1}]
+    assert out["output"]["evidence"]["acts"] == ["system:refund-desk/send_reply"]
     log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines() if '"system:' in x]
     assert log[0]["result"]["acts"] == ["send_reply"]            # what the caller's agent got back names it too
 
@@ -424,14 +477,14 @@ def test_a_caller_not_accepted_says_on_its_last_line_which_acts_already_happened
     tables["model-reviewer"]["reviewer.judge"] = [revise, revise]
     out = _run(BUILT, "front-calls-refunds", tmp_path, clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()})
     assert not execjson.accepted(out)
-    assert out["acts_in_called_systems"] == [{"act": "system:refund-desk/send_reply", "call": 1}]   # once: one call, one result
+    assert out["output"]["evidence"]["acts"] == ["system:refund-desk/send_reply"]   # once: one call, one result
     file = tmp_path / "tables.json"
     file.write_text(json.dumps(tables, ensure_ascii=False))
     code = execjson.main(["exec", str(BUILT / "project.json"), "--repo", str(BUILT), "--replay", str(file),
                           "--var", f"workdir={tmp_path / 'w2'}"][1:])
     assert code == 3
     assert capsys.readouterr().err.strip().splitlines()[-1] == (
-        "not accepted; acts already carried out in called systems: system:refund-desk/send_reply (call 1)")
+        "not accepted; acts already carried out in called systems: system:refund-desk/send_reply")
 
 
 def test_the_criteria_question_names_each_called_system_s_act_tools_and_when_they_act():
@@ -930,7 +983,8 @@ def test_a_run_counts_as_accepted_by_its_output_and_the_output_by_the_verdict_s_
     for status in ("partial", "stopped", "blocked", "no_output", None):
         assert not execjson.accepted({"output": {"status": status}})
     assert not execjson.accepted({"payload": {"verdict": {"route": "accept"}}})    # no Output: not accepted
-    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0, doc={}, not_carried_out=lambda ok, out: [])
+    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0, doc={}, not_carried_out=lambda ok, out: [],
+                         answers_below=lambda out: {})
 
     def output(payload):
         return Flow.output(me, {"payload": payload, "cost_usd": {"total": 0.0}})

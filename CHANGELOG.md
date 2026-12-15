@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The owner's answers cross every door: a run's Output carries each called system's answers
+  under the path acts take (`system:NAME/POINT`), so a refusal any number of levels down ends
+  every level with exit status 4. `refused_points` is a filter on the Output's answers and
+  returns the points; the exit line no longer prints the owner's note, which stays in each
+  level's own record. The result's `acts_in_called_systems` is gone: the Output's `acts` say it.
 - A run of a file starts from an Assignment (`task` in the result): the file's goal and criteria
   ids, and the input files by name and sha256 only. Its input check is the admission, by place: an
   observe tool step before the first agent step whose result says `ok: false` refuses the input,
