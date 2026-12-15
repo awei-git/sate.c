@@ -493,3 +493,10 @@ def test_the_run_record_gives_the_total_cost_with_the_called_systems_included(tm
     assert out["systems"][0]["cost_usd_in_all"] == round(below * 0.01, 6)
     assert out["cost_usd"] == {"itself": round(own * 0.01, 6), "systems": {"refund-desk": round(below * 0.01, 6)},
                                "total": round((own + below) * 0.01, 6)}
+
+def test_a_prompt_shows_json_inputs_in_their_own_characters_not_as_escapes(tmp_path):
+    """The checks' failures, in Chinese, reach the worker as JSON: as written, not as escapes."""
+    out = _run(BUILT, "starting-artifact-refused", tmp_path)
+    later = [c["prompt"] for c in out["calls"]][1:]
+    assert later and not any("\\u" in p for p in later)
+    assert any("客服会跟进" in p for p in later)

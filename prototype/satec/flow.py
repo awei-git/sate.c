@@ -188,7 +188,8 @@ class Run:
         if how == "isoformat":
             return value.isoformat()
         if how == "json":
-            return json.dumps(value, indent=spec["indent"], default=str if spec["default"] == "str" else None)
+            return json.dumps(value, indent=spec["indent"], ensure_ascii=False,
+                              default=str if spec["default"] == "str" else None)
         if how == "newline_prefixed_or_empty":
             return ("\n" + value) if value else ""
         if how == "call":

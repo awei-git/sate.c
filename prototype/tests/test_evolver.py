@@ -847,7 +847,7 @@ def test_the_criterion_the_owner_says_is_wrong_is_the_outcome(tmp_path):
     out = run(execjson.load(EVO / "project.json"), clients=clients, repo=EVO, state_dir=tmp_path / "evo-state",
               variables={"doc": str(doc), "candidate": str(cpath), "built": str(built),
                          "workdir": str(tmp_path / "trial")}, answers={})
-    assert json.dumps(CHECK_IS_WRONG)[1:-1] in clients["model-evolver"].calls[0]["prompt"]   # the note is read
+    assert CHECK_IS_WRONG in clients["model-evolver"].calls[0]["prompt"]   # the note is read, as written
     stop = json.dumps(out["lifecycle"]["rounds"][-1]["why"], ensure_ascii=False)
     assert f"the criteria: {SAID}" in stop and "through the architect, with the criteria approved again" in stop
 
