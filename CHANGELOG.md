@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- One walker: a file of several agents (stepped by Runtime) and one agent's Act (the flow run as
+  its own calls) walk the flow in the same loop, `Flow.walk`, so both hold admission and Deliver
+  by place and both run `repeat`. A call answered from an earlier one ends through the same code
+  as a call run (`Flow.returned`).
 - The owner's answers cross every door: a run's Output carries each called system's answers
   under the path acts take (`system:NAME/POINT`), so a refusal any number of levels down ends
   every level with exit status 4. `refused_points` is a filter on the Output's answers and
