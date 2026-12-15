@@ -59,6 +59,39 @@ def scope(name, what):
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 
 
+def callers(doc) -> list:
+    """The packages that call DOC in place, nearest first: while a package sits at
+    CALLER/systems/NAME and CALLER's index names NAME among the systems it calls, CALLER is one.
+    Empty for a system on its own (a copy taken out of the organization) and for the architect."""
+    out, d = [], Path(doc).resolve()
+    while d.parent.name == "systems":
+        up = d.parent.parent
+        try:
+            pins = json.loads((up / "project.json").read_text())["tooluse"].get("systems") or []
+        except (OSError, ValueError, KeyError, TypeError):
+            break
+        if not any(x.get("name") == d.name for x in pins):
+            break
+        out.append(up)
+        d = up
+    return out
+
+
+def place(candidate, top, top_built) -> dict:
+    """Where a case kept below the top belongs: STATE/systems/A/systems/B/evolution/candidates/X is
+    B's, called by A, called by the top; its package is TOP/systems/A/systems/B and its built system
+    TOP_BUILT/systems/A/systems/B. {"path": [A, B], "doc", "built"}; path [] for the top's own case."""
+    parts = Path(candidate).resolve().parts
+    if "evolution" not in parts:
+        raise ValueError(f"{candidate}: not under a state directory's evolution/candidates/")
+    i, path = parts.index("evolution"), []
+    while i >= 2 and parts[i - 2] == "systems":
+        path.insert(0, parts[i - 1])
+        i -= 2
+    sub = Path(*[x for name in path for x in ("systems", name)]) if path else Path()
+    return {"path": path, "doc": str(Path(top) / sub), "built": str(Path(top_built) / sub)}
+
+
 def _clip(text, n):
     text = text if isinstance(text, str) else json.dumps(text, ensure_ascii=False, default=str)
     return text if len(text) <= n else text[:n] + f"\n... ({len(text) - n} more characters)"
@@ -261,6 +294,10 @@ def try_change(workdir, doc, proposal, candidate, built, budget=None):
         else:
             t["failed"].append("no gain in the live trial: " + live["why"])
             t["outside"] = bool(live.get("outside"))
+    up = callers(doc)                       # one owner for the chain: the approval below covers these pins
+    if up:
+        t["re_pins"] = [json.loads((c / "project.json").read_text())["name"] for c in up]
+        t["adopting"] = "adopting this re-pins: " + ", ".join(t["re_pins"])
     t["ok"] = t.pop("built") and not t["failed"]
     return t
 
@@ -976,7 +1013,7 @@ def rerun_command(trial, doc, built) -> str:
             f"--var built={built or doc} --var workdir=TRIAL --out evolve.json")
 
 
-def adopt(result, doc, built):
+def adopt(result, doc, built, into=None):
     """Adopt change, after the Evolver's run: refuses unless the run was delivered, the owner
     approved, and every file the trial changed is still the one tried and approved (its sha256).
     Then exactly those files are replaced in the package (each old one kept under
@@ -1012,14 +1049,20 @@ def adopt(result, doc, built):
         got = hashlib.sha256((tried / name).read_bytes()).hexdigest() if (tried / name).is_file() else None
         if got != want:
             raise ValueError(f"not adopted: {tried / name} is not the file that was tried and approved")
-    backup = doc.with_name(doc.name + ".before-evolve")
-    old_built = built.with_name(built.name + ".before-evolve")
+    # each backup sits beside the outermost package, never inside a caller's (whose index would refuse it)
+    up, outer = callers(doc), built.resolve()
+    root = up[-1] if up else doc.resolve()
+    for _ in up:
+        outer = outer.parent.parent
+    backup = root.with_name(root.name + ".before-evolve") / doc.resolve().relative_to(root)
+    old_built = outer.with_name(outer.name + ".before-evolve") / built.resolve().relative_to(outer)
     shutil.rmtree(backup, ignore_errors=True)
     for name in files:                                  # a backup of each file the change replaces
         if (doc / name).is_file():
             (backup / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(doc / name, backup / name)
     shutil.rmtree(old_built, ignore_errors=True)
+    old_built.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(built, old_built)
 
     def put_back():
@@ -1043,10 +1086,63 @@ def adopt(result, doc, built):
     ok = r["built"] and all(o for _, o, _ in r["checks"]) and all(o for _, o, _ in r["regression"])
     if not ok:
         put_back()
-    return {"adopted": ok, "doc": str(doc), "backup": str(backup), "sha256": trial["sha256"],
-            "files": sorted(files), "approved_by": approval.get("by"), "change": trial.get("change"),
-            "regression": [[c, o] for c, o, _ in r["regression"]],
-            "failed": [n["what"] for n in r["needs_human"] if n["blocking"]] or None}
+    got = {"adopted": ok, "doc": str(doc), "backup": str(backup), "sha256": trial["sha256"],
+           "files": sorted(files), "approved_by": approval.get("by"), "change": trial.get("change"),
+           "regression": [[c, o] for c, o, _ in r["regression"]],
+           "failed": [n["what"] for n in r["needs_human"] if n["blocking"]] or None}
+    if ok and into is not None:
+        got.update(_re_pin(doc, built, Path(into), trial))
+    return got
+
+
+def _ok(r):
+    return r["built"] and all(o for _, o, _ in r["checks"]) and all(o for _, o, _ in r["regression"])
+
+
+def _re_pin(doc: Path, built: Path, top: Path, trial: dict) -> dict:
+    """Each caller of DOC up to TOP pins the adopted version: in a copy of TOP, each caller's sha256
+    of the package it calls is written again (package.refresh), nearest first, and each is built
+    with no model call. Only when every level builds and passes its regression are the new pins
+    written into TOP and TOP's built system replaced; otherwise nothing above DOC changes, and the
+    level and its failing cases are named. The owner's approval covered these callers: the trial
+    listed them (`re_pins`)."""
+    import tempfile
+    from satec.build import build
+    from satec.package import refresh
+    up, top = callers(doc), top.resolve()
+    if not up or up[-1] != top:
+        raise ValueError(f"not re-pinned: {doc} is not a system {top} calls (through systems/NAME)")
+    names = [json.loads((c / "project.json").read_text())["name"] for c in up]
+    if names != trial.get("re_pins"):
+        raise ValueError(f"not re-pinned: the approval covered re-pinning {trial.get('re_pins') or 'no caller'}, "
+                         f"not {names}; run the trial on the system where it sits under {top}")
+    top_built = built.resolve()
+    for _ in up:                                        # TOP_BUILT/systems/A/systems/B -> TOP_BUILT
+        top_built = top_built.parent.parent
+    pins = []
+    with tempfile.TemporaryDirectory(prefix="satec-repin-") as tmp:
+        copy = Path(tmp) / "top"
+        shutil.copytree(top, copy)
+        below = doc.resolve()
+        for caller, name in zip(up, names):
+            here = copy / caller.relative_to(top)
+            file = f"systems/{below.name}/project.json"
+            old = next(x["index"]["sha256"] for x in json.loads((here / "project.json").read_text())["tooluse"]["systems"]
+                       if x["name"] == below.name)
+            new = refresh(here, changed=[file]).get(file, old)
+            r = build(here, Path(tmp) / "built" / caller.relative_to(top))
+            if not _ok(r):
+                bad = [c for c, o, _ in r["regression"] if not o] + [n["what"] for n in r["needs_human"] if n["blocking"]]
+                return {"repinned": [], "re_pin_failed": {"level": name, "cases": bad}}
+            pins.append({"caller": name, "file": file, "old": old, "new": new})
+            below = caller
+        for caller in up:                               # every level passed: the pins, then the built top
+            shutil.copyfile(copy / caller.relative_to(top) / "project.json", caller / "project.json")
+        shutil.rmtree(top_built, ignore_errors=True)
+        shutil.copytree(Path(tmp) / "built", top_built)
+    for x in pins:
+        print(f"{x['caller']} now pins {x['file']} at {x['new']}, was {x['old']}")
+    return {"repinned": pins}
 
 
 def _remake_and_test(arch: Path):
@@ -1096,9 +1192,10 @@ def main(argv=None) -> int:
     ap.add_argument("result", help="the Evolver run's result file (satec run --out)")
     ap.add_argument("--doc", required=True, help="the system's package, or the architect's directory")
     ap.add_argument("--built", help="the system's built directory (not for the architect)")
+    ap.add_argument("--into", help="the top package the system sits in: re-pin each caller up to it")
     a = ap.parse_args(argv)
     try:
-        got = adopt(json.loads(Path(a.result).read_text()), a.doc, a.built)
+        got = adopt(json.loads(Path(a.result).read_text()), a.doc, a.built, a.into)
     except ValueError as exc:
         print(exc)
         return 2

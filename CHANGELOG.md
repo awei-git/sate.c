@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Evolver: a case kept below the top maps to its system (`place`); a system run where it sits
+  lists its callers in the trial, and the adoption question names them. `adopt --into TOP`
+  re-pins each caller up the chain, only when every level still builds and passes its
+  regression (`repinned`, or `re_pin_failed` with the level and cases). Backups of a system in
+  place sit beside the outermost package.
 - The evaluator's contract says, for every file an observe tool writes, that no worker can change
   it: never send work back over it. The criteria question lists the acts of every level below a
   called system, with their path. The architect's landing lines quote the answer's own words

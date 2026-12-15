@@ -374,12 +374,28 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
   never applies the change to files it was not tried on. It keeps each old file under `PACKAGE.before-evolve/` at the same path, and the old
   system as `DIR.before-evolve`, then rebuilds; when the rebuilt system fails a check or case, it
   puts the old files and system back.
+- **A system called by others, in place.** A case kept below the top
+  (`STATE/systems/A/systems/B/evolution/candidates/X`) belongs to the system at
+  `TOP/systems/A/systems/B`, built at `TOP_BUILT/systems/A/systems/B` (`evolver_tools.place`). Run
+  the Evolver on that system where it sits: its trial lists the packages that call it, nearest
+  first (`callers`), and the adoption question says "adopting this re-pins: A, TOP", since a pin
+  is a caller's statement of what it calls. The one approval covers them; this assumes one owner
+  for the whole chain. `adopt … --into TOP` then re-pins each caller in a copy of TOP
+  (`package.refresh`), building each level with no model call. Only when every level builds and
+  passes its regression are the new pins written into TOP and the built top replaced; the result
+  lists `repinned: [{caller, file, old, new}]` and prints a line per caller. Otherwise nothing
+  above the system changes, and `re_pin_failed` names the level and its failing cases. Adopt
+  refuses `--into` when the callers differ from those the approval named. Backups of a system in
+  place sit beside the outermost package (`TOP.before-evolve/systems/A/systems/B`), never inside
+  a caller's. Without `--into` adopt writes the system alone, as before.
 
 ```bash
 python -m satec run evolver/project.json --repo evolver --live --state STATE \
   --var doc=PACKAGE --var candidate=STATE_OF_SYSTEM/evolution/candidates/001.json \
   --var built=BUILT --var workdir=TRIAL --out evolve.json
-python evolver/adopt.py evolve.json --doc PACKAGE --built BUILT
+python evolver/adopt.py evolve.json --doc PACKAGE --built BUILT            # a system on its own
+python evolver/adopt.py evolve.json --doc TOP/systems/A/systems/B \
+  --built TOP_BUILT/systems/A/systems/B --into TOP                          # in place: re-pins A, TOP
 ```
 
 #### The owner's correction of a delivered run
