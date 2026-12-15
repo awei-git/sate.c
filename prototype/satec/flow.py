@@ -1351,7 +1351,7 @@ class Flow(Run):
         content) returns the result already obtained, and the system is not run again; the record
         says which call answered it (`answered_from`). A caller sent back to revise thus gets the
         earlier outcome: no second act, no second question to the owner."""
-        from .build import _front, _modules, _put_back, _set_aside
+        from .evals import _front, _modules, _put_back, _set_aside
         from .execjson import load
         name = entry["entrypoint"]["ref"][len("system:"):]
         repo = Path(self.repo or ".").resolve()
