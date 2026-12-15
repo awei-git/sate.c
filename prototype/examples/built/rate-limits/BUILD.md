@@ -1,6 +1,6 @@
 # Build report: rate-limits
 
-Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `555d130bfd7919ad`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/rate-limits` (index sha256 `74beee5eafde9828`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -27,8 +27,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 
 - `judge` = `"mechanical verdict"`: the package names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise
 - `input.criteria.C2.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
-- `hurm.runtime.clients[].model` = `"claude-haiku-5-5"`: the package names no model; the cheapest one
-- `hurm.runtime.clients[].effort` = `"low"`: the package names no effort
+- `agents.tuner.runtime.argv` = `"claude -p $prompt --model claude-haiku-5-5 --effort low --tools Edit,Glob,Grep,Read,Write --permission-mode acceptEdits --max-budget-usd $spend_usd --output-format json"`: runtime/models.json makes tuner one agent run: file tools only, no shell, the money left of the 1 USD line as its spend limit; it works in a copy, and only its artifact comes back
 - `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply or one that is not JSON; take the inside of a reply wrapped in one code fence"`: the builder's rule for a json artifact; the package does not say what to refuse
 
@@ -73,4 +72,4 @@ python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/
 python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/rate-limits-live
 ```
 
-A live run calls `claude-haiku-5-5` through the `claude` command line, at most 4 times; the run leaves `limits.json`, `tool-log.jsonl` and `outcome.json` in the working directory.
+A live run calls `claude-haiku-5-5` through the `claude` command line, at most 36 times; the run leaves `limits.json`, `tool-log.jsonl` and `outcome.json` in the working directory.

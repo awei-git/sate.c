@@ -11,14 +11,9 @@
       "why": "the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it"
     },
     {
-      "field": "hurm.runtime.clients[].model",
-      "value": "claude-haiku-5-5",
-      "why": "the package names no model; the cheapest one"
-    },
-    {
-      "field": "hurm.runtime.clients[].effort",
-      "value": "low",
-      "why": "the package names no effort"
+      "field": "agents.tuner.runtime.argv",
+      "value": "claude -p $prompt --model claude-haiku-5-5 --effort low --tools Edit,Glob,Grep,Read,Write --permission-mode acceptEdits --max-budget-usd $spend_usd --output-format json",
+      "why": "runtime/models.json makes tuner one agent run: file tools only, no shell, the money left of the 1 USD line as its spend limit; it works in a copy, and only its artifact comes back"
     },
     {
       "field": "hurm.memory.sources[delivered-runs.keep].locator.default",

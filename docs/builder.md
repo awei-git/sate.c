@@ -554,9 +554,9 @@ builder or the output between that run and the results below.
 
 | Doc | What the starting artifact gets wrong | Build | Replay set, offline | Live, `claude-haiku-5-5` |
 |---|---|---|---|---|
-| [`revenue-report`](../prototype/examples/packages/revenue-report/) | the query counts orders paid in installments several times, counts refunds as revenue, drops orders paid by voucher | built; 4 assumptions | 9 of 9 cases pass | accepted in round 1; 2 calls of 6 allowed; 7 of 7 checks |
-| [`rate-limits`](../prototype/examples/packages/rate-limits/) | the broad `/v1/` rule matches first, so login gets 649 requests a minute against a cap of 10 | built; 5 assumptions (no evaluator: mechanical verdict; no model named) | 9 of 9 | accepted in round 1; 1 call of 4; 9 of 9 checks, probe ok |
-| [`release-notes`](../prototype/examples/packages/release-notes/) | a flat list with internal changes in it, no Breaking section, no replacement named for a breaking change | built; 4 assumptions; 1 question | 3 of 3 (no known-good file, so no acceptance cases) | accepted in round 1; 2 calls of 6; 7 of 7 checks |
+| [`revenue-report`](../prototype/examples/packages/revenue-report/) | the query counts orders paid in installments several times, counts refunds as revenue, drops orders paid by voucher | built; 5 assumptions | 9 of 9 cases pass | the worker is one agent run: accepted in round 1; 4 calls of 30 allowed (each turn of an agent run counts as a call); 7 of 7 checks |
+| [`rate-limits`](../prototype/examples/packages/rate-limits/) | the broad `/v1/` rule matches first, so login gets 649 requests a minute against a cap of 10 | built; 4 assumptions (no evaluator: mechanical verdict) | 9 of 9 | the worker is one agent run: accepted in round 1; 3 calls of 36; 9 of 9 checks, probe ok |
+| [`release-notes`](../prototype/examples/packages/release-notes/) | a flat list with internal changes in it, no Breaking section, no replacement named for a breaking change | built; 5 assumptions; 1 question | 3 of 3 (no known-good file, so no acceptance cases) | the worker is one agent run: accepted in round 1; 4 calls of 30; 7 of 7 checks |
 
 The builds are in [`prototype/examples/built/`](../prototype/examples/built/), each with its
 `BUILD.md`. What needed a human, or would have:

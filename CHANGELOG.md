@@ -17,6 +17,15 @@ and the newest entry below to agree.
   `check_quotes.py` skips quotations from those two sources. The samples' citations stand as
   recorded and a reader cannot open them; the samples' pages say so.
 
+### Examples
+
+- `release-notes`, `revenue-report` and `rate-limits`: the one worker of each is now one agent run
+  (`"kind": "cli"` in `runtime/models.json`, a `money in one run` budget line, a prompt that tells
+  it to edit its file in place). Their built directories and recorded cases are regenerated. Each
+  was run live twice with `claude-haiku-5-5`: six runs, six accepted in round 1, under 0.02 USD
+  each. The line `model calls in one run` is larger in these packages because each turn of an
+  agent run counts as a call.
+
 ### Engine (`satec`)
 
 - The engine imports nothing outside `satec/engine/` but the standard library; the eight

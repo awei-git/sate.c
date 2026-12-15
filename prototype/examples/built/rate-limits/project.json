@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build rate-limits (content sha256 4b3eed3e3a0f0ecd)"
+    "generator": "python -m satec build rate-limits (content sha256 6047637cfb2a4eda)"
   },
   "input": {
     "goal": "The gateway's limits.json lets a single API key try far more logins than the abuse policy allows, and the general `/v1/` limit lets more than 600 requests a minute through. Search, which dashboards poll hard, must keep working at the rates customers were promised. Deliver a limits.json that meets every point of policy.md under the gateway's own limiter, with the evidence that it holds.",
@@ -116,8 +116,15 @@
           "dimension": "attempts",
           "scope": "model calls in one run",
           "warning": null,
-          "hard_cap": 4,
+          "hard_cap": 36,
           "unit": "calls"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ],
       "on_warning": [],
@@ -482,7 +489,7 @@
         "model_call_s": 90
       },
       "limits": {
-        "model_calls_per_run": 4
+        "model_calls_per_run": 36
       },
       "environment": {},
       "seed": null,
@@ -508,7 +515,8 @@
           ],
           "writers": [
             "rate-limits.restore",
-            "rate-limits.apply_patch"
+            "rate-limits.apply_patch",
+            "tuner"
           ]
         },
         {
@@ -650,9 +658,7 @@
           "readers": [
             "rate-limits.apply_patch"
           ],
-          "writers": [
-            "tuner"
-          ]
+          "writers": []
         },
         {
           "id": "run.patch",
@@ -769,9 +775,9 @@
     "syntax": "python-format",
     "texts": {
       "tuner.work": {
-        "text": "Security found that one API key can try far more logins than the abuse policy allows, and that\nthe general /v1/ limit lets too much through. Fix limits.json so that every point of the policy\nholds under the limiter below. Do not starve search: dashboards depend on the rates in the\npolicy.\n\nThe policy:\n\n{policy_md}\n\nThe limiter that reads limits.json (it takes the first matching route, in order):\n\n{limiter_py}\n\nlimits.json as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nTraffic replay on your last attempt: {last_probe}\n\nKeep the same shape: \"default\" and \"routes\", every number a positive integer, every route\nprefix under /v1/. Reply with the complete new content of limits.json and nothing else: no\nexplanation, no code fence.\n",
+        "text": "Security found that one API key can try far more logins than the abuse policy allows, and that\nthe general /v1/ limit lets too much through. Fix limits.json so that every point of the policy\nholds under the limiter below. Do not starve search: dashboards depend on the rates in the\npolicy.\n\nThe policy:\n\n{policy_md}\n\nThe limiter that reads limits.json (it takes the first matching route, in order):\n\n{limiter_py}\n\nlimits.json as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nTraffic replay on your last attempt: {last_probe}\n\nKeep the same shape: \"default\" and \"routes\", every number a positive integer, every route\nprefix under /v1/. Edit limits.json in the current directory in place so that it holds the\ncomplete new configuration. Change no other file. Your reply is not read: only limits.json\ncounts.\n",
         "file": null,
-        "sha256": "a3dec3b7b47d8b1ccc6ba22cdc95af96cfe2c257819cb00ca57410ef77bf18bb",
+        "sha256": "37dab23255db30f3c061a5e05e68503f1f67d3aa8c65508fc9bd89738b9e4b9d",
         "in_extract": true
       },
       "tuner.system": {
@@ -789,11 +795,30 @@
       "pool": 1,
       "in_extract": true,
       "runtime": {
-        "kind": "model_call",
-        "argv": [],
-        "variables": [],
-        "timeout_s": null,
-        "permission_mode": null
+        "kind": "cli",
+        "argv": [
+          "claude",
+          "-p",
+          "$prompt",
+          "--model",
+          "claude-haiku-5-5",
+          "--effort",
+          "low",
+          "--tools",
+          "Edit,Glob,Grep,Read,Write",
+          "--permission-mode",
+          "acceptEdits",
+          "--max-budget-usd",
+          "$spend_usd",
+          "--output-format",
+          "json"
+        ],
+        "variables": [
+          "prompt",
+          "spend_usd"
+        ],
+        "timeout_s": 90,
+        "permission_mode": "acceptEdits"
       },
       "model": {
         "policy": "fallback_chain_first_valid_reply",
@@ -858,7 +883,7 @@
             "format": "text",
             "strip_code_fence": false
           },
-          "writes": "run.work",
+          "writes": null,
           "on_error": {
             "store": "",
             "record": null
@@ -875,7 +900,7 @@
           "run.probe"
         ],
         "write": [
-          "run.work"
+          "artifact"
         ]
       }
     }
@@ -906,21 +931,6 @@
       "args": {},
       "store": null,
       "mode": "sequential",
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "apply",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "rate-limits.apply_patch",
-      "args": {
-        "workdir": "$var.workdir",
-        "content": "$run.work"
-      },
-      "store": "run.patch",
-      "mode": null,
       "optional": false,
       "on_error": "raise"
     },
