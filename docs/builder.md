@@ -284,7 +284,11 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   stamped it, the same at every level (`out["output"]` of a run): `status` (`delivered` only when
   its own checks accepted it), `error_class`, `verdict` (route and checks), `answers` (the last
   answer at each of its judgment points: the choice and who answered, never the owner's note,
-  which was written to that system), `acts`, and `files`, only when delivered. A run it did not
+  which was written to that system), `acts`, and `files`, only when delivered, each by name, size
+  and sha256: the model does not get a file's text in the call's result. The text reaches the
+  caller by code (below), and a model whose work needs it reads it through its own declared input
+  (`{reply_txt}`): after each tool call in a step the prompt is rendered again, so a file the call
+  just carried is in it. A run it did not
   accept comes back `partial` (`eval.not_accepted`); one that stopped, or a call not made,
   `no_output` with a `reason`; never as success. Its model calls and cost are in the caller's run record under
   `systems`, apart from the caller's own; its replies are kept under the client `system:NAME/ID`

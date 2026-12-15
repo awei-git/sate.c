@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A call's result shows the calling model each returned file by name, size and sha256, not its
+  text. A model whose work needs the text reads it through its declared input: after each tool
+  call in a step, the step's prompt is rendered again, so a file the call just carried is in it.
 - A call of a system returns that system's Output (`status`, `error_class`, `verdict`, `answers`,
   `acts`, `files` when delivered; `reason` when nothing was delivered for a reason that is not a
   verdict), the same record a run ends in. The outcome sentence is gone. `answers` gives each
