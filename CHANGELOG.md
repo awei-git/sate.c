@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A call of an act tool refused before it reached the tool is no longer listed among the Output's
+  `acts`, at any level (it was, by the tool's name in the tool log). Tests: the same holds for an
+  act the owner refused and for one a trial held.
 - Evolver: a record that lacks one of the run's input or state files refuses as NotRecorded,
   naming the file; before, its replay ran on the built system's own copy of that file.
 - Architect: notes.md's "Answers" and "Departures" are read from their heading line; before, the

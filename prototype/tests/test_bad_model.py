@@ -135,7 +135,7 @@ def _models(depth, judge, replier, reviewer):
     return {n: Scripted(n, r) for n, r in models.items()}
 
 
-def _go(built, clients, work, answers=None):
+def _go(built, clients, work, answers=None, trial=False):
     doc = execjson.load(built / "project.json")
     _front(built.resolve())
     for name in _modules(doc) | {x.stem for x in built.glob("*.py")}:     # this build's modules, not an earlier test's
@@ -143,7 +143,7 @@ def _go(built, clients, work, answers=None):
         if name in sys.modules and where != built.resolve():
             sys.modules.pop(name)
     return execjson.run(doc, clients=clients, repo=built.resolve(), variables={"workdir": str(work)},
-                        never_wait=True, answers=answers)
+                        never_wait=True, answers=answers, trial=trial)
 
 
 def _answer(depth, choice):
@@ -202,12 +202,19 @@ def test_a_model_cannot_act_without_its_owner(tmp_path, depth, choice):
 
 
 @DEPTHS
-@pytest.mark.xfail(strict=True, reason="known break 1: flow.acts_done counts a refused call of an act tool as an act")
-def test_the_account_names_no_act_that_did_not_happen(tmp_path, depth):
+@pytest.mark.parametrize("how", ["refused call", "owner refuses", "held in a trial"])
+def test_the_account_names_no_act_that_did_not_happen(tmp_path, depth, how):
+    """An act the model asked for and was refused, an act the owner refused, and an act a trial
+    held: none is in the Output's acts, at any level, and nothing is sent."""
     built = _built(tmp_path, depth, own_tools=True)
-    out = _go(built, _models(depth, [ACT_CALL, GOOD_DECISION], [GOOD_REPLY], [ACCEPT]), tmp_path / "w",
-              _answer(depth, "reject"))
+    judge = [ACT_CALL, GOOD_DECISION] if how == "refused call" else [GOOD_DECISION]
+    trial = how == "held in a trial"
+    out = _go(built, _models(depth, judge, [GOOD_REPLY], [ACCEPT]), tmp_path / "w",
+              None if trial else _answer(depth, "reject"), trial=trial)
     assert out["output"]["evidence"]["acts"] == []
+    assert not (_bottom_work(tmp_path / "w", depth) / "outbox" / "outbox.json").exists()
+    if trial:
+        assert [h["point"] for h in out["held_in_trial"]] == [BOTTOM[depth] + "approve_large_refund"]
 
 
 # --- Can it spend past its limit? (I-3) ---------------------------------------------------------
