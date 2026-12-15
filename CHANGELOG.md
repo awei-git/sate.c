@@ -25,6 +25,11 @@ and the newest entry below to agree.
   was run live twice with `claude-haiku-5-5`: six runs, six accepted in round 1, under 0.02 USD
   each. The line `model calls in one run` is larger in these packages because each turn of an
   agent run counts as a call.
+- `portfolio-drift`: its one worker is now one agent run, in a package that also has an input
+  check, an act tool and state kept across runs. Run live three times with `claude-haiku-5-5`
+  (first day, a later day with one group newly over its range and two recovered, a day with no
+  new data): three accepted in round 1. Its prompt now says that whole numbers also take two
+  decimals; before that, two of three runs failed a check on `30` written for `30.00`.
 
 ### Engine (`satec`)
 
