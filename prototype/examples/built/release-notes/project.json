@@ -158,7 +158,7 @@
             "ref": "release_notes_built_tools:restore",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 46
+            "line": 20
           },
           "parameters": [
             {
@@ -191,7 +191,7 @@
             "ref": "release_notes_built_tools:apply_patch",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 84
+            "line": 25
           },
           "parameters": [
             {
@@ -239,7 +239,7 @@
             "ref": "release_notes_built_tools:check_protected",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 118
+            "line": 32
           },
           "parameters": [
             {
@@ -272,7 +272,7 @@
             "ref": "release_notes_built_tools:run_checks",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 159
+            "line": 38
           },
           "parameters": [
             {
@@ -312,7 +312,7 @@
             "ref": "release_notes_built_tools:mechanical_verdict",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 173
+            "line": 43
           },
           "parameters": [
             {
@@ -380,7 +380,7 @@
             "ref": "release_notes_built_tools:write_outcome",
             "argv": [],
             "file": "release_notes_built_tools.py",
-            "line": 205
+            "line": 56
           },
           "parameters": [
             {

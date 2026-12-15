@@ -176,7 +176,7 @@
             "ref": "storefront_sale_built_tools:restore",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 47
+            "line": 21
           },
           "parameters": [
             {
@@ -210,7 +210,7 @@
             "ref": "storefront_sale_built_tools:apply_patch",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 85
+            "line": 26
           },
           "parameters": [
             {
@@ -260,7 +260,7 @@
             "ref": "storefront_sale_built_tools:check_protected",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 119
+            "line": 33
           },
           "parameters": [
             {
@@ -293,7 +293,7 @@
             "ref": "storefront_sale_built_tools:run_checks",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 160
+            "line": 39
           },
           "parameters": [
             {
@@ -333,7 +333,7 @@
             "ref": "storefront_sale_built_tools:tool_margin_report",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 174
+            "line": 44
           },
           "parameters": [
             {
@@ -373,7 +373,7 @@
             "ref": "storefront_sale_built_tools:tool_publish_sale",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 182
+            "line": 52
           },
           "parameters": [
             {
@@ -413,7 +413,7 @@
             "ref": "storefront_sale_built_tools:mechanical_verdict",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 193
+            "line": 63
           },
           "parameters": [
             {
@@ -481,7 +481,7 @@
             "ref": "storefront_sale_built_tools:write_outcome",
             "argv": [],
             "file": "storefront_sale_built_tools.py",
-            "line": 225
+            "line": 76
           },
           "parameters": [
             {
