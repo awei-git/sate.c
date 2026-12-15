@@ -191,13 +191,6 @@ def tool_lookup_order(workdir, order_id=None):
     return _log(workdir, 'lookup_order', result)
 
 
-def refuse_input(workdir, check):
-    """Create: the input check refused the run's input. The run stops here, before any model call,
-    with the check's own words as the reason."""
-    reason = (check or {}).get("summary") or json.dumps(check, sort_keys=True, default=str)[:300]
-    return _log(workdir, "refuse_input", {"route": "stop", "notes": "input refused: " + reason})
-
-
 REFUSED = "refused"
 
 

@@ -6,6 +6,7 @@
 
 Built from the storefront-sale package with the three added; the replay set must pass, including
 the case where the owner refuses at the judgment point."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -292,7 +293,9 @@ def add_input_check(root, index):
 
 def test_an_input_check_refuses_bad_input_before_any_model_call(tmp_path):
     """Trial (b), day 4: a malformed input cost two model calls and was refused with a Python error.
-    An observe tool with "runs": "first" checks the input right after the restore."""
+    An observe tool with "runs": "first" checks the input right after the restore. It is the run's
+    admission: placed before the first agent step, a result with ok false ends the run with no
+    Output (no_output, input.refused) and the check's words as the reason; no branch is built."""
     import subprocess
 
     def check(root, index):
@@ -303,7 +306,7 @@ def test_an_input_check_refuses_bad_input_before_any_model_call(tmp_path):
     r = build(doc, out)
     assert r["built"] and all(ok for _, ok, _ in r["checks"]) and all(ok for _, ok, _ in r["regression"]), r
     ids = [s["id"] for s in execjson.load(out / "project.json")["flow"]]
-    assert ids[:3] == ["restore", "check_catalog", "input-ok"]
+    assert ids[:3] == ["restore", "check_catalog", "work"]
     work = tmp_path / "work"
     work.mkdir()
     bad = json.loads((out / "seed" / "catalog.json").read_text())
@@ -316,9 +319,14 @@ def test_an_input_check_refuses_bad_input_before_any_model_call(tmp_path):
                            "--out", str(tmp_path / "out.json")], cwd=HERE, capture_output=True, text=True)
     assert done.returncode == 3, done.stderr[-800:]
     res = json.loads((tmp_path / "out.json").read_text())
-    assert res["payload"]["verdict"]["route"] == "stop"
-    assert "mug" in res["payload"]["verdict"]["notes"]
+    o = res["output"]
+    assert (o["status"], o["error_class"], o["verdict"]) == ("no_output", "input.refused", None)
+    assert "mug" in o["reason"] and o["evidence"]["model_calls"] == 0
+    # the run started from an Assignment: the input files by name and sha256, nothing else
+    task = res["task"]
+    assert set(task["payload"]) == {"inputs"} and task["criteria"]
+    assert task["payload"]["inputs"]["catalog.json"] == hashlib.sha256((work / "catalog.json").read_bytes()).hexdigest()
     tools_run = [json.loads(line)["tool"] for line in (work / "tool-log.jsonl").read_text().splitlines()]
-    assert tools_run == ["restore", "check_catalog", "refuse_input", "write_outcome"], tools_run
+    assert tools_run == ["restore", "check_catalog", "write_outcome"], tools_run
     assert "apply_patch" not in tools_run                   # no worker reply was ever applied
     assert (work / "refused").exists() and not (work / "published").exists()

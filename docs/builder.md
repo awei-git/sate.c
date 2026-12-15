@@ -371,7 +371,7 @@ file it built before.
 ## 3. The flow it wires
 
 ```text
-restore → work → apply → protected → checks → probe → observe tools → judge → again
+restore → [input check →] work → apply → protected → checks → probe → observe tools → judge → again
         → [judgment point →] act tools → outcome
           └──────────── Deliver ────────────┘
 ```
@@ -399,9 +399,13 @@ that act tool and every later one; the owner is shown the artifacts as they are 
 the gate's own wait and timeout action apply (`freeze` stops
 the run, `skip` skips the act tools). A point with `only_when` is skipped, and the act tool
 runs, when its condition does not hold. An observe tool with `"runs": "first"` is the input check
-(Create): it runs right after the restore, and when its result's `ok` is false the run stops
-there, before any model call, with the check's summary as the reason (`refuse_input`), and
-nothing is delivered. A live run that was sent back (not accepted, or accepted after a round was
+(Create): it runs right after the restore. It is the run's admission, held by place as Deliver
+is: an observe tool step before the file's first agent step (`execjson.admission`) whose result
+says `ok` false refuses the run's input. The walker goes straight to `outcome`, before any model
+call, and the Output is `no_output`, error_class `input.refused`, with the check's summary as its
+`reason`; a caller of the system reads the same. A run of a file starts from an Assignment
+(`task` in the result): the file's goal and criteria ids, and as payload the input files by name
+and sha256, nothing else. A live run that was sent back (not accepted, or accepted after a round was
 sent back) is kept as a candidate replay case in `STATE/evolution/candidates/`. It holds every
 reply the run got, the model each client ran on, the owner's answers, its variables, its input and
 protected files as they were, and its state files as the run started them. This is Evolution's
@@ -426,7 +430,6 @@ instrument is recorded as not enforced and listed for a human.
 | `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |
 | `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
-| `refuse_input` | observe | with an input check: stops the run before any model call, with the check's summary |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
 | `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted (the verdict's route is not `accept`) it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run whose file has a verdict counts as accepted only when that verdict's route is `accept`; a file whose payload has no verdict counts as accepted when it finishes. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
 | `tool_<name>` | the package's | calls the package's function; for an act tool, then its read-back |

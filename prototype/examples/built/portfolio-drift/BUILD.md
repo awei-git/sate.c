@@ -29,7 +29,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 
 - `judge` = `"mechanical verdict"`: the package names no evaluator; a generated tool accepts when every protected file is intact and every instrument passes, and sends the work back otherwise
 - `flow.save_state` = `"after acceptance"`: an act tool runs once, after the evaluator or the mechanical verdict accepts the work; a run that ends in revise never calls it
-- `flow.check_input` = `"before any model call"`: the input check runs right after the restore; when its result's ok is false the run stops with that result as the reason, before any model call, and nothing is delivered
+- `flow.check_input` = `"before any model call"`: the input check runs right after the restore; when its result's ok is false the run has no Output (no_output, input.refused) with that result as the reason, before any model call
 - `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `restore (state files)` = `"kept across runs"`: a state file is written from the package only when the working directory has none; after that the run keeps what the package's act tools wrote, so the next run starts from it
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
