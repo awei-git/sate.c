@@ -325,12 +325,13 @@ def _one_line(text, width=90) -> str:
 def landings(pkg: Path, questions, details) -> tuple[list, list]:
     """Where each answer the person gave landed, and what is wrong with it. Every question's
     answer is accepted: their own words, or its default when they took it (accepted_sets' rule).
-    notes.md says under "Answers", one line per question, `- q1: FILE: "the words in FILE that
-    carry it"` or `- q1: not carried: why`. Checked by code on every build: each question has a
-    line; a cited file is a file of the package (not of a system it calls) that holds the quoted
-    words (whitespace aside); "not carried" gives its reason. Returns (one line per question for
-    the owner at the criteria point, answer and landing side by side, those not carried or not
-    landed first; one failure each)."""
+    notes.md says under "Answers" a line for each rule the answer states: `- q1: FILE: "the words
+    in FILE that carry it"` or `- q1: not carried: why`. Checked by code on every build: each
+    question has at least one line; a cited file is a file of the package (not of a system it
+    calls) that holds the quoted words (whitespace aside); "not carried" gives its reason. Whether
+    the lines cover every rule is the owner's to judge. Returns (for the owner at the criteria
+    point, one entry per question: the whole answer and each of its landings, only the quotation
+    cut to one line, those with a part not carried or not landed first; one failure each)."""
     qs = [q for q in (questions or {}).get("questions") or [] if isinstance(q, dict) and q.get("id")]
     d = details if isinstance(details, dict) else {}
     answers = d.get("answers") if isinstance(d.get("answers"), dict) else None
@@ -338,47 +339,53 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
         section = _departures_section((pkg / "notes.md").read_text(), "Answers")
     except OSError:
         section = ""
-    said, last = {}, None
+    said, last = {}, None                               # question id -> its lines, in order
     for line in section.splitlines()[1:]:
         m = _LANDING.match(line)
         if last and line[:1] in (" ", "\t") and line.strip() and line.lstrip()[:1] not in "-*":
-            said[last] += " " + line.strip()            # a line wrapped under its item
-        elif m and m.group(1) not in said:
-            said[m.group(1)], last = m.group(2), m.group(1)
+            said[last][-1] += " " + line.strip()        # a line wrapped under its item
+        elif m:
+            said.setdefault(m.group(1), []).append(m.group(2))
+            last = m.group(1)
         else:
             last = None
     rule = ('each answer the person gave, and each default they took, lands in the package: in notes.md under '
-            '"Answers", one line per question, `- q1: FILE: "the words in FILE that carry it"`, or '
-            '`- q1: not carried: why`')
+            '"Answers", a line for each rule the answer states, `- q1: FILE: "the words in FILE that carry it"`, '
+            'or `- q1: not carried: why`')
     shown, failed = [], []
     for q in qs:
         qid, given = q["id"], (answers or {}).get(q["id"])
         taken = answers is None or not _bare(given) or _bare(given) in TAKES_DEFAULT
-        answer = f"{qid} ({'default' if taken else 'answered'}): {_one_line(q.get('default') if taken else given)}"
-        line, why = said.get(qid), None
-        if line is None:
-            why = "notes.md has no line for it under \"Answers\""
-        elif re.match(r"not carried\b", line, re.I):
-            reason = re.sub(r"^not carried\s*[:：]?\s*", "", line, flags=re.I)
-            if reason:
-                shown.append((0, f"{answer} → {_one_line(line)}"))
-                continue
-            why = "\"not carried\" gives no reason"
-        else:
-            m = _QUOTED.match(line)
-            name, words = (m.group(1).strip().strip("`"), m.group(2)) if m else (None, None)
-            path = (pkg / name).resolve() if name else None
-            if name is None:
-                why = f"its line is neither FILE: \"words\" nor not carried: {_one_line(line, 60)}"
-            elif name.startswith("systems/") or not path.is_relative_to(pkg.resolve()) or not path.is_file():
-                why = f"{name} is not a file of this package"
-            elif " ".join(words.split()) not in " ".join(path.read_text(errors="replace").split()):
-                why = f"{name} does not hold the words it quotes: {_one_line(words, 60)}"
-        if why:
+        whole = " ".join(str((q.get("default") if taken else given) or "").split())
+        landed, first = [], 1
+        for line in said.get(qid) or [None]:
+            why = None
+            if line is None:
+                why = "notes.md has no line for it under \"Answers\""
+            elif re.match(r"not carried\b", line, re.I):
+                if re.sub(r"^not carried\s*[:：]?\s*", "", line, flags=re.I):
+                    landed.append(line)
+                    first = 0
+                    continue
+                why = "\"not carried\" gives no reason"
+            else:
+                m = _QUOTED.match(line)
+                name, words = (m.group(1).strip().strip("`"), m.group(2)) if m else (None, None)
+                path = (pkg / name).resolve() if name else None
+                if name is None:
+                    why = f"its line is neither FILE: \"words\" nor not carried: {_one_line(line, 60)}"
+                elif name.startswith("systems/") or not path.is_relative_to(pkg.resolve()) or not path.is_file():
+                    why = f"{name} is not a file of this package"
+                elif " ".join(words.split()) not in " ".join(path.read_text(errors="replace").split()):
+                    why = f"{name} does not hold the words it quotes: {_one_line(words, 60)}"
+                else:
+                    landed.append(f'{name}: "{_one_line(words)}"')       # only the quotation is cut
+                    continue
             failed.append(f"answer not landed: {qid}: {why}. {rule}")
-            shown.append((0, f"{answer} → not landed: {why}"))
-        else:
-            shown.append((1, f"{answer} → {_one_line(line)}"))
+            landed.append(f"not landed: {why}")
+            first = 0
+        shown.append((first, {"answer": f"{qid} ({'default' if taken else 'answered'}): {whole}",
+                              "landed": landed}))
     return [s for _, s in sorted(shown, key=lambda x: x[0])], failed
 
 

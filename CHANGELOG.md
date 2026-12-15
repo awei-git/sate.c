@@ -16,6 +16,10 @@ and the newest entry below to agree.
   evidence stamped by the engine). With several agents it is delivered only on a verdict route `accept`,
   else `partial`; one agent's is its own. `execjson.accepted`, the exit status and `schedule.Queue`
   read its status. A file that declares no verdict is delivered by finishing, for now.
+- The criteria question shows each answer whole, beside every one of its landings; only a
+  landing's quotation is cut to one line. notes.md may give one question several lines, and the
+  architect is told to give each rule an answer states its own line (an answer of four rules, one
+  landed, now shows all four to the owner).
 - The architect says where each answer the person gave, or default they took, landed in the
   package: notes.md under "Answers", one line per question, `- q1: FILE: "words"` quoted from a
   file of the package, or `- q1: not carried: why`. `build_system` checks every line on every write
