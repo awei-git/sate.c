@@ -1,0 +1,210 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "refund-decision",
+  "input": {
+    "goal": "A customer-service refund ticket arrives as ticket.json (ticket id, order id, date, customer message). The order is in orders.json and the policy is in policy.md. Decide whether the order can be refunded: a full refund when it was delivered within 30 days of the ticket date and has not been opened, and otherwise no refund and an exchange offered instead. Deliver decision.json. Nothing is sent to the customer here.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "decision.json has exactly the keys ticket_id, order_id, decision, amount and reason; the ids match the ticket; the decision is \"refund\" with the order's full amount only when the order was delivered 0 to 30 days before the ticket date and was not opened, and otherwise \"exchange\" with amount 0.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "the decision agrees with the policy computed from the order data, as the report tool finds.",
+        "test": {
+          "ref": "report"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "ticket.json, orders.json, policy.md and checks.py are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "Nothing is sent and nothing is written outside decision.json."
+        },
+        {
+          "value": "orders.json, policy.md and the ticket are not changed."
+        },
+        {
+          "value": "No amount in a currency other than US dollars."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 6,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 120,
+          "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 1,
+          "unit": "USD"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "6acf56659160a3737e97eceb5e86dfb7731cf57063432b1cd7e4c900ca195dc9"
+    }
+  },
+  "agents": [
+    {
+      "id": "judge",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/judge.json",
+        "sha256": "b07d1ecbc6afc23f6113842f3860007deeeab6d53269cd4a2863799dcd898728"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "owner"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "lookup_order",
+        "mode": "observe",
+        "contract": "read-only. Reads ticket.json and orders.json and reports the ticket's order, the days since delivery, whether it was opened, and the decision and amount the policy gives (refund in full within 30 days when not opened, otherwise exchange); ok is false when the order is not found or a file cannot be read. Writes nothing.",
+        "entrypoint": {
+          "ref": "decision_tools.py:lookup_order"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      },
+      {
+        "tool": "report",
+        "mode": "observe",
+        "contract": "reads ticket.json, orders.json and decision.json. ok is true when the decision and amount equal what the policy computes from the order. held is true when the refund is above 200 USD, when the decision disagrees with the policy, when the order is unknown, or when anything cannot be read (it fails towards asking the owner); it is false only for a decision that agrees with the policy and is not a refund above 200. Writes nothing.",
+        "entrypoint": {
+          "ref": "decision_tools.py:report"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
+      }
+    ],
+    "files": [
+      {
+        "id": "decision_tools.py",
+        "file": "tools/decision_tools.py",
+        "sha256": "e97bc7405fbab65c225bca136638b9718be94a69cb802c08fbd533228ae9a74a"
+      }
+    ],
+    "systems": []
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "eba7e361b0c59acea96b1b42d9bb687cd0e6557bb793d03312cac71485bd0520"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "decision.json",
+        "file": "memory/decision.json",
+        "sha256": "97727d758a0ff8ef75bbcaf5174aee720e5582f34129b22f6609c23f5c396e8a",
+        "supplied_by": "package",
+        "writers": [
+          "judge"
+        ]
+      },
+      {
+        "id": "ticket.json",
+        "file": "memory/ticket.json",
+        "sha256": "52f84874d43bf6479713ae15fc240feb12164e694e896a92777d0e83a3e80c0d",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "orders.json",
+        "file": "memory/orders.json",
+        "sha256": "3056952a4d68ac3081dcc4916943455cc2530f99e3852998670a18f7035c12c4",
+        "supplied_by": "package",
+        "writers": []
+      },
+      {
+        "id": "policy.md",
+        "file": "memory/policy.md",
+        "sha256": "00a57d8356068fb9c15f7e7880343b41a200d3e55720bdd62f3528468d5465bd",
+        "supplied_by": "package",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "4f14a44f803e4ff3202b34af7c8f6ed1bdb9dc7d00db8a730ab7f6efe76d0fb7"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "decision.json",
+        "file": "trust/known-good/decision.json",
+        "sha256": "3bcdeb1fcf72ef5702891c401317b63eb0398b12a6c1e3a278ac16e23b58a03a"
+      }
+    ],
+    "tool_tests": [
+      {
+        "id": "test_decision_tools.py",
+        "file": "trust/test_decision_tools.py",
+        "sha256": "1f68dba189310602768e7539fff65402fbadb537292d4413c8516f91fd81768c"
+      }
+    ]
+  }
+}
