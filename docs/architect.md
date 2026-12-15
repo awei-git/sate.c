@@ -154,6 +154,19 @@ efforts are also checked by code, without reading any free text:
   package's value and the rule. An accepted entry for an agent id the package does not have
   fails the same way.
 
+**Where each answer landed.** Every answer the person gave, in their own words or by taking the
+default (as above, including no answer in time), says something the package must carry. notes.md
+says where, under "Answers", one line for each question asked: `- q1: FILE: "the words in FILE
+that carry it"`, quoted from a file of the package (not of a system it calls), or `- q1: not
+carried: why`. A line may wrap onto indented lines. At every build (`build_system`, every write
+round, `architect_tools.landings`), a question with no line, a file that is not the package's,
+quoted words the file does not hold (whitespace aside), or a "not carried" with no reason sends
+the round back to the architect (A1). Code cannot tell whether the words it quotes say what the
+answer said; the owner can. So the criteria question shows first, under `answers`, one line per
+question: the answer (or the default taken) beside its landing, each cut to one line, those not
+carried or not landed first. The replay case `calls-two-systems` shows a default not carried:
+grants of 6 and 8, where one full run of each called system needs 9 and 15.
+
 ### 4.1 The human fixes the criteria (Human; protected criteria, I-2)
 
 - The criteria reach the human in plain words, each with one example that passes and one that

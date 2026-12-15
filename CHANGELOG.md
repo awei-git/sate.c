@@ -12,6 +12,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The architect says where each answer the person gave, or default they took, landed in the
+  package: notes.md under "Answers", one line per question, `- q1: FILE: "words"` quoted from a
+  file of the package, or `- q1: not carried: why`. `build_system` checks every line on every write
+  round (a missing line, a file that is not the package's, words the file does not hold, or a "not
+  carried" with no reason sends the round back), and the criteria question shows the owner each
+  answer beside its landing, one line each, those not carried first, before the criteria.
 - Only route `accept` from the evaluator's own reply lets an act run or a run count as accepted.
   Before, a reply that parsed as JSON but had no route (or `stop`, or another word) was accepted
   and its act tools ran; a list crashed `write_outcome`. Now any reply that is not an object with
