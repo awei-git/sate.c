@@ -818,8 +818,8 @@ def write_outcome(workdir, payload):
     """Output: write the run's record to outcome.json and read it back. When the work was not
     accepted, every artifact is moved to refused/ first, so no refused file stays under the name
     a reader takes for the delivered one."""
-    route = ((payload or {{}}).get("verdict") or {{}}).get("route") if isinstance(payload, dict) else None
-    if route is not None and route != "accept":
+    verdict = payload.get("verdict") if isinstance(payload, dict) else None
+    if not isinstance(verdict, dict) or verdict.get("route") != "accept":
         moved = []
         for name in ARTIFACTS:
             src = Path(workdir) / name
@@ -1171,8 +1171,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                      store="run.rounds"))
     acts = [t for t in p.tools if t["mode"] == "act"]
     if acts:
-        flow.append(step("accepted", "branch", args={"when": "$run.verdict.route", "equals": "revise",
-                                                     "to": "outcome"}))
+        flow.append(step("accepted", "branch", args={                 # an act runs on "accept" only
+            "when": {"any": ["$run.verdict"], "where": {"route": "accept"}}, "equals": False, "to": "outcome"}))
         before = {j["before"]: j for j in p.points}
         for t in acts:
             j = before.get(t["name"])

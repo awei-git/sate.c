@@ -1347,8 +1347,15 @@
       "step": null,
       "tool": null,
       "args": {
-        "when": "$run.verdict.route",
-        "equals": "revise",
+        "when": {
+          "any": [
+            "$run.verdict"
+          ],
+          "where": {
+            "route": "accept"
+          }
+        },
+        "equals": false,
         "to": "outcome"
       },
       "store": null,

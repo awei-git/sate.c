@@ -165,7 +165,11 @@ that reads more. A worker's prompt reads any of its row's placeholders it needs,
 of `{last_checks}`, `{last_probe}` or `{last_review}`: without one, a second attempt would be made
 blind, and the build refuses the package. The builder appends one paragraph to the evaluator's prompt: the JSON reply the
 flow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption
-in every build that has an evaluator.
+in every build that has an evaluator. Only `accept` from the evaluator's own reply lets an act run
+or the run count as accepted. A reply that is not an object with route `accept` or `revise` (no
+route, another word or case such as `Accept` or `stop`, a list, a string, a number, an empty
+object), or one that accepts while it marks a criterion `fail`, is a failed review: the step
+stores its `on_error` (route `revise`, "review failed: …"), as for a reply that is not JSON.
 
 ### 2.1 Tools an agent calls itself (toolUse)
 
@@ -352,7 +356,7 @@ worker whose prompt reads another worker's artifact runs after that worker inste
 worker's reply already applied (`work → apply-discounts_json → work-copywriter →
 apply-banner_txt`); workers that read each other in a circle are refused. Both are
 assumptions. The package's observe tools run after the probe, and the evaluator may read their
-records. `accepted` is a branch: when the final verdict is `revise` it skips to `outcome`, so
+records. `accepted` is a branch: unless the final verdict's route is `accept` it skips to `outcome`, so
 an act tool runs once, after acceptance, or not at all. `judge` is the evaluator when
 the package names one; without one, a generated tool accepts when every protected file is intact
 and every instrument passes, and that is an assumption. `again` goes back to `work` while the
@@ -392,7 +396,7 @@ instrument is recorded as not enforced and listed for a human.
 | `mechanical_verdict` | observe | only without an evaluator; see §3 |
 | `refuse_input` | observe | with an input check: stops the run before any model call, with the check's summary |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
-| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
+| `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted (the verdict's route is not `accept`) it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run whose file has a verdict counts as accepted only when that verdict's route is `accept`; a file whose payload has no verdict counts as accepted when it finishes. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
 | `tool_<name>` | the package's | calls the package's function; for an act tool, then its read-back |
 
 Every tool appends one line to `tool-log.jsonl` in the working directory. Each whitelisted tool

@@ -118,6 +118,22 @@ def _fill(value, **names):
     return value
 
 
+def review(value):
+    """A reviewer's reply (the step that writes run.verdict) is a review only when it is an object
+    whose route is "accept" or "revise", and one that accepts marks no criterion "fail". Anything
+    else (no route, another word or case, a list, a string, a number, an empty object, an accept
+    that fails its own criterion) is a failed review: it raises, and the step stores what its
+    on_error says (route revise). So only "accept" from the reviewer lets an act run or the run
+    count as accepted."""
+    if not isinstance(value, dict) or value.get("route") not in ("accept", "revise"):
+        raise ValueError('not a review: an object whose "route" is "accept" or "revise"')
+    marks = value.get("criteria")
+    if value["route"] == "accept" and isinstance(marks, dict) and "fail" in marks.values():
+        raise ValueError("a review that accepts while it marks a criterion fail: "
+                         + ", ".join(c for c, m in marks.items() if m == "fail"))
+    return value
+
+
 def _parse(raw: str, response: dict):
     if response["format"] != "json":
         return raw
@@ -820,7 +836,8 @@ class Flow(Run):
                         used += 1
                     mine["tool_call"] = made[-1]
                     turn = self.follow_up(prompt, made, per_step - used if refused <= CALL_RETRIES else 0)
-                value = _parse(raw, spec["response"])
+                parsed = _parse(raw, spec["response"])
+                value = review(parsed) if spec["writes"] == "run.verdict" else parsed
                 attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
                 self.answered[agent["id"]] = self.identity(client)
                 self._charge(ctx, client, step, "ok", t0)

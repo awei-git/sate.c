@@ -207,8 +207,8 @@ def write_outcome(workdir, payload):
     """Output: write the run's record to outcome.json and read it back. When the work was not
     accepted, every artifact is moved to refused/ first, so no refused file stays under the name
     a reader takes for the delivered one."""
-    route = ((payload or {}).get("verdict") or {}).get("route") if isinstance(payload, dict) else None
-    if route is not None and route != "accept":
+    verdict = payload.get("verdict") if isinstance(payload, dict) else None
+    if not isinstance(verdict, dict) or verdict.get("route") != "accept":
         moved = []
         for name in ARTIFACTS:
             src = Path(workdir) / name
