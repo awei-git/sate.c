@@ -568,7 +568,7 @@ def test_the_auditor_reports_a_delivery_that_was_never_checked(tmp_path):
     assert rep["failed"] == ["A2"]
 
 
-# ---------------------------------------------------------------- several humans
+# ---------------------------------------------------------------- consensus
 
 
 def two_owners(rule):
@@ -579,27 +579,25 @@ def two_owners(rule):
     return edit
 
 
-def test_several_humans_one_binding_with_every_answer_kept(tmp_path):
-    proj = copy_example(tmp_path, {"project.yaml": two_owners("precedence")})
+@pytest.mark.parametrize("rule,adopted", [("unanimous", False), ("precedence", True)])
+def test_several_humans_one_binding_with_every_answer_kept(tmp_path, rule, adopted):
+    proj = copy_example(tmp_path, {"project.yaml": two_owners(rule)})
     s, _ = build(proj, tmp_path / "state", script={"adopt summarize@second": "reject"})
     s.run()
-    assert s.memory.definition("definitions", "summarize")["version"] == "v2"
+    assert (s.memory.definition("definitions", "summarize")["version"] == "v2") is adopted
     (p,) = s.human.provenance
     assert p["answers"] == [{"authority": "owner", "choice": "approve"},
                             {"authority": "second", "choice": "reject"}]
-    assert p["rule"] == "precedence" and p["agreed"] is False
-    assert p["bound"] == "approve"
+    assert p["rule"] == rule and p["agreed"] is False
+    assert p["bound"] == ("approve" if adopted else "reject")
 
 
-def test_the_unanimous_rule_and_mirrored_stores_are_refused_at_create(tmp_path):
+def test_a_source_held_in_several_stores_is_refused_at_create(tmp_path):
     from satec.engine.records import BindingError
-    proj = copy_example(tmp_path / "h", {"project.yaml": two_owners("unanimous")})
-    with pytest.raises(BindingError, match="unanimous rule left the engine"):
-        build(proj, tmp_path / "state-h")
-    proj = copy_example(tmp_path / "m", {"project.yaml": lambda d: next(
+    proj = copy_example(tmp_path, {"project.yaml": lambda d: next(
         s for s in d["hurm"]["memory"]["sources"] if s["id"] == "restore-point").update(mirrors=2)})
     with pytest.raises(BindingError, match="mirrors .* left the engine"):
-        build(proj, tmp_path / "state-m")
+        build(proj, tmp_path / "state")
 
 
 # ---------------------------------------------------------------- decay and expiring claims

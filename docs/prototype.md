@@ -23,7 +23,7 @@ a test reruns the example and compares the two, with the elapsed time masked.
 
 The example is one manager-led system. What the essays name beyond it (the human's other
 choices, parallel work, pools, handoffs, peer-led work, a system called as a tool, an auditor,
-several humans holding one right, decay, scheduling, commutation) is implemented too and is exercised by
+consensus among humans, decay, scheduling, commutation) is implemented too and is exercised by
 [`prototype/tests/test_extensions.py`](../prototype/tests/test_extensions.py), each on a variant
 of the example's project file. §1 says which code answers which sentence; §6 says what is still
 missing.
@@ -62,7 +62,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 | "The binding locks the model version, configuration version, seed, and temperature" | `Agent.create`; Create refuses a provider that is not the pinned model |
 | Write-back produces two copies (machine-readable state + human-readable log); "Output passes Eval and human approval before write-back" | `AdoptGate.writeback`: `restore-point/<agent>.json` + `run-log/<run>.md`, approved under the permission package or at the judgment point |
 | "The human may accept, reject, or modify the write and issue the next instruction." | `modify` at a write-back corrects the recorded status and leaves an instruction the next Create reports; `modify` at an adoption replaces the proposed parameters, and Runtime's final check runs again on the modified version before anything is written |
-| "The interface standardizes what crosses the boundary and establishes consensus when several sources compete. Several humans may issue instructions. Several stores may disagree about current state." | several holders of one right: the authority listed first binds (`precedence`), and every answer is kept in `Human.provenance`. The `unanimous` rule and state sources held in several stores (`mirrors`, read by consensus) left the engine until an example needs them; Create refuses a project file that asks for either |
+| "The interface standardizes what crosses the boundary and establishes consensus when several sources compete. Several humans may issue instructions. Several stores may disagree about current state." | several holders of one right: `hurm.human.consensus: precedence \| unanimous`, every answer kept in `Human.provenance`. Consensus between stores (a state source held in several stores, `mirrors`) left the engine until an example needs it; Create refuses a source that declares `mirrors` |
 | "Regression testing belongs to Runtime … On every run, Runtime retrieves a fixed test set. Eval determines whether the results remain within the permitted range." | `Runtime.select_cases` (seeded set + adopted case law) and `methods.regression_check` in the Worker's Eval (`REG`) |
 | The interface: standardize, one binding with provenance, whitelist, writes only through Adopt change | `satec/engine/interface.py` `ApplicationInterface` |
 | The missing-tool sequence: Act stops; request; whitelist check; connect or block and log; held for the human | `ApplicationInterface.request_tool` |
@@ -200,7 +200,7 @@ the prototype reads a few extra fields (marked `# prototype` in the example):
 | `hurm.runtime.model` | `provider`, `family`, `price_per_1k_tokens` | `provider: stub` selects the offline provider; `family` feeds the correlated-evidence rule; the price is what the money line counts |
 | `hurm.memory.sources[]` | `path` | file for a `reference` source |
 | `hurm.memory.sources[]` | `retain: {runs}`, `claims_expire_after_s` | how many runs of working context or logs to keep; how old a status claim may be before Create checks its artifact again (I-12). `mirrors` left the engine and is refused |
-| `hurm.human` | `consensus` | `precedence` only, when several authorities hold one right; `unanimous` left the engine and is refused |
+| `hurm.human` | `consensus` | `precedence` (default) or `unanimous`, when several authorities hold one right |
 | `hurm.runtime` | `isolation` | `process`: every tool call runs in its own process and is killed at its timeout (needs `fork`); default `thread` |
 | `hurm.tooluse.whitelist[]` | `system.<name>` with `config: {project, budget}`; `auditor.<name>` with `config: {access}` | another system as a scoped tool; an external auditor and what it may read (`probes`, `run-log`, `definitions`, `restore-point`) |
 | `agents[]` | `pool` | number of instances of this binding |
@@ -337,9 +337,8 @@ What the prototype does not do, or does only in part:
    human is the same person seen with the called system's authorities.
 8. **The auditor is five fixed checks**, not an agentic system. The essays say how an auditor
    attaches and what it may see, not what it runs.
-9. **Consensus is precedence among humans only.** The `unanimous` rule, state stores that
-   disagree, and workers handing artifacts to each other left the engine until an example needs
-   them. Part 2 also names toolkits that "expose equivalent actions under different names" (the
+9. **Consensus covers humans only.** Consensus between state stores, and workers handing
+   artifacts to each other, left the engine until an example needs them. Part 2 also names toolkits that "expose equivalent actions under different names" (the
    registry maps aliases to one standard name) and Runtime providers that "enforce resources
    differently" (not implemented: there is one Runtime).
 10. **Evaluator calibration** runs the Evaluator's instruments, not a model, against three
