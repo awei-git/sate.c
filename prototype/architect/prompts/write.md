@@ -116,11 +116,12 @@ Rules:
 - A value that differs from a default you stated and the person accepted (they answered "use the
   default" or did not answer) is a departure: name it in notes.md under "Departures", with the
   default, the value you wrote and why. Never change such a value silently.
-- Say where each answer landed: in notes.md under "Answers", one line for every question you
-  asked, whether the person answered it in their own words or took the default:
+- Say where each answer landed: in notes.md under "Answers", for every question you asked,
+  whether the person answered it in their own words or took the default, a line for each rule the
+  answer states (an answer that says three things gets three lines):
   `- q1: FILE: "the words in FILE that carry it"`, quoted exactly from that file of this package,
-  or `- q1: not carried: why`. Code checks each line, and the owner reads each answer beside its
-  line before approving the criteria.
+  or `- q1: not carried: why`. Code checks each line, and the owner reads the whole answer beside
+  its lines before approving the criteria.
 - When the artifact is free text for a person (a reply, a report), check its facts with code (the
   order number, the date, the amount, each one present) and add an evaluator that judges whether
   it reads right. Never check such text by matching whole phrases: a right reply worded another
