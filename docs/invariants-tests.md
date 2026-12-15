@@ -94,6 +94,6 @@ The scripted model gives its replies in order, then repeats its last one for as 
 |---|---|---|
 | `test_build.py`, `test_dupcharge.py`: the `test_live_*` tests | `SATEC_LIVE` is not `1` | They call a real model and spend money |
 | `test_provider.py::test_live_the_example_runs_on_a_real_model_and_the_stamp_holds_its_call_record` | `SATEC_PROVIDER` is `stub` (the default) | It needs a provider, a model name and a key |
-| `test_execjson.py`: seven tests that compare the reference project files with the code they describe | no checkout of the two public architecture repositories | CI checks both out at pinned commits, so these run there |
+| `test_execjson.py`: seven tests that compare the reference project files with the code they describe | no checkout of the two architecture repositories | Not run in CI any more: the two repositories are no longer public. They run by hand against a clone |
 | `test_evolver.py`: four sandbox tests | not macOS, or no `sandbox-exec` | The Evolver's live trial runs inside the macOS sandbox |
 | `test_extensions.py`: two process-isolation tests | no `os.fork` | Windows |

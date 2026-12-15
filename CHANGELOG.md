@@ -10,6 +10,13 @@ and the newest entry below to agree.
 
 ## [Unreleased]
 
+### Checks
+
+- The two architecture repositories the samples cite are no longer public. CI no longer checks them
+  out: `tools/check_arch_refs.py` and `tools/gen_project_json.py --check` are not run there, and
+  `check_quotes.py` skips quotations from those two sources. The samples' citations stand as
+  recorded and a reader cannot open them; the samples' pages say so.
+
 ### Engine (`satec`)
 
 - A worker can be one whole agent run: a `cli` agent whose variables include `spend_usd`. Its

@@ -34,7 +34,7 @@ What is in it:
   dispatcher's `claude -p` call with the variables named, up to 12 at once, stopped after
   14400 seconds. `mira-creator` is the content agent's container command from
   its unit file. `orchestrator`, `codex` and `low-cost-worker` are listed with
-  `"in_extract": false`: they run, and the public repository does not contain them, so their
+  `"in_extract": false`: they run, and the extract does not contain them, so their
   prompt, model and tools are `null` or empty.
 - **18 tools for the worker**, one per entry after `--allowedTools`, and no other.
   `on_unlisted` is `refused_by_runtime`.
@@ -61,9 +61,9 @@ list the file produces to be the same, argument for argument, with and without r
 Every value in `reading.yaml` comes from one of two sources and carries its tag:
 
 - `P1`, `P2`, `P3`: Parts 1–3 as they stand in [`essays/`](../../../essays/).
-- `MA`: the public architecture repository,
-  [awei-git/mira-architecture](https://github.com/awei-git/mira-architecture), at commit
-  `5fe14fc`, cited by file and line.
+- `MA`: the architecture repository `awei-git/mira-architecture`, at commit `5fe14fc`, cited by
+  file and line. It was public when this reading was written and is not any more: the citations
+  stand as recorded, and a reader cannot open them.
 
 Nothing is added from outside the two: no hostnames, dates or figures that neither gives. `MA` is
 a curated extract; content pipelines, prompts, judge rubrics, datasets and the orchestrator agent
