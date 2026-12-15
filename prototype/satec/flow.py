@@ -1244,7 +1244,8 @@ class Flow(Run):
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
                   "cost_usd": cost, "cost_usd_in_all": round(usd, 6), "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
-                  "replay": rec["replay"], "replay_answers": rec["answers"], **({"not_covered": short} if short else {})}
+                  "replay": rec["replay"], "replay_answers": rec["answers"],
+                  "outcomes": outcomes({"systems": child.systems if child is not None else []}), **({"not_covered": short} if short else {})}
         got = {"system": name, **output, "files": _artifacts(doc, work) if ok else {},
                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
         with self.lock:
@@ -1391,9 +1392,20 @@ def _record(out: dict, flow) -> dict:
             "variables": {k: v for k, v in flow.vars.items() if k != "workdir"},
             "files": files, "outputs": _artifacts(getattr(flow, "doc", None), work) if work else {},
             "payload": {k: v for k, v in (out.get("payload") or {}).items() if k != "verdict"},
-            "replay": replay,
-            **({"systems": [{k: v for k, v in s.items() if k not in ("replay", "replay_answers")}
+            "replay": replay, "outcomes": outcomes(out),
+            **({"systems": [{k: v for k, v in s.items() if k not in ("replay", "replay_answers", "outcomes")}
                             for s in out["systems"]]} if out.get("systems") else {})}
+
+
+def outcomes(out) -> dict:
+    """Each called system's call outcomes in order, at every level, under its path ("system:A",
+    "system:A/system:B"): status, error_class and reason. A replay is compared on them with the
+    live run's record (the Evolver's `same_path`)."""
+    got = {}
+    for s in out.get("systems") or []:
+        _merge(got, {f"system:{s['system']}": [{k: s.get(k) for k in ("status", "error_class", "reason")}]})
+        _merge(got, {f"system:{s['system']}/{p}": v for p, v in (s.get("outcomes") or {}).items()})
+    return got
 
 
 def _merge(into: dict, add: dict):

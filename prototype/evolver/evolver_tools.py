@@ -235,11 +235,40 @@ def _run_candidate(built: Path, candidate: dict, work: Path, held: list | None =
         (s["not_covered"] for s in out.get("systems") or [] if s.get("not_covered")), None)   # at any depth
     if short:                          # what the run did after that is not the candidate's: only live shows it
         raise execjson.NotRecorded(short)
+    path = same_path(candidate, out)
     o = out.get("output") or {}
     verdict = (out.get("payload") or {}).get("verdict")     # a run with no Output says why: its status and reason
     if not verdict and o.get("reason"):
         verdict = {k: o[k] for k in ("status", "error_class", "reason")}
-    return execjson.accepted(out), len(out.get("calls") or []), verdict
+    return execjson.accepted(out), len(out.get("calls") or []), verdict, path
+
+
+def same_path(recorded: dict, out: dict) -> dict:
+    """What a replay was compared on with the live run: each called system's call outcomes at every
+    level, in order (`flow.outcomes`). {"compared", "same", "differs"}: "same" true when every one
+    is as live, false with each difference named (a changed system may take another path), None
+    for a record that keeps no outcomes (acceptance alone was compared). A call the replay ended as
+    run.stopped where the live run did not is the replay's own failure, not an outcome of the
+    system: NotRecorded, naming its path and both outcomes."""
+    from satec.execjson import NotRecorded
+    from satec.flow import outcomes
+    if "outcomes" not in recorded:
+        return {"compared": "acceptance only: the record keeps no call outcomes", "same": None, "differs": []}
+
+    def said(o):
+        return "no call" if o is None else o["status"] + (f" ({o['error_class']})" if o.get("error_class") else "")
+    live, now, differs = recorded["outcomes"], outcomes(out), []
+    for path in sorted(set(live) | set(now)):
+        a, b = live.get(path) or [], now.get(path) or []
+        for i in range(max(len(a), len(b))):
+            x, y = (a[i] if i < len(a) else None), (b[i] if i < len(b) else None)
+            if x and y and (x["status"], x.get("error_class")) == (y["status"], y.get("error_class")):
+                continue
+            if y and y.get("error_class") == "run.stopped" and not (x and x.get("error_class") == "run.stopped"):
+                raise NotRecorded(f"the replay stopped in {path} (call {i + 1}) where the live run did not: "
+                                  f"{y.get('reason')}; live: {said(x)}")
+            differs.append(f"{path} call {i + 1}: live {said(x)}, replay {said(y)}")
+    return {"compared": "call outcomes at every level", "same": not differs, "differs": differs}
 
 
 def try_change(workdir, doc, proposal, candidate, built, budget=None):
@@ -390,8 +419,8 @@ def _replay_part(workdir, doc, proposal, candidate, built):
         c = json.loads(Path(candidate).read_text())
         try:
             held = []
-            acc, calls, verdict = _run_candidate(out, c, work / "candidate-run", held)
-            result = {"accepted": acc, "model_calls": calls, "verdict": verdict}
+            acc, calls, verdict, compared = _run_candidate(out, c, work / "candidate-run", held)
+            result = {"accepted": acc, "model_calls": calls, "verdict": verdict, "path": compared}
             if held:
                 result["not_carried_out"] = [f"{h['act']} (at {h['point']}): a trial carries out no act" for h in held]
         except NotRecorded as exc:   # the changed system asks what the run never said: only live shows it
