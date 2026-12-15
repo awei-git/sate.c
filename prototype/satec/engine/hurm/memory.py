@@ -23,12 +23,9 @@ import threading
 import shutil
 from pathlib import Path
 
-from ..records import FenceViolation
+from ..records import BindingError, FenceViolation
 
 _GATE_SECRET = object()
-
-
-from ..records import fingerprint  # noqa: E402
 
 
 def _run_number(name: str):
@@ -62,50 +59,10 @@ class Memory:
         self.root = project_root
         self.read = read                 # how a reference file is parsed; None: as text
         self.protected = set(protected)
-        self.provenance: list = []                 # every read where the stores disagreed
-
-    # ------------------------------------------------------------------ several stores
-
-    def stores(self, sid: str) -> list:
-        """The directories that hold one source: the first, plus its declared mirrors."""
-        n = int((self.sources.get(sid) or {}).get("mirrors", 0))
-        return [sid] + [f"{sid}.mirror-{k}" for k in range(1, n + 1)]
-
-    def consensus(self, sid: str, key: str) -> dict:
-        """Several stores may disagree about current state (P2 §The interface). One value is
-        bound, with its provenance: the value most stores hold; on a tie, the one written
-        last. "Consensus here does not prove that every source is correct": the losing copies
-        stay where they are and are named in the record."""
-        copies = []
-        for store in self.stores(sid):
-            p = self.dir / store / f"{key}.json"
-            if not p.exists():
-                copies.append({"store": store, "value": None, "sha": None})
-                continue
-            try:
-                v = json.loads(p.read_text())
-                copies.append({"store": store, "value": v,
-                               "sha": fingerprint(v), "written_at": (v or {}).get("written_at", 0)
-                               if isinstance(v, dict) else 0})
-            except ValueError:
-                copies.append({"store": store, "value": None, "sha": "unreadable"})
-        held = [c for c in copies if c["sha"] not in (None, "unreadable")]
-        if not held:
-            return {"source": sid, "key": key, "value": None, "agreed": True, "copies": copies,
-                    "chosen": None, "rule": "no store holds a value"}
-        groups: dict = {}
-        for c in held:
-            groups.setdefault(c["sha"], []).append(c)
-        best = max(groups.values(), key=lambda g: (len(g), max(c["written_at"] for c in g)))
-        agreed = len(groups) == 1 and len(held) == len(copies)
-        rec = {"source": sid, "key": key, "value": best[0]["value"], "agreed": agreed,
-               "chosen": [c["store"] for c in best],
-               "rejected": [c["store"] for c in copies if c not in best],
-               "rule": "majority of stores, then the latest write",
-               "copies": [{"store": c["store"], "sha": c["sha"]} for c in copies]}
-        if not agreed:
-            self.provenance.append({k: v for k, v in rec.items() if k != "value"})
-        return rec
+        held = sorted(sid for sid, src in self.sources.items() if src.get("mirrors"))
+        if held:
+            raise BindingError(f"memory sources {held}: mirrors (one source held in several stores, "
+                               "bound by consensus) left the engine until an example needs them")
 
     # ------------------------------------------------------------------ reads
 
@@ -121,9 +78,6 @@ class Memory:
         return self.read(p) if self.read else p.read_text()
 
     def read_state(self, sid: str, key: str, default=None):
-        if len(self.stores(sid)) > 1:
-            got = self.consensus(sid, key)["value"]
-            return default if got is None else got
         p = self.dir / sid / f"{key}.json"
         return json.loads(p.read_text()) if p.exists() else default
 
@@ -248,12 +202,11 @@ class Memory:
         return self.definition(sid, name)
 
     def _write_json(self, sid, key, value):
-        for store in self.stores(sid):             # a governed write reaches every store
-            p = self.dir / store / f"{key}.json"
-            p.parent.mkdir(parents=True, exist_ok=True)
-            tmp = p.with_suffix(f".{threading.get_ident()}.tmp")
-            tmp.write_text(json.dumps(value, indent=2, sort_keys=True, default=str))
-            tmp.replace(p)
+        p = self.dir / sid / f"{key}.json"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp = p.with_suffix(f".{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(value, indent=2, sort_keys=True, default=str))
+        tmp.replace(p)
 
     # ------------------------------------------------------------------ workspace (local)
 

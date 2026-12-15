@@ -232,12 +232,6 @@ class Agent:
         state = mem.read_state("restore-point", self.id, default=None)
         out = {"state": state,
                "owed": [o["task"] for o in (state or {}).get("owed") or []]}
-        last = mem.provenance[-1] if mem.provenance else None
-        if last and (last["source"], last["key"]) == ("restore-point", self.id):
-            out["consensus"] = last
-            self.emit("S", f"restore: the stores disagree about {self.id}'s state; bound the "
-                           f"copy in {', '.join(last['chosen'])} ({last['rule']}); not bound: "
-                           f"{', '.join(last['rejected'])}. Consensus is not proof")
         window = (mem.sources.get("restore-point") or {}).get("claims_expire_after_s")
         if state and window is not None and state.get("written_at") is not None:
             age = self.sys.runtime.clock() - state["written_at"]
