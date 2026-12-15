@@ -1084,13 +1084,14 @@ class Flow(Run):
             self.capped(self.doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"))
         client = self.clients.get(agent["id"]) or (ReplayClient(f"{self.here()}{agent['id']}", {})
                                                    if self.here() is not None else None)  # a replay never goes live
+        prompt = self.prompt(agent, spec)
         if client is not None:
             client.current = key
-            got = json.loads(asyncio.run(client.generate("")))
+            got = json.loads(asyncio.run(client.generate(prompt)))
         else:
-            got = self.run_copy(agent, spec, work)
+            got = self.run_copy(agent, prompt, work)
         self.calls.append({"agent": agent["id"], "step": step["step"], "client": agent["id"], "system": None,
-                           "prompt": None, "temperature": None, "reply": json.dumps(got), "turns": got["turns"]})
+                           "prompt": prompt, "temperature": None, "reply": json.dumps(got), "turns": got["turns"]})
         log = []
         for rel, text in got["files"].items():
             path = work / rel
@@ -1118,7 +1119,7 @@ class Flow(Run):
         self.sys.runtime.charge_model(ctx.run_id, resp, key, time.monotonic() - t0)
         return None
 
-    def run_copy(self, agent, spec, work):
+    def run_copy(self, agent, prompt, work):
         """Run AGENT's command in a copy: its readable and writable files, nothing else. A directory
         it was given (a `directory` source it reads) is copied in without .git, and its one artifact
         is then the change set of that directory, written here from the comparison, never by it."""
@@ -1150,7 +1151,7 @@ class Flow(Run):
                         target.parent.mkdir(parents=True, exist_ok=True)
                         target.write_text(text)
             given = files_in(copy)
-            out, error = launch(command(agent, {**self.vars, "prompt": self.prompt(agent, spec),
+            out, error = launch(command(agent, {**self.vars, "prompt": prompt,
                                                 "spend_usd": f"{left:.4f}"}), copy, agent["runtime"]["timeout_s"])
             try:
                 report = json.loads(out)

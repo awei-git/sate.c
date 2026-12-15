@@ -70,7 +70,7 @@ The index:
 | `input.goal` | `input.goal` | prose |
 | `input.criteria[]` `{id, check, statement, test.ref}` | `input.criteria[]` | `check` is `outcome`, `process` or `real_effects`. `test.ref` names the instrument: a checks or probe file's id, a tool of the package's own, `evaluator` when the evaluator alone judges it, or null (mapped by its kind, an assumption) |
 | `input.scope.out_of_bounds[]` `{value}` | `input.scope.out_of_bounds[].value` | prose |
-| `input.budget.lines[]` `{dimension, scope, hard_cap, unit}` | `input.budget.lines[]` | one line per scope the author sets: `attempts in one run` (attempts), `model calls in one run` (attempts, `calls`), `one check or probe run` (time, `s`), `one model call` (time, `s`), `tool calls in one agent step` (attempts, `calls`) |
+| `input.budget.lines[]` `{dimension, scope, hard_cap, unit}` | `input.budget.lines[]` | one line per scope the author sets: `attempts in one run` (attempts), `model calls in one run` (attempts, `calls`), `one check or probe run` (time, `s`), `one model call` (time, `s`), `tool calls in one agent step` (attempts, `calls`), `money in one run` (money, `USD`: an agent run's spend limit, below) |
 | `input.notes` `{file, sha256}` or null | (none: not built) | background, assumptions the author made, what was not built and why; listed in the build, never read |
 | **Agents** | | |
 | `agents[]` `{id, role, tools, binding}` | `agents[]` `id`, `role`, `tools` | `role` is `worker` or `evaluator` (one or more workers, at most one evaluator); `tools`: observe tools of the package the agent may call by its own choice (§2.1); `binding`: `{file, sha256}` of `agents/<id>.json` |
@@ -89,7 +89,7 @@ The index:
 | `runtime.models` `{file, sha256}` | `hurm.runtime.clients[].model`, `.effort` | the model assignment, `runtime/models.json` (below): each agent's model and effort; null leaves the builder's default (`claude-haiku-5-5`, `low`), an assumption |
 | `runtime.scheduler[]` `{schedule}` | `hurm.runtime.scheduler[].schedule` | `every 86400 s`: the system runs on that interval (§3); `[]` for none |
 | **Memory** | | |
-| `memory.sources[]` `{id, file, sha256, supplied_by, writers}` | `hurm.memory.sources[]` `id`, `writers` | the data files (below). `id` is the file's name in the working directory |
+| `memory.sources[]` `{id, file, sha256, supplied_by, writers}` | `hurm.memory.sources[]` `id`, `writers` | the data files (below). `id` is the file's name in the working directory. Or `{id, directory}`: a directory given at run time to an agent run (below) |
 | `memory.keep_delivered` | `hurm.memory.sources[delivered-runs.keep]`, a constant | how many delivered runs the system keeps so the owner can still correct one (`python -m satec correct`); null keeps 30, an assumption BUILD.md lists. A run older than that can no longer be corrected |
 | **Trust** | | |
 | `trust.checks[]`, `trust.probe[]` `{id, file, sha256}` | `input.criteria[].test` (their instruments) | at most one each: the `unittest` module of checks, the probe script |
@@ -108,7 +108,7 @@ The model assignment, `runtime/models.json`, is one file per system:
 - Every agent gets its own client in the project file (`hurm.runtime.clients[]`, id `model-AGENT`).
   An agent the file names calls its own model at its own effort; every other agent takes `default`.
   A null value takes the default's, and a null default takes the builder's (an assumption).
-- The file is checked like the index: exactly these keys; each agent a known agent of the package;
+- The file is checked like the index: exactly these keys (and an agent's optional `kind`, below); each agent a known agent of the package;
   each model one of `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2`
   (`satec.package.MODELS`); each effort one of `low`, `medium`, `high`, `xhigh`, `max`.
 - It is spend the owner approves: the architect writes it and the criteria question shows each
@@ -121,6 +121,29 @@ The model assignment, `runtime/models.json`, is one file per system:
   file and run its `make.py`; CI checks that the project file agrees.
 - A package written before this file existed, with `runtime.model` and `runtime.effort` in the
   index, still builds: they are read as the default of every agent, an assumption BUILD.md lists.
+
+**An agent run.** `"kind": "cli"` beside an agent's model and effort makes that worker one whole
+agent run: the `claude` command line works in a copy of the files it may read and write, its own
+way, and only its artifact comes back ([`usage.md`](usage.md#a-worker-that-is-one-agent-run)).
+
+```json
+{"default": {"model": "claude-haiku-5-5", "effort": "low"},
+ "agents": {"fixer": {"model": "claude-opus-5-5", "effort": "medium", "kind": "cli"}}}
+```
+
+- It is the one worker of a package with one artifact, and has no tools of the package. The
+  package needs a budget line `money in one run`: the money left of it is the run's spend limit.
+  The build refuses anything else.
+- The package never gives a command line. The builder writes the one form: file tools only
+  (Read, Write, Edit, Glob, Grep), no shell, its model and effort, `--max-budget-usd $spend_usd`.
+  It has no apply step. Its time limit is the line `one model call`.
+- BUILD.md lists it as an assumption the owner sees before approval, with its tools and spend
+  limit.
+- Its recorded cases replay what came out of its copy; no command runs.
+- A memory entry `{"id": "checkout", "directory": "$checkout"}` gives it a directory at run time
+  (`--var checkout=PATH`). It is never hashed or restored; the copy holds it under its id,
+  without `.git`. The worker's artifact is then the change set of that directory, which the
+  engine writes. What the change set means is the package's own business: its tools apply it.
 
 **Keys added later.** A key added to the index after its first form always comes with a default.
 An index written without it is read with that default, and BUILD.md lists it as an assumption
