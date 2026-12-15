@@ -9,7 +9,7 @@ trigger.
 
 | Job | What it runs |
 |---|---|
-| `check (Python 3.10)`, `check (Python 3.12)` | the sample checker and its fixture self-test, quotations against their sources, citations into the two public architecture repositories at pinned commits, project files against the template and against the code they describe, the prototype's tests (`pytest`), figure text against its source |
+| `check (Python 3.10)`, `check (Python 3.12)` | the sample checker and its fixture self-test, quotations against their sources, project files against the template, the prototype's tests (`pytest`), figure text against its source |
 | `package` | builds the sdist and the wheel; installs the wheel into an empty environment and runs `satec`; runs the README quickstart as written, in a fresh clone of the commit (`tools/run_quickstart.py`); keeps the built files as the run's artifact |
 
 The badge at the top of the README shows the latest run on `main`.
