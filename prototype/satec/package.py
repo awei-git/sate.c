@@ -292,6 +292,13 @@ def files_of(root) -> list:
                                              for part in p.relative_to(root).parts))
 
 
+def _tool_turns(doc):
+    """The most model calls the tool calls of the package's agents (DOC, as read_package gives it)
+    may add to one round (`tool_turns`)."""
+    from .flow import tool_turns
+    return sum(tool_turns(int(doc["budget"].get("tool_calls") or 0)) for a in doc["agents"] if a.get("tools"))
+
+
 def read_package(root) -> tuple[dict | None, list]:
     """(what the builder builds from, problems). Problems are the index's keys and types first;
     with those right, every reference, every binding, and every file not referenced."""
@@ -355,6 +362,7 @@ def read_package(root) -> tuple[dict | None, list]:
                             "inputs": [f["name"] for f in child["files"] if f["role"] == "input"],
                             "outputs": [f["name"] for f in child["files"] if f["role"] == "artifact"],
                             "attempts": child["budget"].get("attempts") or 3, "agents": len(child["agents"]),
+                            "tool_turns": _tool_turns(child),
                             "grant": {BUDGET[ln["scope"]][1]: ln["hard_cap"] for ln in x["grant"]},
                             "grant_lines": [dict(ln) for ln in x["grant"]]})
     named = {r["file"] for _, r in _refs(index)} | set(prompts) | {INDEX}

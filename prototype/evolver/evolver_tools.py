@@ -198,6 +198,9 @@ def _run_candidate(built: Path, candidate: dict, work: Path, held: list | None =
     finally:
         _put_back(names, aside)
         sys.path[:] = saved
+    short = next((c.not_covered for c in clients.values() if c.not_covered), None)
+    if short:                          # what the run did after that is not the candidate's: only live shows it
+        raise execjson.NotRecorded(short)
     return execjson.accepted(out), len(out.get("calls") or []), (out.get("payload") or {}).get("verdict")
 
 
@@ -270,6 +273,7 @@ def _replay_part(workdir, doc, proposal, candidate, built):
     done unchanged, and the candidate replayed on the changed system. (The architect: `_replay_prompts`.)"""
     from satec.build import build
     from satec.package import INDEX, _inside, check_index, files_of, refresh
+    from satec.execjson import NotRecorded
     if target(doc) == ARCHITECT:
         return _replay_prompts(workdir, doc, proposal, candidate)
     work = Path(workdir)
@@ -348,6 +352,8 @@ def _replay_part(workdir, doc, proposal, candidate, built):
             result = {"accepted": acc, "model_calls": calls, "verdict": verdict}
             if held:
                 result["not_carried_out"] = [f"{h['act']} (at {h['point']}): a trial carries out no act" for h in held]
+        except NotRecorded as exc:   # the changed system asks what the run never said: only live shows it
+            failed.append(f"no gain on the candidate shown: {exc}; that needs a live trial")
         except Exception as exc:  # noqa: BLE001 - a candidate that cannot be replayed is a failed trial
             failed.append(f"the candidate could not be replayed: {type(exc).__name__}: {exc}")
         expect = meta["expect"]

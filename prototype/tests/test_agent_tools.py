@@ -69,7 +69,7 @@ def test_an_agent_with_tools_builds_and_its_call_case_passes(tmp_path):
     assert {"dimension": "attempts", "scope": "tool calls in one agent step", "warning": None, "hard_cap": 2,
             "unit": "calls"} in doc["input"]["budget"]["lines"]
     text = doc["prompts"]["texts"]["pricer.work"]["text"]
-    assert "margin_report:" in text and '{{"call": "TOOL"' in text
+    assert "margin_report:" in text and '{{"call": "margin_report", "args": {{' in text and '"TOOL"' not in text
 
 
 @pytest.mark.parametrize("tools,calls,asks", [
@@ -89,17 +89,21 @@ def test_a_call_goes_through_the_interface_and_its_result_reaches_the_next_promp
     good = replies["model-pricer"]["pricer.work"]
     replies["model-pricer"]["pricer.work"] = [json.dumps({"call": "margin_report", "args": {}}),
                                               json.dumps({"call": "publish_sale"}),
-                                              json.dumps({"call": "margin_report", "args": {"workdir": "/"}}),
+                                              json.dumps({"call": "margin_report", "args": {}}),
+                                              json.dumps({"call": "margin_report", "args": {}}),
                                               good if isinstance(good, str) else good[0]]
     res = run(out, replies, tmp_path / "w")
     calls = [c for c in res["calls"] if c["agent"] == "pricer"]
     results = [c["tool_call"]["result"] for c in calls if "tool_call" in c]
     assert results[0]["summary"].startswith("below the margin floor")       # the tool ran on the seed
     assert "not a tool you may call" in results[1]["error"]                  # an act tool is not his
-    # the per-step limit (2) is spent: the third call is the answer, not a call
-    assert len(results) == 2 and "tool_call" not in calls[2]
-    assert "No tool calls are left" in calls[2]["prompt"]
-    assert len(calls) == 3                               # the fourth reply was never asked for
+    assert results[1]["form"] == [{"call": "margin_report", "args": {"floor_pct": "<the value of floor_pct>"}}]
+    # refused before a tool, it is not one of the step's calls: the next call still runs, and then
+    # the per-step limit (2) is spent: the fourth reply is the answer, not a call
+    assert results[2]["summary"].startswith("below the margin floor")
+    assert len(results) == 3 and "tool_call" not in calls[3]
+    assert "No tool calls are left" in calls[3]["prompt"]
+    assert len(calls) == 4                               # the fifth reply was never asked for
 
 
 def test_the_run_variable_is_the_run_s_not_the_model_s(tmp_path):
@@ -110,7 +114,9 @@ def test_the_run_variable_is_the_run_s_not_the_model_s(tmp_path):
                                               good if isinstance(good, str) else good[0]]
     res = run(out, replies, tmp_path / "w")
     first = next(c for c in res["calls"] if c["agent"] == "pricer")
-    assert first["tool_call"]["result"] == {"error": "set by the run, not by you: workdir"}
+    assert first["tool_call"]["result"] == {"error": "set by the run, not by you: workdir", "form": [
+        {"call": "margin_report", "args": {"floor_pct": "<the value of floor_pct>"}}]}
+    assert first["tool_call"]["retry"] is True
     assert execjson.accepted(res)
 
 
@@ -178,3 +184,31 @@ def test_the_owner_sees_what_each_agent_may_call(tmp_path):
     assert list(got) == ["pricer"] and got["pricer"]["at_most_per_step"] == 2
     assert got["pricer"]["may_call"][0]["tool"] == "margin_report"
     assert "floor_pct" in got["pricer"]["may_call"][0]["what"]
+
+
+def test_a_recording_made_before_the_retry_that_the_retry_runs_past_needs_a_live_trial(tmp_path):
+    """Recorded when a refused call used one of the step's two calls: the literal placeholder, a
+    call, and a third reply taken as the answer because no calls were left. Now the refused call
+    does not count, the third reply is a call, and the step asks for a fourth reply the recording
+    does not have. The replay stops as not covered; the trial reads it as no gain shown on the
+    recorded replies, which needs a live trial: no crash, and not a failed candidate."""
+    _, out = built(tmp_path)
+    kg = known_good(out)
+    good = {n: {k: (v if isinstance(v, str) else v[0]) for k, v in t.items()} for n, t in kg.items()}
+    call = json.dumps({"call": "margin_report", "args": {}})
+    replay = {**{n: {k: [v] for k, v in t.items()} for n, t in good.items()},
+              "model-pricer": {"pricer.work": ['{"call": "TOOL", "args": {"name": "value"}}', call, call]}}
+    cand = {"files": {}, "variables": {}, "replay": replay,
+            "models": {c["id"]: c["model"] for c in execjson.load(out / "project.json")["hurm"]["runtime"]["clients"]}}
+    with pytest.raises(execjson.NotRecorded, match="has no reply left for pricer.work"):
+        evolver_tools._run_candidate(out, cand, tmp_path / "again")
+    path = tmp_path / "candidate.json"
+    path.write_text(json.dumps(cand))
+    brief = (tmp_path / "sale" / "prompts" / "pricer.md").read_text()
+    meta = {"change": "say it in the brief", "why": "the cause is the brief", "expect": {"accepted": True},
+            "live_trial": True}
+    proposal = json.dumps(meta) + f"\n---\nFile: prompts/pricer.md\n```\n{brief}Prices are whole cents.\n```\n"
+    got = evolver_tools._replay_part(tmp_path / "trial", tmp_path / "sale", proposal, path, out)
+    assert got["failed"] == ["no gain on the candidate shown: the recording does not cover this path: client "
+                             "model-pricer has no reply left for pricer.work; that needs a live trial"], got["failed"]
+    assert got["needs_live_trial"] is True

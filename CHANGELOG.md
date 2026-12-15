@@ -12,6 +12,17 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The tool-call form in an agent's prompt is one filled line for each tool it may call, instead of
+  a `TOOL` placeholder; an argument whose value is the form's `<...>` text word for word is refused.
+  A call refused before it reaches a tool no longer uses the step's tool call: the next turn shows
+  what was wrong and the tool's form, and the agent may send it again once in the step. A reply
+  that starts as a call and is not valid JSON is sent back, not taken as the answer. Each refused
+  call is in the run record (`tool_call.retry`) and the tool log (`refused`, `retry`); a refused
+  call of a delegate tool also empties its carried file. A step now makes at most `tool calls in
+  one agent step` + 1 calls: the default model-call cap and the grant floor count that turn
+  (order-reply's floor is 15, and front-desk grants it 15). A replay that asks for a reply its
+  recording does not have is still a failed model call in the run, now named `NotRecorded`; the
+  Evolver's trial reads it as needing a live trial, not as a failed candidate.
 - A carried artifact shows its tool's last call only: a later call not accepted, or not made, empties
   it, and a repeat call's tool-log line carries its files too. `writers` that name a delegate tool
   with anything else are refused. `front-desk` now carries the called system's reply (`reply.txt`

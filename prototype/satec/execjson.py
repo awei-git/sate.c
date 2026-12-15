@@ -89,6 +89,12 @@ class ProjectError(Exception):
     pass
 
 
+class NotRecorded(Exception):
+    """A replay reached a model call its recording has no reply left for: the recording does not
+    cover this path. In a run it is a failed model call, as any failed call; the client keeps it
+    (`not_covered`), so a trial can say the path needs a live run instead of a failed one."""
+
+
 class AccessDenied(ProjectError):
     pass
 
@@ -311,7 +317,7 @@ class ReplayClient:
     def __init__(self, name: str, replies: dict, model: str = "replay"):
         self.name, self.model = name, model
         self.replies = {k: list(v) if isinstance(v, list) else v for k, v in replies.items()}
-        self.calls, self.requests = [], 0
+        self.calls, self.requests, self.not_covered = [], 0, None
         self._local = threading.local()        # the key being answered, per calling thread
 
     @property
@@ -328,6 +334,10 @@ class ReplayClient:
             raise ProjectError(f"client {self.name}: the replay table has no reply for {self.current}")
         reply = self.replies[self.current]
         if isinstance(reply, list):
+            if not reply:
+                self.not_covered = (f"the recording does not cover this path: client {self.name} has no reply "
+                                    f"left for {self.current}")
+                raise NotRecorded(self.not_covered)
             reply = reply.pop(0)
         if isinstance(reply, dict) and set(reply) == {"raise"}:
             raise RuntimeError(reply["raise"])

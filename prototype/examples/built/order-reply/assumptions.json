@@ -23,7 +23,7 @@
     {
       "field": "agents[].tools",
       "value": "agent tool calls",
-      "why": "an agent with `tools` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap; the package's `args` apply only to the flow's own call of a tool"
+      "why": "an agent with `tools` may call those observe tools before it answers, at most 2 times a step; each call is a model call of its own and counts toward the cap, and so is a call refused before it reaches a tool, which may be sent again once a step; the package's `args` apply only to the flow's own call of a tool"
     },
     {
       "field": "hurm.memory.sources[delivered-runs.keep].locator.default",
