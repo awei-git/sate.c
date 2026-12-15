@@ -22,8 +22,9 @@
 - **Evolve.** When a run goes wrong, an Evolver agent proposes a change and tries it. You decide
   whether it is adopted.
 - **Recursive.** A built system can be called by another as a tool, with its own criteria,
-  budget, state and owner. The architect and the Evolver are themselves systems of this kind:
-  the architecture is used to build itself.
+  budget, state and owner. The architect and the Evolver are themselves systems of this kind,
+  and the Evolver has improved the architect: the owner adopted two changes it proposed to the
+  architect's prompts ([status](docs/status.md)).
 
 | | What is here | Where |
 |---|---|---|

@@ -85,6 +85,12 @@ and the newest entry below to agree.
   called system's act tools and says they act when that system is accepted; the architect puts an
   act that must wait for the whole system in the caller, and says which it chose in notes.md.
 
+### Documentation
+
+- README, Recursive: "the architecture is used to build itself" had no run behind it and is
+  replaced by what has run: the Evolver proposed two changes to the architect's prompts and the
+  owner adopted both.
+
 ## [0.1.0] - 2026-12-14
 
 The first release.
