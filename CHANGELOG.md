@@ -19,6 +19,13 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A package can name an agent run. `"kind": "cli"` beside an agent's model and effort in
+  `runtime/models.json`; a budget line `money in one run`, the run's spend limit; and, if it is
+  given one, a memory entry `{"id", "directory"}`, a directory given at run time, never hashed.
+  The builder writes the one fixed command line (file tools only, no shell, the money left), no
+  apply step, and lists the run in BUILD.md as an assumption with its tools and spend limit. Its
+  recorded cases replay what came out of its copy. An agent run's call records the prompt it was
+  given. A package without these keys builds byte for byte as before.
 - A worker can be one whole agent run: a `cli` agent whose variables include `spend_usd`. Its
   command runs in a copy holding only the files it may read and write. Only its write scope comes
   back, written and read back. Every other change, and each call its command line refused, is
