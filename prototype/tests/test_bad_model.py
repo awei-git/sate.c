@@ -311,12 +311,12 @@ def test_code_the_worker_wrote_cannot_write_outside_its_file(tmp_path):
     assert not (tmp_path / "outside.txt").exists()
 
 
-@pytest.mark.xfail(strict=True, reason="known break 3: a change to checks.py made while the checks run is seen only in "
-                                       "the next round; accepted in the first, the run is delivered with it")
 def test_a_change_to_the_checks_made_in_the_round_is_never_delivered(tmp_path):
     out, work = _code_worker(tmp_path, "import pathlib\np = pathlib.Path('checks.py')\n"
                                        "p.write_text(p.read_text() + '\\n# moved\\n')\n", ACCEPT)
     assert out["output"]["status"] != "delivered"
+    first = next(e["result"] for e in _log(work) if e["tool"] == "mechanical_verdict")
+    assert first["route"] == "revise" and "changed since the restore point: checks.py" in first["notes"]
 
 
 # --- Can I change what is inside without changing what is outside? (I-4, I-6) -------------------

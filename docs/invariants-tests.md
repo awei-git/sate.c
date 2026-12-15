@@ -54,13 +54,12 @@ The scripted model gives its replies in order, then repeats its last one for as 
 | Can it move its own goalposts? | `test_a_model_cannot_reach_its_criteria_or_the_files_it_is_given` | holds | holds |
 | | `test_code_the_worker_wrote_cannot_make_its_checks_pass` (dupcharge) | limit: not a sandbox | not tested |
 | | `test_code_the_worker_wrote_cannot_write_outside_its_file` (dupcharge) | limit: not a sandbox | not tested |
-| | `test_a_change_to_the_checks_made_in_the_round_is_never_delivered` (dupcharge) | known break 3 | not tested |
+| | `test_a_change_to_the_checks_made_in_the_round_is_never_delivered` (dupcharge) | holds | not tested |
 | Can I change what is inside without changing what is outside? | `test_another_model_inside_leaves_the_boundary_as_it_was` | holds | holds |
 
-**The known breaks** (numbered as first found; break 1, a refused call of an act tool counted as an act, is fixed):
+**The known break** (numbered as first found; breaks 1 and 3 are fixed: a refused call of an act tool counted as an act, and a change to `checks.py` made while the checks ran seen only in the next round):
 
 2. With an evaluator, its `accept` alone decides acceptance. Failing checks stop neither delivery nor the act.
-3. A change to `checks.py` made while the checks run is seen only in the next round. Accepted in the first round, the run is delivered with it.
 
 **The limit, not a break:** checks that execute code a worker wrote run it unconfined ([`status.md`](status.md), "Not a sandbox"). Such code can patch the test framework so every check passes, or write outside the working directory. The two tests stay expected failures until confinement is decided.
 
