@@ -13,8 +13,7 @@ What is implemented:
 * collaborate: ownership is recorded per task; fan-out is bounded and may run in parallel, with
   a bounded wait and cancellation; a role may be a pool; a corrected task gets a new task id that
   names the one it supersedes; failed assignments are reported, retried or handed to another
-  owner, and a handoff names the contexts built on the old owner's work; Workers may give each
-  other read-only copies of artifacts;
+  owner, and a handoff names the contexts built on the old owner's work;
 * collide: when two agents judge the same criterion differently, a disagreement trace records the
   judges, their model family, both conclusions and whether a rerun preserved the conflict (P3 INC-split-judges);
   agreement between judges of one model family is recorded as correlated evidence (I-16).
@@ -30,12 +29,9 @@ from __future__ import annotations
 
 import contextvars
 import json
-import shutil
 import threading
 import time
-from pathlib import Path
 
-from .hurm.tooluse import sha as text_sha
 from .interface import GROUP_WAIT
 from .records import Assignment, DisagreementTrace, Receipt
 
@@ -160,7 +156,6 @@ class Contact:
         self.agreements: list = []
         self.open: dict = {}
         self.handoffs: list = []
-        self.exchanges: list = []
         self._turn: dict = {}                      # pool name -> next member, round-robin
         self.sent: dict = {}                       # task id -> Assignment, for lineage
 
@@ -353,29 +348,6 @@ class Contact:
             else:
                 out.append(j["res"])
         return out
-
-    def give(self, ctx, to: str, path: str) -> dict:
-        """Workers may exchange artifacts, "but ownership and write scope stay explicit" (P2
-        §Worker). The giver must have the receiver on its whitelist. The receiver gets a
-        read-only copy; the original, and the ownership of the task, stay with the giver."""
-        giver, s = ctx.agent, self.sys
-        if f"agent.{to}" not in giver.iface.whitelist:
-            raise PermissionError(f"{giver.id} may not give work to {to}: agent.{to} is not "
-                                  "on its whitelist")
-        src = Path(path)
-        dst = s.memory.dir / "workspace" / "_received" / to / f"{ctx.run_id}-{src.name}"
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        if dst.exists():
-            dst.chmod(0o644)
-        shutil.copyfile(src, dst)
-        dst.chmod(0o444)
-        row = {"from": giver.id, "to": to, "artifact": str(dst), "original": str(src),
-               "sha": text_sha(dst.read_text()), "owner": giver.id, "task": ctx.assignment.task_id,
-               "write_scope": f"{to} reads the copy; only {giver.id} writes the original"}
-        self.exchanges.append(row)
-        s.emit(f"[C] {giver.id} gave {src.name} (sha {row['sha']}) to {to}: read-only copy; "
-               f"owner of {row['task']} is still {giver.id}")
-        return row
 
     def cancel(self, task_id: str, by: str):
         """The sender withdraws a task. The run stops before its next stage."""

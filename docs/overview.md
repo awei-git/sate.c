@@ -118,9 +118,11 @@ samples. [`docs/prototype.md`](prototype.md) maps each piece of code to the sent
 essays it implements, lists what is a stub, and lists what the prototype does not do. Beyond the
 manager-led example it also implements, each with tests: the human's modify / narrow / pause /
 hibernate choices, pools and parallel fan-out with cancellation, handoff and peer-led assemblies,
-a system called as a scoped tool, an external auditor with declared access, consensus across
-humans and stores, decay, expiring status claims, a run queue, and a commutation protocol (a
-prototype choice: the essays define none).
+a system called as a scoped tool, an external auditor with declared access, several humans
+holding one right (the first listed binds), decay, expiring status claims, a run queue, and a
+commutation protocol (a prototype choice: the essays define none). The unanimous rule, stores
+that disagree and workers handing artifacts to each other left the engine until an example needs
+them.
 
 ## License
 

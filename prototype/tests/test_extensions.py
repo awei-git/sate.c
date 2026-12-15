@@ -568,35 +568,7 @@ def test_the_auditor_reports_a_delivery_that_was_never_checked(tmp_path):
     assert rep["failed"] == ["A2"]
 
 
-# ---------------------------------------------------------------- consensus
-
-
-def mirrored(n):
-    def edit(d):
-        d["lifecycle"].update(improve_n=1)
-        next(s for s in d["hurm"]["memory"]["sources"] if s["id"] == "restore-point")["mirrors"] = n
-    return edit
-
-
-def test_when_stores_disagree_one_state_is_bound_with_its_provenance(tmp_path):
-    proj = copy_example(tmp_path, {"project.yaml": mirrored(2)})
-    s, _ = build(proj, tmp_path / "state")
-    s.run()
-    copies = [tmp_path / "state" / d / "writer.json"
-              for d in ("restore-point", "restore-point.mirror-1", "restore-point.mirror-2")]
-    assert len({c.read_text() for c in copies}) == 1            # a write reaches every store
-    stale = json.loads(copies[0].read_text())
-    stale.update(status="blocked", last_run="r000-writer")
-    copies[0].write_text(json.dumps(stale))                     # one store falls out of step
-    s2, lines = build(proj, tmp_path / "state")
-    got = s2.memory.consensus("restore-point", "writer")
-    assert not got["agreed"] and got["value"]["status"] == "delivered"
-    assert got["chosen"] == ["restore-point.mirror-1", "restore-point.mirror-2"]
-    assert got["rejected"] == ["restore-point"]
-    s2.run()
-    assert any("the stores disagree about writer's state" in ln and "Consensus is not proof" in ln
-               for ln in lines)
-    assert s2.memory.provenance[0]["rejected"] == ["restore-point"]
+# ---------------------------------------------------------------- several humans
 
 
 def two_owners(rule):
@@ -607,17 +579,27 @@ def two_owners(rule):
     return edit
 
 
-@pytest.mark.parametrize("rule,adopted", [("unanimous", False), ("precedence", True)])
-def test_several_humans_one_binding_with_every_answer_kept(tmp_path, rule, adopted):
-    proj = copy_example(tmp_path, {"project.yaml": two_owners(rule)})
+def test_several_humans_one_binding_with_every_answer_kept(tmp_path):
+    proj = copy_example(tmp_path, {"project.yaml": two_owners("precedence")})
     s, _ = build(proj, tmp_path / "state", script={"adopt summarize@second": "reject"})
     s.run()
-    assert (s.memory.definition("definitions", "summarize")["version"] == "v2") is adopted
+    assert s.memory.definition("definitions", "summarize")["version"] == "v2"
     (p,) = s.human.provenance
     assert p["answers"] == [{"authority": "owner", "choice": "approve"},
                             {"authority": "second", "choice": "reject"}]
-    assert p["rule"] == rule and p["agreed"] is False
-    assert p["bound"] == ("approve" if adopted else "reject")
+    assert p["rule"] == "precedence" and p["agreed"] is False
+    assert p["bound"] == "approve"
+
+
+def test_the_unanimous_rule_and_mirrored_stores_are_refused_at_create(tmp_path):
+    from satec.engine.records import BindingError
+    proj = copy_example(tmp_path / "h", {"project.yaml": two_owners("unanimous")})
+    with pytest.raises(BindingError, match="unanimous rule left the engine"):
+        build(proj, tmp_path / "state-h")
+    proj = copy_example(tmp_path / "m", {"project.yaml": lambda d: next(
+        s for s in d["hurm"]["memory"]["sources"] if s["id"] == "restore-point").update(mirrors=2)})
+    with pytest.raises(BindingError, match="mirrors .* left the engine"):
+        build(proj, tmp_path / "state-m")
 
 
 # ---------------------------------------------------------------- decay and expiring claims
@@ -771,7 +753,7 @@ def test_a_worker_without_the_write_scope_cannot_adopt_its_own_change(tmp_path):
     assert s.gate.records[0]["outcome"] == "sent to owner"
 
 
-# ---------------------------------------------------------------- commutation, artifact exchange
+# ---------------------------------------------------------------- commutation
 
 
 def two_systems(tmp_path):
@@ -814,25 +796,6 @@ def test_commutation_cannot_carry_a_change_past_the_receivers_scope(tmp_path):
     x, a, b, _ = two_systems(tmp_path)
     assert x.receive(b, x.offer(a, "definitions", "summarize"), via="writer") is None
     assert b.gate.records[-1]["outcome"] == "sent to owner"          # the writer may not write it
-
-
-def test_workers_exchange_an_artifact_and_ownership_stays_put(tmp_path):
-    proj = copy_example(tmp_path, {"project.yaml": pool(2),
-                                   "agents/writer.yaml": lambda d: d["hurm"]["tooluse"][
-                                       "allow"].append("agent.writer")})
-    s, lines = build(proj, tmp_path / "state")
-    w = s.agents["writer.1"]
-    from satec.engine.core import StageContext
-    a = task(s, "writer.1")
-    ctx = StageContext(w, w.create(a), a, attempt=1)
-    from satec.engine import methods
-    art = methods.produce(ctx).artifact
-    row = s.contact.give(ctx, "writer.2", art["path"])
-    assert row["owner"] == "writer.1" and row["sha"] == art["sha"]
-    copy = Path(row["artifact"])
-    assert copy.read_text() == Path(art["path"]).read_text() and not os.access(copy, os.W_OK)
-    with pytest.raises(PermissionError, match="not on its whitelist"):
-        s.contact.give(ctx, "checker", art["path"])
 
 
 # ---------------------------------------------------------------- operator signal, command line

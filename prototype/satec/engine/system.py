@@ -44,7 +44,10 @@ class System:
         p = self.project
         self.human = human or ScriptedHuman(p.hurm["human"]["authorities"])
         self.human.emit = emit
-        self.human.consensus = p.hurm["human"].get("consensus", "precedence")
+        if p.hurm["human"].get("consensus", "precedence") != "precedence":
+            raise BindingError("hurm.human.consensus: only precedence (the authority listed "
+                               "first binds); the unanimous rule left the engine until an "
+                               "example needs it")
         self.memory = Memory(Path(state_dir), p.hurm["memory"]["sources"], p.root, p.protected,
                              read=getattr(p, "read", None))
         self.runtime = Runtime(Path(state_dir), p, self.human, emit)

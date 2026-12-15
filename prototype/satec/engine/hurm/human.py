@@ -33,7 +33,6 @@ class Human:
         self.emit = emit
         self.decisions: list = []
         self.held: list = []
-        self.consensus = "precedence"              # or "unanimous"; set from the project file
         self.provenance: list = []
 
     def holders(self, right: str) -> list:
@@ -75,19 +74,11 @@ class Human:
         # answer and keeps every answer that went into it.
         answers = [self.decide(point, report, a) for a in who]
         said = "; ".join(f"{d.authority}: {d.choice}" for d in answers)
-        if self.consensus == "unanimous":
-            agree = len({d.choice for d in answers}) == 1
-            bound = answers[0] if agree else Decision(
-                "+".join(who), "reject", f"no unanimity ({said})")
-            if agree:
-                bound = Decision("+".join(who), answers[0].choice, f"unanimous ({said})",
-                                 answers[0].modified)
-        else:
-            first = answers[0]
-            bound = Decision(first.authority, first.choice,
-                             f"precedence: {first.authority} is listed first ({said})",
-                             first.modified)
-        self.provenance.append({"point": point, "rule": self.consensus, "answers": [
+        first = answers[0]
+        bound = Decision(first.authority, first.choice,
+                         f"precedence: {first.authority} is listed first ({said})",
+                         first.modified)
+        self.provenance.append({"point": point, "rule": "precedence", "answers": [
             {"authority": d.authority, "choice": d.choice} for d in answers],
             "bound": bound.choice, "agreed": len({d.choice for d in answers}) == 1})
         return self._record(point, bound)

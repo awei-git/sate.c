@@ -19,6 +19,14 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Two capabilities that no example uses left the engine until an example needs them: workers
+  handing each other read-only copies of artifacts (`Contact.give`), and consensus beyond
+  precedence (the `unanimous` rule among several human authorities, and a state source held in
+  several stores, `mirrors`, read by `Memory.consensus`). Create refuses a project file that
+  asks for `hurm.human.consensus: unanimous` or `mirrors`. Several authorities holding one right
+  still bind the first listed, with every answer kept. Commutation and the handoff and peer-led
+  assemblies (`System.run_chain`) stay for now: tests named for I-1, I-8 and I-16 in
+  `docs/invariants-tests.md` run through them. The engine goes from 3,823 to 3,736 lines.
 - The engine imports nothing outside `satec/engine/` but the standard library; the eight
   crossings are cut. `System` takes a loaded project and its model provider. Loading a YAML
   project file, choosing the model and attaching the auditor are `satec.project.open_system`;
