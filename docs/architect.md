@@ -89,7 +89,7 @@ Nothing else was added under `framework/`.
 
 ## 4. The architect
 
-**One agent, one SATE lifecycle** (WA: the architect is a single agent with its own SATE). Its
+**One agent, one SATE lifecycle** (the owner's ruling: the architect is a single agent with its own SATE). Its
 role is Worker. There is no second agent, no handoff chain and no Orchestrator.
 
 | Stage | Part | What the architect does there |
@@ -594,7 +594,7 @@ the architect as its target.
 [`builder.md`](builder.md) is the form the architect writes in. Three additions were made for
 the architect's trials, each one part of the framework and none in `framework/`: a `state` file
 kept across runs (Memory), a judgment point before an act tool (Human), and a schedule
-(Runtime's scheduler). Decided overnight; open for WA. They were made in the single-document form
+(Runtime's scheduler). Decided without the owner and still open for a ruling. They were made in the single-document form
 and are keys of the package's index now. `satec build`
 compiles a package written that way into a project file, and is one toolUse tool the architect
 calls. Any system it does not cover, the architect writes as `project.json` directly. Either way
