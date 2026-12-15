@@ -467,6 +467,74 @@
           "timeout_s": null
         },
         {
+          "tool": "refund-desk.mechanical_verdict",
+          "mode": "observe",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless one failed",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "refund_desk_built_tools:mechanical_verdict",
+            "argv": [],
+            "file": "refund_desk_built_tools.py",
+            "line": 206
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "protected",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "checks",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "probe",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "observed",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "review",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.verdict",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
           "tool": "refund-desk.read_artifacts",
           "mode": "observe",
           "contract": "reads the artifacts as they are now, for a judgment point to show the owner",
@@ -478,7 +546,7 @@
             "ref": "refund_desk_built_tools:read_artifacts",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 209
+            "line": 228
           },
           "parameters": [
             {
@@ -543,7 +611,7 @@
             "ref": "refund_desk_built_tools:write_outcome",
             "argv": [],
             "file": "refund_desk_built_tools.py",
-            "line": 219
+            "line": 238
           },
           "parameters": [
             {
@@ -816,6 +884,7 @@
             "refund-desk.lookup_order",
             "refund-desk.report",
             "refund-desk.send_reply",
+            "refund-desk.mechanical_verdict",
             "refund-desk.read_artifacts",
             "refund-desk.write_outcome"
           ]
@@ -1517,20 +1586,6 @@
       "on_error": "raise"
     },
     {
-      "id": "protected",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "refund-desk.check_protected",
-      "args": {
-        "workdir": "$var.workdir"
-      },
-      "store": "run.protected",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
       "id": "checks",
       "op": "tool",
       "agents": [],
@@ -1574,6 +1629,20 @@
       "on_error": "raise"
     },
     {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "refund-desk.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
       "id": "judge",
       "op": "agent_step",
       "agents": [
@@ -1584,6 +1653,22 @@
       "args": {},
       "store": null,
       "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "intact",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "refund-desk.mechanical_verdict",
+      "args": {
+        "workdir": "$var.workdir",
+        "protected": "$run.protected",
+        "review": "$run.verdict"
+      },
+      "store": "run.verdict",
+      "mode": null,
       "optional": false,
       "on_error": "raise"
     },

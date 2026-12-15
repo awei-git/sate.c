@@ -398,6 +398,74 @@
           "timeout_s": null
         },
         {
+          "tool": "order-reply.mechanical_verdict",
+          "mode": "observe",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless one failed",
+          "callers": [
+            "runtime"
+          ],
+          "entrypoint": {
+            "kind": "python",
+            "ref": "order_reply_built_tools:mechanical_verdict",
+            "argv": [],
+            "file": "order_reply_built_tools.py",
+            "line": 194
+          },
+          "parameters": [
+            {
+              "name": "workdir",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "protected",
+              "required": true,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "checks",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "probe",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "observed",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            },
+            {
+              "name": "review",
+              "required": false,
+              "keyword_only": false,
+              "default": null,
+              "default_source": null
+            }
+          ],
+          "writes": [
+            "run.verdict",
+            "tool-log"
+          ],
+          "readback": {
+            "when": "none",
+            "ref": null
+          },
+          "timeout_s": null
+        },
+        {
           "tool": "order-reply.write_outcome",
           "mode": "act",
           "contract": "writes the run's record to outcome.json and reads it back",
@@ -409,7 +477,7 @@
             "ref": "order_reply_built_tools:write_outcome",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 207
+            "line": 226
           },
           "parameters": [
             {
@@ -636,6 +704,7 @@
             "order-reply.run_checks",
             "order-reply.check_question",
             "order-reply.lookup_order",
+            "order-reply.mechanical_verdict",
             "order-reply.write_outcome"
           ]
         },
@@ -1105,20 +1174,6 @@
       "on_error": "raise"
     },
     {
-      "id": "protected",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "order-reply.check_protected",
-      "args": {
-        "workdir": "$var.workdir"
-      },
-      "store": "run.protected",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
       "id": "checks",
       "op": "tool",
       "agents": [],
@@ -1148,6 +1203,20 @@
       "on_error": "raise"
     },
     {
+      "id": "protected",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.check_protected",
+      "args": {
+        "workdir": "$var.workdir"
+      },
+      "store": "run.protected",
+      "mode": null,
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
       "id": "judge",
       "op": "agent_step",
       "agents": [
@@ -1158,6 +1227,22 @@
       "args": {},
       "store": null,
       "mode": "sequential",
+      "optional": false,
+      "on_error": "raise"
+    },
+    {
+      "id": "intact",
+      "op": "tool",
+      "agents": [],
+      "step": null,
+      "tool": "order-reply.mechanical_verdict",
+      "args": {
+        "workdir": "$var.workdir",
+        "protected": "$run.protected",
+        "review": "$run.verdict"
+      },
+      "store": "run.verdict",
+      "mode": null,
       "optional": false,
       "on_error": "raise"
     },

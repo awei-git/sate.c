@@ -789,17 +789,22 @@ TOOLS_READBACK = '''    confirmed = {module}.{func}(result, {call_kw})
 
 TOOLS_VERDICT = '''
 
-def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=None):
+def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=None, review=None):
     """Eval, without a model: accept when every protected file is intact and every instrument
     passes (an observe tool counts when its result has a boolean `ok`); otherwise send the work
-    back with what failed."""
+    back with what failed. With REVIEW (the evaluator's verdict), that verdict stands unless an
+    instrument given here failed."""
     results = [(protected, protected.get("intact")), (checks, (checks or {{}}).get("passed", True)),
                (probe, (probe or {{}}).get("ok", True))]
     results += [(r, r.get("ok", True)) for r in (observed or {{}}).values() if isinstance(r, dict)]
     failing = [r.get("summary") or json.dumps(r, sort_keys=True, default=str)[:200] for r, ok in results
                if r and ok is False]
+    if review is not None and not failing:
+        return _log(workdir, "mechanical_verdict", review)
     verdict = {{"route": "revise" if failing else "accept",
                "notes": "; ".join(failing) if failing else "every instrument passed and the protected files are intact"}}
+    if review is not None:
+        verdict["notes"] += "; the evaluator said: " + str((review or {{}}).get("notes") or review.get("route"))[:300]
     return _log(workdir, "mechanical_verdict", verdict)
 '''
 
@@ -869,7 +874,7 @@ CONTRACTS = {
     "run_checks": "runs the doc's checks against the artifacts and reports what ran and what failed",
     "run_probe": "runs the doc's probe against the artifacts and reports its result; ok is false when it fails",
     "mechanical_verdict": "accepts when every protected file is intact and every instrument passes; otherwise "
-                          "revise, with what failed",
+                          "revise, with what failed; after an evaluator, its verdict stands unless one failed",
     "write_outcome": "writes the run's record to outcome.json and reads it back",
     "read_artifacts": "reads the artifacts as they are now, for a judgment point to show the owner",
 }
@@ -906,8 +911,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
                             96, subsequent_indent="    ").replace('"""', "'''").replace("\\", "\\\\")
         text += TOOLS_CUSTOM.format(fn=t["fn"], params=", ".join(params), name=t["name"], doc=doc,
                                     module=t["module"], func=t["func"], call=call, readback=rb)
-    if p.evaluator is None:
-        text += TOOLS_VERDICT.format()
+    text += TOOLS_VERDICT.format()
     return text + TOOLS_TAIL.format()
 
 
@@ -966,10 +970,9 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             tools[-1]["readback"]["ref"] = f"{t['rb'][0]}:{t['rb'][1]}"
     deriving = {f["owner"] for f in p.derived}
     observed = [t for t in p.tools if t["mode"] == "observe" and t is not p.first and t["name"] not in deriving]
-    if E is None:
-        tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
-                                                            ("probe", None), ("observed", None)],
-                          ["run.verdict", "tool-log"]))
+    tools.append(tool("mechanical_verdict", "observe", [("workdir", _REQ), ("protected", _REQ), ("checks", None),
+                                                        ("probe", None), ("observed", None), ("review", None)],
+                      ["run.verdict", "tool-log"]))
     if p.points:
         tools.append(tool("read_artifacts", "observe", [("workdir", _REQ)], ["run.artifacts", "tool-log"]))
     for j in p.points:
@@ -1154,7 +1157,6 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
             flow.append(step(f"apply-{f['key']}", "tool", tool=tid("apply_patch"),
                              args={**wd, "content": f"$run.work.{f['owner']}", "target": f["name"]},
                              store=patch_of[f["name"]]))
-    flow.append(step("protected", "tool", tool=tid("check_protected"), args=dict(wd), store="run.protected"))
     if has_checks:
         flow.append(step("checks", "tool", tool=tid("run_checks"), args={**wd, "timeout_s": p.tool_s},
                          store="run.checks"))
@@ -1163,8 +1165,13 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                          store="run.probe"))
     for t in observed:
         flow.append(step(t["name"], "tool", tool=tid(t["name"]), args={**wd, **t["args"]}, store=t["source"]))
+    # after every instrument has run: a change made while one ran (code the checks import) is seen this round
+    flow.append(step("protected", "tool", tool=tid("check_protected"), args=dict(wd), store="run.protected"))
     if E:
         flow.append(step("judge", "agent_step", agents=[E], step="judge", mode="sequential"))
+        # the evaluator's accept stands only while the protected files are intact
+        flow.append(step("intact", "tool", tool=tid("mechanical_verdict"),
+                         args={**wd, "protected": "$run.protected", "review": "$run.verdict"}, store="run.verdict"))
     else:
         args = {**wd, "protected": "$run.protected"}
         args.update({"checks": "$run.checks"} if has_checks else {})

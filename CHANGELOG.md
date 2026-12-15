@@ -12,6 +12,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The protected files are compared with the restore point after the checks, the probe and the
+  observe tools have run, not before them, so a change made while code the checks import ran is
+  seen in the same round. After an evaluator, a new step (`intact`, the generated
+  `mechanical_verdict`) keeps its verdict only while every protected file is intact; otherwise the
+  round is sent back. Nothing is delivered on a round where a protected file changed. Every built
+  example is rebuilt.
 - A call of an act tool refused before it reached the tool is no longer listed among the Output's
   `acts`, at any level (it was, by the tool's name in the tool log). Tests: the same holds for an
   act the owner refused and for one a trial held.

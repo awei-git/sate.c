@@ -397,7 +397,7 @@ file it built before.
 ## 3. The flow it wires
 
 ```text
-restore → [input check →] work → apply → protected → checks → probe → observe tools → judge → again
+restore → [input check →] work → apply → checks → probe → observe tools → protected → judge [→ intact] → again
         → [judgment point →] act tools → outcome
           └──────────── Deliver ────────────┘
 ```
@@ -408,7 +408,9 @@ worker whose prompt reads another worker's artifact runs after that worker inste
 worker's reply already applied (`work → apply-discounts_json → work-copywriter →
 apply-banner_txt`); workers that read each other in a circle are refused. Both are
 assumptions. The package's observe tools run after the probe, and the evaluator may read their
-records. The steps after `again` and before `outcome` are the file's Deliver: the walker
+records. `protected` runs after every instrument, so a change made while one ran (code the checks
+import) is seen in the same round. After an evaluator, `intact` keeps its verdict only while every
+protected file is intact; otherwise the round is sent back with what changed. The steps after `again` and before `outcome` are the file's Deliver: the walker
 runs them only when the Output is delivered (the final verdict's route is `accept`, the one rule
 `execjson.delivers`), and otherwise goes straight to `outcome`, so an act tool runs once, after
 acceptance, or not at all. This holds by place, for any file with a step that writes the verdict,
@@ -455,7 +457,7 @@ instrument is recorded as not enforced and listed for a human.
 | `check_protected` | observe | compares every protected file with the package's copy |
 | `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |
 | `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |
-| `mechanical_verdict` | observe | only without an evaluator; see §3 |
+| `mechanical_verdict` | observe | without an evaluator, the verdict; after one (`intact`), its verdict stands only while every protected file is intact; see §3 |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
 | `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted (the verdict's route is not `accept`) it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run whose file has a verdict counts as accepted only when that verdict's route is `accept`; a file whose payload has no verdict counts as accepted when it finishes. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
 | `tool_<name>` | the package's | calls the package's function; for an act tool, then its read-back |
