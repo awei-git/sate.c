@@ -59,9 +59,10 @@ imports it, it replaces three functions: `Flow.go`, `Flow.plan` and `Agent.task_
   engine's own executor.
 - Every built example's regression set gives the same row for every case on both executors:
   `python -m pytest prototype/examples/langgraph` (needs LangGraph).
-- 143 recorded live runs replayed through both executors ended the same, file for file.
-- Live, a six-agent system on a set of 24 tickets, three runs: 71 of 72 right on LangGraph, 71 of
-  72 on the engine's own executor.
+- 144 recorded live runs (72 of a six-agent system, 72 of a system that calls two others)
+  replayed through both executors with no model call: all ended the same, file for file.
+- Live, at the earlier commit `71b682e`: the six-agent system on a set of 24 tickets, three runs,
+  71 of 72 right on LangGraph and 71 of 72 on the engine's own executor.
 - The cost of the extra layer is about 1 ms a step.
 
 ## Limits
