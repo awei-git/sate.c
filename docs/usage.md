@@ -148,6 +148,57 @@ What holds at each step:
 The guide to all of it is [`docs/architect.md`](architect.md) §4; the form of a package is
 [`docs/builder.md`](builder.md) §2.
 
+### A worker that is one agent run
+
+In a project file, a worker whose `runtime.kind` is `cli` and whose `runtime.variables` include
+`spend_usd` is one whole agent run. The engine runs its command in a copy that holds only the files
+its memory rights let it read and write: no checks, no known-good files, no regression set.
+
+**What comes back.**
+- Only the files of its write scope come back: the file sources in its `memory.write`.
+- Each new or changed file is written into the working directory and read back.
+
+**A directory given to it.** A worker may read one `directory` source (`locator.kind:
+"directory"`), for example a checkout.
+- The engine copies that directory into the worker's copy under the source's id, without `.git`.
+  The agent edits, adds and removes files there as it likes.
+- The worker's one artifact is then the change set of that directory: every file changed, added
+  or removed against what was copied in, with its new text (`null` for a removed one). The
+  engine writes it from its own comparison; the agent never writes it.
+- A round sent back goes on from the change set the last round left: it is applied over the
+  copied directory before the agent starts.
+- A changed file that is not text, or a change set over 2,000,000 characters, fails closed: no
+  change is taken back, and the reason is logged.
+- What a change set means is the package's own business: its tools apply it, check it, and
+  carry it out.
+- Everything else it changed in its copy is refused and logged, and so is the removal of a file
+  its system reads.
+- So is each call its command line reports it refused (`permission_denials`). It appears in the
+  tool log as a blocked call.
+- After that the round goes on as before: protected files, checks, evaluator, judgment points,
+  acts, Output.
+
+**What the file must give it.**
+- File tools only (`--tools` among Read, Write, Edit, Glob, Grep).
+- No `--allowedTools` and no bypass of permissions.
+- `--max-budget-usd $spend_usd`, which the engine fills with what is left of the file's money
+  line (a `run` line). A file that breaks any of these is refused before the run.
+
+**What it is charged.**
+- The cost and turns the command reports. The turns count as model calls against the file's cap.
+- A run past its `timeout_s` is killed with every process it started.
+- A run that gives no report (killed, or broken) is charged the whole spend limit it was given.
+  The Output's `cost_note` says so in plain words: that figure is the limit, not a measurement.
+- Create records the command's `--version`.
+
+**Record and replay.** The record keeps what came out: the files, the refusals and the report. A
+replay applies them and runs the boundary over them again; it never starts the command.
+
+**Not a sandbox.** What keeps it from reading or writing outside its copy is its command line's
+own permission rules, not the engine. The engine starts every agent run from one place
+(`flow.launch`) in one fixed form, so a container can later be put there alone. See
+[`status.md`](status.md).
+
 ## Check
 
 ```bash

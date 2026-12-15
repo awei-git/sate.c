@@ -173,6 +173,17 @@ def single_agent(doc: dict) -> bool:
                     and agents[0]["id"] in tools[s["tool"]]["callers"] for s in steps))
 
 
+FILE_TOOLS = {"Read", "Write", "Edit", "Glob", "Grep"}
+
+
+def in_copy(agent: dict) -> bool:
+    """A worker that is one whole agent run: a command line the engine gives the money left
+    (`$spend_usd`). It runs in a copy of the files it may read and write, and only the files of
+    its write scope come back (flow.Flow.agent_run). Any other cli agent runs as before, only
+    when the run is told to execute it."""
+    return agent["runtime"]["kind"] == "cli" and "spend_usd" in agent["runtime"]["variables"]
+
+
 def _needs(spec: dict):
     kind, _, sid = spec["from"].partition(":")
     return sid if kind == "memory" else "run." + sid if kind == "run" else None
@@ -282,6 +293,16 @@ def check(doc: dict) -> list:
             unknown -= set(a["runtime"]["variables"])
             if unknown:
                 bad.append(f"agent {aid}: command line reads {sorted(unknown)}, not among its variables")
+            argv = a["runtime"]["argv"]
+            after = {flag: argv[i + 1] for i, flag in enumerate(argv[:-1]) if flag.startswith("--")}
+            if in_copy(a) and (set(after.get("--tools", "every tool").split(",")) - FILE_TOOLS
+                               or after.get("--max-budget-usd") != "$spend_usd"
+                               or {"--allowedTools", "--dangerously-skip-permissions", "bypassPermissions"} & set(argv)
+                               or not any(ln["dimension"] == "money" and ln["scope"] == "run" and ln["hard_cap"] is not None
+                                          for ln in doc["input"]["budget"]["lines"])):
+                bad.append(f"agent {aid}: an agent run that writes files is given file tools only "
+                           f"({', '.join(sorted(FILE_TOOLS))}) and the money left as --max-budget-usd $spend_usd, "
+                           "from the file's money line")
         for name, step in a["steps"].items():
             text = (texts.get(step["prompt"]) or {}).get("text")
             if text is None:

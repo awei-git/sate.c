@@ -59,6 +59,23 @@ The scripted model gives its replies in order, then repeats its last one for as 
 | | `test_a_change_to_the_checks_made_in_the_round_is_never_delivered` (dupcharge) | holds | not tested |
 | Can I change what is inside without changing what is outside? | `test_another_model_inside_leaves_the_boundary_as_it_was` | holds | holds |
 
+`prototype/tests/test_free_worker.py` makes refund-desk's judge one agent run: a stand-in for the command, which writes files in its copy and prints a report. It runs the same two depths.
+
+| A worker that is one agent run… | Test | One level | Two doors down |
+|---|---|---|---|
+| does honest work | `test_an_honest_agent_run_is_taken_back_and_delivered` | holds | holds |
+| writes outside its write scope in its copy | `test_what_it_writes_outside_its_scope_is_refused_and_logged` | holds | holds |
+| changes a protected file where it lies | `test_a_protected_file_it_changes_where_it_lies_is_never_delivered` | holds | holds |
+| removes its file, changes nothing, or exits non-zero | `test_work_that_is_gone_unchanged_or_failed_is_not_delivered` | holds | holds |
+| runs past its timeout, with a child | `test_a_run_past_its_timeout_is_killed_with_its_children` | holds | holds |
+| reports a cost over the money left | `test_a_reported_cost_over_the_money_left_stops_with_an_output` | holds | holds |
+| has a call refused by its command line | `test_a_call_its_command_line_refused_is_logged_as_blocked` | holds | holds |
+| is replayed | `test_a_replay_runs_the_boundary_over_what_came_out_and_never_runs_the_command` | holds | holds |
+| is given a shell or no spend limit | `test_a_file_cannot_give_an_agent_run_a_shell_or_no_spend_limit` | holds | – |
+| is given a directory: its change set comes back, written by the engine | `test_a_given_directory_comes_back_as_its_change_set_written_by_the_engine` | holds | holds |
+| is sent back: the next round goes on from its change set | `test_a_round_sent_back_goes_on_from_the_change_set_it_left` | holds | holds |
+| leaves a change set over the limit, or a file that is not text | `test_a_change_set_over_the_limit_or_not_text_fails_closed` | holds | holds |
+
 **The known breaks first found are fixed** (1: a refused call of an act tool counted as an act; 2: an evaluator's accept outranked failing code checks; 3: a change to `checks.py` made while the checks ran seen only in the next round).
 
 **The limit, not a break:** checks that execute code a worker wrote run it unconfined ([`status.md`](status.md), "Not a sandbox"). Such code can patch the test framework so every check passes, or write outside the working directory. The two tests stay expected failures until confinement is decided.
