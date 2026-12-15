@@ -79,10 +79,13 @@ def changed_write():
                         "- Give a known-good file for every artifact,", 1)
 
 
-def accepting(times):
-    """The live trial's model: the accepted case's replies, TIMES over."""
+def accepting(times, q1=None):
+    """The live trial's model: the accepted case's replies, TIMES over. Q1: the words its Answers
+    line quotes for q1, when the run's own answer to q1 is another case's (the recorded words are
+    from accepted-first-round's answer)."""
     table = case("accepted-first-round")["replay"]["model-architect"]
-    return {k: (v if isinstance(v, list) else [v]) * times for k, v in table.items()}
+    swap = (lambda v: v.replace('("the first charge")', f'("{q1}")') if isinstance(v, str) else v) if q1 else (lambda v: v)
+    return {k: [swap(x) for x in (v if isinstance(v, list) else [v])] * times for k, v in table.items()}
 
 
 def test_runs_that_were_sent_back_are_candidates_and_say_by_whom(tmp_path):
@@ -128,11 +131,11 @@ def test_the_architect_s_live_trial_has_its_own_budget_lines():
     assert evolver_tools.live_rule(lines, ARCHITECT) == {"runs": 3, "cap_usd": 5.00, "accepted": 3}
 
 
-def _trial_live(tmp_path, monkeypatch, cand, times=3):
+def _trial_live(tmp_path, monkeypatch, cand, times=3, q1=None):
     """The live part alone, on the architect as it is (the changed prompts do not matter to
     recorded replies), with a model that accepts in one round."""
     monkeypatch.setattr(evolver_tools, "_live_clients",
-                        lambda doc: {"model-architect": execjson.ReplayClient("model-architect", accepting(times),
+                        lambda doc: {"model-architect": execjson.ReplayClient("model-architect", accepting(times, q1),
                                                                               model=SONNET)})
     return evolver_tools.live_trial(tmp_path / "live", ARCH, cand, ARCH, {"runs": 3, "cap_usd": 5.0, "accepted": 3},
                                          ARCHITECT)
@@ -180,7 +183,7 @@ def test_a_run_only_the_owner_sent_back_is_tried_with_its_rejection_passed_for_t
     """Limit 2: the owner's recorded rejection used to come back in every trial run."""
     _, cand, _ = live_run(tmp_path, "refused-then-approved")
     assert cand["sent_back_by"] == ["owner"] and cand["rounds"] == 2
-    got = _trial_live(tmp_path, monkeypatch, cand)
+    got = _trial_live(tmp_path, monkeypatch, cand, q1="no")          # that case's own answer to q1
     assert got["gain"], got
     assert [(r["accepted"], r["rounds"], r["trial_only"]) for r in got["runs"]] == [(True, 1, ["criteria"])] * 3
     assert got["owner_said"] == ["criteria: say what happens to the second request's response"]
@@ -192,7 +195,7 @@ def test_a_run_only_the_owner_sent_back_is_tried_with_its_rejection_passed_for_t
 def test_a_trial_needing_the_same_rounds_as_the_owner_s_is_no_gain(tmp_path, monkeypatch):
     _, cand, _ = live_run(tmp_path, "refused-then-approved")
     cand["rounds"] = 1
-    got = _trial_live(tmp_path, monkeypatch, cand)
+    got = _trial_live(tmp_path, monkeypatch, cand, q1="no")          # that case's own answer to q1
     assert not got["gain"] and "no gain" in got["why"]
 
 

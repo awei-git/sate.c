@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Architect: each Answers line's first quote must be words of that question's answer, or of its
+  default when the default was taken (never the word "default"); a question with no line carrying
+  it is sent back. The five recorded architect cases had the first quote added to their Answers lines
+  (marked `amended` in each case file).
 - A run's record covers every level below it: replies and the owner's answers of a system two or
   more doors down are kept under their whole path (one `_merge`, used at each level), so a
   three-level run replays from the top record alone. A recording that ends at some level is

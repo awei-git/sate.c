@@ -132,8 +132,10 @@ Rules:
   whether the person answered it in their own words or took the default, a line for each rule the
   answer states (an answer that says three things gets three lines):
   `- q1 ("the answer's own words for this rule"): FILE: "the words in FILE that carry it"`, the
-  first quoted from that question's answer, the second exactly from that file of this package,
-  or `- q1 ("the answer's own words for this rule"): not carried: why`. The two quotes state the
+  first quoted from that question's answer (for a question the person answered "use the default"
+  or left unanswered, from your default's own text, never the word "default"), the second exactly
+  from that file of this package, or `- q1 ("the answer's own words for this rule"): not carried:
+  why`. Every line carries the first quote. The two quotes state the
   same rule: before writing a line, read that question's answer again. Code checks each line, and the owner reads the whole answer beside
   its lines before approving the criteria.
 - When the artifact is free text for a person (a reply, a report), check its facts with code (the
