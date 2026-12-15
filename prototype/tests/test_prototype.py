@@ -469,6 +469,33 @@ def test_disagreement_is_traced_and_same_family_agreement_is_correlated(ran):
     assert res["agreements"][0]["evidence"] == "correlated"
 
 
+def test_a_manager_led_run_records_same_family_agreement_as_correlated(ran):
+    s, lines, out = ran
+    assert out.status == "delivered"
+    got = [a for a in s.contact.agreements if a["agents"] == ["writer", "checker"]]
+    assert got and all(a["evidence"] == "correlated" for a in got)
+    assert any("[C coordinator] agreement on" in ln and "recorded as correlated evidence (I-16)" in ln
+               for ln in lines)
+
+
+def test_an_evaluator_that_cannot_test_a_criterion_abstains_and_the_human_is_asked(tmp_path):
+    proj = copy_example(tmp_path)
+    edit_yaml(proj, lambda d: d["lifecycle"].update(improve_n=1))
+    edit_yaml(proj.parent / "agents" / "checker.yaml",               # C2's instrument is not bound
+              lambda d: d["hurm"]["tooluse"]["allow"].remove("check.coverage"))
+    s, lines = build(proj, tmp_path / "state")
+    asked, adjudicate = [], s.human.adjudicate
+
+    def recorded(trace):
+        asked.append(trace)
+        return adjudicate(trace)
+    s.human.adjudicate = recorded
+    out = s.run()
+    assert any("[A checker]" in ln and "C2:abstain" in ln and "verdict ABSTAIN" in ln for ln in lines)
+    assert {"criterion": "verdict", "verdict": "abstain"} in asked
+    assert out.status == "partial" and out.evidence.error_class == "eval.not_accepted"   # not delivered
+
+
 def test_assignment_needs_a_receipt(ran):
     s, _, _ = ran
     assert s.contact.receipts and all(r.admission_confirmed for r in s.contact.receipts)
