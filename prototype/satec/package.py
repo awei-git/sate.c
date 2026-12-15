@@ -654,12 +654,16 @@ def agents_and_budget(root, clients, idea="") -> dict:
     systems = []
     tools = {(t["entrypoint"]["ref"] or "")[len("system:"):]: t["tool"] for t in index["tooluse"]["whitelist"]
              if t["mode"] == "delegate"}
-    for x in index["tooluse"].get("systems") or []:
+    def acts_of(file, at="") -> list:               # a called system's act tools, then those of every level below
         try:
-            below = json.loads((Path(root) / x["index"]["file"]).read_text())["tooluse"]["whitelist"]
+            own = json.loads(Path(file).read_text())["tooluse"]
         except (OSError, ValueError, KeyError, TypeError):
-            below = []
-        acts = [t["tool"] for t in below if t.get("mode") == "act"]
+            return []
+        return [at + t["tool"] for t in own["whitelist"] if t.get("mode") == "act"] + [
+            a for y in own.get("systems") or []
+            for a in acts_of(Path(file).parent / y["index"]["file"], f"{at}system:{y['name']}/")]
+    for x in index["tooluse"].get("systems") or []:
+        acts = acts_of(Path(root) / x["index"]["file"])
         grant = [(f"{_SCOPE_ZH.get(g['scope'], g['scope'])}最多 {g['hard_cap']:g} {_UNIT_ZH.get(g['unit'], g['unit'])}"
                   if zh else f"{g['scope']} at most {g['hard_cap']:g} {g['unit']}") for g in x["grant"]]
         if zh:

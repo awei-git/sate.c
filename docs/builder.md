@@ -277,7 +277,11 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   leaves (which system, its status, its files, its acts, the owner's answer at each of its points,
   ids built by code) go there, and the worker's artifact does not repeat them. When the system
   calls another, the generated evaluator paragraph says the called system was judged by its own
-  checks, not to judge its work again, and to judge the work against the file of facts.
+  checks, not to judge its work again, and to judge the work against the file of facts. For
+  every file an observe tool writes (an input it builds or a file of facts), the paragraph says
+  no worker can change it: the evaluator never sends work back over what it says, and if one
+  looks wrong it says so in its notes and judges the work against it. The facts tool writes one
+  line per call, made or not, and "none" only when no call was attempted (write.md).
   `front-desk`: `call_facts` writes `call.md`, and `test_answer_does_not_restate_the_facts_of_the_call`
   refuses an answer.md that names the ticket number, the system or a status. A system that
   calls none has no file of facts: the build refuses one.
@@ -336,7 +340,8 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   the caller's tool log and in its Output's `acts` (`system:NAME/ACT`, every level down), whatever the caller's run then ends in. The last line of
   a caller's run that is not accepted, or is not carried out, names them. The tools on the run's
   own working files (restore, apply_patch, write_outcome) are not acts on the world and are not
-  named. The criteria question lists each called system's act tools and says when they act.
+  named. The criteria question lists the act tools of each called system and of every level below it,
+  with their path (`system:refund-desk/send_reply`), and says when they act.
 - **Memory.** It keeps its own state in `STATE/systems/NAME` (its kept runs and candidates), so
   an Evolver can work on it alone, from its own package.
 - **Replay.** Each agent that calls it gets two cases: `<agent>-calls-<tool>`, the called system

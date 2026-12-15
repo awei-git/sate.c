@@ -495,6 +495,16 @@ def test_the_criteria_question_names_each_called_system_s_act_tools_and_when_the
     assert en[0].endswith("its act tools: send_reply; they act when it is accepted, not when this system is")
 
 
+def test_the_criteria_question_names_the_acts_of_every_level_below_a_called_system_with_their_path(tmp_path):
+    """A system with no act tool of its own can still act two levels down: front-desk, called by
+    outer, sends a reply through refund-desk. The line names that act with its path."""
+    _outer(tmp_path)
+    en = agents_and_budget(tmp_path / "outer", {}, "a desk above the front desk")["systems"]
+    assert en[0].startswith("calls the system front-desk")
+    assert en[0].endswith("its act tools: system:refund-desk/send_reply; "
+                          "they act when it is accepted, not when this system is")
+
+
 
 def _log(tmp_path):
     return [json.loads(x)["result"] for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()
@@ -1064,6 +1074,10 @@ def test_the_reviewer_is_told_to_judge_against_the_facts_not_to_judge_the_called
     doc = execjson.load(BUILT / "project.json")
     text = json.dumps(doc, ensure_ascii=False)
     assert "Do not judge its work again" in text and "written by code in call.md" in text
+    # a file code writes cannot be revised by any worker, so the reviewer never sends work back over it
+    assert ("ticket.json, question.txt, call.md are written by code, and no worker can change them: never send "
+            "the work back over what they say; if one looks wrong, say so in your notes and judge the work "
+            "against it.") in text
 
 
 def test_a_file_of_facts_needs_a_system_to_call(tmp_path):

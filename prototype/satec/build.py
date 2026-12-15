@@ -1077,6 +1077,12 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                      "it. Do not judge its work again. "
                      + (f"What each call returned is written by code in {', '.join(facts)}: judge the work against "
                         "it, and refuse work that says otherwise or repeats it.\n" if facts else "\n"))
+    if p.derived:                                   # files an observe tool writes: no worker can change them
+        contract += (f"{', '.join(f['name'] for f in p.derived)} "
+                     + ("is" if len(p.derived) == 1 else "are") + " written by code, and no worker can change "
+                     + ("it" if len(p.derived) == 1 else "them") + ": never send the work back over what "
+                     + ("it says" if len(p.derived) == 1 else "they say") + "; if one looks wrong, say so in your "
+                     "notes and judge the work against it.\n")
     if later:
         contract += ("Not yours to judge: " + "; ".join(f"{cid} is checked after acceptance, by {tool}"
                      + (" and its read-back" if any(t["name"] == tool and t["rb"] for t in p.tools) else "")

@@ -313,7 +313,7 @@ def departures(pkg: Path, questions, details) -> list:
     return out
 
 
-_LANDING = re.compile(r"^\s*[-*]?\s*`?([A-Za-z]\w*)`?\s*[:：]\s*(.*\S)\s*$")
+_LANDING = re.compile(r'^\s*[-*]?\s*`?([A-Za-z]\w*)`?\s*(?:[(（]\s*["“「](.+?)["”」]\s*[)）])?\s*[:：]\s*(.*\S)\s*$')
 _QUOTED = re.compile(r'^(.+?)\s*[:：]\s*["“「](.+)["”」]$')
 
 
@@ -325,8 +325,9 @@ def _one_line(text, width=90) -> str:
 def landings(pkg: Path, questions, details) -> tuple[list, list]:
     """Where each answer the person gave landed, and what is wrong with it. Every question's
     answer is accepted: their own words, or its default when they took it (accepted_sets' rule).
-    notes.md says under "Answers" a line for each rule the answer states: `- q1: FILE: "the words
-    in FILE that carry it"` or `- q1: not carried: why`. Checked by code on every build: each
+    notes.md says under "Answers" a line for each rule the answer states: `- q1 ("the answer's
+    words for this rule"): FILE: "the words in FILE that carry it"` or `- q1 ("…"): not carried:
+    why`; the answer's words sit beside the file's, so a line under the wrong question shows. Checked by code on every build: each
     question has at least one line; a cited file is a file of the package (not of a system it
     calls) that holds the quoted words (whitespace aside); "not carried" gives its reason. Whether
     the lines cover every rule is the owner's to judge. Returns (for the owner at the criteria
@@ -343,28 +344,28 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
     for line in section.splitlines()[1:]:
         m = _LANDING.match(line)
         if last and line[:1] in (" ", "\t") and line.strip() and line.lstrip()[:1] not in "-*":
-            said[last][-1] += " " + line.strip()        # a line wrapped under its item
+            said[last][-1][0] += " " + line.strip()     # a line wrapped under its item
         elif m:
-            said.setdefault(m.group(1), []).append(m.group(2))
+            said.setdefault(m.group(1), []).append([m.group(3), m.group(2)])
             last = m.group(1)
         else:
             last = None
     rule = ('each answer the person gave, and each default they took, lands in the package: in notes.md under '
-            '"Answers", a line for each rule the answer states, `- q1: FILE: "the words in FILE that carry it"`, '
-            'or `- q1: not carried: why`')
+            '"Answers", a line for each rule the answer states, `- q1 ("the answer\'s words for this rule"): FILE: '
+            '"the words in FILE that carry it"`, or `- q1 ("…"): not carried: why`')
     shown, failed = [], []
     for q in qs:
         qid, given = q["id"], (answers or {}).get(q["id"])
         taken = answers is None or not _bare(given) or _bare(given) in TAKES_DEFAULT
         whole = " ".join(str((q.get("default") if taken else given) or "").split())
         landed, first = [], 1
-        for line in said.get(qid) or [None]:
-            why = None
+        for line, own in said.get(qid) or [(None, None)]:
+            why, beside = None, f'"{_one_line(own, 60)}" → ' if own else ""
             if line is None:
                 why = "notes.md has no line for it under \"Answers\""
             elif re.match(r"not carried\b", line, re.I):
                 if re.sub(r"^not carried\s*[:：]?\s*", "", line, flags=re.I):
-                    landed.append(line)
+                    landed.append(beside + line)
                     first = 0
                     continue
                 why = "\"not carried\" gives no reason"
@@ -379,7 +380,7 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
                 elif " ".join(words.split()) not in " ".join(path.read_text(errors="replace").split()):
                     why = f"{name} does not hold the words it quotes: {_one_line(words, 60)}"
                 else:
-                    landed.append(f'{name}: "{_one_line(words)}"')       # only the quotation is cut
+                    landed.append(f'{beside}{name}: "{_one_line(words)}"')       # only the quotations are cut
                     continue
             failed.append(f"answer not landed: {qid}: {why}. {rule}")
             landed.append(f"not landed: {why}")

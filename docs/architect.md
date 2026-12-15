@@ -157,15 +157,18 @@ efforts are also checked by code, without reading any free text:
 **Where each answer landed.** Every answer the person gave, in their own words or by taking the
 default (as above, including no answer in time), says something the package must carry. notes.md
 says where, under "Answers", for each question asked, a line for each rule the answer states:
-`- q1: FILE: "the words in FILE that carry it"`, quoted from a file of the package (not of a system
-it calls), or `- q1: not carried: why` (for the whole answer or a part of it). A line may wrap
+`- q1 ("the answer's own words for this rule"): FILE: "the words in FILE that carry it"`, the
+first quoted from that question's answer, the second from a file of the package (not of a system
+it calls), or `- q1 ("…"): not carried: why` (for the whole answer or a part of it). The two
+quotes sit side by side, so a line written under the wrong question shows to the model as it
+writes and to the owner as they read; code does not check the pairing. A line may wrap
 onto indented lines. At every build (`build_system`, every write
 round, `architect_tools.landings`), a question with no line, a file that is not the package's,
 quoted words the file does not hold (whitespace aside), or a "not carried" with no reason sends
 the round back to the architect (A1). Code cannot tell whether the words it quotes say what the
 answer said, nor whether the lines cover every rule; the owner can. So the criteria question
 shows first, under `answers`, for each question the whole answer (or the default taken) beside
-each of its landings, only the landing's quotation cut to one line, those with a part not carried
+each of its landings, with the answer's words beside the file's, only the quotations cut to one line, those with a part not carried
 or not landed first. The replay case `calls-two-systems` shows a default not carried:
 grants of 6 and 8, where one full run of each called system needs 9 and 15.
 

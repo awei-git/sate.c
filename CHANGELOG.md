@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The evaluator's contract says, for every file an observe tool writes, that no worker can change
+  it: never send work back over it. The criteria question lists the acts of every level below a
+  called system, with their path. The architect's landing lines quote the answer's own words
+  beside the file's (`- q1 ("…"): FILE: "…"`), and its facts tool writes one line per call, made
+  or not.
 - One walker: a file of several agents (stepped by Runtime) and one agent's Act (the flow run as
   its own calls) walk the flow in the same loop, `Flow.walk`, so both hold admission and Deliver
   by place and both run `repeat`. A call answered from an earlier one ends through the same code
