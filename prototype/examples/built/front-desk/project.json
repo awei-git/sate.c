@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build front-desk (content sha256 63f2e965d0b6b8a4)"
+    "generator": "python -m satec build front-desk (content sha256 8d27ef854776c063)"
   },
   "input": {
     "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply。那个系统给客户的回复由调用它的工具原样放进 reply.txt（refund-desk）或 reply.md（order-reply），前台在 answer.md 里写给客户的一两句话，指向那份回复，不抄写它。既不是退款申请也不是订单问题的消息不交给任何系统。被调用的系统没有通过自己的检查，或因为消息里缺少它需要的内容（例如退款申请没有订单号）而没有被调用时，answer.md 只说客服会跟进，不答应任何事。只写草稿，不发送。",
@@ -412,7 +412,7 @@
         {
           "tool": "front-desk.refunds",
           "mode": "delegate",
-          "contract": "Runs the system refund-desk and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. It is given ticket.json, which code builds from this system's files (tool ticket_from_message) right before the call: you give nothing for it.",
+          "contract": "Runs the system refund-desk and returns its Output: status (delivered only when its own checks accepted the run), the owner's answer at each of its judgment points, the acts it carried out, and its files when delivered. It is given ticket.json, which code builds from this system's files (tool ticket_from_message) right before the call: you give nothing for it.",
           "callers": [
             "front"
           ],
@@ -445,7 +445,7 @@
         {
           "tool": "front-desk.orders",
           "mode": "delegate",
-          "contract": "Runs the system order-reply and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. It is given question.txt, which code builds from this system's files (tool question_from_message) right before the call: you give nothing for it.",
+          "contract": "Runs the system order-reply and returns its Output: status (delivered only when its own checks accepted the run), the owner's answer at each of its judgment points, the acts it carried out, and its files when delivered. It is given question.txt, which code builds from this system's files (tool question_from_message) right before the call: you give nothing for it.",
           "callers": [
             "front"
           ],
@@ -963,9 +963,9 @@
     "syntax": "python-format",
     "texts": {
       "front.work": {
-        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统，调用时不给任何参数，只选系统：\n- refunds：退款申请交给它。它收到的 ticket.json 由代码从 message.txt 生成（日期、工单号、订单号、客户的话）；消息里没有订单号或工单号时，代码生成不了，系统不会被调用，结果里会说明原因。\n- orders：查订单、问发货、问能不能退的交给它。它收到的 question.txt 由代码从 message.txt 生成（日期和客户的话）。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统。\n\n系统返回 accepted 为 true 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是\"其他问题客服会跟进。\"。accepted 为 false（包括\"not called\"：系统没有被调用），或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。\n\nanswer.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 answer.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. It is given ticket.json, which code builds from this system's files (tool ticket_from_message) right before the call: you give nothing for it. Arguments: none.\n- orders: Runs the system order-reply and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. It is given question.txt, which code builds from this system's files (tool question_from_message) right before the call: you give nothing for it. Arguments: none.\nTo call one, reply with only one JSON object and nothing else, in this form for that tool:\n{{\"call\": \"refunds\", \"args\": {{}}}}\n{{\"call\": \"orders\", \"args\": {{}}}}\nwith each <...> replaced by its value.\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
+        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统，调用时不给任何参数，只选系统：\n- refunds：退款申请交给它。它收到的 ticket.json 由代码从 message.txt 生成（日期、工单号、订单号、客户的话）；消息里没有订单号或工单号时，代码生成不了，系统不会被调用，结果里会说明原因。\n- orders：查订单、问发货、问能不能退的交给它。它收到的 question.txt 由代码从 message.txt 生成（日期和客户的话）。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统。\n\n系统返回的 status 是 delivered 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是\"其他问题客服会跟进。\"。status 不是 delivered（包括 no_output：系统没有被调用），或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。\n\nanswer.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 answer.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk and returns its Output: status (delivered only when its own checks accepted the run), the owner's answer at each of its judgment points, the acts it carried out, and its files when delivered. It is given ticket.json, which code builds from this system's files (tool ticket_from_message) right before the call: you give nothing for it. Arguments: none.\n- orders: Runs the system order-reply and returns its Output: status (delivered only when its own checks accepted the run), the owner's answer at each of its judgment points, the acts it carried out, and its files when delivered. It is given question.txt, which code builds from this system's files (tool question_from_message) right before the call: you give nothing for it. Arguments: none.\nTo call one, reply with only one JSON object and nothing else, in this form for that tool:\n{{\"call\": \"refunds\", \"args\": {{}}}}\n{{\"call\": \"orders\", \"args\": {{}}}}\nwith each <...> replaced by its value.\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
         "file": null,
-        "sha256": "2b148034106904f1c3cde062601d6c6f356a340fcd3890aa675a2cb8a42fcb92",
+        "sha256": "68bfa460880d39b13aff3eea72a3f0b5f6c6215bcc5c437747d5d185242c01d3",
         "in_extract": true
       },
       "front.system": {

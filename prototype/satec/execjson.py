@@ -521,8 +521,9 @@ def refused_points(out: dict) -> dict:
             last.setdefault(key[len("point_"):], answer)
     # a point a trial held (flow.TRIAL_HOLD) is no refusal of the owner's: the run lists it in held_in_trial
     refused = {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject" and not a.get("trial")}
-    for s in out.get("systems") or []:                        # a system it called: its own refusals
-        refused.update({f"system:{s['system']}/{p}": note for p, note in (s.get("refused") or {}).items()})
+    for s in out.get("systems") or []:     # a system it called: its owner's refusals, as its Output carries them
+        refused.update({f"system:{s['system']}/{p}": "" for p, a in (s.get("answers") or {}).items()
+                        if a.get("choice") == "reject" and a.get("by") != "trial"})
     return refused
 
 

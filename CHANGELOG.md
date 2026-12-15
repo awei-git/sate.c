@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A call of a system returns that system's Output (`status`, `error_class`, `verdict`, `answers`,
+  `acts`, `files` when delivered; `reason` when nothing was delivered for a reason that is not a
+  verdict), the same record a run ends in. The outcome sentence is gone. `answers` gives each
+  judgment point's choice and who answered, never the owner's note. A call not made is
+  `no_output` / `input.refused`; a called run that stopped, `no_output` / `run.stopped`.
 - A run of a file ends in one Output, in an agent's words (`out["output"]`: status, error_class, verdict,
   evidence stamped by the engine). With several agents it is delivered only on a verdict route `accept`,
   else `partial`; one agent's is its own. `execjson.accepted`, the exit status and `schedule.Queue`

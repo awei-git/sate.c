@@ -398,6 +398,11 @@ TRIAL_HOLD = {"choice": "reject", "by": "trial", "trial": True,
 OWN_FILES = ("restore", "apply_patch", "write_outcome")   # act tools on the run's own working files only
 
 
+def _output(got: dict) -> dict:
+    """The Output part of a call's result: what a caller's tool log and record keep of it."""
+    return {k: got[k] for k in ("status", "error_class", "verdict", "reason", "answers", "acts") if k in got}
+
+
 def answers_at_points(out: dict) -> dict:
     """The last answer at each judgment point of a run: {point: {"choice", "by"}}, from the questions
     it asked (`human`) and a built system's points (`point_*` in its payload). The owner's note is
@@ -992,9 +997,10 @@ class Flow(Run):
         return None
 
     def not_called(self, tool, name, why):
-        """A call of TOOL that never reached the system NAME: its carried artifact is emptied and the
-        tool log says so, as for a call made and not accepted (the last call shows, even this one)."""
-        got = {"system": name, "accepted": False, "outcome": f"not called: {why}"}
+        """A call of TOOL that never reached the system NAME: an Output with nothing delivered
+        (no_output, `input.refused`, and why), its carried artifact emptied, and the tool log
+        saying so, as for any call (the last call shows, even this one)."""
+        got = {"system": name, "status": "no_output", "error_class": "input.refused", "reason": why}
         self.carry(tool, got)
         log = Path(self.vars["workdir"]) / "tool-log.jsonl"
         with open(log, "a") as f:
@@ -1008,14 +1014,16 @@ class Flow(Run):
         WORKDIR/systems/NAME on its own built file, with its own Human (its judgment points go to
         the authority its own file names, its act tools keep their gates) and its own state
         (STATE/systems/NAME: its kept runs and candidates, for an Evolver of its own), within the
-        smaller of its Budget lines and the grant. What comes back is its outcome as its own checks
-        stamped it: accepted or not (never success when not), its files when accepted, its evidence.
+        smaller of its Budget lines and the grant. What comes back is its Output, as its own run
+        stamped it (Flow.output): status (delivered only when its own checks accepted it),
+        error_class, verdict, the owner's answer at each of its judgment points, the acts it
+        carried out, and its files when delivered.
         One call, one result within a run: a call of the same tool with the same input files (by
         content) returns the result already obtained, and the system is not run again; the record
         says which call answered it (`answered_from`). A caller sent back to revise thus gets the
         earlier outcome: no second act, no second question to the owner."""
         from .build import _front, _modules, _put_back, _set_aside
-        from .execjson import accepted, load, refused_points
+        from .execjson import load
         name = entry["entrypoint"]["ref"][len("system:"):]
         repo = Path(self.repo or ".").resolve()
         project = repo / entry["entrypoint"]["file"]
@@ -1040,14 +1048,12 @@ class Flow(Run):
                 n = sum(1 for c in self.systems if c["system"] == name) + 1
                 first = earlier["stamp"]["call"]
                 self.systems.append({"tool": entry["tool"], "system": name, "call": n, "answered_from": first,
-                                     "accepted": earlier["accepted"], "outcome": earlier["outcome"],
-                                     "refused": earlier["refused_at"], "acts": [], "calls": [], "cost_usd": {}})
+                                     **_output(earlier), "acts": [], "calls": [], "cost_usd": {}})
         if earlier is not None:
             log = Path(self.vars["workdir"]) / "tool-log.jsonl"
             with open(log, "a") as f:
                 f.write(json.dumps({"tool": f"system:{name}", "result": {
-                    "call": n, "answered_from": first, "accepted": earlier["accepted"], "outcome": earlier["outcome"],
-                    "files": earlier.get("files") or {}}},
+                    "call": n, "answered_from": first, **_output(earlier), "files": earlier.get("files") or {}}},
                     sort_keys=True, ensure_ascii=False) + "\n")
             self.sys.emit(f"[U] system:{name} call {n}: the same input as call {first}; its result, not run again")
             self.carry(entry["tool"], earlier)
@@ -1096,27 +1102,14 @@ class Flow(Run):
         with self.lock:
             self.delegated += spent
             self.delegated_usd += usd
-        payload = (out or {}).get("payload") or {}
-        ok = out is not None and accepted(out)
-        refused = refused_points(out) if out is not None else {}
+        o = (out or {}).get("output") or {"status": "no_output", "error_class": "run.stopped",
+                                           "reason": stopped or "the run gave no Output"}
+        ok = o["status"] == "delivered"
         held = list((out or {}).get("held_in_trial") or [])
-        acts = acts_done(doc, work, since, child)     # named whatever the outcome: they already happened
-        rounds = payload.get("rounds")
-        route = (payload.get("verdict") or {}).get("route") if isinstance(payload.get("verdict"), dict) else None
-        if stopped:
-            outcome = f"not accepted: the run stopped: {stopped}"
-        elif not ok:
-            outcome = f"not accepted: its run ended with route {route} after {rounds} round(s)"
-        elif refused:
-            outcome = ("accepted, not carried out: the owner refused at " +
-                       ", ".join(f"{p} ({note})" if note else p for p, note in refused.items()))
-        elif held:
-            outcome = ("accepted, not carried out: a trial carries out no act (" +
-                       ", ".join(f"{h['act']} at {h['point']}" for h in held) + ")")
-        else:
-            outcome = "accepted"
-        if acts and not ok:
-            outcome += "; acts it already carried out: " + ", ".join(acts)
+        acts = acts_done(doc, work, since, child)     # named whatever the status: they already happened
+        output = {"status": o["status"], "error_class": o.get("error_class"), "verdict": o.get("verdict"),
+                  **({"reason": o["reason"]} if o.get("reason") else {}),
+                  "answers": answers_at_points(out) if out is not None else {}, "acts": acts}
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
                 if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
         replay = {}
@@ -1127,28 +1120,23 @@ class Flow(Run):
         answers = {}
         if out is not None and child is not None:
             answers = _record(out, child)["answers"]
-        evidence = {k: v for k, v in payload.items()
-                    if k in ("checks", "probe", "protected", "verdict", "rounds") or k.startswith(("tool_", "point_"))}
-        record = {"tool": entry["tool"], "system": name, "call": n, "accepted": ok, "outcome": outcome,
-                  "refused": refused, "held_in_trial": held, "acts": acts, "granted": grant, "state": str(state),
+        record = {"tool": entry["tool"], "system": name, "call": n, **output,
+                  "held_in_trial": held, "granted": grant, "state": str(state),
                   "model_calls": spent, "model_call_cap": doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"),
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
                   "cost_usd": cost, "cost_usd_in_all": round(usd, 6), "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
-                  "replay": replay, "answers": answers}
+                  "replay": replay, "replay_answers": answers}
         with self.lock:
             self.systems.append(record)
         log = Path(self.vars["workdir"]) / "tool-log.jsonl"
         with open(log, "a") as f:
-            f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, "accepted": ok, "outcome": outcome,
-                                                                       "acts": acts,
+            f.write(json.dumps({"tool": f"system:{name}", "result": {"call": n, **_output(output),
                                                                        "files": _artifacts(doc, work) if ok else {}}},
                                sort_keys=True, ensure_ascii=False) + "\n")
-        self.sys.emit(f"[U] system:{name} call {n}: {outcome}; {len(calls)} model call(s)"
-                      + (f"; acts carried out: {', '.join(acts)}" if acts else ""))
-        got = {"system": name, "accepted": ok, "outcome": outcome,
-               "files": _artifacts(doc, work) if ok else {}, "evidence": evidence, "refused_at": refused,
-               "acts": acts,
+        self.sys.emit(f"[U] system:{name} call {n}: {o['status']}" + (f" ({o['error_class']})" if not ok else "")
+                      + f"; {len(calls)} model call(s)" + (f"; acts carried out: {', '.join(acts)}" if acts else ""))
+        got = {"system": name, **output, "files": _artifacts(doc, work) if ok else {},
                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
         with self.lock:
             self.system_results[key] = got
@@ -1270,7 +1258,7 @@ def _record(out: dict, flow) -> dict:
         for client, table in (s.get("replay") or {}).items():
             for key, replies in table.items():
                 replay.setdefault(f"system:{s['system']}/{client}", {}).setdefault(key, []).extend(replies)
-        for point, given in (s.get("answers") or {}).items():
+        for point, given in (s.get("replay_answers") or {}).items():
             answers.setdefault(f"system:{s['system']}", {}).setdefault(point, []).extend(given)
     rounds = (out.get("lifecycle") or {}).get("rounds") or []
     back = [r for r in rounds if r.get("route") == "revise"]
@@ -1283,7 +1271,7 @@ def _record(out: dict, flow) -> dict:
             "files": files, "outputs": _artifacts(getattr(flow, "doc", None), work) if work else {},
             "payload": {k: v for k, v in (out.get("payload") or {}).items() if k != "verdict"},
             "replay": replay,
-            **({"systems": [{k: v for k, v in s.items() if k not in ("replay", "answers")}
+            **({"systems": [{k: v for k, v in s.items() if k not in ("replay", "replay_answers")}
                             for s in out["systems"]]} if out.get("systems") else {})}
 
 
