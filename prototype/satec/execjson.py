@@ -365,6 +365,20 @@ def live_clients(doc: dict, repo=None) -> dict:
     return {c["id"]: resolve(c["entrypoint"], repo)(c) for c in runtime["clients"]}
 
 
+def called_systems(doc: dict, built, prefix: str = "") -> list:
+    """Each system DOC calls, every level down: (the prefix a run's clients for it carry, as
+    `system:NAME/`, nested for deeper levels; its project file, loaded). A run is given a called
+    system's clients under that prefix, so whoever holds the clients can hold them for every level."""
+    out = []
+    for t in doc["hurm"]["tooluse"]["whitelist"]:
+        ep = t["entrypoint"]
+        if t["mode"] == "delegate" and (ep["ref"] or "").startswith("system:"):
+            project = Path(built) / ep["file"]
+            child, mine = load(project), f"{prefix}{ep['ref']}/"
+            out += [(mine, child)] + called_systems(child, project.parent, mine)
+    return out
+
+
 def resolve(ref: str, repo=None):
     """'package.module:name.attr' -> the object. `repo` is put on the import path first."""
     if repo is not None and str(repo) not in sys.path:
