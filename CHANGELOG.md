@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A replay whose recorded answers for a system below are not a table of point to answers (an
+  older three-level record) refuses at the top as NotRecorded, naming that system's path, instead
+  of stopping inside it and passing by another path.
 - Architect: each Answers line's first quote must be words of that question's answer, or of its
   default when the default was taken (never the word "default"); a question with no line carrying
   it is sent back. The five recorded architect cases had the first quote added to their Answers lines

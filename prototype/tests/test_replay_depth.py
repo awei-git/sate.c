@@ -83,3 +83,14 @@ def test_a_record_that_ends_one_level_short_refuses_at_the_top_naming_the_client
     short = {**rec, "replay": {n: t for n, t in rec["replay"].items() if not n.startswith(BOTTOM)}}
     with pytest.raises(execjson.NotRecorded, match=f"client {BOTTOM}model-"):
         evolver_tools._run_candidate(built, short, tmp_path / "candidate")
+
+
+def test_a_record_whose_answers_below_are_not_a_table_refuses_at_the_top_naming_that_system(tmp_path):
+    """A record made before every level was kept holds the owner's answer two doors down flattened
+    to its point names; handed to refund-desk, they are not a table it can read. The replay does
+    not cover that system: NotRecorded at the top, not a stop inside it and another path."""
+    built, _, rec = _kept(tmp_path, "approve")
+    old = json.loads(json.dumps(rec))
+    old["answers"]["system:front-desk"]["system:refund-desk"] = ["approve_large_refund"]
+    with pytest.raises(execjson.NotRecorded, match="answers recorded for system:front-desk/system:refund-desk are not"):
+        evolver_tools._run_candidate(built, old, tmp_path / "candidate")

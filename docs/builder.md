@@ -208,7 +208,9 @@ its owner's answers together with those of the systems it called in turn, so the
 `system:A/system:B/CLIENT` and `system:A` → `system:B` → POINT, and replays all levels alone. A
 recording that ends at some level (a client below the top with no reply for its step, or none
 left) is carried up in the call record (`not_covered`, the client named by its whole path), and
-the trial refuses it as NotRecorded at the top rather than replay another path. The model itself
+the trial refuses it as NotRecorded at the top rather than replay another path. So does a record
+whose answers for a system below are not a table of judgment point to answers (one made before
+every level was kept, with the answers two doors down flattened to their point names). The model itself
 still runs with no tools of its own: it reaches only these tools, only through the interface.
 
 ### 2.2 Tools of the package's own
