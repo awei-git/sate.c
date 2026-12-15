@@ -121,8 +121,6 @@ The model assignment, `runtime/models.json`, is one file per system:
   file and run its `make.py`; CI checks that the project file agrees.
 - A package written before this file existed, with `runtime.model` and `runtime.effort` in the
   index, still builds: they are read as the default of every agent, an assumption BUILD.md lists.
-  `python -m satec convert OLD --out NEW` writes it in the current form, with the same values; the
-  old package is not changed.
 
 **Keys added later.** A key added to the index after its first form always comes with a default.
 An index written without it is read with that default, and BUILD.md lists it as an assumption
@@ -390,9 +388,8 @@ Set a discount for every item in catalog.json ...
 ```
 ````
 
-`python -m satec convert DOC.md --out DIR` turns a doc in the retired single-document form into a
-package; every example in the repository was converted with it, and each builds the same project
-file it built before.
+Every example in the repository was converted from the retired single-document form, and each
+built the same project file it built before. The converter is no longer part of the engine.
 
 ## 3. The flow it wires
 

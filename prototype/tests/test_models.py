@@ -105,8 +105,7 @@ def test_the_lists_follow_the_idea_s_language(tmp_path):
     assert all("最多" in line for line in got["budget"])
 
 
-def test_a_package_in_the_earlier_form_builds_with_defaults_and_converts(tmp_path):
-    from satec.convert import main as convert_main
+def test_a_package_in_the_earlier_form_builds_with_defaults(tmp_path):
     old = put(text("refund-desk"), tmp_path / "old")
     index = json.loads((old / "project.json").read_text())
     del index["memory"]["keep_delivered"]
@@ -123,9 +122,3 @@ def test_a_package_in_the_earlier_form_builds_with_defaults_and_converts(tmp_pat
     assert _clients(tmp_path / "old-built" / "project.json")["model-judge"][:2] == ("claude-haiku-5-5", "low")
     from satec.build import main as build_main
     assert build_main([str(old), "--out", str(tmp_path / "strict"), "--strict"]) == 1   # --strict refuses them
-    assert convert_main([str(old), "--out", str(tmp_path / "new")]) == 0
-    doc, problems = read_package(tmp_path / "new")
-    assert not problems and doc["model"] == {"model": "claude-haiku-5-5", "effort": "low"}
-    assert doc["keep_delivered"] is None and build(tmp_path / "new", tmp_path / "b")["built"]
-    assert json.loads((old / "project.json").read_text())["runtime"]["model"] == "claude-haiku-5-5"
-    assert convert_main([str(old), "--out", str(tmp_path / "new")]) == 2      # an existing directory is refused

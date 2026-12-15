@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- `satec convert` is deleted, with `satec/convert.py`: the retired single-document form is no longer
+  read, and an index in its earlier form is no longer rewritten by a command. Such an index still
+  builds with its defaults, as before. Engine: 11,545 → 11,080.
 - Evolver: a record that lacks one of the run's input or state files refuses as NotRecorded,
   naming the file; before, its replay ran on the built system's own copy of that file.
 - Architect: notes.md's "Answers" and "Departures" are read from their heading line; before, the

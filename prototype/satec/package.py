@@ -166,7 +166,7 @@ def with_defaults(index):
         earlier = {"model": rt.pop("model", None), "effort": rt.pop("effort", None)}
         taken.append(("runtime.models", None, f"the index names runtime.model {earlier['model']!r} and "
                       f"runtime.effort {earlier['effort']!r} (its earlier form): read as the default model and "
-                      "effort of every agent; `python -m satec convert` writes the current form"))
+                      "effort of every agent"))
         index["runtime"] = {"models": None, **rt}
     for (part, key), (value, why) in LATER_KEYS.items():
         if isinstance(index.get(part), dict) and key not in index[part]:
@@ -184,8 +184,8 @@ def check_index(index) -> list:
     old = ["runtime." + k for k in ("model", "effort") if k in part("runtime")]
     old += ["memory without keep_delivered"] if part("memory") and "keep_delivered" not in part("memory") else []
     if old:
-        out.append(", ".join(old) + ": the index's earlier form. `python -m satec convert PACKAGE --out NEW` "
-                   "writes the package in the current form, with the same values")
+        out.append(", ".join(old) + ": the index's earlier form (the current form names each agent's model in "
+                   "runtime/models.json and has memory.keep_delivered)")
     if not out and index["sate_c"] != 1:
         out.append("sate_c: this builder reads version 1")
     if not out and index["memory"]["keep_delivered"] is not None and index["memory"]["keep_delivered"] < 1:

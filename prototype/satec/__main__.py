@@ -9,7 +9,6 @@
     python -m satec exec PROJECT.json [--plan] [--replay FILE | --live] [--var NAME=VALUE ...]
                                        (the same as run, for a JSON file)
     python -m satec build PACKAGE --out DIR [--strict] [--no-verify]
-    python -m satec convert DOC.md --out PACKAGE
     python -m satec regress DIR
     python -m satec evals [--suite NAME ...] [--json FILE]   every recorded case, offline
     python -m satec answer --state DIR [--json ANSWER]     answer a question a run asked
@@ -173,7 +172,6 @@ HANDED_ON = {
     "build": (".build", "main", "build a package into a project file, and run its replay set"),
     "regress": (".build", "regress_main", "run a built directory's replay set, offline"),
     "evals": (".evals", "main", "every recorded case in the prototype, offline"),
-    "convert": (".convert", "main", "a doc in the retired single-document form, to a package"),
     "answer": (".__main__", "answer_main", "answer a question a run asked"),
     "correct": (".correct", "main", "the owner corrects a delivered run"),
 }
