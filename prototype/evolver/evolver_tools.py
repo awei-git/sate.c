@@ -31,6 +31,7 @@ from __future__ import annotations
 import asyncio
 import difflib
 import hashlib
+import importlib
 import json
 import os
 import re
@@ -223,6 +224,11 @@ def _run_candidate(built: Path, candidate: dict, work: Path, held: list | None =
     aside, saved = _set_aside(names), list(sys.path)
     try:
         _front(built)
+        tools = next(m for m in map(importlib.import_module, names) if hasattr(m, "INPUTS"))
+        lacks = [n for n in [*tools.INPUTS, *tools.STATE] if n not in (candidate.get("files") or {})]
+        if lacks:                       # else the built system's own copy would stand in for it
+            raise execjson.NotRecorded(f"the record lacks the run's input or state file {', '.join(lacks)}: the "
+                                       "built system's own copy would stand in for it")
         out = execjson.run(doc, clients=clients, repo=built, answers=trial_answers(candidate, doc),
                            variables={**(candidate.get("variables") or {}), "workdir": str(work)}, never_wait=True,
                            trial=True)
