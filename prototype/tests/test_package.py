@@ -36,14 +36,14 @@ def test_the_command_prints_the_version():
 
 def test_build_finds_the_checkout_from_inside_it_and_says_what_to_do_outside(
         tmp_path, monkeypatch, capsys):
-    from satec import __main__ as cli, build
+    from satec import __main__ as cli, frame
     monkeypatch.delenv("SATEC_HOME", raising=False)
     assert checkout.find() == REPO                       # this package sits in the checkout
     # Installed: the package is not in a checkout. Run outside one, there is none.
     monkeypatch.setattr(checkout, "__file__", str(tmp_path / "site" / "satec" / "checkout.py"))
     monkeypatch.chdir(tmp_path)
     assert checkout.find() is None
-    monkeypatch.setattr(build, "ROOT", None)
+    monkeypatch.setattr(frame, "ROOT", None)
     pkg = PROTO / "examples" / "packages" / "dupcharge"
     assert cli.main(["build", str(pkg), "--out", str(tmp_path / "out")]) == 2
     assert "set SATEC_HOME" in capsys.readouterr().err
