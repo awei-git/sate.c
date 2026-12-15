@@ -19,6 +19,12 @@ and the newest entry below to agree.
 
 ### Examples
 
+- `release-notes`, `revenue-report` and `rate-limits`: the one worker of each is now one agent run
+  (`"kind": "cli"` in `runtime/models.json`, a `money in one run` budget line, a prompt that tells
+  it to edit its file in place). Their built directories and recorded cases are regenerated. Each
+  was run live twice with `claude-haiku-5-5`: six runs, six accepted in round 1, under 0.02 USD
+  each. The line `model calls in one run` is larger in these packages because each turn of an
+  agent run counts as a call.
 - `portfolio-drift`: its one worker is now one agent run, in a package that also has an input
   check, an act tool and state kept across runs. Run live three times with `claude-haiku-5-5`
   (first day, a later day with one group newly over its range and two recovered, a day with no
@@ -27,6 +33,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The builder is three files. `satec/frame.py` reads a package into a project file (`plan`,
+  `project`); `satec/evals.py` makes a built system's replay set and runs it (`cases`,
+  `regress`), beside the recorded cases it already ran; `satec/build.py` keeps the tools
+  module, the writing of the built directory and its checks. Nothing runs differently; the
+  names other code imports from `satec.build` still resolve there.
 - The boundary functions a built system runs are the engine's, in `satec/engine/boundary.py`:
   restore, the protected-file check, the checks, the probe, the verdict without a model, the
   artifacts read for a judgment point, the Output record, and applying a reply. A built tools
