@@ -126,12 +126,15 @@ def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tm
 def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path):
     caller = execjson.load(BUILT / "project.json")
     entry = next(t for t in caller["hurm"]["tooluse"]["whitelist"] if t["tool"] == ORDERS)
-    fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}, "carry": Flow.carry})()
+    fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}, "carry": Flow.carry,
+                          "not_called": Flow.not_called})()
     (tmp_path / "reply.md").write_text("an earlier call's reply")
     got = Flow.call_system(fake, entry, {"question.txt": "x", "orders.csv": "made up"})
     assert got == {"system": "order-reply", "accepted": False,
                    "outcome": "not called: held by this system, not given: orders.csv"}
     assert (tmp_path / "reply.md").read_text() == ""          # the last call shows, even one never made
+    logged = [json.loads(x)["result"] for x in (tmp_path / "tool-log.jsonl").read_text().splitlines()]
+    assert logged[0] == {**got, "files": {}}                  # and the tool log says so, for the checks
     got = Flow.call_system(fake, entry, {})
     assert got["outcome"] == "not called: give each input file's whole text: question.txt"
 

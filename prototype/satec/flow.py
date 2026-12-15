@@ -832,6 +832,17 @@ class Flow(Run):
                 name = ref[len("$workdir/"):]
                 (Path(self.vars["workdir"]) / name).write_text((got.get("files") or {}).get(name, ""))
 
+    def not_called(self, tool, name, why):
+        """A call of TOOL that never reached the system NAME: its carried artifact is emptied and the
+        tool log says so, as for a call made and not accepted (the last call shows, even this one)."""
+        got = {"system": name, "accepted": False, "outcome": f"not called: {why}"}
+        self.carry(tool, got)
+        log = Path(self.vars["workdir"]) / "tool-log.jsonl"
+        with open(log, "a") as f:
+            f.write(json.dumps({"tool": f"system:{name}", "result": {**got, "files": {}}}, sort_keys=True,
+                               ensure_ascii=False) + "\n")
+        return got
+
     def call_system(self, entry, args):
         """One call of a system this one calls (C, recursion). Its input files are the call's
         arguments, and each file this system holds by the same name (`default_source`); it runs in
@@ -855,9 +866,7 @@ class Flow(Run):
         if set(args) & set(held) or missing:
             why = ("held by this system, not given: " + ", ".join(sorted(set(args) & set(held)))
                    if set(args) & set(held) else "give each input file's whole text: " + ", ".join(missing))
-            got = {"system": name, "accepted": False, "outcome": f"not called: {why}"}
-            self.carry(entry["tool"], got)          # the last call shows, even one never made
-            return got
+            return self.not_called(entry["tool"], name, why)
         inputs = {k: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, indent=2) for k, v in args.items()}
         for k, src in held.items():
             source = Path(str(src).replace("$workdir", self.vars["workdir"], 1))
