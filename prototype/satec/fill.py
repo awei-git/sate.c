@@ -29,10 +29,10 @@ import tempfile
 import time
 from pathlib import Path
 
-from .engine import methods
+from .engine import agentrun, methods
 from .engine.records import BindingError, Candidate, CheckResult, HardCapReached, Verdict
 from .engine.system import System
-from .execjson import AccessDenied, ProjectError, expand_shell, in_copy
+from .execjson import AccessDenied, ProjectError, command, expand_shell, in_copy
 from .flow import _parse, python_tool, review, runtime_interface
 from .project import from_template
 from .provider import ModelResponse
@@ -139,6 +139,24 @@ class Filled(System):
         text = self.texts[spec["prompt"]]
         return text.format(**inputs) if self.doc["prompts"]["syntax"] == "python-format" else expand_shell(text, inputs)
 
+    def run_copy(self, agent, prompt):
+        """The live agent run (satec/engine/agentrun.py): a copy of the files it reads and writes,
+        and a `directory` source it reads; given what is left of the money line."""
+        from .clients import subscription_env
+        rel = lambda sid: Path(expand_shell(self.sources[sid]["locator"]["ref"], self.vars)).relative_to(  # noqa: E731
+            self.workdir).as_posix()
+        kind_of = lambda sid: (self.sources.get(sid) or {}).get("locator", {}).get("kind")  # noqa: E731
+        scope = [rel(sid) for sid in agent["memory"]["write"] if not sid.startswith("run.")]
+        folder = next((sid for sid in agent["memory"]["read"] if kind_of(sid) == "directory"), None)
+        budget = self.runtime.budget
+        left = max(budget.lines["money"].hard_cap - budget.spent["money"], 0.0)
+        argv = command(agent, {**self.vars, "prompt": prompt, "spend_usd": f"{left:.4f}"})
+        given = (folder, expand_shell(self.sources[folder]["locator"]["ref"], self.vars)) if folder else None
+        return agentrun.run_copy(argv, self.workdir, scope,
+                                 [rel(sid) for sid in agent["memory"]["read"] if kind_of(sid) == "file"], given,
+                                 who=agent["id"], left=left, timeout_s=agent["runtime"]["timeout_s"],
+                                 env=subscription_env())
+
     def answer(self, agent, step, prompt, system=None):
         client = self.clients.get(agent["id"]) or self.clients.get(f"model-{agent['id']}")
         if client is None:
@@ -158,8 +176,7 @@ def agent_run(ctx) -> Candidate:
     prompt = s.prompt(a, step)
     reply = s.answer(a, step, prompt)
     if reply is None:
-        from .engine import agentrun       # the live command (satec/engine/agentrun.py)
-        got = agentrun.run_copy(s, a, prompt, s.workdir)
+        got = s.run_copy(a, prompt)
     else:
         got = json.loads(reply)
     s.calls.append({"agent": a["id"], "step": step, "client": a["id"], "prompt": prompt,

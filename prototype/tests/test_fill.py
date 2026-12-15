@@ -84,3 +84,37 @@ def test_the_model_call_line_stops_the_run_counting_each_turn_of_the_agent_run_a
     assert res["output"]["status"] == "stopped" and res["output"]["error_class"] == "run.stopped"
     assert "model call limit reached" in res["output"]["reason"]
     assert [c["agent"] for c in res["calls"]] == ["fixer", "verifier", "fixer"]
+
+
+STAND_IN = r'''
+import json, sys
+from pathlib import Path
+here = Path.cwd()
+good = Path(sys.argv[1]).read_text()
+assert float(sys.argv[2]) == 1.0                             # the package's 1 USD line, nothing spent yet
+(here / "charge.py").write_text(good)                     # its write scope: comes back
+(here / "checks.py").write_text("raise SystemExit(0)\n")   # not its to write: refused
+print(json.dumps({"type": "result", "is_error": False, "result": "done", "num_turns": 2,
+                  "total_cost_usd": 0.03, "modelUsage": {"claude-haiku-5-5": {}}, "permission_denials": []}))
+'''
+
+
+def test_the_live_agent_run_takes_back_its_file_refuses_the_rest_and_is_charged(tmp_path):
+    """No model: a stand-in for the command, through the engine's run_copy and launch."""
+    script = tmp_path / "stand_in.py"
+    script.write_text(STAND_IN)
+    doc = execjson.load(DUP / "project.json")
+    fixer = next(a for a in doc["agents"] if a["id"] == "fixer")
+    fixer["runtime"]["argv"] = [sys.executable, str(script), str(DUP / "regression" / "known-good" / "charge.py"),
+                                "$spend_usd"]                    # the money left, as the command is given it
+    accept = {"criteria": {"C1": "pass", "C2": "pass", "C3": "pass"}, "route": "accept", "notes": "every criterion passes"}
+    clients = {"model-verifier": execjson.ReplayClient("model-verifier", {"verifier.judge": [accept]})}
+    work = tmp_path / "work"
+    res = fill.run(doc, repo=DUP, variables={"workdir": str(work)}, clients=clients)
+    assert res["output"]["status"] == "delivered" and res["payload"]["rounds"] == 1
+    assert (work / "charge.py").read_text() == (DUP / "regression" / "known-good" / "charge.py").read_text()
+    log = [json.loads(x) for x in (work / "tool-log.jsonl").read_text().splitlines()]
+    mine = [e["result"] for e in log if e["tool"] == "fixer"]
+    assert list(mine[0]["files"]) == ["charge.py"]
+    assert any("checks.py" in e.get("refused", "") for e in mine[1:])
+    assert res["cost_usd"] == 0.03
