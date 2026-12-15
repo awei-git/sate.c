@@ -117,10 +117,11 @@ The example's project file is checked by the same `tools/check_samples.py --stri
 samples. [`docs/prototype.md`](prototype.md) maps each piece of code to the sentence in the
 essays it implements, lists what is a stub, and lists what the prototype does not do. Beyond the
 manager-led example it also implements, each with tests: the human's modify / narrow / pause /
-hibernate choices, pools and parallel fan-out with cancellation, handoff and peer-led assemblies,
+hibernate choices, pools and parallel fan-out with cancellation, the handoff assembly,
 a system called as a scoped tool, an external auditor with declared access, consensus across
-humans, decay, expiring status claims and a run queue. Commutation, consensus between stores and
-workers handing artifacts to each other left the engine until an example needs them.
+humans, decay, expiring status claims and a run queue. Commutation, the peer-led assembly,
+consensus between stores and workers handing artifacts to each other left the engine until an
+example needs them.
 
 ## License
 

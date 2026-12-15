@@ -30,9 +30,15 @@ and the newest entry below to agree.
   handing each other read-only copies of artifacts (`Contact.give`), and consensus between stores
   (a state source held in several stores, `mirrors`, read by `Memory.consensus`). Create refuses
   a memory source that declares `mirrors`. `hurm.human.consensus: precedence | unanimous` is as
-  before. Commutation and the handoff and peer-led assemblies (`System.run_chain`) stay for now:
-  tests named for I-1, I-8 and I-16 in `docs/invariants-tests.md` run through them. The engine
-  is 81 lines shorter.
+  before. The engine is 81 lines shorter.
+- Two more capabilities that no example used left the engine until an example needs them:
+  commutation (two systems exchanging an adopted definition, with `Proposal.origin`), and the
+  peer-led assembly (a Worker reviewing a peer's work). Running a project file that declares
+  `interactions.assembly: peer-led` is refused; the handoff assembly runs as before. The
+  invariants their tests covered are tested on the manager-led path: an Evaluator that cannot
+  test a criterion abstains and the run is held for the human (I-8, now checked); a run records
+  same-family agreement as correlated (I-16); a target outside the proposer's write scope goes
+  to its owner (I-1). A Worker refuses review work (I-11). The engine is 122 lines shorter.
 - The engine imports nothing outside `satec/engine/` but the standard library; the eight
   crossings are cut. `System` takes a loaded project and its model provider. Loading a YAML
   project file, choosing the model and attaching the auditor are `satec.project.open_system`;

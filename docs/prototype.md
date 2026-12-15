@@ -22,7 +22,7 @@ The example's expected output is in
 a test reruns the example and compares the two, with the elapsed time masked.
 
 The example is one manager-led system. What the essays name beyond it (the human's other
-choices, parallel work, pools, handoffs, peer-led work, a system called as a tool, an auditor,
+choices, parallel work, pools, handoffs, a system called as a tool, an auditor,
 consensus among humans, decay, scheduling) is implemented too and is exercised by
 [`prototype/tests/test_extensions.py`](../prototype/tests/test_extensions.py), each on a variant
 of the example's project file. §1 says which code answers which sentence; §6 says what is still
@@ -78,7 +78,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 | Orchestrator: "Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act" | `coordinate` / `check_combined` / `delegate_target`: dispatch, bounded wait, collect, combine. With `stages.act.fan_out: n` the task goes to n members of a pool at once (`Contact.assign_many`); a run not back within `wait_max_s` is cancelled and stops at its next stage boundary |
 | "It bounds fan-out and waits, recovers failed child runs, and checks the integrated result. The Orchestrator records who owns the work and which dependent contexts need refreshing after a handoff." | `interactions.failed_assignment: report \| retry \| handoff`, `retry_max`; `Contact.handoff` records both owners and the agents whose returns were built on the old owner's work |
 | "A role may be a pool." | `pool: n` on an agent entry: n instances of one binding (`writer.1`, `writer.2`), each with its own interface, journal and restore point |
-| "This system is manager-led, though handoffs and peer-led arrangements can use the same lifecycle." | `interactions.assembly: handoff \| peer-led` with `chain: [producer, reviewer]` (`System.run_chain`). No Orchestrator. In a handoff the work and its ownership pass to an Evaluator; peer-led, a second Worker reviews (assignment kind `review`), its verdict is advice, and agreement between peers of one model family is recorded as correlated |
+| "This system is manager-led, though handoffs and peer-led arrangements can use the same lifecycle." | `interactions.assembly: handoff` with `chain: [producer, reviewer]` (`System.run_chain`). No Orchestrator. The work and its ownership pass to an Evaluator. The peer-led assembly left the engine until an example needs it; running a project file that declares it is refused |
 | "Recursion follows from toolUse. A system may call another agent or an entire agentic system as a scoped tool. The called system exposes an interface, input contract, budget, and returned evidence." | a whitelist entry `system.<name>` with `config: {project, budget}`: the child system is built from its own project file, runs inside the smaller of its own budget and the caller's grant, returns its stamped probe, and its spending is charged to the caller |
 | "An external auditor attaches through the same route, receiving only the access declared in its project file." | a whitelist entry `auditor.<name>` with `config.access`; `satec/audit.py` reads the state directory through a view that opens only those names. A check whose evidence is outside the access is reported `not examined`, never passed. `python -m satec audit` |
 | Roles table, Improve column: Worker "Skills and working methods" | `improve_own_method` with `stages.improve.steps`: a Worker diagnoses the failures it was sent back with and proposes a change to its own method; the same Adopt change decides, and the target must be in the Worker's write scope |
@@ -196,7 +196,7 @@ the prototype reads a few extra fields (marked `# prototype` in the example):
 | `hurm.runtime` | `isolation` | `process`: every tool call runs in its own process and is killed at its timeout (needs `fork`); default `thread` |
 | `hurm.tooluse.whitelist[]` | `system.<name>` with `config: {project, budget}`; `auditor.<name>` with `config: {access}` | another system as a scoped tool; an external auditor and what it may read (`probes`, `run-log`, `definitions`, `restore-point`) |
 | `agents[]` | `pool` | number of instances of this binding |
-| `interactions` | `assembly`, `chain` | `manager-led` (default), `handoff` or `peer-led`; for the last two, the producer and the reviewer |
+| `interactions` | `assembly`, `chain` | `manager-led` (default) or `handoff`; for `handoff`, the producer and the reviewer. `peer-led` left the engine and is refused |
 | `interactions` | `failed_assignment`, `retry_max`, `cancel_grace_s`, `assignment_budget` | `report`, `retry` or `handoff`; how many times; how long a cancelled run gets to stop; each assignment's share of the budget |
 | top level | `prototype: {entry, definitions, regression_seed, case_law}` | the agent that receives the project goal; the reusable definitions seeded as `v1` on an empty store; which sources hold the seeded regression set and the case law |
 
