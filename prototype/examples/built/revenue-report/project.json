@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build revenue-report (content sha256 f12bc30f49a9233f)"
+    "generator": "python -m satec build revenue-report (content sha256 d0fc123104465eaf)"
   },
   "input": {
     "goal": "The monthly revenue report overstates revenue. Finance compared January with the ledger and the report was high for APAC and showed AMER revenue for an order that was refunded. Deliver a corrected report.sql: one read-only SQLite query that returns revenue in cents per calendar month and region, counting each paid order's items once, with the evidence that it holds.",
@@ -113,8 +113,15 @@
           "dimension": "attempts",
           "scope": "model calls in one run",
           "warning": null,
-          "hard_cap": 6,
+          "hard_cap": 30,
           "unit": "calls"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ],
       "on_warning": [],
@@ -460,7 +467,7 @@
         "model_call_s": 120
       },
       "limits": {
-        "model_calls_per_run": 6
+        "model_calls_per_run": 30
       },
       "environment": {},
       "seed": null,
@@ -487,7 +494,8 @@
           ],
           "writers": [
             "revenue-report.restore",
-            "revenue-report.apply_patch"
+            "revenue-report.apply_patch",
+            "analyst"
           ]
         },
         {
@@ -613,9 +621,7 @@
           "readers": [
             "revenue-report.apply_patch"
           ],
-          "writers": [
-            "analyst"
-          ]
+          "writers": []
         },
         {
           "id": "run.patch",
@@ -717,9 +723,9 @@
     "syntax": "python-format",
     "texts": {
       "analyst.work": {
-        "text": "Finance says the monthly revenue report is too high. Fix report.sql.\n\nHow finance defines revenue:\n- An order counts when orders.status is 'paid'. Refunded, cancelled and pending orders do not\n  count. The status is the source of truth.\n- An order's revenue is the sum of quantity * unit_price_cents over its order_items.\n- payments holds card payments only: an order can have several rows (installments) or none\n  (paid with a voucher). Do not use it to decide whether an order counts.\n- month is strftime('%Y-%m', orders.ordered_at); region is the name of the customer's region.\n\nReturn exactly the columns month, region, revenue_cents, one row per month and region that has\nrevenue, ordered by month and then region. The query must be a single read-only SELECT and must\ncompute from the tables: it is also run on data you have not seen.\n\nThe schema:\n\n{schema_sql}\n\nreport.sql as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of report.sql and nothing else: no explanation, no code fence.\n",
+        "text": "Finance says the monthly revenue report is too high. Fix report.sql.\n\nHow finance defines revenue:\n- An order counts when orders.status is 'paid'. Refunded, cancelled and pending orders do not\n  count. The status is the source of truth.\n- An order's revenue is the sum of quantity * unit_price_cents over its order_items.\n- payments holds card payments only: an order can have several rows (installments) or none\n  (paid with a voucher). Do not use it to decide whether an order counts.\n- month is strftime('%Y-%m', orders.ordered_at); region is the name of the customer's region.\n\nReturn exactly the columns month, region, revenue_cents, one row per month and region that has\nrevenue, ordered by month and then region. The query must be a single read-only SELECT and must\ncompute from the tables: it is also run on data you have not seen.\n\nThe schema:\n\n{schema_sql}\n\nreport.sql as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nEdit report.sql in the current directory in place so that it holds the complete new query.\nChange no other file. Your reply is not read: only report.sql counts.\n",
         "file": null,
-        "sha256": "250b15009f6aa7b82365195a0beef5f0c4412d0e6dea273c0772daf70505b2f2",
+        "sha256": "2eeae8e273d7e4a6ff72059991bd1c08b111dda3db1fd58aa0666370936ece85",
         "in_extract": true
       },
       "analyst.system": {
@@ -749,11 +755,30 @@
       "pool": 1,
       "in_extract": true,
       "runtime": {
-        "kind": "model_call",
-        "argv": [],
-        "variables": [],
-        "timeout_s": null,
-        "permission_mode": null
+        "kind": "cli",
+        "argv": [
+          "claude",
+          "-p",
+          "$prompt",
+          "--model",
+          "claude-haiku-5-5",
+          "--effort",
+          "low",
+          "--tools",
+          "Edit,Glob,Grep,Read,Write",
+          "--permission-mode",
+          "acceptEdits",
+          "--max-budget-usd",
+          "$spend_usd",
+          "--output-format",
+          "json"
+        ],
+        "variables": [
+          "prompt",
+          "spend_usd"
+        ],
+        "timeout_s": 120,
+        "permission_mode": "acceptEdits"
       },
       "model": {
         "policy": "fallback_chain_first_valid_reply",
@@ -809,7 +834,7 @@
             "format": "text",
             "strip_code_fence": false
           },
-          "writes": "run.work",
+          "writes": null,
           "on_error": {
             "store": "",
             "record": null
@@ -825,7 +850,7 @@
           "run.verdict"
         ],
         "write": [
-          "run.work"
+          "artifact"
         ]
       }
     },
@@ -956,21 +981,6 @@
       "args": {},
       "store": null,
       "mode": "sequential",
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "apply",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "revenue-report.apply_patch",
-      "args": {
-        "workdir": "$var.workdir",
-        "content": "$run.work"
-      },
-      "store": "run.patch",
-      "mode": null,
       "optional": false,
       "on_error": "raise"
     },

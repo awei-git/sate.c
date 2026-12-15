@@ -59,7 +59,7 @@
         {
           "dimension": "attempts",
           "scope": "model calls in one run",
-          "hard_cap": 6,
+          "hard_cap": 30,
           "unit": "calls"
         },
         {
@@ -73,12 +73,18 @@
           "scope": "one model call",
           "hard_cap": 120,
           "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ]
     },
     "notes": {
       "file": "notes.md",
-      "sha256": "0394533e842fdc7056dc156a367278b938933482a67a3c7446308b8f2484dc3d"
+      "sha256": "5d3125c0e5e924df086e752f196ad35c5a584b4af1e5b3ff05ff0928c0b11e7b"
     }
   },
   "agents": [
@@ -88,7 +94,7 @@
       "tools": [],
       "binding": {
         "file": "agents/editor.json",
-        "sha256": "a9d1768262a51d92933354a41f46ec6f1c66913a1845a940c77a63c2578c3fac"
+        "sha256": "c632fd00f7471e43b082501be02bdebc76d62df36a7674e0d92ecf025f5b1033"
       }
     },
     {
@@ -119,7 +125,7 @@
   "runtime": {
     "models": {
       "file": "runtime/models.json",
-      "sha256": "0ff238a4604b4cd8d95a5b384abedb453105c78cb0e89cd6c941270b846b9cf2"
+      "sha256": "9e5842dca1a19f35ca967aae6a5a5ac274c551a84d31f89ede41f422660a7ee2"
     },
     "scheduler": []
   },
