@@ -179,7 +179,7 @@
           {
             "dimension": "attempts",
             "scope": "model calls in one run",
-            "hard_cap": 8,
+            "hard_cap": 15,
             "unit": "calls"
           }
         ]

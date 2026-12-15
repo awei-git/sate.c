@@ -18,7 +18,9 @@ Runtime carries out with no model call of its own:
 An agent may also call tools by its own choice inside a prompt step: the observe tools in its
 `tools` list, at most N times in one step, where N is the Budget line of scope
 TOOL_CALLS ("tool calls in one agent step"); without that line it calls none. A reply that is
-exactly {"call": TOOL, "args": {...}} is such a call: it goes through the agent's own interface
+exactly {"call": NAME, "args": {...}} is such a call (the prompt shows it filled in for the agent's
+first tool; a call refused before a tool is sent back with its form, CALL_RETRIES times a step, and
+does not count): it goes through the agent's own interface
 (whitelist, mode, log), parameters named like a run variable (workdir) take the run's value,
 and the result goes into the step's next prompt. Any other reply is the step's answer. Each turn
 is one model call, recorded under the step's key like any other, and the tool results are
@@ -62,6 +64,24 @@ RUNTIME = SimpleNamespace(name="runtime", act_tools=True)
 TOOL_CALLS = "tool calls in one agent step"     # the Budget line's scope (dimension attempts)
 
 
+CALL_RETRIES = 1     # a call refused before it reached a tool may be sent again this many times a step
+
+
+def placeholder(name):
+    """What an argument's value is in the call form the prompt shows: a value of exactly this text
+    is the form copied, not a value, and the call is refused like any malformed one."""
+    return f"<the whole text of {name}>" if "." in name else f"<the value of {name}>"
+
+
+def tool_turns(tool_calls):
+    """The most model calls one agent step with tools adds to its first. Each call it makes is a
+    turn: a call that reaches a tool uses one of TOOL_CALLS calls, a refused one is sent back
+    CALL_RETRIES times, and the calls end when either runs out. So a step makes at most
+    TOOL_CALLS + CALL_RETRIES calls (the refused call that ends them included), each followed by
+    one more turn. 0 for an agent with no tool calls."""
+    return tool_calls + CALL_RETRIES if tool_calls else 0
+
+
 def _tool_call(raw):
     """A reply that asks for a tool: exactly {"call": name, "args": {...}} (args optional), as
     JSON, possibly in one code fence. None for any other reply."""
@@ -72,11 +92,14 @@ def _tool_call(raw):
         return None
     try:
         value = json.loads(text)
-    except ValueError:
-        return None
+    except ValueError as exc:                # an attempted call that is not JSON is sent back, not taken as the answer
+        return {"call": "", "args": {}, "malformed": f"not JSON: {exc}"} if '"call"' in text[:200] else None
     if isinstance(value, dict) and set(value) <= {"call", "args"} and isinstance(value.get("call"), str) \
             and isinstance(value.get("args", {}), dict):
         return {"call": value["call"], "args": value.get("args") or {}}
+    if isinstance(value, dict) and "call" in value:
+        return {"call": str(value.get("call") or ""), "args": {}, "malformed":
+                "a call is exactly {\"call\": NAME, \"args\": {...}}, with no other key and args an object"}
     return None
 
 
@@ -698,21 +721,46 @@ class Flow(Run):
         if name not in allowed:                      # a tool's short name, as the prompt lists it
             name = next((t for t in allowed if t.rsplit(".", 1)[-1] == name), name)
         if name not in allowed:
-            return {"error": f"{call['call']} is not a tool you may call; yours: "
-                             + ", ".join(t.rsplit('.', 1)[-1] for t in allowed)}
+            why = call.get("malformed") or (f"{call['call']} is not a tool you may call; yours: "
+                                            + ", ".join(t.rsplit('.', 1)[-1] for t in allowed))
+            return {"error": why, "form": [self.call_form(t) for t in allowed]}
+        copied = sorted(k for k, v in call["args"].items() if isinstance(v, str)
+                        and v.strip() == placeholder(k))
         params = {p["name"] for p in self.tools[name]["parameters"]}
         fixed = {k: self.vars[k] for k in params if k in self.vars}
         given = call["args"]
-        if set(given) & set(fixed):
-            return {"error": "set by the run, not by you: " + ", ".join(sorted(set(given) & set(fixed)))}
-        if set(given) - params:
-            return {"error": "not parameters of " + call["call"] + ": " + ", ".join(sorted(set(given) - params))}
+        why = call.get("malformed") or (
+            "set by the run, not by you: " + ", ".join(sorted(set(given) & set(fixed))) if set(given) & set(fixed)
+            else "not parameters of " + call["call"] + ": " + ", ".join(sorted(set(given) - params))
+            if set(given) - params else "the example's placeholder, not a value: " + ", ".join(copied)
+            if copied else None)
+        if why:
+            if self.tools[name]["mode"] == "delegate":     # the last call shows, even one refused before the tool
+                self.not_called(name, self.tools[name]["entrypoint"]["ref"][len("system:"):], why)
+            return {"error": why, "form": [self.call_form(name)]}
         if ctx is None:
             return {"error": "no interface to call through outside an assignment"}
         try:
             return ctx.iface.call(ctx.run_id, name, **given, **fixed)
         except Exception as exc:  # noqa: BLE001 - the agent reads what went wrong
             return {"error": f"{type(exc).__name__}: {str(exc)[:500]}"}
+
+    def log_refused(self, agent, made):
+        """A call refused before it reached a tool, in the tool log beside the calls that ran: the
+        call as sent, why, and whether the agent may send it again in this step."""
+        if "workdir" not in self.vars:
+            return
+        with open(Path(self.vars["workdir"]) / "tool-log.jsonl", "a") as f:
+            f.write(json.dumps({"tool": made["call"] or "(no tool named)", "result": {
+                "refused": made["result"]["error"], "retry": made["retry"], "agent": agent["id"],
+                "args": made["args"]}}, sort_keys=True, ensure_ascii=False, default=str) + "\n")
+
+    def call_form(self, name):
+        """The exact form of a call of tool NAME, filled in with its own arguments: what a call
+        refused before it reached the tool is shown, so the agent can send it again."""
+        args = {p["name"]: placeholder(p["name"]) for p in self.tools[name]["parameters"]
+                if not p.get("default_source") and p["name"] not in self.vars}
+        return {"call": name.rsplit(".", 1)[-1], "args": args}
 
     @staticmethod
     def follow_up(prompt, made, left):
@@ -722,6 +770,11 @@ class Flow(Run):
             result = json.dumps(c["result"], ensure_ascii=False, default=str)
             lines += [f"{i}. {json.dumps({'call': c['call'], 'args': c['args']}, ensure_ascii=False)}",
                       "   result: " + (result if len(result) <= 20000 else result[:20000] + " ...")]
+            if c.get("retry"):
+                lines.append("   This call was refused before it reached a tool, so it does not count. Send it "
+                             "again in the form shown, with each <...> replaced by its value.")
+            elif c.get("retry") is False:
+                lines.append("   This call was refused before it reached a tool, again: no more calls in this step.")
         lines += ["", f"You may make {left} more tool call(s) the same way, or reply with your final answer."
                   if left else "No tool calls are left in this step: reply with your final answer."]
         return "\n".join(lines)
@@ -735,7 +788,7 @@ class Flow(Run):
         attempts = self.attempts.setdefault(agent["id"], [])
         self.answered[agent["id"]] = None
         for client in self.chain(agent):
-            made, turn = [], prompt
+            made, turn, used, refused = [], prompt, 0, 0
             try:
                 while True:                          # one model call a turn; a tool call adds a turn
                     with self.lock:
@@ -751,14 +804,20 @@ class Flow(Run):
                     self.spent_before[id(client)] = getattr(client, "cost_usd", None)
                     raw = await self.ask(client, turn, system, spec["temperature"])
                     mine["reply"] = raw
-                    call = _tool_call(raw) if allowed and len(made) < per_step else None
+                    call = _tool_call(raw) if allowed and used < per_step and refused <= CALL_RETRIES else None
                     if call is None:
                         break
                     self._charge(ctx, client, step, "ok", t0)
                     result = await asyncio.to_thread(self.agent_tool, ctx, agent, call, allowed)
-                    made.append({**call, "result": result})
+                    made.append({k: v for k, v in call.items() if k != "malformed"} | {"result": result})
+                    if isinstance(result, dict) and "form" in result:
+                        refused += 1                 # refused before a tool: not the step's call; one retry
+                        made[-1]["retry"] = refused <= CALL_RETRIES
+                        self.log_refused(agent, made[-1])
+                    else:
+                        used += 1
                     mine["tool_call"] = made[-1]
-                    turn = self.follow_up(prompt, made, per_step - len(made))
+                    turn = self.follow_up(prompt, made, per_step - used if refused <= CALL_RETRIES else 0)
                 value = _parse(raw, spec["response"])
                 attempts.append({**self.identity(client), "outcome": "ok", "error_class": None})
                 self.answered[agent["id"]] = self.identity(client)

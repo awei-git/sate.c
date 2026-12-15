@@ -1,6 +1,6 @@
 # Build report: front-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `99d2aa3c6d28a717`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `c67ca9e4da3d8d1a`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -37,7 +37,7 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `tooluse.orders` = `["orders.csv", "policy.md"]`: order-reply reads orders.csv, policy.md, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest
 - `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
-- `agents[].tools` = `"agent tool calls"`: an agent with `tools` may call those observe tools before it answers, at most 1 times a step; each call is a model call of its own and counts toward the cap; the package's `args` apply only to the flow's own call of a tool
+- `agents[].tools` = `"agent tool calls"`: an agent with `tools` may call those observe tools before it answers, at most 1 times a step; each call is a model call of its own and counts toward the cap, and so is a call refused before it reaches a tool, which may be sent again once a step; the package's `args` apply only to the flow's own call of a tool
 - `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 - `prompts.reviewer.judge` = `"reply contract appended"`: the flow needs the verdict as JSON with a route; the builder appends that paragraph to the doc's evaluator prompt
@@ -55,7 +55,7 @@ Nothing.
 Each is built from its own package and checked on its own first; its report is its BUILD.md. It runs within the smaller of its own Budget lines and what this system grants it; its model calls count against this system's own line, and the grant is the most one call may take out of it.
 
 - `refunds` calls [`refund-desk`](systems/refund-desk/BUILD.md): built clean; granted model calls in one run at most 9 calls
-- `orders` calls [`order-reply`](systems/order-reply/BUILD.md): built clean; granted model calls in one run at most 8 calls
+- `orders` calls [`order-reply`](systems/order-reply/BUILD.md): built clean; granted model calls in one run at most 15 calls
 
 ## Checks
 

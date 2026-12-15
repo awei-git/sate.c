@@ -172,19 +172,32 @@ An agent whose `tools` names `margin_report` may call that tool before it answer
 `tool calls in one agent step` times in one step. Only observe tools of the package qualify: an
 act tool there is a blocking question, since act tools run only in the flow, after acceptance and
 after any judgment point. The builder appends a paragraph to the agent's prompt: each tool with
-its contract and arguments, and the reply that calls one, `{"call": "margin_report", "args":
-{"floor_pct": 125}}`. A reply that is exactly that is a call; any other reply is the agent's
-answer. The call goes through the agent's own interface (the whitelist lists the agent among the
+its contract and arguments, and the reply that calls each, one line a tool, filled in with its
+own name and arguments: `{"call": "lookup_order", "args": {"order_id": "<the value of order_id>"}}`
+(an argument named as a file reads `<the whole text of NAME>`), never a placeholder name a model
+could copy. A reply that is exactly that is a call; any other reply is the agent's answer. A call
+refused before it reaches a tool (a tool the agent may not call, an argument that is not the
+tool's or that the run sets, an argument whose value is exactly the form's `<...>` text, a reply
+that starts as a call and is not one) does not count as one of the step's calls: the next turn
+shows what was wrong and the form filled in, and the agent may send it again once in the step; a
+second refused call ends the step's calls. So a step makes at most `tool calls in one agent step`
++ 1 calls, each followed by one more model call. The run record keeps each refused call under the
+call's `tool_call` (`result.error`, `result.form`, and `retry`: whether it could be sent again),
+and the tool log has a line for it (`result.refused`, `result.retry`). A refused call of a
+delegate tool empties its carried file, as a call not made does. The call goes through the agent's own interface (the whitelist lists the agent among the
 tool's callers; mode and log as for any call); `workdir`, and any parameter named like a run
 variable, takes the run's value, never the model's; the whitelist entry's `args` apply only to the
 flow's own call. The result is added to the step's prompt, and the agent replies again. Each turn
 is one model call: it counts toward the cap on model calls, and without a `model calls in one
-run` line the builder's default leaves room for the tool turns. The calls a step may make are a
+run` line the builder's default leaves room for the tool turns, the refused call's included. The calls a step may make are a
 line of the project file's Budget (scope `tool calls in one agent step`).
 
 On replay the model replies come from the table as before (a call is one more reply under the
 same `agent.step`) and the tool results are computed again, so such a system replays offline, a
-refused run is kept as a candidate with its calls, and the Evolver can try it. The model itself
+refused run is kept as a candidate with its calls, and the Evolver can try it. A replay that asks
+for a reply its recording does not have gets none: in the run it is a failed model call, as any,
+and the client keeps that the recording does not cover this path. The Evolver's trial reads that as
+no gain shown on the recorded replies, which needs a live trial, not as a failed candidate. The model itself
 still runs with no tools of its own: it reaches only these tools, only through the interface.
 
 ### 2.2 Tools of the package's own
@@ -228,7 +241,8 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   calls (and those of the systems it calls, every level down) count against the caller's line
   "model calls in one run", and the grant is the most one call may take out of that line, never
   extra. A grant of model calls below one full run of the called system (its attempts, each a
-  call of every agent: refund-desk's is 3 × 3 = 9) is a blocking question at build, since such a
+  call of every agent and the most turns its agents' tool calls may add, §2.1: refund-desk's is
+  3 × 3 = 9, order-reply's 3 × (2 + 3) = 15) is a blocking question at build, since such a
   system would stop before it finishes, and before any judgment point at its end. A called
   system runs within what is left of it; when the line runs out inside it, it
   stops as at its own cap, and the caller then stops at its own. The run record's `budget` shows

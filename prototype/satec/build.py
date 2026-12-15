@@ -232,13 +232,15 @@ def plan(doc: dict) -> Plan:
                           "args": {}, "given": [n for n in x["inputs"] if n not in held], "held": held,
                           "params": [(n, _REQ) for n in x["inputs"] if n not in held],
                           "grant": x["grant_lines"], "goal": x["goal"]})
-        # a grant below one full run of the system (its attempts, each a call of every agent) stops it
-        # before it can finish, and before any judgment point at its end
+        # a grant below one full run of the system (its attempts, each a call of every agent and the
+        # most turns its agents' tool calls may add) stops it before it can finish, and before any
+        # judgment point at its end
         rounds = min(x["attempts"], x["grant"].get("attempts") or x["attempts"])
-        full = rounds * x["agents"]
+        full = rounds * (x["agents"] + x.get("tool_turns", 0))
         if x["grant"].get("model_calls") is not None and x["grant"]["model_calls"] < full:
+            turns = f" and up to {x['tool_turns']} tool-call turns" if x.get("tool_turns") else ""
             p.ask(f"tool {t['name']}: the grant of {x['grant']['model_calls']:g} model calls to {x['name']} is below one "
-                  f"full run of it: {rounds} attempts of {x['agents']} agents, {full} calls; grant at least {full}",
+                  f"full run of it: {rounds} attempts of {x['agents']} agents{turns}, {full} calls; grant at least {full}",
                   blocking=True)
         if held:
             p.assume(f"tooluse.{t['name']}", held,
@@ -466,14 +468,16 @@ def plan(doc: dict) -> Plan:
     if p.agent_tools:
         p.assume("agents[].tools", "agent tool calls",
                  "an agent with `tools` may call those observe tools before it answers, at most "
-                 f"{p.tool_calls} times a step; each call is a model call of its own and counts toward the cap; "
+                 f"{p.tool_calls} times a step; each call is a model call of its own and counts toward the cap, "
+                 "and so is a call refused before it reaches a tool, which may be sent again once a step; "
                  "the package's `args` apply only to the flow's own call of a tool")
 
     # budget, model, human
     b = doc["budget"]
     p.per_round = len(workers) + (p.evaluator is not None)
     p.revise_max = b.get("attempts") or p.assume("lifecycle.revise_max", 3, "the package sets no number of attempts")
-    extra = len(p.agent_tools) * (p.tool_calls or 0)       # the tool-call turns one round may add
+    from .flow import tool_turns
+    extra = len(p.agent_tools) * tool_turns(p.tool_calls or 0)   # the turns tool calls may add to one round
     p.calls_max = b.get("model_calls") or p.assume(
         "hurm.runtime.limits.model_calls_per_run", p.revise_max * (p.per_round + extra),
         f"the package sets no cap on model calls; attempts × calls per round ({p.revise_max} × {p.per_round}"
@@ -803,8 +807,9 @@ TOOLS_CONTRACT = """
 
 You may call these tools before you answer, at most N times in this step. Each returns JSON.
 LIST
-To call one, reply with only this JSON and nothing else:
-{{"call": "TOOL", "args": {{"name": value}}}}
+To call one, reply with only one JSON object and nothing else, in this form for that tool:
+EXAMPLES
+with each <...> replaced by its value.
 The result is shown to you and you reply again. Any other reply is your answer.
 """                                        # python-format: {{ and }} are literal braces
 
@@ -1049,8 +1054,13 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                 args = [n + (f" (default {d!r})" if d is not _REQ else "") for n, d in t["params"] if n != "workdir"]
                 what = (t["contract"] or "").replace("{", "{{").replace("}", "}}")
                 return f"- {t['name']}: {what} Arguments: " + (", ".join(args) or "none") + "."
+            from .flow import placeholder
+            forms = "\n".join(json.dumps({"call": t["name"], "args": {n: placeholder(n) for n, _ in t["params"]
+                                                                     if n != "workdir"}},
+                                         ensure_ascii=False) for t in mine)
             text = text.rstrip("\n") + TOOLS_CONTRACT.replace("N", str(p.tool_calls), 1).replace(
-                "LIST", "\n".join(listed(t) for t in mine))
+                "LIST", "\n".join(listed(t) for t in mine)).replace(
+                "EXAMPLES", forms.replace("{", "{{").replace("}", "}}"))
         if step != "work":
             text += contract
         put(f"{a['id']}.{step}", text)

@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build front-desk (content sha256 aebbe20c2999fd42)"
+    "generator": "python -m satec build front-desk (content sha256 0afc18520c4bca87)"
   },
   "input": {
     "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply。那个系统给客户的回复由调用它的工具原样放进 reply.txt（refund-desk）或 reply.md（order-reply），前台在 answer.md 里写给客户的一两句话，指向那份回复，不抄写它。既不是退款申请也不是订单问题的消息不交给任何系统。被调用的系统没有通过自己的检查时，answer.md 只说客服会跟进，不答应任何事。只写草稿，不发送。",
@@ -155,7 +155,7 @@
           "dimension": "attempts",
           "scope": "front-desk.orders: model calls in one run",
           "warning": null,
-          "hard_cap": 8,
+          "hard_cap": 15,
           "unit": "calls"
         }
       ],
@@ -825,9 +825,9 @@
     "syntax": "python-format",
     "texts": {
       "front.work": {
-        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统。\n\n系统返回 accepted 为 true 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是\"其他问题客服会跟进。\"。accepted 为 false，或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。\n\nanswer.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 answer.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
+        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统。\n\n系统返回 accepted 为 true 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是\"其他问题客服会跟进。\"。accepted 为 false，或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。\n\nanswer.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 answer.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only one JSON object and nothing else, in this form for that tool:\n{{\"call\": \"refunds\", \"args\": {{\"ticket.json\": \"<the whole text of ticket.json>\"}}}}\n{{\"call\": \"orders\", \"args\": {{\"question.txt\": \"<the whole text of question.txt>\"}}}}\nwith each <...> replaced by its value.\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
         "file": null,
-        "sha256": "549c3cce5b70bd5335918ce2603ecfffba06ca07c60508ccf5bfcc65accd021c",
+        "sha256": "ea147ddda565adc2829f16f1a984121bbd81f0a21d23e9bbfc4f7581baa8d854",
         "in_extract": true
       },
       "front.system": {
