@@ -17,6 +17,14 @@ and the newest entry below to agree.
   `check_quotes.py` skips quotations from those two sources. The samples' citations stand as
   recorded and a reader cannot open them; the samples' pages say so.
 
+### Examples
+
+- `portfolio-drift`: its one worker is now one agent run, in a package that also has an input
+  check, an act tool and state kept across runs. Run live three times with `claude-haiku-5-5`
+  (first day, a later day with one group newly over its range and two recovered, a day with no
+  new data): three accepted in round 1. Its prompt now says that whole numbers also take two
+  decimals; before that, two of three runs failed a check on `30` written for `30.00`.
+
 ### Engine (`satec`)
 
 - The engine imports nothing outside `satec/engine/` but the standard library; the eight

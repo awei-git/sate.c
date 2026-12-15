@@ -111,7 +111,7 @@
         "id": "owner"
       }
     ],
-    "criteria_approved_by": "coordinating Claude session, standing in for the owner at WA's instruction",
+    "criteria_approved_by": "coordinating Claude session, standing in for the owner at the owner's instruction",
     "gates": []
   },
   "tooluse": {

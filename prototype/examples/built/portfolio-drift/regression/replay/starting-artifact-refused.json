@@ -1,11 +1,31 @@
 {
-  "model-reporter": {
+  "reporter": {
     "reporter.work": [
       {
-        "file": "../../seed/report.md"
+        "files": {
+          "report.md": "# 持仓偏离日报\n\n（尚未生成）\n"
+        },
+        "refused": [],
+        "denied": [],
+        "cost_usd": 0.0,
+        "turns": 1,
+        "basis": "recorded",
+        "models": [],
+        "error": null,
+        "reported": null
       },
       {
-        "file": "../../seed/report.md"
+        "files": {
+          "report.md": "# 持仓偏离日报\n\n（尚未生成）\n"
+        },
+        "refused": [],
+        "denied": [],
+        "cost_usd": 0.0,
+        "turns": 1,
+        "basis": "recorded",
+        "models": [],
+        "error": null,
+        "reported": null
       }
     ]
   }
