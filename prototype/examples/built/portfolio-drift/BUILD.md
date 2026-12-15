@@ -1,6 +1,6 @@
 # Build report: portfolio-drift
 
-Built by `python -m satec build` from the package `prototype/examples/packages/portfolio-drift` (index sha256 `08ac275af4a6037f`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/portfolio-drift` (index sha256 `9d56102980abfbc3`). Rebuild instead of editing these files.
 
 ## What was written
 
@@ -33,7 +33,8 @@ Values the package leaves open. Each one is a question for the package's owner; 
 - `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `restore (state files)` = `"kept across runs"`: a state file is written from the package only when the working directory has none; after that the run keeps what the package's act tools wrote, so the next run starts from it
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
-- `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the package records who approved its criteria and the checks that enforce them before the build
+- `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at the owner's instruction"`: the package records who approved its criteria and the checks that enforce them before the build
+- `agents.reporter.runtime.argv` = `"claude -p $prompt --model claude-haiku-5-5 --effort low --tools Edit,Glob,Grep,Read,Write --permission-mode acceptEdits --max-budget-usd $spend_usd --output-format json"`: runtime/models.json makes reporter one agent run: file tools only, no shell, the money left of the 1 USD line as its spend limit; it works in a copy, and only its artifact comes back
 - `hurm.memory.sources[delivered-runs.keep].locator.default` = `30`: the package sets no number of delivered runs kept for a later correction (memory.keep_delivered)
 - `tools.apply_patch` = `"refuse an empty reply; take the inside of a reply wrapped in one code fence"`: the builder's rule for a text artifact; the package does not say what to refuse
 
@@ -78,4 +79,4 @@ python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/
 python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/portfolio-drift-live
 ```
 
-A live run calls `claude-haiku-5-5` through the `claude` command line, at most 3 times; the run leaves `report.md`, `tool-log.jsonl` and `outcome.json` in the working directory.
+A live run calls `claude-haiku-5-5` through the `claude` command line, at most 12 times; the run leaves `report.md`, `tool-log.jsonl` and `outcome.json` in the working directory.

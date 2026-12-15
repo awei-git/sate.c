@@ -32,8 +32,13 @@
     },
     {
       "field": "input.criteria (approval)",
-      "value": "coordinating Claude session, standing in for the owner at WA's instruction",
+      "value": "coordinating Claude session, standing in for the owner at the owner's instruction",
       "why": "the package records who approved its criteria and the checks that enforce them before the build"
+    },
+    {
+      "field": "agents.reporter.runtime.argv",
+      "value": "claude -p $prompt --model claude-haiku-5-5 --effort low --tools Edit,Glob,Grep,Read,Write --permission-mode acceptEdits --max-budget-usd $spend_usd --output-format json",
+      "why": "runtime/models.json makes reporter one agent run: file tools only, no shell, the money left of the 1 USD line as its spend limit; it works in a copy, and only its artifact comes back"
     },
     {
       "field": "hurm.memory.sources[delivered-runs.keep].locator.default",

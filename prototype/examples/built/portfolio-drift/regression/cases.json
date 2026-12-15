@@ -77,8 +77,7 @@
       "why": "an empty reply changes nothing and is not accepted",
       "expect": {
         "verdict.route": "accept",
-        "rounds": 2,
-        "log.apply_patch.0.applied": false
+        "rounds": 2
       },
       "prompt_has": []
     },
@@ -95,8 +94,7 @@
       "why": "a model call that fails stores nothing; the next round still runs",
       "expect": {
         "verdict.route": "accept",
-        "rounds": 2,
-        "log.apply_patch.0.applied": false
+        "rounds": 2
       },
       "prompt_has": []
     },

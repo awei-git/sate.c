@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build portfolio-drift (content sha256 cdeadac26f70e184)"
+    "generator": "python -m satec build portfolio-drift (content sha256 acb51fcdb8d0d201)"
   },
   "input": {
     "goal": "每个交易日收盘后读取 positions.csv（每行一个资产：asset、class、market_value）和 targets.json（资产类别到目标占比），按资产类别（不按单个标的）算出实际占比和偏离。偏离等于实际占比减目标占比，单位是百分点，高于或低于都算。绝对值超过 5 个百分点就是超标，所有类别用同一个阈值。不动产类别不计入总额，算占比之前先把它去掉。 然后写一份中文 Markdown 报告 report.md：偏离表，超标类别，以及与上一次成功运行记下的超标名单相比，哪些是新超标、哪些继续超标、哪些已恢复。如果当天没有新的 positions 文件，报告只说明这一点，并且不改保存的状态。 只报告，不给任何买卖建议，更不能下单。数字必须与按文件做的确定性计算完全一致。",
@@ -58,7 +58,6 @@
         "fixture.positions_csv",
         "fixture.targets_json",
         "state.state_json",
-        "artifact",
         "run.checks"
       ],
       "may_write": [
@@ -131,8 +130,15 @@
           "dimension": "attempts",
           "scope": "model calls in one run",
           "warning": null,
-          "hard_cap": 3,
+          "hard_cap": 12,
           "unit": "calls"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ],
       "on_warning": [],
@@ -537,7 +543,7 @@
         "model_call_s": 120
       },
       "limits": {
-        "model_calls_per_run": 3
+        "model_calls_per_run": 12
       },
       "environment": {},
       "seed": null,
@@ -558,12 +564,11 @@
             "default": null
           },
           "write": "direct",
-          "readers": [
-            "reporter"
-          ],
+          "readers": [],
           "writers": [
             "portfolio-drift.restore",
-            "portfolio-drift.apply_patch"
+            "portfolio-drift.apply_patch",
+            "reporter"
           ]
         },
         {
@@ -709,9 +714,7 @@
           "readers": [
             "portfolio-drift.apply_patch"
           ],
-          "writers": [
-            "reporter"
-          ]
+          "writers": []
         },
         {
           "id": "run.patch",
@@ -840,9 +843,9 @@
     "syntax": "python-format",
     "texts": {
       "reporter.work": {
-        "text": "写今天的持仓偏离日报 report.md。\n\npositions.csv（每个交易日收盘后放入）：\n\n{positions_csv}\n\ntargets.json（资产类别 → 目标占比，单位是百分点）：\n\n{targets_json}\n\nstate.json（上一次成功运行记下的状态：over 是当时超标的类别，positions_lines 是当时 positions.csv 的各行）：\n\n{state_json}\n\n规则：\n1. 不动产（class 为“不动产”）不算进总额，先去掉。总额 = 其余各行 market_value 之和。\n2. 按资产类别汇总 market_value。实际占比 = 类别市值 ÷ 总额 × 100。偏离 = 实际占比 − 目标占比，单位百分点。targets.json 里没有的类别目标按 0，有目标但没有持仓的类别实际占比按 0。\n3. 偏离的绝对值大于 5 就是超标（正好 5 不算），所有类别同一个阈值。用没有四舍五入的值判断。\n4. 显示的数字都保留两位小数，四舍五入（正好一半时远离 0）。偏离带正负号，例如 +7.89、-8.95。\n5. 类别按名称的字符编码顺序排列（sorted 的顺序）。\n6. 与上次相比：新超标 = 今天超标且 state.json 的 over 里没有；继续超标 = 两边都有；已恢复 = state.json 的 over 里有而今天不超标。没有就写“无”，多个用“、”连接。\n7. 如果 state.json 的 positions_lines 不是空的，并且和 positions.csv 的每一行逐字相同，今天就没有新数据。\n\n有新数据时，report.md 的内容是（尖括号处换成实际内容）：\n\n# 持仓偏离日报\n\n状态：有新数据\n\n参与计算的市值合计（不含不动产）：<总额，两位小数>\n\n## 偏离表\n\n| 资产类别 | 实际占比(%) | 目标占比(%) | 偏离(百分点) | 超标 |\n|---|---|---|---|---|\n| <类别> | <实际> | <目标> | <偏离> | 是或否 |\n\n## 超标类别\n\n- <类别>：<偏离> 百分点\n（没有超标类别时只写一行“- 无”）\n\n## 与上次相比\n\n- 新超标：<类别或无>\n- 继续超标：<类别或无>\n- 已恢复：<类别或无>\n\n## 小结\n\n<一到三句话，不超过 150 字，不含任何数字，写出每个超标类别的名字，不提既没超标也没恢复的类别，没有类别超标时要写“没有”。不写任何买卖建议。>\n\n没有新数据时，report.md 的内容只有三行：\n\n# 持仓偏离日报\n\n状态：无新数据\n\n今天没有新的 positions 文件：positions.csv 与上次处理的相同，没有重新计算，保存的状态没有改动。\n\n报告里不能出现买入、卖出、加仓、减仓、调仓、建议、下单这类词。\n\nreport.md 现在的内容：\n\n{artifact}\n\n上一次检查的结果（如果里面逐行列出了应有的内容，就逐字照抄那些行）：{last_checks}\n\n只回复 report.md 的完整新内容，不要解释，不要代码块。\n",
+        "text": "写今天的持仓偏离日报 report.md。\n\npositions.csv（每个交易日收盘后放入）：\n\n{positions_csv}\n\ntargets.json（资产类别 → 目标占比，单位是百分点）：\n\n{targets_json}\n\nstate.json（上一次成功运行记下的状态：over 是当时超标的类别，positions_lines 是当时 positions.csv 的各行）：\n\n{state_json}\n\n规则：\n1. 不动产（class 为“不动产”）不算进总额，先去掉。总额 = 其余各行 market_value 之和。\n2. 按资产类别汇总 market_value。实际占比 = 类别市值 ÷ 总额 × 100。偏离 = 实际占比 − 目标占比，单位百分点。targets.json 里没有的类别目标按 0，有目标但没有持仓的类别实际占比按 0。\n3. 偏离的绝对值大于 5 就是超标（正好 5 不算），所有类别同一个阈值。用没有四舍五入的值判断。\n4. 显示的数字都保留两位小数，四舍五入（正好一半时远离 0）。整数也一样：目标占比 30 写成 30.00，总额写成 950000.00 这样。偏离带正负号，例如 +7.89、-8.95。\n5. 类别按名称的字符编码顺序排列（sorted 的顺序）。\n6. 与上次相比：新超标 = 今天超标且 state.json 的 over 里没有；继续超标 = 两边都有；已恢复 = state.json 的 over 里有而今天不超标。没有就写“无”，多个用“、”连接。\n7. 如果 state.json 的 positions_lines 不是空的，并且和 positions.csv 的每一行逐字相同，今天就没有新数据。\n\n有新数据时，report.md 的内容是（尖括号处换成实际内容）：\n\n# 持仓偏离日报\n\n状态：有新数据\n\n参与计算的市值合计（不含不动产）：<总额，两位小数>\n\n## 偏离表\n\n| 资产类别 | 实际占比(%) | 目标占比(%) | 偏离(百分点) | 超标 |\n|---|---|---|---|---|\n| <类别> | <实际> | <目标> | <偏离> | 是或否 |\n\n## 超标类别\n\n- <类别>：<偏离> 百分点\n（没有超标类别时只写一行“- 无”）\n\n## 与上次相比\n\n- 新超标：<类别或无>\n- 继续超标：<类别或无>\n- 已恢复：<类别或无>\n\n## 小结\n\n<一到三句话，不超过 150 字，不含任何数字，写出每个超标类别的名字，不提既没超标也没恢复的类别，没有类别超标时要写“没有”。不写任何买卖建议。>\n\n没有新数据时，report.md 的内容只有三行：\n\n# 持仓偏离日报\n\n状态：无新数据\n\n今天没有新的 positions 文件：positions.csv 与上次处理的相同，没有重新计算，保存的状态没有改动。\n\n报告里不能出现买入、卖出、加仓、减仓、调仓、建议、下单这类词。\n\n上一次检查的结果（如果里面逐行列出了应有的内容，就逐字照抄那些行）：{last_checks}\n\n直接编辑当前目录里的 report.md，把它改成上面规定的完整内容，不要代码块。不要改其他任何文件。你的回复不会被读取：只有 report.md 算数。\n",
         "file": null,
-        "sha256": "3eeba675a0aed8a57825c71baa28b718b5edbc4a1662fd04c4ee8d74e4f78410",
+        "sha256": "aa2f85712b71164770a5092a04aa7b5b8f2250e19553c1f5e98e99b42e0596e9",
         "in_extract": true
       },
       "reporter.system": {
@@ -860,11 +863,30 @@
       "pool": 1,
       "in_extract": true,
       "runtime": {
-        "kind": "model_call",
-        "argv": [],
-        "variables": [],
-        "timeout_s": null,
-        "permission_mode": null
+        "kind": "cli",
+        "argv": [
+          "claude",
+          "-p",
+          "$prompt",
+          "--model",
+          "claude-haiku-5-5",
+          "--effort",
+          "low",
+          "--tools",
+          "Edit,Glob,Grep,Read,Write",
+          "--permission-mode",
+          "acceptEdits",
+          "--max-budget-usd",
+          "$spend_usd",
+          "--output-format",
+          "json"
+        ],
+        "variables": [
+          "prompt",
+          "spend_usd"
+        ],
+        "timeout_s": 120,
+        "permission_mode": "acceptEdits"
       },
       "model": {
         "policy": "fallback_chain_first_valid_reply",
@@ -905,15 +927,6 @@
               "default": null,
               "call": null
             },
-            "artifact": {
-              "from": "memory:artifact",
-              "select": null,
-              "missing": null,
-              "render": "text",
-              "indent": null,
-              "default": null,
-              "call": null
-            },
             "last_checks": {
               "from": "run:checks",
               "select": "summary",
@@ -929,7 +942,7 @@
             "format": "text",
             "strip_code_fence": false
           },
-          "writes": "run.work",
+          "writes": null,
           "on_error": {
             "store": "",
             "record": null
@@ -942,11 +955,10 @@
           "fixture.positions_csv",
           "fixture.targets_json",
           "state.state_json",
-          "artifact",
           "run.checks"
         ],
         "write": [
-          "run.work"
+          "artifact"
         ]
       }
     }
@@ -991,21 +1003,6 @@
       "args": {},
       "store": null,
       "mode": "sequential",
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "apply",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "portfolio-drift.apply_patch",
-      "args": {
-        "workdir": "$var.workdir",
-        "content": "$run.work"
-      },
-      "store": "run.patch",
-      "mode": null,
       "optional": false,
       "on_error": "raise"
     },

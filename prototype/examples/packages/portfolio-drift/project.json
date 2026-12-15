@@ -65,7 +65,7 @@
         {
           "dimension": "attempts",
           "scope": "model calls in one run",
-          "hard_cap": 3,
+          "hard_cap": 12,
           "unit": "calls"
         },
         {
@@ -79,12 +79,18 @@
           "scope": "one model call",
           "hard_cap": 120,
           "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ]
     },
     "notes": {
       "file": "notes.md",
-      "sha256": "1d10063684a97f773e48d56d5254a754fb0b496ab76d3c1951224c36b966dadc"
+      "sha256": "8ac1d5fdb5bb1db2e1984ad1f9ba4ccd30c779fde38e2ce3bf71b1384ca2e1ba"
     }
   },
   "agents": [
@@ -94,7 +100,7 @@
       "tools": [],
       "binding": {
         "file": "agents/reporter.json",
-        "sha256": "2c8fb5f5d1816cb72bcfad7cc11f576c39b2cb1fd9100200e96badf03003f5c8"
+        "sha256": "0c1227a2ae94a24c5a006886f3926cbf6c589a1375a2e9bf3c2c81d352dade6f"
       }
     }
   ],
@@ -105,7 +111,7 @@
         "id": "owner"
       }
     ],
-    "criteria_approved_by": "coordinating Claude session, standing in for the owner at WA's instruction",
+    "criteria_approved_by": "coordinating Claude session, standing in for the owner at the owner's instruction",
     "gates": []
   },
   "tooluse": {
@@ -149,7 +155,7 @@
   "runtime": {
     "models": {
       "file": "runtime/models.json",
-      "sha256": "27989353d91b7eb0aeaedf0c1aee96dc0b44a4419702848f4bf8c93f6a9ba2d0"
+      "sha256": "6e55b78ea3892b9b881d46b462d04286cd522e648105dd0d53274e599e6dc4a6"
     },
     "scheduler": [
       {
