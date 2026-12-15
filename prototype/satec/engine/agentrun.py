@@ -16,6 +16,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from .records import HardCapReached
+
 CHANGE_SET_MAX = 2_000_000      # characters: a larger change set fails closed
 LIMIT_CHARGED = "no report from the command; the spend limit it was given"
 NOT_READ = "a symlink or not a regular file"
@@ -56,6 +58,8 @@ def run_copy(argv, work: Path, scope: list, reads: list, directory=None, *, who,
     directory, written here from the comparison, never by the command. LEFT is the spend limit the
     command was given: what a run with no usable report is charged. WHO names the worker in a
     refusal."""
+    if left <= 0:                    # nothing left to give it: the command is never started with a zero limit
+        raise HardCapReached(f"{who}: the money line is spent; no agent run is started with nothing left")
     folder, source = directory or (None, None)
     with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
         copy, base = Path(tmp), {}

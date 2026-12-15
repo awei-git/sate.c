@@ -42,6 +42,14 @@ and the newest entry below to agree.
   does not bind. `regress` runs such a file through it. The model-call line counts as the
   flow counts it: each turn an agent run reports, and each review. Every recorded dupcharge run ends the
   same way through `fill` as through the flow (`tests/test_fill.py`).
+- An agent run with nothing left on its money line is not started: the run stops (`run.stopped`)
+  before the command is launched with a zero limit, in the flow and in `fill` alike
+  (`satec/engine/agentrun.py`). Before, a run charged its whole limit in round 1 started the
+  command again in rounds 2 and 3 with 0 USD.
+- In `fill` as in the flow: a replay never goes live (a recorded run with no reply for the worker
+  stops; the command is not started); a cap or an unanswered judgment point during the run ends
+  with `run.stopped` and its reason; the command's own reported error is in the worker's tool-log
+  entry.
 - dupcharge's worker is an agent run: its prompt tells it to change `charge.py` in place, and
   the package has a money line of 1 USD. Its eight recorded cases pass. The tests of the
   model-call form build it back with `pkgtext.model_call`.

@@ -32,7 +32,8 @@ from pathlib import Path
 from .engine import agentrun, methods
 from .engine.records import BindingError, Candidate, CheckResult, HardCapReached, Verdict
 from .engine.system import System
-from .execjson import AccessDenied, ProjectError, command, expand_shell, in_copy
+from .engine.hurm.human import HumanFrozen
+from .execjson import AccessDenied, NotRecorded, ProjectError, ReplayClient, command, expand_shell, in_copy
 from .flow import _parse, python_tool, review, runtime_interface
 from .project import from_template
 from .provider import ModelResponse
@@ -93,10 +94,18 @@ class Filled(System):
         self.record = {"patch": {}, "protected": None, "checks": None, "probe": None,
                        "verdict": None, "rounds": 0}
         self.calls, self.spent_usd, self.run_id, self.model_calls = [], 0.0, None, 0
+        self.stopped = self.raised = None
+        self.last_cost = 0.0
 
     def bound_model(self, agent) -> dict:
         argv = self.worker["runtime"]["argv"]
         return {"name": self.worker["runtime"]["kind"], "version": " ".join(argv[:1]) or "-", "family": ""}
+
+    def stop(self, exc):
+        """A stop during the run (a cap, a judgment point frozen with no answer): the run ends with
+        an Output that says why, as the flow's does (run.stopped). The engine stops on it."""
+        self.stopped = self.stopped or f"{type(exc).__name__}: {str(exc)[:300]}"
+        return HardCapReached(self.stopped)
 
     def capped(self):
         """Before each call: the run's model calls so far, each turn of an agent run counted as the
@@ -158,12 +167,23 @@ class Filled(System):
                                  env=subscription_env())
 
     def answer(self, agent, step, prompt, system=None):
+        """The recorded or scripted answer to AGENT's call, or None: the live command answers. A
+        replay never goes live: a run any of whose clients is a recorded one answers a worker that
+        has no recording from an empty table, which refuses."""
         client = self.clients.get(agent["id"]) or self.clients.get(f"model-{agent['id']}")
+        if client is None and any(isinstance(c, ReplayClient) for c in self.clients.values()):
+            client = ReplayClient(agent["id"], {})
         if client is None:
             return None
         client.current = f"{agent['id']}.{step}"
-        return asyncio.run(client.generate(prompt, system=system, temperature=None) if system is not None
-                           else client.generate(prompt))
+        before = getattr(client, "cost_usd", None)
+        try:
+            return asyncio.run(client.generate(prompt, system=system, temperature=None) if system is not None
+                               else client.generate(prompt))
+        finally:
+            after = getattr(client, "cost_usd", None)
+            self.last_cost = float(after - before) if isinstance(after, (int, float)) and \
+                isinstance(before, (int, float)) else 0.0
 
 
 def agent_run(ctx) -> Candidate:
@@ -172,13 +192,16 @@ def agent_run(ctx) -> Candidate:
     s, a = ctx.sys, ctx.sys.worker
     step, t0 = next(iter(a["steps"])), time.monotonic()
     s.run_id = ctx.run_id
-    s.capped()
-    prompt = s.prompt(a, step)
-    reply = s.answer(a, step, prompt)
-    if reply is None:
-        got = s.run_copy(a, prompt)
-    else:
-        got = json.loads(reply)
+    try:
+        s.capped()
+        prompt = s.prompt(a, step)
+        reply = s.answer(a, step, prompt)
+        got = s.run_copy(a, prompt) if reply is None else json.loads(reply)
+    except (HumanFrozen, HardCapReached) as exc:
+        raise s.stop(exc) from exc
+    except ProjectError as exc:              # a replay not covering this path: the run stops, as the flow's
+        s.raised = exc
+        raise
     s.calls.append({"agent": a["id"], "step": step, "client": a["id"], "prompt": prompt,
                     "reply": json.dumps(got), "turns": got.get("turns", 1)})
     for rel, text in got["files"].items():
@@ -194,6 +217,8 @@ def agent_run(ctx) -> Candidate:
                        for rel, t in got["files"].items()}}
     if got.get("error"):
         entry["failed"] = got["error"] + "; nothing taken back"
+    if got.get("reported"):
+        entry["reported"] = got["reported"]
     log = [{"tool": a["id"], "result": entry}]
     log += [{"tool": a["id"], "result": {"refused": f"{why}; not taken back"}} for why in got.get("refused", [])]
     log += [{"tool": f"{a['id']}/{d}", "result": {"refused": "blocked by its command line"}}
@@ -204,9 +229,12 @@ def agent_run(ctx) -> Candidate:
     s.spent_usd += got.get("cost_usd", 0.0)
     resp = ModelResponse(content={}, tokens=0, model=a["id"], version="-", family="",
                          call={"served_model": ",".join(got.get("models", [])) or None,
-                               "outcome": got.get("error") or "ok", "cost_usd": got.get("cost_usd", 0.0),
-                               "cost_basis": got.get("basis")})
-    s.runtime.charge_model(ctx.run_id, resp, f"{a['id']}.{step}", time.monotonic() - t0)
+                               "outcome": got.get("error") or got.get("reported") or "ok",
+                               "cost_usd": got.get("cost_usd", 0.0), "cost_basis": got.get("basis")})
+    try:
+        s.runtime.charge_model(ctx.run_id, resp, f"{a['id']}.{step}", time.monotonic() - t0)
+    except (HumanFrozen, HardCapReached) as exc:
+        raise s.stop(exc) from exc
     s.record["rounds"] += 1
     return Candidate({"files": entry["files"]})
 
@@ -222,15 +250,33 @@ def instruments(ctx, cand: Candidate) -> Verdict:
         step = next(iter(s.judge["steps"]))
         spec = s.judge["steps"][step]
         prompt = s.prompt(s.judge, step)
-        s.capped()
-        s.model_calls += 1
+        t0 = time.monotonic()
         try:
+            s.capped()
+            s.model_calls += 1
             raw = s.answer(s.judge, step, prompt, system=s.texts.get(s.judge["system_prompt"], ""))
             if raw is None:
                 raise ProjectError(f"{s.judge['id']}: no client answers its review")
+        except (HumanFrozen, HardCapReached) as exc:
+            raise s.stop(exc) from exc
+        except (ProjectError, NotRecorded) as exc:   # no recording, no client: the run stops, as the flow's
+            s.raised = exc
+            raise
+        except Exception as exc:  # noqa: BLE001  the call failed: a failed review, as the file says
+            raw, failed = None, exc
+        try:
+            if raw is None:
+                raise failed
             reviewed = review(_parse(raw, spec["response"]))
         except Exception as exc:  # noqa: BLE001  a failed review is a revise, as the file says
             reviewed = json.loads(json.dumps(spec["on_error"]["store"]).replace("{error}", str(exc)[:300]))
+        resp = ModelResponse(content={}, tokens=0, model=s.judge["id"], version="-", family="",
+                             call={"served_model": None, "outcome": "ok", "cost_usd": s.last_cost,
+                                   "cost_basis": "the client's own figure"})
+        try:                                 # the review's cost, as its client reports it
+            s.runtime.charge_model(ctx.run_id, resp, f"{s.judge['id']}.{step}", time.monotonic() - t0)
+        except (HumanFrozen, HardCapReached) as exc:
+            raise s.stop(exc) from exc
         s.calls.append({"agent": s.judge["id"], "step": step, "client": s.judge["id"], "prompt": prompt,
                         "reply": json.dumps(reviewed)})
     v = s.call("mechanical_verdict", protected=rec["protected"], checks=rec["checks"], probe=rec["probe"],
@@ -263,9 +309,11 @@ def run(doc, *, repo, variables, clients=None, answers=None, state_dir=None, emi
         system.run_id = system.runtime.new_run_id("runtime")
         system.call("restore")
         out = system.run()
+        if system.raised is not None:        # a replay that does not cover this path, a missing client
+            raise system.raised
         system.call("write_outcome", payload=system.record)
-        reason = out.verdict.reason if out.verdict else None
-        # a run stopped on its way (a cap, a human stop) ends as the flow's does: run.stopped
-        error = "run.stopped" if out.status == "stopped" else out.error_class
+        reason = system.stopped or (out.verdict.reason if out.verdict else None)
+        # a run stopped on its way (a cap, a judgment point frozen) ends as the flow's does: run.stopped
+        error = "run.stopped" if system.stopped or out.status == "stopped" else out.error_class
         return {"payload": dict(system.record), "calls": system.calls, "cost_usd": round(system.spent_usd, 6),
                 "output": {"status": out.status, "error_class": error, "reason": reason}}

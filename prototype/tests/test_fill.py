@@ -56,7 +56,7 @@ def test_each_recorded_run_ends_through_fill_as_through_the_flow(case):
         assert new_out.get(key) == old_out.get(key), key
     assert new["output"]["status"] == old["output"]["status"]
     assert [c["prompt"] for c in new["calls"]] == [c["prompt"] for c in old["calls"]]
-    assert sorted(set(new_log)) == sorted(set(old_log))
+    assert new_log == old_log                      # the same tools, as often, in the same order
     for key, want in case["expect"].items():
         if "." in key and key.split(".")[0] in new_out:
             head, _, tail = key.partition(".")
@@ -89,32 +89,100 @@ def test_the_model_call_line_stops_the_run_counting_each_turn_of_the_agent_run_a
 STAND_IN = r'''
 import json, sys
 from pathlib import Path
+how = json.loads(Path(sys.argv[1]).read_text())
 here = Path.cwd()
-good = Path(sys.argv[1]).read_text()
-assert float(sys.argv[2]) == 1.0                             # the package's 1 USD line, nothing spent yet
-(here / "charge.py").write_text(good)                     # its write scope: comes back
-(here / "checks.py").write_text("raise SystemExit(0)\n")   # not its to write: refused
-print(json.dumps({"type": "result", "is_error": False, "result": "done", "num_turns": 2,
-                  "total_cost_usd": 0.03, "modelUsage": {"claude-haiku-5-5": {}}, "permission_denials": []}))
+with open(how["launched"], "a") as f:                     # one line per start of the command
+    f.write(sys.argv[2] + "\n")                           # the money it was given
+if how.get("good"):
+    (here / "charge.py").write_text(Path(how["good"]).read_text())    # its write scope: comes back
+(here / "checks.py").write_text("raise SystemExit(0)\n")  # not its to write: refused
+report = {"type": "result", "is_error": how.get("is_error", False), "result": "done", "num_turns": 2,
+          "modelUsage": {"claude-haiku-5-5": {}}, "permission_denials": []}
+if "cost" in how:
+    report["total_cost_usd"] = how["cost"]
+print(json.dumps(report))
 '''
+
+ACCEPT = {"criteria": {"C1": "pass", "C2": "pass", "C3": "pass"}, "route": "accept", "notes": "every criterion passes"}
+REVISE = {"criteria": {"C1": "fail", "C2": "pass", "C3": "pass"}, "route": "revise", "notes": "not yet"}
+GOOD = str(DUP / "regression" / "known-good" / "charge.py")
+
+
+class Scripted:
+    """A reviewer that is not a recording: it answers in order, as a live client would."""
+
+    def __init__(self, replies):
+        self.replies, self.current, self.cost_usd = list(replies), None, 0.0
+
+    async def generate(self, prompt, system=None, temperature=None):
+        return json.dumps(self.replies.pop(0))
+
+
+def _stand_in(tmp_path, **how):
+    script = tmp_path / "stand_in.py"
+    script.write_text(STAND_IN)
+    (tmp_path / "how.json").write_text(json.dumps({"launched": str(tmp_path / "launched.txt"), **how}))
+    doc = execjson.load(DUP / "project.json")
+    fixer = next(a for a in doc["agents"] if a["id"] == "fixer")
+    fixer["runtime"]["argv"] = [sys.executable, str(script), str(tmp_path / "how.json"), "$spend_usd"]
+    return doc
+
+
+def _launched(tmp_path):
+    return (tmp_path / "launched.txt").read_text().split() if (tmp_path / "launched.txt").exists() else []
+
+
+def _live(tmp_path, reviews, answers=None, **how):
+    """dupcharge through fill, its worker a stand-in for the command (no model), its reviewer scripted."""
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    doc, work = _stand_in(tmp_path, **how), tmp_path / "work"
+    res = fill.run(doc, repo=DUP, variables={"workdir": str(work)}, clients={"model-verifier": Scripted(reviews)},
+                   answers=answers)
+    log = [json.loads(x) for x in (work / "tool-log.jsonl").read_text().splitlines()]
+    return res, work, log, _launched(tmp_path)
 
 
 def test_the_live_agent_run_takes_back_its_file_refuses_the_rest_and_is_charged(tmp_path):
     """No model: a stand-in for the command, through the engine's run_copy and launch."""
-    script = tmp_path / "stand_in.py"
-    script.write_text(STAND_IN)
-    doc = execjson.load(DUP / "project.json")
-    fixer = next(a for a in doc["agents"] if a["id"] == "fixer")
-    fixer["runtime"]["argv"] = [sys.executable, str(script), str(DUP / "regression" / "known-good" / "charge.py"),
-                                "$spend_usd"]                    # the money left, as the command is given it
-    accept = {"criteria": {"C1": "pass", "C2": "pass", "C3": "pass"}, "route": "accept", "notes": "every criterion passes"}
-    clients = {"model-verifier": execjson.ReplayClient("model-verifier", {"verifier.judge": [accept]})}
-    work = tmp_path / "work"
-    res = fill.run(doc, repo=DUP, variables={"workdir": str(work)}, clients=clients)
+    res, work, log, launched = _live(tmp_path, [ACCEPT], good=GOOD, cost=0.03)
     assert res["output"]["status"] == "delivered" and res["payload"]["rounds"] == 1
-    assert (work / "charge.py").read_text() == (DUP / "regression" / "known-good" / "charge.py").read_text()
-    log = [json.loads(x) for x in (work / "tool-log.jsonl").read_text().splitlines()]
+    assert launched == ["1.0000"]                               # the package's 1 USD line, nothing spent yet
+    assert (work / "charge.py").read_text() == Path(GOOD).read_text()
     mine = [e["result"] for e in log if e["tool"] == "fixer"]
     assert list(mine[0]["files"]) == ["charge.py"]
     assert any("checks.py" in e.get("refused", "") for e in mine[1:])
     assert res["cost_usd"] == 0.03
+
+
+def test_a_replay_never_goes_live(tmp_path):
+    """A recording with no reply for the worker: the run stops, and the command is never started."""
+    doc = _stand_in(tmp_path, good=GOOD, cost=0.01)
+    clients = {"model-verifier": execjson.ReplayClient("model-verifier", {"verifier.judge": [ACCEPT]})}
+    with pytest.raises((execjson.ProjectError, execjson.NotRecorded)):
+        fill.run(doc, repo=DUP, variables={"workdir": str(tmp_path / "work")}, clients=clients)
+    assert _launched(tmp_path) == []
+
+
+def test_a_reported_cost_over_the_money_left_stops_with_an_output(tmp_path):
+    # the money line's warning is its cap: crossing it asks the owner first, and unanswered the run stops
+    res, _, _, launched = _live(tmp_path / "a", [REVISE, REVISE, REVISE], cost=0.6)
+    assert res["output"]["error_class"] == "run.stopped" and "budget_warning" in res["output"]["reason"]
+    assert len(launched) == 2
+    # the owner lets it go on at the warning: the hard cap stops it, and that too ends with an Output
+    go_on = {"budget_warning": [{"choice": "continue", "by": "owner"}]}
+    res, _, _, launched = _live(tmp_path / "b", [REVISE, REVISE, REVISE], go_on, cost=0.6)
+    assert res["output"]["error_class"] == "run.stopped" and "money hard cap 1 crossed" in res["output"]["reason"]
+
+
+def test_an_error_it_reports_is_in_its_account(tmp_path):
+    _, _, log, _ = _live(tmp_path, [ACCEPT], good=GOOD, cost=0.01, is_error=True)
+    mine = [e["result"] for e in log if e["tool"] == "fixer"]
+    assert mine[0]["reported"] == "the command reported an error"
+
+
+def test_with_nothing_left_on_the_money_line_the_command_is_not_started(tmp_path):
+    """No report: the run is charged the whole limit it was given. The next round has nothing left,
+    and the run stops before the command starts again."""
+    res, _, _, launched = _live(tmp_path, [REVISE, REVISE, REVISE])
+    assert launched == ["1.0000"]
+    assert res["output"]["error_class"] == "run.stopped" and "the money line is spent" in res["output"]["reason"]
