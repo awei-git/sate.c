@@ -62,7 +62,10 @@ from .execjson import (admission, deliver, delivers, in_copy, AccessDenied, Proj
 from .engine.hurm.tooluse import Tool
 from .engine.interface import ADMITS, ApplicationInterface
 from .provider import ModelResponse
-from .engine.records import Assignment, HardCapReached
+from .engine import methods
+from .engine.methods import feedback_from, route_for, run_criteria, _show
+from .engine.records import Assignment, BindingError, Candidate, CheckResult, HardCapReached, Verdict
+from .engine.system import System
 
 RUNTIME = SimpleNamespace(name="runtime", act_tools=True)
 TOOL_CALLS = "tool calls in one agent step"     # the Budget line's scope (dimension attempts)
@@ -603,6 +606,102 @@ def runtime_interface(system) -> ApplicationInterface:
     return ApplicationInterface("runtime", RUNTIME, system.project,
                                 {"hurm": {"tooluse": {"allow": allow}}}, system.registry,
                                 system.runtime, system.memory, system.human, system, system.emit)
+
+
+# ====================================================================== the agents' stage methods
+# Act and Eval for an agent of a JSON project file, added to the engine's method tables. They
+# read the flow that drives the system (`ctx.sys.flow`), so they live here, not in the engine.
+
+
+def prompt_step(ctx) -> Candidate:
+    """Act for an agent of a JSON project file (satec/flow.py): the prompt step its assignment
+    names, through the clients Create pinned; the reply is stored where the file says."""
+    art = ctx.sys.flow.act(ctx)
+    ctx.emit("A", f"step {art['step']}: reply "
+                  + (f"stored in {art['writes']}" if art["writes"] else "not stored"))
+    return Candidate(art)
+
+
+def check_reply(ctx, cand: Candidate) -> Verdict:
+    """Eval for a prompt step: the stored reply reads back as the reply Act received (I-13).
+    What the reply is worth is judged where the file judges it: by an Evaluator's step and the
+    flow's repeat, against the criteria."""
+    art = cand.artifact
+    if art["writes"] is None:
+        ctx.emit("T", "nothing stored -> accept")
+        return Verdict("accept", [])
+    held = ctx.sys.flow.stored(art["writes"], ctx.agent.id, art["keyed"])
+    ok = held == art["value"]
+    check = CheckResult("STORED", "process", ok,
+                        f"{art['writes']} read back {'matches' if ok else 'differs from'} the reply")
+    ctx.emit("T", f"read-back {_show([check])} -> {'accept' if ok else 'stop'}")
+    return Verdict("accept" if ok else "stop", [check], reason="" if ok else check.observation)
+
+
+def run_plan(ctx) -> Candidate:
+    """Act for the one agent of a JSON project file (satec/flow.py `plan`): the whole flow, its
+    prompt steps as model calls and its tool steps as its own calls through its interface."""
+    art = ctx.sys.flow.plan_act(ctx)
+    ctx.emit("A", f"plan done (attempt {ctx.attempt}): stored {', '.join(sorted(art['value'])) or 'nothing'}")
+    return Candidate(art)
+
+
+def check_plan(ctx, cand: Candidate) -> Verdict:
+    """Eval for the one agent: each criterion's instrument, run through its own interface on
+    what its Act stored (`$run`). A failure sends the failures back to Act (route revise)."""
+    flow = ctx.sys.flow
+    subs = {"run": dict(flow.run), "tool_calls": [c.__dict__ for c in ctx.iface.calls_for(ctx.run_id)],
+            "whitelist": ctx.record.whitelist}
+    if "workdir" in flow.vars:
+        subs["workspace"] = flow.vars["workdir"]
+    results = run_criteria(ctx, ctx.record.criteria, subs)
+    route = route_for(results)
+    flow.rounds.append({"attempt": ctx.attempt, "route": route,
+                        "checks": {r.criterion: {True: "pass", False: "fail", None: "abstain"}[r.passed]
+                                   for r in results},
+                        "why": {r.criterion: r.observation for r in results if r.passed is not True}})
+    failing = [r for r in results if r.passed is False]
+    by_human = route == "revise" and bool(failing) and all(
+        (r.evidence.get("result") or {}).get("refused_by_human") for r in failing)
+    flow.rounds[-1]["by_human"] = by_human
+    # An instrument may say no revision of this run can pass it (`stop`: its reason), as an
+    # Evolver's trial does when only a live trial could show a gain: the run stops in this round.
+    stop = next(((r.evidence.get("result") or {}).get("stop") for r in failing
+                 if (r.evidence.get("result") or {}).get("stop")), None)
+    if stop:
+        flow.rounds[-1]["route"] = "stop"
+        ctx.emit("T", f"self-check {_show(results)} -> stop: {stop}")
+        return Verdict("stop", results, feedback_from(results), reason=stop)
+    ctx.emit("T", f"self-check {_show(results)} -> {route}" + (" (a human refused)" if by_human else ""))
+    return Verdict(route, results, feedback_from(results), by_human=by_human)
+
+
+methods.ACT.update(prompt_step=prompt_step, run_plan=run_plan)
+methods.EVAL.update(check_reply=check_reply, check_plan=check_plan)
+
+
+class FileSystem(System):
+    """The engine's System for a JSON project file: the file's Python, human and system tools
+    are registered and called through interfaces, and Create pins, per agent, the clients the
+    flow gave it."""
+
+    def __init__(self, project, state_dir, human=None, emit=print):
+        super().__init__(project, state_dir, human=human, emit=emit)
+        self.flow = None                     # the flow that drives this system, while it runs
+        for entry in project.doc["hurm"]["tooluse"]["whitelist"]:
+            kind, ref = entry["entrypoint"]["kind"], entry["entrypoint"]["ref"] or ""
+            if kind == "python":
+                self.registry.register(python_tool(entry, project.root))
+            elif kind == "builtin" and ref.startswith("human:"):
+                self.registry.register(human_tool(entry, self))
+            elif kind == "builtin" and ref.startswith("system:"):
+                self.registry.register(system_tool(entry, self))
+        self.runtime_iface = runtime_interface(self)
+
+    def bound_model(self, agent) -> dict:
+        if self.flow is None:
+            raise BindingError("a JSON project file runs through its flow (satec/flow.py)")
+        return self.flow.bound(self.flow.entry(agent.id))
 
 
 class Flow(Run):
@@ -1688,7 +1787,6 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
     a judgment point with no answer in ANSWERS takes its on_timeout at once (a trial: nobody answers).
     `trial`: the Evolver's trial run; a judgment point that authorizes an act carries none out (TRIAL_HOLD)."""
     from .project import from_template
-    from .engine.system import System
     project = from_template(doc, Path(repo or ".") / "project.json")
     scratch = None
     if state_dir is None:
@@ -1698,7 +1796,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
         emit = emit or (lambda line: None)
         human = FileHuman(doc["hurm"]["human"]["authorities"], Path(state_dir) / "human",
                           doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)
-        system = System(project, state_dir, human=human, emit=emit)
+        system = FileSystem(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
         flow.answers, flow.never_wait, flow.trial = answers, never_wait, trial
         flow.task = assigned(doc, system.contact.new_task_id(), variables)

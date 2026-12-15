@@ -16,7 +16,7 @@ from satec.engine.hurm.human import ScriptedHuman
 from satec.engine.hurm.runtime import liveness
 from satec.engine.hurm.tooluse import Tool
 from satec.engine.records import Assignment, ToolTimeout
-from satec.engine.system import System
+from satec.project import open_system
 
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE.parent / "examples" / "research-assistant"
@@ -38,7 +38,7 @@ def build(project, state, **kw):
     p = yaml.safe_load(Path(project).read_text())
     human = ScriptedHuman(p["hurm"]["human"]["authorities"], script=kw.pop("script", None),
                           stop_at=kw.pop("stop_at", ()), pause_at=kw.pop("pause_at", ()))
-    return System(project, state, human=human, emit=lines.append, **kw), lines
+    return open_system(project, state, human=human, emit=lines.append, **kw), lines
 
 
 def probes(s):

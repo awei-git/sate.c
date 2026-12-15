@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import json
 
-from .engine.hurm.memory import mint_ticket
-from .engine.records import FenceViolation, Proposal
+from .hurm.memory import mint_ticket
+from .records import FenceViolation, Proposal
 
 
 class AdoptGate:

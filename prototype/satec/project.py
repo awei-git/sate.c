@@ -8,6 +8,7 @@ stages, and a top-level `prototype:` block (entry agent, seeded definitions, cas
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -86,6 +87,10 @@ class Project:
         return [BudgetLine(ln["dimension"], parse_amount(ln["dimension"], ln["warning"]),
                            parse_amount(ln["dimension"], ln["hard_cap"]))
                 for ln in self.raw["input"]["budget"]["lines"]]
+
+    def read(self, path: Path):
+        """A reference file the project names: YAML parsed, anything else as text."""
+        return yaml.safe_load(path.read_text()) if path.suffix in (".yaml", ".yml") else path.read_text()
 
     def resolve(self, rel: str) -> Path:
         return (self.root / rel).resolve()
@@ -257,3 +262,55 @@ def template_binding(agent: dict, single: bool = False) -> dict:
         "authority": {"writes_candidate": r.writes_candidate, "changes_to_human": r.changes_to_human,
                       "writes_governed_memory_via": "adopt_change"},
     }
+
+
+# ====================================================================== a system from a file
+
+
+def provider_for(project):
+    from .provider import StubProvider
+    m = project.hurm["runtime"]["model"]
+    if m.get("provider", "stub") == "stub":
+        p = StubProvider(version=str(m["version"]))
+        if m["name"] != p.name:
+            raise BindingError(f"the stub provider is {p.name!r}; the project pins {m['name']!r}")
+        return p
+    raise BindingError(f"provider {m.get('provider')!r} is not wired in this prototype; a real "
+                       "model is chosen by the environment (SATEC_PROVIDER, satec/provider.py)")
+
+
+def bind_external(project, provider, timeout_s: str | None) -> str:
+    """Put the environment's model in the project's model line before anything binds it, so
+    Create pins (and the probe stamps) the model that will answer. The stub's made-up price
+    goes with it: a real model's cost comes from its own call record."""
+    rt = project.hurm["runtime"]
+    was = rt["model"]
+    rt["model"] = {"name": provider.name, "version": provider.version,
+                   "provider": provider.transport.name, "family": provider.family}
+    if timeout_s:
+        rt.setdefault("timeouts", {})["external_call_s"] = float(timeout_s)
+    # the transport gives up when Runtime does, so an abandoned call does not run on unseen
+    provider.transport.timeout_s = float((rt.get("timeouts") or {}).get("external_call_s", 60))
+    return (f"[U] model from the environment: {provider.name}@{provider.version} (family "
+            f"{provider.family}) in place of the project's {was['name']}@{was['version']}"
+            + (f"; model calls time out at {float(timeout_s):g}s" if timeout_s else ""))
+
+
+def open_system(project, state_dir, human=None, provider=None, emit=print, parent=None):
+    """A YAML project file, loaded and bound into the engine's System. The model is the
+    environment's (SATEC_PROVIDER) if it names one, else the project's own stub. A system
+    called as a tool (`parent`) shares its caller's human, with its own authorities."""
+    from .audit import audit
+    from .engine.system import System
+    from .provider import provider_from_env
+    project = project if isinstance(project, Project) else load_project(project)
+    if parent is not None:
+        human = parent.human.scoped(project.hurm["human"]["authorities"])
+    if provider is None:
+        provider = provider_from_env()
+        if provider is not None:
+            emit(bind_external(project, provider, os.environ.get("SATEC_TIMEOUT_S")))
+        else:
+            provider = provider_for(project)
+    return System(project, state_dir, human=human, provider=provider, emit=emit,
+                  open_system=open_system, auditor=audit)

@@ -12,6 +12,17 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 
+@dataclass
+class ModelRequest:
+    """What a stage asks a model: the task, the instructions, the inputs and the reply's shape."""
+    task: str
+    instructions: str
+    inputs: dict
+    response_schema: dict = field(default_factory=dict)
+    seed: int = 0
+    temperature: float = 0.0
+
+
 def fingerprint(obj: Any) -> str:
     """Stable sha256 over a JSON-serialisable object (sorted keys)."""
     blob = json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str).encode()

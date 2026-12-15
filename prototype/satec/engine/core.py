@@ -16,7 +16,6 @@ from pathlib import Path
 from dataclasses import asdict, dataclass, field
 
 from . import methods
-from ..project import ROLES as ROLE_NAMES
 from .hurm.tooluse import sha as text_sha
 from .records import (Assignment, AssignmentBudgetExceeded, BindingError, BindingRecord,
                       Cancelled, Candidate, HardCapReached, Hibernated, HumanStop, Output,
@@ -56,7 +55,7 @@ class StageContext:
 
 class Agent:
     def __init__(self, agent_id: str, role: str, binding: dict, system, iface):
-        if role not in ROLE_NAMES:
+        if role not in ROLES:
             raise BindingError(f"unknown role {role!r}")
         self.id = agent_id
         self.role = ROLES[role]

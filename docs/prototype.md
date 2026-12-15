@@ -46,7 +46,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 | "Act and Eval are logical responsibilities" | Act and Eval are separate stage methods even when no model call is involved |
 | Step 4: "the improvement loop proposes reusable changes, compares them with a baseline and adopts supported versions" | `Agent.run`'s outer loop: Output → Improve → `AdoptGate.adopt` → refresh input → Create |
 | "With n = 1, the Evolution return is disabled, while Act and Eval may still repeat" | `lifecycle.improve_n`; tested in `test_improve_n_1_disables_the_outer_loop` |
-| Adoption's four steps (Improve proposes; Runtime's final check and report; the human's authorization; then write-back) | `satec/adopt.py` `AdoptGate.adopt`, in that order |
+| Adoption's four steps (Improve proposes; Runtime's final check and report; the human's authorization; then write-back) | `satec/engine/adopt.py` `AdoptGate.adopt`, in that order |
 | "Supported gain → Adopt change: version, record, preserve rollback, refresh input, return to Create"; "No gain or stop → Deliver" | `Memory.commit_definition` writes `vN+1` with `parent`, `rollback_to`, `record`, `authorized_by`; `python -m satec rollback` |
 | "Improvement is a multi-run phenomenon … its lessons can only land in a later run's Create" | the adopted version is bound by the *next* Create (new run id), never mid-run |
 

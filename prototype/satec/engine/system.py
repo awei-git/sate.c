@@ -2,18 +2,19 @@
 
 "Prepare the support once, implement the core once, and every new system after that is a
 project file away." (P2 §The interface). Nothing in this file knows about any particular
-project; swapping the project file swaps the system.
+project; swapping the project file swaps the system. It is handed a loaded project and the
+model provider; reading a file and choosing a model are done outside the engine
+(satec/project.py `open_system`, satec/flow.py).
 """
 
 from __future__ import annotations
 
 import contextvars
 import dataclasses
-import os
 import time
 from pathlib import Path
 
-from ..adopt import AdoptGate
+from .adopt import AdoptGate
 from .core import Agent
 from .hurm.human import ScriptedHuman
 from .hurm.memory import Memory
@@ -23,48 +24,19 @@ from . import methods
 from .interaction import Contact
 from .interface import ADMITS, ApplicationInterface
 from .methods import run_criteria
-from ..project import Project, load_project
-from ..provider import ExternalProvider, ModelRequest, StubProvider, provider_from_env
-from .records import Assignment, BindingError, Output, SatecError
+from .records import Assignment, BindingError, ModelRequest, Output, SatecError
 from .roles import ROLES
 
 
-def provider_for(project):
-    m = project.hurm["runtime"]["model"]
-    if m.get("provider", "stub") == "stub":
-        p = StubProvider(version=str(m["version"]))
-        if m["name"] != p.name:
-            raise BindingError(f"the stub provider is {p.name!r}; the project pins {m['name']!r}")
-        return p
-    raise BindingError(f"provider {m.get('provider')!r} is not wired in this prototype; a real "
-                       "model is chosen by the environment (SATEC_PROVIDER, satec/provider.py)")
-
-
-def bind_external(project, provider: ExternalProvider, timeout_s: str | None) -> str:
-    """Put the environment's model in the project's model line before anything binds it, so
-    Create pins (and the probe stamps) the model that will answer. The stub's made-up price
-    goes with it: a real model's cost comes from its own call record."""
-    rt = project.hurm["runtime"]
-    was = rt["model"]
-    rt["model"] = {"name": provider.name, "version": provider.version,
-                   "provider": provider.transport.name, "family": provider.family}
-    if timeout_s:
-        rt.setdefault("timeouts", {})["external_call_s"] = float(timeout_s)
-    # the transport gives up when Runtime does, so an abandoned call does not run on unseen
-    provider.transport.timeout_s = float((rt.get("timeouts") or {}).get("external_call_s", 60))
-    return (f"[U] model from the environment: {provider.name}@{provider.version} (family "
-            f"{provider.family}) in place of the project's {was['name']}@{was['version']}"
-            + (f"; model calls time out at {float(timeout_s):g}s" if timeout_s else ""))
-
-
 class System:
-    def __init__(self, project_path, state_dir, human=None, provider=None, emit=print):
-        self.project = project_path if isinstance(project_path, Project) else load_project(project_path)
-        template = self.project.doc is not None   # a JSON project file: its clients answer
-        if provider is None and not template:  # SATEC_PROVIDER picks a real model; unset = stub
-            provider = provider_from_env()
-            if provider is not None:
-                emit(bind_external(self.project, provider, os.environ.get("SATEC_TIMEOUT_S")))
+    def __init__(self, project, state_dir, human=None, provider=None, emit=print,
+                 open_system=None, auditor=None):
+        """`project`: a loaded project. `provider`: the model that answers (None: the project's
+        own clients answer, through the step program that drives it). `open_system(path,
+        state_dir, parent, provider, emit)` builds a system called as a tool; `auditor(state_dir,
+        access, auditor=name)` is the external auditor's report. Both come from outside."""
+        self.project = project
+        self.open_system, self.auditor = open_system, auditor
         self._out = emit
         self._depth_var = contextvars.ContextVar("satec_depth", default=0)
         self._buffer = contextvars.ContextVar("satec_emit_buffer", default=None)
@@ -73,10 +45,10 @@ class System:
         self.human = human or ScriptedHuman(p.hurm["human"]["authorities"])
         self.human.emit = emit
         self.human.consensus = p.hurm["human"].get("consensus", "precedence")
-        self.memory = Memory(Path(state_dir), p.hurm["memory"]["sources"], p.root, p.protected)
+        self.memory = Memory(Path(state_dir), p.hurm["memory"]["sources"], p.root, p.protected,
+                             read=getattr(p, "read", None))
         self.runtime = Runtime(Path(state_dir), p, self.human, emit)
-        self.provider = None if template else (provider or provider_for(p))
-        self.flow = None                      # a JSON file's flow, while it runs (satec/flow.py)
+        self.provider = provider
         self.registry = base_registry()
         self.contact = Contact(self)
         self.gate = AdoptGate(self)
@@ -108,16 +80,6 @@ class System:
                                          self, emit)
             self.agents[aid] = Agent(aid, a["role"], p.bindings[a["id"]], self, iface)
         self.entry = proto.get("entry") or p.agents[0]["id"]
-        if template:                          # the file's Python tools, called through interfaces
-            from ..flow import human_tool, python_tool, runtime_interface, system_tool
-            for entry in p.doc["hurm"]["tooluse"]["whitelist"]:
-                if entry["entrypoint"]["kind"] == "python":
-                    self.registry.register(python_tool(entry, p.root))
-                elif entry["entrypoint"]["kind"] == "builtin" and (entry["entrypoint"]["ref"] or "").startswith("human:"):
-                    self.registry.register(human_tool(entry, self))
-                elif entry["entrypoint"]["kind"] == "builtin" and (entry["entrypoint"]["ref"] or "").startswith("system:"):
-                    self.registry.register(system_tool(entry, self))
-            self.runtime_iface = runtime_interface(self)
         # Recursion follows from toolUse (P2 §Interface, recursion, and defence): a whitelist
         # entry `system.<name>` is another system, built from its own project file and called
         # as a scoped tool; `auditor.<name>` attaches an external auditor by the same route.
@@ -134,12 +96,8 @@ class System:
 
     def bound_model(self, agent) -> dict:
         """The model Create pins for an agent (I-4). A YAML project pins one model, and the
-        provider that answers must be it. A JSON project file pins, per agent, the clients the
-        flow gave it."""
-        if self.project.doc is not None:
-            if self.flow is None:
-                raise BindingError("a JSON project file runs through its flow (satec/flow.py)")
-            return self.flow.bound(self.flow.entry(agent.id))
+        provider that answers must be it. A JSON project file pins, per agent, the clients its
+        step program gave it (satec/flow.py overrides this)."""
         m = self.project.hurm["runtime"]["model"]
         model = {"name": m["name"], "version": str(m["version"]), "family": m.get("family", "")}
         prov = self.provider
@@ -155,10 +113,12 @@ class System:
             caller grants) and returned evidence (its stamped probe)."""
             path = self.project.resolve(cfg["project"])
             n = len(self.children.setdefault(name, [])) + 1
-            child = System(path, self.memory.dir / "children" / name.split(".", 1)[1],
-                           human=self.human.scoped(load_project(path).hurm["human"]["authorities"]),
-                           provider=self.provider if cfg.get("share_provider") else None,
-                           emit=lambda m: self.emit("  | " + m))
+            if self.open_system is None:
+                raise BindingError(f"{name}: this system was built with no way to open another")
+            child = self.open_system(path, self.memory.dir / "children" / name.split(".", 1)[1],
+                                     parent=self,
+                                     provider=self.provider if cfg.get("share_provider") else None,
+                                     emit=lambda m: self.emit("  | " + m))
             granted = {k: float(v) for k, v in (cfg.get("budget") or {}).items()}
             for dim, cap in granted.items():
                 line = child.runtime.budget.lines.get(dim)
@@ -185,8 +145,9 @@ class System:
 
     def _audit_fn(self, name: str, cfg: dict):
         def fn(ctx):
-            from ..audit import audit
-            report = audit(self.memory.dir, cfg.get("access") or [], auditor=name)
+            if self.auditor is None:
+                raise BindingError(f"{name}: this system was built with no auditor")
+            report = self.auditor(self.memory.dir, cfg.get("access") or [], auditor=name)
             self.audits.append(report)
             self.emit(f"[U] {name}: access {', '.join(report['access']) or 'none'}; "
                       + "; ".join(f"{c['id']} {c['result']}" for c in report["checks"]))

@@ -19,6 +19,16 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The engine imports nothing outside `satec/engine/` but the standard library; the eight
+  crossings are cut. `System` takes a loaded project and its model provider. Loading a YAML
+  project file, choosing the model and attaching the auditor are `satec.project.open_system`;
+  a JSON project file's tools, its pinned clients and the four stage methods of its step program
+  (`prompt_step`, `check_reply`, `run_plan`, `check_plan`) are in `satec/flow.py`, which adds
+  them to the engine's method tables. `ModelRequest` is in `satec.engine.records` (still
+  importable from `satec.provider`), `adopt` moves into the engine, and a reference file is
+  parsed by the project that names it. The boundary test now also fails on `__import__`,
+  `importlib.import_module` or an attribute named `flow` in the engine. Nothing runs
+  differently.
 - The lifecycle files move into a subpackage, `satec/engine/`: `core`, `records`, `roles`,
   `interface`, `interaction`, `methods`, `system` and `hurm/`. Nothing in them changes but their
   imports. A test keeps the engine from importing anything outside it except the standard

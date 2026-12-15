@@ -11,7 +11,7 @@ plus `reference` sources: read-only material that lives with the project (calibr
 the seeded regression set). The protected criteria live there.
 
 Reads are open to the interface, which checks the whitelist. Governed writes need an
-`AdoptTicket`, and only the Adopt change gate (satec/adopt.py) mints one (I-1). That is enforced
+`AdoptTicket`, and only the Adopt change gate (satec/engine/adopt.py) mints one (I-1). That is enforced
 by the shape of the API, not by the operating system: Python code that imports private names can
 always reach around it. docs/prototype.md lists this under known boundaries.
 """
@@ -49,16 +49,18 @@ class AdoptTicket:
 
 
 def mint_ticket(proposal_id: str, kind: str, authorized_by: str) -> AdoptTicket:
-    """Called by satec.adopt.AdoptGate after Runtime's final check and H's authorization."""
+    """Called by satec.engine.adopt.AdoptGate after Runtime's final check and H's authorization."""
     return AdoptTicket(_GATE_SECRET, proposal_id, kind, authorized_by)
 
 
 class Memory:
-    def __init__(self, state_dir: Path, sources: list, project_root: Path, protected: set):
+    def __init__(self, state_dir: Path, sources: list, project_root: Path, protected: set,
+                 read=None):
         self.dir = Path(state_dir)
         self.dir.mkdir(parents=True, exist_ok=True)
         self.sources = {s["id"]: s for s in sources}
         self.root = project_root
+        self.read = read                 # how a reference file is parsed; None: as text
         self.protected = set(protected)
         self.provenance: list = []                 # every read where the stores disagreed
 
@@ -116,8 +118,7 @@ class Memory:
         """A read-only source that lives with the project (a `definitions` source with write: none)."""
         src = self.source(sid)
         p = (self.root / src["path"]).resolve()
-        import yaml
-        return yaml.safe_load(p.read_text()) if p.suffix in (".yaml", ".yml") else p.read_text()
+        return self.read(p) if self.read else p.read_text()
 
     def read_state(self, sid: str, key: str, default=None):
         if len(self.stores(sid)) > 1:

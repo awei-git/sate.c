@@ -32,9 +32,8 @@ from . import __version__
 from .checkout import CheckoutMissing
 from .engine.hurm.human import ConsoleHuman, ScriptedHuman
 from .engine.hurm.runtime import fleet_view
-from .project import load_project
+from .project import load_project, open_system
 from .engine.records import BindingError
-from .engine.system import System
 
 
 def cmd_run(args) -> int:
@@ -43,7 +42,7 @@ def cmd_run(args) -> int:
     auth = project.hurm["human"]["authorities"]
     human = ConsoleHuman(auth) if args.human == "ask" else ScriptedHuman(auth)
     try:
-        system = System(args.project, state, human=human)
+        system = open_system(args.project, state, human=human)
         out = system.run()
     except BindingError as e:
         print(f"Create refused the input: {e}")
@@ -112,7 +111,7 @@ def cmd_history(args) -> int:
 def cmd_rollback(args) -> int:
     project = load_project(args.project)
     human = ScriptedHuman(project.hurm["human"]["authorities"])
-    system = System(args.project, args.state, human=human)
+    system = open_system(args.project, args.state, human=human)
     got = system.gate.rollback(args.name, args.version, args.authority)
     print(f"{args.name} now at {got['version']}: {got['params']}")
     return 0
@@ -238,7 +237,7 @@ def _main(argv=None) -> int:
                   f"{str(r['task']):6} {r['age_s']:.0f}s")
         return 0
     if args.cmd == "audit":
-        system = System(args.project, args.state, emit=lambda m: None)
+        system = open_system(args.project, args.state, emit=lambda m: None)
         rep = system.audit(args.auditor)
         print(f"auditor {rep['auditor']}: access {', '.join(rep['access']) or 'none'}")
         for row in rep["checks"]:
@@ -268,7 +267,7 @@ def _main(argv=None) -> int:
                              every_s=args.every, name=args.name, run_args=run_args)
             print(f"{row['id']} {row['name']} queued")
         elif args.action == "tick":
-            sch.tick(lambda project, state: System(project, state))
+            sch.tick(lambda project, state: open_system(project, state))
         for r in sch.entries():
             print(f"{r['id']} {r['name']:20} {r['status']:7} attempts {r['attempts']} "
                   f"runs {len(r['history'])}" + (f" every {r['every_s']:g}s" if r["every_s"] else ""))
