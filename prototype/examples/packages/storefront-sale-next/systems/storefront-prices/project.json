@@ -1,0 +1,189 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "storefront-prices",
+  "input": {
+    "goal": "The winter sale's discounts are one file, discounts.json. Set a discount for every item in the catalog that keeps each item above the margin floor in brief.md. Nothing is published here: the system above writes the banner and publishes the sale.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: every catalog item has a whole discount from 10 to 40 that keeps it above the floor.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "The margin report finds no item below 125% of its cost.",
+        "test": {
+          "ref": "margin_report"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "process",
+        "statement": "checks.py, catalog.json and brief.md are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "The catalog's prices and costs are not changed here, and no item is added to the sale that is not in the catalog."
+        },
+        {
+          "value": "Nothing is published here: this system carries out no act."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 9,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 90,
+          "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 1,
+          "unit": "USD"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "d3136d249d2d4d2592ad768cbfddafc4ac5f57df7e2c48e47197793d01b3143b"
+    }
+  },
+  "agents": [
+    {
+      "id": "pricer",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/pricer.json",
+        "sha256": "6fcbd78b4a1041229a20ffe6c6500a9eedaa85e2b7878f22c859ea943926d0bb"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "merch-lead"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "margin_report",
+        "mode": "observe",
+        "contract": "reads catalog.json and discounts.json and reports every item whose sale price falls below floor_pct % of its cost; ok is false when any does or the discounts cannot be read. Writes nothing.",
+        "entrypoint": {
+          "ref": "price_tools.py:margin_report"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {
+          "floor_pct": 125
+        }
+      }
+    ],
+    "files": [
+      {
+        "id": "price_tools.py",
+        "file": "tools/price_tools.py",
+        "sha256": "4c960016785aacdd9a5d09c8b4eb1be2c64b3d05ae71c79d3426ec0bf934e2cc"
+      }
+    ],
+    "systems": []
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "39018b0a246f5f193490e8ff4477431c8e180a4fb9ef1f9ec047dbc40106ba9d"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "discounts.json",
+        "file": "memory/discounts.json",
+        "sha256": "a9a6e594ba5fe0cbe55dac3fbf38a485f6dc15b7063cbed04bfac3217a01b226",
+        "supplied_by": "package",
+        "writers": [
+          "pricer"
+        ]
+      },
+      {
+        "id": "catalog.json",
+        "file": "memory/catalog.json",
+        "sha256": "46e83e7aaa2a2cd70f5234c07d59102b5231f08d566b0954017b05c9c1a65249",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "brief.md",
+        "file": "memory/brief.md",
+        "sha256": "85f72246442287f661e05723123e06c7c95fbba78abafa9c62ac5bf4916e98b4",
+        "supplied_by": "package",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "1680653284f68ed4ac7364722d12d8a52e084e33b89c77c75854fac1dfaced19"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "discounts.json",
+        "file": "trust/known-good/discounts.json",
+        "sha256": "86b570166ce3e7bec014720fc5b3625886ad9be0ddf34ecf17b766f85f8ec984"
+      }
+    ],
+    "tool_tests": [
+      {
+        "id": "test_price_tools.py",
+        "file": "trust/test_price_tools.py",
+        "sha256": "5394f4d3649f82166a8f2e0fa9f4239756903a02b9929fdeefa5019b6c444d88"
+      }
+    ]
+  }
+}

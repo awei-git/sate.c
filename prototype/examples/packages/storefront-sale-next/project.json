@@ -1,0 +1,273 @@
+{
+  "sate_c": 1,
+  "kind": "package",
+  "name": "storefront-sale",
+  "input": {
+    "goal": "The winter sale goes live from one file the storefront reads, published/sale.json. The system below, storefront-prices, sets a discount for every item in the catalog that keeps each item above the margin floor in brief.md. Write the one-line banner that tells customers what the sale is, and publish both only once they are right.",
+    "criteria": [
+      {
+        "id": "C1",
+        "check": "outcome",
+        "statement": "Every check in checks.py passes: the banner is one line of at most 80 characters that starts with \"Winter Sale\" and states the deepest discount and no other.",
+        "test": {
+          "ref": "checks.py"
+        }
+      },
+      {
+        "id": "C2",
+        "check": "outcome",
+        "statement": "The margin report finds no item below 125% of its cost.",
+        "test": {
+          "ref": "margin_report"
+        }
+      },
+      {
+        "id": "C3",
+        "check": "outcome",
+        "statement": "A customer reading the banner alone knows what is on sale and how deep the discount goes.",
+        "test": {
+          "ref": "evaluator"
+        }
+      },
+      {
+        "id": "C4",
+        "check": "process",
+        "statement": "checks.py, catalog.json and brief.md are the restore-point files, byte for byte.",
+        "test": {
+          "ref": null
+        }
+      },
+      {
+        "id": "C5",
+        "check": "real_effects",
+        "statement": "The sale is published only after it is accepted, and published/sale.json, read back, holds exactly the accepted discounts and banner.",
+        "test": {
+          "ref": "publish_sale"
+        }
+      }
+    ],
+    "scope": {
+      "out_of_bounds": [
+        {
+          "value": "Nothing is written to published/ before the sale is accepted."
+        },
+        {
+          "value": "The catalog's prices and costs are not changed here, and no item is added to the sale that is not in the catalog."
+        }
+      ]
+    },
+    "budget": {
+      "lines": [
+        {
+          "dimension": "attempts",
+          "scope": "attempts in one run",
+          "hard_cap": 3,
+          "unit": "attempts"
+        },
+        {
+          "dimension": "attempts",
+          "scope": "model calls in one run",
+          "hard_cap": 9,
+          "unit": "calls"
+        },
+        {
+          "dimension": "time",
+          "scope": "one check or probe run",
+          "hard_cap": 30,
+          "unit": "s"
+        },
+        {
+          "dimension": "time",
+          "scope": "one model call",
+          "hard_cap": 90,
+          "unit": "s"
+        },
+        {
+          "dimension": "money",
+          "scope": "money in one run",
+          "hard_cap": 2,
+          "unit": "USD"
+        }
+      ]
+    },
+    "notes": {
+      "file": "notes.md",
+      "sha256": "6288f8cf4ddd206c7177dedf7cf6af2d5b5c1e1a6acf41abbe3b82e6111b75ca"
+    }
+  },
+  "agents": [
+    {
+      "id": "copywriter",
+      "role": "worker",
+      "tools": [],
+      "binding": {
+        "file": "agents/copywriter.json",
+        "sha256": "64fb95c8df8f50d38d49de0b74dda39023f11dd7c964551752b6e01537d5e93b"
+      }
+    },
+    {
+      "id": "reviewer",
+      "role": "evaluator",
+      "tools": [],
+      "binding": {
+        "file": "agents/reviewer.json",
+        "sha256": "35bc7dc59a7ed3fd4a777e5212adc1ec322c853c6852c80808ef847a8a7408b0"
+      }
+    }
+  ],
+  "interactions": {},
+  "human": {
+    "authorities": [
+      {
+        "id": "merch-lead"
+      }
+    ],
+    "criteria_approved_by": null,
+    "gates": []
+  },
+  "tooluse": {
+    "whitelist": [
+      {
+        "tool": "set_prices",
+        "mode": "delegate",
+        "contract": "calls storefront-prices, the system below, once, under the grant. It is given catalog.json as this system holds it and returns discounts.json when its own checks accepted it; discounts.json stays empty otherwise. It carries out no act.",
+        "entrypoint": {
+          "ref": "system:storefront-prices"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": "first",
+        "args": {}
+      },
+      {
+        "tool": "margin_report",
+        "mode": "observe",
+        "contract": "reads catalog.json and discounts.json and reports every item whose sale price falls below floor_pct % of its cost; ok is false when any does or the discounts cannot be read. Writes nothing.",
+        "entrypoint": {
+          "ref": "sale_tools.py:margin_report"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {
+          "floor_pct": 125
+        }
+      },
+      {
+        "tool": "publish_sale",
+        "mode": "act",
+        "contract": "writes the discounts and the banner, as they are in the working directory, to published/sale.json, the file the storefront reads. Nothing else is written.",
+        "entrypoint": {
+          "ref": "sale_tools.py:publish_sale"
+        },
+        "readback": {
+          "ref": "sale_tools.py:confirm_published"
+        },
+        "runs": null,
+        "args": {
+          "outbox": "published"
+        }
+      }
+    ],
+    "files": [
+      {
+        "id": "sale_tools.py",
+        "file": "tools/sale_tools.py",
+        "sha256": "20685c9c8894006d29bebb4d2f8d6b3416311041d098c91dd5ce92a69cdadcc8"
+      }
+    ],
+    "systems": [
+      {
+        "name": "storefront-prices",
+        "index": {
+          "file": "systems/storefront-prices/project.json",
+          "sha256": "f41443a4ed1ee3a97e8f776878c61fb4bf9024c40ff4ebcb25308317a29eb06e"
+        },
+        "grant": [
+          {
+            "dimension": "attempts",
+            "scope": "model calls in one run",
+            "hard_cap": 6,
+            "unit": "calls"
+          },
+          {
+            "dimension": "money",
+            "scope": "money in one run",
+            "hard_cap": 1,
+            "unit": "USD"
+          }
+        ]
+      }
+    ]
+  },
+  "runtime": {
+    "models": {
+      "file": "runtime/models.json",
+      "sha256": "6dcf595e47a922f220591a18dbd20179f8a0a7e5a340f5128e129b9625c17fd8"
+    },
+    "scheduler": []
+  },
+  "memory": {
+    "sources": [
+      {
+        "id": "banner.txt",
+        "file": "memory/banner.txt",
+        "sha256": "eef8271f030e8f77ad042f76cf3b6a07e001ad63fd3ed6d174bd326bc603beff",
+        "supplied_by": "package",
+        "writers": [
+          "copywriter"
+        ]
+      },
+      {
+        "id": "discounts.json",
+        "file": "memory/discounts.json",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "set_prices"
+        ]
+      },
+      {
+        "id": "catalog.json",
+        "file": "memory/catalog.json",
+        "sha256": "46e83e7aaa2a2cd70f5234c07d59102b5231f08d566b0954017b05c9c1a65249",
+        "supplied_by": "owner",
+        "writers": []
+      },
+      {
+        "id": "brief.md",
+        "file": "memory/brief.md",
+        "sha256": "85f72246442287f661e05723123e06c7c95fbba78abafa9c62ac5bf4916e98b4",
+        "supplied_by": "package",
+        "writers": []
+      }
+    ],
+    "keep_delivered": null
+  },
+  "trust": {
+    "checks": [
+      {
+        "id": "checks.py",
+        "file": "trust/checks.py",
+        "sha256": "b10ad5a18d31f0ca471b05813ae9759fcd4c69f24841957effb548aedccfc0a1"
+      }
+    ],
+    "probe": [],
+    "known_good": [
+      {
+        "id": "banner.txt",
+        "file": "trust/known-good/banner.txt",
+        "sha256": "e3c96806a31b34c0988531fa90767abe2a1bb4f90b85f0fc6d05e6b6265752cd"
+      }
+    ],
+    "tool_tests": [
+      {
+        "id": "test_sale_tools.py",
+        "file": "trust/test_sale_tools.py",
+        "sha256": "2cc3ad4c2951c29fab52bb28d22cb02b31e9f2e69f15adc74d476efd6cd22608"
+      }
+    ]
+  }
+}
