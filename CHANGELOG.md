@@ -28,6 +28,13 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The boundary functions a built system runs are the engine's, in `satec/engine/boundary.py`:
+  restore, the protected-file check, the checks, the probe, the verdict without a model, the
+  artifacts read for a judgment point, the Output record, and applying a reply. A built tools
+  file no longer carries their text; each of its tools is one call into the engine with the
+  system's `Layout` (its artifacts, protected, state and input files, its checks and probe). The
+  nine built examples are rebuilt: their project files differ only in the tools' line numbers,
+  and their regression cases are unchanged.
 - The engine imports nothing outside `satec/engine/` but the standard library; the eight
   crossings are cut. `System` takes a loaded project and its model provider. Loading a YAML
   project file, choosing the model and attaching the auditor are `satec.project.open_system`;

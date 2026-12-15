@@ -24,7 +24,7 @@ Anything the package leaves open is written down as an assumption, never filled 
 | File | What it is |
 |---|---|
 | `project.json` | the project file; passes `tools/project_file.py check` and the engine's own check (`execjson.check`) |
-| `<name>_built_tools.py` | the tools, generated from a fixed set of kinds, and a wrapper around each tool of the package's own (§4) |
+| `<name>_built_tools.py` | the tools: each a call into the engine's boundary functions (`satec/engine/boundary.py`) with the system's layout, and a wrapper around each tool of the package's own (§4) |
 | the package's tool files | its own tool code, as the package gives it (§2, toolUse) |
 | `seed/` | the package's data files, checks and probe. `restore` copies them into the working directory |
 | `regression/` | `cases.json`, one replay file per scripted case, the known-good files the package gives, and its tests of its own tools |

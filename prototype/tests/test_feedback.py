@@ -8,7 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from satec.build import CHECK_CHARS, build
+from satec.build import build
+from satec.engine.boundary import CHECK_CHARS
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
