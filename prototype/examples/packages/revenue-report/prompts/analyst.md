@@ -23,4 +23,5 @@ report.sql as it is now:
 Checks on your last attempt: {last_checks}
 Reviewer on your last attempt: {last_review}
 
-Reply with the complete new content of report.sql and nothing else: no explanation, no code fence.
+Edit report.sql in the current directory in place so that it holds the complete new query.
+Change no other file. Your reply is not read: only report.sql counts.

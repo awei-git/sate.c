@@ -1,9 +1,29 @@
 {
-  "model-tuner": {
+  "tuner": {
     "tuner.work": [
-      "",
       {
-        "file": "../known-good/limits.json"
+        "files": {},
+        "refused": [],
+        "denied": [],
+        "cost_usd": 0.0,
+        "turns": 1,
+        "basis": "recorded",
+        "models": [],
+        "error": null,
+        "reported": null
+      },
+      {
+        "files": {
+          "limits.json": "{\n  \"default\": {\"refill_per_minute\": 60, \"burst\": 10},\n  \"routes\": [\n    {\"prefix\": \"/v1/login\", \"refill_per_minute\": 5, \"burst\": 5},\n    {\"prefix\": \"/v1/search\", \"refill_per_minute\": 1200, \"burst\": 100},\n    {\"prefix\": \"/v1/\", \"refill_per_minute\": 570, \"burst\": 30}\n  ]\n}\n"
+        },
+        "refused": [],
+        "denied": [],
+        "cost_usd": 0.0,
+        "turns": 1,
+        "basis": "recorded",
+        "models": [],
+        "error": null,
+        "reported": null
       }
     ]
   }

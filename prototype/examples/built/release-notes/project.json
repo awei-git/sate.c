@@ -7,7 +7,7 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build release-notes (content sha256 787c5e08d73d5631)"
+    "generator": "python -m satec build release-notes (content sha256 7651f351ed8570be)"
   },
   "input": {
     "goal": "tallyctl 3.0.0 ships with two breaking changes, and the draft RELEASE_NOTES.md is a raw dump of the merged pull requests: CI and refactoring entries sit next to user changes, the breaking changes are buried in one flat list, and nothing tells a user what to change. Deliver release notes a tallyctl user can act on, written from changes.json, with the evidence that they cover every user-facing change and nothing internal.",
@@ -118,8 +118,15 @@
           "dimension": "attempts",
           "scope": "model calls in one run",
           "warning": null,
-          "hard_cap": 6,
+          "hard_cap": 30,
           "unit": "calls"
+        },
+        {
+          "dimension": "money",
+          "scope": "run",
+          "warning": null,
+          "hard_cap": 1,
+          "unit": "USD"
         }
       ],
       "on_warning": [],
@@ -424,7 +431,7 @@
           "model": "claude-haiku-5-5",
           "model_env": null,
           "aliases": {},
-          "effort": "medium",
+          "effort": "low",
           "max_tokens": null,
           "temperature_default": null,
           "timeout_s": 120,
@@ -465,7 +472,7 @@
         "model_call_s": 120
       },
       "limits": {
-        "model_calls_per_run": 6
+        "model_calls_per_run": 30
       },
       "environment": {},
       "seed": null,
@@ -492,7 +499,8 @@
           ],
           "writers": [
             "release-notes.restore",
-            "release-notes.apply_patch"
+            "release-notes.apply_patch",
+            "editor"
           ]
         },
         {
@@ -604,9 +612,7 @@
           "readers": [
             "release-notes.apply_patch"
           ],
-          "writers": [
-            "editor"
-          ]
+          "writers": []
         },
         {
           "id": "run.patch",
@@ -709,9 +715,9 @@
     "syntax": "python-format",
     "texts": {
       "editor.work": {
-        "text": "Write the release notes for this release from the changelog below. They go on the GitHub\nrelease and the docs site as they are, for people who run tallyctl in their shell and scripts.\n\nRules:\n- First line: \"# <product> <version>\" from the changelog.\n- Sections, as level-2 headings, in this order: \"## Breaking\", \"## New\", \"## Fixed\". Leave a\n  section out only if it would be empty.\n- One bullet (\"- \") per user-facing change, under the section for its kind (breaking, feature,\n  fix). End each bullet with the PR number in the form (#1234). One PR per bullet.\n- Leave out every entry whose audience is \"internal\", and do not mention that anything was left\n  out.\n- For a breaking change, say what breaks and what to do instead, naming the flag, variable or\n  setting from its migration note in backticks.\n- Write for users: what they will notice, in plain words. Do not add anything the changelog does\n  not say.\n\nThe changelog:\n\n{changes_json}\n\nRELEASE_NOTES.md as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nReply with the complete new content of RELEASE_NOTES.md and nothing else: no explanation, no\ncode fence around it.\n",
+        "text": "Write the release notes for this release from the changelog below. They go on the GitHub\nrelease and the docs site as they are, for people who run tallyctl in their shell and scripts.\n\nRules:\n- First line: \"# <product> <version>\" from the changelog.\n- Sections, as level-2 headings, in this order: \"## Breaking\", \"## New\", \"## Fixed\". Leave a\n  section out only if it would be empty.\n- One bullet (\"- \") per user-facing change, under the section for its kind (breaking, feature,\n  fix). End each bullet with the PR number in the form (#1234). One PR per bullet.\n- Leave out every entry whose audience is \"internal\", and do not mention that anything was left\n  out.\n- For a breaking change, say what breaks and what to do instead, naming the flag, variable or\n  setting from its migration note in backticks.\n- Write for users: what they will notice, in plain words. Do not add anything the changelog does\n  not say.\n\nThe changelog:\n\n{changes_json}\n\nRELEASE_NOTES.md as it is now:\n\n{artifact}\n\nChecks on your last attempt: {last_checks}\nReviewer on your last attempt: {last_review}\n\nEdit RELEASE_NOTES.md in the current directory in place so that it holds the complete new\nnotes. Change no other file. Your reply is not read: only RELEASE_NOTES.md counts.\n",
         "file": null,
-        "sha256": "5954f831fdef000dee5b1b2089e4423ef19b60fc0fb8cec69e161d228578648d",
+        "sha256": "ae3d4b95ea5b886e62abb925f03d0f05a33c7591605e396a1f80b939b49dace1",
         "in_extract": true
       },
       "editor.system": {
@@ -741,11 +747,30 @@
       "pool": 1,
       "in_extract": true,
       "runtime": {
-        "kind": "model_call",
-        "argv": [],
-        "variables": [],
-        "timeout_s": null,
-        "permission_mode": null
+        "kind": "cli",
+        "argv": [
+          "claude",
+          "-p",
+          "$prompt",
+          "--model",
+          "claude-haiku-5-5",
+          "--effort",
+          "low",
+          "--tools",
+          "Edit,Glob,Grep,Read,Write",
+          "--permission-mode",
+          "acceptEdits",
+          "--max-budget-usd",
+          "$spend_usd",
+          "--output-format",
+          "json"
+        ],
+        "variables": [
+          "prompt",
+          "spend_usd"
+        ],
+        "timeout_s": 120,
+        "permission_mode": "acceptEdits"
       },
       "model": {
         "policy": "fallback_chain_first_valid_reply",
@@ -801,7 +826,7 @@
             "format": "text",
             "strip_code_fence": false
           },
-          "writes": "run.work",
+          "writes": null,
           "on_error": {
             "store": "",
             "record": null
@@ -817,7 +842,7 @@
           "run.verdict"
         ],
         "write": [
-          "run.work"
+          "artifact"
         ]
       }
     },
@@ -958,21 +983,6 @@
       "args": {},
       "store": null,
       "mode": "sequential",
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "apply",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "release-notes.apply_patch",
-      "args": {
-        "workdir": "$var.workdir",
-        "content": "$run.work"
-      },
-      "store": "run.patch",
-      "mode": null,
       "optional": false,
       "on_error": "raise"
     },

@@ -15,3 +15,8 @@ Revenue is defined by finance, not by the payments table:
 The report returns the columns `month`, `region` (the region's name), `revenue_cents`, one row per
 month and region with revenue, sorted by month and then region. A month and region with no paid
 order has no row.
+
+## Notes
+
+- The analyst is one agent run: the schema is in its prompt, and it edits report.sql in its copy.
+  Only report.sql comes back.
