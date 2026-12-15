@@ -1719,7 +1719,7 @@ def build(package, out_dir, verify=True) -> dict:
               "needs_human": [], "unread": [], "checks": [], "regression": [], "built": False}
     if not package.is_dir():
         report["needs_human"].append({"what": f"{package} is not a package directory (the single-document form is "
-                                              "retired: python -m satec convert DOC.md --out DIR)", "blocking": True})
+                                              "retired)", "blocking": True})
         return report
     doc, problems = read_package(package)
     if problems:

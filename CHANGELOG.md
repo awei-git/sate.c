@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- `satec convert` is deleted, with `satec/convert.py`: the retired single-document form is no longer
+  read, and an index in its earlier form is no longer rewritten by a command. Such an index still
+  builds with its defaults, as before. Engine: 11,630 → 11,165.
 - A generated `<agent>-calls-<tool>-not-accepted` case no longer expects the caller to finish in
   one round. Since a criterion code reads is decided by the code, the caller's known-good answer,
   written for an accepted call, can fail the caller's own checks on a refused call; the case

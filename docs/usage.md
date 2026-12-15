@@ -143,8 +143,7 @@ What holds at each step:
 - **Each agent has its own model and effort**, set in the package's `runtime/models.json` and
   shown to the owner before approval. The architect's and the Evolver's are in their
   `models.json`.
-- **An older package still builds.** A key added to the index later has a default, and
-  `python -m satec convert` writes a package in the current form.
+- **An older package still builds.** A key added to the index later has a default.
 
 The guide to all of it is [`docs/architect.md`](architect.md) §4; the form of a package is
 [`docs/builder.md`](builder.md) §2.
