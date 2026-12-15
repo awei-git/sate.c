@@ -416,19 +416,14 @@ def chain(kind):
     def edit(d):
         d["lifecycle"].update(improve_n=1)
         d["agents"] = [a for a in d["agents"] if a["id"] in ("writer", "checker")]
-        if kind == "peer-led":
-            d["agents"] = [a for a in d["agents"] if a["id"] == "writer"]
-            d["agents"][0]["pool"] = 2
-            d["interactions"].update(assembly="peer-led", chain=["writer", "writer"])
-        else:
-            d["interactions"].update(assembly="handoff", chain=["writer", "checker"])
+        d["interactions"].update(assembly=kind, chain=["writer", "checker"])
         d.setdefault("prototype", {})["entry"] = "writer"
     return edit
 
 
-def writer_may_pass_work(to, review=False):
+def writer_may_pass_work(to):
     def edit(d):
-        d["hurm"]["tooluse"]["allow"] += [f"agent.{to}"] + (["workspace.read"] if review else [])
+        d["hurm"]["tooluse"]["allow"] += [f"agent.{to}"]
     return edit
 
 
@@ -454,44 +449,16 @@ def test_a_handoff_needs_the_receiver_on_the_senders_whitelist(tmp_path):
         s.run()
 
 
-def peers(tmp_path, tools=("workspace.read",)):
-    def allow(d):
-        d["hurm"]["tooluse"]["allow"] += ["agent.writer", *tools]
-    return copy_example(tmp_path, {"project.yaml": chain("peer-led"), "agents/writer.yaml": allow})
+def test_a_peer_led_assembly_is_refused(tmp_path):
+    from satec.engine.records import BindingError
+    proj = copy_example(tmp_path, {"project.yaml": chain("peer-led"),
+                                   "agents/writer.yaml": writer_may_pass_work("checker")})
+    s, _ = build(proj, tmp_path / "state")
+    with pytest.raises(BindingError, match="peer-led left the engine"):
+        s.run()
 
 
-def test_peer_led_review_is_advice_and_same_family_agreement_is_correlated(tmp_path):
-    s, lines = build(peers(tmp_path, ("workspace.read", "check.coverage")), tmp_path / "state")
-    cover = s.registry.get("check.coverage")
-    fn, seen = cover.fn, []
-
-    def only_the_reviewer_looks(ctx, **kw):            # the producer's own check misses it
-        got = fn(ctx, **kw)
-        if ctx.agent == "writer.1":
-            seen.append(got)
-            return dict(got, passed=True, missing=[])
-        return got
-    cover.fn = only_the_reviewer_looks
-    out = s.run()
-    assert out.status == "delivered" and out.artifact["reviewed_by"] == "writer.2"
-    assert out.artifact["rounds"] == 2 and out.artifact["review_evidence"] == "correlated"
-    assert {p["role"] for p in probes(s)} == {"worker"}          # no Evaluator in this system
-    assert any("writer.2 returned REJECT on T1: advice to a peer" in ln for ln in lines)
-    assert any(a["evidence"] == "correlated" for a in s.contact.agreements)
-    assert len(s.contact.traces) >= 1                            # the first round's conflict is kept
-    kinds = [ln for ln in lines if "(review)" in ln]
-    assert kinds and all("admission_confirmed=True" in ln for ln in kinds)
-
-
-def test_a_peer_that_cannot_test_a_criterion_abstains_and_a_human_is_asked(tmp_path):
-    s, lines = build(peers(tmp_path), tmp_path / "state")
-    out = s.run()
-    assert out.status == "partial" and out.artifact["verdict"] == "abstain"
-    assert any("writer.2 abstained on T1" in ln and "held for owner" in ln for ln in lines)
-    assert len([p for p in probes(s)]) == 2                      # no pointless further rounds
-
-
-def test_a_worker_takes_review_work_only_in_a_peer_led_system(tmp_path):
+def test_a_worker_refuses_review_work(tmp_path):
     s, _ = build(EXAMPLE / "project.yaml", tmp_path / "state")
     a = Assignment("T9", "owner", "writer", "review", s.project.goal,
                    [c["id"] for c in s.project.criteria])
@@ -749,51 +716,6 @@ def test_a_worker_without_the_write_scope_cannot_adopt_its_own_change(tmp_path):
     s.run()
     assert s.memory.definition("definitions", "summarize")["version"] == "v1"
     assert s.gate.records[0]["outcome"] == "sent to owner"
-
-
-# ---------------------------------------------------------------- commutation
-
-
-def two_systems(tmp_path):
-    from satec.engine.interaction import Commutation
-    a, _ = build(EXAMPLE / "project.yaml", tmp_path / "a")
-    a.run()                                                       # A learns: summarize@v2
-    proj_b = copy_example(tmp_path / "b-proj", {"project.yaml": lambda d: (
-        once(d), d.update(name="research-assistant-b"))})
-    b, lines = build(proj_b, tmp_path / "b")
-    return Commutation(), a, b, lines
-
-
-def test_what_arrives_by_commutation_is_a_proposal_and_keeps_its_origin(tmp_path):
-    x, a, b, lines = two_systems(tmp_path)
-    assert b.memory.definition("definitions", "summarize")["version"] == "v1"
-    packet = x.offer(a, "definitions", "summarize")
-    assert packet["origin"] == {"system": a.project.name, "version": "v2", "authorized_by": "owner"}
-    got = x.receive(b, packet, via="evolver")
-    assert got["version"] == "v2" and got["params"] == packet["params"]
-    assert any("[R] final check" in ln for ln in lines)             # B's Runtime, B's cases
-    assert any("[H owner] adopt summarize: approve" in ln for ln in lines)   # B's human
-    lin = x.lineage(b, "definitions", "summarize")
-    assert lin[-1] == {"version": "v2", "own": False, "origin": f"{a.project.name}@v2"}
-    assert x.shared_origin(a, b, "definitions", "summarize") == f"{a.project.name}@v2"
-    law = b.memory.read_state("case-law", "cases")["cases"]
-    assert law and all(c["origin_system"] == a.project.name for c in law)
-    assert x.receive(b, x.offer(a, "definitions", "summarize"), via="evolver") is None
-
-
-def test_the_receiver_may_refuse_what_it_is_offered(tmp_path):
-    x, a, b, _ = two_systems(tmp_path)
-    b.human.script["adopt summarize"] = "reject"
-    assert x.receive(b, x.offer(a, "definitions", "summarize"), via="evolver") is None
-    assert b.memory.definition("definitions", "summarize")["version"] == "v1"
-    assert x.shared_origin(a, b, "definitions", "summarize") is None
-    assert x.log[-1]["outcome"] == "not adopted"
-
-
-def test_commutation_cannot_carry_a_change_past_the_receivers_scope(tmp_path):
-    x, a, b, _ = two_systems(tmp_path)
-    assert x.receive(b, x.offer(a, "definitions", "summarize"), via="writer") is None
-    assert b.gate.records[-1]["outcome"] == "sent to owner"          # the writer may not write it
 
 
 # ---------------------------------------------------------------- operator signal, command line

@@ -22,8 +22,8 @@ The example's expected output is in
 a test reruns the example and compares the two, with the elapsed time masked.
 
 The example is one manager-led system. What the essays name beyond it (the human's other
-choices, parallel work, pools, handoffs, peer-led work, a system called as a tool, an auditor,
-consensus among humans, decay, scheduling, commutation) is implemented too and is exercised by
+choices, parallel work, pools, handoffs, a system called as a tool, an auditor,
+consensus among humans, decay, scheduling) is implemented too and is exercised by
 [`prototype/tests/test_extensions.py`](../prototype/tests/test_extensions.py), each on a variant
 of the example's project file. §1 says which code answers which sentence; §6 says what is still
 missing.
@@ -78,7 +78,7 @@ python -m satec contrast                  # eight cases, wrong and right side by
 | Orchestrator: "Dispatching, waiting, messaging, cancellation, collection, and combination all happen inside Act" | `coordinate` / `check_combined` / `delegate_target`: dispatch, bounded wait, collect, combine. With `stages.act.fan_out: n` the task goes to n members of a pool at once (`Contact.assign_many`); a run not back within `wait_max_s` is cancelled and stops at its next stage boundary |
 | "It bounds fan-out and waits, recovers failed child runs, and checks the integrated result. The Orchestrator records who owns the work and which dependent contexts need refreshing after a handoff." | `interactions.failed_assignment: report \| retry \| handoff`, `retry_max`; `Contact.handoff` records both owners and the agents whose returns were built on the old owner's work |
 | "A role may be a pool." | `pool: n` on an agent entry: n instances of one binding (`writer.1`, `writer.2`), each with its own interface, journal and restore point |
-| "This system is manager-led, though handoffs and peer-led arrangements can use the same lifecycle." | `interactions.assembly: handoff \| peer-led` with `chain: [producer, reviewer]` (`System.run_chain`). No Orchestrator. In a handoff the work and its ownership pass to an Evaluator; peer-led, a second Worker reviews (assignment kind `review`), its verdict is advice, and agreement between peers of one model family is recorded as correlated |
+| "This system is manager-led, though handoffs and peer-led arrangements can use the same lifecycle." | `interactions.assembly: handoff` with `chain: [producer, reviewer]` (`System.run_chain`). No Orchestrator. The work and its ownership pass to an Evaluator. The peer-led assembly left the engine until an example needs it; running a project file that declares it is refused |
 | "Recursion follows from toolUse. A system may call another agent or an entire agentic system as a scoped tool. The called system exposes an interface, input contract, budget, and returned evidence." | a whitelist entry `system.<name>` with `config: {project, budget}`: the child system is built from its own project file, runs inside the smaller of its own budget and the caller's grant, returns its stamped probe, and its spending is charged to the caller |
 | "An external auditor attaches through the same route, receiving only the access declared in its project file." | a whitelist entry `auditor.<name>` with `config.access`; `satec/audit.py` reads the state directory through a view that opens only those names. A check whose evidence is outside the access is reported `not examined`, never passed. `python -m satec audit` |
 | Roles table, Improve column: Worker "Skills and working methods" | `improve_own_method` with `stages.improve.steps`: a Worker diagnoses the failures it was sent back with and proposes a change to its own method; the same Adopt change decides, and the target must be in the Worker's write scope |
@@ -161,18 +161,10 @@ path every agent-to-agent exchange already takes (an agent is a delegate tool):
   settled by a calibrated veto or by the human. Agreement between agents of one model family is
   recorded as correlated evidence.
 
-**Commutation is a prototype choice.** Part 1 names it ("Agents exchanging", tending to produce
-"Memories no longer fully their own"); neither essay specifies a protocol, so the one in
-`interaction.Commutation` is this prototype's and can be replaced without touching the core:
-
-- what is exchanged is an adopted definition version and the case law recorded with it; nothing
-  behind the fence is offered;
-- what arrives is a proposal, never a write. It passes the receiver's own Adopt change: Runtime's
-  final check on the receiver's fixed cases, then the receiver's human. One side may adopt and
-  the other refuse;
-- the adopted version keeps its origin (system, version, who authorized it there) in its record.
-  `Commutation.lineage` reads it back, and `shared_origin` tells when two systems' methods come
-  from one source, so that their agreement is not counted as two independent witnesses.
+**Commutation left the engine until an example needs it.** Part 1 names it ("Agents
+exchanging", tending to produce "Memories no longer fully their own"); neither essay specifies a
+protocol. The prototype had one (two systems exchanging an adopted definition through the
+receiver's Adopt change); no example used it, and it was removed.
 
 The [architecture page](ang-architecture-2026-12-09.md) describes commutation differently: agents
 sharing progress and blockers and adjusting plans, roles and handoffs together, then refreshing
@@ -204,7 +196,7 @@ the prototype reads a few extra fields (marked `# prototype` in the example):
 | `hurm.runtime` | `isolation` | `process`: every tool call runs in its own process and is killed at its timeout (needs `fork`); default `thread` |
 | `hurm.tooluse.whitelist[]` | `system.<name>` with `config: {project, budget}`; `auditor.<name>` with `config: {access}` | another system as a scoped tool; an external auditor and what it may read (`probes`, `run-log`, `definitions`, `restore-point`) |
 | `agents[]` | `pool` | number of instances of this binding |
-| `interactions` | `assembly`, `chain` | `manager-led` (default), `handoff` or `peer-led`; for the last two, the producer and the reviewer |
+| `interactions` | `assembly`, `chain` | `manager-led` (default) or `handoff`; for `handoff`, the producer and the reviewer. `peer-led` left the engine and is refused |
 | `interactions` | `failed_assignment`, `retry_max`, `cancel_grace_s`, `assignment_budget` | `report`, `retry` or `handoff`; how many times; how long a cancelled run gets to stop; each assignment's share of the budget |
 | top level | `prototype: {entry, definitions, regression_seed, case_law}` | the agent that receives the project goal; the reusable definitions seeded as `v1` on an empty store; which sources hold the seeded regression set and the case law |
 
@@ -330,8 +322,8 @@ What the prototype does not do, or does only in part:
    over a pool is per process and is not persisted.
 5. **Trial and regression runs are charged to Runtime** (`trials`), so they count against the
    budget and against an assignment's share, but not against any agent's probe cost.
-6. **Commutation is one protocol of several possible** (§3), exchanged between two systems in
-   one process. There is no transport, and no exchange of working context between agents.
+6. **There is no commutation** (§3): it left the engine until an example needs it. There is no
+   exchange of methods or working context between systems or agents.
 7. **A called system takes no arguments.** Its input contract is its own project file: goal,
    criteria and scope are fixed there. The caller chooses which system and how much budget. The
    human is the same person seen with the called system's authorities.
@@ -408,7 +400,7 @@ prototype/
     methods.py       stage methods per role
     interface.py     the application interface
     adopt.py         Adopt change: the only gate for governed writes
-    interaction.py   C: receipts, ownership, fan-out, handoff, disagreement traces, commutation
+    interaction.py   C: receipts, ownership, fan-out, handoff, disagreement traces
     system.py        builds a system from a project file; assemblies; a system as a tool
     audit.py         the external auditor: fixed checks over declared access
     schedule.py      Runtime scheduling: a queue of runs

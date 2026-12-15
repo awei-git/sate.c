@@ -25,7 +25,7 @@ implements, and there are as few as possible.
 
 There is one engine. `python -m satec run` runs the YAML form and the JSON template alike
 (`satec exec` is the same run for a JSON file). It runs the whole core and its supports: every
-agent's lifecycle in its role, Human judgment points, Adopt change, C (handoff, peer-led,
+agent's lifecycle in its role, Human judgment points, Adopt change, C (handoff,
 fan-out), and a system as a tool. Before step 1 there was a second engine for JSON files, which
 ran a fixed list of steps with no Evolution, no Human during a run and no agent that called a
 tool itself. The two gave the same run on every replay case of every built system before the

@@ -152,10 +152,7 @@ class Agent:
         return fn()
 
     def method(self, stage: str, ctx):
-        """The stage method for this assignment. A Worker asked to review a peer's artifact
-        (peer-led assembly) inspects and judges; it does not produce."""
-        if ctx.assignment.kind == "review":
-            return {"act": methods.review_peer, "eval": methods.check_judgment}[stage]
+        """The stage method for this assignment."""
         return self.methods[stage]
 
     def wake(self, ctx):
