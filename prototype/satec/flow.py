@@ -1022,7 +1022,11 @@ class Flow(Run):
         if all(n in given for n in need):
             return {**{n: given[n] for n in need}, **deeper}
         if any(isinstance(c, ReplayClient) for c in self.clients.values()):
-            return {**{n: given.get(n) or ReplayClient(n, {}) for n in need}, **deeper}
+            # named by its whole path from the top (this run's own clients carry theirs), so a short
+            # recording names the level where it ends
+            here = next((c.name[:-len(k)] for k, c in self.clients.items()
+                         if isinstance(c, ReplayClient) and c.name.endswith(k)), "")
+            return {**{n: given.get(n) or ReplayClient(f"{here}{prefix}{n}", {}) for n in need}, **deeper}
         return live_clients(doc, built)
 
     def carry(self, tool, got):
@@ -1217,21 +1221,18 @@ class Flow(Run):
                   "answers": dict((o.get("evidence") or {}).get("answers") or {}), "acts": acts}
         cost = {k: round(getattr(c, "cost_usd") - before[k], 6) for k, c in clients.items()
                 if isinstance(before.get(k), (int, float)) and isinstance(getattr(c, "cost_usd", None), (int, float))}
-        replay = {}
-        for c in calls:
-            if "reply" in c:
-                cid = c["client"].split("/", 1)[1] if c["client"].startswith("system:") else c["client"]
-                replay.setdefault(cid, {}).setdefault(f"{c['agent']}.{c['step']}", []).append(c["reply"])
-        answers = {}
-        if out is not None and child is not None:
-            answers = _record(out, child)["answers"]
+        # its replies and answers with every level below it (its own record), and where a replay
+        # had no reply left, at whatever depth
+        rec = _record(out, child) if out is not None and child is not None else {"replay": {}, "answers": {}}
+        short = next((c.not_covered for c in clients.values() if getattr(c, "not_covered", None)), None) or next(
+            (s["not_covered"] for s in (child.systems if child is not None else []) if s.get("not_covered")), None)
         record = {"tool": entry["tool"], "system": name, "call": n, **output,
                   "held_in_trial": held, "granted": grant, "state": str(state),
                   "model_calls": spent, "model_call_cap": doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"),
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
                   "cost_usd": cost, "cost_usd_in_all": round(usd, 6), "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
-                  "replay": replay, "replay_answers": answers}
+                  "replay": rec["replay"], "replay_answers": rec["answers"], **({"not_covered": short} if short else {})}
         got = {"system": name, **output, "files": _artifacts(doc, work) if ok else {},
                "model_calls": len(calls), "stamp": {"project_sha256": record["project_sha256"], "call": n}}
         with self.lock:
@@ -1330,9 +1331,10 @@ def _record(out: dict, flow) -> dict:
     recorded that are still as they were (the run's inputs and protected files), each state file as
     the run started it (the copy restore kept), and the files its workers wrote."""
     replay = {}
-    for call in out["calls"]:
+    for call in out["calls"]:                   # its own clients: the id is the last part of the name
         if "reply" in call:
-            replay.setdefault(call["client"], {}).setdefault(f"{call['agent']}.{call['step']}", []).append(call["reply"])
+            replay.setdefault(call["client"].rsplit("/", 1)[-1], {}).setdefault(
+                f"{call['agent']}.{call['step']}", []).append(call["reply"])
     files = {}
     work = flow.vars.get("workdir")
     log = Path(work) / "tool-log.jsonl" if work else None
@@ -1364,12 +1366,9 @@ def _record(out: dict, flow) -> dict:
         for key, answer in (out.get("payload") or {}).items():
             if key.startswith("point_") and isinstance(answer, dict) and answer:
                 answers.setdefault(gates.get(key[len("point_"):], key[len("point_"):]), []).append(answer)
-    for s in out.get("systems") or []:                     # each called system's, under system:NAME
-        for client, table in (s.get("replay") or {}).items():
-            for key, replies in table.items():
-                replay.setdefault(f"system:{s['system']}/{client}", {}).setdefault(key, []).extend(replies)
-        for point, given in (s.get("replay_answers") or {}).items():
-            answers.setdefault(f"system:{s['system']}", {}).setdefault(point, []).extend(given)
+    for s in out.get("systems") or []:     # each called system's, with every level below it, under system:NAME
+        _merge(replay, {f"system:{s['system']}/{c}": t for c, t in (s.get("replay") or {}).items()})
+        _merge(answers, {f"system:{s['system']}": s.get("replay_answers") or {}})
     rounds = (out.get("lifecycle") or {}).get("rounds") or []
     back = [r for r in rounds if r.get("route") == "revise"]
     return {"accepted": accepted_out(out), "rounds": len(rounds),
@@ -1383,6 +1382,15 @@ def _record(out: dict, flow) -> dict:
             "replay": replay,
             **({"systems": [{k: v for k, v in s.items() if k not in ("replay", "replay_answers")}
                             for s in out["systems"]]} if out.get("systems") else {})}
+
+
+def _merge(into: dict, add: dict):
+    """ADD merged into INTO, level by level: a table into a table, replies after replies."""
+    for k, v in add.items():
+        if isinstance(v, dict):
+            _merge(into.setdefault(k, {}), v)
+        else:
+            into.setdefault(k, []).extend(v)
 
 
 def accepted_out(out):

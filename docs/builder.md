@@ -202,7 +202,13 @@ same `agent.step`) and the tool results are computed again, so such a system rep
 refused run is kept as a candidate with its calls, and the Evolver can try it. A replay that asks
 for a reply its recording does not have gets none: in the run it is a failed model call, as any,
 and the client keeps that the recording does not cover this path. The Evolver's trial reads that as
-no gain shown on the recorded replies, which needs a live trial, not as a failed candidate. The model itself
+no gain shown on the recorded replies, which needs a live trial, not as a failed candidate. A
+run's record covers every level below it: a called system's call record carries its replies and
+its owner's answers together with those of the systems it called in turn, so the top record holds
+`system:A/system:B/CLIENT` and `system:A` → `system:B` → POINT, and replays all levels alone. A
+recording that ends at some level (a client below the top with no reply for its step, or none
+left) is carried up in the call record (`not_covered`, the client named by its whole path), and
+the trial refuses it as NotRecorded at the top rather than replay another path. The model itself
 still runs with no tools of its own: it reaches only these tools, only through the interface.
 
 ### 2.2 Tools of the package's own
