@@ -100,7 +100,7 @@
       ],
       "binding": {
         "file": "agents/front.json",
-        "sha256": "c1c4f64dca836f3fcb136c6a97f36fc07f60c00589abc72f0bac092803040527"
+        "sha256": "b7e3a9a90df500fbaed6553f928ca51676318f60039c0429b26d87495838b21b"
       }
     },
     {
@@ -301,7 +301,7 @@
       {
         "id": "checks.py",
         "file": "trust/checks.py",
-        "sha256": "a34e0e4907098a2e016c54ef21c6ff862f9ab294e7ef0d7c5beb91a924c47691"
+        "sha256": "8c274dfddcb3f9669d541109b0dd9f0b4699b127ba3f818ffccd4417af1abb4c"
       }
     ],
     "probe": [],

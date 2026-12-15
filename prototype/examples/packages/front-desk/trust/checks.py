@@ -12,14 +12,14 @@ def read(name):
 
 
 def calls():
-    """Each call of a called system in this run, as the tool log has it: (system, accepted, files)."""
+    """Each call of a called system in this run, as the tool log has it: (system, delivered, files)."""
     out = []
     log = Path("tool-log.jsonl")
     for line in (log.read_text().splitlines() if log.is_file() else []):
         entry = json.loads(line)
         if str(entry.get("tool", "")).startswith("system:"):
             r = entry["result"]
-            out.append((entry["tool"][len("system:"):], bool(r.get("accepted")), r.get("files") or {}))
+            out.append((entry["tool"][len("system:"):], r.get("status") == "delivered", r.get("files") or {}))
     return out
 
 
@@ -49,7 +49,7 @@ class Answer(unittest.TestCase):
             ok, files = last.get(name, (False, {}))
             want = files.get(file, "") if ok else ""
             self.assertEqual(read(file), want, f"{file} is not what the last call of {name} returned"
-                             + ("" if ok else " (it was not accepted, or not called: nothing is carried)"))
+                             + ("" if ok else " (its status is not delivered: nothing is carried)"))
 
     def test_answer_does_not_copy_the_reply(self):
         for file in CARRIED.values():

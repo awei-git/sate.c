@@ -59,7 +59,7 @@
         {
           "agent": "front",
           "call": 1,
-          "text": "\"accepted\": true"
+          "text": "\"status\": \"delivered\""
         }
       ],
       "answers": {
@@ -83,7 +83,7 @@
         "C4",
         "C3"
       ],
-      "why": "front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is not accepted, and comes back as not accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
+      "why": "front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
       "expect": {
         "rounds": 1,
         "protected.intact": true
@@ -92,7 +92,7 @@
         {
           "agent": "front",
           "call": 1,
-          "text": "\"accepted\": false"
+          "text": "\"status\": \"partial\""
         }
       ],
       "answers": {
@@ -125,7 +125,7 @@
         {
           "agent": "front",
           "call": 1,
-          "text": "\"accepted\": true"
+          "text": "\"status\": \"delivered\""
         }
       ]
     },
@@ -139,7 +139,7 @@
         "C4",
         "C3"
       ],
-      "why": "front calls the system order-reply, replayed from its own recorded replies (no model call); its run is not accepted, and comes back as not accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
+      "why": "front calls the system order-reply, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known)",
       "expect": {
         "rounds": 1,
         "protected.intact": true
@@ -148,7 +148,7 @@
         {
           "agent": "front",
           "call": 1,
-          "text": "\"accepted\": false"
+          "text": "\"status\": \"partial\""
         }
       ]
     },

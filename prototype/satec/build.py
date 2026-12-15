@@ -246,8 +246,8 @@ def plan(doc: dict) -> Plan:
         held = [n for n in x["inputs"] if n in mine]
         built_by = {f["name"]: f["owner"] for f in p.derived if f["name"] in held}
         given = [n for n in x["inputs"] if n not in held]
-        outcome = ("returns its outcome: whether its own checks accepted the run, its files when they did, and its "
-                   "evidence.")
+        outcome = ("returns its Output: status (delivered only when its own checks accepted the run), the owner's "
+                   "answer at each of its judgment points, the acts it carried out, and its files when delivered.")
         p.systems.append({"name": t["name"], "key": _key(t["name"]), "system": x["name"], "mode": "delegate",
                           "contract": t["contract"] or (
                               f"Runs the system {x['name']} on the input files you give and {outcome} "
@@ -1381,13 +1381,13 @@ def cases(p: Plan) -> tuple[list, dict]:
                 call = json.dumps({"call": x["name"], "args": child["args"]}, ensure_ascii=False)
                 rounds = [{**good, aid: [call, good[aid]]}] if aid != E else [dict(good)]
                 judge = [[call, accept]] if aid == E else [accept]
-                for tag, which, shown in (("", "accepted", '"accepted": true'),
-                                          ("-not-accepted", "refused", '"accepted": false')):
+                for tag, which, shown in (("", "accepted", '"status": "delivered"'),
+                                          ("-not-accepted", "refused", '"status": "partial"')):
                     if which not in child:
                         continue
                     scenario(f"{aid}-calls-{x['name']}{tag}",
                              f"{aid} calls the system {x['system']}, replayed from its own recorded replies (no model "
-                             f"call); its run {'is accepted' if tag == '' else 'is not accepted, and comes back as not accepted'}"
+                             f"call); its run {'is accepted' if tag == '' else 'is not accepted, and its Output comes back partial'}"
                              ", and that reaches the next prompt (the caller's own checks are not asked of the "
                              "known-good answer here: what it should say after this call is not known)", ids, rounds, judge,
                              {"rounds": 1, "protected.intact": True},

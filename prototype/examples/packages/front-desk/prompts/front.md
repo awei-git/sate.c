@@ -8,7 +8,7 @@
 
 一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统。
 
-系统返回 accepted 为 true 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是"其他问题客服会跟进。"。accepted 为 false（包括"not called"：系统没有被调用），或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。
+系统返回的 status 是 delivered 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是"其他问题客服会跟进。"。status 不是 delivered（包括 no_output：系统没有被调用），或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。
 
 answer.md 现在的内容：
 

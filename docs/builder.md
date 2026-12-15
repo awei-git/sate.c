@@ -136,7 +136,7 @@ package or a delegate tool of the package, never both for one file:
 | `supplied_by` | `writers` | What it is | Who may change it |
 |---|---|---|---|
 | `package` | one worker | an artifact: the file that worker rewrites; its whole content is the worker's reply. Each worker writes exactly one | its worker, through `apply_patch` |
-| `package` | a tool that calls a system, alone | an artifact written by code: the file of the same name that system returned on the tool's last call, as it returned it; empty when that call was not accepted or not made. The called system must have an artifact of that name (§2.2.1). The index check refuses `writers` that name the tool with anything else | the engine, at the call; no worker (a worker's write to it is outside its write scope) |
+| `package` | a tool that calls a system, alone | an artifact written by code: the file of the same name that system returned on the tool's last call, as it returned it; empty when that call was not delivered or not made. The called system must have an artifact of that name (§2.2.1). The index check refuses `writers` that name the tool with anything else | the engine, at the call; no worker (a worker's write to it is outside its write scope) |
 | `package` | an observe tool of the package, alone | an input of a called system, built by code: the file that tool returns from the package's own files, written by the engine right before each call of a system that takes it (§2.2.1); empty when the tool could not build it. The index check refuses `writers` that name the tool with anything else | the engine, before the call; no worker |
 | `package` | `[]` | anything else the checks, the probe or an agent reads, fixed with the system | nobody: protected |
 | `owner` | `[]` | what the owner supplies for each run (today's export, the ticket to answer): put in the working directory before the run; restore writes the package's copy only when there is none | nobody during the run (`check_protected` compares it with the file the run started with) |
@@ -249,8 +249,9 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   caller's working directory: the flow's own call, under the time line of one check run, in the
   tool log and the run record (`run.tool_KEY`), and not one of the agent's tool calls. It writes
   the file returned and passes it. When the tool's `ok` is false, it raises, or it returns no such
-  file, the file is left empty and the system is not called: the call returns `not called: NAME
-  could not be derived by TOOL: SUMMARY`, with a tool-log line like any call not made. That is a
+  file, the file is left empty and the system is not called: the call returns an Output with status
+  `no_output`, error_class `input.refused` and the reason `NAME could not be derived by TOOL:
+  SUMMARY`, with a tool-log line like any call not made. That is a
   well-formed call that reached the flow: it is the step's call and gets no retry, and the run
   goes on, so a package must be able to finish on it (`front-desk`: a refund request with no order
   number goes to staff). The tool returns `ok` false when a field the called system needs is not
@@ -279,30 +280,33 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   the cost the same way, `itself`, each system's (every level down) and the `total`, from the
   clients' own figures (a client that reports none counts 0). The index check
   refuses a grant larger than the caller's own line of the same scope, and the criteria question
-  shows the owner the one total. What comes back to the agent is its outcome as its own checks stamped it:
-  `accepted`, its files only when accepted, its evidence (checks, probe, verdict, tool results),
-  and the points its owner refused. A run it did not accept, or that stopped, comes back as not
-  accepted, never as success. Its model calls and cost are in the caller's run record under
+  shows the owner the one total. What comes back to the agent is the called system's Output, as its own run
+  stamped it, the same at every level (`out["output"]` of a run): `status` (`delivered` only when
+  its own checks accepted it), `error_class`, `verdict` (route and checks), `answers` (the last
+  answer at each of its judgment points: the choice and who answered, never the owner's note,
+  which was written to that system), `acts`, and `files`, only when delivered. A run it did not
+  accept comes back `partial` (`eval.not_accepted`); one that stopped, or a call not made,
+  `no_output` with a `reason`; never as success. Its model calls and cost are in the caller's run record under
   `systems`, apart from the caller's own; its replies are kept under the client `system:NAME/ID`
   and its answers under `system:NAME`, so the caller's run replays whole. One call, one result
   within a run: a call of the same tool with the same input files (by content) returns the result
   already obtained, and the system is not run again (`answered_from` in the record and the tool
-  log). A caller sent back to revise gets the earlier outcome: no second act, and the owner is not
+  log). A caller sent back to revise gets the earlier Output: no second act, and the owner is not
   asked twice.
 - **Human.** Its judgment points are asked of the authority its own file names, in
   `STATE/systems/NAME/human/`; an act tool inside it keeps its gate. A refusal there is carried
   up: the caller's run ends with exit status 4, its last line naming `system:NAME/POINT`.
 - **Its files, by code.** What a call returns reaches the caller without a model retyping it.
   The caller's tool-log line for the call carries `files`, each file the called system returned
-  when it accepted, so a check can compare any text with it. An artifact of the caller whose
+  when it delivered, so a check can compare any text with it. An artifact of the caller whose
   `writers` is the calling tool (§2 data files) gets the returned file of the same name, written
   by the engine at every call of that tool (again for a repeat call answered from an earlier
-  one), so it shows the last call only: empty when that call was not accepted, or not made. The
+  one), so it shows the last call only: empty when that call was not delivered, or not made. The
   checks read it as a file, the evaluator through its placeholder (`{reply_txt}`), and it is in
   the caller's output. `front-desk` is the example: its worker writes `answer.md`, which points
   to the reply carried in `reply.txt` or `reply.md`.
-- **Acts.** An act tool of the called system carries out when that system accepts its run, not
-  when the caller does. Each act it carried out in a call is named in what the call returns, in
+- **Acts.** An act tool of the called system carries out when that system's Output is delivered,
+  not when the caller's is. Each act it carried out in a call is named in what the call returns, in
   the caller's tool log and in its record (`acts`, and `acts_in_called_systems` for the whole run,
   `system:NAME/ACT`, every level down), whatever the caller's run then ends in. The last line of
   a caller's run that is not accepted, or is not carried out, names them. The tools on the run's

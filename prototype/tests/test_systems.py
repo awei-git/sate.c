@@ -90,12 +90,13 @@ def test_the_build_builds_each_called_system_first_and_replays_it_with_no_model_
     assert "## Systems it calls" in (tmp_path / "out" / "BUILD.md").read_text()
 
 
-def test_the_call_returns_the_called_system_s_outcome_and_files(tmp_path):
+def test_the_call_returns_the_called_system_s_output_and_files(tmp_path):
     out = _run(BUILT, "front-calls-refunds", tmp_path)
     s = out["systems"][0]
-    assert s["system"] == "refund-desk" and s["accepted"] and s["outcome"] == "accepted"
+    assert s["system"] == "refund-desk" and (s["status"], s["error_class"]) == ("delivered", None)
+    assert s["verdict"]["route"] == "accept" and s["acts"] == ["send_reply"] and "outcome" not in s
     shown = _front_prompts(out)[1]
-    assert '"accepted": true' in shown and "reply.txt" in shown and '"checks"' in shown
+    assert '"status": "delivered"' in shown and "reply.txt" in shown and '"checks"' in shown
     assert (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").is_file()
 
 
@@ -103,9 +104,9 @@ def test_a_run_the_called_system_did_not_accept_comes_back_as_not_accepted(tmp_p
     out = _run(BUILT, "front-calls-refunds-not-accepted", tmp_path)
     s = out["systems"][0]
     # refused every round, it would make 9 calls; the grant (6) stops it first: not accepted either way
-    assert not s["accepted"] and s["outcome"].startswith("not accepted: "), s["outcome"]
+    assert s["status"] in ("partial", "no_output") and s["status"] != "delivered", s
     shown = _front_prompts(out)[1]
-    assert '"accepted": false' in shown and '"files": {}' in shown
+    assert f'"status": "{s["status"]}"' in shown and '"files": {}' in shown
 
 
 def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tmp_path):
@@ -119,9 +120,9 @@ def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tm
             ln["hard_cap"] = 1
     out = _run(BUILT, "front-calls-refunds", tmp_path, doc=caller)
     s = out["systems"][0]
-    assert not s["accepted"] and "model call limit reached: 1 calls" in s["outcome"], s["outcome"]
+    assert s["status"] != "delivered" and "model call limit reached: 1 calls" in json.dumps(s), s
     assert s["granted"][0]["hard_cap"] == 1 and len(s["calls"]) == 1
-    assert '"accepted": false' in _front_prompts(out)[1]
+    assert '"status": "delivered"' not in _front_prompts(out)[1]
 
 
 def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path):
@@ -134,13 +135,13 @@ def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path)
                           "not_called": Flow.not_called, "derive": Flow.derive, "tools": {}})()
     (tmp_path / "reply.md").write_text("an earlier call's reply")
     got = Flow.call_system(fake, entry, {"question.txt": "x", "orders.csv": "made up"})
-    assert got == {"system": "order-reply", "accepted": False,
-                   "outcome": "not called: held by this system, not given: orders.csv"}
+    assert got == {"system": "order-reply", "status": "no_output", "error_class": "input.refused",
+                   "reason": "held by this system, not given: orders.csv"}
     assert (tmp_path / "reply.md").read_text() == ""          # the last call shows, even one never made
     logged = [json.loads(x)["result"] for x in (tmp_path / "tool-log.jsonl").read_text().splitlines()]
     assert logged[0] == {**got, "files": {}}                  # and the tool log says so, for the checks
     got = Flow.call_system(fake, entry, {})
-    assert got["outcome"] == "not called: give each input file's whole text: question.txt"
+    assert got["reason"] == "give each input file's whole text: question.txt"
 
 
 class Priced:
@@ -192,7 +193,12 @@ def test_the_called_system_s_gate_is_its_own_owner_s_and_a_refusal_there_is_exit
     reject = {"system:refund-desk": {"approve_large_refund": [{"choice": "reject", "note": "not this one",
                                                                "by": "owner"}]}}
     out = _run(built, "front-calls-refunds", tmp_path, answers=reject, state=tmp_path / "state")
-    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": "not this one"}
+    # the caller reads the owner's answer as the called system's Output carries it: choice and who, no note
+    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": ""}
+    s = out["systems"][0]
+    assert s["status"] == "delivered" and s["acts"] == []
+    assert s["answers"] == {"approve_large_refund": {"choice": "reject", "by": "owner"}}
+    assert "not this one" not in _front_prompts(out)[1]
     assert not (tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").exists()  # its act did not run
     asked = next((tmp_path / "state" / "systems" / "refund-desk" / "human").glob("*approve_large_refund.question.json"))
     owner = json.loads((PKG / "systems" / "refund-desk" / "project.json").read_text())["human"]["authorities"][0]["id"]
@@ -214,7 +220,7 @@ def test_a_gate_with_no_answer_in_a_called_system_never_waits_in_a_replay(tmp_pa
     out = _run(built, "front-calls-refunds", tmp_path, answers={})
     assert time.monotonic() - start < 30
     s = out["systems"][0]
-    assert not s["accepted"] and "never waits for a person" in s["outcome"], s["outcome"]
+    assert s["status"] != "delivered" and "never waits for a person" in json.dumps(s), s
 
 
 def test_in_a_trial_a_called_system_s_gated_act_is_not_carried_out(tmp_path):
@@ -226,8 +232,8 @@ def test_in_a_trial_a_called_system_s_gated_act_is_not_carried_out(tmp_path):
                        clients={n: execjson.ReplayClient(n, t) for n, t in replay.items()},
                        variables={"workdir": str(tmp_path / "work")}, never_wait=True, trial=True)
     s = out["systems"][0]
-    assert s["accepted"] and s["outcome"] == ("accepted, not carried out: a trial carries out no act "
-                                              "(refund-desk.send_reply at approve_large_refund)")
+    assert s["status"] == "delivered" and s["acts"] == []
+    assert s["answers"] == {"approve_large_refund": {"choice": "reject", "by": "trial"}}
     assert out["held_in_trial"] == [{"point": "system:refund-desk/approve_large_refund",
                                      "act": "refund-desk.send_reply"}]
     assert execjson.refused_points(out) == {}                    # no refusal of the owner's
@@ -269,8 +275,8 @@ def test_a_caller_sent_back_gets_the_earlier_result_and_the_system_runs_once(tmp
                clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()})
     assert out["payload"]["rounds"] == 2                          # sent back once
     first, second = out["systems"]
-    assert first["accepted"] and "answered_from" not in first and len(first["calls"]) == 3
-    assert second["answered_from"] == 1 and second["calls"] == [] and second["outcome"] == first["outcome"]
+    assert first["status"] == "delivered" and "answered_from" not in first and len(first["calls"]) == 3
+    assert second["answered_from"] == 1 and second["calls"] == [] and second["status"] == first["status"]
     outbox = json.loads((tmp_path / "work" / "systems" / "refund-desk" / "outbox" / "outbox.json").read_text())
     assert outbox                                                # one act: the outbox is written once
     log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()
@@ -289,7 +295,7 @@ def test_after_a_refusal_in_the_called_system_its_owner_is_not_asked_again(tmp_p
     assert [s.get("answered_from") for s in out["systems"]] == [None, 1]
     asked = list((tmp_path / "state" / "systems" / "refund-desk" / "human").glob("*.question.json"))
     assert len(asked) == 1
-    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": "not this one"}
+    assert execjson.refused_points(out) == {"system:refund-desk/approve_large_refund": ""}
 
 
 def test_a_kept_caller_run_replays_whole_from_its_record(tmp_path):
@@ -300,7 +306,7 @@ def test_a_kept_caller_run_replays_whole_from_its_record(tmp_path):
     again = _run(BUILT, "front-calls-refunds", tmp_path / "b", answers=kept["answers"],
                  clients={n: execjson.ReplayClient(n, t) for n, t in kept["replay"].items()})
     assert execjson.accepted(again) == execjson.accepted(first) is True
-    assert [s["outcome"] for s in again["systems"]] == [s["outcome"] for s in first["systems"]]
+    assert [s["status"] for s in again["systems"]] == [s["status"] for s in first["systems"]]
     assert len(again["systems"][0]["calls"]) == len(first["systems"][0]["calls"]) == 3
 
 
@@ -350,7 +356,8 @@ def _outer_run(built, tables, work, cap=None):
 
 def _called(work, *path):
     log = work.joinpath(*[p for name in path for p in ("systems", name)]) / "tool-log.jsonl"
-    return [json.loads(x)["result"]["outcome"] for x in log.read_text().splitlines() if '"system:' in x]
+    rows = [json.loads(x)["result"] for x in log.read_text().splitlines() if '"system:' in x]
+    return [(r["status"], r.get("reason"), r.get("acts")) for r in rows]
 
 
 def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
@@ -365,15 +372,14 @@ def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
     # The line runs out inside the called system: it stops as at its own cap, then the caller at its own
     with pytest.raises(ProjectError, match=r"6 calls in this run \(5 of them in the systems it called\)"):
         _outer_run(built, tables, tmp_path / "six", cap=6)
-    assert _called(tmp_path / "six") == ["not accepted: the run stopped: ProjectError: model call limit reached: "
-                                         "5 calls in this run (3 of them in the systems it called); acts it already "
-                                         "carried out: system:refund-desk/send_reply"]
-    assert _called(tmp_path / "six", "front-desk") == ["accepted"]
+    assert _called(tmp_path / "six") == [("no_output", "ProjectError: model call limit reached: 5 calls in this run "
+                                          "(3 of them in the systems it called)", ["system:refund-desk/send_reply"])]
+    assert _called(tmp_path / "six", "front-desk") == [("delivered", None, ["send_reply"])]
     # ... and two levels down
     with pytest.raises(ProjectError, match=r"3 calls in this run \(2 of them in the systems it called\)"):
         _outer_run(built, tables, tmp_path / "three", cap=3)
     assert _called(tmp_path / "three", "front-desk") == [
-        "not accepted: the run stopped: ProjectError: model call limit reached: 1 calls in this run"]
+        ("no_output", "ProjectError: model call limit reached: 1 calls in this run", [])]
 
 
 def test_a_grant_larger_than_the_caller_s_own_line_is_refused():
@@ -476,7 +482,7 @@ def test_the_carried_reply_is_the_last_call_s_and_a_later_call_not_accepted_empt
     out = _run(BUILT, "front-calls-refunds", tmp_path,
                clients={n: execjson.ReplayClient(n, t) for n, t in replay.items()})
     log = _log(tmp_path)
-    assert [r["accepted"] for r in log] == [True, False] and log[0]["files"]["reply.txt"]
+    assert [r["status"] == "delivered" for r in log] == [True, False] and log[0]["files"]["reply.txt"]
     assert (tmp_path / "work" / "reply.txt").read_text() == ""
     assert execjson.accepted(out)                      # the checks hold: nothing carried, the answer goes to staff
 
@@ -621,7 +627,7 @@ def test_a_call_refused_before_a_tool_is_sent_back_with_its_form_and_does_not_us
     good, answer = kg["model-front"]["front.work"]
     _, clients = _front_replay(['{"call": "TOOL", "args": {"name": "x"}}', good, answer])
     out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
-    assert execjson.accepted(out) and [r["accepted"] for r in _log(tmp_path)] == [True]
+    assert execjson.accepted(out) and [r["status"] for r in _log(tmp_path)] == ["delivered"]
     again = _front_prompts(out)[1]
     assert "TOOL is not a tool you may call" in again and "refused before it reached a tool" in again
     assert '"call": "refunds", "args": {}' in again
@@ -637,8 +643,8 @@ def test_a_second_refused_call_ends_the_step_s_tool_calls(tmp_path):
     prompts = _front_prompts(out)
     assert len(prompts) == 3 and "No tool calls are left in this step" in prompts[2]
     assert "not parameters of orders: content, name" in prompts[2]
-    assert _log(tmp_path) == [{"system": "order-reply", "accepted": False, "files": {},
-                               "outcome": "not called: not parameters of orders: content, name"}]
+    assert _log(tmp_path) == [{"system": "order-reply", "status": "no_output", "error_class": "input.refused", "files": {},
+                               "reason": "not parameters of orders: content, name"}]
     assert execjson.accepted(out)                      # nothing carried, and the answer goes to staff
     record = [c["tool_call"] for c in out["calls"] if c["agent"] == "front" and "tool_call" in c]
     assert [(r["call"], r["retry"]) for r in record] == [("TOOL", True), ("orders", False)]
@@ -735,7 +741,7 @@ def test_a_refused_call_of_a_delegate_tool_empties_its_carried_reply(tmp_path):
                                 "已收到您的消息，客服会跟进。"], judge)
     out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
     log = _log(tmp_path)
-    assert [r["accepted"] for r in log] == [True, False] and log[1]["outcome"].startswith("not called: not parameters")
+    assert [r["status"] for r in log] == ["delivered", "no_output"] and log[1]["reason"].startswith("not parameters")
     assert (tmp_path / "work" / "reply.txt").read_text() == ""
     assert execjson.accepted(out)
 
@@ -760,16 +766,16 @@ def test_a_refund_with_no_order_number_calls_no_system_and_the_run_can_finish(tm
     call that ended not called is the step's one call and gets no retry."""
     out = _message_run(tmp_path, NO_ORDER, ['{"call": "refunds", "args": {}}', "已收到您的消息，客服会跟进。"])
     assert execjson.accepted(out)
-    why = ("not called: ticket.json could not be derived by ticket_from_message: the message has no order number: "
+    why = ("ticket.json could not be derived by ticket_from_message: the message has no order number: "
            "a refund needs one, so it goes to a person")
-    assert _log(tmp_path) == [{"system": "refund-desk", "accepted": False, "files": {}, "outcome": why}]
+    assert _log(tmp_path) == [{"system": "refund-desk", "status": "no_output", "error_class": "input.refused", "files": {}, "reason": why}]
     assert (tmp_path / "work" / "reply.txt").read_text() == "" and (tmp_path / "work" / "ticket.json").read_text() == ""
     lines = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()]
     derived = [e["result"] for e in lines if e["tool"] == "ticket_from_message"]
     assert len(derived) == 1 and derived[0]["ok"] is False
     assert out["run"]["tool_ticket_from_message"]["ok"] is False                 # the run record
     front = [c for c in out["calls"] if c["agent"] == "front"]
-    assert front[0]["tool_call"]["result"]["outcome"] == why and "retry" not in front[0]["tool_call"]
+    assert front[0]["tool_call"]["result"]["reason"] == why and "retry" not in front[0]["tool_call"]
     assert len(front) == 2 and "No tool calls are left in this step" in front[1]["prompt"]
 
 
@@ -792,7 +798,7 @@ def test_an_argument_for_a_derived_input_is_set_by_the_run_and_sent_back(tmp_pat
     made = [c["tool_call"] for c in out["calls"] if "tool_call" in c and c["agent"] == "front"]
     assert made[0]["result"]["error"] == "set by the run, not by you: ticket.json" and made[0]["retry"] is True
     log = _log(tmp_path)        # the refused call of a delegate tool shows as not called, then the call made
-    assert [r["accepted"] for r in log] == [False, True] and log[0]["outcome"].startswith("not called: set by the run")
+    assert [r["status"] for r in log] == ["no_output", "delivered"] and log[0]["reason"].startswith("set by the run")
 
 
 def _derived_variant(tmp_path, change):
@@ -891,12 +897,12 @@ def test_the_accept_reply_still_runs_the_act(tmp_path):
 
 def test_a_reply_with_no_route_one_level_down_is_not_accepted_and_carries_nothing(tmp_path):
     """front-desk: refund-desk's reviewer leaves out the route. refund-desk sends nothing; the
-    caller sees "not accepted" and its carried reply is empty."""
+    caller sees its Output partial and its carried reply is empty."""
     out, work = _reviewed(BUILT, "front-calls-refunds", tmp_path, NOT_REVIEWS[0], prefix="system:refund-desk/")
     assert "send_reply" not in _tools_run(work / "systems" / "refund-desk")
-    assert [(r["accepted"], r["files"]) for r in _log(tmp_path)] == [(False, {})]
+    assert [(r["status"], r["error_class"], r["files"]) for r in _log(tmp_path)] == [("partial", "eval.not_accepted", {})]
     assert (work / "reply.txt").read_text() == ""
-    assert out["systems"][0]["outcome"].startswith("not accepted")
+    assert (out["systems"][0]["verdict"] or {}).get("route") != "accept"
 
 
 def test_a_reply_with_no_route_moves_the_work_to_refused(tmp_path):
