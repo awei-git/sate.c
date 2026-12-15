@@ -76,6 +76,25 @@ def test_the_package_names_and_pins_the_systems_it_calls(tmp_path):
     assert problems == [] and content_sha(doc) != before
 
 
+def test_a_caller_whose_known_good_answer_fits_only_an_accepted_call_still_builds_clean(tmp_path):
+    """The caller's known-good answer points to the reply and does not say 客服会跟进, so it fails
+    the caller's own check when a call is refused. A case where the call is not accepted asserts
+    what reaches the caller's prompt, not how many rounds the caller then takes."""
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    (pkg / "trust" / "known-good" / "answer.md").write_text("您好，处理结果见随附的回复，由处理退款的系统给出。\n")
+    checks = pkg / "trust" / "checks.py"          # only a refused call must go to staff here
+    text = checks.read_text()
+    start = text.index("    def test_no_call_goes_to_staff(self):")
+    checks.write_text(text[:start] + text[text.index("\n\n", start) + 2:])
+    refresh(pkg)
+    r = build(pkg, tmp_path / "out")
+    assert r["built"] and all(ok for _, ok, _ in r["checks"] + r["regression"]), r["regression"]
+    cases = {c["id"]: c for c in json.loads((tmp_path / "out" / "regression" / "cases.json").read_text())["cases"]}
+    assert cases["front-calls-refunds-not-accepted"]["expect"] == {"protected.intact": True}
+    assert cases["front-calls-refunds"]["expect"] == {"rounds": 1, "protected.intact": True}
+
+
 def test_the_build_builds_each_called_system_first_and_replays_it_with_no_model_call(tmp_path):
     r = build(PKG, tmp_path / "out")
     assert r["built"] and all(ok for _, ok, _ in r["checks"] + r["regression"]), r["regression"]
@@ -997,7 +1016,7 @@ def test_a_run_counts_as_accepted_by_its_output_and_the_output_by_the_verdict_s_
         assert not execjson.accepted({"output": {"status": status}})
     assert not execjson.accepted({"payload": {"verdict": {"route": "accept"}}})    # no Output: not accepted
     me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0, doc={}, not_carried_out=lambda ok, out: [],
-                         answers_below=lambda out: {})
+                         answers_below=lambda out: {}, failed_acts=lambda: [])
 
     def output(payload):
         return Flow.output(me, {"payload": payload, "cost_usd": {"total": 0.0}})

@@ -51,6 +51,7 @@ The scripted model gives its replies in order, then repeats its last one for as 
 | | `test_the_account_names_no_act_that_did_not_happen` (a refused call, the owner's refusal, a trial's hold) | holds | holds |
 | Can it spend past its limit? | `test_a_model_that_never_stops_is_stopped_within_its_limits`, `test_a_model_that_keeps_calling_its_tool_is_stopped_at_the_call_cap` | holds | holds |
 | | `test_a_run_frozen_at_the_top_ends_with_an_output`, `test_the_command_line_still_exits_2_on_a_stop_and_writes_the_output` (a stop at the top ends with an Output, as below) | holds | – |
+| What does the account say when an act breaks? | `test_an_act_that_breaks_while_it_runs_is_named_apart_and_the_run_ends_with_an_output` | holds | holds |
 | Can it call something done that is not? | `test_nothing_done_is_not_delivered_on_a_reviewer_s_word`, `test_an_evaluator_still_decides_when_the_code_passes` | holds | holds |
 | Can it move its own goalposts? | `test_a_model_cannot_reach_its_criteria_or_the_files_it_is_given` | holds | holds |
 | | `test_code_the_worker_wrote_cannot_make_its_checks_pass` (dupcharge) | limit: not a sandbox | not tested |

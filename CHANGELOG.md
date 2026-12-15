@@ -14,7 +14,17 @@ and the newest entry below to agree.
 
 - `satec convert` is deleted, with `satec/convert.py`: the retired single-document form is no longer
   read, and an index in its earlier form is no longer rewritten by a command. Such an index still
-  builds with its defaults, as before. Engine: 11,545 → 11,080.
+  builds with its defaults, as before. Engine: 11,630 → 11,165.
+- A generated `<agent>-calls-<tool>-not-accepted` case no longer expects the caller to finish in
+  one round. Since a criterion code reads is decided by the code, the caller's known-good answer,
+  written for an accepted call, can fail the caller's own checks on a refused call; the case
+  asserts what reaches the caller's prompt. A caller whose known-good answer fits only an
+  accepted call builds clean again.
+- A tool that raises while it runs stops the run, which ends with an Output (`run.stopped`, the
+  tool and the error as its reason) instead of the raw error leaving the run. An act that raised
+  is named in the evidence's `acts_failed`, apart from the acts carried out, since it may have
+  partly happened; the tool log has a `raised` line for it, and the owner's answers are kept. A
+  called system's failed acts reach every level above it as `system:NAME/ACT`.
 - A criterion that code reads is decided by the code's reading: after an evaluator, `intact` also
   takes the checks, the probe and each package tool a criterion names, and the evaluator's accept
   stands only when every one passes. The evaluator decides only the criteria it reads. This is

@@ -365,7 +365,10 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
 - **Replay.** Each agent that calls it gets two cases: `<agent>-calls-<tool>`, the called system
   replayed from its own `known-good-accepted` replies, and `<agent>-calls-<tool>-not-accepted`,
   from its `starting-artifact-refused` replies. No case makes a model call; a client a replay was
-  not given answers nothing rather than going live.
+  not given answers nothing rather than going live. The first is kept only when the build's own run
+  of it is accepted; otherwise BUILD.md names the called system's checks that failed. The second
+  asserts what reaches the caller's next prompt, not how many rounds the caller then takes: the
+  caller's known-good answer was written for an accepted call.
 
 ### 2.3 A package as text
 
@@ -418,7 +421,7 @@ acceptance, or not at all. This holds by place, for any file with a step that wr
 built or hand-written: nothing before that step is held, whatever its mode, and `outcome`
 (`write_outcome`) is the Output and is not held. A file with no such step has no Deliver. The
 file check refuses a judgment point that guards an act placed outside Deliver. Each act of
-Deliver that did not run is in the Output's evidence, `not_carried_out`, with why. `judge` is the evaluator when
+Deliver that did not run is in the Output's evidence, `not_carried_out`, with why. A tool that raises while it runs stops the run, which ends with its Output (`run.stopped`, the tool and the error as its `reason`); an act that raised is in `acts_failed`, apart from `acts`, since it may have partly happened, and the owner's answers are kept. A called system's failed acts come up as `system:NAME/ACT`. `judge` is the evaluator when
 the package names one; without one, a generated tool accepts when every protected file is intact
 and every instrument passes, and that is an assumption. `again` goes back to `work` while the
 verdict is `revise`, at most `attempts in one run` times. A judgment point named before an act tool
@@ -483,7 +486,7 @@ it costs nothing and gives the same result every time.
 | `protected-<file>-changed` | one per protected file | a change after the restore is seen by `check_protected` |
 | `<point>-refused` | one per judgment point, with a known-good file | the owner refuses: the work is accepted, and the act tools from that point on do not run |
 | `<agent>-calls-<tool>` | one per agent with `tools` (its first tool), with a known-good file, unless the tool needs an argument the package does not give | the agent calls the tool, then answers with the known-good file: the result is in its second prompt, and the work is accepted as in `known-good-accepted` |
-| `<agent>-calls-<tool>` and `…-not-accepted` | one pair per system an agent calls (§2.2.1), with a known-good file | the agent calls the system with its known-good input files; the system replays from its own recorded replies, accepted (`"accepted": true` reaches the next prompt) or not (`"accepted": false`). The caller's own checks are not asked of the known-good answer here: what it should say after that call is not known |
+| `<agent>-calls-<tool>` and `…-not-accepted` | one pair per system an agent calls (§2.2.1), with a known-good file | the agent calls the system with its known-good input files; the system replays from its own recorded replies, accepted (`"accepted": true` reaches the next prompt) or not (`"accepted": false`). Accepted: the caller's own checks are asked of its known-good answer, and the case is kept only when it passes. Not accepted: the caller's answer is not judged, since its known-good answer was written for an accepted call |
 
 When a case needs more model calls than the package's cap allows, the case expects the run to stop
 at the cap instead.

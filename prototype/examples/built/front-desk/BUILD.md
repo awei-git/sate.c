@@ -81,9 +81,9 @@ Each is built from its own package and checked on its own first; its report is i
 |---|---|---|
 | `starting-artifact-refused` | pass | the instruments tell the starting artifacts from finished ones: sent back unchanged every round, they are never accepted |
 | `known-good-accepted` | pass | the package's known-good files pass every instrument and are accepted in one round |
-| `front-calls-refunds` | pass | front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is accepted, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
-| `front-calls-refunds-not-accepted` | pass | front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
-| `front-calls-orders-not-accepted` | pass | front calls the system order-reply, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own checks are not asked of the known-good answer here: what it should say after this call is not known) |
+| `front-calls-refunds` | pass | front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is accepted, and that reaches the next prompt |
+| `front-calls-refunds-not-accepted` | pass | front calls the system refund-desk, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own answer is not judged here: its known-good answer was written for an accepted call) |
+| `front-calls-orders-not-accepted` | pass | front calls the system order-reply, replayed from its own recorded replies (no model call); its run is not accepted, and its Output comes back partial, and that reaches the next prompt (the caller's own answer is not judged here: its known-good answer was written for an accepted call) |
 | `revise-then-known-good` | pass | a first attempt is sent back and the feedback reaches the second |
 | `empty-reply-refused` | pass | an empty reply changes nothing and is not accepted |
 | `failed-call` | pass | a model call that fails stores nothing; the next round still runs |

@@ -1404,12 +1404,14 @@ def cases(p: Plan) -> tuple[list, dict]:
                         continue
                     if tag == "":           # claimed accepted: kept only if the build's own run of it says so
                         p.call_cases = {**getattr(p, "call_cases", {}), f"{aid}-calls-{x['name']}": x["system"]}
+                    # not accepted: the caller's known-good answer was written for an accepted call, so
+                    # how many rounds the caller then takes is not asserted, only what reaches its prompt
                     scenario(f"{aid}-calls-{x['name']}{tag}",
                              f"{aid} calls the system {x['system']}, replayed from its own recorded replies (no model "
                              f"call); its run {'is accepted' if tag == '' else 'is not accepted, and its Output comes back partial'}"
-                             ", and that reaches the next prompt (the caller's own checks are not asked of the "
-                             "known-good answer here: what it should say after this call is not known)", ids, rounds, judge,
-                             {"rounds": 1, "protected.intact": True},
+                             ", and that reaches the next prompt" + ("" if tag == "" else " (the caller's own answer "
+                             "is not judged here: its known-good answer was written for an accepted call)"), ids, rounds,
+                             judge, {"rounds": 1, "protected.intact": True} if tag == "" else {"protected.intact": True},
                              [{"agent": aid, "call": 1, "text": shown}], called={f"system:{x['system']}": child[which]})
         first_reads = set(p.reads[first])
         has = [{"call": len(p.workers), "text": note}] if ("last_review" in first_reads and E) else []
