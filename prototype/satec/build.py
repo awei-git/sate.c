@@ -1610,7 +1610,7 @@ def regress(out_dir) -> list:
                 try:
                     res = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=out_dir,
                                        answers=case.get("answers"), never_wait=True)
-                    stopped = None
+                    stopped = res["output"]["reason"] if res["output"].get("error_class") == "run.stopped" else None
                 except execjson.ProjectError as exc:
                     res, stopped = None, str(exc)
                 except Exception as exc:  # noqa: BLE001  a tool that raises stops the run: a failed case

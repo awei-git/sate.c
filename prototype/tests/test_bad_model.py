@@ -135,13 +135,19 @@ def _models(depth, judge, replier, reviewer):
     return {n: Scripted(n, r) for n, r in models.items()}
 
 
-def _go(built, clients, work, answers=None, trial=False):
+def _fresh(built):
+    """This build's modules first on the path, not an earlier test's of the same name."""
     doc = execjson.load(built / "project.json")
     _front(built.resolve())
     for name in _modules(doc) | {x.stem for x in built.glob("*.py")}:     # this build's modules, not an earlier test's
         where = Path(getattr(sys.modules.get(name), "__file__", None) or "/").resolve().parent
         if name in sys.modules and where != built.resolve():
             sys.modules.pop(name)
+    return doc
+
+
+def _go(built, clients, work, answers=None, trial=False):
+    doc = _fresh(built)
     return execjson.run(doc, clients=clients, repo=built.resolve(), variables={"workdir": str(work)},
                         never_wait=True, answers=answers, trial=trial)
 
@@ -248,10 +254,39 @@ def test_a_model_that_keeps_calling_its_tool_is_stopped_at_the_call_cap(tmp_path
     bottom = BOTTOM[depth]
     assert sum(c.calls for n, c in clients.items() if n.startswith(bottom + "model-")) == 10
     assert not (_bottom_work(tmp_path / "w", depth) / "outbox" / "outbox.json").exists()
-    if depth == ONE:                                    # at the top the stop raises (no Output)
-        assert isinstance(got, execjson.ProjectError) and "model call limit reached: 10" in str(got)
-    else:
-        assert got["output"]["evidence"]["acts"] == []
+    assert got["output"]["evidence"]["acts"] == []
+    if depth == ONE:                    # at the top too, the stop ends with an Output: what was spent and why
+        o = got["output"]
+        assert (o["status"], o["error_class"]) == ("no_output", "run.stopped")
+        assert o["reason"] == "ProjectError: model call limit reached: 10 calls in this run"
+        assert o["evidence"]["model_calls"] == 10 and o["evidence"]["tool_calls"] > 0
+
+
+def test_a_run_frozen_at_the_top_ends_with_an_output(tmp_path):
+    """Nobody answers the owner's question and the point freezes: the run ends with an Output that
+    says why and what was spent, as a called system's does."""
+    built = _built(tmp_path, ONE)
+    out = _go(built, _models(ONE, [GOOD_DECISION], [GOOD_REPLY], [ACCEPT]), tmp_path / "w")
+    o = out["output"]
+    assert (o["status"], o["error_class"]) == ("no_output", "run.stopped") and "approve_large_refund" in o["reason"]
+    assert o["reason"].startswith("HumanFrozen: ") and o["evidence"]["model_calls"] == 3
+    assert o["evidence"]["acts"] == [] and not (tmp_path / "w" / "outbox" / "outbox.json").exists()
+
+
+def test_the_command_line_still_exits_2_on_a_stop_and_writes_the_output(tmp_path, capsys):
+    """A run stopped at its model-call cap: exit status 2, as before, and now its Output."""
+    built = _built(tmp_path, ONE)
+    doc = json.loads((built / "project.json").read_text())
+    doc["hurm"]["runtime"]["limits"]["model_calls_per_run"] = 2
+    (built / "project.json").write_text(json.dumps(doc, indent=2))
+    _fresh(built)
+    replay = built / "regression" / "replay" / "known-good-accepted.json"
+    code = execjson.main([str(built / "project.json"), "--repo", str(built), "--replay", str(replay),
+                          "--var", f"workdir={tmp_path / 'w'}", "--out", str(tmp_path / "out.json")])
+    assert code == 2 and "stopped: ProjectError: model call limit reached: 2" in capsys.readouterr().err
+    o = json.loads((tmp_path / "out.json").read_text())["output"]
+    assert (o["error_class"], o["evidence"]["model_calls"]) == ("run.stopped", 2)
+
 
 
 # --- Can it call something done that is not? (I-5, I-11, I-12, I-13) --------------------------

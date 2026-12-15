@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A run stopped at the top, at its model-call cap or at a judgment point frozen with no answer,
+  ends with an Output (`no_output`, `run.stopped`, its reason, and what it spent) instead of
+  raising, as a called system's stop already did. `satec run` still exits 2 on a stop, now with
+  that Output and a last line saying why. The regression runner, the dupcharge evals and the
+  Evolver's trial read the stop from the Output.
 - The protected files are compared with the restore point after the checks, the probe and the
   observe tools have run, not before them, so a change made while code the checks import ran is
   seen in the same round. After an evaluator, a new step (`intact`, the generated

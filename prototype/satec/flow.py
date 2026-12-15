@@ -669,7 +669,7 @@ class Flow(Run):
                                            for c in self.systems for h in c.get("held_in_trial") or []]
         if held:
             out["held_in_trial"] = held
-        if self.single:
+        if self.single and self.outputs:
             a, o = self.outputs[-1]
             out["lifecycle"] = {"task": a.task_id, "status": o.status, "error": o.error_class,
                                 "rounds": list(self.rounds)}
@@ -685,6 +685,16 @@ class Flow(Run):
         holds: cost, elapsed time, model and tool calls, the owner's answer at each judgment point and
         the acts carried out. Every reader of whether a run was accepted reads this status."""
         payload = out["payload"]
+        if getattr(self, "stopped", None) is not None:          # stopped during the run: a cap, a frozen point
+            work, since = self.vars.get("workdir"), getattr(self, "log_from", 0)
+            log = Path(work) / "tool-log.jsonl" if work else None
+            return {"status": "no_output", "error_class": "run.stopped", "reason": self.stopped, "verdict": None,
+                    "evidence": {"stamped_by": "engine", "run_id": self.run_id, "status": "no_output",
+                                 "cost": out["cost_usd"]["total"], "elapsed": round(time.monotonic() - self.started, 4),
+                                 "model_calls": len(self.calls) + self.delegated,
+                                 "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
+                                 "answers": self.answers_below(out),
+                                 "acts": acts_done(self.doc, work, since, self) if work else []}}
         if self.single:
             _, o = self.outputs[-1]
             return {"status": o.status, "error_class": o.error_class,
@@ -934,8 +944,10 @@ class Flow(Run):
                 while True:                          # one model call a turn; a tool call adds a turn
                     with self.lock:
                         if limit is not None and len(self.calls) + self.delegated >= limit:
-                            raise ProjectError(f"model call limit reached: {limit} calls in this run" + (
+                            stop = ProjectError(f"model call limit reached: {limit} calls in this run" + (
                                 f" ({self.delegated} of them in the systems it called)" if self.delegated else ""))
+                            stop.stops_the_run = True        # a stop during the run, not a refusal of the file
+                            raise stop
                         self.calls.append({"agent": agent["id"], "step": step["step"], "client": client.name,
                                            "system": system, "prompt": turn, "temperature": spec["temperature"]})
                         mine = self.calls[-1]
@@ -1477,7 +1489,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
     if state_dir is None:
         scratch = state_dir = tempfile.mkdtemp(prefix="satec-flow-")
     try:
-        from .hurm.human import FileHuman
+        from .hurm.human import FileHuman, HumanFrozen
         emit = emit or (lambda line: None)
         human = FileHuman(doc["hurm"]["human"]["authorities"], Path(state_dir) / "human",
                           doc["hurm"]["human"]["gates"], answers, emit, never_wait=never_wait)
@@ -1487,7 +1499,14 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
         flow.task = assigned(doc, system.contact.new_task_id(), variables)
         if keep is not None:
             keep.update(system=system, flow=flow)
-        out = asyncio.run(flow.go(enable, tool_args))
+        try:
+            out = asyncio.run(flow.go(enable, tool_args))
+        except (ProjectError, HumanFrozen) as exc:
+            # a stop during the run ends, as at every level, with an Output: what was spent and why
+            if getattr(flow, "started", None) is None or not (isinstance(exc, HumanFrozen) or getattr(exc, "stops_the_run", False)):
+                raise
+            flow.stopped = f"{type(exc).__name__}: {str(exc)[:300]}"
+            return flow.result()
         if scratch is None:
             candidate(out, flow, Path(state_dir))
         return out
