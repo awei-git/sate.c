@@ -12,6 +12,9 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The owner's answers in an Output carry `authority`, the point's own as its file names it (or
+  `trial`), not the answer's free-text `by`, which stays with the called system's record like
+  the note. A criterion about who approved is decided from a fact the engine holds.
 - Facts by code: an observe tool of a package may be the one writer of a file it builds by code
   from what the system already holds. An input of a called system is built right before the call
   that takes it (as before); any other such file, a file of facts, is built again after every call

@@ -523,7 +523,7 @@ def refused_points(out: dict) -> dict:
     refused = {p: a.get("note") or "" for p, a in last.items() if a.get("choice") == "reject" and not a.get("trial")}
     for s in out.get("systems") or []:     # a system it called: its owner's refusals, as its Output carries them
         refused.update({f"system:{s['system']}/{p}": "" for p, a in (s.get("answers") or {}).items()
-                        if a.get("choice") == "reject" and a.get("by") != "trial"})
+                        if a.get("choice") == "reject" and a.get("authority") != "trial"})
     return refused
 
 
