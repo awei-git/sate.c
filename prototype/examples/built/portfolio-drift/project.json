@@ -381,46 +381,6 @@
           "timeout_s": null
         },
         {
-          "tool": "portfolio-drift.refuse_input",
-          "mode": "observe",
-          "contract": "the input check refused the run's input: stops the run before any model call, with the check's summary as the reason",
-          "callers": [
-            "runtime"
-          ],
-          "entrypoint": {
-            "kind": "python",
-            "ref": "portfolio_drift_built_tools:refuse_input",
-            "argv": [],
-            "file": "portfolio_drift_built_tools.py",
-            "line": 211
-          },
-          "parameters": [
-            {
-              "name": "workdir",
-              "required": true,
-              "keyword_only": false,
-              "default": null,
-              "default_source": null
-            },
-            {
-              "name": "check",
-              "required": true,
-              "keyword_only": false,
-              "default": null,
-              "default_source": null
-            }
-          ],
-          "writes": [
-            "run.verdict",
-            "tool-log"
-          ],
-          "readback": {
-            "when": "none",
-            "ref": null
-          },
-          "timeout_s": null
-        },
-        {
           "tool": "portfolio-drift.mechanical_verdict",
           "mode": "observe",
           "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed",
@@ -493,7 +453,7 @@
             "ref": "portfolio_drift_built_tools:write_outcome",
             "argv": [],
             "file": "portfolio_drift_built_tools.py",
-            "line": 231
+            "line": 224
           },
           "parameters": [
             {
@@ -710,7 +670,6 @@
             "portfolio-drift.run_checks",
             "portfolio-drift.check_input",
             "portfolio-drift.save_state",
-            "portfolio-drift.refuse_input",
             "portfolio-drift.mechanical_verdict",
             "portfolio-drift.write_outcome"
           ]
@@ -839,7 +798,6 @@
           "write": "direct",
           "readers": [],
           "writers": [
-            "portfolio-drift.refuse_input",
             "portfolio-drift.mechanical_verdict"
           ]
         },
@@ -1011,57 +969,6 @@
         "workdir": "$var.workdir"
       },
       "store": "run.tool_check_input",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "input-ok",
-      "op": "branch",
-      "agents": [],
-      "step": null,
-      "tool": null,
-      "args": {
-        "when": {
-          "bool": "$run.tool_check_input.ok"
-        },
-        "equals": true,
-        "to": "work"
-      },
-      "store": null,
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "input-refused",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "portfolio-drift.refuse_input",
-      "args": {
-        "workdir": "$var.workdir",
-        "check": "$run.tool_check_input"
-      },
-      "store": "run.verdict",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "input-refused-end",
-      "op": "branch",
-      "agents": [],
-      "step": null,
-      "tool": null,
-      "args": {
-        "when": {
-          "bool": "$run.verdict"
-        },
-        "equals": true,
-        "to": "outcome"
-      },
-      "store": null,
       "mode": null,
       "optional": false,
       "on_error": "raise"

@@ -398,46 +398,6 @@
           "timeout_s": null
         },
         {
-          "tool": "order-reply.refuse_input",
-          "mode": "observe",
-          "contract": "the input check refused the run's input: stops the run before any model call, with the check's summary as the reason",
-          "callers": [
-            "runtime"
-          ],
-          "entrypoint": {
-            "kind": "python",
-            "ref": "order_reply_built_tools:refuse_input",
-            "argv": [],
-            "file": "order_reply_built_tools.py",
-            "line": 194
-          },
-          "parameters": [
-            {
-              "name": "workdir",
-              "required": true,
-              "keyword_only": false,
-              "default": null,
-              "default_source": null
-            },
-            {
-              "name": "check",
-              "required": true,
-              "keyword_only": false,
-              "default": null,
-              "default_source": null
-            }
-          ],
-          "writes": [
-            "run.verdict",
-            "tool-log"
-          ],
-          "readback": {
-            "when": "none",
-            "ref": null
-          },
-          "timeout_s": null
-        },
-        {
           "tool": "order-reply.write_outcome",
           "mode": "act",
           "contract": "writes the run's record to outcome.json and reads it back",
@@ -449,7 +409,7 @@
             "ref": "order_reply_built_tools:write_outcome",
             "argv": [],
             "file": "order_reply_built_tools.py",
-            "line": 214
+            "line": 207
           },
           "parameters": [
             {
@@ -676,7 +636,6 @@
             "order-reply.run_checks",
             "order-reply.check_question",
             "order-reply.lookup_order",
-            "order-reply.refuse_input",
             "order-reply.write_outcome"
           ]
         },
@@ -1112,57 +1071,6 @@
         "workdir": "$var.workdir"
       },
       "store": "run.tool_check_question",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "input-ok",
-      "op": "branch",
-      "agents": [],
-      "step": null,
-      "tool": null,
-      "args": {
-        "when": {
-          "bool": "$run.tool_check_question.ok"
-        },
-        "equals": true,
-        "to": "work"
-      },
-      "store": null,
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "input-refused",
-      "op": "tool",
-      "agents": [],
-      "step": null,
-      "tool": "order-reply.refuse_input",
-      "args": {
-        "workdir": "$var.workdir",
-        "check": "$run.tool_check_question"
-      },
-      "store": "run.verdict",
-      "mode": null,
-      "optional": false,
-      "on_error": "raise"
-    },
-    {
-      "id": "input-refused-end",
-      "op": "branch",
-      "agents": [],
-      "step": null,
-      "tool": null,
-      "args": {
-        "when": {
-          "bool": "$run.verdict"
-        },
-        "equals": true,
-        "to": "outcome"
-      },
-      "store": null,
       "mode": null,
       "optional": false,
       "on_error": "raise"

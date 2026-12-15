@@ -213,6 +213,19 @@ def deliver(doc: dict) -> tuple | None:
     return (first, end) if first < end else None
 
 
+def admission(doc: dict) -> set:
+    """The ids of the file's input checks: the observe tool steps placed before its first agent
+    step. A result of one that says `ok: false` refuses the run's input."""
+    modes = {t["tool"]: t["mode"] for t in doc["hurm"]["tooluse"]["whitelist"]}
+    ids = set()
+    for s in doc["flow"]:
+        if s["op"] == "agent_step":
+            break
+        if s["op"] == "tool" and modes.get(s["tool"]) == "observe":
+            ids.add(s["id"])
+    return ids
+
+
 def check(doc: dict) -> list:
     """Everything the run relies on, checked before anything runs. Returns the problems found."""
     if doc.get("sate_c") != 1 or doc.get("kind") != "project" or doc.get("format") != "json/1":

@@ -201,7 +201,11 @@ def _run_candidate(built: Path, candidate: dict, work: Path, held: list | None =
     short = next((c.not_covered for c in clients.values() if c.not_covered), None)
     if short:                          # what the run did after that is not the candidate's: only live shows it
         raise execjson.NotRecorded(short)
-    return execjson.accepted(out), len(out.get("calls") or []), (out.get("payload") or {}).get("verdict")
+    o = out.get("output") or {}
+    verdict = (out.get("payload") or {}).get("verdict")     # a run with no Output says why: its status and reason
+    if not verdict and o.get("reason"):
+        verdict = {k: o[k] for k in ("status", "error_class", "reason")}
+    return execjson.accepted(out), len(out.get("calls") or []), verdict
 
 
 def try_change(workdir, doc, proposal, candidate, built, budget=None):

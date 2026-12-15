@@ -3,7 +3,7 @@
     {
       "field": "flow.check_question",
       "value": "before any model call",
-      "why": "the input check runs right after the restore; when its result's ok is false the run stops with that result as the reason, before any model call, and nothing is delivered"
+      "why": "the input check runs right after the restore; when its result's ok is false the run has no Output (no_output, input.refused) with that result as the reason, before any model call"
     },
     {
       "field": "restore (input files)",

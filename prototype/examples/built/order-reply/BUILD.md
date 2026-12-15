@@ -29,7 +29,7 @@ Built by `python -m satec build` from the package `prototype/examples/packages/o
 
 Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
-- `flow.check_question` = `"before any model call"`: the input check runs right after the restore; when its result's ok is false the run stops with that result as the reason, before any model call, and nothing is delivered
+- `flow.check_question` = `"before any model call"`: the input check runs right after the restore; when its result's ok is false the run has no Output (no_output, input.refused) with that result as the reason, before any model call
 - `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `input.criteria (approval)` = `"coordinating Claude session, standing in for the owner at WA's instruction"`: the package records who approved its criteria and the checks that enforce them before the build

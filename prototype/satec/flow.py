@@ -40,6 +40,7 @@ out over it. Reading and checking the file stays in satec/execjson.py.
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import hashlib
 import json
 import re
@@ -53,7 +54,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from .execjson import (deliver, delivers, AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
+from .execjson import (admission, deliver, delivers, AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
                        resolve, single_agent)
 from .hurm.tooluse import Tool
 from .interface import ADMITS, ApplicationInterface
@@ -412,6 +413,23 @@ def _output(got: dict) -> dict:
     return {k: got[k] for k in ("status", "error_class", "verdict", "reason", "answers", "acts") if k in got}
 
 
+def assigned(doc: dict, task_id: str, variables: dict | None) -> Assignment:
+    """The Assignment a run of a file starts from: the file's goal and criteria ids, and as payload
+    the input files by name and sha256 (None when absent), nothing else. Input files are the files
+    of the working directory no agent of the file writes."""
+    agents = {a["id"] for a in doc["agents"]}
+    work = Path((variables or {}).get("workdir") or ".")
+    inputs = {}
+    for m in doc["hurm"]["memory"]["sources"]:
+        ref = (m.get("locator") or {}).get("ref") or ""
+        if m["locator"]["kind"] == "file" and ref.startswith("$workdir/") and not agents & set(m.get("writers") or []):
+            f = work / ref[len("$workdir/"):]
+            inputs[ref[len("$workdir/"):]] = hashlib.sha256(f.read_bytes()).hexdigest() if f.is_file() else None
+    inp = doc.get("input") or {}
+    return Assignment(task_id, "runtime", doc.get("name") or "system", "task", inp.get("goal") or "",
+                      [c["id"] for c in inp.get("criteria") or []], payload={"inputs": inputs})
+
+
 def answers_at_points(out: dict, doc: dict | None = None) -> dict:
     """The last answer at each judgment point of a run: {point: {"choice", "authority"}}, from the
     questions it asked (`human`) and a built system's points (`point_*` in its payload). The
@@ -575,7 +593,7 @@ class Flow(Run):
         self.log_from = len(log.read_text().splitlines()) if log and log.exists() else 0   # this run's lines
         self.deadline = self.started + self.deadline_s if self.deadline_s is not None else None
         self.enable, self.tool_args = enable, tool_args or {}
-        self.ran = set()
+        self.ran, self.refused = set(), None
         if self.single:
             for step in flow:
                 if step["op"] == "assign_models":
@@ -584,7 +602,7 @@ class Flow(Run):
             await asyncio.to_thread(self.dispatch, aid, {"plan": True, "step": None, "keyed": False},
                                     "the whole flow, as its Act")
             return self.result()
-        held = deliver(self.doc)
+        held, checks = deliver(self.doc), admission(self.doc)
         while i < len(flow):
             if held and i == held[0] and not delivers(self.verdict()):
                 self.events.append({"step": flow[i]["id"], "held": "the Output is not delivered: Deliver does not run"})
@@ -601,6 +619,12 @@ class Flow(Run):
                 await self.agent_step(step)
             elif step["op"] == "tool":
                 self.tool(step, (tool_args or {}).get(step["id"]))
+                got = self.tool_results.get(step["id"])
+                if step["id"] in checks and isinstance(got, dict) and got.get("ok") is False:
+                    self.refused = got.get("summary") or json.dumps(got, sort_keys=True, default=str)[:300]
+                    self.events.append({"step": step["id"], "refused": self.refused})
+                    i = next((k for k, s in enumerate(flow) if s["op"] == "tool"       # the Output is not held
+                              and s["tool"].rsplit(".", 1)[-1] == "write_outcome"), len(flow))
             elif step["op"] == "repeat" and self.repeat(step):
                 i = next(k for k, s in enumerate(flow) if s["id"] == step["args"]["to"])
             elif step["op"] == "branch" and self.value(step["args"]["when"]) == step["args"]["equals"]:
@@ -610,7 +634,9 @@ class Flow(Run):
         return self.result()
 
     def result(self) -> dict:
+        task = getattr(self, "task", None)
         out = {"assignment": dict(self.assignment), "run": self.run, "payload": self.payload(),
+               **({"task": dataclasses.asdict(task)} if task else {}),
                "calls": self.calls, "commands": self.commands, "events": self.events,
                "tool_results": self.tool_results}
         if self.systems:
@@ -656,6 +682,11 @@ class Flow(Run):
                     "verdict": o.verdict.summary() if o.verdict else None,
                     "evidence": o.evidence.as_dict() if o.evidence else None}
         verdict = payload.get("verdict")
+        if getattr(self, "refused", None) is not None:          # its input check refused: admission
+            return {"status": "no_output", "error_class": "input.refused", "reason": self.refused, "verdict": None,
+                    "evidence": {"stamped_by": "engine", "run_id": self.run_id, "status": "no_output",
+                                 "cost": out["cost_usd"]["total"], "model_calls": len(self.calls) + self.delegated,
+                                 "elapsed": round(time.monotonic() - self.started, 4)}}
         # a file that declares no Eval at its own level: by finishing, for now
         ok = True if "verdict" not in payload else delivers(verdict)
         work, since = self.vars.get("workdir"), getattr(self, "log_from", 0)
@@ -1420,6 +1451,7 @@ def run(doc, *, clients=None, data=None, variables=None, repo=None, clock=None, 
         system = System(project, state_dir, human=human, emit=emit)
         flow = Flow(system, clients, data, variables, repo, clock, execute)
         flow.answers, flow.never_wait, flow.trial = answers, never_wait, trial
+        flow.task = assigned(doc, system.contact.new_task_id(), variables)
         if keep is not None:
             keep.update(system=system, flow=flow)
         out = asyncio.run(flow.go(enable, tool_args))

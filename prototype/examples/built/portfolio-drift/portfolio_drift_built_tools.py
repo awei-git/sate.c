@@ -208,13 +208,6 @@ def mechanical_verdict(workdir, protected, checks=None, probe=None, observed=Non
     return _log(workdir, "mechanical_verdict", verdict)
 
 
-def refuse_input(workdir, check):
-    """Create: the input check refused the run's input. The run stops here, before any model call,
-    with the check's own words as the reason."""
-    reason = (check or {}).get("summary") or json.dumps(check, sort_keys=True, default=str)[:300]
-    return _log(workdir, "refuse_input", {"route": "stop", "notes": "input refused: " + reason})
-
-
 REFUSED = "refused"
 
 

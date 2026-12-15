@@ -138,7 +138,8 @@ def test_an_input_check_is_tried_approved_and_adopted(tmp_path):
     assert [h["point"] for h in out["human"]] == ["adopt"]
     got = out["payload"]["candidate"]
     assert (got["accepted"], got["model_calls"], got["calls_before"]) == (False, 0, 9)
-    assert "mug" in out["payload"]["candidate"]["verdict"]["notes"]
+    v = out["payload"]["candidate"]["verdict"]
+    assert (v["status"], v["error_class"]) == ("no_output", "input.refused") and "mug" in v["reason"]
     assert pack(doc, hashes=False) == text                     # the run itself writes nothing
     got = _adopt(out, doc, built)
     assert got["adopted"] and got["approved_by"] == "owner"

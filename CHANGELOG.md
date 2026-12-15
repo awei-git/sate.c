@@ -12,6 +12,11 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A run of a file starts from an Assignment (`task` in the result): the file's goal and criteria
+  ids, and the input files by name and sha256 only. Its input check is the admission, by place: an
+  observe tool step before the first agent step whose result says `ok: false` refuses the input,
+  and the Output is `no_output`, `input.refused`, with the check's reason. The generated
+  `refuse_input` tool and its two branches leave every built flow.
 - A file's Deliver is held by place. The steps after the step that writes the verdict (and its
   repeat) and before `write_outcome` run only when the Output is delivered; the walker skips
   them otherwise. This holds for any file with such a step, and no generated `accepted` branch is
