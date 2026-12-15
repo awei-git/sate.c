@@ -163,3 +163,80 @@ def test_a_judgment_point_with_no_answer_stops_a_trial_at_once(tmp_path):
         assert "a trial never waits for a person" in str(exc)
     assert human.ask("details", {"q": 2}) == {"choice": "rule", "rule": "the default of each", "timed_out": True}
     assert time.monotonic() - start < 2
+
+
+# Deliver is held by place: the steps after Eval (and its repeat) and before write_outcome run only
+# when the Output is delivered. No generated branch does it; the walker does, for any file.
+def _with_second_act(built):
+    """refund-desk, always gated, with a second act after send_reply in Deliver (send_reply again,
+    as `send_reply_2`): the flow is ... again → point → send_reply → send_reply_2 → outcome."""
+    doc = execjson.load(built / "project.json")
+    flow = doc["flow"]
+    i = next(k for k, s in enumerate(flow) if s["id"] == "send_reply")
+    flow.insert(i + 1, {**json.loads(json.dumps(flow[i])), "id": "send_reply_2"})
+    return doc
+
+
+def _deliver_run(built, doc, tmp_path, choice):
+    replay = execjson.load_replay(built / "regression" / "replay" / "known-good-accepted.json")
+    _front(built.resolve())
+    answers = {"approve_large_refund": [{"choice": choice, "note": "n", "by": "owner"}]}
+    return execjson.run(doc, clients={n: execjson.ReplayClient(n, t) for n, t in replay.items()},
+                        repo=built.resolve(), variables={"workdir": str(tmp_path / choice)}, answers=answers,
+                        never_wait=True)
+
+
+def test_the_built_flow_has_no_accepted_branch_and_the_walker_holds_deliver():
+    doc = execjson.load(HERE / "examples" / "built" / "refund-desk" / "project.json")
+    assert "accepted" not in [s["id"] for s in doc["flow"]]
+    first, end = execjson.deliver(doc)
+    assert [s["id"] for s in doc["flow"][first:end]] == [
+        "approve_large_refund-needed", "approve_large_refund-work", "approve_large_refund",
+        "approve_large_refund-approved", "send_reply"]
+    assert doc["flow"][end]["id"] == "outcome"
+
+
+def test_a_refusal_at_the_first_act_s_point_stops_the_rest_of_deliver_and_the_output_says_so(tmp_path):
+    """Two acts in Deliver, the first behind the owner's judgment point. The owner refuses: the
+    point's branch goes to write_outcome, so the second act does not run either. The run is still
+    delivered (exit 4); its Output names both acts as not carried out, and why."""
+    built = _always_gated(tmp_path)
+    doc = _with_second_act(built)
+    assert execjson.check(doc) == []
+    out = _deliver_run(built, doc, tmp_path, "reject")
+    o = out["output"]
+    assert o["status"] == "delivered" and o["evidence"]["acts"] == []
+    assert o["evidence"]["not_carried_out"] == [
+        {"step": s, "act": "send_reply", "why": "the owner did not approve at approve_large_refund"}
+        for s in ("send_reply", "send_reply_2")]
+    assert not (tmp_path / "reject" / "outbox").exists()
+
+
+def test_a_run_not_delivered_skips_deliver_and_names_its_acts(tmp_path):
+    built = _always_gated(tmp_path)
+    replay = execjson.load_replay(built / "regression" / "replay" / "starting-artifact-refused.json")
+    _front(built.resolve())
+    out = execjson.run(execjson.load(built / "project.json"),
+                       clients={n: execjson.ReplayClient(n, t) for n, t in replay.items()},
+                       repo=built.resolve(), variables={"workdir": str(tmp_path / "w")}, never_wait=True)
+    assert out["output"]["status"] == "partial"
+    doc = execjson.load(built / "project.json")
+    first, _ = execjson.deliver(doc)
+    assert [e for e in out["events"] if "held" in e] == [
+        {"step": doc["flow"][first]["id"], "held": "the Output is not delivered: Deliver does not run"}]
+    assert out["output"]["evidence"]["not_carried_out"] == [
+        {"step": "send_reply", "act": "send_reply", "why": "the Output is not delivered"}]
+
+
+def test_the_file_check_refuses_a_gated_act_placed_before_eval(tmp_path):
+    """Position is what holds an act now, so a judgment point that guards an act placed before the
+    step that writes the verdict must not pass silently."""
+    built = _always_gated(tmp_path)
+    doc = execjson.load(built / "project.json")
+    flow = doc["flow"]
+    moved = [s for s in flow if s["id"] in ("approve_large_refund-work", "approve_large_refund", "send_reply")]
+    rest = [s for s in flow if s not in moved]
+    j = next(k for k, s in enumerate(rest) if s["id"] == "judge")
+    doc["flow"] = rest[:j] + moved + rest[j:]
+    said = " ".join(execjson.check(doc))
+    assert "the judgment point guards send_reply, which is not in Deliver" in said

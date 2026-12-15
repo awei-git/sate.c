@@ -53,7 +53,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from .execjson import (AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
+from .execjson import (deliver, delivers, AccessDenied, ProjectError, ReplayClient, command, expand_shell, placeholders,
                        resolve, single_agent)
 from .hurm.tooluse import Tool
 from .interface import ADMITS, ApplicationInterface
@@ -575,6 +575,7 @@ class Flow(Run):
         self.log_from = len(log.read_text().splitlines()) if log and log.exists() else 0   # this run's lines
         self.deadline = self.started + self.deadline_s if self.deadline_s is not None else None
         self.enable, self.tool_args = enable, tool_args or {}
+        self.ran = set()
         if self.single:
             for step in flow:
                 if step["op"] == "assign_models":
@@ -583,8 +584,14 @@ class Flow(Run):
             await asyncio.to_thread(self.dispatch, aid, {"plan": True, "step": None, "keyed": False},
                                     "the whole flow, as its Act")
             return self.result()
+        held = deliver(self.doc)
         while i < len(flow):
+            if held and i == held[0] and not delivers(self.verdict()):
+                self.events.append({"step": flow[i]["id"], "held": "the Output is not delivered: Deliver does not run"})
+                i = held[1]
+                continue
             step = flow[i]
+            self.ran.add(step["id"])
             i += 1
             if step["optional"] and step["id"] not in enable:
                 self.events.append({"step": step["id"], "skipped": "optional step not enabled"})
@@ -649,10 +656,8 @@ class Flow(Run):
                     "verdict": o.verdict.summary() if o.verdict else None,
                     "evidence": o.evidence.as_dict() if o.evidence else None}
         verdict = payload.get("verdict")
-        if "verdict" not in payload:
-            ok = True                 # a file that declares no Eval at its own level: by finishing, for now
-        else:
-            ok = isinstance(verdict, dict) and verdict.get("route") == "accept"
+        # a file that declares no Eval at its own level: by finishing, for now
+        ok = True if "verdict" not in payload else delivers(verdict)
         work, since = self.vars.get("workdir"), getattr(self, "log_from", 0)
         log = Path(work) / "tool-log.jsonl" if work else None
         return {"status": "delivered" if ok else "partial", "error_class": None if ok else "eval.not_accepted",
@@ -663,7 +668,26 @@ class Flow(Run):
                              "model_calls": len(self.calls) + self.delegated,
                              "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
                              "answers": answers_at_points(out, self.doc),
-                             "acts": acts_done(self.doc, work, since, self) if work else []}}
+                             "acts": acts_done(self.doc, work, since, self) if work else [],
+                             **({"not_carried_out": missed} if (missed := self.not_carried_out(ok, out)) else {})}}
+
+    def verdict(self):
+        """The verdict as the Output will read it: the payload's, else the run's."""
+        spec = self.doc["output"]["payload"].get("verdict")
+        return self.value(spec, strict=False) if spec is not None else self.run.get("verdict")
+
+    def not_carried_out(self, ok, out) -> list:
+        """Each act tool step of Deliver that did not run in this run, and why."""
+        held = deliver(self.doc)
+        if not held:
+            return []
+        refused = [p for p, a in answers_at_points(out, self.doc).items() if a.get("choice") != "approve"]
+        why = ("the Output is not delivered" if not ok else
+               "the owner did not approve at " + ", ".join(refused) if refused else "a judgment point held it")
+        return [{"step": s["id"], "act": s["tool"].rsplit(".", 1)[-1], "why": why}
+                for s in self.doc["flow"][held[0]:held[1]]
+                if s["op"] == "tool" and (self.tools.get(s["tool"]) or {}).get("mode") == "act"
+                and s["id"] not in getattr(self, "ran", set())]
 
     def plan(self, ctx) -> dict:
         """The one agent's Act: the whole flow, in order. Prompt steps are its model calls; tool

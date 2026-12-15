@@ -12,6 +12,12 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A file's Deliver is held by place. The steps after the step that writes the verdict (and its
+  repeat) and before `write_outcome` run only when the Output is delivered; the walker skips
+  them otherwise. This holds for any file with such a step, and no generated `accepted` branch is
+  needed. `write_outcome` is not held, and nothing before the verdict is. The file check refuses
+  a judgment point that guards an act outside Deliver. Each act of Deliver that did not run is in
+  the Output's evidence, `not_carried_out`, with why.
 - The owner's answers in an Output carry `authority`, the point's own as its file names it (or
   `trial`), not the answer's free-text `by`, which stays with the called system's record like
   the note. A criterion about who approved is decided from a fact the engine holds.

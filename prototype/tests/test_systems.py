@@ -930,7 +930,7 @@ def test_a_run_counts_as_accepted_by_its_output_and_the_output_by_the_verdict_s_
     for status in ("partial", "stopped", "blocked", "no_output", None):
         assert not execjson.accepted({"output": {"status": status}})
     assert not execjson.accepted({"payload": {"verdict": {"route": "accept"}}})    # no Output: not accepted
-    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0, doc={})
+    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0, doc={}, not_carried_out=lambda ok, out: [])
 
     def output(payload):
         return Flow.output(me, {"payload": payload, "cost_usd": {"total": 0.0}})
