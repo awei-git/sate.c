@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A carried artifact shows its tool's last call only: a later call not accepted, or not made, empties
+  it, and a repeat call's tool-log line carries its files too. `writers` that name a delegate tool
+  with anything else are refused. `front-desk` now carries the called system's reply (`reply.txt`
+  from refund-desk, `reply.md` from order-reply); its worker writes `answer.md`, which points to it.
 - The Evolver's live trial of a system that calls others holds the called systems' clients too,
   every level down, under the one spend cap. Before, the trial's child had no client for them.
 - A prompt input rendered as JSON keeps its own characters: Chinese in the checks' messages

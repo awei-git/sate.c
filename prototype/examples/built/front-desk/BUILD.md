@@ -1,17 +1,19 @@
 # Build report: front-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `0979db83e847edc2`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `99d2aa3c6d28a717`). Rebuild instead of editing these files.
 
 ## What was written
 
 - `project.json`
 - `front_desk_built_tools.py`
+- `seed/answer.md`
+- `seed/reply.txt`
 - `seed/reply.md`
 - `seed/checks.py`
 - `seed/message.txt`
 - `seed/orders.csv`
 - `seed/policy.md`
-- `regression/known-good/reply.md`
+- `regression/known-good/answer.md`
 - `regression/replay/starting-artifact-refused.json`
 - `regression/replay/known-good-accepted.json`
 - `regression/replay/front-calls-refunds.json`
@@ -30,6 +32,8 @@ Built by `python -m satec build` from the package `prototype/examples/packages/f
 
 Values the package leaves open. Each one is a question for the package's owner; answering it in the package removes it from this list.
 
+- `memory.reply.txt` = `"written by refunds"`: when a call of refunds is accepted, the engine writes the reply.txt refund-desk returned into it, as returned; a call not accepted leaves it empty. No worker writes it
+- `memory.reply.md` = `"written by orders"`: when a call of orders is accepted, the engine writes the reply.md order-reply returned into it, as returned; a call not accepted leaves it empty. No worker writes it
 - `tooluse.orders` = `["orders.csv", "policy.md"]`: order-reply reads orders.csv, policy.md, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest
 - `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
@@ -91,4 +95,4 @@ python -m satec exec DIR/project.json --repo DIR --replay DIR/regression/replay/
 python -m satec exec DIR/project.json --repo DIR --live --var workdir=/tmp/front-desk-live
 ```
 
-A live run calls `claude-haiku-5-5` through the `claude` command line, at most 20 times; the run leaves `reply.md`, `tool-log.jsonl` and `outcome.json` in the working directory.
+A live run calls `claude-haiku-5-5` through the `claude` command line, at most 20 times; the run leaves `answer.md`, `tool-log.jsonl` and `outcome.json` in the working directory.

@@ -91,12 +91,16 @@ Limits the live runs showed:
 - `front-desk` asks a model to copy the called system's reply word for word, and it failed to in
   three runs of four. A fact should travel by code. Since then it can: the files a called system
   returns are in the caller's tool log, and an artifact whose writer is the calling tool gets the
-  returned file by code, which the caller's checks and reviewer read; `front-desk` itself still
-  copies, and nothing has been rerun live.
+  returned file by code, which the caller's checks and reviewer read. `front-desk` uses it: the
+  reply is carried, its worker points to it, and a check compares it with what the last call
+  returned; not yet rerun live. The form has a limit: one artifact name carries one called
+  system's file, so two called systems that return a file of the same name cannot both be carried
+  into one caller (`front-desk`'s own answer is `answer.md` because order-reply returns
+  `reply.md`).
 - On `front-desk`, a message that was neither a refund request nor an order question was given to
   a called system, which accepted it, and the desk was accepted. Nothing in its criteria said
-  otherwise. It has one since (C4): such a message goes to no system, and the reply says only that
-  it was received and staff will follow up. Which kind a message is, is a judgment, so the reviewer
+  otherwise. It has one since (C4): such a message goes to no system, no reply is carried, and
+  `answer.md` says only that it was received and staff will follow up. Which kind a message is, is a judgment, so the reviewer
   judges it; code checks that a run with no call says so. Not yet rerun live.
 
 One directory per system, a JSON index and the files it refers to by hash, is the only source.
