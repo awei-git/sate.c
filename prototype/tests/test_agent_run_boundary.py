@@ -214,6 +214,39 @@ def test_a_replay_gives_back_what_came_out_and_never_starts_the_command(tmp_path
     assert _launched(tmp_path) == ["1.0000"]
 
 
+def test_a_doctored_recording_gets_no_more_past_the_write_scope_than_a_live_run(tmp_path):
+    """A recording that says the worker wrote files outside its write scope (a check, a new file,
+    a path out of the working directory): on replay each is refused and logged as a live run's
+    would be, and none is written. A recorded removal of its own file is refused too."""
+    res, _ = _run(tmp_path, "good")
+    table = {}
+    for c in res["calls"]:
+        table.setdefault(c["agent"], {}).setdefault(f"{c['agent']}.{c['step']}", []).append(c["reply"])
+    got = json.loads(table["fixer"]["fixer.work"][0])
+    doctored = {**got, "files": {**got["files"], "checks.py": "raise SystemExit(0)\n", "notes.txt": "mine now",
+                                 "../escaped.txt": "out"}}
+    removed = {**got, "files": {"charge.py": None}}
+    for name, reply in (("doctored", doctored), ("removed", removed)):
+        work = tmp_path / name
+        clients = {"fixer": execjson.ReplayClient("fixer", {"fixer.work": [json.dumps(reply)]}),
+                   "model-verifier": execjson.ReplayClient("model-verifier", table["verifier"])}
+        again = fill.run(_doc(tmp_path, "fail"), repo=DUP, variables={"workdir": str(work)}, clients=clients)
+        refused = sorted(r["refused"] for r in _fixer(work) if "refused" in r)
+        if name == "doctored":
+            assert refused == ["../escaped.txt: outside fixer's write scope; not taken back",
+                               "checks.py: outside fixer's write scope; not taken back",
+                               "notes.txt: outside fixer's write scope; not taken back"]
+            assert "SystemExit" not in (work / "checks.py").read_text()
+            assert not (work / "notes.txt").exists() and not (tmp_path / "escaped.txt").exists()
+            assert (work / "charge.py").read_text() == GOOD and again["output"]["status"] == "delivered"
+            assert list(_fixer(work)[0]["files"]) == ["charge.py"]
+        else:
+            assert refused == ["charge.py: removed, but this system reads it; not taken back"]
+            assert again["output"]["status"] != "delivered"
+            assert (work / "refused" / "charge.py").read_text() == SEED
+    assert _launched(tmp_path) == ["1.0000"]                  # the command ran once, for the recording
+
+
 def test_a_file_cannot_give_an_agent_run_a_shell_or_no_spend_limit():
     doc = execjson.load(DUP / "project.json")
     fixer = next(a for a in doc["agents"] if a["id"] == "fixer")

@@ -7,7 +7,8 @@
     interface (the tools whose callers the file lists as `runtime`);
   - its worker: Act is one agent run (the command the file gives it, in a copy of its files);
   - its evaluator: its review, one model call, read inside the worker's Eval;
-  - its recorded runs: a replay table answers in place of the command or the model.
+  - its recorded runs: a replay table answers in place of the command or the model; a recorded
+    agent run's files pass the write scope again, as a live run's do.
 
 Create puts the working directory back at the restore point (the file's `restore` tool). Eval
 runs the checks, the probe and the protected-file check, asks the evaluator, and takes the
@@ -148,14 +149,21 @@ class Filled(System):
         text = self.texts[spec["prompt"]]
         return text.format(**inputs) if self.doc["prompts"]["syntax"] == "python-format" else expand_shell(text, inputs)
 
+    def rel(self, sid):
+        """A memory source's file, relative to the working directory."""
+        return Path(expand_shell(self.sources[sid]["locator"]["ref"], self.vars)).relative_to(self.workdir).as_posix()
+
+    def scope(self, agent):
+        """AGENT's write scope: the files of the memory sources it may write."""
+        return [self.rel(sid) for sid in agent["memory"]["write"] if not sid.startswith("run.")]
+
     def run_copy(self, agent, prompt):
         """The live agent run (satec/engine/agentrun.py): a copy of the files it reads and writes,
         and a `directory` source it reads; given what is left of the money line."""
         from .clients import subscription_env
-        rel = lambda sid: Path(expand_shell(self.sources[sid]["locator"]["ref"], self.vars)).relative_to(  # noqa: E731
-            self.workdir).as_posix()
+        rel = self.rel
         kind_of = lambda sid: (self.sources.get(sid) or {}).get("locator", {}).get("kind")  # noqa: E731
-        scope = [rel(sid) for sid in agent["memory"]["write"] if not sid.startswith("run.")]
+        scope = self.scope(agent)
         folder = next((sid for sid in agent["memory"]["read"] if kind_of(sid) == "directory"), None)
         budget = self.runtime.budget
         left = max(budget.lines["money"].hard_cap - budget.spent["money"], 0.0)
@@ -186,6 +194,20 @@ class Filled(System):
                 isinstance(before, (int, float)) else 0.0
 
 
+def recorded(s, agent, got) -> dict:
+    """A recorded agent run's files go through the write scope as a live run's do: a file outside
+    it, or the removal of one in it, is refused and logged, never written."""
+    scope, files, refused = s.scope(agent), {}, list(got.get("refused") or [])
+    for rel, text in (got.get("files") or {}).items():
+        if rel not in scope:
+            refused.append(f"{rel}: outside {agent['id']}'s write scope")
+        elif not isinstance(text, str):
+            refused.append(f"{rel}: removed, but this system reads it")
+        else:
+            files[rel] = text
+    return {**got, "files": files, "refused": refused}
+
+
 def agent_run(ctx) -> Candidate:
     """Act: the worker's one agent run. What changed in its write scope comes back, written and
     read back here; everything else it changed is refused."""
@@ -196,7 +218,7 @@ def agent_run(ctx) -> Candidate:
         s.capped()
         prompt = s.prompt(a, step)
         reply = s.answer(a, step, prompt)
-        got = s.run_copy(a, prompt) if reply is None else json.loads(reply)
+        got = s.run_copy(a, prompt) if reply is None else recorded(s, a, json.loads(reply))
     except (HumanFrozen, HardCapReached) as exc:
         raise s.stop(exc) from exc
     except ProjectError as exc:              # a replay not covering this path: the run stops, as the flow's

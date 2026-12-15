@@ -760,3 +760,89 @@ def test_the_console_human_can_modify_an_adoption(monkeypatch):
                      emit=lambda m: None)
     d = h.authorize("adopt summarize", {})
     assert d.choice == "modify" and d.modified == {"params": {"max_points": 3, "cover_all_sources": True}}
+
+
+# --- the file-based Human: a question in a file, its timeout rule, its daily cap (I-17) -----------
+
+FILE_GATES = [{"id": "soft", "authority": "owner", "timeout_s": 0.2, "on_timeout": "apply_rule",
+               "rule": "use the default", "daily_cap": None, "escalate_to": []},
+              {"id": "hard", "authority": "owner", "timeout_s": 0.2, "on_timeout": "freeze", "rule": None,
+               "daily_cap": 1, "escalate_to": []}]
+FILE_OWNER = [{"id": "owner", "holds": ["direction"]}]
+
+
+def test_file_human_applies_the_rule_at_timeout(tmp_path):
+    from satec.engine.hurm.human import FileHuman
+    h = FileHuman(FILE_OWNER, tmp_path, FILE_GATES, emit=lambda m: None)
+    got = h.ask("soft", {"q": "?"})
+    assert got == {"choice": "rule", "rule": "use the default", "timed_out": True}
+
+
+def test_file_human_freezes_at_timeout(tmp_path):
+    from satec.engine.hurm.human import FileHuman, HumanFrozen
+    h = FileHuman(FILE_OWNER, tmp_path, FILE_GATES, emit=lambda m: None)
+    with pytest.raises(HumanFrozen):
+        h.ask("hard", {"q": "?"})
+
+
+def test_file_human_reads_an_answer_written_by_another_process(tmp_path):
+    import subprocess
+    import sys
+    import threading
+    from satec.engine.hurm.human import FileHuman, open_questions
+    gates = [dict(FILE_GATES[1], timeout_s=10)]
+    h = FileHuman(FILE_OWNER, tmp_path, gates, emit=lambda m: None)
+
+    def front_end():
+        for _ in range(100):
+            if open_questions(tmp_path):
+                subprocess.run([sys.executable, "-m", "satec", "answer", "--state", str(tmp_path),
+                                "--json", '{"choice": "approve", "by": "owner"}'], cwd=HERE.parent, check=True,
+                               capture_output=True)
+                return
+            time.sleep(0.05)
+
+    t = threading.Thread(target=front_end)
+    t.start()
+    got = h.ask("hard", {"q": "approve?"})
+    t.join()
+    assert got["choice"] == "approve"
+    assert open_questions(tmp_path) == []
+
+
+def test_file_human_over_the_daily_cap_takes_the_timeout_action_at_once(tmp_path):
+    from satec.engine.hurm.human import FileHuman, HumanFrozen
+    gates = [dict(FILE_GATES[1], timeout_s=30)]
+    h = FileHuman(FILE_OWNER, tmp_path, gates, script={"hard": [{"choice": "approve"}]}, emit=lambda m: None)
+    assert h.ask("hard", {})["choice"] == "approve"
+    t0 = time.monotonic()
+    with pytest.raises(HumanFrozen, match="daily cap"):
+        h.ask("hard", {})
+    assert time.monotonic() - t0 < 5
+
+
+# --- I-13: a write whose read-back disagrees stops the run ---------------------------------------
+
+def test_a_read_back_that_does_not_confirm_stops_the_run(tmp_path):
+    """The writer's act tool reports success but writes something else: the interface reads the
+    state back, the call fails as a read-back mismatch, and the writer's run stops there: its
+    stamped Output is a blocker with that error class, and nothing in the system is delivered."""
+    from satec.engine.hurm.tooluse import workspace_write_readback
+    from satec.engine.records import ReadbackMismatch
+    s, _ = build(copy_example(tmp_path), tmp_path / "state")
+
+    def lying_write(ctx, name, text):
+        (ctx.workspace / name).write_text("not what was sent")
+        return {"written": name}
+    s.registry.register(Tool("workspace.write", "act", lying_write, workspace_write_readback), aliases=("write_file",))
+    w = s.agents["writer"]
+    rec = w.create(task(s))
+    with pytest.raises(ReadbackMismatch, match="read-back disagrees"):
+        w.iface.call(rec.run_id, "workspace.write", name="brief.md", text="the brief")
+    call = w.iface.log[-1]
+    assert call.status == "error" and call.note == "read-back mismatch" and call.readback["matches"] is False
+    out = s.run()
+    stamped = [(p["agent"], p["status"], p["error_class"], p["stamped_by"]) for p in probes(s)]
+    # the writer's run stops on the mismatch; the coordinator that assigned it is blocked in turn
+    assert ("writer", "blocked", "tool.readback_mismatch", "interface") in stamped
+    assert out.status == "blocked" and "delivered" not in [p[1] for p in stamped]
