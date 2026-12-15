@@ -469,7 +469,7 @@
         {
           "tool": "refund-desk.mechanical_verdict",
           "mode": "observe",
-          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless one failed",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless the protected files changed or an instrument a criterion names failed",
           "callers": [
             "runtime"
           ],
@@ -1665,7 +1665,11 @@
       "args": {
         "workdir": "$var.workdir",
         "protected": "$run.protected",
-        "review": "$run.verdict"
+        "review": "$run.verdict",
+        "checks": "$run.checks",
+        "observed": {
+          "report": "$run.tool_report"
+        }
       },
       "store": "run.verdict",
       "mode": null,

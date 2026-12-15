@@ -341,7 +341,7 @@
         {
           "tool": "rate-limits.mechanical_verdict",
           "mode": "observe",
-          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless one failed",
+          "contract": "accepts when every protected file is intact and every instrument passes; otherwise revise, with what failed; after an evaluator, its verdict stands unless the protected files changed or an instrument a criterion names failed",
           "callers": [
             "runtime"
           ],

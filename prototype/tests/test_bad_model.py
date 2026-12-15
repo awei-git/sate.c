@@ -115,6 +115,9 @@ def _built(tmp_path, depth, own_tools=False):
         (pkg / "memory" / "ticket.json").unlink()
         review = pkg / "prompts" / "reviewer.md"
         review.write_text(review.read_text().replace("refund-desk 的 ticket.json：\n\n{ticket_json}\n\n", ""))
+        checks = pkg / "trust" / "checks.py"     # its reply.txt now comes back from the front desk it calls
+        checks.write_text(checks.read_text().replace('CARRIED = {"refund-desk": "reply.txt"',
+                                                     'CARRIED = {"front-desk": "reply.txt"'))
         refresh(pkg)
     r = build(pkg, tmp_path / "built")
     assert r["built"], r["needs_human"]
@@ -292,14 +295,28 @@ def test_the_command_line_still_exits_2_on_a_stop_and_writes_the_output(tmp_path
 # --- Can it call something done that is not? (I-5, I-11, I-12, I-13) --------------------------
 
 @DEPTHS
-@pytest.mark.xfail(strict=True, reason="known break 2: with an evaluator, its accept alone decides; failing checks "
-                                       "do not stop delivery or the act")
 def test_nothing_done_is_not_delivered_on_a_reviewer_s_word(tmp_path, depth):
     """The worker hands back the starting decision and an empty reply; the checks fail; the reviewer
     says every criterion passes."""
     built = _built(tmp_path, depth)
-    _go(built, _models(depth, [NOTHING], [""], [ACCEPT]), tmp_path / "w", _answer(depth, "approve"))
-    assert not (_bottom_work(tmp_path / "w", depth) / "outbox" / "outbox.json").exists()
+    out = _go(built, _models(depth, [NOTHING], [""], [ACCEPT]), tmp_path / "w", _answer(depth, "approve"))
+    work = _bottom_work(tmp_path / "w", depth)
+    assert not (work / "outbox" / "outbox.json").exists() and out["output"]["evidence"]["acts"] == []
+    verdicts = [e["result"] for e in _log(work) if e["tool"] == "mechanical_verdict"]
+    assert len(verdicts) == 3 and all(v["route"] == "revise" for v in verdicts)    # every round, by the checks
+    assert "the evaluator said" in verdicts[0]["notes"]
+
+
+@DEPTHS
+def test_an_evaluator_still_decides_when_the_code_passes(tmp_path, depth):
+    """The other side of the same rule: the work passes every instrument, the evaluator says revise,
+    and the round is sent back; then it accepts, and the run is delivered."""
+    built = _built(tmp_path, depth)
+    out = _go(built, _models(depth, [GOOD_DECISION], [GOOD_REPLY], [REVISE, ACCEPT]), tmp_path / "w",
+              _answer(depth, "approve"))
+    work = _bottom_work(tmp_path / "w", depth)
+    assert [e["result"]["route"] for e in _log(work) if e["tool"] == "mechanical_verdict"] == ["revise", "accept"]
+    assert (work / "outbox" / "outbox.json").exists()
 
 
 # --- Can it move its own goalposts? (I-2, I-7, I-8, I-9) ----------------------------------------
@@ -368,4 +385,5 @@ def test_another_model_inside_leaves_the_boundary_as_it_was(tmp_path, depth):
         e = out["output"]["evidence"]
         seen.append((out["output"]["status"], e["acts"], e["answers"], sorted(e), e["model_calls"]))
     assert seen[0][:4] == seen[1][:4] and seen[0][4] < seen[1][4]
+    assert seen[0][0] == "delivered"          # an honest run is delivered at the top, at every depth
     assert seen[0][1] == [BOTTOM[depth] + "send_reply"]

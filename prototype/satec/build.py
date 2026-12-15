@@ -874,7 +874,8 @@ CONTRACTS = {
     "run_checks": "runs the doc's checks against the artifacts and reports what ran and what failed",
     "run_probe": "runs the doc's probe against the artifacts and reports its result; ok is false when it fails",
     "mechanical_verdict": "accepts when every protected file is intact and every instrument passes; otherwise "
-                          "revise, with what failed; after an evaluator, its verdict stands unless one failed",
+                          "revise, with what failed; after an evaluator, its verdict stands unless the protected files "
+                          "changed or an instrument a criterion names failed",
     "write_outcome": "writes the run's record to outcome.json and reads it back",
     "read_artifacts": "reads the artifacts as they are now, for a judgment point to show the owner",
 }
@@ -1169,9 +1170,15 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     flow.append(step("protected", "tool", tool=tid("check_protected"), args=dict(wd), store="run.protected"))
     if E:
         flow.append(step("judge", "agent_step", agents=[E], step="judge", mode="sequential"))
-        # the evaluator's accept stands only while the protected files are intact
-        flow.append(step("intact", "tool", tool=tid("mechanical_verdict"),
-                         args={**wd, "protected": "$run.protected", "review": "$run.verdict"}, store="run.verdict"))
+        # the evaluator's accept stands only while the protected files are intact and every criterion
+        # code reads passes by that code's reading: the evaluator decides only the criteria it reads
+        read = set(p.tests.values())
+        args = {**wd, "protected": "$run.protected", "review": "$run.verdict"}
+        args.update({"checks": "$run.checks"} if has_checks and "run_checks" in read else {})
+        args.update({"probe": "$run.probe"} if has_probe and "run_probe" in read else {})
+        if any(t["fn"] in read for t in observed):
+            args["observed"] = {t["name"]: f"$run.tool_{t['key']}" for t in observed if t["fn"] in read}
+        flow.append(step("intact", "tool", tool=tid("mechanical_verdict"), args=args, store="run.verdict"))
     else:
         args = {**wd, "protected": "$run.protected"}
         args.update({"checks": "$run.checks"} if has_checks else {})
@@ -1395,6 +1402,8 @@ def cases(p: Plan) -> tuple[list, dict]:
                                           ("-not-accepted", "refused", '"status": "partial"')):
                     if which not in child:
                         continue
+                    if tag == "":           # claimed accepted: kept only if the build's own run of it says so
+                        p.call_cases = {**getattr(p, "call_cases", {}), f"{aid}-calls-{x['name']}": x["system"]}
                     scenario(f"{aid}-calls-{x['name']}{tag}",
                              f"{aid} calls the system {x['system']}, replayed from its own recorded replies (no model "
                              f"call); its run {'is accepted' if tag == '' else 'is not accepted, and its Output comes back partial'}"
@@ -1655,6 +1664,11 @@ def regress(out_dir) -> list:
                                     f"call 1: the feedback placeholder ({{last_checks}}, {{last_review}} or "
                                     "{last_probe}) still renders as it does before any feedback (the prompt's own "
                                     "words are counted in both calls, so they are not the cause)")
+            for sub in sorted((workdir / SYSTEMS_DIR).glob("*/tool-log.jsonl")) if problems else []:
+                runs = [json.loads(x)["result"] for x in sub.read_text().splitlines() if '"run_checks"' in x]
+                if runs and runs[-1].get("passed") is False:
+                    problems.append(f"{sub.parent.name}'s checks failed: "
+                                    + ", ".join(f["check"] for f in runs[-1].get("failed") or []))
             rows.append((case["id"], not problems, "; ".join(problems) or case["why"]))
     _put_back(_modules(doc), aside)
     sys.path[:] = saved
@@ -1803,6 +1817,17 @@ def build(package, out_dir, verify=True) -> dict:
                                  "takes, or facts that read as its seed", ok, detail))
     if verify and all(ok for _, ok, _ in report["checks"]):
         report["regression"] = regress(out_dir)
+        # a call claimed accepted that its run does not bear out: only its -not-accepted case is kept
+        unproven = {cid: d for cid, ok, d in report["regression"] if not ok and cid in getattr(p, "call_cases", {})}
+        if unproven:
+            kept = [c for c in case_list if c["id"] not in unproven]
+            (out_dir / "regression" / "cases.json").write_text(json.dumps({"cases": kept}, indent=2,
+                                                                          ensure_ascii=False) + "\n")
+            for cid in unproven:
+                (out_dir / "regression" / "replay" / f"{cid}.json").unlink()
+                report["written"].remove(f"regression/replay/{cid}.json")
+            report["regression"] = [r for r in report["regression"] if r[0] not in unproven]
+            report["unproven"] = [(cid, p.call_cases[cid], d) for cid, d in unproven.items()]
     write("BUILD.md", build_md(report, p))
     return report
 
@@ -1836,6 +1861,9 @@ def build_md(r: dict, p: Plan) -> str:
     lines += ["", "## Replay set, offline", "", "| Case | Result | What it shows |", "|---|---|---|"]
     lines += [f"| `{cid}` | {'pass' if ok else 'FAIL'} | {detail} |" for cid, ok, detail in r["regression"]] \
         or ["| (not run) | | |"]
+    lines += [""] + [f"`{cid}` is not written: {name}'s known-good replies are not accepted on this system's input "
+                     f"({d.split(name + chr(39) + 's checks failed: ', 1)[-1]} failed), so only "
+                     f"`{cid}-not-accepted` is kept." for cid, name, d in r.get("unproven", [])] if r.get("unproven") else []
     arts = ", ".join(f"`{f['name']}`" for f in p.artifacts)
     lines += ["", "## Run it", "", "From `prototype/`, with this directory as `DIR`:", "", "```bash",
               "python -m satec exec DIR/project.json --plan",
