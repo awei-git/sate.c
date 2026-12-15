@@ -12,6 +12,8 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The run record gives the total cost: `cost_usd` with what the run's own calls cost, what each
+  system it called cost (every level down) and the total; each call's record has `cost_usd_in_all`.
 - `front-desk`: a message that is neither a refund request nor an order question goes to no
   system (criterion C4, judged by the reviewer; a run with no call must say 客服会跟进, by code).
 - A grant of model calls below one full run of the called system (its attempts times its agents)

@@ -485,6 +485,7 @@ class Flow(Run):
         self.single = single_agent(self.doc)
         self.rounds: list = []          # one agent's Eval, round by round: route and checks
         self.spent_before: dict = {}    # client -> its cost figure before the call in flight
+        self.spent_usd = self.delegated_usd = 0.0   # what this run's own calls cost; what the systems it called did
         self.enable, self.tool_args = (), {}
         self.systems: list = []         # each call of a system this one calls, as `call_system` records it
         self.answers, self.never_wait, self.trial = None, False, False
@@ -538,6 +539,11 @@ class Flow(Run):
                 by[c["system"]] = by.get(c["system"], 0) + (c.get("model_calls") or 0)
             out["budget"] = [{"scope": "model calls in one run", "hard_cap": mine, "itself": len(self.calls),
                               "systems": by, "total": len(self.calls) + self.delegated}]
+        by_usd = {}                       # what the run cost: its own calls and each system's, every level down
+        for c in self.systems:
+            by_usd[c["system"]] = round(by_usd.get(c["system"], 0.0) + c.get("cost_usd_in_all", 0.0), 6)
+        out["cost_usd"] = {"itself": round(self.spent_usd, 6), "systems": by_usd,
+                           "total": round(self.spent_usd + self.delegated_usd, 6)}
         held = list(self.held_in_trial) + [{**h, "point": f"system:{c['system']}/{h['point']}"}
                                            for c in self.systems for h in c.get("held_in_trial") or []]
         if held:
@@ -789,6 +795,7 @@ class Flow(Run):
         who = self.identity(client)
         before, after = self.spent_before.get(id(client)), getattr(client, "cost_usd", None)
         cost = (after - before) if isinstance(before, (int, float)) and isinstance(after, (int, float)) else None
+        self.spent_usd += cost or 0.0
         resp = ModelResponse(content={}, tokens=0, model=client.name, version=str(who["model"]),
                              family=who["provider"], call={"served_model": who["model"], "outcome": outcome,
                                                            "cost_usd": round(cost, 6) if cost is not None else 0.0,
@@ -910,8 +917,10 @@ class Flow(Run):
         child = holder.get("flow")
         calls = list(child.calls) if child is not None else []
         spent = len(calls) + (child.delegated if child is not None else 0)
+        usd = child.spent_usd + child.delegated_usd if child is not None else 0.0
         with self.lock:
             self.delegated += spent
+            self.delegated_usd += usd
         payload = (out or {}).get("payload") or {}
         ok = out is not None and accepted(out)
         refused = refused_points(out) if out is not None else {}
@@ -950,7 +959,7 @@ class Flow(Run):
                   "model_calls": spent, "model_call_cap": doc["hurm"]["runtime"]["limits"].get("model_calls_per_run"),
                   "calls": [{"agent": c["agent"], "step": c["step"], "client": c["client"],
                              "model": getattr(clients.get(c["client"].rsplit("/", 1)[-1]), "model", None)} for c in calls],
-                  "cost_usd": cost, "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
+                  "cost_usd": cost, "cost_usd_in_all": round(usd, 6), "project_sha256": hashlib.sha256(project.read_bytes()).hexdigest(),
                   "replay": replay, "answers": answers}
         with self.lock:
             self.systems.append(record)
