@@ -1,0 +1,68 @@
+{
+  "case": "G02_init_custom_entrypoint_prompt_two_blocks",
+  "files": {
+    "hello.py": {
+      "sha256": "c2d0a5e0790d97a015387a995c0d0b5eb3e88138466586fc980787c9b1731eb8",
+      "lines": 1
+    },
+    "run.sh": {
+      "sha256": "772a81704510411f3eb9248e785108a82a4f4576abc85f521b85356204b2154b",
+      "lines": 4
+    },
+    "util/__init__.py": {
+      "sha256": "c80170c78c5c563497b2f5e65117a5c5de9f81e7b2500ddf0d41496f4c04e0b5",
+      "lines": 3
+    }
+  },
+  "model_calls": [
+    [
+      {
+        "type": "system",
+        "content": {
+          "sha256": "767a1b31c05f59424e08a79c0122fbf9335ccda553d21eeb7fbe2f5ed96b7a63",
+          "chars": 2213,
+          "head": "You will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of the architecture is, in the end, implemented as code.\nThink step by step and reason yours",
+          "tail": "ery complex bits of logic.\nAlways follow the best practices for the requested languages for folder/file structure and how to package the project.\n\n\nPython toolbelt preferences:\n- pytest\n- dataclasses\n"
+        }
+      },
+      {
+        "type": "human",
+        "content": "Request: write hello"
+      }
+    ],
+    [
+      {
+        "type": "system",
+        "content": "You will get information about a codebase that is currently on disk in the current folder.\nThe user will ask you to write a script that runs the code in a specific way.\nYou will answer with code blocks that include all the necessary terminal commands.\nDo not install globally. Do not use sudo.\nDo not explain the code, just give the commands.\nDo not use placeholders, use example values (like . for a folder argument) if necessary.\n"
+      },
+      {
+        "type": "human",
+        "content": "Just run it.\nInformation about the codebase:\n\n```\nFile: hello.py\n1 print('hi')\n\nFile: util/__init__.py\n1 ```\n2 \n3 requirements.txt\n\n```"
+      }
+    ]
+  ],
+  "n_model_calls": 2,
+  "unused_script_steps": 0,
+  "tokens": [
+    {
+      "step": "gen_code",
+      "in": 451,
+      "out": 32
+    },
+    {
+      "step": "gen_entrypoint",
+      "in": 141,
+      "out": 20
+    }
+  ],
+  "memory_logs": {
+    "all_output.txt": {
+      "sha256": "173e6b7ee5c48d6efb14ba601e5b7620d6be8b2095156d8e998b7d917733d436",
+      "chars": 2583,
+      "head": "\n<ts>\n================================ System Message ================================\n\nYou will get instructions for code to write.\nYou will write a very long answer. Make sure that every detail of t",
+      "tail": "\n\nRequest: write hello\n\n================================== Ai Message ==================================\n\nhello.py\n```python\nprint('hi')\n```\n\nutil/__init__.py\n```\n```\n\nrequirements.txt\n```\n# none\n```\n"
+    },
+    "gen_entrypoint_chat.txt": "\n<ts>\n================================ System Message ================================\n\nYou will get information about a codebase that is currently on disk in the current folder.\nThe user will ask you to write a script that runs the code in a specific way.\nYou will answer with code blocks that include all the necessary terminal commands.\nDo not install globally. Do not use sudo.\nDo not explain the code, just give the commands.\nDo not use placeholders, use example values (like . for a folder argument) if necessary.\n\n\n================================ Human Message =================================\n\nJust run it.\nInformation about the codebase:\n\n```\nFile: hello.py\n1 print('hi')\n\nFile: util/__init__.py\n1 ```\n2 \n3 requirements.txt\n\n```\n\n================================== Ai Message ==================================\n\n```sh\npip install x\n```\nthen\n```sh\npython3 hello.py\n```\n"
+  },
+  "stdout_has_confirm_prompt": false
+}

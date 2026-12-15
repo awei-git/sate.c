@@ -1,0 +1,58 @@
+{
+  "case": "S24_stream_plain",
+  "events": [
+    {
+      "delim": "start"
+    },
+    {
+      "role": "assistant",
+      "sender": "plain",
+      "content": ""
+    },
+    {
+      "content": "hel"
+    },
+    {
+      "content": "lo"
+    },
+    {
+      "delim": "end"
+    },
+    {
+      "response": {
+        "agent": "plain",
+        "context_variables": {},
+        "messages": [
+          {
+            "role": "assistant",
+            "content": "hello",
+            "sender": "plain",
+            "tool_calls": null
+          }
+        ]
+      }
+    }
+  ],
+  "requests": [
+    {
+      "model": "gpt-4o",
+      "tool_choice": null,
+      "stream": true,
+      "parallel_tool_calls": "<absent>",
+      "tools": null,
+      "messages": [
+        {
+          "role": "system",
+          "content": "You are a helpful agent."
+        },
+        {
+          "role": "user",
+          "content": "hi"
+        }
+      ]
+    }
+  ],
+  "tool_log": [],
+  "unused_script_steps": 0,
+  "input_unchanged": true
+}
