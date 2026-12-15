@@ -198,7 +198,7 @@
             "ref": "front_desk_built_tools:restore",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 47
+            "line": 21
           },
           "parameters": [
             {
@@ -236,7 +236,7 @@
             "ref": "front_desk_built_tools:apply_patch",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 85
+            "line": 26
           },
           "parameters": [
             {
@@ -284,7 +284,7 @@
             "ref": "front_desk_built_tools:check_protected",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 119
+            "line": 33
           },
           "parameters": [
             {
@@ -317,7 +317,7 @@
             "ref": "front_desk_built_tools:run_checks",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 160
+            "line": 39
           },
           "parameters": [
             {
@@ -357,7 +357,7 @@
             "ref": "front_desk_built_tools:tool_ticket_from_message",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 174
+            "line": 44
           },
           "parameters": [
             {
@@ -390,7 +390,7 @@
             "ref": "front_desk_built_tools:tool_question_from_message",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 183
+            "line": 53
           },
           "parameters": [
             {
@@ -423,7 +423,7 @@
             "ref": "front_desk_built_tools:tool_call_facts",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 191
+            "line": 61
           },
           "parameters": [
             {
@@ -456,7 +456,7 @@
             "ref": "front_desk_built_tools:mechanical_verdict",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 200
+            "line": 70
           },
           "parameters": [
             {
@@ -604,7 +604,7 @@
             "ref": "front_desk_built_tools:write_outcome",
             "argv": [],
             "file": "front_desk_built_tools.py",
-            "line": 232
+            "line": 83
           },
           "parameters": [
             {
