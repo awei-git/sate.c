@@ -8,12 +8,23 @@ read and write, which tools it may call, what the run may spend, who is asked be
 evidence the run leaves, and what may be changed afterwards. This adapter keeps the two apart.
 
 ```bash
+# from the repository root
 pip install -e prototype langgraph
 export PYTHONPATH=prototype/backends/langgraph
 
+# a built example's recorded cases, no model call: a refund desk, then a desk that calls two systems
+python -m satec_langgraph regress prototype/examples/built/refund-desk
+python -m satec_langgraph regress prototype/examples/built/front-desk
+
+# the graph LangGraph draws from the project file, as Mermaid text; nothing runs
+python -m satec_langgraph graph prototype/examples/built/refund-desk/project.json
+
+# a live run of a built system
 python -m satec_langgraph run BUILT/project.json --repo BUILT --live --state STATE --var workdir=WORK
-python -m satec_langgraph graph BUILT/project.json      # the graph, as Mermaid text; nothing runs
 ```
+
+Set `SATEC_LANGGRAPH_TRACE=FILE` to get one line for each graph LangGraph ran: which flow or which
+agent's loop, how many nodes, how many checkpoints.
 
 `python -m satec_langgraph` takes every command `python -m satec` takes.
 
