@@ -398,6 +398,20 @@ TRIAL_HOLD = {"choice": "reject", "by": "trial", "trial": True,
 OWN_FILES = ("restore", "apply_patch", "write_outcome")   # act tools on the run's own working files only
 
 
+def answers_at_points(out: dict) -> dict:
+    """The last answer at each judgment point of a run: {point: {"choice", "by"}}, from the questions
+    it asked (`human`) and a built system's points (`point_*` in its payload). The owner's note is
+    not in it."""
+    last = {}
+    for h in out.get("human") or []:
+        if isinstance(h.get("answer"), dict):
+            last[h["point"]] = {"choice": h["answer"].get("choice"), "by": h.get("authority")}
+    for key, answer in (out.get("payload") or {}).items():
+        if key.startswith("point_") and isinstance(answer, dict) and answer:
+            last.setdefault(key[len("point_"):], {"choice": answer.get("choice"), "by": answer.get("by")})
+    return last
+
+
 def acts_done(doc, work, since, child) -> list:
     """The acts a called system carried out in one call: each line its tool log gained during the call
     (from line SINCE) for an act tool of its own package, then those of the systems it called in turn,
@@ -537,7 +551,10 @@ class Flow(Run):
     async def go(self, enable=(), tool_args=None):
         flow, i = self.doc["flow"], 0
         self.run_id = self.sys.runtime.new_run_id("runtime")
-        self.deadline = time.monotonic() + self.deadline_s if self.deadline_s is not None else None
+        self.started = time.monotonic()
+        log = Path(self.vars["workdir"]) / "tool-log.jsonl" if self.vars.get("workdir") else None
+        self.log_from = len(log.read_text().splitlines()) if log and log.exists() else 0   # this run's lines
+        self.deadline = self.started + self.deadline_s if self.deadline_s is not None else None
         self.enable, self.tool_args = enable, tool_args or {}
         if self.single:
             for step in flow:
@@ -597,7 +614,37 @@ class Flow(Run):
                                 "rounds": list(self.rounds)}
             human = self.sys.human
             out["human"] = list(getattr(human, "asked", []))
+        out["output"] = self.output(out)
         return out
+
+    def output(self, out) -> dict:
+        """The run's Output, in an agent's words, built once at the end (stamped by the engine, never
+        from a model). One agent: that agent's own Output. Several: delivered only when the verdict's
+        route is accept (the rule of Agent.output), otherwise partial; the evidence holds what the run
+        holds: cost, elapsed time, model and tool calls, the owner's answer at each judgment point and
+        the acts carried out. Every reader of whether a run was accepted reads this status."""
+        payload = out["payload"]
+        if self.single:
+            _, o = self.outputs[-1]
+            return {"status": o.status, "error_class": o.error_class,
+                    "verdict": o.verdict.summary() if o.verdict else None,
+                    "evidence": o.evidence.as_dict() if o.evidence else None}
+        verdict = payload.get("verdict")
+        if "verdict" not in payload:
+            ok = True                 # a file that declares no Eval at its own level: by finishing, for now
+        else:
+            ok = isinstance(verdict, dict) and verdict.get("route") == "accept"
+        work, since = self.vars.get("workdir"), getattr(self, "log_from", 0)
+        log = Path(work) / "tool-log.jsonl" if work else None
+        return {"status": "delivered" if ok else "partial", "error_class": None if ok else "eval.not_accepted",
+                "verdict": {"route": verdict.get("route"), "checks": verdict.get("criteria") or {}}
+                           if isinstance(verdict, dict) else None,
+                "evidence": {"stamped_by": "engine", "run_id": self.run_id, "status": "delivered" if ok else "partial",
+                             "cost": out["cost_usd"]["total"], "elapsed": round(time.monotonic() - self.started, 4),
+                             "model_calls": len(self.calls) + self.delegated,
+                             "tool_calls": len(log.read_text().splitlines()[since:]) if log and log.exists() else 0,
+                             "answers": answers_at_points(out),
+                             "acts": acts_done(self.doc, work, since, self) if work else []}}
 
     def plan(self, ctx) -> dict:
         """The one agent's Act: the whole flow, in order. Prompt steps are its model calls; tool

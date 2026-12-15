@@ -527,16 +527,7 @@ def refused_points(out: dict) -> dict:
 
 
 def accepted(out: dict) -> bool:
-    """Whether a finished run delivered: a file one agent runs alone, by its lifecycle; another
-    whose payload has a verdict, only when that verdict's route is "accept" (a missing or empty
-    verdict is not); one whose payload declares no verdict, by finishing. Exit status 3 says the
-    run was not accepted; 4 that it was, but the owner refused an act at a judgment point
-    (`refused_points`)."""
-    life = out.get("lifecycle")
-    if life is not None:
-        return life.get("status") == "delivered"
-    payload = out.get("payload") or {}
-    if "verdict" not in payload:
-        return True
-    verdict = payload["verdict"]
-    return isinstance(verdict, dict) and verdict.get("route") == "accept"
+    """Whether a finished run delivered: its Output's status (flow.Flow.output builds it once, by
+    one rule). Exit status 3 says it did not; 4 that it did, but the owner refused an act at a
+    judgment point (`refused_points`)."""
+    return (out.get("output") or {}).get("status") == "delivered"

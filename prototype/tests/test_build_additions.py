@@ -252,14 +252,14 @@ def test_a_refused_live_run_is_kept_as_a_candidate_replay_case(tmp_path):
     (work / "tool-log.jsonl").write_text(json.dumps({"tool": "restore", "result": {"files": {"orders.csv": sha}}}) + "\n")
     flow = SimpleNamespace(clients={"model-patcher": Live()}, vars={"workdir": str(work), "as_of": "2026-12-14"},
                            sys=SimpleNamespace(emit=lambda m: None))
-    out = {"payload": {"verdict": {"route": "revise"}},
+    out = {"payload": {"verdict": {"route": "revise"}}, "output": {"status": "partial"},
            "calls": [{"agent": "patcher", "step": "work", "client": "model-patcher", "reply": "x"},
                      {"agent": "patcher", "step": "work", "client": "model-patcher", "reply": "y"}]}
     path = candidate(out, flow, tmp_path / "state")
     got = json.loads(path.read_text())
     assert got["replay"] == {"model-patcher": {"patcher.work": ["x", "y"]}}
     assert got["files"] == {"orders.csv": "a,b\n"} and got["variables"] == {"as_of": "2026-12-14"}
-    out["payload"]["verdict"]["route"] = "accept"
+    out["payload"]["verdict"]["route"], out["output"]["status"] = "accept", "delivered"
     assert candidate(out, flow, tmp_path / "state") is None
 
 
