@@ -359,9 +359,18 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
         taken = answers is None or not _bare(given) or _bare(given) in TAKES_DEFAULT
         whole = " ".join(str((q.get("default") if taken else given) or "").split())
         landed, first = [], 1
-        for line, own in said.get(qid) or [(None, None)]:
+        lines = said.get(qid) or [(None, None)]
+        if lines[0][0] is not None and not any(own for _, own in lines):
+            why = "its lines quote no words of the answer; each carries them first, (\"…\")"
+            failed.append(f"answer not landed: {qid}: {why}. {rule}")
+            landed.append(f"not landed: {why}")
+            first = 0
+        for line, own in lines:
             why, beside = None, f'"{_one_line(own, 60)}" → ' if own else ""
-            if line is None:
+            if own and not all(" ".join(part.split()) in whole for part in re.split(r"…|\.\.\.", own) if part.strip()):
+                why = (f"its first quote is not words of {qid}'s {'default' if taken else 'answer'}: "
+                       f"{_one_line(own, 60)}")
+            elif line is None:
                 why = "notes.md has no line for it under \"Answers\""
             elif re.match(r"not carried\b", line, re.I):
                 if re.sub(r"^not carried\s*[:：]?\s*", "", line, flags=re.I):
