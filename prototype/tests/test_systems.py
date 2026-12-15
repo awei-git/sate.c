@@ -905,8 +905,22 @@ def test_a_reply_with_no_route_moves_the_work_to_refused(tmp_path):
     assert (work / "refused" / "reply.md").is_file() and not (work / "reply.md").exists()
 
 
-def test_a_run_counts_as_accepted_by_its_verdict_only_when_it_says_accept():
-    assert execjson.accepted({"payload": {"verdict": {"route": "accept"}}})
-    for verdict in (None, {}, {"route": None}, {"route": "stop"}, ["accept"], "accept"):
-        assert not execjson.accepted({"payload": {"verdict": verdict}}), verdict
-    assert execjson.accepted({"payload": {"report": "x"}})      # a file that declares no review: by finishing
+def test_a_run_counts_as_accepted_by_its_output_and_the_output_by_the_verdict_s_route():
+    """One reader: execjson.accepted reads the Output's status, and the Output (Flow.output) is
+    delivered only when the verdict's route is accept. A file that declares no verdict is
+    delivered by finishing, for now, behind the same function."""
+    from types import SimpleNamespace
+    assert execjson.accepted({"output": {"status": "delivered"}})
+    for status in ("partial", "stopped", "blocked", "no_output", None):
+        assert not execjson.accepted({"output": {"status": status}})
+    assert not execjson.accepted({"payload": {"verdict": {"route": "accept"}}})    # no Output: not accepted
+    me = SimpleNamespace(single=False, vars={}, run_id="r", started=time.monotonic(), calls=[], delegated=0)
+
+    def output(payload):
+        return Flow.output(me, {"payload": payload, "cost_usd": {"total": 0.0}})
+    assert output({"verdict": {"route": "accept", "criteria": {"C1": "pass"}}})["status"] == "delivered"
+    for verdict in (None, {}, {"route": None}, {"route": "stop"}, {"route": "revise"}, ["accept"], "accept"):
+        got = output({"verdict": verdict})
+        assert (got["status"], got["error_class"]) == ("partial", "eval.not_accepted"), verdict
+    assert output({"report": "x"})["status"] == "delivered"
+    assert output({"verdict": {"route": "accept"}})["evidence"]["stamped_by"] == "engine"

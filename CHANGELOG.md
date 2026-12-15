@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A run of a file ends in one Output, in an agent's words (`out["output"]`: status, error_class, verdict,
+  evidence stamped by the engine). With several agents it is delivered only on a verdict route `accept`,
+  else `partial`; one agent's is its own. `execjson.accepted`, the exit status and `schedule.Queue`
+  read its status. A file that declares no verdict is delivered by finishing, for now.
 - The architect says where each answer the person gave, or default they took, landed in the
   package: notes.md under "Answers", one line per question, `- q1: FILE: "words"` quoted from a
   file of the package, or `- q1: not carried: why`. `build_system` checks every line on every write

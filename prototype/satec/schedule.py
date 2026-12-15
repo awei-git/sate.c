@@ -148,11 +148,7 @@ class JsonRun:
                                state_dir=self.state / f"run-{n}", answers=args.get("answers"))
         except Exception as e:  # noqa: BLE001 - the queue records how the run ended
             return SimpleNamespace(status="no_output", error_class=type(e).__name__, evidence=None)
-        life = res.get("lifecycle")
-        if life is not None:
-            ok = life["status"] == "delivered"
-        else:
-            ok = ((res["payload"].get("verdict") or {}).get("route") == "accept")
+        ok = execjson.accepted(res)
         (self.state / f"run-{n}.json").write_text(json.dumps(res["payload"], indent=2, default=str) + "\n")
         return SimpleNamespace(status="delivered" if ok else "partial",
                                error_class=None if ok else "not_accepted", evidence=None)
