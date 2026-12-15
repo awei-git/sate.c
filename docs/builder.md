@@ -134,6 +134,9 @@ way, and only its artifact comes back ([`usage.md`](usage.md#a-worker-that-is-on
 - It is the one worker of a package with one artifact, and has no tools of the package. The
   package needs a budget line `money in one run`: the money left of it is the run's spend limit.
   The build refuses anything else.
+- Its prompt must tell it to change its file in place. Its reply is not read: a prompt that asks
+  for the file's new content as the reply gets a reply and no changed file, and the run is not
+  delivered.
 - The package never gives a command line. The builder writes the one form: file tools only
   (Read, Write, Edit, Glob, Grep), no shell, its model and effort, `--max-budget-usd $spend_usd`.
   It has no apply step. Its time limit is the line `one model call`.

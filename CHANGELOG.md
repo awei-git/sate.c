@@ -26,6 +26,8 @@ and the newest entry below to agree.
   apply step, and lists the run in BUILD.md as an assumption with its tools and spend limit. Its
   recorded cases replay what came out of its copy. An agent run's call records the prompt it was
   given. A package without these keys builds byte for byte as before.
+- docs/builder.md says that an agent run's prompt must tell it to change its file in place: its
+  reply is not read, so a prompt asking for the file's content as the reply changes nothing.
 - A worker can be one whole agent run: a `cli` agent whose variables include `spend_usd`. Its
   command runs in a copy holding only the files it may read and write. Only its write scope comes
   back, written and read back. Every other change, and each call its command line refused, is
