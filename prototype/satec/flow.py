@@ -1021,13 +1021,19 @@ class Flow(Run):
         deeper = {k: c for k, c in given.items() if k.startswith("system:")}   # for the systems it calls in turn
         if all(n in given for n in need):
             return {**{n: given[n] for n in need}, **deeper}
-        if any(isinstance(c, ReplayClient) for c in self.clients.values()):
-            # named by its whole path from the top (this run's own clients carry theirs), so a short
-            # recording names the level where it ends
-            here = next((c.name[:-len(k)] for k, c in self.clients.items()
-                         if isinstance(c, ReplayClient) and c.name.endswith(k)), "")
+        here = self.here()
+        if here is not None:          # named by its whole path, so a short recording names its level
             return {**{n: given.get(n) or ReplayClient(f"{here}{prefix}{n}", {}) for n in need}, **deeper}
         return live_clients(doc, built)
+
+    def here(self):
+        """In a replay, this run's place from the top ("" at the top, "system:A/" below it): what
+        its own replay clients' names carry before their ids. None when the run is not a replay."""
+        from .execjson import ReplayClient
+        if not any(isinstance(c, ReplayClient) for c in self.clients.values()):
+            return None
+        return next((c.name[:-len(k)] for k, c in self.clients.items()
+                     if isinstance(c, ReplayClient) and c.name.endswith(k)), "")
 
     def carry(self, tool, got):
         """A fact travels by code: each artifact of this run whose writer is TOOL (a Memory source
@@ -1191,12 +1197,18 @@ class Flow(Run):
             n = sum(1 for c in self.systems if c["system"] == name) + 1
         state = Path(self.sys.memory.dir) / "systems" / name
         holder, out, stopped = {}, None, None
+        given, here = (self.answers or {}).get(f"system:{name}"), self.here()
+        # a replay whose answers for this system are not a table of point to answers (a record made
+        # before every level was kept) does not cover it, as a client with no reply does not
+        unread = (f"the recording does not cover this path: the answers recorded for {here}system:{name} are not "
+                  "a table of judgment point to answers") if here is not None and given is not None \
+            and not isinstance(given, dict) else None
         names, saved = _modules(doc) | {x.stem for x in built.glob("*.py")}, list(sys.path)   # all of its own
         aside = _set_aside(names)
         try:
             _front(built)
             out = run(doc, clients=clients, repo=built, variables={"workdir": str(work)}, state_dir=state,
-                      answers=(self.answers or {}).get(f"system:{name}"), never_wait=self.never_wait,
+                      answers=given, never_wait=self.never_wait,
                       trial=self.trial,
                       emit=lambda m: self.sys.emit(f"  | {name}: {m}"), keep=holder)
         except Exception as exc:  # noqa: BLE001 - a called system that stops is a call not accepted
@@ -1224,7 +1236,7 @@ class Flow(Run):
         # its replies and answers with every level below it (its own record), and where a replay
         # had no reply left, at whatever depth
         rec = _record(out, child) if out is not None and child is not None else {"replay": {}, "answers": {}}
-        short = next((c.not_covered for c in clients.values() if getattr(c, "not_covered", None)), None) or next(
+        short = unread or next((c.not_covered for c in clients.values() if getattr(c, "not_covered", None)), None) or next(
             (s["not_covered"] for s in (child.systems if child is not None else []) if s.get("not_covered")), None)
         record = {"tool": entry["tool"], "system": name, "call": n, **output,
                   "held_in_trial": held, "granted": grant, "state": str(state),
