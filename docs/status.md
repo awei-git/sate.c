@@ -113,7 +113,9 @@ The single engineering doc is retired ([#58](https://github.com/awei-git/sate.c/
   and be killed at its timeout, but nothing confines its file system or network access
   ([known boundaries](prototype.md#6-known-boundaries)). The one exception is the Evolver's
   trial: on macOS it runs the changed system in a child process that can write only in its own
-  directory and has no network; on other systems it makes no live run.
+  directory and has no network; on other systems it makes no live run. Checks that execute code a
+  worker wrote run it unconfined, so for such a system the guarantees hold only as far as that
+  code is trusted.
 - **Not a measurement.** The fifteen incidents were chosen by the author from its own system.
   Ten of them have a partial count of the tasks behind them
   ([`evidence/part3/denominator.md`](../evidence/part3/denominator.md)), which is not a failure
