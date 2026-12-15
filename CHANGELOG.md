@@ -12,6 +12,8 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A prompt input rendered as JSON keeps its own characters: Chinese in the checks' messages
+  reached the worker as `\u` escapes. Every committed built directory is unchanged.
 - `python -m satec --help` lists every command: the ones that parse their own options (`exec`,
   `build`, `regress`, `evals`, `convert`, `answer`, `correct`) were missing. One table now hands
   them their arguments and lists them.
