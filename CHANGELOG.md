@@ -12,6 +12,10 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- A criterion that code reads is decided by the code's reading: after an evaluator, `intact` also
+  takes the checks, the probe and each package tool a criterion names, and the evaluator's accept
+  stands only when every one passes. The evaluator decides only the criteria it reads. This is
+  I-2 and I-5 applied (conformance, not a new rule); docs/builder.md's sentence is corrected.
 - A run stopped at the top, at its model-call cap or at a judgment point frozen with no answer,
   ends with an Output (`no_output`, `run.stopped`, its reason, and what it spent) instead of
   raising, as a called system's stop already did. `satec run` still exits 2 on a stop, now with

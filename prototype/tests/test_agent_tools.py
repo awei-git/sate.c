@@ -103,7 +103,9 @@ def test_a_call_goes_through_the_interface_and_its_result_reaches_the_next_promp
     assert results[2]["summary"].startswith("below the margin floor")
     assert len(results) == 3 and "tool_call" not in calls[3]
     assert "No tool calls are left" in calls[3]["prompt"]
-    assert len(calls) == 4                               # the fifth reply was never asked for
+    # the fourth reply, taken as the answer, fails the margin report, a criterion's own instrument:
+    # the round is sent back whatever the reviewer says, and the fifth reply is the next round's answer
+    assert len(calls) == 5 and "tool_call" not in calls[4]
 
 
 def test_the_run_variable_is_the_run_s_not_the_model_s(tmp_path):

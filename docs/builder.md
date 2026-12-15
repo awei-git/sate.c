@@ -165,8 +165,10 @@ that reads more. A worker's prompt reads any of its row's placeholders it needs,
 of `{last_checks}`, `{last_probe}` or `{last_review}`: without one, a second attempt would be made
 blind, and the build refuses the package. The builder appends one paragraph to the evaluator's prompt: the JSON reply the
 flow needs (`criteria`, `route`: `accept` or `revise`, `notes`). That is listed as an assumption
-in every build that has an evaluator. Only `accept` from the evaluator's own reply lets an act run
-or the run count as accepted. A reply that is not an object with route `accept` or `revise` (no
+in every build that has an evaluator. An act runs, and the run counts as accepted, only when the
+evaluator's own reply is `accept` and every criterion that code reads passes by that code's reading
+(the checks, the probe, the protected files, a package tool a criterion names): the evaluator decides
+only the criteria it reads (I-2, I-5). A reply that is not an object with route `accept` or `revise` (no
 route, another word or case such as `Accept` or `stop`, a list, a string, a number, an empty
 object), or one that accepts while it marks a criterion `fail`, is a failed review: the step
 stores its `on_error` (route `revise`, "review failed: …"), as for a reply that is not JSON.
@@ -411,7 +413,8 @@ apply-banner_txt`); workers that read each other in a circle are refused. Both a
 assumptions. The package's observe tools run after the probe, and the evaluator may read their
 records. `protected` runs after every instrument, so a change made while one ran (code the checks
 import) is seen in the same round. After an evaluator, `intact` keeps its verdict only while every
-protected file is intact; otherwise the round is sent back with what changed. The steps after `again` and before `outcome` are the file's Deliver: the walker
+protected file is intact and every instrument a criterion names passes; otherwise the round is sent
+back with what failed. The steps after `again` and before `outcome` are the file's Deliver: the walker
 runs them only when the Output is delivered (the final verdict's route is `accept`, the one rule
 `execjson.delivers`), and otherwise goes straight to `outcome`, so an act tool runs once, after
 acceptance, or not at all. This holds by place, for any file with a step that writes the verdict,
@@ -458,7 +461,7 @@ instrument is recorded as not enforced and listed for a human.
 | `check_protected` | observe | compares every protected file with the package's copy |
 | `run_checks` | observe | runs the `unittest` module; `passed`, `ran`, `failed`, `summary` |
 | `run_probe` | observe | runs the probe; `ok`, `report`, `summary` |
-| `mechanical_verdict` | observe | without an evaluator, the verdict; after one (`intact`), its verdict stands only while every protected file is intact; see §3 |
+| `mechanical_verdict` | observe | without an evaluator, the verdict; after one (`intact`), its verdict stands only while every protected file is intact and every instrument a criterion names passes; see §3 |
 | `read_artifacts` | observe | with a judgment point: the artifacts as they are, shown to the owner |
 | `write_outcome` | act | writes the run's record to `outcome.json` and reads it back. When the work was not accepted (the verdict's route is not `accept`) it first moves every artifact to `refused/`, so no refused file stays under its delivered name; `satec run` then exits with status 3. A run whose file has a verdict counts as accepted only when that verdict's route is `accept`; a file whose payload has no verdict counts as accepted when it finishes. A run accepted whose act the owner refused at its judgment point exits with status 4, naming the point on its last line |
 | `tool_<name>` | the package's | calls the package's function; for an act tool, then its read-back |

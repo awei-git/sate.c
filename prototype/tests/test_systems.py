@@ -83,7 +83,9 @@ def test_the_build_builds_each_called_system_first_and_replays_it_with_no_model_
     for name in ("refund-desk", "order-reply"):
         assert (tmp_path / "out" / "systems" / name / "BUILD.md").is_file()
     ids = [cid for cid, _, _ in r["regression"]]
-    assert {"front-calls-refunds", "front-calls-refunds-not-accepted", "front-calls-orders"} <= set(ids)
+    assert {"front-calls-refunds", "front-calls-refunds-not-accepted", "front-calls-orders-not-accepted"} <= set(ids)
+    # order-reply's known-good replies fail its own checks on the front desk's question: no case says accepted
+    assert "front-calls-orders" not in ids and "`front-calls-orders` is not written" in (tmp_path / "out" / "BUILD.md").read_text()
     table = json.loads((tmp_path / "out" / "regression" / "replay" / "front-calls-refunds.json").read_text())
     assert "system:refund-desk/model-judge" in table           # the called system's own recorded replies
     entry = next(t for t in json.loads((tmp_path / "out" / "project.json").read_text())["hurm"]["tooluse"]["whitelist"]
@@ -341,6 +343,8 @@ def _outer(tmp_path, gated=False):
         refresh(outer / "systems" / "front-desk")
     review = outer / "prompts" / "reviewer.md"
     review.write_text(review.read_text().replace("refund-desk 的 ticket.json：\n\n{ticket_json}\n\n", ""))
+    checks = outer / "trust" / "checks.py"         # its reply.txt now comes back from the front desk it calls
+    checks.write_text(checks.read_text().replace('CARRIED = {"refund-desk": "reply.txt"', 'CARRIED = {"front-desk": "reply.txt"'))
     for x in index["tooluse"]["systems"]:
         if x["name"] == "refund-desk":
             x.update(name="front-desk", index={"file": "systems/front-desk/project.json", "sha256": ""},
