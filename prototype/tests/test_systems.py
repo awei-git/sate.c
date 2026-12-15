@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
 from satec import execjson  # noqa: E402
-from satec.build import _front, build  # noqa: E402
+from satec.build import _front, _modules, build  # noqa: E402
 from satec.flow import Flow, _record, granted  # noqa: E402
 from satec.package import agents_and_budget, check_index, content_sha, read_package, refresh  # noqa: E402
 
@@ -35,7 +35,14 @@ def _case(built, cid):
 def _run(built, cid, tmp_path, answers=None, doc=None, clients=None, state=None):
     case, replay = _case(built, cid)
     _front(built.resolve())
-    return execjson.run(doc or execjson.load(built / "project.json"),
+    doc = doc or execjson.load(built / "project.json")
+    # an earlier test's module of the same name (an architect case's front_tools.py) is not this
+    # build's: import this build's own, every module of its directory
+    for name in _modules(doc) | {x.stem for x in built.glob("*.py")}:
+        where = str(Path(getattr(sys.modules.get(name), "__file__", None) or "/").resolve().parent)
+        if name in sys.modules and where != str(built.resolve()):
+            sys.modules.pop(name)
+    return execjson.run(doc,
                         clients=clients or {n: execjson.ReplayClient(n, t) for n, t in replay.items()},
                         repo=built.resolve(), variables={"workdir": str(tmp_path / "work")},
                         answers=case.get("answers") if answers is None else answers, never_wait=True,
@@ -132,7 +139,8 @@ def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path)
         if prm["name"] == "question.txt":
             prm.update(default_source=None, required=True)
     fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}, "carry": Flow.carry,
-                          "not_called": Flow.not_called, "derive": Flow.derive, "tools": {}})()
+                          "not_called": Flow.not_called, "derive": Flow.derive, "tools": {},
+                          "record": lambda self: None})()
     (tmp_path / "reply.md").write_text("an earlier call's reply")
     got = Flow.call_system(fake, entry, {"question.txt": "x", "orders.csv": "made up"})
     assert got == {"system": "order-reply", "status": "no_output", "error_class": "input.refused",
@@ -836,7 +844,7 @@ def test_a_derived_input_its_called_system_would_not_take_is_a_failed_build_chec
     and gives the file to the called system's input check (order-reply's check_question);
     refund-desk has none, so its ticket.json must parse with the keys of refund-desk's own."""
     r = _derived_variant(tmp_path, lambda index, root: _tool_code(root, old, new))
-    row = next(c for c in r["checks"] if c[0].startswith("each derived input"))
+    row = next(c for c in r["checks"] if c[0].startswith("each file built by code"))
     assert row[1] is False and row[2] == why and r["regression"] == []
 
 
@@ -844,16 +852,18 @@ def test_a_derived_input_has_its_tool_as_its_only_writer_and_is_read_by_a_called
     def mixed(index, root):
         next(x for x in index["memory"]["sources"] if x["id"] == "ticket.json")["writers"].append("front")
     r = _derived_variant(tmp_path / "a", mixed)
-    assert not r["built"] and any("an input of a called system derived by code is written by its tool alone"
+    assert not r["built"] and any("a file built by code is written by its tool alone"
                                   in n["what"] for n in r["needs_human"])
 
-    def unread(index, root):
+    def unread(index, root):           # no called system takes it: a file of facts, so before any call it is its seed
         next(x for x in index["memory"]["sources"] if x["id"] == "ticket.json")["id"] = "ticket-copy.json"
         (root / "memory" / "ticket.json").rename(root / "memory" / "ticket-copy.json")
         next(x for x in index["memory"]["sources"] if x["id"] == "ticket-copy.json")["file"] = "memory/ticket-copy.json"
+        review = root / "prompts" / "reviewer.md"
+        review.write_text(review.read_text().replace("{ticket_json}", "{ticket_copy_json}"))
     r = _derived_variant(tmp_path / "b", unread)
-    assert not r["built"] and any(n["blocking"] and "its writer ticket_from_message is an observe tool, which writes "
-                                  "only an input of a system this one calls" in n["what"] for n in r["needs_human"])
+    row = next(c for c in r["checks"] if c[0].startswith("each file built by code"))
+    assert row[1] is False and "ticket_from_message returned no ticket-copy.json on the seed" in row[2]
 
 
 # Only route "accept" from the reviewer's own reply lets an act run or a run count as accepted.
@@ -958,3 +968,58 @@ def test_a_calling_model_reads_a_carried_file_through_its_declared_input_not_the
     shown = made["result"]["files"]["reply.txt"]
     assert set(shown) == {"bytes", "sha256"} and shown["bytes"] == len(reply.encode())
     assert line not in json.dumps(made["result"], ensure_ascii=False)     # not in the call's result
+
+
+# A file of facts: an observe tool of the package is the one writer of a file it builds by code from
+# what the system holds (the tool log, its own files), rebuilt after every call. front-desk: call.md.
+def test_after_a_call_the_facts_are_written_by_code_and_no_agent_may_write_them(tmp_path):
+    out = _run(BUILT, "front-calls-refunds", tmp_path)
+    facts = (tmp_path / "work" / "call.md").read_text()
+    assert facts == ("工单：T-1001\n交给的系统：refund-desk\n结果：delivered\n已执行：send_reply\n")
+    assert out["run"]["tool_call_facts"]["ok"] is True                    # the flow's own call, in the record
+    doc = execjson.load(BUILT / "project.json")
+    src = next(x for x in doc["hurm"]["memory"]["sources"] if x["id"] == "artifact.call_md")
+    assert src["writers"] == ["front-desk.restore", "front-desk.call_facts"]
+    assert {"front", "reviewer"} <= set(src["readers"])
+    second = _front_prompts(out)[1]
+    assert "结果：delivered" in second                                      # the worker reads it, after the call
+
+
+def test_a_call_not_made_and_no_call_at_all_are_facts_too(tmp_path):
+    _message_run(tmp_path / "a", NO_ORDER, ['{"call": "refunds", "args": {}}', "已收到您的消息，客服会跟进。"])
+    facts = (tmp_path / "a" / "work" / "call.md").read_text()
+    assert facts.startswith("工单：") and "结果：no_output（input.refused）：ticket.json could not be derived" in facts
+    _message_run(tmp_path / "b", NO_ORDER, ["已收到您的消息，客服会跟进。"])
+    assert (tmp_path / "b" / "work" / "call.md").read_text() == "交给的系统：无\n"     # the seed
+
+
+def test_an_answer_that_restates_or_contradicts_the_facts_is_refused_by_the_checks(tmp_path):
+    """The regression case for the facts file: the worker's answer names the ticket (a different
+    one, even) and a status. call.md says otherwise; the checks refuse it, whatever the reviewer says."""
+    _, replay = _case(BUILT, "front-calls-refunds")
+    call, _ = replay["model-front"]["front.work"]
+    tables = json.loads(json.dumps(replay))
+    tables["model-front"]["front.work"] = [call, "您好，工单 T-1002 的退款已 delivered。其他问题客服会跟进。"] * 3
+    out = _run(BUILT, "front-calls-refunds", tmp_path,
+               clients={n: execjson.ReplayClient(n, t) for n, t in tables.items()})
+    checks = json.dumps(out["payload"]["checks"], ensure_ascii=False)
+    assert "test_answer_does_not_restate_the_facts_of_the_call" in checks and "T-1002" in checks
+
+
+def test_the_reviewer_is_told_to_judge_against_the_facts_not_to_judge_the_called_system_again():
+    doc = execjson.load(BUILT / "project.json")
+    text = json.dumps(doc, ensure_ascii=False)
+    assert "Do not judge its work again" in text and "written by code in call.md" in text
+
+
+def test_a_file_of_facts_needs_a_system_to_call(tmp_path):
+    pkg = tmp_path / "pkg"
+    shutil.copytree(HERE / "examples" / "packages" / "order-reply", pkg)
+    index = json.loads((pkg / "project.json").read_text())
+    (pkg / "memory" / "facts.md").write_text("")
+    index["memory"]["sources"].append({"id": "facts.md", "file": "memory/facts.md", "sha256": "",
+                                       "supplied_by": "package", "writers": ["lookup_order"]})
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    r = build(pkg, tmp_path / "out")
+    assert not r["built"] and any(n["blocking"] and "this system calls none" in n["what"] for n in r["needs_human"])

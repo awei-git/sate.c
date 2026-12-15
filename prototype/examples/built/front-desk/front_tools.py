@@ -1,4 +1,6 @@
-"""front-desk's own tools: the inputs of the systems it calls, built by code from message.txt.
+"""front-desk's own tools: files built by code from what the desk holds. Two are the inputs of the
+systems it calls, built from message.txt; `call_facts` writes call.md, the facts of each call, from
+the tool log.
 
 message.txt: line 1 `日期: YYYY-MM-DD`, line 2 `工单: T-NNNN`, the customer's words from line 3 on.
 Each tool returns {"ok", "files", "summary"}. When a field the called system needs is not in
@@ -65,3 +67,37 @@ def question_from_message(workdir):
     if why:
         return _no(why)
     return {"ok": True, "files": {"question.txt": f"日期: {day}\n{words}\n"}, "summary": "question.txt"}
+
+
+NONE = "交给的系统：无\n"
+
+
+def call_facts(workdir):
+    """call.md: the facts of the last call of each system in this run, as the tool log has them,
+    and the ticket number from message.txt. These are not the worker's to write: which system,
+    its status, the acts it carried out, the owner's decision at each of its judgment points.
+    Before any call (and when none is made) it is NONE, the seed."""
+    log = Path(workdir) / "tool-log.jsonl"
+    last = {}
+    for line in (log.read_text(encoding="utf-8").splitlines() if log.is_file() else []):
+        entry = json.loads(line)
+        name = str(entry.get("tool", ""))
+        if name.startswith("system:"):
+            last.pop(name, None)
+            last[name] = entry.get("result") or {}
+    if not last:
+        return {"ok": True, "files": {"call.md": NONE}, "summary": "no system was called"}
+    try:
+        _, ticket, _, _ = _message(workdir)
+    except OSError:
+        ticket = None
+    lines = [f"工单：{ticket or '（消息里没有）'}"]
+    for name, r in last.items():
+        status = r.get("status") or "no_output"
+        why = "".join(f"（{r['error_class']}）" if r.get("error_class") else "")
+        why += f"：{r['reason']}" if r.get("reason") else ""
+        lines += [f"交给的系统：{name[len('system:'):]}", f"结果：{status}{why}",
+                  "已执行：" + ("、".join(r.get("acts") or []) or "无")]
+        for point, a in (r.get("answers") or {}).items():
+            lines.append(f"负责人的决定：{point}：{a.get('choice')}（{a.get('by')}）")
+    return {"ok": True, "files": {"call.md": "\n".join(lines) + "\n"}, "summary": f"call.md for {len(last)} system(s)"}

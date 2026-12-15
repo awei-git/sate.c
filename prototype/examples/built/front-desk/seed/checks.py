@@ -1,5 +1,6 @@
 """Checks of answer.md and the replies carried from the called systems. Nobody patches this file."""
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -56,6 +57,18 @@ class Answer(unittest.TestCase):
             head = read(file).strip().split("。")[0]
             if head:
                 self.assertNotIn(head, read("answer.md"), f"answer.md repeats {file}; it refers to it instead")
+
+    def test_answer_does_not_restate_the_facts_of_the_call(self):
+        # call.md is written by code (call_facts); answer.md names none of what it holds
+        answer = read("answer.md")
+        facts = read("call.md")
+        for label in ("工单：", "交给的系统："):
+            for line in facts.splitlines():
+                value = line[len(label):].strip() if line.startswith(label) else ""
+                if value and value not in ("无", "（消息里没有）"):
+                    self.assertNotIn(value, answer, f"answer.md repeats {value} from call.md; call.md says it")
+        found = re.findall(r"(?<![A-Za-z0-9])T-\d+|delivered|partial|no_output", answer)
+        self.assertFalse(found, f"answer.md names {', '.join(found)}: the ticket number and the status are in call.md")
 
 
 if __name__ == "__main__":

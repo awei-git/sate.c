@@ -137,7 +137,7 @@ package or a delegate tool of the package, never both for one file:
 |---|---|---|---|
 | `package` | one worker | an artifact: the file that worker rewrites; its whole content is the worker's reply. Each worker writes exactly one | its worker, through `apply_patch` |
 | `package` | a tool that calls a system, alone | an artifact written by code: the file of the same name that system returned on the tool's last call, as it returned it; empty when that call was not delivered or not made. The called system must have an artifact of that name (§2.2.1). The index check refuses `writers` that name the tool with anything else | the engine, at the call; no worker (a worker's write to it is outside its write scope) |
-| `package` | an observe tool of the package, alone | an input of a called system, built by code: the file that tool returns from the package's own files, written by the engine right before each call of a system that takes it (§2.2.1); empty when the tool could not build it. The index check refuses `writers` that name the tool with anything else | the engine, before the call; no worker |
+| `package` | an observe tool of the package, alone | a file built by code from what the system already holds (§2.2.1): the file that tool returns from the package's own files and the tool log. An input of a called system is written right before each call that takes it (empty when the tool could not build it); any other file, a file of facts, right after every call of a system, made or not (empty when its `ok` is false), and holds its seed before any call. The index check refuses `writers` that name the tool with anything else | the engine, at the call; no worker |
 | `package` | `[]` | anything else the checks, the probe or an agent reads, fixed with the system | nobody: protected |
 | `owner` | `[]` | what the owner supplies for each run (today's export, the ticket to answer): put in the working directory before the run; restore writes the package's copy only when there is none | nobody during the run (`check_protected` compares it with the file the run started with) |
 | `system` | `[]` | what the system keeps across runs: written from the package only when the working directory has none, then kept by every later run. `restore` keeps a copy as the run starts, in `run-start/`, so a refused run is kept with the state it started from | the package's act tools |
@@ -265,6 +265,22 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   is not empty and, for a `.json` file, parses with the same top-level keys as the called system's
   own copy. `front-desk` builds `ticket.json` (refund-desk, no input check) and `question.txt`
   (order-reply, `check_question`) from `message.txt`.
+- **Facts by code.** Who writes a file of a system is one rule, with four writers: a worker (its
+  artifact); a tool that calls a system (the file that system returned); an observe tool of the
+  package, which may be the one writer of a file it builds by code from what the system already
+  holds (an input of a called system, above, or a file of facts); nobody (protected). A file of
+  facts is one no called system takes: after every call of a system, made or not, the engine runs
+  its tool on the working directory, which reads the tool log (each call's Output) and the
+  system's own files, and writes what it returns. Before any call it holds its seed, and the
+  build runs the tool on the seed, with no model, and requires that it return the seed's own
+  text. No agent may write it; agents read it through their declared inputs. The facts a call
+  leaves (which system, its status, its files, its acts, the owner's answer at each of its points,
+  ids built by code) go there, and the worker's artifact does not repeat them. When the system
+  calls another, the generated evaluator paragraph says the called system was judged by its own
+  checks, not to judge its work again, and to judge the work against the file of facts.
+  `front-desk`: `call_facts` writes `call.md`, and `test_answer_does_not_restate_the_facts_of_the_call`
+  refuses an answer.md that names the ticket number, the system or a status. A system that
+  calls none has no file of facts: the build refuses one.
 - **Run (C).** The call runs the called system on its own file in `WORKDIR/systems/NAME`, within
   the smaller of its Budget lines and the grant (model calls in one run, attempts, a model call's
   and a check's time). The caller's own line covers what it delegates: the called system's model

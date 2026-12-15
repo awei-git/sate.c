@@ -967,12 +967,50 @@ class Flow(Run):
     def carry(self, tool, got):
         """A fact travels by code: each artifact of this run whose writer is TOOL (a Memory source
         written by the tool that calls a system) gets the file of the same name the call returned,
-        as returned; empty when the call was not accepted."""
+        as returned; empty when the call was not delivered. Then each file of facts is built again
+        (`record`): this happens after every call, made or not."""
         for s in self.doc["hurm"]["memory"]["sources"]:
             ref = (s.get("locator") or {}).get("ref") or ""
             if tool in (s.get("writers") or []) and s["id"].startswith("artifact.") and ref.startswith("$workdir/"):
                 name = ref[len("$workdir/"):]
                 (Path(self.vars["workdir"]) / name).write_text((got.get("files") or {}).get(name, ""))
+        self.record()
+
+    def code_written(self):
+        """{file: observe tool} for each file of this run that an observe tool of this system builds
+        by code (its one writer, a Memory source): an input of a system it calls, or a file of facts."""
+        out = {}
+        for s in self.doc["hurm"]["memory"]["sources"]:
+            ref = (s.get("locator") or {}).get("ref") or ""
+            ws = s.get("writers") or []
+            t = next((w for w in ws if (self.tools.get(w) or {}).get("mode") == "observe"), None)
+            if t and s["id"].startswith("artifact.") and ref.startswith("$workdir/"):
+                out[ref[len("$workdir/"):]] = t
+        return out
+
+    def record(self):
+        """The files of facts: each file an observe tool builds by code that no system this one calls
+        takes as input, built again from what the run holds (the tool log, this system's own files),
+        through Runtime's interface like `derive`. A tool that fails leaves its file empty."""
+        takes = {str(p.get("default_source") or "")[len("$workdir/"):] for t in self.tools.values()
+                 if t.get("mode") == "delegate" for p in t.get("parameters") or []}
+        work = Path(self.vars["workdir"])
+        by_tool = {}
+        for name, t in self.code_written().items():
+            if name not in takes:
+                by_tool.setdefault(t, []).append(name)
+        for t, names in by_tool.items():
+            try:
+                got = self.sys.runtime_iface.call(self.run_id, t, workdir=str(work))
+            except Exception as exc:  # noqa: BLE001 - a tool that raises records nothing
+                got = {"ok": False, "summary": f"{type(exc).__name__}: {str(exc)[:200]}"}
+            store = next((w for w in self.tools[t].get("writes") or [] if w.startswith("run.")), None)
+            if store:                                # the run record keeps what it returned (run.tool_KEY)
+                self.run[store[4:]] = got
+            files = (got.get("files") if isinstance(got, dict) else None) or {}
+            ok = isinstance(got, dict) and got.get("ok") is not False
+            for k in names:
+                (work / k).write_text(files.get(k, "") if ok and isinstance(files.get(k), str) else "")
 
     def derive(self, held):
         """Each input a call passes that an observe tool of this system derives (its Memory source's
@@ -1013,11 +1051,11 @@ class Flow(Run):
         (no_output, `input.refused`, and why), its carried artifact emptied, and the tool log
         saying so, as for any call (the last call shows, even this one)."""
         got = {"system": name, "status": "no_output", "error_class": "input.refused", "reason": why}
-        self.carry(tool, got)
         log = Path(self.vars["workdir"]) / "tool-log.jsonl"
         with open(log, "a") as f:
             f.write(json.dumps({"tool": f"system:{name}", "result": {**got, "files": {}}}, sort_keys=True,
                                ensure_ascii=False) + "\n")
+        self.carry(tool, got)
         return got
 
     def call_system(self, entry, args):
@@ -1094,7 +1132,7 @@ class Flow(Run):
             n = sum(1 for c in self.systems if c["system"] == name) + 1
         state = Path(self.sys.memory.dir) / "systems" / name
         holder, out, stopped = {}, None, None
-        names, saved = _modules(doc), list(sys.path)
+        names, saved = _modules(doc) | {x.stem for x in built.glob("*.py")}, list(sys.path)   # all of its own
         aside = _set_aside(names)
         try:
             _front(built)

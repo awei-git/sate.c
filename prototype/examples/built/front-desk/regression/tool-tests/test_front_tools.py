@@ -47,6 +47,33 @@ class FrontTools(unittest.TestCase):
         self.assertFalse(front_tools.ticket_from_message(self.dir)["ok"])
         self.assertFalse(front_tools.question_from_message(self.dir)["ok"])
 
+    def log(self, *results):
+        (self.dir / "tool-log.jsonl").write_text("".join(
+            json.dumps({"tool": tool, "result": r}, ensure_ascii=False) + "\n" for tool, r in results))
+
+    def test_before_any_call_the_facts_are_the_seed(self):
+        self.message("日期: 2026-12-14\n工单: T-1001\n订单 A1001 想退款。\n")
+        got = front_tools.call_facts(self.dir)
+        self.assertEqual(got["files"]["call.md"], front_tools.NONE)
+        self.log(("restore", {"files": {}}))
+        self.assertEqual(front_tools.call_facts(self.dir)["files"]["call.md"], front_tools.NONE)
+
+    def test_the_facts_are_the_last_call_s_as_the_tool_log_has_them(self):
+        self.message("日期: 2026-12-14\n工单: T-1001\n订单 A1001 想退款。\n")
+        self.log(("system:refund-desk", {"status": "no_output", "error_class": "input.refused", "reason": "x"}),
+                 ("system:refund-desk", {"status": "delivered", "error_class": None, "acts": ["send_reply"],
+                                         "answers": {"approve_large_refund": {"choice": "approve", "by": "owner"}}}))
+        self.assertEqual(front_tools.call_facts(self.dir)["files"]["call.md"],
+                         "工单：T-1001\n交给的系统：refund-desk\n结果：delivered\n已执行：send_reply\n"
+                         "负责人的决定：approve_large_refund：approve（owner）\n")
+
+    def test_a_call_not_made_says_why(self):
+        self.message("日期: 2026-12-14\n工单: T-1002\n我想退款。\n")
+        self.log(("system:refund-desk", {"status": "no_output", "error_class": "input.refused",
+                                         "reason": "no order number"}))
+        self.assertEqual(front_tools.call_facts(self.dir)["files"]["call.md"],
+                         "工单：T-1002\n交给的系统：refund-desk\n结果：no_output（input.refused）：no order number\n已执行：无\n")
+
 
 if __name__ == "__main__":
     unittest.main()

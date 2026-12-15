@@ -12,6 +12,15 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- Facts by code: an observe tool of a package may be the one writer of a file it builds by code
+  from what the system already holds. An input of a called system is built right before the call
+  that takes it (as before); any other such file, a file of facts, is built again after every call
+  of a system, made or not, from the tool log and the system's own files, and holds its seed before
+  any call (the build runs the tool on the seed with no model and requires the seed's text). No
+  agent writes it. The evaluator paragraph of a system that calls another says not to judge the
+  called system's work again and to judge the work against the file of facts. `front-desk` writes
+  `call.md` (`call_facts`); its answer.md no longer names the ticket number, system or status.
+  The architect's prompt says which facts go there, and reads `status` where it read `accepted`.
 - A call's result shows the calling model each returned file by name, size and sha256, not its
   text. A model whose work needs the text reads it through its declared input: after each tool
   call in a step, the step's prompt is rendered again, so a file the call just carried is in it.

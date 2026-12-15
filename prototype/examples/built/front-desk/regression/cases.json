@@ -16,7 +16,8 @@
         "any_false": [
           "checks.passed",
           "tool_ticket_from_message.ok",
-          "tool_question_from_message.ok"
+          "tool_question_from_message.ok",
+          "tool_call_facts.ok"
         ]
       },
       "prompt_has": []

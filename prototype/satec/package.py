@@ -236,8 +236,8 @@ def check_index(index) -> list:
                 out.append(f"memory.sources[{i}] ({s['id']}): writers {', '.join(s['writers'])}: a file a called "
                            "system returns is written by its tool alone, not with an agent or another tool")
             elif set(s["writers"]) & observers and len(s["writers"]) > 1:
-                out.append(f"memory.sources[{i}] ({s['id']}): writers {', '.join(s['writers'])}: an input of a called "
-                           "system derived by code is written by its tool alone, not with an agent or another tool")
+                out.append(f"memory.sources[{i}] ({s['id']}): writers {', '.join(s['writers'])}: a file built by code "
+                           "is written by its tool alone, not with an agent or another tool")
             if s["writers"] and s["supplied_by"] != "package":
                 out.append(f"memory.sources[{i}] ({s['id']}): only a file the package supplies is rewritten by a "
                            "worker; one the owner supplies each run, or the system keeps across runs, has no writers")

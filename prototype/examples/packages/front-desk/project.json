@@ -8,7 +8,7 @@
       {
         "id": "C1",
         "check": "outcome",
-        "statement": "Every check in checks.py passes: answer.md is plain text of at most 300 characters; when a called system accepted the last call of its tool, the reply it returned is carried as returned and answer.md does not repeat it; when it did not, or the system was not called (a field it needs is not in the message), or when no system was called, answer.md says 客服会跟进 and no reply is carried.",
+        "statement": "Every check in checks.py passes: answer.md is plain text of at most 300 characters; when a called system accepted the last call of its tool, the reply it returned is carried as returned and answer.md does not repeat it; answer.md names no ticket number, system or status, which call.md (written by code) holds; when it did not, or the system was not called (a field it needs is not in the message), or when no system was called, answer.md says 客服会跟进 and no reply is carried.",
         "test": {
           "ref": "checks.py"
         }
@@ -16,7 +16,7 @@
       {
         "id": "C2",
         "check": "outcome",
-        "statement": "What the customer gets, answer.md with the carried reply, answers this customer's message, promises nothing beyond what the called system returned, and is polite. When the called system did not accept the call or was not called, saying that 客服会跟进 is that answer.",
+        "statement": "What the customer gets, answer.md with the carried reply and call.md, answers this customer's message, promises nothing beyond what the called system returned, and is polite. When the called system did not accept the call or was not called, saying that 客服会跟进 is that answer.",
         "test": {
           "ref": "evaluator"
         }
@@ -87,7 +87,7 @@
     },
     "notes": {
       "file": "notes.md",
-      "sha256": "3f8832d6a1379641375e896ead1bb3e21a735945928cbaa0d06abe3efd9d0ea2"
+      "sha256": "1ce5b804ae27055573eb2f01625f6b85aba9e4ae181b48ec721761f089f428a0"
     }
   },
   "agents": [
@@ -100,7 +100,7 @@
       ],
       "binding": {
         "file": "agents/front.json",
-        "sha256": "b7e3a9a90df500fbaed6553f928ca51676318f60039c0429b26d87495838b21b"
+        "sha256": "627d98a3a6a3cdca0cbaccd9f00b469ac25b155f8bca1180d277fb28a57c429d"
       }
     },
     {
@@ -109,7 +109,7 @@
       "tools": [],
       "binding": {
         "file": "agents/reviewer.json",
-        "sha256": "7f23870e98e61e67a5a455ffc4f0b0218eb9cbff4793b7a109941bce826d0330"
+        "sha256": "fb8d8de8dfd1f6fd952edcd81cdbc16f6c477bee49110c422c0bd4a1185d743a"
       }
     }
   ],
@@ -176,13 +176,26 @@
         },
         "runs": null,
         "args": {}
+      },
+      {
+        "tool": "call_facts",
+        "mode": "observe",
+        "contract": "reads the tool log and message.txt and writes call.md, the facts of the last call of each system: the ticket number, which system, its status (and why, when not delivered), the acts it carried out, and the owner's decision at each of its judgment points. `交给的系统：无` when no system was called. Writes nothing itself.",
+        "entrypoint": {
+          "ref": "front_tools.py:call_facts"
+        },
+        "readback": {
+          "ref": null
+        },
+        "runs": null,
+        "args": {}
       }
     ],
     "files": [
       {
         "id": "front_tools.py",
         "file": "tools/front_tools.py",
-        "sha256": "4971838f5bf6482a8cdba9d8d64ca76fbe4d4ed5bc4290c513c0c969cdb4d23a"
+        "sha256": "c18bc05a4e0eaef5bb650068b0636a86b674dbe7f40971148c224b00c3f83f6a"
       }
     ],
     "systems": [
@@ -273,6 +286,15 @@
         ]
       },
       {
+        "id": "call.md",
+        "file": "memory/call.md",
+        "sha256": "741fe5d94db331cd38a6c9e4ecff992979048c11b4eec98f3a684c90c41260f2",
+        "supplied_by": "package",
+        "writers": [
+          "call_facts"
+        ]
+      },
+      {
         "id": "message.txt",
         "file": "memory/message.txt",
         "sha256": "17c11dc8489c0ca80c2f4de1c335e6492a8a3369f9121232d99a132f98369c7e",
@@ -301,7 +323,7 @@
       {
         "id": "checks.py",
         "file": "trust/checks.py",
-        "sha256": "8c274dfddcb3f9669d541109b0dd9f0b4699b127ba3f818ffccd4417af1abb4c"
+        "sha256": "9bc6cb9642337726237992b9f44d1f081cb214450e2b9f32515a6c2b1691a364"
       }
     ],
     "probe": [],
@@ -309,14 +331,14 @@
       {
         "id": "answer.md",
         "file": "trust/known-good/answer.md",
-        "sha256": "d862496a7dd516063863af9e461058e2c7cfd5235fe09045a6330d09a6057431"
+        "sha256": "4bb47a0350e8c5f611878e7fc61e1d1c5e920b31e5e9867691b1b2f822ea6e15"
       }
     ],
     "tool_tests": [
       {
         "id": "test_front_tools.py",
         "file": "trust/test_front_tools.py",
-        "sha256": "2305dd19d189c95e348f9d7c25ad639ef31f5a5dd4857cabb980fb99c3931d04"
+        "sha256": "c55e6a52419428dca97c3789f55f3fa573895b4218e4c544bab8b40fb16d392c"
       }
     ]
   }
