@@ -19,5 +19,6 @@ Checks on your last attempt: {last_checks}
 Traffic replay on your last attempt: {last_probe}
 
 Keep the same shape: "default" and "routes", every number a positive integer, every route
-prefix under /v1/. Reply with the complete new content of limits.json and nothing else: no
-explanation, no code fence.
+prefix under /v1/. Edit limits.json in the current directory in place so that it holds the
+complete new configuration. Change no other file. Your reply is not read: only limits.json
+counts.
