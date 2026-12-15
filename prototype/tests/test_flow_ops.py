@@ -100,8 +100,9 @@ def test_the_call_cap_holds_inside_a_fan_out():
     doc = project([fan("parallel")], [agent("a"), agent("b"), agent("c")])
     doc["hurm"]["runtime"]["limits"] = {"model_calls_per_run": 2}
     clients = {f"m-{x}": execjson.ReplayClient(f"m-{x}", {f"{x}.say": x}) for x in "abc"}
-    with pytest.raises(execjson.ProjectError, match="model call limit"):
-        execjson.run(doc, clients=clients)
+    out = execjson.run(doc, clients=clients)
+    assert out["output"]["error_class"] == "run.stopped" and "model call limit reached: 2" in out["output"]["reason"]
+    assert len(out["calls"]) == 2
 
 
 def branch_flow():

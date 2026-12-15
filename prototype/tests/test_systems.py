@@ -422,8 +422,6 @@ def _called(work, *path):
 
 
 def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
-    import pytest
-    from satec.execjson import ProjectError
     built, tables = _outer(tmp_path)
     out = _outer_run(built, tables, tmp_path / "all")              # replayed whole, three levels deep
     assert execjson.accepted(out)
@@ -431,14 +429,15 @@ def test_a_run_s_line_covers_what_it_delegates_at_every_level(tmp_path):
                               "systems": {"front-desk": 6}, "total": 9}]    # 6: 3 of the desk's own, 3 in refund-desk
     assert out["output"]["evidence"]["acts"] == ["system:front-desk/system:refund-desk/send_reply"]
     # The line runs out inside the called system: it stops as at its own cap, then the caller at its own
-    with pytest.raises(ProjectError, match=r"6 calls in this run \(5 of them in the systems it called\)"):
-        _outer_run(built, tables, tmp_path / "six", cap=6)
+    six = _outer_run(built, tables, tmp_path / "six", cap=6)["output"]
+    assert six["error_class"] == "run.stopped" and six["reason"].endswith("6 calls in this run (5 of them in the systems it called)")
+    assert six["evidence"]["acts"] == ["system:front-desk/system:refund-desk/send_reply"]     # already carried out
     assert _called(tmp_path / "six") == [("no_output", "ProjectError: model call limit reached: 5 calls in this run "
                                           "(3 of them in the systems it called)", ["system:refund-desk/send_reply"])]
     assert _called(tmp_path / "six", "front-desk") == [("delivered", None, ["send_reply"])]
     # ... and two levels down
-    with pytest.raises(ProjectError, match=r"3 calls in this run \(2 of them in the systems it called\)"):
-        _outer_run(built, tables, tmp_path / "three", cap=3)
+    three = _outer_run(built, tables, tmp_path / "three", cap=3)["output"]
+    assert three["reason"].endswith("3 calls in this run (2 of them in the systems it called)")
     assert _called(tmp_path / "three", "front-desk") == [
         ("no_output", "ProjectError: model call limit reached: 1 calls in this run", [])]
 
@@ -778,8 +777,8 @@ def test_a_called_system_run_at_the_grant_floor_finishes_on_its_longest_legal_pa
         assert out["payload"]["verdict"]["route"] == "accept"
         assert execjson.accepted(out)
     else:
-        with pytest.raises(execjson.ProjectError, match="model call limit reached: 14 calls"):
-            _run(ORDER_BUILT, "replier-calls-lookup_order", tmp_path, doc=doc, clients=clients)
+        out = _run(ORDER_BUILT, "replier-calls-lookup_order", tmp_path, doc=doc, clients=clients)
+        assert out["output"]["error_class"] == "run.stopped" and "model call limit reached: 14 calls" in out["output"]["reason"]
 
 
 def test_a_replay_with_no_reply_left_is_a_failed_call_the_client_keeps_as_not_covered(tmp_path):

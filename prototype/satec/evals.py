@@ -150,9 +150,9 @@ def suite_dupcharge() -> list:
         with tempfile.TemporaryDirectory(prefix="satec-evals-dupcharge-") as tmp:
             workdir = Path(tmp) / "file-built"
             try:
-                result = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=DUP)["payload"]
-            except execjson.ProjectError as stop:
-                result = {"stopped": str(stop)}
+                got = execjson.run(doc, clients=clients, variables={"workdir": str(workdir)}, repo=DUP)
+                stop = got["output"].get("reason") if got["output"].get("error_class") == "run.stopped" else None
+                result = {"stopped": stop.split(": ", 1)[1]} if stop else got["payload"]
             except Exception as exc:  # noqa: BLE001
                 rows.append((scenario, False, f"the run raised {type(exc).__name__}: {exc}"))
                 continue

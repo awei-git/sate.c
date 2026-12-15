@@ -557,6 +557,10 @@ def main(argv=None):
         print(text)
     below = "; ".join(a for a in ((out.get("output") or {}).get("evidence") or {}).get("acts") or []
                       if a.startswith("system:"))
+    if (out.get("output") or {}).get("error_class") == "run.stopped":     # stopped during the run: as before, 2
+        print(f"stopped: {out['output']['reason']}" + (f"; acts already carried out in called systems: {below}"
+                                                       if below else ""), file=sys.stderr)
+        return 2
     if not accepted(out):
         if below:                    # the last line: what already happened in the systems it called
             print(f"not accepted; acts already carried out in called systems: {below}", file=sys.stderr)

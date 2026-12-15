@@ -328,7 +328,8 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   (`{reply_txt}`): after each tool call in a step the prompt is rendered again, so a file the call
   just carried is in it. A run it did not
   accept comes back `partial` (`eval.not_accepted`); one that stopped, or a call not made,
-  `no_output` with a `reason`; never as success. Its model calls and cost are in the caller's run record under
+  `no_output` with a `reason`; never as success. A run stopped at the top (its model-call cap, a
+  judgment point frozen with no answer) ends the same way, with its Output. Its model calls and cost are in the caller's run record under
   `systems`, apart from the caller's own; its replies are kept under the client `system:NAME/ID`
   and its answers under `system:NAME`, so the caller's run replays whole. One call, one result
   within a run: a call of the same tool with the same input files (by content) returns the result
