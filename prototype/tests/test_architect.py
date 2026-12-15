@@ -65,6 +65,27 @@ def test_replay_case(case, tmp_path):
         assert exp["feedback_has"] in second["prompt"]
 
 
+# A case that expects a refusal is refused for its own reason, never for another one that came
+# with a later rule: each round's failure text, and no answer left unlanded.
+REFUSED_FOR = {
+    "miscalibrated-refused": [("A3", "a retried request was charged again")] * 2,
+    "broken-package-refused": [("A1", "the reply is not a package"),
+                               ("A1", "index check: the index: missing key tooluse")],
+}
+
+
+@pytest.mark.parametrize("name", sorted(REFUSED_FOR))
+def test_a_refused_case_is_refused_for_its_own_reason(name, tmp_path):
+    _, out, _ = _run(ARCH / "cases" / f"{name}.json", tmp_path)
+    rounds = out["lifecycle"]["rounds"]
+    for r, (check, text) in zip(rounds, REFUSED_FOR[name]):
+        assert r["checks"][check] == "fail" and text in json.dumps(r["why"], ensure_ascii=False), r["why"]
+    assert len(rounds) >= len(REFUSED_FOR[name])
+    assert "answer not landed" not in json.dumps(rounds, ensure_ascii=False)
+    if name == "miscalibrated-refused":
+        assert all(r["checks"]["A1"] == "pass" for r in rounds)
+
+
 def test_accepted_run_leaves_a_built_system_that_regresses(tmp_path):
     _, out, _ = _run(ARCH / "cases" / "accepted-first-round.json", tmp_path)
     built = Path(out["payload"]["built"])
@@ -417,46 +438,50 @@ def _landed(tmp_path, answers_section, details=None, files=None):
 
 
 def test_each_answer_lands_in_a_file_that_holds_the_words_it_quotes(tmp_path):
-    shown, failed = _landed(tmp_path, '- q1: prompts/front.md: "has no ticket number, call\n  no system"\n'
-                                      '- q2: not carried: the form has no smaller model for this')
+    shown, failed = _landed(tmp_path, '- q1 ("no ticket number: call no system"): prompts/front.md: "has no ticket '
+                                      'number, call\n  no system"\n'
+                                      '- q2 ("haiku, low"): not carried: the form has no smaller model for this')
     assert failed == []
-    assert shown == [{"answer": "q2 (default): haiku, low", "landed": ["not carried: the form has no smaller model for this"]},
+    assert shown == [{"answer": "q2 (default): haiku, low",
+                      "landed": ['"haiku, low" → not carried: the form has no smaller model for this']},
                      {"answer": "q1 (default): no ticket number: call no system",
-                      "landed": ['prompts/front.md: "has no ticket number, call no system"']}]
+                      "landed": ['"no ticket number: call no system" → prompts/front.md: "has no ticket number, call no system"']}]
 
 
 @pytest.mark.parametrize("section,why", [
-    ('- q1: prompts/front.md: "write an empty string"', "prompts/front.md does not hold the words it quotes"),
-    ('- q1: systems/x/notes.md: "call no system"', "systems/x/notes.md is not a file of this package"),
-    ('- q1: ../outside.md: "call no system"', "../outside.md is not a file of this package"),
-    ('- q1: prompts/front.md call no system', "its line is neither"),
-    ("- q1: not carried", '"not carried" gives no reason'),
+    ('- q1 ("call no system"): prompts/front.md: "write an empty string"', "prompts/front.md does not hold the words it quotes"),
+    ('- q1 ("call no system"): systems/x/notes.md: "call no system"', "systems/x/notes.md is not a file of this package"),
+    ('- q1 ("call no system"): ../outside.md: "call no system"', "../outside.md is not a file of this package"),
+    ('- q1 ("call no system"): prompts/front.md call no system', "its line is neither"),
+    ("- q1 (\"call no system\"): not carried", '"not carried" gives no reason'),
     ("", 'notes.md has no line for it under "Answers"'),
 ])
 def test_an_answer_that_landed_nowhere_sends_the_round_back(tmp_path, section, why):
-    shown, failed = _landed(tmp_path, section + "\n- q2: not carried: kept the default model")
+    shown, failed = _landed(tmp_path, section + '\n- q2 ("haiku"): not carried: kept the default model')
     assert len(failed) == 1 and failed[0].startswith(f"answer not landed: q1: {why}")
     assert shown[0]["answer"].startswith("q1 (default): ") and shown[0]["landed"][0].startswith("not landed: ")
 
 
 def test_an_answer_in_the_person_s_own_words_needs_a_landing_too_and_default_counts_as_taken(tmp_path):
     details = {"choice": "answered", "answers": {"q1": "call refund-desk anyway, with an empty order id", "q2": "默认"}}
-    shown, failed = _landed(tmp_path, "- q2: not carried: x", details)
+    shown, failed = _landed(tmp_path, '- q2 ("haiku, low"): not carried: x', details)
     assert [f[:21] for f in failed] == ["answer not landed: q1"]
     assert shown[0]["answer"] == "q1 (answered): call refund-desk anyway, with an empty order id"
     assert shown[0]["landed"][0].startswith("not landed: notes.md has no line")
-    assert shown[1] == {"answer": "q2 (default): haiku, low", "landed": ["not carried: x"]}
+    assert shown[1] == {"answer": "q2 (default): haiku, low", "landed": ['"haiku, low" → not carried: x']}
 
 
 def test_the_answer_is_shown_whole_and_only_the_landing_s_quotation_is_cut(tmp_path):
     details = {"choice": "answered", "answers": {"q1": "word " * 60, "q2": "default"}}
     long = "call no system " * 12
-    shown, failed = _landed(tmp_path, f'- q1: prompts/long.md: "{long.strip()}"\n- q2: not carried: x', details,
+    shown, failed = _landed(tmp_path, f'- q1 ("word word"): prompts/long.md: "{long.strip()}"\n- q2 ("haiku, low"): '
+                                      'not carried: x', details,
                             files={"prompts/long.md": long})
     entry = next(e for e in shown if e["answer"].startswith("q1"))
     assert failed == [] and entry["answer"] == "q1 (answered): " + ("word " * 60).strip()
     (landing,) = entry["landed"]
-    assert landing.startswith('prompts/long.md: "call no system') and landing.endswith('…"') and len(landing) < 120
+    assert landing.startswith('"word word" → prompts/long.md: "call no system') and landing.endswith('…"')
+    assert len(landing) < 140
 
 
 def test_an_answer_of_several_rules_is_shown_whole_beside_each_of_its_lines(tmp_path):
@@ -470,16 +495,20 @@ def test_an_answer_of_several_rules_is_shown_whole_beside_each_of_its_lines(tmp_
     pkg = tmp_path / "pkg"
     (pkg / "prompts").mkdir(parents=True)
     (pkg / "prompts" / "desk.md").write_text("Line 1 is the date. When there is no order id, write an empty string.\n")
-    (pkg / "notes.md").write_text('# x\n\n## Answers\n\n- q1: prompts/desk.md: "Line 1 is the date."\n')
+    (pkg / "notes.md").write_text('# x\n\n## Answers\n\n- q1 ("line 1 of message.txt is the date"): prompts/desk.md: '
+                                  '"Line 1 is the date."\n')
     shown, failed = _tools().landings(pkg, qs, {"choice": "rule"})
     assert failed == []
-    assert shown == [{"answer": "q1 (default): " + rules, "landed": ['prompts/desk.md: "Line 1 is the date."']}]
+    date = '"line 1 of message.txt is the date" → prompts/desk.md: "Line 1 is the date."'
+    assert shown == [{"answer": "q1 (default): " + rules, "landed": [date]}]
     assert shown[0]["answer"].endswith("a message with no order number calls no system")
-    (pkg / "notes.md").write_text('# x\n\n## Answers\n\n- q1: prompts/desk.md: "Line 1 is the date."\n'
-                                  '- q1: not carried: no order number: the prompt writes an empty string\n')
+    (pkg / "notes.md").write_text('# x\n\n## Answers\n\n- q1 ("line 1 of message.txt is the date"): prompts/desk.md: '
+                                  '"Line 1 is the date."\n'
+                                  '- q1 ("a message with no order number calls no system"): not carried: the prompt '
+                                  'writes an empty string\n')
     shown, failed = _tools().landings(pkg, qs, {"choice": "rule"})
-    assert failed == [] and shown[0]["landed"] == ['prompts/desk.md: "Line 1 is the date."',
-                                                   "not carried: no order number: the prompt writes an empty string"]
+    assert failed == [] and shown[0]["landed"] == [
+        date, '"a message with no order number calls no system" → not carried: the prompt writes an empty string"'[:-1]]
 
 
 def test_the_owner_reads_each_answer_beside_its_landing_first_at_the_criteria_point(tmp_path):
@@ -490,8 +519,8 @@ def test_the_owner_reads_each_answer_beside_its_landing_first_at_the_criteria_po
              if json.loads(p.read_text())["point"] == "criteria")["question"]
     assert next(iter(q)) == "answers"
     assert q["answers"] == [{"answer": "q1 (default): refund-desk 6 次，order-reply 8 次", "landed": [
-        "not carried: a grant below one full run of a called system stops it before it finishes, and the build "
-        "refuses it; refund-desk gets 9 (3 × 3) and order-reply 15 (3 × (2 + 3)) in project.json"]}]
+        '"refund-desk 6 次，order-reply 8 次" → not carried: a grant below one full run of a called system stops it '
+        "before it finishes, and the build refuses it; refund-desk gets 9 (3 × 3) and order-reply 15 (3 × (2 + 3)) in project.json"]}]
 
 
 def test_every_write_round_is_checked_not_only_the_first(tmp_path):
@@ -523,3 +552,40 @@ def test_a_landing_line_quotes_the_answer_s_words_beside_the_file_s_so_a_line_un
     by = {e["answer"].split(" ", 1)[0]: e["landed"] for e in shown}
     assert by["q1"] == ['"approval goes to the owner" → prompts/desk.md: "Read orders.csv for the order."']
     assert by["q3"] == ['"orders come from orders.csv" → prompts/desk.md: "Its one authority is owner."']
+
+
+def test_a_landing_s_first_quote_is_words_of_that_question_s_answer_or_of_its_default(tmp_path):
+    """Seen in a live build: for questions taken as default the model quoted the word "default",
+    which pairs nothing, and q1's line carried q3's rule. The first quote is checked against the
+    question's own answer, or its default text when the default was taken."""
+    qs = {"questions": [{"id": "q1", "ask": "which owner id?", "default": "the owner id is duty-lead"},
+                        {"id": "q3", "ask": "handoff.md?", "default": "one line: 无需人工处理, nothing else"}]}
+    pkg = tmp_path / "pkg"
+    (pkg / "prompts").mkdir(parents=True)
+    (pkg / "prompts" / "writer.md").write_text("只写一行「无需交接」，别的什么都不写。owner: duty-lead\n")
+
+    def landed(section, details=None):
+        (pkg / "notes.md").write_text("# x\n\n## Answers\n\n" + section + "\n")
+        return _tools().landings(pkg, qs, details or {"choice": "rule"})
+    _, failed = landed('- q1 ("default"): prompts/writer.md: "只写一行「无需交接」"\n'
+                       '- q3 ("one line: 无需人工处理"): prompts/writer.md: "只写一行「无需交接」"')
+    assert failed == [f"answer not landed: q1: its first quote is not words of q1's default: default. {failed[0].split('. ', 1)[1]}"]
+    _, failed = landed('- q1 ("the owner id is duty-lead"): prompts/writer.md: "owner: duty-lead"\n'
+                       '- q3 ("one line: … nothing else"): prompts/writer.md: "只写一行「无需交接」"')
+    assert failed == []                                   # a quote cut with … : each piece is the answer's
+    _, failed = landed('- q1 ("the owner id is duty-lead"): prompts/writer.md: "owner: duty-lead"\n'
+                       '- q3 ("one line: 无需人工处理"): prompts/writer.md: "只写一行「无需交接」"',
+                       {"choice": "answered", "answers": {"q1": "default", "q3": "two lines, the second empty"}})
+    assert [f.split(". ", 1)[0] for f in failed] == [
+        "answer not landed: q3: its first quote is not words of q3's answer: one line: 无需人工处理"]
+
+
+def test_a_question_whose_lines_quote_no_words_of_its_answer_is_refused(tmp_path):
+    """The bare form is still read, so an old notes.md parses; but a model whose paired line was
+    refused cannot drop the first quote and pass: each question needs a line that carries it."""
+    shown, failed = _landed(tmp_path, '- q1: prompts/front.md: "has no ticket number, call\n  no system"\n'
+                                      '- q2 ("haiku, low"): not carried: x')
+    assert [f.split(". ", 1)[0] for f in failed] == [
+        'answer not landed: q1: its lines quote no words of the answer; each carries them first, ("…")']
+    q1 = next(e for e in shown if e["answer"].startswith("q1"))
+    assert q1["landed"][1] == 'prompts/front.md: "has no ticket number, call no system"'   # still shown, read as before

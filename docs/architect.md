@@ -158,14 +158,18 @@ efforts are also checked by code, without reading any free text:
 default (as above, including no answer in time), says something the package must carry. notes.md
 says where, under "Answers", for each question asked, a line for each rule the answer states:
 `- q1 ("the answer's own words for this rule"): FILE: "the words in FILE that carry it"`, the
-first quoted from that question's answer, the second from a file of the package (not of a system
-it calls), or `- q1 ("…"): not carried: why` (for the whole answer or a part of it). The two
-quotes sit side by side, so a line written under the wrong question shows to the model as it
-writes and to the owner as they read; code does not check the pairing. A line may wrap
-onto indented lines. At every build (`build_system`, every write
-round, `architect_tools.landings`), a question with no line, a file that is not the package's,
-quoted words the file does not hold (whitespace aside), or a "not carried" with no reason sends
-the round back to the architect (A1). Code cannot tell whether the words it quotes say what the
+first quoted from that question's answer (for a default taken, from the default's own text, never
+the word "default"), the second from a file of the package (not of a system it calls), or
+`- q1 ("…"): not carried: why` (for the whole answer or a part of it). The two quotes sit side by
+side, so a line written under the wrong question shows to the model as it writes and to the owner
+as they read. A line may wrap onto indented lines. At every build (`build_system`, every write
+round, `architect_tools.landings`), the round goes back to the architect (A1) for a question with
+no line, or none carrying the first quote (a line without it is still read, so an older notes.md
+parses, but it does not count); a first quote that is not words of that question's answer, or of
+its default when the default was taken (whitespace aside; a quote cut with … is checked piece by
+piece); a file that is not the package's; quoted words the file does not hold; or a "not carried"
+with no reason. That a quote is the answer's own words is checked; that it lands on the right
+words in the file is not. Code cannot tell whether the words it quotes say what the
 answer said, nor whether the lines cover every rule; the owner can. So the criteria question
 shows first, under `answers`, for each question the whole answer (or the default taken) beside
 each of its landings, with the answer's words beside the file's, only the quotations cut to one line, those with a part not carried

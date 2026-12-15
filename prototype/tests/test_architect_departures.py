@@ -18,7 +18,9 @@ from satec.evals import case_variables  # noqa: E402
 from satec.flow import run  # noqa: E402
 
 CASE = json.loads((ARCH / "cases" / "calls-two-systems.json").read_text())
-REPLY = CASE["replay"]["model-architect"]["architect.write"]
+# the recorded reply, its Answers line quoting this file's own question rather than the case's
+REPLY = CASE["replay"]["model-architect"]["architect.write"].replace('("refund-desk 6 次，order-reply 8 次")',
+                                                                    '("16 model calls")')
 CALLS = {"budget": {"model calls in one run": 16}}           # the package has 20
 
 
@@ -73,7 +75,8 @@ def test_an_accepted_budget_number_the_package_departs_from_sends_the_round_back
     assert got["failed"] == ["departure not named: q1: the person accepted model calls in one run = 16; the "
                              "package has 20. " + got["failed"][0].split(". ", 1)[1]]
     assert 'name it in notes.md under "Departures"' in got["failed"][0]
-    assert _build(tmp_path, _q(CALLS), _said("default, but 20 calls"))["ok"]       # not checked: own words
+    own = REPLY.replace('("16 model calls")', '("20 calls")')                    # its line quotes these words
+    assert _build(tmp_path, _q(CALLS), _said("default, but 20 calls"), own)["ok"]  # not checked: own words
     assert _build(tmp_path, _q(CALLS), _said("default"),
                   _named(REPLY, "model calls in one run: 20, not 16; a revise round calls two systems"))["ok"]
     assert _build(tmp_path, _q({"budget": {"model calls in one run": 20}}), _said("default"))["ok"]
