@@ -12,6 +12,8 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- The Evolver's live trial of a system that calls others holds the called systems' clients too,
+  every level down, under the one spend cap. Before, the trial's child had no client for them.
 - A prompt input rendered as JSON keeps its own characters: Chinese in the checks' messages
   reached the worker as `\u` escapes. Every committed built directory is unchanged.
 - `python -m satec --help` lists every command: the ones that parse their own options (`exec`,

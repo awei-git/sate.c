@@ -293,8 +293,8 @@ lifecycle like the architect, in `prototype/evolver/` (`make.py`, `evolver_tools
 - **Where a trial may act.** The trial's build and replay run in a child process under a sandbox
   (macOS `sandbox-exec`) that may write only in the trial directory and has no network; each live
   run runs in its own, rooted at its run directory. The model calls of a live run are not made
-  there: the child sends each one to the trial, which holds the system's clients, checks the cap
-  before every call, and records the cost. The model command line runs with no tools. A system
+  there: the child sends each one to the trial, which holds the system's clients, and those of the
+  systems it calls at every level, checks the one cap before every call, and records the cost. The model command line runs with no tools. A system
   whose tools write or connect outside is stopped by the sandbox at the first attempt; the trial
   ends with that as its outcome and the system is not tried again. Where no sandbox exists, the build and replay run as `satec build` runs them,
   and no live run is made.

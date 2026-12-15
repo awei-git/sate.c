@@ -500,3 +500,29 @@ def test_a_prompt_shows_json_inputs_in_their_own_characters_not_as_escapes(tmp_p
     later = [c["prompt"] for c in out["calls"]][1:]
     assert later and not any("\\u" in p for p in later)
     assert any("客服会跟进" in p for p in later)
+
+def test_the_evolver_s_live_trial_holds_the_called_systems_clients_too(tmp_path, monkeypatch):
+    """The trial runs the system in a child and makes its model calls itself. A called system's
+    calls go the same way, under the same spend cap: before, the child had no client for them."""
+    sys.path.insert(0, str(BUILT.parents[2] / "evolver"))
+    import evolver_tools
+    _, replay = _case(BUILT, "front-calls-refunds")
+    made = {}
+
+    def clients(d):          # the system's own clients, or a called system's, by its file's name
+        prefix = "" if d["name"] == "front-desk" else f"system:{d['name']}/"
+        got = {c["id"]: execjson.ReplayClient(c["id"], {k: [v] * 3 if isinstance(v, str) else list(v) * 3
+                                                         for k, v in replay.get(prefix + c["id"], {}).items()},
+                                              model=c["model"])
+               for c in d["hurm"]["runtime"]["clients"]}
+        made.update({prefix + k: c for k, c in got.items()})
+        return got
+    monkeypatch.setattr(evolver_tools, "_live_clients", clients)
+    monkeypatch.setattr(evolver_tools, "_sandbox", lambda argv, root: list(argv))
+    doc = execjson.load(BUILT / "project.json")
+    cand = {"files": {}, "replay": {}, "variables": {},
+            "answers": {"system:refund-desk": {"approve_large_refund": [{"choice": "approve", "by": "owner"}]}},
+            "models": {c["id"]: c["model"] for c in doc["hurm"]["runtime"]["clients"]}}
+    got = evolver_tools.live_trial(tmp_path / "live", BUILT, cand, BUILT, {"runs": 1, "cap_usd": 0.10, "accepted": 1})
+    assert [r["accepted"] for r in got["runs"]] == [True], got
+    assert made["system:refund-desk/model-judge"].calls and made["system:refund-desk/model-replier"].calls

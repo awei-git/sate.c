@@ -8,7 +8,8 @@ no network.
 replay: JOB (JSON) holds prototype, args (for evolver_tools._replay_part) and result.
 
 live: JOB holds prototype, built, work, state, variables, result, and the two file descriptors of
-the pipes to the trial (`requests`, `replies`). The system runs here; its model calls do not.
+the pipes to the trial (`requests`, `replies`). The system runs here, and so do the systems it
+calls; their model calls do not.
 Each call is sent to the trial, which holds the clients and the spend cap, as one JSON line
 ({client, key, prompt, system, temperature}), and the reply comes back as one line ({reply} or
 {error}). The run's result is written to JOB's `result`.
@@ -68,6 +69,8 @@ def live(job_path) -> int:
     for gate in doc["hurm"]["human"]["gates"]:
         gate["timeout_s"], gate["on_timeout"] = 0, "freeze"
     clients = {c["id"]: PipeClient(c["id"]) for c in doc["hurm"]["runtime"]["clients"]}
+    for prefix, child in execjson.called_systems(doc, built):     # the systems it calls: through the trial too
+        clients.update({prefix + c["id"]: PipeClient(prefix + c["id"]) for c in child["hurm"]["runtime"]["clients"]})
     result = {"accepted": False, "verdict": None, "calls": 0, "status": None, "error": None, "events": []}
     try:
         out = execjson.run(doc, clients=clients, repo=built, state_dir=job["state"],

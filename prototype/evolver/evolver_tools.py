@@ -872,6 +872,8 @@ def live_trial(root, built, candidate, old_built, rule, what="doc", others=()):
     if skipped:
         res["skipped"] = skipped
     clients, spent = _live_clients(doc), [0.0]
+    for prefix, child in execjson.called_systems(doc, built):   # held here too, under the one spend cap
+        clients.update({prefix + k: c for k, c in _live_clients(child).items()})
     answers = [trial_answers(c, doc, what) for c in cases]
     res["owner_said"] = owner_said(candidate) + [f"{c['case']}: {w}" for c in cases[1:] for w in owner_said(c)]
     for n in range(1, rule["runs"] + 1):
