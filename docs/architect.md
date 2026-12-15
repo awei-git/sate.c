@@ -147,6 +147,11 @@ efforts are also checked by code, without reading any free text:
   `按默认`, `按你的默认` or `接受默认` takes it, once whitespace and surrounding punctuation are
   stripped and case is ignored. So does a question left unanswered, or no answer in time (the
   point's rule). Any other answer is the person's own words, and is not checked.
+- Code resolves the answers before the package is written (`resolve_answers`): each question
+  asked, with its `ask`, its `default`, and the `answer` it got, where a default taken is given
+  as the default's own text and marked `taken`. The write step (every round) and the criteria
+  step read this table, and the landing check below compares with the same one, so the model
+  that must carry a default reads its words.
 - At build (`build_system`), each accepted `sets` value is compared with the package: the Budget
   line of exactly that scope, or the agent's model and effort (or the package default, for
   `"*"`). A value that differs, with neither the scope nor the agent id written in notes.md's

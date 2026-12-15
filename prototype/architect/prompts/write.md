@@ -4,8 +4,10 @@ The idea, in the person's words:
 
 {idea}
 
-Your questions and the person's answers (an answer of "rule" means they did not answer in time:
-use your stated default and list it in the package's notes.md as an assumption):
+Each question you asked, with the answer it got. `answer` is the person's own words, or, where
+`taken` is true, the default they took (they answered "default", did not answer, or did not answer
+in time), given as your default's own text: carry it, list each default taken in notes.md as an
+assumption, and quote its words, as given here, in its Answers lines:
 
 {details}
 
@@ -38,8 +40,9 @@ Rules:
 - Every file the index or a binding names is in your reply under that path, and every file in
   your reply is named by the index or a binding. Write "sha256": "" everywhere: the hashes are
   filled in from the files as they are written.
-- Give a known-good file for every artifact, and checks that pass it and refuse the starting
-  artifact. Write the checks yourself as a unittest module; make them strict enough to refuse a
+- Give a known-good file for every artifact a worker writes, and checks that pass it and refuse
+  the starting artifact. A file code writes (an observe tool's, or one a called system returns)
+  has no known-good: no worker's output is compared with it. Write the checks yourself as a unittest module; make them strict enough to refuse a
   plausible wrong answer.
 - Assign each agent its model in runtime/models.json, referenced from "runtime": "models". The
   default is claude-haiku-5-5 with effort low. Give an agent claude-sonnet-5-5 or claude-opus-5-5

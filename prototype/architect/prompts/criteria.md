@@ -2,9 +2,12 @@ This project package describes a system you wrote for a person:
 
 {doc}
 
-The person's idea, and their answers to your questions, in their own words:
+The person's idea, in their own words:
 
 {idea}
+
+Each question you asked, with the answer it got (where `taken` is true, the default they took, as
+its own text):
 
 {details}
 

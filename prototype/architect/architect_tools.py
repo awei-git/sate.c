@@ -218,6 +218,23 @@ def _bare(text) -> str:
     return re.sub(r"^[\s\W_]+|[\s\W_]+$", "", str(text or "")).lower()
 
 
+def resolve_answers(questions, details) -> list:
+    """Each question asked with the answer it got, as the write and criteria steps read it and as
+    `landings` checks it: {"id", "ask", "default", "answer", "taken"}. A default taken (answered
+    "default" (TAKES_DEFAULT), left unanswered, or no answer in time: the point's rule) is resolved
+    by code to the default's own text, taken true; any other answer is the person's own words."""
+    qs = [q for q in (questions or {}).get("questions") or [] if isinstance(q, dict) and q.get("id")]
+    d = details if isinstance(details, dict) else {}
+    answers = d.get("answers") if isinstance(d.get("answers"), dict) else None
+    out = []
+    for q in qs:
+        given = (answers or {}).get(q["id"])
+        taken = answers is None or not _bare(given) or _bare(given) in TAKES_DEFAULT
+        out.append({"id": q["id"], "ask": q.get("ask"), "default": q.get("default"), "taken": taken,
+                    "answer": " ".join(str((q.get("default") if taken else given) or "").split())})
+    return out
+
+
 def check_questions(questions):
     """Each question's `sets`, read when the questions are written: what its default commits the
     package to, {"budget": {SCOPE: NUMBER}, "models": {AGENT or "*": {"model", "effort"}}}. A scope
@@ -333,9 +350,6 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
     the lines cover every rule is the owner's to judge. Returns (for the owner at the criteria
     point, one entry per question: the whole answer and each of its landings, only the quotation
     cut to one line, those with a part not carried or not landed first; one failure each)."""
-    qs = [q for q in (questions or {}).get("questions") or [] if isinstance(q, dict) and q.get("id")]
-    d = details if isinstance(details, dict) else {}
-    answers = d.get("answers") if isinstance(d.get("answers"), dict) else None
     try:
         section = _departures_section((pkg / "notes.md").read_text(), "Answers")
     except OSError:
@@ -354,10 +368,8 @@ def landings(pkg: Path, questions, details) -> tuple[list, list]:
             '"Answers", a line for each rule the answer states, `- q1 ("the answer\'s words for this rule"): FILE: '
             '"the words in FILE that carry it"`, or `- q1 ("…"): not carried: why`')
     shown, failed = [], []
-    for q in qs:
-        qid, given = q["id"], (answers or {}).get(q["id"])
-        taken = answers is None or not _bare(given) or _bare(given) in TAKES_DEFAULT
-        whole = " ".join(str((q.get("default") if taken else given) or "").split())
+    for r in resolve_answers(questions, details):          # the table the write step was given
+        qid, taken, whole = r["id"], r["taken"], r["answer"]
         landed, first = [], 1
         lines = said.get(qid) or [(None, None)]
         if lines[0][0] is not None and not any(own for _, own in lines):

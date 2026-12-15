@@ -181,9 +181,15 @@ def plan(doc: dict) -> Plan:
             p.ask(f"worker {w} owns {len(owned)} artifacts ({', '.join(owned) or 'none'}); each worker rewrites "
                   "exactly one", blocking=True)
     good = {f["name"]: f for f in files["known-good"]}
+    by_code = {f["name"]: f["owner"] for f in p.derived + p.returned}
     for name in good:
-        if name not in {f["name"] for f in arts}:
-            p.ask(f"known-good file {name} is not the name of an artifact", blocking=True)
+        if name in by_code:                 # what to do, said: a revise round reads this text
+            p.ask(f"known-good file {name} is written by code (tool {by_code[name]}): a file code writes has no "
+                  "known-good, since no worker's output is compared with it; remove it from the known-good files",
+                  blocking=True)
+        elif name not in {f["name"] for f in arts}:
+            p.ask(f"known-good file {name} is not the name of an artifact; a known-good file names an artifact a "
+                  f"worker writes: {', '.join(f['name'] for f in arts) or 'none'}", blocking=True)
     p.artifacts = sorted(arts, key=lambda f: worker_ids.index(f["owner"]) if f["owner"] in worker_ids else 0)
     p.single = len(p.artifacts) == 1
     for f in p.artifacts:
