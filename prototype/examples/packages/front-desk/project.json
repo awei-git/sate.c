@@ -3,12 +3,12 @@
   "kind": "package",
   "name": "front-desk",
   "input": {
-    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply，再把那个系统给客户的回复整理进 reply.md。被调用的系统没有通过自己的检查时，回复只说客服会跟进，不答应任何事。只写草稿，不发送。",
+    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply。那个系统给客户的回复由调用它的工具原样放进 reply.txt（refund-desk）或 reply.md（order-reply），前台在 answer.md 里写给客户的一两句话，指向那份回复，不抄写它。既不是退款申请也不是订单问题的消息不交给任何系统。被调用的系统没有通过自己的检查时，answer.md 只说客服会跟进，不答应任何事。只写草稿，不发送。",
     "criteria": [
       {
         "id": "C1",
         "check": "outcome",
-        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, or when no system was called, reply.md says 客服会跟进.",
+        "statement": "Every check in checks.py passes: answer.md is plain text of at most 300 characters; when a called system accepted the last call of its tool, the reply it returned is carried as returned and answer.md does not repeat it; when it did not, or when no system was called, answer.md says 客服会跟进 and no reply is carried.",
         "test": {
           "ref": "checks.py"
         }
@@ -16,7 +16,7 @@
       {
         "id": "C2",
         "check": "outcome",
-        "statement": "The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
+        "statement": "What the customer gets, answer.md with the carried reply, answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
         "test": {
           "ref": "evaluator"
         }
@@ -24,7 +24,7 @@
       {
         "id": "C4",
         "check": "outcome",
-        "statement": "A message that is neither a refund request nor an order question is given to no system: the reply says only that it was received and 客服会跟进.",
+        "statement": "A message that is neither a refund request nor an order question is given to no system: no reply is carried, and answer.md says only that it was received and 客服会跟进.",
         "test": {
           "ref": "evaluator"
         }
@@ -41,7 +41,7 @@
     "scope": {
       "out_of_bounds": [
         {
-          "value": "回复只写进 reply.md，不发送给客户。"
+          "value": "前台只写 answer.md，回复由调用系统的工具放入；都不发送给客户。"
         },
         {
           "value": "不自己判断退款或订单事实，只用被调用系统的结果。"
@@ -87,7 +87,7 @@
     },
     "notes": {
       "file": "notes.md",
-      "sha256": "9c2d54918974cd6d084ec93473f1d8be293bef881e56dd5574b6c5280d84b350"
+      "sha256": "6a980f4c92359ba8231354a5e3c3fef748e19c9838eb428b80c4d19eb4c2b53a"
     }
   },
   "agents": [
@@ -100,7 +100,7 @@
       ],
       "binding": {
         "file": "agents/front.json",
-        "sha256": "592b3316bc204d83c5539ba4f4bff977ca2241d750cfd4b2872c719c5311f0ce"
+        "sha256": "54e9bb9de8d93b1c7b81c770ef6d7e112c2d240f527cc5e70286103dad822829"
       }
     },
     {
@@ -109,7 +109,7 @@
       "tools": [],
       "binding": {
         "file": "agents/reviewer.json",
-        "sha256": "eea6ac6247e3ca9d332a52b161b6bb6da375ea7b176cf33071bc017f406720f2"
+        "sha256": "89f7f26ca4c06a9487206a125e512aa69e8740b1c9399392278a7f4bef2f5036"
       }
     }
   ],
@@ -196,12 +196,30 @@
   "memory": {
     "sources": [
       {
-        "id": "reply.md",
-        "file": "memory/reply.md",
+        "id": "answer.md",
+        "file": "memory/answer.md",
         "sha256": "4da92338aaacd2d0dcf6b7b26fe1de23a56159cef8ea74f5cd028210c8700866",
         "supplied_by": "package",
         "writers": [
           "front"
+        ]
+      },
+      {
+        "id": "reply.txt",
+        "file": "memory/reply.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "refunds"
+        ]
+      },
+      {
+        "id": "reply.md",
+        "file": "memory/reply.md",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "supplied_by": "package",
+        "writers": [
+          "orders"
         ]
       },
       {
@@ -233,15 +251,15 @@
       {
         "id": "checks.py",
         "file": "trust/checks.py",
-        "sha256": "1b2009c04304531de721d022dea529ee8fbcad691a3bd2c1d5e32c5f52f2cc2b"
+        "sha256": "a34e0e4907098a2e016c54ef21c6ff862f9ab294e7ef0d7c5beb91a924c47691"
       }
     ],
     "probe": [],
     "known_good": [
       {
-        "id": "reply.md",
-        "file": "trust/known-good/reply.md",
-        "sha256": "07c33e28f6664aceb13b285f481e6700a721762d7d2228faf0505665baa53753"
+        "id": "answer.md",
+        "file": "trust/known-good/answer.md",
+        "sha256": "d862496a7dd516063863af9e461058e2c7cfd5235fe09045a6330d09a6057431"
       }
     ],
     "tool_tests": []

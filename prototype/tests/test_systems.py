@@ -12,6 +12,8 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
 
@@ -124,10 +126,15 @@ def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tm
 def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path):
     caller = execjson.load(BUILT / "project.json")
     entry = next(t for t in caller["hurm"]["tooluse"]["whitelist"] if t["tool"] == ORDERS)
-    fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}})()
+    fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}, "carry": Flow.carry,
+                          "not_called": Flow.not_called})()
+    (tmp_path / "reply.md").write_text("an earlier call's reply")
     got = Flow.call_system(fake, entry, {"question.txt": "x", "orders.csv": "made up"})
     assert got == {"system": "order-reply", "accepted": False,
                    "outcome": "not called: held by this system, not given: orders.csv"}
+    assert (tmp_path / "reply.md").read_text() == ""          # the last call shows, even one never made
+    logged = [json.loads(x)["result"] for x in (tmp_path / "tool-log.jsonl").read_text().splitlines()]
+    assert logged[0] == {**got, "files": {}}                  # and the tool log says so, for the checks
     got = Flow.call_system(fake, entry, {})
     assert got["outcome"] == "not called: give each input file's whole text: question.txt"
 
@@ -411,50 +418,75 @@ def test_the_criteria_question_names_each_called_system_s_act_tools_and_when_the
     assert en[0].endswith("its act tools: send_reply; they act when it is accepted, not when this system is")
 
 
-def _carried(tmp_path, writer="refunds", name="reply.txt"):
-    """The front desk with one more artifact, NAME, whose writer is the tool WRITER: written by code
-    from the file of that name the called system returned. Its reviewer reads it."""
-    pkg = tmp_path / "carried"
-    shutil.copytree(PKG, pkg)
-    (pkg / "memory" / name).write_text("")
-    index = json.loads((pkg / "project.json").read_text())
-    index["memory"]["sources"].append({"id": name, "file": f"memory/{name}", "sha256": "", "supplied_by": "package",
-                                       "writers": [writer]})
-    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
-    review = pkg / "prompts" / "reviewer.md"
-    review.write_text(review.read_text() + "\n被调用系统返回的回复（由代码写入）：\n{" + name.replace(".", "_") + "}\n")
-    refresh(pkg)
-    return pkg
+
+def _log(tmp_path):
+    return [json.loads(x)["result"] for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()
+            if '"system:' in x]
 
 
-def test_a_called_system_s_file_reaches_the_caller_s_artifact_checks_and_reviewer_by_code(tmp_path):
-    r = build(_carried(tmp_path), tmp_path / "built")
-    assert r["built"] and all(ok for _, ok, _ in r["regression"]), r["regression"]
-    assert any(a["field"] == "memory.reply.txt" for a in r["assumptions"])
-    out = _run(tmp_path / "built", "front-calls-refunds", tmp_path)
+def test_the_reply_a_called_system_returns_is_carried_by_code_to_the_checks_the_reviewer_and_the_output(tmp_path):
+    """front-desk: reply.txt is written by the tool refunds, as refund-desk returned it; the worker's
+    answer.md refers to it, and no model copies it."""
+    out = _run(BUILT, "front-calls-refunds", tmp_path)
     assert execjson.accepted(out)
     returned = (tmp_path / "work" / "systems" / "refund-desk" / "reply.txt").read_text()
-    assert returned and (tmp_path / "work" / "reply.txt").read_text() == returned       # as returned, by code
-    log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines() if '"system:' in x]
-    assert log[0]["result"]["files"]["reply.txt"] == returned                          # what a check can read
-    judged = [c for c in out["calls"] if c["agent"] == "reviewer"]
-    assert returned.strip() in judged[0]["prompt"]                                     # what the reviewer is shown
+    assert returned and (tmp_path / "work" / "reply.txt").read_text() == returned          # as returned
+    assert (tmp_path / "work" / "reply.md").read_text() == ""                              # orders: not called
+    assert _log(tmp_path)[0]["files"]["reply.txt"] == returned                             # what a check reads
+    assert returned.strip() in [c for c in out["calls"] if c["agent"] == "reviewer"][0]["prompt"]
+    assert returned.strip().split("。")[0] not in (tmp_path / "work" / "answer.md").read_text()
 
 
-def test_a_call_not_accepted_leaves_the_carried_artifact_empty(tmp_path):
-    build(_carried(tmp_path), tmp_path / "built")
-    _run(tmp_path / "built", "front-calls-refunds-not-accepted", tmp_path)
+def test_the_carried_reply_is_the_last_call_s_and_a_later_call_not_accepted_empties_it(tmp_path):
+    """A call accepted, a revise round, a second call of the same tool with a new input that is not
+    accepted: the carried file is then empty; the first call's text does not stay."""
+    _, kg = _case(BUILT, "front-calls-refunds")
+    first = kg["model-front"]["front.work"]
+    second = first[0].replace("想退款", "想退款，另外盒子也压坏了")                    # a new input: called again
+    replay = {**kg,
+              "model-front": {"front.work": [first[0], first[1], second, "已收到您的消息，客服会跟进。"]},
+              "model-reviewer": {"reviewer.judge": [
+                  {"criteria": {"C1": "pass", "C2": "fail", "C3": "pass", "C4": "pass"}, "route": "revise",
+                   "notes": "C2: say more about the box"},
+                  kg["model-reviewer"]["reviewer.judge"][0]]},
+              "system:refund-desk/model-judge": {"judge.work": [kg["system:refund-desk/model-judge"]["judge.work"][0],
+                                                                {"raise": "the model was not reached"}]}}
+    out = _run(BUILT, "front-calls-refunds", tmp_path,
+               clients={n: execjson.ReplayClient(n, t) for n, t in replay.items()})
+    log = _log(tmp_path)
+    assert [r["accepted"] for r in log] == [True, False] and log[0]["files"]["reply.txt"]
     assert (tmp_path / "work" / "reply.txt").read_text() == ""
-    log = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines() if '"system:' in x]
-    assert log[0]["result"]["files"] == {}
+    assert execjson.accepted(out)                      # the checks hold: nothing carried, the answer goes to staff
+
+
+def test_only_the_tool_writes_the_carried_reply(tmp_path):
+    doc = execjson.load(BUILT / "project.json")
+    sources = {m["id"]: m["writers"] for m in doc["hurm"]["memory"]["sources"]}
+    assert sources["artifact.reply_txt"] == ["front-desk.restore", "front-desk.refunds"]
+    front = next(a for a in doc["agents"] if a["id"] == "front")
+    with pytest.raises(execjson.AccessDenied):
+        Flow.write(None, front, "artifact.reply_txt", "我抄一遍", False)
+    index = json.loads((PKG / "project.json").read_text())
+    for s in index["memory"]["sources"]:
+        if s["id"] == "reply.txt":
+            s["writers"] = ["refunds", "front"]
+    assert any("(reply.txt): writers refunds, front: a file a called system returns is written by its tool alone"
+               in p for p in check_index(index))
 
 
 def test_an_artifact_written_by_a_system_that_returns_no_such_file_is_refused(tmp_path):
-    r = build(_carried(tmp_path, writer="orders"), tmp_path / "built")      # order-reply returns reply.md only
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    index = json.loads((pkg / "project.json").read_text())
+    for s in index["memory"]["sources"]:
+        if s["id"] == "reply.txt":
+            s["writers"] = ["orders"]                  # order-reply returns reply.md only
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    r = build(pkg, tmp_path / "built")
     assert not r["built"]
     assert any("its writer orders calls order-reply, which has no artifact of that name to return (reply.md)"
                in n["what"] and n["blocking"] for n in r["needs_human"])
-
 
 def test_a_grant_below_one_full_run_of_the_called_system_is_refused(tmp_path):
     """refund-desk runs up to 3 attempts of 3 agents: 9 model calls. A grant of 7 stops it before

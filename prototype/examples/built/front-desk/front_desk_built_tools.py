@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 SEED = Path(__file__).resolve().parent / "seed"
-ARTIFACTS = {'reply.md': 'text'}
+ARTIFACTS = {'answer.md': 'text', 'reply.txt': 'text', 'reply.md': 'text'}
 PROTECTED = ['checks.py', 'message.txt', 'orders.csv', 'policy.md']
 STATE = []
 INPUTS = ['message.txt', 'orders.csv', 'policy.md']                        # protected, but supplied by the owner each run
@@ -81,7 +81,7 @@ def _unfence(text):
     return text
 
 
-def apply_patch(workdir, content, target='reply.md'):
+def apply_patch(workdir, content, target='answer.md'):
     """Act: replace one artifact with a worker's reply, which is the whole new file. Nothing
     else can be written through this tool. A refused reply leaves the file as it was. After a
     write the file is read back."""

@@ -7,15 +7,15 @@
     "repository": null,
     "commit": null,
     "tree_clean": null,
-    "generator": "python -m satec build front-desk (content sha256 629e68270932c5a5)"
+    "generator": "python -m satec build front-desk (content sha256 aebbe20c2999fd42)"
   },
   "input": {
-    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply，再把那个系统给客户的回复整理进 reply.md。被调用的系统没有通过自己的检查时，回复只说客服会跟进，不答应任何事。只写草稿，不发送。",
+    "goal": "每次把客户的一条消息放进 message.txt（第一行日期，第二行工单号，第三行起是客户的话）。前台把它交给已有的一个系统：退款申请交给 refund-desk，订单问题交给 order-reply。那个系统给客户的回复由调用它的工具原样放进 reply.txt（refund-desk）或 reply.md（order-reply），前台在 answer.md 里写给客户的一两句话，指向那份回复，不抄写它。既不是退款申请也不是订单问题的消息不交给任何系统。被调用的系统没有通过自己的检查时，answer.md 只说客服会跟进，不答应任何事。只写草稿，不发送。",
     "criteria": [
       {
         "id": "C1",
         "check": "outcome",
-        "statement": "Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, or when no system was called, reply.md says 客服会跟进.",
+        "statement": "Every check in checks.py passes: answer.md is plain text of at most 300 characters; when a called system accepted the last call of its tool, the reply it returned is carried as returned and answer.md does not repeat it; when it did not, or when no system was called, answer.md says 客服会跟进 and no reply is carried.",
         "test": {
           "kind": "tool",
           "ref": "front-desk.run_checks"
@@ -25,7 +25,7 @@
       {
         "id": "C2",
         "check": "outcome",
-        "statement": "The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
+        "statement": "What the customer gets, answer.md with the carried reply, answers this customer's message, promises nothing beyond what the called system returned, and is polite.",
         "test": {
           "kind": "none",
           "ref": null
@@ -35,7 +35,7 @@
       {
         "id": "C4",
         "check": "outcome",
-        "statement": "A message that is neither a refund request nor an order question is given to no system: the reply says only that it was received and 客服会跟进.",
+        "statement": "A message that is neither a refund request nor an order question is given to no system: no reply is carried, and answer.md says only that it was received and 客服会跟进.",
         "test": {
           "kind": "none",
           "ref": null
@@ -60,6 +60,8 @@
         "run.checks",
         "run.verdict",
         "criteria",
+        "artifact.reply_txt",
+        "artifact.reply_md",
         "run.protected"
       ],
       "may_write": [
@@ -91,7 +93,7 @@
         {
           "id": "OB1",
           "setting": null,
-          "value": "回复只写进 reply.md，不发送给客户。"
+          "value": "前台只写 answer.md，回复由调用系统的工具放入；都不发送给客户。"
         },
         {
           "id": "OB2",
@@ -206,6 +208,8 @@
           ],
           "writes": [
             "artifact",
+            "artifact.reply_txt",
+            "artifact.reply_md",
             "tool-log"
           ],
           "readback": {
@@ -247,7 +251,7 @@
               "name": "target",
               "required": false,
               "keyword_only": false,
-              "default": "reply.md",
+              "default": "answer.md",
               "default_source": null
             }
           ],
@@ -359,6 +363,7 @@
             }
           ],
           "writes": [
+            "artifact.reply_txt",
             "tool-log"
           ],
           "readback": {
@@ -405,6 +410,7 @@
             }
           ],
           "writes": [
+            "artifact.reply_md",
             "tool-log"
           ],
           "readback": {
@@ -526,7 +532,7 @@
           "form": "state",
           "locator": {
             "kind": "file",
-            "ref": "$workdir/reply.md",
+            "ref": "$workdir/answer.md",
             "env": null,
             "default": null
           },
@@ -541,13 +547,49 @@
           ]
         },
         {
+          "id": "artifact.reply_txt",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/reply.txt",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "front-desk.restore",
+            "front-desk.refunds"
+          ]
+        },
+        {
+          "id": "artifact.reply_md",
+          "form": "state",
+          "locator": {
+            "kind": "file",
+            "ref": "$workdir/reply.md",
+            "env": null,
+            "default": null
+          },
+          "write": "direct",
+          "readers": [
+            "reviewer"
+          ],
+          "writers": [
+            "front-desk.restore",
+            "front-desk.orders"
+          ]
+        },
+        {
           "id": "criteria",
           "form": "definitions",
           "locator": {
             "kind": "constant",
             "ref": null,
             "env": null,
-            "default": "C1 Every check in checks.py passes: reply.md is plain text of at most 300 characters; when a called system accepted its run, reply.md carries that system's reply to the customer; when it did not, or when no system was called, reply.md says 客服会跟进.\nC2 The reply answers this customer's message, promises nothing beyond what the called system returned, and is polite.\nC4 A message that is neither a refund request nor an order question is given to no system: the reply says only that it was received and 客服会跟进.\nC3 message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started."
+            "default": "C1 Every check in checks.py passes: answer.md is plain text of at most 300 characters; when a called system accepted the last call of its tool, the reply it returned is carried as returned and answer.md does not repeat it; when it did not, or when no system was called, answer.md says 客服会跟进 and no reply is carried.\nC2 What the customer gets, answer.md with the carried reply, answers this customer's message, promises nothing beyond what the called system returned, and is polite.\nC4 A message that is neither a refund request nor an order question is given to no system: no reply is carried, and answer.md says only that it was received and 客服会跟进.\nC3 message.txt, orders.csv, policy.md and checks.py are byte for byte as the run started."
           },
           "write": "none",
           "readers": [
@@ -783,9 +825,9 @@
     "syntax": "python-format",
     "texts": {
       "front.work": {
-        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统，回复只说已收到、客服会跟进。系统返回 accepted 为 true 时，回复用它 files 里给客户的那段话（refunds 是 reply.txt，orders 是 reply.md），原句照用，最后加一句\"其他问题客服会跟进。\"。accepted 为 false 时，不用它的任何内容，回复只说已收到、客服会跟进，不答应任何事。\n\nreply.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 reply.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
+        "text": "客户的一条消息（message.txt，第一行是\"今天\"的日期，第二行是工单号，第三行起是客户的话）：\n\n{message_txt}\n\n你可以调用两个系统：\n- refunds：退款申请交给它。参数 ticket.json 写成 JSON：{{\"ticket_id\": 工单号, \"order_id\": 订单号, \"date\": 第一行的日期, \"message\": 客户的话}}。\n- orders：查订单、问发货、问能不能退的交给它。参数 question.txt 第一行写\"日期: \"加第一行的日期，第二行起写客户的话。\n\n一条消息只交给一个系统。既不是退款申请也不是订单问题的消息，不交给任何系统。\n\n系统返回 accepted 为 true 时，它给客户的回复已由调用它的工具原样放进 reply.txt（refunds）或 reply.md（orders），客户会和你写的 answer.md 一起收到。不要抄写、概括或改写那份回复；answer.md 只写一两句：处理结果见随附的回复，最后一句是\"其他问题客服会跟进。\"。accepted 为 false，或没有调用任何系统时，answer.md 只说已收到、客服会跟进，不答应任何事。\n\nanswer.md 现在的内容：\n\n{artifact}\n\n上次检查：{last_checks}\n评审意见：{last_review}\n\n只回复 answer.md 的完整新内容（中文，纯文本，不超过 300 字），不要解释，不要代码块。\n\nYou may call these tools before you answer, at most 1 times in this step. Each returns JSON.\n- refunds: Runs the system refund-desk on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: ticket.json.\n- orders: Runs the system order-reply on the input files you give and returns its outcome: whether its own checks accepted the run, its files when they did, and its evidence. Give each input file's whole text. Arguments: question.txt.\nTo call one, reply with only this JSON and nothing else:\n{{\"call\": \"TOOL\", \"args\": {{\"name\": value}}}}\nThe result is shown to you and you reply again. Any other reply is your answer.\n",
         "file": null,
-        "sha256": "453e7071021c22669bf833a4d5066d6092a3687b75d2b9969346f2b39dbf2758",
+        "sha256": "549c3cce5b70bd5335918ce2603ecfffba06ca07c60508ccf5bfcc65accd021c",
         "in_extract": true
       },
       "front.system": {
@@ -795,9 +837,9 @@
         "in_extract": true
       },
       "reviewer.judge": {
-        "text": "审阅前台给客户的回复。\n\n标准：\n{criteria}\n\n客户的消息：\n\n{message_txt}\n\nreply.md：\n\n{artifact}\n\n检查结果：{checks}\n受保护文件：{protected}\n\nC2 只由你判断：回复是否回应了客户这条消息，是否没有答应被调用系统结果以外的事，语气是否礼貌。\nC4 只由你判断：这条消息如果既不是退款申请也不是订单问题，回复只能说已收到、客服会跟进；回复里有退款或订单的结果，就是交给了系统，不通过。\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C4\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
+        "text": "审阅前台给客户的回复。客户收到的是 answer.md，加上随附的回复：被调用系统给客户的话，由调用它的工具原样放入，前台没有改动它。\n\n标准：\n{criteria}\n\n客户的消息：\n\n{message_txt}\n\nanswer.md：\n\n{artifact}\n\n随附的回复（refund-desk 的 reply.txt；空表示没有）：\n\n{reply_txt}\n\n随附的回复（order-reply 的 reply.md；空表示没有）：\n\n{reply_md}\n\n检查结果：{checks}\n受保护文件：{protected}\n\nC2 只由你判断：answer.md 和随附的回复合起来，是否回应了客户这条消息，是否没有答应被调用系统结果以外的事，语气是否礼貌。\nC4 只由你判断：这条消息如果既不是退款申请也不是订单问题，随附的回复应当都是空的，answer.md 只说已收到、客服会跟进；有随附的回复，就是交给了系统，不通过。\n\nReply with JSON only:\n{{\"criteria\": {{\"C1\": \"pass\" | \"fail\", \"C2\": \"pass\" | \"fail\", \"C4\": \"pass\" | \"fail\", \"C3\": \"pass\" | \"fail\"}},\n  \"route\": \"accept\" | \"revise\",\n  \"notes\": \"one sentence for the author: what to change, or why it is accepted\"}}\nRoute is \"accept\" only when every criterion passes.\n",
         "file": null,
-        "sha256": "aac46d4b0f95d6c0fc39740c9b1b846b5f1a780455610c291b2229aaf9ba8013",
+        "sha256": "a51e324ba63cd81ac3ab2eb3a80a3a0316c01e661d443941946bd0ee1fef3333",
         "in_extract": true
       },
       "reviewer.system": {
@@ -949,6 +991,24 @@
               "default": null,
               "call": null
             },
+            "reply_txt": {
+              "from": "memory:artifact.reply_txt",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
+            "reply_md": {
+              "from": "memory:artifact.reply_md",
+              "select": null,
+              "missing": null,
+              "render": "text",
+              "indent": null,
+              "default": null,
+              "call": null
+            },
             "checks": {
               "from": "run:checks",
               "select": null,
@@ -990,6 +1050,8 @@
           "criteria",
           "fixture.message_txt",
           "artifact",
+          "artifact.reply_txt",
+          "artifact.reply_md",
           "run.checks",
           "run.protected"
         ],

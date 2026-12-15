@@ -130,12 +130,13 @@ An index written without it is read with that default, and BUILD.md lists it as 
 builder's default model), `memory.keep_delivered` (null: 30 runs kept) and `tooluse.systems`
 (none: it calls no other system). A new key never makes a package written earlier refuse to build.
 
-The data files, by who supplies them and who may change them:
+The data files, by who supplies them and who may change them. A writer is an agent of the
+package or a delegate tool of the package, never both for one file:
 
 | `supplied_by` | `writers` | What it is | Who may change it |
 |---|---|---|---|
 | `package` | one worker | an artifact: the file that worker rewrites; its whole content is the worker's reply. Each worker writes exactly one | its worker, through `apply_patch` |
-| `package` | a tool that calls a system | an artifact written by code: the file of the same name that system returned, as it returned it, when the call is accepted; empty when it is not. The called system must have an artifact of that name (§2.2.1) | the engine, at the call; no worker |
+| `package` | a tool that calls a system, alone | an artifact written by code: the file of the same name that system returned on the tool's last call, as it returned it; empty when that call was not accepted or not made. The called system must have an artifact of that name (§2.2.1). The index check refuses `writers` that name the tool with anything else | the engine, at the call; no worker (a worker's write to it is outside its write scope) |
 | `package` | `[]` | anything else the checks, the probe or an agent reads, fixed with the system | nobody: protected |
 | `owner` | `[]` | what the owner supplies for each run (today's export, the ticket to answer): put in the working directory before the run; restore writes the package's copy only when there is none | nobody during the run (`check_protected` compares it with the file the run started with) |
 | `system` | `[]` | what the system keeps across runs: written from the package only when the working directory has none, then kept by every later run. `restore` keeps a copy as the run starts, in `run-start/`, so a refused run is kept with the state it started from | the package's act tools |
@@ -252,9 +253,11 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   The caller's tool-log line for the call carries `files`, each file the called system returned
   when it accepted, so a check can compare any text with it. An artifact of the caller whose
   `writers` is the calling tool (§2 data files) gets the returned file of the same name, written
-  by the engine at the call (again for a repeat call answered from an earlier one), and is empty
-  when the call was not accepted. The checks read it as a file, the evaluator through its
-  placeholder (`{reply_txt}`), and it is in the caller's output.
+  by the engine at every call of that tool (again for a repeat call answered from an earlier
+  one), so it shows the last call only: empty when that call was not accepted, or not made. The
+  checks read it as a file, the evaluator through its placeholder (`{reply_txt}`), and it is in
+  the caller's output. `front-desk` is the example: its worker writes `answer.md`, which points
+  to the reply carried in `reply.txt` or `reply.md`.
 - **Acts.** An act tool of the called system carries out when that system accepts its run, not
   when the caller does. Each act it carried out in a call is named in what the call returns, in
   the caller's tool log and in its record (`acts`, and `acts_in_called_systems` for the whole run,
