@@ -210,6 +210,15 @@ and the newest entry below to agree.
 
 ### Documentation
 
+- README, entry page, llms.txt and the package description no longer call the architecture
+  recursive. Recursion is stated as the goal, with a link to the roadmap; the fourth point of the
+  README is now "Nest", which is what has run.
+
+- `docs/ROADMAP.md`: where the project goes after 0.1.0. The claim (the boundary of a unit and the
+  four supports are what a stronger model cannot give itself), the test for every piece, where the
+  engine's lines are, the shape to reach (the package is the system), and the steps: simplify,
+  examples, measure, write up. Linked from the README's status.
+
 - README, Recursive: "the architecture is used to build itself" had no run behind it and is
   replaced by what has run: the Evolver proposed two changes to the architect's prompts and the
   owner adopted both.
