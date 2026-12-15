@@ -1,19 +1,23 @@
 # Build report: front-desk
 
-Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `c67ca9e4da3d8d1a`). Rebuild instead of editing these files.
+Built by `python -m satec build` from the package `prototype/examples/packages/front-desk` (index sha256 `1800af553566731d`). Rebuild instead of editing these files.
 
 ## What was written
 
 - `project.json`
 - `front_desk_built_tools.py`
+- `front_tools.py`
 - `seed/answer.md`
 - `seed/reply.txt`
 - `seed/reply.md`
+- `seed/ticket.json`
+- `seed/question.txt`
 - `seed/checks.py`
 - `seed/message.txt`
 - `seed/orders.csv`
 - `seed/policy.md`
 - `regression/known-good/answer.md`
+- `regression/tool-tests/test_front_tools.py`
 - `regression/replay/starting-artifact-refused.json`
 - `regression/replay/known-good-accepted.json`
 - `regression/replay/front-calls-refunds.json`
@@ -34,7 +38,10 @@ Values the package leaves open. Each one is a question for the package's owner; 
 
 - `memory.reply.txt` = `"written by refunds"`: when a call of refunds is accepted, the engine writes the reply.txt refund-desk returned into it, as returned; a call not accepted leaves it empty. No worker writes it
 - `memory.reply.md` = `"written by orders"`: when a call of orders is accepted, the engine writes the reply.md order-reply returned into it, as returned; a call not accepted leaves it empty. No worker writes it
-- `tooluse.orders` = `["orders.csv", "policy.md"]`: order-reply reads orders.csv, policy.md, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest
+- `memory.ticket.json` = `"derived by ticket_from_message"`: before each call of refund-desk, the engine runs ticket_from_message on this system's files and writes the ticket.json it returns, which the call passes; when its ok is false or it returns no ticket.json, the system is not called. No agent writes it
+- `memory.question.txt` = `"derived by question_from_message"`: before each call of order-reply, the engine runs question_from_message on this system's files and writes the question.txt it returns, which the call passes; when its ok is false or it returns no question.txt, the system is not called. No agent writes it
+- `tooluse.refunds` = `["ticket.json"]`: refund-desk reads ticket.json, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest
+- `tooluse.orders` = `["orders.csv", "policy.md", "question.txt"]`: order-reply reads orders.csv, policy.md, question.txt, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest
 - `restore (input files)` = `"supplied by the owner each run"`: an input file is put in the working directory before a run; restore writes the package's copy only when there is none, and no agent or tool may change it during the run
 - `input.criteria.C3.test` = `"check_protected"`: the criterion names no instrument; a process criterion is read by check_protected. Write `(process; evaluator)` if the evaluator alone judges it
 - `agents[].tools` = `"agent tool calls"`: an agent with `tools` may call those observe tools before it answers, at most 1 times a step; each call is a model call of its own and counts toward the cap, and so is a call refused before it reaches a tool, which may be sent again once a step; the package's `args` apply only to the flow's own call of a tool
@@ -64,6 +71,8 @@ Each is built from its own package and checked on its own first; its report is i
 | template: same keys, same order, right types | pass |  |
 | engine check: prompts, inputs, read rights, whitelist, flow | pass |  |
 | tools: every whitelisted entrypoint and read-back imports | pass |  |
+| the package's tests of its own tools | pass | 5 ran, all passed |
+| each derived input, built from the seed, is one its called system takes | pass | derived and taken: ticket.json (refund-desk), question.txt (order-reply) |
 
 ## Replay set, offline
 

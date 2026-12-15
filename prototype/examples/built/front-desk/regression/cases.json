@@ -14,7 +14,9 @@
         "verdict.route": "revise",
         "rounds": 2,
         "any_false": [
-          "checks.passed"
+          "checks.passed",
+          "tool_ticket_from_message.ok",
+          "tool_question_from_message.ok"
         ]
       },
       "prompt_has": []

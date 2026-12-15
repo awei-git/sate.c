@@ -12,6 +12,16 @@ and the newest entry below to agree.
 
 ### Engine (`satec`)
 
+- An input of a called system can be built by code from the caller's own files: an artifact whose
+  `writers` is an observe tool of the caller, alone. The engine runs that tool right before each
+  call (in the tool log and the run record, not one of the agent's tool calls) and passes the file
+  it returns; when its `ok` is false the system is not called (`not called: NAME could not be
+  derived by TOOL: ...`), which is the step's call, with no retry. The agent gives nothing for
+  such an input, and an argument for it is refused as one the run sets. The build runs each
+  deriving tool on the seed and gives the file to the called system's input check; a file that
+  check would refuse blocks the build. `front-desk` builds `ticket.json` and `question.txt` from
+  `message.txt` (`tools/front_tools.py`): a refund request with no order number calls no system
+  and goes to staff. The architect's prompt says when to do this.
 - The tool-call form in an agent's prompt is one filled line for each tool it may call, instead of
   a `TOOL` placeholder; an argument whose value is the form's `<...>` text word for word is refused.
   A call refused before it reaches a tool no longer uses the step's tool call: the next turn shows

@@ -230,10 +230,14 @@ def check_index(index) -> list:
         out += [f"tooluse.whitelist: system:{n} is called by more than one tool" for n in set(called)
                 if called.count(n) > 1]
         delegates = {t["tool"] for t in index["tooluse"]["whitelist"] if t["mode"] == "delegate"}
+        observers = {t["tool"] for t in index["tooluse"]["whitelist"] if t["mode"] == "observe"}
         for i, s in enumerate(index["memory"]["sources"]):
             if set(s["writers"]) & delegates and len(s["writers"]) > 1:
                 out.append(f"memory.sources[{i}] ({s['id']}): writers {', '.join(s['writers'])}: a file a called "
                            "system returns is written by its tool alone, not with an agent or another tool")
+            elif set(s["writers"]) & observers and len(s["writers"]) > 1:
+                out.append(f"memory.sources[{i}] ({s['id']}): writers {', '.join(s['writers'])}: an input of a called "
+                           "system derived by code is written by its tool alone, not with an agent or another tool")
             if s["writers"] and s["supplied_by"] != "package":
                 out.append(f"memory.sources[{i}] ({s['id']}): only a file the package supplies is rewritten by a "
                            "worker; one the owner supplies each run, or the system keeps across runs, has no writers")

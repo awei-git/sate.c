@@ -161,7 +161,11 @@ def plan(doc: dict) -> Plan:
     # same name that system returned (a fact travels by code, not through a model retyping it)
     delegates = {t["name"]: t for t in doc["tools"] if t["mode"] == "delegate"}
     p.returned = [f for f in files["artifact"] if f["owner"] in delegates]
-    arts = [f for f in files["artifact"] if f["owner"] not in delegates]
+    # an artifact whose writer is an observe tool of the package: an input of a system this one
+    # calls, derived by that tool's code from this system's files right before the call
+    observers = {t["name"] for t in doc["tools"] if t["mode"] == "observe"}
+    p.derived = [f for f in files["artifact"] if f["owner"] in observers]
+    arts = [f for f in files["artifact"] if f["owner"] not in delegates and f["owner"] not in observers]
     if not arts:
         p.ask("the package names no artifact file (the file a worker rewrites)", blocking=True)
     for f in arts:
@@ -196,6 +200,22 @@ def plan(doc: dict) -> Plan:
         p.assume(f"memory.{f['name']}", f"written by {f['owner']}",
                  f"when a call of {f['owner']} is accepted, the engine writes the {f['name']} {f['system']} returned "
                  "into it, as returned; a call not accepted leaves it empty. No worker writes it")
+    readers = {}
+    for x in doc.get("systems") or []:
+        for n in x["inputs"]:
+            readers.setdefault(n, []).append(x["name"])
+    for f in p.derived:
+        f.update(key=_key(f["name"]), source=f"artifact.{_key(f['name'])}", validate=_validate(f["name"]),
+                 known_good=None, systems=readers.get(f["name"], []))
+        if not f["systems"]:
+            p.ask(f"artifact {f['name']}: its writer {f['owner']} is an observe tool, which writes only an input of a "
+                  f"system this one calls, derived by code before the call; no system it calls reads {f['name']}",
+                  blocking=True)
+            continue
+        p.assume(f"memory.{f['name']}", f"derived by {f['owner']}",
+                 f"before each call of {', '.join(f['systems'])}, the engine runs {f['owner']} on this system's files "
+                 f"and writes the {f['name']} it returns, which the call passes; when its ok is false or it returns no "
+                 f"{f['name']}, the system is not called. No agent writes it")
     p.files = {r: (files[r][0] if files[r] else None) for r in ("checks", "probe")}
     p.fixtures = files["fixture"] + files["input"]      # an input is read like a fixture, and protected
     p.inputs = files["input"]
@@ -224,11 +244,19 @@ def plan(doc: dict) -> Plan:
     for t in [t for t in doc["tools"] if t["mode"] == "delegate"]:
         x = called[t["function"][len("system:"):]]
         held = [n for n in x["inputs"] if n in mine]
+        built_by = {f["name"]: f["owner"] for f in p.derived if f["name"] in held}
+        given = [n for n in x["inputs"] if n not in held]
+        outcome = ("returns its outcome: whether its own checks accepted the run, its files when they did, and its "
+                   "evidence.")
         p.systems.append({"name": t["name"], "key": _key(t["name"]), "system": x["name"], "mode": "delegate",
                           "contract": t["contract"] or (
-                              f"Runs the system {x['name']} on the input files you give and returns its outcome: "
-                              "whether its own checks accepted the run, its files when they did, and its evidence. "
-                              "Give each input file's whole text."),
+                              f"Runs the system {x['name']} on the input files you give and {outcome} "
+                              "Give each input file's whole text." if not built_by else
+                              f"Runs the system {x['name']} and {outcome} It is given "
+                              + "; ".join(f"{n}, which code builds from this system's files (tool {w}) right before "
+                                          "the call" for n, w in built_by.items())
+                              + (": you give nothing for " + ("it" if len(built_by) == 1 else "them") + "."
+                                 if not given else ". Give the whole text of " + ", ".join(given) + ".")),
                           "args": {}, "given": [n for n in x["inputs"] if n not in held], "held": held,
                           "params": [(n, _REQ) for n in x["inputs"] if n not in held],
                           "grant": x["grant_lines"], "goal": x["goal"]})
@@ -386,7 +414,7 @@ def plan(doc: dict) -> Plan:
 
     # prompts -> inputs
     fixture_keys = {_key(f["name"]) for f in p.fixtures} | {_key(f["name"]) for f in p.states}
-    art_keys = {f["key"] for f in p.artifacts} | {f["key"] for f in p.returned}
+    art_keys = {f["key"] for f in p.artifacts} | {f["key"] for f in p.returned + p.derived}
     observe_keys = {f"tool_{t['key']}" for t in p.tools if t["mode"] == "observe"}
     patch_keys = {f"patch_{k}" for k in art_keys} if not p.single else set()
     p.reads = {}
@@ -461,6 +489,13 @@ def plan(doc: dict) -> Plan:
         if not any(x in ts for ts in p.agent_tools.values()):
             p.ask(f"tool {x['name']}: no agent lists it in `tools`; a called system is called by an agent's choice",
                   blocking=True)
+    for f in p.derived:
+        t = next((t for t in p.tools if t["name"] == f["owner"]), None)
+        if t is None:
+            continue
+        if t is p.first or any(t in ts for ts in p.agent_tools.values()):
+            p.ask(f"tool {t['name']}: it derives {f['name']} for a system this one calls, which the engine runs before "
+                  "the call; it is not also the input check or a tool an agent calls", blocking=True)
     p.tool_calls = doc["budget"].get("tool_calls")
     if p.agent_tools and not p.tool_calls:
         p.ask("an agent has `tools`; the budget needs a line `tool calls in one agent step`, the most tool calls one agent "
@@ -849,7 +884,7 @@ def tools_module(p: Plan, doc_name: str) -> str:
     imports = "".join(f"import {m}\n" for m in sorted({t["module"] for t in p.tools}
                                                     | {t["rb"][0] for t in p.tools if t["rb"]}))
     text = TOOLS_HEAD.format(name=p.doc["name"], doc=doc_name, imports=imports,
-                             artifacts={f["name"]: f["validate"] for f in p.artifacts + p.returned},
+                             artifacts={f["name"]: f["validate"] for f in p.artifacts + p.returned + p.derived},
                              first=p.artifacts[0]["name"],
                              protected=[f["name"] for f in p.protected], state=[f["name"] for f in p.states],
                              inputs=[f["name"] for f in p.inputs],
@@ -906,7 +941,8 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
                        writes=writes, readback={"when": readback, "ref": f"{module}:{fn}" if readback != "none" else None},
                        timeout_s=timeout)
 
-    tools = [tool("restore", "act", [("workdir", _REQ)], art_sources + [f["source"] for f in p.returned] + ["tool-log"],
+    tools = [tool("restore", "act", [("workdir", _REQ)],
+                  art_sources + [f["source"] for f in p.returned + p.derived] + ["tool-log"],
                   readback="after_write"),
              tool("apply_patch", "act", [("workdir", _REQ), ("content", _REQ), ("target", p.artifacts[0]["name"])],
                   art_sources + list(patch_of.values()) + ["tool-log"], readback="after_write"),
@@ -921,12 +957,15 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
         rest = [(n, d) for n, d in t["params"] if n != "workdir"]
         params = [("workdir", _REQ)] + [x for x in rest if x[1] is _REQ] + [x for x in rest if x[1] is not _REQ]
         states = [f"state.{_key(f['name'])}" for f in p.states] if t["mode"] == "act" else []
+        deriving = any(f["owner"] == t["name"] for f in p.derived)
         tools.append(tool(t["fn"], t["mode"], params, [t["source"], "tool-log"] + states, contract=t["contract"],
-                          readback="after_write" if t["rb"] else "none", label=t["name"]))
+                          readback="after_write" if t["rb"] else "none", label=t["name"],
+                          timeout=p.tool_s if deriving else None))
         tools[-1]["callers"] += [aid for aid, ts in p.agent_tools.items() if t in ts]
         if t["rb"]:
             tools[-1]["readback"]["ref"] = f"{t['rb'][0]}:{t['rb'][1]}"
-    observed = [t for t in p.tools if t["mode"] == "observe" and t is not p.first]
+    deriving = {f["owner"] for f in p.derived}
+    observed = [t for t in p.tools if t["mode"] == "observe" and t is not p.first and t["name"] not in deriving]
     if p.first:
         tools.append(tool("refuse_input", "observe", [("workdir", _REQ), ("check", _REQ)], ["run.verdict", "tool-log"]))
     if E is None:
@@ -964,7 +1003,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
     # what each agent reads, from its prompt
     fixture_by_key = {_key(f["name"]): f for f in p.fixtures}
     state_by_key = {_key(f["name"]): f for f in p.states}
-    art_by_key = {f["key"]: f for f in p.artifacts + p.returned}
+    art_by_key = {f["key"]: f for f in p.artifacts + p.returned + p.derived}
     own = {f["owner"]: f for f in p.artifacts}
     criteria_text = "\n".join(f"{c['id']} {c['statement']}" for c in p.doc["criteria"])
 
@@ -1008,7 +1047,7 @@ def project(p: Plan, module: str, module_text: str, doc_name: str, doc_sha: str)
 
     sources = [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}") for f in p.artifacts]
     sources += [mem(f["source"], "state", "file", ref=f"$workdir/{f['name']}",
-                    writers=[tid("restore"), tid(f["owner"])]) for f in p.returned]
+                    writers=[tid("restore"), tid(f["owner"])]) for f in p.returned + p.derived]
     sources.append(mem("criteria", "definitions", "constant", default=criteria_text, write="none", writers=[]))
     for f in p.protected:
         sid = f"fixture.{_key(f['name'])}" if f["role"] in ("fixture", "input") else f"{f['role']}-instrument"
@@ -1321,6 +1360,8 @@ def cases(p: Plan) -> tuple[list, dict]:
                  [accept], passes)
         for aid, ts in p.agent_tools.items():
             t = ts[0]
+            if t.get("mode") == "delegate":
+                continue                       # a called system has cases of its own, below
             need = [n for n, d in t["params"] if d is _REQ and n != "workdir" and n not in t["args"]]
             if need:
                 continue                       # the case cannot make up a required argument
@@ -1384,6 +1425,78 @@ def cases(p: Plan) -> tuple[list, dict]:
                     "why": f"a change to {f['name']} after the restore is seen by check_protected",
                     "expect": {"intact": False}})
     return out, replays
+
+
+def _derive_check(p, out_dir, module):
+    """Nobody can correct a derived input after the build, so the build tries each one: the deriving
+    tool runs on the package's seed, and the file it returns goes to the called system's own input
+    check (its `runs: first` tool). A called system with no input check: the file must not be
+    empty, and a JSON file must parse with the same top-level keys as that system's own copy."""
+    from . import execjson
+    problems, done = [], []
+    for f in p.derived:
+        t = next(t for t in p.tools if t["name"] == f["owner"])
+        names = _modules(json.loads((out_dir / "project.json").read_text())) | {x.stem for x in out_dir.glob("*.py")}
+        aside, saved = _set_aside(names), list(sys.path)
+        try:
+            _front(out_dir)
+            with tempfile.TemporaryDirectory(prefix="satec-derive-") as tmp:
+                execjson.resolve(f"{module}:restore")(tmp)
+                got = execjson.resolve(f"{module}:{t['fn']}")(tmp)
+        except Exception as exc:  # noqa: BLE001 - a tool that raises on the seed is the finding
+            problems.append(f"{t['name']} raised on the seed: {type(exc).__name__}: {str(exc)[:200]}")
+            continue
+        finally:
+            _put_back(names, aside)
+            sys.path[:] = saved
+        text = ((got or {}).get("files") or {}).get(f["name"]) if isinstance(got, dict) else None
+        if not isinstance(got, dict) or got.get("ok") is False or not isinstance(text, str):
+            problems.append(f"{t['name']} returned no {f['name']} on the seed"
+                            + (f": {got.get('summary')}" if isinstance(got, dict) and got.get("summary") else ""))
+            continue
+        for name in f["systems"]:
+            why = _taken_by(p, name, f["name"], text)
+            (problems.append(f"{f['name']} from {t['name']}, for {name}: {why}") if why
+             else done.append(f"{f['name']} ({name})"))
+    return (not problems, "; ".join(problems) if problems else "derived and taken: " + ", ".join(done))
+
+
+def _taken_by(p, name, file, text):
+    """Why the built system NAME would not take TEXT as its input FILE, or None."""
+    from . import execjson
+    built = p.called[name]
+    child = json.loads((built / "project.json").read_text())
+    ids = [s["id"] for s in child["flow"]]          # the input check: the step the branch input-ok follows
+    first = child["flow"][ids.index("input-ok") - 1] if "input-ok" in ids else None
+    if first is None:
+        if not text.strip():
+            return "empty"
+        own = built / "seed" / file
+        if file.endswith(".json"):
+            try:
+                value, mine = json.loads(text), json.loads(own.read_text())
+            except ValueError as exc:
+                return f"not JSON ({exc})"
+            if isinstance(mine, dict) and (not isinstance(value, dict) or set(value) != set(mine)):
+                return (f"its keys are {sorted(value) if isinstance(value, dict) else type(value).__name__}; "
+                        f"{name}'s own {file} has {sorted(mine)}")
+        return None
+    names = _modules(child) | {x.stem for x in built.glob("*.py")}     # its tool files too, not a stale copy
+    aside, saved = _set_aside(names), list(sys.path)
+    try:
+        _front(built)
+        with tempfile.TemporaryDirectory(prefix="satec-derive-") as tmp:
+            module = child["hurm"]["tooluse"]["whitelist"]
+            ref = next(t["entrypoint"]["ref"] for t in module if t["tool"] == first["tool"])
+            execjson.resolve(ref.split(":")[0] + ":restore", built)(tmp)
+            (Path(tmp) / file).write_text(text)
+            got = execjson.resolve(ref, built)(tmp)
+    finally:
+        _put_back(names, aside)
+        sys.path[:] = saved
+    if isinstance(got, dict) and got.get("ok") is False:
+        return f"its input check refuses it: {got.get('summary') or got}"
+    return None
 
 
 def _called_cases(p, name):
@@ -1631,7 +1744,7 @@ def build(package, out_dir, verify=True) -> dict:
     write(f"{module}.py", module_text)
     for f in p.tool_files:
         write(f["name"], f["text"])
-    for f in p.artifacts + p.returned + p.protected + p.states:
+    for f in p.artifacts + p.returned + p.derived + p.protected + p.states:
         write(f"seed/{f['name']}", f["text"])
     for f in p.artifacts:
         if f["known_good"] is not None:
@@ -1670,6 +1783,9 @@ def build(package, out_dir, verify=True) -> dict:
     if p.tool_tests:
         ok, detail = _run_tool_tests(out_dir.resolve(), p.tool_tests)
         report["checks"].append(("the package's tests of its own tools", ok, detail))
+    if p.derived:
+        ok, detail = _derive_check(p, out_dir.resolve(), module)
+        report["checks"].append(("each derived input, built from the seed, is one its called system takes", ok, detail))
     if verify and all(ok for _, ok, _ in report["checks"]):
         report["regression"] = regress(out_dir)
     write("BUILD.md", build_md(report, p))

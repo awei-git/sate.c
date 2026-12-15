@@ -85,7 +85,8 @@ def test_the_build_builds_each_called_system_first_and_replays_it_with_no_model_
         "kind": "builtin", "ref": "system:order-reply", "argv": [], "file": "systems/order-reply/project.json",
         "line": None}
     held = {p["name"]: p["default_source"] for p in entry["parameters"]}
-    assert held == {"question.txt": None, "orders.csv": "$workdir/orders.csv", "policy.md": "$workdir/policy.md"}
+    assert held == {"question.txt": "$workdir/question.txt", "orders.csv": "$workdir/orders.csv",
+                    "policy.md": "$workdir/policy.md"}                  # question.txt: derived by code
     assert "## Systems it calls" in (tmp_path / "out" / "BUILD.md").read_text()
 
 
@@ -125,9 +126,12 @@ def test_the_called_system_runs_within_the_smaller_of_its_lines_and_the_grant(tm
 
 def test_a_given_input_the_caller_holds_or_a_missing_one_is_not_called(tmp_path):
     caller = execjson.load(BUILT / "project.json")
-    entry = next(t for t in caller["hurm"]["tooluse"]["whitelist"] if t["tool"] == ORDERS)
+    entry = json.loads(json.dumps(next(t for t in caller["hurm"]["tooluse"]["whitelist"] if t["tool"] == ORDERS)))
+    for prm in entry["parameters"]:             # as if question.txt were given by the agent, not derived
+        if prm["name"] == "question.txt":
+            prm.update(default_source=None, required=True)
     fake = type("F", (), {"repo": BUILT, "doc": caller, "vars": {"workdir": str(tmp_path)}, "carry": Flow.carry,
-                          "not_called": Flow.not_called})()
+                          "not_called": Flow.not_called, "derive": Flow.derive, "tools": {}})()
     (tmp_path / "reply.md").write_text("an earlier call's reply")
     got = Flow.call_system(fake, entry, {"question.txt": "x", "orders.csv": "made up"})
     assert got == {"system": "order-reply", "accepted": False,
@@ -310,6 +314,12 @@ def _outer(tmp_path):
     shutil.copytree(PKG, outer / "systems" / "front-desk")
     index = json.loads((outer / "project.json").read_text())
     index["name"] = "outer"
+    # its refunds tool calls the front desk, which reads message.txt, held: no ticket.json to derive
+    index["memory"]["sources"] = [x for x in index["memory"]["sources"] if x["id"] != "ticket.json"]
+    index["tooluse"]["whitelist"] = [t for t in index["tooluse"]["whitelist"] if t["tool"] != "ticket_from_message"]
+    (outer / "memory" / "ticket.json").unlink()
+    review = outer / "prompts" / "reviewer.md"
+    review.write_text(review.read_text().replace("refund-desk 的 ticket.json：\n\n{ticket_json}\n\n", ""))
     for x in index["tooluse"]["systems"]:
         if x["name"] == "refund-desk":
             x.update(name="front-desk", index={"file": "systems/front-desk/project.json", "sha256": ""},
@@ -437,12 +447,24 @@ def test_the_reply_a_called_system_returns_is_carried_by_code_to_the_checks_the_
     assert returned.strip().split("。")[0] not in (tmp_path / "work" / "answer.md").read_text()
 
 
-def test_the_carried_reply_is_the_last_call_s_and_a_later_call_not_accepted_empties_it(tmp_path):
+def test_the_carried_reply_is_the_last_call_s_and_a_later_call_not_accepted_empties_it(tmp_path, monkeypatch):
     """A call accepted, a revise round, a second call of the same tool with a new input that is not
-    accepted: the carried file is then empty; the first call's text does not stay."""
+    accepted: the carried file is then empty; the first call's text does not stay. (The input is
+    derived by code from message.txt; here the second derivation differs, so it is a new call.)"""
     _, kg = _case(BUILT, "front-calls-refunds")
     first = kg["model-front"]["front.work"]
-    second = first[0].replace("想退款", "想退款，另外盒子也压坏了")                    # a new input: called again
+    second = first[0]
+    _front(BUILT.resolve())
+    import front_tools
+    real, n = front_tools.ticket_from_message, []
+
+    def changed(workdir):
+        got = real(workdir)
+        n.append(1)
+        if len(n) > 1:
+            got["files"]["ticket.json"] = got["files"]["ticket.json"].replace("想退款", "想退款，另外盒子也压坏了")
+        return got
+    monkeypatch.setattr(front_tools, "ticket_from_message", changed)
     replay = {**kg,
               "model-front": {"front.work": [first[0], first[1], second, "已收到您的消息，客服会跟进。"]},
               "model-reviewer": {"reviewer.judge": [
@@ -572,24 +594,24 @@ def test_the_call_form_in_the_prompt_is_filled_from_the_agent_s_own_tools():
     """One filled line for every tool the agent may call, none of them a placeholder name."""
     doc = json.dumps(execjson.load(BUILT / "project.json"), ensure_ascii=False)
     assert '"TOOL"' not in doc
-    for tool, arg in (("refunds", "ticket.json"), ("orders", "question.txt")):
-        line = '{{\\"call\\": \\"%s\\", \\"args\\": {{\\"%s\\": \\"<the whole text of %s>\\"}}}}' % (tool, arg, arg)
-        assert line in doc, tool
+    for tool in ("refunds", "orders"):          # every input derived by code: the agent gives nothing
+        assert '{{\\"call\\": \\"%s\\", \\"args\\": {{}}}}' % tool in doc, tool
+    order = json.dumps(execjson.load(ORDER_BUILT / "project.json"), ensure_ascii=False)
+    assert '{{\\"call\\": \\"lookup_order\\", \\"args\\": {{\\"order_id\\": \\"<the value of order_id>\\"}}}}' in order
 
 
 def test_the_example_s_placeholder_given_as_a_value_is_refused_and_sent_back(tmp_path):
     """The value copied from the form, word for word, is not a value: refused like any malformed
-    call, with the retry, and the call sent again is made."""
-    _, kg = _case(BUILT, "front-calls-refunds")
-    good, answer = kg["model-front"]["front.work"]
-    copied = '{"call": "refunds", "args": {"ticket.json": "<the whole text of ticket.json>"}}'
-    _, clients = _front_replay([copied, good, answer])
-    out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
-    first = next(c for c in out["calls"] if c["agent"] == "front")["tool_call"]
-    assert first["result"]["error"] == "the example's placeholder, not a value: ticket.json"
-    assert first["retry"] is True
-    assert [(r["accepted"], r["outcome"][:10]) for r in _log(tmp_path)] == [(False, "not called"), (True, "accepted")]
-    assert execjson.accepted(out) and (tmp_path / "work" / "reply.txt").read_text() != ""
+    call, with the retry, and the call sent again is made (order-reply's replier, lookup_order)."""
+    _, kg = _case(ORDER_BUILT, "replier-calls-lookup_order")
+    good, answer = kg["model-replier"]["replier.work"]
+    copied = '{"call": "lookup_order", "args": {"order_id": "<the value of order_id>"}}'
+    out = _run(ORDER_BUILT, "replier-calls-lookup_order", tmp_path, clients={
+        n: execjson.ReplayClient(n, t) for n, t in {**kg, "model-replier": {"replier.work": [copied, good, answer]}}.items()})
+    made = [c["tool_call"] for c in out["calls"] if "tool_call" in c]
+    assert made[0]["result"]["error"] == "the example's placeholder, not a value: order_id" and made[0]["retry"] is True
+    assert "retry" not in made[1] and made[1]["result"].get("ok") is not False
+    assert execjson.accepted(out)
 
 
 def test_a_call_refused_before_a_tool_is_sent_back_with_its_form_and_does_not_use_the_step_s_call(tmp_path):
@@ -602,7 +624,7 @@ def test_a_call_refused_before_a_tool_is_sent_back_with_its_form_and_does_not_us
     assert execjson.accepted(out) and [r["accepted"] for r in _log(tmp_path)] == [True]
     again = _front_prompts(out)[1]
     assert "TOOL is not a tool you may call" in again and "refused before it reached a tool" in again
-    assert '"call": "refunds", "args": {"ticket.json": "<the whole text of ticket.json>"}' in again
+    assert '"call": "refunds", "args": {}' in again
     assert "You may make 1 more tool call(s)" in again
 
 
@@ -696,7 +718,7 @@ def test_a_replay_with_no_reply_left_is_a_failed_call_the_client_keeps_as_not_co
 def test_an_attempted_call_that_is_not_json_is_sent_back_not_taken_as_the_answer(tmp_path):
     _, kg = _case(BUILT, "front-calls-refunds")
     good, answer = kg["model-front"]["front.work"]
-    _, clients = _front_replay([good[:40], good, answer])
+    _, clients = _front_replay([good[:20], good, answer])
     out = _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
     assert "not JSON" in _front_prompts(out)[1] and execjson.accepted(out)
     assert (tmp_path / "work" / "answer.md").read_text().strip() == answer.strip()
@@ -716,3 +738,113 @@ def test_a_refused_call_of_a_delegate_tool_empties_its_carried_reply(tmp_path):
     assert [r["accepted"] for r in log] == [True, False] and log[1]["outcome"].startswith("not called: not parameters")
     assert (tmp_path / "work" / "reply.txt").read_text() == ""
     assert execjson.accepted(out)
+
+
+# An input of a called system derived by code (issue 85, levels arm item 2): front-desk's ticket.json
+# and question.txt are built from message.txt by its own observe tools, right before the call.
+
+NO_ORDER = "日期: 2026-12-14\n工单: T-1002\n我想退款。\n"
+
+
+def _message_run(tmp_path, message, front):
+    (tmp_path / "work").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "work" / "message.txt").write_text(message)       # the owner's input for this run
+    _, clients = _front_replay(front)
+    return _run(BUILT, "front-calls-refunds", tmp_path, clients=clients)
+
+
+def test_a_refund_with_no_order_number_calls_no_system_and_the_run_can_finish(tmp_path):
+    """Could not be derived is an ordinary outcome: refund-desk is not called, nothing is carried,
+    the tool log says why, and the answer that a person takes it is accepted. The deriving tool's
+    run is the flow's own call: in the tool log and the run record, not the agent's tool call; the
+    call that ended not called is the step's one call and gets no retry."""
+    out = _message_run(tmp_path, NO_ORDER, ['{"call": "refunds", "args": {}}', "已收到您的消息，客服会跟进。"])
+    assert execjson.accepted(out)
+    why = ("not called: ticket.json could not be derived by ticket_from_message: the message has no order number: "
+           "a refund needs one, so it goes to a person")
+    assert _log(tmp_path) == [{"system": "refund-desk", "accepted": False, "files": {}, "outcome": why}]
+    assert (tmp_path / "work" / "reply.txt").read_text() == "" and (tmp_path / "work" / "ticket.json").read_text() == ""
+    lines = [json.loads(x) for x in (tmp_path / "work" / "tool-log.jsonl").read_text().splitlines()]
+    derived = [e["result"] for e in lines if e["tool"] == "ticket_from_message"]
+    assert len(derived) == 1 and derived[0]["ok"] is False
+    assert out["run"]["tool_ticket_from_message"]["ok"] is False                 # the run record
+    front = [c for c in out["calls"] if c["agent"] == "front"]
+    assert front[0]["tool_call"]["result"]["outcome"] == why and "retry" not in front[0]["tool_call"]
+    assert len(front) == 2 and "No tool calls are left in this step" in front[1]["prompt"]
+
+
+def test_a_derived_input_reaches_the_called_system_and_the_reviewer(tmp_path):
+    out = _run(BUILT, "front-calls-refunds", tmp_path)
+    ticket = json.loads((tmp_path / "work" / "ticket.json").read_text())
+    assert ticket == {"ticket_id": "T-1001", "order_id": "A1001", "date": "2026-12-14",
+                      "message": "订单 A1001 的耳机不太合适，没拆封，想退款。"}
+    assert json.loads((tmp_path / "work" / "systems" / "refund-desk" / "ticket.json").read_text()) == ticket
+    review = next(c["prompt"] for c in out["calls"] if c["agent"] == "reviewer")
+    assert '"order_id": "A1001"' in review                                        # the reviewer sees what it was given
+    front = next(c["prompt"] for c in out["calls"] if c["agent"] == "front")
+    assert "you give nothing for it" in front and "code builds from this system's files" in front
+
+
+def test_an_argument_for_a_derived_input_is_set_by_the_run_and_sent_back(tmp_path):
+    out = _message_run(tmp_path, (BUILT / "seed" / "message.txt").read_text(),
+                       ['{"call": "refunds", "args": {"ticket.json": "{}"}}', '{"call": "refunds", "args": {}}',
+                        "您好，关于工单 T-1001：处理结果见随附的回复，由处理退款的系统给出。其他问题客服会跟进。"])
+    made = [c["tool_call"] for c in out["calls"] if "tool_call" in c and c["agent"] == "front"]
+    assert made[0]["result"]["error"] == "set by the run, not by you: ticket.json" and made[0]["retry"] is True
+    log = _log(tmp_path)        # the refused call of a delegate tool shows as not called, then the call made
+    assert [r["accepted"] for r in log] == [False, True] and log[0]["outcome"].startswith("not called: set by the run")
+
+
+def _derived_variant(tmp_path, change):
+    """front-desk with CHANGE(index, root) applied, refreshed and built."""
+    pkg = tmp_path / "pkg"
+    shutil.copytree(PKG, pkg)
+    index = json.loads((pkg / "project.json").read_text())
+    change(index, pkg)
+    (pkg / "project.json").write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n")
+    refresh(pkg)
+    return build(pkg, tmp_path / "out")
+
+
+def _tool_code(root, old, new):
+    path = root / "tools" / "front_tools.py"
+    text = path.read_text()
+    assert old in text
+    path.write_text(text.replace(old, new))
+
+
+@pytest.mark.parametrize("old,new,why", [
+    ('return {"ok": True, "files": {"question.txt": f"日期: {day}\\n{words}\\n"}',
+     'return {"ok": True, "files": {"question.txt": f"{words}\\n"}',
+     "question.txt from question_from_message, for order-reply: its input check refuses it: question.txt line 1 "
+     "must be '日期: YYYY-MM-DD' with a real date"),
+    ('text = json.dumps({"ticket_id": ticket, "order_id": ids[0], "date": day, "message": words},',
+     'text = json.dumps({"ticket": ticket, "order_id": ids[0], "date": day, "message": words},',
+     "ticket.json from ticket_from_message, for refund-desk: its keys are ['date', 'message', 'order_id', 'ticket']; "
+     "refund-desk's own ticket.json has ['date', 'message', 'order_id', 'ticket_id']"),
+    ('    if not ids:\n', '    if True:\n', "ticket_from_message returned no ticket.json on the seed: the message has no "
+     "order number: a refund needs one, so it goes to a person"),
+])
+def test_a_derived_input_its_called_system_would_not_take_is_a_failed_build_check(tmp_path, old, new, why):
+    """Nobody can correct a derived input afterwards: the build runs each deriving tool on the seed
+    and gives the file to the called system's input check (order-reply's check_question);
+    refund-desk has none, so its ticket.json must parse with the keys of refund-desk's own."""
+    r = _derived_variant(tmp_path, lambda index, root: _tool_code(root, old, new))
+    row = next(c for c in r["checks"] if c[0].startswith("each derived input"))
+    assert row[1] is False and row[2] == why and r["regression"] == []
+
+
+def test_a_derived_input_has_its_tool_as_its_only_writer_and_is_read_by_a_called_system(tmp_path):
+    def mixed(index, root):
+        next(x for x in index["memory"]["sources"] if x["id"] == "ticket.json")["writers"].append("front")
+    r = _derived_variant(tmp_path / "a", mixed)
+    assert not r["built"] and any("an input of a called system derived by code is written by its tool alone"
+                                  in n["what"] for n in r["needs_human"])
+
+    def unread(index, root):
+        next(x for x in index["memory"]["sources"] if x["id"] == "ticket.json")["id"] = "ticket-copy.json"
+        (root / "memory" / "ticket.json").rename(root / "memory" / "ticket-copy.json")
+        next(x for x in index["memory"]["sources"] if x["id"] == "ticket-copy.json")["file"] = "memory/ticket-copy.json"
+    r = _derived_variant(tmp_path / "b", unread)
+    assert not r["built"] and any(n["blocking"] and "its writer ticket_from_message is an observe tool, which writes "
+                                  "only an input of a system this one calls" in n["what"] for n in r["needs_human"])

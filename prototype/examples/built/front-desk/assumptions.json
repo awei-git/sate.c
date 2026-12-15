@@ -11,12 +11,30 @@
       "why": "when a call of orders is accepted, the engine writes the reply.md order-reply returned into it, as returned; a call not accepted leaves it empty. No worker writes it"
     },
     {
+      "field": "memory.ticket.json",
+      "value": "derived by ticket_from_message",
+      "why": "before each call of refund-desk, the engine runs ticket_from_message on this system's files and writes the ticket.json it returns, which the call passes; when its ok is false or it returns no ticket.json, the system is not called. No agent writes it"
+    },
+    {
+      "field": "memory.question.txt",
+      "value": "derived by question_from_message",
+      "why": "before each call of order-reply, the engine runs question_from_message on this system's files and writes the question.txt it returns, which the call passes; when its ok is false or it returns no question.txt, the system is not called. No agent writes it"
+    },
+    {
+      "field": "tooluse.refunds",
+      "value": [
+        "ticket.json"
+      ],
+      "why": "refund-desk reads ticket.json, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest"
+    },
+    {
       "field": "tooluse.orders",
       "value": [
         "orders.csv",
-        "policy.md"
+        "policy.md",
+        "question.txt"
       ],
-      "why": "order-reply reads orders.csv, policy.md, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest"
+      "why": "order-reply reads orders.csv, policy.md, question.txt, which this system holds too: the call passes this system's copy as it is, and the agent gives only the rest"
     },
     {
       "field": "restore (input files)",

@@ -137,6 +137,7 @@ package or a delegate tool of the package, never both for one file:
 |---|---|---|---|
 | `package` | one worker | an artifact: the file that worker rewrites; its whole content is the worker's reply. Each worker writes exactly one | its worker, through `apply_patch` |
 | `package` | a tool that calls a system, alone | an artifact written by code: the file of the same name that system returned on the tool's last call, as it returned it; empty when that call was not accepted or not made. The called system must have an artifact of that name (§2.2.1). The index check refuses `writers` that name the tool with anything else | the engine, at the call; no worker (a worker's write to it is outside its write scope) |
+| `package` | an observe tool of the package, alone | an input of a called system, built by code: the file that tool returns from the package's own files, written by the engine right before each call of a system that takes it (§2.2.1); empty when the tool could not build it. The index check refuses `writers` that name the tool with anything else | the engine, before the call; no worker |
 | `package` | `[]` | anything else the checks, the probe or an agent reads, fixed with the system | nobody: protected |
 | `owner` | `[]` | what the owner supplies for each run (today's export, the ticket to answer): put in the working directory before the run; restore writes the package's copy only when there is none | nobody during the run (`check_protected` compares it with the file the run started with) |
 | `system` | `[]` | what the system keeps across runs: written from the package only when the working directory has none, then kept by every later run. `restore` keeps a copy as the run starts, in `run-start/`, so a refused run is kept with the state it started from | the package's act tools |
@@ -234,7 +235,31 @@ checks are its read-back). [`front-desk`](../prototype/examples/packages/front-d
   the called system's input files (those its owner supplies each run); one the caller also holds,
   by the same name, is passed as the caller has it (`default_source`, an assumption in BUILD.md),
   and the agent gives the rest, each as its whole text. The grant becomes the caller's own Budget
-  lines, scope `TOOL: SCOPE`.
+  lines, scope `TOOL: SCOPE`. An input built by code (below) is passed the same way: the agent
+  gives nothing for it, and the build tries each one on the seed.
+- **Inputs by code.** An input of a called system whose fields are all in the caller's own files
+  is built from them by code, not typed by a model: the caller has an artifact of that name whose
+  `writers` is one of its observe tools alone (§2 data files), returning
+  `{"ok", "files": {NAME: TEXT}, "summary"}`; the tool is in no agent's `tools` and is not the
+  input check. Right before each call of a system that takes it, the engine runs the tool on the
+  caller's working directory: the flow's own call, under the time line of one check run, in the
+  tool log and the run record (`run.tool_KEY`), and not one of the agent's tool calls. It writes
+  the file returned and passes it. When the tool's `ok` is false, it raises, or it returns no such
+  file, the file is left empty and the system is not called: the call returns `not called: NAME
+  could not be derived by TOOL: SUMMARY`, with a tool-log line like any call not made. That is a
+  well-formed call that reached the flow: it is the step's call and gets no retry, and the run
+  goes on, so a package must be able to finish on it (`front-desk`: a refund request with no order
+  number goes to staff). The tool returns `ok` false when a field the called system needs is not
+  in the caller's files, and does not fill it with an empty value. An argument the agent gives
+  for such an input is one the run sets, refused with the retry (§2.1). The worker's prompt says
+  what each call will be given; the caller's evaluator reads the built file through its
+  placeholder like any artifact. Nobody can correct the file afterwards, so the build runs each
+  such tool on the package's seed and gives the file it returns to the called system's own input
+  check (its `runs: first` tool); a tool that raises, returns no file, or returns one that check
+  refuses blocks the build, with the reason. A called system with no input check takes it when it
+  is not empty and, for a `.json` file, parses with the same top-level keys as the called system's
+  own copy. `front-desk` builds `ticket.json` (refund-desk, no input check) and `question.txt`
+  (order-reply, `check_question`) from `message.txt`.
 - **Run (C).** The call runs the called system on its own file in `WORKDIR/systems/NAME`, within
   the smaller of its Budget lines and the grant (model calls in one run, attempts, a model call's
   and a check's time). The caller's own line covers what it delegates: the called system's model

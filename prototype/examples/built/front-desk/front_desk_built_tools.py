@@ -9,9 +9,10 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+import front_tools
 
 SEED = Path(__file__).resolve().parent / "seed"
-ARTIFACTS = {'answer.md': 'text', 'reply.txt': 'text', 'reply.md': 'text'}
+ARTIFACTS = {'answer.md': 'text', 'reply.txt': 'text', 'reply.md': 'text', 'ticket.json': 'json', 'question.txt': 'text'}
 PROTECTED = ['checks.py', 'message.txt', 'orders.csv', 'policy.md']
 STATE = []
 INPUTS = ['message.txt', 'orders.csv', 'policy.md']                        # protected, but supplied by the owner each run
@@ -168,6 +169,23 @@ def run_checks(workdir, timeout_s=30):
         summary = f"{ran} checks ran, all passed"
     return _log(workdir, "run_checks", {"passed": ran > 0 and not failed, "ran": ran, "failed": failed,
                                         "summary": summary})
+
+
+def tool_ticket_from_message(workdir):
+    """The package's tool `ticket_from_message` (observe): reads message.txt and builds refund-desk's
+    ticket.json from it: the date on line 1, the ticket number on line 2, the one order number
+    in the customer's words and the words themselves. `ok` is false, with no file, when the
+    message has no ticket number, no order number or more than one. Writes nothing."""
+    result = front_tools.ticket_from_message(workdir=workdir)
+    return _log(workdir, 'ticket_from_message', result)
+
+
+def tool_question_from_message(workdir):
+    """The package's tool `question_from_message` (observe): reads message.txt and builds order-reply's
+    question.txt from it: `日期: ` and the date on line 1, the customer's words from line 2. `ok`
+    is false, with no file, when the message has no date line or no words. Writes nothing."""
+    result = front_tools.question_from_message(workdir=workdir)
+    return _log(workdir, 'question_from_message', result)
 
 
 REFUSED = "refused"
