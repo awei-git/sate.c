@@ -1,6 +1,0 @@
-tool_call_utc	session	line	op	file_in_dispatcher_dir
-2026-11-18T14:12:32.151Z	04c459ff	31	cp	prompt.md.bak-20261118
-2026-11-18T14:12:42.334Z	04c459ff	42	mv	prompt.md
-2026-11-19T18:27:45.202Z	738fe974	29	cp	prompt.md.bak-20261119
-2026-11-19T18:27:45.202Z	738fe974	29	cp	run.sh.bak-20261119
-2026-11-29T22:09:26.860Z	1604c016	50	cp	poller_probe.py

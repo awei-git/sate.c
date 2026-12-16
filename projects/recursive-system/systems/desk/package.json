@@ -1,0 +1,195 @@
+{
+  "name": "support-desk",
+  "goal": "Answer the question through the answer desk and take the payment through billing, then hand back both.",
+  "entry": "front",
+  "hurm": {
+    "human": {
+      "authorities": [
+        {
+          "id": "owner",
+          "holds": [
+            "adopt_or_rollback",
+            "budget_widen",
+            "unlisted_tool_request"
+          ]
+        }
+      ],
+      "judgment_points": [
+        {
+          "point": "adopt_or_rollback",
+          "daily_cap": 5,
+          "timeout_s": 172800,
+          "on_timeout": "freeze"
+        },
+        {
+          "point": "budget_widen",
+          "daily_cap": 3,
+          "timeout_s": 3600,
+          "on_timeout": "freeze"
+        },
+        {
+          "point": "unlisted_tool_request",
+          "daily_cap": 10,
+          "timeout_s": 86400,
+          "on_timeout": "freeze"
+        }
+      ],
+      "protected": [
+        "criteria"
+      ]
+    },
+    "tooluse": {
+      "tools": [
+        {
+          "name": "result.complete",
+          "mode": "observe",
+          "function": "tools/result.py:complete",
+          "timeout_s": 5
+        },
+        {
+          "name": "ask.answers",
+          "mode": "delegate",
+          "system": "answers",
+          "timeout_s": 900,
+          "budget": {
+            "money_usd": 2.0
+          }
+        },
+        {
+          "name": "ask.billing",
+          "mode": "delegate",
+          "system": "billing",
+          "timeout_s": 300,
+          "budget": {
+            "money_usd": 0.5
+          }
+        }
+      ]
+    },
+    "runtime": {
+      "models": [
+        {
+          "id": "small",
+          "provider": "claude-cli",
+          "model": "claude-haiku-5-5",
+          "version": "5.5",
+          "family": "claude",
+          "effort": "low",
+          "timeout_s": 120
+        }
+      ],
+      "budget": [
+        {
+          "dimension": "money_usd",
+          "warning": 2.0,
+          "hard_cap": 4.0
+        },
+        {
+          "dimension": "model_calls",
+          "warning": 60,
+          "hard_cap": 90
+        },
+        {
+          "dimension": "attempts",
+          "warning": 3,
+          "hard_cap": 4
+        },
+        {
+          "dimension": "tool_calls",
+          "warning": 10,
+          "hard_cap": 14
+        },
+        {
+          "dimension": "delegations",
+          "warning": 5,
+          "hard_cap": 8
+        }
+      ],
+      "regression": {
+        "cases": "cases",
+        "select": 10
+      },
+      "claim_window_s": 300
+    },
+    "memory": {
+      "sources": [
+        {
+          "id": "prompts",
+          "form": "definitions",
+          "path": "prompts"
+        },
+        {
+          "id": "criteria",
+          "form": "definitions",
+          "path": "memory/criteria.json"
+        },
+        {
+          "id": "results",
+          "form": "state"
+        },
+        {
+          "id": "log",
+          "form": "log"
+        }
+      ]
+    }
+  },
+  "agents": [
+    {
+      "name": "front",
+      "role": "orchestrator",
+      "fan_out": 3,
+      "sate": {
+        "recreate": {
+          "model": "small",
+          "config_version": "1",
+          "seed": 3,
+          "temperature": 0,
+          "requires": [
+            "question",
+            "order",
+            "amount"
+          ],
+          "reads": [
+            "prompts",
+            "criteria"
+          ],
+          "writes": [
+            "results",
+            "log"
+          ],
+          "tools": [
+            "ask.answers",
+            "ask.billing",
+            "result.complete"
+          ]
+        },
+        "act": {
+          "kind": "model",
+          "prompt": {
+            "source": "prompts",
+            "name": "front.md"
+          },
+          "max_steps": 5
+        },
+        "evaluate": {
+          "max_attempts": 1,
+          "criteria": [
+            {
+              "id": "result-complete",
+              "object": "outcome",
+              "by": "result.complete"
+            }
+          ]
+        },
+        "improve": {
+          "n": 1
+        }
+      }
+    }
+  ],
+  "systems": {
+    "answers": "../../../multi-agents",
+    "billing": "../../../single-agent"
+  }
+}

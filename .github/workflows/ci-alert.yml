@@ -1,6 +1,6 @@
 name: ci-alert
 # A finished `check` run on main opens, updates or closes the "CI is red on main" issue
-# (docs/ci.md). workflow_run only fires for workflow files on the default branch.
+# workflow_run only fires for workflow files on the default branch.
 on:
   workflow_run:
     workflows: [check]

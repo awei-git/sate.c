@@ -1,0 +1,68 @@
+{
+  "name": "template",
+  "goal": "Replace this sentence with what your system is for.",
+  "entry": "agent",
+  "hurm": {
+    "human": {
+      "authorities": [
+        {"id": "owner", "holds": ["adopt_or_rollback", "budget_widen", "unlisted_tool_request"]}
+      ],
+      "judgment_points": [
+        {"point": "adopt_or_rollback", "daily_cap": 5, "timeout_s": 172800, "on_timeout": "freeze"},
+        {"point": "budget_widen", "daily_cap": 3, "timeout_s": 3600, "on_timeout": "freeze"},
+        {"point": "unlisted_tool_request", "daily_cap": 10, "timeout_s": 86400, "on_timeout": "freeze"}
+      ],
+      "protected": ["criteria"]
+    },
+    "tooluse": {
+      "tools": [
+        {"name": "answer.given", "mode": "observe", "function": "tools/instruments.py:given", "timeout_s": 5}
+      ]
+    },
+    "runtime": {
+      "models": [
+        {"id": "small", "provider": "claude-cli", "model": "claude-haiku-5-5", "version": "5.5",
+         "family": "claude", "effort": "low", "timeout_s": 120}
+      ],
+      "budget": [
+        {"dimension": "money_usd", "warning": 0.25, "hard_cap": 0.5},
+        {"dimension": "model_calls", "warning": 6, "hard_cap": 8},
+        {"dimension": "attempts", "warning": 2, "hard_cap": 3}
+      ],
+      "regression": {"cases": "cases", "select": 10},
+      "claim_window_s": 300
+    },
+    "memory": {
+      "sources": [
+        {"id": "prompts", "form": "definitions", "path": "prompts"},
+        {"id": "criteria", "form": "definitions", "path": "memory/criteria.json"},
+        {"id": "results", "form": "state"},
+        {"id": "log", "form": "log"}
+      ]
+    }
+  },
+  "agents": [
+    {
+      "name": "agent",
+      "role": "worker",
+      "sate": {
+        "recreate": {
+          "model": "small", "config_version": "1", "seed": 1, "temperature": 0,
+          "requires": ["task"],
+          "reads": ["prompts", "criteria"],
+          "writes": ["results", "log"],
+          "tools": ["answer.given"]
+        },
+        "act": {"kind": "model", "prompt": {"source": "prompts", "name": "agent.md"}, "max_steps": 3},
+        "evaluate": {
+          "max_attempts": 2,
+          "criteria": [
+            {"id": "answer-given", "object": "outcome", "by": "answer.given"}
+          ]
+        },
+        "improve": {"n": 1}
+      }
+    }
+  ],
+  "systems": {}
+}

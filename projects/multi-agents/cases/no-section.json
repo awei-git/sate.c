@@ -1,0 +1,15 @@
+{
+  "id": "no-section",
+  "payload": {"question": "Do you match a competitor's price?"},
+  "replies": {
+    "lead": [
+      {"call": {"tool": "ask.writer", "args": {"question": "Do you match a competitor's price?"}}},
+      {"blocker": "The writer found no policy section that covers price matching."}
+    ],
+    "writer": [
+      {"call": {"tool": "policy.read", "args": {}}},
+      {"blocker": "No policy section covers price matching."}
+    ]
+  },
+  "expect": {"status": "blocked", "probe": {"no_output": true}}
+}

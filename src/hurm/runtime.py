@@ -1,0 +1,333 @@
+"""R · Runtime: inference and execution, scheduling and budgets, recovery and controls.
+
+Reads the `hurm.runtime` part of a project package:
+
+    "runtime": {
+      "models": [{"id": "small", "provider": "claude-cli", "model": "claude-haiku-5-5",
+                  "version": "5.5", "family": "claude", "effort": "low", "timeout_s": 120}],
+      "budget": [{"dimension": "money_usd", "warning": 0.5, "hard_cap": 1.0}, ...],
+      "regression": {"cases": "cases", "select": 5},
+      "claim_window_s": 300
+    }
+
+What Runtime owns: the model calls, the timeout on every external call, the budget ledger (a
+warning line and a hard cap per dimension; only a human widens), the claims an agent's status
+rests on, the probe records, and the regression set, which it selects and runs itself.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+from records import HardCap, HumanStop, ModelFailed, PackageError, Timeout
+
+DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
+REQUIRED = ("money_usd", "model_calls", "attempts")
+PROVIDERS = ("claude-cli",)
+
+
+class Budget:
+    """One warning line and one hard cap per dimension. Crossing the warning line asks the human
+    once and the run goes on; at the hard cap the answer is looked for once more, and without one
+    Runtime stops. Nothing but a human's answer moves a cap up."""
+
+    def __init__(self, lines: list, human):
+        self.lines = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
+        self.human, self.spent, self.warned, self.events = human, {d: 0.0 for d in self.lines}, {}, []
+
+    def reset(self, limits: dict | None = None):
+        """A new top-level task. LIMITS is what its assignment allows: a cap can come down, never up."""
+        self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, {}, []
+        for dimension, most in (limits or {}).items():
+            if dimension in self.lines and most < self.lines[dimension]["hard_cap"]:
+                self.lines[dimension] = {"warning": min(self.lines[dimension]["warning"], most), "hard_cap": most}
+
+    def charge(self, dimension: str, amount: float, where: str):
+        if dimension not in self.lines:
+            return
+        self.spent[dimension] += amount
+        line, spent = self.lines[dimension], self.spent[dimension]
+        if spent > line["warning"] and dimension not in self.warned:
+            self.events.append({"line": dimension, "event": "warning", "spent": spent, "at": where})
+            d = self.human.ask("budget_widen", {"dimension": dimension, "spent": spent, "at": where,
+                                                "warning": line["warning"], "hard_cap": line["hard_cap"]}, wait=False)
+            self.warned[dimension] = d.question
+            self._decided(dimension, d)
+        if spent > line["hard_cap"]:
+            self._decided(dimension, self.human.answered(self.warned.get(dimension)))    # an answer that came since
+            if spent > line["hard_cap"]:
+                self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
+                raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
+
+    def _decided(self, dimension: str, d):
+        if d is None:
+            return
+        if d.choice == "stop":
+            raise HumanStop(f"{d.by} stopped the run at the {dimension} line")
+        if d.choice == "widen":
+            self.lines[dimension]["hard_cap"] = d.modified["hard_cap"]
+            self.warned[dimension] = ""               # that answer is used
+            self.events.append({"line": dimension, "event": "widened", "to": d.modified["hard_cap"], "by": d.by})
+
+    def left(self, dimension: str) -> float:
+        return self.lines[dimension]["hard_cap"] - self.spent[dimension] if dimension in self.lines else float("inf")
+
+    def snapshot(self) -> dict:
+        return {d: {"spent": round(self.spent[d], 6), **self.lines[d]} for d in self.lines}
+
+
+class Runtime:
+    def __init__(self, spec: dict, package_dir, state_dir, human, replies=None, clock=time.time, name="system"):
+        self.spec, self.package_dir, self.human, self.clock, self.name = spec, Path(package_dir), human, clock, name
+        self.models = {m["id"]: m for m in spec["models"]}
+        self.budget = Budget(spec["budget"], human)
+        self.replies = replies              # None: the model named in the package answers
+        self.dir = Path(state_dir) / "runtime"
+        self.runs = Path(state_dir) / "runs"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.runs.mkdir(parents=True, exist_ok=True)
+        self.window_s = spec["claim_window_s"]
+        self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
+
+    # -- ids
+
+    def _next(self, counter: str) -> int:
+        path = self.dir / "counters.json"
+        counters = json.loads(path.read_text()) if path.exists() else {}
+        counters[counter] = counters.get(counter, 0) + 1
+        path.write_text(json.dumps(counters))
+        return counters[counter]
+
+    def new_run_id(self, agent: str) -> str:
+        return f"{agent}-{self._next('run'):04d}"
+
+    def new_task_id(self) -> str:
+        return f"{self.name}.t{self._next('task'):04d}"
+
+    # -- append-only records Runtime keeps: receipts, tool calls, disagreements
+
+    def log(self, kind: str, entry: dict):
+        with (self.dir / f"{kind}.jsonl").open("a") as f:
+            f.write(json.dumps({"at": self.clock(), **entry}, ensure_ascii=False, default=str) + "\n")
+
+    def logged(self, kind: str) -> list:
+        path = self.dir / f"{kind}.jsonl"
+        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    # -- every external call carries a timeout; one that does not come back is a recovery case
+
+    def call(self, fn, args: tuple = (), kwargs: dict | None = None, *, timeout_s: float, what: str):
+        """FN(*ARGS, **KWARGS), or Timeout. Whatever FN raises is raised here."""
+        box, kwargs = {}, kwargs or {}
+
+        def work():
+            try:
+                box["value"] = fn(*args, **kwargs)
+            except BaseException as exc:          # handed back to the caller's thread
+                box["error"] = exc
+
+        thread = threading.Thread(target=work, daemon=True, name=what)
+        thread.start()
+        thread.join(timeout_s)
+        if thread.is_alive():
+            raise Timeout(f"{what}: no answer within {timeout_s:g} s")
+        if "error" in box:
+            raise box["error"]
+        return box["value"]
+
+    @staticmethod
+    def launch(argv: list, cwd, timeout_s: float, env: dict) -> tuple:
+        """Run one command to its end: (stdout, what went wrong or None). Past its timeout it is
+        killed with every process it started."""
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE, start_new_session=True, env=env)
+        try:
+            out, err = proc.communicate(timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.communicate()
+            raise Timeout(f"{argv[0]}: no end within {timeout_s:g} s") from None
+        problem = f"exit {proc.returncode}: {err.decode(errors='replace').strip()[:300]}" if proc.returncode else None
+        return out.decode(errors="replace"), problem
+
+    # -- inference
+
+    def infer(self, binding, prompt: str, system: str | None = None) -> str:
+        """One model call for the agent BINDING belongs to, under the model fixed at Create."""
+        where = f"{binding.agent}.infer"
+        self.budget.charge("model_calls", 1, where)
+        model = self.models[binding.model["id"]]
+        if self.replies is not None:
+            text, cost = self._recorded(binding.agent, prompt), 0.0
+        else:
+            text, cost = self._claude_cli(model, prompt, system)
+        self.budget.charge("money_usd", cost, where)
+        return text
+
+    def _recorded(self, agent: str, prompt: str) -> str:
+        """The next recorded reply for AGENT. An entry {"when": words, "reply": ...} is used only
+        for a prompt that contains those words; any other entry is used in order."""
+        queue = self.replies.get(agent) or []
+        for i, entry in enumerate(queue):
+            conditional = isinstance(entry, dict) and "reply" in entry and "when" in entry
+            if conditional and entry["when"] not in prompt:
+                continue
+            queue.pop(i)
+            reply = entry["reply"] if conditional else entry
+            return reply if isinstance(reply, str) else json.dumps(reply, ensure_ascii=False)
+        raise ModelFailed(f"{agent}: no recorded reply left for this call")
+
+    def _claude_cli(self, model: dict, prompt: str, system: str | None) -> tuple:
+        argv = ["claude", "-p", prompt, "--model", model["model"], "--tools", "", "--setting-sources", "",
+                "--output-format", "json"]
+        if model.get("effort"):
+            argv += ["--effort", model["effort"]]
+        if system:
+            argv += ["--system-prompt", system]
+        out, problem = self.launch(argv, tempfile.gettempdir(), model["timeout_s"], dict(os.environ))
+        try:
+            reply = json.loads(out)
+        except ValueError:
+            raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
+        if reply.get("is_error") or not isinstance(reply.get("result"), str):
+            raise ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
+        return reply["result"], float(reply.get("total_cost_usd") or 0.0)
+
+    # -- claims: a status is a claim tied to evidence, and it expires with the evidence
+
+    def _claims(self) -> dict:
+        path = self.dir / "claims.json"
+        return json.loads(path.read_text()) if path.exists() else {}
+
+    def beat(self, agent: str, run_id: str, stage: str, status: str = "active"):
+        claims = self._claims()
+        claims[agent] = {"status": status, "run": run_id, "stage": stage, "at": self.clock()}
+        (self.dir / "claims.json").write_text(json.dumps(claims))
+
+    def status(self, agent: str) -> dict:
+        """What can be said about AGENT now. A claim older than the window says nothing about
+        now: the agent counts as absent, not as idle."""
+        claim = self._claims().get(agent)
+        if claim is None:
+            return {"status": "absent", "reason": "no claim on record"}
+        age = self.clock() - claim["at"]
+        if age > self.window_s:
+            return {"status": "absent", "reason": f"last claim is {age:.0f} s old, over the {self.window_s:g} s window",
+                    "last_claim": claim}
+        return {**claim, "age_s": age}
+
+    # -- probe records: Runtime keeps them; the fleet view is a query over them
+
+    def persist(self, output):
+        (self.runs / f"{output.run_id}.json").write_text(
+            json.dumps(output.as_dict(), ensure_ascii=False, indent=1, default=str))
+
+    def fleet(self) -> list:
+        return [json.loads(p.read_text()) for p in sorted(self.runs.glob("*.json"))]
+
+    # -- regression: Runtime selects the cases and runs them; the agent under test never does
+
+    def cases(self) -> list:
+        spec = self.spec["regression"]
+        found = [json.loads(p.read_text()) for p in sorted((self.package_dir / spec["cases"]).glob("*.json"))]
+        order = sorted(found, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
+        chosen = {c["id"] for c in order[:spec["select"]]}
+        added = [json.loads(p.read_text()) for p in sorted((self.dir / "cases").glob("*.json"))]
+        return [c for c in found if c["id"] in chosen] + added
+
+    def add_case(self, case: dict):
+        """A case that came with an adopted change joins the set for good. Nothing removes one."""
+        (self.dir / "cases").mkdir(exist_ok=True)
+        (self.dir / "cases" / f"{case['id']}.json").write_text(json.dumps(case, ensure_ascii=False, indent=1))
+
+    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False) -> list:
+        """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
+        definitions. A case answers from its recorded replies; LIVE, the models the package names
+        answer, and what the copy spent is charged to this system's budget."""
+        if self.rebuild is None:
+            raise PackageError("runtime: this system was built without a way to rebuild it for a case")
+        results = []
+        for case in cases:
+            with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
+                for name, content in (case.get("world") or {}).items():
+                    path = Path(tmp) / "world" / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(json.dumps(content))
+                unit = self.rebuild(state_dir=tmp, overrides=overrides,
+                                    replies=None if live else json.loads(json.dumps(case.get("replies") or {})),
+                                    answers=json.loads(json.dumps(case.get("human") or {})))
+                for record in self.logged("calibrations"):   # a judge measured here is not measured again there
+                    unit.hurm.runtime.log("calibrations", record)
+                try:
+                    out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
+                except Exception as exc:              # a case that cannot run has failed
+                    out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                if live:
+                    spent = unit.hurm.runtime.budget.spent
+                    for dimension in ("money_usd", "model_calls"):
+                        self.budget.charge(dimension, spent.get(dimension, 0.0), f"case {case['id']}")
+                problems = mismatches(case.get("expect") or {}, out)
+                results.append({"id": case["id"], "passed": not problems, "problems": problems,
+                                "status": out.get("status"), "detail": out.get("detail", ""),
+                                "failed": out.get("failed", [])})
+        return results
+
+    def final_check(self, proposal) -> dict:
+        """The report a human reads before authorizing a change: budget, versions, and the
+        regression set rerun with the change in place."""
+        results = self.run_cases(self.cases(), {proposal.source: {proposal.name: proposal.text}},
+                                 live=self.replies is None)
+        return {"proposal": proposal.id, "budget": self.budget.snapshot(),
+                "regression": results, "passed": all(r["passed"] for r in results)}
+
+
+def mismatches(expect, actual, path="") -> list:
+    """Where ACTUAL does not hold what EXPECT asks for. EXPECT is read as a part: keys it does not
+    name are not compared."""
+    if isinstance(expect, dict):
+        if not isinstance(actual, dict):
+            return [f"{path or 'output'}: expected an object, got {actual!r}"]
+        return [m for k, v in expect.items() for m in mismatches(v, actual.get(k), f"{path}.{k}" if path else k)]
+    return [] if expect == actual else [f"{path}: expected {expect!r}, got {actual!r}"]
+
+
+def check(spec: dict, package_dir) -> list:
+    """What is wrong with the `hurm.runtime` part, as a list of sentences. Empty: nothing."""
+    errors = []
+    for m in spec.get("models", []):
+        for key in ("id", "provider", "model", "version", "family", "timeout_s"):
+            if not m.get(key):
+                errors.append(f"model {m.get('id')!r}: `{key}` is missing")
+        if m.get("provider") not in PROVIDERS:
+            errors.append(f"model {m.get('id')!r}: provider must be one of {', '.join(PROVIDERS)}")
+    if not spec.get("models"):
+        errors.append("runtime: no model")
+    lines = {b.get("dimension"): b for b in spec.get("budget", [])}
+    for dimension, b in lines.items():
+        if dimension not in DIMENSIONS:
+            errors.append(f"budget: {dimension!r} is not a dimension Runtime charges ({', '.join(DIMENSIONS)})")
+        w, cap = b.get("warning"), b.get("hard_cap")
+        if not all(isinstance(x, (int, float)) and not isinstance(x, bool) for x in (w, cap)) or not 0 <= w <= cap:
+            errors.append(f"budget {dimension!r}: needs a warning line and a hard cap, warning <= hard_cap")
+    for dimension in REQUIRED:
+        if dimension not in lines:
+            errors.append(f"budget: no line for {dimension!r}")
+    reg = spec.get("regression") or {}
+    if not reg.get("cases") or not isinstance(reg.get("select"), int) or reg["select"] < 1:
+        errors.append("runtime: regression needs `cases` (a folder in the package) and `select` (how many run)")
+    elif not list((Path(package_dir) / reg["cases"]).glob("*.json")):
+        errors.append(f"runtime: no case in {reg['cases']}/; a system with no regression case cannot be checked")
+    if not isinstance(spec.get("claim_window_s"), (int, float)) or spec["claim_window_s"] <= 0:
+        errors.append("runtime: claim_window_s must be a positive number of seconds")
+    return errors
+
+
+def build(spec: dict, package_dir, state_dir, human, replies=None, **more) -> Runtime:
+    return Runtime(spec, package_dir, state_dir, human, replies, **more)
