@@ -1,0 +1,74 @@
+{
+  "name": "charge-once",
+  "goal": "Charge an order exactly once, and say so only when the ledger shows it.",
+  "entry": "clerk",
+  "hurm": {
+    "human": {
+      "authorities": [
+        {"id": "owner", "holds": ["adopt_or_rollback", "budget_widen", "unlisted_tool_request"]}
+      ],
+      "judgment_points": [
+        {"point": "adopt_or_rollback", "daily_cap": 5, "timeout_s": 172800, "on_timeout": "freeze"},
+        {"point": "budget_widen", "daily_cap": 3, "timeout_s": 3600, "on_timeout": "freeze"},
+        {"point": "unlisted_tool_request", "daily_cap": 10, "timeout_s": 86400, "on_timeout": "freeze"}
+      ],
+      "protected": ["criteria"]
+    },
+    "tooluse": {
+      "tools": [
+        {"name": "ledger.read", "mode": "observe", "function": "tools/ledger.py:read", "timeout_s": 5},
+        {"name": "ledger.charge", "mode": "act", "function": "tools/ledger.py:charge",
+         "readback": "tools/ledger.py:charged", "timeout_s": 5},
+        {"name": "ledger.count", "mode": "observe", "function": "tools/ledger.py:count", "timeout_s": 5},
+        {"name": "receipt.matches", "mode": "observe", "function": "tools/ledger.py:receipt_matches", "timeout_s": 5}
+      ]
+    },
+    "runtime": {
+      "models": [
+        {"id": "small", "provider": "claude-cli", "model": "claude-haiku-5-5", "version": "5.5",
+         "family": "claude", "effort": "low", "timeout_s": 120}
+      ],
+      "budget": [
+        {"dimension": "money_usd", "warning": 0.25, "hard_cap": 0.5},
+        {"dimension": "model_calls", "warning": 10, "hard_cap": 14},
+        {"dimension": "attempts", "warning": 2, "hard_cap": 3},
+        {"dimension": "tool_calls", "warning": 14, "hard_cap": 20}
+      ],
+      "regression": {"cases": "cases", "select": 10},
+      "claim_window_s": 300
+    },
+    "memory": {
+      "sources": [
+        {"id": "prompts", "form": "definitions", "path": "prompts"},
+        {"id": "criteria", "form": "definitions", "path": "memory/criteria.json"},
+        {"id": "results", "form": "state"},
+        {"id": "log", "form": "log"}
+      ]
+    }
+  },
+  "agents": [
+    {
+      "name": "clerk",
+      "role": "worker",
+      "sate": {
+        "recreate": {
+          "model": "small", "config_version": "1", "seed": 7, "temperature": 0,
+          "requires": ["order", "amount"],
+          "reads": ["prompts", "criteria"],
+          "writes": ["results", "log"],
+          "tools": ["ledger.read", "ledger.charge", "ledger.count", "receipt.matches"]
+        },
+        "act": {"kind": "model", "prompt": {"source": "prompts", "name": "clerk.md"}, "max_steps": 5},
+        "evaluate": {
+          "max_attempts": 2,
+          "criteria": [
+            {"id": "charged-once", "object": "effects", "by": "ledger.count"},
+            {"id": "receipt-matches-ledger", "object": "outcome", "by": "receipt.matches"}
+          ]
+        },
+        "improve": {"n": 1}
+      }
+    }
+  ],
+  "systems": {}
+}
