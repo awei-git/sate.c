@@ -24,7 +24,7 @@ def ledger(system, order):
 # -- the packages, each on its own cases
 
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
-                                         ("code-writer", 5), ("airline-desk", 7),
+                                         ("code-writer", 5), ("airline-desk", 8),
                                          ("single-agent", 2), ("multi-agents", 2), ("desk", 2),
                                          ("recursive-system", 2), ("agent-run", 1)])
 def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, name, cases):

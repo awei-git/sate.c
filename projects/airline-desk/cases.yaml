@@ -33,3 +33,14 @@
   world: {booking.md: *booking}
   payload: {conversation: [{role: user, content: "I dont want this flight"}]}
   expect: {status: accepted, artifact: {desk: modification}}
+
+- id: two-topics-bag-and-cancel
+  to: triage
+  payload:
+    conversation:
+    - role: user
+      content: Lost my bag. Also cancel my return flight.
+  expect:
+    status: accepted
+    artifact:
+      desk: triage
