@@ -143,6 +143,10 @@ def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
               f"- broken: {', '.join(ev.get('regressions') or []) or 'none'}", "",
               f"**Runtime's final check:** {'passed' if report.get('passed') else 'failed'} "
               f"({sum(r['passed'] for r in report.get('regression', []))} of {len(report.get('regression', []))} cases)."]
+    if report.get("unstable"):
+        lines += ["", f"**Unstable:** {', '.join(report['unstable'])} passed with this change in the comparison and "
+                      "failed with it in the final check. It is written down as an error of its own and does not count "
+                      "against this change; look at it before you merge."]
     if case:
         lines += ["", f"The case `{case['id']}` joins `cases.yaml`, so the error is checked from now on."]
     return "\n".join(lines) + "\n"

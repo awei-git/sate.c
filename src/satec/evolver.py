@@ -62,7 +62,8 @@ def gain(agent, run, candidate) -> Check:
     evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
                 "fixed": sorted(c for c in before if after[c] and not before[c]),
-                "regressions": sorted(c for c in before if before[c] and not after[c])}
+                "regressions": sorted(c for c in before if before[c] and not after[c]),
+                "passed_with": sorted(c for c in after if after[c])}
     evidence["must_fix"] = must
     gained = all(c in evidence["fixed"] for c in must) if must else bool(evidence["fixed"])
     return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=NAME)

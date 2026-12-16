@@ -14,6 +14,7 @@ class System:
         self.name, self.package, self.hurm = name, package, hurm
         self.agents, self.contact, self.children = agents, contact, children
         self.entry = package["entry"]
+        hurm.runtime.entry = self.entry
 
     def run(self, payload: dict, task_id: str | None = None, budget: dict | None = None,
             sender: str = "human", to: str | None = None) -> Output:

@@ -413,9 +413,12 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    with a case. Runtime runs the regression set with and without the change, on copies. The
    change must fix the error and break nothing: the error's case fails without it and passes
    with it, whether that is the regression case that failed or the case the proposal brings (an
-   error from a run has no case, so its fix brings one). A human approves it, it is written as a
-   new version, and the next Create binds it. Each try is written down against the error
-   (`fixes.jsonl`).
+   error from a run has no case, so its fix brings one). Runtime then reruns the regression set
+   with the change (the final check). A case that passed with the change in the comparison and
+   fails with it now gives no one answer: it is written down as an error of its own (`unstable`),
+   named in the report, and does not count against the change. A case that fails both times does.
+   A human approves the change, it is written as a new version, and the next Create binds it.
+   Each try is written down against the error (`fixes.jsonl`).
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
    artifact to a `state` source for the next run, and an account to a `log` source for a human.
 

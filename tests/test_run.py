@@ -858,3 +858,29 @@ def test_errors_alike_wait_for_the_first_one(projects, tmp_path):
     runtime.record_fix(second["id"], {"same_as": first["id"], "adopted": False})
     runtime.record_fix(first["id"], {"adopted": True})
     assert runtime.open_errors() == []
+
+
+def test_a_case_that_flips_under_the_same_change_is_an_error_of_its_own(projects, tmp_path, monkeypatch):
+    """It passed with the change in the comparison and fails with the same change in the final
+    check: the case gives no one answer. It is written down to be fixed and does not stop this
+    change. A case that fails both times still does."""
+    from records import Proposal
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    runtime = system.hurm.runtime
+    first, second = [c["id"] for c in runtime.cases()][:2]
+
+    def final_check(failing, passed_with):
+        monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False: [
+            {"id": c["id"], "passed": c["id"] not in failing, "status": "not_accepted" if c["id"] in failing else "accepted",
+             "detail": "", "failed": [], "problems": ["status"] if c["id"] in failing else [], "artifact": None}
+            for c in cases])
+        proposal = Proposal("tuner-0001", "tuner", "prompts", "writer", "new", "why", {"passed_with": passed_with})
+        return runtime.final_check(proposal)
+
+    flipped = final_check({first}, [first, second])
+    assert flipped["passed"] is True and flipped["unstable"] == [first]
+    [error] = runtime.open_errors()
+    assert (error["status"], error["case"]["id"], error["agent"]) == ("unstable", first, "lead")
+    failing = final_check({second}, [first])
+    assert failing["passed"] is False and failing["unstable"] == []
+    assert len(runtime.open_errors()) == 1

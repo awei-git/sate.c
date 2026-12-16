@@ -103,6 +103,7 @@ class Runtime:
         self.runs.mkdir(parents=True, exist_ok=True)
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
+        self.entry = None                   # set by the system: the agent at its door
 
     # -- ids
 
@@ -316,11 +317,24 @@ class Runtime:
 
     def final_check(self, proposal) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
-        regression set rerun with the change in place."""
-        results = self.run_cases(self.cases(), {proposal.source: {proposal.name: proposal.text}},
-                                 live=self.replies is None)
-        return {"proposal": proposal.id, "budget": self.budget.snapshot(),
-                "regression": results, "passed": all(r["passed"] for r in results)}
+        regression set rerun with the change in place. A case that passed with this same change
+        in the comparison and fails now has shown it does not give one answer: it is unstable.
+        That is an error of its own, written down to be fixed, and it does not count against this
+        change; the report names it. A case that fails both times counts."""
+        cases = self.cases()
+        results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
+        passed_with = set((proposal.evidence or {}).get("passed_with") or [])
+        unstable = []
+        for case, r in zip(cases, results):
+            if not r["passed"] and r["status"] != "not run" and case["id"] in passed_with:
+                unstable.append(case["id"])
+                self.record_error({"agent": case.get("to") or self.entry, "case": case, "status": "unstable",
+                                   "detail": f"passed with {proposal.source}/{proposal.name} as proposed in "
+                                             f"{proposal.id}, then failed with the same text",
+                                   "failed": r["failed"] + [{"criterion": "expect", "observation": p} for p in r["problems"]],
+                                   "artifact": r["artifact"], "payload": case["payload"]})
+        return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
+                "unstable": unstable, "passed": all(r["passed"] or r["id"] in unstable for r in results)}
 
 
 def case_world(tmp: Path, world: Path | None, case: dict) -> Path:
