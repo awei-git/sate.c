@@ -358,7 +358,7 @@ The twelve factors test the lifecycle from the surrounding software inward.
 - F3 and F9 do not fit. Both concern the context window (G6).
 - F7 fits and exposes that SATE.C places H at the judgment point without a quota or timeout (G7).
 
-![Figure 4: Where the nine gaps sit](../docs/figures/fig4-gap-map.png)
+![Figure 4: Where the nine gaps sit](figures/fig4-gap-map.png)
 
 *Figure 4. The one-worker figure from Part 2 with the nine gaps marked: G1 on E · Improve, G2 and G9 on Adopt change, G3 on Output, drawn solid (the slot is its interface-stamped evidence half, not yet demonstrated outside), G4 on T · Eval, G5 on H · Human and U · Tool use, G6 on Input, G7 on H · Human, G8 on S · (re)Create.*
 

@@ -24,11 +24,11 @@ Four layers and a dot give the name: **SATE.C**.
 
 - **The one rule:** a layer's guarantees hold only when the layers under it are sated. A layer is sated when it can answer its audit question below. Thin is fine. Absent is not.
 
-![Maslow's hierarchy of needs](../docs/figures/fig1-maslow.png)
+![Maslow's hierarchy of needs](figures/fig1-maslow.png)
 
 *Figure 1: Maslow's hierarchy, with transcendence, the layer he added late, on top.*
 
-![The SATE.C stack: four layers — Evolution, Trust, Action, and Survival at the base — with a dashed .C box hanging off the side, joined by a dot, listing five senses: communicate, collaborate, commutation, collision, complexity](../docs/figures/fig2-satec.png)
+![The SATE.C stack: four layers — Evolution, Trust, Action, and Survival at the base — with a dashed .C box hanging off the side, joined by a dot, listing five senses: communicate, collaborate, commutation, collision, complexity](figures/fig2-satec.png)
 
 *Figure 2: SATE.C. Four layers in dependency order; C hangs off the side by a dot, dashed. It is not a fifth layer.*
 
@@ -124,7 +124,7 @@ Researchers now build a version of this on purpose. The [Darwin Gödel Machine](
 | Selection: keep what passes, retire what fails | The rubric the selection runs on |
 | Rewriting lifetime memory: case law, skills, procedures | The genome, and the grading standard |
 
-What the Evolver may change is [a list](../samples/parts/H-human.yaml#L18-L25), not a judgment call. It may propose a change and add a regression case. It may not retire or soften a test, edit the rubric, or edit the instruments.
+What the Evolver may change is [a list](https://github.com/awei-git/sate.c/blob/v0.1.0/samples/parts/H-human.yaml#L18-L25), not a judgment call. It may propose a change and add a regression case. It may not retire or soften a test, edit the rubric, or edit the instruments.
 
 An agent that can edit its own rubric will still evolve. It will evolve into whatever pleases its judge, one reasonable adjustment at a time.
 

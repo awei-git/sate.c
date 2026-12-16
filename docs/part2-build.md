@@ -49,7 +49,7 @@ Suppose the task is to fix a duplicate-charge bug.
 | Output | The agent produces the artifact and its evidence. |
 | Deliver | The artifact and evidence leave the lifecycle as the completed delivery. |
 
-![Figure 1a: One task](../docs/figures/fig1-step1-create.png)
+![Figure 1a: One task](figures/fig1-step1-create.png)
 
 *Figure 1a. The simplest agent shape: Input, Create, Act, Output, and Deliver.*
 
@@ -61,7 +61,7 @@ Something essential is missing. Nothing checks the work. The agent may use a sta
 
 Add Eval beneath Act.
 
-![Figure 1b: + Eval](../docs/figures/fig1-step2-eval.png)
+![Figure 1b: + Eval](figures/fig1-step2-eval.png)
 
 *Figure 1b. Act and Eval form the task loop: revise returns to Act; accept or stop proceeds to Output.*
 
@@ -91,7 +91,7 @@ Survival enables Action. Action gives Trust something to examine. Assessed work 
 
 Nothing new arrives in this step. The human who handed over the task, the tools the agent reached for, the memory it read and wrote, the runtime it ran on — all of it was already there in Steps 1 and 2, tangled inside the agent. This step pulls the support out of the core and formalizes it under the name it carries from here on: HURM — Human, toolUse, Runtime, and Memory, bound through explicit interfaces.
 
-![Figure 1c: Separate the support, then formalize it](../docs/figures/fig1-step3-hurm.png)
+![Figure 1c: Separate the support, then formalize it](figures/fig1-step3-hurm.png)
 
 *Figure 1c. Human above, Memory below, Runtime on the left, and toolUse on the right, around the core.*
 
@@ -132,7 +132,7 @@ Consistency starts at Create. The binding locks the model version, configuration
 
 Now hang the improvement loop around the task loop.
 
-![Figure 1d: + Evolution, one worker, two nested loops](../docs/figures/fig1-step4-evolution.png)
+![Figure 1d: + Evolution, one worker, two nested loops](figures/fig1-step4-evolution.png)
 
 *“The task loop revises the work; the improvement loop proposes reusable changes, compares them with a baseline and adopts supported versions.”*
 
@@ -191,7 +191,7 @@ If a writing agent can replace a difficult category with an easy one, its score 
 
 ### The interface
 
-![Figure 1e: The interface](../docs/figures/fig1-one-worker.png)
+![Figure 1e: The interface](figures/fig1-one-worker.png)
 
 *Figure 1e. The full worker: every support reaches the core through an application interface circle.*
 
@@ -213,7 +213,7 @@ That binding is written into the project file:
 
 One HURM base can serve many systems. The project file selects which connections this system receives. Prepare the support once, implement the core once, and every new system after that is a project file away.
 
-The repository shows this twice. One small system is built by hand and again from a generated project file, and [a test](../prototype/tests/test_dupcharge.py) requires both runs to match. The project files for Mira and Tetra are [generated](../tools/gen_project_json.py) from their architecture repositories.
+The repository shows this twice. One small system is built by hand and again from a generated project file, and [a test](https://github.com/awei-git/sate.c/blob/v0.1.0/prototype/tests/test_dupcharge.py) requires both runs to match. The project files for Mira and Tetra are [generated](https://github.com/awei-git/sate.c/blob/v0.1.0/tools/gen_project_json.py) from their architecture repositories.
 
 Memory's interface is bidirectional: the core reads from it and writes to it. Inputs and reads enter through the interface whitelist. Writes enter through Adopt change. A successful tool call cannot alter governed memory on its own authority.
 
@@ -310,7 +310,7 @@ Changes outside that authority go to their owner. Changes to the Human support r
 
 ## A system of agents
 
-![Figure 2: A system of agents](../docs/figures/fig2-group.png)
+![Figure 2: A system of agents](figures/fig2-group.png)
 
 *Figure 2. One manager-led system of agents sharing the lifecycle, with scoped assignments and evidenced returns.*
 
@@ -374,7 +374,7 @@ The project file reaches an empty interface circle. Humans, runtimes, tools, and
 | Output and write-back | 0 | 0 | 2 | 0 |
 | **All fields** | **20** | **10** | **19** | **23** |
 
-*Each cell counts the fields with that status in [`samples/projects/mira/reading.yaml`](../samples/projects/mira/reading.yaml), the field-by-field reading of my own system. Running: the architecture repository lists it as implemented or in daily use. Changed: an essay states the change was made. Rule only: a direction or a framework rule, with no mechanism on record. Unverified: built or written as a rule, but not confirmed or not enforced.*
+*Each cell counts the fields with that status in [`samples/projects/mira/reading.yaml`](https://github.com/awei-git/sate.c/blob/v0.1.0/samples/projects/mira/reading.yaml), the field-by-field reading of my own system. Running: the architecture repository lists it as implemented or in daily use. Changed: an essay states the change was made. Rule only: a direction or a framework rule, with no mechanism on record. Unverified: built or written as a rule, but not confirmed or not enforced.*
 
 Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
 
