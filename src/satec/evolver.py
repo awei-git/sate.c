@@ -11,10 +11,13 @@ reusable change to one definition:
     {"source": "prompts", "name": "writer", "text": "<the full new text>", "reason": "...",
      "case": {<a new regression case the change must pass>}}
 
-Its Evaluate compares the change with the pinned baseline: Runtime runs the regression set once
-as things are and once with the change in place, and the change must fix something and break
-nothing. A proposal that brings a case must fix that case: it fails as things are and passes with
-the change; a case that passes either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py), where a human
+It is handed an error Runtime wrote down (`error` in its payload) and proposes the change that
+fixes it. Its Evaluate compares the change with the pinned baseline: Runtime runs the regression
+set once as things are and once with the change in place, and the change must fix the error and
+break nothing. The error is fixed when its case fails as things are and passes with the change:
+the case the error came from, when a regression case failed, and the case the proposal brings.
+An error from a run has no case of its own, so a proposal for it brings one. A case that passes
+either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py), where a human
 authorizes it. The Evolver may add a regression case; it cannot remove or soften one, it cannot
 touch the protected criteria, and a change to the Human support is a recommendation only.
 """
@@ -43,7 +46,16 @@ def gain(agent, run, candidate) -> Check:
                                  and isinstance(case.get("payload"), dict) and isinstance(case.get("expect"), dict)):
         return Check("gain-over-baseline", "outcome", False,
                      {"problem": "the case that comes with a proposal gives `id`, `payload` and `expect`"}, by=NAME)
-    cases = hurm.runtime.cases() + ([a["case"]] if isinstance(a.get("case"), dict) else [])
+    error = run.assignment.payload.get("error")
+    error = error if isinstance(error, dict) else None
+    own = [a["case"]] if isinstance(a.get("case"), dict) else []
+    if error is not None and not own and not isinstance(error.get("case"), dict):
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": "the error came from a run, not a case: a fix brings a case that shows it"}, by=NAME)
+    cases = hurm.runtime.cases() + own
+    if error is not None and isinstance(error.get("case"), dict) and error["case"]["id"] not in {c["id"] for c in cases}:
+        cases.append(error["case"])
+    must = [c["id"] for c in own] + ([error["case"]["id"]] if error and isinstance(error.get("case"), dict) else [])
     live = hurm.runtime.replies is None
     before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
     after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
@@ -51,9 +63,8 @@ def gain(agent, run, candidate) -> Check:
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
                 "fixed": sorted(c for c in before if after[c] and not before[c]),
                 "regressions": sorted(c for c in before if before[c] and not after[c])}
-    own = a["case"]["id"] if isinstance(a.get("case"), dict) else None
-    evidence["own_case_fixed"] = None if own is None else own in evidence["fixed"]
-    gained = evidence["own_case_fixed"] if own is not None else bool(evidence["fixed"])
+    evidence["must_fix"] = must
+    gained = all(c in evidence["fixed"] for c in must) if must else bool(evidence["fixed"])
     return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=NAME)
 
 

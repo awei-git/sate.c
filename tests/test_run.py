@@ -391,7 +391,7 @@ def test_a_proposal_whose_own_case_passes_without_it_shows_no_gain(projects, tmp
     other = system.hurm.runtime.cases()[0]["id"]
     flipped = gain({other: False}, {})                                   # own case passes either way
     assert flipped.passed is False and flipped.observation["fixed"] == [other]
-    assert flipped.observation["own_case_fixed"] is False
+    assert flipped.observation["must_fix"] == ["mine"]
     assert gain({"mine": False}, {}).passed is True                      # own case fixed, nothing broken
     assert gain({"mine": False}, {other: False}).passed is False         # fixed, and broke another
 
@@ -617,3 +617,84 @@ def test_the_recorded_replies_are_yaml_with_one_entry_per_case_or_reference():
     for path in (FIXTURES / "replies").glob("*.yaml"):
         data = yaml.safe_load(path.read_text())
         assert isinstance(data, dict) and all(isinstance(v, dict) for v in data.values()), path.name
+
+
+# -- errors: found, written down, fixed
+
+def test_an_error_is_written_down_before_the_evolver_sees_it_and_its_fix_against_it(projects, tmp_path):
+    system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
+    runtime = system.hurm.runtime
+    errors = runtime.logged("errors")
+    assert out.status == "accepted"
+    assert [(e["id"], e["agent"], e["status"]) for e in errors] == [("e0001", "lead", "not_accepted")]
+    assert errors[0]["failed"][0]["criterion"] == "cites-section" and errors[0]["payload"]["question"].startswith("How long")
+    tuner = next(r for r in runtime.fleet() if r["agent"] == "tuner")
+    assert tuner["artifact"]["adopted"] is True
+    assert [(f["error"], f["adopted"]) for f in runtime.logged("fixes")] == [("e0001", True)]
+    assert runtime.open_errors() == []
+
+
+def test_an_accepted_run_is_no_error_and_goes_to_no_evolver(projects, tmp_path):
+    system, out = run_case(projects / "multi-agents", tmp_path / "s", "refund-window")
+    assert out.status == "accepted" and "improve" not in out.stages
+    assert system.hurm.runtime.logged("errors") == [] and system.hurm.runtime.logged("fixes") == []
+
+
+def test_an_error_nobody_fixed_stays_open(projects, tmp_path):
+    c = case(projects / "multi-agents", "improve-writer")
+    out = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers={}).run(c["payload"])
+    runtime = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime
+    assert out.status == "not_accepted"
+    assert [f["adopted"] for f in runtime.logged("fixes")] == [False]
+    assert [e["id"] for e in runtime.open_errors()] == ["e0001"]
+
+
+def regress_and_fix(projects, tmp_path, monkeypatch, fixed_after):
+    """A regression case fails; regress writes it down; fix hands it to the tuner, whose recorded
+    proposal is compared on cases whose outcome the test sets."""
+    c = case(projects / "multi-agents", "improve-writer")
+    system = build(projects / "multi-agents", tmp_path / "s", replies={"tuner": c["replies"]["tuner"]}, answers=c["human"])
+    runtime = system.hurm.runtime
+    failing = runtime.cases()[0]["id"]
+
+    def run_cases(cases, overrides=None, live=False):
+        def passed(cid):
+            return cid in fixed_after if overrides else cid != failing and cid != "shipping-time"
+        return [{"id": x["id"], "passed": passed(x["id"]), "status": "accepted" if passed(x["id"]) else "not_accepted",
+                 "detail": "", "failed": [], "problems": [] if passed(x["id"]) else ["status: expected"],
+                 "artifact": None} for x in cases]
+    monkeypatch.setattr(runtime, "run_cases", run_cases)
+    system.regress()
+    return system, failing
+
+
+def test_a_failed_regression_case_is_written_down_and_fixed_from_the_record(projects, tmp_path, monkeypatch):
+    every = ["refund-window", "no-section", "shipping-time"]
+    system, failing = regress_and_fix(projects, tmp_path, monkeypatch, fixed_after=every)
+    runtime = system.hurm.runtime
+    error = runtime.open_errors()[0]
+    assert error["case"]["id"] == failing and error["agent"] == "lead"
+    tried = system.fix()
+    assert [(t["error"], t["adopted"]) for t in tried] == [(error["id"], True)]
+    assert runtime.open_errors() == [] and system.hurm.memory.versions("prompts")["writer"] == "v2"
+    tuner = next(r for r in runtime.fleet() if r["agent"] == "tuner")
+    assert failing in tuner["artifact"]["evidence"]["must_fix"]
+
+
+def test_a_fix_that_leaves_the_errors_case_failing_is_no_gain(projects, tmp_path, monkeypatch):
+    system, failing = regress_and_fix(projects, tmp_path, monkeypatch, fixed_after=["no-section", "shipping-time"])
+    tried = system.fix()
+    assert [t["adopted"] for t in tried] == [False] and "gain-over-baseline" in tried[0]["why"]
+    assert [e["case"]["id"] for e in system.hurm.runtime.open_errors()] == [failing]
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"
+
+
+def test_a_fix_for_an_error_from_a_run_brings_a_case_that_shows_it(projects, tmp_path):
+    from records import Candidate
+    from satec import evolver
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    tuner = system.agents["tuner"]
+    run = tuner.interface.open(Assignment("t1", "tuner", "lead", {"target": "writer", "error": {"id": "e0001"}}))
+    proposal = {"source": "prompts", "name": "writer", "text": "new", "reason": "why"}
+    check = evolver.gain(tuner, run, Candidate(artifact=proposal))
+    assert check.passed is False and "brings a case" in check.observation["problem"]

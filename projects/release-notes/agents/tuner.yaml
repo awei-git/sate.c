@@ -20,7 +20,10 @@ act:
     What happened in the run:
     {payload}
 
-    If the run was accepted and nothing failed, reply with a blocker: there is nothing to improve.
+    It is an error Runtime wrote down ("error"), and your change must fix it. If "error" names a
+    case, that case must pass with your change. If it does not, the error came from a run, and
+    the case you add must show it. If the error is not one a change to a prompt can fix, reply with
+    a blocker that says why.
     Otherwise read the writer's prompt (prompt.read, name "writer") and propose its whole new
     text. Change only what the failure calls for, and keep every {mark} the old text has.
 

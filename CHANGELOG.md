@@ -90,6 +90,12 @@ command line. 0.1.0 stays available at its tag.
 - `read_file` takes an empty `start` or `end` as left out, and refuses one that is no number as a
   call that does not fit, instead of failing the run.
 - `--regress` prints a case that ended in a blocker instead of stopping on it.
+- Improve fixes errors. A run that is not accepted, is blocked or ends in an error, and a
+  regression case that fails, is written down in the state folder before anything else. The
+  improvement loop starts only from an error: an accepted run goes to no Evolver. The Evolver is
+  handed the error, and its change must make the error's case pass. Each try is written down
+  against the error, which stays open until a fix is adopted. `--errors` lists the open errors and
+  `--fix` hands each to an Evolver once.
 
 ## [0.1.0] - 2026-12-14
 
