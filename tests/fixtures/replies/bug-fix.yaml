@@ -1,0 +1,19 @@
+# Recorded replies for projects/bug-fix, by case id, run live with the weak model (Claude Code on
+# claude-haiku-5-5): the files the fixer changed.
+median-of-an-even-list:
+  fixer:
+  - files:
+      src/stats.py: "def median(xs):\n    \"\"\"The middle value of XS; for an even count, the mean of\
+        \ the two middle values.\"\"\"\n    s = sorted(xs)\n    n = len(s)\n    mid = n // 2\n    if n\
+        \ % 2 == 1:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2\n"
+slug-keeps-punctuation:
+  fixer:
+  - files:
+      src/slug.py: "import re\n\n\ndef slugify(title):\n    \"\"\"A lower-case slug: words joined by single\
+        \ hyphens, nothing but letters and digits.\"\"\"\n    return re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"\
+        -\")\n"
+leap-years-of-centuries:
+  fixer:
+  - files:
+      src/calendar_rules.py: "def is_leap(year):\n    \"\"\"Whether YEAR has 366 days in the Gregorian\
+        \ calendar.\"\"\"\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n"

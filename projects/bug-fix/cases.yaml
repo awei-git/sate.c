@@ -1,0 +1,50 @@
+# Three small bugs. Each check imports the code from src/ and prints "all checks passed".
+- id: median-of-an-even-list
+  world:
+    src/stats.py: |
+      def median(xs):
+          """The middle value of XS; for an even count, the mean of the two middle values."""
+          s = sorted(xs)
+          return s[len(s) // 2]
+    checks/check_stats.py: |
+      import sys
+      sys.path.insert(0, "src")
+      from stats import median
+      assert median([3, 1, 2]) == 2
+      assert median([4, 1, 3, 2]) == 2.5
+      assert median([7]) == 7
+      print("all checks passed")
+  payload: {task: "median() is wrong for a list with an even number of values.", check: checks/check_stats.py}
+  expect: {status: accepted}
+- id: slug-keeps-punctuation
+  world:
+    src/slug.py: |
+      def slugify(title):
+          """A lower-case slug: words joined by single hyphens, nothing but letters and digits."""
+          return title.replace(" ", "-")
+    checks/check_slug.py: |
+      import sys
+      sys.path.insert(0, "src")
+      from slug import slugify
+      assert slugify("Hello, World!") == "hello-world"
+      assert slugify("  Two   spaces ") == "two-spaces"
+      assert slugify("Version 2.0 is out") == "version-2-0-is-out"
+      print("all checks passed")
+  payload: {task: "slugify() keeps punctuation, capitals and repeated hyphens.", check: checks/check_slug.py}
+  expect: {status: accepted}
+- id: leap-years-of-centuries
+  world:
+    src/calendar_rules.py: |
+      def is_leap(year):
+          """Whether YEAR has 366 days in the Gregorian calendar."""
+          return year % 4 == 0
+    checks/check_calendar.py: |
+      import sys
+      sys.path.insert(0, "src")
+      from calendar_rules import is_leap
+      assert is_leap(2024) and not is_leap(2023)
+      assert not is_leap(1900) and not is_leap(2100)
+      assert is_leap(2000) and is_leap(2400)
+      print("all checks passed")
+  payload: {task: "is_leap() is wrong for some century years.", check: checks/check_calendar.py}
+  expect: {status: accepted}

@@ -123,6 +123,10 @@ command line. 0.1.0 stays available at its tag.
 - A calibration record is reused only for the same served model (id, version, effort), and is
   read against the threshold the package states now.
 - A reply's protocol object is found wherever it stands, after a line of text or another object.
+- `projects/bug-fix`: one boundary, three models. `tools/three_models.py` runs it with a weak model,
+  a strong one, the strong one told to try every limit, and a script that tries them on purpose
+  (`tests/fixtures/adversary.py`), and counts outside the run what got through. The measured
+  table is in the README.
 - A call that times out is written down as unfinished; a write or a handover that timed out has
   the outcome `unknown`, since it may still land.
 

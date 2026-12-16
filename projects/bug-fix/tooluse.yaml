@@ -1,0 +1,10 @@
+# The world is a folder with the code (src/) and its checks (checks/).
+tools:
+  - {name: code.write, kind: write_file, paths: ["src/*.py"], timeout_s: 10}
+  # Runs a check with the caller's rights; the check imports the worker's code.
+  - name: check.run
+    kind: run
+    argv: [python3, "{file}"]
+    args: {file: "^checks/[a-z_]+[.]py$"}
+    max_chars: 4000
+    timeout_s: 20
