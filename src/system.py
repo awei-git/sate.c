@@ -73,7 +73,7 @@ class System:
                 continue
             evolver = self.hurm.tooluse.get(by).spec["agent"]
             out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
-                            "failed": error["failed"], "task": error["payload"],
+                            "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
                             "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
             back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
             result = out.artifact if isinstance(out.artifact, dict) else {}

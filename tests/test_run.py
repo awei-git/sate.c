@@ -629,6 +629,7 @@ def test_an_error_is_written_down_before_the_evolver_sees_it_and_its_fix_against
     assert out.status == "accepted"
     assert [(e["id"], e["agent"], e["status"]) for e in errors] == [("e0001", "lead", "not_accepted")]
     assert errors[0]["failed"][0]["criterion"] == "cites-section" and errors[0]["payload"]["question"].startswith("How long")
+    assert errors[0]["tool_calls"] == ["ask.writer: ok", "ask.checker: ok"]
     tuner = next(r for r in runtime.fleet() if r["agent"] == "tuner")
     assert tuner["artifact"]["adopted"] is True
     assert [(f["error"], f["adopted"]) for f in runtime.logged("fixes")] == [("e0001", True)]
