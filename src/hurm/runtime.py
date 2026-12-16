@@ -31,7 +31,7 @@ import threading
 import time
 from pathlib import Path
 
-from records import HardCap, HumanStop, ModelFailed, PackageError, Timeout
+from records import LOCK, HardCap, HumanStop, ModelFailed, PackageError, Timeout, write_atomic
 
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
@@ -44,11 +44,14 @@ class Budget:
     Runtime stops. Nothing but a human's answer moves a cap up."""
 
     def __init__(self, lines: list, human):
-        self.lines = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
-        self.human, self.spent, self.warned, self.events = human, {d: 0.0 for d in self.lines}, {}, []
+        self.base = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
+        self.human = human
+        self.reset()
 
     def reset(self, limits: dict | None = None):
-        """A new top-level task. LIMITS is what its assignment allows: a cap can come down, never up."""
+        """A new top-level task. Its lines start from the package's own, whatever the task before
+        was allowed or widened to. LIMITS is what its assignment allows: a cap can come down, never up."""
+        self.lines = {d: dict(line) for d, line in self.base.items()}
         self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, {}, []
         for dimension, most in (limits or {}).items():
             if dimension in self.lines and most < self.lines[dimension]["hard_cap"]:
@@ -77,7 +80,10 @@ class Budget:
         if d.choice == "stop":
             raise HumanStop(f"{d.by} stopped the run at the {dimension} line")
         if d.choice == "widen":
-            self.lines[dimension]["hard_cap"] = d.modified["hard_cap"]
+            to = (d.modified or {}).get("hard_cap")
+            if not isinstance(to, (int, float)) or isinstance(to, bool) or to <= self.lines[dimension]["hard_cap"]:
+                raise HumanStop(f"{d.by} answered widen at the {dimension} line with no higher hard_cap ({to!r})")
+            self.lines[dimension]["hard_cap"] = to
             self.warned[dimension] = ""               # that answer is used
             self.events.append({"line": dimension, "event": "widened", "to": d.modified["hard_cap"], "by": d.by})
 
@@ -109,10 +115,11 @@ class Runtime:
 
     def _next(self, counter: str) -> int:
         path = self.dir / "counters.json"
-        counters = json.loads(path.read_text()) if path.exists() else {}
-        counters[counter] = counters.get(counter, 0) + 1
-        path.write_text(json.dumps(counters))
-        return counters[counter]
+        with LOCK:
+            counters = json.loads(path.read_text()) if path.exists() else {}
+            counters[counter] = counters.get(counter, 0) + 1
+            write_atomic(path, json.dumps(counters))
+            return counters[counter]
 
     def new_run_id(self, agent: str) -> str:
         return f"{agent}-{self._next('run'):04d}"
@@ -123,12 +130,20 @@ class Runtime:
     # -- append-only records Runtime keeps: receipts, tool calls, disagreements
 
     def log(self, kind: str, entry: dict):
-        with (self.dir / f"{kind}.jsonl").open("a") as f:
+        with LOCK, (self.dir / f"{kind}.jsonl").open("a") as f:
             f.write(json.dumps({"at": self.clock(), **entry}, ensure_ascii=False, default=str) + "\n")
 
     def logged(self, kind: str) -> list:
+        """Every entry written down. A last line cut off by a crash is not an entry and is left out."""
         path = self.dir / f"{kind}.jsonl"
-        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        lines = path.read_text().split("\n") if path.exists() else []
+        entries = [json.loads(line) for line in lines[:-1] if line]
+        if lines and lines[-1]:                  # no newline after it: the write did not finish
+            try:
+                entries.append(json.loads(lines[-1]))
+            except ValueError:
+                pass
+        return entries
 
     # -- errors: every failure is written down, and stays open until a change that fixes it is adopted
 
@@ -158,7 +173,10 @@ class Runtime:
     # -- every external call carries a timeout; one that does not come back is a recovery case
 
     def call(self, fn, args: tuple = (), kwargs: dict | None = None, *, timeout_s: float, what: str):
-        """FN(*ARGS, **KWARGS), or Timeout. Whatever FN raises is raised here."""
+        """FN(*ARGS, **KWARGS), or Timeout. Whatever FN raises is raised here. A Timeout ends the
+        wait, not the work: FN may still be running, and may still change what it was changing.
+        That is written down (`unfinished`), and a write that timed out is read back before it is
+        made again (Interface keeps it owed)."""
         box, kwargs = {}, kwargs or {}
 
         def work():
@@ -171,7 +189,9 @@ class Runtime:
         thread.start()
         thread.join(timeout_s)
         if thread.is_alive():
-            raise Timeout(f"{what}: no answer within {timeout_s:g} s")
+            self.log("unfinished", {"what": what, "timeout_s": timeout_s})
+            raise Timeout(f"{what}: no answer within {timeout_s:g} s; it may still be running, "
+                          "and what it changes is not known until it is read back")
         if "error" in box:
             raise box["error"]
         return box["value"]
@@ -243,7 +263,7 @@ class Runtime:
     def beat(self, agent: str, run_id: str, stage: str, status: str = "active"):
         claims = self._claims()
         claims[agent] = {"status": status, "run": run_id, "stage": stage, "at": self.clock()}
-        (self.dir / "claims.json").write_text(json.dumps(claims))
+        write_atomic(self.dir / "claims.json", json.dumps(claims))
 
     def status(self, agent: str) -> dict:
         """What can be said about AGENT now. A claim older than the window says nothing about
@@ -260,7 +280,7 @@ class Runtime:
     # -- probe records: Runtime keeps them; the fleet view is a query over them
 
     def persist(self, output):
-        (self.runs / f"{output.run_id}.json").write_text(
+        write_atomic(self.runs / f"{output.run_id}.json", 
             json.dumps(output.as_dict(), ensure_ascii=False, indent=1, default=str))
 
     def fleet(self) -> list:
@@ -277,9 +297,12 @@ class Runtime:
         return [c for c in found if c["id"] in chosen] + added
 
     def add_case(self, case: dict):
-        """A case that came with an adopted change joins the set for good. Nothing removes one."""
+        """A case that came with an adopted change joins the set for good. Nothing removes one, and
+        nothing takes the place of one: an id already in the set is refused."""
+        if case["id"] in {c["id"] for c in self.cases()}:
+            raise PackageError(f"runtime: the case {case['id']!r} is already in the regression set")
         (self.dir / "cases").mkdir(exist_ok=True)
-        (self.dir / "cases" / f"{case['id']}.json").write_text(json.dumps(case, ensure_ascii=False, indent=1))
+        write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
 
     def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False) -> list:
         """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
@@ -309,7 +332,8 @@ class Runtime:
                     spent = unit.hurm.runtime.budget.spent
                     for dimension in ("money_usd", "model_calls"):
                         self.budget.charge(dimension, spent.get(dimension, 0.0), f"case {case['id']}")
-                problems = mismatches(case.get("expect") or {}, out)
+                expect = case.get("expect") or {}
+                problems = mismatches(expect, out) if "status" in expect else ["expect names no status"]
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact")})
@@ -334,7 +358,8 @@ class Runtime:
                                    "failed": r["failed"] + [{"criterion": "expect", "observation": p} for p in r["problems"]],
                                    "artifact": r["artifact"], "payload": case["payload"]})
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
-                "unstable": unstable, "passed": all(r["passed"] or r["id"] in unstable for r in results)}
+                "unstable": unstable,
+                "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results)}
 
 
 def case_world(tmp: Path, world: Path | None, case: dict) -> Path:

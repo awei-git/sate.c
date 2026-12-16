@@ -6,8 +6,29 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import tempfile
+import threading
 from dataclasses import asdict, dataclass, field
+from pathlib import Path
 from typing import Any
+
+LOCK = threading.RLock()       # one writer at a time for a read-change-write of a state file
+
+
+def write_atomic(path, text: str):
+    """Write TEXT to PATH whole or not at all: a crash leaves the old file, never half of the new one."""
+    path = Path(path)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def fingerprint(obj: Any) -> str:

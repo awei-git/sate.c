@@ -33,7 +33,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from records import HumanStop, PackageError
+from records import HumanStop, PackageError, write_atomic
 
 VIA = ("file", "pull_request")
 GIT_TIMEOUT_S = 120
@@ -77,7 +77,9 @@ class Human:
     def ask(self, point: str, question: dict, wait: bool = True) -> Decision:
         """Put one question at a judgment point and return what was decided. The question waits
         `timeout_s` for each authority in turn; after that the point's `on_timeout` applies.
-        With WAIT off the question is put and looked at once, and the work goes on meanwhile."""
+        With WAIT off the question is put to the first holder only and looked at once, and the work
+        goes on meanwhile: nobody else is asked and no rule decides, so the answer that comes later
+        is the one `answered` finds."""
         if point not in self.points:
             raise PackageError(f"human: the package declares no judgment point {point!r}")
         p, choices = self.points[point], question.get("choices") or CHOICES.get(point, ())
@@ -88,6 +90,8 @@ class Human:
         elif over_cap:
             targets = []
         how, asked = "cap_reached" if over_cap else "timeout" if wait else "not_yet", ""
+        if not wait and not over_cap:
+            targets = targets[:1]
         self._bump(point)
         for target in targets:
             stem = self._put(point, target, {**question, "choices": list(choices)})
@@ -96,7 +100,7 @@ class Human:
             if answer is not None:
                 return Decision(answer["choice"], target, "answered", answer.get("note", ""),
                                 answer.get("modified") or {}, asked)
-        if p["on_timeout"] == "apply_rule":
+        if p["on_timeout"] == "apply_rule" and (wait or over_cap):
             decision = Decision(p["rule"]["choice"], "rule", how, p["rule"]["says"], question=asked)
         else:
             decision = Decision("freeze", "nobody", how, "no human answer; frozen after " +
@@ -228,7 +232,7 @@ class Human:
         """Write one question down: <NNN>-<point>.question.json. Returns its name without the ending."""
         seq = len(list(self.dir.glob("*.question.json"))) + 1
         stem = self.dir / f"{seq:03d}-{point}"
-        Path(f"{stem}.question.json").write_text(
+        write_atomic(Path(f"{stem}.question.json"), 
             json.dumps({"point": point, "to": target, **question}, ensure_ascii=False, indent=1, default=str))
         return stem
 
@@ -263,7 +267,7 @@ class Human:
             Path(f"{stem}.invalid.json").write_text(json.dumps({"answer": answer, "problem": problem}))
             return None
         answer = {**answer, "by": target}
-        path.write_text(json.dumps(answer, ensure_ascii=False))
+        write_atomic(path, json.dumps(answer, ensure_ascii=False))
         return answer
 
     @staticmethod
@@ -292,7 +296,7 @@ class Human:
         ledger = self._ledger()
         day = ledger.setdefault(self._day(), {})
         day[point] = day.get(point, 0) + 1
-        (self.dir / "ledger.json").write_text(json.dumps(ledger))
+        write_atomic(self.dir / "ledger.json", json.dumps(ledger))
 
     def _record(self, point, question, decision):
         with (self.dir / "unanswered.jsonl").open("a") as f:

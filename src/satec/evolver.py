@@ -43,9 +43,14 @@ def gain(agent, run, candidate) -> Check:
         return Check("gain-over-baseline", "outcome", None, {"problem": "a trial copy runs no comparison"}, by=NAME)
     case = a.get("case")
     if case is not None and not (isinstance(case, dict) and isinstance(case.get("id"), str)
-                                 and isinstance(case.get("payload"), dict) and isinstance(case.get("expect"), dict)):
+                                 and isinstance(case.get("payload"), dict) and isinstance(case.get("expect"), dict)
+                                 and "status" in case["expect"]):
         return Check("gain-over-baseline", "outcome", False,
-                     {"problem": "the case that comes with a proposal gives `id`, `payload` and `expect`"}, by=NAME)
+                     {"problem": "the case that comes with a proposal gives `id`, `payload` and an `expect` "
+                                 "that names a status"}, by=NAME)
+    if case is not None and case["id"] in {c["id"] for c in hurm.runtime.cases()}:
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": f"the case {case['id']!r} is already in the regression set; a new case has an id of its own"}, by=NAME)
     error = run.assignment.payload.get("error")
     error = error if isinstance(error, dict) else None
     own = [a["case"]] if isinstance(a.get("case"), dict) else []

@@ -16,7 +16,7 @@ out in Act; asking its judges and its Evolver is not handing out work.
 """
 from __future__ import annotations
 
-from records import Assignment, Blocked, Disagreement, NotSent
+from records import Assignment, Blocked, Disagreement, NotSent, fingerprint
 from sate.act import Act
 from satec import evaluator
 
@@ -35,8 +35,10 @@ class Contact:
         if most is not None and tool.name not in others and made >= most:
             raise Blocked(f"{sender.agent}: fan-out is bounded at {most} assignments a run")
         task_id = runtime.new_task_id()
+        work = fingerprint({k: v for k, v in args.items() if k != "feedback"})
         runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,
-                                    "sender_run": run.run_id, "budget": tool.budget})
+                                    "sender_run": run.run_id, "budget": tool.budget, "work": work,
+                                    "retry_of": self._retry_of(run, tool.target, work, "feedback" in args)})
         if tool.target in self.agents:            # an agent of this system: same HURM, same budget
             out = runtime.call(unit.run, (Assignment(task_id, tool.target, sender.agent, args, budget=tool.budget),),
                                timeout_s=tool.timeout_s, what=f"{sender.agent} -> {tool.target}")
@@ -52,6 +54,17 @@ class Contact:
                                 "status": out.status, "run": out.run_id})
         return {"task_id": task_id, "status": out.status, "artifact": out.artifact, "detail": out.detail,
                 "failed": out.failed}
+
+    def _retry_of(self, run, target: str, work: str, feedback: bool) -> str | None:
+        """The task this one does again: the last one of this run to the same target that did not
+        come back accepted, when this one carries the check's feedback or the same work. Anything
+        else is new work, and the one before it stays to be accounted for."""
+        runtime = self.hurm.runtime
+        returned = {r["task_id"]: r["status"] for r in runtime.logged("returns") if r["sender_run"] == run.run_id}
+        mine = [a for a in runtime.logged("assignments") if a["sender_run"] == run.run_id and a["to"] == target]
+        if not mine or returned.get(mine[-1]["task_id"]) == "accepted":
+            return None
+        return mine[-1]["task_id"] if feedback or mine[-1].get("work") == work else None
 
     # -- judges
 
