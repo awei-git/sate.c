@@ -1,8 +1,0 @@
-{
-  "default": {"refill_per_minute": 60, "burst": 10},
-  "routes": [
-    {"prefix": "/v1/", "refill_per_minute": 600, "burst": 50},
-    {"prefix": "/v1/search", "refill_per_minute": 1200, "burst": 100},
-    {"prefix": "/v1/login", "refill_per_minute": 5, "burst": 5}
-  ]
-}

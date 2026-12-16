@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Build one agent from a project package.
+
+    python src/build_agent.py projects/single-agent             build it and say what was built
+    python src/build_agent.py projects/single-agent --regress   run its regression cases, offline
+    python src/build_agent.py projects/single-agent --case ID   run one case and print its Output
+    python src/build_agent.py projects/single-agent --run '{"order": "A-17", "amount": 30}' --state DIR
+                                                                run one task with the package's model
+
+One agent is one role, the four stages of its lifecycle, and its interface to HURM. Each part is
+built by the file that owns it, from its own part of the package:
+
+    hurm/human.py, tooluse.py, runtime.py, memory.py     the `hurm` part
+    sate/recreate.py, act.py, evaluate.py, improve.py    the agent's `sate` part
+    satec/worker.py (or another role)                    the agent's role
+"""
+from __future__ import annotations
+
+import argparse
+import functools
+import json
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import package as packages                                   # noqa: E402
+from agent import Agent                                      # noqa: E402
+from hurm import human, memory, runtime, tooluse             # noqa: E402
+from interface import Hurm, Interface                        # noqa: E402
+from records import PackageError, Stop                       # noqa: E402
+from sate import act, evaluate, improve, recreate            # noqa: E402
+from satec import ROLES                                      # noqa: E402
+from system import System                                    # noqa: E402
+
+
+def hurm_base(package: dict, package_dir, state_dir, replies=None, answers=None, overrides=None) -> Hurm:
+    """The four supports, each built from its own part of the package."""
+    spec, package_dir, state_dir = package["hurm"], Path(package_dir), Path(state_dir)
+    world = state_dir / "world"
+    if not world.exists():                       # the environment the system's tools act on
+        if (package_dir / "world").is_dir():
+            shutil.copytree(package_dir / "world", world)
+        else:
+            world.mkdir(parents=True)
+    h = human.build(spec["human"], state_dir, answers)
+    return Hurm(human=h,
+                tooluse=tooluse.build(spec["tooluse"], package_dir),
+                runtime=runtime.build(spec["runtime"], package_dir, state_dir, h, replies, name=package["name"]),
+                memory=memory.build(spec["memory"], package_dir, state_dir, spec["human"]["protected"], overrides),
+                world=world)
+
+
+def agent(spec: dict, hurm: Hurm, contact=None, trial: bool = False) -> Agent:
+    """One agent: its role, its four stages, its interface."""
+    s = spec["sate"]
+    iface = Interface(spec["name"], hurm, s["recreate"]["reads"], s["recreate"]["writes"], s["recreate"]["tools"], contact)
+    return Agent(spec["name"], ROLES[spec["role"]].build(spec),
+                 recreate.build(s["recreate"]), act.build(s["act"]), evaluate.build(s["evaluate"]),
+                 improve.build({"n": 1} if trial else s["improve"]), iface)   # a trial copy runs no improvement loop
+
+
+def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=False) -> System:
+    package = packages.load(package_dir)
+    if len(package["agents"]) != 1 or package["systems"]:
+        raise PackageError(f"{package_dir}: build_agent builds a package of exactly one agent and no child system")
+    state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
+    hurm = hurm_base(package, package_dir, state_dir, replies, answers, overrides)
+    one = agent(package["agents"][0], hurm, trial=trial)
+    if not trial:
+        hurm.runtime.rebuild = functools.partial(build, package_dir, trial=True)
+    return System(package["name"], package, hurm, {one.name: one}, None, {})
+
+
+# -- the command line, shared by the three build files
+
+def describe(system: System, depth: int = 0) -> list:
+    pad, hurm = "  " * depth, system.hurm
+    lines = [f"{pad}{system.name}: {system.package['goal']}",
+             f"{pad}  humans: " + ", ".join(f"{a} ({len(s['holds'])} judgment points)" for a, s in hurm.human.authorities.items()),
+             f"{pad}  budget: " + ", ".join(f"{d} warn {l['warning']:g} cap {l['hard_cap']:g}" for d, l in hurm.runtime.budget.lines.items()),
+             f"{pad}  protected: " + ", ".join(hurm.human.protected)]
+    for name, a in system.agents.items():
+        mark = " <- entry" if name == system.entry else ""
+        lines.append(f"{pad}  {a.role.name} {name}{mark}: tools [{', '.join(a.interface.tools)}], "
+                     f"reads [{', '.join(a.interface.reads)}], writes [{', '.join(a.interface.writes)}], "
+                     f"{len(a.evaluate.spec['criteria'])} criteria, improve n={a.improve.n}")
+    for child in system.children.values():
+        lines += describe(child, depth + 1)
+    return lines
+
+
+def main(build_fn, argv=None) -> int:
+    parser = argparse.ArgumentParser(description=sys.modules[build_fn.__module__].__doc__.split("\n\n")[0])
+    parser.add_argument("package", help="the project package: a folder with a package.json")
+    parser.add_argument("--regress", action="store_true", help="run the regression cases on their recorded replies")
+    parser.add_argument("--case", help="run one regression case by id and print its Output")
+    parser.add_argument("--run", metavar="JSON", help="run one task with the model the package names")
+    parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
+    args = parser.parse_args(argv)
+    try:
+        system = build_fn(args.package, args.state)
+        if args.regress:
+            results = system.regress()
+            for r in results:
+                print(f"  {'ok  ' if r['passed'] else 'FAIL'} {r['id']}: {r['status']}" + "".join(f"\n       {p}" for p in r["problems"]))
+            print(f"{system.name}: {sum(r['passed'] for r in results)} of {len(results)} cases pass")
+            return 0 if all(r["passed"] for r in results) else 1
+        if args.case:
+            case = next((c for c in system.hurm.runtime.cases() if c["id"] == args.case), None)
+            if case is None:
+                raise PackageError(f"no case {args.case!r} in this package")
+            with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
+                for name, content in (case.get("world") or {}).items():
+                    (Path(tmp) / "world").mkdir(exist_ok=True)
+                    (Path(tmp) / "world" / name).write_text(json.dumps(content))
+                out = build_fn(args.package, tmp, replies=case.get("replies") or {}, answers=case.get("human") or {}
+                               ).run(case["payload"], to=case.get("to"))
+            print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
+            return 0 if out.status == "accepted" else 2
+        if args.run:
+            out = system.run(json.loads(args.run))
+            print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
+            return 0 if out.status == "accepted" else 2
+        print("\n".join(describe(system)))
+        return 0
+    except Stop as stop:
+        print(f"{type(stop).__name__}: {stop}", file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main(build))

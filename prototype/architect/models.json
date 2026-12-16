@@ -1,7 +1,0 @@
-{
-  "default": {
-    "model": "claude-opus-5-5",
-    "effort": "medium"
-  },
-  "agents": {}
-}

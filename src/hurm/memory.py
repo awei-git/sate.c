@@ -1,0 +1,184 @@
+"""M · Memory: informs a run and retains what it leaves.
+
+Reads the `hurm.memory` part of a project package:
+
+    "memory": {"sources": [{"id": "prompts", "form": "definitions", "path": "prompts"}, ...]}
+
+Four forms: `log` (a complete account a human can read), `state` (structured state a later run
+restores), `definitions` (the versioned prompts, criteria and references an agent works under)
+and `workspace` (temporary material of the current run).
+
+Every source except a workspace is governed: a write needs a ticket, and only Adopt change
+(sate/improve.py) mints one. Every write is read back before it counts. Every write makes a new
+version, and an earlier version can be put back.
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+from records import Blocked, PackageError, ReadbackMismatch
+
+FORMS = ("log", "state", "definitions", "workspace")
+KINDS = ("run-writeback", "reusable-change", "rollback")
+
+
+@dataclass(frozen=True)
+class Ticket:
+    """The right to make one governed write. Adopt change mints it after the checks and the
+    authorization the kind needs; nothing else does."""
+    kind: str
+    reference: str          # the run or the proposal this write belongs to
+    authorized_by: str      # a human authority, or the permission package bound at Create
+
+
+def mint(kind: str, reference: str, authorized_by: str) -> Ticket:
+    if kind not in KINDS or not authorized_by:
+        raise Blocked(f"no ticket: kind {kind!r}, authorized by {authorized_by!r}")
+    return Ticket(kind, reference, authorized_by)
+
+
+class Memory:
+    def __init__(self, spec: dict, package_dir: Path, state_dir: Path, protected=(), overrides=None):
+        self.sources = {s["id"]: s for s in spec["sources"]}
+        self.protected = set(protected)
+        self.dir = Path(state_dir) / "memory"
+        self.dir.mkdir(parents=True, exist_ok=True)
+        for sid, source in self.sources.items():
+            if source["form"] != "workspace" and not self._file(sid).exists():
+                self._save(sid, self._seed(Path(package_dir), source))
+        for sid, names in (overrides or {}).items():       # a trial: the proposed text stands in
+            store = self._load(sid)
+            for name, text in names.items():
+                self._add(store, name, text, "trial", "trial", "trial")
+            self._save(sid, store)
+
+    # -- storage: one file per source, {name: {"current": "v2", "versions": {"v1": {...}}}}
+
+    def _file(self, sid: str) -> Path:
+        return self.dir / f"{sid}.json"
+
+    def _load(self, sid: str) -> dict:
+        if sid not in self.sources:
+            raise Blocked(f"memory: no source {sid!r} in this package")
+        if self.sources[sid]["form"] == "workspace":
+            raise Blocked(f"memory: {sid!r} is a workspace; it is reached through a run's own folder")
+        return json.loads(self._file(sid).read_text())
+
+    def _save(self, sid: str, store: dict):
+        self._file(sid).write_text(json.dumps(store, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+
+    @staticmethod
+    def _add(store, name, text, by, kind, reference) -> str:
+        entry = store.setdefault(name, {"current": None, "versions": {}})
+        version = f"v{len(entry['versions']) + 1}"
+        entry["versions"][version] = {"text": text, "by": by, "kind": kind, "reference": reference,
+                                      "at": time.time(), "replaces": entry["current"]}
+        entry["current"] = version
+        return version
+
+    def _seed(self, package_dir: Path, source: dict) -> dict:
+        store, path = {}, source.get("path")
+        if not path:
+            return store
+        root = package_dir / path
+        if not root.exists():
+            raise PackageError(f"memory source {source['id']!r}: {path} is not in the package")
+        files = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else [root]
+        for p in files:
+            name = p.relative_to(root).as_posix() if root.is_dir() else p.name
+            self._add(store, name, p.read_text(), "package", "seed", path)
+        return store
+
+    # -- reads
+
+    def names(self, sid: str) -> list:
+        return sorted(self._load(sid))
+
+    def read(self, sid: str, name: str, version: str | None = None) -> str:
+        entry = self._load(sid).get(name)
+        if entry is None:
+            raise Blocked(f"memory: {sid}/{name} does not exist")
+        return entry["versions"][version or entry["current"]]["text"]
+
+    def read_json(self, sid: str, name: str):
+        return json.loads(self.read(sid, name))
+
+    def versions(self, sid: str) -> dict:
+        return {name: entry["current"] for name, entry in self._load(sid).items()}
+
+    def history(self, sid: str, name: str) -> list:
+        entry = self._load(sid).get(name) or {"versions": {}}
+        return [{"version": v, **{k: r[k] for k in ("by", "kind", "reference", "replaces")}}
+                for v, r in entry["versions"].items()]
+
+    # -- governed writes: a ticket, a new version, a read-back
+
+    def commit(self, ticket: Ticket, sid: str, name: str, text: str) -> dict:
+        if not isinstance(ticket, Ticket):
+            raise Blocked(f"memory: a write to {sid}/{name} with no ticket; writes enter through Adopt change")
+        if sid in self.protected:
+            raise Blocked(f"memory: {sid!r} holds the protected criteria; a human owns it and no run writes it")
+        store = self._load(sid)
+        version = self._add(store, name, text, ticket.authorized_by, ticket.kind, ticket.reference)
+        self._save(sid, store)
+        if self.read(sid, name) != text:
+            raise ReadbackMismatch(f"memory: {sid}/{name} {version} was written and does not read back")
+        return {"source": sid, "name": name, "version": version, "readback": True,
+                "rollback_to": store[name]["versions"][version]["replaces"]}
+
+    def rollback(self, ticket: Ticket, sid: str, name: str, to_version: str) -> dict:
+        if not isinstance(ticket, Ticket) or ticket.kind != "rollback":
+            raise Blocked(f"memory: rolling {sid}/{name} back needs a rollback ticket")
+        if sid in self.protected:
+            raise Blocked(f"memory: {sid!r} holds the protected criteria")
+        store = self._load(sid)
+        if to_version not in store.get(name, {"versions": {}})["versions"]:
+            raise Blocked(f"memory: {sid}/{name} has no version {to_version}")
+        store[name]["current"] = to_version
+        self._save(sid, store)
+        return {"source": sid, "name": name, "version": to_version, "readback": self.versions(sid)[name] == to_version}
+
+    # -- not governed: the run's workspace, and the restore point Create reads
+
+    def workspace(self, run_id: str) -> Path:
+        path = self.dir.parent / "workspace" / run_id
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def restore_point(self, agent: str, task_id: str) -> dict | None:
+        path = self.dir / "restore" / f"{agent}.{task_id}.json"
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def set_restore_point(self, agent: str, task_id: str, value: dict | None):
+        path = self.dir / "restore" / f"{agent}.{task_id}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if value is None:
+            path.unlink(missing_ok=True)
+        else:
+            path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True))
+
+
+def check(spec: dict) -> list:
+    """What is wrong with the `hurm.memory` part, as a list of sentences. Empty: nothing."""
+    errors, seen = [], set()
+    for s in spec.get("sources", []):
+        sid = s.get("id")
+        if not sid or sid in seen:
+            errors.append(f"memory: a source needs an id of its own (got {sid!r})")
+        seen.add(sid)
+        if s.get("form") not in FORMS:
+            errors.append(f"memory source {sid!r}: form must be one of {', '.join(FORMS)}")
+        if set(s) - {"id", "form", "path"}:
+            errors.append(f"memory source {sid!r}: unknown keys {sorted(set(s) - {'id', 'form', 'path'})}")
+    if not any(s.get("form") == "log" for s in spec.get("sources", [])):
+        errors.append("memory: no source of form `log`; a run's account for the human has nowhere to go")
+    if not any(s.get("form") == "state" for s in spec.get("sources", [])):
+        errors.append("memory: no source of form `state`; a run's result for the next run has nowhere to go")
+    return errors
+
+
+def build(spec: dict, package_dir, state_dir, protected=(), overrides=None) -> Memory:
+    return Memory(spec, Path(package_dir), Path(state_dir), protected, overrides)

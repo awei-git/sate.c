@@ -1,0 +1,87 @@
+"""One agent: the four stages joined into one lifecycle, bound to one role.
+
+    Input -> Create -> Act <-> Evaluate -> Output -> Deliver
+               ^                              |  feedback, when improve.n > 1
+               +---- refresh <- Adopt <- Improve
+
+Every agent in every role runs exactly this. A role changes what the stages work on and who may
+write what; it adds no stage. There is one class here and no subclass of it anywhere.
+"""
+from __future__ import annotations
+
+from records import Assignment, Blocked, HardCap, HumanStop, Output, Stop
+
+STAGES = ("create", "act", "eval", "output", "improve", "adopt", "no-gain", "deliver")
+
+
+class Agent:
+    def __init__(self, name: str, role, recreate, act, evaluate, improve, interface):
+        self.name, self.role, self.interface = name, role, interface
+        self.recreate, self.act, self.evaluate, self.improve = recreate, act, evaluate, improve
+
+    def run(self, assignment: Assignment) -> Output:
+        iface, hurm = self.interface, self.interface.hurm
+        iface.admit(assignment)                       # the receipt: now the work has been handed over
+        run, output = None, None
+        for step in range(self.improve.n):
+            run, output = self._task_loop(assignment)
+            if step + 1 == self.improve.n or output.probe.error_class:
+                break
+            try:                                      # E: only after the task loop has produced an Output
+                run.stages.append("improve")
+                if not self.improve.run(self, run, output):
+                    break                             # no gain, or stop: deliver what there is
+            except Stop:
+                break
+            finally:
+                output.stages = list(run.stages)
+                hurm.runtime.persist(output)
+        run.stages.append("deliver")
+        output.stages = list(run.stages)
+        hurm.runtime.persist(output)
+        if output.status == "accepted":               # nothing is owed any more
+            hurm.memory.set_restore_point(self.name, assignment.task_id, None)
+        hurm.runtime.beat(self.name, run.run_id, "deliver", status="idle")
+        return output
+
+    def _task_loop(self, assignment):
+        """Create, then Act and Evaluate until the candidate is accepted or the loop must stop,
+        then Output. A stop of any kind is an Output too."""
+        iface, hurm = self.interface, self.interface.hurm
+        run, candidate, verdict, feedback, attempt = iface.open(assignment), None, None, [], 0
+        try:
+            run.stages.append("create")
+            run.binding = self.recreate.run(self, run)
+            while True:
+                attempt += 1
+                hurm.human.check_stop(f"{self.name}, attempt {attempt}")
+                hurm.runtime.budget.charge("attempts", 1, f"{self.name}, attempt {attempt}")
+                run.stages.append("act")
+                candidate = self.act.run(self, run, feedback)
+                run.stages.append("eval")
+                verdict = self.evaluate.run(self, run, candidate, attempt)
+                if verdict.route != "revise":
+                    break
+                feedback = verdict.feedback
+            run.stages.append("output")
+            artifact, detail = candidate.artifact, ""
+            if verdict.route == "accept":
+                status = "accepted"
+                artifact = self.role.settle(self, run, candidate, verdict)
+            elif candidate.blockers:
+                status, detail = "blocked", "; ".join(candidate.blockers)
+            else:
+                undecided = any(c.counts and c.passed is None for c in verdict.checks)
+                failed = any(c.counts and c.passed is False for c in verdict.checks)
+                status = "abstained" if undecided and not failed else "not_accepted"
+                detail = "; ".join(str(f.get("criterion")) for f in verdict.feedback)
+            return run, iface.stamp(run, status, artifact, verdict, None, detail)
+        except Stop as stop:
+            if "output" not in run.stages[-1:]:
+                run.stages.append("output")
+            status = "stopped" if isinstance(stop, (HumanStop, HardCap)) else "blocked" if isinstance(stop, Blocked) else "error"
+            return run, iface.stamp(run, status, None, verdict, stop)
+
+    def received(self, task_id: str) -> bool:
+        return any(r["task_id"] == task_id and r["owner"] == self.name
+                   for r in self.interface.hurm.runtime.logged("receipts"))
