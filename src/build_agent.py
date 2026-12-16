@@ -70,7 +70,8 @@ def agent(spec: dict, hurm: Hurm, contact=None, trial: int = 0) -> Agent:
 def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=0) -> System:
     package = packages.load(package_dir)
     if len(package["agents"]) != 1 or package["systems"]:
-        raise PackageError(f"{package_dir}: build_agent builds a package of exactly one agent and no child system")
+        raise PackageError(f"{package_dir}: build_agent.py builds a package of exactly one agent and no child system; "
+                           "build this one with build_multi_agents.py or build_agentic_system.py")
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     hurm = hurm_base(package, package_dir, state_dir, replies, answers, overrides)
     one = agent(package["agents"][0], hurm, trial=trial)

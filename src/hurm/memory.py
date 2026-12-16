@@ -124,7 +124,8 @@ class Memory:
         store = self._load(sid)
         version = self._add(store, name, text, ticket.authorized_by, ticket.kind, ticket.reference)
         self._save(sid, store)
-        if self.read(sid, name) != text:
+        landed = self._load(sid).get(name)             # read back from the disk, not from what was just built
+        if landed is None or landed["current"] != version or landed["versions"][version]["text"] != text:
             raise ReadbackMismatch(f"memory: {sid}/{name} {version} was written and does not read back")
         return {"source": sid, "name": name, "version": version, "readback": True,
                 "rollback_to": store[name]["versions"][version]["replaces"]}
@@ -137,9 +138,13 @@ class Memory:
         store = self._load(sid)
         if to_version not in store.get(name, {"versions": {}})["versions"]:
             raise Blocked(f"memory: {sid}/{name} has no version {to_version}")
-        store[name]["current"] = to_version
+        text = store[name]["versions"][to_version]["text"]      # history only grows: the old text comes back
+        version = self._add(store, name, text, ticket.authorized_by, ticket.kind, f"back to {to_version}")
         self._save(sid, store)
-        return {"source": sid, "name": name, "version": to_version, "readback": self.versions(sid)[name] == to_version}
+        landed = self._load(sid).get(name)
+        if landed is None or landed["current"] != version or landed["versions"][version]["text"] != text:
+            raise ReadbackMismatch(f"memory: {sid}/{name} was rolled back to {to_version} and does not read back")
+        return {"source": sid, "name": name, "version": version, "restores": to_version, "readback": True}
 
     # -- not governed: the run's workspace, and the restore point Create reads
 

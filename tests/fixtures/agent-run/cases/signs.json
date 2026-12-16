@@ -1,0 +1,6 @@
+{
+  "id": "signs",
+  "payload": {"sign": "-- ed"},
+  "replies": {"editor": [{"files": {"notes.md": "first line\n-- ed\n"}}]},
+  "expect": {"status": "accepted"}
+}

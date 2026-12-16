@@ -15,7 +15,7 @@ fixed here changes before the next Create.
 """
 from __future__ import annotations
 
-from records import Binding, PackageError, fingerprint
+from records import Binding, Blocked, fingerprint
 
 
 class Recreate:
@@ -25,10 +25,10 @@ class Recreate:
     def run(self, agent, run) -> Binding:
         hurm, iface, spec, a = agent.interface.hurm, agent.interface, self.spec, run.assignment
         if not isinstance(a.payload, dict):
-            raise PackageError(f"{agent.name}: the input is refused; it is not an object")
+            raise Blocked(f"{agent.name}: the input is refused; it is not an object")
         missing = [k for k in spec["requires"] if k not in a.payload]
         if missing:
-            raise PackageError(f"{agent.name}: the input is refused; it lacks {', '.join(missing)}")
+            raise Blocked(f"{agent.name}: the input is refused; it lacks {', '.join(missing)}")
         owed = hurm.memory.restore_point(agent.name, a.task_id)          # what an interrupted run left
         model = hurm.runtime.models[spec["model"]]
         bound = iface.bound()
