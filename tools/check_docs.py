@@ -6,8 +6,9 @@
    something that exists.
 2. Every essay exists twice, as docs/<name>.md and docs/<name>.html, and docs/index.html links to
    each HTML page.
-3. The two forms of an essay say the same thing: the same paragraphs in the same order, and the
-   same figures. Markup is not compared, only the words.
+3. The two forms of an essay say the same thing: the same words in the same order, and the same
+   figures. Markup is not compared, only the words. Of a page, only its <article> is read, without
+   the byline (author and date), which the markdown form does not carry.
 Exits 1 with every problem listed.
 """
 import html.parser
@@ -49,7 +50,7 @@ def words(text: str) -> str:
 def markdown_blocks(text: str) -> tuple:
     """(paragraphs, images) of a markdown essay, markup removed."""
     images = [Path(t).name for t in re.findall(r"!\[[^\]]*\]\(([^)\s]+)", text)]
-    text = re.sub(r"```.*?```", lambda m: "\n\n" + m.group(0).strip("`") + "\n\n", text, flags=re.S)
+    text = re.sub(r"```[\w-]*\n(.*?)```", lambda m: "\n\n" + m.group(1) + "\n\n", text, flags=re.S)   # a fence is not text
     blocks = []
     for block in re.split(r"\n\s*\n", text):
         block = re.sub(r"!\[([^\]]*)\]\([^)]*\)", "", block)                    # an image is not text
@@ -66,13 +67,15 @@ def markdown_blocks(text: str) -> tuple:
 
 
 class Page(html.parser.HTMLParser):
-    """The words of an HTML page's article, block by block, and its images."""
+    """The words of a page's <article>, block by block; its images; every link on the page."""
     BLOCK = {"p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "tr", "figcaption", "div"}
-    SKIP = {"script", "style", "nav", "header", "footer", "button", "form", "svg", "head"}
+    SKIP = {"script", "style", "button", "form", "svg"}
+    VOID = {"img", "br", "hr", "meta", "link", "input", "source", "col", "wbr"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.blocks, self.images, self.links, self.buffer, self.skipping = [], [], [], [], 0
+        self.blocks, self.images, self.links, self.buffer = [], [], [], []
+        self.article = self.skipping = self.byline = 0          # how deep inside each we are
 
     def flush(self):
         text = words("".join(self.buffer))
@@ -82,23 +85,39 @@ class Page(html.parser.HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag in self.SKIP:
-            self.skipping += 1
-        if tag == "img" and attrs.get("src"):
-            self.images.append(Path(attrs["src"].split("?")[0]).name)
         if tag == "a" and attrs.get("href"):
             self.links.append(attrs["href"])
-        if tag in self.BLOCK or tag == "br":
+        if tag == "article":
+            self.article += 1
+        if not self.article:
+            return
+        if tag == "img" and attrs.get("src"):
+            self.images.append(Path(attrs["src"].split("?")[0]).name)
+        if tag in self.VOID:
             self.flush()
-
-    def handle_endtag(self, tag):
-        if tag in self.SKIP and self.skipping:
-            self.skipping -= 1
+            return
+        if self.byline or "byline" in (attrs.get("class") or "").split():
+            self.byline += 1
+        if tag in self.SKIP:
+            self.skipping += 1
         if tag in self.BLOCK:
             self.flush()
 
+    def handle_endtag(self, tag):
+        if tag in self.VOID or not self.article:
+            return
+        if tag in self.BLOCK:
+            self.flush()
+        if tag in self.SKIP and self.skipping:
+            self.skipping -= 1
+        if self.byline:
+            self.byline -= 1
+        if tag == "article":
+            self.flush()
+            self.article -= 1
+
     def handle_data(self, data):
-        if not self.skipping:
+        if self.article and not self.skipping and not self.byline:
             self.buffer.append(data)
 
 

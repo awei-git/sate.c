@@ -396,4 +396,4 @@ Part 1 described an agent as a function acting on memory. M informs and retains.
 
 At the next bench, the fixed baseline sits on one side, the proposed change on the other, and H’s hand remains on the merge control.
 
-Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.
+Spec, runnable prototype and reference project files: [github.com/awei-git/sate.c](https://github.com/awei-git/sate.c/tree/v0.1.0). To see the lifecycle next to a system without it, run `python -m satec contrast` in `prototype/`: eight situations, offline, no API key.

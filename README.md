@@ -34,7 +34,7 @@ system made of systems are built and used the same way.
 
 | Folder | What is in it |
 |---|---|
-| [`docs/`](docs/) | The four essays the architecture comes from, and their figures |
+| [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Project packages: a template, one agent, several agents, a system of systems |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants, and for whole runs |
@@ -76,14 +76,16 @@ src/
 ## The essays
 
 The architecture comes from nine months of running a real agent system. Four essays give the
-argument.
+argument. Each is here in two forms that say the same thing: markdown, which reads on GitHub, and
+an HTML page laid out like the published post. For the pages, open [`docs/index.html`](docs/index.html)
+in a browser from a clone of the repository.
 
-| | Essay | What it argues |
-|---|---|---|
-| 1 | [A Needs Hierarchy for Agents](docs/part1-needs-hierarchy.md) ([Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents)) | Why an agent's needs come in this order: Survival, Action, Trust, Evolution, and C |
-| 2 | [Let's Build an Agentic System](docs/part2-build.md) ([Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)) | The architecture: one lifecycle, four supports, four roles |
-| 3 | [Where Things Go Wrong](docs/part3-mistakes.md) ([Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong)) | Fifteen incidents from the running system, each traced to the mechanism that would have caught it |
-| 4 | [Trust, but Verify](docs/part4-outside.md) ([Substack](https://uncountablemira.substack.com/p/satec-trust-but-verify)) | Outside sources read against the design, and what is still open |
+| | Essay | Read | What it argues |
+|---|---|---|---|
+| 1 | A Needs Hierarchy for Agents | [markdown](docs/part1-needs-hierarchy.md) · [page](docs/part1-needs-hierarchy.html) · [Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents) | Why an agent's needs come in this order: Survival, Action, Trust, Evolution, and C |
+| 2 | Let's Build an Agentic System | [markdown](docs/part2-build.md) · [page](docs/part2-build.html) · [Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system) | The architecture: one lifecycle, four supports, four roles |
+| 3 | Where Things Go Wrong | [markdown](docs/part3-mistakes.md) · [page](docs/part3-mistakes.html) · [Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong) | Fifteen incidents from the running system, each traced to the mechanism that would have caught it |
+| 4 | Trust, but Verify | [markdown](docs/part4-outside.md) · [page](docs/part4-outside.html) · [Substack](https://uncountablemira.substack.com/p/satec-trust-but-verify) | Outside sources read against the design, and what is still open |
 
 ## Use it
 
