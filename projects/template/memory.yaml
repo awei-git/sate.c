@@ -1,0 +1,10 @@
+# M: what the agents read and write. Definitions are versioned, and only an adopted change
+# writes them.
+sources:
+  - {id: prompts, form: definitions, from: agents}   # each agent's prompt, under its name
+  - id: criteria                                     # protected in human.yaml
+    form: definitions
+    items:
+      max_words: 80
+  - {id: results, form: state}                       # what a run leaves for the next one
+  - {id: log, form: log}                             # the account a human reads

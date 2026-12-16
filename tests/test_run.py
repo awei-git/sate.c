@@ -1,69 +1,91 @@
-"""Running whole systems: the project packages on their own cases, recursion, recovery after an
-interruption, an Act stage that is a command, and the command line."""
+"""Running whole systems: the example packages on their own cases, the lifecycle, recursion,
+recovery after an interruption, an Act stage that is a command, and the command line."""
 import json
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
-from conftest import ROOT, agent_spec, build, case, edit, run_case
+import yaml
+from conftest import FIXTURES, ROOT, agent_spec, build, case, edit, recorded, run_case
 
 import build_agent
 import build_agentic_system
 import build_multi_agents
 from records import Assignment, PackageError
 
-FIXTURES = ROOT / "tests" / "fixtures"
+
+def ledger(system, order):
+    path = system.hurm.world / "ledger" / f"{order}.json"
+    return path.read_text() if path.exists() else None
 
 
-# -- the project packages
+# -- the packages, each on its own cases
 
-@pytest.mark.parametrize("name, cases", [("template", 1), ("single-agent", 2), ("multi-agents", 2),
-                                         ("recursive-system", 2), ("recursive-system/systems/desk", 2)])
-def test_every_project_passes_its_own_cases(projects, tmp_path, name, cases):
-    results = build(projects / name, tmp_path / "s").regress()
+@pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
+                                         ("single-agent", 2), ("multi-agents", 2), ("desk", 2),
+                                         ("recursive-system", 2), ("agent-run", 1)])
+def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, name, cases):
+    world = {"release-notes": kettle_repo, "release-desk": kettle_repo, "agent-run": FIXTURES / "worlds" / "notes"}
+    results = build(projects / name, tmp_path / "s", world=world.get(name)).regress()
     assert len(results) == cases
     assert all(r["passed"] for r in results), [r for r in results if not r["passed"]]
 
 
+def test_a_case_never_changes_the_world_it_was_copied_from(projects, tmp_path, kettle_repo):
+    before = subprocess.run(["git", "status", "--porcelain"], cwd=kettle_repo, capture_output=True, text=True).stdout
+    build(projects / "release-notes", tmp_path / "s", world=kettle_repo).regress()
+    after = subprocess.run(["git", "status", "--porcelain"], cwd=kettle_repo, capture_output=True, text=True).stdout
+    assert before == after == ""
+
+
 def test_a_case_whose_expectation_is_wrong_fails(projects, tmp_path):
-    path = projects / "single-agent" / "cases" / "charge-once.json"
-    c = json.loads(path.read_text())
-    c["expect"]["artifact"]["charged"] = 31
-    path.write_text(json.dumps(c))
+    edit(projects / "single-agent", lambda p: p["cases"][0]["expect"]["artifact"].update(charged=31))
     results = {r["id"]: r for r in build(projects / "single-agent", tmp_path / "s").regress()}
     assert results["charge-once"]["passed"] is False
     assert "artifact.charged: expected 31, got 30" in results["charge-once"]["problems"]
     assert results["already-charged"]["passed"] is True
 
 
+def test_a_case_with_no_recorded_replies_is_not_run(projects, tmp_path):
+    results = build(projects / "template", tmp_path / "s", recorded_replies={}).regress()
+    assert [r["passed"] for r in results] == [False]
+    assert "no recorded replies" in results[0]["problems"][0]
+
+
 def test_the_three_build_files_take_what_they_are_for(projects):
     with pytest.raises(PackageError, match="exactly one agent"):
-        build_agent.build(projects / "multi-agents")
+        build_agent.build(projects / "release-notes")
     with pytest.raises(PackageError, match="child system"):
-        build_multi_agents.build(projects / "recursive-system")
+        build_multi_agents.build(projects / "release-desk")
     with pytest.raises(PackageError, match="build_multi_agents.py"):
-        build_agent.build(projects / "recursive-system")
-    assert build_multi_agents.build(projects / "single-agent").entry == "clerk"       # the larger takes the smaller
-    assert build_agentic_system.build(projects / "multi-agents").entry == "lead"
+        build_agent.build(projects / "release-desk")
+    assert build_multi_agents.build(projects / "repo-qa").entry == "answerer"      # the larger takes the smaller
+    assert build_agentic_system.build(projects / "release-notes").entry == "lead"
 
 
 # -- the lifecycle
 
 def test_a_failed_check_sends_the_work_back_with_feedback_and_the_second_attempt_is_accepted(projects, tmp_path):
-    system, out = run_case(projects / "template", tmp_path / "s", "too-short-then-revised")
+    system, out = run_case(projects / "template", tmp_path / "s", "empty-then-revised")
     assert out.status == "accepted" and out.stages == ["create", "act", "eval", "act", "eval", "output", "deliver"]
     assert out.probe.cost["attempts"] == 2
 
 
 def test_attempts_are_bounded(projects, tmp_path):
-    c = case(projects / "template", "too-short-then-revised")
-    c["replies"]["agent"] = [{"artifact": {"answer": "No."}}] * 5
-    system = build(projects / "template", tmp_path / "s", replies=c["replies"])
-    out = system.run(c["payload"])
-    assert out.status == "not_accepted" and out.detail == "answer-given"
-    assert out.probe.cost["attempts"] == 2 and len(c["replies"]["agent"]) == 3
+    replies = {"agent": [{"artifact": {"answer": ""}}] * 5}
+    out = build(projects / "template", tmp_path / "s", replies=replies).run({"task": "anything"})
+    assert out.status == "not_accepted" and out.detail == "has-an-answer"
+    assert out.probe.cost["attempts"] == 2 and len(replies["agent"]) == 3
+
+
+def test_a_check_reads_its_limit_from_memory(projects, tmp_path):
+    long = {"agent": [{"artifact": {"answer": "word " * 81}}] * 2}
+    out = build(projects / "template", tmp_path / "s", replies=long).run({"task": "anything"})
+    assert out.status == "not_accepted" and out.failed[0]["observation"] == {"words": 81, "max": 80}
+    edit(projects / "template", lambda p: p["hurm"]["memory"]["sources"][1]["items"].update(max_words=100))
+    long = {"agent": [{"artifact": {"answer": "word " * 81}}]}
+    assert build(projects / "template", tmp_path / "t", replies=long).run({"task": "anything"}).status == "accepted"
 
 
 def test_an_input_that_does_not_fit_is_refused_at_create(projects, tmp_path):
@@ -92,27 +114,48 @@ def test_what_stands_around_the_reply_object_is_dropped(projects, tmp_path, repl
 
 def test_a_call_that_does_not_fit_its_tool_runs_nothing_and_the_agent_is_told(projects, tmp_path):
     c = case(projects / "single-agent", "charge-once")
-    wrong = [{"call": {"tool": "ledger.charge", "args": {"order": "A-17", "sum": 30}}},          # no such argument
-             {"call": {"tool": "ledger.count", "args": {}}}]                                     # Evaluate's, not Act's
+    wrong = [{"call": {"tool": "ledger.charge", "args": {"path": "ledger/A-17.json", "sum": 30}}},   # no such argument
+             {"call": {"tool": "ledger.charge", "args": {"path": "ledger.json", "text": "30"}}}]     # outside its paths
     system = build(projects / "single-agent", tmp_path / "s", replies={"clerk": wrong + c["replies"]["clerk"]})
     out = system.run(c["payload"])
     assert out.status == "accepted" and out.artifact == {"order": "A-17", "charged": 30}
     calls = [(t["name"], t["outcome"]) for t in out.probe.tool_calls]
-    assert calls[0] == ("ledger.charge", "refused") and calls.count(("ledger.charge", "ok")) == 1
-    assert [name for name, _ in calls].count("ledger.count") == 1                 # once, by Evaluate
-    assert json.loads((system.hurm.world / "ledger.json").read_text())["charges"] == [{"order": "A-17", "amount": 30}]
+    assert calls[:2] == [("ledger.charge", "refused")] * 2 and calls.count(("ledger.charge", "ok")) == 1
+    assert ledger(system, "A-17") == "30" and not (system.hurm.world / "ledger.json").exists()
 
 
-def test_act_is_offered_its_own_tools_with_their_arguments_and_not_the_ones_evaluate_uses(projects, tmp_path):
+def test_act_is_offered_its_own_tools_with_their_arguments_and_not_its_judges(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies={})
     lead, writer = system.agents["lead"], system.agents["writer"]
     run = lead.interface.open(Assignment("t1", "lead", "human", {"question": "?"}))
     offered = lambda agent: [(t["name"], t["args"]) for t in json.loads(                     # noqa: E731
         agent.act.prompt(agent, run, [], []).split("Tools you may call:\n")[1].split("\n\nWhat you have seen")[0])]
-    assert offered(lead) == [("ask.writer", [])]                  # not its judge, its instrument or its Evolver
-    assert offered(writer) == [("policy.read", [])]
+    assert offered(lead) == [("ask.writer", [])]                  # not its judge or its Evolver
+    assert offered(writer) == [("policy.read", ["name"])]
     clerk = build(projects / "single-agent", tmp_path / "c", replies={}).agents["clerk"]
-    assert offered(clerk) == [("ledger.read", ["order"]), ("ledger.charge", ["order", "amount"])]
+    assert offered(clerk) == [("ledger.list", ["under"]), ("ledger.charge", ["path", "text"]),
+                              ("ledger.read", ["path", "start", "end"])]
+
+
+def test_act_cannot_call_its_judge_or_its_evolver_in_the_middle_of_the_work(projects, tmp_path):
+    c = case(projects / "multi-agents", "refund-window")
+    early = [{"call": {"tool": "ask.checker", "args": {"candidate": {"reply": "Yes (R1).", "section": "R1"}}}},
+             {"call": {"tool": "ask.tuner", "args": {"target": "writer"}}}]
+    c["replies"]["lead"] = early + c["replies"]["lead"]
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
+    out = system.run(c["payload"])
+    assert out.status == "accepted"
+    assert [a["to"] for a in system.hurm.runtime.logged("assignments")][0] == "writer"   # nobody else was asked first
+    assert sum(1 for a in system.hurm.runtime.logged("assignments") if a["to"] == "checker") == 1   # by Evaluate only
+
+
+def test_a_prompt_is_filled_from_the_definitions_the_agent_reads(projects, tmp_path):
+    system = build(projects / "template", tmp_path / "s", replies={})
+    agent = system.agents["agent"]
+    run = agent.interface.open(Assignment("t1", "agent", "human", {"task": "x"}))
+    text = agent.act.prompt(agent, run, [], [])
+    assert "in at most 80 words" in text and "{criteria" not in text
+    assert '{"artifact": {"answer": "<your answer>"}}' in text                # JSON in a prompt is left alone
 
 
 def test_whatever_ends_a_run_it_ends_in_an_output_with_a_probe(projects, tmp_path):
@@ -134,7 +177,7 @@ def test_a_human_stop_ends_the_run_before_the_next_step(projects, tmp_path):
     system = build(projects / "single-agent", tmp_path / "s", replies=c["replies"], answers={"stop": True})
     out = system.run(c["payload"])
     assert (out.status, out.probe.error_class) == ("stopped", "human_stop")
-    assert json.loads((system.hurm.world / "ledger.json").read_text()) == {"charges": []}
+    assert ledger(system, "A-17") is None
 
 
 def test_an_accepted_run_writes_back_two_copies_and_only_inside_its_scope(projects, tmp_path):
@@ -142,7 +185,7 @@ def test_an_accepted_run_writes_back_two_copies_and_only_inside_its_scope(projec
     memory = system.hurm.memory
     assert memory.names("results") == [f"{out.task_id}.json"] and memory.names("log") == [f"{out.run_id}.md"]
     assert json.loads(memory.read("results", f"{out.task_id}.json"))["artifact"] == {"order": "A-17", "charged": 30}
-    assert memory.versions("prompts") == {"clerk.md": "v1"} and memory.versions("criteria") == {"criteria.json": "v1"}
+    assert memory.versions("prompts") == {"clerk": "v1"} and memory.versions("criteria") == {"charges_per_order": "v1"}
 
 
 def test_a_recorded_reply_can_depend_on_the_prompt_it_answers(projects, tmp_path):
@@ -169,7 +212,7 @@ def scripted_model(monkeypatch, answer, cost=0.01):
 
 def test_live_regression_asks_the_model_and_is_paid_for_by_the_system_that_runs_it(projects, tmp_path, monkeypatch):
     calls = scripted_model(monkeypatch, lambda model, prompt: {"artifact": {"answer": "It guards what once worked."}})
-    system = build_agent.build(projects / "template", tmp_path / "s", answers={})
+    system = build_agent.build(projects / "template", tmp_path / "s", answers={}, recorded=recorded(projects / "template"))
     results = system.regress(live=True)
     assert [r["passed"] for r in results] == [True] and calls == ["small"]
     spent = system.hurm.runtime.budget.spent
@@ -187,19 +230,19 @@ def test_a_live_judge_is_calibrated_by_running_it_not_by_its_recorded_replies(pr
     assert (record["live"], record["n"], record["agreement"], record["calibrated"]) == (True, 4, 0.5, False)
     assert calls == ["careful"] * 4 and system.hurm.runtime.budget.spent["money_usd"] == pytest.approx(0.04)
     assert evaluator.calibrate(system.agents["checker"])["stamp"] == record["stamp"] and len(calls) == 4   # measured once
-    recorded = build(projects / "multi-agents", tmp_path / "s", replies={})
-    again = evaluator.calibrate(recorded.agents["checker"])
+    offline = build(projects / "multi-agents", tmp_path / "s", replies={})
+    again = evaluator.calibrate(offline.agents["checker"])
     assert (again["live"], again["agreement"]) == (False, 1.0)        # a different measurement, kept apart
 
 
 def test_a_case_runs_on_the_definitions_as_they_stand_not_as_the_package_shipped_them(projects, tmp_path):
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
-    adopted = system.hurm.memory.read("prompts", "writer.md")
+    adopted = system.hurm.memory.read("prompts", "writer")
     assert "is not enough" in adopted
-    assert "is not enough" not in (projects / "multi-agents" / "prompts" / "writer.md").read_text()
+    assert "is not enough" not in (projects / "multi-agents" / "agents" / "writer.yaml").read_text()
     copy = system.hurm.runtime.rebuild(state_dir=tmp_path / "copy", replies={})
-    assert copy.hurm.memory.read("prompts", "writer.md") == adopted
-    assert copy.hurm.memory.versions("prompts")["lead.md"] == "v1"       # what did not change has no new version
+    assert copy.hurm.memory.read("prompts", "writer") == adopted
+    assert copy.hurm.memory.versions("prompts")["lead"] == "v1"       # what did not change has no new version
     results = {r["id"]: r["passed"] for r in system.regress()}
     assert results == {"no-section": True, "refund-window": True, "shipping-time": True}
 
@@ -208,8 +251,9 @@ def test_a_case_runs_on_the_definitions_as_they_stand_not_as_the_package_shipped
 
 def test_a_charge_interrupted_before_it_was_confirmed_is_not_made_again(projects, tmp_path):
     c = case(projects / "single-agent", "charge-once")
-    charge_then_die = [c["replies"]["clerk"][1]]
-    first = build(projects / "single-agent", tmp_path / "s", replies={"clerk": charge_then_die})
+    charge = c["replies"]["clerk"][1]
+    world = tmp_path / "world"
+    first = build(projects / "single-agent", tmp_path / "s", replies={"clerk": [charge]}, world=world)
     real = first.hurm.runtime.call
 
     def dies_at_the_read_back(fn, args=(), kwargs=None, *, timeout_s, what):
@@ -220,13 +264,14 @@ def test_a_charge_interrupted_before_it_was_confirmed_is_not_made_again(projects
     first.hurm.runtime.call = dies_at_the_read_back
     with pytest.raises(KeyboardInterrupt):
         first.run(c["payload"], task_id="T-1")
-    ledger = first.hurm.world / "ledger.json"
-    assert len(json.loads(ledger.read_text())["charges"]) == 1           # the charge went through; nobody knows
+    assert ledger(first, "A-17") == "30"                                 # the charge went through; nobody knows
 
-    again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": [c["replies"]["clerk"][1], c["replies"]["clerk"][2]]})
+    again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": c["replies"]["clerk"][1:]}, world=world)
+    real_write = again.hurm.tooluse.get("ledger.charge").function
+    again.hurm.tooluse.get("ledger.charge").function = lambda *a, **k: pytest.fail("the charge was made twice")
     out = again.run(c["payload"], task_id="T-1")
-    assert out.status == "accepted"
-    assert json.loads(ledger.read_text())["charges"] == [{"order": "A-17", "amount": 30}]
+    again.hurm.tooluse.get("ledger.charge").function = real_write
+    assert out.status == "accepted" and ledger(again, "A-17") == "30"
     charge = next(t for t in out.probe.tool_calls if t["name"] == "ledger.charge")
     assert (charge["outcome"], charge["readback"]) == ("already_done", True)
     assert again.hurm.memory.restore_point("clerk", "T-1") is None       # nothing is owed any more
@@ -234,7 +279,8 @@ def test_a_charge_interrupted_before_it_was_confirmed_is_not_made_again(projects
 
 def test_a_charge_that_never_started_is_made_on_the_retry(projects, tmp_path):
     c = case(projects / "single-agent", "charge-once")
-    first = build(projects / "single-agent", tmp_path / "s", replies={"clerk": [c["replies"]["clerk"][1]]})
+    world = tmp_path / "world"
+    first = build(projects / "single-agent", tmp_path / "s", replies={"clerk": [c["replies"]["clerk"][1]]}, world=world)
     real = first.hurm.runtime.call
 
     def dies_before_the_tool(fn, args=(), kwargs=None, *, timeout_s, what):
@@ -245,11 +291,11 @@ def test_a_charge_that_never_started_is_made_on_the_retry(projects, tmp_path):
     first.hurm.runtime.call = dies_before_the_tool
     with pytest.raises(KeyboardInterrupt):
         first.run(c["payload"], task_id="T-2")
-    again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": c["replies"]["clerk"][1:]})
+    assert ledger(first, "A-17") is None
+    again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": c["replies"]["clerk"][1:]}, world=world)
     out = again.run(c["payload"], task_id="T-2")
     charge = next(t for t in out.probe.tool_calls if t["name"] == "ledger.charge")
-    assert (out.status, charge["outcome"]) == ("accepted", "ok")
-    assert len(json.loads((again.hurm.world / "ledger.json").read_text())["charges"]) == 1
+    assert (out.status, charge["outcome"]) == ("accepted", "ok") and ledger(again, "A-17") == "30"
 
 
 # -- several agents
@@ -277,7 +323,7 @@ def test_an_improvement_step_that_changes_nothing_says_why(projects, tmp_path):
     tuner = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "tuner")
     assert tuner["failed"][0]["criterion"] == "gain-over-baseline"                # the record keeps what the check saw
     assert "`id`, `payload` and `expect`" in tuner["failed"][0]["observation"]["problem"]
-    assert out.failed[0]["criterion"] == "cites-section" and out.failed[0]["observation"]["looked_for"] == "(S1)"
+    assert out.failed[0]["criterion"] == "cites-section" and out.failed[0]["observation"]["pattern"] == r"\(S1\)"
 
     c = case(projects / "multi-agents", "improve-writer")
     out = build(projects / "multi-agents", tmp_path / "c", replies=c["replies"], answers={}).run(c["payload"])
@@ -303,12 +349,12 @@ def test_an_adopted_change_can_be_rolled_back_by_the_human(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers=c["human"])
     assert system.run(c["payload"]).status == "accepted"
     memory = system.hurm.memory
-    assert memory.versions("prompts")["writer.md"] == "v2"
-    result = improve.rollback(system.hurm, "prompts", "writer.md", "v1")
+    assert memory.versions("prompts")["writer"] == "v2"
+    result = improve.rollback(system.hurm, "prompts", "writer", "v1")
     assert result["rolled_back"] is True and (result["version"], result["restores"]) == ("v3", "v1")
-    assert memory.history("prompts", "writer.md")[-1]["by"] == "owner"
-    assert memory.read("prompts", "writer.md") == memory.read("prompts", "writer.md", "v1")
-    assert [v["kind"] for v in memory.history("prompts", "writer.md")] == ["seed", "reusable-change", "rollback"]
+    assert memory.history("prompts", "writer")[-1]["by"] == "owner"
+    assert memory.read("prompts", "writer") == memory.read("prompts", "writer", "v1")
+    assert [v["kind"] for v in memory.history("prompts", "writer")] == ["seed", "reusable-change", "rollback"]
 
 
 # -- recursion: a system uses a system the way it uses an agent
@@ -323,10 +369,21 @@ def test_three_levels_each_with_its_own_supports(projects, tmp_path):
     for part in ("human", "tooluse", "runtime", "memory"):
         assert len({id(getattr(s.hurm, part)) for s in levels}) == 4, part
     assert len({str(s.hurm.runtime.dir) for s in levels}) == 4
+    assert len({str(s.hurm.world) for s in levels}) == 1                # one world: what the company acts on
     assert {r["agent"] for r in system.hurm.runtime.fleet()} == {"director"}        # it sees its own runs only
     assert {r["agent"] for r in desk.hurm.runtime.fleet()} == {"front"}
     assert {r["agent"] for r in answers.hurm.runtime.fleet()} >= {"lead", "writer", "checker"}
-    assert json.loads((billing.hurm.world / "ledger.json").read_text())["charges"] == [{"order": "A-17", "amount": 30}]
+    assert ledger(billing, "A-17") == "30"
+
+
+def test_the_release_desk_calls_two_example_systems(projects, tmp_path):
+    system, out = run_case(projects / "release-desk", tmp_path / "s", "announce-last-three")
+    assert out.status == "accepted"
+    assert set(system.children) == {"notes", "qa"}
+    returned = {r["to"]: r["status"] for r in system.hurm.runtime.logged("returns")}
+    assert returned == {"notes": "accepted", "qa": "accepted"}
+    notes = system.hurm.world / out.artifact["notes_file"]
+    assert all(item["text"] in notes.read_text() for item in out.artifact["items"])
 
 
 def test_a_childs_cost_is_charged_to_whoever_called_it(projects, tmp_path):
@@ -342,8 +399,7 @@ def test_a_caller_lowers_a_childs_cap_and_cannot_raise_it(projects, tmp_path):
     system, _ = run_case(projects / "recursive-system", tmp_path / "s", "question-and-payment")
     desk = system.children["desk"]
     assert desk.children["answers"].hurm.runtime.budget.lines["money_usd"]["hard_cap"] == 2.0    # its own is 3.0
-    edit(projects / "recursive-system" / "systems" / "desk",
-         lambda p: p["hurm"]["tooluse"]["tools"][2]["budget"].update(money_usd=50.0))
+    edit(projects / "desk", lambda p: p["hurm"]["tooluse"]["tools"][1]["budget"].update(money_usd=50.0))
     system, _ = run_case(projects / "recursive-system", tmp_path / "t", "question-and-payment")
     assert system.children["desk"].children["billing"].hurm.runtime.budget.lines["money_usd"]["hard_cap"] == 0.5
 
@@ -358,7 +414,7 @@ def test_a_child_that_stops_comes_back_as_a_status_and_the_parent_cannot_claim_i
     # the clerk had charged before it was stopped: the charge stands, nobody reports it as done,
     # and the restore point is kept so the next run of this task finds it
     billing = desk.children["billing"]
-    assert len(json.loads((billing.hurm.world / "ledger.json").read_text())["charges"]) == 1
+    assert ledger(billing, "A-17") == "30"
     stopped = billing.hurm.runtime.fleet()[0]
     assert stopped["probe"]["error_class"] == "hard_cap"
     assert billing.hurm.memory.restore_point("clerk", stopped["task_id"]) is not None
@@ -367,21 +423,17 @@ def test_a_child_that_stops_comes_back_as_a_status_and_the_parent_cannot_claim_i
 # -- an Act stage that is one whole run of a command
 
 @pytest.fixture
-def editor(tmp_path):
-    shutil.copytree(FIXTURES / "agent-run", tmp_path / "pkg")
-    script = str(tmp_path / "pkg" / "fake_agent.py")
-    edit(tmp_path / "pkg", lambda p: p["agents"][0]["sate"]["act"].update(argv=[sys.executable, script, "{prompt}"]))
-    return tmp_path / "pkg"
+def editor(projects, tmp_path):
+    script = str(FIXTURES / "fake_agent.py")
+    edit(projects / "agent-run", lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"]))
+    shutil.copytree(FIXTURES / "worlds" / "notes", tmp_path / "world")
+    return projects / "agent-run"
 
 
 def live(package_dir, state, monkeypatch, mode):
     """Build with no recorded replies: the command really runs."""
     monkeypatch.setenv("FAKE_AGENT", mode)
-    return build_agent.build(package_dir, state, answers={})
-
-
-def test_the_fixture_package_passes_its_recorded_case(editor, tmp_path):
-    assert all(r["passed"] for r in build(editor, tmp_path / "s").regress())
+    return build_agent.build(package_dir, state, world=state.parent / "world", answers={})
 
 
 def test_the_command_runs_in_a_copy_that_holds_only_its_files(editor, tmp_path, monkeypatch):
@@ -418,7 +470,7 @@ def test_a_command_that_fails_is_an_error(editor, tmp_path, monkeypatch):
 
 
 def test_a_command_that_hangs_is_killed_at_its_timeout(editor, tmp_path, monkeypatch):
-    edit(editor, lambda p: p["agents"][0]["sate"]["act"].update(timeout_s=0.5))
+    edit(editor, lambda p: p["agents"][0]["act"].update(timeout_s=0.5))
     out = live(editor, tmp_path / "s", monkeypatch, "hang").run({"sign": "-- ed"})
     assert (out.status, out.probe.error_class) == ("error", "timeout")
     assert out.probe.elapsed < 5
@@ -435,25 +487,33 @@ def cli(script, *args):
 def test_describe_shows_every_level(projects):
     code, out, _ = cli("build_agentic_system.py", projects / "recursive-system")
     assert code == 0
-    for line in ("support-company:", "  desk:", "    answers:", "    billing:", "orchestrator director <- entry", "      evolver tuner"):
+    for line in ("support-company:", "  desk:", "    answers:", "    billing:", "orchestrator director <- entry",
+                 "      evolver tuner", "ledger.charge (write_file)"):
         assert line in out, line
 
 
 def test_regress_says_what_passed_and_exits_with_it(projects):
-    code, out, _ = cli("build_agent.py", projects / "single-agent", "--regress")
+    replies = FIXTURES / "replies" / "single-agent.yaml"
+    code, out, _ = cli("build_agent.py", projects / "single-agent", "--regress", "--replies", replies)
     assert code == 0 and "charge-once: 2 of 2 cases pass" in out
-    path = projects / "single-agent" / "cases" / "charge-once.json"
-    path.write_text(path.read_text().replace('"status": "accepted"', '"status": "blocked"'))
-    code, out, _ = cli("build_agent.py", projects / "single-agent", "--regress")
+    edit(projects / "single-agent", lambda p: p["cases"][0]["expect"].update(status="blocked"))
+    code, out, _ = cli("build_agent.py", projects / "single-agent", "--regress", "--replies", replies)
     assert code == 1 and "FAIL charge-once" in out and "1 of 2 cases pass" in out
 
 
-def test_one_case_prints_its_output(projects):
+def test_regress_with_neither_replies_nor_live_is_refused(projects):
+    code, _, err = cli("build_agent.py", projects / "template", "--regress")
+    assert code != 0 and "--live" in err
+
+
+def test_one_recorded_run_prints_its_output(projects):
     code, out, _ = cli("build_multi_agents.py", projects / "multi-agents", "--case",
-                       projects / "multi-agents" / "runs" / "improve-writer.json")
+                       FIXTURES / "runs" / "multi-agents" / "improve-writer.yaml",
+                       "--replies", FIXTURES / "replies" / "multi-agents.yaml")
     result = json.loads(out)
     assert code == 0 and result["status"] == "accepted" and result["artifact"]["reply"].endswith("(S1).")
-    code, out, _ = cli("build_agent.py", projects / "single-agent", "--case", "unlisted-tool")
+    code, out, _ = cli("build_agent.py", projects / "single-agent", "--case",
+                       FIXTURES / "runs" / "single-agent" / "unlisted-tool.yaml")
     assert code == 2 and json.loads(out)["status"] == "blocked"
 
 
@@ -464,7 +524,13 @@ def test_a_broken_package_is_refused_with_every_problem_named(projects):
 
 
 def test_the_wrong_build_file_says_which_one_to_use(projects):
-    code, _, err = cli("build_agent.py", projects / "multi-agents")
+    code, _, err = cli("build_agent.py", projects / "release-notes")
     assert code == 3 and "build_multi_agents.py" in err
-    code, _, err = cli("build_multi_agents.py", projects / "recursive-system")
+    code, _, err = cli("build_multi_agents.py", projects / "release-desk")
     assert code == 3 and "build_agentic_system.py" in err
+
+
+def test_the_recorded_replies_are_yaml_with_one_entry_per_case_or_reference():
+    for path in (FIXTURES / "replies").glob("*.yaml"):
+        data = yaml.safe_load(path.read_text())
+        assert isinstance(data, dict) and all(isinstance(v, dict) for v in data.values()), path.name

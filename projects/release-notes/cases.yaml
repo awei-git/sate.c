@@ -1,0 +1,4 @@
+# Run on a git repository with at least three commits: --world <repo>.
+- id: last-three-commits
+  payload: {range: "HEAD~3..HEAD"}
+  expect: {status: accepted}

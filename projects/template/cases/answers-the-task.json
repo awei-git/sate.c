@@ -1,8 +1,0 @@
-{
-  "id": "answers-the-task",
-  "payload": {"task": "Say in one sentence what a regression case is for."},
-  "replies": {"agent": [
-    {"artifact": {"answer": "It keeps something that worked once from breaking unnoticed later."}}
-  ]},
-  "expect": {"status": "accepted"}
-}

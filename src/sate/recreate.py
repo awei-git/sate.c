@@ -1,11 +1,16 @@
 """S · (re)Create: restore, then bind scope and budget.
 
-Reads the `sate.recreate` part of one agent in a project package:
+Reads the `recreate` part of one agent file (agents/<name>.yaml):
 
-    "recreate": {"model": "small", "config_version": "1", "seed": 7, "temperature": 0,
-                 "requires": ["order", "amount"],
-                 "reads": ["prompts", "criteria"], "writes": ["results", "log"],
-                 "tools": ["ledger.read", "ledger.charge"]}
+    recreate:
+      model: small
+      config_version: "1"
+      seed: 7
+      temperature: 0
+      requires: [question]
+      reads: [prompts, criteria]
+      writes: [results, log]
+      tools: [repo.list, repo.search, repo.read]
 
 Create is where a run begins and where it begins again after an adopted change. It restores
 what an earlier run left owed, refuses an input that does not fit, and fixes everything the run

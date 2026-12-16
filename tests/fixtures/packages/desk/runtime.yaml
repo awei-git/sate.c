@@ -1,0 +1,27 @@
+models:
+- id: small
+  provider: claude-cli
+  model: claude-haiku-5-5
+  version: '5.5'
+  family: claude
+  effort: low
+  timeout_s: 120
+budget:
+- dimension: money_usd
+  warning: 2.0
+  hard_cap: 4.0
+- dimension: model_calls
+  warning: 60
+  hard_cap: 90
+- dimension: attempts
+  warning: 3
+  hard_cap: 4
+- dimension: tool_calls
+  warning: 10
+  hard_cap: 14
+- dimension: delegations
+  warning: 5
+  hard_cap: 8
+regression:
+  select: 10
+claim_window_s: 300

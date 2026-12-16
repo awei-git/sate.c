@@ -1,0 +1,13 @@
+# Answers a question about a code repository, and shows the lines the answer rests on. Point it
+# at any folder:
+#
+#   python src/build_agent.py projects/repo-qa --world ~/code/some-repo \
+#       --run '{"question": "Where is the request timeout set, and to what?"}'
+#
+# Every quote it gives is checked against the file before the answer is accepted. When the files
+# do not answer the question it says so, as a blocker, instead of guessing.
+
+name: repo-qa
+goal: Answer a question about a repository from its files, citing the line each claim rests on.
+entry: answerer
+systems: {}

@@ -1,8 +1,10 @@
 """Orchestrator: plan, assign, collect, combine.
 
-Reads one agent of a project package whose `role` is `orchestrator`:
+Reads one agent file whose `role` is `orchestrator`:
 
-    {"name": "lead", "role": "orchestrator", "fan_out": 4, "sate": {...}}
+    role: orchestrator
+    fan_out: 4
+    recreate: ...
 
 It owns bounded coordination. Its work is done through delegate tools: every assignment it makes
 is a tool call that goes through C (satec/interaction.py), and `fan_out` is the most assignments
@@ -38,11 +40,12 @@ def settle(agent, run, candidate, verdict):
 def check(spec: dict, package: dict) -> list:
     errors, tools = [], {t["name"]: t for t in package["hurm"]["tooluse"]["tools"]}
     mine = [tools[n] for n in spec["sate"]["recreate"].get("tools", []) if n in tools]
+    kinds = [t["kind"] for t in mine]
     if not isinstance(spec.get("fan_out"), int) or isinstance(spec.get("fan_out"), bool) or spec["fan_out"] < 1:
         errors.append(f"{spec['name']}: an orchestrator declares `fan_out`, the most assignments one run may make")
-    if not any(t["mode"] == "delegate" for t in mine):
+    if "delegate" not in kinds:
         errors.append(f"{spec['name']}: an orchestrator with no delegate tool has nobody to assign work to")
-    if any(t["mode"] == "act" for t in mine):
+    if "write_file" in kinds:
         errors.append(f"{spec['name']}: an orchestrator coordinates; an act tool belongs to the agent that owns the work")
     return errors
 

@@ -1,21 +1,35 @@
 """A · Act: plan, execute, observe.
 
-Reads the `sate.act` part of one agent in a project package. Two kinds.
+Reads the `act` part of one agent file (agents/<name>.yaml). Two kinds.
 
 `model`: the agent works step by step. Each step is one model call; its reply is one JSON object:
 
-    {"call": {"tool": "ledger.charge", "args": {...}}}     use a tool, see the result, go on
-    {"artifact": ...}                                       the work is done; this is the candidate
-    {"blocker": "..."}                                      the work cannot go on, and why
+    {"call": {"tool": "repo.read", "args": {...}}}     use a tool, see the result, go on
+    {"artifact": ...}                                   the work is done; this is the candidate
+    {"blocker": "..."}                                  the work cannot go on, and why
 
-    "act": {"kind": "model", "prompt": {"source": "prompts", "name": "clerk.md"}, "max_steps": 6}
+    act:
+      kind: model
+      max_steps: 6
+      prompt: |
+        You answer questions about a repository. ...
 
 `agent_run`: the agent is one whole run of a coding agent. Its command runs in a copy that holds
 only the files it may read and write, and only what it changed inside its write scope comes back.
 
-    "act": {"kind": "agent_run", "prompt": {"source": "prompts", "name": "writer.md"},
-            "argv": ["claude", "-p", "{prompt}", "--model", "{model}", "--output-format", "json"],
-            "files": ["notes.md"], "reads_files": ["brief.md"], "timeout_s": 900}
+    act:
+      kind: agent_run
+      argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json]
+      files: [notes.md]
+      reads_files: [brief.md]
+      timeout_s: 900
+      prompt: |
+        ...
+
+A prompt may name a definition the agent reads, as {source.name}; it is filled in from memory.
+The prompt written here is where the agent starts. It is kept in memory, in the source that holds
+the agents' prompts, under the agent's name; what a run reads is the version standing there now,
+so an adopted change to it takes effect at the next Create.
 
 Either way the agent changes the world only through its tools, delegating to another agent is a
 tool call like any other, and a tool it may not use ends the step with a blocker.
@@ -24,6 +38,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -31,6 +46,7 @@ from pathlib import Path
 from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
+DEFINITION = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")    # {criteria.max_words}: a definition the agent reads
 
 
 def parse_reply(text: str) -> dict:
@@ -63,18 +79,19 @@ class Act:
 
     @staticmethod
     def reserved(agent) -> set:
-        """The tools on the agent's whitelist that its other stages use: the instruments and judges
+        """The tools on the agent's whitelist that its other stages use: the judges
         Evaluate reads its criteria by, and the Evolver that Improve hands a run to. Act is not
         offered them and does not call them."""
-        by = [c["by"] for c in agent.evaluate.spec["criteria"]] + [agent.improve.by]
+        by = [c.get("by") for c in agent.evaluate.spec["criteria"]] + [agent.improve.by]
         return {name for b in by if b for name in (b if isinstance(b, list) else [b])}
 
     def prompt(self, agent, run, feedback, observations) -> str:
-        p, iface, mine = self.spec["prompt"], agent.interface, self.reserved(agent)
+        iface, mine = agent.interface, self.reserved(agent)
         tools = [{"name": n, "mode": iface.hurm.tooluse.get(n).mode, "args": iface.hurm.tooluse.takes(n)}
                  for n in iface.tools if n not in mine]
-        return render(iface.read(p["source"], p["name"]), payload=run.assignment.payload,
+        text = render(iface.read(iface.hurm.memory.prompts(), agent.name), payload=run.assignment.payload,
                       criteria=run.assignment.criteria, feedback=feedback, observations=observations, tools=tools)
+        return DEFINITION.sub(lambda m: iface.read(*m.groups()) if m.group(1) in iface.reads else m.group(0), text)
 
     def run(self, agent, run, feedback: list) -> Candidate:
         agent.interface.hurm.runtime.beat(agent.name, run.run_id, "act")
@@ -165,17 +182,25 @@ def _files(folder: Path) -> dict:
 
 
 def check(spec: dict, agent: str, reads=(), sources=None) -> list:
-    """What is wrong with this agent's `sate.act` part. Empty: nothing."""
+    """What is wrong with this agent's `act` part. Empty: nothing. SOURCES: the memory sources."""
     errors = []
     if spec.get("kind") not in KINDS:
         return [f"{agent}.act: kind must be one of {', '.join(KINDS)}"]
-    p = spec.get("prompt")
-    if not isinstance(p, dict) or not p.get("source") or not p.get("name"):
-        errors.append(f"{agent}.act: prompt names a memory source and a name in it")
-    elif p["source"] not in reads:
-        errors.append(f"{agent}.act: its prompt is in {p['source']!r}, which is not in its reads")
-    elif sources is not None and p["name"] not in sources.get(p["source"], ()):
-        errors.append(f"{agent}.act: {p['source']}/{p['name']} is not in the package")
+    keys = {"kind", "prompt", "max_steps"} if spec["kind"] == "model" else \
+           {"kind", "prompt", "argv", "files", "reads_files", "timeout_s"}
+    if set(spec) - keys:
+        errors.append(f"{agent}.act: a {spec['kind']} act has no {', '.join(sorted(set(spec) - keys))}")
+    home = next((sid for sid, s in (sources or {}).items() if s.get("from") == "agents"), None)
+    if not isinstance(spec.get("prompt"), str) or not spec["prompt"].strip():
+        errors.append(f"{agent}.act: `prompt` is the text the agent starts from")
+    elif home is None:
+        errors.append(f"{agent}.act: no memory source holds the agents' prompts (`from: agents` in memory.yaml)")
+    elif home not in reads:
+        errors.append(f"{agent}.act: its prompt is kept in {home!r}, which is not in its reads")
+    if isinstance(spec.get("prompt"), str):
+        for sid, name in DEFINITION.findall(spec["prompt"]):
+            if sid in (sources or {}) and sid not in reads:
+                errors.append(f"{agent}.act: the prompt reads {{{sid}.{name}}}, and {sid!r} is not in its reads")
     if spec["kind"] == "model" and (not isinstance(spec.get("max_steps"), int) or spec["max_steps"] < 1):
         errors.append(f"{agent}.act: max_steps bounds the steps of one attempt")
     if spec["kind"] == "agent_run":

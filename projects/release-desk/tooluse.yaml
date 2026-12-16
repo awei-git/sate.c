@@ -1,0 +1,11 @@
+# A child system is a tool like any other: called with a budget and a timeout. Whatever it
+# spends is charged here; the budget given can lower its own caps, never raise them.
+tools:
+  - {name: ask.notes, kind: delegate, system: notes, timeout_s: 1200, budget: {money_usd: 1.0}}
+  - {name: ask.qa, kind: delegate, system: qa, timeout_s: 600, budget: {money_usd: 0.4}}
+  - name: repo.read
+    kind: read_file
+    paths: ["**/*"]
+    exclude: [".git/**"]
+    max_lines: 200
+    timeout_s: 10

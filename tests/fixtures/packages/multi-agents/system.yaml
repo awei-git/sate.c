@@ -1,0 +1,5 @@
+# Test fixture: an answer desk of four agents, one of each role. The policy is a definition in memory.
+name: answer-desk
+goal: Answer a customer's question from the policy, citing the section the answer rests on.
+entry: lead
+systems: {}

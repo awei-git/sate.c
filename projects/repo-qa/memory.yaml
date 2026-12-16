@@ -1,0 +1,8 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: criteria
+    form: definitions
+    items:
+      max_words: 120
+  - {id: results, form: state}
+  - {id: log, form: log}

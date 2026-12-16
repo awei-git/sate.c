@@ -1,0 +1,18 @@
+# Drafts a release announcement for a range of commits: what changed, and how to get started.
+# It does neither job itself. It calls two whole systems, each its own package next to this one,
+# and each built and run the same way it is on its own:
+#
+#   notes  ../release-notes   writes RELEASE_NOTES.draft.md (four agents, its own owner and budget)
+#   qa     ../repo-qa         answers "how do I get started?" from the README, with cited lines
+#
+#   python src/build_agentic_system.py projects/release-desk --world ~/code/some-repo \
+#       --run '{"range": "v1.2.0..HEAD"}'
+#
+# The world must be a git repository; both children work on it.
+
+name: release-desk
+goal: Draft a release announcement for a range of commits, from two systems that each do one part.
+entry: director
+systems:
+  notes: ../release-notes
+  qa: ../repo-qa

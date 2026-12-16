@@ -1,8 +1,9 @@
 """Worker: does the task. Research, write, code, use tools.
 
-Reads one agent of a project package whose `role` is `worker`:
+Reads one agent file whose `role` is `worker`:
 
-    {"name": "clerk", "role": "worker", "sate": {...}}
+    role: worker
+    recreate: ...
 
 It owns the task artifact and writes it inside its own scope. It stops with a result, with
 partial work, or with blockers stated as blockers.

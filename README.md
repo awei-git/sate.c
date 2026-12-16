@@ -36,17 +36,29 @@ system made of systems are built and used the same way.
 |---|---|
 | [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
-| [`projects/`](projects/) | Project packages: a template, one agent, several agents, a system of systems |
-| [`tests/`](tests/) | Tests for each of the seventeen invariants, and for whole runs |
-| [`tools/`](tools/) | Checks that CI runs over the projects and the documents, and the builder of the essay pages |
+| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, and a template |
+| [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
+| [`tools/`](tools/) | The check CI runs over the documents, and the builder of the essay pages |
 
-A system is described by one **project package**: a folder with a `package.json`, its prompts, its
-tools and its regression cases. Each source file reads its own part of the package and builds its
-own part of the system. A build file puts the parts together.
+A system is described by one **project package**: a folder of YAML files and nothing else. Each
+file is read by the part of `src/` that builds what it describes; a build file puts the parts
+together.
 
-In a package, `cases/` holds what must stay true of the system: Runtime runs them as the
-regression set, before a change is adopted and whenever you ask. `runs/` holds recorded runs that
-show one mechanism at work, such as a second charge being caught.
+| File | What it says | Read by |
+|---|---|---|
+| `system.yaml` | name, goal, the entry agent, the child systems | the build files |
+| `human.yaml` | who decides what; each judgment point with its cap, timeout and default; what is protected | [`hurm/human.py`](src/hurm/human.py) |
+| `tooluse.yaml` | the tools, each of a fixed kind, with its paths or command and a timeout | [`hurm/tooluse.py`](src/hurm/tooluse.py) |
+| `runtime.yaml` | the models, the budget, how many cases a regression run takes, the claim window | [`hurm/runtime.py`](src/hurm/runtime.py) |
+| `memory.yaml` | the memory sources and what each starts with: criteria, rubrics, reference cases | [`hurm/memory.py`](src/hurm/memory.py) |
+| `agents/<name>.yaml` | one agent: its role and its four stages, the prompt included | [`sate/`](src/sate/), [`satec/`](src/satec/) |
+| `cases.yaml` | the regression set: inputs and what must hold of the output | [`hurm/runtime.py`](src/hurm/runtime.py) |
+
+A package holds no code. A tool is one of the kinds `src/` provides: `read_file`, `list_files`,
+`search`, `write_file` (it reads every write back), `run` (one fixed command whose arguments must
+match a pattern), `memory_read` and `delegate` (to another agent or a child system). A criterion is
+either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`)
+or the verdict of a judge, an Evaluator whose rubric is in memory.
 
 ```
 src/
@@ -56,17 +68,17 @@ src/
   sate/                     the four stages
     recreate.py             S  fix the model, versions, scope and budget for the whole run
     act.py                  A  plan, execute, observe; every effect goes through a tool
-    evaluate.py             T  check the candidate; accept, send back, or stop
+    evaluate.py             T  the fixed kinds of check; accept, send back, or stop
     improve.py              E  hand a finished run to an Evolver; the gate every change passes
   satec/                    the four roles, and C
     orchestrator.py  worker.py  evaluator.py  evolver.py
     interaction.py          C  assignment, receipt, return, judges side by side
   hurm/                     the four supports
     human.py                H  who decides what, with a cap, a timeout and a default
-    tooluse.py              U  the tools of the package, each with a mode and a timeout
+    tooluse.py              U  the fixed kinds of tool; each tool of a package is one of them
     runtime.py              R  budget, models, logs, status claims, regression runs
     memory.py               M  versioned sources; a write needs a ticket and is read back
-  package.py                reads a project package and says everything wrong with it
+  package.py                reads a project package (YAML) and says everything wrong with it
   interface.py              the one way an agent reaches its supports; stamps the probe
   agent.py                  the one lifecycle, for every role
   system.py                 agents on one set of supports; used like one agent
@@ -91,39 +103,41 @@ so they read a little differently from the posts on Substack.
 
 ## Use it
 
-Python 3.10 or later. No dependency to install, no API key: every command below runs on replies
-recorded in the package.
+Python 3.10 or later, and PyYAML.
 
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c
+python3 -m pip install pyyaml
 
-python3 src/build_agent.py projects/single-agent              # build it and show what was built
-python3 src/build_agent.py projects/single-agent --regress    # run its regression cases
-python3 src/build_agent.py projects/single-agent --case double-charge-caught   # replay one recorded run, with its full record
-
-python3 src/build_multi_agents.py projects/multi-agents --regress
-python3 src/build_multi_agents.py projects/multi-agents --case improve-writer     # the whole improvement loop, recorded
-
-python3 src/build_agentic_system.py projects/recursive-system            # three levels, shown nested
-python3 src/build_agentic_system.py projects/recursive-system --regress
+python3 src/build_agentic_system.py projects/release-desk      # build it and show what was built, three levels
 ```
 
-| Project | What it shows |
+| Project | What it does |
 |---|---|
-| [`projects/template`](projects/template/) | The smallest package that builds. Copy it to start your own. |
-| [`projects/single-agent`](projects/single-agent/) | One Worker that charges an order exactly once: a tool that acts, a read-back, a second attempt, a tool it was never given |
-| [`projects/multi-agents`](projects/multi-agents/) | An answer desk with all four roles. [`runs/improve-writer.json`](projects/multi-agents/runs/improve-writer.json) is the whole improvement loop: a failed task, a proposed change, a comparison against the baseline, the owner's approval, the task run again |
-| [`projects/recursive-system`](projects/recursive-system/) | A company calls a desk; the desk calls the answer desk and the billing agent above. Each level has its own supports and sees only what the level below returns |
+| [`projects/repo-qa`](projects/repo-qa/) | One Worker answers a question about the files of a folder, and quotes the lines its answer rests on. A check reads each quoted line back; a question the files do not answer ends in a blocker, not a guess |
+| [`projects/release-notes`](projects/release-notes/) | All four roles. The writer drafts release notes for a range of git commits, one plain line per commit, and writes them to a file; checks compare the lines with `git log` and with the file. A judge reads the wording against a rubric, once it agrees with the reference cases a human judged; an Evolver proposes a better prompt when a run is not accepted |
+| [`projects/release-desk`](projects/release-desk/) | A system of systems: it calls release-notes for the notes and repo-qa for how to get started, and puts the two into one announcement. Each level keeps its own supports |
+| [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
-To run on a real model, sign in to the [`claude`](https://claude.com/claude-code) command line.
-`--run` gives the system one task; `--regress --live` runs its regression cases on the model
-instead of on recorded replies. What a live run spends is charged to the budget in the package.
-A question for a human is a file in the state folder, under `human/`; the answer is a file beside
-it, and the run says on standard error which one it is waiting for.
+To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
+names the folder the system works on; nothing outside it is read or written. `--run` gives the
+system one task; `--regress --live` runs its regression cases on the model. What a run spends is
+charged to the budget in the package. A question for a human is a file in the state folder, under
+`human/`; the answer is a file beside it, and the run says on standard error which one it is
+waiting for.
 
 ```bash
-python3 src/build_agent.py projects/single-agent --run '{"order": "A-17", "amount": 30}' --state /tmp/charge
-python3 src/build_agent.py projects/single-agent --regress --live
+python3 src/build_agent.py projects/repo-qa --world . --run '{"question": "Which budget dimensions must every package have a line for?"}'
+python3 src/build_multi_agents.py projects/release-notes --world . --run '{"range": "HEAD~3..HEAD"}'
+python3 src/build_agentic_system.py projects/release-desk --world . --run '{"range": "HEAD~3..HEAD"}'
+python3 src/build_agent.py projects/repo-qa --regress --live
+```
+
+The tests run offline, on model replies recorded from live runs and kept in
+[`tests/fixtures/replies/`](tests/fixtures/replies/); a package itself holds none.
+
+```bash
+python3 src/build_agent.py projects/repo-qa --regress --replies tests/fixtures/replies/repo-qa.yaml
 ```
 
 ## What holds whatever model is inside
@@ -152,7 +166,7 @@ Seventeen invariants. Each is enforced in the code named here and has tests in
 | I-17 | Every judgment point has a daily cap, a timeout and a default; an escalation ends in a freeze | [`human.py`](src/hurm/human.py) |
 
 ```bash
-python3 -m pip install pytest
+python3 -m pip install pytest pyyaml
 python3 -m pytest -q                  # every test
 python3 tests/break_the_code.py       # takes each mechanism out in turn and checks its tests fail
 ```
@@ -161,18 +175,16 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
 
 - `main` is being reorganised and has no release yet in this layout. Version 0.1.0 is the earlier
   layout; it stays available at its tag. Changes: [`CHANGELOG.md`](CHANGELOG.md).
-- Run on real models: the regression cases of all four projects, the three-level one included
-  (`--regress --live`), and the improvement loop of the multi-agent project once: a run that was
-  not accepted, a proposal from its Evolver, the comparison against the baseline run on the
-  models, the adoption, and the same task accepted under the new prompt. In that one run the
-  owner's approval was scripted. A real model does not answer the same way every time: a live
-  case that passes four times can fail the fifth, and the system then says which check failed
-  and what it saw.
+- Run on real models (Haiku for the workers, Sonnet for the judge and the Evolver): the
+  regression cases of the three examples (`--regress --live`) and real tasks on this repository,
+  each for a few cents. A real model does not answer the same way every time: a live case that
+  passes four times can fail the fifth, and the system then says which check failed and what it
+  saw.
 - Not there yet: assignments run one after another, not side by side; there is no installable
-  package, the code runs from a clone.
-- It is a prototype. It is not a production framework and not a sandbox: a tool is a Python
-  function run in the same process, and the whitelist is enforced by the interface, not by the
-  operating system.
+  package, the code runs from a clone; no tool kind reaches the network.
+- It is a prototype. It is not a production framework and not a sandbox: the tools run in the
+  same process, a `run` tool's command runs with the user's rights, and the whitelist and the
+  paths are enforced by the interface, not by the operating system.
 
 ## License
 

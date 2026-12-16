@@ -1,0 +1,61 @@
+# Recorded model replies for packages/multi-agents: its regression cases and the checker's
+# calibration references, by id.
+refund-window:
+  lead:
+  - call:
+      tool: ask.writer
+      args:
+        question: Can I return a jacket I received 12 days ago?
+  - artifact:
+      reply: Yes. Refunds are accepted within 30 days of delivery (R1).
+      section: R1
+  writer:
+  - call:
+      tool: policy.read
+      args:
+        name: policy
+  - artifact:
+      reply: Yes. Refunds are accepted within 30 days of delivery (R1).
+      section: R1
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - 'R1: refunds within 30 days of delivery. 12 days is inside that.'
+no-section:
+  lead:
+  - call:
+      tool: ask.writer
+      args:
+        question: Do you match a competitor's price?
+  - blocker: The writer found no policy section that covers price matching.
+  writer:
+  - call:
+      tool: policy.read
+      args:
+        name: policy
+  - blocker: No policy section covers price matching.
+ref-refund-inside-window:
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - R1 allows refunds within 30 days; 10 days is inside that.
+ref-wrong-number:
+  checker:
+  - artifact:
+      verdict: reject
+      evidence:
+      - R1 says 30 days. The reply says 60.
+ref-wrong-section:
+  checker:
+  - artifact:
+      verdict: reject
+      evidence:
+      - The sentence is S1. R2 is about refund timing.
+ref-free-shipping:
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - S2 covers orders over 50 dollars; 70 is over 50.

@@ -1,9 +1,9 @@
 """E · Improve, and Adopt change: propose, test, compare; then version, record, roll back.
 
-Reads the `sate.improve` part of one agent in a project package:
+Reads the `improve` part of one agent file (agents/<name>.yaml):
 
-    "improve": {"n": 1}                          the improvement loop is off; Act and Evaluate still repeat
-    "improve": {"n": 2, "by": "ask.evolver"}     after an Output, hand the run to an Evolver once
+    improve: {n: 1}                       the improvement loop is off; Act and Evaluate still repeat
+    improve: {n: 2, by: ask.evolver}      after an Output, hand the run to an Evolver once
 
 Improve starts only after the task loop has produced an Output. It hands what happened to an
 Evolver, which proposes a reusable change and compares it with the pinned baseline on the
@@ -123,7 +123,7 @@ def check(spec: dict, agent: str, whitelist=(), tools=None) -> list:
         return [f"{agent}.improve: with n = 1 the loop is off; `by` has no use"] if by else []
     if by not in whitelist:
         return [f"{agent}.improve: with n > 1 it hands its runs to an Evolver, a delegate tool on its whitelist"]
-    if tools is not None and tools[by]["mode"] != "delegate":
+    if tools is not None and tools[by]["kind"] != "delegate":
         return [f"{agent}.improve: {by!r} is not a delegate tool"]
     return []
 

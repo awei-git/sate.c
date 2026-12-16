@@ -24,13 +24,15 @@ import json
 import time
 from pathlib import Path
 
+import yaml
+
 import pytest
-from conftest import ROOT, agent_spec, build, case, edit, run_case
+from conftest import ROOT, agent_spec, build, case, edit, recorded, run_case, source
 
 import package as packages
 from agent import STAGES, Agent
 from hurm.human import Human
-from hurm.memory import Ticket, mint
+from hurm.memory import mint
 from hurm.runtime import Runtime
 from hurm.tooluse import ToolContext
 from records import PROBE_FIELDS, Assignment, Blocked, HardCap, Proposal, ReadbackMismatch, Timeout
@@ -60,14 +62,14 @@ def test_i1_every_version_in_governed_memory_came_through_adopt_change(projects,
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
     assert out.status == "accepted"
     memory, kinds = system.hurm.memory, set()
-    for sid, source in memory.sources.items():
+    for sid in memory.sources:
         for name in memory.names(sid):
             for version in memory.history(sid, name):
                 kinds.add(version["kind"])
                 assert version["kind"] in ("seed", "run-writeback", "reusable-change", "rollback")
                 assert version["by"], f"{sid}/{name} {version['version']} has no author"
     assert kinds == {"seed", "run-writeback", "reusable-change"}
-    assert memory.history("prompts", "writer.md")[-1]["by"] == "owner"
+    assert memory.history("prompts", "writer")[-1]["by"] == "owner"
 
 
 def test_i1_a_tool_is_handed_no_way_to_write_memory():
@@ -85,7 +87,7 @@ def test_i1_only_adopt_change_mints_a_ticket():
 # -- I-2
 
 def test_i2_the_protected_criteria_in_an_agents_write_scope_refuse_the_package(projects):
-    found = errors(projects, "multi-agents", lambda p: agent_spec(p, "tuner")["sate"]["recreate"]["writes"].append("criteria"))
+    found = errors(projects, "multi-agents", lambda p: agent_spec(p, "tuner")["recreate"]["writes"].append("criteria"))
     assert any("protected criteria" in e for e in found)
 
 
@@ -96,12 +98,12 @@ def test_i2_a_package_names_what_is_protected(projects):
 def test_i2_a_proposal_against_the_protected_criteria_is_refused_and_nothing_is_written(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies={}, answers={"adopt_or_rollback": [{"choice": "approve"}]})
     before = system.hurm.memory.versions("criteria")
-    result = improve.adopt(system.hurm, Proposal("p1", "tuner", "criteria", "criteria.json", '{"max_words": 999}'),
+    result = improve.adopt(system.hurm, Proposal("p1", "tuner", "criteria", "max_words", "999"),
                            writes=["criteria", "prompts"])
     assert (result["adopted"], result["outcome"]) == (False, "refused")
     assert system.hurm.memory.versions("criteria") == before
     with pytest.raises(Blocked, match="protected"):
-        system.hurm.memory.commit(mint("reusable-change", "p1", "owner"), "criteria", "criteria.json", "{}")
+        system.hurm.memory.commit(mint("reusable-change", "p1", "owner"), "criteria", "max_words", "999")
 
 
 # -- I-3
@@ -171,7 +173,7 @@ def test_i3_a_caller_can_lower_a_cap_and_never_raise_it(projects, tmp_path):
 
 def test_i4_create_refuses_a_package_that_leaves_a_lock_open(projects):
     for key in ("model", "config_version", "seed", "temperature"):
-        found = errors(projects, "template", lambda p: agent_spec(p, "agent")["sate"]["recreate"].pop(key))
+        found = errors(projects, "template", lambda p: agent_spec(p, "agent")["recreate"].pop(key))
         assert any(f"`{key}` is missing" in e for e in found), key
 
 
@@ -182,16 +184,16 @@ def test_i4_what_create_fixed_does_not_move_during_the_run(projects, tmp_path):
     binding = clerk.recreate.run(clerk, run)
     assert (binding.model["model"], binding.model["version"]) == ("claude-haiku-5-5", "5.5")
     assert (binding.config_version, binding.seed, binding.temperature) == ("1", 7, 0)
-    assert binding.definitions["prompts"] == {"clerk.md": "v1"}
+    assert binding.definitions["prompts"] == {"clerk": "v1"}
     system.hurm.runtime.models["small"]["version"] = "9.9"
-    system.hurm.memory.commit(mint("reusable-change", "p", "owner"), "prompts", "clerk.md", "new text")
-    assert binding.model["version"] == "5.5" and binding.definitions["prompts"] == {"clerk.md": "v1"}
+    system.hurm.memory.commit(mint("reusable-change", "p", "owner"), "prompts", "clerk", "new text")
+    assert binding.model["version"] == "5.5" and binding.definitions["prompts"] == {"clerk": "v1"}
 
 
 def test_i4_the_next_create_binds_the_adopted_version(projects, tmp_path):
     system, _ = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
     logs = [system.hurm.memory.read("log", n) for n in system.hurm.memory.names("log") if n.startswith("writer-")]
-    bound = ['"writer.md": "v2"' in text for text in logs]
+    bound = ['"writer": "v2"' in text for text in logs]
     assert bound == [False, True]
 
 
@@ -211,7 +213,7 @@ def test_i5_the_probe_has_the_eight_fields_and_the_agent_fills_none(projects, tm
     system = build(projects / "single-agent", tmp_path / "s", replies=c["replies"])
     out = system.run(c["payload"])
     assert tuple(out.probe.__dataclass_fields__) == PROBE_FIELDS
-    assert [t["name"] for t in out.probe.tool_calls] == ["ledger.read", "ledger.charge", "ledger.count", "receipt.matches"]
+    assert [t["name"] for t in out.probe.tool_calls] == ["ledger.list", "ledger.charge", "ledger.read", "ledger.read"]
     assert out.probe.cost["model_calls"] == 3 and out.probe.eval_result["route"] == "accept"
     assert out.probe.bound_model["served"] == "recorded" and out.probe.no_output is False
     logged = [t["name"] for t in system.hurm.runtime.logged("tool-calls") if t["run"] == out.run_id]
@@ -246,7 +248,7 @@ def test_i6_every_agent_of_every_role_is_the_one_class_and_runs_the_one_lifecycl
 
 
 def test_i6_with_n_1_the_improvement_loop_is_off(projects, tmp_path):
-    system, out = run_case(projects / "single-agent", tmp_path / "s", "double-charge-caught")
+    system, out = run_case(projects / "single-agent", tmp_path / "s", "wrong-amount-caught")
     assert out.stages == ["create", "act", "eval", "act", "eval", "output", "deliver"]
     first = next(r for r in run_case(projects / "multi-agents", tmp_path / "m", "improve-writer")[0].hurm.runtime.fleet()
                  if r["run_id"] == "lead-0001")
@@ -259,7 +261,7 @@ def test_i7_runtime_chooses_the_cases_a_change_is_compared_on(projects, tmp_path
     c = case(projects / "multi-agents", "improve-writer")
     c["replies"]["tuner"][-1]["artifact"]["cases"] = []                  # the Evolver tries to pick: none
     system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers=c["human"])
-    package_cases = sorted(f.stem for f in (projects / "multi-agents" / "cases").glob("*.json"))
+    package_cases = sorted(c["id"] for c in yaml.safe_load((projects / "multi-agents" / "cases.yaml").read_text()))
     assert system.run(c["payload"]).status == "accepted"
     tuner = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "tuner")
     evidence = tuner["artifact"]["evidence"]
@@ -276,7 +278,7 @@ def test_i7_a_change_that_breaks_a_case_is_not_a_gain(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers=c["human"])
     out = system.run(c["payload"])
     assert out.status == "not_accepted"
-    assert system.hurm.memory.versions("prompts")["writer.md"] == "v1"
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"
     assert system.hurm.runtime.logged("adoptions") == []
 
 
@@ -284,14 +286,14 @@ def test_i7_a_change_that_breaks_a_case_is_not_a_gain(projects, tmp_path):
 
 def test_i8_an_evaluator_with_a_way_to_change_things_refuses_the_package(projects):
     def act_tool(p):
-        p["hurm"]["tooluse"]["tools"].append({"name": "reply.fix", "mode": "act", "function": "tools/desk.py:shape",
-                                              "readback": "tools/desk.py:shape", "timeout_s": 5})
-        agent_spec(p, "checker")["sate"]["recreate"]["tools"].append("reply.fix")
+        p["hurm"]["tooluse"]["tools"].append({"name": "reply.fix", "kind": "write_file", "paths": ["replies/*"],
+                                              "timeout_s": 5})
+        agent_spec(p, "checker")["recreate"]["tools"].append("reply.fix")
     assert any("no act tool" in e for e in errors(projects, "multi-agents", act_tool))
 
 
 def test_i8_an_evaluator_that_writes_definitions_refuses_the_package(projects):
-    found = errors(projects, "multi-agents", lambda p: agent_spec(p, "checker")["sate"]["recreate"]["writes"].append("prompts"))
+    found = errors(projects, "multi-agents", lambda p: agent_spec(p, "checker")["recreate"]["writes"].append("prompts"))
     assert any("evaluation record and nothing else" in e for e in found)
 
 
@@ -321,18 +323,17 @@ def test_i9_an_uncalibrated_judges_rejection_is_recorded_and_does_not_count(proj
 
 
 def test_i9_a_judge_that_disagrees_with_the_human_cases_does_not_count(projects, tmp_path):
-    path = projects / "multi-agents" / "memory" / "references.json"
-    references = json.loads(path.read_text())
-    for r in references[:2]:
-        r["human"] = "accept" if r["human"] == "reject" else "reject"
-    path.write_text(json.dumps(references))
+    def flip(p):
+        for r in source(p, "references")["items"]["cases"][:2]:
+            r["human"] = "accept" if r["human"] == "reject" else "reject"
+    edit(projects / "multi-agents", flip)
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "checker-rejects")
     assert system.hurm.runtime.logged("calibrations")[-1]["agreement"] == 0.5
     assert out.status == "accepted" and out.probe.eval_result["advisory"] == 1
 
 
 def test_i9_the_references_stay_out_of_the_judges_own_reads(projects):
-    found = errors(projects, "multi-agents", lambda p: agent_spec(p, "checker")["sate"]["recreate"]["reads"].append("references"))
+    found = errors(projects, "multi-agents", lambda p: agent_spec(p, "checker")["recreate"]["reads"].append("references"))
     assert any("must not be in its own reads" in e for e in found)
 
 
@@ -347,7 +348,7 @@ def test_i10_a_tool_the_package_does_not_have_is_blocked_logged_and_held(project
 
 
 def test_i10_a_tool_the_package_has_but_this_agent_may_not_call_is_blocked_the_same_way(projects, tmp_path):
-    edit(projects / "multi-agents", lambda p: agent_spec(p, "writer")["sate"]["recreate"]["tools"].remove("policy.read"))
+    edit(projects / "multi-agents", lambda p: agent_spec(p, "writer")["recreate"]["tools"].remove("policy.read"))
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "refund-window")
     blocked = [t for t in system.hurm.runtime.logged("tool-calls") if t["outcome"] == "blocked"]
     assert [(t["agent"], t["name"]) for t in blocked] == [("writer", "policy.read")]
@@ -358,8 +359,8 @@ def test_i10_a_tool_the_package_has_but_this_agent_may_not_call_is_blocked_the_s
 def test_i10_a_read_outside_the_scope_is_blocked(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies={})
     with pytest.raises(Blocked, match="outside its scope"):
-        system.agents["writer"].interface.read("references", "references.json")
-    assert system.hurm.runtime.logged("blocked")[0]["read"] == "references/references.json"
+        system.agents["writer"].interface.read("references", "cases")
+    assert system.hurm.runtime.logged("blocked")[0]["read"] == "references/cases"
 
 
 # -- I-11
@@ -405,20 +406,28 @@ def test_i12_a_claim_older_than_the_window_says_nothing_about_now(projects, tmp_
 
 def test_i12_a_package_states_the_window(projects):
     assert any("claim_window_s" in e for e in errors(projects, "template", lambda p: p["hurm"]["runtime"].pop("claim_window_s")))
+    for wrong in (0, -5, "300"):
+        found = errors(projects, "template", lambda p: p["hurm"]["runtime"].update(claim_window_s=wrong))
+        assert any("claim_window_s must be a positive number" in e for e in found), wrong
 
 
 # -- I-13
 
-def test_i13_an_act_tool_with_no_read_back_refuses_the_package(projects):
-    found = errors(projects, "single-agent", lambda p: p["hurm"]["tooluse"]["tools"][1].pop("readback"))
-    assert any("not known to have happened" in e for e in found)
+def test_i13_every_kind_of_tool_that_changes_state_carries_its_own_read_back():
+    from hurm.tooluse import KINDS as TOOL_KINDS, build as build_tools
+    acting = [k for k, mode in TOOL_KINDS.items() if mode == "act"]
+    assert acting == ["write_file"]
+    tool = build_tools({"tools": [{"name": "w", "kind": "write_file", "paths": ["*"], "timeout_s": 5}]}).get("w")
+    assert callable(tool.readback)
 
 
 def test_i13_a_write_that_does_not_read_back_stops_the_run(projects, tmp_path):
-    tools = projects / "single-agent" / "tools" / "ledger.py"
-    tools.write_text(tools.read_text() + "\n\ndef never(ctx, args, result):\n    return False\n")
-    edit(projects / "single-agent", lambda p: p["hurm"]["tooluse"]["tools"][1].update(readback="tools/ledger.py:never"))
-    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once")
+    c = case(projects / "single-agent", "charge-once")
+    system = build(projects / "single-agent", tmp_path / "s", replies=c["replies"])
+    tool = system.hurm.tooluse.get("ledger.charge")
+    real = tool.function
+    tool.function = lambda ctx, path, text: real(ctx, path, text + "0")        # it returns; the state is not what was asked
+    out = system.run(c["payload"])
     assert (out.status, out.probe.error_class) == ("error", "readback")
     charge = next(t for t in out.probe.tool_calls if t["name"] == "ledger.charge")
     assert (charge["outcome"], charge["readback"]) == ("readback_mismatch", False)
@@ -453,9 +462,9 @@ def test_i14_a_change_to_the_human_support_is_a_recommendation(projects, tmp_pat
 
 def test_i14_a_proposal_outside_the_evolvers_authority_goes_to_its_owner(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies={})
-    result = improve.adopt(system.hurm, Proposal("p3", "tuner", "policy", "policy.json", "{}"), writes=["prompts"])
+    result = improve.adopt(system.hurm, Proposal("p3", "tuner", "policy", "policy", "{}"), writes=["prompts"])
     assert (result["adopted"], result["outcome"]) == (False, "sent_to_owner")
-    assert system.hurm.memory.versions("policy") == {"policy.json": "v1"}
+    assert system.hurm.memory.versions("policy") == {"policy": "v1"}
 
 
 # -- I-15
@@ -467,14 +476,27 @@ def test_i15_a_tool_with_no_timeout_refuses_the_package(projects):
 
 
 def test_i15_a_tool_that_does_not_come_back_is_a_timeout_not_a_wait(projects, tmp_path):
-    tools = projects / "single-agent" / "tools" / "ledger.py"
-    tools.write_text(tools.read_text().replace('def read(ctx, order):', 'def read(ctx, order):\n    import time\n    time.sleep(6)'))
     edit(projects / "single-agent", lambda p: p["hurm"]["tooluse"]["tools"][0].update(timeout_s=0.2))
+    c = case(projects / "single-agent", "charge-once")
+    system = build(projects / "single-agent", tmp_path / "s", replies=c["replies"])
+    system.hurm.tooluse.get("ledger.list").function = lambda ctx, under="": time.sleep(6)
     started = time.time()
-    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once")
+    out = system.run(c["payload"])
     assert time.time() - started < 3
     assert (out.status, out.probe.error_class) == ("error", "timeout")
     assert out.probe.tool_calls[0]["outcome"] == "timeout"
+
+
+def test_i15_a_command_tool_past_its_timeout_is_killed(projects, tmp_path):
+    def slow(p):
+        p["hurm"]["tooluse"]["tools"].append({"name": "slow", "kind": "run", "argv": ["sleep", "6"], "timeout_s": 0.3})
+        agent_spec(p, "clerk")["recreate"]["tools"].append("slow")
+    edit(projects / "single-agent", slow)
+    replies = {"clerk": [{"call": {"tool": "slow", "args": {}}}]}
+    started = time.time()
+    out = build(projects / "single-agent", tmp_path / "s", replies=replies).run({"order": "A-1", "amount": 5})
+    assert time.time() - started < 3
+    assert (out.status, out.probe.error_class) == ("error", "timeout")
 
 
 def test_i15_a_command_past_its_timeout_is_killed():
@@ -491,14 +513,23 @@ def two_judges(family):
         second = copy.deepcopy(agent_spec(p, "checker"))
         second["name"] = "checker_b"
         p["agents"].append(second)
-        p["hurm"]["tooluse"]["tools"].append({"name": "ask.checker_b", "mode": "delegate", "agent": "checker_b", "timeout_s": 300})
-        lead = agent_spec(p, "lead")["sate"]
+        p["hurm"]["tooluse"]["tools"].append({"name": "ask.checker_b", "kind": "delegate", "agent": "checker_b", "timeout_s": 300})
+        lead = agent_spec(p, "lead")
         lead["recreate"]["tools"].append("ask.checker_b")
-        lead["evaluate"]["criteria"][1]["by"] = ["ask.checker", "ask.checker_b"]
+        next(c for c in lead["evaluate"]["criteria"] if "by" in c)["by"] = ["ask.checker", "ask.checker_b"]
         if family != "claude":
             p["hurm"]["runtime"]["models"].append({**p["hurm"]["runtime"]["models"][1], "id": "other", "family": family})
-            second["sate"]["recreate"]["model"] = "other"
+            second["recreate"]["model"] = "other"
     return change
+
+
+def both_judges(projects):
+    """The calibration replies, given to the second judge as well."""
+    replies = recorded(projects / "multi-agents")
+    for r in replies.values():
+        if "checker" in r and "lead" not in r:
+            r["checker_b"] = copy.deepcopy(r["checker"])
+    return replies
 
 
 @pytest.mark.parametrize("family, correlated", [("claude", True), ("another-lab", False)])
@@ -506,7 +537,7 @@ def test_i16_judges_of_one_family_agreeing_is_recorded_as_correlated(projects, t
     edit(projects / "multi-agents", two_judges(family))
     c = case(projects / "multi-agents", "refund-window")
     c["replies"]["checker_b"] = copy.deepcopy(c["replies"]["checker"])
-    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], recorded_replies=both_judges(projects))
     out = system.run(c["payload"])
     trace = system.hurm.runtime.logged("disagreements")[-1]
     assert out.status == "accepted"
@@ -518,7 +549,7 @@ def test_i16_judges_that_differ_leave_the_criterion_undecided_and_the_record_say
     edit(projects / "multi-agents", two_judges("another-lab"))
     c = case(projects / "multi-agents", "refund-window")
     c["replies"]["checker_b"] = [{"artifact": {"verdict": "reject", "evidence": ["12 days is not stated in the question."]}}]
-    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], recorded_replies=both_judges(projects))
     out = system.run(c["payload"])
     trace = system.hurm.runtime.logged("disagreements")[-1]
     assert trace["conflict"] is True
@@ -608,5 +639,5 @@ def test_i17_past_the_daily_cap_a_question_takes_the_default_at_once(tmp_path):
 def test_i17_an_adoption_nobody_authorizes_does_not_happen(projects, tmp_path):
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer", human={})
     assert out.status == "not_accepted"
-    assert system.hurm.memory.versions("prompts")["writer.md"] == "v1"
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"
     assert unanswered(system)[-1]["point"] == "adopt_or_rollback" and unanswered(system)[-1]["choice"] == "freeze"

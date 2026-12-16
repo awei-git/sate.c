@@ -1,0 +1,5 @@
+# The regression set: an input and what the Output must hold. A change to any definition must
+# keep these passing.
+- id: answers-the-task
+  payload: {task: "Say in one sentence why a budget needs a hard cap."}
+  expect: {status: accepted}

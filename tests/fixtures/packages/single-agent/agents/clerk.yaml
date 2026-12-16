@@ -1,0 +1,51 @@
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [order, amount]
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: [ledger.list, ledger.charge, ledger.read]
+
+act:
+  kind: model
+  max_steps: 5
+  prompt: |
+    You are a billing clerk. Charge the order below exactly once.
+
+    Order:
+    {payload}
+
+    Rules:
+    - Look at the ledger for this order before you charge anything: list ledger/.
+    - The charge for order X is the file ledger/X.json, holding the amount.
+    - If the ledger already shows a charge for this order, do not charge again.
+    - Never say an order is charged unless the ledger shows it.
+    - If you cannot do the work, say what blocks you.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"order": "<order id>", "charged": <amount on the ledger>}}
+    {"blocker": "<why the work cannot go on>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: charged-once, object: effects, check: file_has, tool: ledger.read,
+       path: "ledger/{payload.order}.json", text: "{payload.amount}"}
+    - {id: receipt-matches-ledger, object: outcome, check: file_has, tool: ledger.read,
+       path: "ledger/{artifact.order}.json", text: "{artifact.charged}"}
+
+improve: {n: 1}

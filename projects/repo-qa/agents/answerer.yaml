@@ -1,0 +1,51 @@
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [question]
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: [repo.list, repo.search, repo.read]
+
+act:
+  kind: model
+  max_steps: 10
+  prompt: |
+    You answer one question about the repository in front of you, from what its files say.
+
+    Question:
+    {payload}
+
+    How to work:
+    - Search for the words of the question first, then read the lines around what you find.
+      List the files when you need to see what is there.
+    - Every claim in your answer rests on a line you have read. Cite that line: the file, the
+      line number, and a short quote copied exactly from the line (a few words are enough).
+    - Answer in at most {criteria.max_words} words, in plain sentences.
+    - If the files do not answer the question, say so as a blocker. Do not guess.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"answer": "<answer>", "sources": [{"path": "<file>", "line": <number>, "quote": "<exact words from that line>"}]}}
+    {"blocker": "<what you looked for and why the files do not answer it>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: answer-and-sources, object: outcome, check: fields, required: [answer, sources]}
+    - {id: short-enough, object: outcome, check: max_words, field: answer, max: "{criteria.max_words}"}
+    - {id: quotes-are-on-their-lines, object: outcome, check: cites, field: sources, tool: repo.read}
+
+improve: {n: 1}

@@ -64,7 +64,7 @@ class BadCall(Stop):
 
 
 class Failure(Stop):
-    """Something inside the run raised: a defect in a tool, an instrument or this code."""
+    """Something inside the run raised: a defect in a tool, a check or this code."""
     error_class = "failure"
 
 

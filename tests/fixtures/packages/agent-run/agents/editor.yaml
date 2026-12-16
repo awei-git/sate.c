@@ -1,0 +1,25 @@
+role: worker
+recreate:
+  model: small
+  config_version: "1"
+  seed: 1
+  temperature: 0
+  requires: [sign]
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: []
+act:
+  kind: agent_run
+  prompt: |
+    Sign the notes.
+
+    {payload}
+  argv: [python3, fake_agent.py, "{prompt}"]
+  files: [notes.md]
+  reads_files: [brief.md]
+  timeout_s: 20
+evaluate:
+  max_attempts: 1
+  criteria:
+    - {id: notes-signed, object: outcome, check: matches, field: files.notes.md, pattern: "{payload.sign}\\s*\\Z"}
+improve: {n: 1}

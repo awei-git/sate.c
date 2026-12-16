@@ -1,0 +1,14 @@
+# H: the humans. A human sits at judgment points, not at every step.
+authorities:
+  - id: owner
+    holds: [adopt_or_rollback, budget_widen, unlisted_tool_request]
+
+# Every point says how many questions it may open a day and what happens when nobody answers.
+# These three must be declared, and none of them can be settled by a rule.
+judgment_points:
+  - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: freeze}
+  - {point: budget_widen, daily_cap: 3, timeout_s: 3600, on_timeout: freeze}
+  - {point: unlisted_tool_request, daily_cap: 10, timeout_s: 86400, on_timeout: freeze}
+
+# The memory sources that hold the definition of better. No agent may write them.
+protected: [criteria]

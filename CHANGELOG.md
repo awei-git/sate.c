@@ -27,19 +27,31 @@ command line. 0.1.0 stays available at its tag.
   `worker`, `evaluator`, `evolver`, `interaction`), `hurm/` the four supports (`human`, `tooluse`,
   `runtime`, `memory`). Each file reads its own part of a project package, checks it, and builds
   its part of the system. Three build files put the parts together: `build_agent.py`,
-  `build_multi_agents.py`, `build_agentic_system.py`. No dependency outside the standard library.
-- The project package: one `package.json` (`name`, `goal`, `entry`, `hurm`, `agents`, `systems`),
-  with its prompts, tools and regression cases beside it. A child system is a package of its own,
-  named under `systems`, and a delegate tool reaches an agent or a child system the same way.
-- In a package, `cases/` is the regression set Runtime runs; `runs/` holds recorded runs that show
-  one mechanism at work. `--regress` runs the cases on recorded replies, `--regress --live` on the
-  model. In a live system the calibration of a judge, the Evolver's comparison and the last check
-  before an adoption run on the model too, and what they spend is charged to the system's budget.
-- `projects/`: `template`, `single-agent`, `multi-agents` (all four roles, and one recorded run
-  of the whole improvement loop) and `recursive-system` (three levels).
-- `tests/`: tests for each of the seventeen invariants and for whole runs, and
-  `break_the_code.py`, which takes one mechanism out at a time and checks that its tests fail.
-- `tools/check_projects.py` and `tools/check_docs.py`.
+  `build_multi_agents.py`, `build_agentic_system.py`. One dependency: PyYAML.
+- The project package: a folder of YAML files and nothing else. `system.yaml` (name, goal, entry
+  agent, child systems), one file for each HURM support (`human.yaml`, `tooluse.yaml`,
+  `runtime.yaml`, `memory.yaml`), `agents/<name>.yaml` (role and the four stages, the prompt
+  included) and `cases.yaml` (the regression set). A child system is a package of its own, named
+  under `systems`, and a delegate tool reaches an agent or a child system the same way.
+- Tools and checks are of fixed kinds, written once in `src/`. Tools: `read_file`, `list_files`,
+  `search`, `write_file` (every write is read back), `run` (one fixed command; each argument must
+  match its pattern and may not start with `-`), `memory_read`, `delegate`. File tools reach only
+  the paths they list, inside the folder the system works on (`--world`). Checks: `fields`,
+  `max_words`, `matches`, `cites` (a quote must be on the line it names), `listed_by` (one item
+  for each line a command lists: none invented, none left out, none twice), `file_has`. A
+  judgment that no check can make goes to a judge, whose rubric is in memory.
+- `--regress --live` runs the cases on the model; `--regress --replies FILE` on recorded replies.
+  Each case runs on its own copy of the world, with the files the case gives laid over it. In a
+  live system the calibration of a judge, the Evolver's comparison and the last check before an
+  adoption run on the model too, and what they spend is charged to the system's budget.
+- `projects/`: examples that do real work. `repo-qa` (one agent: answers a question about a
+  folder, with quotes checked against their lines), `release-notes` (all four roles: release notes
+  for a range of git commits), `release-desk` (a system that calls the other two) and `template`.
+- `tests/`: tests for each of the seventeen invariants, for whole runs and for each tool and check
+  kind, and `break_the_code.py`, which takes one mechanism out at a time and checks that its tests
+  fail. The packages the tests use and the model replies recorded from live runs are in
+  `tests/fixtures/`.
+- `tools/check_docs.py`.
 - `docs/index.html` and one HTML page for each essay, laid out like the published posts.
   `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
   `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.

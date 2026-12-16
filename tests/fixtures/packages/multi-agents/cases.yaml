@@ -1,0 +1,19 @@
+- id: refund-window
+  payload:
+    question: Can I return a jacket I received 12 days ago?
+  expect:
+    status: accepted
+    artifact:
+      section: R1
+    probe:
+      eval_result:
+        route: accept
+        failed: 0
+        advisory: 0
+- id: no-section
+  payload:
+    question: Do you match a competitor's price?
+  expect:
+    status: blocked
+    probe:
+      no_output: true

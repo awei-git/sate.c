@@ -1,12 +1,18 @@
 """M · Memory: informs a run and retains what it leaves.
 
-Reads the `hurm.memory` part of a project package:
+Reads `memory.yaml` of a project package:
 
-    "memory": {"sources": [{"id": "prompts", "form": "definitions", "path": "prompts"}, ...]}
+    sources:
+      - {id: prompts,  form: definitions, from: agents}       every agent's prompt, under its name
+      - {id: criteria, form: definitions, items: {max_words: 150, rubric: "..."}}
+      - {id: results,  form: state}
+      - {id: log,      form: log}
 
 Four forms: `log` (a complete account a human can read), `state` (structured state a later run
 restores), `definitions` (the versioned prompts, criteria and references an agent works under)
-and `workspace` (temporary material of the current run).
+and `workspace` (temporary material of the current run). A definitions source starts with what
+the package gives it: the `items` written in memory.yaml, or, with `from: agents`, the prompt of
+every agent. A value that is not text is kept as its JSON.
 
 Every source except a workspace is governed: a write needs a ticket, and only Adopt change
 (sate/improve.py) mints one. Every write is read back before it counts. Every write makes a new
@@ -19,7 +25,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from records import Blocked, PackageError, ReadbackMismatch
+from records import Blocked, ReadbackMismatch
 
 FORMS = ("log", "state", "definitions", "workspace")
 KINDS = ("run-writeback", "reusable-change", "rollback")
@@ -41,14 +47,14 @@ def mint(kind: str, reference: str, authorized_by: str) -> Ticket:
 
 
 class Memory:
-    def __init__(self, spec: dict, package_dir: Path, state_dir: Path, protected=(), overrides=None):
+    def __init__(self, spec: dict, state_dir: Path, protected=(), overrides=None, prompts=None):
         self.sources = {s["id"]: s for s in spec["sources"]}
         self.protected = set(protected)
         self.dir = Path(state_dir) / "memory"
         self.dir.mkdir(parents=True, exist_ok=True)
         for sid, source in self.sources.items():
             if source["form"] != "workspace" and not self._file(sid).exists():
-                self._save(sid, self._seed(Path(package_dir), source))
+                self._save(sid, self._seed(source, prompts or {}))
         for sid, names in (overrides or {}).items():       # a trial: the proposed text stands in
             store = self._load(sid)
             for name, text in names.items():
@@ -80,17 +86,11 @@ class Memory:
         entry["current"] = version
         return version
 
-    def _seed(self, package_dir: Path, source: dict) -> dict:
-        store, path = {}, source.get("path")
-        if not path:
-            return store
-        root = package_dir / path
-        if not root.exists():
-            raise PackageError(f"memory source {source['id']!r}: {path} is not in the package")
-        files = sorted(p for p in root.rglob("*") if p.is_file()) if root.is_dir() else [root]
-        for p in files:
-            name = p.relative_to(root).as_posix() if root.is_dir() else p.name
-            self._add(store, name, p.read_text(), "package", "seed", path)
+    def _seed(self, source: dict, prompts: dict) -> dict:
+        store = {}
+        items = prompts if source.get("from") == "agents" else source.get("items") or {}
+        for name in sorted(items):
+            self._add(store, name, as_text(items[name]), "package", "seed", "memory.yaml")
         return store
 
     # -- reads
@@ -106,6 +106,10 @@ class Memory:
 
     def read_json(self, sid: str, name: str):
         return json.loads(self.read(sid, name))
+
+    def prompts(self) -> str | None:
+        """The source that holds the agents' prompts."""
+        return next((sid for sid, s in self.sources.items() if s.get("from") == "agents"), None)
 
     def definitions(self) -> dict:
         """Every definition as it stands now: {source: {name: text}}."""
@@ -172,24 +176,51 @@ class Memory:
             path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True))
 
 
+def as_text(value) -> str:
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def as_value(text: str):
+    """A definition as a value: its JSON if it is JSON, else the text."""
+    try:
+        return json.loads(text)
+    except ValueError:
+        return text
+
+
 def check(spec: dict) -> list:
-    """What is wrong with the `hurm.memory` part, as a list of sentences. Empty: nothing."""
+    """What is wrong with memory.yaml, as a list of sentences. Empty: nothing."""
+    if not isinstance(spec, dict) or set(spec) != {"sources"} or not isinstance(spec["sources"], list):
+        return ["memory.yaml: holds one key, `sources`, a list"]
     errors, seen = [], set()
-    for s in spec.get("sources", []):
+    for s in spec["sources"]:
+        if not isinstance(s, dict):
+            errors.append("memory.yaml: every source is a mapping")
+            continue
         sid = s.get("id")
         if not sid or sid in seen:
             errors.append(f"memory: a source needs an id of its own (got {sid!r})")
         seen.add(sid)
         if s.get("form") not in FORMS:
             errors.append(f"memory source {sid!r}: form must be one of {', '.join(FORMS)}")
-        if set(s) - {"id", "form", "path"}:
-            errors.append(f"memory source {sid!r}: unknown keys {sorted(set(s) - {'id', 'form', 'path'})}")
-    if not any(s.get("form") == "log" for s in spec.get("sources", [])):
+        if set(s) - {"id", "form", "items", "from"}:
+            errors.append(f"memory source {sid!r}: unknown keys {sorted(set(s) - {'id', 'form', 'items', 'from'})}")
+        if ("items" in s or "from" in s) and s.get("form") != "definitions":
+            errors.append(f"memory source {sid!r}: only a definitions source starts with content")
+        if "items" in s and "from" in s:
+            errors.append(f"memory source {sid!r}: content comes from `items` or `from`, not both")
+        if "from" in s and s["from"] != "agents":
+            errors.append(f"memory source {sid!r}: `from` can only be `agents`")
+        if "items" in s and not isinstance(s["items"], dict):
+            errors.append(f"memory source {sid!r}: items are names and values")
+    if sum(1 for s in spec["sources"] if isinstance(s, dict) and s.get("from") == "agents") > 1:
+        errors.append("memory: one source holds the agents' prompts")
+    if not any(isinstance(s, dict) and s.get("form") == "log" for s in spec["sources"]):
         errors.append("memory: no source of form `log`; a run's account for the human has nowhere to go")
-    if not any(s.get("form") == "state" for s in spec.get("sources", [])):
+    if not any(isinstance(s, dict) and s.get("form") == "state" for s in spec["sources"]):
         errors.append("memory: no source of form `state`; a run's result for the next run has nowhere to go")
     return errors
 
 
-def build(spec: dict, package_dir, state_dir, protected=(), overrides=None) -> Memory:
-    return Memory(spec, Path(package_dir), Path(state_dir), protected, overrides)
+def build(spec: dict, state_dir, protected=(), overrides=None, prompts=None) -> Memory:
+    return Memory(spec, Path(state_dir), protected, overrides, prompts)

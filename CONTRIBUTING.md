@@ -16,10 +16,9 @@ author's agents and their human.
 Run what CI runs, from the repository root:
 
 ```bash
-python3 -m pip install pytest
-python3 -m pytest -q                  # every test
+python3 -m pip install pytest pyyaml
+python3 -m pytest -q                  # every test, every package on its own cases among them
 python3 tests/break_the_code.py       # each mechanism taken out in turn; its tests must fail
-python3 tools/check_projects.py       # every project package builds, passes its cases and replays its recorded runs
 python3 tools/check_docs.py           # links resolve; each essay's markdown and HTML agree
 ```
 
@@ -28,11 +27,12 @@ What the reviewers will ask about:
 - **No new concept.** The architecture has SATE, C, HURM and four roles. A change that needs a
   fifth role, a new stage or a new support is a change to the architecture; open an issue first.
 - **A system is described by its project package and nothing else.** No second file that says
-  what the system is.
+  what the system is. A package is YAML only: a tool or a check that needs new behaviour is a new
+  kind in `src/`, with its tests, not code in a package.
 - **An invariant has a test that bites.** If you add or change a mechanism behind one of the
   seventeen invariants, add its break to `tests/break_the_code.py`.
-- **Offline by default.** No test may need a network, a model or an API key. A project package
-  ships recorded replies for every case.
+- **Offline by default.** No test may need a network, a model or an API key. The tests run on
+  model replies recorded from live runs, in `tests/fixtures/replies/`; a package holds none.
 - **Each source file reads its own part of the package.** A check on a part lives in the file
   that builds that part; `src/package.py` holds only the rules that span parts.
 

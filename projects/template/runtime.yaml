@@ -1,0 +1,13 @@
+# R: models, budget, regression.
+models:
+  - {id: small, provider: claude-cli, model: claude-haiku-5-5, version: "5.5", family: claude,
+     effort: low, timeout_s: 120}
+
+# A warning line asks the owner; at the hard cap the run stops. Only a human moves a cap.
+budget:
+  - {dimension: money_usd, warning: 0.05, hard_cap: 0.1}
+  - {dimension: model_calls, warning: 4, hard_cap: 6}
+  - {dimension: attempts, warning: 2, hard_cap: 3}
+
+regression: {select: 5}   # how many of the cases in cases.yaml Runtime runs
+claim_window_s: 300       # a status older than this says nothing about now

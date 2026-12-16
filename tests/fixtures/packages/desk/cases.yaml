@@ -1,0 +1,24 @@
+- id: question-and-payment
+  payload:
+    question: Can I return a jacket I received 12 days ago?
+    order: A-17
+    amount: 30
+  expect:
+    status: accepted
+    artifact:
+      section: R1
+      order: A-17
+      charged: 30
+    probe:
+      eval_result:
+        route: accept
+        failed: 0
+- id: unanswerable-takes-no-payment
+  payload:
+    question: Do you match a competitor's price?
+    order: B-08
+    amount: 55
+  expect:
+    status: blocked
+    probe:
+      no_output: true

@@ -1,0 +1,5 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - {id: criteria, form: definitions, items: {signature_last: true}}
+  - {id: results, form: state}
+  - {id: log, form: log}

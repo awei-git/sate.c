@@ -1,0 +1,19 @@
+# Read-only: it looks at the repository and changes nothing in it.
+tools:
+  - name: repo.list
+    kind: list_files
+    paths: ["**/*"]
+    exclude: [".git/**", "**/node_modules/**", "**/.venv/**", "**/__pycache__/**"]
+    timeout_s: 10
+  - name: repo.search
+    kind: search
+    paths: ["**/*"]
+    exclude: [".git/**", "**/node_modules/**", "**/.venv/**", "**/__pycache__/**"]
+    max_hits: 40
+    timeout_s: 20
+  - name: repo.read
+    kind: read_file
+    paths: ["**/*"]
+    exclude: [".git/**"]
+    max_lines: 200
+    timeout_s: 10

@@ -1,0 +1,5 @@
+name: support-company
+goal: 'Handle one customer message: answer the question and take the payment, through the support desk.'
+entry: director
+systems:
+  desk: ../desk

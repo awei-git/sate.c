@@ -1,0 +1,5 @@
+# Test fixture: one worker whose Act stage is a whole run of a command (tests/fixtures/fake_agent.py).
+name: note-editor
+goal: Sign the notes.
+entry: editor
+systems: {}

@@ -1,0 +1,4 @@
+# U: the tools. Each is one of a fixed set of kinds (read_file, list_files, search, run,
+# memory_read, write_file, delegate); the package chooses kinds and fixes their scope.
+# This agent needs none.
+tools: []

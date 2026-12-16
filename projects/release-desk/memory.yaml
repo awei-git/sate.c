@@ -1,0 +1,10 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: criteria
+    form: definitions
+    items:
+      getting_started_question: >-
+        How does someone install this project and start using it? Answer from the README and
+        the other docs.
+  - {id: results, form: state}
+  - {id: log, form: log}

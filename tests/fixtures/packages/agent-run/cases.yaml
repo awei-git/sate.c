@@ -1,0 +1,3 @@
+- id: signs
+  payload: {sign: "-- ed"}
+  expect: {status: accepted}

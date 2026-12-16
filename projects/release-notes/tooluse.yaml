@@ -1,0 +1,27 @@
+tools:
+  - name: git.log
+    kind: run
+    argv: [git, log, --no-merges, "--format=%h %s", "{range}"]
+    args: {range: "^[A-Za-z0-9._/~^-]+[.][.][A-Za-z0-9._/~^-]+$"}
+    timeout_s: 20
+  - name: git.show
+    kind: run
+    argv: [git, show, --stat, "--format=%h%n%s%n%n%b", "{commit}"]
+    args: {commit: "^[0-9a-f]{7,40}$"}
+    max_chars: 6000
+    timeout_s: 20
+  - name: notes.write
+    kind: write_file
+    paths: [RELEASE_NOTES.draft.md]
+    timeout_s: 10
+  - name: notes.read
+    kind: read_file
+    paths: [RELEASE_NOTES.draft.md]
+    timeout_s: 10
+  - name: prompt.read
+    kind: memory_read
+    source: prompts
+    timeout_s: 5
+  - {name: ask.writer, kind: delegate, agent: writer, timeout_s: 600}
+  - {name: ask.checker, kind: delegate, agent: checker, timeout_s: 300}
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 900}

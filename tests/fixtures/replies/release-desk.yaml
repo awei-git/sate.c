@@ -1,0 +1,121 @@
+# Recorded model replies for projects/release-desk, by case id: what the models answered
+# when its cases ran live. The tests replay them.
+announce-last-three:
+  director:
+  - call:
+      tool: ask.notes
+      args:
+        range: HEAD~3..HEAD
+  - call:
+      tool: ask.qa
+      args:
+        question: How does someone install this project and start using it? Answer from the README and the other
+          docs.
+  - artifact:
+      notes_file: RELEASE_NOTES.draft.md
+      items:
+      - commit: 0fcfae0
+        text: The kettle now checks the water temperature every 2 seconds.
+      - commit: f573e8b
+        text: The heater now turns off automatically once the boil timeout (BOIL_TIMEOUT_S) is reached.
+      - commit: 0375b41
+        text: The README now documents the boil timeout setting.
+      getting_started:
+        answer: Install the project with `pip install kettle`, as the README's Install section shows. Then run `kettle
+          boil` to boil the water. The README's Use section adds that the heater switches off after four minutes
+          if the water has not boiled. A search for "install" found no other documentation hits.
+        sources:
+        - path: README.md
+          line: 7
+          quote: pip install kettle
+        - path: README.md
+          line: 11
+          quote: Run `kettle boil` to boil the water
+  notes:
+    lead:
+    - call:
+        tool: ask.writer
+        args:
+          range: HEAD~3..HEAD
+    - artifact:
+        file: RELEASE_NOTES.draft.md
+        items:
+        - commit: 0fcfae0
+          text: The kettle now checks the water temperature every 2 seconds.
+        - commit: f573e8b
+          text: The heater now turns off automatically once the boil timeout (BOIL_TIMEOUT_S) is reached.
+        - commit: 0375b41
+          text: The README now documents the boil timeout setting.
+    writer:
+    - call:
+        tool: git.log
+        args:
+          range: HEAD~3..HEAD
+    - call:
+        tool: git.show
+        args:
+          commit: 0fcfae0
+    - call:
+        tool: git.show
+        args:
+          commit: f573e8b
+    - call:
+        tool: git.show
+        args:
+          commit: 0375b41
+    - call:
+        tool: git.show
+        args:
+          commit: 0375b41
+    - call:
+        tool: notes.write
+        args:
+          path: RELEASE_NOTES.draft.md
+          text: |
+            # Release notes: HEAD~3..HEAD
+
+            - The kettle now checks the water temperature every 2 seconds. (0fcfae0)
+            - The heater now turns off automatically once the boil timeout (BOIL_TIMEOUT_S) is reached. (f573e8b)
+            - The README now documents the boil timeout setting. (0375b41)
+    - artifact:
+        file: RELEASE_NOTES.draft.md
+        items:
+        - commit: 0fcfae0
+          text: The kettle now checks the water temperature every 2 seconds.
+        - commit: f573e8b
+          text: The heater now turns off automatically once the boil timeout (BOIL_TIMEOUT_S) is reached.
+        - commit: 0375b41
+          text: The README now documents the boil timeout setting.
+    checker:
+    - artifact:
+        verdict: accept
+        evidence:
+        - 'The kettle now checks the water temperature every 2 seconds.: plain, user-facing behavior, no internal
+          names.'
+        - 'The heater now turns off automatically once the boil timeout (BOIL_TIMEOUT_S) is reached.: describes
+          a user-visible change; BOIL_TIMEOUT_S is a setting users set, so naming it is allowed.'
+        - 'The README now documents the boil timeout setting.: README is a name users read, and the line says what
+          changed (the setting is now documented).'
+  qa:
+    answerer:
+    - call:
+        tool: repo.search
+        args:
+          text: install
+    - call:
+        tool: repo.read
+        args:
+          path: README.md
+          start: 1
+          end: 60
+    - artifact:
+        answer: Install the project with `pip install kettle`, as the README's Install section shows. Then run `kettle
+          boil` to boil the water. The README's Use section adds that the heater switches off after four minutes
+          if the water has not boiled. A search for "install" found no other documentation hits.
+        sources:
+        - path: README.md
+          line: 7
+          quote: pip install kettle
+        - path: README.md
+          line: 11
+          quote: Run `kettle boil` to boil the water

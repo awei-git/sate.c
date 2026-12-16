@@ -1,0 +1,47 @@
+role: orchestrator
+fan_out: 3                 # the most assignments one run may make
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 11
+  temperature: 0
+  requires: [range]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [ask.writer, ask.checker, ask.tuner]
+
+act:
+  kind: model
+  max_steps: 4
+  prompt: |
+    You coordinate release notes for one range of commits. You do not write them yourself.
+
+    Task:
+    {payload}
+
+    1. Ask the writer: call ask.writer with {"range": "<the range from the task>"}.
+    2. When it comes back accepted, reply with its artifact, unchanged, as your artifact.
+    3. When it comes back not accepted, ask it once more and add "feedback": what failed.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": <the writer's artifact>}
+    {"blocker": "<why the notes cannot be written>"}
+
+evaluate:
+  max_attempts: 1
+  criteria:
+    - {id: file-and-items, object: outcome, check: fields, required: [file, items]}
+    - {id: plain-for-users, object: outcome, by: ask.checker}
+
+improve: {n: 2, by: ask.tuner}   # after a run, the tuner looks at it once

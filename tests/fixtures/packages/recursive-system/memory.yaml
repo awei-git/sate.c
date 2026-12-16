@@ -1,0 +1,16 @@
+sources:
+- id: prompts
+  form: definitions
+  from: agents
+- id: criteria
+  form: definitions
+  items:
+    result_holds:
+    - reply
+    - section
+    - order
+    - charged
+- id: results
+  form: state
+- id: log
+  form: log

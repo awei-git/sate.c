@@ -1,13 +1,14 @@
 """Evolver: diagnose, propose a change.
 
-Reads one agent of a project package whose `role` is `evolver`:
+Reads one agent file whose `role` is `evolver`:
 
-    {"name": "tuner", "role": "evolver", "sate": {...}}
+    role: evolver
+    recreate: ...
 
 It owns proposals, and nothing it proposes takes effect on its say alone. Its artifact is a
 reusable change to one definition:
 
-    {"source": "prompts", "name": "clerk.md", "text": "<the full new text>", "reason": "...",
+    {"source": "prompts", "name": "writer", "text": "<the full new text>", "reason": "...",
      "case": {<a new regression case the change must pass>}}
 
 Its Evaluate compares the change with the pinned baseline: Runtime runs the regression set once
