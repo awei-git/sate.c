@@ -14,6 +14,7 @@ class System:
         self.name, self.package, self.hurm = name, package, hurm
         self.agents, self.contact, self.children = agents, contact, children
         self.entry = package["entry"]
+        hurm.runtime.entry = self.entry
 
     def run(self, payload: dict, task_id: str | None = None, budget: dict | None = None,
             sender: str = "human", to: str | None = None) -> Output:
@@ -44,10 +45,28 @@ class System:
         return results
 
     def fix(self) -> list:
-        """Each open error, handed once to the Evolver of the agent it happened at (or, if that
-        agent has none, to the entry agent's). What came of each try is written down."""
-        runtime, tried = self.hurm.runtime, []
+        """First what the human decided since: a merged pull request closes its error, a closed one
+        reopens it, a closed issue is done with. Then each open error that waits for nobody, handed
+        once to the Evolver of the agent it happened at (or, if that agent has none, to the entry
+        agent's). An error like one already handed over in this pass (same agent, status and first
+        failure) waits for that one. What came of each is written down."""
+        runtime, tried, handed = self.hurm.runtime, [], {}
         for error in runtime.open_errors():
+            url = runtime.waiting(error["id"])
+            decision = self.hurm.human.answered(url) if url else None
+            if decision is not None:
+                record = {"settles": url, "adopted": decision.choice == "approve",
+                          "closed": decision.choice == "closed", "why": decision.note}
+                runtime.record_fix(error["id"], record)
+                tried.append({"error": error["id"], **record})
+        for error in runtime.open_errors():
+            if runtime.waiting(error["id"]):
+                continue
+            sign = signature(error)
+            if sign in handed:
+                runtime.record_fix(error["id"], {"same_as": handed[sign], "adopted": False})
+                continue
+            handed[sign] = error["id"]
             agent = self.agents.get(error["agent"])
             by = next((a.improve.by for a in (agent, self.agents[self.entry]) if a and a.improve.n > 1), None)
             if by is None:
@@ -55,13 +74,18 @@ class System:
                 continue
             evolver = self.hurm.tooluse.get(by).spec["agent"]
             out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
-                            "failed": error["failed"], "task": error["payload"],
+                            "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
                             "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
             back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
             result = out.artifact if isinstance(out.artifact, dict) else {}
             adopted = out.status == "accepted" and bool(result.get("adopted"))
             why = out.detail or result.get("reason") or result.get("outcome") or "no change proposed"
-            record = improve.fix_record(by, back, adopted, why)
+            record = improve.fix_record(self.hurm, by, back, adopted, why, error)
             runtime.record_fix(error["id"], record)
             tried.append({"error": error["id"], **record})
         return tried
+
+
+def signature(error: dict) -> tuple:
+    first = (error.get("failed") or [{}])[0]
+    return error.get("agent"), error.get("status"), first.get("criterion") or str(first.get("blocker", ""))[:80]

@@ -58,6 +58,7 @@ class Agent:
         return self.interface.hurm.runtime.record_error({
             "agent": self.name, "run": run.run_id, "task": assignment.task_id, "status": output.status,
             "detail": output.detail, "failed": output.failed, "artifact": output.artifact,
+            "tool_calls": [f"{c.name}: {c.outcome}" for c in run.tool_calls],          # what the run did, in order
             "payload": assignment.payload, "definitions": run.binding.definitions if run.binding else None})
 
     def _task_loop(self, assignment):

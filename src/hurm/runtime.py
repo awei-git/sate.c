@@ -103,6 +103,7 @@ class Runtime:
         self.runs.mkdir(parents=True, exist_ok=True)
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
+        self.entry = None                   # set by the system: the agent at its door
 
     # -- ids
 
@@ -141,8 +142,18 @@ class Runtime:
         self.log("fixes", {"error": error_id, **entry})
 
     def open_errors(self) -> list:
-        fixed = {f["error"] for f in self.logged("fixes") if f.get("adopted")}
-        return [e for e in self.logged("errors") if e["id"] not in fixed]
+        """Errors no adopted fix has closed, nor a human: a closed issue, or the same error done with."""
+        fixes = self.logged("fixes")
+        done = {f["error"] for f in fixes if f.get("adopted") or f.get("closed")}
+        done |= {f["error"] for f in fixes if f.get("same_as") in done}
+        return [e for e in self.logged("errors") if e["id"] not in done]
+
+    def waiting(self, error_id: str) -> str | None:
+        """The pull request or issue a try at fixing ERROR_ID opened and no answer has settled yet."""
+        fixes = [f for f in self.logged("fixes") if f["error"] == error_id]
+        settled = {f.get("settles") for f in fixes}
+        asked = [f.get("pull_request") or f.get("issue") for f in fixes if f.get("pull_request") or f.get("issue")]
+        return next((url for url in reversed(asked) if url not in settled), None)
 
     # -- every external call carries a timeout; one that does not come back is a recovery case
 
@@ -306,11 +317,24 @@ class Runtime:
 
     def final_check(self, proposal) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
-        regression set rerun with the change in place."""
-        results = self.run_cases(self.cases(), {proposal.source: {proposal.name: proposal.text}},
-                                 live=self.replies is None)
-        return {"proposal": proposal.id, "budget": self.budget.snapshot(),
-                "regression": results, "passed": all(r["passed"] for r in results)}
+        regression set rerun with the change in place. A case that passed with this same change
+        in the comparison and fails now has shown it does not give one answer: it is unstable.
+        That is an error of its own, written down to be fixed, and it does not count against this
+        change; the report names it. A case that fails both times counts."""
+        cases = self.cases()
+        results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
+        passed_with = set((proposal.evidence or {}).get("passed_with") or [])
+        unstable = []
+        for case, r in zip(cases, results):
+            if not r["passed"] and r["status"] != "not run" and case["id"] in passed_with:
+                unstable.append(case["id"])
+                self.record_error({"agent": case.get("to") or self.entry, "case": case, "status": "unstable",
+                                   "detail": f"passed with {proposal.source}/{proposal.name} as proposed in "
+                                             f"{proposal.id}, then failed with the same text",
+                                   "failed": r["failed"] + [{"criterion": "expect", "observation": p} for p in r["problems"]],
+                                   "artifact": r["artifact"], "payload": case["payload"]})
+        return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
+                "unstable": unstable, "passed": all(r["passed"] or r["id"] in unstable for r in results)}
 
 
 def case_world(tmp: Path, world: Path | None, case: dict) -> Path:

@@ -14,16 +14,29 @@ Reads `human.yaml` of a project package:
 A human sits at judgment points, not at every step. Each point says how many questions it may
 open in a day and what happens to a question nobody answers, so an unanswered question is a
 state written down in advance and never an open wait.
+
+A question is a file in the state folder, and so is its answer. `adopt_or_rollback` may instead
+be asked as a pull request, with `via: pull_request`: the change is written into the package on
+a new branch of the repository the package is in, and the pull request is the question. Merging
+it approves the change, closing it rejects it. An error nobody can fix with a change goes to the
+same human as an issue. This needs the package in a git checkout with an `origin` and the `gh`
+command signed in; without them the question is a file, as before.
 """
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sys
+import tempfile
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from records import HumanStop, PackageError
+
+VIA = ("file", "pull_request")
+GIT_TIMEOUT_S = 120
 
 ON_TIMEOUT = ("freeze", "escalate", "apply_rule")
 # A rule cannot adopt a change, widen a budget or admit a tool on a human's behalf.
@@ -45,7 +58,9 @@ class Decision:
 
 
 class Human:
-    def __init__(self, spec: dict, state_dir, answers=None, clock=time.time, sleep=time.sleep, poll_s=1.0):
+    def __init__(self, spec: dict, state_dir, answers=None, clock=time.time, sleep=time.sleep, poll_s=1.0,
+                 package_dir=None):
+        self.package_dir = Path(package_dir) if package_dir else None
         self.authorities = {a["id"]: a for a in spec["authorities"]}
         self.points = {p["point"]: p for p in spec["judgment_points"]}
         self.protected = list(spec.get("protected", []))
@@ -91,6 +106,8 @@ class Human:
 
     def answered(self, asked: str) -> Decision | None:
         """Look once more at a question that was put earlier. None: still no answer to act on."""
+        if asked and asked.startswith("https://"):       # a pull request or an issue
+            return self._on_github(asked)
         if not asked or not (self.dir / f"{asked}.question.json").exists():
             return None
         answer = self._take(self.dir / asked, 0)
@@ -113,6 +130,97 @@ class Human:
     def check_stop(self, where: str):
         if self.should_stop():
             raise HumanStop(f"a human stopped the run at {where}")
+
+    # -- a pull request: the change, written into the package, is the question
+
+    def via(self, point: str) -> str:
+        return self.points.get(point, {}).get("via", "file")
+
+    def submit(self, point: str, question: dict, title: str, body: str, write) -> Decision:
+        """Ask POINT as a pull request. WRITE(package_dir) writes the change into a copy of the
+        package and returns the paths it changed, relative to it. A question that cannot go as a
+        pull request (no checkout, no `gh`, a failed push) is asked as a file instead."""
+        if self.via(point) != "pull_request":
+            return self.ask(point, question)
+        p, owner = self.points[point], (self.holders(point) or ["nobody"])[0]
+        if self._count(point) >= p["daily_cap"]:
+            decision = Decision("freeze", "nobody", "cap_reached", "the daily cap", question="")
+            self._record(point, question, decision)
+            return decision
+        try:
+            url = self._pull_request(title, body, write)
+        except PackageError as problem:
+            print(f"human: {point} goes as a file, not a pull request: {problem}", file=sys.stderr)
+            return self.ask(point, {**question, "not_a_pull_request": str(problem)})
+        self._bump(point)
+        self._record(point, question, Decision("pending", owner, "submitted", url, question=url))
+        return Decision("pending", owner, "submitted", url, question=url)
+
+    def report(self, title: str, body: str) -> str | None:
+        """An error nobody could fix with a change, as an issue for the human who holds
+        `adopt_or_rollback`. None: there is no repository to put it in."""
+        if self.via("adopt_or_rollback") != "pull_request":
+            return None
+        try:
+            top, _, _ = self._checkout()
+            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
+                f.write(body)
+            return self._sh(["gh", "issue", "create", "--title", title, "--body-file", f.name], top).strip().splitlines()[-1]
+        except PackageError as problem:
+            print(f"human: the error is not filed as an issue: {problem}", file=sys.stderr)
+            return None
+
+    def _checkout(self):
+        """The repository the package is in: (its top folder, the package's path in it, the branch)."""
+        if self.package_dir is None or shutil.which("git") is None or shutil.which("gh") is None:
+            raise PackageError("a pull request needs the package's folder, git and gh")
+        top = Path(self._sh(["git", "rev-parse", "--show-toplevel"], self.package_dir).strip())
+        prefix = self._sh(["git", "rev-parse", "--show-prefix"], self.package_dir).strip()
+        branch = self._sh(["git", "rev-parse", "--abbrev-ref", "HEAD"], self.package_dir).strip()
+        if branch == "HEAD":
+            raise PackageError("the package's checkout is on no branch")
+        self._sh(["git", "remote", "get-url", "origin"], top)
+        return top, prefix, branch
+
+    def _pull_request(self, title: str, body: str, write) -> str:
+        top, prefix, base = self._checkout()
+        self._sh(["git", "fetch", "origin", base], top)
+        tree = Path(tempfile.mkdtemp(prefix="satec-pr-")) / "tree"
+        branch = f"satec/{time.strftime('%Y%m%d-%H%M%S', time.gmtime(self.clock()))}-{os.getpid()}"
+        self._sh(["git", "worktree", "add", "-b", branch, str(tree), f"origin/{base}"], top)
+        try:
+            changed = write(tree / prefix)
+            self._sh(["git", "add", "--", *[str(Path(prefix) / c) for c in changed]], tree)
+            self._sh(["git", "commit", "-m", title], tree)
+            self._sh(["git", "push", "-u", "origin", branch], tree)
+            body_file = tree.parent / "body.md"
+            body_file.write_text(body)
+            out = self._sh(["gh", "pr", "create", "--base", base, "--head", branch, "--title", title,
+                            "--body-file", str(body_file)], tree)
+        finally:
+            self._sh(["git", "worktree", "remove", "--force", str(tree)], top, check=False)
+            shutil.rmtree(tree.parent, ignore_errors=True)
+        return out.strip().splitlines()[-1]
+
+    def _on_github(self, url: str) -> Decision | None:
+        """A merged pull request approves, a closed one rejects; a closed issue is done with."""
+        kind = "pr" if "/pull/" in url else "issue"
+        state = self._sh(["gh", kind, "view", url, "--json", "state", "--jq", ".state"],
+                         self.package_dir or Path.cwd()).strip().upper()
+        owner = (self.holders("adopt_or_rollback") or ["nobody"])[0]
+        if kind == "pr" and state == "MERGED":
+            return Decision("approve", owner, "answered", "merged", question=url)
+        if state == "CLOSED":
+            return Decision("reject" if kind == "pr" else "closed", owner, "answered", "closed", question=url)
+        return None
+
+    @staticmethod
+    def _sh(argv: list, cwd, check: bool = True) -> str:
+        from hurm.runtime import Runtime         # every external call carries a timeout
+        out, problem = Runtime.launch(argv, cwd, GIT_TIMEOUT_S, dict(os.environ))
+        if problem and check:
+            raise PackageError(f"{' '.join(argv[:3])}: {problem}")
+        return out
 
     # -- the two channels an answer can come through
 
@@ -208,6 +316,10 @@ def check(spec: dict, memory_sources=()) -> list:
             errors.append(f"judgment point {name!r}: on_timeout must be one of {', '.join(ON_TIMEOUT)}")
         if name not in held:
             errors.append(f"judgment point {name!r}: no authority holds it")
+        if p.get("via", "file") not in VIA:
+            errors.append(f"judgment point {name!r}: via is one of {', '.join(VIA)}")
+        if p.get("via") == "pull_request" and name != "adopt_or_rollback":
+            errors.append(f"judgment point {name!r}: only adopt_or_rollback can be asked as a pull request")
         if p.get("on_timeout") == "apply_rule":
             if name in NEVER_BY_RULE:
                 errors.append(f"judgment point {name!r}: a rule cannot decide this; it freezes or escalates")
@@ -232,5 +344,5 @@ def check(spec: dict, memory_sources=()) -> list:
     return errors
 
 
-def build(spec: dict, state_dir, answers=None, **clock) -> Human:
-    return Human(spec, state_dir, answers, **clock)
+def build(spec: dict, state_dir, answers=None, package_dir=None, **clock) -> Human:
+    return Human(spec, state_dir, answers, package_dir=package_dir, **clock)

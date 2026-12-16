@@ -96,6 +96,15 @@ protected: [criteria]
     an `escalate_to` list, ending in a freeze) or `apply_rule` (a fixed `choice`).
 - A rule can never adopt a change, widen a budget or admit a tool; those three points freeze or
   escalate.
+- **`via: pull_request`** on `adopt_or_rollback` asks it as a pull request instead of a file. The
+  change goes into the package's own files on a new branch of the repository the package is in:
+  the agent's prompt, or the item in `memory.yaml`, and the Evolver's case at the end of
+  `cases.yaml`, with every comment kept, read back before it is sent. The pull request says which
+  error it fixes and how the change compared with the baseline. **Merging it is the approval**:
+  the next build reads the package, and memory takes the new text as a new version. Closing it is
+  a rejection, and the error is open again. An error the Evolver says no change can fix goes to
+  the same human as an issue; closing the issue says it is dealt with. This needs a git checkout
+  with an `origin` and the `gh` command signed in; without them the question is a file.
 - **`protected`** names the memory sources that hold the definition of better. They belong to a
   human, and no agent may have one in its writes.
 
@@ -404,9 +413,12 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    with a case. Runtime runs the regression set with and without the change, on copies. The
    change must fix the error and break nothing: the error's case fails without it and passes
    with it, whether that is the regression case that failed or the case the proposal brings (an
-   error from a run has no case, so its fix brings one). A human approves it, it is written as a
-   new version, and the next Create binds it. Each try is written down against the error
-   (`fixes.jsonl`).
+   error from a run has no case, so its fix brings one). Runtime then reruns the regression set
+   with the change (the final check). A case that passed with the change in the comparison and
+   fails with it now gives no one answer: it is written down as an error of its own (`unstable`),
+   named in the report, and does not count against the change. A case that fails both times does.
+   A human approves the change, it is written as a new version, and the next Create binds it.
+   Each try is written down against the error (`fixes.jsonl`).
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
    artifact to a `state` source for the next run, and an account to a `log` source for a human.
 
@@ -429,9 +441,11 @@ timeout. What it spends is charged to the caller, and the caller sees only the c
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
   the answer is a file beside it. Runs, logs and memory versions are under the same folder.
 - **Errors.** Every error, from a run or a regression case, is written down in the state folder.
-  `--errors` lists the ones still open; `--fix` hands each to its Evolver once. With
-  `--regress --live --fix`, the cases run, the failures are written down, and each goes to be
-  fixed; every fix still waits for a human.
+  `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
+  first reads what the human decided on those (merged, closed), then hands each error that waits
+  for nobody to its Evolver once; errors alike (same agent, status and first failure) wait for
+  the first. With `--regress --live --fix`, the cases run, the failures are written down, and
+  each goes to be fixed; every fix still waits for a human.
 
 The exit codes:
 

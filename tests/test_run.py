@@ -1,6 +1,7 @@
 """Running whole systems: the example packages on their own cases, the lifecycle, recursion,
 recovery after an interruption, an Act stage that is a command, and the command line."""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -23,7 +24,7 @@ def ledger(system, order):
 # -- the packages, each on its own cases
 
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
-                                         ("code-writer", 5), ("airline-desk", 7),
+                                         ("code-writer", 5), ("airline-desk", 8),
                                          ("single-agent", 2), ("multi-agents", 2), ("desk", 2),
                                          ("recursive-system", 2), ("agent-run", 1)])
 def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, name, cases):
@@ -628,6 +629,7 @@ def test_an_error_is_written_down_before_the_evolver_sees_it_and_its_fix_against
     assert out.status == "accepted"
     assert [(e["id"], e["agent"], e["status"]) for e in errors] == [("e0001", "lead", "not_accepted")]
     assert errors[0]["failed"][0]["criterion"] == "cites-section" and errors[0]["payload"]["question"].startswith("How long")
+    assert errors[0]["tool_calls"] == ["ask.writer: ok", "ask.checker: ok"]
     tuner = next(r for r in runtime.fleet() if r["agent"] == "tuner")
     assert tuner["artifact"]["adopted"] is True
     assert [(f["error"], f["adopted"]) for f in runtime.logged("fixes")] == [("e0001", True)]
@@ -698,3 +700,187 @@ def test_a_fix_for_an_error_from_a_run_brings_a_case_that_shows_it(projects, tmp
     proposal = {"source": "prompts", "name": "writer", "text": "new", "reason": "why"}
     check = evolver.gain(tuner, run, Candidate(artifact=proposal))
     assert check.passed is False and "brings a case" in check.observation["problem"]
+
+
+# -- a fix as a pull request: merge to adopt, close to reject
+
+def git(*argv, cwd):
+    return subprocess.run(["git", *argv], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+@pytest.fixture
+def on_github(tmp_path, monkeypatch):
+    """A git checkout with an origin, and a `gh` that writes down what it is asked."""
+    origin, clone, bin_dir, gh_dir = tmp_path / "origin.git", tmp_path / "clone", tmp_path / "bin", tmp_path / "gh"
+    for d in (bin_dir, gh_dir):
+        d.mkdir()
+    git("init", "-q", "--bare", "-b", "main", str(origin), cwd=tmp_path)
+    git("clone", "-q", str(origin), str(clone), cwd=tmp_path)
+    git("config", "user.name", "Test", cwd=clone)
+    git("config", "user.email", "test@example.invalid", cwd=clone)
+    (bin_dir / "gh").write_text(f"#!/bin/sh\nexec {sys.executable} {FIXTURES / 'fake_gh.py'} \"$@\"\n")
+    (bin_dir / "gh").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    monkeypatch.setenv("FAKE_GH_DIR", str(gh_dir))
+
+    def publish(package_dir, via="pull_request"):
+        edit(package_dir, lambda p: next(j for j in p["hurm"]["human"]["judgment_points"]
+                                         if j["point"] == "adopt_or_rollback").update(via=via))
+        shutil.copytree(package_dir, clone / package_dir.name)
+        git("add", "-A", cwd=clone)
+        git("commit", "-q", "-m", "the package", cwd=clone)
+        git("push", "-q", "-u", "origin", "main", cwd=clone)
+        return clone / package_dir.name
+    return {"publish": publish, "origin": origin, "clone": clone, "gh": gh_dir}
+
+
+def logged_by_gh(gh, folder):
+    path = gh / f"{folder}.jsonl"
+    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+
+def test_a_fix_goes_as_a_pull_request_and_its_merge_is_the_approval(projects, tmp_path, on_github):
+    package = on_github["publish"](projects / "multi-agents")
+    c = case(package, "improve-writer")
+    proposal = c["replies"]["tuner"][-1]["artifact"]
+    system = build(package, tmp_path / "s", replies=c["replies"], answers={})
+    out = system.run(c["payload"])
+    runtime = system.hurm.runtime
+    assert out.status == "not_accepted" and "submitted as a pull request" in out.detail
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"              # nothing written here
+    [pr] = logged_by_gh(on_github["gh"], "pull")
+    assert pr["base"] == "main" and "Merge to adopt it, close to reject it" in pr["body"] and "e0001" in pr["title"]
+    git("fetch", "-q", "origin", cwd=on_github["clone"])
+    branch = git("show", f"origin/{pr['head']}:multi-agents/agents/writer.yaml", cwd=on_github["clone"])
+    assert yaml.safe_load(branch)["act"]["prompt"] == proposal["text"]
+    assert "shipping-time" in git("show", f"origin/{pr['head']}:multi-agents/cases.yaml", cwd=on_github["clone"])
+    assert runtime.waiting("e0001") == "https://github.com/example/repo/pull/1"
+    assert [e["id"] for e in runtime.open_errors()] == ["e0001"]
+
+    assert system.fix() == []                                  # nobody has answered: it waits, and is not tried again
+    (on_github["gh"] / "pull-1").write_text("MERGED")
+    assert [(t["error"], t["adopted"]) for t in system.fix()] == [("e0001", True)]
+    assert runtime.open_errors() == []
+
+    git("merge", "-q", f"origin/{pr['head']}", cwd=on_github["clone"])         # the human merged it
+    again = build(package, tmp_path / "s", replies={})
+    assert again.hurm.memory.read("prompts", "writer") == proposal["text"]   # the next build reads the package
+    assert again.hurm.memory.versions("prompts")["writer"] == "v2"
+
+
+def test_a_closed_pull_request_reopens_its_error(projects, tmp_path, on_github):
+    package = on_github["publish"](projects / "multi-agents")
+    c = case(package, "improve-writer")
+    system = build(package, tmp_path / "s", replies=c["replies"], answers={})
+    system.run(c["payload"])
+    (on_github["gh"] / "pull-1").write_text("CLOSED")
+    assert [(t["adopted"], t["why"]) for t in system.fix() if "settles" in t] == [(False, "closed")]
+    assert system.hurm.runtime.waiting("e0001") is None and [e["id"] for e in system.hurm.runtime.open_errors()] == ["e0001"]
+
+
+def test_an_error_no_change_can_fix_goes_to_the_human_as_an_issue(projects, tmp_path, on_github):
+    package = on_github["publish"](projects / "multi-agents")
+    c = case(package, "improve-writer")
+    c["replies"]["tuner"] = [{"blocker": "The writer's prompt already says this; the model did not follow it."}]
+    system = build(package, tmp_path / "s", replies=c["replies"], answers={})
+    system.run(c["payload"])
+    [issue] = logged_by_gh(on_github["gh"], "issues")
+    assert "e0001" in issue["title"] and "did not follow it" in issue["body"]
+    (on_github["gh"] / "issues-1").write_text("CLOSED")
+    system.fix()
+    assert system.hurm.runtime.open_errors() == []                             # the human is done with it
+
+
+def test_without_a_repository_the_question_is_a_file(projects, tmp_path, on_github):
+    edit(projects / "multi-agents", lambda p: next(j for j in p["hurm"]["human"]["judgment_points"]
+                                                   if j["point"] == "adopt_or_rollback").update(via="pull_request"))
+    c = case(projects / "multi-agents", "improve-writer")
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers=c["human"])
+    assert system.run(c["payload"]).status == "accepted"                      # asked as a file, approved, adopted
+    assert system.hurm.memory.versions("prompts")["writer"] == "v2" and logged_by_gh(on_github["gh"], "pull") == []
+
+
+def test_a_change_is_written_into_the_package_with_every_comment_kept(tmp_path):
+    from sate import improve
+    package = tmp_path / "airline-desk"
+    shutil.copytree(ROOT / "projects" / "airline-desk", package)
+    before = {p.name: p.read_text() for p in package.rglob("*.yaml")}
+    sources = {s["id"]: s for s in yaml.safe_load((package / "memory.yaml").read_text())["sources"]}
+    text = "Route the conversation.\n\n  An indented line, and a {mark}.\n"
+    case_ = {"id": "two-topics", "payload": {"conversation": [{"role": "user", "content": "hi"}]},
+             "expect": {"status": "accepted"}}
+    changed = improve.write_into_package(package, sources, "prompts", "triage", text, case_)
+    assert changed == ["agents/triage.yaml", "cases.yaml"]
+    after = {p.name: p.read_text() for p in package.rglob("*.yaml")}
+    assert {n for n in after if after[n] != before[n]} == {"triage.yaml", "cases.yaml"}
+    comments = lambda s: [line for line in s.splitlines() if line.lstrip().startswith("#")]  # noqa: E731
+    assert comments(after["triage.yaml"]) == comments(before["triage.yaml"])
+    assert yaml.safe_load(after["triage.yaml"])["act"]["prompt"] == text
+    assert after["cases.yaml"].startswith(before["cases.yaml"].rstrip("\n"))
+
+    improve.write_into_package(package, sources, "criteria", "judging", "One rule.")      # an item of memory.yaml
+    memory = yaml.safe_load((package / "memory.yaml").read_text())
+    assert next(s for s in memory["sources"] if s["id"] == "criteria")["items"]["judging"] == "One rule."
+    assert comments((package / "memory.yaml").read_text()) == comments(before["memory.yaml"])
+
+
+def test_a_change_that_does_not_read_back_as_written_is_not_sent(tmp_path, monkeypatch):
+    from records import PackageError
+    from sate import improve
+    package = tmp_path / "airline-desk"
+    shutil.copytree(ROOT / "projects" / "airline-desk", package)
+    sources = {s["id"]: s for s in yaml.safe_load((package / "memory.yaml").read_text())["sources"]}
+    for text in ("ends with blank lines\n\n\n", "no newline at the end"):
+        improve.write_into_package(package, sources, "prompts", "triage", text)
+        assert yaml.safe_load((package / "agents" / "triage.yaml").read_text())["act"]["prompt"] == text
+    writes = improve.set_block                                       # a writer that puts down the wrong text
+    monkeypatch.setattr(improve, "set_block", lambda text, path, value: writes(text, path, "something else\n"))
+    with pytest.raises(PackageError):
+        improve.write_into_package(package, sources, "prompts", "triage", "what was meant")
+
+
+def test_only_adopt_or_rollback_can_be_asked_as_a_pull_request(projects):
+    import package as packages
+    def via(point, how):
+        def change(p):
+            next(j for j in p["hurm"]["human"]["judgment_points"] if j["point"] == point)["via"] = how
+        return packages.check(edit(projects / "multi-agents", change), projects / "multi-agents")
+    assert any("only adopt_or_rollback" in e for e in via("budget_widen", "pull_request"))
+    assert any("via is one of" in e for e in via("adopt_or_rollback", "email"))
+
+
+def test_errors_alike_wait_for_the_first_one(projects, tmp_path):
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    runtime = system.hurm.runtime
+    alike = {"agent": "writer", "status": "blocked", "failed": [{"blocker": "no artifact within 6 steps"}],
+             "payload": {"question": "q"}}
+    first, second = runtime.record_error(alike), runtime.record_error(alike)
+    runtime.record_fix(second["id"], {"same_as": first["id"], "adopted": False})
+    runtime.record_fix(first["id"], {"adopted": True})
+    assert runtime.open_errors() == []
+
+
+def test_a_case_that_flips_under_the_same_change_is_an_error_of_its_own(projects, tmp_path, monkeypatch):
+    """It passed with the change in the comparison and fails with the same change in the final
+    check: the case gives no one answer. It is written down to be fixed and does not stop this
+    change. A case that fails both times still does."""
+    from records import Proposal
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    runtime = system.hurm.runtime
+    first, second = [c["id"] for c in runtime.cases()][:2]
+
+    def final_check(failing, passed_with):
+        monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False: [
+            {"id": c["id"], "passed": c["id"] not in failing, "status": "not_accepted" if c["id"] in failing else "accepted",
+             "detail": "", "failed": [], "problems": ["status"] if c["id"] in failing else [], "artifact": None}
+            for c in cases])
+        proposal = Proposal("tuner-0001", "tuner", "prompts", "writer", "new", "why", {"passed_with": passed_with})
+        return runtime.final_check(proposal)
+
+    flipped = final_check({first}, [first, second])
+    assert flipped["passed"] is True and flipped["unstable"] == [first]
+    [error] = runtime.open_errors()
+    assert (error["status"], error["case"]["id"], error["agent"]) == ("unstable", first, "lead")
+    failing = final_check({second}, [first])
+    assert failing["passed"] is False and failing["unstable"] == []
+    assert len(runtime.open_errors()) == 1

@@ -96,6 +96,14 @@ command line. 0.1.0 stays available at its tag.
   handed the error, and its change must make the error's case pass. Each try is written down
   against the error, which stays open until a fix is adopted. `--errors` lists the open errors and
   `--fix` hands each to an Evolver once.
+- A fix can come as a pull request: with `via: pull_request` on `adopt_or_rollback`, the change is
+  written into the package's own files (comments kept, read back) on a new branch, and merging the
+  pull request is the approval. A closed one reopens the error. An error no change can fix goes to
+  the human as an issue. Memory takes a text the package changed since it was last read as a new
+  version, so a merged fix is what the next build runs.
+- A regression case that passed with a change in the comparison and fails with the same change in
+  the final check is unstable: it is written down as an error of its own and no longer stops the
+  change, and the report and the pull request name it. Errors keep the tool calls of their run.
 
 ## [0.1.0] - 2026-12-14
 

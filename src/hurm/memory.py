@@ -55,6 +55,8 @@ class Memory:
         for sid, source in self.sources.items():
             if source["form"] != "workspace" and not self._file(sid).exists():
                 self._save(sid, self._seed(source, prompts or {}))
+            elif source["form"] == "definitions":                  # a merged fix: the package now says more
+                self._follow_package(sid, source, prompts or {})
         for sid, names in (overrides or {}).items():       # a trial: the proposed text stands in
             store = self._load(sid)
             for name, text in names.items():
@@ -92,6 +94,21 @@ class Memory:
         for name in sorted(items):
             self._add(store, name, as_text(items[name]), "package", "seed", "memory.yaml")
         return store
+
+    def _follow_package(self, sid: str, source: dict, prompts: dict):
+        """When the package gives a text other than the one it gave last time (a fix merged into
+        it), that text becomes a new version. A text adopted since then stays current otherwise."""
+        store, changed = self._load(sid), False
+        items = prompts if source.get("from") == "agents" else source.get("items") or {}
+        for name in sorted(items):
+            text = as_text(items[name])
+            given = [v for v in (store.get(name) or {}).get("versions", {}).values() if v["by"] == "package"]
+            last = max(given, key=lambda v: v["at"])["text"] if given else None
+            if last != text:
+                self._add(store, name, text, "package", "package", "the package, changed since it was last read")
+                changed = True
+        if changed:
+            self._save(sid, store)
 
     # -- reads
 
