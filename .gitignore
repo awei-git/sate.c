@@ -6,3 +6,14 @@ __pycache__/
 # Never committed, whatever it holds.
 secrets.yaml
 **/secrets.yaml
+
+# Local credentials and machine files: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+*.pyc
