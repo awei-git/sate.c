@@ -221,7 +221,7 @@ def scripted_model(monkeypatch, answer, cost=0.01):
     """Stand in for the model command: ANSWER(model, prompt) is the reply, COST what each call costs."""
     calls = []
 
-    def fake(self, model, prompt, system):
+    def fake(self, model, prompt, system, bound=None):
         calls.append(model["id"])
         return json.dumps(answer(model, prompt)), cost
 
@@ -381,7 +381,7 @@ def test_a_proposal_whose_own_case_passes_without_it_shows_no_gain(projects, tmp
     run = tuner.interface.open(Assignment("t1", "tuner", "lead", {"target": "writer"}))
 
     def gain(passed_before, passed_after, own="mine"):
-        def run_cases(cases, overrides=None, live=False):
+        def run_cases(cases, overrides=None, live=False, run=None):
             passed = passed_after if overrides else passed_before
             return [{"id": c["id"], "passed": passed.get(c["id"], True)} for c in cases]
         monkeypatch.setattr(system.hurm.runtime, "run_cases", run_cases)
@@ -480,7 +480,7 @@ def test_a_child_that_stops_comes_back_as_a_status_and_the_parent_cannot_claim_i
 @pytest.fixture
 def editor(projects, tmp_path):
     script = str(FIXTURES / "fake_agent.py")
-    edit(projects / "agent-run", lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"]))
+    edit(projects / "agent-run", lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"], env=["FAKE_AGENT"]))
     shutil.copytree(FIXTURES / "worlds" / "notes", tmp_path / "world")
     return projects / "agent-run"
 
@@ -495,7 +495,7 @@ def test_the_command_runs_in_a_copy_that_holds_only_its_files(editor, tmp_path, 
     system = live(editor, tmp_path / "s", monkeypatch, "sign")
     out = system.run({"sign": "-- ed"})
     assert out.status == "accepted" and out.probe.bound_model["served"] == "claude-cli"
-    assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": []}
+    assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "deleted": [], "not_taken": []}
     assert out.probe.cost["money_usd"] == 0.02 and out.probe.cost["model_calls"] == 1
     assert (system.hurm.world / "notes.md").read_text() == "first line\n"       # the run itself changed nothing here
     assert (system.hurm.world / "secret.md").exists()
@@ -504,7 +504,7 @@ def test_the_command_runs_in_a_copy_that_holds_only_its_files(editor, tmp_path, 
 def test_a_change_outside_the_write_scope_does_not_come_back(editor, tmp_path, monkeypatch):
     system = live(editor, tmp_path / "s", monkeypatch, "outside")
     out = system.run({"sign": "-- ed"})
-    assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": ["brief.md", "new.md"]}
+    assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "deleted": [], "not_taken": ["brief.md", "new.md"]}
     assert system.hurm.runtime.logged("blocked")[0]["outside_write_scope"] == ["brief.md", "new.md"]
     assert (system.hurm.world / "brief.md").read_text() == "the brief\n" and not (system.hurm.world / "new.md").exists()
 
@@ -659,10 +659,11 @@ def regress_and_fix(projects, tmp_path, monkeypatch, fixed_after):
     runtime = system.hurm.runtime
     failing = runtime.cases()[0]["id"]
 
-    def run_cases(cases, overrides=None, live=False):
+    def run_cases(cases, overrides=None, live=False, run=None):
         def passed(cid):
             return cid in fixed_after if overrides else cid != failing and cid != "shipping-time"
-        return [{"id": x["id"], "passed": passed(x["id"]), "status": "accepted" if passed(x["id"]) else "not_accepted",
+        return [{"id": x["id"], "passed": passed(x["id"]), "execution": "ok",
+                 "status": "accepted" if passed(x["id"]) else "not_accepted",
                  "detail": "", "failed": [], "problems": [] if passed(x["id"]) else ["status: expected"],
                  "artifact": None} for x in cases]
     monkeypatch.setattr(runtime, "run_cases", run_cases)
@@ -870,8 +871,9 @@ def test_a_case_that_flips_under_the_same_change_is_an_error_of_its_own(projects
     first, second = [c["id"] for c in runtime.cases()][:2]
 
     def final_check(failing, passed_with):
-        monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False: [
-            {"id": c["id"], "passed": c["id"] not in failing, "status": "not_accepted" if c["id"] in failing else "accepted",
+        monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False, run=None: [
+            {"id": c["id"], "passed": c["id"] not in failing, "execution": "ok",
+             "status": "not_accepted" if c["id"] in failing else "accepted",
              "detail": "", "failed": [], "problems": ["status"] if c["id"] in failing else [], "artifact": None}
             for c in cases])
         proposal = Proposal("tuner-0001", "tuner", "prompts", "writer", "new", "why", {"passed_with": passed_with})

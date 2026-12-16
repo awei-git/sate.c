@@ -139,7 +139,7 @@ def test_i3_only_a_humans_answer_moves_the_cap(projects, tmp_path):
 
 def test_i3_a_widen_that_names_no_new_cap_is_no_answer(projects, tmp_path):
     edit(projects / "single-agent", tight)
-    malformed = {"budget_widen": [{"choice": "widen", "hard_cap": 6}]}
+    malformed = {"budget_widen": [{"choice": "widen", "modified": {"cap": 6}}]}
     system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once", human=malformed)
     assert (out.status, out.probe.error_class) == ("stopped", "hard_cap")
     assert list(system.hurm.human.dir.glob("*.invalid.json"))
@@ -408,7 +408,8 @@ def test_i12_a_package_states_the_window(projects):
     assert any("claim_window_s" in e for e in errors(projects, "template", lambda p: p["hurm"]["runtime"].pop("claim_window_s")))
     for wrong in (0, -5, "300"):
         found = errors(projects, "template", lambda p: p["hurm"]["runtime"].update(claim_window_s=wrong))
-        assert any("claim_window_s must be a positive number" in e for e in found), wrong
+        assert any("claim_window_s must be a positive number" in e or "claim_window_s: a number" in e
+                   for e in found), wrong
 
 
 # -- I-13

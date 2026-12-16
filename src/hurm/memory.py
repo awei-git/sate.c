@@ -205,6 +205,9 @@ def as_value(text: str):
         return text
 
 
+SHAPE = {"sources": [{"id": "str", "form": "str", "items": {"*": "any"}, "from": "str"}]}
+
+
 def check(spec: dict) -> list:
     """What is wrong with memory.yaml, as a list of sentences. Empty: nothing."""
     if not isinstance(spec, dict) or set(spec) != {"sources"} or not isinstance(spec["sources"], list):
@@ -215,8 +218,11 @@ def check(spec: dict) -> list:
             errors.append("memory.yaml: every source is a mapping")
             continue
         sid = s.get("id")
-        if not sid or sid in seen:
+        if not isinstance(sid, str) or not sid or sid in seen:
             errors.append(f"memory: a source needs an id of its own (got {sid!r})")
+            continue
+        if sid == "systems":                 # the name a trial copy gives its child systems' definitions
+            errors.append("memory: `systems` is not a source id; it names the child systems")
         seen.add(sid)
         if s.get("form") not in FORMS:
             errors.append(f"memory source {sid!r}: form must be one of {', '.join(FORMS)}")

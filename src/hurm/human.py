@@ -54,7 +54,8 @@ class Decision:
     how: str                    # answered | timeout | cap_reached
     note: str = ""
     modified: dict = field(default_factory=dict)
-    question: str = ""          # the question it answers; `Human.answered` looks at it again later
+    question: str = ""          # the question file it answers, or the pull request
+    id: str = ""                # the decision this belongs to; `Human.answered` looks at it again later
 
 
 class Human:
@@ -77,7 +78,13 @@ class Human:
     def ask(self, point: str, question: dict, wait: bool = True) -> Decision:
         """Put one question at a judgment point and return what was decided. The question waits
         `timeout_s` for each authority in turn; after that the point's `on_timeout` applies.
-        With WAIT off the question is put and looked at once, and the work goes on meanwhile."""
+
+        With WAIT off the question goes to the first authority who may still be asked today, once,
+        and the work goes on meanwhile: the Decision is `pending` unless the answer is already
+        there. Nothing escalates and no rule applies until `answered` finds the deadline passed.
+
+        One decision has one id. Its record names the authorities it may go to, in order, the
+        questions put so far, the deadline of the current one, and whether its answer was used."""
         if point not in self.points:
             raise PackageError(f"human: the package declares no judgment point {point!r}")
         p, choices = self.points[point], question.get("choices") or CHOICES.get(point, ())
@@ -87,33 +94,108 @@ class Human:
             targets = (targets + list(p["escalate_to"]))[1 if over_cap else 0:]
         elif over_cap:
             targets = []
-        how, asked = "cap_reached" if over_cap else "timeout" if wait else "not_yet", ""
         self._bump(point)
-        for target in targets:
-            stem = self._put(point, target, {**question, "choices": list(choices)})
-            asked = stem.name
-            answer = self._take(stem, p["timeout_s"] if wait else 0)
+        record = {"id": self._new_id(point), "point": point, "question": {**question, "choices": list(choices)},
+                  "candidates": targets, "stage": -1, "asked": [], "deadline": None, "consumed": False,
+                  "how": "cap_reached" if over_cap else "timeout"}
+        if not targets:
+            return self._settle(record)
+        if not wait:
+            self._next_stage(record)
+            answer = self._take(self.dir / record["asked"][-1], 0)
             if answer is not None:
-                return Decision(answer["choice"], target, "answered", answer.get("note", ""),
-                                answer.get("modified") or {}, asked)
-        if p["on_timeout"] == "apply_rule":
-            decision = Decision(p["rule"]["choice"], "rule", how, p["rule"]["says"], question=asked)
-        else:
-            decision = Decision("freeze", "nobody", how, "no human answer; frozen after " +
-                                (" and ".join(targets) or "the daily cap"), question=asked)
-        self._record(point, question, decision)
-        return decision
+                return self._answered(record, answer)
+            self._save_record(record)
+            return Decision("pending", targets[0], "not_yet", question=record["asked"][-1], id=record["id"])
+        while record["stage"] + 1 < len(targets):
+            self._next_stage(record)
+            answer = self._take(self.dir / record["asked"][-1], p["timeout_s"])
+            if answer is not None:
+                return self._answered(record, answer)
+        return self._settle(record)
 
     def answered(self, asked: str) -> Decision | None:
-        """Look once more at a question that was put earlier. None: still no answer to act on."""
+        """Look once more at a decision put earlier (its id, a question file, or a pull request).
+        None: still no answer to act on. A question whose deadline has passed goes on to the next
+        authority, or, with none left, the point's `on_timeout` decides."""
         if asked and asked.startswith("https://"):       # a pull request or an issue
             return self._on_github(asked)
-        if not asked or not (self.dir / f"{asked}.question.json").exists():
+        record = self._load_record(asked) if asked else None
+        if record is None:                               # a single question file
+            if not asked or not (self.dir / f"{asked}.question.json").exists():
+                return None
+            answer = self._take(self.dir / asked, 0)
+            if answer is None:
+                return None
+            return Decision(answer["choice"], answer["by"], "answered", answer.get("note", ""), answer.get("modified") or {}, asked)
+        if record.get("decided"):
+            return Decision(**record["decided"])
+        for stem in record["asked"]:                     # an earlier authority may still answer
+            answer = self._take(self.dir / stem, 0)
+            if answer is not None:
+                return self._answered(record, answer)
+        if record["deadline"] is not None and self.clock() >= record["deadline"]:
+            if record["stage"] + 1 < len(record["candidates"]) and self.points[record["point"]]["on_timeout"] == "escalate":
+                self._next_stage(record)
+                self._save_record(record)
+                return None
+            return self._settle(record)
+        return None
+
+    def consume(self, asked: str) -> Decision | None:
+        """An answer to act on, once: what `answered` finds, unless it was used already."""
+        record = self._load_record(asked) if asked else None
+        decision = self.answered(asked)
+        if record is None or decision is None:
+            return decision
+        record = self._load_record(asked)
+        if record.get("consumed"):
             return None
-        answer = self._take(self.dir / asked, 0)
-        if answer is None:
-            return None
-        return Decision(answer["choice"], answer["by"], "answered", answer.get("note", ""), answer.get("modified") or {}, asked)
+        record["consumed"] = True
+        self._save_record(record)
+        return decision
+
+    # -- the decision record
+
+    def _new_id(self, point: str) -> str:
+        return f"d{len(list(self.dir.glob('d*.decision.json'))) + 1:03d}-{point}"
+
+    def _load_record(self, decision_id: str) -> dict | None:
+        path = self.dir / f"{decision_id}.decision.json"
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def _save_record(self, record: dict):
+        path = self.dir / f"{record['id']}.decision.json"
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(record, ensure_ascii=False, indent=1, default=str))
+        os.replace(tmp, path)
+
+    def _next_stage(self, record: dict):
+        record["stage"] += 1
+        target = record["candidates"][record["stage"]]
+        record["asked"].append(self._put(record["point"], target, {**record["question"], "decision": record["id"]}).name)
+        record["deadline"] = self.clock() + self.points[record["point"]]["timeout_s"]
+        self._save_record(record)
+
+    def _answered(self, record: dict, answer: dict) -> Decision:
+        decision = Decision(answer["choice"], answer["by"], "answered", answer.get("note", ""),
+                            answer.get("modified") or {}, record["asked"][-1], record["id"])
+        record["decided"] = decision.__dict__
+        self._save_record(record)
+        return decision
+
+    def _settle(self, record: dict) -> Decision:
+        """Nobody answered in time, or nobody may be asked: the point's `on_timeout` decides."""
+        p, asked = self.points[record["point"]], (record["asked"] or [""])[-1]
+        if p["on_timeout"] == "apply_rule":
+            decision = Decision(p["rule"]["choice"], "rule", record["how"], p["rule"]["says"], question=asked, id=record["id"])
+        else:
+            decision = Decision("freeze", "nobody", record["how"], "no human answer; frozen after " +
+                                (" and ".join(record["candidates"]) or "the daily cap"), question=asked, id=record["id"])
+        record["decided"] = decision.__dict__
+        self._save_record(record)
+        self._record(record["point"], {k: v for k, v in record["question"].items() if k != "choices"}, decision)
+        return decision
 
     def hold(self, point: str, question: dict):
         """File a question without waiting for it: the thing asked for stays blocked meanwhile."""
@@ -233,43 +315,69 @@ class Human:
         return stem
 
     def _take(self, stem: Path, timeout_s: float):
-        """The answer to the question at STEM, looked for until TIMEOUT_S has passed (0: once)."""
+        """The answer to the question at STEM, looked for until TIMEOUT_S has passed (0: once). An
+        answer that cannot be acted on is no answer: it is written down as invalid, and a corrected
+        answer is read again. A human may stop the run while it waits."""
         question = json.loads(Path(f"{stem}.question.json").read_text())
         point, target, path = question["point"], question["to"], Path(f"{stem}.answer.json")
-        if Path(f"{stem}.invalid.json").exists():
-            return None
+        invalid = Path(f"{stem}.invalid.json")
+        refused = json.loads(invalid.read_text()).get("answer") if invalid.exists() else None
         if self.answers is not None:                 # scripted: answers given with the run
             queue = self.answers.get(point) or []
-            answer = next((a for a in queue if a.get("by", target) == target), None)
-            if answer is not None:
+            while True:
+                answer = next((a for a in queue if not isinstance(a, dict) or a.get("by", target) == target), None)
+                if answer is None:
+                    return None
                 queue.remove(answer)
+                problem = self._invalid(answer, question)
+                if not problem:
+                    break
+                invalid.write_text(json.dumps({"answer": answer, "problem": problem}, default=str))
         else:                                        # files: <stem>.answer.json, written by the human
             answer, deadline, told = None, self.clock() + timeout_s, False
             while True:
-                if path.exists():
-                    answer = json.loads(path.read_text())
-                    break
+                self.check_stop(f"the question {stem.name}")
+                answer, problem = self._read_answer(path, question)
+                if answer is not None and answer != refused:
+                    if not problem:
+                        break
+                    invalid.write_text(json.dumps({"answer": answer, "problem": problem}, default=str))
+                    refused = answer
                 if self.clock() >= deadline:
-                    break
+                    return None
                 if not told:                         # whoever started the run sees what it waits for
                     print(f"waiting for {target}: {stem}.question.json asks, {path.name} answers "
                           f"(up to {timeout_s:g} s)", file=sys.stderr)
                     told = True
                 self.sleep(min(self.poll_s, max(0.0, deadline - self.clock())))
-        if answer is None:
-            return None
-        problem = self._invalid(answer, question)
-        if problem:                                  # an answer that cannot be acted on is no answer
-            Path(f"{stem}.invalid.json").write_text(json.dumps({"answer": answer, "problem": problem}))
-            return None
         answer = {**answer, "by": target}
         path.write_text(json.dumps(answer, ensure_ascii=False))
         return answer
 
+    def _read_answer(self, path: Path, question: dict) -> tuple:
+        """(the answer in the file or None, what is wrong with it or None). A file that is not JSON
+        is an answer that cannot be acted on, not a crash."""
+        if not path.exists():
+            return None, None
+        text = path.read_text()
+        try:
+            answer = json.loads(text)
+        except ValueError:
+            return {"unreadable": text[:500]}, "the answer file is not JSON"
+        return answer, self._invalid(answer, question)
+
     @staticmethod
     def _invalid(answer, question):
-        if not isinstance(answer, dict) or answer.get("choice") not in question["choices"]:
+        if not isinstance(answer, dict):
+            return "an answer is an object: {choice, note, modified}"
+        if set(answer) - {"choice", "note", "modified", "by"}:
+            return f"an answer has choice, note and modified; not {sorted(set(answer) - {'choice', 'note', 'modified', 'by'})}"
+        if answer.get("choice") not in question["choices"]:
             return f"choice must be one of {question['choices']}"
+        if "note" in answer and not isinstance(answer["note"], str):
+            return "note is text"
+        if "modified" in answer and not isinstance(answer["modified"], dict):
+            return "modified is an object"
         if answer["choice"] == "widen":
             cap = (answer.get("modified") or {}).get("hard_cap")
             if not isinstance(cap, (int, float)) or isinstance(cap, bool) or cap <= question.get("hard_cap", 0):
@@ -298,6 +406,13 @@ class Human:
         with (self.dir / "unanswered.jsonl").open("a") as f:
             f.write(json.dumps({"point": point, "question": question, "choice": decision.choice,
                                 "how": decision.how, "note": decision.note}, ensure_ascii=False, default=str) + "\n")
+
+
+# The shape of human.yaml, checked before anything in it is read (package.py, `shape`).
+SHAPE = {"authorities": [{"id": "str", "holds": ["str"]}],
+         "judgment_points": [{"point": "str", "daily_cap": "int", "timeout_s": "num", "on_timeout": "str",
+                              "escalate_to": ["str"], "rule": {"choice": "str", "says": "str"}, "via": "str"}],
+         "protected": ["str"]}
 
 
 def check(spec: dict, memory_sources=()) -> list:

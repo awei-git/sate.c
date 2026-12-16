@@ -41,6 +41,8 @@ HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and 
 
 class Improve:
     def __init__(self, spec: dict):
+        if not isinstance(spec.get("n"), int) or isinstance(spec.get("n"), bool) or spec["n"] < 1:
+            raise PackageError(f"improve: n is the number of passes through the task loop, 1 or more; got {spec.get('n')!r}")
         self.n, self.by = spec["n"], spec.get("by")
 
     def run(self, agent, run, output, error: dict) -> bool:
@@ -90,9 +92,16 @@ def issue_body(error: dict, why: str) -> str:
 
 # -- Adopt change
 
-def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, error: dict | None = None) -> dict:
+def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, error: dict | None = None,
+          run=None) -> dict:
     """Take one proposal through the gate. Returns what happened to it; `adopted` says whether
-    governed memory changed, `pull_request` where the human was asked instead."""
+    governed memory changed, `pull_request` where the human was asked instead.
+
+    A CASE that comes with the proposal passes the same gate: Runtime's final check runs it with
+    the rest of the set, and the human authorizes the change and the case together. The two are
+    adopted as one result: the case is staged before the definition is written and joins the set
+    once the adoption is on record (hurm/runtime.py, `stage_case`), so a stop between the two
+    writes never leaves one without the other."""
     said = {"proposal": proposal.id, "source": proposal.source, "name": proposal.name, "adopted": False}
     if proposal.source == HUMAN_SUPPORT:             # a change to what the human holds is theirs to make
         hurm.human.hold("adopt_or_rollback", {"recommendation": proposal.__dict__})
@@ -103,7 +112,9 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     if proposal.source not in writes:                # outside the proposer's authority: it goes to its owner
         hurm.human.hold("adopt_or_rollback", {"sent_to_owner": proposal.__dict__})
         return {**said, "outcome": "sent_to_owner", "reason": f"{proposal.by} may not write {proposal.source!r}"}
-    report = hurm.runtime.final_check(proposal)      # Runtime's final check: the regression set, rerun
+    if case is not None and case["id"] in hurm.runtime.case_ids():
+        return {**said, "outcome": "refused", "reason": f"the case {case['id']!r} is already in the regression set"}
+    report = hurm.runtime.final_check(proposal, [case] if case else [], run=run)   # Runtime's final check
     if not report["passed"]:
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     question = {"proposal": proposal.id, "by": proposal.by,
@@ -121,9 +132,19 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
                 "reason": f"submitted as a pull request: {decision.note}"}
     if decision.choice != "approve":                 # rejected, or nobody answered: nothing is written
         return {**said, "outcome": "not_authorized", "reason": f"{decision.choice} ({decision.how}, {decision.by})"}
-    record = hurm.memory.commit(mint("reusable-change", proposal.id, decision.by),
-                                proposal.source, proposal.name, proposal.text)
-    hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": decision.by})
+    if case is not None:
+        hurm.runtime.stage_case(case, proposal.id)
+    try:
+        record = hurm.memory.commit(mint("reusable-change", proposal.id, decision.by),
+                                    proposal.source, proposal.name, proposal.text)
+    except Exception:
+        if case is not None:
+            hurm.runtime.unstage_case(case["id"])
+        raise
+    hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": decision.by,
+                                   "case": case["id"] if case else None})
+    if case is not None:
+        hurm.runtime.cases()                         # finishes the staged case, now that the adoption is on record
     return {**said, **record, "adopted": True, "outcome": "adopted", "authorized_by": decision.by}
 
 
@@ -261,13 +282,22 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
 
 
 def rollback(hurm, source: str, name: str, to_version: str) -> dict:
-    """Put an earlier version back. A human decides, as for an adoption."""
+    """Put an earlier version back. A human decides, as for an adoption, and the same fences
+    stand: the Human support is the human's to change, and the protected criteria are nobody's."""
+    if source == HUMAN_SUPPORT:
+        return {"rolled_back": False, "reason": "a change to the Human support is a recommendation"}
+    if source in hurm.human.protected:
+        hurm.runtime.log("blocked", {"rollback": f"{source}/{name}", "protected": source})
+        return {"rolled_back": False, "reason": f"{source!r} holds the protected criteria"}
     decision = hurm.human.ask("adopt_or_rollback", {"rollback": {"source": source, "name": name, "to": to_version}})
     if decision.choice != "approve":
         return {"rolled_back": False, "reason": f"{decision.choice} ({decision.how}, {decision.by})"}
     record = hurm.memory.rollback(mint("rollback", f"{source}/{name}", decision.by), source, name, to_version)
     hurm.runtime.log("adoptions", {**record, "rollback": True, "authorized_by": decision.by})
     return {"rolled_back": True, **record}
+
+
+SHAPE = {"n": "int", "by": "str"}
 
 
 def check(spec: dict, agent: str, whitelist=(), tools=None) -> list:

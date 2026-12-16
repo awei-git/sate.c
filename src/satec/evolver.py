@@ -18,8 +18,10 @@ break nothing. The error is fixed when its case fails as things are and passes w
 the case the error came from, when a regression case failed, and the case the proposal brings.
 An error from a run has no case of its own, so a proposal for it brings one. A case that passes
 either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py), where a human
-authorizes it. The Evolver may add a regression case; it cannot remove or soften one, it cannot
-touch the protected criteria, and a change to the Human support is a recommendation only.
+authorizes it. The Evolver may add a regression case; it cannot remove, soften or replace one (a
+case of its own has an id no case in the set has), it cannot touch the protected criteria, and a
+change to the Human support is a recommendation only. Its case goes through the same gate as its
+change: Runtime's final check runs it, the human authorizes both, and the two are adopted as one.
 """
 from __future__ import annotations
 
@@ -52,13 +54,25 @@ def gain(agent, run, candidate) -> Check:
     if error is not None and not own and not isinstance(error.get("case"), dict):
         return Check("gain-over-baseline", "outcome", False,
                      {"problem": "the error came from a run, not a case: a fix brings a case that shows it"}, by=NAME)
+    if own and own[0]["id"] in hurm.runtime.case_ids():      # a new case may not stand in for one already there
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": f"the case that comes with a proposal has an id of its own; {own[0]['id']!r} "
+                                 "is already in the regression set"}, by=NAME)
     cases = hurm.runtime.cases() + own
     if error is not None and isinstance(error.get("case"), dict) and error["case"]["id"] not in {c["id"] for c in cases}:
         cases.append(error["case"])
+    ids = [c["id"] for c in cases]
+    if len(set(ids)) != len(ids):
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": f"the regression set holds an id twice: {sorted({i for i in ids if ids.count(i) > 1})}"}, by=NAME)
     must = [c["id"] for c in own] + ([error["case"]["id"]] if error and isinstance(error.get("case"), dict) else [])
     live = hurm.runtime.replies is None
-    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
-    after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
+    before = _by_id(hurm.runtime.run_cases(cases, live=live, run=run))
+    after = _by_id(hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live, run=run))
+    if before is None or after is None or set(before) != set(ids) or set(after) != set(ids):
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": "the two runs of the regression set do not cover the same cases, each once",
+                      "cases": ids, "baseline": sorted(before or []), "candidate": sorted(after or [])}, by=NAME)
     evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
                 "fixed": sorted(c for c in before if after[c] and not before[c]),
@@ -69,6 +83,16 @@ def gain(agent, run, candidate) -> Check:
     return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=NAME)
 
 
+def _by_id(results: list) -> dict | None:
+    """{case id: passed}, or None when an id comes back more than once."""
+    found = {}
+    for r in results:
+        if r["id"] in found:
+            return None
+        found[r["id"]] = r["passed"]
+    return found
+
+
 def settle(agent, run, candidate, verdict):
     """An accepted proposal is taken to Adopt change. What comes back is what happened to it."""
     hurm, a = agent.interface.hurm, candidate.artifact
@@ -76,9 +100,7 @@ def settle(agent, run, candidate, verdict):
     proposal = Proposal(run.run_id, agent.name, a["source"], a["name"], a["text"], a["reason"], evidence)
     error = run.assignment.payload.get("error")
     result = improve.adopt(hurm, proposal, run.binding.writes, case=a.get("case") if isinstance(a.get("case"), dict) else None,
-                           error=error if isinstance(error, dict) else None)
-    if result["adopted"] and isinstance(a.get("case"), dict):
-        hurm.runtime.add_case(a["case"])
+                           error=error if isinstance(error, dict) else None, run=run)
     improve.writeback(agent, run, "accepted", {"proposal": proposal.id, "outcome": result["outcome"]}, verdict)
     return {"proposal": {k: a[k] for k in FIELDS}, "evidence": evidence, **result}   # `pull_request`, when one was opened
 

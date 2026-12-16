@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from hurm.tooluse import ToolContext
-from records import (Assignment, BadCall, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout,
-                     ToolCall, fingerprint)
+from records import (Assignment, BadCall, Blocked, Failure, Output, Probe, ReadbackMismatch, Receipt, Stop,
+                     Timeout, ToolCall, fingerprint)
 
 
 @dataclass
@@ -38,8 +38,8 @@ class Run:
     run_id: str
     assignment: Assignment
     started: float
-    spent_before: dict
     binding: object = None
+    cost: dict = field(default_factory=dict)        # what was charged to this run, and to the work it handed out
     tool_calls: list = field(default_factory=list)
     stages: list = field(default_factory=list)
     failed: list = field(default_factory=list)      # the checks the last evaluation did not pass, with what each saw
@@ -59,7 +59,7 @@ class Interface:
 
     def open(self, assignment: Assignment) -> Run:
         runtime = self.hurm.runtime
-        return Run(runtime.new_run_id(self.agent), assignment, runtime.clock(), dict(runtime.budget.spent))
+        return Run(runtime.new_run_id(self.agent), assignment, runtime.clock())
 
     # -- 2. reads inside the scope
 
@@ -82,7 +82,7 @@ class Interface:
             self._log(run, ToolCall(name, tool.mode, fingerprint(args), "refused"))
             raise BadCall(f"{self.agent}: {problem}")
         hurm.human.check_stop(f"{self.agent}.{name}")
-        hurm.runtime.budget.charge("delegations" if tool.mode == "delegate" else "tool_calls", 1, f"{self.agent}.{name}")
+        hurm.runtime.budget.charge("delegations" if tool.mode == "delegate" else "tool_calls", 1, f"{self.agent}.{name}", run)
         started, call = hurm.runtime.clock(), ToolCall(name, tool.mode, fingerprint(args), "ok")
         try:
             if tool.mode == "delegate":
@@ -104,9 +104,9 @@ class Interface:
         except Stop:
             call.outcome = "stopped"
             raise
-        except Exception as exc:
+        except Exception as exc:                      # a defect in the tool: a failure, not a stop
             call.outcome = "error"
-            raise Stop(f"{self.agent}: tool {name} failed: {type(exc).__name__}: {exc}") from exc
+            raise Failure(f"{self.agent}: tool {name} failed: {type(exc).__name__}: {exc}") from exc
         finally:
             call.elapsed_s = hurm.runtime.clock() - started
             self._log(run, call)
@@ -152,7 +152,7 @@ class Interface:
 
     def stamp(self, run: Run, status: str, artifact, verdict, error: Stop | None, detail: str = "") -> Output:
         runtime, binding = self.hurm.runtime, run.binding
-        cost = {d: round(runtime.budget.spent[d] - run.spent_before.get(d, 0.0), 6) for d in runtime.budget.spent}
+        cost = {d: round(run.cost.get(d, 0.0), 6) for d in sorted(set(runtime.budget.spent) | set(run.cost))}
         probe = Probe(
             cost=cost,
             elapsed=runtime.clock() - run.started,

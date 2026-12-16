@@ -94,6 +94,13 @@ protected: [criteria]
   - `timeout_s`: how long a question waits;
   - `on_timeout`: what happens when nobody answers. The choices are `freeze`, `escalate` (down
     an `escalate_to` list, ending in a freeze) or `apply_rule` (a fixed `choice`).
+- **One decision, one id.** A decision's record (`<id>.decision.json` in the state folder) names
+  the authorities it may go to, in order, the questions put so far, the deadline of the current
+  one, and whether its answer has been used. A question asked without waiting (a budget's warning
+  line) goes to the first authority only, and the run goes on; it escalates, or its `on_timeout`
+  applies, only when someone looks again after the deadline. An answer that cannot be acted on
+  (not JSON, a choice the point does not have, a key an answer does not have) is set aside as
+  invalid, and a corrected answer is read again. A human can stop a run while it waits.
 - A rule can never adopt a change, widen a budget or admit a tool; those three points freeze or
   escalate.
 - **`via: pull_request`** on `adopt_or_rollback` asks it as a pull request instead of a file. The
@@ -131,8 +138,8 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 | `search` | observe | `text` | `paths`, `exclude`, `max_hits` |
 | `run` | observe | one value for each `{mark}` in `argv` | `argv`, a pattern for each mark in `args`, `max_chars` |
 | `memory_read` | observe | `name` | `source` |
-| `write_file` | act | `path`, `text` | `paths` |
-| `delegate` | delegate | the payload | `agent` or `system`, and a `budget` for a child |
+| `write_file` | act | `path`, `text` | `paths`; `once`, `text` for a ledger entry |
+| `delegate` | delegate | the payload | `agent` or `system`, a `budget` for a child, the tools it comes `after` |
 
 - **Mode comes from the kind.** It is not set separately. Mode decides how a call is charged and
   checked; only `write_file` acts.
@@ -141,7 +148,15 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   stays inside one folder and `**` crosses folders. An absolute path, a `..` or a link that leads
   out of the world is refused before anything runs.
 - **Every write is read back.** `write_file` counts a write only when the file holds exactly the
-  text that was written.
+  text that was written. A write replaces the file in one step.
+- **A ledger entry is a contract of the tool.** With `once: true` a file is written once: the same
+  text again changes nothing and says `already`, other text is refused as a conflict. With `text`
+  (a pattern) the text must match it whole, such as a positive amount. A prompt that says "charge
+  once" is then not what keeps a charge from happening twice.
+- **Order between delegations.** `after: [ask.answers]` on a delegate tool means it is reached only
+  once `ask.answers` has returned accepted work in the same run; before that the call is refused
+  and the agent is told. Taking a payment only for an answered question is held here, on the
+  answer's status.
 - **`run` fills only its marks.** The rest of the command is fixed in the package. Each value must
   match its pattern and may not start with `-`. The command runs in the world with a bare
   environment: `PATH`, `HOME` set to the run's workspace, no git system config, `LC_ALL=C`.
@@ -171,7 +186,14 @@ claim_window_s: 300
   two judges of one family that agree are one piece of evidence, not two.
 - **Budget.** Every line has a warning and a hard cap. `money_usd`, `model_calls` and `attempts`
   are required. Past the warning line, a human is asked and the run goes on. At the hard cap the
-  run stops, unless a human has widened the cap since. Only a human widens it.
+  run stops, unless a human has widened the cap since. Only a human widens it; the warning line
+  moves up with the cap, so the human is asked again before the new cap. The lines here are the
+  baseline and never change: each task gets its own copy, which its caller can lower, and a child
+  system is given at most what its caller has left. A count is charged before the call it counts
+  is sent. Money is reserved before a model call, up to what is left, and the call is told that
+  bound (`--max-budget-usd`); what it cost is charged after, failed or not. The command line checks
+  its bound after a turn, so one call can pass it: for money the hard cap stops the next call. A
+  run's own cost in its probe is what was charged to it and to the work it handed out.
 - **`regression.select`** is how many of the cases Runtime runs.
 - **`claim_window_s`** is how long a status claim counts without new evidence.
 
@@ -255,12 +277,18 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   - `{"blocker": "..."}` says why the work cannot go on.
 - **`agent_run`.** The step is one whole run of another coding agent's command (`argv`), in a
   copy of the world that holds only the files it may read (`reads_files`) and write (`files`);
-  both are path patterns, as a file tool's `paths` are. Only changes inside `files` come back.
-  They are written to the world through the agent's own `write_file` tools, each file by a tool
-  whose paths take it, and read back; a change no write tool takes is not taken. An agent with no
-  `write_file` tool hands its changes in as its artifact only. `code-writer`'s `claude-code`
-  agent is this kind: Claude Code does the work, and the checks and the improvement loop stay on
-  this side.
+  both are path patterns inside the world, as a file tool's `paths` are. Only a worker may have
+  one. The command runs contained: it sees `PATH`, the locale and a temporary folder, and of the
+  rest of the environment only the names listed in `env` (`HOME` is the copy unless listed); it
+  runs in a process group of its own that is killed whole when it ends or times out. The network
+  is not closed. What comes back is a change set: the text files changed inside `files`, the files
+  deleted (`deleted`), and what could not be handed back (`not_taken`: outside `files`, or not
+  text). The changed files are written to the world through the agent's own `write_file` tools,
+  each file by a tool whose paths take it, and read back; a change no write tool takes is not
+  taken, and a deletion is reported and not made. An agent with no `write_file` tool hands its
+  changes in as its artifact only. A run that fails is charged what it reports; one that times out
+  is charged its whole money bound. `code-writer`'s `claude-code` agent is this kind: Claude Code
+  does the work, and the checks and the improvement loop stay on this side.
 
 The prompt is written in the agent file and kept in memory, so an adopted change replaces it there.
 
@@ -274,11 +302,11 @@ ways. With `check`, it is a check of a fixed kind:
 | `matches` | `field` matches `pattern`; a value from the run (`{payload.x}`) is matched as written |
 | `cites` | `field` is a list of `{path, line, quote}`, and each quote is on that line (give or take two) of that file, read through `tool` |
 | `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` tool) lists, one per line: none invented, none left out, none twice |
-| `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item |
+| `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item; with `whole: true`, the file is that text and nothing else (45 is not found in 145) |
 | `runs` | `tool` (a `run` tool), given `args`, ends without an error, and what it prints matches the pattern `stdout`, if there is one; `code-writer` runs the program this way |
 
 With `by`, it is a verdict from a judge: an Evaluator reached through a `delegate` tool. Two or
-more judges can be listed. The tools a check reads through must be on the agent's whitelist.
+more judges can be listed; an empty list is refused. The tools a check reads through must be on the agent's whitelist.
 `object` says what is checked: `outcome` (the artifact), `process` (how the agent worked) or
 `effects` (what changed in the world).
 
@@ -295,9 +323,9 @@ error to an Evolver once more: the Evolver of the agent where it happened, or th
 | Role | Extra key | Rules |
 |---|---|---|
 | worker | none | owns the artifact |
-| orchestrator | `fan_out` | the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts |
+| orchestrator | `fan_out` | the most assignments of work one run may make in Act (asking its judges and its Evolver is recorded apart and is not an assignment of work); needs a delegate tool; has no act tool; every assignment of work, by task id, must come back accepted, or be retried with the same arguments by one that does, before its own work counts; one that never came back is open |
 | evaluator | `calibration` | `{references: {source, name}, min_agreement}`, or `null` (its verdicts are recorded and never count); has no act tool; writes nothing but its record; the references stay out of its reads |
-| evolver | none | it is handed an error and its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case`); it is compared with the baseline on the regression set, must make the error's case pass, and goes to a human |
+| evolver | none | it is handed an error and its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case` with an id no case in the set has); it is compared with the baseline on the regression set, must make the error's case pass, and goes to a human; its case is in Runtime's final check, and the change and the case are adopted as one |
 
 ### cases.yaml
 
@@ -317,9 +345,12 @@ A case has `id`, `payload` and `expect`. Two keys are optional:
 
 The case can also script a human's answers (`human`).
 
-`expect` is compared as a part: keys it does not name are not compared. It can name the
-`status`, fields of the `artifact`, and fields of the `probe`, the record the interface stamps on
-every run.
+`expect` is compared as a part: keys it does not name are not compared, and a key it names must
+be there (`note: null` asks for a `note` that is null). It can name the `status`, fields of the
+`artifact`, and fields of the `probe`, the record the interface stamps on every run. A run that
+ends in anything but `accepted` passes only a case that names that status. A case whose run could
+not even start has not passed, whatever it expects. An id is never used twice, and a case in the
+set is never replaced.
 
 These cases have to hold on a real model. Runtime selects and runs them, never the agent under
 test, both before a change is adopted and whenever someone asks.
@@ -358,9 +389,13 @@ package.read ─▶ package.check ─▶ package.load ─▶ build file ─▶ S
    `human.check`, `runtime.check`, `tooluse.check`, `recreate.check`, `act.check`,
    `evaluate.check`, `improve.check`, the role's `check`. `package.py` itself holds only the rules
    that cross parts: the entry is an agent, a child's folder holds a package, a protected source
-   is in nobody's writes. Every problem found comes back at once, as one sentence each, and the
-   package is refused whole. Only a broken `memory.yaml` stops the check early, because the other
-   parts refer to its sources.
+   is in nobody's writes. Before any of them reads a value, the shape of every file is checked:
+   each value has the type its part declares (`SHAPE` beside each `check`), and a value of the
+   wrong type is named by its path (`runtime.yaml.budget[0].warning: a number, not a word`) rather
+   than ending the check in a crash. A whole number is never a yes or no. A part whose shape is
+   wrong is not read further. Every problem found comes back at once, as one sentence each, and
+   the package is refused whole. Only a broken `memory.yaml` or `system.yaml` stops the check
+   early, because the other parts refer to them.
 3. **Load** (`load`). It moves each agent's four stages under one key and hands the result to a
    build file.
 4. **Build**. The three build files differ only in how much they put together:

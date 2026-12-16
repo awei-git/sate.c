@@ -11,3 +11,7 @@ tools:
   timeout_s: 300
   budget:
     money_usd: 0.5
+  # billing only after the answer desk returned accepted work in the same run: held by the
+  # orchestration boundary on the answer's status, not by the prompt
+  after:
+  - ask.answers

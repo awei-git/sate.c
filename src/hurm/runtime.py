@@ -36,53 +36,113 @@ from records import HardCap, HumanStop, ModelFailed, PackageError, Timeout
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
+BASE_ENV = ("PATH", "LANG", "LC_ALL", "TMPDIR")     # what a contained command sees of the caller's environment
+
+
+def _kill_group(pid: int):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
 
 
 class Budget:
     """One warning line and one hard cap per dimension. Crossing the warning line asks the human
     once and the run goes on; at the hard cap the answer is looked for once more, and without one
-    Runtime stops. Nothing but a human's answer moves a cap up."""
+    Runtime stops. Nothing but a human's answer moves a cap up.
+
+    Three layers. The package's lines are the baseline and never change. Each top-level task gets
+    its own lines, derived from the baseline and lowered by what its assignment allows (`reset`).
+    A child system's task is given what its caller allows, drawn from what the caller has left.
+
+    A count (model calls, attempts, tool calls, delegations) is charged before the thing it counts
+    is sent, so the hard cap stops it from being sent. Money is reserved before a call, up to the
+    most the call may cost, and settled with what it cost after (`reserve`, `settle`). A call that
+    cannot be given an upper bound makes money a stop-after line: it is charged when it is known,
+    and the cap stops the next call."""
 
     def __init__(self, lines: list, human):
-        self.lines = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
-        self.human, self.spent, self.warned, self.events = human, {d: 0.0 for d in self.lines}, {}, []
+        self.base = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
+        self.human = human
+        self.reset()
 
     def reset(self, limits: dict | None = None):
-        """A new top-level task. LIMITS is what its assignment allows: a cap can come down, never up."""
-        self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, {}, []
+        """A new top-level task, with lines derived from the baseline. LIMITS is what its assignment
+        allows: a cap can come down, never up. The baseline itself is not touched."""
+        self.lines = {d: dict(line) for d, line in self.base.items()}
+        self.spent, self.held, self.warned, self.events = {d: 0.0 for d in self.lines}, {d: 0.0 for d in self.lines}, {}, []
         for dimension, most in (limits or {}).items():
             if dimension in self.lines and most < self.lines[dimension]["hard_cap"]:
                 self.lines[dimension] = {"warning": min(self.lines[dimension]["warning"], most), "hard_cap": most}
 
-    def charge(self, dimension: str, amount: float, where: str):
+    def charge(self, dimension: str, amount: float, where: str, run=None):
+        """AMOUNT spent on DIMENSION. RUN, when given, is the run it is spent for: its own cost is
+        what was charged to it, never a difference of the global totals."""
+        if run is not None:
+            run.cost[dimension] = run.cost.get(dimension, 0.0) + amount
         if dimension not in self.lines:
             return
         self.spent[dimension] += amount
+        self._lines(dimension, where)
+
+    def reserve(self, dimension: str, bound: float, where: str) -> float:
+        """Hold BOUND of DIMENSION for one call before it is made; HardCap if it would not fit.
+        Returns what is held, for `settle`."""
+        if dimension not in self.lines:
+            return 0.0
+        over = lambda: (self.spent[dimension] + self.held[dimension] + bound > self.lines[dimension]["hard_cap"]  # noqa: E731
+                        or self.spent[dimension] + self.held[dimension] >= self.lines[dimension]["hard_cap"])
+        if over():
+            self._decided(dimension, self._answer(dimension))
+            line = self.lines[dimension]
+            if over():
+                self.events.append({"line": dimension, "event": "hard_cap", "spent": self.spent[dimension],
+                                    "reserving": bound, "at": where})
+                raise HardCap(f"{dimension}: {bound:g} more would cross the hard cap {line['hard_cap']:g} at {where}")
+        self.held[dimension] += bound
+        return bound
+
+    def settle(self, dimension: str, held: float, actual: float, where: str, run=None):
+        """Release what `reserve` held for one call and charge what it cost."""
+        if dimension in self.held:
+            self.held[dimension] = max(0.0, self.held[dimension] - held)
+        self.charge(dimension, actual, where, run)
+
+    def _lines(self, dimension: str, where: str):
         line, spent = self.lines[dimension], self.spent[dimension]
         if spent > line["warning"] and dimension not in self.warned:
             self.events.append({"line": dimension, "event": "warning", "spent": spent, "at": where})
             d = self.human.ask("budget_widen", {"dimension": dimension, "spent": spent, "at": where,
                                                 "warning": line["warning"], "hard_cap": line["hard_cap"]}, wait=False)
-            self.warned[dimension] = d.question
+            self.warned[dimension] = d.id or d.question
             self._decided(dimension, d)
         if spent > line["hard_cap"]:
-            self._decided(dimension, self.human.answered(self.warned.get(dimension)))    # an answer that came since
+            self._decided(dimension, self._answer(dimension))        # an answer that came since
+            line = self.lines[dimension]
             if spent > line["hard_cap"]:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
                 raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
 
+    def _answer(self, dimension: str):
+        asked = self.warned.get(dimension)
+        return self.human.consume(asked) if asked else None
+
     def _decided(self, dimension: str, d):
-        if d is None:
+        if d is None or d.choice == "pending":
             return
         if d.choice == "stop":
             raise HumanStop(f"{d.by} stopped the run at the {dimension} line")
         if d.choice == "widen":
-            self.lines[dimension]["hard_cap"] = d.modified["hard_cap"]
-            self.warned[dimension] = ""               # that answer is used
+            line, cap = self.lines[dimension], d.modified["hard_cap"]
+            # the warning line moves up with the cap, so the human is asked again before the new cap
+            self.lines[dimension] = {"warning": min(cap, line["warning"] + cap - line["hard_cap"]), "hard_cap": cap}
+            self.warned.pop(dimension, None)          # that answer is used; the next line asks anew
             self.events.append({"line": dimension, "event": "widened", "to": d.modified["hard_cap"], "by": d.by})
 
     def left(self, dimension: str) -> float:
-        return self.lines[dimension]["hard_cap"] - self.spent[dimension] if dimension in self.lines else float("inf")
+        if dimension not in self.lines:
+            return float("inf")
+        return self.lines[dimension]["hard_cap"] - self.spent[dimension] - self.held[dimension]
 
     def snapshot(self) -> dict:
         return {d: {"spent": round(self.spent[d], 6), **self.lines[d]} for d in self.lines}
@@ -104,6 +164,7 @@ class Runtime:
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
         self.entry = None                   # set by the system: the agent at its door
+        self.landed = None                  # set by the build file: whether a proposal's change is in memory
 
     # -- ids
 
@@ -178,31 +239,54 @@ class Runtime:
 
     @staticmethod
     def launch(argv: list, cwd, timeout_s: float, env: dict) -> tuple:
-        """Run one command to its end: (stdout, what went wrong or None). Past its timeout it is
-        killed with every process it started."""
+        """Run one command to its end: (stdout, what went wrong or None). It runs in a process
+        group of its own; when it ends, or past its timeout, the group is killed, so nothing it
+        started outlives it."""
         proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, start_new_session=True, env=env)
         try:
             out, err = proc.communicate(timeout=timeout_s)
         except subprocess.TimeoutExpired:
-            os.killpg(proc.pid, signal.SIGKILL)
+            _kill_group(proc.pid)
             proc.communicate()
             raise Timeout(f"{argv[0]}: no end within {timeout_s:g} s") from None
+        _kill_group(proc.pid)
         problem = f"exit {proc.returncode}: {err.decode(errors='replace').strip()[:300]}" if proc.returncode else None
         return out.decode(errors="replace"), problem
 
+    def contained(self, argv: list, folder, timeout_s: float, env_names=()) -> tuple:
+        """Contained execution, the contract an agent run is granted: it runs in FOLDER, a copy
+        holding only its files; it sees PATH, the locale and a temporary folder, plus the
+        environment variables in ENV_NAMES and nothing else (HOME is FOLDER unless HOME is named);
+        and it runs in a process group of its own, killed whole when it ends or times out. The
+        network is not closed here."""
+        env = {k: os.environ[k] for k in (*BASE_ENV, *env_names) if k in os.environ}
+        env.setdefault("HOME", str(folder))
+        return self.launch(argv, folder, timeout_s, env)
+
     # -- inference
 
-    def infer(self, binding, prompt: str, system: str | None = None) -> str:
-        """One model call for the agent BINDING belongs to, under the model fixed at Create."""
+    def infer(self, binding, prompt: str, system: str | None = None, run=None) -> str:
+        """One model call for the agent BINDING belongs to, under the model fixed at Create. The
+        call is counted before it is sent. Its money is reserved up to what is left under the cap,
+        and the command is told that bound; what it cost is settled after, failed or not."""
         where = f"{binding.agent}.infer"
-        self.budget.charge("model_calls", 1, where)
+        self.budget.charge("model_calls", 1, where, run)
         model = self.models[binding.model["id"]]
         if self.replies is not None:
-            text, cost = self._recorded(binding.agent, prompt), 0.0
-        else:
-            text, cost = self._claude_cli(model, prompt, system)
-        self.budget.charge("money_usd", cost, where)
+            text = self._recorded(binding.agent, prompt)
+            self.budget.charge("money_usd", 0.0, where, run)
+            return text
+        bound = max(self.budget.left("money_usd"), 0.0)
+        held = self.budget.reserve("money_usd", bound, where) if bound != float("inf") else 0.0
+        cost = 0.0
+        try:
+            text, cost = self._claude_cli(model, prompt, system, None if bound == float("inf") else bound)
+        except ModelFailed as failed:
+            cost = getattr(failed, "cost", 0.0)
+            raise
+        finally:
+            self.budget.settle("money_usd", held, cost, where, run)
         return text
 
     def _recorded(self, agent: str, prompt: str) -> str:
@@ -218,21 +302,26 @@ class Runtime:
             return reply if isinstance(reply, str) else json.dumps(reply, ensure_ascii=False)
         raise ModelFailed(f"{agent}: no recorded reply left for this call")
 
-    def _claude_cli(self, model: dict, prompt: str, system: str | None) -> tuple:
+    def _claude_cli(self, model: dict, prompt: str, system: str | None, bound: float | None = None) -> tuple:
         argv = ["claude", "-p", prompt, "--model", model["model"], "--tools", "", "--setting-sources", "",
                 "--output-format", "json"]
         if model.get("effort"):
             argv += ["--effort", model["effort"]]
         if system:
             argv += ["--system-prompt", system]
+        if bound is not None:                          # the CLI checks it after a turn: one turn can pass it
+            argv += ["--max-budget-usd", f"{bound:.4f}"]
         out, problem = self.launch(argv, tempfile.gettempdir(), model["timeout_s"], dict(os.environ))
         try:
             reply = json.loads(out)
         except ValueError:
             raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
-        if reply.get("is_error") or not isinstance(reply.get("result"), str):
-            raise ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
-        return reply["result"], float(reply.get("total_cost_usd") or 0.0)
+        cost = float(reply.get("total_cost_usd") or 0.0) if isinstance(reply, dict) else 0.0
+        if not isinstance(reply, dict) or reply.get("is_error") or not isinstance(reply.get("result"), str):
+            failed = ModelFailed(f"model {model['id']}: {str(reply.get('result') if isinstance(reply, dict) else reply)[:300]}")
+            failed.cost = cost                         # a failed call is paid for too
+            raise failed
+        return reply["result"], cost
 
     # -- claims: a status is a claim tied to evidence, and it expires with the evidence
 
@@ -273,25 +362,74 @@ class Runtime:
         found = json.loads(json.dumps(self.package_cases))
         order = sorted(found, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
         chosen = {c["id"] for c in order[:spec["select"]]}
+        self._finish_staged()
         added = [json.loads(p.read_text()) for p in sorted((self.dir / "cases").glob("*.json"))]
         return [c for c in found if c["id"] in chosen] + added
 
-    def add_case(self, case: dict):
-        """A case that came with an adopted change joins the set for good. Nothing removes one."""
-        (self.dir / "cases").mkdir(exist_ok=True)
-        (self.dir / "cases" / f"{case['id']}.json").write_text(json.dumps(case, ensure_ascii=False, indent=1))
+    def case_ids(self) -> set:
+        """Every id taken in the regression set: the package's cases, selected or not, and the
+        cases added since."""
+        return {c["id"] for c in self.package_cases} | {p.stem for p in (self.dir / "cases").glob("*.json")}
 
-    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False) -> list:
+    def add_case(self, case: dict):
+        """A case that came with an adopted change joins the set for good. Nothing removes one, and
+        nothing replaces one: an id already in the set is refused, unless the case is that same case."""
+        (self.dir / "cases").mkdir(exist_ok=True)
+        path = self.dir / "cases" / f"{case['id']}.json"
+        same = next((c for c in self.package_cases if c["id"] == case["id"]), None)
+        if same is None and path.exists():
+            same = json.loads(path.read_text())
+        if same is not None:
+            if fingerprint_case(same) != fingerprint_case(case):
+                raise PackageError(f"runtime: a case {case['id']!r} is already in the regression set; "
+                                   "a case is never replaced")
+            return
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(case, ensure_ascii=False, indent=1))
+        os.replace(tmp, path)
+
+    # A case that comes with a change is staged before the change is written and joins the set
+    # only once the adoption is on record. A stop between the two leaves it staged: the next look
+    # at the set finishes it if the adoption landed, and leaves it out if it did not.
+
+    def stage_case(self, case: dict, proposal: str):
+        staged = self.dir / "cases-staged"
+        staged.mkdir(exist_ok=True)
+        (staged / f"{case['id']}.json").write_text(json.dumps({"proposal": proposal, "case": case}, ensure_ascii=False))
+
+    def unstage_case(self, case_id: str):
+        (self.dir / "cases-staged" / f"{case_id}.json").unlink(missing_ok=True)
+
+    def _finish_staged(self):
+        staged = sorted((self.dir / "cases-staged").glob("*.json")) if (self.dir / "cases-staged").is_dir() else []
+        if not staged:
+            return
+        adopted = {a.get("proposal") for a in self.logged("adoptions")}
+        for path in staged:
+            entry = json.loads(path.read_text())
+            if entry["proposal"] in adopted or (self.landed is not None and self.landed(entry["proposal"])):
+                self.add_case(entry["case"])
+                path.unlink()
+
+    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False, run=None) -> list:
         """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
         definitions. A case answers from its recorded replies; LIVE, the models the package names
-        answer, and what the copy spent is charged to this system's budget."""
+        answer, and what the copy spent is charged to this system's budget (to RUN, if given).
+
+        Running a case and checking it are two results. A case whose run raised did not run, and it
+        has not passed, whatever it expects. A run that ended in anything but `accepted` passes only
+        a case that names that status in `expect`: a case expecting a failure says which."""
         if self.rebuild is None:
             raise PackageError("runtime: this system was built without a way to rebuild it for a case")
+        ids = [c["id"] for c in cases]
+        if len(set(ids)) != len(ids):
+            raise PackageError(f"runtime: a regression set has every id once; twice: {sorted({i for i in ids if ids.count(i) > 1})}")
         results = []
         for case in cases:
             replies = case.get("replies") or self.recorded.get(case["id"])
             if not live and replies is None:
-                results.append({"id": case["id"], "passed": False, "status": "not run", "detail": "", "failed": [],
+                results.append({"id": case["id"], "passed": False, "status": "not run", "execution": "not run",
+                                "detail": "", "failed": [], "artifact": None,
                                 "problems": ["no recorded replies for this case; run it live, or hand them in"]})
                 continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
@@ -302,31 +440,42 @@ class Runtime:
                 for record in self.logged("calibrations"):   # a judge measured here is not measured again there
                     unit.hurm.runtime.log("calibrations", record)
                 try:
-                    out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
+                    out, execution = unit.run(dict(case["payload"]), to=case.get("to")).as_dict(), "ok"
                 except Exception as exc:              # a case that cannot run has failed
-                    out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                    out, execution = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}, "raised"
                 if live:
                     spent = unit.hurm.runtime.budget.spent
                     for dimension in ("money_usd", "model_calls"):
-                        self.budget.charge(dimension, spent.get(dimension, 0.0), f"case {case['id']}")
-                problems = mismatches(case.get("expect") or {}, out)
-                results.append({"id": case["id"], "passed": not problems, "problems": problems,
-                                "status": out.get("status"), "detail": out.get("detail", ""),
+                        self.budget.charge(dimension, spent.get(dimension, 0.0), f"case {case['id']}", run)
+                expect = case.get("expect") or {}
+                problems = mismatches(expect, out)
+                if execution != "ok":
+                    problems = [f"the case did not run: {out['detail']}"] + problems
+                elif out.get("status") != "accepted" and "status" not in expect:
+                    problems.append(f"status: the run ended {out.get('status')!r}; a case that expects a run "
+                                    "not to be accepted names that status in `expect`")
+                results.append({"id": case["id"], "passed": execution == "ok" and not problems, "problems": problems,
+                                "execution": execution, "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact")})
         return results
 
-    def final_check(self, proposal) -> dict:
+    def final_check(self, proposal, more: list = (), run=None) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
-        regression set rerun with the change in place. A case that passed with this same change
-        in the comparison and fails now has shown it does not give one answer: it is unstable.
-        That is an error of its own, written down to be fixed, and it does not count against this
-        change; the report names it. A case that fails both times counts."""
+        regression set rerun with the change in place, the cases the change brings (MORE) among
+        them. An empty regression set shows nothing, and does not pass. A case that passed with
+        this same change in the comparison and fails now has shown it does not give one answer: it
+        is unstable. That is an error of its own, written down to be fixed, and it does not count
+        against this change; the report names it. A case that fails both times counts."""
         cases = self.cases()
-        results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
+        cases += [c for c in more if c["id"] not in {k["id"] for k in cases}]
+        if not cases:
+            return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": [], "unstable": [],
+                    "passed": False, "problem": "the regression set is empty; a change checked against nothing is not checked"}
+        results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None, run=run)
         passed_with = set((proposal.evidence or {}).get("passed_with") or [])
         unstable = []
         for case, r in zip(cases, results):
-            if not r["passed"] and r["status"] != "not run" and case["id"] in passed_with:
+            if not r["passed"] and r["execution"] == "ok" and case["id"] in passed_with:
                 unstable.append(case["id"])
                 self.record_error({"agent": case.get("to") or self.entry, "case": case, "status": "unstable",
                                    "detail": f"passed with {proposal.source}/{proposal.name} as proposed in "
@@ -335,6 +484,10 @@ class Runtime:
                                    "artifact": r["artifact"], "payload": case["payload"]})
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
                 "unstable": unstable, "passed": all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def fingerprint_case(case: dict) -> str:
+    return json.dumps({k: v for k, v in case.items() if k != "replies"}, sort_keys=True, default=str)
 
 
 def case_world(tmp: Path, world: Path | None, case: dict) -> Path:
@@ -358,8 +511,21 @@ def mismatches(expect, actual, path="") -> list:
     if isinstance(expect, dict):
         if not isinstance(actual, dict):
             return [f"{path or 'output'}: expected an object, got {actual!r}"]
-        return [m for k, v in expect.items() for m in mismatches(v, actual.get(k), f"{path}.{k}" if path else k)]
+        found = []
+        for k, v in expect.items():
+            where = f"{path}.{k}" if path else k
+            if k not in actual:                  # a missing key is not a null: `k: null` asks for the key
+                found.append(f"{where}: expected {v!r}, and the output has no {k!r}")
+            else:
+                found += mismatches(v, actual[k], where)
+        return found
     return [] if expect == actual else [f"{path}: expected {expect!r}, got {actual!r}"]
+
+
+SHAPE = {"models": [{"id": "str", "provider": "str", "model": "str", "version": "text", "family": "str",
+                     "effort": "str", "timeout_s": "num"}],
+         "budget": [{"dimension": "str", "warning": "num", "hard_cap": "num"}],
+         "regression": {"select": "int"}, "claim_window_s": "num"}
 
 
 def check(spec: dict) -> list:
@@ -388,7 +554,7 @@ def check(spec: dict) -> list:
         if dimension not in lines:
             errors.append(f"budget: no line for {dimension!r}")
     reg = spec.get("regression") or {}
-    if set(reg) != {"select"} or not isinstance(reg.get("select"), int) or reg["select"] < 1:
+    if set(reg) != {"select"} or not isinstance(reg.get("select"), int) or isinstance(reg["select"], bool) or reg["select"] < 1:
         errors.append("runtime: regression is {select: N}, how many of the cases in cases.yaml run")
     if not isinstance(spec.get("claim_window_s"), (int, float)) or spec["claim_window_s"] <= 0:
         errors.append("runtime: claim_window_s must be a positive number of seconds")

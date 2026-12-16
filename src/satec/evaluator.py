@@ -26,6 +26,7 @@ from satec import Role
 
 NAME = "evaluator"
 KEYS = ("calibration",)
+SHAPE = {"calibration": ("null", {"references": {"source": "str", "name": "str"}, "min_agreement": "num"})}
 VERDICTS = ("accept", "reject", "abstain")
 
 
@@ -44,7 +45,7 @@ def settle(agent, run, candidate, verdict):
     return candidate.artifact
 
 
-def calibrate(agent) -> dict:
+def calibrate(agent, run=None) -> dict:
     """Run the judge on references a human already judged and record how often it agrees. The
     record holds for the model, the version of every definition the judge reads (its prompt and
     the rubric among them) and the references it was measured with."""
@@ -62,7 +63,7 @@ def calibrate(agent) -> dict:
         return {"judge": agent.name, "calibrated": False, "reason": "a trial copy does not calibrate"}
     cases = [{"id": r["id"], "payload": r["payload"], "to": agent.name,
               "expect": {"status": "accepted", "artifact": {"verdict": r["human"]}}} for r in references]
-    results = hurm.runtime.run_cases(cases, live=live)     # live: the judge that will be used is the one measured
+    results = hurm.runtime.run_cases(cases, live=live, run=run)     # live: the judge that will be used is the one measured
     agreement = sum(r["passed"] for r in results) / len(results) if results else 0.0
     record = {"judge": agent.name, "stamp": stamp, "live": live, "n": len(results), "agreement": agreement,
               "min_agreement": spec["min_agreement"], "calibrated": agreement >= spec["min_agreement"]}

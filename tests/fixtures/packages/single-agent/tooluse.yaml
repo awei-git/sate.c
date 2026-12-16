@@ -1,4 +1,6 @@
 tools:
   - {name: ledger.list, kind: list_files, paths: ["ledger/*.json"], timeout_s: 5}
   - {name: ledger.read, kind: read_file, paths: ["ledger/*.json"], timeout_s: 5}
-  - {name: ledger.charge, kind: write_file, paths: ["ledger/*.json"], timeout_s: 5}
+  # the ledger's contract: one entry per order, written once, holding a positive amount
+  - {name: ledger.charge, kind: write_file, paths: ["ledger/*.json"], once: true,
+     text: "[1-9][0-9]*([.][0-9]+)?", timeout_s: 5}

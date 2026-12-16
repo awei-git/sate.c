@@ -44,8 +44,8 @@ evaluate:
   max_attempts: 2
   criteria:
     - {id: charged-once, object: effects, check: file_has, tool: ledger.read,
-       path: "ledger/{payload.order}.json", text: "{payload.amount}"}
+       path: "ledger/{payload.order}.json", text: "{payload.amount}", whole: true}
     - {id: receipt-matches-ledger, object: outcome, check: file_has, tool: ledger.read,
-       path: "ledger/{artifact.order}.json", text: "{artifact.charged}"}
+       path: "ledger/{artifact.order}.json", text: "{artifact.charged}", whole: true}
 
 improve: {n: 1}

@@ -19,17 +19,25 @@ from satec import Role
 
 NAME = "orchestrator"
 KEYS = ("fan_out",)
+SHAPE = {"fan_out": "int"}
 
 
 def accounted(agent, run, candidate) -> Check:
-    """Process: every agent it assigned work to has, in the end, returned accepted work.
+    """Process: every assignment of work it made in this run, by task id, came back accepted, or
+    was retried by one that answers for it (`retry_of`). An assignment with no return is open, and
+    so is a return with no assignment. Asking a judge or an Evolver is not work and is not counted.
     Passing parts do not make a correct whole; that is what the package's own criteria check."""
-    last = {}
-    for r in agent.interface.hurm.runtime.logged("returns"):
-        if r["sender_run"] == run.run_id:
-            last[r["to"]] = r["status"]
-    open_ = {to: status for to, status in last.items() if status != "accepted"}
-    return Check("assignments-accounted", "process", not open_, {"returned": last, "not_accepted": open_}, by=NAME)
+    runtime = agent.interface.hurm.runtime
+    made = [a for a in runtime.logged("assignments") if a["sender_run"] == run.run_id and a.get("work", True)]
+    back = {r["task_id"]: r for r in runtime.logged("returns") if r["sender_run"] == run.run_id}
+    retried = {a["retry_of"]: a["task_id"] for a in made if a.get("retry_of")}
+    ledger = {a["task_id"]: {"to": a["to"], "status": back[a["task_id"]]["status"] if a["task_id"] in back else "no return"}
+              | ({"retried_by": retried[a["task_id"]]} if a["task_id"] in retried else {}) for a in made}
+    open_ = {t: e for t, e in ledger.items() if e["status"] != "accepted" and "retried_by" not in e}
+    every = {a["task_id"] for a in runtime.logged("assignments") if a["sender_run"] == run.run_id}
+    stray = sorted(t for t in back if t not in every)
+    return Check("assignments-accounted", "process", not open_ and not stray,
+                 {"assignments": ledger, "not_accepted": open_, "returns_without_assignment": stray}, by=NAME)
 
 
 def settle(agent, run, candidate, verdict):

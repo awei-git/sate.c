@@ -28,6 +28,75 @@ SYSTEM = ("name", "goal", "entry", "systems")
 SATE = ("recreate", "act", "evaluate", "improve")
 CASE = {"id", "payload", "expect", "to", "human", "world"}
 
+# The shape of what is not owned by one part: system.yaml, cases.yaml. Each part's own is beside
+# its check, as SHAPE. A shape names the type of every value it knows, where it is there:
+#   "str" "int" "num" "bool" "null" "any"; "text" (a word or a number, as YAML reads a version);
+#   "scalar" (a word, a number or a yes/no); [item]; {key: shape} ({"*": shape}: any key);
+#   (a, b): one of the two.
+SYSTEM_SHAPE = {"name": "str", "goal": "str", "entry": "str", "systems": ("null", {"*": "str"})}
+CASES_SHAPE = [{"id": "str", "payload": {"*": "any"}, "expect": {"*": "any"}, "to": "str",
+                "human": {"*": "any"}, "world": {"*": "any"}}]
+_SCALARS = {"str": lambda v: isinstance(v, str),
+            "int": lambda v: isinstance(v, int) and not isinstance(v, bool),
+            "num": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+            "bool": lambda v: isinstance(v, bool),
+            "null": lambda v: v is None,
+            "any": lambda v: True,
+            "text": lambda v: isinstance(v, (str, int, float)) and not isinstance(v, bool),
+            "scalar": lambda v: isinstance(v, (str, int, float, bool))}
+_NAMES = {"str": "a word", "int": "a whole number", "num": "a number", "bool": "yes or no", "null": "null",
+          "any": "anything", "text": "a word or a number", "scalar": "a word, a number or yes/no"}
+
+
+def _what(value) -> str:
+    return {dict: "a mapping", list: "a list", str: "a word", bool: "yes/no", type(None): "nothing"}.get(
+        type(value), "a number" if isinstance(value, (int, float)) else type(value).__name__)
+
+
+def _named(spec) -> str:
+    if isinstance(spec, tuple):
+        return " or ".join(_named(s) for s in spec)
+    return "a list" if isinstance(spec, list) else "a mapping" if isinstance(spec, dict) else _NAMES[spec]
+
+
+def shape(value, spec, path: str) -> list:
+    """Where VALUE does not have the shape SPEC, each place named by its field path. Checked
+    before anything reads the value, so a malformed package is refused with what is wrong and
+    where, never with a crash."""
+    if isinstance(spec, tuple):
+        if any(not shape(value, s, path) for s in spec):
+            return []
+        return [f"{path}: {_named(spec)}, not {_what(value)}"]
+    if isinstance(spec, list):
+        if not isinstance(value, list):
+            return [f"{path}: a list, not {_what(value)}"]
+        return [e for i, v in enumerate(value) for e in shape(v, spec[0], f"{path}[{i}]")]
+    if isinstance(spec, dict):
+        if not isinstance(value, dict):
+            return [f"{path}: a mapping, not {_what(value)}"]
+        found = [f"{path}: the key {k!r} is not a word" for k in value if not isinstance(k, str)]
+        for k, v in value.items():
+            if isinstance(k, str) and (k in spec or "*" in spec):
+                found += shape(v, spec.get(k, spec.get("*")), f"{path}.{k}")
+        return found
+    return [] if _SCALARS[spec](value) else [f"{path}: {_NAMES[spec]}, not {_what(value)}"]
+
+
+def shapes(package: dict) -> dict:
+    """Every shape problem in PACKAGE, by the part it is in: system, human, tooluse, runtime,
+    memory, agents, cases."""
+    system = {k: v for k, v in package.items() if k not in ("hurm", "agents", "cases")}
+    found = {"system": shape(system, SYSTEM_SHAPE, "system.yaml"), "agents": [],
+             "cases": shape(package["cases"], CASES_SHAPE, "cases.yaml")}
+    for part, module in (("human", human), ("tooluse", tooluse), ("runtime", runtime), ("memory", memory)):
+        found[part] = shape(package["hurm"][part], module.SHAPE, f"{part}.yaml")
+    for a in package["agents"]:
+        role = ROLES.get(a.get("role")) if isinstance(a.get("role"), str) else None
+        found["agents"] += shape(a, {"role": "str", "recreate": recreate.SHAPE, "act": act.SHAPE,
+                                     "evaluate": evaluate.SHAPE, "improve": improve.SHAPE,
+                                     **(getattr(role, "SHAPE", {}) if role else {})}, f"agents/{a['name']}.yaml")
+    return found
+
 
 def _yaml():
     try:
@@ -80,6 +149,9 @@ def check(package: dict, package_dir) -> list:
     system = {k: v for k, v in package.items() if k not in ("hurm", "agents", "cases")}
     if set(system) != set(SYSTEM):
         return [f"system.yaml has exactly these keys: {', '.join(SYSTEM)}"]
+    bad = shapes(package)                        # shapes first: nothing below reads a value of the wrong type
+    if bad["system"] or bad["memory"]:           # everything below reads these two
+        return bad["system"] + bad["memory"] + bad["human"] + bad["tooluse"] + bad["runtime"] + bad["agents"] + bad["cases"]
     hurm, agents, systems = package["hurm"], package["agents"], package["systems"] or {}
     if not isinstance(systems, dict):
         return ["system.yaml: `systems` maps a child's name to its package folder ({} for none)"]
@@ -98,10 +170,11 @@ def check(package: dict, package_dir) -> list:
     if found:                                    # the parts below name the sources
         return errors
     sources = {s["id"]: s for s in hurm["memory"]["sources"]}
-    errors += human.check(hurm["human"], sources)
-    errors += runtime.check(hurm["runtime"])
-    errors += cases_check(package["cases"])
-    errors += tooluse.check(hurm["tooluse"], names, systems, sources)
+    errors += bad["human"] or human.check(hurm["human"], sources)
+    errors += bad["runtime"] or runtime.check(hurm["runtime"])
+    errors += bad["cases"] or cases_check(package["cases"])
+    errors += bad["tooluse"] or tooluse.check(hurm["tooluse"], names, systems, sources)
+    errors += bad["agents"]
     if errors:                                   # the agents below read the parts above
         return errors
     tools = {t["name"]: t for t in hurm["tooluse"]["tools"]}
@@ -125,6 +198,8 @@ def check(package: dict, package_dir) -> list:
             found += evaluate.check(a["evaluate"], name, a["recreate"]["tools"], tools, a["recreate"]["reads"])
             found += improve.check(a["improve"], name, a["recreate"]["tools"], tools)
             found += role.check(as_agent(a), whole)
+            if a["act"].get("kind") == "agent_run" and role.NAME != "worker":   # granted by role, at assembly
+                found.append(f"agents/{name}.yaml: only a worker runs a command (act kind agent_run)")
             for sid in a["recreate"]["writes"]:  # the definition of better is in nobody's write scope
                 if sid in hurm["human"]["protected"]:
                     found.append(f"{name}: {sid!r} holds the protected criteria and is in its writes")

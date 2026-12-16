@@ -17,6 +17,7 @@ act:
          --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
   files: ["**/*.py", "**/*.txt", "**/*.md"]
   reads_files: []
+  env: [HOME, USER]                  # Claude Code finds its sign-in by these two; nothing else is passed
   timeout_s: 600
   prompt: |
     Write or change the code in this folder so that it does what the task asks. Change only

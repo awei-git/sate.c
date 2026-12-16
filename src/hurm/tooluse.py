@@ -26,6 +26,16 @@ The kinds, and the verb of U each one is:
                                                read back before it counts
     delegate                         delegate  another agent of this system, or a whole child system
 
+A write is atomic: the text goes to a file beside the target and replaces it in one step. Two
+options make a write_file a ledger entry, the contract held by the tool and not by a prompt:
+
+    once: true        the file is written once. Writing the same text again changes nothing and
+                      says so (`already: true`); writing other text is refused as a conflict.
+    text: <pattern>   the text must match the pattern whole, such as a positive amount.
+
+A delegate tool may name delegate tools it comes `after` (satec/interaction.py): it is reached only
+once each of them has returned accepted work in the same run.
+
 The world is the folder a system is pointed at when it is built. Every tool has a timeout. Which
 tools one agent may call is fixed per agent at Create and enforced by the interface.
 
@@ -47,9 +57,9 @@ KINDS = {"read_file": "observe", "list_files": "observe", "search": "observe", "
          "memory_read": "observe", "write_file": "act", "delegate": "delegate"}
 SCOPED = ("read_file", "list_files", "search", "write_file")
 KEYS = {"read_file": {"paths", "exclude", "max_lines"}, "list_files": {"paths", "exclude"},
-        "search": {"paths", "exclude", "max_hits"}, "write_file": {"paths", "exclude"},
+        "search": {"paths", "exclude", "max_hits"}, "write_file": {"paths", "exclude", "once", "text"},
         "run": {"argv", "args", "max_chars"}, "memory_read": {"source"},
-        "delegate": {"agent", "system", "budget"}}
+        "delegate": {"agent", "system", "budget", "after"}}
 MARK = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 
 
@@ -188,13 +198,31 @@ def _search(tool, scope):
 
 
 def _write_file(tool, scope):
+    once, pattern = bool(tool.spec.get("once")), tool.spec.get("text")
+
     def write_file(ctx, path, text):
         if not isinstance(text, str):
             raise BadCall("write_file writes text")
+        if pattern is not None and not re.fullmatch(pattern, text):
+            raise BadCall(f"{tool.name}: the text {text[:60]!r} does not match {pattern}")
         target = scope.resolve(ctx.world, path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
-        return {"path": path, "chars": len(text)}
+        tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
+        tmp.write_text(text)
+        try:
+            if not once:
+                os.replace(tmp, target)                   # one step: the old text or the new, never half
+                return {"path": path, "chars": len(text)}
+            try:
+                os.link(tmp, target)                      # one step, and only if there is no entry yet
+            except FileExistsError:
+                held = target.read_text()
+                if held != text:
+                    raise BadCall(f"{tool.name}: {path} already holds {held[:60]!r}; it is written once") from None
+                return {"path": path, "chars": len(text), "already": True}
+            return {"path": path, "chars": len(text)}
+        finally:
+            tmp.unlink(missing_ok=True)
 
     def written(ctx, args, result):
         """Read-back: the file holds exactly the text. Asked with RESULT None when a run restarts
@@ -278,6 +306,12 @@ class ToolUse:
         self.tools[name].unit = unit
 
 
+SHAPE = {"tools": [{"name": "str", "kind": "str", "timeout_s": "num", "paths": ["str"], "exclude": ["str"],
+                    "max_lines": "int", "max_hits": "int", "argv": ["text"], "args": {"*": "str"}, "max_chars": "int",
+                    "source": "str", "agent": "str", "system": "str", "budget": {"*": "num"},
+                    "once": "bool", "text": "str", "after": ["str"]}]}
+
+
 def check(spec: dict, agents=(), systems=(), sources=()) -> list:
     """What is wrong with tooluse.yaml, as a list of sentences. Empty: nothing."""
     if not isinstance(spec, dict) or set(spec) != {"tools"} or not isinstance(spec["tools"], list):
@@ -314,6 +348,16 @@ def check(spec: dict, agents=(), systems=(), sources=()) -> list:
             errors.append(f"tool {name!r}: source {t.get('source')!r} is not a memory source")
         if kind == "run":
             errors += _check_run(name, t)
+        if kind == "write_file" and "text" in t:
+            try:
+                re.compile(t["text"])
+            except (re.error, TypeError):
+                errors.append(f"tool {name!r}: text is not a pattern")
+    delegates = {t.get("name") for t in spec["tools"] if isinstance(t, dict) and t.get("kind") == "delegate"}
+    for t in spec["tools"]:
+        for before in (t.get("after") or []) if isinstance(t, dict) else []:
+            if before not in delegates or before == t.get("name"):
+                errors.append(f"tool {t.get('name')!r}: after {before!r}: another delegate tool of this package")
     return errors
 
 

@@ -14,17 +14,26 @@ Reads the `act` part of one agent file (agents/<name>.yaml). Two kinds.
       prompt: |
         You answer questions about a repository. ...
 
-`agent_run`: the agent is one whole run of a coding agent. Its command runs in a copy that holds
-only the files it may read and write, and only what it changed inside its write scope comes back.
-`files` and `reads_files` are path patterns, as a file tool's `paths` are. What comes back is
-written to the world through the agent's own write_file tools, each file by a tool whose paths
-take it, and read back; an agent with no write_file tool hands its changes in as its artifact only.
+`agent_run`: the agent is one whole run of a coding agent. Only a worker may have one. Its command
+runs under Runtime's contained execution: in a copy that holds only the files it may read and
+write, with an environment of PATH, the locale and a temporary folder and nothing else but the
+names listed in `env` (HOME is the copy, unless listed), in a process group of its own that is
+killed whole when it ends or times out. The network is not closed here. `files` and `reads_files`
+are path patterns inside the world, as a file tool's `paths` are. What comes back is a change set:
+the text files it changed inside its write scope (`files`), the ones it deleted (`deleted`), and
+what it changed and could not hand back (`not_taken`: outside the scope, or not text). The changed
+files are written to the world through the agent's own write_file tools, each file by a tool whose
+paths take it, and read back; a deletion is handed back and not made, as no tool kind deletes. An
+agent with no write_file tool hands its changes in as its artifact only. Its money is reserved up
+to what is left before the command starts ({spend_usd} tells the command that bound); a run that
+fails is charged what it reports, and one that times out is charged the whole bound.
 
     act:
       kind: agent_run
       argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json]
       files: [notes.md]
       reads_files: [brief.md]
+      env: [HOME]
       timeout_s: 900
       prompt: |
         ...
@@ -39,6 +48,7 @@ tool call like any other, and a tool it may not use ends the step with a blocker
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -47,7 +57,7 @@ import tempfile
 from pathlib import Path
 
 from hurm.tooluse import SCOPED, Scope
-from records import BadCall, Blocked, Candidate, ModelFailed
+from records import BadCall, Blocked, Candidate, ModelFailed, Timeout
 
 KINDS = ("model", "agent_run")
 DEFINITION = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")    # {criteria.max_words}: a definition the agent reads
@@ -120,7 +130,7 @@ class Act:
         iface, observations = agent.interface, []
         for _ in range(self.spec["max_steps"]):
             iface.hurm.human.check_stop(f"{agent.name}.act")
-            reply = parse_reply(iface.hurm.runtime.infer(run.binding, self.prompt(agent, run, feedback, observations)))
+            reply = parse_reply(iface.hurm.runtime.infer(run.binding, self.prompt(agent, run, feedback, observations), run=run))
             if "artifact" in reply:
                 return Candidate(artifact=reply["artifact"])
             if "blocker" in reply:
@@ -144,68 +154,113 @@ class Act:
 
     def _agent_run(self, agent, run, feedback) -> Candidate:
         iface, spec, runtime = agent.interface, self.spec, agent.interface.hurm.runtime
+        where = f"{agent.name}.agent_run"
+        iface.hurm.human.check_stop(where)
         world, scope = iface.hurm.world, Scope({"paths": spec["files"]})
         copied = Scope({"paths": spec["files"] + spec.get("reads_files", [])})
         prompt = self.prompt(agent, run, feedback, [])
-        runtime.budget.charge("model_calls", 1, f"{agent.name}.agent_run")
+        runtime.budget.charge("model_calls", 1, where, run)
         if runtime.replies is not None:              # a recorded change set stands in for the command
             queue = runtime.replies.get(agent.name) or []
             if not queue:
                 raise ModelFailed(f"{agent.name}: no recorded change set left for this run")
-            changed, cost = dict(queue.pop(0).get("files", {})), 0.0
+            recorded = queue.pop(0)
+            changed = {n: t if isinstance(t, str) else OTHER for n, t in dict(recorded.get("files", {})).items()}
+            changed.update({n: DELETED for n in recorded.get("deleted", [])})
+            runtime.budget.charge("money_usd", 0.0, where, run)
         else:
+            changed = self._contained(agent, run, spec, runtime, world, copied, prompt, where)
+        return self._hand_back(agent, run, iface, runtime, scope, changed)
+
+    def _contained(self, agent, run, spec, runtime, world, copied, prompt, where) -> dict:
+        """Run the command under Runtime's contained execution and return what it changed:
+        {path: its text, or a mark for what is not text, or DELETED}."""
+        bound = max(runtime.budget.left("money_usd"), 0.0)
+        held, cost = runtime.budget.reserve("money_usd", bound, where), 0.0
+        try:
             with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
                 copy = Path(tmp)
                 for name in copied.files(world):
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
                 before = _files(copy)
-                argv = [render(a, prompt=prompt, model=run.binding.model["model"],
-                               spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
-                out, problem = runtime.launch(argv, copy, spec["timeout_s"], dict(os.environ))
+                argv = [render(a, prompt=prompt, model=run.binding.model["model"], spend_usd=f"{bound:.4f}")
+                        for a in spec["argv"]]
+                try:
+                    out, problem = runtime.contained(argv, copy, spec["timeout_s"], spec.get("env") or [])
+                except Timeout:                       # nothing says what it spent: the whole bound is charged
+                    cost = bound
+                    raise
+                cost = _reported_cost(out)
                 if problem:
                     raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")
                 after = _files(copy)
-                changed = {n: after.get(n) for n in sorted(set(before) | set(after)) if before.get(n) != after.get(n)}
-                try:
-                    cost = float(json.loads(out).get("total_cost_usd") or 0.0)
-                except (ValueError, AttributeError, TypeError):
-                    cost = 0.0
-        runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
-        outside = sorted(n for n in changed if not scope.allows(n))
-        files = {n: t for n, t in changed.items() if scope.allows(n) and isinstance(t, str)}
-        if outside:                                  # nothing outside the write scope comes back
-            runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": outside})
+        finally:
+            runtime.budget.settle("money_usd", held, cost, where, run)
+        return {n: after.get(n, DELETED) for n in sorted(set(before) | set(after))
+                if before.get(n, DELETED) != after.get(n, DELETED)}
+
+    def _hand_back(self, agent, run, iface, runtime, scope, changed) -> Candidate:
+        not_taken = sorted(n for n, t in changed.items()
+                           if not _inside(n) or not scope.allows(n) or (t.startswith("\0") and t != DELETED))
+        files = {n: t for n, t in changed.items() if n not in not_taken and t != DELETED}
+        deleted = sorted(n for n, t in changed.items() if n not in not_taken and t == DELETED)
+        if not_taken:                                # nothing outside the write scope comes back
+            runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": not_taken})
         if not files:
             return Candidate(blockers=["the agent run changed nothing inside its write scope"] +
-                             [f"{n}: outside the write scope, not taken" for n in outside])
+                             [f"{n}: deleted; a deletion is handed back, not made" for n in deleted] +
+                             [f"{n}: outside the write scope or not text, not taken" for n in not_taken])
         writers = [n for n in iface.tools if iface.hurm.tooluse.get(n).kind == "write_file"]
         written = []
         for name, text in files.items() if writers else ():
             tool = next((w for w in writers if Scope(iface.hurm.tooluse.get(w).spec).allows(name)), None)
             if tool is None:
-                outside.append(name)
+                not_taken.append(name)
                 continue
             iface.call(run, tool, path=name, text=text)
             written.append(name)
         if writers and not written:
             return Candidate(blockers=["no write tool of the agent takes the files it changed"] +
-                             [f"{n}: not taken" for n in outside])
-        return Candidate(artifact={"files": files, "not_taken": sorted(outside)} | ({"written": written} if writers else {}))
+                             [f"{n}: not taken" for n in not_taken])
+        return Candidate(artifact={"files": files, "deleted": deleted, "not_taken": sorted(not_taken)}
+                         | ({"written": written} if writers else {}))
+
+
+DELETED = "\0deleted"         # in a change set: the file was there before and is gone
+OTHER = "\0not text"         # a link, or a file that is not text: it can never come back as a change
+
+
+def _inside(name) -> bool:
+    """A path that stays inside the folder it is read against: relative, no `..`, no backslash."""
+    return isinstance(name, str) and bool(name) and not name.startswith("/") and "\\" not in name \
+        and ".." not in Path(name).parts
+
+
+def _reported_cost(out: str) -> float:
+    try:
+        return float(json.loads(out).get("total_cost_usd") or 0.0)
+    except (ValueError, AttributeError, TypeError):
+        return 0.0
 
 
 def _files(folder: Path) -> dict:
-    """Every file under FOLDER with its text. A link, or a file that is not text, reads as None
-    and so can never come back as a change."""
+    """Every file under FOLDER with its text. A link, or a file that is not text, reads as a mark
+    that holds its fingerprint, so a change to it is seen and can never come back as text."""
     found = {}
     for path in sorted(folder.rglob("*")):
         if path.is_dir() and not path.is_symlink():
             continue
+        rel = path.relative_to(folder).as_posix()
         try:
-            found[path.relative_to(folder).as_posix()] = None if path.is_symlink() else path.read_text()
+            found[rel] = f"{OTHER}:link:{os.readlink(path)}" if path.is_symlink() else path.read_text()
         except (UnicodeDecodeError, OSError):
-            found[path.relative_to(folder).as_posix()] = None
+            found[rel] = f"{OTHER}:{hashlib.sha256(path.read_bytes()).hexdigest()[:16]}" if path.is_file() else OTHER
     return found
+
+
+SHAPE = {"kind": "str", "prompt": "str", "max_steps": "int", "argv": ["text"], "files": ["str"],
+         "reads_files": ["str"], "env": ["str"], "timeout_s": "num"}
 
 
 def check(spec: dict, agent: str, reads=(), sources=None) -> list:
@@ -214,7 +269,7 @@ def check(spec: dict, agent: str, reads=(), sources=None) -> list:
     if spec.get("kind") not in KINDS:
         return [f"{agent}.act: kind must be one of {', '.join(KINDS)}"]
     keys = {"kind", "prompt", "max_steps"} if spec["kind"] == "model" else \
-           {"kind", "prompt", "argv", "files", "reads_files", "timeout_s"}
+           {"kind", "prompt", "argv", "files", "reads_files", "env", "timeout_s"}
     if set(spec) - keys:
         errors.append(f"{agent}.act: a {spec['kind']} act has no {', '.join(sorted(set(spec) - keys))}")
     home = next((sid for sid, s in (sources or {}).items() if s.get("from") == "agents"), None)
@@ -228,14 +283,34 @@ def check(spec: dict, agent: str, reads=(), sources=None) -> list:
         for sid, name in DEFINITION.findall(spec["prompt"]):
             if sid in (sources or {}) and sid not in reads:
                 errors.append(f"{agent}.act: the prompt reads {{{sid}.{name}}}, and {sid!r} is not in its reads")
-    if spec["kind"] == "model" and (not isinstance(spec.get("max_steps"), int) or spec["max_steps"] < 1):
+    if spec["kind"] == "model" and (not _count(spec.get("max_steps")) or spec["max_steps"] < 1):
         errors.append(f"{agent}.act: max_steps bounds the steps of one attempt")
     if spec["kind"] == "agent_run":
-        if not spec.get("argv") or not spec.get("files"):
-            errors.append(f"{agent}.act: an agent run needs `argv` (its command) and `files` (its write scope)")
-        if not isinstance(spec.get("timeout_s"), (int, float)) or spec.get("timeout_s", 0) <= 0:
+        argv = spec.get("argv")
+        if not (isinstance(argv, list) and argv and isinstance(argv[0], str) and argv[0]
+                and all(isinstance(w, str) for w in argv)):
+            errors.append(f"{agent}.act.argv: an agent run's command is a non-empty list of words")
+        if not _words(spec.get("files")):
+            errors.append(f"{agent}.act.files: an agent run's write scope is a non-empty list of path patterns")
+        for key in ("reads_files", "env"):
+            if key in spec and not _words(spec[key], empty=True):
+                errors.append(f"{agent}.act.{key}: a list of words")
+        for key in ("files", "reads_files"):
+            for p in spec.get(key) or [] if isinstance(spec.get(key), list) else []:
+                if isinstance(p, str) and not _inside(p):
+                    errors.append(f"{agent}.act.{key}: {p!r} leads outside the world")
+        t = spec.get("timeout_s")
+        if not isinstance(t, (int, float)) or isinstance(t, bool) or t <= 0:
             errors.append(f"{agent}.act: an agent run carries a timeout (`timeout_s`)")
     return errors
+
+
+def _count(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _words(value, empty=False) -> bool:
+    return isinstance(value, list) and (empty or bool(value)) and all(isinstance(w, str) and w for w in value)
 
 
 def build(spec: dict) -> Act:

@@ -180,9 +180,10 @@ def test_all_problems_are_reported_together(projects):
     errors = packages.check(package, projects / "single-agent")
     assert any("kind must be one of" in e for e in errors)
     assert any("claim_window_s" in e for e in errors)
+    assert any("agents/clerk.yaml.recreate.seed: a whole number, not a word" in e for e in errors)   # with its path
     del package["hurm"]["tooluse"]["tools"][1]
     agent_spec(package, "clerk")["recreate"]["tools"].remove("ledger.charge")
     package["hurm"]["runtime"]["claim_window_s"] = 300
     errors = packages.check(package, projects / "single-agent")
-    assert any("seed must be a whole number" in e for e in errors)
+    assert any("seed" in e and "a whole number" in e for e in errors)
     assert json.dumps(errors)

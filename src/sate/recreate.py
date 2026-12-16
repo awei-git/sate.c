@@ -53,6 +53,10 @@ class Recreate:
         return binding
 
 
+SHAPE = {"model": "str", "config_version": "text", "seed": "int", "temperature": "num", "requires": ["str"],
+         "reads": ["str"], "writes": ["str"], "tools": ["str"]}
+
+
 def check(spec: dict, agent: str, models=(), sources=(), tools=()) -> list:
     """What is wrong with this agent's `sate.recreate` part. Empty: nothing."""
     errors = []

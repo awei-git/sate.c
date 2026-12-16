@@ -65,6 +65,24 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- Contracts between the parts, from a two-reviewer code review of this layout (batch 1):
+  delegation is accounted by task id (`retry_of` marks a retry; an assignment with no return is
+  open; asking a judge or an Evolver is recorded apart from fan-out); an Evolver's case may not take
+  an id already in the set, runs in Runtime's final check, and is adopted with the change as one
+  result (staged, then finished once the adoption is on record); a rollback keeps the fences of an
+  adoption; budgets are layered (an immutable baseline, a copy per task, a child given at most what
+  its caller has left), money is reserved before a call and settled after, a widened cap moves the
+  warning line, and a run's cost is what was charged to it; an `agent_run` command runs contained
+  (only the environment it is granted, its process group killed, paths kept inside the world,
+  deletions reported, cost charged on failure and timeout) and only a worker may have one; every
+  file's shape is checked before it is read, with field paths; a question asked without waiting
+  goes to one authority under one decision id, and an invalid answer can be corrected; a case
+  whose run raised never passes, a run that was not accepted passes only a case that names its
+  status, a missing key is not a null, and an empty regression set does not pass a change; a trial
+  copy builds each child system with its own definitions as they stand; a tool that raises is a
+  failure, and every way a run ends after its receipt is an Output; `write_file` takes `once` and
+  `text`, `file_has` takes `whole`, and a delegate tool can come `after` others.
+
 - The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
   at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a

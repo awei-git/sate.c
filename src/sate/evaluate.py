@@ -22,7 +22,8 @@ this file, that look at the candidate and, through the agent's own observe tools
     listed_by   the `key` of the items in `field` are exactly the ids `tool` (a run tool) lists,
                 one per line of its output, taken by `pattern` (default: the first word)
     file_has    the file `path`, read through `tool`, holds `text`; with `each`, the text made
-                from every item of that field of the artifact
+                from every item of that field of the artifact; with `whole: true`, the file is
+                that text and nothing else (a ledger entry: an amount is not found inside another)
     runs        `tool` (a run tool), given `args`, ends without an error, and what it prints
                 matches the pattern `stdout`, if there is one
 
@@ -55,7 +56,7 @@ CHECKS = {"fields": ({"required"}, set(), None),
           "matches": ({"field", "pattern"}, set(), None),
           "cites": ({"field", "tool"}, set(), "read_file"),
           "listed_by": ({"field", "key", "tool"}, {"args", "pattern"}, "run"),
-          "file_has": ({"tool", "path"}, {"text", "each"}, "read_file"),
+          "file_has": ({"tool", "path"}, {"text", "each", "whole"}, "read_file"),
           "runs": ({"tool"}, {"args", "stdout"}, "run")}
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
 NEAR = 2
@@ -97,7 +98,7 @@ class Evaluate:
             return self._judges(agent, run, candidate, criterion)
         tool = iface.hurm.tooluse.get(by)
         verdict, evidence = self._judge(agent, run, candidate, criterion, by)
-        counts = iface.contact.calibrated(tool.target)
+        counts = iface.contact.calibrated(tool.target, run)
         return Check(criterion["id"], criterion["object"], verdict, {**evidence, "calibrated": counts}, counts, by)
 
     # -- the fixed checks
@@ -137,7 +138,7 @@ class Evaluate:
             return False, {"problem": f"{c['field']} holds no citation"}
         for cite in cites:
             path, line, quote = (cite.get(k) for k in ("path", "line", "quote")) if isinstance(cite, dict) else (None,) * 3
-            if not isinstance(path, str) or not isinstance(line, int) or not isinstance(quote, str) or not quote.strip():
+            if not isinstance(path, str) or not isinstance(line, int) or isinstance(line, bool) or not isinstance(quote, str) or not quote.strip():
                 seen.append({"cite": cite, "ok": False, "problem": "a citation gives path, line and quote"})
                 continue
             try:
@@ -181,6 +182,11 @@ class Evaluate:
         if "text" not in c:
             return True, {"path": path, "exists": True}
         wanted = [fill(c["text"], i) for i in _get(art, c["each"]) or []] if "each" in c else [fill(c["text"])]
+        if c.get("whole"):
+            held = " ".join(text.split())
+            absent = [str(w)[:120] for w in wanted if " ".join(str(w).split()) != held]
+            return bool(wanted) and not absent, {"path": path, "state": "done" if not absent else "conflict",
+                                                 "holds": held[:120], "absent": absent}
         absent = [str(w)[:120] for w in wanted if " ".join(str(w).split()) not in " ".join(text.split())]
         return bool(wanted) and not absent, {"path": path, "looked_for": len(wanted), "absent": absent}
 
@@ -212,7 +218,7 @@ class Evaluate:
             verdict, evidence = self._judge(agent, run, candidate, criterion, by)
             target = iface.hurm.tooluse.get(by).target
             got.append({"judge": target, "family": iface.contact.family(target), "passed": verdict,
-                        "verdict": evidence["verdict"], "calibrated": iface.contact.calibrated(target)})
+                        "verdict": evidence["verdict"], "calibrated": iface.contact.calibrated(target, run)})
         trace = iface.contact.compare(run.assignment.task_id, got)
         passed = None if trace.conflict else got[0]["passed"]
         return Check(criterion["id"], criterion["object"], passed,
@@ -220,12 +226,19 @@ class Evaluate:
                      all(j["calibrated"] for j in got), ", ".join(criterion["by"]))
 
 
+SHAPE = {"max_attempts": "int",
+         "criteria": [{"id": "str", "object": "str", "check": "str", "by": ("str", ["str"]), "required": ["str"],
+                       "field": "str", "max": ("int", "str"), "pattern": "str", "tool": "str", "key": "str",
+                       "args": {"*": "scalar"}, "path": "str", "text": "scalar", "each": "str", "stdout": "str",
+                       "whole": "bool"}]}
+
+
 def check(spec: dict, agent: str, whitelist=(), tools=None, reads=()) -> list:
     """What is wrong with this agent's `evaluate` part. Empty: nothing."""
     errors, seen = [], set()
     if set(spec) - {"max_attempts", "criteria"}:
         errors.append(f"{agent}.evaluate: it has max_attempts and criteria, nothing else")
-    if not isinstance(spec.get("max_attempts"), int) or spec["max_attempts"] < 1:
+    if not isinstance(spec.get("max_attempts"), int) or isinstance(spec["max_attempts"], bool) or spec["max_attempts"] < 1:
         errors.append(f"{agent}.evaluate: max_attempts bounds the Act and Evaluate loop")
     if not isinstance(spec.get("criteria"), list):
         return errors + [f"{agent}.evaluate: criteria is a list (empty for none)"]
@@ -245,6 +258,9 @@ def check(spec: dict, agent: str, whitelist=(), tools=None, reads=()) -> list:
         else:
             if set(c) - {"id", "object", "by"}:
                 errors.append(f"{where}: a judged criterion has id, object and by")
+            if not c["by"] or not all(isinstance(b, str) and b for b in (c["by"] if isinstance(c["by"], list) else [c["by"]])):
+                errors.append(f"{where}: `by` names one judge or a non-empty list of judges")
+                continue
             for by in c["by"] if isinstance(c["by"], list) else [c["by"]]:
                 if by not in whitelist:
                     errors.append(f"{where}: it is read by {by!r}, which is not on the agent's whitelist")

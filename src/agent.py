@@ -13,6 +13,7 @@ write what; it adds no stage. There is one class here and no subclass of it anyw
 """
 from __future__ import annotations
 
+from interface import Run
 from records import Assignment, Blocked, Failure, HardCap, HumanStop, Output, Stop
 
 STAGES = ("create", "act", "eval", "output", "improve", "adopt", "no-gain", "deliver")
@@ -24,24 +25,36 @@ class Agent:
         self.recreate, self.act, self.evaluate, self.improve = recreate, act, evaluate, improve
 
     def run(self, assignment: Assignment) -> Output:
+        """Admit the assignment, then own whatever happens to it: from the receipt on, every way a
+        run can end, a defect in this code among them, ends in an Output that is delivered."""
         iface, hurm = self.interface, self.interface.hurm
         iface.admit(assignment)                       # the receipt: now the work has been handed over
         run, output = None, None
-        for step in range(self.improve.n):
-            run, output = self._task_loop(assignment)
-            error = self._record_error(run, output, assignment)
-            if error is None or step + 1 == self.improve.n or output.probe.error_class:
-                break
-            try:                                      # E: only from an error the task loop produced
-                run.stages.append("improve")
-                if not self.improve.run(self, run, output, error):
-                    break                             # no gain, or stop: deliver what there is
-            except Stop as stop:                      # the improvement step itself stopped: say why
-                output.detail = f"{output.detail}; improve: {stop}".lstrip("; ")
-                break
-            finally:
-                output.stages = list(run.stages)
-                hurm.runtime.persist(output)
+        try:
+            for step in range(max(self.improve.n, 1)):
+                run, output = self._task_loop(assignment)
+                if output.status == "accepted":       # settled: nothing about it is ever run again
+                    break
+                error = self._record_error(run, output, assignment)
+                if error is None or step + 1 >= self.improve.n or output.probe.error_class:
+                    break
+                try:                                  # E: only from an error the task loop produced
+                    run.stages.append("improve")
+                    if not self.improve.run(self, run, output, error):
+                        break                         # no gain, or stop: deliver what there is
+                except Exception as stop:             # the improvement step itself stopped or failed: say why
+                    why = stop if isinstance(stop, Stop) else Failure(f"{type(stop).__name__}: {stop}")
+                    output.detail = f"{output.detail}; improve: {why}".lstrip("; ")
+                    break
+                finally:
+                    output.stages = list(run.stages)
+                    hurm.runtime.persist(output)
+        except Exception as broke:                    # the lifecycle itself failed after the receipt
+            stop = broke if isinstance(broke, Stop) else Failure(f"{self.name}: {type(broke).__name__}: {broke}")
+            if run is None:
+                run = Run(f"{self.name}-unopened", assignment, hurm.runtime.clock())
+            status = "stopped" if isinstance(stop, (HumanStop, HardCap)) else "blocked" if isinstance(stop, Blocked) else "error"
+            output = iface.stamp(run, status, None, None, stop)
         run.stages.append("deliver")
         output.stages = list(run.stages)
         hurm.runtime.persist(output)
@@ -65,14 +78,15 @@ class Agent:
         """Create, then Act and Evaluate until the candidate is accepted or the loop must stop,
         then Output. A stop of any kind is an Output too."""
         iface, hurm = self.interface, self.interface.hurm
-        run, candidate, verdict, feedback, attempt = iface.open(assignment), None, None, [], 0
+        run, candidate, verdict, feedback, attempt = None, None, None, [], 0
         try:
+            run = iface.open(assignment)
             run.stages.append("create")
             run.binding = self.recreate.run(self, run)
             while True:
                 attempt += 1
                 hurm.human.check_stop(f"{self.name}, attempt {attempt}")
-                hurm.runtime.budget.charge("attempts", 1, f"{self.name}, attempt {attempt}")
+                hurm.runtime.budget.charge("attempts", 1, f"{self.name}, attempt {attempt}", run)
                 run.stages.append("act")
                 candidate = self.act.run(self, run, feedback)
                 run.stages.append("eval")
@@ -96,6 +110,8 @@ class Agent:
             return run, iface.stamp(run, status, artifact, verdict, None, detail)
         except Exception as failure:                  # whatever ended the run, it ends in an Output with a probe
             stop = failure if isinstance(failure, Stop) else Failure(f"{self.name}: {type(failure).__name__}: {failure}")
+            if run is None:                           # not even opened: the Output says so
+                run = Run(f"{self.name}-unopened", assignment, hurm.runtime.clock())
             if "output" not in run.stages[-1:]:
                 run.stages.append("output")
             status = "stopped" if isinstance(stop, (HumanStop, HardCap)) else "blocked" if isinstance(stop, Blocked) else "error"
