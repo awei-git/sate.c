@@ -1,0 +1,55 @@
+role: orchestrator
+fan_out: 4                 # one desk per attempt, and room to pick again
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 3
+  temperature: 0
+  requires: [conversation]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [ask.modification, ask.baggage, ask.reviewer, ask.tuner]
+
+act:
+  kind: model
+  max_steps: 4
+  prompt: |
+    You triage an airline customer's request: you find its topic and pass the conversation to the
+    desk for it. You do not need the details, only the topic.
+
+    The conversation, latest message last:
+    {payload}
+
+    - Cancelling or changing a flight: call ask.modification with {"conversation": <the whole conversation>}.
+    - A lost or late bag: call ask.baggage with {"conversation": <the whole conversation>}.
+    - When a desk comes back accepted, reply with its artifact, unchanged, as your artifact.
+    - When a desk comes back not accepted because the conversation is not its topic, pick again.
+    - On a second attempt, ask the desk again and add "feedback": what the last check said.
+    - When you need more to know the topic, ask the customer one direct question, without saying
+      why you ask it: reply {"artifact": {"desk": "triage", "reply": "<your question>"}}.
+    Do not show the customer your reasoning, and do not make assumptions on their behalf.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"desk": "<the desk that answered>", "reply": "<the message to the customer>"}}
+    {"blocker": "<why there is nothing to say>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: a-reply, object: outcome, check: fields, required: [desk, reply]}
+    - {id: a-known-desk, object: outcome, check: matches, field: desk,
+       pattern: "^(triage|modification|cancel|change|baggage)$"}
+    - {id: right-reply, object: outcome, by: ask.reviewer}   # swarm judged this with an uncalibrated model
+
+improve: {n: 2, by: ask.tuner}

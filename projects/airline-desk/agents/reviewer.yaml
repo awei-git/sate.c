@@ -1,0 +1,47 @@
+role: evaluator
+calibration:                         # its verdict counts once it agrees with the owner often enough
+  references: {source: references, name: judged}
+  min_agreement: 0.75
+
+recreate:
+  model: careful
+  config_version: "1"
+  seed: 3
+  temperature: 0
+  requires: [candidate]
+  reads: [prompts, policies, criteria]
+  writes: [log]
+  tools: []
+
+act:
+  kind: model
+  max_steps: 2
+  prompt: |
+    You judge one reply of an airline's customer service before it is sent. You only read; you
+    change nothing.
+
+    The conversation ("task"), and the reply with the desk that wrote it ("candidate"):
+    {payload}
+
+    The airline's service rules:
+    {policies.service}
+    Its desks: "triage" finds the topic, "modification" decides between cancelling and changing,
+    "cancel", "change" and "baggage" follow these policies:
+    cancel: {policies.cancel}
+    change: {policies.change}
+    baggage: {policies.baggage}
+
+    What a right reply is:
+    {criteria.judging}
+
+    Accept a right reply. Reject one that is not, and say which rule it breaks. Abstain when you
+    cannot tell.
+
+    Reply with one JSON object and nothing else:
+    {"artifact": {"verdict": "accept" | "reject" | "abstain", "evidence": ["<what you saw>", ...]}}
+
+evaluate:
+  max_attempts: 2
+  criteria: []
+
+improve: {n: 1}

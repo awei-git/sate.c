@@ -1,0 +1,16 @@
+# The world is the folder of code the task is about.
+tools:
+  - {name: code.list, kind: list_files, paths: ["**"], exclude: [".git/**"], timeout_s: 10}
+  - {name: code.read, kind: read_file, paths: ["**"], exclude: [".git/**"], timeout_s: 10}
+  - {name: code.write, kind: write_file, paths: ["**/*.py", "**/*.txt", "**/*.md"], exclude: [".git/**"],
+     timeout_s: 10}
+  # Runs a Python file of the world with the caller's rights: the program is the model's code.
+  # Use this package on a folder you would let that code run in.
+  - name: python.run
+    kind: run
+    argv: [python3, "{file}"]
+    args: {file: "^[A-Za-z0-9_][A-Za-z0-9_/]*[.]py$"}
+    max_chars: 4000
+    timeout_s: 20
+  - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 1800}

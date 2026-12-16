@@ -36,7 +36,7 @@ system made of systems are built and used the same way.
 |---|---|
 | [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures; [`project-package.md`](docs/project-package.md), the design of a package and how `src/` builds and runs it |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
-| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, and a template |
+| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
 | [`tools/`](tools/) | The check CI runs over the documents, and the builder of the essay pages |
 
@@ -57,7 +57,7 @@ together.
 A package holds no code. A tool is one of the kinds `src/` provides: `read_file`, `list_files`,
 `search`, `write_file` (it reads every write back), `run` (one fixed command whose arguments must
 match a pattern), `memory_read` and `delegate` (to another agent or a child system). A criterion is
-either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`)
+either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`, `runs`)
 or the verdict of a judge, an Evaluator whose rubric is in memory. Every key, and what `src/`
 does with it, is in [`docs/project-package.md`](docs/project-package.md).
 
@@ -118,6 +118,8 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/repo-qa`](projects/repo-qa/) | One Worker answers a question about the files of a folder, and quotes the lines its answer rests on. A check reads each quoted line back; a question the files do not answer ends in a blocker, not a guess |
 | [`projects/release-notes`](projects/release-notes/) | All four roles. The writer drafts release notes for a range of git commits, one plain line per commit, and writes them to a file; checks compare the lines with `git log` and with the file. A judge reads the wording against a rubric, once it agrees with the reference cases a human judged; an Evolver proposes a better prompt when a run is not accepted |
 | [`projects/release-desk`](projects/release-desk/) | A system of systems: it calls release-notes for the notes and repo-qa for how to get started, and puts the two into one announcement. Each level keeps its own supports |
+| [`projects/code-writer`](projects/code-writer/) | gpt-engineer rewritten as a package: a Worker writes or changes the code a short task asks for, and a check runs the program and compares what it prints. A second Worker hands the same task to Claude Code and keeps the checks and the improvement loop on this side. The cases are gpt-engineer's own small benchmark |
+| [`projects/airline-desk`](projects/airline-desk/) | swarm's airline example rewritten as a package: desks route a customer's message to cancel, change or lost baggage, and answer by the airline's policy. A judge calibrated on replies a human judged reads each reply; an Evolver proposes a better routing prompt when one is rejected. The cases are swarm's own routing evals |
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`

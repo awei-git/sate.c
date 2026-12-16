@@ -16,6 +16,9 @@ Reads the `act` part of one agent file (agents/<name>.yaml). Two kinds.
 
 `agent_run`: the agent is one whole run of a coding agent. Its command runs in a copy that holds
 only the files it may read and write, and only what it changed inside its write scope comes back.
+`files` and `reads_files` are path patterns, as a file tool's `paths` are. What comes back is
+written to the world through the agent's own write_file tools, each file by a tool whose paths
+take it, and read back; an agent with no write_file tool hands its changes in as its artifact only.
 
     act:
       kind: agent_run
@@ -43,6 +46,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
@@ -65,12 +69,22 @@ def parse_reply(text: str) -> dict:
     return reply
 
 
-def render(template: str, **values) -> str:
-    """Fill `{name}` marks in a prompt. Braces that are not a known mark are left as they are."""
-    for name, value in values.items():
-        text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=1, default=str)
-        template = template.replace("{" + name + "}", text)
-    return template
+MARK = re.compile(r"\{([A-Za-z_][\w-]*)(?:\.([\w.-]+))?\}")
+
+
+def render(template: str, definition=None, **values) -> str:
+    """Fill the marks of TEMPLATE in one pass: `{name}` from VALUES, and `{source.name}` by
+    DEFINITION(source, name), which returns None for a definition the agent may not read. A mark
+    that is neither is left as it is, and what is filled in is never read for marks again: a
+    payload, a tool's result or a definition that holds a mark is text."""
+    def fill(m):
+        root, rest = m.groups()
+        if rest is None and root in values:
+            value = values[root]
+            return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=1, default=str)
+        found = definition(root, rest) if rest is not None and definition else None
+        return m.group(0) if found is None else found
+    return MARK.sub(fill, template)
 
 
 class Act:
@@ -87,11 +101,12 @@ class Act:
 
     def prompt(self, agent, run, feedback, observations) -> str:
         iface, mine = agent.interface, self.reserved(agent)
-        tools = [{"name": n, "mode": iface.hurm.tooluse.get(n).mode, "args": iface.hurm.tooluse.takes(n)}
-                 for n in iface.tools if n not in mine]
-        text = render(iface.read(iface.hurm.memory.prompts(), agent.name), payload=run.assignment.payload,
-                      feedback=feedback, observations=observations, tools=tools)
-        return DEFINITION.sub(lambda m: iface.read(*m.groups()) if m.group(1) in iface.reads else m.group(0), text)
+        tools = [{"name": n, "mode": t.mode, "args": iface.hurm.tooluse.takes(n)}
+                 | ({"paths": t.spec["paths"]} if t.kind in SCOPED else {})
+                 for n in iface.tools if n not in mine for t in [iface.hurm.tooluse.get(n)]]
+        return render(iface.read(iface.hurm.memory.prompts(), agent.name),
+                      lambda source, name: iface.read(source, name) if source in iface.reads else None,
+                      payload=run.assignment.payload, feedback=feedback, observations=observations, tools=tools)
 
     def run(self, agent, run, feedback: list) -> Candidate:
         agent.interface.hurm.runtime.beat(agent.name, run.run_id, "act")
@@ -129,7 +144,8 @@ class Act:
 
     def _agent_run(self, agent, run, feedback) -> Candidate:
         iface, spec, runtime = agent.interface, self.spec, agent.interface.hurm.runtime
-        world, scope, reads = iface.hurm.world, spec["files"], spec.get("reads_files", [])
+        world, scope = iface.hurm.world, Scope({"paths": spec["files"]})
+        copied = Scope({"paths": spec["files"] + spec.get("reads_files", [])})
         prompt = self.prompt(agent, run, feedback, [])
         runtime.budget.charge("model_calls", 1, f"{agent.name}.agent_run")
         if runtime.replies is not None:              # a recorded change set stands in for the command
@@ -140,10 +156,9 @@ class Act:
         else:
             with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
                 copy = Path(tmp)
-                for name in scope + reads:
-                    if (world / name).is_file():
-                        (copy / name).parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(world / name, copy / name)
+                for name in copied.files(world):
+                    (copy / name).parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(world / name, copy / name)
                 before = _files(copy)
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
@@ -157,14 +172,26 @@ class Act:
                 except (ValueError, AttributeError, TypeError):
                     cost = 0.0
         runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
-        outside = sorted(n for n in changed if n not in scope)
-        files = {n: t for n, t in changed.items() if n in scope and isinstance(t, str)}
+        outside = sorted(n for n in changed if not scope.allows(n))
+        files = {n: t for n, t in changed.items() if scope.allows(n) and isinstance(t, str)}
         if outside:                                  # nothing outside the write scope comes back
             runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": outside})
         if not files:
             return Candidate(blockers=["the agent run changed nothing inside its write scope"] +
                              [f"{n}: outside the write scope, not taken" for n in outside])
-        return Candidate(artifact={"files": files, "not_taken": outside})
+        writers = [n for n in iface.tools if iface.hurm.tooluse.get(n).kind == "write_file"]
+        written = []
+        for name, text in files.items() if writers else ():
+            tool = next((w for w in writers if Scope(iface.hurm.tooluse.get(w).spec).allows(name)), None)
+            if tool is None:
+                outside.append(name)
+                continue
+            iface.call(run, tool, path=name, text=text)
+            written.append(name)
+        if writers and not written:
+            return Candidate(blockers=["no write tool of the agent takes the files it changed"] +
+                             [f"{n}: not taken" for n in outside])
+        return Candidate(artifact={"files": files, "not_taken": sorted(outside)} | ({"written": written} if writers else {}))
 
 
 def _files(folder: Path) -> dict:

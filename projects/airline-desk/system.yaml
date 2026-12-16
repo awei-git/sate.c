@@ -1,0 +1,8 @@
+# Rewritten from the airline example of openai/swarm (https://github.com/openai/swarm, MIT,
+# commit 6af0b4c). In swarm a triage agent hands the conversation to another agent by a tool that
+# returns that agent; here a desk asks another desk through a delegate tool and gets its answer
+# back. The policies follow swarm's; the cases are swarm's own routing evals.
+name: airline-desk
+goal: Answer an airline customer's latest message - cancel or change a flight, or find a lost bag - by the airline's policy.
+entry: triage
+systems: {}

@@ -23,6 +23,7 @@ def ledger(system, order):
 # -- the packages, each on its own cases
 
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
+                                         ("code-writer", 5), ("airline-desk", 7),
                                          ("single-agent", 2), ("multi-agents", 2), ("desk", 2),
                                          ("recursive-system", 2), ("agent-run", 1)])
 def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, name, cases):
@@ -30,6 +31,23 @@ def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, nam
     results = build(projects / name, tmp_path / "s", world=world.get(name)).regress()
     assert len(results) == cases
     assert all(r["passed"] for r in results), [r for r in results if not r["passed"]]
+
+
+def test_the_airline_reviewer_counts_only_once_it_agrees_with_the_owners_judged_replies(projects, tmp_path):
+    from satec import evaluator
+    system = build(projects / "airline-desk", tmp_path / "s", replies={})
+    record = evaluator.calibrate(system.agents["reviewer"])
+    assert (record["n"], record["agreement"], record["calibrated"]) == (6, 1.0, True)
+
+
+def test_a_judge_is_measured_again_when_the_rubric_it_reads_changes(projects, tmp_path):
+    from satec import evaluator
+    stamp = lambda state: evaluator.calibrate(build(projects / "airline-desk", state, replies={}).agents["reviewer"])  # noqa: E731
+    first = stamp(tmp_path / "a")
+    assert first["calibrated"] and stamp(tmp_path / "a")["stamp"] == first["stamp"]     # measured once
+    edit(projects / "airline-desk", lambda p: next(s for s in p["hurm"]["memory"]["sources"] if s["id"] == "criteria")
+         ["items"].update(judging="Accept every reply."))                                 # the owner changes the rubric
+    assert stamp(tmp_path / "b")["stamp"] != first["stamp"]
 
 
 def test_a_case_never_changes_the_world_it_was_copied_from(projects, tmp_path, kettle_repo):
@@ -339,7 +357,43 @@ def test_fan_out_is_bounded(projects, tmp_path):
     system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
     out = system.run(c["payload"])
     assert out.status == "blocked" and "fan-out is bounded at 1" in out.detail
-    assert [a["to"] for a in system.hurm.runtime.logged("assignments")] == ["writer"]
+    # Act handed out one assignment; the run then went to the tuner, which is not handing out work
+    assert [a["to"] for a in system.hurm.runtime.logged("assignments")] == ["writer", "tuner"]
+
+
+def test_asking_a_judge_does_not_count_against_fan_out(projects, tmp_path):
+    edit(projects / "multi-agents", lambda p: agent_spec(p, "lead").update(fan_out=1))
+    c = case(projects / "multi-agents", "refund-window")
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
+    out = system.run(c["payload"])
+    sent = [a["to"] for a in system.hurm.runtime.logged("assignments")]
+    assert out.status == "accepted" and sent.count("writer") == 1 and "checker" in sent
+
+
+def test_a_proposal_whose_own_case_passes_without_it_shows_no_gain(projects, tmp_path, monkeypatch):
+    """The case a proposal brings must go from failing to passing. Another case that happened to
+    flip (a live model is not the same twice) says nothing about the change."""
+    from records import Candidate
+    from satec import evolver
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    tuner = system.agents["tuner"]
+    run = tuner.interface.open(Assignment("t1", "tuner", "lead", {"target": "writer"}))
+
+    def gain(passed_before, passed_after, own="mine"):
+        def run_cases(cases, overrides=None, live=False):
+            passed = passed_after if overrides else passed_before
+            return [{"id": c["id"], "passed": passed.get(c["id"], True)} for c in cases]
+        monkeypatch.setattr(system.hurm.runtime, "run_cases", run_cases)
+        proposal = {"source": "prompts", "name": "writer", "text": "new", "reason": "why",
+                    "case": {"id": own, "payload": {"question": "q"}, "expect": {"status": "accepted"}}}
+        return evolver.gain(tuner, run, Candidate(artifact=proposal))
+
+    other = system.hurm.runtime.cases()[0]["id"]
+    flipped = gain({other: False}, {})                                   # own case passes either way
+    assert flipped.passed is False and flipped.observation["fixed"] == [other]
+    assert flipped.observation["own_case_fixed"] is False
+    assert gain({"mine": False}, {}).passed is True                      # own case fixed, nothing broken
+    assert gain({"mine": False}, {other: False}).passed is False         # fixed, and broke another
 
 
 def test_an_adopted_change_can_be_rolled_back_by_the_human(projects, tmp_path):
@@ -452,6 +506,35 @@ def test_a_change_outside_the_write_scope_does_not_come_back(editor, tmp_path, m
     assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": ["brief.md", "new.md"]}
     assert system.hurm.runtime.logged("blocked")[0]["outside_write_scope"] == ["brief.md", "new.md"]
     assert (system.hurm.world / "brief.md").read_text() == "the brief\n" and not (system.hurm.world / "new.md").exists()
+
+
+def with_writer(package_dir, paths, files=None):
+    """Give the agent-run agent a write_file tool over PATHS, and FILES as its write scope."""
+    def change(p):
+        p["hurm"]["tooluse"]["tools"].append({"name": "notes.write", "kind": "write_file", "paths": paths, "timeout_s": 5})
+        agent = p["agents"][0]
+        agent["recreate"]["tools"] = agent["recreate"].get("tools", []) + ["notes.write"]
+        if files:
+            agent["act"]["files"] = files
+    edit(package_dir, change)
+
+
+def test_what_the_command_changed_is_written_to_the_world_through_the_agents_write_tool(editor, tmp_path, monkeypatch):
+    with_writer(editor, ["notes.md"])
+    system = live(editor, tmp_path / "s", monkeypatch, "sign")
+    out = system.run({"sign": "-- ed"})
+    assert out.status == "accepted" and out.artifact["written"] == ["notes.md"]
+    assert (system.hurm.world / "notes.md").read_text() == "first line\n-- ed\n"
+    write = [c for c in out.probe.tool_calls if c["name"] == "notes.write"]
+    assert [(c["outcome"], c["readback"]) for c in write] == [("ok", True)]
+
+
+def test_a_write_scope_is_a_path_pattern_and_no_write_tool_takes_what_its_paths_leave_out(editor, tmp_path, monkeypatch):
+    with_writer(editor, ["notes.md"], files=["n*.md"])       # the scope takes new.md; the write tool does not
+    system = live(editor, tmp_path / "s", monkeypatch, "outside")
+    out = system.run({"sign": "-- ed"})
+    assert out.artifact["written"] == ["notes.md"] and out.artifact["not_taken"] == ["brief.md", "new.md"]
+    assert not (system.hurm.world / "new.md").exists() and (system.hurm.world / "brief.md").read_text() == "the brief\n"
 
 
 def test_a_run_that_changed_nothing_in_scope_is_blocked(editor, tmp_path, monkeypatch):

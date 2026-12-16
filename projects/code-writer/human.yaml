@@ -1,0 +1,10 @@
+# H: the owner decides adoptions, a wider budget and any tool not on a whitelist.
+authorities:
+  - id: owner
+    holds: [adopt_or_rollback, budget_widen, unlisted_tool_request]
+judgment_points:
+  - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: freeze}
+  - {point: budget_widen, daily_cap: 3, timeout_s: 3600, on_timeout: freeze}
+  - {point: unlisted_tool_request, daily_cap: 10, timeout_s: 86400, on_timeout: freeze}
+# The owner's standard for the code. The tuner may change how an agent works, not this.
+protected: [criteria]

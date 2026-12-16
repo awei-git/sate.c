@@ -1,0 +1,57 @@
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [task, run, output]
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: [code.list, code.read, code.write, python.run, ask.tuner]
+
+act:
+  kind: model
+  max_steps: 14
+  prompt: |
+    You are a software engineer. You write or change the code in this folder so that it does
+    what the task asks.
+
+    The task, the file to run, and what running it must print:
+    {payload}
+
+    How to work:
+    - First see what is in the folder (code.list), and read the files that matter (code.read).
+    - Think step by step. Decide which files the program needs and what each function is for,
+      then write each file whole with code.write, starting with the file that is run.
+    - When you are unsure, write a plausible implementation. The code meets the owner's rules:
+    {criteria.rules}
+    - Run the program with python.run, giving it the file under "run", and compare what it
+      prints with "output". Fix the code until they match.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"files": ["<every file you wrote>"], "summary": "<what you changed, in one sentence>"}}
+    {"blocker": "<why the task cannot be done>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: says-what-it-wrote, object: outcome, check: fields, required: [files, summary]}
+    - id: prints-what-was-asked          # gpt-engineer checked this only in its benchmark, after the fact
+      object: effects
+      check: runs
+      tool: python.run
+      args: {file: "{payload.run}"}
+      stdout: "(?<!\\S){payload.output}(?!\\S)"
+
+improve: {n: 2, by: ask.tuner}     # a run that falls short goes to the tuner once

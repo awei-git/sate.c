@@ -160,6 +160,7 @@ def main(build_fn, argv=None) -> int:
                       "".join(f"\n       {p}" for p in r["problems"]) +
                       (f"\n       it said: {r['detail']}" if r["problems"] and r["detail"] else "") +
                       "".join(f"\n       {f['criterion']} saw: {json.dumps(f['observation'], ensure_ascii=False, default=str)[:400]}"
+                              if "criterion" in f else f"\n       {json.dumps(f, ensure_ascii=False, default=str)[:400]}"
                               for f in (r["failed"] if r["problems"] else [])))
             print(f"{system.name}: {sum(r['passed'] for r in results)} of {len(results)} cases pass")
             if args.live:

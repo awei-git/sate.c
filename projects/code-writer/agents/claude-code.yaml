@@ -1,0 +1,46 @@
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [task, run, output]
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: [code.write, python.run, ask.tuner]   # code.write takes what Claude Code changed
+
+act:
+  kind: agent_run                    # one whole run of another coding agent, in a copy of the code
+  argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json,
+         --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
+         --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
+  files: ["**/*.py", "**/*.txt", "**/*.md"]
+  reads_files: []
+  timeout_s: 600
+  prompt: |
+    Write or change the code in this folder so that it does what the task asks. Change only
+    files in this folder. You cannot run anything: the program is run and checked when you
+    are done.
+
+    The task, the file that will be run, and what running it must print:
+    {payload}
+
+    The code meets the owner's rules:
+    {criteria.rules}
+
+    What the check said about the last attempt, if there was one:
+    {feedback}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: wrote-something, object: outcome, check: fields, required: [written]}
+    - id: prints-what-was-asked
+      object: effects
+      check: runs
+      tool: python.run
+      args: {file: "{payload.run}"}
+      stdout: "(?<!\\S){payload.output}(?!\\S)"
+
+improve: {n: 2, by: ask.tuner}

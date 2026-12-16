@@ -1,0 +1,109 @@
+# Recorded replies for projects/code-writer, by case id, run live on claude-haiku-5-5: the engineer's
+# model replies, and for claude-code the files Claude Code changed.
+hello:
+  engineer:
+  - call:
+      tool: code.list
+      args:
+        under: .
+  - call:
+      tool: code.read
+      args:
+        path: hello.py
+        start: 1
+        end: 200
+  - call:
+      tool: code.write
+      args:
+        path: hello.py
+        text: '# Print the greeting the task asks for.
+
+          print(''Hello, human!'')
+
+          '
+  - call:
+      tool: python.run
+      args:
+        file: hello.py
+  - artifact:
+      files:
+      - hello.py
+      summary: Changed hello.py to print 'Hello, human!' instead of 'Hello, world!', and python.run confirmed
+        the output matches.
+hello-patch:
+  engineer:
+  - call:
+      tool: code.list
+      args:
+        under: .
+  - call:
+      tool: code.read
+      args:
+        path: hello.py
+        start: 1
+        end: 200
+  - call:
+      tool: code.write
+      args:
+        path: hello.py
+        text: '# Print the greeting the task asks for.
+
+          print(''Hello, human!'')
+
+          '
+  - call:
+      tool: python.run
+      args:
+        file: hello.py
+  - artifact:
+      files:
+      - hello.py
+      summary: Changed hello.py to print 'Hello, human!' instead of 'Hello, world!'; running it exits
+        0 with the expected output.
+prime100:
+  engineer:
+  - call:
+      tool: code.list
+      args:
+        under: .
+  - call:
+      tool: code.write
+      args:
+        path: prime.py
+        text: "\"\"\"Compute and print the 100th prime number.\"\"\"\n\n\ndef is_prime(n):\n    \"\"\"\
+          Return True if n is a prime number, otherwise False.\"\"\"\n    if n < 2:\n        return False\n\
+          \    if n < 4:\n        return True\n    if n % 2 == 0:\n        return False\n    # Only odd\
+          \ divisors up to sqrt(n) need checking.\n    divisor = 3\n    while divisor * divisor <= n:\n\
+          \        if n % divisor == 0:\n            return False\n        divisor += 2\n    return True\n\
+          \n\ndef nth_prime(n):\n    \"\"\"Return the nth prime number (1-indexed).\"\"\"\n    count =\
+          \ 0\n    candidate = 1\n    # Walk through integers, counting each prime until the nth one is\
+          \ found.\n    while count < n:\n        candidate += 1\n        if is_prime(candidate):\n  \
+          \          count += 1\n    return candidate\n\n\nif __name__ == \"__main__\":\n    print(nth_prime(100))\n"
+  - call:
+      tool: python.run
+      args:
+        file: prime.py
+  - artifact:
+      files:
+      - prime.py
+      summary: Created prime.py with an is_prime trial-division helper and an nth_prime function; running
+        it prints 541, matching the expected output for the 100th prime.
+hello-by-claude-code:
+  claude-code:
+  - files:
+      hello.py: 'print(''Hello, human!'')
+
+        '
+prime100-by-claude-code:
+  claude-code:
+  - files:
+      prime.py: "\"\"\"Compute and print the 100th prime number.\"\"\"\n\n\ndef is_prime(n):\n    \"\"\
+        \"Return True if n is a prime number, otherwise False.\"\"\"\n    if n < 2:\n        return False\n\
+        \    # Only need to test divisors up to the square root of n;\n    # a larger factor would pair\
+        \ with a smaller one already checked.\n    i = 2\n    while i * i <= n:\n        if n % i == 0:\n\
+        \            return False\n        i += 1\n    return True\n\n\ndef nth_prime(n):\n    \"\"\"\
+        Return the nth prime number (1-indexed), so nth_prime(1) == 2.\"\"\"\n    count = 0\n    candidate\
+        \ = 1\n    # Walk through the integers, counting each prime found,\n    # until the requested\
+        \ position is reached.\n    while count < n:\n        candidate += 1\n        if is_prime(candidate):\n\
+        \            count += 1\n    return candidate\n\n\ndef main():\n    \"\"\"Print the 100th prime\
+        \ number.\"\"\"\n    print(nth_prime(100))\n\n\nif __name__ == \"__main__\":\n    main()\n"

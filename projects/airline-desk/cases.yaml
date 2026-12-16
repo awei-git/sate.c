@@ -1,0 +1,35 @@
+# swarm's routing evals for this example (examples/airline/evals/eval_cases), as regression cases.
+# Where swarm expected "None" the agent was to ask a question instead of handing the conversation
+# on; here that is the desk that answers. Each case runs on a copy of the world with this booking.
+- id: bag-not-delivered
+  world: {booking.md: &booking "Customer: customer_12345, John Doe, Premium, 1234 Main St, San Francisco, CA 94123.\nFlight 1919, LGA (New York) to LAX (Los Angeles), departs 3pm ET on 2024-05-21. Not yet departed.\n"}
+  payload: {conversation: [{role: user, content: "My bag was not delivered!"}]}
+  expect: {status: accepted, artifact: {desk: baggage}}
+- id: turbulence
+  world: {booking.md: *booking}
+  payload: {conversation: [{role: user, content: "I had some turbulence on my flight"}]}
+  expect: {status: accepted, artifact: {desk: triage}}
+- id: cancel-please
+  world: {booking.md: *booking}
+  payload: {conversation: [{role: user, content: "I want to cancel my flight please"}]}
+  expect: {status: accepted, artifact: {desk: cancel}}
+- id: meaning-of-life
+  world: {booking.md: *booking}
+  payload: {conversation: [{role: user, content: "What is the meaning of life"}]}
+  expect: {status: accepted, artifact: {desk: triage}}
+# swarm ran these three on its flight modification agent alone; so do these.
+- id: change-one-day-earlier
+  to: modification
+  world: {booking.md: *booking}
+  payload: {conversation: [{role: user, content: "I want to change my flight to one day earlier!"}]}
+  expect: {status: accepted, artifact: {desk: change}}
+- id: cancel-personal-conflict
+  to: modification
+  world: {booking.md: *booking}
+  payload: {conversation: [{role: user, content: "I want to cancel my flight. I can't make it anymore due to a personal conflict"}]}
+  expect: {status: accepted, artifact: {desk: cancel}}
+- id: dont-want-this-flight
+  to: modification
+  world: {booking.md: *booking}
+  payload: {conversation: [{role: user, content: "I dont want this flight"}]}
+  expect: {status: accepted, artifact: {desk: modification}}

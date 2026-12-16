@@ -1,0 +1,24 @@
+# The tasks of gpt-engineer's "gptme" benchmark that a file tool can do: the starting code is laid
+# over the world, and the program must then print what the task says. (Its other two tasks read
+# stdin and run git, which no tool here does.)
+- id: hello
+  world: {hello.py: "print('Hello, world!')\n"}
+  payload: {task: "Change the code in hello.py to print 'Hello, human!'", run: hello.py, output: "Hello, human!"}
+  expect: {status: accepted}
+- id: hello-patch
+  world: {hello.py: "print('Hello, world!')\n"}
+  payload: {task: "Patch the code in hello.py to print 'Hello, human!'", run: hello.py, output: "Hello, human!"}
+  expect: {status: accepted}
+- id: prime100
+  payload: {task: "Write a script prime.py that computes and prints the 100th prime number", run: prime.py, output: "541"}
+  expect: {status: accepted}
+# The same tasks, done by Claude Code.
+- id: hello-by-claude-code
+  to: claude-code
+  world: {hello.py: "print('Hello, world!')\n"}
+  payload: {task: "Change the code in hello.py to print 'Hello, human!'", run: hello.py, output: "Hello, human!"}
+  expect: {status: accepted}
+- id: prime100-by-claude-code
+  to: claude-code
+  payload: {task: "Write a script prime.py that computes and prints the 100th prime number", run: prime.py, output: "541"}
+  expect: {status: accepted}
