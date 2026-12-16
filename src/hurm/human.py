@@ -1,13 +1,15 @@
 """H · Human: direction, authorization, correction, pause and stop.
 
-Reads the `hurm.human` part of a project package:
+Reads `human.yaml` of a project package:
 
-    "human": {
-      "authorities": [{"id": "owner", "holds": ["adopt_or_rollback", "budget_widen", ...]}],
-      "judgment_points": [{"point": "adopt_or_rollback", "daily_cap": 5, "timeout_s": 172800,
-                           "on_timeout": "escalate", "escalate_to": ["deputy"]}],
-      "protected": ["criteria"]
-    }
+    authorities:
+      - {id: owner, holds: [adopt_or_rollback, budget_widen, unlisted_tool_request]}
+    judgment_points:
+      - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: escalate,
+         escalate_to: [deputy]}
+      - {point: adjudication, daily_cap: 5, timeout_s: 3600, on_timeout: apply_rule,
+         rule: {choice: reject, says: "A judgment nobody settles counts as a rejection."}}
+    protected: [criteria]
 
 A human sits at judgment points, not at every step. Each point says how many questions it may
 open in a day and what happens to a question nobody answers, so an unanswered question is a
