@@ -1,11 +1,8 @@
 __pycache__/
 
-# Local secrets (a Claude subscription token for live runs). Never committed; see secrets.example.yaml.
+.pytest_cache/
+.venv/
+
+# Never committed, whatever it holds.
 secrets.yaml
 **/secrets.yaml
-
-# Packaging and the quickstart's virtual environment
-.venv/
-build/
-dist/
-*.egg-info/

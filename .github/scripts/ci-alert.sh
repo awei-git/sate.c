@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Called by .github/workflows/ci-alert.yml when a `check` run on main finishes (docs/ci.md).
+# Called by .github/workflows/ci-alert.yml when a `check` run on main finishes.
 # Red: open one issue, assigned to the owner, or add the run to the one already open.
 # Green: if that issue is open, say so on it and close it. Cancelled or skipped: nothing.
 # DRY_RUN=1 prints what it would do and changes nothing.
@@ -20,7 +20,7 @@ case "$CONCLUSION" in
       run gh issue create -R "$REPO" --title "$TITLE" --assignee "$OWNER" --label bug --body \
 "$line
 
-Opened by \`ci-alert\` (docs/ci.md). It stays open while main is red; each further red run adds a comment, and the first green run on main closes it."
+Opened by \`ci-alert\`. It stays open while main is red; each further red run adds a comment, and the first green run on main closes it."
     fi ;;
   success)
     if [ -n "$open" ]; then

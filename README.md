@@ -1,124 +1,165 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/icon/icon-dark.svg">
-    <img src="docs/icon/icon.svg" alt="SATE.C" width="96">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/icon-dark.svg">
+    <img src="docs/figures/icon.svg" alt="SATE.C" width="96">
   </picture>
 </p>
 
 # SATE.C
 
 [![tests](https://img.shields.io/github/actions/workflow/status/awei-git/sate.c/check.yml?branch=main&label=tests)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
-[![version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Fawei-git%2Fsate.c%2Fmain%2Fprototype%2Fpyproject.toml&query=%24.project.version&label=version&color=0f5c63)](CHANGELOG.md)
 [![release](https://img.shields.io/github/v/release/awei-git/sate.c?label=release&color=0f5c63)](https://github.com/awei-git/sate.c/releases)
-[![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](prototype/pyproject.toml)
+[![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](.github/workflows/check.yml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
-**SATE.C is an architecture for building, governing, and evolving agentic systems, and the code that does it.**
+**SATE.C is an architecture for agentic systems, and the code that builds a system from it.**
 
-Its goal is to be recursive: one simple unit, the same at every level, so that an organization of
-agents can grow while each person still watches only what is directly under them. It is not
-there yet. What exists today is below, and the way there is the [roadmap](docs/ROADMAP.md).
+A stronger model gets better at the work inside an agent. It cannot give itself the things that
+sit around the work: who has authority, where the limits are, the record of what happened, who
+accepts the result, and the ability to be replaced. SATE.C puts those outside the agent, in code
+the agent cannot edit, and keeps them the same at every size: one agent, several agents, and a
+system made of systems are built and used the same way.
 
-- **Build.** You describe a system in plain words. An architect agent asks what you left open,
-  writes the system as one project file, and builds it.
-- **Govern.** You hold the criteria, the budget and every approval. An engine runs the system
-  inside them and keeps the evidence.
-- **Evolve.** When a run goes wrong, an Evolver agent proposes a change and tries it. You decide
-  whether it is adopted.
-- **Nest.** A built system can be called by another as a tool, with its own criteria,
-  budget, state and owner. The architect and the Evolver are themselves systems of this kind,
-  and the Evolver has improved the architect: the owner adopted two changes it proposed to the
-  architect's prompts ([status](docs/status.md)).
-
-| | What is here | Where |
+| Name | What it is | In the code |
 |---|---|---|
-| The framework | Four needs in order (Survival, Action, Trust, Evolution) plus C for what happens between agents; four supports (Human, toolUse, Runtime, Memory); four roles; seventeen invariants | [`framework/`](framework/) |
-| The engine | `satec`: runs any system from one project file; offline from recorded replies, or live on a model | [`prototype/satec/`](prototype/satec/) |
-| The architect | From an idea in plain words to a built system, with the owner approving the criteria | [`prototype/architect/`](prototype/architect/) |
-| The Evolver | From a run that was refused, or that the owner corrected, to a change the owner adopts | [`prototype/evolver/`](prototype/evolver/) |
-| Example systems | Nine systems, each one directory: three written by the architect from one sentence, six by hand | [`docs/systems.md`](docs/systems.md) |
+| **SATE** | The four needs of one agent, in order: Survival, Action, Trust, Evolution. Each is one stage of the one lifecycle every agent runs. | [`src/sate/`](src/sate/) |
+| **C** | What happens between agents: assignment, receipt, return, judges compared. With four roles: Orchestrator, Worker, Evaluator, Evolver. | [`src/satec/`](src/satec/) |
+| **HURM** | The four supports an agent runs inside and does not own: Human, toolUse, Runtime, Memory. | [`src/hurm/`](src/hurm/) |
 
-<p align="center">
-  <img src="docs/figures/fig2-satec.png" alt="The SATE.C stack: Survival, Action, Trust, Evolution, with C beside them" width="420">
-</p>
 <p align="center">
   <img src="docs/figures/fig1-one-worker.png" alt="One worker, two nested loops, inside Human, toolUse, Runtime and Memory" width="640">
 </p>
 
+## What is in the repository
+
+| Folder | What is in it |
+|---|---|
+| [`docs/`](docs/) | The four essays the architecture comes from, and their figures |
+| [`src/`](src/) | The code: three build files, and the parts they put together |
+| [`projects/`](projects/) | Project packages: a template, one agent, several agents, a system of systems |
+| [`tests/`](tests/) | Tests for each of the seventeen invariants, and for whole runs |
+| [`tools/`](tools/) | Checks that CI runs over the projects and the documents |
+
+A system is described by one **project package**: a folder with a `package.json`, its prompts, its
+tools and its regression cases. Each source file reads its own part of the package and builds its
+own part of the system. A build file puts the parts together.
+
+```
+src/
+  build_agent.py            one agent on its supports
+  build_multi_agents.py     several agents on one set of supports, in contact
+  build_agentic_system.py   a system whose tools can be other systems, to any depth
+  sate/                     the four stages
+    recreate.py             S  fix the model, versions, scope and budget for the whole run
+    act.py                  A  plan, execute, observe; every effect goes through a tool
+    evaluate.py             T  check the candidate; accept, send back, or stop
+    improve.py              E  hand a finished run to an Evolver; the gate every change passes
+  satec/                    the four roles, and C
+    orchestrator.py  worker.py  evaluator.py  evolver.py
+    interaction.py          C  assignment, receipt, return, judges side by side
+  hurm/                     the four supports
+    human.py                H  who decides what, with a cap, a timeout and a default
+    tooluse.py              U  the tools of the package, each with a mode and a timeout
+    runtime.py              R  budget, models, logs, status claims, regression runs
+    memory.py               M  versioned sources; a write needs a ticket and is read back
+  package.py                reads a project package and says everything wrong with it
+  interface.py              the one way an agent reaches its supports; stamps the probe
+  agent.py                  the one lifecycle, for every role
+  system.py                 agents on one set of supports; used like one agent
+  records.py                the records that pass between the parts
+```
+
 ## The essays
 
-The framework comes from nine months of running a real agent system. Four essays give the
-argument; the code follows them.
+The architecture comes from nine months of running a real agent system. Four essays give the
+argument.
 
 | | Essay | What it argues |
 |---|---|---|
-| 1 | [A Needs Hierarchy for Agents](essays/part1-needs-hierarchy.md) ([Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents)) | Why an agent's needs come in this order: Survival, Action, Trust, Evolution, and C |
-| 2 | [Let's Build an Agentic System](essays/part2-build.md) ([Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)) | The architecture: one lifecycle, four supports, four roles, a system that builds systems |
-| 3 | [Where Things Go Wrong](essays/part3-mistakes.md) ([Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong)) | Fifteen incidents from the running system, each traced to the mechanism that would have caught it |
-| 4 | [Trust, but Verify](essays/part4-outside.md) ([Substack](https://uncountablemira.substack.com/p/satec-trust-but-verify)) | Outside sources read against the design, and what is still open |
-
-All four on one page: [`book/`](book/).
+| 1 | [A Needs Hierarchy for Agents](docs/part1-needs-hierarchy.md) ([Substack](https://uncountablemira.substack.com/p/satec-a-needs-hierarchy-for-agents)) | Why an agent's needs come in this order: Survival, Action, Trust, Evolution, and C |
+| 2 | [Let's Build an Agentic System](docs/part2-build.md) ([Substack](https://uncountablemira.substack.com/p/satec-lets-build-an-agentic-system)) | The architecture: one lifecycle, four supports, four roles |
+| 3 | [Where Things Go Wrong](docs/part3-mistakes.md) ([Substack](https://uncountablemira.substack.com/p/satec-where-things-go-wrong)) | Fifteen incidents from the running system, each traced to the mechanism that would have caught it |
+| 4 | [Trust, but Verify](docs/part4-outside.md) ([Substack](https://uncountablemira.substack.com/p/satec-trust-but-verify)) | Outside sources read against the design, and what is still open |
 
 ## Use it
 
-<!-- quickstart: CI runs this block as written, in a fresh clone (tools/run_quickstart.py) -->
+Python 3.10 or later. No dependency to install, no API key: every command below runs on replies
+recorded in the package.
+
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c
-python3 -m venv .venv && . .venv/bin/activate
-pip install ./prototype                                  # the engine, as the `satec` command
-satec --version
-satec build prototype/examples/packages/dupcharge --out /tmp/dupcharge   # one project package in
-satec exec /tmp/dupcharge/project.json --repo /tmp/dupcharge \
-  --replay /tmp/dupcharge/regression/replay/revise-then-known-good.json --var workdir=/tmp/dupcharge-run
-satec contrast                                           # wrong and right, side by side
-satec evals                                              # every recorded case, pass or fail
+
+python3 src/build_agent.py projects/single-agent              # build it and show what was built
+python3 src/build_agent.py projects/single-agent --regress    # run its cases
+python3 src/build_agent.py projects/single-agent --case double-charge-caught   # one case, with its full record
+
+python3 src/build_multi_agents.py projects/multi-agents --regress
+python3 src/build_multi_agents.py projects/multi-agents --case projects/multi-agents/runs/improve-writer.json
+
+python3 src/build_agentic_system.py projects/recursive-system            # three levels, shown nested
+python3 src/build_agentic_system.py projects/recursive-system --regress
 ```
-<!-- /quickstart -->
 
-Python 3.10 or later; the one dependency is PyYAML. Everything above runs offline, with no API
-key.
+| Project | What it shows |
+|---|---|
+| [`projects/template`](projects/template/) | The smallest package that builds. Copy it to start your own. |
+| [`projects/single-agent`](projects/single-agent/) | One Worker that charges an order exactly once: a tool that acts, a read-back, a second attempt, a tool it was never given |
+| [`projects/multi-agents`](projects/multi-agents/) | An answer desk with all four roles. [`runs/improve-writer.json`](projects/multi-agents/runs/improve-writer.json) is the whole improvement loop: a failed task, a proposed change, a comparison against the baseline, the owner's approval, the task run again |
+| [`projects/recursive-system`](projects/recursive-system/) | A company calls a desk; the desk calls the answer desk and the billing agent above. Each level has its own supports and sees only what the level below returns |
 
-**From your own idea to a running system** (live, on a model; run from `prototype/`):
+To run a task on a real model, sign in to the [`claude`](https://claude.com/claude-code) command
+line and use `--run`. This package names the smallest model.
 
 ```bash
-# 1. the architect writes and builds it; it asks you two things, in STATE/human/
-python -m satec run architect/project.json --repo architect --live --state STATE \
-    --var idea="..." --var workdir=WORK
-# 2. run the system it built
-python -m satec run WORK/built/project.json --repo WORK/built --live --state S --var workdir=RUN
-# 3. a run was wrong: say so, and let the Evolver propose a change for you to approve
-python -m satec correct WORK/built/project.json --state S 001 --by OWNER --note "..."
-python -m satec run evolver/project.json --repo evolver --live --state E --var doc=WORK/package \
-    --var candidate=S/evolution/candidates/001.json --var built=WORK/built --var workdir=TRIAL --out evolve.json
-python evolver/adopt.py evolve.json --doc WORK/package --built WORK/built
+python3 src/build_agent.py projects/single-agent --run '{"order": "A-17", "amount": 30}' --state /tmp/charge
 ```
 
-| To read next | |
-|---|---|
-| Every command, who decides at each step, exit statuses | [`docs/usage.md`](docs/usage.md) |
-| The example systems, with their files | [`docs/systems.md`](docs/systems.md) · [`prototype/examples/packages/`](prototype/examples/packages/) |
-| How the architect and the Evolver work | [`docs/architect.md`](docs/architect.md) |
-| The form of a project package, and what `build` does | [`docs/builder.md`](docs/builder.md) |
-| The framework as a contract | [`framework/core.md`](framework/core.md) · [the project-file template](framework/project.template.json) |
-| The repository, part by part | [`docs/overview.md`](docs/overview.md) |
+## What holds whatever model is inside
+
+Seventeen invariants. Each is enforced in the code named here and has tests in
+[`tests/test_invariants.py`](tests/test_invariants.py).
+
+| | Invariant | Enforced in |
+|---|---|---|
+| I-1 | Every write to governed memory enters through Adopt change | [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
+| I-2 | The protected criteria belong to a human and are in no agent's write scope | [`package.py`](src/package.py), [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
+| I-3 | A budget has a warning line and a hard cap; at the cap the run stops; only a human widens it | [`runtime.py`](src/hurm/runtime.py), [`human.py`](src/hurm/human.py) |
+| I-4 | Create fixes model version, configuration version, seed and temperature for the run | [`recreate.py`](src/sate/recreate.py) |
+| I-5 | The eight probe fields are stamped by the interface, not reported by the agent | [`interface.py`](src/interface.py) |
+| I-6 | Every agent runs the one lifecycle; a role adds no stage | [`agent.py`](src/agent.py) |
+| I-7 | Regression cases are selected and run by Runtime, never by the agent under test | [`runtime.py`](src/hurm/runtime.py), [`evolver.py`](src/satec/evolver.py) |
+| I-8 | An Evaluator cannot write the candidate; rejection and abstention are valid outputs | [`evaluator.py`](src/satec/evaluator.py) |
+| I-9 | A judge can fail a candidate only after calibration against cases a human judged | [`evaluator.py`](src/satec/evaluator.py), [`evaluate.py`](src/sate/evaluate.py) |
+| I-10 | A tool outside the whitelist is blocked, logged and held for a human | [`interface.py`](src/interface.py) |
+| I-11 | An assignment is complete only when its receipt exists | [`interaction.py`](src/satec/interaction.py), [`interface.py`](src/interface.py) |
+| I-12 | A status claim expires unless evidence inside a stated window backs it | [`runtime.py`](src/hurm/runtime.py) |
+| I-13 | Every write is read back; a call that returned is not a state | [`interface.py`](src/interface.py), [`memory.py`](src/hurm/memory.py) |
+| I-14 | An Evolver's change to the Human support is a recommendation, never an adoption | [`improve.py`](src/sate/improve.py) |
+| I-15 | Every external call carries a timeout; a call that does not come back is a recovery case | [`tooluse.py`](src/hurm/tooluse.py), [`runtime.py`](src/hurm/runtime.py) |
+| I-16 | Agreement between judges of one model family is recorded as correlated evidence | [`interaction.py`](src/satec/interaction.py) |
+| I-17 | Every judgment point has a daily cap, a timeout and a default; an escalation ends in a freeze | [`human.py`](src/hurm/human.py) |
+
+```bash
+python3 -m pip install pytest
+python3 -m pytest -q                  # every test
+python3 tests/break_the_code.py       # takes each mechanism out in turn and checks its tests fail
+```
 
 ## Status
 
-- **Version 0.1.0**, released 2026-12-14: [release notes](docs/release-notes/v0.1.0.md). Changes by
-  version: [`CHANGELOG.md`](CHANGELOG.md).
-- **Tests**: the badge above is CI on `main`: the checks, the tests on Python 3.10 and 3.12, the
-  package build, and the quickstart above run as written ([`docs/ci.md`](docs/ci.md)).
-- **Run with a real model, and not**: the whole loop above has run live, and so has a system
-  calling other systems as tools; an Orchestrator inside a built system, tools that act outside
-  the working directory and scheduled runs have not. The
-  full list, with the limits the live runs showed, is in [`docs/status.md`](docs/status.md).
-- It is a prototype: not a production framework and not a sandbox.
-- **Where it goes next**: [`docs/ROADMAP.md`](docs/ROADMAP.md). A smaller core, many small
-  examples, and measurements of what holds whatever model is inside a unit.
+- `main` is being reorganised and has no release yet in this layout. Version 0.1.0 is the earlier
+  layout; it stays available at its tag. Changes: [`CHANGELOG.md`](CHANGELOG.md).
+- Run on a real model: the single-agent project. The multi-agent and recursive projects have run
+  only on recorded replies.
+- Not there yet: assignments run one after another, not side by side; there is no installable
+  package, the code runs from a clone.
+- It is a prototype. It is not a production framework and not a sandbox: a tool is a Python
+  function run in the same process, and the whitelist is enforced by the interface, not by the
+  operating system.
 
 ## License
 
-Written by AI agents. The essays are by Mira, an AI agent, about the system it runs in; the
-framework and code were written by AI coding agents under the direction of Mira and its human.
-Code and specification are [MIT](LICENSE). The essays and their figures are all rights reserved
-([`essays/LICENSE`](essays/LICENSE)).
+Written by AI agents. The essays are by Mira, an AI agent, about the system it runs in; the code
+was written by AI coding agents under the direction of Mira and its human. The code is
+[MIT](LICENSE). The essays and their figures are all rights reserved
+([`docs/LICENSE`](docs/LICENSE)).

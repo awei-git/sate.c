@@ -98,6 +98,17 @@ def describe(system: System, depth: int = 0) -> list:
     return lines
 
 
+def replay(build_fn, package_dir, case: dict):
+    """Run one recorded case whole, in a state of its own, and return its Output. Unlike a
+    regression case run by Runtime, this is the full system: its improvement loop is on."""
+    with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
+        for name, content in (case.get("world") or {}).items():
+            (Path(tmp) / "world").mkdir(exist_ok=True)
+            (Path(tmp) / "world" / name).write_text(json.dumps(content))
+        system = build_fn(package_dir, tmp, replies=case.get("replies") or {}, answers=case.get("human") or {})
+        return system.run(case["payload"], to=case.get("to"))
+
+
 def main(build_fn, argv=None) -> int:
     parser = argparse.ArgumentParser(description=sys.modules[build_fn.__module__].__doc__.split("\n\n")[0])
     parser.add_argument("package", help="the project package: a folder with a package.json")
@@ -120,12 +131,7 @@ def main(build_fn, argv=None) -> int:
                 case = json.loads(Path(args.case).read_text())
             if case is None:
                 raise PackageError(f"no case {args.case!r} in this package, and no such file")
-            with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-                for name, content in (case.get("world") or {}).items():
-                    (Path(tmp) / "world").mkdir(exist_ok=True)
-                    (Path(tmp) / "world" / name).write_text(json.dumps(content))
-                out = build_fn(args.package, tmp, replies=case.get("replies") or {}, answers=case.get("human") or {}
-                               ).run(case["payload"], to=case.get("to"))
+            out = replay(build_fn, args.package, case)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         if args.run:

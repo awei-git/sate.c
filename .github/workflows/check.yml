@@ -1,7 +1,7 @@
 name: check
-# Every push and pull request, and every Monday so that a change outside the repository (a new
-# PyYAML, a runner image) shows up without a commit. A red run on main opens an issue for the
-# owner: .github/workflows/ci-alert.yml, docs/ci.md.
+# Every push and pull request, and every Monday so that a change outside the repository (a runner
+# image, a new pytest) shows up without a commit. A red run on main opens an issue for the owner:
+# .github/workflows/ci-alert.yml.
 on:
   push:
   pull_request:
@@ -21,45 +21,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pyyaml pytest
-      - name: samples, fixtures, links, source tags
-        run: python tools/check_samples.py
-      # The two architecture repositories the samples cite (MA, TA) are no longer public, so this
-      # job cannot check them out. Not run here any more: tools/check_arch_refs.py (citations exist
-      # at the pinned commits) and tools/gen_project_json.py --check (the sample project files say
-      # what the code says). Both still run by hand against a clone. Quotations from those two
-      # sources are skipped by check_quotes.py when it is given no clone.
-      - name: quotations are in the sources they cite
-        run: python tools/check_quotes.py
-      - name: project files have the template's structure
-        run: python tools/project_file.py check samples/projects/tetra/project.json samples/projects/mira/project.json prototype/examples/dupcharge/project.json prototype/examples/built/*/project.json
-      - name: prototype tests
-        run: cd prototype && python -m pytest -q
-      - name: evals, every recorded case offline
-        run: cd prototype && python -m satec evals
-      - name: figure text matches the architecture page
-        run: python docs/figures/check_figure_text.py
-
-  package:
-    # The package as a user gets it: built, installed from the wheel into an empty environment,
-    # and the README quickstart run as written in a fresh clone of this commit.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: build the sdist and the wheel
-        run: pip install build && python -m build --outdir dist prototype
-      - name: the wheel installs and runs in an empty environment
+      - run: pip install pytest
+      - name: every project package builds and passes its cases
+        run: python tools/check_projects.py
+      - name: tests
+        run: python -m pytest -q
+      - name: each invariant's tests fail when its mechanism is taken out
+        run: python tests/break_the_code.py
+      - name: the commands in the README, as written
         run: |
-          python -m venv /tmp/wheel-env
-          /tmp/wheel-env/bin/pip install dist/*.whl
-          /tmp/wheel-env/bin/satec --version
-          /tmp/wheel-env/bin/satec contrast 1
-      - name: the README quickstart, as written
-        run: python tools/run_quickstart.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: satec-dist
-          path: dist/
+          python3 src/build_agent.py projects/single-agent
+          python3 src/build_agent.py projects/single-agent --regress
+          python3 src/build_multi_agents.py projects/multi-agents --regress
+          python3 src/build_multi_agents.py projects/multi-agents --case projects/multi-agents/runs/improve-writer.json
+          python3 src/build_agentic_system.py projects/recursive-system
+          python3 src/build_agentic_system.py projects/recursive-system --regress
+      - name: documents (links, and each essay's markdown and HTML agree)
+        run: python tools/check_docs.py
