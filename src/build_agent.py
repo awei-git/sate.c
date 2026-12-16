@@ -147,6 +147,8 @@ def main(build_fn, argv=None) -> int:
     parser.add_argument("--replies", metavar="FILE", help="recorded replies by case id (YAML), for --regress and for a judge's calibration")
     parser.add_argument("--case", metavar="FILE", help="replay one recorded run (YAML) and print its Output")
     parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
+    parser.add_argument("--errors", action="store_true", help="list the errors written down in the state and not fixed yet")
+    parser.add_argument("--fix", action="store_true", help="hand each open error to its Evolver once (after --regress, if both)")
     args = parser.parse_args(argv)
     try:
         recorded = read_data(args.replies) if args.replies else None
@@ -166,7 +168,23 @@ def main(build_fn, argv=None) -> int:
             if args.live:
                 spent = system.hurm.runtime.budget.spent
                 print(f"spent: {spent.get('money_usd', 0):.4f} USD, {spent.get('model_calls', 0):g} model calls")
-            return 0 if all(r["passed"] for r in results) else 1
+            if not args.fix:
+                return 0 if all(r["passed"] for r in results) else 1
+        if args.fix:
+            tried = system.fix()
+            for t in tried:
+                print(f"  {'fixed' if t['adopted'] else 'open '} {t['error']}: "
+                      + (f"{t.get('proposal', {}).get('source')}/{t.get('proposal', {}).get('name')} {t.get('version')}"
+                         if t["adopted"] else str(t.get("why"))[:300]))
+            left = system.hurm.runtime.open_errors()
+            print(f"{system.name}: {len(tried) - len(left)} of {len(tried)} errors fixed, {len(left)} open")
+            return 0 if not left else 1
+        if args.errors:
+            for e in system.hurm.runtime.open_errors():
+                where = f"case {e['case']['id']}" if e.get("case") else f"run {e['run']}"
+                tries = [f for f in system.hurm.runtime.logged("fixes") if f["error"] == e["id"]]
+                print(f"  {e['id']} {e['agent']} {e['status']} ({where}), {len(tries)} tries: {str(e['detail'])[:200]}")
+            return 0
         if args.case:
             out = replay(build_fn, args.package, read_data(args.case), args.world, recorded)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))

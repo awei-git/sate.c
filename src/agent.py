@@ -1,8 +1,12 @@
 """One agent: the four stages joined into one lifecycle, bound to one role.
 
     Input -> Create -> Act <-> Evaluate -> Output -> Deliver
-               ^                              |  feedback, when improve.n > 1
+               ^                              |  an error, when improve.n > 1
                +---- refresh <- Adopt <- Improve
+
+An Output that is not accepted, blocked, or ended in an error is an error: Runtime writes it down
+before anything else happens to it. Improve starts only from an error; an accepted Output goes
+straight to Deliver.
 
 Every agent in every role runs exactly this. A role changes what the stages work on and who may
 write what; it adds no stage. There is one class here and no subclass of it anywhere.
@@ -25,11 +29,12 @@ class Agent:
         run, output = None, None
         for step in range(self.improve.n):
             run, output = self._task_loop(assignment)
-            if step + 1 == self.improve.n or output.probe.error_class:
+            error = self._record_error(run, output, assignment)
+            if error is None or step + 1 == self.improve.n or output.probe.error_class:
                 break
-            try:                                      # E: only after the task loop has produced an Output
+            try:                                      # E: only from an error the task loop produced
                 run.stages.append("improve")
-                if not self.improve.run(self, run, output):
+                if not self.improve.run(self, run, output, error):
                     break                             # no gain, or stop: deliver what there is
             except Stop as stop:                      # the improvement step itself stopped: say why
                 output.detail = f"{output.detail}; improve: {stop}".lstrip("; ")
@@ -44,6 +49,16 @@ class Agent:
             hurm.memory.set_restore_point(self.name, assignment.task_id, None)
         hurm.runtime.beat(self.name, run.run_id, "deliver", status="idle")
         return output
+
+    def _record_error(self, run, output, assignment):
+        """Write the error down, if this Output is one. An Evolver's own run is not: what came of
+        its proposal is written down as the try at a fix."""
+        if output.status not in ("not_accepted", "blocked", "error") or self.role.name == "evolver":
+            return None
+        return self.interface.hurm.runtime.record_error({
+            "agent": self.name, "run": run.run_id, "task": assignment.task_id, "status": output.status,
+            "detail": output.detail, "failed": output.failed, "artifact": output.artifact,
+            "payload": assignment.payload, "definitions": run.binding.definitions if run.binding else None})
 
     def _task_loop(self, assignment):
         """Create, then Act and Evaluate until the candidate is accepted or the loop must stop,

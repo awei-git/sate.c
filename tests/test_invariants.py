@@ -369,7 +369,7 @@ def test_i11_every_assignment_has_a_receipt(projects, tmp_path):
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "refund-window")
     assigned = {a["task_id"]: a["to"] for a in system.hurm.runtime.logged("assignments")}
     receipts = {r["task_id"]: r["owner"] for r in system.hurm.runtime.logged("receipts")}
-    assert set(assigned.values()) == {"writer", "checker", "tuner"}
+    assert set(assigned.values()) == {"writer", "checker"}            # accepted: nothing goes to the tuner
     assert all(receipts.get(task) == to for task, to in assigned.items())
     assert receipts[out.task_id] == "lead"
 

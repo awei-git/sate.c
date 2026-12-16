@@ -273,9 +273,13 @@ more judges can be listed. The tools a check reads through must be on the agent'
 `object` says what is checked: `outcome` (the artifact), `process` (how the agent worked) or
 `effects` (what changed in the world).
 
-**improve** ([`sate/improve.py`](../src/sate/improve.py)). `{n: 1}` turns the improvement loop off.
-`{n: 2, by: ask.tuner}` hands a finished run to an Evolver once and runs again under an adopted
-change.
+**improve** ([`sate/improve.py`](../src/sate/improve.py)). Improve fixes errors. A run that is not
+accepted, is blocked, or ends in an error is an error, and Runtime writes it down first, whatever
+`n` is; so is a regression case that fails. `{n: 1}` turns the improvement loop off: the error
+stays written down. `{n: 2, by: ask.tuner}` hands the error to an Evolver once and runs again
+under an adopted change. An accepted run goes to no Evolver. What came of each try is written
+down against the error, and the error stays open until a fix is adopted. `--fix` hands each open
+error to an Evolver once more: the Evolver of the agent where it happened, or the entry agent's.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
 
@@ -284,7 +288,7 @@ change.
 | worker | none | owns the artifact |
 | orchestrator | `fan_out` | the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts |
 | evaluator | `calibration` | `{references: {source, name}, min_agreement}`, or `null` (its verdicts are recorded and never count); has no act tool; writes nothing but its record; the references stay out of its reads |
-| evolver | none | its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case`); it is compared with the baseline on the regression set and goes to a human |
+| evolver | none | it is handed an error and its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case`); it is compared with the baseline on the regression set, must make the error's case pass, and goes to a human |
 
 ### cases.yaml
 
@@ -394,12 +398,15 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    the cost, the checks' result, the time, the error class, a fingerprint of the input, and
    whether anything was delivered. The agent does not report these itself. Every way a run can end
    (accepted, not accepted, blocked, error, stopped) ends in an Output with a probe.
-6. **Improve and Adopt change** ([`sate/improve.py`](../src/sate/improve.py)), when `n > 1`. The
-   Evolver gets the run and the checks it failed, and proposes a change to one definition with a
-   new case. Runtime runs the regression set with and without the change, on copies. The change
-   must fix something and break nothing; when it brings a case, that case must fail without it
-   and pass with it. A human approves it, it is written as a new version, and the next Create
-   binds it.
+6. **Improve and Adopt change** ([`sate/improve.py`](../src/sate/improve.py)), when the Output is
+   an error. Runtime writes the error down (`errors.jsonl` in the state folder). When `n > 1`, the
+   Evolver gets the error and the checks that failed, and proposes a change to one definition
+   with a case. Runtime runs the regression set with and without the change, on copies. The
+   change must fix the error and break nothing: the error's case fails without it and passes
+   with it, whether that is the regression case that failed or the case the proposal brings (an
+   error from a run has no case, so its fix brings one). A human approves it, it is written as a
+   new version, and the next Create binds it. Each try is written down against the error
+   (`fixes.jsonl`).
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
    artifact to a `state` source for the next run, and an account to a `log` source for a human.
 
@@ -421,6 +428,10 @@ timeout. What it spends is charged to the caller, and the caller sees only the c
   makes with fixed commit ids.
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
   the answer is a file beside it. Runs, logs and memory versions are under the same folder.
+- **Errors.** Every error, from a run or a regression case, is written down in the state folder.
+  `--errors` lists the ones still open; `--fix` hands each to its Evolver once. With
+  `--regress --live --fix`, the cases run, the failures are written down, and each goes to be
+  fixed; every fix still waits for a human.
 
 The exit codes:
 

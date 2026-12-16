@@ -3,12 +3,15 @@
 Reads the `improve` part of one agent file (agents/<name>.yaml):
 
     improve: {n: 1}                       the improvement loop is off; Act and Evaluate still repeat
-    improve: {n: 2, by: ask.evolver}      after an Output, hand the run to an Evolver once
+    improve: {n: 2, by: ask.evolver}      after an error, hand it to an Evolver once
 
-Improve starts only after the task loop has produced an Output. It hands what happened to an
-Evolver, which proposes a reusable change and compares it with the pinned baseline on the
-regression set Runtime runs. A supported gain goes to Adopt change; the adopted version is what
-the next Create binds.
+Improve fixes errors. It starts only after the task loop has produced an Output that is an error,
+which Runtime has already written down. It hands the error to an Evolver, which proposes a
+reusable change and compares it with the pinned baseline on the regression set Runtime runs; the
+change must make the error go away. A supported gain goes to Adopt change; the adopted version is
+what the next Create binds. Whatever came of it is written down against the error, which stays
+open until a fix is adopted. An error that was not fixed in its run can be fixed later, from the
+record (System.fix).
 
 Adopt change is the only way into governed memory. Two kinds of write pass through it:
 
@@ -32,20 +35,28 @@ class Improve:
     def __init__(self, spec: dict):
         self.n, self.by = spec["n"], spec.get("by")
 
-    def run(self, agent, run, output) -> bool:
-        """One improvement step after OUTPUT. True: a change was adopted, so the input is refreshed
-        and the agent goes back to Create. False: no gain, or stop."""
+    def run(self, agent, run, output, error: dict) -> bool:
+        """One improvement step after OUTPUT, which is the ERROR Runtime wrote down. True: a change
+        was adopted, so the input is refreshed and the agent goes back to Create. False: no gain,
+        or stop."""
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
         back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
-                          failed=output.failed, task=run.assignment.payload)
+                          failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
         result = back["artifact"] if isinstance(back["artifact"], dict) else {}
         adopted = back["status"] == "accepted" and result.get("adopted")
+        why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
+        iface.hurm.runtime.record_fix(error["id"], fix_record(self.by, back, adopted, why))
         if not adopted:                              # the Output says why nothing changed
-            why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
             output.detail = f"{output.detail}; improve: {self.by} returned {back['status']}: {why}".lstrip("; ")
         run.stages.append("adopt" if adopted else "no-gain")
         return bool(adopted)
+
+
+def fix_record(by: str, back: dict, adopted, why: str) -> dict:
+    result = back["artifact"] if isinstance(back["artifact"], dict) else {}
+    return {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
+            "proposal": result.get("proposal"), "version": result.get("version")}
 
 
 # -- Adopt change

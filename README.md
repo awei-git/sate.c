@@ -127,13 +127,17 @@ names the folder the system works on; nothing outside it is read or written. `--
 system one task; `--regress --live` runs its regression cases on the model. What a run spends is
 charged to the budget in the package. A question for a human is a file in the state folder, under
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
-waiting for.
+waiting for. Every error a run or a case runs into is written down in the state folder, and the
+improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
+system's Evolver, and a fix is adopted only when the error's case passes with it and a human
+approves.
 
 ```bash
 python3 src/build_agent.py projects/repo-qa --world . --run '{"question": "Which budget dimensions must every package have a line for?"}'
 python3 src/build_multi_agents.py projects/release-notes --world . --run '{"range": "HEAD~3..HEAD"}'
 python3 src/build_agentic_system.py projects/release-desk --world . --run '{"range": "HEAD~3..HEAD"}'
 python3 src/build_agent.py projects/repo-qa --regress --live
+python3 src/build_multi_agents.py projects/airline-desk --state desk-state --regress --live --fix
 ```
 
 The tests run offline, on model replies recorded from live runs and kept in

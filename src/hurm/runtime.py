@@ -129,6 +129,21 @@ class Runtime:
         path = self.dir / f"{kind}.jsonl"
         return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
+    # -- errors: every failure is written down, and stays open until a change that fixes it is adopted
+
+    def record_error(self, entry: dict) -> dict:
+        error = {"id": f"e{self._next('error'):04d}", **entry}
+        self.log("errors", error)
+        return error
+
+    def record_fix(self, error_id: str, entry: dict):
+        """One try at fixing ERROR_ID, adopted or not."""
+        self.log("fixes", {"error": error_id, **entry})
+
+    def open_errors(self) -> list:
+        fixed = {f["error"] for f in self.logged("fixes") if f.get("adopted")}
+        return [e for e in self.logged("errors") if e["id"] not in fixed]
+
     # -- every external call carries a timeout; one that does not come back is a recovery case
 
     def call(self, fn, args: tuple = (), kwargs: dict | None = None, *, timeout_s: float, what: str):
@@ -286,7 +301,7 @@ class Runtime:
                 problems = mismatches(case.get("expect") or {}, out)
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
-                                "failed": out.get("failed", [])})
+                                "failed": out.get("failed", []), "artifact": out.get("artifact")})
         return results
 
     def final_check(self, proposal) -> dict:

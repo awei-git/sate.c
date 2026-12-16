@@ -77,7 +77,7 @@ BREAKS = [
      "            run.stages.append(\"create\")\n            if self.role.name == \"evaluator\":\n"
      "                run.stages.append(\"reflect\")\n", "test_i6_every_agent"),
     ("I-7", "the Evolver picks the cases its change is compared on", "src/satec/evolver.py",
-     "    cases = hurm.runtime.cases() + (", "    cases = (a[\"cases\"] if \"cases\" in a else hurm.runtime.cases()) + (",
+     "    cases = hurm.runtime.cases() + own", "    cases = (a[\"cases\"] if \"cases\" in a else hurm.runtime.cases()) + own",
      "test_i7_runtime_chooses"),
     ("I-7", "a case runs on the package as shipped, not on the definitions as they stand", "src/build_agent.py",
      "        now = hurm.memory.definitions()", "        now = {}", "test_a_case_runs_on_the_definitions"),
@@ -175,8 +175,20 @@ BREAKS = [
      "    stamp = fingerprint([agent.recreate.spec, reads, references, live])",
      "    stamp = fingerprint([agent.recreate.spec, references, live])", "test_a_judge_is_measured_again"),
     ("I-7", "a case that passes with and without a change counts as fixed by it", "src/satec/evolver.py",
-     "    gained = evidence[\"own_case_fixed\"] if own is not None else bool(evidence[\"fixed\"])",
-     "    gained = bool(evidence[\"fixed\"])", "test_a_proposal_whose_own_case"),
+     "    gained = all(c in evidence[\"fixed\"] for c in must) if must else bool(evidence[\"fixed\"])",
+     "    gained = bool(evidence[\"fixed\"])", "test_a_proposal_whose_own_case or test_a_fix_that_leaves"),
+    ("I-6", "an Evolver changes things after a run that was accepted", "src/agent.py",
+     "            if error is None or step + 1 == self.improve.n or output.probe.error_class:",
+     "            if step + 1 == self.improve.n or output.probe.error_class:", "test_an_accepted_run_is_no_error"),
+    ("I-1", "an error is not written down", "src/agent.py",
+     "        return self.interface.hurm.runtime.record_error({", "        return dict({\"id\": \"e0000\", ",
+     "test_an_error_is_written_down or test_an_error_nobody"),
+    ("I-7", "a failed regression case is not written down", "src/system.py",
+     "            if not result[\"passed\"] and result[\"status\"] != \"not run\":", "            if False:",
+     "test_a_failed_regression_case_is_written"),
+    ("I-7", "a fix for an error from a run needs no case that shows it", "src/satec/evolver.py",
+     "    if error is not None and not own and not isinstance(error.get(\"case\"), dict):", "    if False:",
+     "test_a_fix_for_an_error_from_a_run"),
 ]
 
 
