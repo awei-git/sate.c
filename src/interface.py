@@ -70,7 +70,7 @@ class Interface:
 
     # -- 2 and 3. one tool call
 
-    def call(self, run: Run, name: str, **args):
+    def call(self, run: Run, name: str, /, **args):
         hurm, tool = self.hurm, self.hurm.tooluse.get(name)
         if tool is None or name not in self.tools:
             self._log(run, ToolCall(name, tool.mode if tool else "unlisted", fingerprint(args), "blocked"))
@@ -86,7 +86,7 @@ class Interface:
                               hurm.memory.workspace(run.run_id), self.read)
             if tool.mode == "act":
                 return self._act(run, tool, ctx, args, call)
-            return hurm.runtime.call(tool.function, ctx, timeout_s=tool.timeout_s, what=name, **args)
+            return hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=name)
         except Timeout:
             call.outcome = "timeout"
             raise
@@ -107,14 +107,14 @@ class Interface:
         """A write: note it before it starts, make it, read the state back."""
         hurm, key = self.hurm, [tool.name, fingerprint(args)]
         owed = (run.binding.owed or {}).get("pending_act") if run.binding else None
-        if owed == key and hurm.runtime.call(tool.readback, ctx, args, None, timeout_s=tool.timeout_s,
+        if owed == key and hurm.runtime.call(tool.readback, (ctx, args, None), timeout_s=tool.timeout_s,
                                              what=f"{tool.name} read-back"):
             call.outcome, call.readback = "already_done", True      # an interrupted run made it; not made twice
             self._restore(run, pending_act=None)
             return {"already_done": True}
         self._restore(run, pending_act=key)
-        result = hurm.runtime.call(tool.function, ctx, timeout_s=tool.timeout_s, what=tool.name, **args)
-        call.readback = bool(hurm.runtime.call(tool.readback, ctx, args, result, timeout_s=tool.timeout_s,
+        result = hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=tool.name)
+        call.readback = bool(hurm.runtime.call(tool.readback, (ctx, args, result), timeout_s=tool.timeout_s,
                                                what=f"{tool.name} read-back"))
         if not call.readback:
             raise ReadbackMismatch(f"{self.agent}: {tool.name} returned, and the state read back does not show the change")

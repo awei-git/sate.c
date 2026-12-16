@@ -35,10 +35,11 @@ class Contact:
         runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,
                                     "sender_run": run.run_id, "budget": tool.budget})
         if tool.target in self.agents:            # an agent of this system: same HURM, same budget
-            out = runtime.call(unit.run, Assignment(task_id, tool.target, sender.agent, args, budget=tool.budget),
+            out = runtime.call(unit.run, (Assignment(task_id, tool.target, sender.agent, args, budget=tool.budget),),
                                timeout_s=tool.timeout_s, what=f"{sender.agent} -> {tool.target}")
         else:                                     # a child system: its own HURM; its cost is charged here
-            out = runtime.call(unit.run, args, task_id=task_id, budget=tool.budget, sender=f"{self.system}.{sender.agent}",
+            out = runtime.call(unit.run, (args,), {"task_id": task_id, "budget": tool.budget,
+                                                   "sender": f"{self.system}.{sender.agent}"},
                                timeout_s=tool.timeout_s, what=f"{sender.agent} -> system {tool.target}")
             for dimension in ("money_usd", "model_calls"):
                 runtime.budget.charge(dimension, out.probe.cost.get(dimension, 0.0), f"{tool.target} for {sender.agent}")

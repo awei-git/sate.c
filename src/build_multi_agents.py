@@ -27,7 +27,7 @@ from satec.interaction import Contact                        # noqa: E402
 from system import System                                    # noqa: E402
 
 
-def assemble(package: dict, package_dir, state_dir, replies=None, answers=None, overrides=None, trial=False,
+def assemble(package: dict, package_dir, state_dir, replies=None, answers=None, overrides=None, trial=0,
              children=None) -> System:
     """Agents on one HURM base, in contact. CHILDREN are child systems already built."""
     hurm = build_agent.hurm_base(package, package_dir, state_dir, replies, answers, overrides)
@@ -40,14 +40,14 @@ def assemble(package: dict, package_dir, state_dir, replies=None, answers=None, 
     return System(package["name"], package, hurm, agents, contact, children or {})
 
 
-def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=False) -> System:
+def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=0) -> System:
     package = packages.load(package_dir)
     if package["systems"]:
         raise PackageError(f"{package_dir}: this package has child systems; build it with build_agentic_system.py")
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     system = assemble(package, package_dir, state_dir, replies, answers, overrides, trial)
-    if not trial:
-        system.hurm.runtime.rebuild = functools.partial(build, package_dir, trial=True)
+    if trial < build_agent.DEPTH:
+        system.hurm.runtime.rebuild = functools.partial(build, package_dir, trial=trial + 1)
     return system
 
 

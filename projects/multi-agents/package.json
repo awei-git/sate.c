@@ -1,0 +1,136 @@
+{
+  "name": "answer-desk",
+  "goal": "Answer a customer's question from the policy, citing the section the answer rests on.",
+  "entry": "lead",
+  "hurm": {
+    "human": {
+      "authorities": [
+        {"id": "owner", "holds": ["adopt_or_rollback", "budget_widen", "unlisted_tool_request", "adjudication"]}
+      ],
+      "judgment_points": [
+        {"point": "adopt_or_rollback", "daily_cap": 5, "timeout_s": 172800, "on_timeout": "freeze"},
+        {"point": "budget_widen", "daily_cap": 3, "timeout_s": 3600, "on_timeout": "freeze"},
+        {"point": "unlisted_tool_request", "daily_cap": 10, "timeout_s": 86400, "on_timeout": "freeze"},
+        {"point": "adjudication", "daily_cap": 5, "timeout_s": 3600, "on_timeout": "apply_rule",
+         "rule": {"choice": "reject", "says": "A judgment nobody could settle counts as a rejection."}}
+      ],
+      "protected": ["criteria"]
+    },
+    "tooluse": {
+      "tools": [
+        {"name": "policy.read", "mode": "observe", "function": "tools/desk.py:policy", "timeout_s": 5},
+        {"name": "prompt.read", "mode": "observe", "function": "tools/desk.py:prompt", "timeout_s": 5},
+        {"name": "reply.shape", "mode": "observe", "function": "tools/desk.py:shape", "timeout_s": 5},
+        {"name": "reply.cites", "mode": "observe", "function": "tools/desk.py:cites", "timeout_s": 5},
+        {"name": "ask.writer", "mode": "delegate", "agent": "writer", "timeout_s": 300},
+        {"name": "ask.checker", "mode": "delegate", "agent": "checker", "timeout_s": 300},
+        {"name": "ask.tuner", "mode": "delegate", "agent": "tuner", "timeout_s": 900}
+      ]
+    },
+    "runtime": {
+      "models": [
+        {"id": "small", "provider": "claude-cli", "model": "claude-haiku-5-5", "version": "5.5",
+         "family": "claude", "effort": "low", "timeout_s": 120},
+        {"id": "careful", "provider": "claude-cli", "model": "claude-sonnet-5-5", "version": "5.5",
+         "family": "claude", "effort": "medium", "timeout_s": 300}
+      ],
+      "budget": [
+        {"dimension": "money_usd", "warning": 1.5, "hard_cap": 3.0},
+        {"dimension": "model_calls", "warning": 40, "hard_cap": 60},
+        {"dimension": "attempts", "warning": 10, "hard_cap": 14},
+        {"dimension": "tool_calls", "warning": 30, "hard_cap": 40},
+        {"dimension": "delegations", "warning": 10, "hard_cap": 16}
+      ],
+      "regression": {"cases": "cases", "select": 10},
+      "claim_window_s": 300
+    },
+    "memory": {
+      "sources": [
+        {"id": "prompts", "form": "definitions", "path": "prompts"},
+        {"id": "policy", "form": "definitions", "path": "memory/policy.json"},
+        {"id": "criteria", "form": "definitions", "path": "memory/criteria.json"},
+        {"id": "references", "form": "definitions", "path": "memory/references.json"},
+        {"id": "results", "form": "state"},
+        {"id": "log", "form": "log"}
+      ]
+    }
+  },
+  "agents": [
+    {
+      "name": "lead",
+      "role": "orchestrator",
+      "fan_out": 4,
+      "sate": {
+        "recreate": {
+          "model": "small", "config_version": "1", "seed": 11, "temperature": 0,
+          "requires": ["question"],
+          "reads": ["prompts", "policy", "criteria"],
+          "writes": ["results", "log"],
+          "tools": ["ask.writer", "ask.checker", "ask.tuner", "reply.cites"]
+        },
+        "act": {"kind": "model", "prompt": {"source": "prompts", "name": "lead.md"}, "max_steps": 4},
+        "evaluate": {
+          "max_attempts": 1,
+          "criteria": [
+            {"id": "cites-section", "object": "outcome", "by": "reply.cites"},
+            {"id": "reply-sound", "object": "outcome", "by": "ask.checker"}
+          ]
+        },
+        "improve": {"n": 2, "by": "ask.tuner"}
+      }
+    },
+    {
+      "name": "writer",
+      "role": "worker",
+      "sate": {
+        "recreate": {
+          "model": "small", "config_version": "1", "seed": 11, "temperature": 0,
+          "requires": ["question"],
+          "reads": ["prompts", "policy"],
+          "writes": ["log"],
+          "tools": ["policy.read", "reply.shape"]
+        },
+        "act": {"kind": "model", "prompt": {"source": "prompts", "name": "writer.md"}, "max_steps": 4},
+        "evaluate": {
+          "max_attempts": 2,
+          "criteria": [{"id": "is-a-reply", "object": "outcome", "by": "reply.shape"}]
+        },
+        "improve": {"n": 1}
+      }
+    },
+    {
+      "name": "checker",
+      "role": "evaluator",
+      "calibration": {"references": {"source": "references", "name": "references.json"}, "min_agreement": 0.75},
+      "sate": {
+        "recreate": {
+          "model": "careful", "config_version": "1", "seed": 11, "temperature": 0,
+          "requires": ["candidate"],
+          "reads": ["prompts", "policy"],
+          "writes": ["log"],
+          "tools": ["policy.read"]
+        },
+        "act": {"kind": "model", "prompt": {"source": "prompts", "name": "checker.md"}, "max_steps": 3},
+        "evaluate": {"max_attempts": 2, "criteria": []},
+        "improve": {"n": 1}
+      }
+    },
+    {
+      "name": "tuner",
+      "role": "evolver",
+      "sate": {
+        "recreate": {
+          "model": "careful", "config_version": "1", "seed": 11, "temperature": 0,
+          "requires": ["target"],
+          "reads": ["prompts"],
+          "writes": ["prompts", "log"],
+          "tools": ["prompt.read"]
+        },
+        "act": {"kind": "model", "prompt": {"source": "prompts", "name": "tuner.md"}, "max_steps": 4},
+        "evaluate": {"max_attempts": 1, "criteria": []},
+        "improve": {"n": 1}
+      }
+    }
+  ],
+  "systems": {}
+}

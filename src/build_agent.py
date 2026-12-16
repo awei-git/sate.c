@@ -36,6 +36,11 @@ from satec import ROLES                                      # noqa: E402
 from system import System                                    # noqa: E402
 
 
+# A copy of a system built to run one case is a trial copy (trial = 1): it runs no improvement loop.
+# A trial copy may itself build copies (trial = 2), to calibrate a judge; those build none.
+DEPTH = 2
+
+
 def hurm_base(package: dict, package_dir, state_dir, replies=None, answers=None, overrides=None) -> Hurm:
     """The four supports, each built from its own part of the package."""
     spec, package_dir, state_dir = package["hurm"], Path(package_dir), Path(state_dir)
@@ -53,7 +58,7 @@ def hurm_base(package: dict, package_dir, state_dir, replies=None, answers=None,
                 world=world)
 
 
-def agent(spec: dict, hurm: Hurm, contact=None, trial: bool = False) -> Agent:
+def agent(spec: dict, hurm: Hurm, contact=None, trial: int = 0) -> Agent:
     """One agent: its role, its four stages, its interface."""
     s = spec["sate"]
     iface = Interface(spec["name"], hurm, s["recreate"]["reads"], s["recreate"]["writes"], s["recreate"]["tools"], contact)
@@ -62,15 +67,15 @@ def agent(spec: dict, hurm: Hurm, contact=None, trial: bool = False) -> Agent:
                  improve.build({"n": 1} if trial else s["improve"]), iface)   # a trial copy runs no improvement loop
 
 
-def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=False) -> System:
+def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=0) -> System:
     package = packages.load(package_dir)
     if len(package["agents"]) != 1 or package["systems"]:
         raise PackageError(f"{package_dir}: build_agent builds a package of exactly one agent and no child system")
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     hurm = hurm_base(package, package_dir, state_dir, replies, answers, overrides)
     one = agent(package["agents"][0], hurm, trial=trial)
-    if not trial:
-        hurm.runtime.rebuild = functools.partial(build, package_dir, trial=True)
+    if trial < DEPTH:
+        hurm.runtime.rebuild = functools.partial(build, package_dir, trial=trial + 1)
     return System(package["name"], package, hurm, {one.name: one}, None, {})
 
 
@@ -96,7 +101,7 @@ def main(build_fn, argv=None) -> int:
     parser = argparse.ArgumentParser(description=sys.modules[build_fn.__module__].__doc__.split("\n\n")[0])
     parser.add_argument("package", help="the project package: a folder with a package.json")
     parser.add_argument("--regress", action="store_true", help="run the regression cases on their recorded replies")
-    parser.add_argument("--case", help="run one regression case by id and print its Output")
+    parser.add_argument("--case", help="run one recorded case, by id or by file, and print its Output")
     parser.add_argument("--run", metavar="JSON", help="run one task with the model the package names")
     parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
     args = parser.parse_args(argv)
@@ -110,8 +115,10 @@ def main(build_fn, argv=None) -> int:
             return 0 if all(r["passed"] for r in results) else 1
         if args.case:
             case = next((c for c in system.hurm.runtime.cases() if c["id"] == args.case), None)
+            if case is None and Path(args.case).is_file():       # a recorded run kept outside the regression set
+                case = json.loads(Path(args.case).read_text())
             if case is None:
-                raise PackageError(f"no case {args.case!r} in this package")
+                raise PackageError(f"no case {args.case!r} in this package, and no such file")
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
                 for name, content in (case.get("world") or {}).items():
                     (Path(tmp) / "world").mkdir(exist_ok=True)

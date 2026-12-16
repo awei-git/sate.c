@@ -29,7 +29,7 @@ from records import PackageError                             # noqa: E402
 from system import System                                    # noqa: E402
 
 
-def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=False, above=()) -> System:
+def build(package_dir, state_dir=None, replies=None, answers=None, overrides=None, trial=0, above=()) -> System:
     package_dir = Path(package_dir).resolve()
     if package_dir in above:
         raise PackageError(f"{package_dir}: a system cannot be its own child")
@@ -42,8 +42,8 @@ def build(package_dir, state_dir=None, replies=None, answers=None, overrides=Non
                                None, trial, above + (package_dir,))
         children[name].name = name
     system = build_multi_agents.assemble(package, package_dir, state_dir, replies, answers, overrides, trial, children)
-    if not trial:
-        system.hurm.runtime.rebuild = functools.partial(build, package_dir, trial=True)
+    if trial < build_agent.DEPTH:
+        system.hurm.runtime.rebuild = functools.partial(build, package_dir, trial=trial + 1)
     return system
 
 

@@ -1,0 +1,18 @@
+{
+  "id": "checker-rejects",
+  "payload": {"question": "Can I return a jacket I received 45 days ago?"},
+  "replies": {
+    "lead": [
+      {"call": {"tool": "ask.writer", "args": {"question": "Can I return a jacket I received 45 days ago?"}}},
+      {"artifact": {"reply": "Yes. Refunds are accepted within 60 days of delivery (R1).", "section": "R1"}}
+    ],
+    "writer": [
+      {"call": {"tool": "policy.read", "args": {}}},
+      {"artifact": {"reply": "Yes. Refunds are accepted within 60 days of delivery (R1).", "section": "R1"}}
+    ],
+    "checker": [
+      {"artifact": {"verdict": "reject", "evidence": ["R1 says 30 days. The reply says 60 days."]}}
+    ]
+  },
+  "expect": {"status": "not_accepted", "probe": {"eval_result": {"route": "stop", "failed": 1}}}
+}

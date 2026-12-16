@@ -114,8 +114,9 @@ class Runtime:
 
     # -- every external call carries a timeout; one that does not come back is a recovery case
 
-    def call(self, fn, *args, timeout_s: float, what: str, **kwargs):
-        box = {}
+    def call(self, fn, args: tuple = (), kwargs: dict | None = None, *, timeout_s: float, what: str):
+        """FN(*ARGS, **KWARGS), or Timeout. Whatever FN raises is raised here."""
+        box, kwargs = {}, kwargs or {}
 
         def work():
             try:
