@@ -9,7 +9,7 @@
 
 [![tests](https://img.shields.io/github/actions/workflow/status/awei-git/sate.c/check.yml?branch=main&label=tests)](https://github.com/awei-git/sate.c/actions/workflows/check.yml?query=branch%3Amain)
 [![release](https://img.shields.io/github/v/release/awei-git/sate.c?label=release&color=0f5c63)](https://github.com/awei-git/sate.c/releases)
-[![python](https://img.shields.io/badge/python-3.10%2B-0f5c63)](.github/workflows/check.yml)
+[![python](https://img.shields.io/badge/python-3.15-0f5c63)](.github/workflows/check.yml)
 [![license](https://img.shields.io/badge/code-MIT-0f5c63)](LICENSE)
 
 **SATE.C is an architecture for agentic systems, and the code that builds a system from it.**
@@ -103,7 +103,7 @@ so they read a little differently from the posts on Substack.
 
 ## Use it
 
-Python 3.10 or later, and PyYAML.
+Python 3.15 and PyYAML.
 
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c

@@ -27,7 +27,8 @@ command line. 0.1.0 stays available at its tag.
   `worker`, `evaluator`, `evolver`, `interaction`), `hurm/` the four supports (`human`, `tooluse`,
   `runtime`, `memory`). Each file reads its own part of a project package, checks it, and builds
   its part of the system. Three build files put the parts together: `build_agent.py`,
-  `build_multi_agents.py`, `build_agentic_system.py`. One dependency: PyYAML.
+  `build_multi_agents.py`, `build_agentic_system.py`. One dependency: PyYAML. Python 3.15; CI
+  runs on it alone, and 3.10 and 3.12 are no longer tested.
 - The project package: a folder of YAML files and nothing else. `system.yaml` (name, goal, entry
   agent, child systems), one file for each HURM support (`human.yaml`, `tooluse.yaml`,
   `runtime.yaml`, `memory.yaml`), `agents/<name>.yaml` (role and the four stages, the prompt

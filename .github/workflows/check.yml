@@ -10,17 +10,13 @@ on:
   workflow_dispatch:
 jobs:
   check:
-    strategy:
-      fail-fast: false
-      matrix:
-        python: ["3.10", "3.12"]
-    name: check (Python ${{ matrix.python }})
+    name: check (Python 3.15)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: ${{ matrix.python }}
+          python-version: "3.15"
       - run: pip install pytest pyyaml
       - name: tests (every package on its own cases among them)
         run: python -m pytest -q
