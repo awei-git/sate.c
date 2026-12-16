@@ -186,3 +186,51 @@ def test_all_problems_are_reported_together(projects):
     errors = packages.check(package, projects / "single-agent")
     assert any("seed must be a whole number" in e for e in errors)
     assert json.dumps(errors)
+
+
+def test_a_value_of_the_wrong_kind_anywhere_is_a_sentence_never_a_crash(projects, tmp_path):
+    """Every value of every file of a package, put in turn as nothing, a list and a word: the
+    package is refused with a sentence that names the field, or it is accepted and builds."""
+    import copy
+    import shutil
+
+    import yaml
+    import build_agentic_system
+
+    def paths(v, p=()):
+        yield p
+        items = v.items() if isinstance(v, dict) else enumerate(v) if isinstance(v, list) else ()
+        for k, x in items:
+            yield from paths(x, (*p, k))
+
+    base, tried = projects / "release-notes", 0
+    for f in sorted(base.rglob("*.yaml")):
+        rel, data = f.relative_to(base), yaml.safe_load(f.read_text())
+        for p in paths(data):
+            for wrong in (None, [], "x"):
+                changed = copy.deepcopy(data)
+                if p:
+                    at = changed
+                    for k in p[:-1]:
+                        at = at[k]
+                    at[p[-1]] = wrong
+                else:
+                    changed = wrong
+                folder = tmp_path / f"p{tried}"
+                shutil.copytree(base, folder)
+                (folder / rel).write_text(yaml.safe_dump(changed))
+                tried += 1
+                try:
+                    packages.load(folder)
+                except PackageError:
+                    continue
+                build_agentic_system.build(folder, tmp_path / f"s{tried}", replies={})
+    assert tried > 1000
+
+
+def test_an_empty_or_repeated_list_of_judges_is_refused(projects):
+    for by in ([], ["checker", "checker"]):
+        def change(p, by=by):
+            c = next(c for c in agent_spec(p, "lead")["evaluate"]["criteria"] if "by" in c)
+            c["by"] = by
+        refused(projects, "release-notes", change, "`by` names one judge or a list of different judges")

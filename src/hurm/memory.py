@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from records import Blocked, ReadbackMismatch
+from records import Blocked, ReadbackMismatch, write_atomic
 
 FORMS = ("log", "state", "definitions", "workspace")
 KINDS = ("run-writeback", "reusable-change", "rollback")
@@ -77,7 +77,7 @@ class Memory:
         return json.loads(self._file(sid).read_text())
 
     def _save(self, sid: str, store: dict):
-        self._file(sid).write_text(json.dumps(store, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+        write_atomic(self._file(sid), json.dumps(store, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
 
     @staticmethod
     def _add(store, name, text, by, kind, reference) -> str:
@@ -190,7 +190,7 @@ class Memory:
         if value is None:
             path.unlink(missing_ok=True)
         else:
-            path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True))
+            write_atomic(path, json.dumps(value, ensure_ascii=False, sort_keys=True))
 
 
 def as_text(value) -> str:

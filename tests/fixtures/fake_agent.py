@@ -12,6 +12,17 @@ if mode == "hang":
     time.sleep(30)
 if mode == "fail":
     sys.exit("the agent gave up")
+if mode == "fail-spent":                                     # it spent, then failed
+    print(json.dumps({"total_cost_usd": 0.05}))
+    sys.exit(1)
+if mode == "env":                                            # what the command was allowed to see
+    Path("notes.md").write_text(" ".join(sorted(os.environ)) + "\n")
+    print(json.dumps({"total_cost_usd": 0.0}))
+    sys.exit(0)
+if mode == "delete":
+    os.remove("notes.md")
+    print(json.dumps({"total_cost_usd": 0.01}))
+    sys.exit(0)
 if mode != "outside-only":
     Path("notes.md").write_text(Path("notes.md").read_text() + "-- ed\n")
 if mode in ("outside", "outside-only"):

@@ -95,8 +95,8 @@ class Interface:
         except BadCall:                               # the tool found the arguments wrong; nothing changed
             call.outcome = "refused"
             raise
-        except Timeout:
-            call.outcome = "timeout"
+        except Timeout:                               # a write or a handover may still land: not known
+            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"
             raise
         except ReadbackMismatch:
             call.outcome = "readback_mismatch"

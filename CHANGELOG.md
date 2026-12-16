@@ -104,6 +104,27 @@ command line. 0.1.0 stays available at its tag.
 - A regression case that passed with a change in the comparison and fails with the same change in
   the final check is unstable: it is written down as an error of its own and no longer stops the
   change, and the report and the pull request name it. Errors keep the tool calls of their run.
+- Each top-level task starts from the package's own budget lines; a cap lowered or widened for one
+  task is no longer carried into the next. A widen answer must give a higher hard cap.
+- An orchestrator's assignments are accounted for task by task. A later assignment to the same
+  agent stands for a failed one only when it is a retry (it carries the check's feedback or the
+  same work), and an assignment that never came back is open.
+- Every case's `expect` names a status; a case that expects nothing is refused and never passes.
+  A final check with no case does not pass. A case id already in the regression set cannot be
+  taken by a proposal's case or by an adopted one.
+- The shape of every package file is checked before anything reads it.
+- A judged criterion's `by` names one judge or a list of different judges.
+- A question put without waiting goes to the first holder only, and no rule decides it meanwhile.
+- `agent_run`: the command sees only `PATH`, `HOME`, `LANG`, `TMPDIR`, `USER` and the variables a
+  new optional key, `env`, lists; a deleted file is named in the artifact, not dropped silently;
+  what a failed run spent is charged; a path pattern with `..` or a leading `/` is refused.
+- State files are written whole (a temporary file, then a rename), and a log line cut off by a
+  crash is left out when the log is read.
+- A calibration record is reused only for the same served model (id, version, effort), and is
+  read against the threshold the package states now.
+- A reply's protocol object is found wherever it stands, after a line of text or another object.
+- A call that times out is written down as unfinished; a write or a handover that timed out has
+  the outcome `unknown`, since it may still land.
 
 ## [0.1.0] - 2026-12-14
 

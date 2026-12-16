@@ -17,6 +17,7 @@ act:
   argv: [python3, fake_agent.py, "{prompt}"]
   files: [notes.md]
   reads_files: [brief.md]
+  env: [FAKE_AGENT]                  # the test agent reads what to do from here
   timeout_s: 20
 evaluate:
   max_attempts: 1

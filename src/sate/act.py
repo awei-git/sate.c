@@ -19,12 +19,16 @@ only the files it may read and write, and only what it changed inside its write 
 `files` and `reads_files` are path patterns, as a file tool's `paths` are. What comes back is
 written to the world through the agent's own write_file tools, each file by a tool whose paths
 take it, and read back; an agent with no write_file tool hands its changes in as its artifact only.
+A file it deleted, or changed into something that is not text, is not carried out: the artifact
+lists it under `not_taken`. The command sees only the environment variables `env` names, besides
+PATH, HOME, LANG, TMPDIR and USER. What a run spent is charged also when it fails.
 
     act:
       kind: agent_run
       argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json]
       files: [notes.md]
       reads_files: [brief.md]
+      env: [ANTHROPIC_API_KEY]          # optional
       timeout_s: 900
       prompt: |
         ...
@@ -50,23 +54,31 @@ from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
+ENV = ("PATH", "HOME", "LANG", "TMPDIR", "USER")      # what every agent run's command sees
 DEFINITION = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")    # {criteria.max_words}: a definition the agent reads
 
 
 def parse_reply(text: str) -> dict:
-    """The JSON object a model reply opens with. Models wrap it in a code fence or let a stray
-    word trail after it; what stands around the object is dropped, the object itself is held to
-    the protocol."""
-    start = text.find("{")
-    try:
-        reply, _ = json.JSONDecoder().raw_decode(text[start:]) if start >= 0 else (None, 0)
-    except ValueError:
-        reply = None
-    if not isinstance(reply, dict):
+    """The protocol object in a model reply. Models wrap it in a code fence, write a line before
+    it or let a stray word trail after it; what stands around it is dropped. The first JSON object
+    that holds one of `call`, `artifact`, `blocker` is the reply, and it is held to the protocol."""
+    decoder, found, at = json.JSONDecoder(), None, text.find("{")
+    while at >= 0:
+        try:
+            value, end = decoder.raw_decode(text, at)
+        except ValueError:
+            at = text.find("{", at + 1)
+            continue
+        if isinstance(value, dict) and {"call", "artifact", "blocker"} & set(value):
+            found = value
+            break
+        found = found if found is not None else value
+        at = text.find("{", end)
+    if not isinstance(found, dict):
         raise ModelFailed(f"the reply holds no JSON object: {text.strip()[:200]!r}")
-    if len({"call", "artifact", "blocker"} & set(reply)) != 1:
+    if len({"call", "artifact", "blocker"} & set(found)) != 1:
         raise ModelFailed("the reply must hold exactly one of `call`, `artifact`, `blocker`")
-    return reply
+    return found
 
 
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)(?:\.([\w.-]+))?\}")
@@ -162,23 +174,29 @@ class Act:
                 before = _files(copy)
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
-                out, problem = runtime.launch(argv, copy, spec["timeout_s"], dict(os.environ))
-                if problem:
-                    raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")
-                after = _files(copy)
-                changed = {n: after.get(n) for n in sorted(set(before) | set(after)) if before.get(n) != after.get(n)}
+                env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
+                out, problem = runtime.launch(argv, copy, spec["timeout_s"], env)
                 try:
                     cost = float(json.loads(out).get("total_cost_usd") or 0.0)
                 except (ValueError, AttributeError, TypeError):
                     cost = 0.0
+                if problem:                          # what it spent before it failed is spent
+                    runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
+                    raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")
+                after = _files(copy)
+                changed = {n: after.get(n) for n in sorted(set(before) | set(after)) if before.get(n) != after.get(n)}
         runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
         outside = sorted(n for n in changed if not scope.allows(n))
         files = {n: t for n, t in changed.items() if scope.allows(n) and isinstance(t, str)}
-        if outside:                                  # nothing outside the write scope comes back
-            runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": outside})
+        removed = sorted(n for n, t in changed.items() if scope.allows(n) and not isinstance(t, str))
+        if outside or removed:                       # nothing outside the write scope comes back, and no deletion
+            runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": outside,
+                                    "deleted_or_not_text": removed})
+        said = [f"{n}: outside the write scope, not taken" for n in outside] + \
+               [f"{n}: deleted or no longer text, not taken" for n in removed]
+        outside = outside + removed
         if not files:
-            return Candidate(blockers=["the agent run changed nothing inside its write scope"] +
-                             [f"{n}: outside the write scope, not taken" for n in outside])
+            return Candidate(blockers=["the agent run changed nothing it can hand in inside its write scope"] + said)
         writers = [n for n in iface.tools if iface.hurm.tooluse.get(n).kind == "write_file"]
         written = []
         for name, text in files.items() if writers else ():
@@ -214,7 +232,7 @@ def check(spec: dict, agent: str, reads=(), sources=None) -> list:
     if spec.get("kind") not in KINDS:
         return [f"{agent}.act: kind must be one of {', '.join(KINDS)}"]
     keys = {"kind", "prompt", "max_steps"} if spec["kind"] == "model" else \
-           {"kind", "prompt", "argv", "files", "reads_files", "timeout_s"}
+           {"kind", "prompt", "argv", "files", "reads_files", "timeout_s", "env"}
     if set(spec) - keys:
         errors.append(f"{agent}.act: a {spec['kind']} act has no {', '.join(sorted(set(spec) - keys))}")
     home = next((sid for sid, s in (sources or {}).items() if s.get("from") == "agents"), None)
@@ -233,6 +251,9 @@ def check(spec: dict, agent: str, reads=(), sources=None) -> list:
     if spec["kind"] == "agent_run":
         if not spec.get("argv") or not spec.get("files"):
             errors.append(f"{agent}.act: an agent run needs `argv` (its command) and `files` (its write scope)")
+        for pattern in (spec.get("files") or []) + (spec.get("reads_files") or []):
+            if pattern.startswith("/") or ".." in pattern.split("/"):
+                errors.append(f"{agent}.act: {pattern!r} reaches out of the world; a path pattern stays inside it")
         if not isinstance(spec.get("timeout_s"), (int, float)) or spec.get("timeout_s", 0) <= 0:
             errors.append(f"{agent}.act: an agent run carries a timeout (`timeout_s`)")
     return errors

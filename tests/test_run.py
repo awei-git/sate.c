@@ -341,7 +341,7 @@ def test_an_improvement_step_that_changes_nothing_says_why(projects, tmp_path):
     assert out.status == "not_accepted" and "gain-over-baseline" in out.detail
     tuner = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "tuner")
     assert tuner["failed"][0]["criterion"] == "gain-over-baseline"                # the record keeps what the check saw
-    assert "`id`, `payload` and `expect`" in tuner["failed"][0]["observation"]["problem"]
+    assert "`id`, `payload` and an `expect`" in tuner["failed"][0]["observation"]["problem"]
     assert out.failed[0]["criterion"] == "cites-section" and out.failed[0]["observation"]["pattern"] == r"\(S1\)"
 
     c = case(projects / "multi-agents", "improve-writer")
@@ -540,7 +540,7 @@ def test_a_write_scope_is_a_path_pattern_and_no_write_tool_takes_what_its_paths_
 
 def test_a_run_that_changed_nothing_in_scope_is_blocked(editor, tmp_path, monkeypatch):
     out = live(editor, tmp_path / "s", monkeypatch, "outside-only").run({"sign": "-- ed"})
-    assert out.status == "blocked" and "changed nothing inside its write scope" in out.detail
+    assert out.status == "blocked" and "changed nothing it can hand in inside its write scope" in out.detail
 
 
 def test_a_link_in_place_of_a_file_does_not_come_back(editor, tmp_path, monkeypatch):
@@ -884,3 +884,164 @@ def test_a_case_that_flips_under_the_same_change_is_an_error_of_its_own(projects
     failing = final_check({second}, [first])
     assert failing["passed"] is False and failing["unstable"] == []
     assert len(runtime.open_errors()) == 1
+
+
+def test_the_command_sees_only_the_environment_it_is_given(editor, tmp_path, monkeypatch):
+    monkeypatch.setenv("SOME_SECRET", "do-not-pass")
+    out = live(editor, tmp_path / "s", monkeypatch, "env").run({"sign": "-- ed"})
+    seen = set(out.artifact["files"]["notes.md"].split())
+    assert "FAKE_AGENT" in seen and "PATH" in seen and "SOME_SECRET" not in seen
+
+
+def test_a_deleted_file_is_named_and_not_carried_out(editor, tmp_path, monkeypatch):
+    system = live(editor, tmp_path / "s", monkeypatch, "delete")
+    out = system.run({"sign": "-- ed"})
+    assert out.status == "blocked" and "notes.md: deleted or no longer text, not taken" in out.detail
+    assert system.hurm.runtime.logged("blocked")[0]["deleted_or_not_text"] == ["notes.md"]
+    assert (system.hurm.world / "notes.md").exists()
+
+
+def test_what_a_failed_run_spent_is_charged(editor, tmp_path, monkeypatch):
+    out = live(editor, tmp_path / "s", monkeypatch, "fail-spent").run({"sign": "-- ed"})
+    assert out.status == "error" and out.probe.cost["money_usd"] >= 0.05
+
+
+def test_a_path_pattern_that_leaves_the_world_is_refused(projects):
+    from test_package import refused
+    refused(projects, "agent-run", lambda p: p["agents"][0]["act"].update(files=["../notes.md"]), "reaches out of the world")
+    refused(projects, "agent-run", lambda p: p["agents"][0]["act"].update(reads_files=["/etc/hosts"]), "reaches out of the world")
+
+
+def test_a_question_put_without_waiting_goes_to_the_first_holder_only(projects, tmp_path):
+    def change(p):
+        h = p["hurm"]["human"]
+        h["authorities"].append({"id": "deputy", "holds": []})
+        point = next(j for j in h["judgment_points"] if j["point"] == "budget_widen")
+        point.update(on_timeout="escalate", escalate_to=["deputy"])
+    edit(projects / "multi-agents", change)
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    human = system.hurm.human
+    d = human.ask("budget_widen", {"dimension": "money_usd"}, wait=False)
+    asked = sorted(p.name for p in human.dir.glob("*.question.json"))
+    assert len(asked) == 1 and d.choice == "freeze" and d.how == "not_yet"
+    assert json.loads((human.dir / asked[0]).read_text())["to"] != "deputy"
+
+
+# -- each task starts from the package's own budget; assignments are accounted task by task
+
+def test_a_task_starts_from_the_packages_budget_whatever_the_task_before_was_allowed(projects, tmp_path):
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    cap = budget.lines["money_usd"]["hard_cap"]
+    budget.reset({"money_usd": cap / 100})
+    assert budget.lines["money_usd"]["hard_cap"] == cap / 100
+    budget.lines["money_usd"]["hard_cap"] = cap * 10                  # widened by a human, for that task
+    budget.reset()
+    assert budget.lines["money_usd"]["hard_cap"] == cap and budget.base["money_usd"]["hard_cap"] == cap
+
+
+def accounted_with(system, assignments, returns):
+    from satec import orchestrator
+    runtime = system.hurm.runtime
+    for a in assignments:
+        runtime.log("assignments", {"sender_run": "lead-0001", "budget": None, **a})
+    for r in returns:
+        runtime.log("returns", {"sender_run": "lead-0001", "run": "x", **r})
+    agent = type("A", (), {"interface": system.agents["lead"].interface})
+    return orchestrator.accounted(agent, type("R", (), {"run_id": "lead-0001"}), None)
+
+
+def test_two_pieces_of_work_to_one_agent_are_accounted_each(projects, tmp_path):
+    system = build(projects / "multi-agents", tmp_path / "a", replies={})
+    check = accounted_with(system, [{"task_id": "t1", "to": "writer"}, {"task_id": "t2", "to": "writer"}],
+                           [{"task_id": "t1", "to": "writer", "status": "not_accepted"},
+                            {"task_id": "t2", "to": "writer", "status": "accepted"}])
+    assert check.passed is False and list(check.observation["not_accepted"]) == ["t1"]
+    system = build(projects / "multi-agents", tmp_path / "b", replies={})
+    check = accounted_with(system, [{"task_id": "t1", "to": "writer"}, {"task_id": "t2", "to": "writer", "retry_of": "t1"}],
+                           [{"task_id": "t1", "to": "writer", "status": "not_accepted"},
+                            {"task_id": "t2", "to": "writer", "status": "accepted"}])
+    assert check.passed is True                                        # done again, and accepted
+
+
+def test_an_assignment_that_never_came_back_is_open(projects, tmp_path):
+    system = build(projects / "multi-agents", tmp_path / "a", replies={})
+    check = accounted_with(system, [{"task_id": "t1", "to": "writer"}], [])
+    assert check.passed is False and check.observation["not_accepted"]["t1"]["status"] == "never returned"
+
+
+def test_a_retry_is_recognised_by_its_feedback_or_its_same_work(projects, tmp_path):
+    system = build(projects / "multi-agents", tmp_path / "a", replies={})
+    contact, runtime = system.contact, system.hurm.runtime
+    run = type("R", (), {"run_id": "lead-0001"})
+    runtime.log("assignments", {"task_id": "t1", "to": "writer", "sender_run": "lead-0001", "work": "w"})
+    runtime.log("returns", {"task_id": "t1", "to": "writer", "sender_run": "lead-0001", "status": "not_accepted"})
+    assert contact._retry_of(run, "writer", "w", False) == "t1"
+    assert contact._retry_of(run, "writer", "other", True) == "t1"
+    assert contact._retry_of(run, "writer", "other", False) is None
+    assert contact._retry_of(run, "checker", "w", False) is None
+
+
+# -- a regression case says what it expects, and keeps its id
+
+def test_a_case_that_expects_no_status_is_refused_and_never_passes(projects, tmp_path):
+    from test_package import refused
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    c = {**system.hurm.runtime.cases()[0], "expect": {}, "replies": {}}
+    [result] = system.hurm.runtime.run_cases([c])
+    assert result["passed"] is False and result["problems"] == ["expect names no status"]
+    refused(projects, "multi-agents", lambda p: p["cases"][0].update(expect={}), "a case that expects nothing passes on anything")
+
+
+def test_a_final_check_with_no_case_does_not_pass(projects, tmp_path, monkeypatch):
+    from records import Proposal
+    runtime = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime
+    monkeypatch.setattr(runtime, "cases", lambda: [])
+    assert runtime.final_check(Proposal("tuner-0001", "tuner", "prompts", "writer", "t", "why", {}))["passed"] is False
+
+
+def test_a_case_id_already_in_the_set_is_never_replaced(projects, tmp_path):
+    runtime = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime
+    first = runtime.cases()[0]
+    with pytest.raises(PackageError, match="already in the regression set"):
+        runtime.add_case({**first, "expect": {"status": "error"}})
+
+
+def test_a_proposal_whose_case_takes_an_existing_id_is_refused(projects, tmp_path):
+    c = case(projects / "multi-agents", "improve-writer")
+    existing = build(projects / "multi-agents", tmp_path / "x", replies={}).hurm.runtime.cases()[0]
+    c["replies"]["tuner"][-1]["artifact"]["case"] = {"id": existing["id"], "payload": {}, "expect": {"status": "error"}}
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers=c["human"])
+    system.run(c["payload"])
+    tuner = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "tuner")
+    assert "already in the regression set" in tuner["failed"][0]["observation"]["problem"]
+
+
+# -- replies and files
+
+@pytest.mark.parametrize("text", [
+    'Here is my answer: {"artifact": {"a": 1}}',
+    'I considered {draft} first.\n```json\n{"artifact": {"a": 1}}\n```',
+    '{"note": "context"} then {"artifact": {"a": 1}} and more',
+])
+def test_the_protocol_object_is_found_wherever_it_stands_in_a_reply(text):
+    from sate.act import parse_reply
+    assert parse_reply(text) == {"artifact": {"a": 1}}
+
+
+def test_a_reply_with_no_protocol_object_is_refused():
+    from records import ModelFailed
+    from sate.act import parse_reply
+    for text in ('<invoke name="x"></invoke>', '{"note": 1}', '{"artifact": 1, "blocker": 2}'):
+        with pytest.raises(ModelFailed):
+            parse_reply(text)
+
+
+def test_a_state_file_is_written_whole_and_a_torn_log_line_is_left_out(tmp_path):
+    from records import write_atomic
+    from hurm.runtime import Runtime
+    write_atomic(tmp_path / "f.json", "{}")
+    assert (tmp_path / "f.json").read_text() == "{}" and [p.name for p in tmp_path.iterdir()] == ["f.json"]
+    runtime = Runtime.__new__(Runtime)
+    runtime.dir = tmp_path
+    (tmp_path / "errors.jsonl").write_text('{"id": "e0001"}\n{"id": "e00')
+    assert runtime.logged("errors") == [{"id": "e0001"}]

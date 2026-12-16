@@ -245,6 +245,8 @@ def check(spec: dict, agent: str, whitelist=(), tools=None, reads=()) -> list:
         else:
             if set(c) - {"id", "object", "by"}:
                 errors.append(f"{where}: a judged criterion has id, object and by")
+            if c["by"] == [] or len(set(c["by"] if isinstance(c["by"], list) else [c["by"]])) < len(c["by"] if isinstance(c["by"], list) else [c["by"]]):
+                errors.append(f"{where}: `by` names one judge or a list of different judges")
             for by in c["by"] if isinstance(c["by"], list) else [c["by"]]:
                 if by not in whitelist:
                     errors.append(f"{where}: it is read by {by!r}, which is not on the agent's whitelist")

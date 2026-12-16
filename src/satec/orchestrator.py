@@ -22,14 +22,23 @@ KEYS = ("fan_out",)
 
 
 def accounted(agent, run, candidate) -> Check:
-    """Process: every agent it assigned work to has, in the end, returned accepted work.
-    Passing parts do not make a correct whole; that is what the package's own criteria check."""
-    last = {}
-    for r in agent.interface.hurm.runtime.logged("returns"):
-        if r["sender_run"] == run.run_id:
-            last[r["to"]] = r["status"]
-    open_ = {to: status for to, status in last.items() if status != "accepted"}
-    return Check("assignments-accounted", "process", not open_, {"returned": last, "not_accepted": open_}, by=NAME)
+    """Process: every assignment it made, task by task, came back accepted or was done again by a
+    later assignment that did (`retry_of`). An assignment that never came back is open. Passing
+    parts do not make a correct whole; that is what the package's own criteria check."""
+    runtime = agent.interface.hurm.runtime
+    made = [a for a in runtime.logged("assignments") if a["sender_run"] == run.run_id]
+    status = {r["task_id"]: r["status"] for r in runtime.logged("returns") if r["sender_run"] == run.run_id}
+    done_again = {a["retry_of"]: a["task_id"] for a in made if a.get("retry_of")}
+
+    def settled(task_id, seen=()):
+        if status.get(task_id) == "accepted":
+            return True
+        later = done_again.get(task_id)
+        return later is not None and later not in seen and settled(later, (*seen, task_id))
+    open_ = {a["task_id"]: {"to": a["to"], "status": status.get(a["task_id"], "never returned")}
+             for a in made if not settled(a["task_id"])}
+    return Check("assignments-accounted", "process", not open_,
+                 {"returned": {a["task_id"]: status.get(a["task_id"]) for a in made}, "not_accepted": open_}, by=NAME)
 
 
 def settle(agent, run, candidate, verdict):

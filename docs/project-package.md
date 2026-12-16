@@ -258,9 +258,12 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   both are path patterns, as a file tool's `paths` are. Only changes inside `files` come back.
   They are written to the world through the agent's own `write_file` tools, each file by a tool
   whose paths take it, and read back; a change no write tool takes is not taken. An agent with no
-  `write_file` tool hands its changes in as its artifact only. `code-writer`'s `claude-code`
-  agent is this kind: Claude Code does the work, and the checks and the improvement loop stay on
-  this side.
+  `write_file` tool hands its changes in as its artifact only. A file it deleted, or changed into
+  something that is not text, is not carried out either; the artifact names it. The command sees
+  only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
+  and what it spent is charged also when it fails. No path pattern reaches out of the world (no
+  `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
+  work, and the checks and the improvement loop stay on this side.
 
 The prompt is written in the agent file and kept in memory, so an adopted change replaces it there.
 
@@ -317,9 +320,10 @@ A case has `id`, `payload` and `expect`. Two keys are optional:
 
 The case can also script a human's answers (`human`).
 
-`expect` is compared as a part: keys it does not name are not compared. It can name the
-`status`, fields of the `artifact`, and fields of the `probe`, the record the interface stamps on
-every run.
+`expect` is compared as a part: keys it does not name are not compared. It names the `status`
+the run ends with (a case that expects nothing would pass on anything), and it can name fields of
+the `artifact` and of the `probe`, the record the interface stamps on every run. Every case keeps
+its id: a case that comes with a change cannot take the id of one already in the set.
 
 These cases have to hold on a real model. Runtime selects and runs them, never the agent under
 test, both before a change is adopted and whenever someone asks.
@@ -360,7 +364,9 @@ package.read ─▶ package.check ─▶ package.load ─▶ build file ─▶ S
    that cross parts: the entry is an agent, a child's folder holds a package, a protected source
    is in nobody's writes. Every problem found comes back at once, as one sentence each, and the
    package is refused whole. Only a broken `memory.yaml` stops the check early, because the other
-   parts refer to its sources.
+   parts refer to its sources. Before any of these, the shape of every file is checked: a value
+   of the wrong kind (a word where a list belongs, a list where a name belongs) is a sentence that
+   names the field, never a crash.
 3. **Load** (`load`). It moves each agent's four stages under one key and hands the result to a
    build file.
 4. **Build**. The three build files differ only in how much they put together:

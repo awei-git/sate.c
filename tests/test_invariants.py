@@ -641,3 +641,35 @@ def test_i17_an_adoption_nobody_authorizes_does_not_happen(projects, tmp_path):
     assert out.status == "not_accepted"
     assert system.hurm.memory.versions("prompts")["writer"] == "v1"
     assert unanswered(system)[-1]["point"] == "adopt_or_rollback" and unanswered(system)[-1]["choice"] == "freeze"
+
+
+def test_i15_a_write_past_its_timeout_is_not_known_to_have_failed(projects, tmp_path):
+    """The wait ends; the write may still land. The call says `unknown`, Runtime writes the
+    unfinished call down, and the write stays owed: it is read back before it is made again."""
+    replies = {"clerk": [{"call": {"tool": "ledger.charge", "args": {"path": "ledger/A-1.json", "text": "{}"}}}]}
+    edit(projects / "single-agent", lambda p: p["hurm"]["tooluse"]["tools"][2].update(timeout_s=0.2))
+    system = build(projects / "single-agent", tmp_path / "s", replies=replies)
+    tool = system.hurm.tooluse.get("ledger.charge")
+    write = tool.function
+    tool.function = lambda ctx, **a: (time.sleep(1), write(ctx, **a))[1]
+    out = system.run({"order": "A-1", "amount": 5})
+    assert (out.status, out.probe.error_class) == ("error", "timeout")
+    assert out.probe.tool_calls[-1]["outcome"] == "unknown"
+    assert system.hurm.runtime.logged("unfinished")[0]["what"] == "ledger.charge"
+    owed = system.hurm.memory.restore_point("clerk", out.task_id)
+    assert owed["pending_act"][0] == "ledger.charge"
+
+
+def test_i9_a_cached_calibration_is_read_against_the_threshold_and_model_as_they_are_now(projects, tmp_path):
+    from satec import evaluator
+    system, _ = run_case(projects / "multi-agents", tmp_path / "s", "checker-rejects")
+    checker = system.agents["checker"]
+    assert evaluator.calibrate(checker)["calibrated"] is True
+    checker.role.extras["calibration"]["min_agreement"] = 1.01         # the bar went up: no new run, a new answer
+    assert evaluator.calibrate(checker)["calibrated"] is False
+    checker.role.extras["calibration"]["min_agreement"] = 1.0
+    model = checker.recreate.spec["model"]
+    before = len(system.hurm.runtime.logged("calibrations"))
+    system.hurm.runtime.models[model] = {**system.hurm.runtime.models[model], "version": "another"}
+    evaluator.calibrate(checker)                                       # another model: measured again
+    assert len(system.hurm.runtime.logged("calibrations")) == before + 1

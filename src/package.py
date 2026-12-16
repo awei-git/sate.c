@@ -16,6 +16,7 @@ checked by the file that will build it; what is checked here is what crosses par
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from hurm import human, memory, runtime, tooluse
@@ -27,6 +28,86 @@ FILES = ("system.yaml", "human.yaml", "tooluse.yaml", "runtime.yaml", "memory.ya
 SYSTEM = ("name", "goal", "entry", "systems")
 SATE = ("recreate", "act", "evaluate", "improve")
 CASE = {"id", "payload", "expect", "to", "human", "world"}
+
+# The shape of every file: what each key holds, checked before anything reads it. A mapping lists
+# its keys ("*": any key); [x] is a list of x; a tuple is one of; ANY is anything. A key that is
+# missing or unknown is left to the checks that follow, which say what belongs there.
+ANY, NUM, LIST = object, (int, float), [object]
+SHAPE = {
+    "system": {"name": str, "goal": str, "entry": str, "systems": (None, {"*": str})},
+    "human": {"authorities": [{"id": str, "holds": [str]}], "protected": [str],
+              "judgment_points": [{"point": str, "daily_cap": int, "timeout_s": NUM, "on_timeout": str,
+                                   "escalate_to": [str], "via": str, "rule": {"choice": str, "says": str}}]},
+    "tooluse": {"tools": [{"name": str, "kind": str, "paths": [str], "exclude": [str], "argv": [str], "args": dict,
+                           "budget": {"*": NUM}, "timeout_s": NUM, "max_lines": int, "max_chars": int,
+                           "max_hits": int, "agent": str, "system": str, "source": str}]},
+    "runtime": {"models": [{"id": str, "provider": str, "model": str, "family": str, "version": str,
+                            "effort": str, "timeout_s": NUM}],
+                "budget": [{"dimension": str, "warning": NUM, "hard_cap": NUM}],
+                "regression": {"select": int}, "claim_window_s": NUM},
+    "memory": {"sources": [{"id": str, "form": str, "from": str, "items": dict}]},
+    "agent": {"name": str, "role": str, "fan_out": int, "calibration": (None, {"min_agreement": NUM,
+                                                                         "references": {"source": str, "name": str}}),
+              "recreate": {"model": str, "config_version": str, "reads": [str], "writes": [str], "tools": [str],
+                           "requires": [str], "seed": int, "temperature": NUM},
+              "act": {"kind": str, "prompt": str, "max_steps": int, "argv": [str], "files": [str],
+                      "reads_files": [str], "timeout_s": NUM, "env": [str]},
+              "evaluate": {"max_attempts": int, "criteria": [{"id": str, "object": str, "check": str,
+                                                              "by": (str, [str]), "args": dict, "required": [str]}]},
+              "improve": {"n": int, "by": (None, str)}},
+    "cases": [{"id": str, "to": str, "payload": dict, "expect": dict, "human": dict, "world": dict}],
+}
+
+
+def shape(value, spec, where: str) -> list:
+    """Where VALUE is not what SPEC says it holds, one sentence each, naming the field."""
+    if spec is ANY:
+        return []
+    if isinstance(spec, tuple):
+        if any(not shape(value, s, where) for s in spec):
+            return []
+        return [f"{where}: {_said(value)}, where {' or '.join(_name(s) for s in spec)} belongs"]
+    if isinstance(spec, list):
+        if not isinstance(value, list):
+            return [f"{where}: {_said(value)}, where a list belongs"]
+        return [e for i, v in enumerate(value) for e in shape(v, spec[0], f"{where}[{i}]")]
+    if isinstance(spec, dict):
+        if not isinstance(value, dict):
+            return [f"{where}: {_said(value)}, where a mapping belongs"]
+        return [e for k, v in value.items() if (s := spec.get(k, spec.get("*", ANY))) is not ANY
+                for e in shape(v, s, f"{where}.{k}")]
+    if spec is None:
+        return [] if value is None else [f"{where}: {_said(value)}, where nothing belongs"]
+    if isinstance(value, bool) and spec is not bool or not isinstance(value, spec):
+        return [f"{where}: {_said(value)}, where {_name(spec)} belongs"]
+    return []
+
+
+def _name(spec) -> str:
+    if spec is None:
+        return "nothing"
+    if isinstance(spec, list):
+        return "a list"
+    if isinstance(spec, dict) or spec is dict:
+        return "a mapping"
+    if isinstance(spec, tuple):
+        return " or ".join(_name(s) for s in spec)
+    return {str: "text", int: "a whole number", list: "a list"}.get(spec, "a number")
+
+
+def _said(value) -> str:
+    return "nothing" if value is None else f"{type(value).__name__} {json.dumps(value, default=str)[:40]}"
+
+
+def shapes(package: dict) -> list:
+    system = {k: v for k, v in package.items() if k not in ("hurm", "agents", "cases")}
+    errors = shape(system, SHAPE["system"], "system.yaml")
+    hurm = package.get("hurm") or {}
+    for part in ("human", "tooluse", "runtime", "memory"):
+        errors += shape(hurm.get(part), SHAPE[part], f"{part}.yaml")
+    for a in package.get("agents") or []:
+        errors += shape(a, SHAPE["agent"], f"agents/{a.get('name')}.yaml")
+    return errors + shape(package.get("cases"), SHAPE["cases"], "cases.yaml")
 
 
 def _yaml():
@@ -75,8 +156,19 @@ def as_agent(spec: dict) -> dict:
 
 
 def check(package: dict, package_dir) -> list:
-    """Everything wrong with PACKAGE, as a list of sentences. Empty: it can be built."""
-    package_dir = Path(package_dir)
+    """Everything wrong with PACKAGE, as a list of sentences. Empty: it can be built. The shape of
+    every file is checked first; what the checks after it find is added, as far as they can read
+    a package of the wrong shape."""
+    found = shapes(package)
+    try:
+        return found + [e for e in _check(package, Path(package_dir)) if e not in found]
+    except (TypeError, AttributeError, KeyError, ValueError, IndexError):
+        if not found:
+            raise
+        return found
+
+
+def _check(package: dict, package_dir: Path) -> list:
     system = {k: v for k, v in package.items() if k not in ("hurm", "agents", "cases")}
     if set(system) != set(SYSTEM):
         return [f"system.yaml has exactly these keys: {', '.join(SYSTEM)}"]
@@ -144,6 +236,9 @@ def cases_check(cases) -> list:
         seen.add(c["id"])
         if not isinstance(c.get("payload"), dict) or not isinstance(c.get("expect"), dict):
             errors.append(f"cases.yaml {c['id']!r}: a case gives a `payload` and what to `expect`")
+        elif "status" not in c["expect"]:
+            errors.append(f"cases.yaml {c['id']!r}: `expect` names the status the run ends with; "
+                          "a case that expects nothing passes on anything")
         if set(c) - CASE:
             errors.append(f"cases.yaml {c['id']!r}: unknown keys {sorted(set(c) - CASE)}"
                           + ("; recorded replies are test data and live with the tests" if "replies" in c else ""))
