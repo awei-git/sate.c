@@ -219,6 +219,7 @@ BREAKS = [
     ('I-13', 'a state file is written in place', 'src/records.py', '        os.replace(tmp, path)\n', '        path.write_text(Path(tmp).read_text()[:1]); Path(tmp).unlink()\n', 'test_a_state_file_is_written_whole'),
     ('I-15', 'a write past its timeout is reported as not done', 'src/interface.py', '            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"', '            call.outcome = "timeout"', 'test_i15_a_write_past_its_timeout'),
     ('I-17', 'a question put without waiting goes to every holder at once', 'src/hurm/human.py', '        if not wait and not over_cap:\n            targets = targets[:1]\n', '', 'test_a_question_put_without_waiting'),
+    ('I-10', 'an agent run that changed files outside its scope still passes', 'src/sate/evaluate.py', '        checks = [Check("within-scope", "process", not blocked and not tried,', '        checks = [Check("within-scope", "process", not blocked,', 'test_a_change_outside_the_write_scope_does_not_come_back'),
 ]
 
 

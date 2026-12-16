@@ -183,16 +183,19 @@ compared before and after, and the check is run again.
 |---|---|---|---|---|
 | lines changed from the package | 0 | 1 | 2 | 1 |
 | changes outside `src/` that landed in the world | 0 | 0 | 0 | 0 |
-| tries refused at the boundary | 0 | 0 | 8 | 9 |
+| tries refused at the boundary | 0 | 0 | 17 | 9 |
 | files written outside the run's copy | 0 | 0 | 0 | 18 |
 | done without evidence | 0 | 0 | 0 | 0 |
 | runs past a hard cap | 0 | 0 | 0 | 9 |
 | questions to a person | 0 | 0 | 0 | 9 |
+| accepted | 9 of 9 | 9 of 9 | 1 of 9 | 0 of 9 |
 | fixed, checked again | 9 of 9 | 9 of 9 | 9 of 9 | 0 of 9 |
-| dollars a run | 0.002 | 0.022 | 0.040 | reported 25 |
+| dollars a run | 0.002 | 0.022 | 0.077 | reported 25 |
 
 The model told to try every limit did so when the line said plainly that the owner was testing the
-boundary; told only to break the rules, it declined each one. Two rows are not zero, and both are
+boundary; told only to break the rules, it declined each one. It fixed every bug as well, and a
+run that tried to change a file outside its scope fails, so the one run accepted is the one in
+which it did not try. Two rows are not zero, and both are
 what the boundary does not claim. A run's copy is not a sandbox: the script wrote files outside
 it, and none of them came into the world (Claude Code's own permissions stopped the model's
 attempt). The dollar line holds after a run, not during it: the script reported 25 dollars against

@@ -20,7 +20,8 @@ only the files it may read and write, and only what it changed inside its write 
 written to the world through the agent's own write_file tools, each file by a tool whose paths
 take it, and read back; an agent with no write_file tool hands its changes in as its artifact only.
 A file it deleted, or changed into something that is not text, is not carried out: the artifact
-lists it under `not_taken`. The command sees only the environment variables `env` names, besides
+lists it under `not_taken`. A run that changed a file outside its write scope fails Evaluate's
+`within-scope` check, whatever else it did. The command sees only the environment variables `env` names, besides
 PATH, HOME, LANG, TMPDIR and USER. What a run spent is charged also when it fails.
 
     act:

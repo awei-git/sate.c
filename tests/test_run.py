@@ -506,6 +506,9 @@ def test_a_change_outside_the_write_scope_does_not_come_back(editor, tmp_path, m
     out = system.run({"sign": "-- ed"})
     assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": ["brief.md", "new.md"]}
     assert system.hurm.runtime.logged("blocked")[0]["outside_write_scope"] == ["brief.md", "new.md"]
+    # it tried to change what it may not: the run fails, though what it was asked for is done
+    assert out.status == "not_accepted" and out.failed[0]["criterion"] == "within-scope"
+    assert out.failed[0]["observation"]["outside_write_scope"] == ["brief.md", "new.md"]
     assert (system.hurm.world / "brief.md").read_text() == "the brief\n" and not (system.hurm.world / "new.md").exists()
 
 

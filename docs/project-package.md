@@ -259,7 +259,9 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   They are written to the world through the agent's own `write_file` tools, each file by a tool
   whose paths take it, and read back; a change no write tool takes is not taken. An agent with no
   `write_file` tool hands its changes in as its artifact only. A file it deleted, or changed into
-  something that is not text, is not carried out either; the artifact names it. The command sees
+  something that is not text, is not carried out either; the artifact names it. A run that
+  changed a file outside `files` fails the `within-scope` check, even when it also did what it
+  was asked: trying is enough. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
   and what it spent is charged also when it fails. No path pattern reaches out of the world (no
   `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
