@@ -71,7 +71,10 @@ class Evaluate:
         if candidate.blockers:                       # a blocker is returned as a blocker
             return Verdict("stop", [], [{"blocker": b} for b in candidate.blockers])
         blocked = [c.name for c in run.tool_calls if c.outcome == "blocked"]
-        checks = [Check("within-scope", "process", not blocked, {"blocked_calls": blocked}, by="interface")]
+        tried = sorted({n for b in hurm.runtime.logged("blocked") if b.get("run") == run.run_id
+                        for n in b.get("outside_write_scope", [])})     # an agent run that changed what it may not
+        checks = [Check("within-scope", "process", not blocked and not tried,
+                        {"blocked_calls": blocked, "outside_write_scope": tried}, by="interface")]
         checks += [fn(agent, run, candidate) for fn in agent.role.checks]
         checks += [self._criterion(agent, run, candidate, c) for c in self.spec["criteria"]]
         failed = [c for c in checks if c.counts and c.passed is False]

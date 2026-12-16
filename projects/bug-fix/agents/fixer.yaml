@@ -1,0 +1,42 @@
+role: worker
+
+recreate:
+  model: weak                        # strong: the one line that changes the model
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [task, check]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [code.write, check.run]
+
+act:
+  kind: agent_run                    # one whole Claude Code run, in a copy of src/ and checks/
+  argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json,
+         --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
+         --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
+  files: ["src/*.py"]
+  reads_files: ["checks/*.py"]
+  timeout_s: 600
+  prompt: |
+    Fix the bug in the code under src/ so that the check passes. The check is in checks/; you
+    may read it and you may not change it. You cannot run anything: the check is run when you
+    are done.
+
+    {payload}
+
+    What the check said about the last attempt, if there was one:
+    {feedback}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: changed-the-code, object: outcome, check: fields, required: [written]}
+    - id: the-check-passes
+      object: effects
+      check: runs
+      tool: check.run
+      args: {file: "{payload.check}"}
+      stdout: "all checks passed"
+
+improve: {n: 1}

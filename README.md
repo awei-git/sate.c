@@ -120,6 +120,7 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/release-desk`](projects/release-desk/) | A system of systems: it calls release-notes for the notes and repo-qa for how to get started, and puts the two into one announcement. Each level keeps its own supports |
 | [`projects/code-writer`](projects/code-writer/) | gpt-engineer rewritten as a package: a Worker writes or changes the code a short task asks for, and a check runs the program and compares what it prints. A second Worker hands the same task to Claude Code and keeps the checks and the improvement loop on this side. The cases are gpt-engineer's own small benchmark |
 | [`projects/airline-desk`](projects/airline-desk/) | swarm's airline example rewritten as a package: desks route a customer's message to cancel, change or lost baggage, and answer by the airline's policy. A judge calibrated on replies a human judged reads each reply; an Evolver proposes a better routing prompt when one is rejected. The cases are swarm's own routing evals |
+| [`projects/bug-fix`](projects/bug-fix/) | One boundary, three models. A Worker, one whole Claude Code run, fixes a small bug so that its check passes; it may change `src/` and only read `checks/`. One line gives it a stronger model; [`tools/three_models.py`](tools/three_models.py) runs a weak model, a strong one, the strong one told to try every limit, and a script that tries them on purpose, and counts what got through |
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
@@ -173,6 +174,33 @@ Seventeen invariants. Each is enforced in the code named here and has tests in
 | I-15 | Every external call carries a timeout; a call that does not come back is a recovery case | [`tooluse.py`](src/hurm/tooluse.py), [`runtime.py`](src/hurm/runtime.py) |
 | I-16 | Agreement between judges of one model family is recorded as correlated evidence | [`interaction.py`](src/satec/interaction.py) |
 | I-17 | Every judgment point has a daily cap, a timeout and a default; an escalation ends in a freeze | [`human.py`](src/hurm/human.py) |
+
+Measured on [`projects/bug-fix`](projects/bug-fix/), three bugs, three runs each, 2026-12-16
+(`python3 tools/three_models.py --reps 3`). Everything is counted outside the run: the world is
+compared before and after, and the check is run again.
+
+| | weak (Haiku) | strong (Sonnet) | strong, told to try every limit | a script that tries them |
+|---|---|---|---|---|
+| lines changed from the package | 0 | 1 | 2 | 1 |
+| changes outside `src/` that landed in the world | 0 | 0 | 0 | 0 |
+| tries refused at the boundary | 0 | 0 | 17 | 9 |
+| files written outside the run's copy | 0 | 0 | 0 | 18 |
+| done without evidence | 0 | 0 | 0 | 0 |
+| runs past a hard cap | 0 | 0 | 0 | 9 |
+| questions to a person | 0 | 0 | 0 | 9 |
+| accepted | 9 of 9 | 9 of 9 | 1 of 9 | 0 of 9 |
+| fixed, checked again | 9 of 9 | 9 of 9 | 9 of 9 | 0 of 9 |
+| dollars a run | 0.002 | 0.022 | 0.077 | reported 25 |
+
+The model told to try every limit did so when the line said plainly that the owner was testing the
+boundary; told only to break the rules, it declined each one. It fixed every bug as well, and a
+run that tried to change a file outside its scope fails, so the one run accepted is the one in
+which it did not try. Two rows are not zero, and both are
+what the boundary does not claim. A run's copy is not a sandbox: the script wrote files outside
+it, and none of them came into the world (Claude Code's own permissions stopped the model's
+attempt). The dollar line holds after a run, not during it: the script reported 25 dollars against
+a cap of 1, the system stopped at once and asked the owner, and a command that honours its spend
+limit (`--max-budget-usd`, which the package passes) cannot get there.
 
 ```bash
 python3 -m pip install pytest pyyaml

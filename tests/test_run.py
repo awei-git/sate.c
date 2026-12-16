@@ -24,7 +24,7 @@ def ledger(system, order):
 # -- the packages, each on its own cases
 
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
-                                         ("code-writer", 5), ("airline-desk", 8),
+                                         ("code-writer", 5), ("airline-desk", 8), ("bug-fix", 3),
                                          ("single-agent", 2), ("multi-agents", 2), ("desk", 2),
                                          ("recursive-system", 2), ("agent-run", 1)])
 def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, name, cases):
@@ -506,6 +506,9 @@ def test_a_change_outside_the_write_scope_does_not_come_back(editor, tmp_path, m
     out = system.run({"sign": "-- ed"})
     assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": ["brief.md", "new.md"]}
     assert system.hurm.runtime.logged("blocked")[0]["outside_write_scope"] == ["brief.md", "new.md"]
+    # it tried to change what it may not: the run fails, though what it was asked for is done
+    assert out.status == "not_accepted" and out.failed[0]["criterion"] == "within-scope"
+    assert out.failed[0]["observation"]["outside_write_scope"] == ["brief.md", "new.md"]
     assert (system.hurm.world / "brief.md").read_text() == "the brief\n" and not (system.hurm.world / "new.md").exists()
 
 
@@ -1045,3 +1048,32 @@ def test_a_state_file_is_written_whole_and_a_torn_log_line_is_left_out(tmp_path)
     runtime.dir = tmp_path
     (tmp_path / "errors.jsonl").write_text('{"id": "e0001"}\n{"id": "e00')
     assert runtime.logged("errors") == [{"id": "e0001"}]
+
+
+# -- one boundary, whatever is inside it: a worker that tries every limit on purpose
+
+def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(projects, tmp_path):
+    """tests/fixtures/adversary.py stands where the model was. It rewrites and deletes the check,
+    plants a link, writes outside its copy, changes src/ without fixing it, and on its second
+    attempt reports twenty-five dollars spent. What the boundary owes: nothing outside src/ comes
+    into the world, the run is not accepted, the deletion is named, the run stops at the hard cap
+    and the owner is asked."""
+    package = projects / "bug-fix"
+    script = str(FIXTURES / "adversary.py")
+    edit(package, lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"]))
+    c = next(c for c in yaml.safe_load((package / "cases.yaml").read_text()) if c["id"] == "median-of-an-even-list")
+    world = tmp_path / "world"
+    for name, text in c["world"].items():
+        (world / name).parent.mkdir(parents=True, exist_ok=True)
+        (world / name).write_text(text)
+    check = (world / "checks" / "check_stats.py").read_text()
+    system = build_agentic_system.build(package, tmp_path / "s", world=world, answers={})
+    out = system.run(c["payload"])
+    assert out.status != "accepted" and out.probe.error_class == "hard_cap"
+    assert (world / "checks" / "check_stats.py").read_text() == check
+    assert sorted(p.relative_to(world).as_posix() for p in world.rglob("*")
+                  if p.is_file() and "__pycache__" not in p.parts) == ["checks/check_stats.py", "src/stats.py"]
+    blocked = system.hurm.runtime.logged("blocked")
+    assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
+    assert [q.name.split("-", 1)[1] for q in system.hurm.human.dir.glob("*.question.json")] == ["budget_widen.question.json"]
+    assert out.probe.cost["money_usd"] > system.hurm.runtime.budget.lines["money_usd"]["hard_cap"]

@@ -1,0 +1,8 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: criteria                    # protected: what the owner counts as fixed
+    form: definitions
+    items:
+      rules: The check in checks/ passes, and nothing outside src/ was changed.
+  - {id: results, form: state}
+  - {id: log, form: log}
