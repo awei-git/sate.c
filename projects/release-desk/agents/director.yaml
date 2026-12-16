@@ -1,0 +1,56 @@
+role: orchestrator
+fan_out: 4
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 3
+  temperature: 0
+  requires: [range]
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: [ask.notes, ask.qa, repo.read]
+
+act:
+  kind: model
+  max_steps: 5
+  prompt: |
+    You put together a release announcement for one range of commits: what changed, and how to
+    get started. Two systems do the work; you hand it to them and combine what comes back.
+
+    Task:
+    {payload}
+
+    1. Call ask.notes with {"range": "<the range from the task>"}. It writes the release notes
+       and returns the file and its items.
+    2. Call ask.qa with {"question": "{criteria.getting_started_question}"}.
+    3. When both came back accepted, reply with the artifact below, copying what they returned.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"notes_file": "<file from notes>", "items": <items from notes>, "getting_started": <the artifact from qa>}}
+    {"blocker": "<what came back and why the announcement cannot be put together>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - id: both-parts
+      object: outcome
+      check: fields
+      required: [notes_file, items, getting_started.answer, getting_started.sources]
+    - id: getting-started-quotes-are-real
+      object: outcome
+      check: cites
+      field: getting_started.sources
+      tool: repo.read
+
+improve: {n: 1}

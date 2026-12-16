@@ -1,10 +1,10 @@
 """Evaluator: inspect, test, form a verdict.
 
-Reads one agent of a project package whose `role` is `evaluator`:
+Reads one agent file whose `role` is `evaluator`:
 
-    {"name": "checker", "role": "evaluator",
-     "calibration": {"references": {"source": "references", "name": "judged.json"}, "min_agreement": 0.8},
-     "sate": {...}}
+    role: evaluator
+    calibration: {references: {source: references, name: judged}, min_agreement: 0.8}
+    recreate: ...
 
 It owns a judgment and nothing else. It has no act tool and writes no definition, so it cannot
 change the candidate it judges: the evidence has to carry the judgment. Its artifact is
@@ -15,7 +15,7 @@ and a rejection and an abstention are both valid results.
 
 Its verdict can fail somebody's candidate only after calibration: Runtime runs it on cases a
 human has already judged and counts how often it agrees. The references stay out of its own
-reads. With `"calibration": null` it is never calibrated, and its verdicts are recorded and do
+reads. With `calibration: null` it is never calibrated, and its verdicts are recorded and do
 not count.
 """
 from __future__ import annotations
@@ -50,15 +50,15 @@ def calibrate(agent) -> dict:
     hurm, spec = agent.interface.hurm, agent.role.extras["calibration"]
     if not spec:
         return {"judge": agent.name, "calibrated": False, "reason": "no calibration in the package"}
-    ref, prompt, live = spec["references"], agent.act.spec["prompt"], hurm.runtime.replies is None
+    ref, live = spec["references"], hurm.runtime.replies is None
     references = hurm.memory.read_json(ref["source"], ref["name"])
-    stamp = fingerprint([agent.recreate.spec, hurm.memory.read(prompt["source"], prompt["name"]), references, live])
+    stamp = fingerprint([agent.recreate.spec, hurm.memory.read(hurm.memory.prompts(), agent.name), references, live])
     for record in reversed(hurm.runtime.logged("calibrations")):
         if record["judge"] == agent.name and record["stamp"] == stamp:
             return record
     if hurm.runtime.rebuild is None:
         return {"judge": agent.name, "calibrated": False, "reason": "a trial copy does not calibrate"}
-    cases = [{"id": r["id"], "payload": r["payload"], "to": agent.name, "replies": {agent.name: r.get("replies", [])},
+    cases = [{"id": r["id"], "payload": r["payload"], "to": agent.name,
               "expect": {"status": "accepted", "artifact": {"verdict": r["human"]}}} for r in references]
     results = hurm.runtime.run_cases(cases, live=live)     # live: the judge that will be used is the one measured
     agreement = sum(r["passed"] for r in results) / len(results) if results else 0.0
@@ -73,7 +73,7 @@ def check(spec: dict, package: dict) -> list:
     tools = {t["name"]: t for t in package["hurm"]["tooluse"]["tools"]}
     sources = {s["id"]: s for s in package["hurm"]["memory"]["sources"]}
     rc = spec["sate"]["recreate"]
-    if any(tools[n]["mode"] == "act" for n in rc.get("tools", []) if n in tools):
+    if any(tools[n]["kind"] == "write_file" for n in rc.get("tools", []) if n in tools):
         errors.append(f"{name}: an evaluator has no act tool; it reads the candidate and cannot change it")
     if any(sources[s]["form"] == "definitions" for s in rc.get("writes", []) if s in sources):
         errors.append(f"{name}: an evaluator writes its evaluation record and nothing else")

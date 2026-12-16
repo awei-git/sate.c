@@ -1,0 +1,49 @@
+# Recorded model replies for projects/repo-qa, by case id: what the models answered
+# when its cases ran live. The tests replay them.
+finds-a-setting:
+  answerer:
+  - call:
+      tool: repo.search
+      args:
+        text: kettle
+  - call:
+      tool: repo.search
+      args:
+        text: timeout
+  - call:
+      tool: repo.read
+      args:
+        path: kettle/settings.py
+        start: 1
+        end: 10
+  - artifact:
+      answer: The kettle waits 240 seconds (4 minutes) for the water to reach a boil before the heater is switched
+        off. The value is set by BOIL_TIMEOUT_S in kettle/settings.py.
+      sources:
+      - path: kettle/settings.py
+        line: 3
+        quote: Seconds to wait for the water to reach a boil
+      - path: kettle/settings.py
+        line: 4
+        quote: BOIL_TIMEOUT_S = 240
+says-when-the-files-do-not-answer:
+  answerer:
+  - call:
+      tool: repo.search
+      args:
+        text: kettle
+  - call:
+      tool: repo.search
+      args:
+        text: database
+  - call:
+      tool: repo.read
+      args:
+        path: kettle/settings.py
+        start: 1
+        end: 60
+  - blocker: I searched for "kettle" (hits only in README.md lines 1 and 3 and kettle/settings.py line 1) and for
+      "database" (no hits). kettle/settings.py line 3 reads "BOIL_TIMEOUT_S = 240", which is a timeout setting,
+      not a storage location. Nothing in the files names a database for boiling history, so the question is unanswered.
+      Next step would be to list the repository files and search for terms such as "history", "sqlite", "db", or
+      "store".

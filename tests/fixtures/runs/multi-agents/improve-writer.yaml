@@ -1,0 +1,128 @@
+# A reply leaves out the section id, although the writer's prompt asks for it. The lead's run is not accepted, the tuner proposes sharper wording for the writer's prompt with the failed task as a new case, Runtime compares it with the baseline, the owner approves, and the lead runs the task again under the new prompt.
+payload:
+  question: How long does standard shipping take?
+replies:
+  lead:
+  - call:
+      tool: ask.writer
+      args:
+        question: How long does standard shipping take?
+  - artifact:
+      reply: Standard shipping takes 3 to 5 business days.
+      section: S1
+  - call:
+      tool: ask.writer
+      args:
+        question: How long does standard shipping take?
+  - artifact:
+      reply: Standard shipping takes 3 to 5 business days (S1).
+      section: S1
+  writer:
+  - call:
+      tool: policy.read
+      args:
+        name: policy
+  - artifact:
+      reply: Standard shipping takes 3 to 5 business days.
+      section: S1
+  - call:
+      tool: policy.read
+      args:
+        name: policy
+  - artifact:
+      reply: Standard shipping takes 3 to 5 business days (S1).
+      section: S1
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - 'S1: standard shipping takes 3 to 5 business days. The reply says the same.'
+  - artifact:
+      verdict: accept
+      evidence:
+      - 'S1: standard shipping takes 3 to 5 business days. The reply says the same.'
+  tuner:
+  - call:
+      tool: prompt.read
+      args:
+        name: writer
+  - artifact:
+      source: prompts
+      name: writer
+      text: |
+        You write short replies to customer questions. Every reply rests on one section of the policy.
+
+        The question:
+        {payload}
+
+        Rules:
+        - Read the policy first: call `policy.read` with {"name": "policy"}.
+        - Answer only from the policy. If no section covers the question, say so as a blocker.
+        - Say only what that one section says. Leave out what other sections add, even when it is true.
+        - Keep the reply under 60 words.
+        - End the reply with the id of the section it rests on, in brackets, like this: (R1). The `section` field alone
+          is not enough: the id has to stand in the reply text itself.
+
+        Tools you may call:
+        {tools}
+
+        What you have seen so far:
+        {observations}
+
+        What the last check said, if this is a second attempt:
+        {feedback}
+
+        Reply with one JSON object and nothing else. One of:
+        {"call": {"tool": "<tool name>", "args": {...}}}
+        {"artifact": {"reply": "<the reply>", "section": "<the policy section id it rests on>"}}
+        {"blocker": "<why the question cannot be answered from the policy>"}
+      reason: The reply named the right section in its `section` field but did not show the id in the reply text,
+        so the cites-section criterion failed. The writer's prompt asks for the id in one short clause that is easy
+        to read past; the new text says where the id has to stand.
+      case:
+        id: shipping-time
+        payload:
+          question: How long does standard shipping take?
+        replies:
+          lead:
+          - call:
+              tool: ask.writer
+              args:
+                question: How long does standard shipping take?
+          - when: (S1)
+            reply:
+              artifact:
+                reply: Standard shipping takes 3 to 5 business days (S1).
+                section: S1
+          - artifact:
+              reply: Standard shipping takes 3 to 5 business days.
+              section: S1
+          writer:
+          - call:
+              tool: policy.read
+              args: {}
+          - when: is not enough
+            reply:
+              artifact:
+                reply: Standard shipping takes 3 to 5 business days (S1).
+                section: S1
+          - artifact:
+              reply: Standard shipping takes 3 to 5 business days.
+              section: S1
+          checker:
+          - artifact:
+              verdict: accept
+              evidence:
+              - 'S1: standard shipping takes 3 to 5 business days. The reply says the same.'
+        expect:
+          status: accepted
+          artifact:
+            section: S1
+human:
+  adopt_or_rollback:
+  - choice: approve
+    note: The comparison shows one case fixed and none broken.
+expect:
+  status: accepted
+  artifact:
+    reply: Standard shipping takes 3 to 5 business days (S1).

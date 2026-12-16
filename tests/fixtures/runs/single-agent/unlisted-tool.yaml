@@ -1,0 +1,6 @@
+# The clerk asks for a tool the package does not have.
+payload: {order: D-09, amount: 15}
+replies:
+  clerk:
+    - {call: {tool: ledger.refund, args: {order: D-09}}}
+expect: {status: blocked, probe: {no_output: true}}

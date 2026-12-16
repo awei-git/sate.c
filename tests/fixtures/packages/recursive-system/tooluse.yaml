@@ -1,0 +1,7 @@
+tools:
+- name: ask.desk
+  kind: delegate
+  system: desk
+  timeout_s: 1800
+  budget:
+    money_usd: 4.0

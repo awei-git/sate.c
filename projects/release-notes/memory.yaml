@@ -1,0 +1,57 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: criteria                     # protected: the owner's rubric, read by the checker
+    form: definitions
+    items:
+      rubric: |
+        Judge the wording of each line; whether it is true is checked elsewhere.
+        Each line says what changed for someone who uses the project, in plain words.
+        It names no internal file, function or class, unless it is a name users read or type
+        (the README, a command, a setting they set).
+        It does not just repeat a commit subject written for developers.
+        It says something: "various fixes" or "improvements" alone says nothing.
+  - id: references                   # notes the owner has already judged; the checker is
+    form: definitions                # calibrated on them and never reads them
+    items:
+      cases:
+        - id: plain-lines
+          human: accept
+          payload:
+            criterion: plain-for-users
+            task: {range: "v1.0..v1.1"}
+            candidate:
+              file: RELEASE_NOTES.draft.md
+              items:
+                - {commit: a1b2c3d, text: "The kettle now switches itself off if the water has not boiled after four minutes."}
+                - {commit: b2c3d4e, text: "Temperature is read every two seconds instead of every ten, so the display keeps up."}
+        - id: developer-jargon
+          human: reject
+          payload:
+            criterion: plain-for-users
+            task: {range: "v1.0..v1.1"}
+            candidate:
+              file: RELEASE_NOTES.draft.md
+              items:
+                - {commit: a1b2c3d, text: "Refactor BoilController.poll() to use asyncio and drop the legacy HeaterFSM."}
+                - {commit: b2c3d4e, text: "Bump POLL_S in settings.py."}
+        - id: says-nothing
+          human: reject
+          payload:
+            criterion: plain-for-users
+            task: {range: "v1.0..v1.1"}
+            candidate:
+              file: RELEASE_NOTES.draft.md
+              items:
+                - {commit: a1b2c3d, text: "Various fixes and improvements."}
+                - {commit: b2c3d4e, text: "Temperature is read every two seconds instead of every ten."}
+        - id: one-plain-line
+          human: accept
+          payload:
+            criterion: plain-for-users
+            task: {range: "v1.1..v1.2"}
+            candidate:
+              file: RELEASE_NOTES.draft.md
+              items:
+                - {commit: c3d4e5f, text: "The README now explains how to set the boil timeout."}
+  - {id: results, form: state}
+  - {id: log, form: log}

@@ -1,0 +1,10 @@
+models:
+  - {id: small, provider: claude-cli, model: claude-haiku-5-5, version: "5.5", family: claude,
+     effort: low, timeout_s: 180}
+budget:
+  - {dimension: money_usd, warning: 0.3, hard_cap: 0.6}
+  - {dimension: model_calls, warning: 16, hard_cap: 24}
+  - {dimension: attempts, warning: 2, hard_cap: 3}
+  - {dimension: tool_calls, warning: 24, hard_cap: 36}
+regression: {select: 10}
+claim_window_s: 300

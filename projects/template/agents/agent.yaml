@@ -1,0 +1,37 @@
+# One agent: its role, then the four stages of SATE.
+role: worker            # worker, orchestrator, evaluator or evolver
+
+recreate:               # S: what this run is bound to, fixed at its start
+  model: small
+  config_version: "1"
+  seed: 1
+  temperature: 0
+  requires: [task]      # the input must carry these
+  reads: [prompts, criteria]
+  writes: [results, log]
+  tools: []
+
+act:                    # A: one model call a step; each reply is one JSON object
+  kind: model
+  max_steps: 2
+  prompt: |
+    Do the task below. Answer in plain sentences, in at most {criteria.max_words} words.
+
+    Task:
+    {payload}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else:
+    {"artifact": {"answer": "<your answer>"}}
+    or, if the task cannot be done:
+    {"blocker": "<why>"}
+
+evaluate:               # T: the checks the work must pass
+  max_attempts: 2
+  criteria:
+    - {id: has-an-answer, object: outcome, check: fields, required: [answer]}
+    - {id: short-enough, object: outcome, check: max_words, field: answer, max: "{criteria.max_words}"}
+
+improve: {n: 1}         # E: 1 turns the improvement loop off

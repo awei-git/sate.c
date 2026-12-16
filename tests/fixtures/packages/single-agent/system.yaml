@@ -1,0 +1,6 @@
+# Test fixture: one agent with an act tool. The ledger is the folder ledger/ of the world, one
+# file per charged order holding the amount.
+name: charge-once
+goal: Charge an order exactly once, and say so only when the ledger shows it.
+entry: clerk
+systems: {}

@@ -13,7 +13,10 @@
 
 - [README: layout, how to run, the seventeen invariants and where each is enforced](https://raw.githubusercontent.com/awei-git/sate.c/main/README.md)
 - [The one lifecycle every agent runs](https://raw.githubusercontent.com/awei-git/sate.c/main/src/agent.py)
-- [How a project package is read and checked](https://raw.githubusercontent.com/awei-git/sate.c/main/src/package.py)
-- [The smallest project package](https://raw.githubusercontent.com/awei-git/sate.c/main/projects/template/package.json)
-- [A package with all four roles](https://raw.githubusercontent.com/awei-git/sate.c/main/projects/multi-agents/package.json)
+- [How a project package (a folder of YAML files) is read and checked](https://raw.githubusercontent.com/awei-git/sate.c/main/src/package.py)
+- [The fixed kinds of tool](https://raw.githubusercontent.com/awei-git/sate.c/main/src/hurm/tooluse.py)
+- [The fixed kinds of check](https://raw.githubusercontent.com/awei-git/sate.c/main/src/sate/evaluate.py)
+- [The smallest agent, with a comment on every line](https://raw.githubusercontent.com/awei-git/sate.c/main/projects/template/agents/agent.yaml)
+- [An orchestrator in a package with all four roles](https://raw.githubusercontent.com/awei-git/sate.c/main/projects/release-notes/agents/lead.yaml)
+- [That package's tools](https://raw.githubusercontent.com/awei-git/sate.c/main/projects/release-notes/tooluse.yaml)
 - [The invariants as tests](https://raw.githubusercontent.com/awei-git/sate.c/main/tests/test_invariants.py)

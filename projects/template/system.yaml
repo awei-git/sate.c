@@ -1,0 +1,18 @@
+# A project package is a folder of YAML files and nothing else. This one is the smallest whole
+# system: one agent that answers a question in a few sentences. Copy the folder to start your own.
+#
+#   python src/build_agent.py projects/template                          what gets built
+#   python src/build_agent.py projects/template --run '{"task": "..."}'  one task, on the model
+#
+# system.yaml says what the system is. Each other file is read by one part of src:
+#   human.yaml    -> src/hurm/human.py      who decides, and what happens when nobody answers
+#   tooluse.yaml  -> src/hurm/tooluse.py    the tools, each one of a fixed kind
+#   runtime.yaml  -> src/hurm/runtime.py    models, budget, how many regression cases run
+#   memory.yaml   -> src/hurm/memory.py     what the agents read and write, and what it starts with
+#   agents/*.yaml -> src/satec/<role>.py and src/sate/*.py   one file per agent
+#   cases.yaml    -> src/hurm/runtime.py    the regression set: inputs and what must hold
+
+name: template
+goal: Answer one task in a few plain sentences.
+entry: agent          # the agent a task from outside goes to: agents/agent.yaml
+systems: {}           # child systems this one may call, by name: {desk: ../another-package}

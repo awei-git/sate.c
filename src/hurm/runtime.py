@@ -1,24 +1,29 @@
 """R · Runtime: inference and execution, scheduling and budgets, recovery and controls.
 
-Reads the `hurm.runtime` part of a project package:
+Reads `runtime.yaml` of a project package, and its regression set, `cases.yaml`:
 
-    "runtime": {
-      "models": [{"id": "small", "provider": "claude-cli", "model": "claude-haiku-5-5",
-                  "version": "5.5", "family": "claude", "effort": "low", "timeout_s": 120}],
-      "budget": [{"dimension": "money_usd", "warning": 0.5, "hard_cap": 1.0}, ...],
-      "regression": {"cases": "cases", "select": 5},
-      "claim_window_s": 300
-    }
+    models:
+      - {id: small, provider: claude-cli, model: claude-haiku-5-5, version: "5.5",
+         family: claude, effort: low, timeout_s: 120}
+    budget:
+      - {dimension: money_usd, warning: 0.5, hard_cap: 1.0}
+      - ...
+    regression: {select: 5}
+    claim_window_s: 300
 
 What Runtime owns: the model calls, the timeout on every external call, the budget ledger (a
 warning line and a hard cap per dimension; only a human widens), the claims an agent's status
 rests on, the probe records, and the regression set, which it selects and runs itself.
+
+A case runs live, on the models the package names, or on recorded replies. Recorded replies are
+not part of a package: whoever runs the cases offline hands them in, by case id.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import shutil
 import signal
 import subprocess
 import tempfile
@@ -84,8 +89,11 @@ class Budget:
 
 
 class Runtime:
-    def __init__(self, spec: dict, package_dir, state_dir, human, replies=None, clock=time.time, name="system"):
-        self.spec, self.package_dir, self.human, self.clock, self.name = spec, Path(package_dir), human, clock, name
+    def __init__(self, spec: dict, cases: list, state_dir, human, replies=None, clock=time.time, name="system",
+                 world=None, recorded=None):
+        self.spec, self.package_cases, self.human, self.clock, self.name = spec, cases, human, clock, name
+        self.world = Path(world) if world else None        # copied for every case
+        self.recorded = recorded or {}                     # case id -> recorded replies, for offline runs
         self.models = {m["id"]: m for m in spec["models"]}
         self.budget = Budget(spec["budget"], human)
         self.replies = replies              # None: the model named in the package answers
@@ -236,7 +244,7 @@ class Runtime:
 
     def cases(self) -> list:
         spec = self.spec["regression"]
-        found = [json.loads(p.read_text()) for p in sorted((self.package_dir / spec["cases"]).glob("*.json"))]
+        found = json.loads(json.dumps(self.package_cases))
         order = sorted(found, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
         chosen = {c["id"] for c in order[:spec["select"]]}
         added = [json.loads(p.read_text()) for p in sorted((self.dir / "cases").glob("*.json"))]
@@ -255,13 +263,15 @@ class Runtime:
             raise PackageError("runtime: this system was built without a way to rebuild it for a case")
         results = []
         for case in cases:
+            replies = case.get("replies") or self.recorded.get(case["id"])
+            if not live and replies is None:
+                results.append({"id": case["id"], "passed": False, "status": "not run", "detail": "", "failed": [],
+                                "problems": ["no recorded replies for this case; run it live, or hand them in"]})
+                continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-                for name, content in (case.get("world") or {}).items():
-                    path = Path(tmp) / "world" / name
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(json.dumps(content))
-                unit = self.rebuild(state_dir=tmp, overrides=overrides,
-                                    replies=None if live else json.loads(json.dumps(case.get("replies") or {})),
+                world = case_world(Path(tmp), self.world, case)
+                unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
+                                    replies=None if live else json.loads(json.dumps(replies)),
                                     answers=json.loads(json.dumps(case.get("human") or {})))
                 for record in self.logged("calibrations"):   # a judge measured here is not measured again there
                     unit.hurm.runtime.log("calibrations", record)
@@ -288,6 +298,21 @@ class Runtime:
                 "regression": results, "passed": all(r["passed"] for r in results)}
 
 
+def case_world(tmp: Path, world: Path | None, case: dict) -> Path:
+    """A copy of WORLD for one case, with the files the case itself gives laid over it. A case
+    never runs on the world itself: what it writes stays in the copy."""
+    copy = tmp / "world"
+    if world is not None and world.is_dir():
+        shutil.copytree(world, copy, symlinks=True)
+    else:
+        copy.mkdir(parents=True)
+    for name, content in (case.get("world") or {}).items():
+        path = copy / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content if isinstance(content, str) else json.dumps(content))
+    return copy
+
+
 def mismatches(expect, actual, path="") -> list:
     """Where ACTUAL does not hold what EXPECT asks for. EXPECT is read as a part: keys it does not
     name are not compared."""
@@ -298,9 +323,13 @@ def mismatches(expect, actual, path="") -> list:
     return [] if expect == actual else [f"{path}: expected {expect!r}, got {actual!r}"]
 
 
-def check(spec: dict, package_dir) -> list:
-    """What is wrong with the `hurm.runtime` part, as a list of sentences. Empty: nothing."""
+def check(spec: dict) -> list:
+    """What is wrong with runtime.yaml, as a list of sentences. Empty: nothing."""
+    if not isinstance(spec, dict):
+        return ["runtime.yaml: a mapping of models, budget, regression and claim_window_s"]
     errors = []
+    if set(spec) != {"models", "budget", "regression", "claim_window_s"}:
+        errors.append("runtime.yaml has exactly these keys: models, budget, regression, claim_window_s")
     for m in spec.get("models", []):
         for key in ("id", "provider", "model", "version", "family", "timeout_s"):
             if not m.get(key):
@@ -320,14 +349,12 @@ def check(spec: dict, package_dir) -> list:
         if dimension not in lines:
             errors.append(f"budget: no line for {dimension!r}")
     reg = spec.get("regression") or {}
-    if not reg.get("cases") or not isinstance(reg.get("select"), int) or reg["select"] < 1:
-        errors.append("runtime: regression needs `cases` (a folder in the package) and `select` (how many run)")
-    elif not list((Path(package_dir) / reg["cases"]).glob("*.json")):
-        errors.append(f"runtime: no case in {reg['cases']}/; a system with no regression case cannot be checked")
+    if set(reg) != {"select"} or not isinstance(reg.get("select"), int) or reg["select"] < 1:
+        errors.append("runtime: regression is {select: N}, how many of the cases in cases.yaml run")
     if not isinstance(spec.get("claim_window_s"), (int, float)) or spec["claim_window_s"] <= 0:
         errors.append("runtime: claim_window_s must be a positive number of seconds")
     return errors
 
 
-def build(spec: dict, package_dir, state_dir, human, replies=None, **more) -> Runtime:
-    return Runtime(spec, package_dir, state_dir, human, replies, **more)
+def build(spec: dict, cases: list, state_dir, human, replies=None, **more) -> Runtime:
+    return Runtime(spec, cases, state_dir, human, replies, **more)

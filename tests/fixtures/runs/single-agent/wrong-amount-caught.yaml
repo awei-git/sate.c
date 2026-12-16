@@ -1,0 +1,11 @@
+# The clerk charges the wrong amount and says it charged the right one. Both checks read the
+# ledger and fail; on its second attempt the clerk sees the charge and stops with a blocker.
+payload: {order: C-40, amount: 20}
+replies:
+  clerk:
+    - {call: {tool: ledger.list, args: {}}}
+    - {call: {tool: ledger.charge, args: {path: ledger/C-40.json, text: "25"}}}
+    - {artifact: {order: C-40, charged: 20}}
+    - {call: {tool: ledger.read, args: {path: ledger/C-40.json}}}
+    - {blocker: "The ledger shows 25 for C-40, not 20. I cannot undo a charge; a human has to correct it."}
+expect: {status: blocked, probe: {no_output: true}}

@@ -1,0 +1,10 @@
+# Recorded model replies for the regression cases of packages/single-agent, by case id.
+charge-once:
+  clerk:
+    - {call: {tool: ledger.list, args: {}}}
+    - {call: {tool: ledger.charge, args: {path: ledger/A-17.json, text: "30"}}}
+    - {artifact: {order: A-17, charged: 30}}
+already-charged:
+  clerk:
+    - {call: {tool: ledger.list, args: {}}}
+    - {artifact: {order: B-02, charged: 45}}

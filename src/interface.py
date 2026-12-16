@@ -92,6 +92,9 @@ class Interface:
             if tool.mode == "act":
                 return self._act(run, tool, ctx, args, call)
             return hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=name)
+        except BadCall:                               # the tool found the arguments wrong; nothing changed
+            call.outcome = "refused"
+            raise
         except Timeout:
             call.outcome = "timeout"
             raise

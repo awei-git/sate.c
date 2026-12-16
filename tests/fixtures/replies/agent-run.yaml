@@ -1,0 +1,3 @@
+signs:
+  editor:
+    - {files: {notes.md: "first line\n-- ed\n"}}

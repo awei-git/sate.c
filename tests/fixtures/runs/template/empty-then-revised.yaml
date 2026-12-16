@@ -1,0 +1,7 @@
+# The first answer is empty and fails a check; the second attempt is given the feedback and passes.
+payload: {task: "Say in one sentence what a read-back is for."}
+replies:
+  agent:
+    - {artifact: {answer: ""}}
+    - {artifact: {answer: "It shows the write really changed the state it was meant to change."}}
+expect: {status: accepted, probe: {cost: {attempts: 2}}}

@@ -1,0 +1,38 @@
+role: evaluator
+calibration:               # how often it agrees with the owner's judged notes, before it counts
+  references: {source: references, name: cases}
+  min_agreement: 0.75
+
+recreate:
+  model: careful
+  config_version: "1"
+  seed: 11
+  temperature: 0
+  requires: [candidate]
+  reads: [prompts, criteria]
+  writes: [log]
+  tools: []
+
+act:
+  kind: model
+  max_steps: 2
+  prompt: |
+    You judge release notes against the owner's rubric. You only read; you change nothing.
+
+    What you are given (the notes are under "candidate"):
+    {payload}
+
+    The rubric:
+    {criteria.rubric}
+
+    Verdict: accept if every line meets the rubric; reject if any line does not, and say which
+    line and why; abstain if you cannot tell from what you have.
+
+    Reply with one JSON object and nothing else:
+    {"artifact": {"verdict": "accept" | "reject" | "abstain", "evidence": ["<line>: <why>", ...]}}
+
+evaluate:
+  max_attempts: 2
+  criteria: []
+
+improve: {n: 1}

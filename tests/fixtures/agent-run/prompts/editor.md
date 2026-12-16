@@ -1,3 +1,0 @@
-Sign the notes.
-
-{payload}

@@ -1,0 +1,18 @@
+# Writes release notes for a range of commits, for the people who use the project. Four agents,
+# one of each role:
+#
+#   lead     orchestrator  hands the range to the writer and returns what it gets back
+#   writer   worker        reads the commits, writes RELEASE_NOTES.draft.md, one line a commit
+#   checker  evaluator     judges each line against the rubric the owner keeps
+#   tuner    evolver       when a run falls short, proposes a better prompt for the writer;
+#                          nothing changes until the owner approves
+#
+#   python src/build_multi_agents.py projects/release-notes --world ~/code/some-repo \
+#       --run '{"range": "v1.2.0..HEAD"}'
+#
+# The world must be a git repository. The draft file is written into it.
+
+name: release-notes
+goal: Write release notes for a range of commits, one plain line per commit, for the project's users.
+entry: lead
+systems: {}

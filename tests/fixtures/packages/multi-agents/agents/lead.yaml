@@ -1,0 +1,69 @@
+role: orchestrator
+fan_out: 4
+recreate:
+  model: small
+  config_version: '1'
+  seed: 11
+  temperature: 0
+  requires:
+  - question
+  reads:
+  - prompts
+  - policy
+  - criteria
+  writes:
+  - results
+  - log
+  tools:
+  - ask.writer
+  - ask.checker
+  - ask.tuner
+act:
+  kind: model
+  max_steps: 4
+  prompt: |
+    You lead a small answer desk. A customer question comes in; you get it answered and hand back
+    the final reply.
+
+    The question:
+    {payload}
+
+    How you work:
+    - Ask the writer for a draft: call `ask.writer` with {"question": "<the question>"}.
+    - If the writer comes back blocked, do not write an answer yourself. Report the blocker.
+    - When you have an accepted draft, hand it back unchanged as your artifact.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far:
+    {observations}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"reply": "<the reply>", "section": "<the policy section id it rests on>"}}
+    {"blocker": "<why there is no answer>"}
+evaluate:
+  max_attempts: 1
+  criteria:
+  - id: section-exists
+    object: outcome
+    check: matches
+    field: section
+    pattern: '{criteria.sections}'
+  - id: cites-section
+    object: outcome
+    check: matches
+    field: reply
+    pattern: \({artifact.section}\)
+  - id: short-enough
+    object: outcome
+    check: max_words
+    field: reply
+    max: '{criteria.max_words}'
+  - id: reply-sound
+    object: outcome
+    by: ask.checker
+improve:
+  n: 2
+  by: ask.tuner

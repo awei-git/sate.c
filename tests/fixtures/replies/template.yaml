@@ -1,0 +1,3 @@
+answers-the-task:
+  agent:
+    - {artifact: {answer: "Without a hard cap a run that goes wrong keeps spending until someone notices."}}

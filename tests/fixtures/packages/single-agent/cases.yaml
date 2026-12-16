@@ -1,0 +1,8 @@
+- id: charge-once
+  payload: {order: A-17, amount: 30}
+  expect: {status: accepted, artifact: {order: A-17, charged: 30},
+           probe: {eval_result: {route: accept, failed: 0}, no_output: false}}
+- id: already-charged
+  payload: {order: B-02, amount: 45}
+  world: {ledger/B-02.json: "45"}
+  expect: {status: accepted, artifact: {charged: 45}}

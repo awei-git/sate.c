@@ -1,0 +1,6 @@
+name: support-desk
+goal: Answer the question through the answer desk and take the payment through billing, then hand back both.
+entry: front
+systems:
+  answers: ../multi-agents
+  billing: ../single-agent

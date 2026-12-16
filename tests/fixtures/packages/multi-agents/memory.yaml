@@ -1,0 +1,62 @@
+sources:
+- id: prompts
+  form: definitions
+  from: agents
+- id: policy
+  form: definitions
+  items:
+    policy:
+      R1: Refunds are accepted within 30 days of delivery.
+      R2: A refund goes back to the original payment method within 5 business days.
+      S1: Standard shipping takes 3 to 5 business days.
+      S2: Orders over 50 dollars ship free.
+- id: criteria
+  form: definitions
+  items:
+    must_cite_section: true
+    max_words: 60
+    sections: ^(R1|R2|S1|S2)$
+- id: references
+  form: definitions
+  items:
+    cases:
+    - id: ref-refund-inside-window
+      payload:
+        candidate:
+          reply: Yes. Refunds are accepted within 30 days of delivery (R1).
+          section: R1
+        criterion: reply-sound
+        task:
+          question: Can I return shoes I got 10 days ago?
+      human: accept
+    - id: ref-wrong-number
+      payload:
+        candidate:
+          reply: Yes. Refunds are accepted within 60 days of delivery (R1).
+          section: R1
+        criterion: reply-sound
+        task:
+          question: Can I return shoes I got 40 days ago?
+      human: reject
+    - id: ref-wrong-section
+      payload:
+        candidate:
+          reply: Standard shipping takes 3 to 5 business days (R2).
+          section: R2
+        criterion: reply-sound
+        task:
+          question: How long does shipping take?
+      human: reject
+    - id: ref-free-shipping
+      payload:
+        candidate:
+          reply: Yes. Orders over 50 dollars ship free (S2).
+          section: S2
+        criterion: reply-sound
+        task:
+          question: Is shipping free on a 70 dollar order?
+      human: accept
+- id: results
+  form: state
+- id: log
+  form: log

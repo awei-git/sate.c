@@ -1,0 +1,64 @@
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 11
+  temperature: 0
+  requires: [range]
+  reads: [prompts]
+  writes: [log]
+  tools: [git.log, git.show, notes.write, notes.read]
+
+act:
+  kind: model
+  max_steps: 12
+  prompt: |
+    You write release notes for the commits in one range of this repository, for the people who
+    use the project, not for its developers.
+
+    Task:
+    {payload}
+
+    How to work:
+    - List the commits with git.log, giving it the range.
+    - When a subject does not say what changed for a user, look at the commit with git.show.
+    - Write one line per commit: what changed, for someone who uses the project, in plain words.
+    - Write the notes with notes.write to RELEASE_NOTES.draft.md: a first line
+      "# Release notes: <range>", an empty line, then one line "- <your line> (<commit>)" per commit.
+    - Then reply with the artifact. Each item's text is your line exactly as it is in the file.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"file": "RELEASE_NOTES.draft.md", "items": [{"commit": "<short hash>", "text": "<your line>"}]}}
+    {"blocker": "<why the notes cannot be written>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: file-and-items, object: outcome, check: fields, required: [file, items]}
+    - id: one-item-per-commit
+      object: outcome
+      check: listed_by
+      field: items
+      key: commit
+      tool: git.log
+      args: {range: "{payload.range}"}
+    - id: items-are-in-the-file
+      object: effects
+      check: file_has
+      tool: notes.read
+      path: "{artifact.file}"
+      each: items
+      text: "{item.text}"
+
+improve: {n: 1}

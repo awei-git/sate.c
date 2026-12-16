@@ -1,0 +1,4 @@
+tools:
+  - {name: ledger.list, kind: list_files, paths: ["ledger/*.json"], timeout_s: 5}
+  - {name: ledger.read, kind: read_file, paths: ["ledger/*.json"], timeout_s: 5}
+  - {name: ledger.charge, kind: write_file, paths: ["ledger/*.json"], timeout_s: 5}

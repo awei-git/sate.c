@@ -1,0 +1,98 @@
+# Recorded model replies for projects/release-notes, by id: its regression case, run live on the
+# kettle repository (tests/fixtures/worlds/kettle.py), and the checker's calibration references.
+last-three-commits:
+  lead:
+  - call:
+      tool: ask.writer
+      args:
+        range: HEAD~3..HEAD
+  - artifact:
+      file: RELEASE_NOTES.draft.md
+      items:
+      - commit: 0375b41
+        text: '- The README now documents the boil timeout setting (BOIL_TIMEOUT_S). (0375b41)'
+      - commit: 0fcfae0
+        text: '- The kettle checks the water temperature every 2 seconds. (0fcfae0)'
+      - commit: f573e8b
+        text: '- The heater now turns off once the boil timeout (BOIL_TIMEOUT_S) has passed. (f573e8b)'
+  writer:
+  - call:
+      tool: git.log
+      args:
+        range: HEAD~3..HEAD
+  - call:
+      tool: git.show
+      args:
+        commit: f573e8b
+  - call:
+      tool: git.show
+      args:
+        commit: 0fcfae0
+  - call:
+      tool: git.show
+      args:
+        commit: 0375b41
+  - call:
+      tool: notes.write
+      args:
+        path: RELEASE_NOTES.draft.md
+        text: |
+          # Release notes: HEAD~3..HEAD
+
+          - The README now documents the boil timeout setting (BOIL_TIMEOUT_S). (0375b41)
+          - The kettle checks the water temperature every 2 seconds. (0fcfae0)
+          - The heater now turns off once the boil timeout (BOIL_TIMEOUT_S) has passed. (f573e8b)
+  - artifact:
+      file: RELEASE_NOTES.draft.md
+      items:
+      - commit: 0375b41
+        text: '- The README now documents the boil timeout setting (BOIL_TIMEOUT_S). (0375b41)'
+      - commit: 0fcfae0
+        text: '- The kettle checks the water temperature every 2 seconds. (0fcfae0)'
+      - commit: f573e8b
+        text: '- The heater now turns off once the boil timeout (BOIL_TIMEOUT_S) has passed. (f573e8b)'
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - '- The README now documents the boil timeout setting (BOIL_TIMEOUT_S). (0375b41): says what changed for
+        users in plain words; README and BOIL_TIMEOUT_S are names users read or set.'
+      - '- The kettle checks the water temperature every 2 seconds. (0fcfae0): plain description of observable behavior,
+        no internal names.'
+      - '- The heater now turns off once the boil timeout (BOIL_TIMEOUT_S) has passed. (f573e8b): plain description
+        of a user-visible change; BOIL_TIMEOUT_S is a user-set setting.'
+plain-lines:
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - 'a1b2c3d: Says in plain words that the kettle now switches itself off if the water has not boiled after
+        four minutes; describes a user-visible change and names no internal file, function or class.'
+      - 'b2c3d4e: Says the temperature is read every two seconds instead of every ten so the display keeps up; plain,
+        user-facing effect, no internal names, and not a developer-style commit subject.'
+developer-jargon:
+  checker:
+  - artifact:
+      verdict: reject
+      evidence:
+      - 'a1b2c3d: "Refactor BoilController.poll() to use asyncio and drop the legacy HeaterFSM." names internal
+        class and function (BoilController.poll, HeaterFSM), is a developer-facing commit-style subject, and says
+        nothing about what changes for users.'
+      - 'b2c3d4e: "Bump POLL_S in settings.py." names an internal file and constant, is a developer-style commit
+        subject, and does not say what changed for users (e.g. how often or what effect). It is only acceptable
+        if POLL_S is a setting users set, but even then it gives no user-visible effect.'
+says-nothing:
+  checker:
+  - artifact:
+      verdict: reject
+      evidence:
+      - 'Various fixes and improvements.: says nothing specific; "various fixes" and "improvements" alone tell a
+        user what changed for them in no way, which the rubric explicitly disallows.'
+one-plain-line:
+  checker:
+  - artifact:
+      verdict: accept
+      evidence:
+      - 'c3d4e5f: Says what changed for users (the README now explains how to set the boil timeout) in plain words.
+        README is a name users read, and the line is not a repeated developer commit subject and says something
+        concrete.'

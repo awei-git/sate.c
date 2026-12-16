@@ -1,0 +1,5 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - {id: criteria, form: definitions, items: {charges_per_order: 1}}
+  - {id: results, form: state}
+  - {id: log, form: log}

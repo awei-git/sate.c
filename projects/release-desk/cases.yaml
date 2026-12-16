@@ -1,0 +1,4 @@
+# Run on a git repository with at least three commits and a README: --world <repo>.
+- id: announce-last-three
+  payload: {range: "HEAD~3..HEAD"}
+  expect: {status: accepted}

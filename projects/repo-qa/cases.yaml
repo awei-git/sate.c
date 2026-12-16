@@ -1,0 +1,31 @@
+# Each case brings the files it asks about, laid over a copy of the world, so the set runs on
+# any world, an empty one included.
+- id: finds-a-setting
+  payload: {question: "How long does the kettle wait for the water to boil before it gives up?"}
+  world:
+    kettle/settings.py: |
+      """Settings for the kettle controller."""
+
+      # Seconds to wait for the water to reach a boil before the heater is switched off.
+      BOIL_TIMEOUT_S = 240
+
+      # Seconds between two temperature readings.
+      POLL_S = 2
+    README.md: |
+      # kettle
+
+      A small controller for an electric kettle.
+  expect: {status: accepted}
+
+- id: says-when-the-files-do-not-answer
+  payload: {question: "Which database does the kettle keep its boiling history in?"}
+  world:
+    kettle/settings.py: |
+      """Settings for the kettle controller."""
+
+      BOIL_TIMEOUT_S = 240
+    README.md: |
+      # kettle
+
+      A small controller for an electric kettle.
+  expect: {status: blocked}
