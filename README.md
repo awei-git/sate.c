@@ -130,7 +130,9 @@ charged to the budget in the package. A question for a human is a file in the st
 waiting for. Every error a run or a case runs into is written down in the state folder, and the
 improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
 system's Evolver, and a fix is adopted only when the error's case passes with it and a human
-approves.
+approves. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
+package, and merging it is the approval; [`projects/airline-desk`](projects/airline-desk/) is set
+up this way.
 
 ```bash
 python3 src/build_agent.py projects/repo-qa --world . --run '{"question": "Which budget dimensions must every package have a line for?"}'

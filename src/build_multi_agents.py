@@ -49,6 +49,8 @@ def build(package_dir, state_dir=None, world=None, replies=None, answers=None, o
     system = assemble(package, state_dir, world, replies, answers, overrides, trial, recorded=recorded)
     if trial < build_agent.DEPTH:
         system.hurm.runtime.rebuild = build_agent.rebuilder(build, package_dir, system.hurm, trial)
+    if not trial:                                   # a fix goes to the package itself, never from a copy
+        system.hurm.human.package_dir = Path(package_dir)
     return system
 
 

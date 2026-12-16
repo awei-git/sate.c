@@ -96,6 +96,15 @@ protected: [criteria]
     an `escalate_to` list, ending in a freeze) or `apply_rule` (a fixed `choice`).
 - A rule can never adopt a change, widen a budget or admit a tool; those three points freeze or
   escalate.
+- **`via: pull_request`** on `adopt_or_rollback` asks it as a pull request instead of a file. The
+  change goes into the package's own files on a new branch of the repository the package is in:
+  the agent's prompt, or the item in `memory.yaml`, and the Evolver's case at the end of
+  `cases.yaml`, with every comment kept, read back before it is sent. The pull request says which
+  error it fixes and how the change compared with the baseline. **Merging it is the approval**:
+  the next build reads the package, and memory takes the new text as a new version. Closing it is
+  a rejection, and the error is open again. An error the Evolver says no change can fix goes to
+  the same human as an issue; closing the issue says it is dealt with. This needs a git checkout
+  with an `origin` and the `gh` command signed in; without them the question is a file.
 - **`protected`** names the memory sources that hold the definition of better. They belong to a
   human, and no agent may have one in its writes.
 
@@ -429,9 +438,11 @@ timeout. What it spends is charged to the caller, and the caller sees only the c
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
   the answer is a file beside it. Runs, logs and memory versions are under the same folder.
 - **Errors.** Every error, from a run or a regression case, is written down in the state folder.
-  `--errors` lists the ones still open; `--fix` hands each to its Evolver once. With
-  `--regress --live --fix`, the cases run, the failures are written down, and each goes to be
-  fixed; every fix still waits for a human.
+  `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
+  first reads what the human decided on those (merged, closed), then hands each error that waits
+  for nobody to its Evolver once; errors alike (same agent, status and first failure) wait for
+  the first. With `--regress --live --fix`, the cases run, the failures are written down, and
+  each goes to be fixed; every fix still waits for a human.
 
 The exit codes:
 

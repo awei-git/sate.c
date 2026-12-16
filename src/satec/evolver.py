@@ -73,11 +73,13 @@ def settle(agent, run, candidate, verdict):
     hurm, a = agent.interface.hurm, candidate.artifact
     evidence = next(c.observation for c in verdict.checks if c.criterion == "gain-over-baseline")
     proposal = Proposal(run.run_id, agent.name, a["source"], a["name"], a["text"], a["reason"], evidence)
-    result = improve.adopt(hurm, proposal, run.binding.writes)
+    error = run.assignment.payload.get("error")
+    result = improve.adopt(hurm, proposal, run.binding.writes, case=a.get("case") if isinstance(a.get("case"), dict) else None,
+                           error=error if isinstance(error, dict) else None)
     if result["adopted"] and isinstance(a.get("case"), dict):
         hurm.runtime.add_case(a["case"])
     improve.writeback(agent, run, "accepted", {"proposal": proposal.id, "outcome": result["outcome"]}, verdict)
-    return {"proposal": {k: a[k] for k in FIELDS}, "evidence": evidence, **result}
+    return {"proposal": {k: a[k] for k in FIELDS}, "evidence": evidence, **result}   # `pull_request`, when one was opened
 
 
 def check(spec: dict, package: dict) -> list:

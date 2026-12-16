@@ -82,6 +82,8 @@ def build(package_dir, state_dir=None, world=None, replies=None, answers=None, o
     one = agent(package["agents"][0], hurm, trial=trial)
     if trial < DEPTH:
         hurm.runtime.rebuild = rebuilder(build, package_dir, hurm, trial)
+    if not trial:                                   # a fix goes to the package itself, never from a copy
+        hurm.human.package_dir = Path(package_dir)
     return System(package["name"], package, hurm, {one.name: one}, None, {})
 
 
@@ -173,17 +175,21 @@ def main(build_fn, argv=None) -> int:
         if args.fix:
             tried = system.fix()
             for t in tried:
-                print(f"  {'fixed' if t['adopted'] else 'open '} {t['error']}: "
-                      + (f"{t.get('proposal', {}).get('source')}/{t.get('proposal', {}).get('name')} {t.get('version')}"
-                         if t["adopted"] else str(t.get("why"))[:300]))
+                said = ("fixed " if t.get("adopted") else "closed" if t.get("closed") else
+                        "PR    " if t.get("pull_request") else "issue " if t.get("issue") else "open  ")
+                print(f"  {said} {t['error']}: " + str(t.get("pull_request") or t.get("issue") or
+                                                       t.get("version") or t.get("why"))[:300])
             left = system.hurm.runtime.open_errors()
-            print(f"{system.name}: {len(tried) - len(left)} of {len(tried)} errors fixed, {len(left)} open")
+            waiting = [e for e in left if system.hurm.runtime.waiting(e["id"])]
+            print(f"{system.name}: {len(left)} errors open, {len(waiting)} of them waiting for a human")
             return 0 if not left else 1
         if args.errors:
             for e in system.hurm.runtime.open_errors():
                 where = f"case {e['case']['id']}" if e.get("case") else f"run {e['run']}"
                 tries = [f for f in system.hurm.runtime.logged("fixes") if f["error"] == e["id"]]
-                print(f"  {e['id']} {e['agent']} {e['status']} ({where}), {len(tries)} tries: {str(e['detail'])[:200]}")
+                waits = system.hurm.runtime.waiting(e["id"])
+                print(f"  {e['id']} {e['agent']} {e['status']} ({where}), {len(tries)} tries"
+                      + (f", waiting: {waits}" if waits else "") + f": {str(e['detail'])[:200]}")
             return 0
         if args.case:
             out = replay(build_fn, args.package, read_data(args.case), args.world, recorded)

@@ -141,8 +141,18 @@ class Runtime:
         self.log("fixes", {"error": error_id, **entry})
 
     def open_errors(self) -> list:
-        fixed = {f["error"] for f in self.logged("fixes") if f.get("adopted")}
-        return [e for e in self.logged("errors") if e["id"] not in fixed]
+        """Errors no adopted fix has closed, nor a human: a closed issue, or the same error done with."""
+        fixes = self.logged("fixes")
+        done = {f["error"] for f in fixes if f.get("adopted") or f.get("closed")}
+        done |= {f["error"] for f in fixes if f.get("same_as") in done}
+        return [e for e in self.logged("errors") if e["id"] not in done]
+
+    def waiting(self, error_id: str) -> str | None:
+        """The pull request or issue a try at fixing ERROR_ID opened and no answer has settled yet."""
+        fixes = [f for f in self.logged("fixes") if f["error"] == error_id]
+        settled = {f.get("settles") for f in fixes}
+        asked = [f.get("pull_request") or f.get("issue") for f in fixes if f.get("pull_request") or f.get("issue")]
+        return next((url for url in reversed(asked) if url not in settled), None)
 
     # -- every external call carries a timeout; one that does not come back is a recovery case
 
