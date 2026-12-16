@@ -41,14 +41,13 @@ command line. 0.1.0 stays available at its tag.
   `break_the_code.py`, which takes one mechanism out at a time and checks that its tests fail.
 - `tools/check_projects.py` and `tools/check_docs.py`.
 - `docs/index.html` and one HTML page for each essay, laid out like the published posts.
+  `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
   `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.
 
 ### Changed
 
-- The essays move from `essays/` to `docs/`. The markdown of Parts 1 to 3 is the text of the
-  published posts again; the language revision made to those files after publication stays at the
-  0.1.0 tag. Part 4's closing link to the repository points at the 0.1.0 tag, which is what the
-  sentence describes.
+- The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
+  at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a
   memory source only grows.
 - Crossing a budget's warning line puts the question to the human and the run goes on; at the hard

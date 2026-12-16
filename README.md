@@ -38,7 +38,7 @@ system made of systems are built and used the same way.
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Project packages: a template, one agent, several agents, a system of systems |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants, and for whole runs |
-| [`tools/`](tools/) | Checks that CI runs over the projects and the documents |
+| [`tools/`](tools/) | Checks that CI runs over the projects and the documents, and the builder of the essay pages |
 
 A system is described by one **project package**: a folder with a `package.json`, its prompts, its
 tools and its regression cases. Each source file reads its own part of the package and builds its
@@ -78,7 +78,9 @@ src/
 The architecture comes from nine months of running a real agent system. Four essays give the
 argument. Each is here in two forms that say the same thing: markdown, which reads on GitHub, and
 an HTML page laid out like the published post. For the pages, open [`docs/index.html`](docs/index.html)
-in a browser from a clone of the repository.
+in a browser from a clone of the repository. The markdown is the text; `python tools/build_pages.py`
+builds each page from it. Parts 1 to 3 carry a language revision made after they were published,
+so they read a little differently from the posts on Substack.
 
 | | Essay | Read | What it argues |
 |---|---|---|---|
