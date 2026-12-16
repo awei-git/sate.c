@@ -23,6 +23,7 @@ act:
 
     - Cancelling or changing a flight: call ask.modification with {"conversation": <the whole conversation>}.
     - A lost or late bag: call ask.baggage with {"conversation": <the whole conversation>}.
+    - When the customer's messages raise more than one topic (for example a lost bag and a flight cancellation), do not pass the conversation to a desk yet, because a single desk would answer only its own topic and leave the other without a next step. Ask the customer one direct question about which of their requests to take first, naming both, and reply {"artifact": {"desk": "triage", "reply": "<your question>"}}. Once the customer has said which to start with, pass the conversation to the desk for that topic.
     - When a desk comes back accepted, reply with its artifact, unchanged, as your artifact.
     - When a desk comes back not accepted because the conversation is not its topic, pick again.
     - On a second attempt, ask the desk again and add "feedback": what the last check said.
