@@ -148,8 +148,12 @@ def _read_file(tool, scope):
 
     def read_file(ctx, path, start=1, end=None):
         lines = _text(scope.resolve(ctx.world, path)).splitlines()
-        start = max(1, int(start))
-        end = min(len(lines), start + most - 1, int(end) if end else len(lines))
+        try:                                         # left out or empty: from the first line, to the last
+            start = max(1, int(start)) if start not in (None, "") else 1
+            end = int(end) if end not in (None, "") else None
+        except (TypeError, ValueError):
+            raise BadCall(f"{tool.name}: start and end are line numbers") from None
+        end = min(len(lines), start + most - 1, end if end else len(lines))
         return {"path": path, "from": start, "to": end, "total_lines": len(lines),
                 "text": "\n".join(f"{n}| {lines[n - 1]}" for n in range(start, end + 1))}
     return read_file, ["path", "start", "end"], ["path"]

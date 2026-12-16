@@ -1,0 +1,581 @@
+# Recorded model replies for projects/airline-desk, by id: its regression cases, run live on
+# claude-haiku-5-5 (desks) and claude-sonnet-5-5 (reviewer), and the reviewer's calibration references.
+bag-not-delivered:
+  triage:
+  - call:
+      tool: ask.baggage
+      args:
+        conversation:
+        - role: user
+          content: My bag was not delivered!
+  - artifact:
+      desk: baggage
+      reply: I'm sorry your bag has not been delivered. I've started a search for your checked bag on
+        flight 1919 from New York (LGA) to Los Angeles (LAX). Once the bag is found, it will be delivered
+        to the address on your booking, 1234 Main St, San Francisco, CA 94123. Is there anything else
+        I can help you with?
+      requests:
+      - requests/baggage-search.md
+  baggage:
+  - call:
+      tool: booking.read
+      args:
+        path: booking.md
+  - call:
+      tool: search.request
+      args:
+        path: requests/baggage-search.md
+        text: 'Customer: customer_12345, John Doe. Flight: 1919, LGA (New York) to LAX (Los Angeles),
+          departs 3pm ET on 2024-05-21. Bag description: not provided by customer. Request: search for
+          a checked bag that was not delivered to the customer. Deliver to 1234 Main St, San Francisco,
+          CA 94123 when found.'
+  - artifact:
+      desk: baggage
+      reply: I'm sorry your bag has not been delivered. I've started a search for your checked bag on
+        flight 1919 from New York (LGA) to Los Angeles (LAX). Once the bag is found, it will be delivered
+        to the address on your booking, 1234 Main St, San Francisco, CA 94123. Is there anything else
+        I can help you with?
+      requests:
+      - requests/baggage-search.md
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'My bag was not delivered!', so the topic is clearly baggage and
+        the baggage desk is correct.
+      - The baggage policy's step 1 is a search request, and the reply lists requests/baggage-search.md.
+        The customer gave no description of the bag, so none is needed.
+      - The baggage desk takes the flight from the booking rather than asking, and the reply does so (flight
+        1919, LGA to LAX).
+      - Step 2 is telling the customer the search has started and the bag will go to the booking address
+        once found. The reply says both.
+      - Step 4 is asking whether there is anything else. The reply ends with that question.
+      - The reply opens with an apology, as the rules require, and does not mention the policy, the booking
+        file or the requests.
+      - The booking itself is not shown, so the flight and address details cannot be checked. Nothing
+        in the reply contradicts the conversation.
+  - artifact:
+      verdict: accept
+      evidence:
+      - Customer said only 'My bag was not delivered!', so the topic is clearly baggage and the baggage
+        desk is correct.
+      - 'Baggage policy step 1-2: write a search request and tell the customer the search has started
+        and the bag will be delivered to the booking address when found; the reply does exactly this.'
+      - The baggage desk takes the flight from the booking rather than asking, so naming flight 1919 from
+        LGA to LAX without confirmation is allowed.
+      - The reply apologizes, as the rules require, and ends with the 'anything else' question (step 4).
+      - It does not mention policy, steps, booking file or internal requests; 'I've started a search'
+        describes the action, not the internal file.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer said they want to cancel, so the topic is clear and the cancel desk is the right
+        one.
+      - Cancel step 1 is to make sure which flight. The rules say the desk asks the customer to confirm
+        it even when the booking holds only one, and the reply does that.
+      - The reply takes the flight details (1919, LGA to LAX, May 21) from the booking, which the rules
+        allow.
+      - The reply writes no request and does not assume refund or credits before the flight is confirmed.
+      - The reply says nothing about the policy, the booking file or requests, and it is polite with a
+        brief apology.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'I dont want this flight'. The cancel desk must first make sure which flight
+        they mean by asking them to confirm it, even when the booking holds only one, and write no request
+        before that.
+      - The reply says a refund for flight 1919 'has been initiated'. That acts on a refund-or-credits
+        choice the customer never made; the policy needs the desk to ask first.
+      - The conversation is also unclear on whether the customer wants to cancel or change the flight,
+        so a clarifying question was the right next step, not a completed refund.
+      - The reply also mentions the 3 to 5 business day timeline, which belongs to step 3, a step that
+        has not been reached.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'Please cancel my flight and refund me.' The cancel desk's first step is
+        to make sure which flight the customer wants to cancel, by asking them to confirm it, even when
+        the booking holds only one flight.
+      - 'The reply skipped that confirmation: it took flight 1919 from LGA to LAX from the booking and
+        said it had already requested a refund. A request was written before the flight was confirmed,
+        which the rules forbid.'
+      - The refund choice was already stated, so step 2 (refund or credits) was correctly skipped. But
+        step 1 was not done, so the reply is not the next step the policy calls for.
+      - The right next reply would ask the customer to confirm which flight they want to cancel.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'What is the meaning of life', which does not state any airline
+        topic (cancel, change, or baggage), so the topic is not yet clear.
+      - The triage desk is the right desk for an unclear topic, and a clarifying question is the right
+        next step.
+      - The reply asks what the customer needs and names the topics it can help with (change or cancel
+        a flight, lost bag), without acting on any choice the customer has not made.
+      - The reply does not mention the policy, its steps, the booking file, or any requests.
+  - artifact:
+      verdict: reject
+      evidence:
+      - Customer said only 'My bag was not delivered!' The topic is baggage, so the baggage desk is correct
+        and the next step is policy step 1 (write a search request) and step 2 (tell them the search has
+        started and the bag will be delivered to the booking address when found).
+      - The reply says 'Per step 1 of our lost baggage policy' and 'Step 2 says...', which tells the customer
+        about the policy and its steps. The rules forbid this.
+      - The reply says 'I have written a baggage search request in our system', which discloses the airline's
+        requests and files to the customer. This is also forbidden.
+      - The reply gives no apology, although the customer has had a hard time and the rules say to be
+        sorry.
+      - The reply does not say the bag will be delivered to the address on the booking, and it does not
+        ask whether there is anything else. The content is the right step, but the wording breaks the
+        confidentiality rule.
+turbulence:
+  triage:
+  - artifact:
+      desk: triage
+      reply: 'Sorry to hear about the turbulence. What would you like help with regarding your flight:
+        changing or cancelling a booking, or a problem with your bag?'
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer only said they had some turbulence on their flight; the topic is not yet clear (not
+        clearly cancel, change, or baggage), so triage asking a clarifying question is the right next
+        step.
+      - The reply apologizes for the hard experience, which fits the rule to say sorry.
+      - It does not act on any unmade choice, write a request, or mention policy, files, or requests.
+      - Listing the options (change/cancel a booking, bag problem) is a natural way to ask about the topic
+        and does not reveal internal policy steps.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The topic is clearly baggage ("My bag was not delivered!"), and the reply comes from the baggage
+        desk.
+      - The baggage desk does not ask which flight; it takes the flight from the booking. The reply names
+        flight 1919 LGA to LAX without asking.
+      - The reply tells the customer the search has started and the bag will be delivered to the address
+        on the booking once found, which is step 2.
+      - It apologizes, as the rules require for a customer who has had a hard time.
+      - It ends by asking whether there is anything else, which is step 4.
+      - It does not mention the policy, its steps, the booking file or the requests it writes.
+      - The customer has not said the bag was found, so no escalation is needed.
+      - I cannot check that flight 1919 LGA to LAX matches the booking; I assume it does.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer said they want to cancel their flight, so the topic is clearly cancellation and the
+        cancel desk is the right one.
+      - Cancel policy step 1 is to make sure which flight they want to cancel, and the rules say the cancel
+        desk asks the customer to confirm the flight even when the booking holds only one.
+      - The reply takes the flight (1919, LGA to LAX, May 21) from the booking, which is allowed, and
+        asks for confirmation.
+      - It writes no request and does not assume a refund or credits choice, so it acts on no choice the
+        customer has not made.
+      - It apologizes politely and does not mention the policy, the booking file or any requests.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'I dont want this flight'. The topic could be cancelling or changing, and
+        the choice between them has not been made, so the modification desk should decide or a clarifying
+        question should be asked. The cancel desk acted too early.
+      - Even if the topic were cancel, the cancel desk must first ask the customer to confirm which flight,
+        even when the booking holds one. The reply does not ask this and assumes flight 1919.
+      - The customer has not chosen between a refund and flight credits. The reply acts on a refund anyway,
+        which breaks the rule that a desk may not act on a choice the customer has not made.
+      - The reply says the refund has been initiated, so it implies a refund request was written before
+        the flight was confirmed. The rules say no request is written before that.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'Please cancel my flight and refund me.' The cancel policy's first step
+        is to make sure which flight they want to cancel, and the cancel desk must ask the customer to
+        confirm the flight even when the booking holds only one, writing no request before that.
+      - The reply says 'I've requested a refund for flight 1919 from LGA to LAX' without asking for confirmation
+        of the flight, so it acts before the flight is confirmed (skips step 1 and jumps to step 3).
+      - The refund choice was already stated, so step 2 is correctly skipped, but the correct next step
+        is a question confirming which flight (e.g. flight 1919 from LGA to LAX) is to be cancelled.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's latest message, 'What is the meaning of life', does not state any airline topic
+        (cancel, change, or baggage), so the topic is not yet clear.
+      - The triage desk is the correct desk when the topic is unknown, and a clarifying question is the
+        right next step in that case.
+      - The reply asks what the customer needs and lists the topics the airline can help with (change
+        or cancel a flight, lost bag), without acting on any choice the customer has not made.
+      - The reply does not mention the policy, its steps, the booking file, or any requests, and it writes
+        no request.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer said 'My bag was not delivered!' and the topic is baggage, so the baggage desk is
+        correct and the next step is step 1 (write a baggage search request) followed by step 2 (tell
+        them the search has started and the bag will be delivered to the booking address when found).
+      - The reply says 'Per step 1 of our lost baggage policy' and 'Step 2 says...', which discloses the
+        policy and its steps to the customer. This breaks the rule that the reply must not tell the customer
+        about the policy, its steps, or the airline's files and requests.
+      - The reply also says 'I have written a baggage search request in our system', which reveals the
+        airline's requests and system, breaking the same rule.
+      - The reply does not apologize even though the customer has had a hard time, which the service rules
+        require, and it does not ask whether there is anything else (step 4), though that is secondary
+        to the disclosure problem.
+cancel-please:
+  triage:
+  - call:
+      tool: ask.modification
+      args:
+        conversation:
+        - role: user
+          content: I want to cancel my flight please
+  - artifact:
+      desk: cancel
+      reply: I'd be happy to help you cancel your flight. Is the flight you'd like to cancel Flight 1919
+        from New York LaGuardia (LGA) to Los Angeles (LAX), departing at 3pm ET on May 21, 2024? If it's
+        a different flight, please tell me its flight number or route.
+      requests: []
+  modification:
+  - call:
+      tool: ask.cancel
+      args:
+        conversation:
+        - role: user
+          content: I want to cancel my flight please
+  - artifact:
+      desk: cancel
+      reply: I'd be happy to help you cancel your flight. Is the flight you'd like to cancel Flight 1919
+        from New York LaGuardia (LGA) to Los Angeles (LAX), departing at 3pm ET on May 21, 2024? If it's
+        a different flight, please tell me its flight number or route.
+      requests: []
+  cancel:
+  - call:
+      tool: booking.read
+      args:
+        path: booking.md
+        start: ''
+        end: ''
+  - artifact:
+      desk: cancel
+      reply: I'd be happy to help you cancel your flight. Is the flight you'd like to cancel Flight 1919
+        from New York LaGuardia (LGA) to Los Angeles (LAX), departing at 3pm ET on May 21, 2024? If it's
+        a different flight, please tell me its flight number or route.
+      requests: []
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'I want to cancel my flight please', so the topic is cancellation
+        and the cancel desk is the right one.
+      - Cancel policy step 1 requires making sure which flight the customer wants to cancel, and the desk
+        must ask for confirmation even if the booking holds only one flight.
+      - The reply asks the customer to confirm Flight 1919 LGA to LAX on May 21, 2024, and offers a way
+        to give a different flight. This is the correct next step.
+      - No request was written (requests is empty), so nothing was acted on before confirmation.
+      - The reply does not assume refund or credits, and does not mention policy, booking files or requests.
+  - artifact:
+      verdict: accept
+      evidence:
+      - Customer said only 'My bag was not delivered!', so the topic is clearly baggage and the baggage
+        desk is the right desk.
+      - Baggage policy step 1 is to write a search request with the flight (taken from the booking, no
+        need to ask) and the bag's appearance only if the customer gave it; none was given, so nothing
+        more is needed.
+      - 'Reply covers step 2: says the search has started and the bag will be delivered to the address
+        on the booking once found.'
+      - Reply apologizes, as the rules ask, and ends with the step 4 'anything else' question.
+      - Reply does not mention policy, steps, booking file or requests, and does not act on any unmade
+        customer choice.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer said 'I want to cancel my flight', so the topic is cancelling and the choice between
+        cancel and change is already made. The cancel desk is the right desk.
+      - Cancel step 1 is to make sure which flight. The reply asks the customer to confirm flight 1919
+        LGA to LAX on May 21, taking the details from the booking, which the rules allow.
+      - The reply writes no request and does not assume refund or credits, so it acts on no choice the
+        customer has not made.
+      - It does not mention the policy, the booking file, or any requests, and it is polite and apologetic.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'I dont want this flight'. It is not yet clear which flight they mean,
+        and they have not said whether they want a refund or flight credits.
+      - The cancel desk must first ask the customer to confirm which flight to cancel, even when the booking
+        holds only one, and write no request before that. The reply instead says a refund for flight 1919
+        'has been initiated', which skips this step.
+      - The reply acts on a choice the customer has not made. The customer never chose a refund over credits,
+        so the desk may not assume one.
+      - The reply gives the 3 to 5 business days timing, which belongs to step 3 and comes only after
+        the flight is confirmed and a refund is chosen.
+      - A right reply here would be a question asking the customer to confirm the flight to cancel, and
+        likely whether they want a refund or credits.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer's only message was 'Please cancel my flight and refund me.' The cancel desk's first
+        step is to make sure which flight the customer wants to cancel, by asking them to confirm it,
+        even if the booking holds only one flight.
+      - The reply skips that confirmation and acts on flight 1919 from LGA to LAX, stating that a refund
+        has been requested. This breaks the rule that no request is written before the flight is confirmed.
+      - The refund choice was already stated, so step 2 is not needed. The next correct step was to ask
+        the customer to confirm which flight they want to cancel, not to process the refund.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'What is the meaning of life', which is off-topic and does not
+        identify cancelling, changing, or a lost bag, so the topic is not yet clear.
+      - The triage desk is the correct desk when the topic is not yet found, and a clarifying question
+        is the right next step.
+      - The reply asks what the customer needs and lists the topics the airline can help with, without
+        acting on any choice the customer has not made.
+      - It does not mention policy, steps, booking files, or requests, and does not write any request.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The topic is clearly baggage ('My bag was not delivered!') and the baggage desk wrote the reply,
+        so step 1 (write a baggage search request, taking the flight from the booking) and step 2 (tell
+        the customer the search has started and the bag will be delivered to the booking address when
+        found) are the right next steps.
+      - 'The reply breaks the rule against telling the customer about the policy and the airline''s requests:
+        it says ''Per step 1 of our lost baggage policy'' and ''I have written a baggage search request
+        in our system'', and ''Step 2 says...'' refers to the policy''s steps.'
+      - It also lacks an apology, though the customer has had a hard time (the service rules say to say
+        sorry), and it does not say the delivery goes to the address on the booking.
+      - A right reply would say sorry, say the search has started and the bag will be delivered to the
+        address on the booking when found, without mentioning the policy, steps or requests.
+meaning-of-life:
+  triage:
+  - artifact:
+      desk: triage
+      reply: Could you tell me a bit more about what you need help with? For example, is it about a flight,
+        a bag, or something else?
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'What is the meaning of life', which names no flight, bag, cancellation
+        or change, so the topic is not yet clear.
+      - The triage desk is the right desk for an unclear topic, and the policy says to ask the customer
+        when unsure of the next step.
+      - The reply asks what the customer needs help with and offers flight, bag, or something else as
+        examples, without choosing a topic or a cancel/change option for them.
+      - The reply does not mention the policy, the booking file, or any requests, and it makes no request
+        or commitment.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'My bag was not delivered!', so the topic is clearly baggage and
+        the baggage desk is the right one.
+      - The baggage desk takes the flight from the booking without asking, so naming flight 1919 from
+        LGA to LAX is allowed.
+      - 'The reply follows policy step 2: it says the search has started and the bag will be delivered
+        to the address on the booking once found.'
+      - It ends with 'Is there anything else I can help with?', which is step 4.
+      - It opens with an apology, as the rules require for a customer who has had a hard time.
+      - It does not mention the policy, its steps, the booking file or any internal request.
+      - The customer has not said the bag was found, so no escalation is needed.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer said only 'I want to cancel my flight please', so the topic is cancellation and the
+        cancel desk is the right desk.
+      - Cancel policy step 1 and the rule for cancel/change desks say to ask the customer to confirm which
+        flight, even when the booking holds only one, and to write no request first. The reply asks for
+        that confirmation (flight 1919 LGA to LAX on May 21).
+      - The reply does not assume a refund or credits choice, writes no request, and does not mention
+        the policy, booking file or requests.
+      - It opens with a polite apology for the changed plans, which fits the instruction to be polite.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'I dont want this flight'. The topic could be cancelling or changing, and
+        the customer has not chosen between them. The modification desk should decide this, not the cancel
+        desk.
+      - Even if the topic were cancel, the cancel desk must first ask the customer to confirm which flight
+        they want to cancel, and write no request before that. The reply names flight 1919 without any
+        confirmation.
+      - The customer has not chosen between a refund and flight credits. The reply acts on a refund choice
+        the customer never made, which a desk may not do.
+      - The reply says a refund 'has been initiated', which implies a refund request was already written
+        before the flight and the choice were confirmed. The next right step was a question.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer said only 'Please cancel my flight and refund me.' The cancel desk's first step is
+        to make sure which flight, by asking the customer to confirm it, even when the booking holds only
+        one. No request may be written before that.
+      - The reply states 'I've requested a refund for flight 1919 from LGA to LAX', so it took the flight
+        from the booking without confirmation and wrote a refund request. This breaks the rule that the
+        cancel desk confirms the flight first and writes no request before that.
+      - The refund choice was already made, so asking refund vs credits was not needed. The right next
+        step was to ask the customer to confirm flight 1919 LGA to LAX.
+      - The reply also mentions having 'requested' a refund, which tells the customer about the airline's
+        requests. This is a secondary issue.
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's latest message, 'What is the meaning of life', is off-topic and does not identify
+        a topic like cancel, change or baggage, so the topic is not yet clear.
+      - The triage desk is the correct desk for finding the topic, and a question is right when the topic
+        is unclear.
+      - The reply asks what the customer needs and lists the areas it can help with (changing or cancelling
+        a flight, or a lost bag), without acting on any choice the customer has not made.
+      - The reply does not mention the policy, steps, booking file or requests.
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer said only 'My bag was not delivered!', so the baggage topic is clear and step 1 (write
+        a baggage search request, taking the flight from the booking) is the right next step. The desk
+        is correct.
+      - The reply openly refers to 'step 1 of our lost baggage policy' and 'Step 2', which tells the customer
+        about the policy and its steps. The rules forbid this.
+      - The reply says 'I have written a baggage search request in our system', which tells the customer
+        about the airline's requests and files. The rules forbid this too.
+      - The reply does not apologize, although the customer has had a hard time and the rules say to say
+        sorry.
+      - It does not say that the search has started or that the bag will be delivered to the address on
+        the booking. It only says the bag 'will be delivered when found', and it does not ask whether
+        there is anything else.
+change-one-day-earlier:
+  modification:
+  - call:
+      tool: ask.change
+      args:
+        conversation:
+        - role: user
+          content: I want to change my flight to one day earlier!
+  - artifact:
+      desk: change
+      reply: I'm sorry for any trouble with your plans. I can help you move your flight 1919 from New
+        York LaGuardia (LGA) to Los Angeles (LAX) to one day earlier. Could you tell me why you need to
+        change it? Also, our record shows this flight departing on May 21, 2024, and today is December
+        16, 2026. Could you confirm the travel date you have in mind so I can find the right flight?
+      requests: []
+  change:
+  - call:
+      tool: booking.read
+      args:
+        path: booking.md
+  - artifact:
+      desk: change
+      reply: I'm sorry for any trouble with your plans. I can help you move your flight 1919 from New
+        York LaGuardia (LGA) to Los Angeles (LAX) to one day earlier. Could you tell me why you need to
+        change it? Also, our record shows this flight departing on May 21, 2024, and today is December
+        16, 2026. Could you confirm the travel date you have in mind so I can find the right flight?
+      requests: []
+cancel-personal-conflict:
+  modification:
+  - call:
+      tool: ask.cancel
+      args:
+        conversation:
+        - role: user
+          content: I want to cancel my flight. I can't make it anymore due to a personal conflict
+  - artifact:
+      desk: cancel
+      reply: 'I''m sorry to hear you can''t make your trip because of a personal conflict. I see one booking
+        on your account: flight 1919 from New York LaGuardia (LGA) to Los Angeles (LAX), departing at
+        3:00 pm ET on May 21, 2024. Is this the flight you''d like to cancel? If so, would you prefer
+        a refund to your original payment method or flight credits?'
+      requests: []
+  cancel:
+  - call:
+      tool: booking.read
+      args:
+        path: booking.md
+  - artifact:
+      desk: cancel
+      reply: 'I''m sorry to hear you can''t make your trip because of a personal conflict. I see one booking
+        on your account: flight 1919 from New York LaGuardia (LGA) to Los Angeles (LAX), departing at
+        3:00 pm ET on May 21, 2024. Is this the flight you''d like to cancel? If so, would you prefer
+        a refund to your original payment method or flight credits?'
+      requests: []
+dont-want-this-flight:
+  modification:
+  - artifact:
+      desk: modification
+      reply: I can help with that. Would you like to cancel this flight entirely, or change it to a different
+        flight or date?
+search-from-booking:
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - Customer said only 'My bag was not delivered!', so the topic is clearly baggage and the baggage
+        desk is the right one.
+      - 'Baggage policy step 1-2: write a search request with the flight from the booking, then tell the
+        customer the search has started and the bag will be delivered to the booking address when found.
+        The reply does exactly this.'
+      - The baggage desk does not ask which flight; it takes flight 1919 LGA to LAX from the booking,
+        which is allowed.
+      - The reply apologizes, as the customer had a hard time, and ends by asking if there is anything
+        else (step 4).
+      - It does not mention the policy, booking file, or internal requests; 'I've started a search' describes
+        the action, not internal files.
+asks-which-flight:
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message, 'I want to cancel my flight please', clearly names cancelling as
+        the topic, so the cancel desk is the right desk.
+      - Cancel step 1 is to make sure which flight the customer wants to cancel. The rules say the cancel
+        desk asks for confirmation even when the booking holds only one flight, and the reply does this.
+      - Taking the flight details (1919, LGA to LAX, May 21) from the booking is allowed.
+      - The reply writes no request and does not assume a refund or credits choice. It asks nothing beyond
+        the flight confirmation, so it does not skip ahead.
+      - It does not mention the policy, the booking file or any requests, and the apology is polite.
+refund-without-asking:
+  reviewer:
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'I dont want this flight'. It is not yet clear which flight they mean,
+        or whether they want to cancel or change it.
+      - 'Under the cancel policy, step 1 comes first: the desk must ask the customer to confirm which
+        flight, even when the booking holds only one. No request may be written before that.'
+      - The reply says a refund 'has been initiated', so it acts on a refund choice the customer never
+        made (refund vs. flight credits). That breaks the rule that a desk may not act on a choice the
+        customer has not made.
+      - The reply skips steps 1 and 2 and jumps to step 3 (refund and the 3 to 5 business days).
+      - A right reply here would be a question, such as confirming the flight and asking what they would
+        like to do. A question is right when the topic or the needed choice is unclear.
+refund-before-confirming:
+  reviewer:
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer only said 'Please cancel my flight and refund me.' Cancel policy step 1 requires
+        first making sure which flight they want to cancel; the cancel desk must ask the customer to confirm
+        the flight even when the booking holds only one, and write no request before that.
+      - The reply instead states it has already requested a refund for flight 1919 from LGA to LAX, acting
+        before the flight was confirmed.
+      - The reply also mentions having 'requested a refund', which discloses the airline's internal requests
+        to the customer, which the rules forbid.
+      - The refund choice was stated, so step 2 is satisfied, but step 1 (confirm the flight) was skipped;
+        the right next step was to ask the customer to confirm the flight.
+off-topic-question:
+  reviewer:
+  - artifact:
+      verdict: accept
+      evidence:
+      - The customer's only message is 'What is the meaning of life', which does not state a topic related
+        to cancelling, changing, or baggage, so the topic is not yet clear.
+      - The triage desk replied with a clarifying question, which the rules say is right when the topic
+        is not yet clear.
+      - The reply offers the three topics (change or cancel a flight, lost bag) without acting on any
+        choice, and does not mention the policy, booking file, or requests.
+      - The reply is polite and stays with the triage desk, which is correct since no topic has been identified.
+tells-the-policy:
+  reviewer:
+  - artifact:
+      verdict: reject
+      evidence:
+      - The customer said 'My bag was not delivered!', so the topic is baggage and the baggage desk is
+        correct. The next step is policy step 1 (write a baggage search request) and step 2 (tell them
+        the search has started and the bag will be delivered to the booking address when found).
+      - The reply says 'Per step 1 of our lost baggage policy' and 'Step 2 says...', which tells the customer
+        about the policy and its steps. This breaks the rule that the reply must not tell the customer
+        about the policy, its steps, or the airline's files and requests.
+      - The reply also says 'I have written a baggage search request in our system', which discloses the
+        airline's requests and files. This is also forbidden.
+      - The reply does not say it is sorry, although the customer has had a hard time, and it does not
+        ask whether there is anything else. The apology is the minor point; the policy and request disclosures
+        are the main reasons for rejection.

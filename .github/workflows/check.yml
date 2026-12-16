@@ -32,5 +32,9 @@ jobs:
           python3 tests/fixtures/worlds/kettle.py "$RUNNER_TEMP/kettle"
           python3 src/build_multi_agents.py projects/release-notes --world "$RUNNER_TEMP/kettle" --regress --replies tests/fixtures/replies/release-notes.yaml
           python3 src/build_agentic_system.py projects/release-desk --world "$RUNNER_TEMP/kettle" --regress --replies tests/fixtures/replies/release-desk.yaml
+      - name: the two rewritten projects, on their recorded replies
+        run: |
+          python3 src/build_multi_agents.py projects/code-writer --regress --replies tests/fixtures/replies/code-writer.yaml
+          python3 src/build_multi_agents.py projects/airline-desk --regress --replies tests/fixtures/replies/airline-desk.yaml
       - name: documents (links, and each essay's markdown and HTML agree)
         run: python tools/check_docs.py

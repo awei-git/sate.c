@@ -1,0 +1,9 @@
+# Rewritten from gpt-engineer (https://github.com/AntonOsika/gpt-engineer, MIT, commit a90fcd5):
+# a model writes or changes the code a short task asks for. The rules in the engineer's prompt
+# follow gpt-engineer's preprompts; the cases are the tasks of its small "gptme" benchmark.
+# A second worker hands the same task to another coding agent (Claude Code) and keeps the checks
+# and the improvement loop on this side.
+name: code-writer
+goal: Write or change the code a short task asks for, until the program prints what the task says.
+entry: engineer
+systems: {}

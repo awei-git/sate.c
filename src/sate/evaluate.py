@@ -23,6 +23,8 @@ this file, that look at the candidate and, through the agent's own observe tools
                 one per line of its output, taken by `pattern` (default: the first word)
     file_has    the file `path`, read through `tool`, holds `text`; with `each`, the text made
                 from every item of that field of the artifact
+    runs        `tool` (a run tool), given `args`, ends without an error, and what it prints
+                matches the pattern `stdout`, if there is one
 
 Values may name what they stand for: {payload.x}, {artifact.x}, {item.x} (with `each`), and
 {source.name} for a definition in a memory source the agent reads, such as the protected criteria.
@@ -53,7 +55,8 @@ CHECKS = {"fields": ({"required"}, set(), None),
           "matches": ({"field", "pattern"}, set(), None),
           "cites": ({"field", "tool"}, set(), "read_file"),
           "listed_by": ({"field", "key", "tool"}, {"args", "pattern"}, "run"),
-          "file_has": ({"tool", "path"}, {"text", "each"}, "read_file")}
+          "file_has": ({"tool", "path"}, {"text", "each"}, "read_file"),
+          "runs": ({"tool"}, {"args", "stdout"}, "run")}
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
 NEAR = 2
 
@@ -181,6 +184,17 @@ class Evaluate:
         absent = [str(w)[:120] for w in wanted if " ".join(str(w).split()) not in " ".join(text.split())]
         return bool(wanted) and not absent, {"path": path, "looked_for": len(wanted), "absent": absent}
 
+    @staticmethod
+    def _runs(c, art, fill, call):
+        got = call(c["tool"], **{k: str(fill(v)) for k, v in (c.get("args") or {}).items()})
+        seen = {"exit": got.get("exit"), "stdout": got.get("stdout", "")[-600:]}
+        if got.get("exit"):
+            return False, {**seen, "problem": got.get("problem", "the command failed")}
+        if "stdout" not in c:
+            return True, seen
+        pattern = fill(c["stdout"], regex=True)
+        return bool(re.search(pattern, got.get("stdout", ""), re.M)), {**seen, "pattern": pattern}
+
     def _judge(self, agent, run, candidate, criterion, by) -> tuple:
         """One judge's verdict on the candidate: (True, False or None, its evidence)."""
         back = agent.interface.call(run, by, candidate=candidate.artifact, criterion=criterion["id"],
@@ -258,7 +272,7 @@ def _check_check(c, where, whitelist, tools, reads) -> list:
         for root, _ in MARK.findall(text):
             if root not in ("payload", "artifact", "item") and root not in reads:
                 errors.append(f"{where}: {{{root}...}} is neither payload, artifact, item nor a memory source it reads")
-    for key in ("pattern",):
+    for key in ("pattern", "stdout"):
         if isinstance(c.get(key), str):
             try:
                 re.compile(c[key])

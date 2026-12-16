@@ -1,0 +1,15 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}   # how each agent works; the tuner may change these
+  - id: criteria                                     # protected: the owner's standard for the code
+    form: definitions
+    items:
+      # After gpt-engineer's "philosophy" preprompt, which sat in one folder with the prompts.
+      rules: |
+        - The code is fully working: every import, no placeholders, no "TODO".
+        - Each function has a short comment that says what it is for; a tricky piece of logic
+          gets a comment that explains it.
+        - Use the language the task asks for; for Python, a program that needs packages beyond
+          the standard library lists them in requirements.txt.
+        - Keep every part of the existing code the task does not ask to change.
+  - {id: results, form: state}
+  - {id: log, form: log}

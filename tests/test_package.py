@@ -8,7 +8,7 @@ from conftest import agent_spec, edit
 import package as packages
 from records import PackageError
 
-EXAMPLES = ["template", "repo-qa", "release-notes", "release-desk"]
+EXAMPLES = ["template", "repo-qa", "release-notes", "release-desk", "code-writer", "airline-desk"]
 FIXTURES = ["single-agent", "multi-agents", "desk", "recursive-system"]
 
 

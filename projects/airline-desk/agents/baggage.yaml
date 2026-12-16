@@ -1,0 +1,50 @@
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 3
+  temperature: 0
+  requires: [conversation]
+  reads: [prompts, policies]
+  writes: [log]
+  tools: [booking.read, search.request, escalation.request]
+
+act:
+  kind: model
+  max_steps: 6
+  prompt: |
+    {policies.service}
+    This desk handles a lost or late bag. Read the booking (booking.read) before you answer.
+
+    The policy:
+    {policies.baggage}
+
+    The conversation, latest message last:
+    {payload}
+
+    Do the next step of the policy for the customer's latest message: write the request it calls
+    for, if any, then answer the customer. A request is a short note: the customer, the flight,
+    and what is asked.
+    If the conversation is not about a lost or late bag, reply with a blocker that says so.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"desk": "baggage", "reply": "<the message to the customer>", "requests": ["<each file you wrote>"]}}
+    {"blocker": "<why this desk cannot answer>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: a-reply, object: outcome, check: fields, required: [desk, reply]}
+
+improve: {n: 1}

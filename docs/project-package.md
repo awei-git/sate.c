@@ -7,6 +7,9 @@ from it, and what happens when that system runs.
 The examples here come from [`projects/`](../projects/). [`repo-qa`](../projects/repo-qa/) has one
 agent, [`release-notes`](../projects/release-notes/) has four agents (one of each role), and
 [`release-desk`](../projects/release-desk/) calls the other two as child systems.
+[`code-writer`](../projects/code-writer/) and [`airline-desk`](../projects/airline-desk/) are two
+earlier open-source agent projects, gpt-engineer and swarm's airline example, rewritten as
+packages.
 
 ## The rule: YAML, and nothing else
 
@@ -241,9 +244,14 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   - `{"call": {"tool": ..., "args": {...}}}` uses a tool;
   - `{"artifact": ...}` hands in the work;
   - `{"blocker": "..."}` says why the work cannot go on.
-- **`agent_run`.** The step is one whole run of a coding agent's command (`argv`), in a copy of
-  the world that holds only the files it may read (`reads_files`) and write (`files`). Only
-  changes inside `files` come back.
+- **`agent_run`.** The step is one whole run of another coding agent's command (`argv`), in a
+  copy of the world that holds only the files it may read (`reads_files`) and write (`files`);
+  both are path patterns, as a file tool's `paths` are. Only changes inside `files` come back.
+  They are written to the world through the agent's own `write_file` tools, each file by a tool
+  whose paths take it, and read back; a change no write tool takes is not taken. An agent with no
+  `write_file` tool hands its changes in as its artifact only. `code-writer`'s `claude-code`
+  agent is this kind: Claude Code does the work, and the checks and the improvement loop stay on
+  this side.
 
 The prompt is written in the agent file and kept in memory, so an adopted change replaces it there.
 
@@ -258,6 +266,7 @@ ways. With `check`, it is a check of a fixed kind:
 | `cites` | `field` is a list of `{path, line, quote}`, and each quote is on that line (give or take two) of that file, read through `tool` |
 | `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` tool) lists, one per line: none invented, none left out, none twice |
 | `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item |
+| `runs` | `tool` (a `run` tool), given `args`, ends without an error, and what it prints matches the pattern `stdout`, if there is one; `code-writer` runs the program this way |
 
 With `by`, it is a verdict from a judge: an Evaluator reached through a `delegate` tool. Two or
 more judges can be listed. The tools a check reads through must be on the agent's whitelist.
@@ -273,7 +282,7 @@ change.
 | Role | Extra key | Rules |
 |---|---|---|
 | worker | none | owns the artifact |
-| orchestrator | `fan_out` | the most assignments one run may make; needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts |
+| orchestrator | `fan_out` | the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts |
 | evaluator | `calibration` | `{references: {source, name}, min_agreement}`, or `null` (its verdicts are recorded and never count); has no act tool; writes nothing but its record; the references stay out of its reads |
 | evolver | none | its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case`); it is compared with the baseline on the regression set and goes to a human |
 
@@ -309,7 +318,7 @@ A mark is a name in braces that is filled in when the text is used.
 | Where | Mark | Filled with |
 |---|---|---|
 | a prompt | `{payload}` | the task's input, as JSON |
-| a prompt | `{tools}` | the tools Act may call, with their argument names |
+| a prompt | `{tools}` | the tools Act may call, with their argument names and, for a file tool, its paths |
 | a prompt | `{observations}` | what the tools returned so far in this attempt |
 | a prompt | `{feedback}` | what the checks said about the last attempt |
 | a prompt or a check | `{source.name}` | the definition `name` in memory source `source`, if the agent reads it |
@@ -317,7 +326,9 @@ A mark is a name in braces that is filled in when the text is used.
 | a check with `each` | `{item.x}` | a field of the item being checked |
 | a `run` tool's `argv` | `{range}` | the value the agent gave for that argument |
 
-A mark that names a source the agent does not read refuses the package.
+A mark that names a source the agent does not read refuses the package. Marks are filled in one
+pass: text that was filled in, such as a payload or what a tool returned, is never read for marks
+again.
 
 ## How `src/` reads a package
 
@@ -386,8 +397,9 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
 6. **Improve and Adopt change** ([`sate/improve.py`](../src/sate/improve.py)), when `n > 1`. The
    Evolver gets the run and the checks it failed, and proposes a change to one definition with a
    new case. Runtime runs the regression set with and without the change, on copies. The change
-   must fix something and break nothing. A human approves it, it is written as a new version, and
-   the next Create binds it.
+   must fix something and break nothing; when it brings a case, that case must fail without it
+   and pass with it. A human approves it, it is written as a new version, and the next Create
+   binds it.
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
    artifact to a `state` source for the next run, and an account to a `log` source for a human.
 

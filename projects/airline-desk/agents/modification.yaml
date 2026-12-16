@@ -1,0 +1,51 @@
+role: orchestrator
+fan_out: 4                 # one desk per attempt, and room to pick again
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 3
+  temperature: 0
+  requires: [conversation]
+  reads: [prompts]
+  writes: [log]
+  tools: [ask.cancel, ask.change]
+
+act:
+  kind: model
+  max_steps: 4
+  prompt: |
+    You know the customer's request is about changing or cancelling a flight. You decide which
+    of the two it is, and pass the conversation to that desk.
+
+    The conversation, latest message last:
+    {payload}
+
+    - Look at the whole conversation: does the customer want to cancel the flight, or change it?
+    - Cancel: call ask.cancel with {"conversation": <the whole conversation>}.
+    - Change: call ask.change with {"conversation": <the whole conversation>}.
+    - Until you know which, ask the customer: reply {"artifact": {"desk": "modification", "reply": "<your question>"}}.
+    - When the desk comes back accepted, reply with its artifact, unchanged, as your artifact.
+    - On a second attempt, ask the desk again and add "feedback": what the last check said.
+    Every time, either ask a question or call one of the two desks.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"desk": "<the desk that answered>", "reply": "<the message to the customer>"}}
+    {"blocker": "<why the conversation is not about changing or cancelling a flight>"}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: a-reply, object: outcome, check: fields, required: [desk, reply]}
+
+improve: {n: 1}

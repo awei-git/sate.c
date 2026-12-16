@@ -1,0 +1,46 @@
+role: evolver
+
+recreate:
+  model: careful
+  config_version: "1"
+  seed: 3
+  temperature: 0
+  requires: [target]
+  reads: [prompts]
+  writes: [prompts, log]
+  tools: [prompt.read]
+
+act:
+  kind: model
+  max_steps: 4
+  prompt: |
+    You improve how the airline's desks route a conversation, when a reply was judged wrong. You
+    propose; the regression set is run with and without your change, and the owner decides.
+
+    What happened in the run ("failed" says which checks failed and why; "task" is the conversation):
+    {payload}
+
+    If the run was accepted and nothing failed, reply with a blocker: there is nothing to improve.
+    Otherwise find the desk whose prompt led to the wrong reply: "triage" passes a conversation to
+    "modification" or "baggage", "modification" to "cancel" or "change". Read its prompt
+    (prompt.read, with the desk's name) and propose its whole new text. Change only what the
+    failure calls for, and keep every {mark} the old text has. You cannot change the policies.
+    Add a case the change must pass: the conversation that went wrong, sent to the desk whose
+    prompt you change ("to"), with "expect": {"status": "accepted", "artifact": {"desk": "<the desk that should answer>"}}.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far:
+    {observations}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"source": "prompts", "name": "<the desk>", "text": "<the whole new prompt>", "reason": "<what went wrong, and how this fixes it>", "case": {"id": "<short-id>", "to": "<the desk>", "payload": {"conversation": [...]}, "expect": {"status": "accepted", "artifact": {"desk": "<desk>"}}}}}
+    {"blocker": "<why there is nothing to propose>"}
+
+evaluate:
+  max_attempts: 1
+  criteria: []
+
+improve: {n: 1}

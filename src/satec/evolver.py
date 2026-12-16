@@ -13,7 +13,8 @@ reusable change to one definition:
 
 Its Evaluate compares the change with the pinned baseline: Runtime runs the regression set once
 as things are and once with the change in place, and the change must fix something and break
-nothing. A supported change then goes through Adopt change (sate/improve.py), where a human
+nothing. A proposal that brings a case must fix that case: it fails as things are and passes with
+the change; a case that passes either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py), where a human
 authorizes it. The Evolver may add a regression case; it cannot remove or soften one, it cannot
 touch the protected criteria, and a change to the Human support is a recommendation only.
 """
@@ -50,7 +51,10 @@ def gain(agent, run, candidate) -> Check:
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
                 "fixed": sorted(c for c in before if after[c] and not before[c]),
                 "regressions": sorted(c for c in before if before[c] and not after[c])}
-    return Check("gain-over-baseline", "outcome", bool(evidence["fixed"]) and not evidence["regressions"], evidence, by=NAME)
+    own = a["case"]["id"] if isinstance(a.get("case"), dict) else None
+    evidence["own_case_fixed"] = None if own is None else own in evidence["fixed"]
+    gained = evidence["own_case_fixed"] if own is not None else bool(evidence["fixed"])
+    return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=NAME)
 
 
 def settle(agent, run, candidate, verdict):

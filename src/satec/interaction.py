@@ -11,11 +11,13 @@ Two records are kept whenever agents meet:
                        said. Judges of one family agreeing is one piece of evidence, not several.
 
 Fan-out is bounded, every assignment carries a budget and a timeout, and what a child system
-spends is charged to the system that called it.
+spends is charged to the system that called it. Fan-out counts the work an orchestrator hands
+out in Act; asking its judges and its Evolver is not handing out work.
 """
 from __future__ import annotations
 
 from records import Assignment, Blocked, Disagreement, NotSent
+from sate.act import Act
 from satec import evaluator
 
 
@@ -27,9 +29,10 @@ class Contact:
     def assign(self, sender, run, tool, args: dict) -> dict:
         """Hand ARGS to the agent or child system TOOL reaches, and bring back what it returns."""
         runtime, unit = self.hurm.runtime, tool.unit
-        most = (self.agents[sender.agent].role.extras or {}).get("fan_out")
-        made = sum(1 for c in run.tool_calls if c.mode == "delegate")
-        if most is not None and made >= most:
+        agent = self.agents[sender.agent]
+        most, others = (agent.role.extras or {}).get("fan_out"), Act.reserved(agent)
+        made = sum(1 for c in run.tool_calls if c.mode == "delegate" and c.name not in others)
+        if most is not None and tool.name not in others and made >= most:
             raise Blocked(f"{sender.agent}: fan-out is bounded at {most} assignments a run")
         task_id = runtime.new_task_id()
         runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,

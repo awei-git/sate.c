@@ -56,6 +56,9 @@ command line. 0.1.0 stays available at its tag.
 - `docs/project-package.md`: the design of a project package, every file and key, how `src/`
   reads, checks and builds a package, and what happens in one run. `tools/check_docs.py` checks
   the links of every page in `docs/`.
+- `projects/code-writer` and `projects/airline-desk`: gpt-engineer and swarm's airline example,
+  rewritten as packages. Their cases are the two projects' own benchmark and routing evals.
+- A check kind, `runs`: a run tool ends without an error, and what it prints matches a pattern.
 - `docs/index.html` and one HTML page for each essay, laid out like the published posts.
   `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
   `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.
@@ -75,6 +78,18 @@ command line. 0.1.0 stays available at its tag.
   not fit runs nothing; the agent is told and goes on.
 - A human's answer that does not fit its question (a budget widening that names no new cap, for
   one) is recorded as invalid and counts as no answer.
+- The tools a prompt lists show, for a file tool, the paths it may touch.
+- An `agent_run` scope (`files`, `reads_files`) is a path pattern, and what the agent changed is
+  written to the world through the agent's own `write_file` tools, and read back. Before, the
+  changes came back in the artifact and never reached the world.
+- A prompt's marks are filled in one pass. Before, a mark inside filled-in text was filled too: a
+  tool's result that held `{tools}` came back with the reader's own tool list in it.
+- Asking a judge or an Evolver does not count against an orchestrator's `fan_out`.
+- A proposal that brings a case shows a gain only when that case fails without the change and
+  passes with it.
+- `read_file` takes an empty `start` or `end` as left out, and refuses one that is no number as a
+  call that does not fit, instead of failing the run.
+- `--regress` prints a case that ended in a blocker instead of stopping on it.
 
 ## [0.1.0] - 2026-12-14
 

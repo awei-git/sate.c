@@ -46,13 +46,15 @@ def settle(agent, run, candidate, verdict):
 
 def calibrate(agent) -> dict:
     """Run the judge on references a human already judged and record how often it agrees. The
-    record holds for the model, the prompt versions and the references it was measured with."""
+    record holds for the model, the version of every definition the judge reads (its prompt and
+    the rubric among them) and the references it was measured with."""
     hurm, spec = agent.interface.hurm, agent.role.extras["calibration"]
     if not spec:
         return {"judge": agent.name, "calibrated": False, "reason": "no calibration in the package"}
     ref, live = spec["references"], hurm.runtime.replies is None
     references = hurm.memory.read_json(ref["source"], ref["name"])
-    stamp = fingerprint([agent.recreate.spec, hurm.memory.read(hurm.memory.prompts(), agent.name), references, live])
+    reads = {sid: texts for sid, texts in hurm.memory.definitions().items() if sid in agent.interface.reads}
+    stamp = fingerprint([agent.recreate.spec, reads, references, live])
     for record in reversed(hurm.runtime.logged("calibrations")):
         if record["judge"] == agent.name and record["stamp"] == stamp:
             return record

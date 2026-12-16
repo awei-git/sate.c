@@ -1,0 +1,17 @@
+# The world holds the booking the conversation is about (booking.md). What a desk does for the
+# customer is a request it writes under requests/, for the airline's people to carry out; in swarm
+# these were functions that only returned a string.
+tools:
+  - {name: booking.read, kind: read_file, paths: [booking.md], timeout_s: 10}
+  - {name: refund.request, kind: write_file, paths: [requests/refund.md], timeout_s: 10}
+  - {name: credits.request, kind: write_file, paths: [requests/credits.md], timeout_s: 10}
+  - {name: change.request, kind: write_file, paths: [requests/change.md], timeout_s: 10}
+  - {name: search.request, kind: write_file, paths: [requests/baggage-search.md], timeout_s: 10}
+  - {name: escalation.request, kind: write_file, paths: [requests/escalation.md], timeout_s: 10}
+  - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
+  - {name: ask.modification, kind: delegate, agent: modification, timeout_s: 900}
+  - {name: ask.baggage, kind: delegate, agent: baggage, timeout_s: 600}
+  - {name: ask.cancel, kind: delegate, agent: cancel, timeout_s: 600}
+  - {name: ask.change, kind: delegate, agent: change, timeout_s: 600}
+  - {name: ask.reviewer, kind: delegate, agent: reviewer, timeout_s: 300}
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 3600}

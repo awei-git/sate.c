@@ -1,5 +1,6 @@
 """The fixed kinds of tool and of check that a package names. Nothing in a package is code: each
 kind is written once, in src, and these tests hold it to what its docstring says."""
+import json
 import os
 
 import pytest
@@ -203,3 +204,71 @@ def test_a_pattern_matches_what_the_run_brings_as_written(projects, tmp_path):
     says = lambda answer: build(projects / "template", tmp_path / answer[:3], replies={"agent": [{"artifact": {"answer": answer}}] * 2})  # noqa: E731
     assert says("abc").run({"task": "a.c"}).status == "not_accepted"
     assert says("a.c").run({"task": "a.c"}).status == "accepted"
+
+
+def test_read_file_takes_an_empty_line_number_as_left_out_and_refuses_one_that_is_no_number(projects, tmp_path):
+    system, call = caller(projects, tmp_path, "repo-qa", "answerer", FILES)
+    assert call("repo.read", path="kettle/settings.py", start="", end="")["to"] == 2
+    with pytest.raises(BadCall, match="line numbers"):
+        call("repo.read", path="kettle/settings.py", start="top")
+    assert system.hurm.runtime.logged("tool-calls")[-1]["outcome"] == "refused"   # refused, not a failed run
+
+
+def test_the_tools_a_prompt_lists_show_the_paths_a_file_tool_may_touch(projects, tmp_path):
+    system, _ = caller(projects, tmp_path, "repo-qa", "answerer", FILES)
+    agent = system.agents["answerer"]
+    text = agent.act.prompt(agent, agent.interface.open(Assignment("t1", "answerer", "human", {})), [], [])
+    paths = system.hurm.tooluse.get("repo.read").spec["paths"]
+    assert '"paths"' in text and all(json.dumps(p) in text for p in paths)
+
+
+def test_marks_are_filled_once_and_never_inside_what_was_filled_in():
+    from sate.act import render
+    defs = {("criteria", "rule"): "keep {payload} as written"}
+    text = render("A {payload} B {tools} C {criteria.rule} D {other.x}", lambda s, n: defs.get((s, n)),
+                  payload="x {tools}", tools="T")
+    assert text == "A x {tools} B T C keep {payload} as written D {other.x}"
+
+
+# -- runs: a command the agent may call, run as a check
+
+def runs(projects, tmp_path, files, criterion, payload=None):
+    """One `runs` check of code-writer's engineer, on a world holding FILES."""
+    from records import Candidate
+    system, _ = caller(projects, tmp_path, "code-writer", "engineer", files)
+    agent = system.agents["engineer"]
+    run = agent.interface.open(Assignment("t1", "engineer", "human", payload or {}))
+    spec = {"id": "c", "object": "effects", "check": "runs", "tool": "python.run", **criterion}
+    return agent.evaluate._check(agent, run, Candidate(artifact={}), spec)
+
+
+def test_runs_passes_a_program_that_ends_well_and_prints_what_is_asked(projects, tmp_path):
+    got = runs(projects, tmp_path, {"hi.py": "print('Hello, human!')\n"},
+               {"args": {"file": "{payload.run}"}, "stdout": "(?<!\\S){payload.output}(?!\\S)"},
+               {"run": "hi.py", "output": "Hello, human!"})
+    assert got.passed is True and got.observation["exit"] == 0
+
+
+@pytest.mark.parametrize("program,output,why", [
+    ("raise SystemExit(3)\n", "x", "exit 3"),
+    ("print('Hello, world!')\n", "Hello, human!", None),
+    ("print('541x')\n", "541", None),                       # the expected output stands as a whole word
+    ("print('a b')\n", "a.b", None),                        # and a payload is data: `.` is a dot
+])
+def test_runs_fails_a_program_that_fails_or_prints_something_else(projects, tmp_path, program, output, why):
+    got = runs(projects, tmp_path, {"p.py": program},
+               {"args": {"file": "p.py"}, "stdout": "(?<!\\S){payload.output}(?!\\S)"}, {"output": output})
+    assert got.passed is False and (why is None or why in got.observation["problem"])
+
+
+def test_runs_with_no_pattern_asks_only_that_the_command_ends_well(projects, tmp_path):
+    assert runs(projects, tmp_path, {"p.py": "pass\n"}, {"args": {"file": "p.py"}}).passed is True
+
+
+def test_a_runs_check_reads_through_a_run_tool_on_the_agents_whitelist(projects, tmp_path):
+    from conftest import edit
+    from records import PackageError
+    edit(projects / "code-writer", lambda p: next(a for a in p["agents"] if a["name"] == "engineer")
+         ["evaluate"]["criteria"].append({"id": "x", "object": "effects", "check": "runs", "tool": "code.read"}))
+    with pytest.raises(PackageError, match="a runs check reads through a run tool"):
+        build(projects / "code-writer", tmp_path / "s", replies={})

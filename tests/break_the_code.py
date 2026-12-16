@@ -63,7 +63,7 @@ BREAKS = [
      "            cost=cost,", "            cost=artifact.get(\"cost\", cost) if isinstance(artifact, dict) else cost,",
      "test_i5_the_probe"),
     ("I-6", "Act is offered the tools Evaluate and Improve use, and may start those stages itself", "src/sate/act.py",
-     "                 for n in iface.tools if n not in mine]", "                 for n in iface.tools]",
+     "                 for n in iface.tools if n not in mine for t", "                 for n in iface.tools for t",
      "test_act_is_offered_its_own_tools"),
     ("I-6", "Act may call its Evolver or its judge in the middle of the work", "src/sate/act.py",
      "                if call[\"tool\"] in self.reserved(agent):", "                if False:",
@@ -82,7 +82,7 @@ BREAKS = [
     ("I-7", "a case runs on the package as shipped, not on the definitions as they stand", "src/build_agent.py",
      "        now = hurm.memory.definitions()", "        now = {}", "test_a_case_runs_on_the_definitions"),
     ("I-7", "a change counts as a gain whatever the comparison shows", "src/satec/evolver.py",
-     "bool(evidence[\"fixed\"]) and not evidence[\"regressions\"], evidence, by=NAME)", "True, evidence, by=NAME)",
+     "bool(gained) and not evidence[\"regressions\"], evidence, by=NAME)", "True, evidence, by=NAME)",
      "test_i7_a_change_that_breaks"),
     ("I-8", "an evaluator may hold an act tool", "src/satec/evaluator.py",
      "        errors.append(f\"{name}: an evaluator has no act tool; it reads the candidate and cannot change it\")",
@@ -168,6 +168,15 @@ BREAKS = [
     ("I-17", "an adoption goes through without the human's approval", "src/sate/improve.py",
      "    if decision.choice != \"approve\":                 # rejected, or nobody answered: nothing is written",
      "    if False:", "test_i17_an_adoption_nobody"),
+    ("I-13", "what a coding agent changed is written to the world past its write tool", "src/sate/act.py",
+     "            iface.call(run, tool, path=name, text=text)", "            (world / name).write_text(text)",
+     "test_what_the_command_changed_is_written_to_the_world"),
+    ("I-9", "a judge stays calibrated after the rubric it reads has changed", "src/satec/evaluator.py",
+     "    stamp = fingerprint([agent.recreate.spec, reads, references, live])",
+     "    stamp = fingerprint([agent.recreate.spec, references, live])", "test_a_judge_is_measured_again"),
+    ("I-7", "a case that passes with and without a change counts as fixed by it", "src/satec/evolver.py",
+     "    gained = evidence[\"own_case_fixed\"] if own is not None else bool(evidence[\"fixed\"])",
+     "    gained = bool(evidence[\"fixed\"])", "test_a_proposal_whose_own_case"),
 ]
 
 
