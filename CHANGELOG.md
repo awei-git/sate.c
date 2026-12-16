@@ -53,6 +53,9 @@ command line. 0.1.0 stays available at its tag.
   fail. The packages the tests use and the model replies recorded from live runs are in
   `tests/fixtures/`.
 - `tools/check_docs.py`.
+- `docs/project-package.md`: the design of a project package, every file and key, how `src/`
+  reads, checks and builds a package, and what happens in one run. `tools/check_docs.py` checks
+  the links of every page in `docs/`.
 - `docs/index.html` and one HTML page for each essay, laid out like the published posts.
   `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
   `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.

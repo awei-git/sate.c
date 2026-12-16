@@ -90,7 +90,7 @@ class Act:
         tools = [{"name": n, "mode": iface.hurm.tooluse.get(n).mode, "args": iface.hurm.tooluse.takes(n)}
                  for n in iface.tools if n not in mine]
         text = render(iface.read(iface.hurm.memory.prompts(), agent.name), payload=run.assignment.payload,
-                      criteria=run.assignment.criteria, feedback=feedback, observations=observations, tools=tools)
+                      feedback=feedback, observations=observations, tools=tools)
         return DEFINITION.sub(lambda m: iface.read(*m.groups()) if m.group(1) in iface.reads else m.group(0), text)
 
     def run(self, agent, run, feedback: list) -> Candidate:

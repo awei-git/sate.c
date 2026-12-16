@@ -34,7 +34,7 @@ system made of systems are built and used the same way.
 
 | Folder | What is in it |
 |---|---|
-| [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures |
+| [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures; [`project-package.md`](docs/project-package.md), the design of a package and how `src/` builds and runs it |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
@@ -58,7 +58,8 @@ A package holds no code. A tool is one of the kinds `src/` provides: `read_file`
 `search`, `write_file` (it reads every write back), `run` (one fixed command whose arguments must
 match a pattern), `memory_read` and `delegate` (to another agent or a child system). A criterion is
 either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`)
-or the verdict of a judge, an Evaluator whose rubric is in memory.
+or the verdict of a judge, an Evaluator whose rubric is in memory. Every key, and what `src/`
+does with it, is in [`docs/project-package.md`](docs/project-package.md).
 
 ```
 src/

@@ -2,8 +2,8 @@
 
     python tools/check_docs.py
 
-1. Every link and image in README.md and docs/*.md that points inside the repository points at
-   something that exists.
+1. Every link and image in README.md, docs/*.md and docs/*.html that points inside the
+   repository points at something that exists.
 2. Every essay exists twice, as docs/<name>.md and docs/<name>.html, and docs/index.html links to
    each HTML page.
 3. The two forms of an essay say the same thing: the same words in the same order, and the same
@@ -146,7 +146,7 @@ def same_text(name: str, md_blocks: list, html_blocks: list) -> list:
 def main() -> int:
     problems = []
     essays = sorted(DOCS.glob("part*.md"))
-    for path in [ROOT / "README.md", *essays, *sorted(DOCS.glob("*.html"))]:
+    for path in [ROOT / "README.md", *sorted(DOCS.glob("*.md")), *sorted(DOCS.glob("*.html"))]:
         problems += broken_links(path)
     if not essays:
         problems.append("docs/: no essay found")
