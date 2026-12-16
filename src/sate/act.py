@@ -28,21 +28,23 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from records import Blocked, Candidate, ModelFailed
+from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
 
 
 def parse_reply(text: str) -> dict:
-    """The one JSON object in a model reply. A code fence around it is allowed; anything else is not."""
-    body = text.strip()
-    if body.startswith("```"):
-        body = body.split("\n", 1)[-1].rsplit("```", 1)[0]
+    """The JSON object a model reply opens with. Models wrap it in a code fence or let a stray
+    word trail after it; what stands around the object is dropped, the object itself is held to
+    the protocol."""
+    start = text.find("{")
     try:
-        reply = json.loads(body)
+        reply, _ = json.JSONDecoder().raw_decode(text[start:]) if start >= 0 else (None, 0)
     except ValueError:
-        raise ModelFailed(f"the reply is not one JSON object: {text.strip()[:200]!r}") from None
-    if not isinstance(reply, dict) or len({"call", "artifact", "blocker"} & set(reply)) != 1:
+        reply = None
+    if not isinstance(reply, dict):
+        raise ModelFailed(f"the reply holds no JSON object: {text.strip()[:200]!r}")
+    if len({"call", "artifact", "blocker"} & set(reply)) != 1:
         raise ModelFailed("the reply must hold exactly one of `call`, `artifact`, `blocker`")
     return reply
 
@@ -59,9 +61,18 @@ class Act:
     def __init__(self, spec: dict):
         self.spec = spec
 
+    @staticmethod
+    def reserved(agent) -> set:
+        """The tools on the agent's whitelist that its other stages use: the instruments and judges
+        Evaluate reads its criteria by, and the Evolver that Improve hands a run to. Act is not
+        offered them and does not call them."""
+        by = [c["by"] for c in agent.evaluate.spec["criteria"]] + [agent.improve.by]
+        return {name for b in by if b for name in (b if isinstance(b, list) else [b])}
+
     def prompt(self, agent, run, feedback, observations) -> str:
-        p, iface = self.spec["prompt"], agent.interface
-        tools = [{"name": n, "mode": iface.hurm.tooluse.get(n).mode} for n in iface.tools]
+        p, iface, mine = self.spec["prompt"], agent.interface, self.reserved(agent)
+        tools = [{"name": n, "mode": iface.hurm.tooluse.get(n).mode, "args": iface.hurm.tooluse.takes(n)}
+                 for n in iface.tools if n not in mine]
         return render(iface.read(p["source"], p["name"]), payload=run.assignment.payload,
                       criteria=run.assignment.criteria, feedback=feedback, observations=observations, tools=tools)
 
@@ -86,7 +97,12 @@ class Act:
             if not isinstance(call, dict) or not isinstance(call.get("tool"), str) or not isinstance(call.get("args", {}), dict):
                 raise ModelFailed("a `call` names a tool and gives its args as an object")
             try:
+                if call["tool"] in self.reserved(agent):
+                    raise BadCall(f"{call['tool']} is used when the work is checked; it is not one of your tools")
                 result = iface.call(run, call["tool"], **call.get("args", {}))
+            except BadCall as bad:                   # nothing ran: the agent is told, and goes on
+                observations.append({"tool": call["tool"], "args": call.get("args", {}), "refused": str(bad)})
+                continue
             except Blocked as blocked:               # a missing tool: Act stops, the request is held
                 return Candidate(blockers=[str(blocked)])
             observations.append({"tool": call["tool"], "args": call.get("args", {}), "result": result})

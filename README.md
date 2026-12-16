@@ -44,6 +44,10 @@ A system is described by one **project package**: a folder with a `package.json`
 tools and its regression cases. Each source file reads its own part of the package and builds its
 own part of the system. A build file puts the parts together.
 
+In a package, `cases/` holds what must stay true of the system: Runtime runs them as the
+regression set, before a change is adopted and whenever you ask. `runs/` holds recorded runs that
+show one mechanism at work, such as a second charge being caught.
+
 ```
 src/
   build_agent.py            one agent on its supports
@@ -90,11 +94,11 @@ recorded in the package.
 git clone https://github.com/awei-git/sate.c && cd sate.c
 
 python3 src/build_agent.py projects/single-agent              # build it and show what was built
-python3 src/build_agent.py projects/single-agent --regress    # run its cases
-python3 src/build_agent.py projects/single-agent --case double-charge-caught   # one case, with its full record
+python3 src/build_agent.py projects/single-agent --regress    # run its regression cases
+python3 src/build_agent.py projects/single-agent --case double-charge-caught   # replay one recorded run, with its full record
 
 python3 src/build_multi_agents.py projects/multi-agents --regress
-python3 src/build_multi_agents.py projects/multi-agents --case projects/multi-agents/runs/improve-writer.json
+python3 src/build_multi_agents.py projects/multi-agents --case improve-writer     # the whole improvement loop, recorded
 
 python3 src/build_agentic_system.py projects/recursive-system            # three levels, shown nested
 python3 src/build_agentic_system.py projects/recursive-system --regress
@@ -107,11 +111,15 @@ python3 src/build_agentic_system.py projects/recursive-system --regress
 | [`projects/multi-agents`](projects/multi-agents/) | An answer desk with all four roles. [`runs/improve-writer.json`](projects/multi-agents/runs/improve-writer.json) is the whole improvement loop: a failed task, a proposed change, a comparison against the baseline, the owner's approval, the task run again |
 | [`projects/recursive-system`](projects/recursive-system/) | A company calls a desk; the desk calls the answer desk and the billing agent above. Each level has its own supports and sees only what the level below returns |
 
-To run a task on a real model, sign in to the [`claude`](https://claude.com/claude-code) command
-line and use `--run`. This package names the smallest model.
+To run on a real model, sign in to the [`claude`](https://claude.com/claude-code) command line.
+`--run` gives the system one task; `--regress --live` runs its regression cases on the model
+instead of on recorded replies. What a live run spends is charged to the budget in the package.
+A question for a human is a file in the state folder, under `human/`; the answer is a file beside
+it, and the run says on standard error which one it is waiting for.
 
 ```bash
 python3 src/build_agent.py projects/single-agent --run '{"order": "A-17", "amount": 30}' --state /tmp/charge
+python3 src/build_agent.py projects/single-agent --regress --live
 ```
 
 ## What holds whatever model is inside
@@ -149,8 +157,13 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
 
 - `main` is being reorganised and has no release yet in this layout. Version 0.1.0 is the earlier
   layout; it stays available at its tag. Changes: [`CHANGELOG.md`](CHANGELOG.md).
-- Run on a real model: the single-agent project. The multi-agent and recursive projects have run
-  only on recorded replies.
+- Run on real models: the regression cases of all four projects, the three-level one included
+  (`--regress --live`), and the improvement loop of the multi-agent project once: a run that was
+  not accepted, a proposal from its Evolver, the comparison against the baseline run on the
+  models, the adoption, and the same task accepted under the new prompt. In that one run the
+  owner's approval was scripted. A real model does not answer the same way every time: a live
+  case that passes four times can fail the fifth, and the system then says which check failed
+  and what it saw.
 - Not there yet: assignments run one after another, not side by side; there is no installable
   package, the code runs from a clone.
 - It is a prototype. It is not a production framework and not a sandbox: a tool is a Python

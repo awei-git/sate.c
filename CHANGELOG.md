@@ -31,6 +31,10 @@ command line. 0.1.0 stays available at its tag.
 - The project package: one `package.json` (`name`, `goal`, `entry`, `hurm`, `agents`, `systems`),
   with its prompts, tools and regression cases beside it. A child system is a package of its own,
   named under `systems`, and a delegate tool reaches an agent or a child system the same way.
+- In a package, `cases/` is the regression set Runtime runs; `runs/` holds recorded runs that show
+  one mechanism at work. `--regress` runs the cases on recorded replies, `--regress --live` on the
+  model. In a live system the calibration of a judge, the Evolver's comparison and the last check
+  before an adoption run on the model too, and what they spend is charged to the system's budget.
 - `projects/`: `template`, `single-agent`, `multi-agents` (all four roles, and one recorded run
   of the whole improvement loop) and `recursive-system` (three levels).
 - `tests/`: tests for each of the seventeen invariants and for whole runs, and
@@ -43,6 +47,13 @@ command line. 0.1.0 stays available at its tag.
   at the same files at the 0.1.0 tag.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a
   memory source only grows.
+- Crossing a budget's warning line puts the question to the human and the run goes on; at the hard
+  cap an answer that has come since is used, and without one the run stops.
+- A run that ends on a failure inside it still ends in an Output with its probe. A run that was
+  not accepted keeps the checks it failed and what each one saw, and its Evolver is shown them.
+- Act is offered the tools it works with, each with its argument names. The instruments and judges
+  Evaluate uses and the Evolver that Improve calls are not among them. A call whose arguments do
+  not fit runs nothing; the agent is told and goes on.
 - A human's answer that does not fit its question (a budget widening that names no new cap, for
   one) is recorded as invalid and counts as no answer.
 

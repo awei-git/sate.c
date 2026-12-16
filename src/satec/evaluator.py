@@ -48,21 +48,21 @@ def calibrate(agent) -> dict:
     """Run the judge on references a human already judged and record how often it agrees. The
     record holds for the model, the prompt versions and the references it was measured with."""
     hurm, spec = agent.interface.hurm, agent.role.extras["calibration"]
-    if not spec or hurm.runtime.rebuild is None:
-        return {"judge": agent.name, "calibrated": False, "reason": "no calibration in the package" if not spec
-                else "a trial copy does not calibrate"}
-    ref = spec["references"]
+    if not spec:
+        return {"judge": agent.name, "calibrated": False, "reason": "no calibration in the package"}
+    ref, prompt, live = spec["references"], agent.act.spec["prompt"], hurm.runtime.replies is None
     references = hurm.memory.read_json(ref["source"], ref["name"])
-    stamp = fingerprint([agent.recreate.spec, hurm.memory.versions(agent.act.spec["prompt"]["source"]),
-                         hurm.memory.versions(ref["source"])])
+    stamp = fingerprint([agent.recreate.spec, hurm.memory.read(prompt["source"], prompt["name"]), references, live])
     for record in reversed(hurm.runtime.logged("calibrations")):
         if record["judge"] == agent.name and record["stamp"] == stamp:
             return record
+    if hurm.runtime.rebuild is None:
+        return {"judge": agent.name, "calibrated": False, "reason": "a trial copy does not calibrate"}
     cases = [{"id": r["id"], "payload": r["payload"], "to": agent.name, "replies": {agent.name: r.get("replies", [])},
               "expect": {"status": "accepted", "artifact": {"verdict": r["human"]}}} for r in references]
-    results = hurm.runtime.run_cases(cases)
+    results = hurm.runtime.run_cases(cases, live=live)     # live: the judge that will be used is the one measured
     agreement = sum(r["passed"] for r in results) / len(results) if results else 0.0
-    record = {"judge": agent.name, "stamp": stamp, "n": len(results), "agreement": agreement,
+    record = {"judge": agent.name, "stamp": stamp, "live": live, "n": len(results), "agreement": agreement,
               "min_agreement": spec["min_agreement"], "calibrated": agreement >= spec["min_agreement"]}
     hurm.runtime.log("calibrations", record)
     return record

@@ -36,9 +36,15 @@ def gain(agent, run, candidate) -> Check:
         return Check("gain-over-baseline", "outcome", True, {"recommendation": True}, by=NAME)
     if hurm.runtime.rebuild is None:
         return Check("gain-over-baseline", "outcome", None, {"problem": "a trial copy runs no comparison"}, by=NAME)
+    case = a.get("case")
+    if case is not None and not (isinstance(case, dict) and isinstance(case.get("id"), str)
+                                 and isinstance(case.get("payload"), dict) and isinstance(case.get("expect"), dict)):
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": "the case that comes with a proposal gives `id`, `payload` and `expect`"}, by=NAME)
     cases = hurm.runtime.cases() + ([a["case"]] if isinstance(a.get("case"), dict) else [])
-    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases)}
-    after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}})}
+    live = hurm.runtime.replies is None
+    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
+    after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
     evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
                 "fixed": sorted(c for c in before if after[c] and not before[c]),

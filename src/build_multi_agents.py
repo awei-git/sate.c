@@ -13,7 +13,6 @@ receipt, a budget and a timeout.
 """
 from __future__ import annotations
 
-import functools
 import sys
 import tempfile
 from pathlib import Path
@@ -47,7 +46,7 @@ def build(package_dir, state_dir=None, replies=None, answers=None, overrides=Non
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     system = assemble(package, package_dir, state_dir, replies, answers, overrides, trial)
     if trial < build_agent.DEPTH:
-        system.hurm.runtime.rebuild = functools.partial(build, package_dir, trial=trial + 1)
+        system.hurm.runtime.rebuild = build_agent.rebuilder(build, package_dir, system.hurm, trial)
     return system
 
 

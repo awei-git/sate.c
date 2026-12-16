@@ -33,7 +33,7 @@ from hurm.human import Human
 from hurm.memory import Ticket, mint
 from hurm.runtime import Runtime
 from hurm.tooluse import ToolContext
-from records import PROBE_FIELDS, Assignment, Blocked, Proposal, ReadbackMismatch, Timeout
+from records import PROBE_FIELDS, Assignment, Blocked, HardCap, Proposal, ReadbackMismatch, Timeout
 from sate import improve
 
 
@@ -141,6 +141,23 @@ def test_i3_a_widen_that_names_no_new_cap_is_no_answer(projects, tmp_path):
     system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once", human=malformed)
     assert (out.status, out.probe.error_class) == ("stopped", "hard_cap")
     assert list(system.hurm.human.dir.glob("*.invalid.json"))
+
+
+def test_i3_the_warning_asks_and_does_not_wait_and_an_answer_that_comes_before_the_cap_counts(tmp_path):
+    from hurm.runtime import Budget
+    spec = {"authorities": [{"id": "owner", "holds": ["budget_widen"]}], "protected": ["criteria"],
+            "judgment_points": [{"point": "budget_widen", "daily_cap": 3, "timeout_s": 3600, "on_timeout": "freeze"}]}
+    owner = Human(spec, tmp_path, None, sleep=lambda s: pytest.fail("the run waited for the human at a warning line"))
+    budget = Budget([{"dimension": "model_calls", "warning": 1, "hard_cap": 2}], owner)
+    budget.charge("model_calls", 2, "step 1")                       # over the warning line: asked, and on it goes
+    asked = next(owner.dir.glob("*-budget_widen.question.json"))
+    assert [e["event"] for e in budget.events] == ["warning"]
+    Path(str(asked).replace(".question.json", ".answer.json")).write_text(
+        json.dumps({"choice": "widen", "modified": {"hard_cap": 5}}))
+    budget.charge("model_calls", 1, "step 2")                       # over the old cap: the answer has come
+    assert budget.events[-1] == {"line": "model_calls", "event": "widened", "to": 5, "by": "owner"}
+    with pytest.raises(HardCap):
+        budget.charge("model_calls", 3, "step 3")                   # over the new cap: nothing more to find
 
 
 def test_i3_a_caller_can_lower_a_cap_and_never_raise_it(projects, tmp_path):
@@ -255,7 +272,7 @@ def test_i7_runtime_chooses_the_cases_a_change_is_compared_on(projects, tmp_path
 def test_i7_a_change_that_breaks_a_case_is_not_a_gain(projects, tmp_path):
     c = case(projects / "multi-agents", "improve-writer")
     proposal = c["replies"]["tuner"][-1]["artifact"]
-    proposal["text"] = proposal["text"].replace("in brackets", "in square marks")     # the new case stays unfixed
+    proposal["text"] = proposal["text"].replace("is not enough", "will not do")       # the new case stays unfixed
     system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"], answers=c["human"])
     out = system.run(c["payload"])
     assert out.status == "not_accepted"

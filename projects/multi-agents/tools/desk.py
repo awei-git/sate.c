@@ -26,4 +26,5 @@ def cites(ctx, candidate, payload):
     reply, section = str(says.get("reply", "")), says.get("section")
     exists, shown, words = section in sections, f"({section})" in reply, len(reply.split())
     return {"passed": exists and (shown or not criteria["must_cite_section"]) and words <= criteria["max_words"],
-            "section_exists": exists, "id_shown_in_reply": shown, "words": words, "max_words": criteria["max_words"]}
+            "section_exists": exists, "id_shown_in_reply": shown, "looked_for": f"({section})",
+            "words": words, "max_words": criteria["max_words"]}

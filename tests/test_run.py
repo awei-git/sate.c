@@ -12,14 +12,14 @@ from conftest import ROOT, agent_spec, build, case, edit, run_case
 import build_agent
 import build_agentic_system
 import build_multi_agents
-from records import PackageError
+from records import Assignment, PackageError
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
 # -- the project packages
 
-@pytest.mark.parametrize("name, cases", [("template", 2), ("single-agent", 4), ("multi-agents", 3),
+@pytest.mark.parametrize("name, cases", [("template", 1), ("single-agent", 2), ("multi-agents", 2),
                                          ("recursive-system", 2), ("recursive-system/systems/desk", 2)])
 def test_every_project_passes_its_own_cases(projects, tmp_path, name, cases):
     results = build(projects / name, tmp_path / "s").regress()
@@ -73,10 +73,60 @@ def test_an_input_that_does_not_fit_is_refused_at_create(projects, tmp_path):
     assert out.stages == ["create", "output", "deliver"] and out.probe.cost["model_calls"] == 0
 
 
-def test_a_reply_that_is_not_the_protocol_is_an_error_not_a_guess(projects, tmp_path):
-    system = build(projects / "template", tmp_path / "s", replies={"agent": ["Sure! Here is my answer."]})
+@pytest.mark.parametrize("reply", ["Sure! Here is my answer.", '{"answer": "no artifact key"}',
+                                   '{"artifact": {"answer": "one two three"}, "blocker": "and also this"}',
+                                   '{"artifact": {"answer": "cut off'])
+def test_a_reply_that_is_not_the_protocol_is_an_error_not_a_guess(projects, tmp_path, reply):
+    system = build(projects / "template", tmp_path / "s", replies={"agent": [reply]})
     out = system.run({"task": "anything"})
     assert (out.status, out.probe.error_class) == ("error", "model")
+
+
+@pytest.mark.parametrize("reply", ['{"artifact": {"answer": "one two three"}}\n</br>',
+                                   '```json\n{"artifact": {"answer": "one two three"}}\n```',
+                                   'Here it is:\n{"artifact": {"answer": "one two three"}}'])
+def test_what_stands_around_the_reply_object_is_dropped(projects, tmp_path, reply):
+    out = build(projects / "template", tmp_path / "s", replies={"agent": [reply]}).run({"task": "anything"})
+    assert out.status == "accepted" and out.artifact == {"answer": "one two three"}
+
+
+def test_a_call_that_does_not_fit_its_tool_runs_nothing_and_the_agent_is_told(projects, tmp_path):
+    c = case(projects / "single-agent", "charge-once")
+    wrong = [{"call": {"tool": "ledger.charge", "args": {"order": "A-17", "sum": 30}}},          # no such argument
+             {"call": {"tool": "ledger.count", "args": {}}}]                                     # Evaluate's, not Act's
+    system = build(projects / "single-agent", tmp_path / "s", replies={"clerk": wrong + c["replies"]["clerk"]})
+    out = system.run(c["payload"])
+    assert out.status == "accepted" and out.artifact == {"order": "A-17", "charged": 30}
+    calls = [(t["name"], t["outcome"]) for t in out.probe.tool_calls]
+    assert calls[0] == ("ledger.charge", "refused") and calls.count(("ledger.charge", "ok")) == 1
+    assert [name for name, _ in calls].count("ledger.count") == 1                 # once, by Evaluate
+    assert json.loads((system.hurm.world / "ledger.json").read_text())["charges"] == [{"order": "A-17", "amount": 30}]
+
+
+def test_act_is_offered_its_own_tools_with_their_arguments_and_not_the_ones_evaluate_uses(projects, tmp_path):
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    lead, writer = system.agents["lead"], system.agents["writer"]
+    run = lead.interface.open(Assignment("t1", "lead", "human", {"question": "?"}))
+    offered = lambda agent: [(t["name"], t["args"]) for t in json.loads(                     # noqa: E731
+        agent.act.prompt(agent, run, [], []).split("Tools you may call:\n")[1].split("\n\nWhat you have seen")[0])]
+    assert offered(lead) == [("ask.writer", [])]                  # not its judge, its instrument or its Evolver
+    assert offered(writer) == [("policy.read", [])]
+    clerk = build(projects / "single-agent", tmp_path / "c", replies={}).agents["clerk"]
+    assert offered(clerk) == [("ledger.read", ["order"]), ("ledger.charge", ["order", "amount"])]
+
+
+def test_whatever_ends_a_run_it_ends_in_an_output_with_a_probe(projects, tmp_path):
+    c = case(projects / "single-agent", "charge-once")
+    system = build(projects / "single-agent", tmp_path / "s", replies=c["replies"])
+
+    def broken(agent, run, candidate, attempt):
+        raise ValueError("a defect in a check")
+
+    system.agents["clerk"].evaluate.run = broken
+    out = system.run(c["payload"])
+    assert (out.status, out.probe.error_class, out.probe.no_output) == ("error", "failure", True)
+    assert "ValueError: a defect in a check" in out.detail and out.stages[-2:] == ["output", "deliver"]
+    assert json.loads((system.hurm.runtime.runs / f"{out.run_id}.json").read_text())["status"] == "error"
 
 
 def test_a_human_stop_ends_the_run_before_the_next_step(projects, tmp_path):
@@ -101,6 +151,57 @@ def test_a_recorded_reply_can_depend_on_the_prompt_it_answers(projects, tmp_path
     out = build(projects / "template", tmp_path / "s", replies=replies).run(
         {"task": "Say in one sentence what a regression case is for."})
     assert out.status == "accepted"
+
+
+# -- what a case is run on: recorded replies, or the models themselves
+
+def scripted_model(monkeypatch, answer, cost=0.01):
+    """Stand in for the model command: ANSWER(model, prompt) is the reply, COST what each call costs."""
+    calls = []
+
+    def fake(self, model, prompt, system):
+        calls.append(model["id"])
+        return json.dumps(answer(model, prompt)), cost
+
+    monkeypatch.setattr("hurm.runtime.Runtime._claude_cli", fake)
+    return calls
+
+
+def test_live_regression_asks_the_model_and_is_paid_for_by_the_system_that_runs_it(projects, tmp_path, monkeypatch):
+    calls = scripted_model(monkeypatch, lambda model, prompt: {"artifact": {"answer": "It guards what once worked."}})
+    system = build_agent.build(projects / "template", tmp_path / "s", answers={})
+    results = system.regress(live=True)
+    assert [r["passed"] for r in results] == [True] and calls == ["small"]
+    spent = system.hurm.runtime.budget.spent
+    assert (spent["money_usd"], spent["model_calls"]) == (0.01, 1)
+    calls.clear()
+    assert [r["passed"] for r in system.regress()] == [True] and calls == []        # recorded: nobody is asked
+
+
+def test_a_live_judge_is_calibrated_by_running_it_not_by_its_recorded_replies(projects, tmp_path, monkeypatch):
+    from satec import evaluator
+    always_accept = lambda model, prompt: {"artifact": {"verdict": "accept", "evidence": ["it reads fine"]}}   # noqa: E731
+    calls = scripted_model(monkeypatch, always_accept)
+    system = build_multi_agents.build(projects / "multi-agents", tmp_path / "s", answers={})
+    record = evaluator.calibrate(system.agents["checker"])
+    assert (record["live"], record["n"], record["agreement"], record["calibrated"]) == (True, 4, 0.5, False)
+    assert calls == ["careful"] * 4 and system.hurm.runtime.budget.spent["money_usd"] == pytest.approx(0.04)
+    assert evaluator.calibrate(system.agents["checker"])["stamp"] == record["stamp"] and len(calls) == 4   # measured once
+    recorded = build(projects / "multi-agents", tmp_path / "s", replies={})
+    again = evaluator.calibrate(recorded.agents["checker"])
+    assert (again["live"], again["agreement"]) == (False, 1.0)        # a different measurement, kept apart
+
+
+def test_a_case_runs_on_the_definitions_as_they_stand_not_as_the_package_shipped_them(projects, tmp_path):
+    system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
+    adopted = system.hurm.memory.read("prompts", "writer.md")
+    assert "is not enough" in adopted
+    assert "is not enough" not in (projects / "multi-agents" / "prompts" / "writer.md").read_text()
+    copy = system.hurm.runtime.rebuild(state_dir=tmp_path / "copy", replies={})
+    assert copy.hurm.memory.read("prompts", "writer.md") == adopted
+    assert copy.hurm.memory.versions("prompts")["lead.md"] == "v1"       # what did not change has no new version
+    results = {r["id"]: r["passed"] for r in system.regress()}
+    assert results == {"no-section": True, "refund-window": True, "shipping-time": True}
 
 
 # -- recovery: an interrupted write is not made twice
@@ -160,6 +261,27 @@ def test_an_orchestrator_cannot_pass_off_work_that_came_back_unaccepted(projects
     system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
     out = system.run(c["payload"])
     assert out.status == "not_accepted" and "assignments-accounted" in out.detail
+
+
+def test_an_improvement_step_that_changes_nothing_says_why(projects, tmp_path):
+    c = case(projects / "multi-agents", "improve-writer")
+    c["replies"]["tuner"] = ["I think the prompt is fine as it is."]              # not the protocol
+    out = build(projects / "multi-agents", tmp_path / "a", replies=c["replies"], answers=c["human"]).run(c["payload"])
+    assert out.status == "not_accepted" and "improve: ask.tuner returned error" in out.detail
+
+    c = case(projects / "multi-agents", "improve-writer")
+    c["replies"]["tuner"][-1]["artifact"]["case"] = {"question": "no id, no expectation"}
+    system = build(projects / "multi-agents", tmp_path / "b", replies=c["replies"], answers=c["human"])
+    out = system.run(c["payload"])
+    assert out.status == "not_accepted" and "gain-over-baseline" in out.detail
+    tuner = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "tuner")
+    assert tuner["failed"][0]["criterion"] == "gain-over-baseline"                # the record keeps what the check saw
+    assert "`id`, `payload` and `expect`" in tuner["failed"][0]["observation"]["problem"]
+    assert out.failed[0]["criterion"] == "cites-section" and out.failed[0]["observation"]["looked_for"] == "(S1)"
+
+    c = case(projects / "multi-agents", "improve-writer")
+    out = build(projects / "multi-agents", tmp_path / "c", replies=c["replies"], answers={}).run(c["payload"])
+    assert out.status == "not_accepted" and "improve: ask.tuner returned accepted: freeze" in out.detail
 
 
 def test_fan_out_is_bounded(projects, tmp_path):
@@ -319,11 +441,11 @@ def test_describe_shows_every_level(projects):
 
 def test_regress_says_what_passed_and_exits_with_it(projects):
     code, out, _ = cli("build_agent.py", projects / "single-agent", "--regress")
-    assert code == 0 and "charge-once: 4 of 4 cases pass" in out
+    assert code == 0 and "charge-once: 2 of 2 cases pass" in out
     path = projects / "single-agent" / "cases" / "charge-once.json"
     path.write_text(path.read_text().replace('"status": "accepted"', '"status": "blocked"'))
     code, out, _ = cli("build_agent.py", projects / "single-agent", "--regress")
-    assert code == 1 and "FAIL charge-once" in out and "3 of 4 cases pass" in out
+    assert code == 1 and "FAIL charge-once" in out and "1 of 2 cases pass" in out
 
 
 def test_one_case_prints_its_output(projects):

@@ -17,7 +17,6 @@ built by the file that owns it, from its own part of the package:
 from __future__ import annotations
 
 import argparse
-import functools
 import json
 import shutil
 import sys
@@ -76,7 +75,7 @@ def build(package_dir, state_dir=None, replies=None, answers=None, overrides=Non
     hurm = hurm_base(package, package_dir, state_dir, replies, answers, overrides)
     one = agent(package["agents"][0], hurm, trial=trial)
     if trial < DEPTH:
-        hurm.runtime.rebuild = functools.partial(build, package_dir, trial=trial + 1)
+        hurm.runtime.rebuild = rebuilder(build, package_dir, hurm, trial)
     return System(package["name"], package, hurm, {one.name: one}, None, {})
 
 
@@ -98,6 +97,17 @@ def describe(system: System, depth: int = 0) -> list:
     return lines
 
 
+def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int):
+    """How Runtime gets a fresh copy of this system for one case: the package, with every
+    definition as it stands in this system now, and the case's own overrides on top."""
+    def rebuild(state_dir, overrides=None, replies=None, answers=None):
+        now = hurm.memory.definitions()
+        for source, names in (overrides or {}).items():
+            now.setdefault(source, {}).update(names)
+        return build_fn(package_dir, state_dir, replies=replies, answers=answers, overrides=now, trial=trial + 1)
+    return rebuild
+
+
 def replay(build_fn, package_dir, case: dict):
     """Run one recorded case whole, in a state of its own, and return its Output. Unlike a
     regression case run by Runtime, this is the full system: its improvement loop is on."""
@@ -113,24 +123,34 @@ def main(build_fn, argv=None) -> int:
     parser = argparse.ArgumentParser(description=sys.modules[build_fn.__module__].__doc__.split("\n\n")[0])
     parser.add_argument("package", help="the project package: a folder with a package.json")
     parser.add_argument("--regress", action="store_true", help="run the regression cases on their recorded replies")
-    parser.add_argument("--case", help="run one recorded case, by id or by file, and print its Output")
+    parser.add_argument("--live", action="store_true", help="with --regress: the models the package names answer")
+    parser.add_argument("--case", help="replay one recorded case or run, by id or by file, and print its Output")
     parser.add_argument("--run", metavar="JSON", help="run one task with the model the package names")
     parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
     args = parser.parse_args(argv)
     try:
         system = build_fn(args.package, args.state)
         if args.regress:
-            results = system.regress()
+            results = system.regress(live=args.live)
             for r in results:
-                print(f"  {'ok  ' if r['passed'] else 'FAIL'} {r['id']}: {r['status']}" + "".join(f"\n       {p}" for p in r["problems"]))
+                print(f"  {'ok  ' if r['passed'] else 'FAIL'} {r['id']}: {r['status']}" +
+                      "".join(f"\n       {p}" for p in r["problems"]) +
+                      (f"\n       it said: {r['detail']}" if r["problems"] and r["detail"] else "") +
+                      "".join(f"\n       {f['criterion']} saw: {json.dumps(f['observation'], ensure_ascii=False, default=str)[:400]}"
+                              for f in (r["failed"] if r["problems"] else [])))
             print(f"{system.name}: {sum(r['passed'] for r in results)} of {len(results)} cases pass")
+            if args.live:
+                spent = system.hurm.runtime.budget.spent
+                print(f"spent: {spent.get('money_usd', 0):.4f} USD, {spent.get('model_calls', 0):g} model calls")
             return 0 if all(r["passed"] for r in results) else 1
         if args.case:
             case = next((c for c in system.hurm.runtime.cases() if c["id"] == args.case), None)
-            if case is None and Path(args.case).is_file():       # a recorded run kept outside the regression set
-                case = json.loads(Path(args.case).read_text())
+            recorded = next((p for p in (Path(args.package) / "runs" / f"{args.case}.json", Path(args.case))
+                             if p.is_file()), None)
+            if case is None and recorded:                        # a recorded run, kept outside the regression set
+                case = json.loads(recorded.read_text())
             if case is None:
-                raise PackageError(f"no case {args.case!r} in this package, and no such file")
+                raise PackageError(f"no case or recorded run {args.case!r} in this package, and no such file")
             out = replay(build_fn, args.package, case)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2

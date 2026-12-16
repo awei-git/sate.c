@@ -38,8 +38,12 @@ class Improve:
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
         back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
-                          eval_result=output.probe.eval_result, task=run.assignment.payload)
-        adopted = back["status"] == "accepted" and isinstance(back["artifact"], dict) and back["artifact"].get("adopted")
+                          failed=output.failed, task=run.assignment.payload)
+        result = back["artifact"] if isinstance(back["artifact"], dict) else {}
+        adopted = back["status"] == "accepted" and result.get("adopted")
+        if not adopted:                              # the Output says why nothing changed
+            why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
+            output.detail = f"{output.detail}; improve: {self.by} returned {back['status']}: {why}".lstrip("; ")
         run.stages.append("adopt" if adopted else "no-gain")
         return bool(adopted)
 

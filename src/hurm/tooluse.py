@@ -22,6 +22,7 @@ at Create and enforced by the interface.
 from __future__ import annotations
 
 import importlib.util
+import inspect
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
@@ -77,6 +78,22 @@ class ToolUse:
 
     def get(self, name: str) -> Tool | None:
         return self.tools.get(name)
+
+    def takes(self, name: str) -> list:
+        """The argument names a tool's function takes, after the context it is always handed."""
+        tool = self.tools[name]
+        return [] if tool.function is None else list(inspect.signature(tool.function).parameters)[1:]
+
+    def misfit(self, name: str, args: dict) -> str | None:
+        """Why ARGS do not fit the tool, found before anything runs. None: they fit."""
+        tool = self.tools[name]
+        if tool.function is None:
+            return None
+        try:
+            inspect.signature(tool.function).bind(None, **args)
+        except TypeError as problem:
+            return f"{name} takes {', '.join(self.takes(name)) or 'no arguments'}: {problem}"
+        return None
 
     def bind(self, name: str, unit):
         """Connect a delegate tool to the agent or child system it names."""

@@ -32,7 +32,17 @@ BREAKS = [
      "                    found.append(f\"{name}: {sid!r} holds the protected criteria and is in its writes\")",
      "                    pass", "test_i2_the_protected_criteria_in_an_agents_write_scope"),
     ("I-3", "the hard cap stops nothing", "src/hurm/runtime.py",
-     "        if spent > line[\"hard_cap\"]:", "        if False:", "test_i3_at_the_hard_cap or test_i3_a_widen_that"),
+     "            if spent > line[\"hard_cap\"]:\n                self.events.append(",
+     "            if False:\n                self.events.append(", "test_i3_at_the_hard_cap or test_i3_a_widen_that"),
+    ("I-3", "an answer that comes after the warning is never looked at", "src/hurm/runtime.py",
+     "            self._decided(dimension, self.human.answered(self.warned.get(dimension)))", "            pass",
+     "test_i3_the_warning_asks"),
+    ("I-3", "the run waits for the human at a warning line", "src/hurm/runtime.py",
+     "\"warning\": line[\"warning\"], \"hard_cap\": line[\"hard_cap\"]}, wait=False)",
+     "\"warning\": line[\"warning\"], \"hard_cap\": line[\"hard_cap\"]})", "test_i3_the_warning_asks"),
+    ("I-3", "what a live case spends is charged to nobody", "src/hurm/runtime.py",
+     "                        self.budget.charge(dimension, spent.get(dimension, 0.0), f\"case {case['id']}\")",
+     "                        pass", "test_live_regression or test_a_live_judge"),
     ("I-3", "a caller can raise a cap", "src/hurm/runtime.py",
      "            if dimension in self.lines and most < self.lines[dimension][\"hard_cap\"]:",
      "            if dimension in self.lines:", "test_i3_a_caller_can_lower"),
@@ -52,6 +62,14 @@ BREAKS = [
     ("I-5", "the probe takes the cost the agent reports", "src/interface.py",
      "            cost=cost,", "            cost=artifact.get(\"cost\", cost) if isinstance(artifact, dict) else cost,",
      "test_i5_the_probe"),
+    ("I-6", "Act is offered the tools Evaluate and Improve use, and may start those stages itself", "src/sate/act.py",
+     "                 for n in iface.tools if n not in mine]", "                 for n in iface.tools]",
+     "test_act_is_offered_its_own_tools"),
+    ("I-6", "Act may call its Evolver or its judge in the middle of the work", "src/sate/act.py",
+     "                if call[\"tool\"] in self.reserved(agent):", "                if False:",
+     "test_a_call_that_does_not_fit"),
+    ("I-5", "a failure inside a run leaves no Output and no probe", "src/agent.py",
+     "        except Exception as failure:", "        except Stop as failure:", "test_whatever_ends_a_run"),
     ("I-5", "a run with nothing delivered is not marked", "src/interface.py",
      "            no_output=artifact is None)", "            no_output=False)", "test_i5_nothing_delivered"),
     ("I-6", "one role runs a stage of its own", "src/agent.py",
@@ -61,6 +79,8 @@ BREAKS = [
     ("I-7", "the Evolver picks the cases its change is compared on", "src/satec/evolver.py",
      "    cases = hurm.runtime.cases() + (", "    cases = (a[\"cases\"] if \"cases\" in a else hurm.runtime.cases()) + (",
      "test_i7_runtime_chooses"),
+    ("I-7", "a case runs on the package as shipped, not on the definitions as they stand", "src/build_agent.py",
+     "        now = hurm.memory.definitions()", "        now = {}", "test_a_case_runs_on_the_definitions"),
     ("I-7", "a change counts as a gain whatever the comparison shows", "src/satec/evolver.py",
      "bool(evidence[\"fixed\"]) and not evidence[\"regressions\"], evidence, by=NAME)", "True, evidence, by=NAME)",
      "test_i7_a_change_that_breaks"),
@@ -79,6 +99,9 @@ BREAKS = [
      "test_i9_an_uncalibrated or test_i9_a_judge_that_disagrees"),
     ("I-9", "calibration passes at any agreement", "src/satec/evaluator.py",
      "\"calibrated\": agreement >= spec[\"min_agreement\"]}", "\"calibrated\": True}", "test_i9_a_judge_that_disagrees"),
+    ("I-9", "a live judge is measured on its recorded replies", "src/satec/evaluator.py",
+     "    results = hurm.runtime.run_cases(cases, live=live)", "    results = hurm.runtime.run_cases(cases)",
+     "test_a_live_judge"),
     ("I-9", "a judge may read the cases it is calibrated on", "src/satec/evaluator.py",
      "            errors.append(f\"{name}: the references it is calibrated on must not be in its own reads\")",
      "            pass", "test_i9_the_references"),
@@ -154,7 +177,7 @@ def run(only=None):
             (Path(tmp) / file).write_text(source.replace(find, put))
             done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests", "-k", tests],
                                   cwd=tmp, capture_output=True, text=True, timeout=300)
-        last = (done.stdout.strip().splitlines() or ["no output"])[-1]
+        last = (done.stdout.strip().splitlines() or done.stderr.strip().splitlines() or ["no output"])[-1]
         if done.returncode == 1:                      # tests ran and at least one failed
             print(f"  ok   {invariant}  {what}: {last}")
         else:

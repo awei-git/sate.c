@@ -1,6 +1,6 @@
 {
  "id": "improve-writer",
- "about": "A reply leaves out the section id. The lead's run is not accepted, the tuner proposes a change to the writer's prompt with the failed task as a new case, Runtime compares it with the baseline, the owner approves, and the lead runs the task again under the new prompt.",
+ "about": "A reply leaves out the section id, although the writer's prompt asks for it. The lead's run is not accepted, the tuner proposes sharper wording for the writer's prompt with the failed task as a new case, Runtime compares it with the baseline, the owner approves, and the lead runs the task again under the new prompt.",
  "payload": {
   "question": "How long does standard shipping take?"
  },
@@ -92,8 +92,8 @@
     "artifact": {
      "source": "prompts",
      "name": "writer.md",
-     "text": "You write short replies to customer questions. Every reply rests on one section of the policy.\n\nThe question:\n{payload}\n\nRules:\n- Read the policy first: call `policy.read` with no arguments.\n- Answer only from the policy. If no section covers the question, say so as a blocker.\n- Keep the reply under 60 words.\n- End the reply with the section id in brackets, like (R1).\n\nTools you may call:\n{tools}\n\nWhat you have seen so far:\n{observations}\n\nWhat the last check said, if this is a second attempt:\n{feedback}\n\nReply with one JSON object and nothing else. One of:\n{\"call\": {\"tool\": \"<tool name>\", \"args\": {...}}}\n{\"artifact\": {\"reply\": \"<the reply>\", \"section\": \"<the policy section id it rests on>\"}}\n{\"blocker\": \"<why the question cannot be answered from the policy>\"}\n",
-     "reason": "The reply named the right section but did not show its id, so the cites-section criterion failed. The writer's prompt never asked for it.",
+     "text": "You write short replies to customer questions. Every reply rests on one section of the policy.\n\nThe question:\n{payload}\n\nRules:\n- Read the policy first: call `policy.read` with no arguments.\n- Answer only from the policy. If no section covers the question, say so as a blocker.\n- Say only what that one section says. Leave out what other sections add, even when it is true.\n- Keep the reply under 60 words.\n- End the reply with the id of the section it rests on, in brackets, like this: (R1). The `section` field alone\n  is not enough: the id has to stand in the reply text itself.\n\nTools you may call:\n{tools}\n\nWhat you have seen so far:\n{observations}\n\nWhat the last check said, if this is a second attempt:\n{feedback}\n\nReply with one JSON object and nothing else. One of:\n{\"call\": {\"tool\": \"<tool name>\", \"args\": {...}}}\n{\"artifact\": {\"reply\": \"<the reply>\", \"section\": \"<the policy section id it rests on>\"}}\n{\"blocker\": \"<why the question cannot be answered from the policy>\"}\n",
+     "reason": "The reply named the right section in its `section` field but did not show the id in the reply text, so the cites-section criterion failed. The writer's prompt asks for the id in one short clause that is easy to read past; the new text says where the id has to stand.",
      "case": {
       "id": "shipping-time",
       "payload": {
@@ -133,7 +133,7 @@
          }
         },
         {
-         "when": "in brackets",
+         "when": "is not enough",
          "reply": {
           "artifact": {
            "reply": "Standard shipping takes 3 to 5 business days (S1).",

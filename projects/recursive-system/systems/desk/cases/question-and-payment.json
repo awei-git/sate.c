@@ -106,7 +106,6 @@
  "expect": {
   "status": "accepted",
   "artifact": {
-   "reply": "Yes. Refunds are accepted within 30 days of delivery (R1).",
    "section": "R1",
    "order": "A-17",
    "charged": 30

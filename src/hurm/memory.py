@@ -52,7 +52,8 @@ class Memory:
         for sid, names in (overrides or {}).items():       # a trial: the proposed text stands in
             store = self._load(sid)
             for name, text in names.items():
-                self._add(store, name, text, "trial", "trial", "trial")
+                if name not in store or store[name]["versions"][store[name]["current"]]["text"] != text:
+                    self._add(store, name, text, "trial", "trial", "trial")
             self._save(sid, store)
 
     # -- storage: one file per source, {name: {"current": "v2", "versions": {"v1": {...}}}}
@@ -105,6 +106,11 @@ class Memory:
 
     def read_json(self, sid: str, name: str):
         return json.loads(self.read(sid, name))
+
+    def definitions(self) -> dict:
+        """Every definition as it stands now: {source: {name: text}}."""
+        return {sid: {name: self.read(sid, name) for name in self.names(sid)}
+                for sid, source in self.sources.items() if source["form"] == "definitions"}
 
     def versions(self, sid: str) -> dict:
         return {name: entry["current"] for name, entry in self._load(sid).items()}

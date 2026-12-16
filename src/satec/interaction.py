@@ -47,7 +47,8 @@ class Contact:
             raise NotSent(f"{sender.agent} -> {tool.target}: no receipt for {task_id}; the work was never handed over")
         runtime.log("returns", {"task_id": task_id, "to": tool.target, "sender_run": run.run_id,
                                 "status": out.status, "run": out.run_id})
-        return {"task_id": task_id, "status": out.status, "artifact": out.artifact, "detail": out.detail}
+        return {"task_id": task_id, "status": out.status, "artifact": out.artifact, "detail": out.detail,
+                "failed": out.failed}
 
     # -- judges
 

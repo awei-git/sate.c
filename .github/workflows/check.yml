@@ -33,7 +33,7 @@ jobs:
           python3 src/build_agent.py projects/single-agent
           python3 src/build_agent.py projects/single-agent --regress
           python3 src/build_multi_agents.py projects/multi-agents --regress
-          python3 src/build_multi_agents.py projects/multi-agents --case projects/multi-agents/runs/improve-writer.json
+          python3 src/build_multi_agents.py projects/multi-agents --case improve-writer
           python3 src/build_agentic_system.py projects/recursive-system
           python3 src/build_agentic_system.py projects/recursive-system --regress
       - name: documents (links, and each essay's markdown and HTML agree)

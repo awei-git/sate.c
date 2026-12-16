@@ -9,7 +9,7 @@ write what; it adds no stage. There is one class here and no subclass of it anyw
 """
 from __future__ import annotations
 
-from records import Assignment, Blocked, HardCap, HumanStop, Output, Stop
+from records import Assignment, Blocked, Failure, HardCap, HumanStop, Output, Stop
 
 STAGES = ("create", "act", "eval", "output", "improve", "adopt", "no-gain", "deliver")
 
@@ -31,7 +31,8 @@ class Agent:
                 run.stages.append("improve")
                 if not self.improve.run(self, run, output):
                     break                             # no gain, or stop: deliver what there is
-            except Stop:
+            except Stop as stop:                      # the improvement step itself stopped: say why
+                output.detail = f"{output.detail}; improve: {stop}".lstrip("; ")
                 break
             finally:
                 output.stages = list(run.stages)
@@ -60,6 +61,7 @@ class Agent:
                 candidate = self.act.run(self, run, feedback)
                 run.stages.append("eval")
                 verdict = self.evaluate.run(self, run, candidate, attempt)
+                run.failed = verdict.feedback
                 if verdict.route != "revise":
                     break
                 feedback = verdict.feedback
@@ -76,7 +78,8 @@ class Agent:
                 status = "abstained" if undecided and not failed else "not_accepted"
                 detail = "; ".join(str(f.get("criterion")) for f in verdict.feedback)
             return run, iface.stamp(run, status, artifact, verdict, None, detail)
-        except Stop as stop:
+        except Exception as failure:                  # whatever ended the run, it ends in an Output with a probe
+            stop = failure if isinstance(failure, Stop) else Failure(f"{self.name}: {type(failure).__name__}: {failure}")
             if "output" not in run.stages[-1:]:
                 run.stages.append("output")
             status = "stopped" if isinstance(stop, (HumanStop, HardCap)) else "blocked" if isinstance(stop, Blocked) else "error"

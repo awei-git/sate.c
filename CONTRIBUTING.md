@@ -19,7 +19,7 @@ Run what CI runs, from the repository root:
 python3 -m pip install pytest
 python3 -m pytest -q                  # every test
 python3 tests/break_the_code.py       # each mechanism taken out in turn; its tests must fail
-python3 tools/check_projects.py       # every project package builds and passes its cases
+python3 tools/check_projects.py       # every project package builds, passes its cases and replays its recorded runs
 python3 tools/check_docs.py           # links resolve; each essay's markdown and HTML agree
 ```
 

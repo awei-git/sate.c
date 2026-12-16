@@ -35,15 +35,16 @@ PROVIDERS = ("claude-cli",)
 
 class Budget:
     """One warning line and one hard cap per dimension. Crossing the warning line asks the human
-    once; at the hard cap Runtime stops. Nothing but a human's answer moves a cap up."""
+    once and the run goes on; at the hard cap the answer is looked for once more, and without one
+    Runtime stops. Nothing but a human's answer moves a cap up."""
 
     def __init__(self, lines: list, human):
         self.lines = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
-        self.human, self.spent, self.warned, self.events = human, {d: 0.0 for d in self.lines}, set(), []
+        self.human, self.spent, self.warned, self.events = human, {d: 0.0 for d in self.lines}, {}, []
 
     def reset(self, limits: dict | None = None):
         """A new top-level task. LIMITS is what its assignment allows: a cap can come down, never up."""
-        self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, set(), []
+        self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, {}, []
         for dimension, most in (limits or {}).items():
             if dimension in self.lines and most < self.lines[dimension]["hard_cap"]:
                 self.lines[dimension] = {"warning": min(self.lines[dimension]["warning"], most), "hard_cap": most}
@@ -54,18 +55,26 @@ class Budget:
         self.spent[dimension] += amount
         line, spent = self.lines[dimension], self.spent[dimension]
         if spent > line["warning"] and dimension not in self.warned:
-            self.warned.add(dimension)
             self.events.append({"line": dimension, "event": "warning", "spent": spent, "at": where})
             d = self.human.ask("budget_widen", {"dimension": dimension, "spent": spent, "at": where,
-                                                "warning": line["warning"], "hard_cap": line["hard_cap"]})
-            if d.choice == "stop":
-                raise HumanStop(f"{d.by} stopped the run at the {dimension} warning line")
-            if d.choice == "widen":
-                line["hard_cap"] = d.modified["hard_cap"]
-                self.events.append({"line": dimension, "event": "widened", "to": line["hard_cap"], "by": d.by})
+                                                "warning": line["warning"], "hard_cap": line["hard_cap"]}, wait=False)
+            self.warned[dimension] = d.question
+            self._decided(dimension, d)
         if spent > line["hard_cap"]:
-            self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
-            raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
+            self._decided(dimension, self.human.answered(self.warned.get(dimension)))    # an answer that came since
+            if spent > line["hard_cap"]:
+                self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
+                raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
+
+    def _decided(self, dimension: str, d):
+        if d is None:
+            return
+        if d.choice == "stop":
+            raise HumanStop(f"{d.by} stopped the run at the {dimension} line")
+        if d.choice == "widen":
+            self.lines[dimension]["hard_cap"] = d.modified["hard_cap"]
+            self.warned[dimension] = ""               # that answer is used
+            self.events.append({"line": dimension, "event": "widened", "to": d.modified["hard_cap"], "by": d.by})
 
     def left(self, dimension: str) -> float:
         return self.lines[dimension]["hard_cap"] - self.spent[dimension] if dimension in self.lines else float("inf")
@@ -238,8 +247,10 @@ class Runtime:
         (self.dir / "cases").mkdir(exist_ok=True)
         (self.dir / "cases" / f"{case['id']}.json").write_text(json.dumps(case, ensure_ascii=False, indent=1))
 
-    def run_cases(self, cases: list, overrides: dict | None = None) -> list:
-        """Each case in a fresh copy of the system, with OVERRIDES standing in for definitions."""
+    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False) -> list:
+        """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
+        definitions. A case answers from its recorded replies; LIVE, the models the package names
+        answer, and what the copy spent is charged to this system's budget."""
         if self.rebuild is None:
             raise PackageError("runtime: this system was built without a way to rebuild it for a case")
         results = []
@@ -250,21 +261,29 @@ class Runtime:
                     path.parent.mkdir(parents=True, exist_ok=True)
                     path.write_text(json.dumps(content))
                 unit = self.rebuild(state_dir=tmp, overrides=overrides,
-                                    replies=json.loads(json.dumps(case.get("replies") or {})),
+                                    replies=None if live else json.loads(json.dumps(case.get("replies") or {})),
                                     answers=json.loads(json.dumps(case.get("human") or {})))
+                for record in self.logged("calibrations"):   # a judge measured here is not measured again there
+                    unit.hurm.runtime.log("calibrations", record)
                 try:
                     out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                if live:
+                    spent = unit.hurm.runtime.budget.spent
+                    for dimension in ("money_usd", "model_calls"):
+                        self.budget.charge(dimension, spent.get(dimension, 0.0), f"case {case['id']}")
                 problems = mismatches(case.get("expect") or {}, out)
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
-                                "status": out.get("status")})
+                                "status": out.get("status"), "detail": out.get("detail", ""),
+                                "failed": out.get("failed", [])})
         return results
 
     def final_check(self, proposal) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
         regression set rerun with the change in place."""
-        results = self.run_cases(self.cases(), {proposal.source: {proposal.name: proposal.text}})
+        results = self.run_cases(self.cases(), {proposal.source: {proposal.name: proposal.text}},
+                                 live=self.replies is None)
         return {"proposal": proposal.id, "budget": self.budget.snapshot(),
                 "regression": results, "passed": all(r["passed"] for r in results)}
 

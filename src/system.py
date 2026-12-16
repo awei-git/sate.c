@@ -28,6 +28,7 @@ class System:
     def received(self, task_id: str) -> bool:
         return any(r["task_id"] == task_id for r in self.hurm.runtime.logged("receipts"))
 
-    def regress(self) -> list:
-        """The regression set, selected and run by Runtime."""
-        return self.hurm.runtime.run_cases(self.hurm.runtime.cases())
+    def regress(self, live: bool = False) -> list:
+        """The regression set, selected and run by Runtime: on recorded replies, or LIVE on the
+        models the package names."""
+        return self.hurm.runtime.run_cases(self.hurm.runtime.cases(), live=live)

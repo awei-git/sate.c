@@ -18,8 +18,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from hurm.tooluse import ToolContext
-from records import (Assignment, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout, ToolCall,
-                     fingerprint)
+from records import (Assignment, BadCall, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout,
+                     ToolCall, fingerprint)
 
 
 @dataclass
@@ -42,6 +42,7 @@ class Run:
     binding: object = None
     tool_calls: list = field(default_factory=list)
     stages: list = field(default_factory=list)
+    failed: list = field(default_factory=list)      # the checks the last evaluation did not pass, with what each saw
 
 
 class Interface:
@@ -76,6 +77,10 @@ class Interface:
             self._log(run, ToolCall(name, tool.mode if tool else "unlisted", fingerprint(args), "blocked"))
             hurm.human.hold("unlisted_tool_request", {"agent": self.agent, "tool": name, "run": run.run_id})
             raise Blocked(f"{self.agent}: tool {name!r} is not on its whitelist; blocked, logged, held for a human")
+        problem = hurm.tooluse.misfit(name, args)
+        if problem:                                   # nothing ran; the caller is told and may call again
+            self._log(run, ToolCall(name, tool.mode, fingerprint(args), "refused"))
+            raise BadCall(f"{self.agent}: {problem}")
         hurm.human.check_stop(f"{self.agent}.{name}")
         hurm.runtime.budget.charge("delegations" if tool.mode == "delegate" else "tool_calls", 1, f"{self.agent}.{name}")
         started, call = hurm.runtime.clock(), ToolCall(name, tool.mode, fingerprint(args), "ok")
@@ -155,6 +160,7 @@ class Interface:
             input_fingerprint=binding.input_fingerprint if binding else None,
             no_output=artifact is None)
         output = Output(run.assignment.task_id, self.agent, run.run_id, status, artifact, probe,
-                        list(run.stages), detail or (str(error) if error else ""))
+                        list(run.stages), detail or (str(error) if error else ""),
+                        [] if status == "accepted" else list(run.failed))
         runtime.persist(output)
         return output

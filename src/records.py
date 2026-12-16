@@ -58,6 +58,16 @@ class NotSent(Stop):
     error_class = "not_sent"
 
 
+class BadCall(Stop):
+    """A tool was called with arguments it does not take. Nothing ran; the caller may try again."""
+    error_class = "bad_call"
+
+
+class Failure(Stop):
+    """Something inside the run raised: a defect in a tool, an instrument or this code."""
+    error_class = "failure"
+
+
 class ModelFailed(Stop):
     """The model call failed or its reply could not be used."""
     error_class = "model"
@@ -183,6 +193,7 @@ class Output:
     probe: Probe
     stages: list = field(default_factory=list)       # the lifecycle stages this run went through
     detail: str = ""
+    failed: list = field(default_factory=list)       # the checks it did not pass, with what each one saw
 
     def as_dict(self) -> dict:
         return asdict(self)

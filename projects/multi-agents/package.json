@@ -36,7 +36,7 @@
       ],
       "budget": [
         {"dimension": "money_usd", "warning": 1.5, "hard_cap": 3.0},
-        {"dimension": "model_calls", "warning": 40, "hard_cap": 60},
+        {"dimension": "model_calls", "warning": 150, "hard_cap": 200},
         {"dimension": "attempts", "warning": 10, "hard_cap": 14},
         {"dimension": "tool_calls", "warning": 30, "hard_cap": 40},
         {"dimension": "delegations", "warning": 10, "hard_cap": 16}
