@@ -180,6 +180,8 @@ class Act:
                         continue
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
+                for place in judging:                # there, so that it can be hidden: on Linux a hidden place
+                    (copy / place).mkdir(parents=True, exist_ok=True)     # that does not exist is not covered
                 before = _files(copy)
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
