@@ -1,0 +1,34 @@
+{
+ "state": "196-merged-confirmed",
+ "advice": [
+  {"issue": 171, "advice": "done"},
+  {"issue": 172, "advice": "ready"},
+  {"issue": 173, "advice": "ready"},
+  {"issue": 174, "advice": "ready"},
+  {"issue": 175, "advice": "blocked"},
+  {"issue": 176, "advice": "blocked"},
+  {"issue": 177, "advice": "blocked"},
+  {"issue": 178, "advice": "ready"},
+  {"issue": 179, "advice": "blocked"},
+  {"issue": 180, "advice": "blocked"},
+  {"issue": 181, "advice": "reverify"},
+  {"issue": 182, "advice": "blocked"},
+  {"issue": 183, "advice": "reverify"},
+  {"issue": 184, "advice": "blocked"},
+  {"issue": 185, "advice": "reverify"},
+  {"issue": 186, "advice": "reverify"},
+  {"issue": 187, "advice": "reverify"},
+  {"issue": 188, "advice": "blocked"},
+  {"issue": 189, "advice": "blocked"},
+  {"issue": 190, "advice": "blocked"}
+ ],
+ "conflicts": [
+  {"between": [191, 192], "path": "CHANGELOG.md"},
+  {"between": [191, 192], "path": "tests/break_the_code.py"},
+  {"between": [191, 194], "path": "tests/break_the_code.py"},
+  {"between": [191, 195], "path": "src/sate/act.py"},
+  {"between": [191, 195], "path": "tests/fixtures/fake_agent.py"},
+  {"between": [192, 194], "path": "tests/break_the_code.py"},
+  {"between": [194, "main"], "path": "tests/break_the_code.py"}
+ ]
+}
