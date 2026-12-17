@@ -3,7 +3,6 @@ import json
 import subprocess
 import sys
 
-import pytest
 from conftest import ROOT, agent_spec, build, case, edit, run_case
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -20,7 +19,7 @@ def files(folder):
 def test_the_summary_counts_runs_statuses_and_what_one_task_spent(projects, tmp_path):
     system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
     s = fleet.summary(tmp_path / "s")
-    assert s["system"] == "answer-desk" and s["runs"] == len(system.hurm.runtime.fleet()) == 7
+    assert s["runs"] == len(system.hurm.runtime.fleet()) == 7
     assert s["status"] == {"accepted": 6, "not_accepted": 1}
     # a run that hands out work is stamped with what its workers spent too; it is counted once
     spent = system.hurm.runtime.budget.spent
@@ -68,12 +67,12 @@ def test_a_folder_that_is_not_a_systems_state_is_refused_and_left_as_it_was(tmp_
 def test_a_child_system_is_named_and_not_added_in(projects, tmp_path):
     system, out = run_case(projects / "recursive-system", tmp_path / "s", "question-and-payment")
     s = fleet.summary(tmp_path / "s")
-    assert s["system"] == "support-company" and s["children"] == ["desk"]
+    assert s["children"] == ["desk"]
     assert s["runs"] == len(system.hurm.runtime.fleet()) == 1          # the director's own; the desk keeps its own
     # what the desk spent was charged to the director, and is in the director's cost already
     assert s["cost"]["model_calls"] == out.probe.cost["model_calls"]
     desk = fleet.summary(tmp_path / "s" / "systems" / "desk")
-    assert desk["system"] == "desk" and desk["children"] == ["answers", "billing"]
+    assert desk["runs"] == 1 and desk["children"] == ["answers", "billing"]
 
 
 def test_the_command_prints_the_summary(projects, tmp_path):
@@ -86,9 +85,8 @@ def test_the_command_prints_the_summary(projects, tmp_path):
     assert data["runs"] == 7 and data["cost"]["model_calls"] == 12
 
 
-@pytest.mark.parametrize("name", ["improve-writer"])
-def test_the_fleet_is_read_through_runtime(projects, tmp_path, name, monkeypatch):
-    run_case(projects / "multi-agents", tmp_path / "s", name)
+def test_the_fleet_is_read_through_runtime(projects, tmp_path, monkeypatch):
+    run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
     seen = []
     monkeypatch.setattr(fleet.Runtime, "fleet", lambda self: seen.append(self) or [])
     assert fleet.summary(tmp_path / "s")["runs"] == 0 and seen

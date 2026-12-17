@@ -220,6 +220,12 @@ BREAKS = [
     ('I-15', 'a write past its timeout is reported as not done', 'src/interface.py', '            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"', '            call.outcome = "timeout"', 'test_i15_a_write_past_its_timeout'),
     ('I-17', 'a question put without waiting goes to every holder at once', 'src/hurm/human.py', '        if not wait and not over_cap:\n            targets = targets[:1]\n', '', 'test_a_question_put_without_waiting'),
     ('I-10', 'an agent run that changed files outside its scope still passes', 'src/sate/evaluate.py', '        checks = [Check("within-scope", "process", not blocked and not tried,', '        checks = [Check("within-scope", "process", not blocked,', 'test_a_change_outside_the_write_scope_does_not_come_back'),
+    ('I-5', "the fleet view adds a worker's spend to the run that handed it the work, which was stamped with it", 'tools/fleet.py',
+     '        if r["task_id"] not in sent:', '        if True:', 'test_the_summary_counts_runs or test_what_the_evolver_spends'),
+    ('I-5', 'the fleet view drops what an Evolver spent after its caller was stamped', 'tools/fleet.py',
+     '        for a in mine[len(inside(run, mine)):]:', '        for a in []:', 'test_the_summary_counts_runs or test_what_the_evolver_spends'),
+    ('I-5', 'the fleet view does not count blocked tool calls', 'tools/fleet.py',
+     'sum(c["outcome"] == "blocked" for r in runs', 'sum(c["outcome"] == "stopped" for r in runs', 'test_blocked_runs_and'),
 ]
 
 
@@ -233,7 +239,7 @@ def run(only=None):
             missed.append(what)
             continue
         with tempfile.TemporaryDirectory() as tmp:
-            for part in ("src", "projects", "tests"):
+            for part in ("src", "projects", "tests", "tools"):
                 shutil.copytree(ROOT / part, Path(tmp) / part, ignore=shutil.ignore_patterns("__pycache__"))
             (Path(tmp) / file).write_text(source.replace(find, put))
             done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests", "-k", tests],

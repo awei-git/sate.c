@@ -38,7 +38,7 @@ system made of systems are built and used the same way.
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
-| [`tools/`](tools/) | The check CI runs over the documents, and the builder of the essay pages |
+| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, and `fleet.py`, the read-only summary of a system's runs |
 
 A system is described by one **project package**: a folder of YAML files and nothing else. Each
 file is read by the part of `src/` that builds what it describes; a build file puts the parts

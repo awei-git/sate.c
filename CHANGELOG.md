@@ -53,6 +53,9 @@ command line. 0.1.0 stays available at its tag.
   fail. The packages the tests use and the model replies recorded from live runs are in
   `tests/fixtures/`.
 - `tools/check_docs.py`.
+- `tools/fleet.py STATE`: the fleet view of one system's state, read and never written. Runs,
+  how they ended, what they cost (each unit once: a worker's spend is in the stamp of the run that
+  handed it the work), and how many runs and tool calls were blocked.
 - `docs/project-package.md`: the design of a project package, every file and key, how `src/`
   reads, checks and builds a package, and what happens in one run. `tools/check_docs.py` checks
   the links of every page in `docs/`.
