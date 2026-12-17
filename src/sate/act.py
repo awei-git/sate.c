@@ -182,7 +182,7 @@ class Act:
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
                 limits = None
-                if sandbox.backend() != "none":      # held to its copy and a scratch folder; the world is not shown
+                if runtime.held(f"{agent.name}.agent_run") != "none":    # held to its copy and a scratch folder; the world is not shown
                     scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))
                     env["TMPDIR"] = str(scratch)
                     limits = sandbox.Limits(write=(copy, scratch, *sandbox.listed("SATEC_SANDBOX_WRITE")),

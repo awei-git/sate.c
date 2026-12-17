@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import package as packages                                   # noqa: E402
 from agent import Agent                                      # noqa: E402
-from hurm import human, memory, runtime, tooluse             # noqa: E402
+from hurm import human, memory, runtime, sandbox, tooluse    # noqa: E402
 from hurm.runtime import case_world                          # noqa: E402
 from interface import Hurm, Interface                        # noqa: E402
 from records import PackageError, Stop                       # noqa: E402
@@ -103,6 +103,8 @@ def describe(system: System, depth: int = 0) -> list:
              f"{pad}  humans: {humans}",
              f"{pad}  budget: {budget}",
              f"{pad}  protected: " + (", ".join(hurm.human.protected) or "none"),
+             f"{pad}  commands: held by {sandbox.backend()}" + (" (nothing holds them on this machine)"
+                                                              if sandbox.backend() == "none" else ""),
              f"{pad}  tools: " + ", ".join(f"{t.name} ({t.kind})" for t in hurm.tooluse.tools.values())]
     for name, a in system.agents.items():
         mark = " <- entry" if name == system.entry else ""
@@ -131,9 +133,19 @@ def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
         if children:
             now[SYSTEMS] = {name: standing(child) for name, child in children.items()}
         _lay_over(now, overrides or {})
-        return build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
+        unit = build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
                         trial=trial + 1, recorded=hurm.runtime.recorded)
+        _as_here(unit, hurm.runtime.package_dirs, hurm.runtime.package_places())
+        return unit
     return rebuild
+
+
+def _as_here(unit, package_dirs: tuple, places: list):
+    """A copy built to run one case hides what the system it is a copy of hides: every package of
+    the tree, and each at its place in the copy's world, which is a copy of this one's."""
+    unit.hurm.runtime.package_dirs, unit.hurm.runtime.places = tuple(package_dirs), list(places)
+    for child in unit.children.values():
+        _as_here(child, package_dirs, places)
 
 
 def _lay_over(now: dict, overrides: dict):

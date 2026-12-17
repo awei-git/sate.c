@@ -144,8 +144,8 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   text that was written.
 - **`run` fills only its marks.** The rest of the command is fixed in the package. Each value must
   match its pattern and may not start with `-`. The command runs in the world with a bare
-  environment: `PATH`, `HOME` and `TMPDIR` set to the run's workspace, no git system config,
-  `LC_ALL=C`. The operating system holds it ([`hurm/sandbox.py`](../src/hurm/sandbox.py)): it
+  environment: the caller's `PATH`, `HOME` and `TMPDIR` set to the run's workspace, no git system
+  config, `LC_ALL=C`. The operating system holds it ([`hurm/sandbox.py`](../src/hurm/sandbox.py)): it
   reads the world, writes only its workspace, has no network, and cannot read the state or the
   package of any system in the tree, also where a package lies inside the world. That holds
   where the machine has one of the two mechanisms; see the limits at the end of this page.
@@ -442,7 +442,7 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
 A delegate call is the same run one level down. The child gets its own receipt, budget and
 timeout. What it spends is charged to the caller, and the caller sees only the child's Output.
 
-Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). What the receiver spends is written to the sender's ledger as it is spent. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. A call's price is known only when the call is over, so the call that crosses a line is written down and is the last one.
+Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). Neither is one sent with not one attempt or model call left here, or to a child system from a money or model-call line that has nothing left and that the tool does not name. What the receiver spends is written to the sender's ledger as it is spent; across systems that is money and model calls only, each system counts its own attempts. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. What such work spends after its task is over is written to that task's frame and to no later task. A call's price is known only when the call is over, so the call that crosses a line is written down and is the last one.
 
 ## Worlds, cases and recorded replies
 
@@ -454,14 +454,18 @@ Before the call is made, the tool's `budget` is taken out of what the sender has
   world, kept in the state directory under `candidates/` by the task's id, and every child system
   it calls is handed the same copy. When the task's Output is accepted, the files that changed
   inside the tree's write scopes are put into the world: each is checked against what it was when
-  the copy was made, replaced whole and read back, all of them or none. Any other Output leaves
+  the copy was made, the moment before it is replaced whole, and read back. Any other Output leaves
   the world as it was and keeps the copy: a later run of the same task goes on from it, and a
   human can read what the run had done. A child system that was accepted has changed the copy
   only; the world changes when the task handed in from outside is accepted. If the world changed
   under the task, or a file cannot be written, the Output is `blocked`, every file already
-  replaced is put back as it was, and the record the run wrote for the next run says `blocked`
-  too. If a file cannot be put back either, the Output names it instead of saying nothing was
-  written.
+  replaced is put back as it was (what it said and its mode), every folder made for one is taken
+  away, and the record each accepted run of the task wrote for the next run, in the child systems
+  too, says `blocked`. This is taking back, not one step that happens whole or not at all: a file
+  that cannot be put back is named in the Output instead of "nothing was written", so is a record
+  that could not be put right, and an edit that lands between the last look at a file and its
+  replacement is lost. A process that dies between an accepted run's record and the delivery
+  leaves that record saying `accepted`.
 - **What a command can reach is the machine's business, not the package's.** `SATEC_SANDBOX` is
   `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
   `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
@@ -517,12 +521,16 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
 - **Reach the network.** No tool kind does that yet.
 - **Run its own code.** A `run` tool runs a command the package names. Its arguments are checked;
   what the command does is not, beyond what the operating system holds it to.
-- **Run assignments side by side.** They run one after another.
+- **Run assignments side by side.** They are sent one after another. Work a sender stopped
+  waiting for at its timeout may still be running beside what comes next.
 - **Hold a command by itself.** For the file tools the whitelist and the paths are enforced by the
   interface, in the same process. A command is held by the operating system, and only where the
   machine has `sandbox-exec` or a usable `bwrap`: with `SATEC_SANDBOX=auto` and neither, it runs
-  with the user's rights. Where it is held, writing is limited to the folders it was given and
+  with the user's rights, and the run says so (standard error once, `runtime/unheld.jsonl` each
+  time, and the description a build file prints when it is given no task). Where it is held, writing is limited to the folders it was given and
   reading is not limited beyond what is hidden: the state and the packages of the tree, a short
   list of credential folders, and what `SATEC_SANDBOX_HIDE` adds. On Linux a hidden path that
-  does not exist yet cannot be covered. A read tool whose `paths` take a package lying inside the
+  does not exist yet cannot be covered, and neither can a link to a hidden place that lies in a
+  folder the command may write. A regression case runs on a copy of the world without the
+  system's state, and with the packages hidden at their places in that copy. A read tool whose `paths` take a package lying inside the
   world reads it: keep the package out of the world, or out of the tool's paths.

@@ -73,6 +73,7 @@ class Candidate:
         self.home = runtime.dir.parent / "candidates" / name
         self.dir, self.closed, self._token = self.home / "world", False, None
         self.mixed = False                          # a put that failed and could not all be taken back
+        self.accepted = []                          # the runs that wrote down "accepted" while this copy was the world
 
     def __enter__(self):
         manifest = self.home / "before.json"
@@ -95,8 +96,9 @@ class Candidate:
         return {rel: digest(root / rel) for rel in sorted({r for s in self.scopes for r in s.files(root)})}
 
     def settle(self, output):
-        """Accepted: what changed in the copy is put into the world, all of it or none. Anything
-        else: the world is left as it was and the copy stays."""
+        """Accepted: what changed in the copy is put into the world. Anything else: the world is
+        left as it was and the copy stays. What comes back is why an accepted change was not
+        delivered, or None."""
         after = self._files(self.dir)
         changed = [r for r, d in after.items() if self.before.get(r) != d]
         gone = [r for r in self.before if r not in after]
@@ -105,9 +107,7 @@ class Candidate:
                 self.runtime.log("withheld", {"task_id": self.task_id, "status": output.status, "files": changed,
                                               "deleted": gone, "kept_at": str(self.dir)})
             return
-        now = self._files(self.real)
-        moved = [r for r in changed + gone if now.get(r) != self.before.get(r)]
-        problem = f"the world changed under this task ({', '.join(moved)})" if moved else self._put(after, changed, gone)
+        problem = self._put(after, changed, gone)
         if problem:                                # accepted, and not delivered: that is not accepted work
             output.status = "blocked"
             output.detail = problem if self.mixed else f"{problem}; nothing was written to the world"
@@ -116,41 +116,77 @@ class Candidate:
             self.runtime.record_error({"agent": output.agent, "run": output.run_id, "task": self.task_id,
                                        "status": output.status, "detail": output.detail, "failed": output.failed,
                                        "artifact": output.artifact, "payload": None})
-            return
+            return problem
         self.runtime.log("delivered", {"task_id": self.task_id, "files": {r: after[r] for r in changed}, "deleted": gone})
         shutil.rmtree(self.home, ignore_errors=True)
+        return None
 
     def _put(self, after: dict, changed: list, gone: list) -> str | None:
         """Replace each changed file whole and read it back. None when all are in. Otherwise why
-        not: every file already replaced is put back as it was, and one that cannot be is named."""
-        was = {}
+        not: every file already replaced is put back as it was (what it said, and its mode), every
+        folder made for one is taken away again, and what cannot be put back is named.
+
+        Each file is compared with what it was when the copy was made, the moment before it is
+        replaced: one that someone changed since is not written over, and the change is taken
+        back. Between that look and the replacing nothing is held, so an edit landing in that
+        instant is still lost."""
+        was, made, kept = {}, [], self.home / "was"
         try:
-            for rel in changed + gone:
+            for n, rel in enumerate(changed + gone):
                 target = next(s for s in self.scopes if s.allows(rel)).resolve(self.real, rel)   # no link out
-                was[rel] = (target, target.read_bytes() if target.exists() else None)
+                if (digest(target) if target.is_file() else None) != self.before.get(rel):
+                    raise OSError(f"the world changed under this task ({rel})")
+                if target.is_file():
+                    kept.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(target, kept / str(n))          # as it is: what it says, its mode, its times
+                back = (target, kept / str(n) if target.is_file() else None)
                 if rel in after:
-                    target.parent.mkdir(parents=True, exist_ok=True)
+                    for folder in reversed([p for p in target.parents if not p.exists()]):
+                        folder.mkdir()
+                        made.append(folder)
                     handle, part = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".part")
                     os.close(handle)
                     try:
                         shutil.copy2(self.dir / rel, part)
+                        was[rel] = back            # from here on it may have changed: it is one to put back
                         os.replace(part, target)
                     finally:                       # whatever happened, no part of the file stays beside it
                         Path(part).unlink(missing_ok=True)
                     if digest(target) != after[rel]:
                         raise OSError(f"{rel}: what was read back is not what was written")
                 else:
+                    was[rel] = back
                     target.unlink(missing_ok=True)
         except Exception as failure:
             stuck = []
-            for rel, (target, data) in was.items():
+            for rel, (target, copy) in was.items():
                 try:
-                    target.unlink(missing_ok=True) if data is None else target.write_bytes(data)
+                    put_back(target, copy)
                 except OSError as again:
                     stuck.append(f"{rel} ({again})")
-            problem = f"{type(failure).__name__}: {failure}"
+            for folder in reversed(made):          # the deepest first; one that holds something stays, and is named
+                try:
+                    folder.rmdir()
+                except OSError as again:
+                    stuck.append(f"the folder {folder.relative_to(self.real.resolve()).as_posix()} ({again})")
+            problem = str(failure) if "changed under this task" in str(failure) else f"{type(failure).__name__}: {failure}"
             if stuck:
                 self.mixed = True
                 problem += f"; and could not be put back as it was: {', '.join(stuck)}"
             return problem
+        finally:
+            shutil.rmtree(kept, ignore_errors=True)
         return None
+
+
+def put_back(target: Path, copy: Path | None):
+    """TARGET as it was before the change: the COPY made of it then, or, with none, not there."""
+    if copy is None:
+        target.unlink(missing_ok=True)
+        return
+    part = target.with_name(f".{target.name}.back")
+    try:
+        shutil.copy2(copy, part)
+        os.replace(part, target)
+    finally:
+        part.unlink(missing_ok=True)

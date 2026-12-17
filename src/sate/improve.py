@@ -33,6 +33,7 @@ import json
 import re
 from pathlib import Path
 
+from hurm.candidate import CANDIDATE
 from hurm.memory import mint
 from records import Blocked, Output, PackageError, Proposal
 
@@ -242,6 +243,9 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
     """An accepted run's two copies: state for the next run, a log for the human. Written only to
     the sources the agent's permission package lists."""
     hurm, written = agent.interface.hurm, []
+    held = CANDIDATE.get()
+    if held is not None and not held.closed:         # written before the task's change is in the world: if that
+        held.accepted.append((agent, run.run_id, run.assignment.task_id))     # cannot be put there, this is put right
     ticket = mint("run-writeback", run.run_id, "permission package bound at Create")
     for sid in run.binding.writes:
         form = hurm.memory.sources[sid]["form"]
@@ -264,27 +268,34 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
     return written
 
 
-def not_delivered(agent, output: Output) -> list:
-    """An accepted run wrote that down for the next run to read, before its change was put into
-    the world. The change was not delivered: the record says so now, as a new version."""
-    memory, written = agent.interface.hurm.memory, []
-    ticket = mint("run-writeback", output.run_id, "the change was not delivered: the record of the run is put right")
-    for sid in agent.interface.writes:
-        form = memory.sources[sid]["form"]
-        try:
-            if form == "state":
-                record = memory.read_json(sid, f"{output.task_id}.json")
-                if record.get("status") == "accepted":
-                    text = json.dumps({**record, "status": output.status, "detail": output.detail},
-                                      ensure_ascii=False, sort_keys=True, default=str)
-                    written.append(memory.commit(ticket, sid, f"{output.task_id}.json", text))
-            elif form == "log":
-                text = memory.read(sid, f"{output.run_id}.md")
-                written.append(memory.commit(ticket, sid, f"{output.run_id}.md",
-                                             text + f"\n- delivery: not delivered, so {output.status}: {output.detail}\n"))
-        except Blocked:                              # no such record: there is nothing to put right
-            continue
-    return written
+def not_delivered(runs: list, output: Output) -> list:
+    """RUNS are the runs of one task that were accepted and wrote that down for the next run to
+    read: (agent, run id, task id), the run at the door and every run under it, in child systems
+    too. Then the task's change could not be put into the world. Each record says so now, as a
+    new version. What comes back is the records that could not be put right, with why; the others
+    are put right all the same."""
+    stuck, why = [], f"not delivered, so {output.status}: {output.detail}"
+    for agent, run_id, task_id in runs:
+        memory = agent.interface.hurm.memory
+        ticket = mint("run-writeback", run_id, "the change was not delivered: the record of the run is put right")
+        for sid in agent.interface.writes:
+            form = memory.sources[sid]["form"]
+            try:
+                if form == "state":
+                    record = memory.read_json(sid, f"{task_id}.json")
+                    if record.get("status") == "accepted":
+                        text = json.dumps({**record, "status": output.status, "detail": why},
+                                          ensure_ascii=False, sort_keys=True, default=str)
+                        memory.commit(ticket, sid, f"{task_id}.json", text)
+                elif form == "log":
+                    text = memory.read(sid, f"{run_id}.md")
+                    if "\n- delivery: not delivered" not in text:
+                        memory.commit(ticket, sid, f"{run_id}.md", text + f"\n- delivery: {why}\n")
+            except Blocked:                          # no such record: there is nothing to put right
+                continue
+            except Exception as failure:             # this one stays as it was, and the Output says which
+                stuck.append(f"{sid} ({type(failure).__name__}: {failure})")
+    return stuck
 
 
 def rollback(hurm, source: str, name: str, to_version: str) -> dict:

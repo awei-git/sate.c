@@ -335,3 +335,66 @@ def test_a_command_cannot_write_what_is_hidden_inside_a_folder_it_may_write(boxe
                    tmp_path, 20, dict(os.environ), limits)
     assert (home / "free").read_text() == "changed"
     assert (keys / "known").read_text() == "as it was" and not (keys / "new").exists()
+
+
+def test_a_world_that_is_the_package_itself_is_hidden_in_a_tasks_copy_too(projects, tmp_path):
+    system = build(projects / "single-agent", tmp_path / "s", world=projects / "single-agent", replies={})
+    runtime, copy = system.hurm.runtime, tmp_path / "s" / "candidates" / "T-1" / "world"
+    assert runtime.package_places() == [Path(".")] and copy in runtime.sealed(copy)
+
+
+def test_a_command_started_with_nothing_to_hold_it_is_written_down(projects, tmp_path, monkeypatch):
+    """`auto` on a machine with neither mechanism goes on. Every run that starts a command there
+    says so in its own record, not only a script that asks."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "none")
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    call("ledger/B-02.json")
+    unheld = system.hurm.runtime.logged("unheld")
+    assert [u["what"] for u in unheld] == ["cmd"] and "none" in build_agent_describe(system)
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setattr(Runtime, "launch", staticmethod(lambda argv, cwd, timeout_s, env, limits=None: ("", None)))
+    call("ledger/B-02.json")
+    assert len(system.hurm.runtime.logged("unheld")) == 1 and "seatbelt" in build_agent_describe(system)
+
+
+def build_agent_describe(system):
+    import build_agent
+    return "\n".join(build_agent.describe(system))
+
+
+# -- found by the second review of the fixes
+
+def test_a_copy_built_for_one_case_hides_the_package_where_it_lies_in_that_copy(projects, tmp_path):
+    """The world is the repository and the package lies in it. A regression case runs on a copy
+    of the world, built from the same package: the package's place in that copy is hidden too,
+    and so is the state, which is not copied at all."""
+    import shutil
+    from hurm.runtime import case_world
+    world = tmp_path / "repo"
+    shutil.copytree(projects / "single-agent", world / "pkg")
+    system = build(world / "pkg", world / "state", world=world, replies={})
+    runtime = system.hurm.runtime
+    copy = case_world(tmp_path / "case", world, {}, leave=runtime.sealed()[0])
+    assert (copy / "pkg" / "cases.yaml").is_file() and not (copy / "state").exists()
+    unit = runtime.rebuild(state_dir=tmp_path / "case" / "state", world=copy, replies={})
+    assert unit.hurm.runtime.package_places() == [Path("pkg")] and copy / "pkg" in unit.hurm.runtime.sealed(copy)
+
+
+def test_a_copy_of_a_child_system_built_for_one_case_hides_the_whole_tree(projects, tmp_path):
+    top = build(projects / "recursive-system", tmp_path / "s", replies={})
+    desk = top.children["desk"]
+    unit = desk.hurm.runtime.rebuild(state_dir=tmp_path / "case", replies={})
+    tree = {(projects / n).resolve() for n in ("recursive-system", "desk", "single-agent")}
+    assert set(unit.hurm.runtime.package_dirs) >= tree
+    assert set(unit.children["billing"].hurm.runtime.package_dirs) >= tree
+
+
+def test_a_link_to_what_is_hidden_is_hidden_too(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, keys = tmp_path / "home", tmp_path / "elsewhere" / "keys"
+    home.mkdir(), keys.mkdir(parents=True)
+    (home / ".ssh").symlink_to(keys, target_is_directory=True)
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(home / ".ssh",)))[2]
+    link = os.path.join(os.path.realpath(home), ".ssh")
+    assert f'(deny file-write* (subpath "{os.path.realpath(keys)}"))' in profile
+    assert f'(deny file-write* (subpath "{link}"))' in profile

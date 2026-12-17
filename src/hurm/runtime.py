@@ -27,6 +27,7 @@ import os
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -41,7 +42,10 @@ REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
 
 
-CARRIED = ("money_usd", "model_calls")      # what a system spends, whoever called it has spent too
+CARRIED = ("money_usd", "model_calls")
+COUNTED = ("attempts", "model_calls")         # counted in whole steps: a piece of work takes at least one of each
+UNHELD = []                                   # whether this process has said that nothing holds its commands
+ROUNDING = 1e-9                               # sums of money are sums of floats      # what a system spends, whoever called it has spent too
 FRAME = contextvars.ContextVar("satec-frame", default=None)    # the work the current thread is spending for
 BUDGET_LOCK = threading.RLock()             # one for every ledger: a charge is written to several, bottom up
 
@@ -155,7 +159,7 @@ class Budget:
             held = self._held(dimension, around)
             for given in around:                     # what an assignment was given, less what it has handed on
                 if dimension in given.limits and given.state != "closed" and \
-                        given.spent[dimension] + held(given) > given.limits[dimension]:
+                        given.spent[dimension] + held(given) > given.limits[dimension] + ROUNDING:
                     stops.append(HardCap(f"{dimension}: the {given.limits[dimension]:g} given to {given.where} "
                                          f"is spent, at {where}"))
             if dimension in self.lines:
@@ -176,12 +180,12 @@ class Budget:
                                                 "warning": line["warning"], "hard_cap": line["hard_cap"]}, wait=False)
             self.warned[dimension] = d.question
             self._decided(dimension, d)
-        if spent + held > line["hard_cap"]:
+        if spent + held > line["hard_cap"] + ROUNDING:
             self._decided(dimension, self.human.answered(self.warned.get(dimension)))    # an answer that came since
-            if spent > line["hard_cap"]:
+            if spent > line["hard_cap"] + ROUNDING:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
                 raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
-            if spent + held > line["hard_cap"]:
+            if spent + held > line["hard_cap"] + ROUNDING:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "held": held, "at": where})
                 raise HardCap(f"{dimension}: {spent:g} is spent and {held:g} of the hard cap {line['hard_cap']:g} is "
                               f"held by assignments that have not ended, at {where}")
@@ -190,8 +194,9 @@ class Budget:
         """Stop here if a line stands past its hard cap. For what was written to this ledger while
         the work was somewhere else: a regression case run in a copy."""
         with BUDGET_LOCK:
+            around = self._around()
             for dimension in self.lines:
-                self._lines(dimension, where)
+                self._lines(dimension, where, self._held(dimension, around)(None))
 
     def _decided(self, dimension: str, d):
         if d is None:
@@ -212,9 +217,12 @@ class Budget:
         """The frame of one assignment that may spend LIMITS. Blocked when what the sender has left
         does not cover it: the assignment is not sent."""
         with BUDGET_LOCK:
+            for dimension in COUNTED:                # any work takes one of each, whatever the tool names
+                if dimension in self.lines and self.left(dimension) < 1:
+                    raise Blocked(f"{where}: no {dimension} left here, and any work takes one; not sent")
             for dimension, most in limits.items():
                 left = self.left(dimension)
-                if most > left or left <= 0:         # nothing left: the first thing the receiver spent would cross
+                if most > left + ROUNDING:           # 0.30 less 0.10 is a hair under 0.20, and covers 0.20
                     raise Blocked(f"{where}: it would be given {most:g} {dimension} and {max(left, 0.0):g} is left; "
                                   "not sent")
             frame = Frame(self, limits, where)
@@ -261,14 +269,19 @@ class Budget:
                        if self._holder(f, dimension) is by)
         return held
 
+    def _around(self) -> list:
+        """The assignments on this ledger the caller is working for, innermost first."""
+        around, f = [], FRAME.get()
+        while f is not None and f.budget is self and f.task is None:
+            around.append(f)
+            f = f.parent
+        return around
+
     def left(self, dimension: str) -> float:
         """What can still be spent on DIMENSION from where the caller stands: under the hard cap
         and under every assignment it works for, less what assignments still out are holding."""
         with BUDGET_LOCK:
-            around, f = [], FRAME.get()
-            while f is not None and f.budget is self and f.task is None:
-                around.append(f)
-                f = f.parent
+            around = self._around()
             held = self._held(dimension, around)
             rooms = [g.limits[dimension] - g.spent.get(dimension, 0.0) - held(g) for g in around
                      if dimension in g.limits and g.state != "closed"]
@@ -298,6 +311,7 @@ class Runtime:
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
         self.package_dirs = ()              # set by the build file: the folders the packages of the whole tree
                                             # of systems this one is part of were read from
+        self.places = None                  # set for a copy built to run one case: where those lie in its world
         self.entry = None                   # set by the system: the agent at its door
 
     # -- ids
@@ -386,9 +400,11 @@ class Runtime:
         with guard:
             box["left"] = not box.get("ended")
         if box["left"]:
-            self.log("unfinished", {"what": what, "timeout_s": timeout_s})
-            raise Timeout(f"{what}: no answer within {timeout_s:g} s; it may still be running, "
-                          "and what it changes is not known until it is read back")
+            try:
+                self.log("unfinished", {"what": what, "timeout_s": timeout_s})
+            finally:                              # whether or not that could be written, this is what happened
+                raise Timeout(f"{what}: no answer within {timeout_s:g} s; it may still be running, "
+                              "and what it changes is not known until it is read back")
         if "error" in box:
             raise box["error"]
         return box["value"]
@@ -403,13 +419,27 @@ class Runtime:
             hidden += [Path(shown) / place for place in self.package_places()]
         return tuple(hidden)
 
+    def held(self, what: str) -> str:
+        """The mechanism that holds the command about to be started for WHAT. With none, the run
+        goes on, and its own record says that this command was held by nothing."""
+        how = sandbox.backend()
+        if how == "none":
+            self.log("unheld", {"what": what, "why": "no mechanism in force on this machine (SATEC_SANDBOX)"})
+            if not UNHELD:                           # said once to whoever started the run, and written every time
+                UNHELD.append(what)
+                print("satec: no sandbox mechanism is in force (SATEC_SANDBOX): commands run with your rights",
+                      file=sys.stderr)
+        return how
+
     def package_places(self) -> list:
         """Where the packages lie inside the world, for those that do: paths from the world's top."""
+        if self.places is not None:                  # a copy's world is a copy of the world: the same places
+            return list(self.places)
         if not self.world:
             return []
         real = Path(os.path.realpath(self.world))
         dirs = [Path(os.path.realpath(p)) for p in self.package_dirs]
-        return [p.relative_to(real) for p in dirs if real in p.parents]
+        return [p.relative_to(real) for p in dirs if p == real or real in p.parents]
 
     @staticmethod
     def launch(argv: list, cwd, timeout_s: float, env: dict, limits=None) -> tuple:
@@ -471,14 +501,15 @@ class Runtime:
         with tempfile.TemporaryDirectory(prefix="satec-model-") as scratch:      # the client's own folder: it has no tool,
             limits = sandbox.Limits(write=(scratch,), network=True,                        # and it is held all the same
                                     hide=(*self.sealed(), *([self.world] if self.world else [])))
+            self.held(f"model {model['id']}")
             out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch}, limits)
         try:
             reply = json.loads(out)
             cost = float(reply.get("total_cost_usd") or 0.0)
         except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
             raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
-        if reply.get("is_error") or not isinstance(reply.get("result"), str):
-            failed = ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
+        if problem or reply.get("is_error") or not isinstance(reply.get("result"), str):
+            failed = ModelFailed(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
             failed.cost = cost
             raise failed
         return reply["result"], cost
@@ -568,7 +599,7 @@ class Runtime:
                                 "problems": ["no recorded replies for this case; run it live, or hand them in"]})
                 continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-                world = case_world(Path(tmp), self._base(), case)
+                world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
                 unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                     replies=None if live else json.loads(json.dumps(replies)),
                                     answers=json.loads(json.dumps(case.get("human") or {})))
@@ -620,12 +651,15 @@ class Runtime:
                 "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results)}
 
 
-def case_world(tmp: Path, world: Path | None, case: dict) -> Path:
+def case_world(tmp: Path, world: Path | None, case: dict, leave=None) -> Path:
     """A copy of WORLD for one case, with the files the case itself gives laid over it. A case
-    never runs on the world itself: what it writes stays in the copy."""
+    never runs on the world itself: what it writes stays in the copy. LEAVE is a folder that is
+    not copied where it lies inside the world: the state of the system the case is run for."""
     copy = tmp / "world"
     if world is not None and world.is_dir():
-        shutil.copytree(world, copy, symlinks=True)
+        out = Path(leave).resolve() if leave else None
+        shutil.copytree(world, copy, symlinks=True,
+                        ignore=lambda folder, names: [n for n in names if (Path(folder) / n).resolve() == out])
     else:
         copy.mkdir(parents=True)
     for name, content in (case.get("world") or {}).items():

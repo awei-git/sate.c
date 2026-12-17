@@ -230,8 +230,10 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
   each for a few cents. A real model does not answer the same way every time: a live case that
   passes four times can fail the fifth, and the system then says which check failed and what it
   saw.
-- Not there yet: assignments run one after another, not side by side; there is no installable
-  package, the code runs from a clone; no tool kind reaches the network.
+- Not there yet: assignments are sent one after another, not side by side (only work a sender
+  stopped waiting for at its timeout can still be running beside what comes next; its budget
+  stays held until it ends); there is no installable package, the code runs from a clone; no tool
+  kind reaches the network.
 - It is a prototype and not a production framework. The file tools run in the same process, and
   for them the whitelist and the paths are enforced by the interface. A command that a `run` tool
   or an agent run starts is held by the operating system where the machine has `sandbox-exec` or
@@ -241,8 +243,9 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
   readable to it (the list of hidden places is a list, and an agent run keeps the network); a
   read tool reads whatever its own `paths` take, a package lying inside the world included; the
   commands the engine itself starts to open a pull request are not held; and on a machine with
-  neither mechanism every command runs with the user's rights, as before, and says so
-  (`tools/three_models.py` prints which was in force). The `bwrap` side is checked in CI only.
+  neither mechanism every command runs with the user's rights, as before. The run says so: once
+  on standard error, a line in the state's `runtime/unheld.jsonl` for every such command, and a
+  build file run with no task prints what is in force. The `bwrap` side is checked in CI only.
 
 ## License
 

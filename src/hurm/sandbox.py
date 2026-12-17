@@ -105,8 +105,10 @@ def wrap(argv: list, limits: Limits | None) -> list:
     if how == "none":
         return list(argv)
     real = lambda paths: [os.path.realpath(p) for p in paths]              # noqa: E731  (a link is not a way round)
+    links = [p for p in (os.path.join(os.path.realpath(os.path.dirname(os.path.abspath(h))), os.path.basename(str(h)))
+                         for h in limits.hide) if os.path.islink(p)]       # a link to what is hidden: the link too
     rules = [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \
-            [(p, "hide") for p in real(limits.hide)]
+            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])]
     rules.sort(key=lambda rule: len(Path(rule[0]).parts))      # the rule for the deeper folder decides; for one
                                                                # folder named twice, the one that hides it
     if how == "seatbelt":

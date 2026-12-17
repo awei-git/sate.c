@@ -164,12 +164,15 @@ def test_a_system_that_cannot_write_works_on_the_world_itself(projects, tmp_path
 # -- a parent checks the world, not what it was told
 
 @pytest.fixture
-def desk(projects, tmp_path):
-    def run(change):
+def desk(projects, tmp_path, monkeypatch):
+    def run(change, before_settle=None):
         c = case(projects / "release-desk", "announce-last-three")
         change(c["replies"]["director"])
         world = world_for(projects / "release-desk", c, tmp_path / "w")
         system = build(projects / "release-desk", tmp_path / "s", replies=c["replies"], world=world)
+        if before_settle:                                        # something happens to the world while the task runs
+            real = candidate.Candidate.settle
+            monkeypatch.setattr(candidate.Candidate, "settle", lambda self, output: (before_settle(world), real(self, output))[1])
         return system, system.run(c["payload"])
     return run
 
@@ -259,17 +262,17 @@ def test_a_file_that_cannot_be_put_back_is_named_and_the_rest_are_put_back(proje
     more = [{"call": {"tool": "ledger.charge", "args": {"path": f"ledger/{n}.json", "text": "46"}}} for n in ("B-02", "C-03")]
     replies["clerk"] = replies["clerk"][:2] + more + replies["clerk"][2:]
     system, c, world = clerk(projects, tmp_path, replies=replies, ledger={"B-02.json": "45", "C-03.json": "45"})
-    real_digest, real_write = candidate.digest, Path.write_bytes
+    real_digest, real_back = candidate.digest, candidate.put_back
 
     def last_read_back_fails(path):
         return "not what was written" if path == world / "ledger" / "C-03.json" and path.read_text() == "46" else real_digest(path)
 
-    def one_cannot_be_put_back(self, data):
-        if self == world / "ledger" / "B-02.json":
+    def one_cannot_be_put_back(target, copy):
+        if target == world / "ledger" / "B-02.json":
             raise OSError("read-only now")
-        return real_write(self, data)
+        return real_back(target, copy)
     monkeypatch.setattr(candidate, "digest", last_read_back_fails)
-    monkeypatch.setattr(Path, "write_bytes", one_cannot_be_put_back)
+    monkeypatch.setattr(candidate, "put_back", one_cannot_be_put_back)
     out = system.run(c["payload"], task_id="T-1")
     assert out.status == "blocked" and "ledger/B-02.json" in out.detail and "could not be put back" in out.detail
     assert "nothing was written to the world" not in out.detail
@@ -291,7 +294,7 @@ def test_an_announcement_that_names_another_file_as_its_notes_is_not_accepted(de
             item["text"] = text
     system, out = desk(made_up)
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+    assert "every-item-is-in-the-notes-file" in [f["criterion"] for f in out.failed]
 
 
 def test_items_whose_texts_changed_places_on_the_way_up_are_not_accepted(desk):
@@ -319,7 +322,7 @@ def test_a_commit_id_with_more_on_it_is_not_one_of_the_listed(desk):
 
 def test_a_text_that_is_empty_is_in_no_file():
     from sate.evaluate import Evaluate
-    call = lambda tool, **a: {"text": "one line\n", "to": 1, "total_lines": 1}             # noqa: E731
+    call = lambda tool, **a: {"text": "1| one line", "to": 1, "total_lines": 1}            # noqa: E731  as read_file answers
     ok, seen = Evaluate._file_has({"tool": "t", "path": "f", "text": "{x}"}, {}, lambda t, i=None: "  ", call)
     assert ok is False and seen["looked_for"] == 1
 
@@ -371,11 +374,11 @@ def test_an_announcement_that_names_an_old_file_as_its_notes_is_not_accepted(pro
     del c["replies"]["director"][:-1]
     world = world_for(projects / "release-desk", c, tmp_path / "w")
     (world / "OLD.md").write_text("".join(f"- {i['text']} ({i['commit']})\n" for i in last["items"]))
-    last["notes_file"] = "OLD.md"
+    # the name it gives is the right one, so that only the look at the file itself can tell
     system = build(projects / "release-desk", tmp_path / "s", replies=c["replies"], world=world)
     out = system.run(c["payload"])
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+    assert [f["criterion"] for f in out.failed] == ["every-item-is-in-the-notes-file"]
 
 
 def test_a_short_id_with_more_on_it_is_not_one_of_the_listed():
@@ -388,3 +391,161 @@ def test_a_short_id_with_more_on_it_is_not_one_of_the_listed():
     assert ok is False and seen["invented"] == ["0fcfae0FAKE"] and seen["left_out"] == ["0fcfae0"]
     full = lambda tool, **a: {"stdout": "0fcfae0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa one\n"}      # noqa: E731
     assert Evaluate._listed_by(c, art("0fcfae0"), None, full)[0] is True          # a short id of a listed one
+
+
+# -- found by the review of the fixes: a change that is taken back is taken back whole
+
+def two_charges(projects, tmp_path, second, ledger=None):
+    replies = case(projects / "single-agent", "charge-once")["replies"]
+    more = {"call": {"tool": "ledger.charge", "args": {"path": second, "text": "46"}}}
+    replies["clerk"] = replies["clerk"][:2] + [more] + replies["clerk"][2:]
+    return clerk(projects, tmp_path, replies=replies, ledger=ledger)
+
+
+def failing_at(monkeypatch, world, name):
+    real = candidate.digest
+    monkeypatch.setattr(candidate, "digest", lambda path: "not what was written"
+                        if path == world / "ledger" / name and path.read_text() == "46" else real(path))
+
+
+def test_a_change_taken_back_leaves_no_folder_it_made(projects, tmp_path, monkeypatch):
+    import shutil
+    system, c, world = two_charges(projects, tmp_path, "ledger/B-02.json")
+    shutil.rmtree(world / "ledger")                              # the first file needs its folder made
+    failing_at(monkeypatch, world, "B-02.json")
+    out = system.run(c["payload"], task_id="T-1")
+    assert out.status == "blocked" and "nothing was written to the world" in out.detail
+    assert list(world.iterdir()) == []
+
+
+def test_a_file_put_back_is_put_back_as_it_was_and_not_only_what_it_said(projects, tmp_path, monkeypatch):
+    """The change replaces two files, the first with another mode, and the second cannot be
+    written. The first comes back with what it said and the mode it had."""
+    from hurm.tooluse import Scope
+    system, c, world = clerk(projects, tmp_path, ledger={"A-run.sh": "#!/bin/sh\n", "B-02.json": "45"})
+    (world / "ledger" / "A-run.sh").chmod(0o750)
+    held = candidate.Candidate(world, system.hurm.runtime, "T-1", [Scope({"paths": ["ledger/*"]})])
+    with held:
+        (held.dir / "ledger" / "A-run.sh").write_text("#!/bin/sh\nexit 1\n")
+        (held.dir / "ledger" / "A-run.sh").chmod(0o600)
+        (held.dir / "ledger" / "B-02.json").write_text("46")
+        failing_at(monkeypatch, world, "B-02.json")
+        problem = held._put(held._files(held.dir), ["ledger/A-run.sh", "ledger/B-02.json"], [])
+    assert "what was read back is not what was written" in problem and not held.mixed
+    assert (world / "ledger" / "B-02.json").read_text() == "45"
+    assert (world / "ledger" / "A-run.sh").read_text() == "#!/bin/sh\n"
+    assert (world / "ledger" / "A-run.sh").stat().st_mode & 0o777 == 0o750
+
+
+def test_every_record_of_an_undelivered_run_is_put_right_though_one_cannot_be(projects, tmp_path):
+    system, c, world = clerk(projects, tmp_path)
+    real = system.hurm.tooluse.get("ledger.charge").function
+
+    def someone_else_first(ctx, **args):
+        (world / "ledger" / "A-17.json").write_text("31")
+        return real(ctx, **args)
+    system.hurm.tooluse.get("ledger.charge").function = someone_else_first
+    memory, writes = system.hurm.memory, system.agents["clerk"].interface.writes
+    assert len(writes) >= 2
+    commit, calls = memory.commit, []
+
+    def first_correction_fails(ticket, sid, name, text):
+        if "not delivered" in ticket.authorized_by:
+            calls.append(sid)
+            if len(calls) == 1:
+                raise OSError("the disk is full")
+        return commit(ticket, sid, name, text)
+    memory.commit = first_correction_fails
+    out = system.run(c["payload"], task_id="T-1")
+    assert out.status == "blocked" and calls == list(writes)                 # the second was still put right
+    assert "could not be put right" in out.detail and calls[0] in out.detail
+
+
+# -- the parent's check, once more
+
+def test_notes_named_under_another_name_are_not_accepted(desk):
+    def another_name(replies):
+        replies[-1]["artifact"]["notes_file"] = "README.md"
+    system, out = desk(another_name)
+    assert out.status != "accepted" and "notes-file-is-the-notes-systems" in [f["criterion"] for f in out.failed]
+
+
+def test_a_line_of_the_notes_is_one_line():
+    from sate.evaluate import Evaluate
+    notes = ["# Release notes", "", "- The kettle whistles", "(abc1234)", "- (def5678)", "- It boils faster (0123456)"]
+    numbered = "\n".join(f"{n}| {line}" for n, line in enumerate(notes, 1))                 # as read_file answers
+    call = lambda tool, **a: {"text": numbered, "to": 6, "total_lines": 6}                   # noqa: E731
+    c = {"tool": "t", "path": "f", "each": "items", "text": "- {item.text} ({item.commit})"}
+    fill = lambda t, i=None: t.replace("{item.text}", (i or {}).get("text", "")).replace("{item.commit}", (i or {}).get("commit", ""))   # noqa: E731
+    check = lambda *items: Evaluate._file_has(c, {"items": [dict(zip(("text", "commit"), i)) for i in items]}, fill, call)  # noqa: E731
+    assert check(("It boils faster", "0123456"))[0] is True
+    assert check(("The kettle whistles", "abc1234"))[0] is False             # over two lines of the file
+    assert check(("", "def5678"))[0] is False                                # an item with no text, whatever the file holds
+
+
+def test_one_commit_is_one_item_and_an_id_names_one_commit():
+    from sate.evaluate import Evaluate
+    c = {"field": "items", "key": "commit", "tool": "git.log"}
+    one, two = "0fcfae0" + "a" * 33, "0fcfae0" + "b" * 33
+    art = lambda *ids: {"items": [{"commit": i} for i in ids]}                              # noqa: E731
+    both = lambda tool, **a: {"stdout": f"{one} first\n{two} second\n"}                      # noqa: E731
+    ok, seen = Evaluate._listed_by(c, art("0fcfae0", two), None, both)       # one short id that fits two commits
+    assert ok is False and seen["invented"] == ["0fcfae0"]
+    ok, seen = Evaluate._listed_by(c, art(one, one[:9], two), None, both)    # one commit handed in twice, long and short
+    assert ok is False and seen["twice"] == [one]
+    assert Evaluate._listed_by(c, art(one[:9], two[:9]), None, both)[0] is True
+
+
+# -- found by the second review of the fixes
+
+def test_a_file_the_change_never_touched_is_not_named_as_one_that_could_not_be_put_back(projects, tmp_path, monkeypatch):
+    from hurm.tooluse import Scope
+    system, c, world = clerk(projects, tmp_path, ledger={"A-17.json": "29", "B-02.json": "45"})
+    held = candidate.Candidate(world, system.hurm.runtime, "T-1", [Scope({"paths": ["ledger/*"]})])
+    real = candidate.put_back
+    monkeypatch.setattr(candidate, "put_back", lambda target, copy: (_ for _ in ()).throw(OSError("read-only"))
+                        if target.name == "B-02.json" else real(target, copy))
+    with held:
+        (held.dir / "ledger" / "A-17.json").write_text("30")
+        (held.dir / "ledger" / "B-02.json").write_text("46")
+        mk = candidate.tempfile.mkstemp
+        monkeypatch.setattr(candidate.tempfile, "mkstemp", lambda dir=None, **k: (_ for _ in ()).throw(PermissionError("no"))
+                            if k.get("prefix", "").startswith(".B-02") else mk(dir=dir, **k))
+        problem = held._put(held._files(held.dir), ["ledger/A-17.json", "ledger/B-02.json"], [])
+    assert "PermissionError" in problem and not held.mixed and "could not be put back" not in problem
+    assert (world / "ledger" / "A-17.json").read_text() == "29" and (world / "ledger" / "B-02.json").read_text() == "45"
+
+
+def test_every_run_of_the_task_has_its_record_put_right_and_not_only_the_one_at_the_door(desk):
+    """The notes system was accepted and wrote that down; the announcement was accepted too, and
+    then the task's change could not be put into the world. No record of the task says accepted."""
+    system, out = desk(lambda replies: None, before_settle=lambda world: (world / "RELEASE_NOTES.draft.md").write_text("someone else\n"))
+    assert out.status == "blocked" and "changed under this task" in out.detail
+    left = []
+    for s in (system, *system.children.values()):
+        memory = s.hurm.memory
+        for sid, source in memory.sources.items():
+            if source["form"] == "state":
+                left += [(s.name, sid, name) for name, entry in memory._load(sid).items()
+                         if '"status": "accepted"' in entry["versions"][entry["current"]]["text"]]
+    assert left == []
+    notes_log = system.children["notes"].hurm.memory
+    logs = [sid for sid, source in notes_log.sources.items() if source["form"] == "log"]
+    assert logs and all("not delivered" in e["versions"][e["current"]]["text"]
+                        for sid in logs for e in notes_log._load(sid).values())
+
+
+def test_a_name_in_other_letters_is_not_a_way_to_a_file_a_tool_leaves_out(tmp_path):
+    """On a file system that takes `.GIT` for `.git`, the tool does not."""
+    from hurm.tooluse import Scope
+    from records import BadCall
+    world = tmp_path / "w"
+    (world / ".git").mkdir(parents=True)
+    (world / ".git" / "config").write_text("secret")
+    if not (world / ".GIT" / "config").exists():
+        pytest.skip("this file system tells .GIT from .git")
+    scope = Scope({"paths": ["**/*"], "exclude": [".git/**"]})
+    with pytest.raises(BadCall, match="is not the name"):
+        scope.resolve(world, ".GIT/config")
+    with pytest.raises(BadCall, match="is not the name"):
+        scope.files(world, ".GIT")

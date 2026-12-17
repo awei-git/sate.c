@@ -32,9 +32,11 @@ class System:
                 return self.agents[to or self.entry].run(assignment)
             with held:
                 output = self.agents[to or self.entry].run(assignment)
-                held.settle(output)
-                if any(f.get("criterion") == "delivered" for f in output.failed):     # accepted, and not delivered:
-                    improve.not_delivered(self.agents[output.agent], output)          # its own record says so too
+                if held.settle(output):               # accepted, and not delivered: the record of every run of
+                    stuck = improve.not_delivered(held.accepted, output)      # the task says so too
+                    if stuck:
+                        output.detail += f"; the run's record still says accepted and could not be put right in: {', '.join(stuck)}"
+                        runtime.persist(output)
                 return output
 
     def received(self, task_id: str) -> bool:

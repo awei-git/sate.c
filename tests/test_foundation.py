@@ -438,21 +438,6 @@ def test_a_run_that_changed_only_what_it_may_not_is_not_run_again_after_an_impro
     assert out.probe.cost["attempts"] == 1
 
 
-def test_a_sender_with_nothing_left_sends_nothing(projects, tmp_path):
-    """The tool names no number of model calls for the child, so the child is given what is left:
-    nothing. That is not an assignment the child could do anything with."""
-    from records import Blocked
-    desk = build(projects / "desk", tmp_path / "s", replies={})
-    budget, tool = desk.hurm.runtime.budget, desk.hurm.tooluse.get("ask.billing")
-    with budget.reset():
-        budget.spent["model_calls"] = budget.lines["model_calls"]["hard_cap"]
-        given = desk.contact._given(tool, desk.children["billing"], False)
-        assert given["model_calls"] == 0.0
-        with pytest.raises(Blocked, match="not sent"):
-            budget.allot(given, "front -> billing")
-        assert budget.out == []
-
-
 def test_work_that_ends_after_its_caller_left_is_written_down(projects, tmp_path):
     import threading
     from records import Timeout
@@ -471,3 +456,108 @@ def test_work_that_ends_after_its_caller_left_is_written_down(projects, tmp_path
     go_on.set()
     assert written.wait(10)
     assert [(e["what"], e["ended"]) for e in runtime.logged("late")] == [("slow work", "ok")]
+
+
+# -- found by the review of the fixes
+
+def test_work_that_is_out_keeps_its_budget_though_writing_that_down_failed(projects, tmp_path):
+    """The sender stops waiting, and the line that says so cannot be written. The work is still
+    out: what it was given stays held, and the sender is told it timed out."""
+    from records import Timeout
+    desk, tool, front, run = slow_billing(projects, tmp_path, waits=True, timeout_s=0.3)
+    runtime, log = desk.hurm.runtime, desk.hurm.runtime.log
+
+    def no_room(name, entry):
+        if name == "unfinished":
+            raise OSError("the disk is full")
+        log(name, entry)
+    runtime.log = no_room
+    with pytest.raises(Timeout):
+        desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    assert tool.unit.spent_once.is_set() and not tool.unit.over.is_set()         # it is still out
+    assert [f.state for f in runtime.budget.out] == ["abandoned"]
+    assert runtime.budget.left("money_usd") == pytest.approx(4.0 - 0.5)
+    tool.unit.go_on.set()
+    assert tool.unit.over.wait(10)
+
+
+def test_a_run_reports_what_it_spent_and_not_what_another_spent_meanwhile(projects, tmp_path):
+    """Two assignments of one task overlap (the first timed out and is still out). Each run's
+    Output says what was spent under its own assignment."""
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    budget, writer, tuner = system.hurm.runtime.budget, system.agents["writer"].interface, system.agents["tuner"].interface
+    with budget.reset():
+        first, second = budget.allot({"money_usd": 1.0}, "lead -> writer"), budget.allot({"money_usd": 1.0}, "lead -> tuner")
+        with first:
+            one = writer.open(Assignment("t1", "writer", "lead", {}))
+            budget.charge("money_usd", 0.10, "writer, a call")
+        with second:
+            two = tuner.open(Assignment("t2", "tuner", "lead", {}))
+            budget.charge("money_usd", 0.20, "tuner, a call")
+        with first:
+            out = writer.stamp(one, "stopped", None, None, None)
+        with second:
+            other = tuner.stamp(two, "stopped", None, None, None)
+    assert out.probe.cost["money_usd"] == pytest.approx(0.10) and other.probe.cost["money_usd"] == pytest.approx(0.20)
+
+
+def test_an_assignment_of_nothing_can_be_sent_and_a_sum_is_not_refused_for_a_rounding(projects, tmp_path):
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    with budget.reset({"money_usd": 0.30}):
+        budget.charge("money_usd", 0.10, "lead, a call")
+        frame = budget.allot({"money_usd": 0.20}, "lead -> writer")          # 0.30 - 0.10 is a hair under 0.20
+        with frame:
+            budget.charge("money_usd", 0.20, "writer, a call")
+        budget.close(frame)
+        assert budget.left("money_usd") == pytest.approx(0.0)
+        budget.close(budget.allot({"money_usd": 0}, "lead -> tuner, on recorded replies"))
+
+
+def test_a_child_is_not_sent_work_it_would_have_to_pay_for_from_nothing(projects, tmp_path):
+    """The tool names no number of model calls for the child, and the sender has none left."""
+    from records import Blocked
+    desk = build(projects / "desk", tmp_path / "s", replies={})
+    budget, tool = desk.hurm.runtime.budget, desk.hurm.tooluse.get("ask.billing")
+    with budget.reset():
+        budget.spent["model_calls"] = budget.lines["model_calls"]["hard_cap"]
+        with pytest.raises(Blocked, match="nothing left"):
+            desk.contact._given(tool, desk.children["billing"], False)
+
+
+def test_a_model_client_that_exits_with_an_error_has_failed_whatever_it_printed(projects, tmp_path, monkeypatch):
+    import json
+    from hurm.runtime import Runtime
+    from records import ModelFailed
+    runtime = build(projects / "template", tmp_path / "s", replies={}).hurm.runtime
+    runtime.replies = None
+    reply = json.dumps({"result": "looks fine", "total_cost_usd": 0.02})
+    monkeypatch.setattr(Runtime, "launch", staticmethod(lambda argv, cwd, timeout_s, env, limits=None: (reply, "exit 1: broken pipe")))
+    binding = type("Binding", (), {"agent": "agent", "model": {"id": next(iter(runtime.models))}})()
+    with pytest.raises(ModelFailed, match="exit 1"):
+        runtime.infer(binding, "anything")
+    assert runtime.budget.spent["money_usd"] == pytest.approx(0.02)
+
+
+# -- found by the second review of the fixes
+
+def test_a_look_at_the_ledger_counts_what_is_held(projects, tmp_path):
+    from records import HardCap
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    with budget.reset({"money_usd": 0.6}):
+        budget.abandon(budget.allot({"money_usd": 0.48}, "lead -> writer"))
+        budget.spent["money_usd"] = 0.18                     # written while the work was somewhere else
+        with pytest.raises(HardCap, match="held by assignments"):
+            budget.check("case c1")
+
+
+def test_work_is_not_sent_when_there_is_not_one_attempt_left_for_it(projects, tmp_path):
+    """The tool names no budget at all. Any work takes an attempt and a model call; with none
+    left here, it is not sent to find that out."""
+    from records import Blocked
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    for dimension in ("attempts", "model_calls"):
+        with budget.reset():
+            budget.spent[dimension] = budget.lines[dimension]["hard_cap"]
+            with pytest.raises(Blocked, match=f"no {dimension} left"):
+                budget.allot({}, "lead -> writer")
+            assert budget.out == []

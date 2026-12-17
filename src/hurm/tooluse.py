@@ -36,6 +36,7 @@ owns that choice, and the only kind that acts is `write_file`.
 from __future__ import annotations
 
 import os
+import unicodedata
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -116,6 +117,7 @@ class Scope:
         parts = Path(rel).parts
         if ".." in parts:
             raise BadCall(f"{rel} is outside this tool's paths")
+        _as_named(world, parts, rel)
         path, root = world / Path(*parts), world.resolve()
         real = path.resolve()
         if root not in real.parents:
@@ -129,6 +131,7 @@ class Scope:
         root = world / under if under else world
         if not root.is_dir():
             return []
+        _as_named(world, Path(under).parts, under)
         home = world.resolve()
         if root.resolve() != home and home not in root.resolve().parents:      # a folder link on the way out
             raise BadCall(f"{under} leads outside the world")
@@ -139,6 +142,20 @@ class Scope:
                     and self.allows(real.relative_to(home).as_posix()):       # nor through a linked folder
                 found.append(rel)
         return found
+
+
+def _nfc(name: str) -> str:
+    return unicodedata.normalize("NFC", name)        # one name, however its accents are stored
+
+
+def _as_named(world: Path, parts: tuple, rel: str):
+    """BadCall if a part of the path is there under another spelling: a file system that takes
+    `.GIT` for `.git` does not make that a second name for what a tool leaves out."""
+    at = world
+    for part in parts:
+        if part not in (".", "") and os.path.lexists(at / part) and _nfc(part) not in map(_nfc, os.listdir(at)):
+            raise BadCall(f"{rel} is not the name of anything in the world as it is written there")
+        at = at / part
 
 
 def _text(path: Path) -> str:
@@ -227,6 +244,7 @@ def _run(tool, runtime):
                "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}           # the command sees none of the caller's settings
         # held by the operating system: it reads the world and writes nowhere but its own workspace
         limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world,))
+        runtime().held(tool.name)
         out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits)
         return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
                 **({"problem": problem} if problem else {})}

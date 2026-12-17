@@ -169,9 +169,11 @@ class Evaluate:
         keys = [str(i.get(c["key"], "")) if isinstance(i, dict) else "" for i in items]
         same = lambda a, b: bool(a) and (a == b or (len(a) >= 7 and b.startswith(a)))   # noqa: E731  a short id of a listed
                                                                                          # one; never a listed one with more on it
-        invented = [k for k in keys if not any(same(k, x) for x in listed)]
-        left_out = [x for x in listed if not any(same(k, x) for k in keys)]
-        twice = sorted({k for k in keys if keys.count(k) > 1})
+        named = {k: [x for x in listed if same(k, x)] for k in keys}     # what each item's id names among the listed
+        invented = [k for k in keys if len(named[k]) != 1]               # nothing, or more than one: not an id of one
+        hit = [named[k][0] for k in keys if len(named[k]) == 1]
+        left_out = [x for x in listed if x not in hit]
+        twice = sorted({x for x in hit if hit.count(x) > 1})             # one listed entry, handed in more than once
         return not invented and not left_out and not twice, {"listed": len(listed), "items": len(keys),
                                                             "invented": invented, "left_out": left_out, "twice": twice}
 
@@ -187,10 +189,21 @@ class Evaluate:
         text = "\n".join(lines)
         if "text" not in c:
             return True, {"path": path, "exists": True}
-        wanted = [fill(c["text"], i) for i in _get(art, c["each"]) or []] if "each" in c else [fill(c["text"])]
         plain = lambda w: " ".join(str(w).split())                                      # noqa: E731
-        absent = [str(w)[:120] for w in wanted if not plain(w) or plain(w) not in plain(text)]   # nothing is in no file
-        return bool(wanted) and not absent, {"path": path, "looked_for": len(wanted), "absent": absent}
+        lines, marks = [plain(line) for line in text.splitlines()], ["{%s.%s}" % m for m in MARK.findall(c["text"])]
+
+        def there(item=None):
+            """The text, filled, on one line of the file; a text of several lines, in the file as a
+            whole. An item that leaves a mark of the text empty is in no file."""
+            wanted = str(fill(c["text"], item)) if "each" in c else str(fill(c["text"]))
+            if "each" in c and any(_empty(fill(m, item)) for m in marks if m.startswith("{item.")):
+                return False, wanted
+            if "\n" in wanted.strip():
+                return bool(plain(wanted)) and plain(wanted) in plain(text), wanted
+            return bool(plain(wanted)) and any(plain(wanted) in line for line in lines), wanted
+        found = [there(i) for i in _get(art, c["each"]) or []] if "each" in c else [there()]
+        absent = [wanted[:120] for ok, wanted in found if not ok]
+        return bool(found) and not absent, {"path": path, "looked_for": len(found), "absent": absent}
 
     @staticmethod
     def _runs(c, art, fill, call):
