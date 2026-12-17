@@ -1,8 +1,8 @@
 # The project package
 
 A project package describes one system, and nothing else describes it. It is a folder of YAML
-files. This page covers what goes in each file, how `src/` reads a package and builds a system
-from it, and what happens when that system runs.
+files, plus any scripts it carries in `oracles/`. This page covers what goes in each file, how
+`src/` reads a package and builds a system from it, and what happens when that system runs.
 
 The examples here come from [`projects/`](../projects/). [`repo-qa`](../projects/repo-qa/) has one
 agent, [`release-notes`](../projects/release-notes/) has four agents (one of each role), and
@@ -11,7 +11,7 @@ agent, [`release-notes`](../projects/release-notes/) has four agents (one of eac
 earlier open-source agent projects, gpt-engineer and swarm's airline example, rewritten as
 packages.
 
-## The rule: YAML, and nothing else
+## The rule: YAML, plus `oracles/`, and nothing else
 
 A package holds seven kinds of file, and one folder of scripts, and nothing else:
 
@@ -48,7 +48,9 @@ small command line of this package's own is a script in `oracles/`, run by a `sc
 
 - **`oracles/` is the human's**, like the protected criteria. Every file in it is named by a
   `script` tool, with `sha256`, the digest of the file as its owner read it. A file there that no
-  tool names, a link, or a script that is not what its digest says, and the package is refused.
+  tool names, a link (including `oracles/` itself or any folder on the way to a script), two tools
+  naming the same script under different spellings, or a script that is not what its digest says,
+  and the package is refused.
 - **What runs is what was read.** The script is read once with the package and written out, for
   each call, to a folder of its own that the command can read and not write. A script that
   changed on disk since the package was read is not run: the work stops, frozen, and the human
@@ -137,7 +139,7 @@ tools:
   - name: check.run                  # projects/bug-fix: the package's own oracle
     kind: script
     script: oracles/check.py
-    sha256: 0290b3f4a92bc0bec91b9894ca907195f7c7ad157962e1bbde89309f282824d3
+    sha256: 9aa1b08d45e271d9eae45d4a0e407638ce22d41a2aa9de1fad080877630e1d83
     argv: [python3, "{script}", "{file}"]
     args: {file: "^checks/[a-z_]+[.]py$"}
     timeout_s: 20
@@ -176,8 +178,12 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   that writes would be a write with no read-back. Choosing the command is the package author's
   responsibility.
 - **A `script` tool is a `run` tool whose program the package carries**, in `oracles/` (see the
-  rule at the top of this page). It is held the same way, and the folder its script is written to
-  is shown to it and not writable.
+  rule at the top of this page). It is held the same way, except that each call gets a fresh
+  temporary folder for `HOME`, `TMPDIR` and its only writable place (deleted when the call ends),
+  with Python's user site-packages disabled; the folder its script is written to is shown to it and
+  not writable. A check script should run untrusted code from the world in a child process rather
+  than importing it into its own process, so that what the candidate prints or how it exits cannot
+  decide the check's exit code.
 
 ### runtime.yaml
 
@@ -313,8 +319,8 @@ ways. With `check`, it is a check of a fixed kind:
 | `cites` | `field` is a list of `{path, line, quote}`, and each quote is on that line (give or take two) of that file, read through `tool` |
 | `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` or `script` tool) lists, one per line: none invented, none left out, none twice. An item names a listed id by that id, or by its first seven characters or more where that fits one listed id only |
 | `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item. A text of one line is looked for line by line, as a part of a line, or with `whole_line: true` as the whole of one; an item that fills a part of the text with nothing, with blanks or with a line break is in no file |
-| `runs` | `tool` (a `run` or `script` tool), given `args`, ends without an error, and what it prints matches the pattern `stdout`, if there is one; `code-writer` runs the program this way |
-| `oracle` | `tool` (a `script` tool), given `args`, ends without an error. Its standard input is one JSON object: the task (`payload`), the candidate (`artifact`), and what each assignment of this run that came back accepted returned, as Runtime wrote it down (`returned`: `to`, `task_id`, `artifact`). It reads the world as the candidate left it. A last line of output that is a JSON object is kept as what it said. `bug-fix` judges its fixes this way, and `release-desk` checks that what it forwards is what came back |
+| `runs` | `tool` (a `run` or `script` tool), given `args`, ends without an error, and what it prints matches the pattern `stdout`, if there is one; `code-writer` runs the program this way, and `bug-fix` runs its `oracles/check.py` script tool this way |
+| `oracle` | `tool` (a `script` tool), given `args`, ends without an error. Its standard input is one JSON object: the task (`payload`), the candidate (`artifact`), and what each assignment of this run that came back accepted returned, as Runtime wrote it down (`returned`: `to`, `task_id`, `artifact`). It reads the world as the candidate left it. A last line of output that is a JSON object is kept as what it said. `release-desk` checks that what it forwards is what came back |
 
 These are all the kinds there will be. A check that needs more is an `oracle`.
 
@@ -381,7 +387,8 @@ A mark is a name in braces that is filled in when the text is used.
 | a prompt or a check | `{source.name}` | the definition `name` in memory source `source`, if the agent reads it |
 | a check | `{payload.x}`, `{artifact.x}` | a field of the input or of the candidate |
 | a check with `each` | `{item.x}` | a field of the item being checked |
-| a `run` tool's `argv` | `{range}` | the value the agent gave for that argument |
+| a `run` or `script` tool's `argv` | `{range}` | the value the agent gave for that argument |
+| a `script` tool's `argv` | `{script}` | the path to the read-only copy of the package's script written for this call (must appear once, as a word of its own, not in `argv[0]`) |
 
 A mark that names a source the agent does not read refuses the package. Marks are filled in one
 pass: text that was filled in, such as a payload or what a tool returned, is never read for marks

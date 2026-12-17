@@ -18,7 +18,7 @@ facts = json.load(sys.stdin)
 said = facts.get("artifact") if isinstance(facts.get("artifact"), dict) else {}
 back = {}
 for r in facts.get("returned") or []:
-    back.setdefault(r.get("to"), r.get("artifact"))
+    back[r.get("to")] = r.get("artifact")
 notes = back.get("notes") if isinstance(back.get("notes"), dict) else {}
 wanted = {"notes_file": notes.get("file"), "items": notes.get("items"), "getting_started": back.get("qa")}
 changed = sorted(k for k, v in wanted.items() if v is None or said.get(k) != v)

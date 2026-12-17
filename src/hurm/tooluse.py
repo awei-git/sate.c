@@ -1,7 +1,8 @@
 """U · toolUse: scoped tools for observing, acting and delegating, including other agents.
 
-Reads `tooluse.yaml` of a project package. A package holds no code: every tool is one of a fixed
-set of kinds that this file provides, and the package only chooses kinds and fixes their scope.
+Reads `tooluse.yaml` of a project package. A package holds no code except the scripts in `oracles/`
+that its `script` tools name: every tool is one of a fixed set of kinds that this file provides,
+and the package only chooses kinds and fixes their scope.
 
     tools:
       - {name: repo.read,   kind: read_file,  paths: ["**/*.py", "**/*.md"], timeout_s: 10}
@@ -301,14 +302,16 @@ def _script(tool, runtime):
         _fits(tool, names, patterns, values)
         if tool.code is None:                         # built without its package: there is nothing reviewed to run
             raise PackageError(f"{tool.name}: {tool.spec['script']} was not read with the package")
-        with tempfile.TemporaryDirectory(prefix="satec-oracle-") as home:
+        with tempfile.TemporaryDirectory(prefix="satec-oracle-") as home, \
+                tempfile.TemporaryDirectory(prefix="satec-oracle-work-") as scratch:
             path = Path(home) / Path(tool.spec["script"]).name
             path.write_bytes(tool.code)
             path.chmod(0o500)
             line = [str(path) if a == SCRIPT else MARK.sub(lambda m: values[m.group(1)], a) for a in argv]
-            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace),
-                   "TMPDIR": str(ctx.workspace), "LC_ALL": "C", "PYTHONDONTWRITEBYTECODE": "1"}
-            limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world, Path(home)))
+            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": scratch,
+                   "TMPDIR": scratch, "LC_ALL": "C", "PYTHONDONTWRITEBYTECODE": "1",
+                   "PYTHONNOUSERSITE": "1"}
+            limits = sandbox.Limits(write=(Path(scratch),), hide=runtime().sealed(ctx.world), show=(ctx.world, Path(home)))
             runtime().held(tool.name)
             more = {} if given is None else {"stdin": given}
             out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits, **more)
@@ -319,9 +322,13 @@ def _script(tool, runtime):
 
 def tampered(tool, package_dir) -> str | None:
     """Why the script of TOOL on disk is not the one the package was read with, or None."""
-    path = Path(package_dir) / tool.spec["script"]
+    at = Path(package_dir)
+    for part in Path(tool.spec["script"]).parts:
+        at = at / part
+        if at.is_symlink():
+            return f"{tool.spec['script']} is a link now"
     try:
-        now = sha256(path.read_bytes())
+        now = sha256(at.read_bytes())
     except OSError as failure:
         return f"{tool.spec['script']} cannot be read now ({type(failure).__name__})"
     return None if now == tool.spec["sha256"] else f"{tool.spec['script']} changed since the package was read"
@@ -431,8 +438,9 @@ def check(spec: dict, agents=(), systems=(), sources=()) -> list:
 def _check_script(name, t) -> list:
     script, digest, argv = t.get("script"), t.get("sha256"), t.get("argv")
     errors = []
+    parts = script.split("/") if isinstance(script, str) else []
     if not isinstance(script, str) or not script.startswith(ORACLES + "/") or script.startswith("/") \
-            or ".." in script.split("/") or "\\" in script:
+            or "\\" in script or any(p in ("", ".", "..") for p in parts):
         errors.append(f"tool {name!r}: `script` is a file in the package's {ORACLES}/ folder")
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         errors.append(f"tool {name!r}: `sha256` is the script's digest as its owner read it (64 hex digits)")

@@ -1,7 +1,7 @@
 """A project package: the one description of a system.
 
-A package is a folder of YAML files and nothing else. Each file is read by the part of src that
-builds what it describes:
+A package is a folder of YAML files, plus optional scripts in `oracles/`, and nothing else. Each
+file is read by the part of src that builds what it describes:
 
     system.yaml          name, goal, entry agent, child systems     the build files
     human.yaml           authorities, judgment points, protected    hurm/human.py
@@ -23,6 +23,8 @@ file there is not named or is not what its digest says; the text read here is th
 from __future__ import annotations
 
 import json
+import os
+import unicodedata
 from pathlib import Path
 
 from hurm import human, memory, runtime, tooluse
@@ -235,24 +237,57 @@ def _check(package: dict, package_dir: Path) -> list:
     return errors
 
 
+def _nfc(name: str) -> str:
+    return unicodedata.normalize("NFC", name)
+
+
+def _oracle_path(package_dir: Path, rel: str) -> Path | None:
+    """The file REL names inside package_dir/oracles/, or None if missing, a link on the way,
+    or spelled differently from how it is written on disk."""
+    parts = rel.split("/")
+    if any(p in ("", ".", "..") for p in parts):
+        return None
+    at = package_dir
+    for part in parts:
+        if not at.is_dir() or _nfc(part) not in map(_nfc, os.listdir(at)):
+            return None
+        at = at / part
+        if at.is_symlink():
+            return None
+    return at if at.is_file() else None
+
+
 def oracle_files(package_dir: Path) -> list:
     folder = Path(package_dir) / ORACLES
+    if folder.is_symlink() or not folder.is_dir():
+        return []
     return sorted(p.relative_to(package_dir).as_posix() for p in folder.rglob("*")
-                  if p.is_file() or p.is_symlink()) if folder.is_dir() else []
+                  if p.is_file() or p.is_symlink())
 
 
 def oracles_check(tools: list, package_dir: Path) -> list:
     """Every script a tool names is in oracles/ and is what its digest says; every file there is
     named by a tool. A link is not a script: what it leads to is outside what was reviewed."""
-    errors, named = [], {t.get("script") for t in tools if t.get("kind") == "script"}
+    folder = package_dir / ORACLES
+    if folder.is_symlink():
+        return [f"{ORACLES}/: a link is not a folder of the package"]
+    if folder.exists() and not folder.is_dir():
+        return [f"{ORACLES}: is not a folder of the package"]
+    errors, named, by_fold = [], {t.get("script") for t in tools if t.get("kind") == "script"}, {}
     for t in tools:
         if t.get("kind") != "script":
             continue
-        path = package_dir / t["script"]
-        if path.is_symlink() or not path.is_file():
-            errors.append(f"tool {t['name']!r}: {t['script']} is not a file of the package")
+        rel = t["script"]
+        folded = _nfc(rel).casefold()
+        if folded in by_fold and by_fold[folded] != rel:
+            errors.append(f"tool {t['name']!r}: {rel} names the same script as {by_fold[folded]!r}")
+            continue
+        by_fold[folded] = rel
+        path = _oracle_path(package_dir, rel)
+        if path is None:
+            errors.append(f"tool {t['name']!r}: {rel} is not a file of the package")
         elif sha256(path.read_bytes()) != t["sha256"]:
-            errors.append(f"tool {t['name']!r}: {t['script']} is not the script its sha256 names; the owner reads "
+            errors.append(f"tool {t['name']!r}: {rel} is not the script its sha256 names; the owner reads "
                           "a changed script and writes its new digest")
     for rel in oracle_files(package_dir):
         if rel not in named:
@@ -297,7 +332,10 @@ def load(package_dir) -> dict:
     oracles = {}                                     # read once and checked against its digest: what runs
     for t in package["hurm"]["tooluse"]["tools"]:
         if t["kind"] == "script":
-            code = (Path(package_dir) / t["script"]).read_bytes()
+            path = _oracle_path(Path(package_dir), t["script"])
+            if path is None:
+                raise PackageError(f"{package_dir}: {t['script']} changed while the package was read")
+            code = path.read_bytes()
             if sha256(code) != t["sha256"]:
                 raise PackageError(f"{package_dir}: {t['script']} changed while the package was read")
             oracles[t["script"]] = code
