@@ -1,7 +1,7 @@
 # The project package
 
 A project package describes one system, and nothing else describes it. It is a folder of YAML
-files, plus any scripts it carries in `oracles/`. This page covers what goes in each file, how
+files, plus any scripts it carries in `oracles/` and `tools/`. This page covers what goes in each file, how
 `src/` reads a package and builds a system from it, and what happens when that system runs.
 
 The examples here come from [`projects/`](../projects/). [`repo-qa`](../projects/repo-qa/) has one
@@ -11,7 +11,7 @@ agent, [`release-notes`](../projects/release-notes/) has four agents (one of eac
 earlier open-source agent projects, gpt-engineer and swarm's airline example, rewritten as
 packages.
 
-## The rule: YAML, plus `oracles/`, and nothing else
+## The rule: YAML, plus `oracles/` and `tools/`, and nothing else
 
 A package holds seven kinds of file, and one folder of scripts, and nothing else:
 
@@ -25,10 +25,11 @@ my-system/
   agents/
     <name>.yaml        one agent: its role and its four stages, prompt included
   cases.yaml           the regression set
-  oracles/             optional: scripts its `script` tools run, each locked by its digest
+  oracles/             optional: scripts that judge, each locked by its digest; the human's
+  tools/               optional: command lines that judge nothing, locked the same way
 ```
 
-A package with any other file is refused: a Python file outside `oracles/`, a markdown prompt, a
+A package with any other file is refused: a Python file outside `oracles/` and `tools/`, a markdown prompt, a
 JSON file, or a `.yml` spelling. A package also holds no recorded model replies; those are test data and live in
 [`tests/fixtures/replies/`](../tests/fixtures/replies/).
 
@@ -44,13 +45,21 @@ Three reasons for the rule:
 
 When a package needs behaviour that no kind has, there are two ways, and code in the YAML is
 neither. A behaviour every package can use is a new kind in `src/`, with its tests. A check or a
-small command line of this package's own is a script in `oracles/`, run by a `script` tool:
+small command line of this package's own is a script the package carries, run by a `script` tool.
+A script that judges lies in `oracles/`; one that judges nothing lies in `tools/`:
 
 - **`oracles/` is the human's**, like the protected criteria. Every file in it is named by a
   `script` tool, with `sha256`, the digest of the file as its owner read it. A file there that no
   tool names, a link (including `oracles/` itself or any folder on the way to a script), two tools
   naming the same script under different spellings, or a script that is not what its digest says,
   and the package is refused.
+- **`tools/` is the builder's.** A command line that only looks something up or works something
+  out, such as one that tells whether two changes can be merged, lies in `tools/`. It is named,
+  locked by its digest, read and run exactly as a script in `oracles/` is, and the same things
+  get the package refused. What differs is whose it is: a change to a file in `tools/`, with the
+  new digest in `tooluse.yaml`, is an ordinary change to a candidate package. No check judges by
+  a script in `tools/`: a criterion that reads through a `script` tool reads through one in
+  `oracles/`, or the package is refused. Otherwise a builder could rewrite its own judge.
 - **What runs is what was read.** The script is read once with the package and written out, for
   each call, to a folder of its own that the command can read and not write. A script that
   changed on disk since the package was read is not run: the work stops, frozen, and the human

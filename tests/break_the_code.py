@@ -369,7 +369,7 @@ BREAKS = [
     ('I-10', 'a script tool leaves Python user site-packages enabled', 'src/hurm/tooluse.py', '"PYTHONNOUSERSITE": "1"', '"PYTHONNOUSERSITE": ""', 'test_a_script_call_disables_python_user_site_packages'),
     ('I-12', 'bug-fix oracle imports candidate code into its own process', 'projects/bug-fix/oracles/check.py', 'results = _call(module, fn, inputs)', 'import importlib; sys.path.insert(0, "src"); fn_obj = getattr(importlib.import_module(module), fn); results = [fn_obj(*a) for a in inputs]', 'test_bug_fix_oracle_isolates_candidate_code_in_a_subprocess'),
     ('I-12', 'forwarded oracle compares against the first accepted return instead of the latest', 'projects/release-desk/oracles/forwarded.py', '    back[r.get("to")] = r.get("artifact")', '    back.setdefault(r.get("to"), r.get("artifact"))', 'test_forwarded_oracle_compares_against_the_latest_accepted_return'),
-    ('I-2', 'an oracles/ folder that is itself a symlink is accepted', 'src/package.py', '    if folder.is_symlink():\n        return [f"{ORACLES}/: a link is not a folder of the package"]', '    if False:\n        return [f"{ORACLES}/: a link is not a folder of the package"]', 'test_an_oracles_folder_or_parent_dir_that_is_a_symlink_is_refused'),
+    ('I-2', 'an oracles/ folder that is itself a symlink is accepted', 'src/package.py', '        if folder.is_symlink():\n            return [f"{name}/: a link is not a folder of the package"]', '        if False:\n            return [f"{name}/: a link is not a folder of the package"]', 'test_an_oracles_folder_or_parent_dir_that_is_a_symlink_is_refused'),
     ('I-2', 'an intermediate symlink folder under oracles/ is accepted', 'src/package.py', '        if at.is_symlink():\n            return None', '        if False:\n            return None', 'test_an_oracles_folder_or_parent_dir_that_is_a_symlink_is_refused'),
     ('I-2', 'a script path with redundant dot segments is accepted', 'src/hurm/tooluse.py', '            or "\\\\" in script or any(p in ("", ".", "..") for p in parts):', '            or "\\\\" in script or ".." in parts:', 'test_two_tools_naming_the_same_script_under_different_spellings_are_refused'),
     ('I-2', 'two script tools naming the same script with different case are accepted', 'src/package.py', '        if folded in by_fold and by_fold[folded] != rel:', '        if False:', 'test_two_tools_naming_the_same_script_under_different_spellings_are_refused'),
@@ -404,6 +404,10 @@ BREAKS = [
     ("I-17", "a freeze opens more questions than the daily cap allows", "src/hurm/human.py",
      ' or self._count(point) >= self.points[point]["daily_cap"]', "",
      "test_freeze_puts_an_answerable_question"),
+    ('I-2', 'a script of a package lies anywhere in it', 'src/hurm/tooluse.py', '    if not isinstance(script, str) or len(parts) < 2 or parts[0] not in SCRIPTS \\', '    if not isinstance(script, str) or len(parts) < 2 \\', 'test_a_script_lies_in_oracles_or_in_tools_and_nowhere_else or test_a_script_tool_says_where_its_script_is'),
+    ('I-2', 'a check judges by a script the builder may change', 'src/sate/evaluate.py', '        elif tools[c["tool"]]["kind"] == "script" and not str(tools[c["tool"]].get("script")).startswith("oracles/"):', '        elif False:', 'test_no_check_judges_by_a_script_in_tools'),
+    ('I-2', 'a file in tools/ that no tool names is let in', 'src/package.py', '    for folder in (Path(package_dir) / name for name in SCRIPTS):', '    for folder in (Path(package_dir) / name for name in SCRIPTS[:1]):', 'test_what_lies_in_tools_is_named_and_is_what_its_digest_says'),
+    ('I-2', 'a tools/ folder that is a link is read through', 'src/package.py', '    for name in SCRIPTS:\n        folder = package_dir / name\n        if folder.is_symlink():', '    for name in SCRIPTS[:1]:\n        folder = package_dir / name\n        if folder.is_symlink():', 'test_what_lies_in_tools_is_named_and_is_what_its_digest_says'),
 ]
 
 

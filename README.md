@@ -41,7 +41,7 @@ system made of systems are built and used the same way.
 | [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), and the three-models measurement ([`three_models.py`](tools/three_models.py)) |
 
 A system is described by one **project package**: a folder of YAML files, and nothing else but
-the scripts it may carry in `oracles/`. Each file is read by the part of `src/` that builds what it
+the scripts it may carry in `oracles/` and `tools/`. Each file is read by the part of `src/` that builds what it
 describes; a build file puts the parts together.
 
 | File | What it says | Read by |
@@ -53,7 +53,8 @@ describes; a build file puts the parts together.
 | `memory.yaml` | the memory sources and what each starts with: criteria, rubrics, reference cases | [`hurm/memory.py`](src/hurm/memory.py) |
 | `agents/<name>.yaml` | one agent: its role and its four stages, the prompt included | [`sate/`](src/sate/), [`satec/`](src/satec/) |
 | `cases.yaml` | the regression set: inputs and what must hold of the output | [`hurm/runtime.py`](src/hurm/runtime.py) |
-| `oracles/` | optional: scripts the package's `script` tools run, each locked by its sha256; the human's, like the criteria | [`package.py`](src/package.py), [`hurm/tooluse.py`](src/hurm/tooluse.py) |
+| `oracles/` | optional: scripts that judge, run by the package's `script` tools, each locked by its sha256; the human's, like the criteria | [`package.py`](src/package.py), [`hurm/tooluse.py`](src/hurm/tooluse.py) |
+| `tools/` | optional: command lines that judge nothing, locked and run the same way; the builder's to change in a candidate | [`package.py`](src/package.py), [`hurm/tooluse.py`](src/hurm/tooluse.py) |
 
 A package holds no code but its oracles. A tool is one of the kinds `src/` provides: `read_file`,
 `list_files`, `search`, `write_file` (it reads every write back), `run` (one fixed command whose
@@ -85,7 +86,7 @@ src/
     candidate.py            R  the copy of the world a task writes to until it is accepted
     sandbox.py              R  what the operating system holds a started command to
     memory.py               M  versioned sources; a write needs a ticket and is read back
-  package.py                reads a project package (YAML and oracles/) and says everything wrong with it
+  package.py                reads a project package (YAML, oracles/, tools/) and says everything wrong with it
   interface.py              the one way an agent reaches its supports; stamps the probe
   agent.py                  the one lifecycle, for every role
   system.py                 agents on one set of supports; used like one agent

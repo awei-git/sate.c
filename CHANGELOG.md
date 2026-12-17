@@ -21,6 +21,12 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- `tools/`, a second folder of a package for scripts: command lines that judge nothing. They are
+  named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check
+  judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.
+- `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
+  state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
+  from history by `freeze.py`, and the queue as first observed.
 
 - `src/`: the code, one file for each part of the architecture. `sate/` holds the four stages
   (`recreate`, `act`, `evaluate`, `improve`), `satec/` the four roles and C (`orchestrator`,

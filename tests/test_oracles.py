@@ -52,8 +52,8 @@ def test_a_script_that_is_not_what_the_owner_read_is_refused(projects, change, s
 
 
 @pytest.mark.parametrize("tool, said", [
-    ({"script": "src/check.py"}, "a file in the package's oracles/ folder"),
-    ({"script": "oracles/../system.yaml"}, "a file in the package's oracles/ folder"),
+    ({"script": "src/check.py"}, "a file in the package's oracles/ or tools/ folder"),
+    ({"script": "oracles/../system.yaml"}, "a file in the package's oracles/ or tools/ folder"),
     ({"sha256": "abc"}, "64 hex digits"),
     ({"argv": ["python3", "{file}"]}, "{script} once"),
     ({"argv": ["python3", "--x={script}", "{file}", "{script}"]}, "a word of its own"),
@@ -445,7 +445,7 @@ def test_two_tools_naming_the_same_script_under_different_spellings_are_refused(
     shutil.copytree(projects / "bug-fix", pkg1)
     edit(pkg1, lambda p: p["hurm"]["tooluse"]["tools"].append(
         {**p["hurm"]["tooluse"]["tools"][1], "name": "check.dup", "script": "oracles/./check.py"}))
-    with pytest.raises(PackageError, match="a file in the package's oracles/ folder"):
+    with pytest.raises(PackageError, match="a file in the package's oracles/ or tools/ folder"):
         packages.load(pkg1)
 
     # 2. different case referring to the same script

@@ -42,7 +42,7 @@ def test_a_package_missing_one_of_its_files_is_refused(projects):
         packages.load(projects / "template")
 
 
-@pytest.mark.parametrize("stray", ["tools/notes.py", "prompts/agent.md", "package.json", "agents/agent.yml"])
+@pytest.mark.parametrize("stray", ["scripts/notes.py", "prompts/agent.md", "package.json", "agents/agent.yml"])
 def test_a_package_is_yaml_only(projects, stray):
     path = projects / "template" / stray
     path.parent.mkdir(parents=True, exist_ok=True)

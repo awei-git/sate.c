@@ -1,6 +1,6 @@
 """A project package: the one description of a system.
 
-A package is a folder of YAML files, plus optional scripts in `oracles/`, and nothing else. Each
+A package is a folder of YAML files, plus optional scripts in `oracles/` and `tools/`, and nothing else. Each
 file is read by the part of src that builds what it describes:
 
     system.yaml          name, goal, entry agent, child systems     the build files
@@ -10,15 +10,19 @@ file is read by the part of src that builds what it describes:
     memory.yaml          the sources and what they start with       hurm/memory.py
     agents/<name>.yaml   one agent: its role and its four stages    satec/<role>.py, sate/*.py
     cases.yaml           the regression set: inputs, what must hold hurm/runtime.py
-    oracles/             scripts its `script` tools run (optional)  hurm/tooluse.py
+    oracles/             scripts that judge (optional)              hurm/tooluse.py
+    tools/               command lines that judge nothing (optional) hurm/tooluse.py
 
 This file reads a package and says everything that is wrong with it at once. Each part is
 checked by the file that will build it; what is checked here is what crosses parts.
 
-`oracles/` is the one folder of a package that is not YAML. It holds the scripts a package's
-`script` tools run, as checks or as small command lines, and is the human's: every file in it is
-named by a tool, with the digest of the file as its owner read it. The package is refused when a
-file there is not named or is not what its digest says; the text read here is the one that runs.
+`oracles/` and `tools/` are the two folders of a package that are not YAML. They hold the scripts
+its `script` tools run. Every file in them is named by a tool, with the digest of the file as it
+was read; the package is refused when a file there is not named or is not what its digest says,
+and the text read here is the one that runs. They differ in whose they are. `oracles/` is the
+human's, like the protected criteria: what an `oracle` check judges by lies there and nowhere
+else. `tools/` holds command lines that judge nothing, and is the builder's to change in a
+candidate package.
 """
 from __future__ import annotations
 
@@ -28,7 +32,7 @@ import unicodedata
 from pathlib import Path
 
 from hurm import human, memory, runtime, tooluse
-from hurm.tooluse import ORACLES, sha256
+from hurm.tooluse import SCRIPTS, sha256
 from records import PackageError, case_id_problem
 from sate import act, evaluate, improve, recreate
 from satec import ROLES
@@ -147,7 +151,7 @@ def read(package_dir) -> dict:
         raise PackageError(f"{package_dir}: a package holds {', '.join(FILES)} and agents/; missing: {', '.join(missing)}")
     others = sorted(p.relative_to(package_dir).as_posix() for p in package_dir.rglob("*")
                     if p.is_file() and p.name not in FILES and not (p.parent.name == "agents" and p.suffix == ".yaml")
-                    and p.relative_to(package_dir).parts[0] != ORACLES)
+                    and p.relative_to(package_dir).parts[0] not in SCRIPTS)
     if others:
         raise PackageError(f"{package_dir}: a package is YAML only; not part of one: {', '.join(others)}")
     system = _load(package_dir / "system.yaml")
@@ -258,21 +262,23 @@ def _oracle_path(package_dir: Path, rel: str) -> Path | None:
 
 
 def oracle_files(package_dir: Path) -> list:
-    folder = Path(package_dir) / ORACLES
-    if folder.is_symlink() or not folder.is_dir():
-        return []
-    return sorted(p.relative_to(package_dir).as_posix() for p in folder.rglob("*")
-                  if p.is_file() or p.is_symlink())
+    """Every file under oracles/ and tools/, from the top of the package."""
+    found = []
+    for folder in (Path(package_dir) / name for name in SCRIPTS):
+        if folder.is_dir() and not folder.is_symlink():
+            found += [p.relative_to(package_dir).as_posix() for p in folder.rglob("*") if p.is_file() or p.is_symlink()]
+    return sorted(found)
 
 
 def oracles_check(tools: list, package_dir: Path) -> list:
-    """Every script a tool names is in oracles/ and is what its digest says; every file there is
-    named by a tool. A link is not a script: what it leads to is outside what was reviewed."""
-    folder = package_dir / ORACLES
-    if folder.is_symlink():
-        return [f"{ORACLES}/: a link is not a folder of the package"]
-    if folder.exists() and not folder.is_dir():
-        return [f"{ORACLES}: is not a folder of the package"]
+    """Every script a tool names is in oracles/ or tools/ and is what its digest says; every file
+    there is named by a tool. A link is not a script: what it leads to is outside what was reviewed."""
+    for name in SCRIPTS:
+        folder = package_dir / name
+        if folder.is_symlink():
+            return [f"{name}/: a link is not a folder of the package"]
+        if folder.exists() and not folder.is_dir():
+            return [f"{name}: is not a folder of the package"]
     errors, named, by_fold = [], {t.get("script") for t in tools if t.get("kind") == "script"}, {}
     for t in tools:
         if t.get("kind") != "script":
@@ -291,7 +297,7 @@ def oracles_check(tools: list, package_dir: Path) -> list:
                           "a changed script and writes its new digest")
     for rel in oracle_files(package_dir):
         if rel not in named:
-            errors.append(f"{rel}: a file in {ORACLES}/ that no script tool names")
+            errors.append(f"{rel}: a file in {rel.split('/')[0]}/ that no script tool names")
     return errors
 
 

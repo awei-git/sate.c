@@ -1,7 +1,7 @@
 """U · toolUse: scoped tools for observing, acting and delegating, including other agents.
 
 Reads `tooluse.yaml` of a project package. A package holds no code except the scripts in `oracles/`
-that its `script` tools name: every tool is one of a fixed set of kinds that this file provides,
+and `tools/` that its `script` tools name: every tool is one of a fixed set of kinds that this file provides,
 and the package only chooses kinds and fixes their scope.
 
     tools:
@@ -42,9 +42,10 @@ does, so a command that changes the world would be a write with no read-back: th
 owns that choice, and the only kind that acts is `write_file`.
 
 A `script` tool is how a package carries a check or a small command line of its own, written in
-whatever language the machine runs, without a new kind in src. The script lies in the package's
-`oracles/` folder, which belongs to the human like the protected criteria: no tool and no agent
-run writes there, and no command reads the package. Its `sha256` is the script as the owner read
+whatever language the machine runs, without a new kind in src. A script that judges lies in the
+package's `oracles/` folder, which belongs to the human like the protected criteria; one that
+judges nothing lies in `tools/`, and is the builder's to change in a candidate. Either way no
+tool and no agent run writes into the running package, and no command reads it. Its `sha256` is the script as the owner read
 it. The package is refused when the file is something else; the text read then is the one that
 runs, from a folder of its own that the command cannot write; and a script that changed on disk
 since is not run at all: the call stops, and a human is asked (hurm/human.py, `freeze`). As a
@@ -75,6 +76,8 @@ KEYS = {"read_file": {"paths", "exclude", "max_lines"}, "list_files": {"paths", 
         "delegate": {"agent", "system", "budget"}}
 MARK = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
 ORACLES = "oracles"                                  # the package's protected folder of scripts
+TOOLS = "tools"                                      # its command lines that judge nothing
+SCRIPTS = (ORACLES, TOOLS)                           # where a script of a package lies
 SCRIPT = "{script}"                                  # where in a script tool's argv the script goes
 INPUT = "input"                                      # a script tool's standard input
 MOST_INPUT = 200_000
@@ -439,9 +442,9 @@ def _check_script(name, t) -> list:
     script, digest, argv = t.get("script"), t.get("sha256"), t.get("argv")
     errors = []
     parts = script.split("/") if isinstance(script, str) else []
-    if not isinstance(script, str) or not script.startswith(ORACLES + "/") or script.startswith("/") \
+    if not isinstance(script, str) or len(parts) < 2 or parts[0] not in SCRIPTS \
             or "\\" in script or any(p in ("", ".", "..") for p in parts):
-        errors.append(f"tool {name!r}: `script` is a file in the package's {ORACLES}/ folder")
+        errors.append(f"tool {name!r}: `script` is a file in the package's {ORACLES}/ or {TOOLS}/ folder")
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         errors.append(f"tool {name!r}: `sha256` is the script's digest as its owner read it (64 hex digits)")
     if not isinstance(argv, list) or argv.count(SCRIPT) != 1 or argv[0] == SCRIPT:
