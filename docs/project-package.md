@@ -264,7 +264,12 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   was asked: trying is enough. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
   and what it spent is charged also when it fails. No path pattern reaches out of the world (no
-  `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
+  `..`, no leading `/`). The command reads `stdin`, if the act gives it, on its standard input;
+  it takes the same marks as `argv` (`{prompt}`, `{model}`, `{spend_usd}`). `stdin: "{prompt}"`
+  keeps the prompt out of `argv`, which any process on the machine can read. A package that still
+  puts `{prompt}` in `argv` runs as before, and each such run is written down in the
+  `prompt-in-argv` log. A model call of kind `model` always sends its prompt on stdin.
+  `code-writer`'s `claude-code` agent is this kind: Claude Code does the
   work, and the checks and the improvement loop stay on this side.
 
 The prompt is written in the agent file and kept in memory, so an adopted change replaces it there.

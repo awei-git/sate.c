@@ -173,10 +173,15 @@ class Act:
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
                 before = _files(copy)
-                argv = [render(a, prompt=prompt, model=run.binding.model["model"],
-                               spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
+                values = {"prompt": prompt, "model": run.binding.model["model"],
+                          "spend_usd": f"{max(runtime.budget.left('money_usd'), 0):.4f}"}
+                argv = [render(a, **values) for a in spec["argv"]]
+                in_argv = [i for i, a in enumerate(spec["argv"]) if "{prompt}" in a]
+                if in_argv:                          # any process on the machine can read argv: written down
+                    runtime.log("prompt-in-argv", {"agent": agent.name, "run": run.run_id, "argv_index": in_argv})
+                stdin = render(spec["stdin"], **values) if "stdin" in spec else None
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
-                out, problem = runtime.launch(argv, copy, spec["timeout_s"], env)
+                out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, stdin=stdin)
                 try:
                     cost = float(json.loads(out).get("total_cost_usd") or 0.0)
                 except (ValueError, AttributeError, TypeError):
@@ -233,7 +238,7 @@ def check(spec: dict, agent: str, reads=(), sources=None) -> list:
     if spec.get("kind") not in KINDS:
         return [f"{agent}.act: kind must be one of {', '.join(KINDS)}"]
     keys = {"kind", "prompt", "max_steps"} if spec["kind"] == "model" else \
-           {"kind", "prompt", "argv", "files", "reads_files", "timeout_s", "env"}
+           {"kind", "prompt", "argv", "stdin", "files", "reads_files", "timeout_s", "env"}
     if set(spec) - keys:
         errors.append(f"{agent}.act: a {spec['kind']} act has no {', '.join(sorted(set(spec) - keys))}")
     home = next((sid for sid, s in (sources or {}).items() if s.get("from") == "agents"), None)
@@ -257,6 +262,8 @@ def check(spec: dict, agent: str, reads=(), sources=None) -> list:
                 errors.append(f"{agent}.act: {pattern!r} reaches out of the world; a path pattern stays inside it")
         if not isinstance(spec.get("timeout_s"), (int, float)) or spec.get("timeout_s", 0) <= 0:
             errors.append(f"{agent}.act: an agent run carries a timeout (`timeout_s`)")
+        if "stdin" in spec and not isinstance(spec["stdin"], str):
+            errors.append(f"{agent}.act: `stdin` is one text, what the command reads on its standard input")
     return errors
 
 

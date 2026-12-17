@@ -197,13 +197,14 @@ class Runtime:
         return box["value"]
 
     @staticmethod
-    def launch(argv: list, cwd, timeout_s: float, env: dict) -> tuple:
-        """Run one command to its end: (stdout, what went wrong or None). Past its timeout it is
-        killed with every process it started."""
-        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.PIPE, start_new_session=True, env=env)
+    def launch(argv: list, cwd, timeout_s: float, env: dict, stdin: str | None = None) -> tuple:
+        """Run one command to its end: (stdout, what went wrong or None). STDIN, if given, is
+        what it reads on its standard input; argv can be read by any process on the machine.
+        Past its timeout it is killed with every process it started."""
+        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True, env=env)
         try:
-            out, err = proc.communicate(timeout=timeout_s)
+            out, err = proc.communicate(None if stdin is None else stdin.encode(), timeout=timeout_s)
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGKILL)
             proc.communicate()
@@ -239,13 +240,13 @@ class Runtime:
         raise ModelFailed(f"{agent}: no recorded reply left for this call")
 
     def _claude_cli(self, model: dict, prompt: str, system: str | None) -> tuple:
-        argv = ["claude", "-p", prompt, "--model", model["model"], "--tools", "", "--setting-sources", "",
+        argv = ["claude", "-p", "--model", model["model"], "--tools", "", "--setting-sources", "",
                 "--output-format", "json"]
         if model.get("effort"):
             argv += ["--effort", model["effort"]]
         if system:
             argv += ["--system-prompt", system]
-        out, problem = self.launch(argv, tempfile.gettempdir(), model["timeout_s"], dict(os.environ))
+        out, problem = self.launch(argv, tempfile.gettempdir(), model["timeout_s"], dict(os.environ), stdin=prompt)
         try:
             reply = json.loads(out)
         except ValueError:

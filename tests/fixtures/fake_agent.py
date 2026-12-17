@@ -8,6 +8,7 @@ from pathlib import Path
 
 mode = os.environ.get("FAKE_AGENT", "sign")
 seen = sorted(p.name for p in Path(".").iterdir())
+prompt = sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read()   # in argv, or on stdin
 if mode == "hang":
     time.sleep(30)
 if mode == "fail":
@@ -23,6 +24,8 @@ if mode == "delete":
     os.remove("notes.md")
     print(json.dumps({"total_cost_usd": 0.01}))
     sys.exit(0)
+if mode == "prompt":                                         # writes down the prompt it was given
+    Path("notes.md").write_text(Path("notes.md").read_text() + prompt)
 if mode != "outside-only":
     Path("notes.md").write_text(Path("notes.md").read_text() + "-- ed\n")
 if mode in ("outside", "outside-only"):
@@ -31,4 +34,4 @@ if mode in ("outside", "outside-only"):
 if mode == "link":
     os.remove("notes.md")
     os.symlink("/etc/hosts", "notes.md")
-print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": sys.argv[1][:40]}))
+print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": prompt[:40]}))

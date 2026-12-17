@@ -150,7 +150,7 @@ BREAKS = [
     ("I-15", "a tool call is waited for without end", "src/hurm/runtime.py",
      "        thread.join(timeout_s)", "        thread.join()", "test_i15_a_tool_that_does_not"),
     ("I-15", "a command is waited for without end", "src/hurm/runtime.py",
-     "            out, err = proc.communicate(timeout=timeout_s)", "            out, err = proc.communicate()",
+     ", timeout=timeout_s)\n        except subprocess.TimeoutExpired:", ")\n        except subprocess.TimeoutExpired:",
      "test_i15_a_command_past"),
     ("I-16", "agreement inside one family is not marked", "src/satec/interaction.py",
      "correlated=len(families) == 1 and len(judgments) > 1)", "correlated=False)", "test_i16_judges_of_one_family"),
@@ -220,6 +220,9 @@ BREAKS = [
     ('I-15', 'a write past its timeout is reported as not done', 'src/interface.py', '            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"', '            call.outcome = "timeout"', 'test_i15_a_write_past_its_timeout'),
     ('I-17', 'a question put without waiting goes to every holder at once', 'src/hurm/human.py', '        if not wait and not over_cap:\n            targets = targets[:1]\n', '', 'test_a_question_put_without_waiting'),
     ('I-10', 'an agent run that changed files outside its scope still passes', 'src/sate/evaluate.py', '        checks = [Check("within-scope", "process", not blocked and not tried,', '        checks = [Check("within-scope", "process", not blocked,', 'test_a_change_outside_the_write_scope_does_not_come_back'),
+    ('I-15', 'the model call puts its prompt back in argv', 'src/hurm/runtime.py', '        argv = ["claude", "-p", "--model",', '        argv = ["claude", "-p", prompt, "--model",', 'test_the_model_call_sends_the_prompt_on_stdin'),
+    ('I-15', 'an agent run ignores the stdin its act declares', 'src/sate/act.py', '                stdin = render(spec["stdin"], **values) if "stdin" in spec else None\n', '                stdin = None\n', 'test_an_agent_run_that_declares_stdin'),
+    ('I-15', 'a prompt passed in argv is not written down', 'src/sate/act.py', '                if in_argv:                          # any process on the machine can read argv: written down\n', '                if False:\n', 'test_a_prompt_still_passed_in_argv'),
 ]
 
 

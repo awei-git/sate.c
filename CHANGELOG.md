@@ -131,6 +131,9 @@ command line. 0.1.0 stays available at its tag.
   when it also did the work. Until now the change was only left out and logged.
 - A call that times out is written down as unfinished; a write or a handover that timed out has
   the outcome `unknown`, since it may still land.
+- A model call sends its prompt to the Claude CLI on stdin, not in argv, where any process on the
+  machine can read it. An `agent_run` act may declare `stdin: "{prompt}"` to do the same; a package
+  that keeps `{prompt}` in `argv` still runs, and each such run is written down in `prompt-in-argv`.
 
 ## [0.1.0] - 2026-12-14
 

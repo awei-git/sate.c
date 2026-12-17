@@ -909,6 +909,51 @@ def test_what_a_failed_run_spent_is_charged(editor, tmp_path, monkeypatch):
     assert out.status == "error" and out.probe.cost["money_usd"] >= 0.05
 
 
+# -- the prompt goes on stdin, where no other process on the machine can read it
+
+def test_the_model_call_sends_the_prompt_on_stdin_not_in_argv(monkeypatch):
+    from hurm.runtime import Runtime
+    seen = {}
+
+    def launch(argv, cwd, timeout_s, env, stdin=None):
+        seen.update(argv=argv, stdin=stdin)
+        return json.dumps({"result": "ok", "total_cost_usd": 0.01}), None
+
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    model = {"id": "small", "model": "m", "timeout_s": 5}
+    assert Runtime._claude_cli(Runtime, model, "the private task text", "the rules") == ("ok", 0.01)
+    assert seen["stdin"] == "the private task text"
+    assert not any("the private task text" in a for a in seen["argv"]) and seen["argv"][:2] == ["claude", "-p"]
+
+
+def test_a_command_reads_what_it_is_given_on_stdin():
+    from hurm.runtime import Runtime
+    argv = [sys.executable, "-c", "import sys; print(sys.stdin.read().upper())"]
+    assert Runtime.launch(argv, None, 10, dict(os.environ), stdin="hello") == ("HELLO\n", None)
+
+
+def test_an_agent_run_that_declares_stdin_gets_its_prompt_there(editor, tmp_path, monkeypatch):
+    script = str(FIXTURES / "fake_agent.py")
+    edit(editor, lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script], stdin="{prompt}"))
+    system = live(editor, tmp_path / "s", monkeypatch, "prompt")
+    out = system.run({"sign": "-- ed"})
+    assert out.status == "accepted" and "Sign the notes." in out.artifact["files"]["notes.md"]
+    assert system.hurm.runtime.logged("prompt-in-argv") == []
+
+
+def test_a_prompt_still_passed_in_argv_runs_and_is_written_down(editor, tmp_path, monkeypatch):
+    system = live(editor, tmp_path / "s", monkeypatch, "prompt")           # the package as it was: "{prompt}" in argv
+    out = system.run({"sign": "-- ed"})
+    assert out.status == "accepted" and "Sign the notes." in out.artifact["files"]["notes.md"]
+    [entry] = system.hurm.runtime.logged("prompt-in-argv")
+    assert (entry["agent"], entry["run"], entry["argv_index"]) == ("editor", out.run_id, [2])
+
+
+def test_stdin_of_an_agent_run_is_one_text(projects):
+    from test_package import refused
+    refused(projects, "agent-run", lambda p: p["agents"][0]["act"].update(stdin=["{prompt}"]), "`stdin`")
+
+
 def test_a_path_pattern_that_leaves_the_world_is_refused(projects):
     from test_package import refused
     refused(projects, "agent-run", lambda p: p["agents"][0]["act"].update(files=["../notes.md"]), "reaches out of the world")
