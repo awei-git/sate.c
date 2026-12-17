@@ -26,11 +26,24 @@ written to memory here. It is written into the package's own files on a new bran
 prompt, or the item in memory.yaml, and the case in cases.yaml), with every comment kept, and
 the pull request is the question. Merging it is the approval: the next build reads the package,
 and memory takes the new text as a new version.
+
+Two kinds of step, by whether they can be taken back. Everything up to the candidate can: the
+proposal, its trial in copies of the system, the final check, and the promotion of a change that
+passed it into a candidate package, a copy of the package with the change written in, kept under
+the state with its diff (`promoted/<proposal>/`). None of these asks anyone. What cannot be taken
+back is a human's: the adoption itself (governed memory, the package, a merge), a change to the
+protected criteria or to an oracle (hurm/human.py, `freeze`), and a budget past its hard cap. The
+human is asked for the adoption without the run waiting: an answer already there is used, and
+otherwise the run ends with its change promoted and the question open. An answer that comes later
+is taken up by System.fix, which adopts the promoted change as it stands in the candidate.
 """
 from __future__ import annotations
 
+import difflib
+import hashlib
 import json
 import re
+import shutil
 from pathlib import Path
 
 from hurm.candidate import CANDIDATE
@@ -58,7 +71,7 @@ class Improve:
         iface.hurm.runtime.record_fix(error["id"], fix_record(iface.hurm, self.by, back, adopted, why, error))
         if not adopted:                              # the Output says why nothing changed
             output.detail = f"{output.detail}; improve: {self.by} returned {back['status']}: {why}".lstrip("; ")
-        run.stages.append("adopt" if adopted else "no-gain")
+        run.stages.append("adopt" if adopted else "promote" if result.get("outcome") == "promoted" else "no-gain")
         return bool(adopted)
 
 
@@ -69,8 +82,12 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     result = back["artifact"] if isinstance(back["artifact"], dict) else {}
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
               "proposal": result.get("proposal"), "version": result.get("version")}
+    if result.get("candidate"):
+        record.update(candidate=result["candidate"], candidate_digest=result.get("candidate_digest"))
     if result.get("pull_request"):
         record["pull_request"] = result["pull_request"]
+    elif result.get("question"):                     # promoted, and asked as a file: the answer may come later
+        record["question"] = result["question"]
     elif back["status"] == "blocked":
         issue = hurm.human.report(f"An error no change could fix: {error['id']} at {error.get('agent')}",
                                   issue_body(error, why))
@@ -100,6 +117,8 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
         return {**said, "outcome": "recommended", "reason": "a change to the Human support is a recommendation"}
     if proposal.source in hurm.human.protected:      # the fence: the definition of better stays where it is
         hurm.runtime.log("blocked", {"agent": proposal.by, "proposal": proposal.id, "protected": proposal.source})
+        hurm.human.freeze({"proposal": proposal.id, "by": proposal.by, "source": proposal.source, "name": proposal.name,
+                           "why": "a change to the protected criteria is the human's to make"})
         return {**said, "outcome": "refused", "reason": f"{proposal.source!r} holds the protected criteria"}
     if proposal.source not in writes:                # outside the proposer's authority: it goes to its owner
         hurm.human.hold("adopt_or_rollback", {"sent_to_owner": proposal.__dict__})
@@ -108,25 +127,104 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     report = hurm.runtime.final_check(proposal, must_fix)   # the regression set and what the change is for, rerun
     if not report["passed"]:
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
+    promoted = promote(hurm, proposal, case, error)  # can be taken back: made without asking anyone
+    digest = sealed(promoted) if promoted else None  # what the human is asked about, and nothing else, is adopted
+    said = {**said, **({"candidate": promoted, "candidate_digest": digest} if promoted else {})}
     question = {"proposal": proposal.id, "by": proposal.by,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text,
                            "reason": proposal.reason},
-                "evidence": proposal.evidence, "report": report}
+                "evidence": proposal.evidence, "report": report, "candidate": promoted, "candidate_digest": digest}
     sources = hurm.memory.sources
-    decision = hurm.human.submit(
+    decision = hurm.human.submit(                    # cannot be taken back: a human's, and the run does not wait
         "adopt_or_rollback", question,
         f"Fix {(error or {}).get('id') or proposal.id}: {proposal.source}/{proposal.name}",
         pull_request_body(proposal, report, case, error),
-        lambda package_dir: write_into_package(package_dir, sources, proposal.source, proposal.name, proposal.text, case))
+        lambda package_dir: write_into_package(package_dir, sources, proposal.source, proposal.name, proposal.text, case),
+        wait=False)
     if decision.how == "submitted":                  # the pull request is the question; its merge is the write
         return {**said, "outcome": "submitted", "pull_request": decision.note,
                 "reason": f"submitted as a pull request: {decision.note}"}
-    if decision.choice != "approve":                 # rejected, or nobody answered: nothing is written
+    if decision.how == "not_yet" and promoted:       # nobody has answered yet: the change waits in its candidate
+        return {**said, "outcome": "promoted", "question": decision.question,
+                "reason": f"promoted to a candidate package ({promoted}); the adoption waits for a human"}
+    if decision.choice != "approve":                 # rejected, or nobody may be asked today: nothing is written
         return {**said, "outcome": "not_authorized", "reason": f"{decision.choice} ({decision.how}, {decision.by})"}
-    record = hurm.memory.commit(mint("reusable-change", proposal.id, decision.by),
-                                proposal.source, proposal.name, proposal.text)
-    hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": decision.by})
-    return {**said, **record, "adopted": True, "outcome": "adopted", "authorized_by": decision.by}
+    return {**said, **adopted(hurm, proposal, decision.by), "adopted": True, "outcome": "adopted",
+            "authorized_by": decision.by}
+
+
+def adopted(hurm, proposal: Proposal, by: str) -> dict:
+    """The write a human authorized: the new version in governed memory, read back."""
+    record = hurm.memory.commit(mint("reusable-change", proposal.id, by), proposal.source, proposal.name, proposal.text)
+    hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": by})
+    return record
+
+
+# -- the candidate package: a change that passed the final check, made where nothing reads it yet
+
+def promote(hurm, proposal: Proposal, case=None, error=None) -> str | None:
+    """Write the change into a copy of the package under the state, with its diff and the
+    proposal beside it, and say where. None: there is no package folder to copy (a system built
+    from a package read elsewhere), or the change cannot be written into one; the human is still
+    asked. Nothing that runs reads this copy, so making it takes nothing from anyone."""
+    home = hurm.tooluse.home
+    if home is None or not Path(home).is_dir():
+        return None
+    at = hurm.runtime.dir.parent / "promoted" / re.sub(r"[^A-Za-z0-9._-]", "_", proposal.id)
+    shutil.rmtree(at, ignore_errors=True)
+    shutil.copytree(home, at / "package", ignore=shutil.ignore_patterns(".git", "__pycache__"))
+    try:
+        changed = write_into_package(at / "package", hurm.memory.sources, proposal.source, proposal.name,
+                                     proposal.text, case)
+    except PackageError as problem:
+        hurm.runtime.log("not_promoted", {"proposal": proposal.id, "problem": str(problem)})
+        shutil.rmtree(at, ignore_errors=True)
+        return None
+    diff = "".join(line for rel in changed for line in difflib.unified_diff(
+        (Path(home) / rel).read_text().splitlines(keepends=True), (at / "package" / rel).read_text().splitlines(keepends=True),
+        f"a/{rel}", f"b/{rel}"))
+    (at / "change.diff").write_text(diff)
+    (at / "proposal.json").write_text(json.dumps({"proposal": proposal.__dict__, "case": case,
+                                                  "error": (error or {}).get("id")}, ensure_ascii=False, indent=1,
+                                                 default=str))
+    hurm.runtime.log("promoted", {"proposal": proposal.id, "source": proposal.source, "name": proposal.name,
+                                  "files": changed, "at": str(at)})
+    return str(at)
+
+
+def sealed(at) -> str:
+    """The digest of a promoted candidate: its proposal, its diff and every file of its package."""
+    at, digest = Path(at), hashlib.sha256()
+    for path in sorted(p for p in at.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(at).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def adopt_promoted(hurm, fix: dict, by: str) -> dict:
+    """A human approved the question FIX put (a line of the fixes log: its candidate, the digest
+    the candidate had then, the question). The change is adopted as it stands in the candidate,
+    and its case with it, only if the candidate is still what it was when the human was asked and
+    the question still shows that change. Otherwise nothing is adopted, and a human is told."""
+    at, problem = Path(fix["candidate"]), None
+    try:
+        now, kept = sealed(at), json.loads((at / "proposal.json").read_text())
+        asked = json.loads((hurm.human.dir / f"{fix['question']}.question.json").read_text())
+        shown, change = asked.get("change") or {}, kept["proposal"]
+        if now != fix.get("candidate_digest"):
+            problem = "the candidate changed after it was promoted"
+        elif asked.get("candidate_digest") != now or any(shown.get(k) != change.get(k) for k in ("source", "name", "text")):
+            problem = "the question shows another change than the one promoted"
+    except (OSError, ValueError, KeyError, TypeError) as failure:
+        problem = f"the candidate or its question cannot be read ({type(failure).__name__})"
+    if problem:
+        hurm.runtime.log("blocked", {"candidate": str(at), "protected": True, "problem": problem})
+        hurm.human.freeze({"candidate": str(at), "why": f"an approval for a change that is not the one asked about: {problem}"})
+        return {"adopted": False, "why": f"approved, but it is not what the human was asked about: {problem}"}
+    proposal = Proposal(**kept["proposal"])
+    record = adopted(hurm, proposal, by)
+    if isinstance(kept.get("case"), dict) and not hurm.runtime.case_problem(kept["case"]):
+        hurm.runtime.add_case(kept["case"])
+    return record
 
 
 def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:

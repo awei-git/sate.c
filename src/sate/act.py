@@ -54,6 +54,7 @@ from pathlib import Path
 from hurm import sandbox
 from hurm.candidate import world_of
 from hurm.tooluse import SCOPED, Scope
+from interface import protected
 from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
@@ -109,9 +110,10 @@ class Act:
     @staticmethod
     def reserved(agent) -> set:
         """The tools on the agent's whitelist that its other stages use: the judges
-        Evaluate reads its criteria by, and the Evolver that Improve hands a run to. Act is not
-        offered them and does not call them."""
+        and oracles Evaluate uses, and the Evolver that Improve hands a run to. Act is not offered
+        them and does not call them."""
         by = [c.get("by") for c in agent.evaluate.spec["criteria"]] + [agent.improve.by]
+        by += [c["tool"] for c in agent.evaluate.spec["criteria"] if c.get("check") == "oracle"]
         return {name for b in by if b for name in (b if isinstance(b, list) else [b])}
 
     def prompt(self, agent, run, feedback, observations) -> str:
@@ -162,6 +164,8 @@ class Act:
         world, scope = world_of(iface.hurm.world), Scope({"paths": spec["files"]})
         copied = Scope({"paths": spec["files"] + spec.get("reads_files", [])})
         prompt = self.prompt(agent, run, feedback, [])
+        if runtime.replies is None:                  # a run that costs: not started with nothing left to pay for it
+            runtime.budget.covered("money_usd", f"{agent.name}.agent_run")
         runtime.budget.charge("model_calls", 1, f"{agent.name}.agent_run")
         if runtime.replies is not None:              # a recorded change set stands in for the command
             queue = runtime.replies.get(agent.name) or []
@@ -177,6 +181,8 @@ class Act:
                         continue
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
+                for place in judging:                # there, so that it can be hidden: on Linux a hidden place
+                    (copy / place).mkdir(parents=True, exist_ok=True)     # that does not exist is not covered
                 before = _files(copy)
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
@@ -202,12 +208,16 @@ class Act:
                 after = _files(copy)
                 changed = {n: after.get(n) for n in sorted(set(before) | set(after)) if before.get(n) != after.get(n)}
         runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
-        outside = sorted(n for n in changed if not scope.allows(n))
-        files = {n: t for n, t in changed.items() if scope.allows(n) and isinstance(t, str)}
-        removed = sorted(n for n, t in changed.items() if scope.allows(n) and not isinstance(t, str))
+        mine = sorted(n for n in changed if protected(runtime, n))    # the package, wherever the patterns reach
+        if mine:
+            iface.hurm.human.freeze({"agent": agent.name, "run": run.run_id, "files": mine,
+                                     "why": "an agent run changed files of the package, which holds the oracles"})
+        outside = sorted(n for n in changed if not scope.allows(n) or n in mine)
+        files = {n: t for n, t in changed.items() if n not in outside and isinstance(t, str)}
+        removed = sorted(n for n, t in changed.items() if n not in outside and not isinstance(t, str))
         if outside or removed:                       # nothing outside the write scope comes back, and no deletion
             runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": outside,
-                                    "deleted_or_not_text": removed})
+                                    "deleted_or_not_text": removed, **({"protected": mine} if mine else {})})
         said = [f"{n}: outside the write scope, not taken" for n in outside] + \
                [f"{n}: deleted or no longer text, not taken" for n in removed]
         outside = outside + removed

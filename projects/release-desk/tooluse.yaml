@@ -15,3 +15,11 @@ tools:
     exclude: [".git/**"]
     max_lines: 200
     timeout_s: 10
+  # The oracle: whether what the announcement forwards is what the two systems returned. It is
+  # the package's own script, in oracles/, and runs only as the digest below says it is.
+  - name: check.forwarded
+    kind: script
+    script: oracles/forwarded.py
+    sha256: cc767842cbb93093ae851ff026e3f02f6c6e134481cf46b3f32fae9574d3d370
+    argv: [python3, "{script}"]
+    timeout_s: 20

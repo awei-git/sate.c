@@ -8,10 +8,12 @@ the copy was made, replaced whole and read back, and if one of them cannot be, t
 put are put back. Any other Output leaves the world exactly as it was.
 
 A copy that was not put into the world stays where it is, and a human can look at what the run
-had done. A run that was stopped or broke off may be taken up again: a later run of the same task
-goes on from the copy, so what was already written is not written twice. A run that was turned
-down (blocked, not accepted) is over: its copy is set aside under another name, and a later run
-of the same task starts from the world as it is then.
+had done. A run that did not end accepted is over, whether it was turned down (blocked, not
+accepted) or broke off (stopped, error): its copy is set aside under another name, and a later run
+of the same task starts from the world as it is then. A run that broke off is not gone on from:
+what it wrote was never checked, and a later run that is accepted would carry it into the world
+with its own work. Going on from a copy needs a check of everything the copy changed, the earlier
+run's files too, before it is put; until there is one, a task starts over.
 
 What decides is the Output of the task that was handed in from outside, and nothing below it: a
 child system that was accepted has changed the copy, and the world only if its caller is
@@ -33,7 +35,6 @@ from hurm.tooluse import Scope
 from records import Stop, write_atomic
 
 CANDIDATE = contextvars.ContextVar("satec-candidate", default=None)     # the copy the current thread works on
-RESUMED = ("stopped", "error")                 # a run that ended so broke off; the next run of its task goes on
 
 
 def world_of(world: Path) -> Path:
@@ -82,12 +83,12 @@ class Candidate:
 
     def __enter__(self):
         manifest = self.home / "before.json"
-        if (self.home / "turned-down").exists():   # the run that worked on it was turned down: not gone on from
+        if (self.home / "turned-down").exists():   # the run that worked on it did not end accepted: not gone on from
             aside = next(p for p in (self.home.with_name(f"{self.home.name}.turned-down-{n}") for n in range(1, 10 ** 6))
                          if not p.exists())
             self.home.rename(aside)
             self.runtime.log("set_aside", {"task_id": self.task_id, "kept_at": str(aside / "world")})
-        if not manifest.exists():                  # the first run of this task, or the first since one was turned down
+        if not manifest.exists():                  # the first run of this task, or the first since one ended
             shutil.rmtree(self.home, ignore_errors=True)        # a copy that was never finished
             state = sandbox.state_root(self.runtime.dir.parent).resolve()    # a world that holds the state of the
                                                                              # tree: the state is not copied
@@ -108,9 +109,9 @@ class Candidate:
 
     def settle(self, output):
         """Accepted: what changed in the copy is put into the world. Anything else: the world is
-        left as it was and the copy stays. What comes back is why what was accepted while the task
-        ran was not delivered (the change could not be put, or the task was turned down), or None:
-        it was delivered, or the run broke off and may still be taken up again."""
+        left as it was and the copy stays, set aside for a human to look at. What comes back is why
+        what was accepted while the task ran was not delivered (the change could not be put, or the
+        task did not end accepted), or None: it was delivered."""
         try:
             after = self._files(self.dir)
         except Exception as failure:               # the copy cannot be read: nothing of it is put anywhere
@@ -121,10 +122,9 @@ class Candidate:
             if changed or gone:
                 self.runtime.log("withheld", {"task_id": self.task_id, "status": output.status, "files": changed,
                                               "deleted": gone, "kept_at": str(self.dir)})
-            if output.status not in RESUMED:       # turned down, not broken off: the next run starts anew, and
-                write_atomic(self.home / "turned-down", output.status)     # what was accepted on the way was not
-                return f"the task it was part of ended {output.status}"    # delivered: its records say so
-            return None
+            write_atomic(self.home / "turned-down", output.status)         # the next run starts anew, and what
+            return f"the task it was part of ended {output.status}"        # was accepted on the way was not
+                                                                           # delivered: its records say so
         problem = unread if after is None else self._put(after, changed, gone)
         if problem:                                # accepted, and not delivered: that is not accepted work
             output.status = "blocked"
@@ -149,6 +149,16 @@ class Candidate:
         replaced: one that someone changed since is not written over, and the change is taken
         back. Between that look and the replacing nothing is held, so an edit landing in that
         instant is still lost."""
+        from interface import protected
+
+        package_files = [rel for rel in changed + gone
+                         if protected(self.runtime, rel, world=self.real)
+                         or protected(self.runtime, rel, world=self.dir)]
+        if package_files:
+            why = "delivery would change protected package files"
+            self.runtime.human.freeze({"task": self.task_id, "files": package_files, "why": why})
+            return f"{why}: {', '.join(package_files)}"
+
         was, made, kept, in_hand = {}, [], self.home / "was", None
         try:
             for n, rel in enumerate(changed + gone):

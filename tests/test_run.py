@@ -354,7 +354,8 @@ def test_an_improvement_step_that_changes_nothing_says_why(projects, tmp_path):
 
     c = case(projects / "multi-agents", "improve-writer")
     out = build(projects / "multi-agents", tmp_path / "c", replies=c["replies"], answers={}).run(c["payload"])
-    assert out.status == "not_accepted" and "improve: ask.tuner returned accepted: freeze" in out.detail
+    assert out.status == "not_accepted" and "improve: ask.tuner returned accepted: promoted" in out.detail
+    assert "the adoption waits for a human" in out.detail
 
 
 def test_fan_out_is_bounded(projects, tmp_path):
@@ -612,6 +613,18 @@ def test_one_recorded_run_prints_its_output(projects):
     code, out, _ = cli("build_agent.py", projects / "single-agent", "--case",
                        FIXTURES / "runs" / "single-agent" / "unlisted-tool.yaml")
     assert code == 2 and json.loads(out)["status"] == "blocked"
+
+
+def test_a_replay_leaves_no_empty_state_folder_behind(projects, tmp_path):
+    """`--case` without `--state` builds its own copy in a folder it takes away again; it does not
+    build the system a second time in a state folder of its own and leave that behind."""
+    tmp = tmp_path / "tmp"
+    tmp.mkdir()
+    done = subprocess.run([sys.executable, str(ROOT / "src" / "build_agent.py"), str(projects / "single-agent"),
+                           "--case", str(FIXTURES / "runs" / "single-agent" / "unlisted-tool.yaml")],
+                          capture_output=True, text=True, timeout=120, env={**os.environ, "TMPDIR": str(tmp)})
+    assert done.returncode == 2 and json.loads(done.stdout)["status"] == "blocked"
+    assert [p.name for p in tmp.iterdir() if p.name.startswith("satec-charge-once-")] == []
 
 
 def test_a_broken_package_is_refused_with_every_problem_named(projects):

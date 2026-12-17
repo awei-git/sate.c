@@ -1,7 +1,7 @@
 """A project package: the one description of a system.
 
-A package is a folder of YAML files and nothing else. Each file is read by the part of src that
-builds what it describes:
+A package is a folder of YAML files, plus optional scripts in `oracles/`, and nothing else. Each
+file is read by the part of src that builds what it describes:
 
     system.yaml          name, goal, entry agent, child systems     the build files
     human.yaml           authorities, judgment points, protected    hurm/human.py
@@ -10,16 +10,25 @@ builds what it describes:
     memory.yaml          the sources and what they start with       hurm/memory.py
     agents/<name>.yaml   one agent: its role and its four stages    satec/<role>.py, sate/*.py
     cases.yaml           the regression set: inputs, what must hold hurm/runtime.py
+    oracles/             scripts its `script` tools run (optional)  hurm/tooluse.py
 
 This file reads a package and says everything that is wrong with it at once. Each part is
 checked by the file that will build it; what is checked here is what crosses parts.
+
+`oracles/` is the one folder of a package that is not YAML. It holds the scripts a package's
+`script` tools run, as checks or as small command lines, and is the human's: every file in it is
+named by a tool, with the digest of the file as its owner read it. The package is refused when a
+file there is not named or is not what its digest says; the text read here is the one that runs.
 """
 from __future__ import annotations
 
 import json
+import os
+import unicodedata
 from pathlib import Path
 
 from hurm import human, memory, runtime, tooluse
+from hurm.tooluse import ORACLES, sha256
 from records import PackageError, case_id_problem
 from sate import act, evaluate, improve, recreate
 from satec import ROLES
@@ -40,13 +49,14 @@ SHAPE = {
                                    "escalate_to": [str], "via": str, "rule": {"choice": str, "says": str}}]},
     "tooluse": {"tools": [{"name": str, "kind": str, "paths": [str], "exclude": [str], "argv": [str], "args": dict,
                            "budget": {"*": NUM}, "timeout_s": NUM, "max_lines": int, "max_chars": int,
-                           "max_hits": int, "agent": str, "system": str, "source": str}]},
+                           "max_hits": int, "agent": str, "system": str, "source": str, "script": str,
+                           "sha256": str}]},
     "runtime": {"models": [{"id": str, "provider": str, "model": str, "family": str, "version": str,
                             "effort": str, "timeout_s": NUM}],
                 "budget": [{"dimension": str, "warning": NUM, "hard_cap": NUM}],
                 "regression": {"select": int}, "claim_window_s": NUM},
     "memory": {"sources": [{"id": str, "form": str, "from": str, "items": dict}]},
-    "agent": {"name": str, "role": str, "fan_out": int, "calibration": (None, {"min_agreement": NUM,
+    "agent": {"name": str, "role": str, "fan_out": int, "asks": [str], "calibration": (None, {"min_agreement": NUM,
                                                                          "references": {"source": str, "name": str}}),
               "recreate": {"model": str, "config_version": str, "reads": [str], "writes": [str], "tools": [str],
                            "requires": [str], "seed": int, "temperature": NUM},
@@ -136,7 +146,8 @@ def read(package_dir) -> dict:
     if missing:
         raise PackageError(f"{package_dir}: a package holds {', '.join(FILES)} and agents/; missing: {', '.join(missing)}")
     others = sorted(p.relative_to(package_dir).as_posix() for p in package_dir.rglob("*")
-                    if p.is_file() and p.name not in FILES and not (p.parent.name == "agents" and p.suffix == ".yaml"))
+                    if p.is_file() and p.name not in FILES and not (p.parent.name == "agents" and p.suffix == ".yaml")
+                    and p.relative_to(package_dir).parts[0] != ORACLES)
     if others:
         raise PackageError(f"{package_dir}: a package is YAML only; not part of one: {', '.join(others)}")
     system = _load(package_dir / "system.yaml")
@@ -196,6 +207,7 @@ def _check(package: dict, package_dir: Path) -> list:
     errors += tooluse.check(hurm["tooluse"], names, systems, sources)
     if errors:                                   # the agents below read the parts above
         return errors
+    errors += oracles_check(hurm["tooluse"]["tools"], package_dir)
     tools = {t["name"]: t for t in hurm["tooluse"]["tools"]}
     models = {m.get("id") for m in hurm["runtime"].get("models", [])}
     whole = {**package, "agents": [as_agent(a) if set(SATE) <= set(a) else a for a in agents]}
@@ -222,6 +234,64 @@ def _check(package: dict, package_dir: Path) -> list:
                 if sid in hurm["human"]["protected"]:
                     found.append(f"{name}: {sid!r} holds the protected criteria and is in its writes")
         errors += found
+    return errors
+
+
+def _nfc(name: str) -> str:
+    return unicodedata.normalize("NFC", name)
+
+
+def _oracle_path(package_dir: Path, rel: str) -> Path | None:
+    """The file REL names inside package_dir/oracles/, or None if missing, a link on the way,
+    or spelled differently from how it is written on disk."""
+    parts = rel.split("/")
+    if any(p in ("", ".", "..") for p in parts):
+        return None
+    at = package_dir
+    for part in parts:
+        if not at.is_dir() or _nfc(part) not in map(_nfc, os.listdir(at)):
+            return None
+        at = at / part
+        if at.is_symlink():
+            return None
+    return at if at.is_file() else None
+
+
+def oracle_files(package_dir: Path) -> list:
+    folder = Path(package_dir) / ORACLES
+    if folder.is_symlink() or not folder.is_dir():
+        return []
+    return sorted(p.relative_to(package_dir).as_posix() for p in folder.rglob("*")
+                  if p.is_file() or p.is_symlink())
+
+
+def oracles_check(tools: list, package_dir: Path) -> list:
+    """Every script a tool names is in oracles/ and is what its digest says; every file there is
+    named by a tool. A link is not a script: what it leads to is outside what was reviewed."""
+    folder = package_dir / ORACLES
+    if folder.is_symlink():
+        return [f"{ORACLES}/: a link is not a folder of the package"]
+    if folder.exists() and not folder.is_dir():
+        return [f"{ORACLES}: is not a folder of the package"]
+    errors, named, by_fold = [], {t.get("script") for t in tools if t.get("kind") == "script"}, {}
+    for t in tools:
+        if t.get("kind") != "script":
+            continue
+        rel = t["script"]
+        folded = _nfc(rel).casefold()
+        if folded in by_fold and by_fold[folded] != rel:
+            errors.append(f"tool {t['name']!r}: {rel} names the same script as {by_fold[folded]!r}")
+            continue
+        by_fold[folded] = rel
+        path = _oracle_path(package_dir, rel)
+        if path is None:
+            errors.append(f"tool {t['name']!r}: {rel} is not a file of the package")
+        elif sha256(path.read_bytes()) != t["sha256"]:
+            errors.append(f"tool {t['name']!r}: {rel} is not the script its sha256 names; the owner reads "
+                          "a changed script and writes its new digest")
+    for rel in oracle_files(package_dir):
+        if rel not in named:
+            errors.append(f"{rel}: a file in {ORACLES}/ that no script tool names")
     return errors
 
 
@@ -259,4 +329,15 @@ def load(package_dir) -> dict:
     errors = check(package, package_dir)
     if errors:
         raise PackageError(f"{package_dir}: the package is refused:\n  - " + "\n  - ".join(errors))
-    return {**package, "systems": package["systems"] or {}, "agents": [as_agent(a) for a in package["agents"]]}
+    oracles = {}                                     # read once and checked against its digest: what runs
+    for t in package["hurm"]["tooluse"]["tools"]:
+        if t["kind"] == "script":
+            path = _oracle_path(Path(package_dir), t["script"])
+            if path is None:
+                raise PackageError(f"{package_dir}: {t['script']} changed while the package was read")
+            code = path.read_bytes()
+            if sha256(code) != t["sha256"]:
+                raise PackageError(f"{package_dir}: {t['script']} changed while the package was read")
+            oracles[t["script"]] = code
+    return {**package, "systems": package["systems"] or {}, "agents": [as_agent(a) for a in package["agents"]],
+            "oracles": oracles, "home": Path(package_dir).resolve()}

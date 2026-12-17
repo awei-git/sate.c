@@ -10,7 +10,7 @@ recreate:
   requires: [range]
   reads: [prompts, criteria]
   writes: [results, log]
-  tools: [ask.notes, ask.qa, repo.read, git.log]
+  tools: [ask.notes, ask.qa, repo.read, git.log, check.forwarded]
 
 act:
   kind: model
@@ -78,5 +78,12 @@ evaluate:
       check: cites
       field: getting_started.sources
       tool: repo.read
+    # A quote that reads back shows where an answer came from, not that the answer beside it is
+    # the one that came back. What is forwarded is compared, field for field, with what each
+    # system returned, as Runtime wrote it down: by the package's oracle, not by a rule here.
+    - id: forwarded-as-returned
+      object: outcome
+      check: oracle
+      tool: check.forwarded
 
 improve: {n: 1}

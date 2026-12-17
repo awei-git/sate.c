@@ -184,7 +184,8 @@ def test_an_announcement_put_together_without_the_notes_is_not_accepted(desk):
         del replies[:-1]
     system, out = desk(only_the_last_reply)
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file"]
+    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file",
+                                                    "forwarded-as-returned"]
 
 
 def test_an_item_changed_on_the_way_up_is_not_accepted(desk):
@@ -201,6 +202,19 @@ def test_an_items_text_changed_on_the_way_up_is_not_accepted(desk):
         replies[-1]["artifact"]["items"][0]["text"] = "The kettle now makes coffee."
     system, out = desk(another_text)
     assert out.status != "accepted" and out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+
+
+def test_an_answer_swapped_on_the_way_up_is_not_accepted(desk):
+    """Both systems were asked and came back accepted; the announcement keeps qa's sources and
+    puts another answer beside them. The quotes still read back. The oracle compares what is
+    forwarded with what came back, and only it fails."""
+    def another_answer(replies):
+        replies[-1]["artifact"]["getting_started"]["answer"] = "Download the binary and double-click it."
+    system, out = desk(another_answer)
+    assert out.status != "accepted" and len(system.hurm.runtime.logged("assignments")) == 2
+    assert [f["criterion"] for f in out.failed] == ["forwarded-as-returned"]
+    assert out.failed[0]["observation"]["said"] == {"forwarded_as_returned": False,
+                                                    "not_as_returned": ["getting_started"]}
 
 
 # -- a trial copy is built from what stands now, in the systems under it too
@@ -380,7 +394,8 @@ def test_an_announcement_that_names_an_old_file_as_its_notes_is_not_accepted(pro
     system = build(projects / "release-desk", tmp_path / "s", replies=c["replies"], world=world)
     out = system.run(c["payload"])
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file"]
+    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file",
+                                                    "forwarded-as-returned"]
 
 
 def test_a_short_id_with_more_on_it_is_not_one_of_the_listed():
@@ -608,22 +623,37 @@ def test_a_second_run_of_a_task_does_not_deliver_what_the_first_was_turned_down_
     assert len(kept) == 1                                        # what the first run did can still be read
 
 
-def test_a_run_that_was_stopped_goes_on_from_its_copy(projects, tmp_path):
-    """Stopped is not turned down: the next run of the task finds what was written."""
-    system, c, world = clerk(projects, tmp_path)
-    held = candidate.for_task(system, "T-9")
-    with held:
-        (held.dir / "ledger" / "A-17.json").write_text("30")
-        held.settle(type("O", (), {"status": "stopped"})())
-    again = candidate.for_task(system, "T-9")
-    with again:
-        assert (again.dir / "ledger" / "A-17.json").read_text() == "30"
-    held = candidate.for_task(system, "T-9")
-    with held:
-        held.settle(type("O", (), {"status": "not_accepted"})())
-    fresh = candidate.for_task(system, "T-9")
-    with fresh:
-        assert not (fresh.dir / "ledger" / "A-17.json").exists()
+def test_a_run_that_broke_off_is_not_gone_on_from(projects, tmp_path):
+    """Stopped or error: what the run wrote was never checked. The next run of the task starts
+    from the world as it is, and the copy is set aside for a human to look at."""
+    for status in ("stopped", "error"):
+        system, c, world = clerk(projects, tmp_path / status)
+        held = candidate.for_task(system, "T-9")
+        with held:
+            (held.dir / "ledger" / "A-17.json").write_text("30")
+            held.settle(type("O", (), {"status": status})())
+        again = candidate.for_task(system, "T-9")
+        with again:
+            assert not (again.dir / "ledger" / "A-17.json").exists()
+        aside = [e["kept_at"] for e in system.hurm.runtime.logged("set_aside")]
+        assert len(aside) == 1 and (Path(aside[0]) / "ledger" / "A-17.json").read_text() == "30"
+
+
+def test_a_retry_after_an_error_delivers_only_its_own_work(projects, tmp_path):
+    """The first run charges the wrong order and breaks off (no reply left: error). The second run
+    of the same task charges the right one and is accepted. Only B-02 goes into the world."""
+    first = {"clerk": [{"call": {"tool": "ledger.charge", "args": {"path": "ledger/A-17.json", "text": "30"}}}]}
+    system, c, world = clerk(projects, tmp_path, replies=first)
+    payload = {"order": "B-02", "amount": 45}
+    out = system.run(payload, task_id="T-1")
+    assert out.status == "error" and list((world / "ledger").iterdir()) == []
+    system.hurm.runtime.replies = {"clerk": [
+        {"call": {"tool": "ledger.charge", "args": {"path": "ledger/B-02.json", "text": "45"}}},
+        {"artifact": {"order": "B-02", "charged": 45}}]}
+    out = system.run(payload, task_id="T-1")
+    assert out.status == "accepted"
+    assert sorted(p.name for p in (world / "ledger").iterdir()) == ["B-02.json"]
+    assert [list(d["files"]) for d in system.hurm.runtime.logged("delivered")] == [["ledger/B-02.json"]]
 
 
 def test_a_folder_that_cannot_be_taken_away_is_named_wherever_the_world_is(projects, tmp_path, monkeypatch):

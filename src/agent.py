@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from records import Assignment, Blocked, Failure, HardCap, HumanStop, Output, Stop
 
-STAGES = ("create", "act", "eval", "output", "improve", "adopt", "no-gain", "deliver")
+STAGES = ("create", "act", "eval", "output", "improve", "adopt", "promote", "no-gain", "deliver")
 
 
 def left_scope(output: Output) -> bool:

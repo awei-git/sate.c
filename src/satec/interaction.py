@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import threading
 
-from hurm.runtime import CARRIED, COUNTED
+from hurm.budget import CARRIED, COUNTED
 from records import Assignment, Blocked, Disagreement, NotSent, Timeout, fingerprint
 from sate.act import Act
 from satec import evaluator
@@ -71,7 +71,7 @@ class Contact:
         if not unit.received(task_id):
             raise NotSent(f"{sender.agent} -> {tool.target}: no receipt for {task_id}; the work was never handed over")
         runtime.log("returns", {"task_id": task_id, "to": tool.target, "sender_run": run.run_id,
-                                "status": out.status, "run": out.run_id})
+                                "status": out.status, "run": out.run_id, "artifact": out.artifact})
         return {"task_id": task_id, "status": out.status, "artifact": out.artifact, "detail": out.detail,
                 "failed": out.failed}
 

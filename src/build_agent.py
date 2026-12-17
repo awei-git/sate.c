@@ -59,7 +59,7 @@ def hurm_base(package: dict, state_dir, world=None, replies=None, answers=None, 
     h = human.build(spec["human"], state_dir, answers)
     r = runtime.build(spec["runtime"], package["cases"], state_dir, h, replies, name=package["name"],
                       world=world, recorded=recorded)
-    u = tooluse.build(spec["tooluse"])
+    u = tooluse.build(spec["tooluse"], package.get("oracles"), package.get("home"))
     u.runtime = r
     prompts = {a["name"]: a["sate"]["act"]["prompt"] for a in package["agents"]}
     return Hurm(human=h, tooluse=u, runtime=r,
@@ -202,6 +202,10 @@ def main(build_fn, argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         recorded = read_data(args.replies) if args.replies else None
+        if args.case:                               # a replay builds its own copy; nothing else is built
+            out = replay(build_fn, args.package, read_data(args.case), args.world, recorded, state=args.state)
+            print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
+            return 0 if out.status == "accepted" else 2
         system = build_fn(args.package, args.state, world=args.world, recorded=recorded)
         if args.regress:
             if not args.live and recorded is None:
@@ -239,10 +243,6 @@ def main(build_fn, argv=None) -> int:
                 print(f"  {e['id']} {e['agent']} {e['status']} ({where}), {len(tries)} tries"
                       + (f", waiting: {waits}" if waits else "") + f": {str(e['detail'])[:200]}")
             return 0
-        if args.case:
-            out = replay(build_fn, args.package, read_data(args.case), args.world, recorded, state=args.state)
-            print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
-            return 0 if out.status == "accepted" else 2
         if args.run:
             out = system.run(json.loads(args.run))
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
