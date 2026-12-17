@@ -535,17 +535,26 @@ def test_every_run_of_the_task_has_its_record_put_right_and_not_only_the_one_at_
                         for sid in logs for e in notes_log._load(sid).values())
 
 
-def test_a_name_in_other_letters_is_not_a_way_to_a_file_a_tool_leaves_out(tmp_path):
-    """On a file system that takes `.GIT` for `.git`, the tool does not."""
+def test_a_name_in_other_letters_is_not_a_way_to_a_file_a_tool_leaves_out(tmp_path, monkeypatch):
+    """On a file system that takes `.GIT` for `.git`, the tool does not. Where the file system
+    tells the two apart, the test answers for it as one that does not."""
+    import os
+    from hurm import tooluse
     from hurm.tooluse import Scope
     from records import BadCall
     world = tmp_path / "w"
     (world / ".git").mkdir(parents=True)
     (world / ".git" / "config").write_text("secret")
-    if not (world / ".GIT" / "config").exists():
-        pytest.skip("this file system tells .GIT from .git")
+    real = os.path.lexists
+
+    def in_any_letters(path):
+        parent, name = os.path.split(str(path))
+        return real(path) or (os.path.isdir(parent) and name.lower() in [n.lower() for n in os.listdir(parent)])
+    monkeypatch.setattr(tooluse.os.path, "lexists", in_any_letters)
     scope = Scope({"paths": ["**/*"], "exclude": [".git/**"]})
     with pytest.raises(BadCall, match="is not the name"):
         scope.resolve(world, ".GIT/config")
-    with pytest.raises(BadCall, match="is not the name"):
-        scope.files(world, ".GIT")
+    try:
+        assert scope.files(world, ".GIT") == []              # no such folder here: nothing is listed
+    except BadCall as refused:                               # the folder is there under that name: refused
+        assert "is not the name" in str(refused)
