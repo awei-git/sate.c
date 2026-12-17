@@ -6,6 +6,16 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+- Every agent can improve itself: with `improve: {n: 2}` and no `by`, an error makes the agent
+  propose a new text of its own prompt, asked in the engine's words, with a case that shows the
+  failure; it is compared and goes to a human like an Evolver's proposal. A single agent needs no
+  Evolver. A run that ended in an error (a reply that could not be read) is tried too; a stop is
+  not. `--fix` hands an error back to the agent it happened at.
+- An Evolver fixes its own errors the same way: a reply that could not be read, or a proposal
+  refused before the comparison, is an error of its own, and those go first in `--fix`. In a copy
+  of the system an Evolver compares and adopts nothing.
+- The examples' tuners, `template` and `repo-qa` improve themselves.
+
 The repository is reorganised around four folders: `docs/`, `src/`, `projects/`, `tests/`. This is
 a breaking change from 0.1.0 in every respect: the layout, the way a system is described and the
 command line. 0.1.0 stays available at its tag.

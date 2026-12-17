@@ -44,4 +44,4 @@ evaluate:
   max_attempts: 1
   criteria: []
 
-improve: {n: 1}
+improve: {n: 2}         # its own error (a reply that cannot be read, a proposal refused): it fixes itself

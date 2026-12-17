@@ -17,7 +17,9 @@ set once as things are and once with the change in place, and the change must fi
 break nothing. The error is fixed when its case fails as things are and passes with the change:
 the case the error came from, when a regression case failed, and the case the proposal brings.
 An error from a run has no case of its own, so a proposal for it brings one. A case that passes
-either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py), where a human
+either way shows nothing about the change. In a copy of the system (a regression case
+run for the Evolver itself) nothing is compared or adopted: a proposal of the right form is
+what it hands in. A supported change then goes through Adopt change (sate/improve.py), where a human
 authorizes it. The Evolver may add a regression case; it cannot remove or soften one, it cannot
 touch the protected criteria, and a change to the Human support is a recommendation only.
 """
@@ -29,61 +31,30 @@ from satec import Role
 
 NAME = "evolver"
 KEYS = ()
-FIELDS = ("source", "name", "text", "reason")
+FIELDS = improve.FIELDS
 
 
 def gain(agent, run, candidate) -> Check:
     """Outcome: benefit, regressions and cost against the baseline, on the same case set."""
-    hurm, a = agent.interface.hurm, candidate.artifact
-    if not isinstance(a, dict) or any(not isinstance(a.get(k), str) or not a[k] for k in FIELDS):
-        return Check("gain-over-baseline", "outcome", False, {"problem": f"a proposal gives {', '.join(FIELDS)}"}, by=NAME)
-    if a["source"] == improve.HUMAN_SUPPORT:         # nothing to run: it can only be recommended
-        return Check("gain-over-baseline", "outcome", True, {"recommendation": True}, by=NAME)
-    if hurm.runtime.rebuild is None:
-        return Check("gain-over-baseline", "outcome", None, {"problem": "a trial copy runs no comparison"}, by=NAME)
-    case = a.get("case")
-    if case is not None and not (isinstance(case, dict) and isinstance(case.get("id"), str)
-                                 and isinstance(case.get("payload"), dict) and isinstance(case.get("expect"), dict)
-                                 and "status" in case["expect"]):
-        return Check("gain-over-baseline", "outcome", False,
-                     {"problem": "the case that comes with a proposal gives `id`, `payload` and an `expect` "
-                                 "that names a status"}, by=NAME)
-    if case is not None and case["id"] in {c["id"] for c in hurm.runtime.cases()}:
-        return Check("gain-over-baseline", "outcome", False,
-                     {"problem": f"the case {case['id']!r} is already in the regression set; a new case has an id of its own"}, by=NAME)
     error = run.assignment.payload.get("error")
-    error = error if isinstance(error, dict) else None
-    own = [a["case"]] if isinstance(a.get("case"), dict) else []
-    if error is not None and not own and not isinstance(error.get("case"), dict):
-        return Check("gain-over-baseline", "outcome", False,
-                     {"problem": "the error came from a run, not a case: a fix brings a case that shows it"}, by=NAME)
-    cases = hurm.runtime.cases() + own
-    if error is not None and isinstance(error.get("case"), dict) and error["case"]["id"] not in {c["id"] for c in cases}:
-        cases.append(error["case"])
-    must = [c["id"] for c in own] + ([error["case"]["id"]] if error and isinstance(error.get("case"), dict) else [])
-    live = hurm.runtime.replies is None
-    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
-    after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
-    evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
-                "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
-                "fixed": sorted(c for c in before if after[c] and not before[c]),
-                "regressions": sorted(c for c in before if before[c] and not after[c]),
-                "passed_with": sorted(c for c in after if after[c])}
-    evidence["must_fix"] = must
-    gained = all(c in evidence["fixed"] for c in must) if must else bool(evidence["fixed"])
-    return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=NAME)
+    return improve.compare(agent.interface.hurm, candidate.artifact, error if isinstance(error, dict) else None, NAME)
 
 
 def settle(agent, run, candidate, verdict):
     """An accepted proposal is taken to Adopt change. What comes back is what happened to it."""
     hurm, a = agent.interface.hurm, candidate.artifact
     evidence = next(c.observation for c in verdict.checks if c.criterion == "gain-over-baseline")
+    if hurm.human.package_dir is None:
+        return {"proposal": {k: a[k] for k in FIELDS}, "adopted": False, "outcome": "handed in, in a copy"}
     proposal = Proposal(run.run_id, agent.name, a["source"], a["name"], a["text"], a["reason"], evidence)
     error = run.assignment.payload.get("error")
-    result = improve.adopt(hurm, proposal, run.binding.writes, case=a.get("case") if isinstance(a.get("case"), dict) else None,
-                           error=error if isinstance(error, dict) else None)
-    if result["adopted"] and isinstance(a.get("case"), dict):
-        hurm.runtime.add_case(a["case"])
+    error = error if isinstance(error, dict) else None
+    case = a.get("case") if isinstance(a.get("case"), dict) else None
+    if case and error and isinstance(error.get("case"), dict) and case.get("id") == error["case"]["id"]:
+        case = None                                  # the error's own case: it is in the set already
+    result = improve.adopt(hurm, proposal, run.binding.writes, case=case, error=error)
+    if result["adopted"] and case:
+        hurm.runtime.add_case(case)
     improve.writeback(agent, run, "accepted", {"proposal": proposal.id, "outcome": result["outcome"]}, verdict)
     return {"proposal": {k: a[k] for k in FIELDS}, "evidence": evidence, **result}   # `pull_request`, when one was opened
 

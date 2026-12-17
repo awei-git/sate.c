@@ -48,4 +48,4 @@ evaluate:
     - {id: short-enough, object: outcome, check: max_words, field: answer, max: "{criteria.max_words}"}
     - {id: quotes-are-on-their-lines, object: outcome, check: cites, field: sources, tool: repo.read}
 
-improve: {n: 1}
+improve: {n: 2}

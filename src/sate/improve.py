@@ -3,12 +3,15 @@
 Reads the `improve` part of one agent file (agents/<name>.yaml):
 
     improve: {n: 1}                       the improvement loop is off; Act and Evaluate still repeat
+    improve: {n: 2}                       after an error, the agent proposes a change to its own prompt
     improve: {n: 2, by: ask.evolver}      after an error, hand it to an Evolver once
 
 Improve fixes errors. It starts only after the task loop has produced an Output that is an error,
-which Runtime has already written down. It hands the error to an Evolver, which proposes a
-reusable change and compares it with the pinned baseline on the regression set Runtime runs; the
-change must make the error go away. A supported gain goes to Adopt change; the adopted version is
+which Runtime has already written down. With no `by`, the agent itself proposes a new text of
+its own prompt, asked in the engine's words (OWN below), so that a prompt that went wrong does not
+stand in the way of its fix; it can change nothing else. With `by`, an Evolver proposes. Either
+way the change is compared with the pinned baseline on the regression set Runtime runs, and it
+must make the error go away. A supported gain goes to Adopt change; the adopted version is
 what the next Create binds. Whatever came of it is written down against the error, which stays
 open until a fix is adopted. An error that was not fixed in its run can be fixed later, from the
 record (System.fix).
@@ -34,9 +37,36 @@ import re
 from pathlib import Path
 
 from hurm.memory import mint
-from records import PackageError, Proposal
+from records import Check, ModelFailed, PackageError, Proposal
+from sate.act import parse_reply, render
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
+FIELDS = ("source", "name", "text", "reason")
+
+
+# What an agent is asked when it improves itself. It is the engine's, not the agent's: an agent
+# whose own prompt is what went wrong is still asked in words that work.
+OWN = """One of your runs went wrong. You may change one thing: your own prompt, given below. Runtime
+will run the regression cases with and without your change. The change must make this failure go
+away and break nothing, and a person decides whether it is adopted.
+
+Your prompt as it stands:
+<prompt>
+{prompt}
+</prompt>
+
+What happened. "failed" says which checks failed and what they saw, "detail" why the run stopped,
+"tool_calls" what the run did, in order, and "task" what you were given:
+{run}
+
+If no change to your prompt can fix this, say why as a blocker. Otherwise give the whole new text
+of your prompt. Change only what the failure calls for, and keep every mark in single braces
+exactly as it is. Add a case that shows the failure: the task exactly as given, and an "expect"
+that names the status a right run ends in.
+
+Reply with one JSON object and nothing else. One of:
+{"artifact": {"text": "<your whole new prompt>", "reason": "<what went wrong, and how this fixes it>", "case": {"payload": <the task exactly as given>, "expect": {"status": "accepted"}}}}
+{"blocker": "<why no change to your prompt can fix this>"}"""
 
 
 class Improve:
@@ -49,16 +79,59 @@ class Improve:
         or stop."""
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
-        back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
-                          failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
-        result = back["artifact"] if isinstance(back["artifact"], dict) else {}
-        adopted = back["status"] == "accepted" and result.get("adopted")
-        why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
-        iface.hurm.runtime.record_fix(error["id"], fix_record(iface.hurm, self.by, back, adopted, why, error))
+        seen = {"status": output.status, "artifact": output.artifact, "failed": output.failed,
+                "detail": output.detail, "tool_calls": [f"{c.name}: {c.outcome}" for c in run.tool_calls]}
+        adopted, why, _ = self.attempt(agent, run, seen, error)
         if not adopted:                              # the Output says why nothing changed
-            output.detail = f"{output.detail}; improve: {self.by} returned {back['status']}: {why}".lstrip("; ")
+            output.detail = f"{output.detail}; improve: {why}".lstrip("; ")
         run.stages.append("adopt" if adopted else "no-gain")
-        return bool(adopted)
+        return adopted
+
+    def attempt(self, agent, run, seen: dict, error: dict) -> tuple:
+        """One try at ERROR: by the agent itself, or by the Evolver `by` names. Written down
+        against the error. Returns (adopted, why not)."""
+        iface = agent.interface
+        if self.by:
+            back = iface.call(run, self.by, target=agent.name, task=run.assignment.payload,
+                              error={"id": error["id"]}, **{k: seen[k] for k in ("status", "artifact", "failed")})
+        else:
+            back = own(agent, run, seen, error)
+        result = back["artifact"] if isinstance(back["artifact"], dict) else {}
+        adopted = back["status"] == "accepted" and bool(result.get("adopted"))
+        why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
+        by = self.by or agent.name
+        record = fix_record(iface.hurm, by, back, adopted, why, error)
+        iface.hurm.runtime.record_fix(error["id"], record)
+        return adopted, f"{by} returned {back['status']}: {why}", record
+
+
+def own(agent, run, seen: dict, error: dict) -> dict:
+    """The agent proposes a change to its own prompt, with its own model, in the engine's words.
+    The proposal is compared and adopted as an Evolver's is; it can touch nothing but that prompt."""
+    hurm = agent.interface.hurm
+    shown = json.dumps({**seen, "task": run.assignment.payload}, ensure_ascii=False, indent=1, default=str)
+    try:
+        reply = parse_reply(hurm.runtime.infer(run.binding, render(OWN, prompt=hurm.memory.read("prompts", agent.name),
+                                                                    run=shown)))
+    except ModelFailed as bad:
+        return {"status": "error", "detail": f"its proposal could not be read: {bad}", "artifact": None}
+    if "blocker" in reply:
+        return {"status": "blocked", "detail": str(reply["blocker"]), "artifact": None}
+    given = reply.get("artifact") if isinstance(reply.get("artifact"), dict) else {}
+    case = given.get("case")
+    if isinstance(case, dict):                       # the engine names it, so that its id is new
+        case = {**case, "id": f"{error['id']}-{agent.name}", "to": agent.name}
+    proposal = {"source": "prompts", "name": agent.name, "text": given.get("text"), "reason": given.get("reason"),
+                **({"case": case} if case is not None else {})}
+    check = compare(hurm, proposal, error, agent.name)
+    if not check.passed:
+        return {"status": "not_accepted", "artifact": {"evidence": check.observation},
+                "detail": f"gain-over-baseline: {json.dumps(check.observation, default=str)[:300]}"}
+    result = adopt(hurm, Proposal(run.run_id, agent.name, "prompts", agent.name, proposal["text"], proposal["reason"],
+                                  check.observation), ["prompts"], case=case, error=error)
+    if result["adopted"] and isinstance(case, dict):
+        hurm.runtime.add_case(case)
+    return {"status": "accepted", "detail": "", "artifact": {"evidence": check.observation, **result}}
 
 
 def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dict:
@@ -86,6 +159,49 @@ def issue_body(error: dict, why: str) -> str:
         "The task:", "", "```json", json.dumps(error.get("payload"), ensure_ascii=False, indent=1, default=str)[:2000], "```", "",
         f"The Evolver proposed no change: {why}", "",
         "Close this issue when the error is dealt with."])
+
+
+def compare(hurm, a, error, by: str) -> Check:
+    """The outcome of a proposal A for ERROR: benefit and regressions against the baseline, on the
+    same case set, run by Runtime. In a copy of the system nothing is compared."""
+    if not isinstance(a, dict) or any(not isinstance(a.get(k), str) or not a[k] for k in FIELDS):
+        return Check("gain-over-baseline", "outcome", False, {"problem": f"a proposal gives {', '.join(FIELDS)}"}, by=by)
+    if a["source"] == HUMAN_SUPPORT:         # nothing to run: it can only be recommended
+        return Check("gain-over-baseline", "outcome", True, {"recommendation": True}, by=by)
+    case = a.get("case")
+    if isinstance(case, dict) and error and isinstance(error.get("case"), dict) and case.get("id") == error["case"]["id"]:
+        case = None                                  # the error's own case again: it is in the set and must pass
+    if case is not None and not (isinstance(case, dict) and isinstance(case.get("id"), str)
+                                 and isinstance(case.get("payload"), dict) and isinstance(case.get("expect"), dict)
+                                 and "status" in case["expect"]):
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": "the case that comes with a proposal gives `id`, `payload` and an `expect` "
+                                 "that names a status"}, by=by)
+    if case is not None and case["id"] in {c["id"] for c in hurm.runtime.cases()}:
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": f"the case {case['id']!r} is already in the regression set; a new case has an id of its own"}, by=by)
+    own = [case] if isinstance(case, dict) else []
+    if error is not None and not own and not isinstance(error.get("case"), dict):
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": "the error came from a run, not a case: a fix brings a case that shows it"}, by=by)
+    if hurm.human.package_dir is None:               # a copy: what is tried there is the proposal itself
+        return Check("gain-over-baseline", "outcome", True,
+                     {"compared": False, "why": "a copy of the system runs no comparison and adopts nothing"}, by=by)
+    cases = hurm.runtime.cases() + own
+    if error is not None and isinstance(error.get("case"), dict) and error["case"]["id"] not in {c["id"] for c in cases}:
+        cases.append(error["case"])
+    must = [c["id"] for c in own] + ([error["case"]["id"]] if error and isinstance(error.get("case"), dict) else [])
+    live = hurm.runtime.replies is None
+    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
+    after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
+    evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
+                "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
+                "fixed": sorted(c for c in before if after[c] and not before[c]),
+                "regressions": sorted(c for c in before if before[c] and not after[c]),
+                "passed_with": sorted(c for c in after if after[c])}
+    evidence["must_fix"] = must
+    gained = all(c in evidence["fixed"] for c in must) if must else bool(evidence["fixed"])
+    return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=by)
 
 
 # -- Adopt change
@@ -277,8 +393,10 @@ def check(spec: dict, agent: str, whitelist=(), tools=None) -> list:
         return [f"{agent}.improve: n is the number of passes through the task loop, 1 or more"]
     if n == 1:
         return [f"{agent}.improve: with n = 1 the loop is off; `by` has no use"] if by else []
+    if by is None:                                   # the agent improves its own prompt
+        return []
     if by not in whitelist:
-        return [f"{agent}.improve: with n > 1 it hands its runs to an Evolver, a delegate tool on its whitelist"]
+        return [f"{agent}.improve: `by` names an Evolver, a delegate tool on its whitelist; without it the agent improves itself"]
     if tools is not None and tools[by]["kind"] != "delegate":
         return [f"{agent}.improve: {by!r} is not a delegate tool"]
     return []

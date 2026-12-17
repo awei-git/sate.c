@@ -239,7 +239,7 @@ evaluate:                    # T: what the work must pass
     - {id: one-item-per-commit, object: outcome, check: listed_by, field: items, key: commit,
        tool: git.log, args: {range: "{payload.range}"}}
 
-improve: {n: 1}              # E: 1 turns the improvement loop off
+improve: {n: 2}              # E: after an error the agent proposes a change to its own prompt; 1 turns it off
 ```
 
 **recreate** ([`sate/recreate.py`](../src/sate/recreate.py)). Model, configuration version, seed
@@ -290,10 +290,16 @@ more judges can be listed. The tools a check reads through must be on the agent'
 **improve** ([`sate/improve.py`](../src/sate/improve.py)). Improve fixes errors. A run that is not
 accepted, is blocked, or ends in an error is an error, and Runtime writes it down first, whatever
 `n` is; so is a regression case that fails. `{n: 1}` turns the improvement loop off: the error
-stays written down. `{n: 2, by: ask.tuner}` hands the error to an Evolver once and runs again
-under an adopted change. An accepted run goes to no Evolver. What came of each try is written
-down against the error, and the error stays open until a fix is adopted. `--fix` hands each open
-error to an Evolver once more: the Evolver of the agent where it happened, or the entry agent's.
+stays written down. `{n: 2}` lets the agent improve itself: it is shown its prompt and what went
+wrong, in words the engine gives (so a prompt that is itself what went wrong does not stop it),
+and it proposes a new text of its own prompt with a case that shows the failure. It can change
+nothing else. `{n: 2, by: ask.tuner}` hands the error to an Evolver instead, which may propose a
+change to any definition the Evolver may write. Either way the change is compared, approved by a
+human, and the run goes again under it. A stop (a hard cap, a human stop) is not tried. An
+accepted run is no error. What came of each try is written down against the error, and the error
+stays open until a fix is adopted. `--fix` hands each open error back once more: to the agent
+where it happened, which improves itself or asks its Evolver; an agent with the loop off leaves
+it to the entry agent's Evolver.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
 
@@ -417,8 +423,8 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    (accepted, not accepted, blocked, error, stopped) ends in an Output with a probe.
 6. **Improve and Adopt change** ([`sate/improve.py`](../src/sate/improve.py)), when the Output is
    an error. Runtime writes the error down (`errors.jsonl` in the state folder). When `n > 1`, the
-   Evolver gets the error and the checks that failed, and proposes a change to one definition
-   with a case. Runtime runs the regression set with and without the change, on copies. The
+   agent itself, or the Evolver `by` names, gets the error and the checks that failed, and
+   proposes a change with a case: the agent only to its own prompt, an Evolver to one definition. Runtime runs the regression set with and without the change, on copies. The
    change must fix the error and break nothing: the error's case fails without it and passes
    with it, whether that is the regression case that failed or the case the proposal brings (an
    error from a run has no case, so its fix brings one). Runtime then reruns the regression set
@@ -452,7 +458,12 @@ timeout. What it spends is charged to the caller, and the caller sees only the c
   `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
   first reads what the human decided on those (merged, closed), then hands each error that waits
   for nobody to its Evolver once; errors alike (same agent, status and first failure) wait for
-  the first. With `--regress --live --fix`, the cases run, the failures are written down, and
+  the first.
+  An Evolver is an agent too, and fixes its own errors the same way: its run is an error when it
+  handed in nothing that could be compared (its reply could not be read, or its proposal was
+  refused before the comparison). Those go first. In a copy of the system an Evolver compares and
+  adopts nothing, so a case sent to it passes when a proposal of the right form comes back. A
+  try at an error that fails is written down against that error, not as a new one. With `--regress --live --fix`, the cases run, the failures are written down, and
   each goes to be fixed; every fix still waits for a human.
 
 The exit codes:

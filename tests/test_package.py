@@ -155,9 +155,11 @@ def test_an_orchestrator_needs_a_fan_out_bound_and_someone_to_assign_to(projects
     refused(projects, "multi-agents", no_delegate, "nobody to assign work to")
 
 
-def test_an_improvement_loop_needs_an_evolver_to_hand_runs_to(projects):
-    refused(projects, "template", lambda p: agent_spec(p, "agent").update(improve={"n": 2}),
-            "hands its runs to an Evolver")
+def test_a_single_agent_improves_itself_and_an_evolver_it_names_must_be_its_tool(projects):
+    package = edit(projects / "template", lambda p: agent_spec(p, "agent").update(improve={"n": 2}))
+    assert packages.check(package, projects / "template") == []
+    refused(projects, "template", lambda p: agent_spec(p, "agent").update(improve={"n": 2, "by": "ask.nobody"}),
+            "names an Evolver, a delegate tool on its whitelist")
 
 
 def test_a_child_system_that_is_not_there_is_refused(projects):

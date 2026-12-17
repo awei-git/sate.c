@@ -47,9 +47,10 @@ class System:
     def fix(self) -> list:
         """First what the human decided since: a merged pull request closes its error, a closed one
         reopens it, a closed issue is done with. Then each open error that waits for nobody, handed
-        once to the Evolver of the agent it happened at (or, if that agent has none, to the entry
-        agent's). An error like one already handed over in this pass (same agent, status and first
-        failure) waits for that one. What came of each is written down."""
+        once to the agent it happened at, which improves itself or hands it to its Evolver (an agent
+        with its improvement loop off: to the entry agent's Evolver). An Evolver's own errors go
+        first: it fixes the others. An error like one already handed over in this pass (same agent,
+        status and first failure) waits for that one. What came of each is written down."""
         runtime, tried, handed = self.hurm.runtime, [], {}
         for error in runtime.open_errors():
             url = runtime.waiting(error["id"])
@@ -59,7 +60,8 @@ class System:
                           "closed": decision.choice == "closed", "why": decision.note}
                 runtime.record_fix(error["id"], record)
                 tried.append({"error": error["id"], **record})
-        for error in runtime.open_errors():
+        evolvers = {n for n, a in self.agents.items() if a.role.name == "evolver"}
+        for error in sorted(runtime.open_errors(), key=lambda e: e["agent"] not in evolvers):   # an Evolver's own first
             if runtime.waiting(error["id"]):
                 continue
             sign = signature(error)
@@ -68,6 +70,16 @@ class System:
                 continue
             handed[sign] = error["id"]
             agent = self.agents.get(error["agent"])
+            if agent is not None and agent.improve.n > 1 and not agent.improve.by:     # it improves itself
+                run = agent.interface.open(Assignment(f"fix-{error['id']}", agent.name, "runtime", error["payload"]))
+                try:
+                    run.binding = agent.recreate.run(agent, run)
+                    seen = {k: error.get(k) for k in ("status", "artifact", "failed", "detail", "tool_calls")}
+                    _, _, record = agent.improve.attempt(agent, run, seen, error)
+                finally:
+                    self.hurm.memory.set_restore_point(agent.name, run.assignment.task_id, None)
+                tried.append({"error": error["id"], **record})
+                continue
             by = next((a.improve.by for a in (agent, self.agents[self.entry]) if a and a.improve.n > 1), None)
             if by is None:
                 tried.append({"error": error["id"], "adopted": False, "why": "no Evolver here"})

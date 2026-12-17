@@ -13,6 +13,7 @@ from conftest import FIXTURES, ROOT, agent_spec, build, case, edit, recorded, ru
 import build_agent
 import build_agentic_system
 import build_multi_agents
+import package as packages
 from records import Assignment, PackageError
 
 
@@ -92,6 +93,7 @@ def test_a_failed_check_sends_the_work_back_with_feedback_and_the_second_attempt
 
 
 def test_attempts_are_bounded(projects, tmp_path):
+    edit(projects / "template", lambda p: agent_spec(p, "agent").update(improve={"n": 1}))   # the attempts alone
     replies = {"agent": [{"artifact": {"answer": ""}}] * 5}
     out = build(projects / "template", tmp_path / "s", replies=replies).run({"task": "anything"})
     assert out.status == "not_accepted" and out.detail == "has-an-answer"
@@ -705,6 +707,94 @@ def test_a_fix_for_an_error_from_a_run_brings_a_case_that_shows_it(projects, tmp
     assert check.passed is False and "brings a case" in check.observation["problem"]
 
 
+MARKUP = "<tool_call>prompt.read</tool_call>"      # how a model once answered instead of JSON
+
+
+def test_a_single_agent_whose_reply_cannot_be_read_fixes_its_own_prompt_in_the_same_run(projects, tmp_path):
+    edit(projects / "template", lambda p: agent_spec(p, "agent").update(improve={"n": 2}))
+    old = agent_spec(packages.read(projects / "template"), "agent")["act"]["prompt"]
+    rule = "Never wrap the JSON object in anything."
+    answer = {"artifact": {"answer": "A run that goes wrong keeps spending until someone notices."}}
+    task = {"task": "Say in one sentence why a budget needs a hard cap."}
+    own_fix = {"artifact": {"text": old + rule + "\n", "reason": "My reply was tool markup, not JSON.",
+                            "case": {"id": "replies-in-json", "payload": task, "expect": {"status": "accepted"},
+                                     "replies": {"agent": [{"when": rule, "reply": answer}, MARKUP]}}}}
+    system = build(projects / "template", tmp_path / "s", replies={"agent": [MARKUP, own_fix, answer]},
+                   answers={"adopt_or_rollback": [{"choice": "approve"}]})
+    out = system.run(task)
+    runtime = system.hurm.runtime
+    assert out.status == "accepted"                                     # wrong, fixed itself, then right
+    assert [(e["id"], e["agent"], e["status"]) for e in runtime.logged("errors")] == [("e0001", "agent", "error")]
+    [fix] = runtime.logged("fixes")
+    assert (fix["error"], fix["by"], fix["adopted"], fix["version"]) == ("e0001", "agent", True, "v2")
+    assert rule in system.hurm.memory.read("prompts", "agent")
+    assert "e0001-agent" in [c["id"] for c in runtime.cases()] and runtime.open_errors() == []   # named by the engine
+
+
+def test_an_evolver_whose_reply_cannot_be_read_fixes_itself_then_the_error_it_was_given(projects, tmp_path):
+    edit(projects / "multi-agents", lambda p: agent_spec(p, "tuner").update(improve={"n": 2}))
+    c = case(projects / "multi-agents", "improve-writer")
+    fix_for_writer = c["replies"]["tuner"]               # read the writer's prompt, propose its new text
+    rule = "Never answer with tool markup: the reply is the JSON object alone."
+    old = agent_spec(packages.read(projects / "multi-agents"), "tuner")["act"]["prompt"]
+    own_case = {"id": "tuner-replies-in-json", "expect": {"status": "accepted"},
+                "payload": {"target": "lead", "status": "not_accepted", "task": c["payload"], "error": {"id": "e0001"}},
+                "replies": {"tuner": [{"when": rule, "reply": fix_for_writer[1]}, MARKUP]}}
+    own_fix = {"artifact": {"text": old + rule + "\n", "reason": "My reply was tool markup, not JSON.", "case": own_case}}
+    system = build(projects / "multi-agents", tmp_path / "s",
+                   replies={**c["replies"], "tuner": [MARKUP, own_fix, *fix_for_writer]},
+                   answers={"adopt_or_rollback": c["human"]["adopt_or_rollback"] * 2})
+    out = system.run(c["payload"])
+    runtime = system.hurm.runtime
+    assert out.status == "accepted"
+    assert [(e["id"], e["agent"], e["status"]) for e in runtime.logged("errors")] == [
+        ("e0001", "lead", "not_accepted"), ("e0002", "tuner", "error")]
+    assert [(f["error"], f["by"], f["adopted"]) for f in runtime.logged("fixes")] == [
+        ("e0002", "tuner", True), ("e0001", "ask.tuner", True)]                  # itself first, inside the run
+    assert {n: system.hurm.memory.versions("prompts")[n] for n in ("tuner", "writer")} == {"tuner": "v2", "writer": "v2"}
+    assert runtime.open_errors() == []
+
+
+def test_a_try_at_its_own_error_that_cannot_be_read_is_no_new_error(projects, tmp_path):
+    edit(projects / "template", lambda p: agent_spec(p, "agent").update(improve={"n": 2}))
+    system = build(projects / "template", tmp_path / "s", replies={"agent": [MARKUP, MARKUP]})
+    out = system.run({"task": "Say in one sentence why a budget needs a hard cap."})
+    runtime = system.hurm.runtime
+    assert out.status == "error" and "its proposal could not be read" in out.detail
+    assert [e["id"] for e in runtime.logged("errors")] == ["e0001"]
+    assert [(f["error"], f["status"], f["adopted"]) for f in runtime.logged("fixes")] == [("e0001", "error", False)]
+    system.fix()                                         # from the record, the agent tries again; nothing is left to read
+    assert [e["id"] for e in runtime.open_errors()] == ["e0001"]
+    assert [f["by"] for f in runtime.logged("fixes")] == ["agent", "agent"]
+
+
+def test_a_proposal_that_repeats_the_errors_own_case_is_compared_on_that_case(projects, tmp_path, monkeypatch):
+    from sate import improve
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    runtime = system.hurm.runtime
+    failing = runtime.cases()[0]
+    monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False: [
+        {"id": c["id"], "passed": bool(overrides) or c["id"] != failing["id"]} for c in cases])
+    proposal = {"source": "prompts", "name": "writer", "text": "new", "reason": "why",
+                "case": {"id": failing["id"], "payload": failing["payload"], "expect": {"artifact": {}}}}
+    check = improve.compare(system.hurm, proposal, {"id": "e0001", "case": failing}, "tuner")
+    assert check.passed is True and check.observation["must_fix"] == [failing["id"]]
+
+
+def test_in_a_copy_an_evolver_hands_in_its_proposal_and_adopts_nothing(projects, tmp_path):
+    c = case(projects / "multi-agents", "improve-writer")
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    good = {"id": "hands-in", "to": "tuner", "expect": {"status": "accepted", "artifact": {"adopted": False, "outcome": "handed in, in a copy"}},
+            "payload": {"target": "lead", "status": "not_accepted", "task": c["payload"], "error": {"id": "e0001"}},
+            "replies": {"tuner": c["replies"]["tuner"]}}
+    no_status = json.loads(json.dumps(good))
+    no_status["id"], no_status["expect"] = "malformed", {"status": "not_accepted"}
+    no_status["replies"]["tuner"][1]["artifact"]["case"]["expect"] = {"artifact": {"section": "S1"}}
+    results = system.hurm.runtime.run_cases([good, no_status])
+    assert [(r["id"], r["passed"], r["status"]) for r in results] == [("hands-in", True, "accepted"),
+                                                                      ("malformed", True, "not_accepted")]
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"
+
 # -- a fix as a pull request: merge to adopt, close to reject
 
 def git(*argv, cwd):
@@ -778,7 +868,11 @@ def test_a_closed_pull_request_reopens_its_error(projects, tmp_path, on_github):
     system.run(c["payload"])
     (on_github["gh"] / "pull-1").write_text("CLOSED")
     assert [(t["adopted"], t["why"]) for t in system.fix() if "settles" in t] == [(False, "closed")]
-    assert system.hurm.runtime.waiting("e0001") is None and [e["id"] for e in system.hurm.runtime.open_errors()] == ["e0001"]
+    runtime = system.hurm.runtime
+    assert runtime.waiting("e0001") is None
+    # handed to the tuner again, which has no recorded reply left: that is an error of the tuner's own
+    assert [(e["id"], e["agent"], e["status"]) for e in runtime.open_errors()] == [
+        ("e0001", "lead", "not_accepted"), ("e0002", "tuner", "error")]
 
 
 def test_an_error_no_change_can_fix_goes_to_the_human_as_an_issue(projects, tmp_path, on_github):

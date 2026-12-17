@@ -157,7 +157,7 @@ def test_cites_passes_a_quote_on_its_line_or_near_it(projects, tmp_path):
                                   {"path": "kettle/settings.py", "quote": "BOIL_TIMEOUT_S = 240"}])
 def test_cites_fails_a_quote_that_is_not_there(projects, tmp_path, cite):
     out = run_answerer(projects, tmp_path, [cite])
-    assert out.status == "not_accepted" and out.detail == "quotes-are-on-their-lines"
+    assert out.status == "not_accepted" and out.detail.startswith("quotes-are-on-their-lines")
     assert out.failed[0]["observation"]["citations"][0]["ok"] is False
 
 

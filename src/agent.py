@@ -30,7 +30,7 @@ class Agent:
         for step in range(self.improve.n):
             run, output = self._task_loop(assignment)
             error = self._record_error(run, output, assignment)
-            if error is None or step + 1 == self.improve.n or output.probe.error_class:
+            if error is None or step + 1 == self.improve.n or output.status == "stopped":
                 break
             try:                                      # E: only from an error the task loop produced
                 run.stages.append("improve")
@@ -51,9 +51,15 @@ class Agent:
         return output
 
     def _record_error(self, run, output, assignment):
-        """Write the error down, if this Output is one. An Evolver's own run is not: what came of
-        its proposal is written down as the try at a fix."""
-        if output.status not in ("not_accepted", "blocked", "error") or self.role.name == "evolver":
+        """Write the error down, if this Output is one. An Evolver's run is an error of its own only
+        when it handed in nothing that could be compared: its reply could not be read, or its
+        proposal was refused before the comparison. Anything else that came of it, and any try at
+        an error of its own, is written down as the try at a fix."""
+        if output.status not in ("not_accepted", "blocked", "error"):
+            return None
+        if self.role.name == "evolver" and (assignment.payload.get("target") == self.name or not (
+                output.status == "error" or any(f.get("criterion") == "gain-over-baseline" and "problem" in
+                                                (f.get("observation") or {}) for f in output.failed or []))):
             return None
         return self.interface.hurm.runtime.record_error({
             "agent": self.name, "run": run.run_id, "task": assignment.task_id, "status": output.status,

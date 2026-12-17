@@ -70,7 +70,7 @@ src/
     recreate.py             S  fix the model, versions, scope and budget for the whole run
     act.py                  A  plan, execute, observe; every effect goes through a tool
     evaluate.py             T  the fixed kinds of check; accept, send back, or stop
-    improve.py              E  hand a finished run to an Evolver; the gate every change passes
+    improve.py              E  an error: the agent proposes its own fix, or an Evolver does; the gate every change passes
   satec/                    the four roles, and C
     orchestrator.py  worker.py  evaluator.py  evolver.py
     interaction.py          C  assignment, receipt, return, judges side by side
@@ -129,8 +129,9 @@ system one task; `--regress --live` runs its regression cases on the model. What
 charged to the budget in the package. A question for a human is a file in the state folder, under
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
 waiting for. Every error a run or a case runs into is written down in the state folder, and the
-improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
-system's Evolver, and a fix is adopted only when the error's case passes with it and a human
+improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each back to
+the agent it happened at. An agent improves its own prompt (`improve: {n: 2}`), or hands the error
+to an Evolver it names; a fix is adopted only when the error's case passes with it and a human
 approves. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
 package, and merging it is the approval; [`projects/airline-desk`](projects/airline-desk/) is set
 up this way.

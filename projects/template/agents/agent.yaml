@@ -34,4 +34,4 @@ evaluate:               # T: the checks the work must pass
     - {id: has-an-answer, object: outcome, check: fields, required: [answer]}
     - {id: short-enough, object: outcome, check: max_words, field: answer, max: "{criteria.max_words}"}
 
-improve: {n: 1}         # E: 1 turns the improvement loop off
+improve: {n: 2}         # E: after an error the agent proposes a change to its own prompt; 1 turns it off
