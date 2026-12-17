@@ -1,5 +1,7 @@
 """What the rest stands on: a run that leaves its scope ends there, a case id is one plain word and
 is never taken twice, and the cases a change is for are run again before a human is asked."""
+import json
+
 import pytest
 from conftest import build, case, edit
 from test_package import refused
@@ -604,6 +606,8 @@ def test_an_agent_run_is_not_started_with_no_money_left_to_pay_it(projects, tmp_
     out = system.run(c["payload"], budget={"money_usd": 0})
     assert out.status == "stopped" and "not made" in out.detail
     assert started == [] and out.probe.cost.get("money_usd", 0) == 0 and runtime.budget.spent["money_usd"] == 0
+    asked = [json.loads(q.read_text()) for q in system.hurm.human.dir.glob("*.question.json")]
+    assert [(q["point"], q["stopped"]) for q in asked] == [("budget_widen", True)]     # frozen, and a human is asked
     with runtime.budget.reset({"money_usd": 0.5}):
         with runtime.budget.allot({"money_usd": 0}, "a caller that gave it nothing"):
             with pytest.raises(HardCap, match="not made"):

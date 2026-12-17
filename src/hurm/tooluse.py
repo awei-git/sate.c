@@ -299,6 +299,8 @@ def _script(tool, runtime):
         if given is not None and (not isinstance(given, str) or len(given) > MOST_INPUT):
             raise BadCall(f"{tool.name}: input is text, at most {MOST_INPUT} characters")
         _fits(tool, names, patterns, values)
+        if tool.code is None:                         # built without its package: there is nothing reviewed to run
+            raise PackageError(f"{tool.name}: {tool.spec['script']} was not read with the package")
         with tempfile.TemporaryDirectory(prefix="satec-oracle-") as home:
             path = Path(home) / Path(tool.spec["script"]).name
             path.write_bytes(tool.code)

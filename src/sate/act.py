@@ -53,8 +53,8 @@ from pathlib import Path
 
 from hurm import sandbox
 from hurm.candidate import world_of
-from interface import protected
 from hurm.tooluse import SCOPED, Scope
+from interface import protected
 from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")

@@ -215,6 +215,8 @@ class Budget:
             if self.room(dimension) <= ROUNDING:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": self.spent.get(dimension),
                                     "at": where, "not_made": True})
+                if dimension in self.lines and self.left(dimension) <= ROUNDING:     # this ledger's own line
+                    self._ask_past_the_cap(dimension, where)
                 raise HardCap(f"{dimension}: nothing is left to spend at {where}; the call is not made")
 
     def _ask_past_the_cap(self, dimension: str, where: str):
