@@ -15,6 +15,12 @@ what it wrote was never checked, and a later run that is accepted would carry it
 with its own work. Going on from a copy needs a check of everything the copy changed, the earlier
 run's files too, before it is put; until there is one, a task starts over.
 
+A run that was cut off before it could end at all (the process was killed, an interrupt) left no
+word: its copy is gone on from, so that a write it made and never read back is found there and not
+made twice. What it wrote is not delivered on that account. A file the copy held changed when the
+run began goes into the world only if the run itself wrote it, or read it back as the write it
+still owed; the rest stays in the copy, set aside for a human, and the world keeps what it had.
+
 What decides is the Output of the task that was handed in from outside, and nothing below it: a
 child system that was accepted has changed the copy, and the world only if its caller is
 accepted too.
@@ -28,6 +34,7 @@ import os
 import re
 import shutil
 import tempfile
+import unicodedata
 from pathlib import Path
 
 from hurm import sandbox
@@ -46,6 +53,14 @@ def world_of(world: Path) -> Path:
     if held.closed:                                # work that went on after its task ended
         raise Stop("the task this work belonged to is over: nothing more is read or written for it")
     return held.dir
+
+
+def wrote(world: Path, path):
+    """A write tool of a system whose world is WORLD wrote PATH, or read it back as the write an
+    earlier run owed: the task's copy may deliver it."""
+    held = CANDIDATE.get()
+    if held is not None and held.real == world and not held.closed:
+        held.claim(path)
 
 
 def write_scopes(system) -> list:
@@ -80,14 +95,12 @@ class Candidate:
         self.dir, self.closed, self._token = self.home / "world", False, None
         self.mixed = False                          # a put that failed and could not all be taken back
         self.accepted = []                          # the runs that wrote down "accepted" while this copy was the world
+        self.inherited, self.claimed = {}, set()    # what a run cut off had changed in the copy; what this run wrote
 
     def __enter__(self):
         manifest = self.home / "before.json"
         if (self.home / "turned-down").exists():   # the run that worked on it did not end accepted: not gone on from
-            aside = next(p for p in (self.home.with_name(f"{self.home.name}.turned-down-{n}") for n in range(1, 10 ** 6))
-                         if not p.exists())
-            self.home.rename(aside)
-            self.runtime.log("set_aside", {"task_id": self.task_id, "kept_at": str(aside / "world")})
+            self._set_aside("turned-down")
         if not manifest.exists():                  # the first run of this task, or the first since one ended
             shutil.rmtree(self.home, ignore_errors=True)        # a copy that was never finished
             state = sandbox.state_root(self.runtime.dir.parent).resolve()    # a world that holds the state of the
@@ -96,8 +109,26 @@ class Candidate:
                             ignore=lambda folder, names: [n for n in names if (Path(folder) / n).resolve() == state])
             write_atomic(manifest, json.dumps(self._files(self.real)))
         self.before = json.loads(manifest.read_text())
+        try:                                       # a run cut off left these: none of it was checked
+            now = self._files(self.dir)
+        except Exception:                          # unreadable now: settle finds that, and nothing is put
+            now = {}
+        self.inherited = {r: d for r, d in now.items() if self.before.get(r) != d}
+        self.inherited.update({r: None for r in self.before if r not in now})
         self._token = CANDIDATE.set(self)
         return self
+
+    def claim(self, path):
+        """A write tool of this run wrote PATH in the copy, or read it back as the write it owed."""
+        if isinstance(path, str) and path:
+            self.claimed.add(_name(Path(*Path(path).parts).as_posix()))
+
+    def _set_aside(self, why: str) -> Path:
+        aside = next(p for p in (self.home.with_name(f"{self.home.name}.{why}-{n}") for n in range(1, 10 ** 6))
+                     if not p.exists())
+        self.home.rename(aside)
+        self.runtime.log("set_aside", {"task_id": self.task_id, "kept_at": str(aside / "world")})
+        return aside
 
     def __exit__(self, *exc):
         self.closed = True
@@ -125,6 +156,8 @@ class Candidate:
             write_atomic(self.home / "turned-down", output.status)         # the next run starts anew, and what
             return f"the task it was part of ended {output.status}"        # was accepted on the way was not
                                                                            # delivered: its records say so
+        left = [r for r in changed + gone if r in self.inherited and _name(r) not in self.claimed]
+        changed, gone = [r for r in changed if r not in left], [r for r in gone if r not in left]
         problem = unread if after is None else self._put(after, changed, gone)
         if problem:                                # accepted, and not delivered: that is not accepted work
             output.status = "blocked"
@@ -137,7 +170,13 @@ class Candidate:
                                        "artifact": output.artifact, "payload": None})
             return problem
         self.runtime.log("delivered", {"task_id": self.task_id, "files": {r: after[r] for r in changed}, "deleted": gone})
-        shutil.rmtree(self.home, ignore_errors=True)
+        if left:                                   # a run cut off wrote them, and this one did not: kept, not put
+            aside = self._set_aside("left-by-a-cut-off-run")
+            self.runtime.log("withheld", {"task_id": self.task_id, "status": output.status, "files": left,
+                                          "why": "written by an earlier run of the task that was cut off, and not by "
+                                                 "the run that was accepted", "kept_at": str(aside / "world")})
+        else:
+            shutil.rmtree(self.home, ignore_errors=True)
         return None
 
     def _put(self, after: dict, changed: list, gone: list) -> str | None:
@@ -213,6 +252,10 @@ class Candidate:
         finally:
             shutil.rmtree(kept, ignore_errors=True)
         return None
+
+
+def _name(rel: str) -> str:
+    return unicodedata.normalize("NFC", rel)       # one name, however its accents are stored
 
 
 def put_back(target: Path, copy: Path | None):

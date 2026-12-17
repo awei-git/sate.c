@@ -19,7 +19,7 @@ from os.path import realpath
 from pathlib import Path
 from unicodedata import normalize
 
-from hurm.candidate import world_of
+from hurm.candidate import world_of, wrote
 from hurm.budget import BUDGET_LOCK, FRAME
 from hurm.tooluse import ToolContext, tampered
 from records import (Assignment, BadCall, Blocked, HumanStop, Output, Probe, ReadbackMismatch, Receipt, Stop,
@@ -165,6 +165,8 @@ class Interface:
                                              what=f"{tool.name} read-back"):
             call.outcome, call.readback = "already_done", True      # an interrupted run made it; not made twice
             self._restore(run, pending_act=None)
+            if tool.kind == "write_file":
+                wrote(hurm.world, args.get("path"))
             return {"already_done": True}
         self._restore(run, pending_act=key)
         result = hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=tool.name)
@@ -173,6 +175,8 @@ class Interface:
         if not call.readback:
             raise ReadbackMismatch(f"{self.agent}: {tool.name} returned, and the state read back does not show the change")
         self._restore(run, pending_act=None)
+        if tool.kind == "write_file":
+            wrote(hurm.world, args.get("path"))
         return result
 
     def _restore(self, run, **changes):

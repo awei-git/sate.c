@@ -614,6 +614,20 @@ def test_an_agent_run_is_not_started_with_no_money_left_to_pay_it(projects, tmp_
                 runtime.budget.covered("money_usd", "fixer.agent_run")
 
 
+def test_an_agent_run_is_told_what_the_whole_tree_has_left_to_spend(projects, tmp_path):
+    """The command's spending cap is the room on every ledger it is written to, the same figure
+    the look before it was started used, and not what this ledger alone has left."""
+    from conftest import world_for
+    c = case(projects / "bug-fix", "median-of-an-even-list")
+    world = world_for(projects / "bug-fix", c, tmp_path / "w")
+    system = build(projects / "bug-fix", tmp_path / "s", replies=None, world=world)
+    runtime, argvs = system.hurm.runtime, []
+    runtime.budget.room = lambda dimension: 0.0123 if dimension == "money_usd" else float("inf")
+    runtime.launch = lambda argv, *a, **k: (argvs.append(argv), (None, "stopped here"))[1]
+    system.run(c["payload"])
+    assert argvs and argvs[0][argvs[0].index("--max-budget-usd") + 1] == "0.0123"
+
+
 def test_a_look_at_the_ledger_counts_what_an_assignment_was_given(projects, tmp_path):
     """Live cases are run for an assignment that was given two cents. The first case spends
     more: the look at the ledger after it stops the rest."""

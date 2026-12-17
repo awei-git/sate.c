@@ -154,6 +154,7 @@ class Budget:
             if spent > line["hard_cap"] + ROUNDING:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
                 self._ask_past_the_cap(dimension, where)
+            if spent > line["hard_cap"] + ROUNDING:      # no answer already put moved the cap past it
                 raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
             if spent + held > line["hard_cap"] + ROUNDING:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "held": held, "at": where})
@@ -212,11 +213,11 @@ class Budget:
         with BUDGET_LOCK:
             if self.room(dimension) <= ROUNDING and dimension in self.lines:      # an answer that came since
                 self._decided(dimension, self.human.answered(self.warned.get(dimension)))
+            if self.room(dimension) <= ROUNDING and dimension in self.lines and self.left(dimension) <= ROUNDING:
+                self._ask_past_the_cap(dimension, where)     # this ledger's own line: an answer already put is used
             if self.room(dimension) <= ROUNDING:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": self.spent.get(dimension),
                                     "at": where, "not_made": True})
-                if dimension in self.lines and self.left(dimension) <= ROUNDING:     # this ledger's own line
-                    self._ask_past_the_cap(dimension, where)
                 raise HardCap(f"{dimension}: nothing is left to spend at {where}; the call is not made")
 
     def _ask_past_the_cap(self, dimension: str, where: str):
@@ -229,6 +230,8 @@ class Budget:
                                             "warning": line["warning"], "hard_cap": line["hard_cap"],
                                             "stopped": True}, wait=False)
         self.warned[dimension] = d.question
+        if d.how == "answered":                       # an answer was there already: it is used, not dropped
+            self._decided(dimension, d)
 
     def _decided(self, dimension: str, d):
         if d is None:

@@ -8,6 +8,7 @@ import sys
 
 import pytest
 import yaml
+from pathlib import Path
 from conftest import FIXTURES, ROOT, agent_spec, build, case, edit, recorded, run_case
 
 import build_agent
@@ -1102,3 +1103,32 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     blocked = system.hurm.runtime.logged("blocked")
     assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
     assert not list(system.hurm.human.dir.glob("*.question.json"))
+
+
+def test_a_write_a_cut_off_run_made_and_the_retry_did_not_is_not_delivered(projects, tmp_path):
+    """The first run writes the wrong order (A-17) and is cut off before the read-back. The retry
+    of the same task writes only B-02 and is accepted: B-02 goes into the world, A-17 does not,
+    and the copy that holds it is set aside for a human."""
+    c = case(projects / "single-agent", "charge-once")
+    world, payload = tmp_path / "world", {"order": "B-02", "amount": 45}
+    first = build(projects / "single-agent", tmp_path / "s", replies={"clerk": [c["replies"]["clerk"][1]]}, world=world)
+    real = first.hurm.runtime.call
+
+    def dies_at_the_read_back(fn, args=(), kwargs=None, *, timeout_s, what):
+        if what == "ledger.charge read-back":
+            raise KeyboardInterrupt("the process is gone")
+        return real(fn, args, kwargs, timeout_s=timeout_s, what=what)
+
+    first.hurm.runtime.call = dies_at_the_read_back
+    with pytest.raises(KeyboardInterrupt):
+        first.run(payload, task_id="T-1")
+    assert kept(first, "T-1", "A-17") == "30" and ledger(first, "A-17") is None
+    right = [{"call": {"tool": "ledger.charge", "args": {"path": "ledger/B-02.json", "text": "45"}}},
+             {"artifact": {"order": "B-02", "charged": 45}}]
+    again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": right}, world=world)
+    out = again.run(payload, task_id="T-1")
+    assert out.status == "accepted"
+    assert sorted(p.name for p in (world / "ledger").iterdir()) == ["B-02.json"]
+    withheld = again.hurm.runtime.logged("withheld")[-1]
+    assert withheld["files"] == ["ledger/A-17.json"]
+    assert (Path(withheld["kept_at"]) / "ledger" / "A-17.json").read_text() == "30"     # kept, for a human to see

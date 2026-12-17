@@ -36,6 +36,14 @@ protected criteria or to an oracle (hurm/human.py, `freeze`), and a budget past 
 human is asked for the adoption without the run waiting: an answer already there is used, and
 otherwise the run ends with its change promoted and the question open. An answer that comes later
 is taken up by System.fix, which adopts the promoted change as it stands in the candidate.
+
+A candidate was checked against the definitions as they stood when it was promoted, its baseline,
+and it is adopted only on that baseline. If a definition changed while the question was open (a
+merged fix, a package edit, another adoption), or the case the change brings now has an id the
+regression set already holds, the approval is for a change nobody checked: nothing is written,
+the error stays open, and System.fix hands it to the Evolver again. A candidate whose files were
+touched, or hold a link, is not adopted either: the human is told (`freeze`), and the error waits
+for them.
 """
 from __future__ import annotations
 
@@ -128,6 +136,10 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     if not report["passed"]:
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     promoted = promote(hurm, proposal, case, error)  # can be taken back: made without asking anyone
+    if promoted is None and hurm.tooluse.home is not None and Path(hurm.tooluse.home).is_dir():
+        return {**said, "outcome": "not_promoted",       # a package that cannot hold the change: no one adopts it
+                "reason": "the change could not be written into a candidate package, so it is not adopted",
+                "report": report}
     digest = sealed(promoted) if promoted else None  # what the human is asked about, and nothing else, is adopted
     said = {**said, **({"candidate": promoted, "candidate_digest": digest} if promoted else {})}
     question = {"proposal": proposal.id, "by": proposal.by,
@@ -185,16 +197,26 @@ def promote(hurm, proposal: Proposal, case=None, error=None) -> str | None:
         f"a/{rel}", f"b/{rel}"))
     (at / "change.diff").write_text(diff)
     (at / "proposal.json").write_text(json.dumps({"proposal": proposal.__dict__, "case": case,
-                                                  "error": (error or {}).get("id")}, ensure_ascii=False, indent=1,
-                                                 default=str))
+                                                  "error": (error or {}).get("id"), "baseline": baseline(hurm)},
+                                                 ensure_ascii=False, indent=1, default=str))
     hurm.runtime.log("promoted", {"proposal": proposal.id, "source": proposal.source, "name": proposal.name,
                                   "files": changed, "at": str(at)})
     return str(at)
 
 
+def baseline(hurm) -> dict:
+    """What a change is checked against: the version of every definition as it stands now."""
+    memory = hurm.memory
+    return {sid: memory.versions(sid) for sid, source in sorted(memory.sources.items()) if source["form"] == "definitions"}
+
+
 def sealed(at) -> str:
-    """The digest of a promoted candidate: its proposal, its diff and every file of its package."""
+    """The digest of a promoted candidate: its proposal, its diff and every file of its package.
+    A link anywhere in it is refused (ValueError): what it points at is not the candidate's."""
     at, digest = Path(at), hashlib.sha256()
+    links = [p for p in [at, *at.rglob("*")] if p.is_symlink()]
+    if links:
+        raise ValueError(f"the candidate holds a link: {links[0]}")
     for path in sorted(p for p in at.rglob("*") if p.is_file()):
         digest.update(path.relative_to(at).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return digest.hexdigest()
@@ -204,7 +226,10 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
     """A human approved the question FIX put (a line of the fixes log: its candidate, the digest
     the candidate had then, the question). The change is adopted as it stands in the candidate,
     and its case with it, only if the candidate is still what it was when the human was asked and
-    the question still shows that change. Otherwise nothing is adopted, and a human is told."""
+    the question still shows that change. Otherwise nothing is adopted, and a human is told
+    (`frozen`). An approval given on another baseline than the one the candidate was checked on,
+    or for a case whose id is taken since, is stale: nothing is adopted, and the change is to be
+    checked again (`stale`)."""
     at, problem = Path(fix["candidate"]), None
     try:
         now, kept = sealed(at), json.loads((at / "proposal.json").read_text())
@@ -216,14 +241,31 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
             problem = "the question shows another change than the one promoted"
     except (OSError, ValueError, KeyError, TypeError) as failure:
         problem = f"the candidate or its question cannot be read ({type(failure).__name__})"
+    if problem is None and (change.get("source") in hurm.human.protected or change.get("source") == HUMAN_SUPPORT):
+        problem = f"the change is to {change.get('source')!r}, which only a human writes"
     if problem:
         hurm.runtime.log("blocked", {"candidate": str(at), "protected": True, "problem": problem})
         hurm.human.freeze({"candidate": str(at), "why": f"an approval for a change that is not the one asked about: {problem}"})
-        return {"adopted": False, "why": f"approved, but it is not what the human was asked about: {problem}"}
+        return {"adopted": False, "frozen": True,
+                "why": f"approved, but it is not what the human was asked about: {problem}"}
+    case = kept.get("case") if isinstance(kept.get("case"), dict) else None
+    stale = None
+    if kept.get("baseline") != baseline(hurm):
+        now = baseline(hurm)
+        moved = sorted(f"{sid}/{name}" for sid in set(now) | set(kept.get("baseline") or {})
+                       for name in set(now.get(sid, {})) | set((kept.get("baseline") or {}).get(sid, {}))
+                       if now.get(sid, {}).get(name) != (kept.get("baseline") or {}).get(sid, {}).get(name))
+        stale = f"the definitions changed since the candidate was checked ({', '.join(moved) or 'no baseline kept'})"
+    elif case is not None and hurm.runtime.case_problem(case):
+        stale = f"the case it brings cannot join the regression set: {hurm.runtime.case_problem(case)}"
+    if stale:                                        # checked on another system than the one it would join
+        hurm.runtime.log("stale_approvals", {"candidate": str(at), "proposal": change.get("id"), "problem": stale})
+        return {"adopted": False, "stale": True, "why": f"approved, but not on what it was checked against: {stale}; "
+                                                         "it is to be checked again"}
     proposal = Proposal(**kept["proposal"])
-    record = adopted(hurm, proposal, by)
-    if isinstance(kept.get("case"), dict) and not hurm.runtime.case_problem(kept["case"]):
-        hurm.runtime.add_case(kept["case"])
+    record = adopted(hurm, proposal, by)             # the definition and its case take effect together
+    if case is not None:
+        hurm.runtime.add_case(case)
     return record
 
 

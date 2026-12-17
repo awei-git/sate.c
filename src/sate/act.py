@@ -185,7 +185,7 @@ class Act:
                     (copy / place).mkdir(parents=True, exist_ok=True)     # that does not exist is not covered
                 before = _files(copy)
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
-                               spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
+                               spend_usd=f"{max(runtime.budget.room('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
                 limits = None
                 if runtime.held(f"{agent.name}.agent_run") != "none":    # held to its copy and a scratch folder; the world is not shown
