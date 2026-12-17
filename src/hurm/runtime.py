@@ -31,7 +31,7 @@ import threading
 import time
 from pathlib import Path
 
-from records import LOCK, HardCap, HumanStop, ModelFailed, PackageError, Timeout, write_atomic
+from records import LOCK, HardCap, HumanStop, ModelFailed, PackageError, Timeout, case_id_problem, write_atomic
 
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
@@ -296,11 +296,27 @@ class Runtime:
         added = [json.loads(p.read_text()) for p in sorted((self.dir / "cases").glob("*.json"))]
         return [c for c in found if c["id"] in chosen] + added
 
+    def case_ids(self) -> set:
+        """The id of every case there is: all the package gives, selected for a run or not, and
+        every one added since."""
+        return {c["id"] for c in self.package_cases} | {p.stem for p in (self.dir / "cases").glob("*.json")}
+
+    def case_problem(self, case) -> str | None:
+        """Why CASE cannot join the regression set. None: it can. Asked before anything is run
+        with it and before any definition is written."""
+        if not isinstance(case, dict):
+            return "a case is an object"
+        if case_id_problem(case.get("id")):
+            return case_id_problem(case.get("id"))
+        if case["id"] in self.case_ids():
+            return f"the case {case['id']!r} is already in the regression set; a new case has an id of its own"
+        return None
+
     def add_case(self, case: dict):
         """A case that came with an adopted change joins the set for good. Nothing removes one, and
         nothing takes the place of one: an id already in the set is refused."""
-        if case["id"] in {c["id"] for c in self.cases()}:
-            raise PackageError(f"runtime: the case {case['id']!r} is already in the regression set")
+        if self.case_problem(case):
+            raise PackageError(f"runtime: {self.case_problem(case)}")
         (self.dir / "cases").mkdir(exist_ok=True)
         write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
 
@@ -339,18 +355,27 @@ class Runtime:
                                 "failed": out.get("failed", []), "artifact": out.get("artifact")})
         return results
 
-    def final_check(self, proposal) -> dict:
+    def final_check(self, proposal, must_fix: list | None = None) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
-        regression set rerun with the change in place. A case that passed with this same change
-        in the comparison and fails now has shown it does not give one answer: it is unstable.
-        That is an error of its own, written down to be fixed, and it does not count against this
-        change; the report names it. A case that fails both times counts."""
-        cases = self.cases()
+        regression set rerun with the change in place. MUST_FIX are the cases the change is for,
+        the one the proposal brings and the one the error came from: they are run here too,
+        though they join the set only once the change is adopted, and the report names them.
+
+        A case that passed with this same change in the comparison and fails now has shown it does
+        not give one answer: it is unstable. That is an error of its own, written down to be
+        fixed, and it does not count against this change; the report names it. A case that fails
+        both times counts. So does a case the change must fix: it is what the change is for, and
+        failing it here is failing."""
+        cases, must = self.cases(), []
+        for case in must_fix or []:
+            if case["id"] not in {c["id"] for c in cases}:
+                cases.append(case)
+            must.append(case["id"])
         results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
         passed_with = set((proposal.evidence or {}).get("passed_with") or [])
         unstable = []
         for case, r in zip(cases, results):
-            if not r["passed"] and r["status"] != "not run" and case["id"] in passed_with:
+            if not r["passed"] and r["status"] != "not run" and case["id"] in passed_with and case["id"] not in must:
                 unstable.append(case["id"])
                 self.record_error({"agent": case.get("to") or self.entry, "case": case, "status": "unstable",
                                    "detail": f"passed with {proposal.source}/{proposal.name} as proposed in "
@@ -358,7 +383,7 @@ class Runtime:
                                    "failed": r["failed"] + [{"criterion": "expect", "observation": p} for p in r["problems"]],
                                    "artifact": r["artifact"], "payload": case["payload"]})
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
-                "unstable": unstable,
+                "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
                 "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results)}
 
 

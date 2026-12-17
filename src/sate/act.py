@@ -199,18 +199,26 @@ class Act:
         if not files:
             return Candidate(blockers=["the agent run changed nothing it can hand in inside its write scope"] + said)
         writers = [n for n in iface.tools if iface.hurm.tooluse.get(n).kind == "write_file"]
-        written = []
-        for name, text in files.items() if writers else ():
+        if not writers:                              # no write tool: the changes are handed in as the artifact only
+            return Candidate(artifact={"files": files, "not_taken": sorted(outside)})
+        written, refused = [], []
+        for name, text in files.items():
             tool = next((w for w in writers if Scope(iface.hurm.tooluse.get(w).spec).allows(name)), None)
-            if tool is None:
-                outside.append(name)
-                continue
-            iface.call(run, tool, path=name, text=text)
-            written.append(name)
-        if writers and not written:
+            try:
+                if tool is None:
+                    raise BadCall(f"no write tool of {agent.name} takes {name}")
+                iface.call(run, tool, path=name, text=text)
+                written.append(name)
+            except BadCall:                          # the write tools are the scope that counts in the world
+                refused.append(name)
+        if refused:                                  # a change no write tool takes is a try outside the scope
+            runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": refused,
+                                    "refused_by": "write_file"})
+        if not written:
             return Candidate(blockers=["no write tool of the agent takes the files it changed"] +
-                             [f"{n}: not taken" for n in outside])
-        return Candidate(artifact={"files": files, "not_taken": sorted(outside)} | ({"written": written} if writers else {}))
+                             [f"{n}: not taken" for n in outside + refused])
+        return Candidate(artifact={"files": {n: files[n] for n in written}, "not_taken": sorted(outside + refused),
+                                   "written": written})
 
 
 def _files(folder: Path) -> dict:

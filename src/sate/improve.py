@@ -103,7 +103,8 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     if proposal.source not in writes:                # outside the proposer's authority: it goes to its owner
         hurm.human.hold("adopt_or_rollback", {"sent_to_owner": proposal.__dict__})
         return {**said, "outcome": "sent_to_owner", "reason": f"{proposal.by} may not write {proposal.source!r}"}
-    report = hurm.runtime.final_check(proposal)      # Runtime's final check: the regression set, rerun
+    must_fix = ([case] if case else []) + ([error["case"]] if error and isinstance(error.get("case"), dict) else [])
+    report = hurm.runtime.final_check(proposal, must_fix)   # the regression set and what the change is for, rerun
     if not report["passed"]:
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     question = {"proposal": proposal.id, "by": proposal.by,
@@ -143,6 +144,9 @@ def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
               f"- broken: {', '.join(ev.get('regressions') or []) or 'none'}", "",
               f"**Runtime's final check:** {'passed' if report.get('passed') else 'failed'} "
               f"({sum(r['passed'] for r in report.get('regression', []))} of {len(report.get('regression', []))} cases)."]
+    if report.get("must_fix"):
+        lines += ["", "**The cases this change is for**, run again in the final check: " +
+                  ", ".join(f"`{i}` {'passed' if ok else 'failed'}" for i, ok in report["must_fix"].items()) + "."]
     if report.get("unstable"):
         lines += ["", f"**Unstable:** {', '.join(report['unstable'])} passed with this change in the comparison and "
                       "failed with it in the final check. It is written down as an error of its own and does not count "

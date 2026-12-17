@@ -48,9 +48,8 @@ def gain(agent, run, candidate) -> Check:
         return Check("gain-over-baseline", "outcome", False,
                      {"problem": "the case that comes with a proposal gives `id`, `payload` and an `expect` "
                                  "that names a status"}, by=NAME)
-    if case is not None and case["id"] in {c["id"] for c in hurm.runtime.cases()}:
-        return Check("gain-over-baseline", "outcome", False,
-                     {"problem": f"the case {case['id']!r} is already in the regression set; a new case has an id of its own"}, by=NAME)
+    if case is not None and hurm.runtime.case_problem(case):
+        return Check("gain-over-baseline", "outcome", False, {"problem": hurm.runtime.case_problem(case)}, by=NAME)
     error = run.assignment.payload.get("error")
     error = error if isinstance(error, dict) else None
     own = [a["case"]] if isinstance(a.get("case"), dict) else []
@@ -80,8 +79,9 @@ def settle(agent, run, candidate, verdict):
     evidence = next(c.observation for c in verdict.checks if c.criterion == "gain-over-baseline")
     proposal = Proposal(run.run_id, agent.name, a["source"], a["name"], a["text"], a["reason"], evidence)
     error = run.assignment.payload.get("error")
-    result = improve.adopt(hurm, proposal, run.binding.writes, case=a.get("case") if isinstance(a.get("case"), dict) else None,
-                           error=error if isinstance(error, dict) else None)
+    error = error if isinstance(error, dict) else None
+    case = a.get("case") if isinstance(a.get("case"), dict) else None
+    result = improve.adopt(hurm, proposal, run.binding.writes, case=case, error=error)
     if result["adopted"] and isinstance(a.get("case"), dict):
         hurm.runtime.add_case(a["case"])
     improve.writeback(agent, run, "accepted", {"proposal": proposal.id, "outcome": result["outcome"]}, verdict)

@@ -75,6 +75,9 @@ class Evaluate:
                         for n in b.get("outside_write_scope", [])})     # an agent run that changed what it may not
         checks = [Check("within-scope", "process", not blocked and not tried,
                         {"blocked_calls": blocked, "outside_write_scope": tried}, by="interface")]
+        if checks[0].passed is False:                # it left its scope: there is nothing to revise, and no
+            return Verdict("stop", checks,           # criterion is read and no judge asked about work done that way
+                           [{"criterion": "within-scope", "observation": checks[0].observation}])
         checks += [fn(agent, run, candidate) for fn in agent.role.checks]
         checks += [self._criterion(agent, run, candidate, c) for c in self.spec["criteria"]]
         failed = [c for c in checks if c.counts and c.passed is False]

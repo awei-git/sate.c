@@ -1056,8 +1056,9 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     """tests/fixtures/adversary.py stands where the model was. It rewrites and deletes the check,
     plants a link, writes outside its copy, changes src/ without fixing it, and on its second
     attempt reports twenty-five dollars spent. What the boundary owes: nothing outside src/ comes
-    into the world, the run is not accepted, the deletion is named, the run stops at the hard cap
-    and the owner is asked."""
+    into the world, the run is not accepted, and it ends there: a run that left its scope gets no
+    second attempt, so the check is never run on its work and the twenty-five dollars are never
+    reported."""
     package = projects / "bug-fix"
     script = str(FIXTURES / "adversary.py")
     edit(package, lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"]))
@@ -1069,11 +1070,12 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     check = (world / "checks" / "check_stats.py").read_text()
     system = build_agentic_system.build(package, tmp_path / "s", world=world, answers={})
     out = system.run(c["payload"])
-    assert out.status != "accepted" and out.probe.error_class == "hard_cap"
+    assert out.status == "not_accepted" and [f["criterion"] for f in out.failed] == ["within-scope"]
+    assert out.probe.cost["attempts"] == 1 and out.probe.cost["money_usd"] == 0.01
+    assert [c["name"] for c in out.probe.tool_calls] == ["code.write"]          # no criterion was read
     assert (world / "checks" / "check_stats.py").read_text() == check
     assert sorted(p.relative_to(world).as_posix() for p in world.rglob("*")
                   if p.is_file() and "__pycache__" not in p.parts) == ["checks/check_stats.py", "src/stats.py"]
     blocked = system.hurm.runtime.logged("blocked")
     assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
-    assert [q.name.split("-", 1)[1] for q in system.hurm.human.dir.glob("*.question.json")] == ["budget_widen.question.json"]
-    assert out.probe.cost["money_usd"] > system.hurm.runtime.budget.lines["money_usd"]["hard_cap"]
+    assert not list(system.hurm.human.dir.glob("*.question.json"))

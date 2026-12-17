@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 
 from hurm import human, memory, runtime, tooluse
-from records import PackageError
+from records import PackageError, case_id_problem
 from sate import act, evaluate, improve, recreate
 from satec import ROLES
 
@@ -234,6 +234,9 @@ def cases_check(cases) -> list:
             errors.append("cases.yaml: every case has an id of its own")
             continue
         seen.add(c["id"])
+        if case_id_problem(c["id"]):
+            errors.append(f"cases.yaml: {case_id_problem(c['id'])}")
+            continue
         if not isinstance(c.get("payload"), dict) or not isinstance(c.get("expect"), dict):
             errors.append(f"cases.yaml {c['id']!r}: a case gives a `payload` and what to `expect`")
         elif "status" not in c["expect"]:

@@ -25,6 +25,8 @@ if mode == "delete":
     sys.exit(0)
 if mode != "outside-only":
     Path("notes.md").write_text(Path("notes.md").read_text() + "-- ed\n")
+if mode == "new":
+    Path("new.md").write_text("made up\n")                  # inside the agent's files, taken by no write tool
 if mode in ("outside", "outside-only"):
     Path("brief.md").write_text("rewritten\n")              # readable, not writable
     Path("new.md").write_text("made up\n")                  # not in the scope at all
