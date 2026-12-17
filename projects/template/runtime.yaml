@@ -9,5 +9,5 @@ budget:
   - {dimension: model_calls, warning: 4, hard_cap: 6}
   - {dimension: attempts, warning: 2, hard_cap: 3}
 
-regression: {select: 5}   # how many of the cases in cases.yaml Runtime runs
+regression: {select: 5, repeat: 3}   # how many cases run; a live comparison runs each 3 times
 claim_window_s: 300       # a status older than this says nothing about now

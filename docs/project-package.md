@@ -163,7 +163,7 @@ budget:
   - {dimension: attempts, warning: 10, hard_cap: 14}
   - {dimension: tool_calls, warning: 40, hard_cap: 60}
   - {dimension: delegations, warning: 10, hard_cap: 16}
-regression: {select: 10}
+regression: {select: 10, repeat: 3}
 claim_window_s: 300
 ```
 
@@ -172,7 +172,11 @@ claim_window_s: 300
 - **Budget.** Every line has a warning and a hard cap. `money_usd`, `model_calls` and `attempts`
   are required. Past the warning line, a human is asked and the run goes on. At the hard cap the
   run stops, unless a human has widened the cap since. Only a human widens it.
-- **`regression.select`** is how many of the cases Runtime runs.
+- **`regression.select`** is how many of the cases Runtime runs. **`regression.repeat`** (default
+  1) is how many times a comparison on live models runs each case, with and without a change. A
+  case passes when it passed every run, so a fix must show its failure before at least once and
+  never after, and a case that does not pass every run as things are counts neither for nor
+  against the change. Recorded replies give one answer and run once.
 - **`claim_window_s`** is how long a status claim counts without new evidence.
 
 ### memory.yaml

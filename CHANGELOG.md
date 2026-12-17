@@ -15,6 +15,9 @@ version may change the project-package format or the command line, and says so h
   refused before the comparison, is an error of its own, and those go first in `--fix`. In a copy
   of the system an Evolver compares and adopts nothing.
 - The examples' tuners, `template` and `repo-qa` improve themselves.
+- `regression: {repeat: K}` in `runtime.yaml`: a comparison on live models runs each case K times
+  with and without the change. A case passes when it passed every run; a fix must show its
+  failure before at least once and never after. The evolving examples set 3.
 
 The repository is reorganised around four folders: `docs/`, `src/`, `projects/`, `tests/`. This is
 a breaking change from 0.1.0 in every respect: the layout, the way a system is described and the

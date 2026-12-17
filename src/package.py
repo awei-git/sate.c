@@ -44,7 +44,7 @@ SHAPE = {
     "runtime": {"models": [{"id": str, "provider": str, "model": str, "family": str, "version": str,
                             "effort": str, "timeout_s": NUM}],
                 "budget": [{"dimension": str, "warning": NUM, "hard_cap": NUM}],
-                "regression": {"select": int}, "claim_window_s": NUM},
+                "regression": {"select": int, "repeat": int}, "claim_window_s": NUM},
     "memory": {"sources": [{"id": str, "form": str, "from": str, "items": dict}]},
     "agent": {"name": str, "role": str, "fan_out": int, "calibration": (None, {"min_agreement": NUM,
                                                                          "references": {"source": str, "name": str}}),

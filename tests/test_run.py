@@ -781,6 +781,35 @@ def test_a_proposal_that_repeats_the_errors_own_case_is_compared_on_that_case(pr
     assert check.passed is True and check.observation["must_fix"] == [failing["id"]]
 
 
+def test_a_live_comparison_runs_each_case_k_times_and_a_fix_never_fails_after(projects, tmp_path, monkeypatch):
+    from sate import improve
+    system = build(projects / "multi-agents", tmp_path / "s", replies=None)          # live: repeat applies
+    runtime = system.hurm.runtime
+    runtime.spec["regression"]["repeat"] = 3
+    failing, steady = runtime.cases()[0], runtime.cases()[1]
+    script = {False: [{failing["id"]: False, steady["id"]: True}, {failing["id"]: True, steady["id"]: True},
+                      {failing["id"]: False, steady["id"]: True}]}
+
+    def run_cases(cases, overrides=None, live=False):
+        assert live
+        run = script[bool(overrides)].pop(0)
+        return [{"id": c["id"], "passed": run[c["id"]]} for c in cases]
+    monkeypatch.setattr(runtime, "run_cases", run_cases)
+    proposal = {"source": "prompts", "name": "writer", "text": "new", "reason": "why"}
+    error = {"id": "e0001", "case": failing}
+
+    script[True] = [{failing["id"]: True, steady["id"]: True}] * 3
+    check = improve.compare(system.hurm, proposal, error, "tuner")
+    assert check.passed is True and check.observation["runs"] == 3
+    assert check.observation["passes"][failing["id"]] == "1/3 -> 3/3"     # failed before at least once, never after
+
+    script[False] = [{failing["id"]: False, steady["id"]: True}] * 3
+    script[True] = [{failing["id"]: True, steady["id"]: True}, {failing["id"]: False, steady["id"]: True},
+                    {failing["id"]: True, steady["id"]: False}]
+    check = improve.compare(system.hurm, proposal, error, "tuner")
+    assert check.passed is False and check.observation["fixed"] == [] and check.observation["regressions"] == [steady["id"]]
+
+
 def test_in_a_copy_an_evolver_hands_in_its_proposal_and_adopts_nothing(projects, tmp_path):
     c = case(projects / "multi-agents", "improve-writer")
     system = build(projects / "multi-agents", tmp_path / "s", replies={})

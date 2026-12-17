@@ -8,8 +8,12 @@ Reads `runtime.yaml` of a project package, and its regression set, `cases.yaml`:
     budget:
       - {dimension: money_usd, warning: 0.5, hard_cap: 1.0}
       - ...
-    regression: {select: 5}
+    regression: {select: 5, repeat: 3}
     claim_window_s: 300
+
+`repeat` (default 1) is how many times a comparison on live models runs each case, with and without
+the change: a case passes when it passed every run. A model does not give one answer, so a fix
+must show its failure before at least once and never after. Recorded replies run once.
 
 What Runtime owns: the model calls, the timeout on every external call, the budget ledger (a
 warning line and a hard cap per dimension; only a human widens), the claims an agent's status
@@ -413,8 +417,11 @@ def check(spec: dict) -> list:
         if dimension not in lines:
             errors.append(f"budget: no line for {dimension!r}")
     reg = spec.get("regression") or {}
-    if set(reg) != {"select"} or not isinstance(reg.get("select"), int) or reg["select"] < 1:
-        errors.append("runtime: regression is {select: N}, how many of the cases in cases.yaml run")
+    if not {"select"} <= set(reg) <= {"select", "repeat"} or not isinstance(reg.get("select"), int) or reg["select"] < 1:
+        errors.append("runtime: regression is {select: N}, how many of the cases in cases.yaml run, "
+                      "and may say {repeat: K}")
+    elif not isinstance(reg.get("repeat", 1), int) or isinstance(reg.get("repeat"), bool) or reg.get("repeat", 1) < 1:
+        errors.append("runtime: regression.repeat is how many times a live comparison runs each case, 1 or more")
     if not isinstance(spec.get("claim_window_s"), (int, float)) or spec["claim_window_s"] <= 0:
         errors.append("runtime: claim_window_s must be a positive number of seconds")
     return errors

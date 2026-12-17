@@ -192,13 +192,22 @@ def compare(hurm, a, error, by: str) -> Check:
         cases.append(error["case"])
     must = [c["id"] for c in own] + ([error["case"]["id"]] if error and isinstance(error.get("case"), dict) else [])
     live = hurm.runtime.replies is None
-    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
-    after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
-    evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
-                "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
-                "fixed": sorted(c for c in before if after[c] and not before[c]),
-                "regressions": sorted(c for c in before if before[c] and not after[c]),
-                "passed_with": sorted(c for c in after if after[c])}
+    k = hurm.runtime.spec["regression"].get("repeat", 1) if live else 1     # a recorded reply gives one answer
+
+    def tally(overrides=None):                       # case id -> passed, once for each of the k runs
+        runs = [{r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, overrides, live=live)} for _ in range(k)]
+        return {c["id"]: [run[c["id"]] for run in runs] for c in cases}
+    before, after = tally(), tally({a["source"]: {a["name"]: a["text"]}})
+    # A case passes when it passed every run. A fix shows its failure before at least once and never after;
+    # a case that did not pass every run before can be neither fixed by luck nor broken by the change.
+    evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before), "runs": k,
+                "baseline_passed": sum(all(v) for v in before.values()),
+                "candidate_passed": sum(all(v) for v in after.values()),
+                "fixed": sorted(c for c in before if all(after[c]) and not all(before[c])),
+                "regressions": sorted(c for c in before if all(before[c]) and not all(after[c])),
+                "passed_with": sorted(c for c in after if all(after[c]))}
+    if k > 1:
+        evidence["passes"] = {c: f"{sum(before[c])}/{k} -> {sum(after[c])}/{k}" for c in sorted(before)}
     evidence["must_fix"] = must
     gained = all(c in evidence["fixed"] for c in must) if must else bool(evidence["fixed"])
     return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=by)

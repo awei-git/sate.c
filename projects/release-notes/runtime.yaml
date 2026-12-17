@@ -9,5 +9,5 @@ budget:
   - {dimension: attempts, warning: 10, hard_cap: 14}
   - {dimension: tool_calls, warning: 40, hard_cap: 60}
   - {dimension: delegations, warning: 10, hard_cap: 16}
-regression: {select: 10}
+regression: {select: 10, repeat: 3}   # a live comparison runs each case 3 times
 claim_window_s: 300
