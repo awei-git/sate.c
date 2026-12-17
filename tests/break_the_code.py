@@ -358,6 +358,12 @@ BREAKS = [
     ('I-12', 'bug-fix judges by the copy of the check in its world', 'projects/bug-fix/tooluse.yaml', '    kind: script\n    script: oracles/check.py\n    sha256: 0290b3f4a92bc0bec91b9894ca907195f7c7ad157962e1bbde89309f282824d3\n    argv: [python3, "{script}", "{file}"]', '    kind: run\n    argv: [python3, "{file}"]', 'test_the_oracle_judges'),
     ('I-17', 'the adoption waits for a human inside the run', 'src/sate/improve.py', '        wait=False)', '        wait=True)', 'test_a_failure_is_fixed_in_a_candidate'),
     ('I-17', 'a later answer adopts the candidate whatever it says', 'src/system.py', '                if decision.choice == "approve" and promoted: ', '                if promoted: ', 'test_a_rejected_candidate_is_not_adopted'),
+    ('I-17', 'a candidate changed since the human was asked is adopted', 'src/sate/improve.py', '        if now != fix.get("candidate_digest"):', '        if False:', 'test_a_candidate_and_its_question_rewritten_together'),
+    ('I-17', 'the digest of a candidate leaves out its package and its diff', 'src/sate/improve.py', '    for path in sorted(p for p in at.rglob("*") if p.is_file()):', '    for path in sorted(p for p in at.glob("proposal.json") if p.is_file()):', 'test_a_candidate_package_changed_since'),
+    ('I-17', 'a question that shows another change authorizes the one promoted', 'src/sate/improve.py', '        elif asked.get("candidate_digest") != now or any(shown.get(k) != change.get(k) for k in ("source", "name", "text")):', '        elif False:', 'test_a_question_rewritten_since_it_was_put'),
+    ('I-17', 'an approval for another change is refused and nobody is told', 'src/sate/improve.py', '        hurm.runtime.log("blocked", {"candidate": str(at), "protected": True, "problem": problem})', '        pass', 'test_what_is_adopted_is_what_the_human_was_asked_about'),
+    ('I-17', 'the question does not name what it asks about', 'src/sate/improve.py', '"report": report, "candidate": promoted, "candidate_digest": digest}', '"report": report, "candidate": promoted}', 'test_the_question_names_the_digest or test_an_answer_that_comes_later_adopts'),
+    ('I-17', 'a change to the protected criteria is tried out before it is refused', 'src/satec/evolver.py', '    if a["source"] in hurm.human.protected:          # the definition of better is not tried out by what it measures', '    if False:          # the definition of better is not tried out by what it measures', 'test_a_change_to_the_protected_criteria_is_not_tried'),
 ]
 
 

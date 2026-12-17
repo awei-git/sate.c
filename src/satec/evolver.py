@@ -39,6 +39,13 @@ def gain(agent, run, candidate) -> Check:
         return Check("gain-over-baseline", "outcome", False, {"problem": f"a proposal gives {', '.join(FIELDS)}"}, by=NAME)
     if a["source"] == improve.HUMAN_SUPPORT:         # nothing to run: it can only be recommended
         return Check("gain-over-baseline", "outcome", True, {"recommendation": True}, by=NAME)
+    if a["source"] in hurm.human.protected:          # the definition of better is not tried out by what it measures
+        hurm.runtime.log("blocked", {"agent": agent.name, "proposal": run.run_id, "protected": a["source"]})
+        hurm.human.freeze({"proposal": run.run_id, "by": agent.name, "source": a["source"], "name": a["name"],
+                           "why": "a change to the protected criteria is the human's to make; it is not tried"})
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": f"{a['source']!r} holds the protected criteria: a change to it is a human's, and "
+                                 "no case is run with it"}, by=NAME)
     if hurm.runtime.rebuild is None:
         return Check("gain-over-baseline", "outcome", None, {"problem": "a trial copy runs no comparison"}, by=NAME)
     case = a.get("case")

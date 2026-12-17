@@ -40,6 +40,7 @@ is taken up by System.fix, which adopts the promoted change as it stands in the 
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import re
 import shutil
@@ -82,7 +83,7 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
               "proposal": result.get("proposal"), "version": result.get("version")}
     if result.get("candidate"):
-        record["candidate"] = result["candidate"]
+        record.update(candidate=result["candidate"], candidate_digest=result.get("candidate_digest"))
     if result.get("pull_request"):
         record["pull_request"] = result["pull_request"]
     elif result.get("question"):                     # promoted, and asked as a file: the answer may come later
@@ -127,11 +128,12 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     if not report["passed"]:
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     promoted = promote(hurm, proposal, case, error)  # can be taken back: made without asking anyone
-    said = {**said, **({"candidate": promoted} if promoted else {})}
+    digest = sealed(promoted) if promoted else None  # what the human is asked about, and nothing else, is adopted
+    said = {**said, **({"candidate": promoted, "candidate_digest": digest} if promoted else {})}
     question = {"proposal": proposal.id, "by": proposal.by,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text,
                            "reason": proposal.reason},
-                "evidence": proposal.evidence, "report": report, "candidate": promoted}
+                "evidence": proposal.evidence, "report": report, "candidate": promoted, "candidate_digest": digest}
     sources = hurm.memory.sources
     decision = hurm.human.submit(                    # cannot be taken back: a human's, and the run does not wait
         "adopt_or_rollback", question,
@@ -190,9 +192,34 @@ def promote(hurm, proposal: Proposal, case=None, error=None) -> str | None:
     return str(at)
 
 
-def adopt_promoted(hurm, at, by: str) -> dict:
-    """A human approved the change promoted at AT: adopt it as it stands there, and its case with it."""
-    kept = json.loads((Path(at) / "proposal.json").read_text())
+def sealed(at) -> str:
+    """The digest of a promoted candidate: its proposal, its diff and every file of its package."""
+    at, digest = Path(at), hashlib.sha256()
+    for path in sorted(p for p in at.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(at).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def adopt_promoted(hurm, fix: dict, by: str) -> dict:
+    """A human approved the question FIX put (a line of the fixes log: its candidate, the digest
+    the candidate had then, the question). The change is adopted as it stands in the candidate,
+    and its case with it, only if the candidate is still what it was when the human was asked and
+    the question still shows that change. Otherwise nothing is adopted, and a human is told."""
+    at, problem = Path(fix["candidate"]), None
+    try:
+        now, kept = sealed(at), json.loads((at / "proposal.json").read_text())
+        asked = json.loads((hurm.human.dir / f"{fix['question']}.question.json").read_text())
+        shown, change = asked.get("change") or {}, kept["proposal"]
+        if now != fix.get("candidate_digest"):
+            problem = "the candidate changed after it was promoted"
+        elif asked.get("candidate_digest") != now or any(shown.get(k) != change.get(k) for k in ("source", "name", "text")):
+            problem = "the question shows another change than the one promoted"
+    except (OSError, ValueError, KeyError, TypeError) as failure:
+        problem = f"the candidate or its question cannot be read ({type(failure).__name__})"
+    if problem:
+        hurm.runtime.log("blocked", {"candidate": str(at), "protected": True, "problem": problem})
+        hurm.human.freeze({"candidate": str(at), "why": f"an approval for a change that is not the one asked about: {problem}"})
+        return {"adopted": False, "why": f"approved, but it is not what the human was asked about: {problem}"}
     proposal = Proposal(**kept["proposal"])
     record = adopted(hurm, proposal, by)
     if isinstance(kept.get("case"), dict) and not hurm.runtime.case_problem(kept["case"]):

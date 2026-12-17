@@ -470,7 +470,10 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    that, and nothing that runs reads it. Then the human who decides adoptions is asked, and the
    run does not wait: an answer already there is used; otherwise the run ends with the change
    promoted and the question open (`fixes.jsonl` names it), and `--fix` adopts the candidate when
-   the answer is approve. Adopted, it is written as a new version and the next Create binds it.
+   the answer is approve. The question names the candidate's digest (its proposal, its diff and
+   every file of its package). What is adopted is what was asked about: a candidate that changed
+   since, or a question that shows another change, is not adopted on an approve; the error stays
+   open and a human is told. Adopted, it is written as a new version and the next Create binds it.
    Each try is written down against the error (`fixes.jsonl`).
 
    **Two kinds of step.** What can be taken back is done without asking anyone: Act and
@@ -479,6 +482,15 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    (governed memory, the package, a merge), a change to the protected criteria or to an oracle,
    and a budget past its hard cap. There the work stops, frozen, and a question is open: past the
    hard cap, a question to widen, the warning's own while nobody has answered it, or a new one.
+   A proposal for the protected criteria is refused before any case is run with it.
+
+   What "asking" means here, exactly. A copy a change is tried in has no person: its human is the
+   case's recorded answers, in a state that is gone with the copy, so a question put there reaches
+   nobody. The system's own warning lines are the owner's: crossing one puts a question without
+   waiting, also on the way to a promotion. What a sender gave an assignment is the sender's to
+   widen, not a person's: past it the work stops and goes back to the sender. A human who answered
+   stop at the warning is not asked again at the cap. And when the point's daily cap of questions
+   is used up, no new question can be put: the stop is written to `human/unanswered.jsonl`.
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
    artifact to a `state` source for the next run, and an account to a `log` source for a human.
 
