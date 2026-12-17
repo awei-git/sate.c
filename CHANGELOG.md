@@ -24,6 +24,9 @@ command line. 0.1.0 stays available at its tag.
 - `tools/`, a second folder of a package for scripts: command lines that judge nothing. They are
   named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check
   judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.
+- `projects/queue-desk`: the system for that case as first built, with no tool that merges files.
+  Its oracle is the queue's rules and a real three-way merge; its three cases are small queues.
+  The replies its tests replay are written by hand: it has not been run on a model yet.
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.

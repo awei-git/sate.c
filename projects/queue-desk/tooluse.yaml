@@ -1,0 +1,20 @@
+# Read-only: the desk looks at the state and changes nothing in it.
+tools:
+  - {name: state.list, kind: list_files, paths: ["**/*"], timeout_s: 10}
+  - {name: state.read, kind: read_file, paths: ["**/*"], max_lines: 400, timeout_s: 10}
+  - {name: state.search, kind: search, paths: ["**/*"], max_hits: 40, timeout_s: 20}
+  # Whether a path is the same file at two commits: exit 0 the same, 1 different, 2 one is absent.
+  - name: files.same
+    kind: run
+    argv: [cmp, -s, "{a}", "{b}"]
+    args: {a: "^files/[0-9a-z]+/[A-Za-z0-9_./-]+$", b: "^files/[0-9a-z]+/[A-Za-z0-9_./-]+$"}
+    timeout_s: 10
+  # The oracle: the package's own script. It works the state out for itself, three-way merges
+  # included, and runs only as the digest below says it is. The desk is not offered it.
+  - name: answer.holds
+    kind: script
+    script: oracles/holds.py
+    sha256: c286c841262e673c51ea9d053617dea5ab9921fd0b048ce9a3692015ab10c049
+    argv: [python3, "{script}"]
+    max_chars: 6000
+    timeout_s: 120

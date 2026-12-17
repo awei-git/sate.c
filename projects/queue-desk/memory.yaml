@@ -1,0 +1,26 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: rules                       # protected: the queue's rules are its owner's, not the desk's
+    form: definitions
+    items:
+      requirement: >-
+        A requirement is met when the pull request of the required task is merged and the
+        required issue is in `confirmed`. Nothing else meets it: not green checks, not a
+        queue/completed label, not an open pull request, not a merge nobody has confirmed.
+      advice: >-
+        The first line that applies. Its pull request is merged and the issue is confirmed: done.
+        Its pull request is merged and the issue is not confirmed: reverify. Some requirement is
+        not met: blocked. It has an open pull request whose checks are stale: reverify. It has an
+        open pull request: review. Otherwise: ready.
+      stale: >-
+        The checks of an open pull request are stale when `checked_on` is not `main` and at least
+        one of its `paths` differs between files/<checked_on>/ and files/<main>/. A path present
+        at one of the two commits and absent at the other differs.
+      conflicts: >-
+        Two open pull requests conflict on a path both change when a three-way merge of their two
+        versions of the file over their common merge base leaves a conflict. An open pull request
+        conflicts with main on a path it changes when the three-way merge of its version and
+        main's version over its merge base leaves one. Every such pair and path is reported. The
+        version of a pull request is its merge base with its diff applied.
+  - {id: results, form: state}
+  - {id: log, form: log}

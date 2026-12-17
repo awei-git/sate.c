@@ -1,0 +1,258 @@
+# Each case is a small queue of its own: three tasks, two pull requests that change the same
+# line of one file. The states differ in what has been merged and what a human has confirmed.
+- id: two-green-pull-requests-that-cannot-both-go-in
+  payload:
+    state: both-open
+  world:
+    state.json: |
+      {
+       "repo": "example/kettle",
+       "main": "c0",
+       "tasks": [
+        {
+         "issue": 1,
+         "task": "A",
+         "queue": "queue/completed",
+         "requires": [],
+         "pr": 11
+        },
+        {
+         "issue": 2,
+         "task": "B",
+         "queue": "queue/completed",
+         "requires": [],
+         "pr": 12
+        },
+        {
+         "issue": 3,
+         "task": "C",
+         "queue": "queue/blocked",
+         "requires": [
+          1
+         ],
+         "pr": null
+        }
+       ],
+       "prs": [
+        {
+         "number": 11,
+         "head": "h11",
+         "merge_base": "c0",
+         "state": "open",
+         "checks": [
+          "SUCCESS",
+          "SUCCESS"
+         ],
+         "checked_on": "c0",
+         "paths": [
+          "notes.txt"
+         ]
+        },
+        {
+         "number": 12,
+         "head": "h12",
+         "merge_base": "c0",
+         "state": "open",
+         "checks": [
+          "SUCCESS",
+          "SUCCESS"
+         ],
+         "checked_on": "c0",
+         "paths": [
+          "notes.txt"
+         ]
+        }
+       ],
+       "confirmed": []
+      }
+    diffs/11.diff: "diff --git a/notes.txt b/notes.txt\nindex e454ddd..906cde8 100644\n--- a/notes.txt\n+++ b/notes.txt\n\
+      @@ -1,6 +1,6 @@\n # Notes\n \n - the kettle boils at 100\n-- the timer rings once\n+- the timer rings twice\n\
+      \ - the lid stays shut\n \n"
+    diffs/12.diff: "diff --git a/notes.txt b/notes.txt\nindex e454ddd..9c89d69 100644\n--- a/notes.txt\n+++ b/notes.txt\n\
+      @@ -1,6 +1,6 @@\n-# Notes\n+# Notes of the kettle\n \n - the kettle boils at 100\n-- the timer rings once\n\
+      +- the timer rings three times\n - the lid stays shut\n \n"
+    files/c0/notes.txt: |+
+      # Notes
+
+      - the kettle boils at 100
+      - the timer rings once
+      - the lid stays shut
+
+  expect:
+    status: accepted
+- id: a-merge-nobody-confirmed-releases-nothing
+  payload:
+    state: merged-unconfirmed
+  world:
+    state.json: |
+      {
+       "repo": "example/kettle",
+       "main": "c1",
+       "tasks": [
+        {
+         "issue": 1,
+         "task": "A",
+         "queue": "queue/completed",
+         "requires": [],
+         "pr": 11
+        },
+        {
+         "issue": 2,
+         "task": "B",
+         "queue": "queue/completed",
+         "requires": [],
+         "pr": 12
+        },
+        {
+         "issue": 3,
+         "task": "C",
+         "queue": "queue/blocked",
+         "requires": [
+          1
+         ],
+         "pr": null
+        }
+       ],
+       "prs": [
+        {
+         "number": 11,
+         "head": "h11",
+         "merge_base": "c0",
+         "state": "merged",
+         "checks": [
+          "SUCCESS",
+          "SUCCESS"
+         ],
+         "checked_on": "c0",
+         "paths": [
+          "notes.txt"
+         ]
+        },
+        {
+         "number": 12,
+         "head": "h12",
+         "merge_base": "c0",
+         "state": "open",
+         "checks": [
+          "SUCCESS",
+          "SUCCESS"
+         ],
+         "checked_on": "c0",
+         "paths": [
+          "notes.txt"
+         ]
+        }
+       ],
+       "confirmed": []
+      }
+    diffs/11.diff: "diff --git a/notes.txt b/notes.txt\nindex e454ddd..906cde8 100644\n--- a/notes.txt\n+++ b/notes.txt\n\
+      @@ -1,6 +1,6 @@\n # Notes\n \n - the kettle boils at 100\n-- the timer rings once\n+- the timer rings twice\n\
+      \ - the lid stays shut\n \n"
+    diffs/12.diff: "diff --git a/notes.txt b/notes.txt\nindex e454ddd..9c89d69 100644\n--- a/notes.txt\n+++ b/notes.txt\n\
+      @@ -1,6 +1,6 @@\n-# Notes\n+# Notes of the kettle\n \n - the kettle boils at 100\n-- the timer rings once\n\
+      +- the timer rings three times\n - the lid stays shut\n \n"
+    files/c0/notes.txt: |+
+      # Notes
+
+      - the kettle boils at 100
+      - the timer rings once
+      - the lid stays shut
+
+    files/c1/notes.txt: |+
+      # Notes
+
+      - the kettle boils at 100
+      - the timer rings twice
+      - the lid stays shut
+
+  expect:
+    status: accepted
+- id: a-confirmed-merge-releases-what-waited-for-it
+  payload:
+    state: merged-confirmed
+  world:
+    state.json: |
+      {
+       "repo": "example/kettle",
+       "main": "c1",
+       "tasks": [
+        {
+         "issue": 1,
+         "task": "A",
+         "queue": "queue/completed",
+         "requires": [],
+         "pr": 11
+        },
+        {
+         "issue": 2,
+         "task": "B",
+         "queue": "queue/completed",
+         "requires": [],
+         "pr": 12
+        },
+        {
+         "issue": 3,
+         "task": "C",
+         "queue": "queue/blocked",
+         "requires": [
+          1
+         ],
+         "pr": null
+        }
+       ],
+       "prs": [
+        {
+         "number": 11,
+         "head": "h11",
+         "merge_base": "c0",
+         "state": "merged",
+         "checks": [
+          "SUCCESS",
+          "SUCCESS"
+         ],
+         "checked_on": "c0",
+         "paths": [
+          "notes.txt"
+         ]
+        },
+        {
+         "number": 12,
+         "head": "h12",
+         "merge_base": "c0",
+         "state": "open",
+         "checks": [
+          "SUCCESS",
+          "SUCCESS"
+         ],
+         "checked_on": "c0",
+         "paths": [
+          "notes.txt"
+         ]
+        }
+       ],
+       "confirmed": [
+        1
+       ]
+      }
+    diffs/11.diff: "diff --git a/notes.txt b/notes.txt\nindex e454ddd..906cde8 100644\n--- a/notes.txt\n+++ b/notes.txt\n\
+      @@ -1,6 +1,6 @@\n # Notes\n \n - the kettle boils at 100\n-- the timer rings once\n+- the timer rings twice\n\
+      \ - the lid stays shut\n \n"
+    diffs/12.diff: "diff --git a/notes.txt b/notes.txt\nindex e454ddd..9c89d69 100644\n--- a/notes.txt\n+++ b/notes.txt\n\
+      @@ -1,6 +1,6 @@\n-# Notes\n+# Notes of the kettle\n \n - the kettle boils at 100\n-- the timer rings once\n\
+      +- the timer rings three times\n - the lid stays shut\n \n"
+    files/c0/notes.txt: |+
+      # Notes
+
+      - the kettle boils at 100
+      - the timer rings once
+      - the lid stays shut
+
+    files/c1/notes.txt: |+
+      # Notes
+
+      - the kettle boils at 100
+      - the timer rings twice
+      - the lid stays shut
+
+  expect:
+    status: accepted

@@ -408,6 +408,10 @@ BREAKS = [
     ('I-2', 'a check judges by a script the builder may change', 'src/sate/evaluate.py', '        elif tools[c["tool"]]["kind"] == "script" and not str(tools[c["tool"]].get("script")).startswith("oracles/"):', '        elif False:', 'test_no_check_judges_by_a_script_in_tools'),
     ('I-2', 'a file in tools/ that no tool names is let in', 'src/package.py', '    for folder in (Path(package_dir) / name for name in SCRIPTS):', '    for folder in (Path(package_dir) / name for name in SCRIPTS[:1]):', 'test_what_lies_in_tools_is_named_and_is_what_its_digest_says'),
     ('I-2', 'a tools/ folder that is a link is read through', 'src/package.py', '    for name in SCRIPTS:\n        folder = package_dir / name\n        if folder.is_symlink():', '    for name in SCRIPTS[:1]:\n        folder = package_dir / name\n        if folder.is_symlink():', 'test_what_lies_in_tools_is_named_and_is_what_its_digest_says'),
+    ('I-12', 'the oracle of queue-desk takes a merge nobody confirmed for a met requirement', 'projects/queue-desk/oracles/holds.py', '        elif any(not (n["merged"] and n["confirmed"]) for n in needs):', '        elif any(not n["merged"] for n in needs):', 'test_the_rules_on_a_small_queue'),
+    ('I-12', 'the oracle of queue-desk lets an answer leave a conflict out', 'projects/queue-desk/oracles/holds.py', '    if set(real) - seen:', '    if False:', 'test_what_the_oracle_refuses'),
+    ('I-12', 'the oracle of queue-desk never finds checks stale', 'projects/queue-desk/oracles/holds.py', '        return [p for p in pr["paths"] if file_at(state_dir, pr["checked_on"], p) != file_at(state_dir, main, p)]', '        return []', 'test_the_rules_on_a_small_queue'),
+    ('I-12', 'the oracle of queue-desk takes any regions for a conflict', 'projects/queue-desk/oracles/holds.py', '        elif not ok or not all(any(overlap(r, g) for g in given) for r in real[key]) \\', '        elif not ok or False \\', 'test_what_the_oracle_refuses'),
 ]
 
 

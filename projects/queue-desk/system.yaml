@@ -1,0 +1,18 @@
+# Says, for one frozen state of a work queue, what should happen next to every task, and shows
+# the facts each answer rests on. The state is a folder: state.json, the diff of every pull
+# request, and the files those diffs touch at the commits that matter (bench/case1/README.md
+# has the layout and the rules). Point it at one:
+#
+#   python src/build_agent.py projects/queue-desk --world bench/case1/batch1/inputs/review-time \
+#       --run '{"state": "review-time"}'
+#
+# It reads and changes nothing. An answer is accepted only when the package's oracle, which the
+# desk cannot read, finds every advice and every conflict to hold on the state.
+#
+# This is the desk as first built: it has no tool that merges two versions of a file. Whether
+# two pull requests can both go in is something it has to work out from their diffs.
+
+name: queue-desk
+goal: For one state of a queue of issues and pull requests, say what should happen next to each task, with the facts each answer rests on.
+entry: desk
+systems: {}

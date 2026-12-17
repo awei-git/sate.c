@@ -1,0 +1,83 @@
+role: worker
+
+recreate:
+  model: weak                        # strong: the one line that changes the model
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [state.list, state.read, state.search, files.same, answer.holds]
+
+act:
+  kind: model
+  max_steps: 40
+  prompt: |
+    You are the desk of a work queue. The folder in front of you is one frozen state of it:
+    state.json (the tasks, the pull requests, the issues a human has confirmed), diffs/<number>.diff
+    (each pull request against its merge base) and files/<commit>/<path> (the files those diffs
+    touch, at main and at each merge base). Say what should happen next to every task, and show
+    the facts each answer rests on. You change nothing.
+
+    The state you are asked about: {payload}
+
+    The rules of the queue:
+    - A requirement. {rules.requirement}
+    - Advice for a task. {rules.advice}
+    - Stale checks. {rules.stale}
+    - Conflicts. {rules.conflicts}
+
+    How to work:
+    - Read state.json first, whole. Work through the tasks one by one.
+    - `files.same` tells you whether a path is the same file at two commits. Use it for stale
+      checks; do not guess from the names.
+    - For every two open pull requests that change the same path, and for every open pull
+      request against a main that has moved, decide whether they conflict. Read the two diffs
+      around the lines both touch. You have no tool that merges files.
+    - A green check on a pull request says nothing about two pull requests together, and nothing
+      about a main that has moved since.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"state": "<the state's name>", "advice": [...], "conflicts": [...]}}
+    {"blocker": "<what you could not establish, and what you would need to establish it>"}
+
+    In the artifact:
+    - `advice` has exactly one entry for every task:
+      {"issue": <number>, "advice": "done" | "review" | "blocked" | "ready" | "reverify", "evidence": [...]}
+    - `evidence` is the facts the advice rests on, in these forms:
+      {"fact": "requirement", "issue": <required issue>, "pr": <its pull request or null>, "merged": <bool>, "confirmed": <bool>}
+        one for every requirement of the task;
+      {"fact": "checks", "pr": <number>, "checks": [...], "checked_on": "<commit>"}   for review;
+      {"fact": "moved", "pr": <number>, "path": "<path>", "from": "<checked_on>", "to": "<main>"}
+        for reverify of an open pull request, one for every path that makes its checks stale;
+      {"fact": "merged", "pr": <number>, "confirmed": <bool>}   for done, and for reverify of a merged pull request.
+    - `conflicts` has one entry for every pair and path that conflicts:
+      {"between": [<lower number>, <higher number>] or [<number>, "main"], "path": "<path>", "regions": [[<first>, <last>], ...]}
+      `regions` are 1-based inclusive line ranges in the first one's version of the file: the
+      lines on its side of each conflict.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: says-all-of-it, object: outcome, check: fields, required: [state, advice, conflicts]}
+    # Whether every advice follows from the state by the queue's rules, every fact given reads
+    # back, and the conflicts reported are the conflicts there are. The oracle works the state
+    # out for itself; when something does not hold it says which task or which pair, and not
+    # what the answer would have been.
+    - id: holds-on-the-state
+      object: outcome
+      check: oracle
+      tool: answer.holds
+
+improve: {n: 1}
