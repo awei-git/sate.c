@@ -47,6 +47,7 @@ def build(package_dir, state_dir=None, world=None, replies=None, answers=None, o
         raise PackageError(f"{package_dir}: this package has child systems; build it with build_agentic_system.py")
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     system = assemble(package, state_dir, world, replies, answers, overrides, trial, recorded=recorded)
+    system.hurm.runtime.package_dirs = (Path(package_dir).resolve(),)
     if trial < build_agent.DEPTH:
         system.hurm.runtime.rebuild = build_agent.rebuilder(build, package_dir, system.hurm, trial)
     if not trial:                                   # a fix goes to the package itself, never from a copy

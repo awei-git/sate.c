@@ -214,7 +214,7 @@ class Budget:
         with BUDGET_LOCK:
             for dimension, most in limits.items():
                 left = self.left(dimension)
-                if most > left:
+                if most > left or left <= 0:         # nothing left: the first thing the receiver spent would cross
                     raise Blocked(f"{where}: it would be given {most:g} {dimension} and {max(left, 0.0):g} is left; "
                                   "not sent")
             frame = Frame(self, limits, where)
@@ -277,7 +277,8 @@ class Budget:
             return min(rooms) if rooms else float("inf")
 
     def snapshot(self) -> dict:
-        return {d: {"spent": round(self.spent[d], 6), **self.lines[d]} for d in self.lines}
+        with BUDGET_LOCK:
+            return {d: {"spent": round(self.spent[d], 6), **self.lines[d]} for d in self.lines}
 
 
 class Runtime:
@@ -295,7 +296,8 @@ class Runtime:
         self.budget = Budget(spec["budget"], human, name, self.log)
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
-        self.package_dir = None             # set by the build file: the folder the package was read from
+        self.package_dirs = ()              # set by the build file: the folders the packages of the whole tree
+                                            # of systems this one is part of were read from
         self.entry = None                   # set by the system: the agent at its door
 
     # -- ids
@@ -391,11 +393,23 @@ class Runtime:
             raise box["error"]
         return box["value"]
 
-    def sealed(self) -> tuple:
-        """What no command this system starts may read: its state, with its caller's above it, its
-        package, and the places credentials are kept."""
-        return (sandbox.state_root(self.dir.parent), *([self.package_dir] if self.package_dir else []),
-                *sandbox.credentials())
+    def sealed(self, shown=None) -> tuple:
+        """What no command this system starts may read: its state, with its caller's above it, the
+        package of every system in its tree, and the places credentials are kept. SHOWN is a folder
+        the command is shown in place of the world (a task's copy): a package that lies inside the
+        world lies inside that too, and is as hidden there."""
+        hidden = [sandbox.state_root(self.dir.parent), *self.package_dirs, *sandbox.credentials()]
+        if shown is not None:
+            hidden += [Path(shown) / place for place in self.package_places()]
+        return tuple(hidden)
+
+    def package_places(self) -> list:
+        """Where the packages lie inside the world, for those that do: paths from the world's top."""
+        if not self.world:
+            return []
+        real = Path(os.path.realpath(self.world))
+        dirs = [Path(os.path.realpath(p)) for p in self.package_dirs]
+        return [p.relative_to(real) for p in dirs if real in p.parents]
 
     @staticmethod
     def launch(argv: list, cwd, timeout_s: float, env: dict, limits=None) -> tuple:
@@ -455,7 +469,8 @@ class Runtime:
         if system:
             argv += ["--system-prompt", system]
         with tempfile.TemporaryDirectory(prefix="satec-model-") as scratch:      # the client's own folder: it has no tool,
-            limits = sandbox.Limits(write=(scratch,), hide=self.sealed(), network=True)    # and it is held all the same
+            limits = sandbox.Limits(write=(scratch,), network=True,                        # and it is held all the same
+                                    hide=(*self.sealed(), *([self.world] if self.world else [])))
             out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch}, limits)
         try:
             reply = json.loads(out)

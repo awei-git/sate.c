@@ -33,6 +33,8 @@ class System:
             with held:
                 output = self.agents[to or self.entry].run(assignment)
                 held.settle(output)
+                if any(f.get("criterion") == "delivered" for f in output.failed):     # accepted, and not delivered:
+                    improve.not_delivered(self.agents[output.agent], output)          # its own record says so too
                 return output
 
     def received(self, task_id: str) -> bool:

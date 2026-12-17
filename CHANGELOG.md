@@ -67,8 +67,10 @@ command line. 0.1.0 stays available at its tag.
   changed, inside the write scopes, only when the task is accepted, all of it or none; a task that
   is not accepted leaves the world as it was, whatever its child systems wrote.
 - `hurm/sandbox.py`: every command a `run` tool or an agent run starts is held by the operating
-  system (`sandbox-exec` on macOS, `bwrap` on Linux; `SATEC_SANDBOX`). It writes only where it was
-  told to, and does not read the system's state, its package or the usual credential folders.
+  system (`sandbox-exec` on macOS, `bwrap` on Linux; `SATEC_SANDBOX`) where the machine has one
+  of the two; with neither, `auto` runs it unheld. Held, it writes only where it was told to, and
+  does not read the state or the package of any system in the tree, nor a short list of
+  credential folders. The rest of the file system stays readable.
 - An assignment's budget is taken out of what its sender has left before it is sent, and one that
   is not covered is not sent. This holds for an agent of the same system too, where a delegate
   tool's `budget` was not enforced before. What an assignment was given stays held while anything
@@ -83,9 +85,9 @@ command line. 0.1.0 stays available at its tag.
   next thing it spends stops it.
 - A run that changed a file outside its scope ends there. It was sent back for a second attempt
   before; it is not run again after an improvement either.
-- A model call that failed is charged what it cost. The model's own client is started under the
-  same limits as any other command (its own folder to write in, the network, nothing of the
-  system's state).
+- A model call that failed is charged what it cost. The model's own client is started under
+  limits too: its own folder to write in, the network, and nothing of the system's state, its
+  packages or the world. It keeps the caller's environment, which it needs to sign in.
 - The final check before a change is adopted runs the cases the change is for, and such a case is
   never let through as unstable. A case id is one plain word and is never taken twice.
 - A `run` tool's command is timed and killed in one place, where it runs. A listing (`list_files`)
@@ -93,7 +95,13 @@ command line. 0.1.0 stays available at its tag.
 - A copy of a system built to run one case gets every definition as it stands now in the child
   systems too.
 - `release-desk`: the director checks the commits and the notes file in the world itself, not what
-  the two child systems told it.
+  the two child systems told it: the commits git lists for the range, and each commit with its
+  text on one line of the file the notes system writes.
+- A link inside the world is not a second name for a file a tool leaves out: a path is checked
+  as it was named and as where it leads.
+- A sender with nothing left of a budget sends no assignment that would draw on it.
+- A change that was accepted and could not be put into the world is not left on record as
+  accepted.
 - The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
   at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a

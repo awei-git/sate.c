@@ -114,11 +114,15 @@ class Scope:
         if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel:
             raise BadCall(f"{rel!r} is not a path inside the world")
         parts = Path(rel).parts
-        if ".." in parts or not self.allows(Path(*parts).as_posix()):
+        if ".." in parts:
             raise BadCall(f"{rel} is outside this tool's paths")
         path, root = world / Path(*parts), world.resolve()
-        if root not in path.resolve().parents:
+        real = path.resolve()
+        if root not in real.parents:
             raise BadCall(f"{rel} leads outside the world")
+        names = (Path(*parts).as_posix(), real.relative_to(root).as_posix())     # as it was named, and where that is:
+        if not all(self.allows(n) for n in names):                               # a link is not a second name for a file
+            raise BadCall(f"{rel} is outside this tool's paths")
         return path
 
     def files(self, world: Path, under: str = "") -> list:
@@ -130,8 +134,9 @@ class Scope:
             raise BadCall(f"{under} leads outside the world")
         found = []
         for p in sorted(root.rglob("*")):
-            rel = p.relative_to(world).as_posix()
-            if p.is_file() and not p.is_symlink() and self.allows(rel):
+            rel, real = p.relative_to(world).as_posix(), p.resolve()
+            if p.is_file() and not p.is_symlink() and self.allows(rel) and home in real.parents \
+                    and self.allows(real.relative_to(home).as_posix()):       # nor through a linked folder
                 found.append(rel)
         return found
 
@@ -221,7 +226,7 @@ def _run(tool, runtime):
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace), "TMPDIR": str(ctx.workspace),
                "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}           # the command sees none of the caller's settings
         # held by the operating system: it reads the world and writes nowhere but its own workspace
-        limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(), show=(ctx.world,))
+        limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world,))
         out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits)
         return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
                 **({"problem": problem} if problem else {})}

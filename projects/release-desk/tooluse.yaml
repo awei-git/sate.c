@@ -6,7 +6,7 @@ tools:
   # The director's own look at the world: its checks read through these, not through what a child said.
   - name: git.log
     kind: run
-    argv: [git, log, --no-merges, "--format=%h %s", "{range}"]
+    argv: [git, log, --no-merges, "--format=%H %s", "{range}"]
     args: {range: "^[A-Za-z0-9._/~^-]+[.][.][A-Za-z0-9._/~^-]+$"}
     timeout_s: 20
   - name: repo.read

@@ -424,3 +424,50 @@ def test_a_run_that_left_its_scope_is_not_run_again_after_an_improvement(editor,
 
 def test_a_case_id_that_is_not_text_is_refused_and_nothing_crashes(projects):
     refused(projects, "single-agent", lambda p: p["cases"][0].update(id=["charge", "once"]), "is not a plain word")
+
+
+# -- found by the second review
+
+def test_a_run_that_changed_only_what_it_may_not_is_not_run_again_after_an_improvement(editor, tmp_path, monkeypatch):
+    system = live(editor, tmp_path / "s", monkeypatch, "outside-only")
+    worker = system.agents[system.entry]
+    worker.improve.n = 2
+    worker.improve.run = lambda *a: pytest.fail("a run that left its scope was handed on to be run again")
+    out = system.run({"sign": "-- ed"})
+    assert out.status == "blocked" and "within-scope" in [f.get("criterion") for f in out.failed]
+    assert out.probe.cost["attempts"] == 1
+
+
+def test_a_sender_with_nothing_left_sends_nothing(projects, tmp_path):
+    """The tool names no number of model calls for the child, so the child is given what is left:
+    nothing. That is not an assignment the child could do anything with."""
+    from records import Blocked
+    desk = build(projects / "desk", tmp_path / "s", replies={})
+    budget, tool = desk.hurm.runtime.budget, desk.hurm.tooluse.get("ask.billing")
+    with budget.reset():
+        budget.spent["model_calls"] = budget.lines["model_calls"]["hard_cap"]
+        given = desk.contact._given(tool, desk.children["billing"], False)
+        assert given["model_calls"] == 0.0
+        with pytest.raises(Blocked, match="not sent"):
+            budget.allot(given, "front -> billing")
+        assert budget.out == []
+
+
+def test_work_that_ends_after_its_caller_left_is_written_down(projects, tmp_path):
+    import threading
+    from records import Timeout
+    runtime = build(projects / "template", tmp_path / "s", replies={}).hurm.runtime
+    go_on, written = threading.Event(), threading.Event()
+    log = runtime.log
+
+    def logged(name, entry):
+        log(name, entry)
+        if name == "late":
+            written.set()
+    runtime.log = logged
+    with pytest.raises(Timeout):
+        runtime.call(lambda: go_on.wait(10), timeout_s=0.05, what="slow work")
+    assert runtime.logged("late") == []                # still out: nothing to write yet
+    go_on.set()
+    assert written.wait(10)
+    assert [(e["what"], e["ended"]) for e in runtime.logged("late")] == [("slow work", "ok")]

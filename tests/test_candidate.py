@@ -276,3 +276,115 @@ def test_a_file_that_cannot_be_put_back_is_named_and_the_rest_are_put_back(proje
     assert not (world / "ledger" / "A-17.json").exists()          # put back
     assert (world / "ledger" / "C-03.json").read_text() == "45"   # put back, though the one before it could not be
     assert (world / "ledger" / "B-02.json").read_text() == "46"   # and this is the one the Output names
+
+
+# -- found by the second review: the announcement cannot pick the file it is checked against
+
+def test_an_announcement_that_names_another_file_as_its_notes_is_not_accepted(desk):
+    """No delegation at all: the items are the real commits, their texts are words of the README,
+    and the README is named as the notes file."""
+    def made_up(replies):
+        last = replies[-1]["artifact"]
+        del replies[:-1]
+        last["notes_file"] = "README.md"
+        for item, text in zip(last["items"], ("", "kettle", "boil")):
+            item["text"] = text
+    system, out = desk(made_up)
+    assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
+    assert out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+
+
+def test_items_whose_texts_changed_places_on_the_way_up_are_not_accepted(desk):
+    def swapped(replies):
+        items = replies[-1]["artifact"]["items"]
+        items[0]["text"], items[1]["text"] = items[1]["text"], items[0]["text"]
+    system, out = desk(swapped)
+    assert out.status != "accepted" and len(system.hurm.runtime.logged("assignments")) == 2
+    assert out.failed[0]["criterion"] == "every-item-is-in-the-notes-file" and len(out.failed[0]["observation"]["absent"]) == 2
+
+
+def test_an_item_with_no_text_is_not_accepted(desk):
+    def emptied(replies):
+        replies[-1]["artifact"]["items"][2]["text"] = ""
+    system, out = desk(emptied)
+    assert out.status != "accepted" and out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+
+
+def test_a_commit_id_with_more_on_it_is_not_one_of_the_listed(desk):
+    def longer(replies):
+        replies[-1]["artifact"]["items"][0]["commit"] += "FAKE"
+    system, out = desk(longer)
+    assert out.status != "accepted" and out.failed[0]["criterion"] == "items-are-the-commits-in-the-range"
+
+
+def test_a_text_that_is_empty_is_in_no_file():
+    from sate.evaluate import Evaluate
+    call = lambda tool, **a: {"text": "one line\n", "to": 1, "total_lines": 1}             # noqa: E731
+    ok, seen = Evaluate._file_has({"tool": "t", "path": "f", "text": "{x}"}, {}, lambda t, i=None: "  ", call)
+    assert ok is False and seen["looked_for"] == 1
+
+
+# -- a link inside the world is not a second name for a file the tool may not touch
+
+def test_a_link_inside_the_world_does_not_lead_to_what_a_tool_leaves_out(tmp_path):
+    from hurm.tooluse import Scope
+    from records import BadCall
+    world = tmp_path / "w"
+    (world / ".git").mkdir(parents=True), (world / "src").mkdir()
+    (world / ".git" / "config").write_text("secret"), (world / "src" / "a.py").write_text("a")
+    (world / "ok").symlink_to(world / ".git", target_is_directory=True)
+    (world / "src" / "b.py").symlink_to(world / ".git" / "config")
+    scope = Scope({"paths": ["**/*"], "exclude": [".git/**"]})
+    assert scope.files(world, "ok") == [] and scope.files(world) == ["src/a.py"]
+    for name in ("ok/config", "src/b.py"):
+        with pytest.raises(BadCall, match="outside this tool's paths"):
+            scope.resolve(world, name)
+    assert scope.resolve(world, "src/a.py") == world / "src" / "a.py"
+
+
+# -- a change that was accepted and could not be delivered is not left on record as accepted
+
+def test_the_record_of_a_run_that_was_not_delivered_says_so(projects, tmp_path):
+    system, c, world = clerk(projects, tmp_path)
+    real = system.hurm.tooluse.get("ledger.charge").function
+
+    def someone_else_first(ctx, **args):
+        (world / "ledger" / "A-17.json").write_text("31")
+        return real(ctx, **args)
+    system.hurm.tooluse.get("ledger.charge").function = someone_else_first
+    out = system.run(c["payload"], task_id="T-1")
+    memory, clerk_writes = system.hurm.memory, system.agents["clerk"].interface.writes
+    states = [s for s in clerk_writes if memory.sources[s]["form"] == "state"]
+    assert out.status == "blocked" and states
+    for sid in states:
+        record = memory.read_json(sid, "T-1.json")
+        assert record["status"] == "blocked" and "the world changed under this task" in record["detail"]
+    for sid in (s for s in clerk_writes if memory.sources[s]["form"] == "log"):
+        assert "not delivered" in memory.read(sid, f"{out.run_id}.md")
+
+
+def test_an_announcement_that_names_an_old_file_as_its_notes_is_not_accepted(projects, tmp_path):
+    """No delegation, and a file already in the world that holds every line: the announcement
+    names that file as its notes. The check reads the file the notes system writes, by its name."""
+    c = case(projects / "release-desk", "announce-last-three")
+    last = c["replies"]["director"][-1]["artifact"]
+    del c["replies"]["director"][:-1]
+    world = world_for(projects / "release-desk", c, tmp_path / "w")
+    (world / "OLD.md").write_text("".join(f"- {i['text']} ({i['commit']})\n" for i in last["items"]))
+    last["notes_file"] = "OLD.md"
+    system = build(projects / "release-desk", tmp_path / "s", replies=c["replies"], world=world)
+    out = system.run(c["payload"])
+    assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
+    assert out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+
+
+def test_a_short_id_with_more_on_it_is_not_one_of_the_listed():
+    from sate.evaluate import Evaluate
+    c = {"field": "items", "key": "commit", "tool": "git.log"}
+    listing = lambda tool, **a: {"stdout": "0fcfae0 one\n1234567 two\n"}                    # noqa: E731
+    art = lambda *ids: {"items": [{"commit": i} for i in ids]}                              # noqa: E731
+    assert Evaluate._listed_by(c, art("0fcfae0", "1234567"), None, listing)[0] is True
+    ok, seen = Evaluate._listed_by(c, art("0fcfae0FAKE", "1234567"), None, listing)
+    assert ok is False and seen["invented"] == ["0fcfae0FAKE"] and seen["left_out"] == ["0fcfae0"]
+    full = lambda tool, **a: {"stdout": "0fcfae0aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa one\n"}      # noqa: E731
+    assert Evaluate._listed_by(c, art("0fcfae0"), None, full)[0] is True          # a short id of a listed one

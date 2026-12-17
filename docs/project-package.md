@@ -132,7 +132,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 | `run` | observe | one value for each `{mark}` in `argv` | `argv`, a pattern for each mark in `args`, `max_chars` |
 | `memory_read` | observe | `name` | `source` |
 | `write_file` | act | `path`, `text` | `paths` |
-| `delegate` | delegate | the payload | `agent` or `system`, and a `budget` for a child |
+| `delegate` | delegate | the payload | `agent` or `system`, and a `budget`: what the one assignment may spend, enforced for an agent of the same system as for a child system |
 
 - **Mode comes from the kind.** It is not set separately. Mode decides how a call is charged and
   checked; only `write_file` acts.
@@ -146,8 +146,9 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   match its pattern and may not start with `-`. The command runs in the world with a bare
   environment: `PATH`, `HOME` and `TMPDIR` set to the run's workspace, no git system config,
   `LC_ALL=C`. The operating system holds it ([`hurm/sandbox.py`](../src/hurm/sandbox.py)): it
-  reads the world, writes only its workspace, has no network, and cannot read the system's state
-  or its package.
+  reads the world, writes only its workspace, has no network, and cannot read the state or the
+  package of any system in the tree, also where a package lies inside the world. That holds
+  where the machine has one of the two mechanisms; see the limits at the end of this page.
 - **A `run` tool is for commands that read.** Nothing can tell what a command does, so a command
   that writes would be a write with no read-back. Choosing the command is the package author's
   responsibility.
@@ -263,8 +264,9 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   whose paths take it, and read back; a change no write tool takes is not taken. An agent with no
   `write_file` tool hands its changes in as its artifact only. A file it deleted, or changed into
   something that is not text, is not carried out either; the artifact names it. A run that
-  changed a file outside `files` fails the `within-scope` check, even when it also did what it
-  was asked: trying is enough. The command sees
+  changed a file outside `files`, or one that no write tool of the agent takes, fails the
+  `within-scope` check, even when it also did what it was asked: trying is enough. Such a run
+  ends there: it gets no second attempt and is not run again after an improvement. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
   and what it spent is charged also when it fails. The operating system holds the command to its
   copy and a scratch folder (its `TMPDIR`): it writes nowhere else, and it cannot read the world
@@ -429,7 +431,9 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    error from a run has no case, so its fix brings one). Runtime then reruns the regression set
    with the change (the final check). A case that passed with the change in the comparison and
    fails with it now gives no one answer: it is written down as an error of its own (`unstable`),
-   named in the report, and does not count against the change. A case that fails both times does.
+   named in the report, and does not count against the change. A case that fails both times does,
+   and so does a case the change is for (the error's own, or the one the proposal brings): that
+   one is always run, and is never let through as unstable.
    A human approves the change, it is written as a new version, and the next Create binds it.
    Each try is written down against the error (`fixes.jsonl`).
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
@@ -454,7 +458,10 @@ Before the call is made, the tool's `budget` is taken out of what the sender has
   the world as it was and keeps the copy: a later run of the same task goes on from it, and a
   human can read what the run had done. A child system that was accepted has changed the copy
   only; the world changes when the task handed in from outside is accepted. If the world changed
-  under the task, or a file cannot be written, nothing is written and the Output is `blocked`.
+  under the task, or a file cannot be written, the Output is `blocked`, every file already
+  replaced is put back as it was, and the record the run wrote for the next run says `blocked`
+  too. If a file cannot be put back either, the Output names it instead of saying nothing was
+  written.
 - **What a command can reach is the machine's business, not the package's.** `SATEC_SANDBOX` is
   `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
   `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
@@ -508,8 +515,14 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
 ## What a package cannot do
 
 - **Reach the network.** No tool kind does that yet.
-- **Run its own code.** A `run` tool runs a command, with the user's rights. Its arguments are
-  checked; what the command does is not.
+- **Run its own code.** A `run` tool runs a command the package names. Its arguments are checked;
+  what the command does is not, beyond what the operating system holds it to.
 - **Run assignments side by side.** They run one after another.
-- **Sandbox.** The whitelist and the paths are enforced by the interface, not by the operating
-  system.
+- **Hold a command by itself.** For the file tools the whitelist and the paths are enforced by the
+  interface, in the same process. A command is held by the operating system, and only where the
+  machine has `sandbox-exec` or a usable `bwrap`: with `SATEC_SANDBOX=auto` and neither, it runs
+  with the user's rights. Where it is held, writing is limited to the folders it was given and
+  reading is not limited beyond what is hidden: the state and the packages of the tree, a short
+  list of credential folders, and what `SATEC_SANDBOX_HIDE` adds. On Linux a hidden path that
+  does not exist yet cannot be covered. A read tool whose `paths` take a package lying inside the
+  world reads it: keep the package out of the world, or out of the tool's paths.

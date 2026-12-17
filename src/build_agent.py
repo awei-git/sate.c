@@ -84,6 +84,7 @@ def build(package_dir, state_dir=None, world=None, replies=None, answers=None, o
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     hurm = hurm_base(package, state_dir, world, replies, answers, overrides, recorded)
     one = agent(package["agents"][0], hurm, trial=trial)
+    hurm.runtime.package_dirs = (Path(package_dir).resolve(),)
     if trial < DEPTH:
         hurm.runtime.rebuild = rebuilder(build, package_dir, hurm, trial)
     if not trial:                                   # a fix goes to the package itself, never from a copy
@@ -125,8 +126,6 @@ def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
     """How Runtime gets a fresh copy of this system for one case: the package, with every
     definition as it stands now in this system and in each system under it (CHILDREN), and the
     case's own overrides on top (a child's under `systems`, by its name)."""
-    hurm.runtime.package_dir = Path(package_dir)
-
     def rebuild(state_dir, world=None, overrides=None, replies=None, answers=None):
         now = hurm.memory.definitions()
         if children:

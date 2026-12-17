@@ -37,8 +37,8 @@ from pathlib import Path
 
 from records import PackageError
 
-CREDENTIALS = (".ssh", ".aws", ".gnupg", ".netrc", ".config/gh", ".docker", ".kube", ".npmrc", ".pypirc",
-               ".git-credentials")
+CREDENTIALS = (".ssh", ".aws", ".gnupg", ".netrc", ".config/gh", ".config/gcloud", ".azure", ".docker", ".kube",
+               ".npmrc", ".pypirc", ".git-credentials", ".bash_history", ".zsh_history")
 DEVICES = ("/dev/null", "/dev/zero", "/dev/tty", "/dev/dtracehelper", "/dev/urandom", "/dev/random")
 
 
@@ -105,9 +105,10 @@ def wrap(argv: list, limits: Limits | None) -> list:
     if how == "none":
         return list(argv)
     real = lambda paths: [os.path.realpath(p) for p in paths]              # noqa: E731  (a link is not a way round)
-    rules = [(p, "hide") for p in real(limits.hide)] + [(p, "show") for p in real(limits.show)] + \
-            [(p, "write") for p in real(limits.write)]
-    rules.sort(key=lambda rule: len(Path(rule[0]).parts))                  # the rule for the deeper folder decides
+    rules = [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \
+            [(p, "hide") for p in real(limits.hide)]
+    rules.sort(key=lambda rule: len(Path(rule[0]).parts))      # the rule for the deeper folder decides; for one
+                                                               # folder named twice, the one that hides it
     if how == "seatbelt":
         return ["sandbox-exec", "-p", seatbelt(rules, limits.network), *argv]
     return bwrap(rules, limits.network) + ["--", *argv]
@@ -119,8 +120,9 @@ def seatbelt(rules: list, network: bool) -> str:
     hidden = [p for p, kind in rules if kind == "hide"]
     lines = ["(version 1)", "(allow default)", "(deny file-write*)",
              "(allow file-write* " + " ".join(f"(literal {q(d)})" for d in DEVICES) + ' (regex #"^/dev/fd/"))']
-    lines += [f"(allow file-write* (subpath {q(p)}))" for p, kind in rules if kind == "write"]
-    lines += [f"({'deny' if kind == 'hide' else 'allow'} file-read* (subpath {q(p)}))" for p, kind in rules]
+    for p, kind in rules:                                                  # each rule says both: a folder shown or
+        lines += [f"({'allow' if kind == 'write' else 'deny'} file-write* (subpath {q(p)}))",   # hidden inside one
+                  f"({'deny' if kind == 'hide' else 'allow'} file-read* (subpath {q(p)}))"]     # written is not written
     for p, kind in rules:                                                  # the way down to what is shown, no more
         if kind != "hide":
             lines += [f"(allow file-read-metadata (literal {q(str(a))}))" for a in Path(p).parents
@@ -131,8 +133,11 @@ def seatbelt(rules: list, network: bool) -> str:
 
 
 def bwrap(rules: list, network: bool) -> list:
-    """The arguments for bwrap. A later mount covers an earlier one."""
-    args = ["bwrap", "--die-with-parent", "--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"]
+    """The arguments for bwrap. A later mount covers an earlier one. The command sees no process
+    but its own and shares no memory with one. A path to hide that does not exist cannot be
+    covered: it is left out, and nothing keeps the command from making it where it may write."""
+    args = ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--ro-bind", "/", "/", "--dev", "/dev",
+            "--proc", "/proc"]
     for p, kind in rules:
         if not os.path.exists(p):
             continue

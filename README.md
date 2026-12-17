@@ -38,7 +38,7 @@ system made of systems are built and used the same way.
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
-| [`tools/`](tools/) | The check CI runs over the documents, and the builder of the essay pages |
+| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), and the three-models measurement ([`three_models.py`](tools/three_models.py)) |
 
 A system is described by one **project package**: a folder of YAML files and nothing else. Each
 file is read by the part of `src/` that builds what it describes; a build file puts the parts
@@ -126,11 +126,12 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
-names the folder the system works on; nothing outside it is read or written. A task that can
-write works on a copy of it, and the world gets what changed only when the task is accepted;
-a task that fails leaves it as it was. Every command a tool or an agent run starts is held by
-the operating system (`sandbox-exec` on macOS, `bwrap` on Linux, chosen by `SATEC_SANDBOX`) to
-the folders it was given. `--run` gives the
+names the folder the system works on; its file tools read and write nothing outside it. A task
+that can write works on a copy of it, and the world gets what changed only when the task is
+accepted; a task that fails leaves it as it was. A command that a tool or an agent run starts is
+held by the operating system (`sandbox-exec` on macOS, `bwrap` on Linux, chosen by
+`SATEC_SANDBOX`) where the machine has one of the two: it writes only to the folders it was
+given. What that does and does not cover is under [Status](#status). `--run` gives the
 system one task; `--regress --live` runs its regression cases on the model. What a run spends is
 charged to the budget in the package. A question for a human is a file in the state folder, under
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
@@ -234,11 +235,14 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
 - It is a prototype and not a production framework. The file tools run in the same process, and
   for them the whitelist and the paths are enforced by the interface. A command that a `run` tool
   or an agent run starts is held by the operating system where the machine has `sandbox-exec` or
-  a usable `bwrap`: it writes only to the folders it was given, does not read the system's state,
-  its package or the usual places credentials are kept, and a `run` tool's command has no network.
-  The rest of the file system stays readable to it, and on a machine with neither mechanism it
-  runs with the user's rights, as before; `tools/three_models.py` prints which was in force. The
-  `bwrap` side is checked in CI only.
+  a usable `bwrap`: it writes only to the folders it was given, does not read the state or the
+  package of any system in the tree, nor a short list of places credentials are kept, and a `run`
+  tool's command has no network. What this does not cover: the rest of the file system stays
+  readable to it (the list of hidden places is a list, and an agent run keeps the network); a
+  read tool reads whatever its own `paths` take, a package lying inside the world included; the
+  commands the engine itself starts to open a pull request are not held; and on a machine with
+  neither mechanism every command runs with the user's rights, as before, and says so
+  (`tools/three_models.py` prints which was in force). The `bwrap` side is checked in CI only.
 
 ## License
 

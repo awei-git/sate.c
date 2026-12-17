@@ -68,16 +68,17 @@ class Evaluate:
     def run(self, agent, run, candidate: Candidate, attempt: int) -> Verdict:
         hurm = agent.interface.hurm
         hurm.runtime.beat(agent.name, run.run_id, "eval")
-        if candidate.blockers:                       # a blocker is returned as a blocker
-            return Verdict("stop", [], [{"blocker": b} for b in candidate.blockers])
         blocked = [c.name for c in run.tool_calls if c.outcome == "blocked"]
         tried = sorted({n for b in hurm.runtime.logged("blocked") if b.get("run") == run.run_id
                         for n in b.get("outside_write_scope", [])})     # an agent run that changed what it may not
-        checks = [Check("within-scope", "process", not blocked and not tried,
+        checks = [Check("within-scope", "process", not tried and not (blocked and not candidate.blockers),
                         {"blocked_calls": blocked, "outside_write_scope": tried}, by="interface")]
         if checks[0].passed is False:                # it left its scope: there is nothing to revise, and no
             return Verdict("stop", checks,           # criterion is read and no judge asked about work done that way
-                           [{"criterion": "within-scope", "observation": checks[0].observation}])
+                           [{"criterion": "within-scope", "observation": checks[0].observation}] +
+                           [{"blocker": b} for b in candidate.blockers])
+        if candidate.blockers:                       # a blocker is returned as a blocker
+            return Verdict("stop", [], [{"blocker": b} for b in candidate.blockers])
         checks += [fn(agent, run, candidate) for fn in agent.role.checks]
         checks += [self._criterion(agent, run, candidate, c) for c in self.spec["criteria"]]
         failed = [c for c in checks if c.counts and c.passed is False]
@@ -166,8 +167,8 @@ class Evaluate:
         pattern = re.compile(c.get("pattern") or r"^(\S+)")
         listed = [m.group(1) for m in map(pattern.match, got["stdout"].splitlines()) if m]
         keys = [str(i.get(c["key"], "")) if isinstance(i, dict) else "" for i in items]
-        same = lambda a, b: bool(a) and (a == b or (min(len(a), len(b)) >= 7                # noqa: E731
-                                                    and (a.startswith(b) or b.startswith(a))))   # a short id, as git prints it
+        same = lambda a, b: bool(a) and (a == b or (len(a) >= 7 and b.startswith(a)))   # noqa: E731  a short id of a listed
+                                                                                         # one; never a listed one with more on it
         invented = [k for k in keys if not any(same(k, x) for x in listed)]
         left_out = [x for x in listed if not any(same(k, x) for k in keys)]
         twice = sorted({k for k in keys if keys.count(k) > 1})
@@ -187,7 +188,8 @@ class Evaluate:
         if "text" not in c:
             return True, {"path": path, "exists": True}
         wanted = [fill(c["text"], i) for i in _get(art, c["each"]) or []] if "each" in c else [fill(c["text"])]
-        absent = [str(w)[:120] for w in wanted if " ".join(str(w).split()) not in " ".join(text.split())]
+        plain = lambda w: " ".join(str(w).split())                                      # noqa: E731
+        absent = [str(w)[:120] for w in wanted if not plain(w) or plain(w) not in plain(text)]   # nothing is in no file
         return bool(wanted) and not absent, {"path": path, "looked_for": len(wanted), "absent": absent}
 
     @staticmethod

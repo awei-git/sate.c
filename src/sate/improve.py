@@ -34,7 +34,7 @@ import re
 from pathlib import Path
 
 from hurm.memory import mint
-from records import PackageError, Proposal
+from records import Blocked, Output, PackageError, Proposal
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
 
@@ -261,6 +261,29 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
                       f"{'pass' if c.passed else 'abstain' if c.passed is None else 'fail'}"
                       + ("" if c.counts else " (recorded, does not count)") for c in (verdict.checks if verdict else [])]
             written.append(hurm.memory.commit(ticket, sid, f"{run.run_id}.md", "\n".join(lines) + "\n"))
+    return written
+
+
+def not_delivered(agent, output: Output) -> list:
+    """An accepted run wrote that down for the next run to read, before its change was put into
+    the world. The change was not delivered: the record says so now, as a new version."""
+    memory, written = agent.interface.hurm.memory, []
+    ticket = mint("run-writeback", output.run_id, "the change was not delivered: the record of the run is put right")
+    for sid in agent.interface.writes:
+        form = memory.sources[sid]["form"]
+        try:
+            if form == "state":
+                record = memory.read_json(sid, f"{output.task_id}.json")
+                if record.get("status") == "accepted":
+                    text = json.dumps({**record, "status": output.status, "detail": output.detail},
+                                      ensure_ascii=False, sort_keys=True, default=str)
+                    written.append(memory.commit(ticket, sid, f"{output.task_id}.json", text))
+            elif form == "log":
+                text = memory.read(sid, f"{output.run_id}.md")
+                written.append(memory.commit(ticket, sid, f"{output.run_id}.md",
+                                             text + f"\n- delivery: not delivered, so {output.status}: {output.detail}\n"))
+        except Blocked:                              # no such record: there is nothing to put right
+            continue
     return written
 
 

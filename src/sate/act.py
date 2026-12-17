@@ -171,7 +171,10 @@ class Act:
         else:
             with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
                 copy = Path(tmp)
+                judging = runtime.package_places()   # a package inside the world is not part of what the agent is given
                 for name in copied.files(world):
+                    if any(place in Path(name).parents for place in judging):
+                        continue
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
                 before = _files(copy)
@@ -183,7 +186,7 @@ class Act:
                     scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))
                     env["TMPDIR"] = str(scratch)
                     limits = sandbox.Limits(write=(copy, scratch, *sandbox.listed("SATEC_SANDBOX_WRITE")),
-                                            hide=(*runtime.sealed(), iface.hurm.world, world), network=True)
+                                            hide=(*runtime.sealed(copy), iface.hurm.world, world), network=True)
                 try:
                     out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, limits)
                 finally:
