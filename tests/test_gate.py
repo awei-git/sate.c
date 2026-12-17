@@ -283,3 +283,92 @@ def test_past_the_hard_cap_with_no_question_left_today_the_stop_is_on_record_for
     assert out.status == "stopped" and out.probe.error_class == "hard_cap"
     held = [json.loads(line) for line in (system.hurm.human.dir / "unanswered.jsonl").read_text().splitlines()]
     assert [(h["point"], h["how"], h["question"].get("stopped")) for h in held] == [("budget_widen", "cap_reached", True)]
+
+
+# -- found by the review after this phase was merged
+
+def evolver_tries(system, error_id):
+    return [f for f in system.hurm.runtime.logged("fixes") if f["error"] == error_id and "by" in f]
+
+
+def test_a_tampered_candidate_freezes_and_the_error_is_not_handed_on(projects, tmp_path):
+    """The approval finds the candidate changed. A human is told, and System.fix stops there for
+    that error: it does not hand it straight back to the Evolver, now or on a later pass."""
+    system, stem, asked, at = promoted_and_asked(projects, tmp_path)
+    error = system.hurm.runtime.open_errors()[0]["id"]
+    before = len(evolver_tries(system, error))
+    (at / "change.diff").write_text((at / "change.diff").read_text() + "\n# one more line\n")
+    settled = approve_and_fix(system)
+    assert [(t["adopted"], t.get("frozen")) for t in settled] == [(False, True)]
+    assert len(evolver_tries(system, error)) == before
+    system.fix()
+    assert len(evolver_tries(system, error)) == before and error in [e["id"] for e in system.hurm.runtime.open_errors()]
+
+
+def test_a_candidate_that_holds_a_link_is_not_adopted(projects, tmp_path):
+    """The proposal is swapped for a link to a copy of itself: the digest would not see it."""
+    system, stem, asked, at = promoted_and_asked(projects, tmp_path)
+    outside = tmp_path / "elsewhere.json"
+    outside.write_text((at / "proposal.json").read_text())
+    (at / "proposal.json").unlink()
+    (at / "proposal.json").symlink_to(outside)
+    settled = approve_and_fix(system)
+    assert [(t["adopted"], t.get("frozen")) for t in settled] == [(False, True)]
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"
+
+
+def test_an_approved_candidate_for_the_protected_criteria_is_not_adopted(projects, tmp_path):
+    """A candidate and its question that both say "criteria", and agree: still not written."""
+    system, stem, asked, at = promoted_and_asked(projects, tmp_path)
+    kept = json.loads((at / "proposal.json").read_text())
+    change = {"source": "criteria", "name": "max_words", "text": "999"}
+    kept["proposal"].update(change)
+    (at / "proposal.json").write_text(json.dumps(kept))
+    asked["change"].update(change)
+    asked["candidate_digest"] = improve.sealed(at)
+    stem.write_text(json.dumps(asked))
+    fix = {"candidate": str(at), "candidate_digest": asked["candidate_digest"],
+           "question": stem.name.removesuffix(".question.json")}
+    before = system.hurm.memory.versions("criteria")
+    result = improve.adopt_promoted(system.hurm, fix, "owner")
+    assert (result["adopted"], result.get("frozen")) == (False, True) and "only a human writes" in result["why"]
+    assert system.hurm.memory.versions("criteria") == before
+
+
+def test_an_approval_given_after_the_rules_changed_is_stale(projects, tmp_path):
+    """While the question is open, the package's criteria change. The approval is for a change
+    nobody checked on these rules: nothing is written, and the error stays open."""
+    package = projects / "multi-agents"
+    run_case(package, tmp_path / "s", "improve-writer", human={})
+    rules = package / "memory.yaml"
+    rules.write_text(rules.read_text().replace("max_words: 60", "max_words: 3"))
+    system = build(package, tmp_path / "s", replies={}, answers={"adopt_or_rollback": [{"choice": "approve"}]})
+    settled = [t for t in system.fix() if t.get("settles")]
+    assert [(t["adopted"], t.get("stale")) for t in settled] == [(False, True)]
+    assert "criteria/max_words" in settled[0]["why"]
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1" and system.hurm.runtime.open_errors()
+    assert "shipping-time" not in {p.stem for p in (system.hurm.runtime.dir / "cases").glob("*.json")}
+
+
+def test_an_approval_whose_case_id_was_taken_meanwhile_adopts_nothing(projects, tmp_path):
+    """A case with the id the change brings joins the set while the question is open. The change
+    and its case go in together or not at all: nothing is written, and neither case is dropped."""
+    system, stem, asked, at = promoted_and_asked(projects, tmp_path)
+    other = {"id": "shipping-time", "payload": {"question": "other order"}, "expect": {"status": "accepted"}}
+    system.hurm.runtime.add_case(other)
+    settled = approve_and_fix(system)
+    assert [(t["adopted"], t.get("stale")) for t in settled] == [(False, True)]
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1" and system.hurm.runtime.open_errors()
+    assert next(c for c in system.hurm.runtime.cases() if c["id"] == "shipping-time")["payload"] == other["payload"]
+
+
+def test_a_change_that_could_not_be_promoted_is_not_adopted_even_if_approved(projects, tmp_path):
+    """The package folder is there, and the change cannot be written into a copy of it (a child
+    package beside it that the copy does not take): the owner's approval at hand changes nothing."""
+    package = projects / "multi-agents"
+    spec = package / "system.yaml"
+    spec.write_text(spec.read_text().replace("systems: {}", "systems: {billing: ../single-agent}"))
+    system, out = run_case(package, tmp_path / "s", "improve-writer")
+    assert system.hurm.runtime.logged("adoptions") == [] and system.hurm.runtime.logged("promoted") == []
+    assert system.hurm.memory.versions("prompts")["writer"] == "v1"
+    assert any(f.get("why") and "candidate package" in f["why"] for f in system.hurm.runtime.logged("fixes"))

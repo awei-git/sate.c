@@ -162,6 +162,19 @@ def test_i3_the_warning_asks_and_does_not_wait_and_an_answer_that_comes_before_t
         budget.charge("model_calls", 3, "step 3")                   # over the new cap: nothing more to find
 
 
+def test_i3_a_widen_already_answered_at_a_cap_with_nothing_to_spend_is_used(tmp_path):
+    """Warning and hard cap are one line, at nothing. The owner's widen is there before the call:
+    asked as the call is stopped, it is used, and the call is made."""
+    from hurm.budget import Budget
+    spec = {"authorities": [{"id": "owner", "holds": ["budget_widen"]}], "protected": ["criteria"],
+            "judgment_points": [{"point": "budget_widen", "daily_cap": 3, "timeout_s": 3600, "on_timeout": "freeze"}]}
+    owner = Human(spec, tmp_path, {"budget_widen": [{"choice": "widen", "modified": {"hard_cap": 1}}]})
+    budget = Budget([{"dimension": "money_usd", "warning": 0, "hard_cap": 0}], owner)
+    budget.covered("money_usd", "fixer.agent_run")
+    assert {"line": "money_usd", "event": "widened", "to": 1, "by": "owner"} in budget.events
+    assert budget.room("money_usd") == 1
+
+
 def test_i3_a_caller_can_lower_a_cap_and_never_raise_it(projects, tmp_path):
     system = build(projects / "single-agent", tmp_path / "s", replies={})
     system.hurm.runtime.budget.reset({"money_usd": 99.0, "model_calls": 1})

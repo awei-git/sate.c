@@ -61,7 +61,9 @@ class System:
         reopens it, a closed issue is done with. Then each open error that waits for nobody, handed
         once to the Evolver of the agent it happened at (or, if that agent has none, to the entry
         agent's). An error like one already handed over in this pass (same agent, status and first
-        failure) waits for that one. What came of each is written down."""
+        failure) waits for that one. An error whose approved candidate turned out not to be what was
+        asked about is frozen: it is handed to nobody until a human deals with it. What came of each
+        is written down."""
         runtime, tried, handed = self.hurm.runtime, [], {}
         for error in runtime.open_errors():
             url = runtime.waiting(error["id"])
@@ -77,7 +79,7 @@ class System:
                 runtime.record_fix(error["id"], record)
                 tried.append({"error": error["id"], **record})
         for error in runtime.open_errors():
-            if runtime.waiting(error["id"]):
+            if runtime.waiting(error["id"]) or frozen(runtime, error["id"]):
                 continue
             sign = signature(error)
             if sign in handed:
@@ -101,6 +103,13 @@ class System:
             runtime.record_fix(error["id"], record)
             tried.append({"error": error["id"], **record})
         return tried
+
+
+def frozen(runtime, error_id: str) -> bool:
+    """The last try at fixing ERROR_ID found its candidate tampered with: a human is asked, and
+    nothing is tried again before they have answered (a later record for the error)."""
+    fixes = [f for f in runtime.logged("fixes") if f["error"] == error_id]
+    return bool(fixes) and bool(fixes[-1].get("frozen"))
 
 
 def signature(error: dict) -> tuple:
