@@ -148,11 +148,23 @@ def main(build_fn, argv=None) -> int:
     parser.add_argument("--live", action="store_true", help="with --regress: the models the package names answer")
     parser.add_argument("--replies", metavar="FILE", help="recorded replies by case id (YAML), for --regress and for a judge's calibration")
     parser.add_argument("--case", metavar="FILE", help="replay one recorded run (YAML) and print its Output")
-    parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
+    parser.add_argument("--state", help="where the system keeps its state (default: a temporary folder, removed when the command ends)")
     parser.add_argument("--errors", action="store_true", help="list the errors written down in the state and not fixed yet")
     parser.add_argument("--fix", action="store_true", help="hand each open error to its Evolver once (after --regress, if both)")
     args = parser.parse_args(argv)
+    if args.state:
+        return command(build_fn, args)
+    with tempfile.TemporaryDirectory(prefix="satec-") as state:   # no state asked for: none is kept
+        args.state = state
+        return command(build_fn, args)
+
+
+def command(build_fn, args) -> int:
     try:
+        try:
+            task = json.loads(args.run) if args.run else None
+        except ValueError as problem:
+            raise PackageError(f"--run takes one task as JSON: {problem}") from None
         recorded = read_data(args.replies) if args.replies else None
         system = build_fn(args.package, args.state, world=args.world, recorded=recorded)
         if args.regress:
@@ -196,7 +208,7 @@ def main(build_fn, argv=None) -> int:
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         if args.run:
-            out = system.run(json.loads(args.run))
+            out = system.run(task)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         print("\n".join(describe(system)))

@@ -29,6 +29,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -37,6 +38,9 @@ from records import HumanStop, PackageError, write_atomic
 
 VIA = ("file", "pull_request")
 GIT_TIMEOUT_S = 120
+# A question whose wait timed out may still be running in its thread: numbering the questions and
+# counting them against the day's cap are one read and one write, and two of them must not interleave.
+COUNTING = threading.Lock()
 
 ON_TIMEOUT = ("freeze", "escalate", "apply_rule")
 # A rule cannot adopt a change, widen a budget or admit a tool on a human's behalf.
@@ -167,9 +171,11 @@ class Human:
             return None
         try:
             top, _, _ = self._checkout()
-            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
-                f.write(body)
-            return self._sh(["gh", "issue", "create", "--title", title, "--body-file", f.name], top).strip().splitlines()[-1]
+            with tempfile.TemporaryDirectory(prefix="satec-issue-") as tmp:
+                body_file = Path(tmp) / "body.md"
+                body_file.write_text(body)
+                return self._sh(["gh", "issue", "create", "--title", title, "--body-file", str(body_file)],
+                                top).strip().splitlines()[-1]
         except PackageError as problem:
             print(f"human: the error is not filed as an issue: {problem}", file=sys.stderr)
             return None
@@ -230,10 +236,11 @@ class Human:
 
     def _put(self, point, target, question) -> Path:
         """Write one question down: <NNN>-<point>.question.json. Returns its name without the ending."""
-        seq = len(list(self.dir.glob("*.question.json"))) + 1
-        stem = self.dir / f"{seq:03d}-{point}"
-        write_atomic(Path(f"{stem}.question.json"), 
-            json.dumps({"point": point, "to": target, **question}, ensure_ascii=False, indent=1, default=str))
+        with COUNTING:
+            seq = len(list(self.dir.glob("*.question.json"))) + 1
+            stem = self.dir / f"{seq:03d}-{point}"
+            write_atomic(Path(f"{stem}.question.json"),
+                json.dumps({"point": point, "to": target, **question}, ensure_ascii=False, indent=1, default=str))
         return stem
 
     def _take(self, stem: Path, timeout_s: float):
@@ -250,8 +257,8 @@ class Human:
         else:                                        # files: <stem>.answer.json, written by the human
             answer, deadline, told = None, self.clock() + timeout_s, False
             while True:
-                if path.exists():
-                    answer = json.loads(path.read_text())
+                answer = self._read_answer(path)
+                if answer is not None:
                     break
                 if self.clock() >= deadline:
                     break
@@ -269,6 +276,14 @@ class Human:
         answer = {**answer, "by": target}
         write_atomic(path, json.dumps(answer, ensure_ascii=False))
         return answer
+
+    @staticmethod
+    def _read_answer(path: Path):
+        """The answer a human wrote by hand. None: no file yet, or one still being written."""
+        try:
+            return json.loads(path.read_text())
+        except (FileNotFoundError, ValueError):
+            return None
 
     @staticmethod
     def _invalid(answer, question):
@@ -293,10 +308,11 @@ class Human:
         return self._ledger().get(self._day(), {}).get(point, 0)
 
     def _bump(self, point):
-        ledger = self._ledger()
-        day = ledger.setdefault(self._day(), {})
-        day[point] = day.get(point, 0) + 1
-        write_atomic(self.dir / "ledger.json", json.dumps(ledger))
+        with COUNTING:
+            ledger = self._ledger()
+            day = ledger.setdefault(self._day(), {})
+            day[point] = day.get(point, 0) + 1
+            write_atomic(self.dir / "ledger.json", json.dumps(ledger))
 
     def _record(self, point, question, decision):
         with (self.dir / "unanswered.jsonl").open("a") as f:

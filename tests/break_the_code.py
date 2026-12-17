@@ -220,6 +220,12 @@ BREAKS = [
     ('I-15', 'a write past its timeout is reported as not done', 'src/interface.py', '            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"', '            call.outcome = "timeout"', 'test_i15_a_write_past_its_timeout'),
     ('I-17', 'a question put without waiting goes to every holder at once', 'src/hurm/human.py', '        if not wait and not over_cap:\n            targets = targets[:1]\n', '', 'test_a_question_put_without_waiting'),
     ('I-10', 'an agent run that changed files outside its scope still passes', 'src/sate/evaluate.py', '        checks = [Check("within-scope", "process", not blocked and not tried,', '        checks = [Check("within-scope", "process", not blocked,', 'test_a_change_outside_the_write_scope_does_not_come_back'),
+    ('I-13', 'two writes to one memory source interleave', 'src/hurm/memory.py', 'WRITING = threading.RLock()\n', 'WRITING = __import__("contextlib").nullcontext()\n', 'test_two_writes_to_one_source_at_once'),
+    ('I-17', 'two questions put at once count as one', 'src/hurm/human.py', 'COUNTING = threading.Lock()\n', 'COUNTING = __import__("contextlib").nullcontext()\n', 'test_two_questions_put_at_once or test_two_questions_asked_at_once'),
+    ('I-17', 'a half-written answer file ends the wait', 'src/hurm/human.py', '        except (FileNotFoundError, ValueError):\n            return None\n', '        except FileNotFoundError:\n            return None\n', 'test_an_answer_file_still_being_written'),
+    ('I-13', "an issue's body file is left behind", 'src/hurm/human.py', '            with tempfile.TemporaryDirectory(prefix="satec-issue-") as tmp:\n', '            if tmp := tempfile.mkdtemp(prefix="satec-issue-"):\n', 'test_an_error_filed_as_an_issue_leaves_no_file'),
+    ('I-13', 'a command with no --state keeps its state folder', 'src/build_agent.py', '    with tempfile.TemporaryDirectory(prefix="satec-") as state:', '    if state := tempfile.mkdtemp(prefix="satec-"):', 'test_a_command_with_no_state_folder'),
+    ('I-13', 'a --run that is not JSON ends in a traceback', 'src/build_agent.py', '        except ValueError as problem:\n            raise PackageError(f"--run', '        except KeyError as problem:\n            raise PackageError(f"--run', 'test_a_run_that_is_not_json'),
 ]
 
 

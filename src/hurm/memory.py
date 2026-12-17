@@ -21,6 +21,7 @@ version, and an earlier version can be put back.
 from __future__ import annotations
 
 import json
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -29,6 +30,9 @@ from records import Blocked, ReadbackMismatch, write_atomic
 
 FORMS = ("log", "state", "definitions", "workspace")
 KINDS = ("run-writeback", "reusable-change", "rollback")
+# A source is one file: a write reads all of it, adds a version and writes all of it back. Two writes
+# that interleave lose one of them, so each runs whole before the next (a timed-out thread may still write).
+WRITING = threading.RLock()
 
 
 @dataclass(frozen=True)
@@ -148,10 +152,11 @@ class Memory:
             raise Blocked(f"memory: a write to {sid}/{name} with no ticket; writes enter through Adopt change")
         if sid in self.protected:
             raise Blocked(f"memory: {sid!r} holds the protected criteria; a human owns it and no run writes it")
-        store = self._load(sid)
-        version = self._add(store, name, text, ticket.authorized_by, ticket.kind, ticket.reference)
-        self._save(sid, store)
-        landed = self._load(sid).get(name)             # read back from the disk, not from what was just built
+        with WRITING:
+            store = self._load(sid)
+            version = self._add(store, name, text, ticket.authorized_by, ticket.kind, ticket.reference)
+            self._save(sid, store)
+            landed = self._load(sid).get(name)         # read back from the disk, not from what was just built
         if landed is None or landed["current"] != version or landed["versions"][version]["text"] != text:
             raise ReadbackMismatch(f"memory: {sid}/{name} {version} was written and does not read back")
         return {"source": sid, "name": name, "version": version, "readback": True,
@@ -162,13 +167,14 @@ class Memory:
             raise Blocked(f"memory: rolling {sid}/{name} back needs a rollback ticket")
         if sid in self.protected:
             raise Blocked(f"memory: {sid!r} holds the protected criteria")
-        store = self._load(sid)
-        if to_version not in store.get(name, {"versions": {}})["versions"]:
-            raise Blocked(f"memory: {sid}/{name} has no version {to_version}")
-        text = store[name]["versions"][to_version]["text"]      # history only grows: the old text comes back
-        version = self._add(store, name, text, ticket.authorized_by, ticket.kind, f"back to {to_version}")
-        self._save(sid, store)
-        landed = self._load(sid).get(name)
+        with WRITING:
+            store = self._load(sid)
+            if to_version not in store.get(name, {"versions": {}})["versions"]:
+                raise Blocked(f"memory: {sid}/{name} has no version {to_version}")
+            text = store[name]["versions"][to_version]["text"]  # history only grows: the old text comes back
+            version = self._add(store, name, text, ticket.authorized_by, ticket.kind, f"back to {to_version}")
+            self._save(sid, store)
+            landed = self._load(sid).get(name)
         if landed is None or landed["current"] != version or landed["versions"][version]["text"] != text:
             raise ReadbackMismatch(f"memory: {sid}/{name} was rolled back to {to_version} and does not read back")
         return {"source": sid, "name": name, "version": version, "restores": to_version, "readback": True}

@@ -5,6 +5,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 import yaml
@@ -1077,3 +1078,108 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
     assert [q.name.split("-", 1)[1] for q in system.hurm.human.dir.glob("*.question.json")] == ["budget_widen.question.json"]
     assert out.probe.cost["money_usd"] > system.hurm.runtime.budget.lines["money_usd"]["hard_cap"]
+
+
+@pytest.mark.parametrize("script, name", [("build_agent.py", "template"), ("build_multi_agents.py", "multi-agents"),
+                                          ("build_agentic_system.py", "recursive-system")])
+def test_a_command_with_no_state_folder_leaves_none_behind(projects, tmp_path, script, name):
+    tmp = tmp_path / "tmp"
+    tmp.mkdir()
+    done = subprocess.run([sys.executable, str(ROOT / "src" / script), str(projects / name)],
+                          capture_output=True, text=True, timeout=120, env={**os.environ, "TMPDIR": str(tmp)})
+    assert done.returncode == 0, done.stderr
+    assert [p.name for p in tmp.iterdir()] == []
+
+
+def test_a_run_that_is_not_json_is_refused_with_a_sentence(projects):
+    code, out, err = cli("build_agent.py", projects / "template", "--run", '{"question": ')
+    assert code == 3 and out == ""
+    assert "--run" in err and "Traceback" not in err
+
+
+# -- state that two threads touch, and files a human writes by hand
+
+def two_at_once(monkeypatch, module):
+    """Make MODULE's write_atomic wait, up to a second, for a second writer to arrive: two
+    read-modify-writes that are not kept apart both read before either writes."""
+    import threading
+    real, both = module.write_atomic, threading.Barrier(2, timeout=1)
+
+    def write_atomic(path, text):
+        try:
+            both.wait()
+        except threading.BrokenBarrierError:
+            pass
+        real(path, text)
+    monkeypatch.setattr(module, "write_atomic", write_atomic)
+
+    def run(*calls):
+        threads = [threading.Thread(target=c) for c in calls]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    return run
+
+
+def owner(tmp_path, **more):
+    from hurm.human import Human
+    spec = {"authorities": [{"id": "owner", "holds": ["adjudication", "adopt_or_rollback"]}],
+            "judgment_points": [{"point": "adjudication", "daily_cap": 5, "timeout_s": 60, "on_timeout": "freeze"},
+                                {"point": "adopt_or_rollback", "daily_cap": 5, "timeout_s": 60, "on_timeout": "freeze",
+                                 "via": "pull_request"}],
+            "protected": ["criteria"]}
+    return Human(spec, tmp_path, None, **more)
+
+
+def test_two_questions_put_at_once_get_two_numbers(tmp_path, monkeypatch):
+    from hurm import human
+    h, run = owner(tmp_path), two_at_once(monkeypatch, human)
+    run(lambda: h._put("adjudication", "owner", {"n": 1}), lambda: h._put("adjudication", "owner", {"n": 2}))
+    asked = sorted(json.loads(p.read_text())["n"] for p in h.dir.glob("*.question.json"))
+    assert asked == [1, 2]
+
+
+def test_two_questions_asked_at_once_both_count_against_the_daily_cap(tmp_path, monkeypatch):
+    from hurm import human
+    h, run = owner(tmp_path), two_at_once(monkeypatch, human)
+    run(lambda: h._bump("adjudication"), lambda: h._bump("adjudication"))
+    assert h._count("adjudication") == 2
+
+
+def test_an_answer_file_still_being_written_is_no_answer_yet(tmp_path):
+    now = [1000.0]
+    h = owner(tmp_path, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
+    stem = h._put("adjudication", "owner", {"choices": ["accept", "reject"]})
+    Path(f"{stem}.answer.json").write_text('{"choice": "acc')
+    assert h.answered(stem.name) is None                   # looked at once: not there yet
+    assert not Path(f"{stem}.invalid.json").exists()       # and not written off: the human is still typing
+    assert h._take(stem, 5) is None                         # waited for: still half, so nobody answered
+    Path(f"{stem}.answer.json").write_text('{"choice": "accept"}')
+    assert h.answered(stem.name).choice == "accept"
+
+
+def test_an_error_filed_as_an_issue_leaves_no_file_behind(tmp_path, monkeypatch):
+    import tempfile
+    from hurm.human import Human
+    tmp = tmp_path / "tmp"
+    tmp.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp))
+    h = owner(tmp_path / "s")
+    monkeypatch.setattr(h, "_checkout", lambda: (tmp_path, "", "main"))
+    monkeypatch.setattr(Human, "_sh", staticmethod(lambda argv, cwd, check=True: "https://example.invalid/issues/1\n"))
+    assert h.report("an error", "what went wrong") == "https://example.invalid/issues/1"
+    assert [p.name for p in tmp.iterdir()] == []
+
+
+def test_two_writes_to_one_source_at_once_both_land(projects, tmp_path, monkeypatch):
+    from hurm import memory
+    system = build(projects / "template", tmp_path / "s", replies={})
+    mem, run = system.hurm.memory, two_at_once(monkeypatch, memory)
+    sid = next(s for s, spec in mem.sources.items() if spec["form"] == "state")
+    ticket = memory.mint("run-writeback", "run-1", "owner")
+    landed = []
+    run(lambda: landed.append(mem.commit(ticket, sid, "a", "one")),
+        lambda: landed.append(mem.commit(ticket, sid, "b", "two")))
+    assert len(landed) == 2
+    assert (mem.read(sid, "a"), mem.read(sid, "b")) == ("one", "two")

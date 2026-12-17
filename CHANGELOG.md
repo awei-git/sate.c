@@ -131,6 +131,11 @@ command line. 0.1.0 stays available at its tag.
   when it also did the work. Until now the change was only left out and logged.
 - A call that times out is written down as unfinished; a write or a handover that timed out has
   the outcome `unknown`, since it may still land.
+- Two writes to one memory source, or two questions put to a human, no longer interleave in one
+  process: a thread that timed out and keeps running cannot lose a version, reuse a question's
+  number or miss the daily count. An answer file still being written is no answer yet.
+- The command line keeps no state folder it was not asked for (`--state`), refuses a `--run` that
+  is not JSON with a sentence, and an error filed as an issue leaves no file behind.
 
 ## [0.1.0] - 2026-12-14
 
