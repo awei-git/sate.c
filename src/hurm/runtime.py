@@ -434,6 +434,11 @@ class Runtime:
 
     # -- regression: Runtime selects the cases and runs them; the agent under test never does
 
+    def _base(self):
+        """What a case's world is a copy of: the world as the task at work sees it."""
+        from hurm.candidate import world_of           # here: candidate reads tooluse, which is built after this
+        return world_of(self.world) if self.world else None
+
     def cases(self) -> list:
         spec = self.spec["regression"]
         found = json.loads(json.dumps(self.package_cases))
@@ -480,7 +485,7 @@ class Runtime:
                                 "problems": ["no recorded replies for this case; run it live, or hand them in"]})
                 continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-                world = case_world(Path(tmp), self.world, case)
+                world = case_world(Path(tmp), self._base(), case)
                 unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                     replies=None if live else json.loads(json.dumps(replies)),
                                     answers=json.loads(json.dumps(case.get("human") or {})))

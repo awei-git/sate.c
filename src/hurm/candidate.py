@@ -1,0 +1,144 @@
+"""The candidate world: where what a task writes waits until the task is accepted.
+
+A task that can write does not write to the world it was given. Its write tools act on a copy,
+kept under the system's state by the task's id, and so do the tools of every system it calls:
+they are handed the same copy. When the task's Output is accepted, the files that changed inside
+the write scopes of the tree are put into the world: each is checked against what it was when
+the copy was made, replaced whole and read back, and if one of them cannot be, the ones already
+put are put back. Any other Output leaves the world exactly as it was.
+
+A copy that was not put into the world stays where it is. A later run of the same task goes on
+from it, so what an interrupted run already wrote is not written twice; and a human can look at
+what a run that failed had done.
+
+What decides is the Output of the task that was handed in from outside, and nothing below it: a
+child system that was accepted has changed the copy, and the world only if its caller is
+accepted too.
+"""
+from __future__ import annotations
+
+import contextvars
+import hashlib
+import json
+import os
+import re
+import shutil
+from pathlib import Path
+
+from hurm.tooluse import Scope
+from records import Stop, write_atomic
+
+CANDIDATE = contextvars.ContextVar("satec-candidate", default=None)     # the copy the current thread works on
+
+
+def world_of(world: Path) -> Path:
+    """The folder a tool acts on now, for a system whose world is WORLD: the copy of the task it is
+    working for, or the world itself when nothing in the task can write."""
+    held = CANDIDATE.get()
+    if held is None or held.real != world:
+        return world
+    if held.closed:                                # work that went on after its task ended
+        raise Stop("the task this work belonged to is over: nothing more is read or written for it")
+    return held.dir
+
+
+def write_scopes(system) -> list:
+    """Every write scope in SYSTEM and in the systems under it."""
+    found = [Scope(t.spec) for t in system.hurm.tooluse.tools.values() if t.kind == "write_file"]
+    for child in system.children.values():
+        found += write_scopes(child)
+    return found
+
+
+def for_task(system, task_id: str):
+    """The candidate world for one task handed to SYSTEM, or None: nothing in the system can write,
+    or its caller already works on a copy of this world and the system shares it."""
+    held, scopes = CANDIDATE.get(), write_scopes(system)
+    if not scopes or (held is not None and held.real == system.hurm.world and not held.closed):
+        return None
+    return Candidate(system.hurm.world, system.hurm.runtime, task_id, scopes)
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class Candidate:
+    def __init__(self, world: Path, runtime, task_id: str, scopes: list):
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", task_id)
+        if name != task_id:
+            name += "-" + hashlib.sha256(task_id.encode()).hexdigest()[:8]
+        self.real, self.runtime, self.task_id, self.scopes = world, runtime, task_id, scopes
+        self.home = runtime.dir.parent / "candidates" / name
+        self.dir, self.closed, self._token = self.home / "world", False, None
+
+    def __enter__(self):
+        manifest = self.home / "before.json"
+        if not manifest.exists():                  # the first run of this task
+            shutil.rmtree(self.home, ignore_errors=True)        # a copy that was never finished
+            state = self.runtime.dir.parent.resolve()           # a world that holds the state: the state is not copied
+            shutil.copytree(self.real, self.dir, symlinks=True,
+                            ignore=lambda folder, names: [n for n in names if (Path(folder) / n).resolve() == state])
+            write_atomic(manifest, json.dumps(self._files(self.real)))
+        self.before = json.loads(manifest.read_text())
+        self._token = CANDIDATE.set(self)
+        return self
+
+    def __exit__(self, *exc):
+        self.closed = True
+        CANDIDATE.reset(self._token)
+
+    def _files(self, root: Path) -> dict:
+        """The digest of every file under ROOT that a write scope of the tree covers."""
+        return {rel: digest(root / rel) for rel in sorted({r for s in self.scopes for r in s.files(root)})}
+
+    def settle(self, output):
+        """Accepted: what changed in the copy is put into the world, all of it or none. Anything
+        else: the world is left as it was and the copy stays."""
+        after = self._files(self.dir)
+        changed = [r for r, d in after.items() if self.before.get(r) != d]
+        gone = [r for r in self.before if r not in after]
+        if output.status != "accepted":
+            if changed or gone:
+                self.runtime.log("withheld", {"task_id": self.task_id, "status": output.status, "files": changed,
+                                              "deleted": gone, "kept_at": str(self.dir)})
+            return
+        now = self._files(self.real)
+        moved = [r for r in changed + gone if now.get(r) != self.before.get(r)]
+        problem = f"the world changed under this task ({', '.join(moved)})" if moved else self._put(after, changed, gone)
+        if problem:                                # accepted, and not delivered: that is not accepted work
+            output.status, output.detail = "blocked", f"{problem}; nothing was written to the world"
+            output.failed = output.failed + [{"criterion": "delivered", "observation": {"problem": problem}}]
+            self.runtime.persist(output)
+            self.runtime.record_error({"agent": output.agent, "run": output.run_id, "task": self.task_id,
+                                       "status": output.status, "detail": output.detail, "failed": output.failed,
+                                       "artifact": output.artifact, "payload": None})
+            return
+        self.runtime.log("delivered", {"task_id": self.task_id, "files": {r: after[r] for r in changed}, "deleted": gone})
+        shutil.rmtree(self.home, ignore_errors=True)
+
+    def _put(self, after: dict, changed: list, gone: list) -> str | None:
+        """Replace each changed file whole and read it back. None when all are in; otherwise why
+        not, with every file already replaced put back as it was."""
+        was = {}
+        try:
+            for rel in changed + gone:
+                target = next(s for s in self.scopes if s.allows(rel)).resolve(self.real, rel)   # no link out
+                was[rel] = target.read_bytes() if target.exists() else None
+                if rel in after:
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    part = target.with_name(target.name + ".part")
+                    shutil.copy2(self.dir / rel, part)
+                    os.replace(part, target)
+                    if digest(target) != after[rel]:
+                        raise OSError(f"{rel}: what was read back is not what was written")
+                else:
+                    target.unlink(missing_ok=True)
+        except Exception as failure:
+            for rel, data in was.items():
+                if data is None:
+                    (self.real / rel).unlink(missing_ok=True)
+                else:
+                    (self.real / rel).write_bytes(data)
+            return f"{type(failure).__name__}: {failure}"
+        return None

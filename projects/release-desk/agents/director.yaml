@@ -9,7 +9,7 @@ recreate:
   requires: [range]
   reads: [prompts, criteria]
   writes: [results, log]
-  tools: [ask.notes, ask.qa, repo.read]
+  tools: [ask.notes, ask.qa, repo.read, git.log]
 
 act:
   kind: model
@@ -47,6 +47,23 @@ evaluate:
       object: outcome
       check: fields
       required: [notes_file, items, getting_started.answer, getting_started.sources]
+    # What the children returned is a summary. These two read the world: the commits git lists
+    # for the range, and the notes file as it is on disk. An announcement put together without
+    # the work having been done, or with an item changed on the way up, fails here.
+    - id: items-are-the-commits-in-the-range
+      object: outcome
+      check: listed_by
+      field: items
+      key: commit
+      tool: git.log
+      args: {range: "{payload.range}"}
+    - id: every-item-is-in-the-notes-file
+      object: effects
+      check: file_has
+      tool: repo.read
+      path: "{artifact.notes_file}"
+      each: items
+      text: "{item.text}"
     - id: getting-started-quotes-are-real
       object: outcome
       check: cites

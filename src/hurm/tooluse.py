@@ -124,6 +124,9 @@ class Scope:
         root = world / under if under else world
         if not root.is_dir():
             return []
+        home = world.resolve()
+        if root.resolve() != home and home not in root.resolve().parents:      # a folder link on the way out
+            raise BadCall(f"{under} leads outside the world")
         found = []
         for p in sorted(root.rglob("*")):
             rel = p.relative_to(world).as_posix()

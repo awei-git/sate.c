@@ -51,6 +51,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from hurm.candidate import world_of
 from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
 
@@ -157,7 +158,7 @@ class Act:
 
     def _agent_run(self, agent, run, feedback) -> Candidate:
         iface, spec, runtime = agent.interface, self.spec, agent.interface.hurm.runtime
-        world, scope = iface.hurm.world, Scope({"paths": spec["files"]})
+        world, scope = world_of(iface.hurm.world), Scope({"paths": spec["files"]})
         copied = Scope({"paths": spec["files"] + spec.get("reads_files", [])})
         prompt = self.prompt(agent, run, feedback, [])
         runtime.budget.charge("model_calls", 1, f"{agent.name}.agent_run")

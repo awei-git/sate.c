@@ -5,6 +5,7 @@ also how one system uses another, which is all recursion is here.
 """
 from __future__ import annotations
 
+from hurm import candidate
 from records import Assignment, Output, PackageError
 from sate import improve
 
@@ -19,13 +20,20 @@ class System:
     def run(self, payload: dict, task_id: str | None = None, budget: dict | None = None,
             sender: str = "human", to: str | None = None) -> Output:
         """One task from outside. BUDGET is what the caller allows it; it can lower this system's
-        own caps and never raise them."""
+        own caps and never raise them. If anything in the system can write, the task works on a
+        copy of the world, and the world gets what changed only when the Output is accepted."""
         if (to or self.entry) not in self.agents:
             raise PackageError(f"{self.name}: no agent {to!r}")
         runtime = self.hurm.runtime
         assignment = Assignment(task_id or runtime.new_task_id(), to or self.entry, sender, payload, budget=budget or {})
         with runtime.budget.reset(budget):            # the task's own ledger; what it spends is its caller's too
-            return self.agents[to or self.entry].run(assignment)
+            held = candidate.for_task(self, assignment.task_id)
+            if held is None:                          # nothing here writes, or the caller's copy is this one's too
+                return self.agents[to or self.entry].run(assignment)
+            with held:
+                output = self.agents[to or self.entry].run(assignment)
+                held.settle(output)
+                return output
 
     def received(self, task_id: str) -> bool:
         return any(r["task_id"] == task_id for r in self.hurm.runtime.logged("receipts"))

@@ -3,6 +3,12 @@
 tools:
   - {name: ask.notes, kind: delegate, system: notes, timeout_s: 1200, budget: {money_usd: 1.0}}
   - {name: ask.qa, kind: delegate, system: qa, timeout_s: 600, budget: {money_usd: 0.4}}
+  # The director's own look at the world: its checks read through these, not through what a child said.
+  - name: git.log
+    kind: run
+    argv: [git, log, --no-merges, "--format=%h %s", "{range}"]
+    args: {range: "^[A-Za-z0-9._/~^-]+[.][.][A-Za-z0-9._/~^-]+$"}
+    timeout_s: 20
   - name: repo.read
     kind: read_file
     paths: ["**/*"]

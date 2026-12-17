@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from hurm.candidate import world_of
 from hurm.tooluse import ToolContext
 from records import (Assignment, BadCall, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout,
                      ToolCall, fingerprint)
@@ -87,7 +88,7 @@ class Interface:
         try:
             if tool.mode == "delegate":
                 return self.contact.assign(self, run, tool, args)
-            ctx = ToolContext(self.agent, run.run_id, run.assignment.task_id, hurm.world,
+            ctx = ToolContext(self.agent, run.run_id, run.assignment.task_id, world_of(hurm.world),
                               hurm.memory.workspace(run.run_id), self.read)
             if tool.mode == "act":
                 return self._act(run, tool, ctx, args, call)

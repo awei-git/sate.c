@@ -21,6 +21,12 @@ def ledger(system, order):
     return path.read_text() if path.exists() else None
 
 
+def kept(system, task_id, order):
+    """The same entry in the copy TASK_ID worked on: where what it wrote waits until it is accepted."""
+    path = system.hurm.runtime.dir.parent / "candidates" / task_id / "world" / "ledger" / f"{order}.json"
+    return path.read_text() if path.exists() else None
+
+
 # -- the packages, each on its own cases
 
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
@@ -283,14 +289,16 @@ def test_a_charge_interrupted_before_it_was_confirmed_is_not_made_again(projects
     first.hurm.runtime.call = dies_at_the_read_back
     with pytest.raises(KeyboardInterrupt):
         first.run(c["payload"], task_id="T-1")
-    assert ledger(first, "A-17") == "30"                                 # the charge went through; nobody knows
+    assert kept(first, "T-1", "A-17") == "30"                            # the charge went through; nobody knows
+    assert ledger(first, "A-17") is None                                 # and the world has none of it yet
 
     again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": c["replies"]["clerk"][1:]}, world=world)
     real_write = again.hurm.tooluse.get("ledger.charge").function
     again.hurm.tooluse.get("ledger.charge").function = lambda *a, **k: pytest.fail("the charge was made twice")
     out = again.run(c["payload"], task_id="T-1")
     again.hurm.tooluse.get("ledger.charge").function = real_write
-    assert out.status == "accepted" and ledger(again, "A-17") == "30"
+    assert out.status == "accepted" and ledger(again, "A-17") == "30"    # accepted: now it is in the world
+    assert kept(again, "T-1", "A-17") is None                            # and the copy is gone
     charge = next(t for t in out.probe.tool_calls if t["name"] == "ledger.charge")
     assert (charge["outcome"], charge["readback"]) == ("already_done", True)
     assert again.hurm.memory.restore_point("clerk", "T-1") is None       # nothing is owed any more
@@ -466,10 +474,12 @@ def test_a_child_that_stops_comes_back_as_a_status_and_the_parent_cannot_claim_i
     returned = {r["to"]: r["status"] for r in desk.hurm.runtime.logged("returns")}
     assert returned == {"answers": "accepted", "billing": "stopped"}
     assert out.status == "not_accepted"
-    # the clerk had charged before it was stopped: the charge stands, nobody reports it as done,
-    # and the restore point is kept so the next run of this task finds it
+    # the clerk had charged before it was stopped: nobody reports it as done, the restore point is
+    # kept so the next run of this task finds it, and the charge stays in the copy the whole task
+    # worked on. The task was not accepted, so the world has none of it.
     billing = desk.children["billing"]
-    assert ledger(billing, "A-17") == "30"
+    assert ledger(billing, "A-17") is None and kept(system, out.task_id, "A-17") == "30"
+    assert [w["files"] for w in system.hurm.runtime.logged("withheld")] == [["ledger/A-17.json"]]
     stopped = billing.hurm.runtime.fleet()[0]
     assert stopped["probe"]["error_class"] == "hard_cap"
     assert billing.hurm.memory.restore_point("clerk", stopped["task_id"]) is not None

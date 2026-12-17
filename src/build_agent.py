@@ -41,6 +41,9 @@ from satec import ROLES                                      # noqa: E402
 from system import System                                    # noqa: E402
 
 
+# In the definitions a trial copy is built with, this key holds a child system's own, by its name.
+SYSTEMS = "systems"
+
 # A copy of a system built to run one case is a trial copy (trial = 1): it runs no improvement loop.
 # A trial copy may itself build copies (trial = 2), to calibrate a judge; those build none.
 DEPTH = 2
@@ -49,6 +52,7 @@ DEPTH = 2
 def hurm_base(package: dict, state_dir, world=None, replies=None, answers=None, overrides=None, recorded=None) -> Hurm:
     """The four supports, each built from its own file of the package."""
     spec, state_dir = package["hurm"], Path(state_dir)
+    overrides = {k: v for k, v in (overrides or {}).items() if k != SYSTEMS}     # a child's are its own
     world = Path(world) if world else state_dir / "world"
     world.mkdir(parents=True, exist_ok=True)
     h = human.build(spec["human"], state_dir, answers)
@@ -109,16 +113,35 @@ def describe(system: System, depth: int = 0) -> list:
     return lines
 
 
-def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int):
+def standing(system) -> dict:
+    """Every definition as it stands in SYSTEM now, its child systems' under `systems` by name."""
+    now = system.hurm.memory.definitions()
+    if system.children:
+        now[SYSTEMS] = {name: standing(child) for name, child in system.children.items()}
+    return now
+
+
+def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
     """How Runtime gets a fresh copy of this system for one case: the package, with every
-    definition as it stands in this system now, and the case's own overrides on top."""
+    definition as it stands now in this system and in each system under it (CHILDREN), and the
+    case's own overrides on top (a child's under `systems`, by its name)."""
     def rebuild(state_dir, world=None, overrides=None, replies=None, answers=None):
         now = hurm.memory.definitions()
-        for source, names in (overrides or {}).items():
-            now.setdefault(source, {}).update(names)
+        if children:
+            now[SYSTEMS] = {name: standing(child) for name, child in children.items()}
+        _lay_over(now, overrides or {})
         return build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
                         trial=trial + 1, recorded=hurm.runtime.recorded)
     return rebuild
+
+
+def _lay_over(now: dict, overrides: dict):
+    for source, names in overrides.items():
+        if source == SYSTEMS:
+            for child, theirs in names.items():
+                _lay_over(now.setdefault(SYSTEMS, {}).setdefault(child, {}), theirs)
+        else:
+            now.setdefault(source, {}).update(names)
 
 
 def read_data(path) -> dict:
