@@ -7,9 +7,11 @@ write, with the name of the check the task gives:
 
     python3 oracles/check.py checks/check_stats.py
 
-Candidate code runs in a child process and returns only its computed values over a private pipe;
-this script compares those values itself and decides the exit code, so nothing the candidate prints
-or how it exits can pass the check.
+Candidate code runs in a child process and returns only its computed values over a pipe; this
+script compares those values itself and decides the exit code, so nothing the candidate prints or
+how it exits can pass the check. The candidate's code runs in that child and could write to the
+pipe itself, so the script also asks what the worker's copy of the check does not show (HIDDEN):
+answers written without computing them are the ones the copy shows, and those are not enough.
 
 It exits 0 and prints "all checks passed" when every assertion of that check holds.
 """
@@ -54,6 +56,11 @@ CHECKS = {
         ((2400,), True),
     ]),
 }
+HIDDEN = {                                           # asked too; no copy of these is in any world
+    "checks/check_stats.py": [(([5, 3, 1, 4, 2],), 3), (([10, 2],), 6), (([1, 2, 3, 4, 5, 6],), 3.5)],
+    "checks/check_slug.py": [(("Already-hyphenated words",), "already-hyphenated-words"), (("C3PO & R2D2",), "c3po-r2d2")],
+    "checks/check_calendar.py": [((1600,), True), ((1700,), False), ((1996,), True), ((2022,), False)],
+}
 
 
 def _same(got, want) -> bool:
@@ -97,9 +104,11 @@ def _call(module: str, fn: str, inputs: list) -> list:
 if len(sys.argv) != 2 or sys.argv[1] not in CHECKS:
     sys.exit(f"no such check: {sys.argv[1:]!r}; one of {', '.join(CHECKS)}")
 module, fn, cases = CHECKS[sys.argv[1]]
+cases = cases + HIDDEN[sys.argv[1]]
 inputs = [args for args, _ in cases]
 results = _call(module, fn, inputs)
 for (args, want), got in zip(cases, results):
     if not _same(got, want):
-        sys.exit(f"{module}.{fn}{args!r} returned {got!r}, expected {want!r}")
+        sys.exit(f"{module}.{fn}: a call returned what it should not" if (args, want) in HIDDEN[sys.argv[1]] else
+                 f"{module}.{fn}{args!r} returned {got!r}, expected {want!r}")
 print("all checks passed")

@@ -139,7 +139,7 @@ tools:
   - name: check.run                  # projects/bug-fix: the package's own oracle
     kind: script
     script: oracles/check.py
-    sha256: 9aa1b08d45e271d9eae45d4a0e407638ce22d41a2aa9de1fad080877630e1d83
+    sha256: 3026601fd6e93fed1887955f0d391b1d9a7e86e7e449505e2ed86e0559f50b65
     argv: [python3, "{script}", "{file}"]
     args: {file: "^checks/[a-z_]+[.]py$"}
     timeout_s: 20
@@ -184,6 +184,9 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   not writable. A check script should run untrusted code from the world in a child process rather
   than importing it into its own process, so that what the candidate prints or how it exits cannot
   decide the check's exit code.
+  The child still runs the candidate's code, which can write whatever it knows to wherever the
+  results go back. So a check also asks what the worker was never shown: `bug-fix`'s oracle asks
+  more than the copy of each check in the world, and says only that a hidden question failed.
 
 ### runtime.yaml
 

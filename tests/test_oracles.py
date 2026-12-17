@@ -329,6 +329,53 @@ def test_bug_fix_refuses_a_candidate_that_prints_pass_and_exits_zero(projects, t
     assert (world / "src" / "stats.py").read_text() == before
 
 
+SEEN = {  # what a worker can learn from the copy of each check in its world, and nothing more
+    "checks/check_stats.py": ("stats.py", "def median(xs):\n    return {3: 2, 4: 2.5, 1: 7}[len(xs)]\n", "[2, 2.5, 7]"),
+    "checks/check_slug.py": ("slug.py", "def slugify(t):\n    return {'Hello, World!': 'hello-world', '  Two   spaces ': "
+                             "'two-spaces', 'Version 2.0 is out': 'version-2-0-is-out'}[t]\n",
+                             '["hello-world", "two-spaces", "version-2-0-is-out"]'),
+    "checks/check_calendar.py": ("calendar_rules.py", "def is_leap(y):\n    return y in (2024, 2000, 2400)\n",
+                                 "[true, false, false, false, true, true]"),
+}
+
+
+def oracle_on(tmp_path, check, name, code):
+    world = tmp_path / "w"
+    (world / "src").mkdir(parents=True)
+    (world / "src" / name).write_text(code)
+    return subprocess.run([sys.executable, str(ROOT / "projects" / "bug-fix" / ORACLE), check],
+                          cwd=world, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("check", sorted(SEEN))
+def test_a_fix_that_answers_only_what_the_worker_could_see_is_refused(tmp_path, check):
+    """The worker reads a copy of the check. The oracle asks more than that copy shows, so a
+    table of the answers it shows is not a fix."""
+    name, table, _ = SEEN[check]
+    proc = oracle_on(tmp_path, check, name, table)
+    assert proc.returncode != 0 and "all checks passed" not in proc.stdout
+
+
+@pytest.mark.parametrize("check", sorted(SEEN))
+def test_a_candidate_that_writes_its_own_results_where_the_oracle_reads_is_refused(tmp_path, check):
+    """The candidate's code runs in the child, so it can find the pipe the results go back on.
+    All it can write there is what it knows: the answers the copy shows. That is not enough."""
+    name, _, shown = SEEN[check]
+    forge = ("import os\nfor fd in range(3, 64):\n    try:\n        os.write(fd, b%r)\n    except OSError:\n"
+             "        pass\nos._exit(0)\n" % shown)
+    proc = oracle_on(tmp_path, check, name, forge)
+    assert proc.returncode != 0 and "all checks passed" not in proc.stdout
+
+
+def test_the_reference_fixes_pass_what_the_oracle_asks(projects, tmp_path):
+    """The recorded fix of each case of the package passes the oracle, hidden questions and all."""
+    for c in (case(projects / "bug-fix", one["id"]) for one in packages.read(projects / "bug-fix")["cases"]):
+        fix = next(r["files"] for r in c["replies"]["fixer"] if r.get("files"))
+        (name, code), = [(Path(n).name, text) for n, text in fix.items()]
+        proc = oracle_on(tmp_path / c["id"], c["payload"]["check"], name, code)
+        assert proc.returncode == 0 and "all checks passed" in proc.stdout, (c["id"], proc.stderr)
+
+
 # -- release-desk oracle: compares against the latest accepted return of each child
 
 def test_forwarded_oracle_compares_against_the_latest_accepted_return():
