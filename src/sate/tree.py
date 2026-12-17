@@ -145,7 +145,8 @@ def _in_force(place: Path, hurm):
 
 def baseline(hurm) -> dict:
     """What a tree is made from and checked against: the files of every package of the system as
-    they are on disk now, and the version of every definition."""
+    they are on disk now, the version of every definition, and the cases there are (a case that
+    joined the set since is one the tree was never run on)."""
     home = Path(hurm.tooluse.home).resolve()
     disk = {}
     for folder, theirs in units(hurm):
@@ -153,7 +154,7 @@ def baseline(hurm) -> dict:
         disk[rel] = of(files(folder)) if folder.is_dir() else None
     versions = {os.path.relpath(folder, home): {sid: theirs.memory.versions(sid) for sid, s in sorted(theirs.memory.sources.items())
                                                if s["form"] == "definitions"} for folder, theirs in units(hurm)}
-    return {"packages": disk, "versions": versions}
+    return {"packages": disk, "versions": versions, "cases": sorted(hurm.runtime.case_ids())}
 
 
 def world(at) -> Path:
@@ -192,9 +193,11 @@ def _kept_back(root: Path, path: str) -> bool:
     return _oracle(root, path) or (parts[-1] == CASES and (root.joinpath(*parts[:-1]) / "system.yaml").is_file())
 
 
-def fence(at, changed: dict) -> list:
+def fence(at, changed: dict, agent=None) -> list:
     """Why CHANGED holds something that is a human's to change. Empty: a builder may make all of
-    it. Each line names the path and what it is."""
+    it. Each line names the path and what it is. AGENT is the agent whose run failed: its file is
+    the only agent's file a builder changes, and not if it is an evaluator, whose prompt and
+    tools are part of what judges."""
     import package as packages
     at = Path(at)
     said = []
@@ -218,7 +221,7 @@ def fence(at, changed: dict) -> list:
     finally:
         shutil.rmtree(laid, ignore_errors=True)
     try:
-        said += _memory(before, after) + _agents(before, after) + _tools(before, after)
+        said += _memory(before, after) + _agents(before, after, agent) + _tools(before, after, changed, agent)
     except (TypeError, KeyError, AttributeError):    # a shape no package has: found when it is loaded
         return []
     return said
@@ -238,14 +241,18 @@ def _memory(before: dict, after: dict) -> list:
     return said
 
 
-def _agents(before: dict, after: dict) -> list:
+def _agents(before: dict, after: dict, agent=None) -> list:
     said, now = [], {a["name"]: a for a in after["agents"]}
     fresh = ({t["name"] for t in after["hurm"]["tooluse"]["tools"]}            # the tools this change brings
              - {t["name"] for t in before["hurm"]["tooluse"]["tools"]})
     for was in before["agents"]:
         name, a = was["name"], now.get(was["name"]) or {}
         rest = lambda spec, part, free: {k: v for k, v in (spec.get(part) or {}).items() if k not in free}   # noqa: E731
-        if {k: v for k, v in was.items() if k not in ("recreate", "act")} != {k: v for k, v in a.items() if k not in ("recreate", "act")}:
+        if was != a and name != agent:
+            said.append(f"agents/{name}.yaml: an agent other than the one whose run failed")
+        elif was != a and was.get("role") == "evaluator":
+            said.append(f"agents/{name}.yaml: an evaluator, whose prompt and tools are part of what judges")
+        elif {k: v for k, v in was.items() if k not in ("recreate", "act")} != {k: v for k, v in a.items() if k not in ("recreate", "act")}:
             said.append(f"agents/{name}.yaml: an agent's role, criteria and improvement loop")
         elif rest(was, "recreate", ("tools",)) != rest(a, "recreate", ("tools",)):
             said.append(f"agents/{name}.yaml: what an agent reads, writes and runs on")
@@ -258,8 +265,9 @@ def _agents(before: dict, after: dict) -> list:
     return said
 
 
-def _tools(before: dict, after: dict) -> list:
+def _tools(before: dict, after: dict, changed=(), agent=None) -> list:
     was, now = before["hurm"]["tooluse"], after["hurm"]["tooluse"]
+    others = {t for a in before["agents"] if a["name"] != agent for t in (a.get("recreate") or {}).get("tools") or []}
     if {k: v for k, v in was.items() if k != "tools"} != {k: v for k, v in now.items() if k != "tools"}:
         return ["tooluse.yaml: more than its list of tools"]
     mine = lambda t: t.get("kind") == "script" and _under_tools(t.get("script"))                          # noqa: E731
@@ -269,6 +277,8 @@ def _tools(before: dict, after: dict) -> list:
             said.append(f"tooluse.yaml: the tool {name} taken away")
         elif new[name] != tool and not (mine(tool) and mine(new[name])):
             said.append(f"tooluse.yaml: the tool {name}, which is not a script under {TOOLS}/")
+        elif name in others and mine(tool) and (new[name] != tool or f"{TARGET}/{tool['script']}" in changed):
+            said.append(f"tooluse.yaml: the tool {name}, which an agent other than the one whose run failed has")
     said += [f"tooluse.yaml: the new tool {name}, which is not a script under {TOOLS}/"
              for name, tool in new.items() if name not in old and not mine(tool)]
     return said
@@ -309,7 +319,12 @@ def bind(package_dir) -> list:
     """Lock every script under tools/ that a tool of the package names by the digest of what the
     file holds now. Only the digest is written; every other character of tooluse.yaml stays. A
     script under oracles/ is never bound here: its digest is the one its owner read. Returns the
-    names of the tools whose digest changed."""
+    names of the tools whose digest changed.
+
+    The digest is written where the tool's own entry has it, in quotes. A file in which that
+    place cannot be told is refused (PackageError): a key written twice, of which a reader takes
+    the last and a writer could take the first, or a digest that is an alias of a value written
+    somewhere else, which a write would change there."""
     package_dir = Path(package_dir)
     path = package_dir / "tooluse.yaml"
     text = path.read_text()
@@ -320,7 +335,12 @@ def bind(package_dir) -> list:
     edits = []
     for tool in _tool_nodes(root):
         fields = {k.value: v for k, v in tool.value if isinstance(k, yaml.ScalarNode)}
+        if len(fields) != len(tool.value):
+            raise PackageError("tooluse.yaml: a tool with a key written twice, or a key that is not a word")
         script, locked = fields.get("script"), fields.get("sha256")
+        if isinstance(locked, yaml.ScalarNode) and not (
+                tool.start_mark.index <= locked.start_mark.index and locked.end_mark.index <= tool.end_mark.index):
+            raise PackageError("tooluse.yaml: the digest of a tool is an alias of a value written somewhere else")
         if not all(isinstance(n, yaml.ScalarNode) for n in (script, locked, fields.get("name"))):
             continue
         if not _under_tools(script.value):
@@ -332,7 +352,7 @@ def bind(package_dir) -> list:
         if locked.value != now:
             edits.append((locked.start_mark.index, locked.end_mark.index, now, fields["name"].value))
     for start, end, now, _ in sorted(edits, reverse=True):
-        text = text[:start] + now + text[end:]
+        text = text[:start] + f'"{now}"' + text[end:]
     if edits:
         path.write_text(text)
     return [name for _, _, _, name in sorted(edits)]
@@ -341,6 +361,8 @@ def bind(package_dir) -> list:
 def _tool_nodes(root) -> list:
     if not isinstance(root, yaml.MappingNode):
         return []
+    if sum(isinstance(k, yaml.ScalarNode) and k.value == "tools" for k, _ in root.value) > 1:
+        raise PackageError("tooluse.yaml: `tools` is written twice")
     tools = next((v for k, v in root.value if isinstance(k, yaml.ScalarNode) and k.value == "tools"), None)
     return [n for n in tools.value if isinstance(n, yaml.MappingNode)] if isinstance(tools, yaml.SequenceNode) else []
 
@@ -375,3 +397,11 @@ def write_into(package_dir, sealed_dir) -> list:
     if files(package_dir) != wanted:
         raise PackageError("the package does not read back as the tree that was adopted")
     return touched
+
+
+def brought(at, made) -> list:
+    """The names of the tools the tree under MADE has and the tree it was made from has not."""
+    def names(folder):
+        return {t.get("name") for t in (yaml.safe_load((folder / TARGET / "tooluse.yaml").read_text()) or {}).get("tools") or []
+                if isinstance(t, dict)}
+    return sorted(names(Path(made) / "tree") - names(Path(at) / "tree"))

@@ -259,15 +259,15 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
         return said("not_accepted", "refused", str(problem))
     if not changed:
         return said("not_accepted", "no_change", "the builder changed nothing in the package")
-    fenced = tree.fence(at, changed)
+    fenced = tree.fence(at, changed, error.get("agent"))
     if fenced:                                       # the definition of better, and who decides, stay where they are
         runtime.log("blocked", {"proposal": proposal_id, "protected": True, "problem": fenced})
         hurm.human.freeze({"proposal": proposal_id, "by": builder.name, "files": fenced,
                            "why": "a change to what judges the package is a human's to make; nothing of the change set is tried"})
         return said("not_accepted", "refused", "the change set holds what is a human's to change: " + "; ".join(fenced))
-    made = tree.assemble(at, changed)
-    target = made / "tree" / tree.TARGET
     try:
+        made = tree.assemble(at, changed)
+        target = made / "tree" / tree.TARGET
         packages.load(target)
     except PackageError as problem:
         return said("not_accepted", "refused", f"what the builder left is not a package: {problem}")
@@ -278,12 +278,19 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
     if must["id"] not in {c["id"] for c in cases}:
         cases.append(must)
     before = {r["id"]: r["passed"] for r in runtime.run_cases(cases, live=live)}
-    after = {r["id"]: r["passed"] for r in runtime.run_cases(cases, live=live, package_dir=target)}
+    tried = runtime.run_cases(cases, live=live, package_dir=target)
+    after = {r["id"]: r["passed"] for r in tried}
+    brought = tree.brought(at, made)                 # a tool that was built and not called fixed nothing
+    used = sorted(set(brought) & set(next((r.get("called") or [] for r in tried if r["id"] == must["id"]), [])))
     evidence = {"baseline": tree.of(json.loads((at / "manifest.json").read_text())["files"]), "cases": sorted(before),
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
                 "fixed": sorted(c for c in before if after[c] and not before[c]),
                 "regressions": sorted(c for c in before if before[c] and not after[c]),
-                "passed_with": sorted(c for c in after if after[c]), "must_fix": [must["id"]]}
+                "passed_with": sorted(c for c in after if after[c]), "must_fix": [must["id"]],
+                "tools_brought": brought, "tools_called_on_the_task": used}
+    if must["id"] in evidence["fixed"] and not evidence["regressions"] and brought and not used:
+        return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes on the tree with no call to a tool "
+                    f"the change brings ({', '.join(brought)}): the tool is not what made it pass", evidence=evidence)
     if must["id"] not in evidence["fixed"] or evidence["regressions"]:
         why = (f"cases lost with it: {', '.join(evidence['regressions'])}" if evidence["regressions"] else
                f"{must['id']}, the task that failed, " + ("passes without the change too" if before[must["id"]] else "fails with it as well"))
@@ -306,11 +313,12 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     if tree.of(tree.files(made / "tree")) != checked:
         return {**said, "outcome": "refused", "reason": "the tree changed while it was checked", "report": report}
-    shutil.copyfile(at / "manifest.json", made / "manifest.json")
+    made_from = json.loads((at / "manifest.json").read_text())["baseline"]   # what the tree was made from, not what
+    shutil.copyfile(at / "manifest.json", made / "manifest.json")           # there is now: the two are compared below
     (made / "change.diff").write_text(proposal.text)
     (made / "proposal.json").write_text(json.dumps(
         {"kind": "tree", "proposal": proposal.__dict__, "case": None, "error": error.get("id"), "files": files,
-         "tree": checked, "baseline": tree.baseline(hurm)}, ensure_ascii=False, indent=1, default=str))
+         "tree": checked, "baseline": made_from}, ensure_ascii=False, indent=1, default=str))
     promoted = runtime.dir.parent / "promoted" / re.sub(r"[^A-Za-z0-9._-]", "_", proposal.id)
     shutil.rmtree(promoted, ignore_errors=True)
     promoted.parent.mkdir(parents=True, exist_ok=True)
@@ -334,6 +342,11 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
                 "reason": f"promoted to a candidate tree ({promoted}); the adoption waits for a human"}
     if decision.choice != "approve":
         return {**said, "outcome": "not_authorized", "reason": f"{decision.choice} ({decision.how}, {decision.by})"}
+    if json.loads(json.dumps(tree.baseline(hurm), default=str)) != made_from or sealed(promoted) != digest:
+        runtime.log("stale_approvals", {"candidate": str(promoted), "proposal": proposal.id,
+                                        "problem": "the package or the tree changed while the tree was built and tried"})
+        return {**said, "outcome": "stale", "reason": "approved, but the package changed while the tree was built and "
+                                                      "tried: it is to be built again"}
     return {**said, **adopted_tree(hurm, promoted, proposal.id, digest, decision.by), "adopted": True, "outcome": "adopted",
             "authorized_by": decision.by}
 
@@ -427,9 +440,13 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
     stale, whole = None, kept.get("kind") == "tree"
     if kept.get("baseline") != (tree.baseline(hurm) if whole else baseline(hurm)):
         now = tree.baseline(hurm) if whole else baseline(hurm)
-        moved = sorted(f"{sid}/{name}" for sid in set(now) | set(kept.get("baseline") or {})
-                       for name in set(now.get(sid, {})) | set((kept.get("baseline") or {}).get(sid, {}))
-                       if now.get(sid, {}).get(name) != (kept.get("baseline") or {}).get(sid, {}).get(name))
+        was = kept.get("baseline") or {}
+        names = lambda part: part if isinstance(part, dict) else {}   # noqa: E731  (a part that is a list is named whole)
+        moved = sorted(f"{sid}/{name}" for sid in set(now) | set(was)
+                       for name in set(names(now.get(sid))) | set(names(was.get(sid)))
+                       if names(now.get(sid)).get(name) != names(was.get(sid)).get(name))
+        moved += sorted(sid for sid in set(now) | set(was)
+                        if not isinstance(now.get(sid, was.get(sid)), dict) and now.get(sid) != was.get(sid))
         stale = (f"the {'package' if whole else 'definitions'} changed since the candidate was checked "
                  f"({', '.join(moved) or 'no baseline kept'})")
     elif case is not None and hurm.runtime.case_problem(case):

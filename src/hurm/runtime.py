@@ -386,13 +386,15 @@ class Runtime:
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls") if c["outcome"] == "ok"})
                 if live:
                     self.budget.check(f"case {case['id']}")
                 expect = case.get("expect") or {}
                 problems = mismatches(expect, out) if "status" in expect else ["expect names no status"]
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
-                                "failed": out.get("failed", []), "artifact": out.get("artifact")})
+                                "failed": out.get("failed", []), "artifact": out.get("artifact"),
+                                "called": called})
         return results
 
     def final_check(self, proposal, must_fix: list | None = None, package_dir=None) -> dict:

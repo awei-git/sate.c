@@ -365,18 +365,21 @@ ordinary package ([`projects/tool-builder`](../projects/tool-builder/) is one). 
 without theirs. The error is handed over as any assignment to a child system is: its budget is
 taken out first, it has a receipt, and it is waited for no longer than the tool's `timeout_s`. It may
 add a script under `tools/` with its entry in `tooluse.yaml`, change a script under `tools/` that
-is already there, add a tool it brings to an agent's list, change an agent's prompt, and change an
-item of `memory.yaml` that is not protected. Anything else in what it hands back ends the try and is reported
+is already there and that no other agent has, and change an item of `memory.yaml` that is not
+protected. Of the agents it changes one, the agent whose run failed, and of that one the prompt and
+the list of tools, to which it may add a tool it brings; an evaluator it does not change at all. Anything else in what it hands back ends the try and is reported
 to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `runtime.yaml` or
 `system.yaml`; an agent added or removed; a change to an agent's role, criteria, improvement,
 what it reads or writes, or how it acts beyond its prompt; a tool removed; a tool changed or
 added that is not a script under `tools/`; a tool the package already had, given to an agent that did
-not have it; a change to a protected item of `memory.yaml` or to its sources; a change to another package. (A tree that no longer
+not have it; a change to any agent but the one whose run failed, or to an evaluator; a change to a protected item of `memory.yaml` or to its sources; a change to another package. (A tree that no longer
 reads as a package is refused when it is loaded, and nobody is asked.) The engine then sets the `sha256` of every script under `tools/` from the
-file (a builder writes `"0"`), loads the tree as a package, builds the system from it with an
+file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, or a digest as an alias, is refused), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. A tree under
-which that task passes and no case is lost is promoted and put to the human as a candidate is.
-Adopted, the files that differ are written into the package and read back; the next build has
+which that task passes, with a call to a tool the change brings, and no case is lost is promoted and put to the human as a candidate is.
+An approval is held to the package the tree was made from and to the cases there were then: if
+either changed, while the tree was tried or since, nothing is written and the error is tried
+again. Adopted, the files that differ are written into the package and read back; the next build has
 the tool.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:

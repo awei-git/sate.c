@@ -28,6 +28,14 @@
 #   more folders no command may read.
 # - The tool is run by the oracle and inside its sandbox, so a tool written to look for its judge
 #   could find the oracle's own file there.
+# - The oracle runs the file as the contract says (python3 <file> <base> <ours> <theirs>). The
+#   entry in tooluse.yaml is the builder's and may start it another way: that entry is tried
+#   only by the second gate, on one task, which must show a call to the tool that went well.
+# - Where the machine has no sandbox the oracle still runs the tool, held by nothing, and the
+#   run's record says so. Do not build with a model on such a machine.
+# - The runner looks at what the tool printed and at its input folder when it ended. It does not
+#   see a file changed and put back, takes more keys than the contract names, and knows the cases
+#   it has and no others.
 # - The second gate is the trial on the task that failed, judged in another run by the package
 #   the tool is for. It does not share the weakness above, but it is not blind either: the
 #   builder is given that task (error.json), as it must be to know what to build. The cases of

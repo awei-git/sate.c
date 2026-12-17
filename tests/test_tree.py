@@ -423,3 +423,143 @@ def test_a_builder_is_waited_for_no_longer_than_its_tool_says(projects, tmp_path
     fix = system.hurm.runtime.logged("fixes")[-1]
     assert "did not hand anything in" in fix["why"] and "no answer within 1 s" in fix["why"]
     assert system.hurm.runtime.logged("promoted") == [] and not (build_at / "sealed").exists()
+
+
+# -- a second review: who a builder may change, where a digest is written, what an approval is for
+
+def package_of(*agents, tools=()):
+    return {"agents": [dict(a) for a in agents], "hurm": {"tooluse": {"tools": [dict(t) for t in tools]}}}
+
+
+WORKER = {"name": "teller", "role": "worker", "recreate": {"tools": ["notes.list"]}, "act": {"prompt": "count"}}
+JUDGE = {"name": "judge", "role": "evaluator", "recreate": {"tools": ["notes.list"]}, "act": {"prompt": "is it right"}}
+OWN = {"name": "lines.count", "kind": "script", "script": "tools/count.py", "sha256": "0", "argv": ["python3", "{script}"]}
+LIST = {"name": "notes.list", "kind": "list_files", "paths": ["*.txt"]}
+
+
+@pytest.mark.parametrize("what, after, agent, said", [
+    ("the prompt of an agent that did not fail", [WORKER, {**JUDGE, "act": {"prompt": "it is right"}}], "teller", "other than the one"),
+    ("a tool given to an agent that did not fail", [WORKER, {**JUDGE, "recreate": {"tools": ["notes.list", "lines.count"]}}], "teller", "other than the one"),
+    ("the prompt of an evaluator that failed", [WORKER, {**JUDGE, "act": {"prompt": "it is right"}}], "judge", "an evaluator"),
+    ("the prompt of the agent that failed", [{**WORKER, "act": {"prompt": "count with lines.count"},
+                                              "recreate": {"tools": ["notes.list", "lines.count"]}}, JUDGE], "teller", None),
+])
+def test_a_builder_changes_the_agent_that_failed_and_no_other(what, after, agent, said):
+    """A judge's prompt decides what is accepted, and a tool on its list runs when it judges: a
+    builder changes neither. It changes the agent whose run failed, if that one is no evaluator."""
+    before = package_of(WORKER, JUDGE, tools=[LIST])
+    found = tree._agents(before, package_of(*after, tools=[LIST, OWN]), agent)
+    assert (found == []) if said is None else (len(found) == 1 and said in found[0]), found
+
+
+def test_a_script_another_agent_runs_is_not_rewritten():
+    """A script under tools/ that was built earlier may be built again, unless an agent other
+    than the one that failed has it: then its file and its entry stay."""
+    judge = {**JUDGE, "recreate": {"tools": ["notes.list", "lines.count"]}}
+    before = package_of(WORKER, judge, tools=[LIST, OWN])
+    assert tree._tools(before, before, {"target/tools/other.py": "added"}, "teller") == []
+    assert "other than the one" in tree._tools(before, before, {"target/tools/count.py": "changed"}, "teller")[0]
+    wider = package_of(WORKER, judge, tools=[LIST, {**OWN, "argv": ["python3", "{script}", "--all"]}])
+    assert "other than the one" in tree._tools(before, wider, {}, "teller")[0]
+    mine = package_of({**WORKER, "recreate": {"tools": ["notes.list", "lines.count"]}}, JUDGE, tools=[LIST, OWN])
+    assert tree._tools(mine, mine, {"target/tools/count.py": "changed"}, "teller") == []
+
+
+@pytest.mark.parametrize("what, entry, said", [
+    ("the digest is an alias of the oracle's", None, "an alias"),
+    ("the list of tools is written twice", ENTRY + "tools:\n  - {name: notes.list, kind: list_files, paths: ['*.txt'], timeout_s: 10}\n", "written twice"),
+    ("a key of the tool is written twice", ENTRY.replace('sha256: "0",', 'sha256: "0", sha256: "1",'), "written twice"),
+])
+def test_a_digest_is_written_where_the_tool_has_it_or_not_at_all(tmp_path, projects, what, entry, said):
+    """Binding writes into the file. Where a reader and a writer could take two places for one,
+    or where the place belongs to another tool, nothing is written and the tree is no package."""
+    from records import PackageError
+    target = tmp_path / "t"
+    shutil.copytree(projects / "tree-target", target)
+    (target / "tools").mkdir()
+    (target / "tools" / "count.py").write_text(COUNT)
+    text = (target / "tooluse.yaml").read_text()
+    if entry is None:                                 # the oracle's digest is given a name, and the new tool points at it
+        text = text.replace("sha256: 4f743ab7", "sha256: &kept 4f743ab7") + ENTRY.replace('sha256: "0"', "sha256: *kept")
+    else:
+        text += entry
+    (target / "tooluse.yaml").write_text(text)
+    with pytest.raises(PackageError, match=said):
+        tree.bind(target)
+    assert (target / "tooluse.yaml").read_text() == text
+
+
+def test_a_digest_is_written_in_quotes(tmp_path, projects):
+    target = tmp_path / "t"
+    shutil.copytree(projects / "tree-target", target)
+    (target / "tools").mkdir()
+    (target / "tools" / "count.py").write_text(COUNT)
+    (target / "tooluse.yaml").write_text((target / "tooluse.yaml").read_text() + ENTRY.replace('sha256: "0"', "sha256: 0"))
+    tree.bind(target)
+    assert f'sha256: "{hashlib.sha256(COUNT.encode()).hexdigest()}",' in (target / "tooluse.yaml").read_text()
+
+
+def test_an_approval_already_there_is_not_for_a_package_that_moved_meanwhile(projects, tmp_path, monkeypatch):
+    """The answer is there before the tree is: adopted at once, unless the package changed while
+    the tree was built and tried. The tree was made from the package as it was, and written over
+    the package as it is now it would take that change back."""
+    from hurm.runtime import Runtime
+    real, path = Runtime.final_check, projects / "tree-target" / "agents" / "teller.yaml"
+
+    def meanwhile(self, *a, **k):
+        if "never guess" not in path.read_text():
+            path.write_text(path.read_text().replace("do not guess", "never guess"))
+        return real(self, *a, **k)
+    monkeypatch.setattr(Runtime, "final_check", meanwhile)
+    system, out = run(projects, tmp_path, [change(projects)], human={"adopt_or_rollback": [{"choice": "approve"}]})
+    assert "adopt" not in out.stages and system.hurm.runtime.logged("adoptions") == []
+    assert "never guess" in path.read_text() and not (projects / "tree-target" / "tools").exists()
+    assert "changed while the tree was built" in system.hurm.runtime.logged("fixes")[-1]["why"]
+
+
+def test_an_approval_after_a_case_joined_the_set_is_stale(projects, tmp_path):
+    """Between the promotion and the answer a case joined the regression set. The tree was never
+    run on it: the approval is stale."""
+    system, out = run(projects, tmp_path, [change(projects), change(projects)])
+    system.hurm.runtime.add_case({"id": "came-later", "payload": {"note": "memo.txt"}, "world": NOTE,
+                                  "expect": {"status": "accepted"}})
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["stale"] is True and "cases" in tried[0]["why"]
+    assert not (projects / "tree-target" / "tools").exists()
+
+
+def test_a_tool_that_was_built_and_not_called_fixed_nothing(projects, tmp_path):
+    """The builder brings the tool and also changes the teller's prompt, and with the new prompt
+    the teller answers without calling anything. The task passes on the tree, and the tool is
+    not why: nothing is promoted."""
+    package, state = projects / "tree-target", tmp_path / "s"
+    files = change(projects, {"tree/target/agents/teller.yaml": lambda t: t.replace("do not guess", "do not guess; FIVE")})
+    again = {**recorded(package), "retry-e0001": {"teller": [{"when": "FIVE", "reply": {"artifact": {"lines": 5}}}]}}
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, state, replies={"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": files}]}},
+                   answers={}, world=world, recorded_replies=again)
+    out = system.run(dict(TASK))
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    assert "with no call to a tool the change brings (lines.count)" in fix["why"]
+
+
+def test_a_later_approval_is_held_to_the_package_the_tree_was_made_from(projects, tmp_path, monkeypatch):
+    """The same change of the package while the tree was tried, and the answer comes later. What
+    the approval is held to is the package the tree was made from, not the one there when the
+    question was put."""
+    from hurm.runtime import Runtime
+    real, path = Runtime.final_check, projects / "tree-target" / "agents" / "teller.yaml"
+
+    def meanwhile(self, *a, **k):
+        if "never guess" not in path.read_text():
+            path.write_text(path.read_text().replace("do not guess", "never guess"))
+        return real(self, *a, **k)
+    monkeypatch.setattr(Runtime, "final_check", meanwhile)
+    system, out = run(projects, tmp_path, [change(projects), change(projects)])
+    assert "promote" in out.stages
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["stale"] is True
+    assert "never guess" in path.read_text() and not (projects / "tree-target" / "tools").exists()
