@@ -30,6 +30,11 @@ command line. 0.1.0 stays available at its tag.
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.
+  The recorded answers of the three states were worked out from the contract alone by an
+  evaluator who builds no answerer; they and the oracle of `queue-desk` agree. The three-way
+  merges find seven conflicts among the six pull requests of that time, where the review that
+  started the case had named one. `batch2/SEALING.md` fixes how the held-out batch is sampled,
+  sealed and run, before any state of it exists.
 
 - `src/`: the code, one file for each part of the architecture. `sate/` holds the four stages
   (`recreate`, `act`, `evaluate`, `improve`), `satec/` the four roles and C (`orchestrator`,

@@ -139,3 +139,16 @@ def test_on_the_frozen_states_the_oracle_gives_what_the_queue_did(holds):
     # by the stale rule: each of the five pull requests still open changes the file that 196 changed
     assert collections.Counter(a["advice"] for a in confirmed["advice"]) == {"done": 1, "ready": 4, "blocked": 10, "reverify": 5}
     assert [c for c in confirmed["conflicts"] if c["between"] == [194, "main"]]
+
+
+@pytest.mark.parametrize("state", ["review-time", "196-merged-unconfirmed", "196-merged-confirmed"])
+def test_the_oracle_and_the_recorded_answer_agree(holds, state):
+    """The recorded answers of batch 1 were worked out from the contract by someone who had not
+    seen this script. Two readings of the same rules, one answer."""
+    recorded = BATCH1.parent / "answers" / f"{state}.json"
+    if not recorded.is_file():
+        pytest.skip("the recorded answers of batch 1 are not in this checkout")
+    theirs, ours = json.loads(recorded.read_text()), holds.reference(BATCH1 / state)
+    assert {a["issue"]: a["advice"] for a in theirs["advice"]} == {a["issue"]: a["advice"] for a in ours["advice"]}
+    pairs = lambda answer: sorted((json.dumps(c["between"]), c["path"]) for c in answer["conflicts"])  # noqa: E731
+    assert pairs(theirs) == pairs(ours)
