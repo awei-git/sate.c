@@ -348,10 +348,14 @@ class Runtime:
         regression set rerun with the change in place. A case that passed with this same change
         in the comparison and fails now has shown it does not give one answer: it is unstable.
         That is an error of its own, written down to be fixed, and it does not count against this
-        change; the report names it. A case that fails both times counts."""
+        change; the report names it. A case that did not pass every run before the change, as
+        things were, was failing already: it counts neither way, and the report names it too. Any
+        other case that fails counts."""
         cases = self.cases()
         results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
         passed_with = set((proposal.evidence or {}).get("passed_with") or [])
+        before = (proposal.evidence or {}).get("passed_before")
+        already = [] if before is None else [c["id"] for c in cases if c["id"] not in before and c["id"] not in passed_with]
         unstable = []
         for case, r in zip(cases, results):
             if not r["passed"] and r["status"] != "not run" and case["id"] in passed_with:
@@ -362,8 +366,8 @@ class Runtime:
                                    "failed": r["failed"] + [{"criterion": "expect", "observation": p} for p in r["problems"]],
                                    "artifact": r["artifact"], "payload": case["payload"]})
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
-                "unstable": unstable,
-                "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results)}
+                "unstable": unstable, "already_failing": already,
+                "passed": bool(results) and all(r["passed"] or r["id"] in unstable or r["id"] in already for r in results)}
 
 
 def case_world(tmp: Path, world: Path | None, case: dict) -> Path:

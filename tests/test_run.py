@@ -1118,6 +1118,23 @@ def test_a_case_that_expects_no_status_is_refused_and_never_passes(projects, tmp
     refused(projects, "multi-agents", lambda p: p["cases"][0].update(expect={}), "a case that expects nothing passes on anything")
 
 
+def test_a_case_that_was_failing_already_does_not_stop_a_fix_to_something_else(projects, tmp_path, monkeypatch):
+    from records import Proposal
+    runtime = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime
+    red, green = [c["id"] for c in runtime.cases()][:2]
+    monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False: [
+        {"id": c["id"], "passed": c["id"] != red, "status": "accepted", "detail": "", "failed": [], "problems": [],
+         "artifact": None} for c in cases])
+    evidence = {"passed_with": [green], "passed_before": [green]}
+    report = runtime.final_check(Proposal("tuner-0001", "tuner", "prompts", "writer", "t", "why", evidence))
+    assert report["passed"] is True and report["already_failing"] == [red] and report["unstable"] == []
+    evidence = {"passed_with": [red], "passed_before": [red, green]}          # green before and now failing: it counts
+    monkeypatch.setattr(runtime, "run_cases", lambda cases, overrides=None, live=False: [
+        {"id": c["id"], "passed": c["id"] != green, "status": "accepted", "detail": "", "failed": [], "problems": [],
+         "artifact": None} for c in cases])
+    assert runtime.final_check(Proposal("tuner-0002", "tuner", "prompts", "writer", "t", "why", evidence))["passed"] is False
+
+
 def test_a_final_check_with_no_case_does_not_pass(projects, tmp_path, monkeypatch):
     from records import Proposal
     runtime = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime

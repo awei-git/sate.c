@@ -223,6 +223,7 @@ BREAKS = [
     ('I-6', 'a run that ended in an error never reaches its own E', 'src/agent.py', '            if error is None or step + 1 == self.improve.n or output.status == "stopped":', '            if error is None or step + 1 == self.improve.n or output.probe.error_class:', 'test_a_single_agent_whose_reply_cannot_be_read'),
     ('I-6', 'an error in the record never goes back to the agent that improves itself', 'src/system.py', '            if agent is not None and agent.improve.n > 1 and not agent.improve.by:', '            if False:', 'test_a_try_at_its_own_error'),
     ('I-7', 'a live comparison runs each case once, whatever repeat says', 'src/sate/improve.py', '    k = hurm.runtime.spec["regression"].get("repeat", 1) if live else 1', '    k = 1', 'test_a_live_comparison_runs_each_case_k_times'),
+    ('I-7', 'a case green before the change and failing now is let through as failing already', 'src/hurm/runtime.py', 'already = [] if before is None else [c["id"] for c in cases if c["id"] not in before and c["id"] not in passed_with]', 'already = [c["id"] for c in cases if c["id"] not in passed_with]', 'test_a_case_that_was_failing_already'),
 ]
 
 

@@ -141,6 +141,13 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     result = back["artifact"] if isinstance(back["artifact"], dict) else {}
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
               "proposal": result.get("proposal"), "version": result.get("version")}
+    if isinstance(result.get("evidence"), dict):     # what the comparison showed, for whoever reads the record
+        record["evidence"] = {k: result["evidence"][k] for k in ("fixed", "regressions", "must_fix", "runs", "passes")
+                              if k in result["evidence"]}
+    if isinstance(result.get("report"), dict):
+        r = result["report"]
+        record["final_check"] = {"passed": r.get("passed"), "unstable": r.get("unstable"), "already_failing": r.get("already_failing"),
+                                 "failed": [x["id"] for x in r.get("regression", []) if not x.get("passed")]}
     if result.get("pull_request"):
         record["pull_request"] = result["pull_request"]
     elif back["status"] == "blocked":
@@ -205,7 +212,8 @@ def compare(hurm, a, error, by: str) -> Check:
                 "candidate_passed": sum(all(v) for v in after.values()),
                 "fixed": sorted(c for c in before if all(after[c]) and not all(before[c])),
                 "regressions": sorted(c for c in before if all(before[c]) and not all(after[c])),
-                "passed_with": sorted(c for c in after if all(after[c]))}
+                "passed_with": sorted(c for c in after if all(after[c])),
+                "passed_before": sorted(c for c in before if all(before[c]))}
     if k > 1:
         evidence["passes"] = {c: f"{sum(before[c])}/{k} -> {sum(after[c])}/{k}" for c in sorted(before)}
     evidence["must_fix"] = must
