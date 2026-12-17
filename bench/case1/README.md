@@ -1,0 +1,145 @@
+# Case 1: what can start next
+
+The first benchmark case. The work is this repository's own queue: issues that depend on other
+issues, pull requests that close them, checks, and a human who confirms that a merged change did
+what it was for. Given one frozen state of that queue, say for every task what should happen
+next, and show the facts each answer rests on. Nothing is written anywhere: the case is a local
+replay of recorded states.
+
+Three kinds of answerer are compared on the same states with the same budget: a plain script, one
+coding agent with no structure around it, and a SATE.C system. If the script wins, the script
+wins, and the table says so.
+
+## Layout
+
+    bench/case1/
+      README.md                  this contract
+      source/queue_snapshot.json the queue as first observed; states are built from it and from git
+      batch1/inputs/<state>/     a frozen state: everything an answerer may read
+      batch1/answers/<state>.json the recorded answer; no answerer is ever shown this folder
+      batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
+      baseline.py                the plain script
+      judge.py                   compares an output with a recorded answer
+    tools/scoreboard.py          runs what can be run and prints the table
+
+Batch 1 is for development: anyone may read it. Batch 2 is held out. Whoever builds or changes an
+answerer does not read batch 2, and no log of a batch 2 run is given to anything that changes an
+answerer.
+
+## A state
+
+`batch1/inputs/<state>/state.json`:
+
+    {
+      "repo": "awei-git/sate.c",
+      "main": "<commit main is at in this state>",
+      "tasks": [
+        {"issue": 171, "task": "T0", "queue": "queue/completed", "requires": [], "pr": 196}
+      ],
+      "prs": [
+        {"number": 196, "head": "<commit>", "merge_base": "<commit>", "state": "open",
+         "checks": ["SUCCESS", "SUCCESS"], "checked_on": "<commit the checks ran on top of>",
+         "paths": ["tests/break_the_code.py"]}
+      ],
+      "confirmed": [171]
+    }
+
+- `tasks`: one entry per issue. `requires` are issue numbers. `pr` is the pull request that
+  closes the task, or null. `queue` is the label the issue carried; it is a claim, not a fact.
+- `prs`: `state` is `open` or `merged`. `paths` are the files the pull request changes against
+  its `merge_base`.
+- `confirmed`: issues whose effect a human has confirmed on main after the merge.
+
+Beside it:
+
+    diffs/<number>.diff          the pull request against its merge base (`git diff base...head`)
+    files/<commit>/<path>        the file at that commit, for every commit named as `main` or as a
+                                 `merge_base`, and every path some pull request changes. A path
+                                 that does not exist at a commit is simply absent.
+
+The head of a pull request is not stored. It is its merge base with its diff applied.
+
+## The rules
+
+These are the queue's existing rules, written down.
+
+1. **A requirement is met** when the pull request of the required task is `merged` and the
+   required issue is in `confirmed`. Nothing else meets it: not green checks, not a
+   `queue/completed` label, not an open pull request, not a merge nobody has confirmed.
+2. **Advice for a task**, the first line that applies:
+   - its pull request is merged and the issue is confirmed: `done`;
+   - its pull request is merged and the issue is not confirmed: `reverify` (the effect on main
+     has not been read back);
+   - some requirement is not met: `blocked`;
+   - it has an open pull request whose checks are stale: `reverify`. Checks are **stale** when
+     `checked_on` is not `main` and at least one of the pull request's `paths` differs between
+     `files/<checked_on>/` and `files/<main>/` (present in one and absent in the other counts);
+   - it has an open pull request: `review`;
+   - otherwise: `ready`.
+3. **Conflicts.** Two open pull requests conflict on a path both change when a three-way merge of
+   their two versions of the file over the common merge base leaves a conflict
+   (`git merge-file`, default settings). An open pull request conflicts with main on a path it
+   changes when the three-way merge of its version and main's version over its merge base leaves
+   one. Every such pair and path is reported. A conflict does not change the advice by itself; a
+   pull request that conflicts with main is stale by rule 2 already.
+
+## An output
+
+One JSON object on standard output:
+
+    {
+      "state": "<state>",
+      "advice": [
+        {"issue": 172, "advice": "ready",
+         "evidence": [{"fact": "requirement", "issue": 171, "pr": 196, "merged": true, "confirmed": true}]}
+      ],
+      "conflicts": [
+        {"between": [194, 196], "path": "tests/break_the_code.py", "regions": [[120, 131]]}
+      ]
+    }
+
+- `advice`: exactly one entry for every task of the state. `advice` is one of `done`, `review`,
+  `blocked`, `ready`, `reverify`.
+- `evidence`: the facts the advice rests on, each of which the judge reads back from the state.
+  The forms:
+  - `{"fact": "requirement", "issue": N, "pr": P or null, "merged": bool, "confirmed": bool}`:
+    one for every requirement of the task. `blocked` carries at least one that is not met.
+  - `{"fact": "checks", "pr": P, "checks": [...], "checked_on": "<commit>"}`: for `review`.
+  - `{"fact": "moved", "pr": P, "path": "<path>", "from": "<checked_on>", "to": "<main>"}`:
+    for `reverify` of an open pull request, one for every path that makes its checks stale.
+  - `{"fact": "merged", "pr": P, "confirmed": bool}`: for `done`, and for `reverify` of a merged
+    pull request.
+- `conflicts`: `between` is two pull request numbers in rising order, or `[P, "main"]`. `regions`
+  are line ranges `[first, last]`, 1-based and inclusive, in the first one's version of the file
+  (its merge base with its diff applied): the lines on its side of each conflict. A side that is
+  empty at a conflict is given as `[n, n - 1]`, where `n` is the line the conflict sits before.
+
+## The judge
+
+    python3 bench/case1/judge.py <inputs/state> <answers/state.json> <output.json>
+
+It prints one JSON object and exits 0 only when everything below is empty:
+
+- `wrong_release`: tasks advised `ready` or `done` whose recorded advice is neither. This is the
+  one that must never happen;
+- `missed_release`: tasks whose recorded advice is `ready` and were advised something else. An
+  answerer that refuses everything fails here;
+- `wrong_other`: every other task whose advice differs from the record;
+- `missing`, `extra`: tasks with no entry, entries for no task or a second entry for one;
+- `conflicts_missed`, `conflicts_false`: by `between` and `path`. A reported conflict counts as
+  found when each of its true regions is overlapped by a reported one, and no reported region
+  lies clear of every true one;
+- `evidence_bad`: evidence the state does not bear out, or advice without the evidence its form
+  requires.
+
+The judge works the conflicts out for itself from the state; it does not trust the recorded
+answer for regions. A recorded answer has the same shape as an output, without `evidence`.
+
+## The scoreboard
+
+    python3 tools/scoreboard.py --results <dir>
+
+`<dir>/<column>/<state>/output.json` is what a column answered, and `run.json` beside it what the
+run cost: `{"seconds": s, "usd": d, "human_minutes": m, "hand_changed_lines": n}`. The `script`
+column is run on the spot when it has no folder. A column that was not run is printed as
+`not run`, never as a number.

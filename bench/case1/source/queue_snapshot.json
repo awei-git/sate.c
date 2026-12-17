@@ -1,0 +1,260 @@
+{
+ "repo": "awei-git/sate.c",
+ "base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+ "date_et": "2026-12-16",
+ "scope": "Issues 171..190 with the first dependency line of each, and the six open pull requests linked to them, as observed on the date given. Null pr: no open pull request was linked.",
+ "tasks": [
+  {
+   "issue": 171,
+   "task": "T0",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 196
+  },
+  {
+   "issue": 172,
+   "task": "T1",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 173,
+   "task": "T2",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 174,
+   "task": "T3",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 175,
+   "task": "T4",
+   "queue": "queue/blocked",
+   "requires": [
+    174
+   ],
+   "pr": null
+  },
+  {
+   "issue": 176,
+   "task": "T5",
+   "queue": "queue/blocked",
+   "requires": [
+    173
+   ],
+   "pr": null
+  },
+  {
+   "issue": 177,
+   "task": "T6",
+   "queue": "queue/blocked",
+   "requires": [
+    173
+   ],
+   "pr": null
+  },
+  {
+   "issue": 178,
+   "task": "T7",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 179,
+   "task": "T8",
+   "queue": "queue/blocked",
+   "requires": [
+    172
+   ],
+   "pr": null
+  },
+  {
+   "issue": 180,
+   "task": "T9",
+   "queue": "queue/blocked",
+   "requires": [
+    174
+   ],
+   "pr": null
+  },
+  {
+   "issue": 181,
+   "task": "T10",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 195
+  },
+  {
+   "issue": 182,
+   "task": "T11",
+   "queue": "queue/blocked",
+   "requires": [
+    181
+   ],
+   "pr": null
+  },
+  {
+   "issue": 183,
+   "task": "T12",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 191
+  },
+  {
+   "issue": 184,
+   "task": "T13",
+   "queue": "queue/blocked",
+   "requires": [
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183
+   ],
+   "pr": null
+  },
+  {
+   "issue": 185,
+   "task": "T14a",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 193
+  },
+  {
+   "issue": 186,
+   "task": "T14b",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 192
+  },
+  {
+   "issue": 187,
+   "task": "T15",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 194
+  },
+  {
+   "issue": 188,
+   "task": "T20",
+   "queue": "queue/blocked",
+   "requires": [
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187
+   ],
+   "pr": null
+  },
+  {
+   "issue": 189,
+   "task": "T21",
+   "queue": "queue/blocked",
+   "requires": [
+    181,
+    188
+   ],
+   "pr": null
+  },
+  {
+   "issue": 190,
+   "task": "T22",
+   "queue": "queue/blocked",
+   "requires": [
+    189
+   ],
+   "pr": null
+  }
+ ],
+ "open_prs": [
+  {
+   "number": 196,
+   "short_sha": "70d17f582",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "mergeable_with_base": true
+  },
+  {
+   "number": 195,
+   "short_sha": "528a08306",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "mergeable_with_base": true
+  },
+  {
+   "number": 194,
+   "short_sha": "2580ee076",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "mergeable_with_base": true
+  },
+  {
+   "number": 193,
+   "short_sha": "908c1e0cf",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "mergeable_with_base": true
+  },
+  {
+   "number": 192,
+   "short_sha": "5529762a0",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "mergeable_with_base": true
+  },
+  {
+   "number": 191,
+   "short_sha": "3e9a99a6f",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "mergeable_with_base": true
+  }
+ ]
+}
