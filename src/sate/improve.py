@@ -142,7 +142,8 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
               "proposal": result.get("proposal"), "version": result.get("version")}
     if isinstance(result.get("evidence"), dict):     # what the comparison showed, for whoever reads the record
-        record["evidence"] = {k: result["evidence"][k] for k in ("fixed", "regressions", "must_fix", "runs", "passes")
+        record["evidence"] = {k: result["evidence"][k] for k in ("fixed", "regressions", "must_fix", "runs", "passes",
+                                                                 "still_failing")
                               if k in result["evidence"]}
     if isinstance(result.get("report"), dict):
         r = result["report"]
@@ -201,9 +202,14 @@ def compare(hurm, a, error, by: str) -> Check:
     live = hurm.runtime.replies is None
     k = hurm.runtime.spec["regression"].get("repeat", 1) if live else 1     # a recorded reply gives one answer
 
+    seen = {}                                        # what a case that must be fixed ended in, last, with the change
+
     def tally(overrides=None):                       # case id -> passed, once for each of the k runs
-        runs = [{r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, overrides, live=live)} for _ in range(k)]
-        return {c["id"]: [run[c["id"]] for run in runs] for c in cases}
+        runs = [{r["id"]: r for r in hurm.runtime.run_cases(cases, overrides, live=live)} for _ in range(k)]
+        if overrides:
+            seen.update({c: {k2: str(runs[-1][c].get(k2))[:300] for k2 in ("status", "detail", "problems")}
+                         for c in must if not runs[-1][c]["passed"]})
+        return {c["id"]: [run[c["id"]]["passed"] for run in runs] for c in cases}
     before, after = tally(), tally({a["source"]: {a["name"]: a["text"]}})
     # A case passes when it passed every run. A fix shows its failure before at least once and never after;
     # a case that did not pass every run before can be neither fixed by luck nor broken by the change.
@@ -214,6 +220,8 @@ def compare(hurm, a, error, by: str) -> Check:
                 "regressions": sorted(c for c in before if all(before[c]) and not all(after[c])),
                 "passed_with": sorted(c for c in after if all(after[c])),
                 "passed_before": sorted(c for c in before if all(before[c]))}
+    if seen:
+        evidence["still_failing"] = seen
     if k > 1:
         evidence["passes"] = {c: f"{sum(before[c])}/{k} -> {sum(after[c])}/{k}" for c in sorted(before)}
     evidence["must_fix"] = must
