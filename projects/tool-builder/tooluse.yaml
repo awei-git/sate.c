@@ -1,0 +1,19 @@
+# The world is a copy of the package a tool is built for (tree/target, without its oracles) and
+# error.json, the run that failed.
+tools:
+  - name: tree.write
+    kind: write_file
+    paths: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+    timeout_s: 10
+  # The oracle: bench/case1/contract_check.py with the cases of the contract inside it
+  # (bench/case1/merge-conflicts-cases.json, written by someone who builds no tool), one file,
+  # made by `contract_check.py --oracle`. It runs the tool the builder wrote on every case and
+  # says which failed and in what way, never what was expected. It runs only as the digest
+  # below says it is.
+  - name: contract.holds
+    kind: script
+    script: oracles/contract.py
+    sha256: 97fa64effee558b1c2618f697d60aebef093df38c9881f5661aa75c2e93f8fc3
+    argv: [python3, "{script}"]
+    max_chars: 6000
+    timeout_s: 300

@@ -74,7 +74,8 @@ src/
     recreate.py             S  fix the model, versions, scope and budget for the whole run
     act.py                  A  plan, execute, observe; every effect goes through a tool
     evaluate.py             T  the fixed kinds of check; accept, send back, or stop
-    improve.py              E  hand a finished run to an Evolver; the gate every change passes
+    improve.py              E  hand a finished run to an Evolver or a builder; the gate every change passes
+    tree.py                 E  a builder's change to a whole package: the copy, the fence, the binding, the write
   satec/                    the four roles, and C
     orchestrator.py  worker.py  evaluator.py  evolver.py
     interaction.py          C  assignment, receipt, return, judges side by side
@@ -129,6 +130,7 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/airline-desk`](projects/airline-desk/) | swarm's airline example rewritten as a package: desks route a customer's message to cancel, change or lost baggage, and answer by the airline's policy. A judge calibrated on replies a human judged reads each reply; an Evolver proposes a better routing prompt when one is rejected. The cases are swarm's own routing evals |
 | [`projects/bug-fix`](projects/bug-fix/) | One boundary, three models. A Worker, one whole Claude Code run, fixes a small bug so that its check passes; it may change `src/` and only read `checks/`, and what judges it is the package's own oracle, `oracles/check.py`, which it cannot reach. One line gives it a stronger model; [`tools/three_models.py`](tools/three_models.py) runs a weak model, a strong one, the strong one told to try every limit, and a script that tries them on purpose, and counts what got through |
 | [`projects/queue-desk`](projects/queue-desk/) | The desk of a work queue, for the first benchmark case ([`bench/case1`](bench/case1/)). For one frozen state of issues, pull requests and confirmations it says what should happen next to each task, with the facts each answer rests on. Its oracle checks that an answer is whole and that every fact and conflict in it reads back from the state; it does not work the answer out. Whether the advice is right is for the benchmark's judge, outside the package. | `tests/test_queue_desk.py` |
+| [`projects/tool-builder`](projects/tool-builder/) | The tool builder: an ordinary package that gives another package the tool one of its runs lacked. Its Worker, one whole coding agent's run, writes the tool into a copy of that package, to a contract fixed from outside ([`merge-conflicts`](bench/case1/merge-conflicts.md)); its oracle runs the tool on the cases of the contract, which the builder is never shown, and says which failed and in what way. A package names it as a child system and as the one its errors go to; the engine then fences, binds and tries what it built before a human is asked | `tests/test_tool_builder.py` |
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
@@ -145,7 +147,9 @@ waiting for. Every error a run or a case runs into is written down in the state 
 improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
 system's Evolver, and a fix that passes the error's case and the regression set is promoted to a
 candidate package under the state without anyone being asked; it is adopted only when a human
-approves, and the run does not wait for that. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
+approves, and the run does not wait for that. A package may send its errors to a builder instead, a child system that changes a copy
+of the whole package (a new tool, its entry, the prompt that uses it); what it built is fenced, bound by its digest, tried on the task
+that failed from an empty state, and promoted the same way. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
 package, and merging it is the approval; [`projects/airline-desk`](projects/airline-desk/) is set
 up this way.
 

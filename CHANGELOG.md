@@ -21,6 +21,33 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- A builder: `improve.by` may name a `delegate` tool that reaches a child system, and an error
+  then goes to that system with a copy of the whole package as its world (`src/sate/tree.py`).
+  The copy is the package as it is in force, without its oracles. What the builder hands back
+  is fenced (anything but a script under `tools/`, its entry, a tool added to an agent's list
+  and a prompt ends the try and is reported to the human), bound (the digest of every script
+  under `tools/` is set from the file), loaded, and tried: the system is built from the tree
+  with an empty state and the task that failed is run again beside the regression set. A tree
+  that passes is promoted under `promoted/<id>/tree/` and put to the human, and is adopted only
+  as sealed and only onto the package it was made from. Before this, a change could reach one
+  definition, and a tool added by hand needed its digest typed in.
+- `projects/tool-builder`: an ordinary package that is such a builder. Its Worker is one coding
+  agent's run in the copy; it is given the contract of the tool and never the cases; its oracle
+  runs the tool on them. In the tests the tool it is recorded as writing is one written by hand
+  (`tests/fixtures/tools/conflicts.py`): no model has built a tool yet.
+  `projects/queue-desk` stays the desk as first built, with no builder. `bench/case1/wire.py`
+  makes a copy of it with the tool builder as its child; on that copy, with recorded replies,
+  the desk asks for a tool that merges and is blocked, the tool is built, held to its contract,
+  bound and sealed, the blocked task passes on the tree, and an approval puts three files into
+  the desk's package.
+- `bench/case1/merge-conflicts.md`, the contract of the first tool; `merge-conflicts-cases.json`,
+  26 cases in four classes (no conflict, conflict, an input missing, the base changed), worked
+  out by hand from the contract by an evaluator who builds no tool, with that evaluator's notes;
+  `contract_check.py`, which lays the cases out, runs a tool on them and says which failed and
+  in what way, never what was expected. The contract was tightened on the notes before any tool
+  was built to it: regions are compared exactly, `summary` is required, a whole diff has to
+  apply, and an empty diff is no change. The cases and the tool written by hand, made apart,
+  agree on all 26, region for region.
 - `tools/`, a second folder of a package for scripts: command lines that judge nothing. They are
   named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check
   judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.

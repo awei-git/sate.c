@@ -1,0 +1,31 @@
+# The tool builder. A run of some package failed for want of a tool; this system writes the tool
+# into a copy of that package. It is an ordinary package: one worker, which is a whole coding
+# agent's run, and an oracle that accepts its work.
+#
+# It is not started by hand. A package names it as a child (`systems`) and as the one its errors
+# go to (`improve.by`), and Improve hands it an error with a copy of that package as its world
+# (src/sate/tree.py): tree/target is the package, without its oracles, and error.json is what
+# went wrong. What the builder may write there is the tool, under tools/, the tool's entry in
+# tooluse.yaml, and the agents' files. It is held to that twice: by its own write scope, and by
+# the fence the tree goes through afterwards, where a change to an agent's criteria, role or
+# authority is a human's and ends the try.
+#
+# A tool is built to a contract, fixed from outside before any tool exists (memory.yaml,
+# `contracts`), and accepted on cases the builder is never shown (oracles/). Passing them is not
+# the end: the package the tool is for is then built from the copy with an empty state and the
+# task that failed is tried again. Only a tree that passes there is put before a human.
+#
+# One contract so far: `merge-conflicts`, for the desk of a work queue (projects/queue-desk).
+# bench/case1/wire.py makes a copy of that desk with this package as its child.
+#
+# The cases the oracle holds are also in the repository (bench/case1/merge-conflicts-cases.json).
+# No command this package starts may read the package itself, the oracle included. The file in
+# bench/ is outside it: run on a model, hide it (SATEC_SANDBOX_HIDE names more folders no command
+# may read). The tool is run by the oracle and inside its sandbox, so a tool written to look for
+# its judge could find the oracle's own file there; the trial on the task that failed, judged in
+# another run by the package the tool is for, is the gate that does not share that weakness.
+
+name: tool-builder
+goal: Give a package the tool one of its runs lacked, built to a contract fixed from outside.
+entry: builder
+systems: {}

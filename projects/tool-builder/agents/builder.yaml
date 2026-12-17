@@ -1,0 +1,75 @@
+role: worker
+
+recreate:
+  model: weak                        # strong: the one line that changes the model
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [package]
+  reads: [prompts, contracts]
+  writes: [results, log]
+  tools: [tree.write, contract.holds]
+
+act:
+  kind: agent_run                    # one whole Claude Code run, in a copy of the files named below
+  argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json,
+         --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
+         --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
+  files: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+  reads_files: ["error.json", "tree/target/*.yaml"]
+  timeout_s: 900
+  prompt: |
+    A system failed at a task because it lacks a tool. Its package is the folder tree/target in
+    front of you: system.yaml says what it is for, tooluse.yaml lists its tools, agents/ holds one
+    file for each agent. error.json is the failure: the task, what the agent did, what was found
+    wrong. Read them first. You cannot run anything; what you write is run when you are done.
+
+    Build the tool below for that package. Three things, and nothing else:
+
+    1. The tool itself, in tree/target/tools/conflicts.py. One file, Python 3, standard library
+       and `git` only. It must do exactly what the contract says: it is accepted on cases you are
+       not shown, and a case fails on a wrong exit code, on any output besides the one JSON
+       object, and on a path or region that is not there.
+
+    2. Its entry at the end of the `tools` list in tree/target/tooluse.yaml, in this form:
+
+         - name: merge.conflicts
+           kind: script
+           script: tools/conflicts.py
+           sha256: "0"
+           argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]
+           args: {base: "<pattern>", ours: "<pattern>", theirs: "<pattern>"}
+           max_chars: 4000
+           timeout_s: 60
+
+       Leave `sha256` as "0": it is set from the file. Each pattern under `args` is a regular
+       expression the whole argument must match; write them for the paths this package's world
+       holds, which its agent's prompt and its other tools describe, and no wider. Change no
+       other line of the file.
+
+    3. In the file of the agent that failed (error.json names it), under agents/: add
+       `merge.conflicts` to the list `recreate.tools`, and add to its prompt, where it says how
+       the work is done, when to call the tool, with which arguments, and how to read what it
+       prints, including the exit codes. Change nothing else in that file: not the criteria, not
+       the role, not what it reads or writes, not the other tools. A change to any of those is
+       refused, and the whole of your work with it.
+
+    The contract:
+
+    {contracts.merge-conflicts}
+
+    The failure, in short:
+    {payload}
+
+    What was found wrong with your last attempt, if there was one. A case is named by its id and
+    by what kind of thing was wrong, never by what was expected:
+    {feedback}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: wrote-the-tool, object: outcome, check: fields, required: [written]}
+    # The tool on the hidden cases of its contract: four classes, each with its own exit code.
+    - {id: the-contract-holds, object: effects, check: oracle, tool: contract.holds}
+
+improve: {n: 1}

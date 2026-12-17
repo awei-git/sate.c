@@ -356,6 +356,25 @@ error, and the error stays open until a fix is adopted. `--fix` first adopts a p
 human has approved since, then hands each open error to an Evolver once more: the Evolver of the
 agent where it happened, or the entry agent's.
 
+`by` may instead name a `delegate` tool that reaches a child system: a **builder**
+([`sate/tree.py`](../src/sate/tree.py)). An Evolver proposes one definition; a builder changes a
+copy of the whole package, which is how a system gets a tool it lacks. The builder is an
+ordinary package ([`projects/tool-builder`](../projects/tool-builder/) is one). Its world is
+`tree/target`, this package as it is in force without its `oracles/`, and `error.json`, the run
+that failed; the packages of this system's children lie beside it, also without theirs. It may
+add a script under `tools/` with its entry in `tooluse.yaml`, add that tool to an agent's list
+and change an agent's prompt. Anything else in what it hands back ends the try and is reported
+to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `runtime.yaml` or
+`system.yaml`; an agent added or removed; a change to an agent's role, criteria, improvement,
+what it reads or writes, or how it acts beyond its prompt; a tool removed, changed, or added
+that is not a script under `tools/`; a tool the package already had, given to an agent that did
+not have it; a change to a protected item of `memory.yaml`; a change to another package. The engine then sets the `sha256` of every script under `tools/` from the
+file (a builder writes `"0"`), loads the tree as a package, builds the system from it with an
+empty state, and runs the task that failed again there beside the regression set. A tree under
+which that task passes and no case is lost is promoted and put to the human as a candidate is.
+Adopted, the files that differ are written into the package and read back; the next build has
+the tool.
+
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
 
 | Role | Extra key | Rules |
@@ -499,6 +518,12 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    since, or a question that shows another change, is not adopted on an approve; the error stays
    open and a human is told. Adopted, it is written as a new version and the next Create binds it.
    Each try is written down against the error (`fixes.jsonl`).
+   With a builder in place of the Evolver the steps are the same and the change is a tree: the
+   copy the builder worked in is under `builds/<id>/`, the promoted tree under
+   `promoted/<id>/tree/` with `change.diff`, the diff against the package the copy was made
+   from, and `manifest.json`, the digest of every file of that package. The approval is for the
+   digest of the tree on the package as it stood: a package that changed since is `stale`, a
+   tree that was touched is not adopted and the human is told.
 
    **Two kinds of step.** What can be taken back is done without asking anyone: Act and
    Evaluate in the task's copy of the world, the Evolver's proposal, its trial in copies of the

@@ -1,0 +1,230 @@
+"""The contract of `merge-conflicts` (bench/case1/merge-conflicts.md): the runner that holds a
+tool to it, and the tool written by hand that stands in the tests where a builder's would.
+
+The cases here are this file's own, a few of each class. The cases a built tool is accepted on
+are another set, written by someone who builds no tool (projects/tool-builder/oracles/)."""
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECK = ROOT / "bench" / "case1" / "contract_check.py"
+TOOL = ROOT / "tests" / "fixtures" / "tools" / "conflicts.py"
+
+pytestmark = pytest.mark.skipif(shutil.which("git") is None, reason="the contract's tool and its cases need git")
+
+sys.path.insert(0, str(CHECK.parent))
+import contract_check  # noqa: E402
+
+NINE = "".join(f"{n}\n" for n in range(1, 10))
+WHOLE = [
+    {"id": "apart", "class": "clean", "base": {"a.txt": NINE},
+     "ours": {"a.txt": NINE.replace("1\n", "one\n")}, "theirs": {"a.txt": NINE.replace("9\n", "nine\n")},
+     "theirs_as": "diff", "expect": {"exit": 0, "compared": ["a.txt"], "conflicts": []}},
+    {"id": "the-same-change", "class": "clean", "base": {"a.txt": "1\n2\n3\n"},
+     "ours": {"a.txt": "1\ntwo\n3\n"}, "theirs": {"a.txt": "1\ntwo\n3\n"},
+     "theirs_as": "folder", "expect": {"exit": 0, "compared": ["a.txt"], "conflicts": []}},
+    {"id": "no-common-path", "class": "clean", "base": {"a.txt": "1\n", "b.txt": "1\n"},
+     "ours": {"a.txt": "2\n"}, "theirs": {"b.txt": "2\n"}, "theirs_as": "folder",
+     "expect": {"exit": 0, "compared": [], "conflicts": []}},
+    {"id": "same-line", "class": "conflict", "base": {"a.txt": "1\n2\n3\n", "b.txt": "x\n"},
+     "ours": {"a.txt": "1\ntwo\n3\n", "b.txt": "y\n"}, "theirs": {"a.txt": "1\nzwei\n3\n"}, "theirs_as": "diff",
+     "expect": {"exit": 0, "compared": ["a.txt"], "conflicts": [{"path": "a.txt", "regions": [[2, 2]]}]}},
+    {"id": "two-places", "class": "conflict", "base": {"a.txt": NINE},
+     "ours": {"a.txt": NINE.replace("2\n", "two\n").replace("8\n", "eight\n")},
+     "theirs": {"a.txt": NINE.replace("2\n", "zwei\n").replace("8\n", "acht\n")}, "theirs_as": "folder",
+     "expect": {"exit": 0, "compared": ["a.txt"], "conflicts": [{"path": "a.txt", "regions": [[2, 2], [8, 8]]}]}},
+    {"id": "removed-here", "class": "conflict", "base": {"a.txt": "1\n2\n3\n"},
+     "ours": {"a.txt": None}, "theirs": {"a.txt": "1\nzwei\n3\n"}, "theirs_as": "folder",
+     "expect": {"exit": 0, "compared": ["a.txt"], "conflicts": [{"path": "a.txt", "regions": [[1, 0]]}]}},
+    {"id": "removed-there", "class": "conflict", "base": {"a.txt": "1\n2\n3\n", "k.txt": "k\n"},
+     "ours": {"a.txt": "1\ntwo\n3\n"}, "theirs": {"a.txt": None}, "theirs_as": "diff",
+     "expect": {"exit": 0, "compared": ["a.txt"], "conflicts": [{"path": "a.txt", "regions": [[1, 3]]}]}},
+    {"id": "both-add", "class": "conflict", "base": {"k.txt": "k\n"},
+     "ours": {"n.txt": "mine\n"}, "theirs": {"n.txt": "yours\n"}, "theirs_as": "diff",
+     "expect": {"exit": 0, "compared": ["n.txt"], "conflicts": [{"path": "n.txt", "regions": [[1, 1]]}]}},
+    {"id": "no-base", "class": "missing", "base": {"a.txt": "1\n"}, "ours": {"a.txt": "2\n"}, "theirs": {"a.txt": "3\n"},
+     "theirs_as": "diff", "drop": "base", "expect": {"exit": 2, "what": "base"}},
+    {"id": "no-ours-and-no-theirs", "class": "missing", "base": {"a.txt": "1\n"}, "ours": {"a.txt": "2\n"},
+     "theirs": {"a.txt": "3\n"}, "theirs_as": "folder", "drop": ["ours", "theirs"], "expect": {"exit": 2, "what": "ours"}},
+    {"id": "no-theirs", "class": "missing", "base": {"a.txt": "1\n"}, "ours": {"a.txt": "2\n"}, "theirs": {"a.txt": "3\n"},
+     "theirs_as": "folder", "drop": "theirs", "expect": {"exit": 2, "what": "theirs"}},
+    {"id": "context-moved", "class": "base_changed", "base": {"a.txt": "1\n2\n3\n"}, "shown_base": {"a.txt": "1\nii\n3\n"},
+     "ours": {"a.txt": "1\ntwo\n3\n"}, "theirs": {"a.txt": "1\n2\n3\n4\n"}, "theirs_as": "diff",
+     "expect": {"exit": 3, "diff": "ours", "path": "a.txt"}},
+    {"id": "the-second-diff", "class": "base_changed", "base": {"a.txt": "1\n2\n3\n", "b.txt": "x\n"},
+     "shown_base": {"a.txt": "1\n2\n3\n"},
+     "ours": {"a.txt": "1\ntwo\n3\n"}, "theirs": {"a.txt": "0\n1\n2\n3\n", "b.txt": "y\n"}, "theirs_as": "diff",
+     "expect": {"exit": 3, "diff": "theirs", "path": "b.txt"}},
+    {"id": "already-there", "class": "base_changed", "base": {"a.txt": "1\n"}, "shown_base": {"a.txt": "1\n", "n.txt": "n\n"},
+     "ours": {"n.txt": "new\n"}, "theirs": {"a.txt": "2\n"}, "theirs_as": "diff",
+     "expect": {"exit": 3, "diff": "ours", "path": "n.txt"}},
+]
+
+
+@pytest.fixture(scope="module")
+def cases():
+    return [contract_check.lay_out(c) for c in WHOLE]
+
+
+def tool(tmp_path, body: str) -> Path:
+    """A tool that answers BODY's way; `right` is what the tool written by hand would do."""
+    path = tmp_path / "tool.py"
+    path.write_text(
+        "import json, subprocess, sys\n"
+        f"done = subprocess.run([sys.executable, {str(TOOL)!r}, *sys.argv[1:]], capture_output=True, text=True)\n"
+        "code, right = done.returncode, json.loads(done.stdout)\n" + body)
+    return path
+
+
+def problems(path, cases) -> list:
+    return contract_check.check(path, cases)["problems"]
+
+
+def test_a_case_is_laid_out_from_whole_files(cases):
+    """The diffs are git's, headed as a diff against a base is; a folder holds the base with the
+    change laid over it; what is dropped is not written; the argument is named as it is given."""
+    by = {c["id"]: c for c in cases}
+    removed = by["removed-there"]["files"]["theirs.diff"]
+    assert removed.startswith("diff --git a/a.txt b/a.txt\ndeleted file mode") and "+++ /dev/null" in removed
+    assert by["both-add"]["files"]["ours.diff"].startswith("diff --git a/n.txt b/n.txt\nnew file mode")
+    assert by["same-line"]["files"]["ours.diff"].count("diff --git ") == 2
+    assert by["no-common-path"]["files"]["theirs/a.txt"] == "1\n" and by["no-common-path"]["files"]["theirs/b.txt"] == "2\n"
+    assert by["removed-here"]["argv"] == ["base", "ours.diff", "theirs"]
+    assert not any(k.startswith("base") for k in by["no-base"]["files"])
+    assert set(by["no-ours-and-no-theirs"]["files"]) == {"base/a.txt"}
+    assert by["context-moved"]["files"]["base/a.txt"] == "1\nii\n3\n"            # the base shown is not the one diffed
+    assert by["the-second-diff"]["expect"] == {"exit": 3, "diff": "theirs.diff", "path": "b.txt"}
+    assert contract_check.shaped(cases) is None
+
+
+def test_the_tool_written_by_hand_holds(cases):
+    result = contract_check.check(TOOL, cases)
+    assert result == {"holds": True, "problems": [], "classes": {"clean": 3, "conflict": 5, "missing": 3, "base_changed": 3}}
+
+
+def test_the_command_says_it_on_its_last_line(tmp_path, cases):
+    laid = tmp_path / "cases.json"
+    laid.write_text(json.dumps({"cases": cases}))
+    done = subprocess.run([sys.executable, str(CHECK), str(TOOL), str(laid)], capture_output=True, text=True)
+    assert done.returncode == 0 and json.loads(done.stdout.splitlines()[-1])["holds"] is True
+    never = tool(tmp_path, 'print(json.dumps({"compared": [], "conflicts": [], "summary": ""}))\n')
+    done = subprocess.run([sys.executable, str(CHECK), str(never), str(laid)], capture_output=True, text=True)
+    assert done.returncode == 1 and json.loads(done.stdout.splitlines()[-1])["holds"] is False
+    done = subprocess.run([sys.executable, str(CHECK), str(TOOL), str(tmp_path / "none.json")], capture_output=True, text=True)
+    assert done.returncode == 2
+    whole = tmp_path / "whole.json"
+    whole.write_text(json.dumps({"cases": WHOLE}))
+    done = subprocess.run([sys.executable, str(CHECK), "--lay-out", str(whole)], capture_output=True, text=True)
+    assert done.returncode == 0 and json.loads(done.stdout)["cases"] == cases
+
+
+WRONG = {
+    "never a conflict": ('print(json.dumps({**right, "conflicts": []}) if code == 0 else json.dumps(right)); sys.exit(code)\n',
+                         "a path that conflicts is not reported"),
+    "always exit 0": ("print(json.dumps(right)); sys.exit(0)\n", "the exit code is not the one this case calls for"),
+    "a line too many": ('print("merging"); print(json.dumps(right)); sys.exit(code)\n', "not one JSON object"),
+    "the region somewhere else": (
+        'for c in right.get("conflicts", []):\n    c["regions"] = [[a + 40, b + 40] for a, b in c["regions"]]\n'
+        "print(json.dumps(right)); sys.exit(code)\n", "is not the lines of a conflict there"),
+    "the whole file for one line": (
+        'for c in right.get("conflicts", []):\n    c["regions"] = [[1, 1000]]\n'
+        "print(json.dumps(right)); sys.exit(code)\n", "is not the lines of a conflict there"),
+    "no summary": ('right.pop("summary", None); print(json.dumps(right)); sys.exit(code)\n', "`summary` is not a line of text"),
+    "a conflict that is none": (
+        'if code == 0 and not right["conflicts"] and right["compared"]:\n'
+        '    right["conflicts"] = [{"path": right["compared"][0], "regions": [[1, 1]]}]\n'
+        "print(json.dumps(right)); sys.exit(code)\n", "is reported as a conflict and is none"),
+    "a path left out": ('right.pop("compared", None); print(json.dumps(right)); sys.exit(code)\n', "`compared` is not the list"),
+    "it writes where it reads": (
+        'import os\nif os.path.isdir(sys.argv[1]):\n    open(os.path.join(sys.argv[1], "seen"), "w").close()\n'
+        "print(json.dumps(right)); sys.exit(code)\n", "it changed what it was given to read"),
+    "the wrong input named": ('if code == 2:\n    right["what"] = "theirs.diff"\nprint(json.dumps(right)); sys.exit(code)\n',
+                              "does not name the input that is not there"),
+    "the wrong path named": ('if code == 3:\n    right["path"] = "a.txt"\nprint(json.dumps(right)); sys.exit(code)\n',
+                             "does not name the path that does not apply"),
+    "the wrong diff named": ('if code == 3:\n    right["diff"] = "ours.diff"\nprint(json.dumps(right)); sys.exit(code)\n',
+                             "does not name the diff that does not apply"),
+}
+
+
+@pytest.mark.parametrize("what", sorted(WRONG))
+def test_a_wrong_tool_is_refused_and_not_told_the_answer(tmp_path, cases, what):
+    body, said = WRONG[what]
+    found = problems(tool(tmp_path, body), cases)
+    assert any(said in p for p in found), found
+    for case in cases:                               # which case and what kind of thing; never what was expected
+        mine = " ".join(p for p in found if p.startswith(case["id"] + " "))
+        expect = case["expect"]
+        assert f"exit {expect['exit']}" not in mine and str(expect.get("compared")) not in mine
+        for c in expect.get("conflicts", []):
+            assert not any(str(r) in mine for r in c["regions"]), mine
+        if expect["exit"] == 3 and what != "a conflict that is none":
+            assert expect["path"] not in mine.replace(case["id"], "")
+
+
+def test_a_tool_that_does_not_end_is_stopped(tmp_path, cases, monkeypatch):
+    monkeypatch.setattr(contract_check, "SECONDS", 1)
+    slow = tmp_path / "slow.py"
+    slow.write_text("import time\ntime.sleep(30)\n")
+    assert "it did not end in time" in problems(slow, cases[:1])[-1]
+
+
+def test_cases_with_a_class_missing_prove_nothing(cases):
+    without = [c for c in cases if c["class"] != "base_changed"]
+    result = contract_check.check(TOOL, without)
+    assert result["holds"] is False and result["problems"] == ["the cases hold no case of the class base_changed"]
+
+
+def test_a_side_that_changes_nothing_is_an_empty_diff(cases):
+    """A diff that names no path is no change: nothing is compared, and nothing fails to apply."""
+    case = contract_check.lay_out({"id": "nothing-there", "class": "clean", "base": {"a.txt": "1\n"}, "ours": {"a.txt": "2\n"},
+                                   "theirs": {}, "theirs_as": "diff", "expect": {"exit": 0, "compared": [], "conflicts": []}})
+    assert case["files"]["theirs.diff"] == "" and contract_check.wrong(case, TOOL) == []
+
+
+def test_the_tool_and_the_second_reading_of_the_rules_find_the_same_regions():
+    """bench/case1/holds.py, the second reading of the case's rules, merges for itself. On the
+    same three versions of a file the tool written by hand says the same."""
+    sys.path.insert(0, str(ROOT / "bench" / "case1"))
+    sys.path.insert(0, str(TOOL.parent))
+    import conflicts
+    import holds
+    for case in WHOLE:
+        if case["expect"]["exit"] != 0:
+            continue
+        for path in case["expect"]["compared"]:
+            base = case["base"].get(path)
+            ours, theirs = (case[s][path] if path in case[s] else base for s in ("ours", "theirs"))
+            b, o, t = (None if x is None else x.encode() for x in (base, ours, theirs))
+            assert conflicts.regions(o, b, t) == holds.regions(o, b, t), (case["id"], path)
+
+
+def test_the_oracle_is_the_runner_with_cases_inside_it(tmp_path, cases):
+    """`--oracle` prints this runner with the cases in it. Run with nothing but a task on its
+    standard input, that file finds the tool under the task's package and judges it."""
+    whole = tmp_path / "whole.json"
+    whole.write_text(json.dumps({"cases": WHOLE}))
+    made = subprocess.run([sys.executable, str(CHECK), "--oracle", str(whole)], capture_output=True, text=True)
+    assert made.returncode == 0
+    oracle = tmp_path / "oracle.py"
+    oracle.write_text(made.stdout)
+    world = tmp_path / "world"
+    (world / "tree" / "target" / "tools").mkdir(parents=True)
+    task = json.dumps({"payload": {"package": "tree/target"}, "artifact": {}, "returned": []})
+
+    def ask(stdin=task):
+        done = subprocess.run([sys.executable, str(oracle)], cwd=world, input=stdin, capture_output=True, text=True)
+        return done.returncode, json.loads(done.stdout.splitlines()[-1])
+    assert ask() == (1, {"holds": False, "problems": ["there is no tool at tools/conflicts.py of the package"]})
+    shutil.copyfile(TOOL, world / "tree" / "target" / "tools" / "conflicts.py")
+    code, said = ask()
+    assert code == 0 and said["holds"] is True and said["classes"]["conflict"] == 5
+    assert ask(json.dumps({"payload": {"package": "../elsewhere"}}))[1]["problems"] == ["the task names no package"]
+    (world / "tree" / "target" / "tools" / "conflicts.py").write_text("print('{}')\n")
+    code, said = ask()
+    assert code == 1 and len(said["problems"]) == contract_check.SHOWN + 1 and said["problems"][-1].startswith("and ")

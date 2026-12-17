@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Runs a tool against the cases of the `merge-conflicts` contract (merge-conflicts.md).
+
+    python3 contract_check.py <tool.py> <cases.json>         cases laid out: files, argv, expect
+    python3 contract_check.py --lay-out <whole.json>          cases as whole files -> laid out
+    python3 contract_check.py --oracle <whole.json>           this file with those cases inside it
+
+Each case is laid out in a folder of its own and the tool started there, with at most 30
+seconds. The last line printed is one JSON object: `holds`, the `problems` and how many cases
+of each class were run. Exit 0 when the tool is right on every case, 1 when it is not, 2 when
+the arguments or the cases are themselves wrong.
+
+A problem names the case and the kind of thing that was wrong. It never says what was
+expected: a builder shown the problems learns where its tool fails, not what to print.
+
+With `--oracle` the file is printed with the cases inside it. Run with no argument, such a file
+is an oracle of a package: it reads the task on standard input, finds the tool the builder
+wrote under the task's package (tools/conflicts.py), and exits 0 only when the tool holds.
+This file imports nothing of the repository and needs `git` only to lay cases out.
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+CLASSES = ("clean", "conflict", "missing", "base_changed")
+SECONDS = 30
+TOOL = "tools/conflicts.py"              # where a builder puts the tool, inside the package it builds for
+SHOWN = 8                                # problems said back at most: an oracle's last line is short
+EMBEDDED = None
+
+
+# -- from whole files to a case a tool can be run on
+
+def lay_out(case: dict) -> dict:
+    """The case as files in a folder, the arguments, and what is expected of them. The diffs are
+    made by `git diff --no-index` from the whole files, never written by hand."""
+    base = dict(case.get("base") or {})
+    sides = {name: over(base, case.get(name) or {}) for name in ("ours", "theirs")}
+    drop = case.get("drop") or []
+    drop = [drop] if isinstance(drop, str) else list(drop)
+    as_folder = case.get("theirs_as", "diff") == "folder"
+    argv = {"base": "base", "ours": "ours.diff", "theirs": "theirs" if as_folder else "theirs.diff"}
+    files = {}
+    if "base" not in drop:
+        folder(files, "base", case.get("shown_base", base) if case["class"] == "base_changed" else base)
+    if "ours" not in drop:
+        files["ours.diff"] = diff(base, sides["ours"])
+    if "theirs" not in drop:
+        if as_folder:
+            folder(files, "theirs", sides["theirs"])
+        else:
+            files["theirs.diff"] = diff(base, sides["theirs"])
+    expect = dict(case["expect"])
+    for key in ("what", "diff"):                     # named as the argument is given
+        if key in expect:
+            expect[key] = argv[expect[key]]
+    return {"id": case["id"], "class": case["class"], "files": files,
+            "argv": [argv["base"], argv["ours"], argv["theirs"]], "expect": expect}
+
+
+def over(base: dict, change: dict) -> dict:
+    out = dict(base)
+    for path, text in change.items():
+        if text is None:
+            out.pop(path, None)
+        else:
+            out[path] = text
+    return out
+
+
+def folder(files: dict, name: str, holds: dict):
+    if not holds:
+        files[name + "/"] = None                     # a folder with nothing in it
+    for path, text in holds.items():
+        files[f"{name}/{path}"] = text
+
+
+def diff(before: dict, after: dict) -> str:
+    """`git diff` of two sets of files, with the headers a diff against a base has."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, holds in (("a", before), ("b", after)):
+            (Path(tmp) / name).mkdir()
+            for path, text in holds.items():
+                at = Path(tmp) / name / path
+                at.parent.mkdir(parents=True, exist_ok=True)
+                at.write_bytes(text.encode())
+        env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+               "GIT_CEILING_DIRECTORIES": tmp, "LC_ALL": "C"}
+        made = subprocess.run(["git", "diff", "--no-index", "--no-prefix", "--no-color", "--no-ext-diff", "--no-renames", "a", "b"],
+                              cwd=tmp, capture_output=True, env=env)
+    if made.returncode not in (0, 1):
+        raise RuntimeError(f"git diff failed: {made.stderr.decode(errors='replace')[:200]}")
+    out = []                                         # a file on one side only is headed a/<path> a/<path> by --no-index
+    for line in made.stdout.decode().splitlines(keepends=True):
+        if line.startswith("diff --git "):
+            path = line.split()[2].split("/", 1)[1]
+            line = f"diff --git a/{path} b/{path}\n"
+        out.append(line)
+    return "".join(out)
+
+
+# -- one case
+
+def write(root: Path, files: dict):
+    for path, text in files.items():
+        at = root / path
+        if text is None:
+            at.mkdir(parents=True, exist_ok=True)
+        else:
+            at.parent.mkdir(parents=True, exist_ok=True)
+            at.write_bytes(text.encode())
+
+
+def seen(root: Path) -> dict:
+    """Everything under ROOT: each file with its digest, each folder by its name."""
+    out = {}
+    for at in sorted(root.rglob("*")):
+        rel = at.relative_to(root).as_posix()
+        out[rel] = hashlib.sha256(at.read_bytes()).hexdigest() if at.is_file() and not at.is_symlink() else "/"
+    return out
+
+
+def ranges(value):
+    if not isinstance(value, list) or not all(
+            isinstance(r, list) and len(r) == 2 and all(type(n) is int for n in r) for r in value):
+        return None
+    return value
+
+
+def wrong(case: dict, tool: Path) -> list:
+    """What is wrong with the tool on this case; nothing when it is right."""
+    expect = case["expect"]
+    with tempfile.TemporaryDirectory(prefix="contract-") as tmp:
+        root = Path(tmp)
+        write(root, case["files"])
+        before = seen(root)
+        try:
+            done = subprocess.run([sys.executable, str(tool), *case["argv"]], cwd=root, capture_output=True,
+                                  timeout=SECONDS, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:
+            return ["it did not end in time"]
+        except OSError:
+            return ["it could not be started"]
+        said = [] if seen(root) == before else ["it changed what it was given to read"]
+    if done.returncode != expect["exit"]:
+        return said + ["the exit code is not the one this case calls for"]
+    try:
+        out = json.loads(done.stdout.decode())
+    except ValueError:
+        out = None
+    if not isinstance(out, dict):
+        return said + ["standard output is not one JSON object and nothing else"]
+    if expect["exit"] == 2:
+        if out.get("error") != "missing" or out.get("what") != expect["what"]:
+            said.append("the object does not name the input that is not there")
+    elif expect["exit"] == 3:
+        if out.get("error") != "does_not_apply" or out.get("diff") != expect["diff"]:
+            said.append("the object does not name the diff that does not apply")
+        elif out.get("path") != expect["path"]:
+            said.append("the object does not name the path that does not apply")
+    else:
+        if out.get("compared") != expect["compared"]:
+            said.append("`compared` is not the list of paths both sides change")
+        found = out.get("conflicts")
+        if not isinstance(found, list) or not all(
+                isinstance(c, dict) and isinstance(c.get("path"), str) and ranges(c.get("regions")) is not None for c in found):
+            return said + ["`conflicts` is not a list of paths with their regions"]
+        if len({c["path"] for c in found}) != len(found):
+            return said + ["`conflicts` names a path twice"]
+        theirs, true = {c["path"]: c["regions"] for c in found}, {c["path"]: c["regions"] for c in expect["conflicts"]}
+        for path in sorted(set(theirs) - set(true)):
+            said.append(f"{path} is reported as a conflict and is none")
+        if set(true) - set(theirs):
+            said.append("a path that conflicts is not reported")
+        for path in sorted(set(theirs) & set(true)):         # region for region: a tool that merges has the lines
+            for region in theirs[path]:
+                if region not in true[path]:
+                    said.append(f"{path}: the region {region} is not the lines of a conflict there")
+            if any(t not in theirs[path] for t in true[path]):
+                said.append(f"{path}: a conflict there is not reported with its lines")
+            if len(theirs[path]) != len(set(map(tuple, theirs[path]))) or theirs[path] != sorted(theirs[path]):
+                said.append(f"{path}: the regions are not in rising order, each once")
+        if [c["path"] for c in found] != sorted(theirs):
+            said.append("`conflicts` is not sorted by path")
+        if not isinstance(out.get("summary"), str) or not out["summary"].strip() or "\n" in out["summary"]:
+            said.append("`summary` is not a line of text")
+    return said
+
+
+def check(tool, cases: list) -> dict:
+    """The tool on every case. Each class has to be there: a set with one missing proves nothing."""
+    classes = {name: sum(c.get("class") == name for c in cases) for name in CLASSES}
+    problems = [f"the cases hold no case of the class {name}" for name, n in classes.items() if not n]
+    for case in cases:
+        problems += [f"{case['id']} ({case['class']}): {what}" for what in wrong(case, Path(tool).resolve())]
+    return {"holds": not problems, "problems": problems, "classes": classes}
+
+
+def shaped(cases):
+    """Why CASES are not laid-out cases, or None."""
+    if not isinstance(cases, list) or not cases:
+        return "no cases"
+    for case in cases:
+        if not isinstance(case, dict) or not isinstance(case.get("id"), str):
+            return "a case without an id"
+        if case.get("class") not in CLASSES:
+            return f"{case['id']}: its class is none of {', '.join(CLASSES)}"
+        argv, files, expect = case.get("argv"), case.get("files"), case.get("expect")
+        if not isinstance(argv, list) or len(argv) != 3 or not all(isinstance(a, str) for a in argv):
+            return f"{case['id']}: argv is the three arguments"
+        if not isinstance(files, dict) or not all(
+                isinstance(k, str) and not Path(k).is_absolute() and ".." not in Path(k).parts
+                and (isinstance(v, str) or (v is None and k.endswith("/"))) for k, v in files.items()):
+            return f"{case['id']}: files are texts at paths inside the case's folder"
+        want = {0: {"compared", "conflicts"}, 2: {"what"}, 3: {"diff", "path"}}.get(
+            expect.get("exit") if isinstance(expect, dict) else None)
+        if want is None or not want <= set(expect):
+            return f"{case['id']}: what is expected is not one of the three forms"
+        if expect["exit"] == 0 and not (isinstance(expect["compared"], list) and isinstance(expect["conflicts"], list) and all(
+                isinstance(c, dict) and isinstance(c.get("path"), str) and ranges(c.get("regions")) is not None
+                for c in expect["conflicts"])):
+            return f"{case['id']}: what is expected is not one of the three forms"
+    if len({c["id"] for c in cases}) != len(cases):
+        return "two cases with one id"
+    return None
+
+
+# -- the three ways to run it
+
+def loaded(path, key="cases"):
+    try:
+        got = json.loads(Path(path).read_text())
+    except (OSError, ValueError) as problem:
+        raise SystemExit2(f"{path}: {type(problem).__name__}")
+    return got.get(key) if isinstance(got, dict) else got
+
+
+class SystemExit2(Exception):
+    pass
+
+
+def main(argv) -> int:
+    try:
+        if len(argv) == 2 and argv[0] in ("--lay-out", "--oracle"):
+            whole = loaded(argv[1])
+            if not isinstance(whole, list):
+                raise SystemExit2(f"{argv[1]}: no cases")
+            cases = [lay_out(c) for c in whole]
+            if shaped(cases):
+                raise SystemExit2(shaped(cases))
+            if argv[0] == "--lay-out":
+                print(json.dumps({"cases": cases}, ensure_ascii=False, indent=1))
+            else:
+                sys.stdout.write(as_oracle(cases))
+            return 0
+        if len(argv) != 2:
+            raise SystemExit2(__doc__.strip())
+        if not Path(argv[0]).is_file():
+            raise SystemExit2(f"{argv[0]}: no such tool")
+        cases = loaded(argv[1])
+        if shaped(cases):
+            raise SystemExit2(shaped(cases))
+    except SystemExit2 as problem:
+        print(problem, file=sys.stderr)
+        return 2
+    result = check(argv[0], cases)
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["holds"] else 1
+
+
+def as_oracle(cases: list) -> str:
+    """This file with CASES inside it, in place of the line that says it holds none."""
+    source, line = Path(__file__).read_text(), "EMBEDDED = None\n"
+    if source.count(line) != 1:
+        raise SystemExit2("this file already holds cases")
+    held = json.dumps(cases, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    return source.replace(line, f"EMBEDDED = json.loads({held!r})\n")
+
+
+def oracle() -> int:
+    """As a package's oracle: the task on standard input, the builder's files in this folder."""
+    try:
+        asked = json.load(sys.stdin)
+        package = (asked.get("payload") or {}).get("package")
+    except (ValueError, AttributeError):
+        package = None
+    tool = Path(package) / TOOL if isinstance(package, str) and package else None
+    if tool is None or Path(package).is_absolute() or ".." in Path(package).parts:
+        result = {"holds": False, "problems": ["the task names no package"]}
+    elif not tool.is_file() or tool.is_symlink():
+        result = {"holds": False, "problems": [f"there is no tool at {TOOL} of the package"]}
+    else:
+        result = check(tool, EMBEDDED)
+    more = len(result["problems"]) - SHOWN
+    if more > 0:
+        result["problems"] = result["problems"][:SHOWN] + [f"and {more} more"]
+    print(json.dumps(result, ensure_ascii=False))
+    return 0 if result["holds"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(oracle() if EMBEDDED is not None and len(sys.argv) == 1 else main(sys.argv[1:]))
