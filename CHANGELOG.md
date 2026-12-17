@@ -25,21 +25,24 @@ command line. 0.1.0 stays available at its tag.
   named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check
   judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.
 - `projects/queue-desk`: the system for that case as first built, with no tool that merges files.
-  Its oracle is the queue's rules and a real three-way merge; its three cases are small queues.
+  Its oracle checks only that an answer is whole and reads back from the state: the queue's
+  rules worked out in full, with a real three-way merge, would make an accepted answer right by
+  construction, so that reading lives in `bench/case1/holds.py`, outside every package. Its
+  three cases are small queues.
   The replies its tests replay are written by hand; its one run on a model is the trial under
   `bench/case1/batch1/`.
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.
   The recorded answers of the three states were worked out from the contract alone by an
-  evaluator who builds no answerer; they and the oracle of `queue-desk` agree. The three-way
+  evaluator who builds no answerer; they and `holds.py`, a second reading of the rules, agree. The three-way
   merges find seven conflicts among the six pull requests of that time, where the review that
   started the case had named one. `batch2/SEALING.md` fixes how the held-out batch is sampled,
   sealed and run, before any state of it exists.
   `baseline.py` is the plain script, `judge.py` compares an output with a recorded answer and
   works the conflicts out again for itself, and `tools/scoreboard.py` prints the table with a
   column for the script, a bare coding agent and the system; a column nobody ran says `not run`.
-  The script and the oracle of `queue-desk`, written apart, are held to each other by a test.
+  The script and `holds.py`, written apart, are held to each other by a test.
   `bare_agent.py` is the bare coding agent's run. `batch1/trial/` is one run of the two model
   columns on the smallest model: each answered two states of three, the same one unanswered,
   and the script was right on all three.

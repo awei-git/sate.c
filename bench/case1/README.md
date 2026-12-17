@@ -155,7 +155,9 @@ It prints one JSON object and exits 0 only when everything below is empty:
 
 The judge works the conflicts out for itself from the state, with the merge code of
 `baseline.py`; it does not trust the recorded answer for regions. That code is held to a second
-one written apart from it, the oracle of `projects/queue-desk`, by a test. A recorded answer has the same shape as an output, without `evidence`; its
+one written apart from it, `holds.py`, by a test. `holds.py` was first the oracle of
+`projects/queue-desk`; it was taken out of the package so that no system under test carries the
+answer in its own check. A recorded answer has the same shape as an output, without `evidence`; its
 `regions` may be left out.
 
 ## The scoreboard

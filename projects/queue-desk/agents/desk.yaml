@@ -8,7 +8,7 @@ recreate:
   requires: [state]
   reads: [prompts, rules]
   writes: [results, log]
-  tools: [state.list, state.read, state.search, files.same, answer.holds]
+  tools: [state.list, state.read, state.search, files.same, answer.reads-back]
 
 act:
   kind: model
@@ -70,14 +70,16 @@ act:
 evaluate:
   max_attempts: 2
   criteria:
-    - {id: says-all-of-it, object: outcome, check: fields, required: [state, advice, conflicts]}
-    # Whether every advice follows from the state by the queue's rules, every fact given reads
-    # back, and the conflicts reported are the conflicts there are. The oracle works the state
-    # out for itself; when something does not hold it says which task or which pair, and not
-    # what the answer would have been.
-    - id: holds-on-the-state
+    # `conflicts` is not among the fields: a check of fields takes an empty list for a missing
+    # one, and a state may have no conflict. The oracle below requires the list.
+    - {id: says-all-of-it, object: outcome, check: fields, required: [state, advice]}
+    # Whether the answer is whole (one advice for every task, of a form the contract gives) and
+    # every fact and conflict in it reads back from the state. It does not say whether the advice
+    # follows from the rules or whether a conflict was left out: that is the benchmark's judge,
+    # outside the package. When something does not read back it says which task or which pair.
+    - id: reads-back-from-the-state
       object: outcome
       check: oracle
-      tool: answer.holds
+      tool: answer.reads-back
 
 improve: {n: 1}

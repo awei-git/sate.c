@@ -6,8 +6,10 @@
 #   python src/build_agent.py projects/queue-desk --world bench/case1/batch1/inputs/review-time \
 #       --run '{"state": "review-time"}'
 #
-# It reads and changes nothing. An answer is accepted only when the package's oracle, which the
-# desk cannot read, finds every advice and every conflict to hold on the state.
+# It reads and changes nothing. An answer is accepted when the package's oracle, which the desk
+# cannot read, finds it whole and every fact and conflict in it to read back from the state. The
+# oracle does not work the answer out: whether the advice is right and no conflict is missing is
+# scored by the benchmark's judge, outside the package.
 #
 # This is the desk as first built: it has no tool that merges two versions of a file. Whether
 # two pull requests can both go in is something it has to work out from their diffs.

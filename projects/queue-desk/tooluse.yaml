@@ -9,12 +9,13 @@ tools:
     argv: [cmp, -s, "{a}", "{b}"]
     args: {a: "^files/[0-9a-z]+/[A-Za-z0-9_./-]+$", b: "^files/[0-9a-z]+/[A-Za-z0-9_./-]+$"}
     timeout_s: 10
-  # The oracle: the package's own script. It works the state out for itself, three-way merges
-  # included, and runs only as the digest below says it is. The desk is not offered it.
-  - name: answer.holds
+  # The oracle: the package's own script. It checks the form of an answer and that every fact in
+  # it reads back from the state; it does not work the answer out and merges nothing. It runs
+  # only as the digest below says it is. The desk is not offered it.
+  - name: answer.reads-back
     kind: script
-    script: oracles/holds.py
-    sha256: 2d738c74e750a9c5eb0648068445e7ffdb7ec9bb14177450ed25f7c13221a371
+    script: oracles/reads_back.py
+    sha256: 66b2b8b8b1f51a1ce99c31ae32233b8fb52ba28d2891c312f443d6aa0b36c883
     argv: [python3, "{script}"]
     max_chars: 6000
     timeout_s: 120

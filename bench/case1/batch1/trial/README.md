@@ -42,7 +42,9 @@ What happened:
 - On the two states it answered, the system's output was accepted at the first attempt and the
   judge found nothing wrong. This says less than it seems to: the check that accepts an output
   there is the package's oracle, which works out the same answer the judge does. An accepted
-  output is right by construction; what the run shows is that the model reached one.
+  output is right by construction; what the run shows is that the model reached one. That oracle
+  has since been taken out of the package (it is `bench/case1/holds.py` now); the package's own
+  check only reads the answer back from the state. This trial was run on the package as it was.
 - The script is right on all three in a second, for nothing. On a task whose rules are fixed
   and written down, that is the expected result.
 

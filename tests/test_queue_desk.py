@@ -1,8 +1,10 @@
-"""projects/queue-desk: the desk of a work queue, as first built. Its oracle works a state out
-for itself and says which task or pair does not hold, never what the answer would have been."""
+"""projects/queue-desk: the desk of a work queue, as first built. Its oracle checks that an answer
+is whole and reads back from the state; it does not work the answer out. The second reading of
+the rules, which does, lives outside the package (bench/case1/holds.py)."""
 import collections
 import importlib.util
 import json
+import sys
 
 import pytest
 from conftest import ROOT, case, run_case
@@ -14,12 +16,22 @@ CASES = ["two-green-pull-requests-that-cannot-both-go-in", "a-merge-nobody-confi
 BATCH1 = ROOT / "bench" / "case1" / "batch1" / "inputs"
 
 
-@pytest.fixture(scope="module")
-def holds():
-    spec = importlib.util.spec_from_file_location("holds", ROOT / "projects" / "queue-desk" / "oracles" / "holds.py")
+def loaded(name, path):
+    sys.dont_write_bytecode = True                   # a .pyc in oracles/ would be a file no tool names
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+@pytest.fixture(scope="module")
+def holds():
+    return loaded("holds", ROOT / "bench" / "case1" / "holds.py")
+
+
+@pytest.fixture(scope="module")
+def reads_back():
+    return loaded("reads_back", ROOT / "projects" / "queue-desk" / "oracles" / "reads_back.py")
 
 
 def test_the_package_is_accepted(projects):
@@ -27,36 +39,36 @@ def test_the_package_is_accepted(projects):
 
 
 @pytest.mark.parametrize("name", CASES)
-def test_the_desk_answers_a_state_and_the_oracle_finds_it_to_hold(projects, tmp_path, name):
+def test_the_desk_answers_a_state_and_its_oracle_accepts_it(projects, tmp_path, name):
     system, out = run_case(projects / "queue-desk", tmp_path / "s", name)
     assert out.status == "accepted", out.failed
     assert sorted(e["issue"] for e in out.artifact["advice"]) == [1, 2, 3]
     assert not [p for p in (tmp_path / "s-world").rglob("*") if p.name.endswith(".orig")]
 
 
-def first_answer_only(projects, tmp_path, name):
-    """The case with its opening mistake given at both attempts."""
-    replies = case(projects / "queue-desk", name)["replies"]["desk"]
+def test_a_fact_that_does_not_read_back_is_turned_down(projects, tmp_path):
+    """The answer releases task 3 and says the merge it waits for was confirmed. Nobody confirmed
+    it: the fact does not read back, and what comes back does not say what the advice should be."""
+    replies = case(projects / "queue-desk", CASES[1])["replies"]["desk"]
     wrong = replies[:next(i for i, r in enumerate(replies) if "artifact" in r) + 1]
-    return run_case(projects / "queue-desk", tmp_path / "s", name, replies={"desk": wrong + wrong})
-
-
-def test_two_green_pull_requests_are_not_taken_to_go_in_together(projects, tmp_path):
-    """Each pull request is green and the answer reports no conflict. It is turned down, and what
-    comes back says a conflict is missing without saying between which two."""
-    system, out = first_answer_only(projects, tmp_path, CASES[0])
+    system, out = run_case(projects / "queue-desk", tmp_path / "s", CASES[1], replies={"desk": wrong + wrong})
     assert out.status == "not_accepted"
-    said = json.dumps(out.failed)
-    assert "at least one conflict is not reported" in said
-    assert "notes.txt" not in said and "[11, 12]" not in said
+    assert "does not read back from the state" in json.dumps(out.failed)
+    assert '"blocked"' not in json.dumps(out.failed)
 
 
-def test_a_merge_nobody_confirmed_releases_nothing(projects, tmp_path):
-    """The answer releases task 3 on a merge of what it waits for. Nobody confirmed that merge."""
-    system, out = first_answer_only(projects, tmp_path, CASES[1])
-    assert out.status == "not_accepted"
-    assert "does not follow from the state" in json.dumps(out.failed)
-    assert '"blocked"' not in json.dumps(out.failed)              # it is not told the advice that would hold
+def test_the_package_does_not_carry_the_answer(projects, tmp_path, holds):
+    """The fairness line of the benchmark: the package's own oracle accepts a wrong answer that
+    reads back, a conflict left out or advice the rules do not give. The judge outside does not."""
+    replies = case(projects / "queue-desk", CASES[0])["replies"]["desk"]
+    wrong = json.loads(json.dumps(replies))
+    wrong[-1]["artifact"]["conflicts"] = []
+    system, out = run_case(projects / "queue-desk", tmp_path / "s", CASES[0], replies={"desk": wrong})
+    assert out.status == "accepted"
+    found = holds.problems(out.artifact, laid_out(projects, tmp_path, CASES[0]))
+    assert [p["what"] for p in found][0].startswith("at least one conflict is not reported")
+    for script in (projects / "queue-desk").rglob("*.py"):
+        assert "merge-file" not in script.read_text() and "def reference" not in script.read_text()
 
 
 def laid_out(projects, tmp_path, name):
@@ -169,3 +181,48 @@ def test_the_script_and_the_oracle_agree_line_for_line(holds, state):
     ours = holds.reference(BATCH1 / state)
     regions = lambda answer: sorted((json.dumps(c["between"]), c["path"], c["regions"]) for c in answer["conflicts"])  # noqa: E731
     assert regions(given) == regions(ours)
+
+
+def test_what_the_package_oracle_refuses_and_what_it_lets_through(reads_back, holds, tmp_path, projects):
+    world = laid_out(projects, tmp_path, CASES[0])
+    good = holds.reference(world)
+    assert reads_back.problems(good, world) == []
+
+    def changed(change):
+        answer = json.loads(json.dumps(good))
+        change(answer)
+        return [p["what"] for p in reads_back.problems(answer, world)]
+    assert changed(lambda a: a["advice"].pop()) == ["no advice for it"]
+    assert changed(lambda a: a["advice"].append(a["advice"][0])) == ["more than one advice for it"]
+    assert changed(lambda a: a["advice"].append({"issue": 99, "advice": "ready", "evidence": []})) \
+        == ["there is no such task in the state"]
+    assert changed(lambda a: a["advice"][0].update(advice="ship")) == ["the advice is not of the form the contract gives"]
+    assert changed(lambda a: a["advice"][2]["evidence"][0].update(merged=True)) \
+        == ["a fact given does not read back from the state"]
+    assert changed(lambda a: a["advice"][2].update(evidence=[])) == ["not every requirement of the task is given once"]
+    assert changed(lambda a: a["advice"][0]["evidence"][0].update(pr=12)) \
+        == ["a fact names a pull request that is not the task's"]
+    assert changed(lambda a: a["advice"][0].update(evidence=[])) == ["the facts given are not the kind this advice rests on"]
+    assert changed(lambda a: a["advice"][0].update(advice="done")) == ["the facts given are not the kind this advice rests on"]
+    assert changed(lambda a: a["advice"][0]["evidence"].append({"fact": "moved", "pr": 11, "path": "notes.txt",
+                                                                 "from": "c0", "to": "c0"})) \
+        == ["a fact given does not read back from the state"]
+    assert changed(lambda a: a["conflicts"][0].update(regions=[[90, 90]])) == ["the regions are not line ranges in the file"]
+    assert changed(lambda a: a["conflicts"][0].update(regions=[])) == ["the regions are not line ranges in the file"]
+    assert changed(lambda a: a["conflicts"][0].update(between=[12, 11])) \
+        == ["a conflict names a pull request that is not open or does not change the path"]
+    assert changed(lambda a: a["conflicts"].append({"between": [11, "main"], "path": "notes.txt", "regions": [[4, 4]]})) \
+        == ["a conflict with a main that has not moved"]
+    assert changed(lambda a: a["conflicts"].append(a["conflicts"][0])) == ["a conflict is reported twice"]
+    # what only the judge outside can tell: advice the rules do not give, a conflict left out or
+    # put somewhere else in the file
+    assert changed(lambda a: a["advice"][2].update(advice="ready")) == []
+    assert changed(lambda a: a.update(conflicts=[])) == []
+    assert changed(lambda a: a["conflicts"][0].update(regions=[[1, 1]])) == []
+
+
+@pytest.mark.parametrize("state", ["review-time", "196-merged-unconfirmed", "196-merged-confirmed"])
+def test_the_package_oracle_accepts_the_right_answers_of_batch1(reads_back, holds, state):
+    if not (BATCH1 / state / "state.json").is_file():
+        pytest.skip("the frozen states of batch 1 are not in this checkout")
+    assert reads_back.problems(holds.reference(BATCH1 / state), BATCH1 / state) == []

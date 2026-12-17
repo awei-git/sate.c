@@ -1,6 +1,8 @@
-# Replies for projects/queue-desk, by case id. They are written by hand, not recorded: no live run of
-# this package has been made yet. Two of the cases open with the mistake they are about, which the
-# oracle turns down, and end with the answer that holds.
+# Replies for projects/queue-desk, by case id. They are written by hand, not recorded. The second
+# case opens with a mistake the package's oracle turns down, a fact that does not read back, and
+# ends with the answer that holds. Mistakes that read back (a conflict left out, advice the rules
+# do not give) are accepted by that oracle; tests/test_queue_desk.py shows the judge outside the
+# package catching them.
 two-green-pull-requests-that-cannot-both-go-in:
   desk:
   - &id001
@@ -12,7 +14,7 @@ two-green-pull-requests-that-cannot-both-go-in:
         end: 80
   - artifact:
       state: both-open
-      advice: &id002
+      advice:
       - issue: 1
         advice: review
         evidence:
@@ -39,11 +41,6 @@ two-green-pull-requests-that-cannot-both-go-in:
           pr: 11
           merged: false
           confirmed: false
-      conflicts: []
-  - *id001
-  - artifact:
-      state: both-open
-      advice: *id002
       conflicts:
       - between:
         - 11

@@ -1,12 +1,16 @@
-"""The oracle of queue-desk: whether an answer holds on the state it is about.
+"""A second reading of the rules of case 1, outside every package: whether an answer holds on
+the state it is about.
+
+It was first the oracle of projects/queue-desk. It works the whole answer out, so a package that
+carried it would accept only the answer the judge also takes: an accepted output would be right
+by construction. It lives here instead, beside the judge, and is held to `baseline.py` and to the
+recorded answers by tests; the judge does not call it.
 
 Run in the state's folder, with the answer on standard input as `artifact`. It works the state
 out for itself by the queue's rules: the advice for every task, the facts that advice needs, and
 every conflict between two open pull requests or between one and a main that has moved, by a
-real three-way merge (`git merge-file`). Then it compares.
-
-It exits 0 when everything holds. Otherwise it says which task or which pair does not hold, and
-not what the answer would have been: the desk has to work that out.
+real three-way merge (`git merge-file`). Then it compares. It exits 0 when everything holds;
+otherwise it says which task or which pair does not hold, and not what the answer would have been.
 """
 import difflib
 import json
