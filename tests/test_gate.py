@@ -372,3 +372,76 @@ def test_a_change_that_could_not_be_promoted_is_not_adopted_even_if_approved(pro
     assert system.hurm.runtime.logged("adoptions") == [] and system.hurm.runtime.logged("promoted") == []
     assert system.hurm.memory.versions("prompts")["writer"] == "v1"
     assert any(f.get("why") and "candidate package" in f["why"] for f in system.hurm.runtime.logged("fixes"))
+
+
+# -- found by the review after #217 was merged (#210)
+
+def pending_writer_fix(tmp_path):
+    """multi-agents/improve-writer, promoted and waiting for a human, in a copy of the package."""
+    import shutil
+    from conftest import FIXTURES
+    desk = tmp_path / "multi-agents"
+    shutil.copytree(FIXTURES / "packages/multi-agents", desk)
+    state = tmp_path / "state"
+    system, _ = run_case(desk, state, "improve-writer", human={})
+    question = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert question["report"]["passed"]
+    return desk, state, case(desk, "improve-writer")["replies"]["tuner"][-1]["artifact"]["case"]
+
+
+def approving(desk, state):
+    return build(desk, state, replies={}, answers={"adopt_or_rollback": [{"choice": "approve"}]})
+
+
+def test_an_approval_given_after_a_criterion_changed_on_disk(tmp_path):
+    """After the candidate was checked, the lead's criterion is tightened in the package's files;
+    no definition in memory moved. The approval is stale: the candidate was not checked on this."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    path = desk / "agents/lead.yaml"
+    before = path.read_text()
+    assert "max: '{criteria.max_words}'" in before
+    path.write_text(before.replace("max: '{criteria.max_words}'", "max: 3"))
+    system = approving(desk, state)
+    system.fix()
+    h = system.hurm
+    assert h.memory.versions("prompts")["writer"] == "v1" and h.runtime.open_errors()
+    stale = h.runtime.logged("stale_approvals")[-1]
+    assert "the package's files" in stale["problem"]
+
+
+def test_an_adoption_cut_off_before_its_case_is_finished_by_the_next_approval(tmp_path, monkeypatch):
+    """The definition is written and the case store fails. Taken up again, the same approval adds
+    the case and closes the error: never the new version without its case."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    system = approving(desk, state)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("the case store is not there")
+
+    monkeypatch.setattr(system.hurm.runtime, "add_case", unavailable)
+    try:
+        system.fix()
+    except OSError:
+        pass
+    assert system.hurm.memory.versions("prompts")["writer"] == "v2"        # the half that was written
+    monkeypatch.undo()
+    again = approving(desk, state)
+    again.fix()
+    h = again.hurm
+    assert h.memory.versions("prompts")["writer"] == "v2"
+    assert original["id"] in {c["id"] for c in h.runtime.cases()}
+    assert not h.runtime.open_errors()
+    assert h.runtime.logged("adoptions")[-1].get("resumed") is True
+
+
+def test_an_adoption_is_not_taken_for_done_by_a_version_another_proposal_wrote(tmp_path):
+    """The current version has the proposal's text but was written by something else: not resumed."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    system = approving(desk, state)
+    fix = next(f for f in system.hurm.runtime.logged("fixes") if f.get("candidate"))
+    kept = json.loads((Path(fix["candidate"]) / "proposal.json").read_text())
+    proposal = Proposal(**kept["proposal"])
+    from hurm.memory import mint
+    system.hurm.memory.commit(mint("reusable-change", "another-proposal", "a human"), proposal.source,
+                              proposal.name, proposal.text)
+    assert not improve.already_adopted(system.hurm, proposal, kept["baseline"])
