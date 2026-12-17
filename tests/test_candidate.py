@@ -608,22 +608,37 @@ def test_a_second_run_of_a_task_does_not_deliver_what_the_first_was_turned_down_
     assert len(kept) == 1                                        # what the first run did can still be read
 
 
-def test_a_run_that_was_stopped_goes_on_from_its_copy(projects, tmp_path):
-    """Stopped is not turned down: the next run of the task finds what was written."""
-    system, c, world = clerk(projects, tmp_path)
-    held = candidate.for_task(system, "T-9")
-    with held:
-        (held.dir / "ledger" / "A-17.json").write_text("30")
-        held.settle(type("O", (), {"status": "stopped"})())
-    again = candidate.for_task(system, "T-9")
-    with again:
-        assert (again.dir / "ledger" / "A-17.json").read_text() == "30"
-    held = candidate.for_task(system, "T-9")
-    with held:
-        held.settle(type("O", (), {"status": "not_accepted"})())
-    fresh = candidate.for_task(system, "T-9")
-    with fresh:
-        assert not (fresh.dir / "ledger" / "A-17.json").exists()
+def test_a_run_that_broke_off_is_not_gone_on_from(projects, tmp_path):
+    """Stopped or error: what the run wrote was never checked. The next run of the task starts
+    from the world as it is, and the copy is set aside for a human to look at."""
+    for status in ("stopped", "error"):
+        system, c, world = clerk(projects, tmp_path / status)
+        held = candidate.for_task(system, "T-9")
+        with held:
+            (held.dir / "ledger" / "A-17.json").write_text("30")
+            held.settle(type("O", (), {"status": status})())
+        again = candidate.for_task(system, "T-9")
+        with again:
+            assert not (again.dir / "ledger" / "A-17.json").exists()
+        aside = [e["kept_at"] for e in system.hurm.runtime.logged("set_aside")]
+        assert len(aside) == 1 and (Path(aside[0]) / "ledger" / "A-17.json").read_text() == "30"
+
+
+def test_a_retry_after_an_error_delivers_only_its_own_work(projects, tmp_path):
+    """The first run charges the wrong order and breaks off (no reply left: error). The second run
+    of the same task charges the right one and is accepted. Only B-02 goes into the world."""
+    first = {"clerk": [{"call": {"tool": "ledger.charge", "args": {"path": "ledger/A-17.json", "text": "30"}}}]}
+    system, c, world = clerk(projects, tmp_path, replies=first)
+    payload = {"order": "B-02", "amount": 45}
+    out = system.run(payload, task_id="T-1")
+    assert out.status == "error" and list((world / "ledger").iterdir()) == []
+    system.hurm.runtime.replies = {"clerk": [
+        {"call": {"tool": "ledger.charge", "args": {"path": "ledger/B-02.json", "text": "45"}}},
+        {"artifact": {"order": "B-02", "charged": 45}}]}
+    out = system.run(payload, task_id="T-1")
+    assert out.status == "accepted"
+    assert sorted(p.name for p in (world / "ledger").iterdir()) == ["B-02.json"]
+    assert [list(d["files"]) for d in system.hurm.runtime.logged("delivered")] == [["ledger/B-02.json"]]
 
 
 def test_a_folder_that_cannot_be_taken_away_is_named_wherever_the_world_is(projects, tmp_path, monkeypatch):

@@ -458,10 +458,12 @@ A call's price is known only when the call is over, so the call that crosses a l
   inside the tree's write scopes are put into the world: each is compared with what it was when
   the copy was made (what it said and its mode), the moment before it is replaced whole, and read
   back. Any other Output leaves the world as it was and keeps the copy for a human to read. A
-  run that broke off (`stopped`, `error`) may be taken up again: a later run of the same task
-  goes on from the copy. A run that was turned down (`blocked`, `not_accepted`) is over: its copy
-  is set aside under another name, and a later run of the same task starts from the world as it
-  is then, so nothing a refused run wrote is delivered by the next one.
+  run that did not end accepted is over, whether it was turned down (`blocked`, `not_accepted`)
+  or broke off (`stopped`, `error`): its copy is set aside under another name, and a later run of
+  the same task starts from the world as it is then, so nothing an unchecked run wrote is
+  delivered by the next one. (Going on from the copy of a run that broke off would need a check
+  of everything the copy changed, the earlier run's files included, before it is put; there is
+  none yet, so a task starts over.)
   A child system that was accepted has changed the copy only; the world changes when the task
   handed in from outside is accepted. If that task is turned down, or its change cannot be put
   into the world (the world changed under the task, a file cannot be written, the copy cannot be
@@ -473,7 +475,7 @@ A call's price is known only when the call is over, so the call that crosses a l
   else changed after it was put is left as they made it and named; a record that could not be
   put right is named; and an edit that lands between the last look at a file and its replacement
   is lost. A process that dies between an accepted run's record and the delivery leaves that
-  record saying `accepted`, and so does a run that broke off, until its task is taken up again.
+  record saying `accepted`.
 - **The state is not the world.** A state directory that is the world itself is refused. One
   that lies inside the world is left out of every copy of the world. The files a case gives
   (`world:`) are paths inside its world: no `..`, no absolute path, never written through a link.

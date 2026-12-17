@@ -162,6 +162,8 @@ class Act:
         world, scope = world_of(iface.hurm.world), Scope({"paths": spec["files"]})
         copied = Scope({"paths": spec["files"] + spec.get("reads_files", [])})
         prompt = self.prompt(agent, run, feedback, [])
+        if runtime.replies is None:                  # a run that costs: not started with nothing left to pay for it
+            runtime.budget.covered("money_usd", f"{agent.name}.agent_run")
         runtime.budget.charge("model_calls", 1, f"{agent.name}.agent_run")
         if runtime.replies is not None:              # a recorded change set stands in for the command
             queue = runtime.replies.get(agent.name) or []
