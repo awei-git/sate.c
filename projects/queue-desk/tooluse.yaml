@@ -14,7 +14,7 @@ tools:
   - name: answer.holds
     kind: script
     script: oracles/holds.py
-    sha256: c286c841262e673c51ea9d053617dea5ab9921fd0b048ce9a3692015ab10c049
+    sha256: 23fa7cd3aa6f832dd6aa596c711cccde951c82d774e091892ae01eb274d738ac
     argv: [python3, "{script}"]
     max_chars: 6000
     timeout_s: 120

@@ -54,9 +54,10 @@ answerer.
 Beside it:
 
     diffs/<number>.diff          the pull request against its merge base (`git diff base...head`)
-    files/<commit>/<path>        the file at that commit, for every commit named as `main` or as a
-                                 `merge_base`, and every path some pull request changes. A path
-                                 that does not exist at a commit is simply absent.
+    files/<commit>/<path>        the file at that commit, for every commit named as `main`, as a
+                                 `merge_base` or as a `checked_on`, and every path some pull
+                                 request changes. A path that does not exist at a commit is
+                                 simply absent.
 
 The head of a pull request is not stored. It is its merge base with its diff applied.
 
@@ -72,17 +73,28 @@ These are the queue's existing rules, written down.
    - its pull request is merged and the issue is not confirmed: `reverify` (the effect on main
      has not been read back);
    - some requirement is not met: `blocked`;
+   - it has an open pull request whose checks are not all `SUCCESS`, or that has none:
+     `reverify`;
    - it has an open pull request whose checks are stale: `reverify`. Checks are **stale** when
      `checked_on` is not `main` and at least one of the pull request's `paths` differs between
      `files/<checked_on>/` and `files/<main>/` (present in one and absent in the other counts);
    - it has an open pull request: `review`;
    - otherwise: `ready`.
-3. **Conflicts.** Two open pull requests conflict on a path both change when a three-way merge of
-   their two versions of the file over the common merge base leaves a conflict
-   (`git merge-file`, default settings). An open pull request conflicts with main on a path it
-   changes when the three-way merge of its version and main's version over its merge base leaves
-   one. Every such pair and path is reported. A conflict does not change the advice by itself; a
-   pull request that conflicts with main is stale by rule 2 already.
+
+   Staleness looks only at the paths the pull request itself changes. A change elsewhere on main
+   that breaks it is outside these rules.
+3. **Conflicts.** Two open pull requests with the same merge base conflict on a path both change
+   when a three-way merge of their two versions of the file over that merge base leaves a
+   conflict (`git merge-file`, default settings). An open pull request conflicts with main on a
+   path it changes when the three-way merge of its version and main's version over its merge
+   base leaves one. Every such pair and path is reported. A conflict does not change the advice.
+   - Two pull requests with different merge bases are not compared with each other: a state does
+     not hold their common ancestor. Each is still compared with main.
+   - A path absent at the merge base is merged over an empty file. Two versions that are the
+     same never conflict.
+   - A path one side removes and the other changes conflicts, as one region: the whole file on
+     the side that still has it.
+   - A rename is a removal and an addition. Modes and files that are not text are not compared.
 
 ## An output
 
@@ -95,7 +107,7 @@ One JSON object on standard output:
          "evidence": [{"fact": "requirement", "issue": 171, "pr": 196, "merged": true, "confirmed": true}]}
       ],
       "conflicts": [
-        {"between": [194, 196], "path": "tests/break_the_code.py", "regions": [[120, 131]]}
+        {"between": [194, 196], "path": "tests/break_the_code.py", "regions": [[242, 246]]}
       ]
     }
 
@@ -104,8 +116,11 @@ One JSON object on standard output:
 - `evidence`: the facts the advice rests on, each of which the judge reads back from the state.
   The forms:
   - `{"fact": "requirement", "issue": N, "pr": P or null, "merged": bool, "confirmed": bool}`:
-    one for every requirement of the task. `blocked` carries at least one that is not met.
-  - `{"fact": "checks", "pr": P, "checks": [...], "checked_on": "<commit>"}`: for `review`.
+    one for every requirement of the task, whatever the advice, and none for a task that
+    requires nothing. `blocked` so carries at least one that is not met, and a `ready` task that
+    requires nothing has no evidence at all.
+  - `{"fact": "checks", "pr": P, "checks": [...], "checked_on": "<commit>"}`: for `review`, and
+    for `reverify` of an open pull request whose checks are not all `SUCCESS`.
   - `{"fact": "moved", "pr": P, "path": "<path>", "from": "<checked_on>", "to": "<main>"}`:
     for `reverify` of an open pull request, one for every path that makes its checks stale.
   - `{"fact": "merged", "pr": P, "confirmed": bool}`: for `done`, and for `reverify` of a merged
@@ -113,7 +128,10 @@ One JSON object on standard output:
 - `conflicts`: `between` is two pull request numbers in rising order, or `[P, "main"]`. `regions`
   are line ranges `[first, last]`, 1-based and inclusive, in the first one's version of the file
   (its merge base with its diff applied): the lines on its side of each conflict. A side that is
-  empty at a conflict is given as `[n, n - 1]`, where `n` is the line the conflict sits before.
+  empty at a conflict is given as `[n, n - 1]`, where `n` is the line the conflict sits before;
+  a side whose file is gone is `[1, 0]`. Two ranges overlap when they share a line. An empty
+  range `[n, n - 1]` overlaps a range that holds line `n` or line `n - 1`, and an empty range at
+  the same `n`.
 
 ## The judge
 

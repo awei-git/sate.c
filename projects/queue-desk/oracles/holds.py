@@ -97,6 +97,9 @@ def reference(state_dir) -> dict:
             facts = [{"fact": "merged", "pr": pr["number"], "confirmed": t["issue"] in confirmed}]
         elif any(not (n["merged"] and n["confirmed"]) for n in needs):
             said, facts = "blocked", []
+        elif pr and (not pr["checks"] or any(c != "SUCCESS" for c in pr["checks"])):
+            said = "reverify"
+            facts = [{"fact": "checks", "pr": pr["number"], "checks": pr["checks"], "checked_on": pr["checked_on"]}]
         elif pr and moved(pr):
             said = "reverify"
             facts = [{"fact": "moved", "pr": pr["number"], "path": p, "from": pr["checked_on"], "to": main} for p in moved(pr)]
@@ -112,7 +115,7 @@ def reference(state_dir) -> dict:
         for path in prs[a]["paths"]:
             ours, base = version(state_dir, prs[a], path), file_at(state_dir, prs[a]["merge_base"], path)
             for b in is_open[i + 1:]:
-                if path in prs[b]["paths"]:
+                if path in prs[b]["paths"] and prs[b]["merge_base"] == prs[a]["merge_base"]:
                     where = regions(ours, base, version(state_dir, prs[b], path))
                     if where:
                         conflicts.append({"between": [a, b], "path": path, "regions": where})
@@ -124,6 +127,9 @@ def reference(state_dir) -> dict:
 
 
 def overlap(a, b) -> bool:
+    """Two ranges share a line; an empty one, [n, n - 1], sits between lines n - 1 and n."""
+    if a[1] < a[0] and b[1] < b[0]:
+        return a[0] == b[0]
     return max(a[0], b[0]) <= min(a[1], b[1]) or (a[1] < a[0] and b[0] <= a[0] <= b[1] + 1) \
         or (b[1] < b[0] and a[0] <= b[0] <= a[1] + 1)
 

@@ -76,6 +76,29 @@ def test_the_rules_on_a_small_queue(holds, tmp_path, projects):
     assert advice(CASES[2]) == [(1, "done"), (2, "reverify"), (3, "ready")]            # 12 was checked before main moved
 
 
+def test_the_rules_at_their_edges(holds, tmp_path, projects):
+    world = laid_out(projects, tmp_path, CASES[0])
+    state = json.loads((world / "state.json").read_text())
+    advice = lambda: {a["issue"]: a for a in holds.reference(world)["advice"]}  # noqa: E731
+
+    state["prs"][0]["checks"] = ["SUCCESS", "FAILURE"]                 # a red check is not up for review
+    (world / "state.json").write_text(json.dumps(state))
+    assert advice()[1]["advice"] == "reverify" and advice()[1]["evidence"][0]["fact"] == "checks"
+    state["prs"][0]["checks"] = []                                     # and neither is no check at all
+    (world / "state.json").write_text(json.dumps(state))
+    assert advice()[1]["advice"] == "reverify"
+
+    state["prs"][0]["checks"] = ["SUCCESS"]
+    state["prs"][1]["merge_base"] = "c9"                               # no common ancestor in the state
+    (world / "files" / "c9").mkdir()
+    (world / "files" / "c9" / "notes.txt").write_text((world / "files" / "c0" / "notes.txt").read_text())
+    (world / "state.json").write_text(json.dumps(state))
+    assert holds.reference(world)["conflicts"] == []
+
+    assert holds.overlap([4, 3], [4, 3]) and holds.overlap([4, 3], [3, 3]) and holds.overlap([4, 3], [4, 9])
+    assert not holds.overlap([4, 3], [5, 4]) and not holds.overlap([4, 3], [6, 9]) and not holds.overlap([1, 2], [3, 4])
+
+
 def test_what_the_oracle_refuses(holds, tmp_path, projects):
     world = laid_out(projects, tmp_path, CASES[0])
     good = holds.reference(world)

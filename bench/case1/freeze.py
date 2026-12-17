@@ -47,7 +47,7 @@ def freeze(name, main, merged, confirmed, snapshot, out):
                     "state": "merged" if pr["number"] in merged else "open",
                     "checks": pr["checks"], "checked_on": base, "paths": changed})
         paths.update(changed)
-        commits.add(merge_base)
+        commits.update((merge_base, base))           # base: what the checks ran on top of
         (out / "diffs").mkdir(parents=True, exist_ok=True)
         (out / "diffs" / f"{pr['number']}.diff").write_text(git("diff", merge_base, head))
     for commit in sorted(commits):

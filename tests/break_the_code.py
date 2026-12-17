@@ -412,6 +412,7 @@ BREAKS = [
     ('I-12', 'the oracle of queue-desk lets an answer leave a conflict out', 'projects/queue-desk/oracles/holds.py', '    if set(real) - seen:', '    if False:', 'test_what_the_oracle_refuses'),
     ('I-12', 'the oracle of queue-desk never finds checks stale', 'projects/queue-desk/oracles/holds.py', '        return [p for p in pr["paths"] if file_at(state_dir, pr["checked_on"], p) != file_at(state_dir, main, p)]', '        return []', 'test_the_rules_on_a_small_queue'),
     ('I-12', 'the oracle of queue-desk takes any regions for a conflict', 'projects/queue-desk/oracles/holds.py', '        elif not ok or not all(any(overlap(r, g) for g in given) for r in real[key]) \\', '        elif not ok or False \\', 'test_what_the_oracle_refuses'),
+    ('I-12', 'the oracle of queue-desk puts a pull request with a red check up for review', 'projects/queue-desk/oracles/holds.py', '        elif pr and (not pr["checks"] or any(c != "SUCCESS" for c in pr["checks"])):', '        elif False:', 'test_the_rules_at_their_edges'),
 ]
 
 
