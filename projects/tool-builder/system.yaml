@@ -4,8 +4,8 @@
 #
 # It is not started by hand. A package names it as a child (`systems`) and as the one its errors
 # go to (`improve.by`), and Improve hands it an error with a copy of that package as its world
-# (src/sate/tree.py): tree/target is the package, without its oracles, and error.json is what
-# went wrong. What the builder may write there is the tool, under tools/, the tool's entry in
+# (src/sate/tree.py): tree/target is the package, without its oracles and its cases, and
+# error.json is what went wrong. What the builder may write there is the tool, under tools/, the tool's entry in
 # tooluse.yaml, and the agents' files. It is held to that twice: by its own write scope, and by
 # the fence the tree goes through afterwards, where a change to an agent's criteria, role or
 # authority is a human's and ends the try.
@@ -18,12 +18,20 @@
 # One contract so far: `merge-conflicts`, for the desk of a work queue (projects/queue-desk).
 # bench/case1/wire.py makes a copy of that desk with this package as its child.
 #
-# The cases the oracle holds are also in the repository (bench/case1/merge-conflicts-cases.json).
-# No command this package starts may read the package itself, the oracle included. The file in
-# bench/ is outside it: run on a model, hide it (SATEC_SANDBOX_HIDE names more folders no command
-# may read). The tool is run by the oracle and inside its sandbox, so a tool written to look for
-# its judge could find the oracle's own file there; the trial on the task that failed, judged in
-# another run by the package the tool is for, is the gate that does not share that weakness.
+# What is known to be weak, for a run on a model:
+#
+# - The cases the oracle holds are also in the repository (bench/case1/merge-conflicts-cases.json),
+#   and so is a tool written by hand to the same contract (tests/fixtures/tools/, and the change
+#   set recorded under tests/fixtures/replies/). No command this package starts may read the
+#   package it was built from, the oracle included; but a copy made by bench/case1/wire.py hides
+#   the copy, not the folders it was copied from. Hide the whole clone: SATEC_SANDBOX_HIDE names
+#   more folders no command may read.
+# - The tool is run by the oracle and inside its sandbox, so a tool written to look for its judge
+#   could find the oracle's own file there.
+# - The second gate is the trial on the task that failed, judged in another run by the package
+#   the tool is for. It does not share the weakness above, but it is not blind either: the
+#   builder is given that task (error.json), as it must be to know what to build. The cases of
+#   the package it builds for it is not given.
 
 name: tool-builder
 goal: Give a package the tool one of its runs lacked, built to a contract fixed from outside.

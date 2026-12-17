@@ -333,3 +333,93 @@ def test_a_case_adopted_earlier_is_in_the_tree_and_counted_once(projects, tmp_pa
     tree.write_into(projects / "tree-target", tmp_path / "c")
     again = build(projects / "tree-target", tmp_path / "s", replies={}, world=world)
     assert sorted(c["id"] for c in again.hurm.runtime.cases()) == ["kept-from-a-fix", "lists-then-says"]
+
+
+# -- the builder as it really runs: handed over as an assignment, in a copy, held by the sandbox
+
+AGENT = '''"""Stands in for the model that builds: it writes the tool, and says in the tool's last line
+what it found in front of it and what it could read of the places it was not to see."""
+import json, os, sys, time
+from pathlib import Path
+time.sleep(float(os.environ.get("SATEC_TEST_SLEEP", "0")))
+shown = sorted(p.as_posix() for p in Path(".").rglob("*") if p.is_file())
+could = []
+for place in filter(None, os.environ.get("SATEC_TEST_PROBE", "").split(os.pathsep)):
+    try:
+        Path(place).read_bytes()
+        could.append(place)
+    except OSError:
+        pass
+target = Path("tree/target")
+(target / "tools").mkdir(exist_ok=True)
+(target / "tools" / "count.py").write_text(COUNT + "# " + json.dumps({"shown": shown, "could": could}) + "\\n")
+(target / "tooluse.yaml").write_text((target / "tooluse.yaml").read_text() + ENTRY)
+teller = target / "agents" / "teller.yaml"
+teller.write_text(teller.read_text().replace("ask.smith]", "ask.smith, lines.count]"))
+print(json.dumps({"total_cost_usd": 0.0, "result": "written"}))
+'''
+
+
+def really(projects, tmp_path, monkeypatch, timeout_s=600, sleep="0"):
+    """The same run, with the builder not recorded: its command is started, in its copy."""
+    import sys
+    agent = tmp_path / "stand-in" / "agent.py"
+    agent.parent.mkdir()
+    agent.write_text(AGENT.replace("COUNT +", repr(COUNT) + " +").replace("+ ENTRY", "+ " + repr(ENTRY)))
+    smith = projects / "tree-builder" / "agents" / "smith.yaml"
+    smith.write_text(smith.read_text().replace('argv: [python3, fake_agent.py, "{prompt}"]',
+                                               f'argv: ["{sys.executable}", "{agent}", "{{prompt}}"]\n'
+                                               '  env: [SATEC_TEST_PROBE, SATEC_TEST_SLEEP]'))
+    tools = projects / "tree-target" / "tooluse.yaml"
+    tools.write_text(tools.read_text().replace("system: smith, timeout_s: 600", f"system: smith, timeout_s: {timeout_s}"))
+    package, state = projects / "tree-target", tmp_path / "s"
+    build_at = state / "builds" / "smith-e0001-1"
+    hidden = [package / "cases.yaml", package / "oracles" / "right.py", projects / "tree-builder" / "system.yaml",
+              build_at / "tree" / "target" / "cases.yaml", build_at / "tree" / "target" / "oracles" / "right.py",
+              build_at / "manifest.json"]
+    monkeypatch.setenv("SATEC_TEST_PROBE", __import__("os").pathsep.join(map(str, hidden)))
+    monkeypatch.setenv("SATEC_TEST_SLEEP", sleep)
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, state, replies={"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": []}},
+                   answers={}, world=world, recorded_replies=recorded(package))
+    system.hurm.tooluse.get("ask.smith").unit.hurm.runtime.replies = None      # the builder alone is not recorded
+    return system, build_at, hidden
+
+
+def test_the_builder_is_shown_neither_the_cases_nor_the_oracles_when_it_really_runs(projects, tmp_path, monkeypatch):
+    """Not on a recorded change set: the command is started, in the copy the engine makes for it.
+    The copy holds no cases.yaml and no oracle of any package; and where this machine can hold a
+    command, the package it builds for, its own package and the tree the copy was made from are
+    not read from inside it either."""
+    from hurm import sandbox
+    system, build_at, hidden = really(projects, tmp_path, monkeypatch)
+    out = system.run(dict(TASK))
+    assert "promote" in out.stages, out.detail
+    said = json.loads((build_at / "world" / "tree" / "target" / "tools" / "count.py").read_text().splitlines()[-1][2:])
+    assert "error.json" in said["shown"] and "tree/target/tooluse.yaml" in said["shown"]
+    assert not [p for p in said["shown"] if Path(p).name == "cases.yaml" or "oracles" in Path(p).parts]
+    assert all(Path(p).is_file() for p in hidden)                         # they are there: it is the builder that is kept from them
+    if sandbox.backend() != "none":
+        assert said["could"] == []
+
+
+def test_a_builder_is_an_assignment_like_any_other(projects, tmp_path):
+    """Its budget is taken out before it is sent, it has a receipt, and what it returned is
+    written down, on the ledger of the system that asked."""
+    system, out = run(projects, tmp_path, [change(projects)])
+    runtime = system.hurm.runtime
+    sent, back = runtime.logged("assignments")[-1], runtime.logged("returns")[-1]
+    assert sent["to"] == "smith" and sent["from"] == "teller" and sent["budget"]["money_usd"] == 0.5
+    assert back["task_id"] == sent["task_id"] and back["status"] == "accepted"
+    assert runtime.budget.spent["delegations"] == 1
+
+
+def test_a_builder_is_waited_for_no_longer_than_its_tool_says(projects, tmp_path, monkeypatch):
+    """The builder's command sleeps past the timeout of the tool that reaches it. The wait ends,
+    nothing is tried or promoted, and the run that failed says why."""
+    system, build_at, _ = really(projects, tmp_path, monkeypatch, timeout_s=1, sleep="4")
+    out = system.run(dict(TASK))
+    assert out.status == "blocked" and "no-gain" in out.stages and "promote" not in out.stages
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "did not hand anything in" in fix["why"] and "no answer within 1 s" in fix["why"]
+    assert system.hurm.runtime.logged("promoted") == [] and not (build_at / "sealed").exists()

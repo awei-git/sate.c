@@ -24,8 +24,8 @@ The kinds, and the verb of U each one is:
     run                              observe   one fixed command, run in the world; the caller fills
                                                only the marks in `argv`, and each value must match
                                                its pattern in `args` and may not start with "-"
-    script                           observe   a script the package carries in its protected folder
-                                               `oracles/`, run as a `run` command is; `{script}` in
+    script                           observe   a script the package carries, in its protected folder
+                                               `oracles/` or in `tools/`, run as a `run` command is; `{script}` in
                                                `argv` is where it goes. It may also be handed text
                                                on its standard input (`input`)
     memory_read                      observe   one definition from a memory source, inside the

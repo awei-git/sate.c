@@ -23,9 +23,11 @@ command line. 0.1.0 stays available at its tag.
 ### Added
 - A builder: `improve.by` may name a `delegate` tool that reaches a child system, and an error
   then goes to that system with a copy of the whole package as its world (`src/sate/tree.py`).
-  The copy is the package as it is in force, without its oracles. What the builder hands back
-  is fenced (anything but a script under `tools/`, its entry, a tool added to an agent's list
-  and a prompt ends the try and is reported to the human), bound (the digest of every script
+  The copy is the package as it is in force, without its oracles and its cases. The error is
+  handed over as any assignment to a child system is: budget taken out first, a receipt, the
+  tool's timeout. What the builder hands back is fenced (anything but a script under `tools/`,
+  its entry, a tool it brings added to an agent's list, a prompt and an unprotected item of
+  memory ends the try and is reported to the human), bound (the digest of every script
   under `tools/` is set from the file), loaded, and tried: the system is built from the tree
   with an empty state and the task that failed is run again beside the regression set. A tree
   that passes is promoted under `promoted/<id>/tree/` and put to the human, and is adopted only
@@ -46,7 +48,10 @@ command line. 0.1.0 stays available at its tag.
   `contract_check.py`, which lays the cases out, runs a tool on them and says which failed and
   in what way, never what was expected. The contract was tightened on the notes before any tool
   was built to it: regions are compared exactly, `summary` is required, a whole diff has to
-  apply, and an empty diff is no change. The cases and the tool written by hand, made apart,
+  apply, and an empty diff is no change. Not taken up yet, and so still weak: an input of the
+  wrong type (a file where a folder is due) has no case, nor do the edges the notes list (no
+  newline at the end, CRLF, both sides removing a file, bytes that are not text); the notes
+  themselves are kept as written, before these changes. The cases and the tool written by hand, made apart,
   agree on all 26, region for region.
 - `tools/`, a second folder of a package for scripts: command lines that judge nothing. They are
   named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check

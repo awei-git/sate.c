@@ -13,7 +13,7 @@ packages.
 
 ## The rule: YAML, plus `oracles/` and `tools/`, and nothing else
 
-A package holds seven kinds of file, and one folder of scripts, and nothing else:
+A package holds seven kinds of file, and two folders of scripts, and nothing else:
 
 ```
 my-system/
@@ -168,7 +168,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 | `list_files` | observe | `under` | `paths`, `exclude` |
 | `search` | observe | `text` | `paths`, `exclude`, `max_hits` |
 | `run` | observe | one value for each `{mark}` in `argv` | `argv`, a pattern for each mark in `args`, `max_chars` |
-| `script` | observe | one value for each `{mark}` in `argv`, and `input`, text handed on its standard input | `script` (a file in `oracles/`), `sha256`, `argv` with `{script}` once, `args`, `max_chars` |
+| `script` | observe | one value for each `{mark}` in `argv`, and `input`, text handed on its standard input | `script` (a file in `oracles/` or `tools/`), `sha256`, `argv` with `{script}` once, `args`, `max_chars` |
 | `memory_read` | observe | `name` | `source` |
 | `write_file` | act | `path`, `text` | `paths` |
 | `delegate` | delegate | the payload | `agent` or `system`, and a `budget`: what the one assignment may spend, enforced for an agent of the same system as for a child system |
@@ -191,7 +191,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 - **A `run` tool is for commands that read.** Nothing can tell what a command does, so a command
   that writes would be a write with no read-back. Choosing the command is the package author's
   responsibility.
-- **A `script` tool is a `run` tool whose program the package carries**, in `oracles/` (see the
+- **A `script` tool is a `run` tool whose program the package carries**, in `oracles/` or `tools/` (see the
   rule at the top of this page). It is held the same way, except that each call gets a fresh
   temporary folder for `HOME`, `TMPDIR` and its only writable place (deleted when the call ends),
   with Python's user site-packages disabled; the folder its script is written to is shown to it and
@@ -360,15 +360,19 @@ agent where it happened, or the entry agent's.
 ([`sate/tree.py`](../src/sate/tree.py)). An Evolver proposes one definition; a builder changes a
 copy of the whole package, which is how a system gets a tool it lacks. The builder is an
 ordinary package ([`projects/tool-builder`](../projects/tool-builder/) is one). Its world is
-`tree/target`, this package as it is in force without its `oracles/`, and `error.json`, the run
-that failed; the packages of this system's children lie beside it, also without theirs. It may
-add a script under `tools/` with its entry in `tooluse.yaml`, add that tool to an agent's list
-and change an agent's prompt. Anything else in what it hands back ends the try and is reported
+`tree/target`, this package as it is in force without its `oracles/` and its `cases.yaml`, and
+`error.json`, the run that failed; the packages of this system's children lie beside it, also
+without theirs. The error is handed over as any assignment to a child system is: its budget is
+taken out first, it has a receipt, and it is waited for no longer than the tool's `timeout_s`. It may
+add a script under `tools/` with its entry in `tooluse.yaml`, change a script under `tools/` that
+is already there, add a tool it brings to an agent's list, change an agent's prompt, and change an
+item of `memory.yaml` that is not protected. Anything else in what it hands back ends the try and is reported
 to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `runtime.yaml` or
 `system.yaml`; an agent added or removed; a change to an agent's role, criteria, improvement,
-what it reads or writes, or how it acts beyond its prompt; a tool removed, changed, or added
-that is not a script under `tools/`; a tool the package already had, given to an agent that did
-not have it; a change to a protected item of `memory.yaml`; a change to another package. The engine then sets the `sha256` of every script under `tools/` from the
+what it reads or writes, or how it acts beyond its prompt; a tool removed; a tool changed or
+added that is not a script under `tools/`; a tool the package already had, given to an agent that did
+not have it; a change to a protected item of `memory.yaml` or to its sources; a change to another package. (A tree that no longer
+reads as a package is refused when it is loaded, and nobody is asked.) The engine then sets the `sha256` of every script under `tools/` from the
 file (a builder writes `"0"`), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. A tree under
 which that task passes and no case is lost is promoted and put to the human as a candidate is.
@@ -593,7 +597,8 @@ A call's price is known only when the call is over, so the call that crosses a l
   the package's budget.
 - **Offline.** `--regress --replies FILE` runs the cases on recorded replies, by case id. A
   judge's calibration reads its replies from the same file, by reference id. The tests run this
-  way. Their replies were recorded from live runs, and the release examples were recorded on a
+  way. Most of their replies were recorded from live runs; those of `queue-desk`, `tool-builder` and the
+  packages under `tests/fixtures/packages/` were written by hand (no model has built a tool yet). The release examples were recorded on a
   small git repository that [`tests/fixtures/worlds/kettle.py`](../tests/fixtures/worlds/kettle.py)
   makes with fixed commit ids.
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
@@ -637,7 +642,7 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
 
 - **Reach the network.** No tool kind does that yet.
 - **Run its own code unchecked.** A `run` tool runs a command the package names, and a `script`
-  tool a script the package carries in `oracles/`, as its owner read it. Their arguments are
+  tool a script the package carries in `oracles/` or `tools/`, as its owner read it or as the engine bound it. Their arguments are
   checked; what the command does is not, beyond what the operating system holds it to.
 - **Go on from a run that broke off.** A task whose run was stopped or ended in an error starts
   over from the world; the copy it left is kept for a human to read.

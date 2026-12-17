@@ -53,6 +53,8 @@ SOURCE = "package"              # what a proposal that is a tree names as its so
 TARGET = "target"               # where in a tree the package the change is for lies
 HUMANS = ("human.yaml", "cases.yaml", "runtime.yaml", "system.yaml")     # files of a package no builder changes
 NOT_ITS_OWN = {".git", "__pycache__"}        # found in a folder, and no part of the package there
+CASES = "cases.yaml"            # the tasks a package is checked on, and what is expected of each
+KEPT_BACK = (ORACLES, CASES)    # what judges a package: in no copy a builder is given
 SKIP = shutil.ignore_patterns(*NOT_ITS_OWN)
 
 
@@ -155,12 +157,12 @@ def baseline(hurm) -> dict:
 
 
 def world(at) -> Path:
-    """The folder a builder works on: the tree without the oracles of any package in it, so that
-    what judges a package is neither changed nor read by what builds for it."""
+    """The folder a builder works on: the tree without the oracles and the cases of any package in
+    it, so that what judges a package is neither changed nor read by what builds for it."""
     at = Path(at)
     shown = at / "world" / "tree"
     shutil.copytree(at / "tree", shown, ignore=lambda folder, names: [
-        n for n in names if n == ORACLES and (Path(folder) / "system.yaml").is_file()])
+        n for n in names if n in KEPT_BACK and (Path(folder) / "system.yaml").is_file()])
     return at / "world"
 
 
@@ -168,10 +170,11 @@ def world(at) -> Path:
 
 def changes(at) -> dict:
     """The paths under tree/ that the builder's copy holds differently: {path: "added" | "changed"
-    | "removed"}. The oracles were never in its copy: their absence there is no removal."""
+    | "removed"}. The oracles and the cases were never in its copy: their absence there is no
+    removal, and one it wrote there itself is a change."""
     at = Path(at)
     before, after = json.loads((at / "manifest.json").read_text())["files"], files(at / "world" / "tree")
-    hidden = {p for p in before if _oracle(at / "tree", p)}
+    hidden = {p for p in before if _kept_back(at / "tree", p)}
     found = {p: "added" if p not in before else "changed" for p in sorted(after) if after[p] != before.get(p)}
     found.update({p: "removed" for p in sorted(before) if p not in after and p not in hidden})
     return found
@@ -183,12 +186,17 @@ def _oracle(root: Path, path: str) -> bool:
     return any(part == ORACLES and (root.joinpath(*parts[:i]) / "system.yaml").is_file() for i, part in enumerate(parts))
 
 
+def _kept_back(root: Path, path: str) -> bool:
+    """Whether PATH is one a builder's copy never held: an oracle, or the cases of a package."""
+    parts = Path(path).parts
+    return _oracle(root, path) or (parts[-1] == CASES and (root.joinpath(*parts[:-1]) / "system.yaml").is_file())
+
+
 def fence(at, changed: dict) -> list:
     """Why CHANGED holds something that is a human's to change. Empty: a builder may make all of
     it. Each line names the path and what it is."""
     import package as packages
     at = Path(at)
-    before_dir, after_dir = at / "tree" / TARGET, at / "world" / "tree" / TARGET
     said = []
     for path, how in changed.items():
         parts = Path(path).parts
@@ -202,10 +210,13 @@ def fence(at, changed: dict) -> list:
             said.append(f"{path}: an agent is not added or taken away by a builder")
     if said:
         return said
+    laid = _lay(at, changed, at / "fenced")          # read as it would be in force: the builder's copy holds no cases
     try:
-        before, after = packages.read(before_dir), packages.read(after_dir)
+        before, after = packages.read(at / "tree" / TARGET), packages.read(laid / "tree" / TARGET)
     except (PackageError, OSError, ValueError, yaml.YAMLError):
         return []                                    # not a package any more: found, and said, when it is loaded
+    finally:
+        shutil.rmtree(laid, ignore_errors=True)
     try:
         said += _memory(before, after) + _agents(before, after) + _tools(before, after)
     except (TypeError, KeyError, AttributeError):    # a shape no package has: found when it is loaded
@@ -274,8 +285,14 @@ def _under_tools(script) -> bool:
 def assemble(at, changed: dict) -> Path:
     """The candidate: the tree as it was in force, with what the builder changed laid over it. It
     is made under AT/sealed and bound; returns its folder."""
+    made = _lay(at, changed, Path(at) / "sealed")
+    bind(made / "tree" / TARGET)
+    return made
+
+
+def _lay(at, changed: dict, made: Path) -> Path:
+    """The tree as it was in force, with CHANGED laid over it from the builder's copy, under MADE."""
     at = Path(at)
-    made = at / "sealed"
     shutil.rmtree(made, ignore_errors=True)
     shutil.copytree(at / "tree", made / "tree", symlinks=True)
     for path, how in changed.items():
@@ -285,7 +302,6 @@ def assemble(at, changed: dict) -> Path:
         else:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(at / "world" / "tree" / path, target)
-    bind(made / "tree" / TARGET)
     return made
 
 

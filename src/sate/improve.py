@@ -51,8 +51,9 @@ Evolver proposes one definition. A builder is an ordinary package whose world is
 system's package, and what it hands back is that copy changed: a tool written under tools/, its
 entry in tooluse.yaml, the lines of a prompt that say when to call it (`build_change`, with
 sate/tree.py). The copy is the package as it is in force, with what memory adopted written in,
-the packages of its child systems beside it, and no oracle: a builder does not read what judges
-the package it builds for. Its own package holds what judges the builder. What comes back goes
+the packages of its child systems beside it, and no oracle and no cases: a builder does not
+read what judges the package it builds for. The error reaches it as an assignment does (a
+budget taken out first, a receipt, the tool's timeout). Its own package holds what judges the builder. What comes back goes
 the same way a proposal does, each step asking nobody: the fence (a change to an oracle, to
 human.yaml, cases.yaml, runtime.yaml or system.yaml, to an agent's criteria, role or authority,
 or to another package ends the try, and the human is told), the binding (every script under
@@ -74,10 +75,9 @@ import re
 import shutil
 from pathlib import Path
 
-from hurm.budget import Frame
 from hurm.candidate import CANDIDATE
 from hurm.memory import mint
-from records import Blocked, Output, PackageError, Proposal
+from records import Blocked, NotSent, Output, PackageError, Proposal, Timeout
 from sate import tree
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
@@ -94,7 +94,8 @@ class Improve:
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
         if is_builder(iface.hurm, self.by):          # a child system: it works on a copy of the package
-            back = build_change(iface.hurm, self.by, error)
+            back = build_change(iface.hurm, self.by, error,
+                                lambda tool, unit, task: iface.contact.assign(iface, run, tool, task, unit=unit))
         else:
             back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
                               failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
@@ -210,11 +211,15 @@ def is_builder(hurm, by) -> bool:
     return tool is not None and tool.mode == "delegate" and hasattr(tool.unit, "children")
 
 
-def build_change(hurm, by: str, error: dict) -> dict:
+def build_change(hurm, by: str, error: dict, send) -> dict:
     """Hand ERROR to the builder BY reaches, on a copy of this system's package, and take what it
     built through every step that asks nobody: the fence, the binding, the load, the trial from an
     empty state on the task that failed. A tree that passes goes to `adopt_tree`. Returns what an
-    Evolver's run would: `status`, `detail`, and under `artifact` what came of it."""
+    Evolver's run would: `status`, `detail`, and under `artifact` what came of it.
+
+    SEND(tool, unit, task) hands the task over as any assignment to a child system is handed over
+    (satec/interaction.py): what it may spend is taken out of what is left here before it is
+    sent, it has a receipt, and it is waited for no longer than the tool's timeout."""
     import package as packages
     runtime, tool = hurm.runtime, hurm.tooluse.get(by)
     builder = tool.unit
@@ -240,13 +245,14 @@ def build_change(hurm, by: str, error: dict) -> dict:
     unit = builder.hurm.runtime.rebuild(state_dir=at / "state", world=world, answers={},
                                         replies=None if live else builder.hurm.runtime.replies)
     runtime.budget.charge("delegations", 1, f"improve.{by}")
-    with Frame(runtime.budget, {}, f"builder {proposal_id}", carried=live):
-        out = unit.run(task, budget=tool.spec.get("budget"))
-    if live:
-        runtime.budget.check(f"builder {proposal_id}")
-    if out.status != "accepted":
-        first = next((f.get("observation") for f in out.failed or [] if isinstance(f, dict)), None)
-        return said(out.status, "not_built", f"the builder's run ended {out.status}: {out.detail or first or 'nothing handed in'}")
+    try:
+        out = send(tool, unit, task)
+    except (Blocked, Timeout, NotSent) as stopped:   # not sent, or not heard from in time: nothing was built
+        return said("not_accepted", "not_built", f"the builder did not hand anything in: {stopped}")
+    if out["status"] != "accepted":
+        first = next((f.get("observation") for f in out["failed"] or [] if isinstance(f, dict)), None)
+        return said(out["status"], "not_built",
+                    f"the builder's run ended {out['status']}: {out['detail'] or first or 'nothing handed in'}")
     try:
         changed = tree.changes(at)
     except PackageError as problem:

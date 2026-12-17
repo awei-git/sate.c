@@ -124,15 +124,20 @@ def built(desk) -> dict:
                 "files.same, answer.reads-back, ask.toolsmith]", "files.same, merge.conflicts, answer.reads-back, ask.toolsmith]")}
 
 
-def desk_run(projects, tmp_path, human=None):
+TOLD = "[[4, 4]]"            # what the tool says of the two pull requests: the desk's answer is recorded as given
+                             # only to a desk that was told this, so a tool that is not run or says nothing fixes nothing
+
+
+def desk_run(projects, tmp_path, human=None, entry=None):
     from conftest import build, recorded, world_for
     desk = wired(projects)
     c = case(desk, DESK_CASE)
     right = c["replies"]["desk"][-1]                                     # the answer the oracle accepts
     assert right["artifact"]["conflicts"]
-    again = {**recorded(ROOT / "projects" / "queue-desk"), "retry-e0001": {"desk": [READ, ASK, right]}}
+    again = {**recorded(ROOT / "projects" / "queue-desk"), "retry-e0001": {"desk": [READ, ASK, {"when": TOLD, "reply": right}]}}
     system = build(desk, tmp_path / "s", world=world_for(desk, c, tmp_path / "w"), answers=human or {},
-                   replies={"desk": [READ, ASK], "toolsmith": {"builder": [{"files": built(desk)}]}}, recorded_replies=again)
+                   replies={"desk": [READ, ASK], "toolsmith": {"builder": [{"files": (entry or (lambda f: f))(built(desk))}]}},
+                   recorded_replies=again)
     return desk, system, system.run(c["payload"])
 
 
@@ -181,6 +186,22 @@ def test_once_adopted_the_desk_has_the_tool_and_uses_it(projects, tmp_path):
     made = subprocess.run([sys.executable, str(desk / "tools" / "conflicts.py"), "files/c0", "diffs/11.diff", "diffs/12.diff"],
                           cwd=after.hurm.world, capture_output=True, text=True)
     assert json.loads(made.stdout)["conflicts"] == [{"path": "notes.txt", "regions": [[4, 4]]}]
+
+
+def test_the_task_is_done_again_with_what_the_tool_said(projects, tmp_path):
+    """The retry is not passed by the tool being there. The desk's recorded answer is given only
+    after the tool told it of the conflict; the same tool, bound with an entry the desk's call
+    does not fit, holds its contract and is refused each call: the task fails again where it
+    failed, and nothing is promoted."""
+    desk, system, out = desk_run(projects, tmp_path)
+    assert "promote" in out.stages
+    assert TOLD not in json.dumps(case(desk, DESK_CASE)["payload"]) and TOLD not in (desk / "agents" / "desk.yaml").read_text()
+    narrow = lambda files: {**files, "tree/target/tooluse.yaml": files["tree/target/tooluse.yaml"].replace(   # noqa: E731
+        'ours: "^diffs/[0-9]+[.]diff$"', 'ours: "^diffs/[0-9][.]diff$"')}
+    desk, system, out = desk_run(projects / "again", tmp_path / "again", entry=narrow)
+    assert out.status == "blocked" and "no-gain" in out.stages and "promote" not in out.stages
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "retry-e0001" in fix["why"] and system.hurm.runtime.logged("promoted") == []
 
 
 def test_a_built_tool_that_fails_its_contract_never_reaches_the_desk(projects, tmp_path):

@@ -16,7 +16,7 @@ act:
          --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
          --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
   files: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
-  reads_files: ["error.json", "tree/target/*.yaml"]
+  reads_files: ["error.json", "tree/target/system.yaml", "tree/target/memory.yaml"]
   timeout_s: 900
   prompt: |
     A system failed at a task because it lacks a tool. Its package is the folder tree/target in

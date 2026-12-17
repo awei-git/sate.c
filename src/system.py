@@ -5,6 +5,8 @@ also how one system uses another, which is all recursion is here.
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from hurm import candidate
 from records import Assignment, Output, PackageError
 from sate import improve
@@ -92,7 +94,10 @@ class System:
                 tried.append({"error": error["id"], "adopted": False, "why": "no Evolver here"})
                 continue
             if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package
-                back = improve.build_change(self.hurm, by, error)
+                owner = next(a for a in (agent, self.agents[self.entry]) if a and a.improve.by == by)
+                asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
+                back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: self.contact.assign(
+                    owner.interface, asked, tool, task, unit=unit))
             else:
                 evolver = self.hurm.tooluse.get(by).spec["agent"]
                 out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
