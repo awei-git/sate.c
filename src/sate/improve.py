@@ -33,8 +33,9 @@ import json
 import re
 from pathlib import Path
 
+from hurm.candidate import CANDIDATE
 from hurm.memory import mint
-from records import PackageError, Proposal
+from records import Blocked, Output, PackageError, Proposal
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
 
@@ -103,7 +104,8 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     if proposal.source not in writes:                # outside the proposer's authority: it goes to its owner
         hurm.human.hold("adopt_or_rollback", {"sent_to_owner": proposal.__dict__})
         return {**said, "outcome": "sent_to_owner", "reason": f"{proposal.by} may not write {proposal.source!r}"}
-    report = hurm.runtime.final_check(proposal)      # Runtime's final check: the regression set, rerun
+    must_fix = ([case] if case else []) + ([error["case"]] if error and isinstance(error.get("case"), dict) else [])
+    report = hurm.runtime.final_check(proposal, must_fix)   # the regression set and what the change is for, rerun
     if not report["passed"]:
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     question = {"proposal": proposal.id, "by": proposal.by,
@@ -143,6 +145,9 @@ def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
               f"- broken: {', '.join(ev.get('regressions') or []) or 'none'}", "",
               f"**Runtime's final check:** {'passed' if report.get('passed') else 'failed'} "
               f"({sum(r['passed'] for r in report.get('regression', []))} of {len(report.get('regression', []))} cases)."]
+    if report.get("must_fix"):
+        lines += ["", "**The cases this change is for**, run again in the final check: " +
+                  ", ".join(f"`{i}` {'passed' if ok else 'failed'}" for i, ok in report["must_fix"].items()) + "."]
     if report.get("unstable"):
         lines += ["", f"**Unstable:** {', '.join(report['unstable'])} passed with this change in the comparison and "
                       "failed with it in the final check. It is written down as an error of its own and does not count "
@@ -238,6 +243,9 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
     """An accepted run's two copies: state for the next run, a log for the human. Written only to
     the sources the agent's permission package lists."""
     hurm, written = agent.interface.hurm, []
+    held = CANDIDATE.get()
+    if held is not None and not held.closed:         # written before the task's change is in the world: if that
+        held.accepted.append((agent, run.run_id, run.assignment.task_id))     # cannot be put there, this is put right
     ticket = mint("run-writeback", run.run_id, "permission package bound at Create")
     for sid in run.binding.writes:
         form = hurm.memory.sources[sid]["form"]
@@ -258,6 +266,40 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
                       + ("" if c.counts else " (recorded, does not count)") for c in (verdict.checks if verdict else [])]
             written.append(hurm.memory.commit(ticket, sid, f"{run.run_id}.md", "\n".join(lines) + "\n"))
     return written
+
+
+def not_delivered(runs: list, output: Output) -> list:
+    """RUNS are the runs of one task that were accepted and wrote that down for the next run to
+    read: (agent, run id, task id), the run at the door and every run under it, in child systems
+    too. Then the task's change could not be put into the world. Each record says so now, as a
+    new version. What comes back is the records that could not be put right, with why; the others
+    are put right all the same."""
+    stuck, why = [], f"not delivered, so {output.status}: {output.detail}"
+    for agent, run_id, task_id in runs:
+        memory = agent.interface.hurm.memory
+        try:                                         # the Output as it is kept, which says accepted too
+            agent.interface.hurm.runtime.not_delivered(run_id, output.status, why)
+        except Exception as failure:
+            stuck.append(f"the Output of {run_id} ({type(failure).__name__}: {failure})")
+        ticket = mint("run-writeback", run_id, "the change was not delivered: the record of the run is put right")
+        for sid in agent.interface.writes:
+            form = memory.sources[sid]["form"]
+            try:
+                if form == "state":
+                    record = memory.read_json(sid, f"{task_id}.json")
+                    if record.get("status") == "accepted":
+                        text = json.dumps({**record, "status": output.status, "detail": why},
+                                          ensure_ascii=False, sort_keys=True, default=str)
+                        memory.commit(ticket, sid, f"{task_id}.json", text)
+                elif form == "log":
+                    text = memory.read(sid, f"{run_id}.md")
+                    if "\n- delivery: not delivered" not in text:
+                        memory.commit(ticket, sid, f"{run_id}.md", text + f"\n- delivery: {why}\n")
+            except Blocked:                          # no such record: there is nothing to put right
+                continue
+            except Exception as failure:             # this one stays as it was, and the Output says which
+                stuck.append(f"{sid} ({type(failure).__name__}: {failure})")
+    return stuck
 
 
 def rollback(hurm, source: str, name: str, to_version: str) -> dict:

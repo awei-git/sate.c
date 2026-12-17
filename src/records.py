@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import tempfile
 import threading
 from dataclasses import asdict, dataclass, field
@@ -29,6 +30,18 @@ def write_atomic(path, text: str):
     except BaseException:
         Path(tmp).unlink(missing_ok=True)
         raise
+
+
+CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
+
+
+def case_id_problem(case_id) -> str | None:
+    """What is wrong with CASE_ID as the id of a regression case. None: nothing. An id is also a
+    file name in the state and a key in the recorded replies, so it is one plain word."""
+    if not isinstance(case_id, str) or not CASE_ID.fullmatch(case_id):
+        return (f"the case id {case_id!r} is not a plain word: letters, digits, `.`, `_` and `-`, "
+                "starting with a letter or a digit")
+    return None
 
 
 def fingerprint(obj: Any) -> str:

@@ -36,11 +36,13 @@ owns that choice, and the only kind that acts is `write_file`.
 from __future__ import annotations
 
 import os
+import unicodedata
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from hurm import sandbox
 from records import BadCall, PackageError
 
 KINDS = {"read_file": "observe", "list_files": "observe", "search": "observe", "run": "observe",
@@ -102,10 +104,11 @@ class Scope:
     """The files of the world one tool may touch."""
 
     def __init__(self, spec: dict):
-        self.paths = [_glob(p) for p in spec.get("paths", [])]
-        self.exclude = [_glob(p) for p in spec.get("exclude", [])]
+        self.paths = [_glob(_nfc(p)) for p in spec.get("paths", [])]
+        self.exclude = [_glob(_nfc(p)) for p in spec.get("exclude", [])]
 
     def allows(self, rel: str) -> bool:
+        rel = _nfc(rel)                              # one name, however its accents are stored
         return any(p.match(rel) for p in self.paths) and not any(p.match(rel) for p in self.exclude)
 
     def resolve(self, world: Path, rel) -> Path:
@@ -113,23 +116,49 @@ class Scope:
         if not isinstance(rel, str) or not rel or rel.startswith("/") or "\\" in rel:
             raise BadCall(f"{rel!r} is not a path inside the world")
         parts = Path(rel).parts
-        if ".." in parts or not self.allows(Path(*parts).as_posix()):
+        if ".." in parts:
             raise BadCall(f"{rel} is outside this tool's paths")
+        _as_named(world, parts, rel)
         path, root = world / Path(*parts), world.resolve()
-        if root not in path.resolve().parents:
+        real = path.resolve()
+        if root not in real.parents:
             raise BadCall(f"{rel} leads outside the world")
+        _as_named(root, real.relative_to(root).parts, rel)       # where it leads, as that is written there
+        names = (Path(*parts).as_posix(), real.relative_to(root).as_posix())     # as it was named, and where that is:
+        if not all(self.allows(n) for n in names):                               # a link is not a second name for a file
+            raise BadCall(f"{rel} is outside this tool's paths")
         return path
 
     def files(self, world: Path, under: str = "") -> list:
         root = world / under if under else world
         if not root.is_dir():
             return []
+        _as_named(world, Path(under).parts, under)
+        home = world.resolve()
+        if root.resolve() != home and home not in root.resolve().parents:      # a folder link on the way out
+            raise BadCall(f"{under} leads outside the world")
         found = []
         for p in sorted(root.rglob("*")):
-            rel = p.relative_to(world).as_posix()
-            if p.is_file() and not p.is_symlink() and self.allows(rel):
+            rel, real = p.relative_to(world).as_posix(), p.resolve()
+            if p.is_file() and not p.is_symlink() and self.allows(rel) and home in real.parents \
+                    and self.allows(real.relative_to(home).as_posix()):       # nor through a linked folder
+                _as_named(home, real.relative_to(home).parts, rel)
                 found.append(rel)
         return found
+
+
+def _nfc(name: str) -> str:
+    return unicodedata.normalize("NFC", name)        # one name, however its accents are stored
+
+
+def _as_named(world: Path, parts: tuple, rel: str):
+    """BadCall if a part of the path is there under another spelling: a file system that takes
+    `.GIT` for `.git` does not make that a second name for what a tool leaves out."""
+    at = world
+    for part in parts:
+        if part not in (".", "") and os.path.lexists(at / part) and _nfc(part) not in map(_nfc, os.listdir(at)):
+            raise BadCall(f"{rel} is not the name of anything in the world as it is written there")
+        at = at / part
 
 
 def _text(path: Path) -> str:
@@ -214,9 +243,12 @@ def _run(tool, runtime):
             if not isinstance(value, str) or value.startswith("-") or not re.fullmatch(patterns[name], value):
                 raise BadCall(f"{tool.name}: {name}={value!r} does not match {patterns[name]}")
         line = [MARK.sub(lambda m: values[m.group(1)], a) for a in argv]
-        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace),
+        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace), "TMPDIR": str(ctx.workspace),
                "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}           # the command sees none of the caller's settings
-        out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env)
+        # held by the operating system: it reads the world and writes nowhere but its own workspace
+        limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world,))
+        runtime().held(tool.name)
+        out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits)
         return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
                 **({"problem": problem} if problem else {})}
     return run, names, names

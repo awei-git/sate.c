@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -32,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import package as packages                                   # noqa: E402
 from agent import Agent                                      # noqa: E402
-from hurm import human, memory, runtime, tooluse             # noqa: E402
+from hurm import human, memory, runtime, sandbox, tooluse    # noqa: E402
 from hurm.runtime import case_world                          # noqa: E402
 from interface import Hurm, Interface                        # noqa: E402
 from records import PackageError, Stop                       # noqa: E402
@@ -40,6 +41,9 @@ from sate import act, evaluate, improve, recreate            # noqa: E402
 from satec import ROLES                                      # noqa: E402
 from system import System                                    # noqa: E402
 
+
+# In the definitions a trial copy is built with, this key holds a child system's own, by its name.
+SYSTEMS = "systems"
 
 # A copy of a system built to run one case is a trial copy (trial = 1): it runs no improvement loop.
 # A trial copy may itself build copies (trial = 2), to calibrate a judge; those build none.
@@ -49,6 +53,7 @@ DEPTH = 2
 def hurm_base(package: dict, state_dir, world=None, replies=None, answers=None, overrides=None, recorded=None) -> Hurm:
     """The four supports, each built from its own file of the package."""
     spec, state_dir = package["hurm"], Path(state_dir)
+    overrides = {k: v for k, v in (overrides or {}).items() if k != SYSTEMS}     # a child's are its own
     world = Path(world) if world else state_dir / "world"
     world.mkdir(parents=True, exist_ok=True)
     h = human.build(spec["human"], state_dir, answers)
@@ -80,6 +85,7 @@ def build(package_dir, state_dir=None, world=None, replies=None, answers=None, o
     state_dir = state_dir or tempfile.mkdtemp(prefix=f"satec-{package['name']}-")
     hurm = hurm_base(package, state_dir, world, replies, answers, overrides, recorded)
     one = agent(package["agents"][0], hurm, trial=trial)
+    hurm.runtime.package_dirs = (Path(package_dir).resolve(),)
     if trial < DEPTH:
         hurm.runtime.rebuild = rebuilder(build, package_dir, hurm, trial)
     if not trial:                                   # a fix goes to the package itself, never from a copy
@@ -98,6 +104,8 @@ def describe(system: System, depth: int = 0) -> list:
              f"{pad}  humans: {humans}",
              f"{pad}  budget: {budget}",
              f"{pad}  protected: " + (", ".join(hurm.human.protected) or "none"),
+             f"{pad}  commands: held by {sandbox.backend()}" + (" (nothing holds them on this machine)"
+                                                              if sandbox.backend() == "none" else ""),
              f"{pad}  tools: " + ", ".join(f"{t.name} ({t.kind})" for t in hurm.tooluse.tools.values())]
     for name, a in system.agents.items():
         mark = " <- entry" if name == system.entry else ""
@@ -109,16 +117,48 @@ def describe(system: System, depth: int = 0) -> list:
     return lines
 
 
-def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int):
+def standing(system) -> dict:
+    """Every definition as it stands in SYSTEM now, its child systems' under `systems` by name."""
+    now = system.hurm.memory.definitions()
+    if system.children:
+        now[SYSTEMS] = {name: standing(child) for name, child in system.children.items()}
+    return now
+
+
+def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
     """How Runtime gets a fresh copy of this system for one case: the package, with every
-    definition as it stands in this system now, and the case's own overrides on top."""
+    definition as it stands now in this system and in each system under it (CHILDREN), and the
+    case's own overrides on top (a child's under `systems`, by its name)."""
     def rebuild(state_dir, world=None, overrides=None, replies=None, answers=None):
         now = hurm.memory.definitions()
-        for source, names in (overrides or {}).items():
-            now.setdefault(source, {}).update(names)
-        return build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
+        if children:
+            now[SYSTEMS] = {name: standing(child) for name, child in children.items()}
+        _lay_over(now, overrides or {})
+        unit = build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
                         trial=trial + 1, recorded=hurm.runtime.recorded)
+        _as_here(unit, hurm.runtime.package_dirs, hurm.runtime.package_places(),
+                 (sandbox.state_root(hurm.runtime.dir.parent), *hurm.runtime.states))
+        return unit
     return rebuild
+
+
+def _as_here(unit, package_dirs: tuple, places: list, states: tuple = ()):
+    """A copy built to run one case hides what the system it is a copy of hides: every package of
+    the tree, each at its place in the copy's world, which is a copy of this one's, and STATES,
+    the state of the system it is a copy of."""
+    runtime = unit.hurm.runtime
+    runtime.package_dirs, runtime.places, runtime.states = tuple(package_dirs), list(places), tuple(states)
+    for child in unit.children.values():
+        _as_here(child, package_dirs, places, states)
+
+
+def _lay_over(now: dict, overrides: dict):
+    for source, names in overrides.items():
+        if source == SYSTEMS:
+            for child, theirs in names.items():
+                _lay_over(now.setdefault(SYSTEMS, {}).setdefault(child, {}), theirs)
+        else:
+            now.setdefault(source, {}).update(names)
 
 
 def read_data(path) -> dict:
@@ -129,13 +169,21 @@ def read_data(path) -> dict:
     return packages._load(path)
 
 
-def replay(build_fn, package_dir, case: dict, world=None, recorded=None):
+def replay(build_fn, package_dir, case: dict, world=None, recorded=None, state=None):
     """Run one recorded run whole, on a copy of the world, and return its Output. Unlike a
-    regression case run by Runtime, this is the full system: its improvement loop is on."""
+    regression case run by Runtime, this is the full system: its improvement loop is on. The copy
+    leaves out STATE, the state directory the command was given, and the packages are hidden at
+    the places they have in the world."""
     with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-        copy = case_world(Path(tmp), Path(world) if world else None, case)
+        copy = case_world(Path(tmp), Path(world) if world else None, case,
+                          leave=sandbox.state_root(state) if state else None)
         system = build_fn(package_dir, Path(tmp) / "state", world=copy, replies=case.get("replies") or {},
                           answers=case.get("human") or {}, recorded=recorded)
+        dirs = system.hurm.runtime.package_dirs
+        real = Path(os.path.realpath(world)) if world else None
+        places = [p.relative_to(real) for p in (Path(os.path.realpath(d)) for d in dirs)
+                  if real is not None and (p == real or real in p.parents)]
+        _as_here(system, dirs, places, (sandbox.state_root(state),) if state else ())
         return system.run(case["payload"], to=case.get("to"))
 
 
@@ -192,7 +240,7 @@ def main(build_fn, argv=None) -> int:
                       + (f", waiting: {waits}" if waits else "") + f": {str(e['detail'])[:200]}")
             return 0
         if args.case:
-            out = replay(build_fn, args.package, read_data(args.case), args.world, recorded)
+            out = replay(build_fn, args.package, read_data(args.case), args.world, recorded, state=args.state)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         if args.run:

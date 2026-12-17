@@ -18,6 +18,10 @@ from records import Assignment, Blocked, Failure, HardCap, HumanStop, Output, St
 STAGES = ("create", "act", "eval", "output", "improve", "adopt", "no-gain", "deliver")
 
 
+def left_scope(output: Output) -> bool:
+    return any(f.get("criterion") == "within-scope" for f in output.failed)
+
+
 class Agent:
     def __init__(self, name: str, role, recreate, act, evaluate, improve, interface):
         self.name, self.role, self.interface = name, role, interface
@@ -30,8 +34,8 @@ class Agent:
         for step in range(self.improve.n):
             run, output = self._task_loop(assignment)
             error = self._record_error(run, output, assignment)
-            if error is None or step + 1 == self.improve.n or output.probe.error_class:
-                break
+            if error is None or step + 1 == self.improve.n or output.probe.error_class or left_scope(output):
+                break                                 # a run that left its scope is an error, and it does not go again
             try:                                      # E: only from an error the task loop produced
                 run.stages.append("improve")
                 if not self.improve.run(self, run, output, error):

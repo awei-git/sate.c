@@ -16,7 +16,10 @@ out in Act; asking its judges and its Evolver is not handing out work.
 """
 from __future__ import annotations
 
-from records import Assignment, Blocked, Disagreement, NotSent, fingerprint
+import threading
+
+from hurm.runtime import CARRIED, COUNTED
+from records import Assignment, Blocked, Disagreement, NotSent, Timeout, fingerprint
 from sate.act import Act
 from satec import evaluator
 
@@ -34,26 +37,60 @@ class Contact:
         made = sum(1 for c in run.tool_calls if c.mode == "delegate" and c.name not in others)
         if most is not None and tool.name not in others and made >= most:
             raise Blocked(f"{sender.agent}: fan-out is bounded at {most} assignments a run")
-        task_id = runtime.new_task_id()
-        work = fingerprint({k: v for k, v in args.items() if k != "feedback"})
-        runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,
-                                    "sender_run": run.run_id, "budget": tool.budget, "work": work,
-                                    "retry_of": self._retry_of(run, tool.target, work, "feedback" in args)})
-        if tool.target in self.agents:            # an agent of this system: same HURM, same budget
-            out = runtime.call(unit.run, (Assignment(task_id, tool.target, sender.agent, args, budget=tool.budget),),
-                               timeout_s=tool.timeout_s, what=f"{sender.agent} -> {tool.target}")
-        else:                                     # a child system: its own HURM; its cost is charged here
-            out = runtime.call(unit.run, (args,), {"task_id": task_id, "budget": tool.budget,
-                                                   "sender": f"{self.system}.{sender.agent}"},
-                               timeout_s=tool.timeout_s, what=f"{sender.agent} -> system {tool.target}")
-            for dimension in ("money_usd", "model_calls"):
-                runtime.budget.charge(dimension, out.probe.cost.get(dimension, 0.0), f"{tool.target} for {sender.agent}")
+        inner, where = tool.target in self.agents, f"{sender.agent} -> {tool.target}"
+        given = self._given(tool, unit, inner)
+        frame = runtime.budget.allot(given, where,   # Blocked: what is left does not cover it, and it is not sent
+                                     counted=COUNTED if inner else tuple(d for d in COUNTED if d in CARRIED))
+        begun = threading.Event()                 # set by the work itself: it runs, whatever its sender does next
+        try:
+            task_id = runtime.new_task_id()
+            work = fingerprint({k: v for k, v in args.items() if k != "feedback"})
+            runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,
+                                        "sender_run": run.run_id, "budget": given, "work": work,
+                                        "retry_of": self._retry_of(run, tool.target, work, "feedback" in args)})
+
+            def handed_over():
+                begun.set()
+                try:
+                    with frame:                   # what the receiver spends from here on is spent under this assignment
+                        if inner:                 # an agent of this system: same HURM, same ledger
+                            return unit.run(Assignment(task_id, tool.target, sender.agent, args, budget=given))
+                        return unit.run(args, task_id=task_id, budget=given,     # a child system: its own HURM, and what
+                                        sender=f"{self.system}.{sender.agent}")  # it spends is written here as it spends
+                finally:
+                    if runtime.budget.close(frame):   # it ended after its sender stopped waiting
+                        runtime.log("late", {"task_id": task_id, "to": tool.target, "spent": dict(frame.spent)})
+            out = runtime.call(handed_over, timeout_s=tool.timeout_s,
+                               what=where if inner else f"{sender.agent} -> system {tool.target}")
+        except BaseException as stopped:
+            if begun.is_set() or isinstance(stopped, Timeout):   # the work is out: its budget stays held until it
+                runtime.budget.abandon(frame)         # really ends; work that has ended closed it itself
+            else:                                     # it never began (not sent, or no thread for it): nothing stays held
+                runtime.budget.close(frame)
+            raise
         if not unit.received(task_id):
             raise NotSent(f"{sender.agent} -> {tool.target}: no receipt for {task_id}; the work was never handed over")
         runtime.log("returns", {"task_id": task_id, "to": tool.target, "sender_run": run.run_id,
                                 "status": out.status, "run": out.run_id})
         return {"task_id": task_id, "status": out.status, "artifact": out.artifact, "detail": out.detail,
                 "failed": out.failed}
+
+    def _given(self, tool, unit, inner: bool) -> dict:
+        """What one assignment through TOOL may spend. To an agent of this system: what the tool
+        says. To a child system, for each dimension its spending is carried up in: what the tool
+        says or the child's own cap, the lower; where the tool says nothing, what is left here, up
+        to the child's own cap. So a child can never spend past what its caller has."""
+        if inner:
+            return dict(tool.budget)
+        mine, theirs = self.hurm.runtime.budget, unit.hurm.runtime.budget.base
+        given = {d: v for d, v in tool.budget.items() if d not in CARRIED}
+        for d in CARRIED:
+            if d in theirs and d in mine.lines:
+                given[d] = (min(tool.budget[d], theirs[d]["hard_cap"]) if d in tool.budget
+                            else max(min(theirs[d]["hard_cap"], mine.left(d)), 0.0))   # nothing left: it is given nothing
+            elif d in tool.budget:
+                given[d] = tool.budget[d]
+        return given
 
     def _retry_of(self, run, target: str, work: str, feedback: bool) -> str | None:
         """The task this one does again: the last one of this run to the same target that did not

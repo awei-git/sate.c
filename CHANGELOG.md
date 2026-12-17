@@ -63,8 +63,70 @@ command line. 0.1.0 stays available at its tag.
   `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
   `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.
 
+- `hurm/candidate.py`: a task that can write works on a copy of the world. The world gets what
+  changed, inside the write scopes, only when the task is accepted; a change that cannot all be put there is
+  taken back file by file, and what could not be taken back is named. A task that is not accepted
+  leaves the world as it was, whatever its child systems wrote.
+- `hurm/sandbox.py`: every command a `run` tool or an agent run starts is held by the operating
+  system (`sandbox-exec` on macOS, `bwrap` on Linux; `SATEC_SANDBOX`) where the machine has one
+  of the two; with neither, `auto` runs it unheld and the run says so (standard error,
+  `runtime/unheld.jsonl`, the description a build file prints). Held, it writes only where it was told to, and
+  does not read the state or the package of any system in the tree, nor a short list of
+  credential folders. The rest of the file system stays readable.
+- An assignment's budget is taken out of what its sender has left before it is sent, and one that
+  is not covered is not sent. This holds for an agent of the same system too, where a delegate
+  tool's `budget` was not enforced before. What an assignment was given stays held while anything
+  handed out below it is still out, and what is held is not there for anyone else to spend.
+- `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
+
 ### Changed
 
+- What a child system or a live regression case spends is written to its caller's ledger at the
+  moment it is spent, once. Nothing is settled when the work comes back, so work that comes back
+  late, or never, is neither lost nor charged twice; its budget stays held until it ends, and the
+  next thing it spends stops it. What it spends after its task is over goes to that task's frame
+  and is not on the ledger of a later task. A run reports what it spent itself.
+- A run that changed a file outside its scope ends there. It was sent back for a second attempt
+  before; it is not run again after an improvement either.
+- A model call that failed is charged what it cost, where the client says what that was; a
+  client that exits with an error has failed, whatever it printed. The model's own client is started under
+  limits too: its own folder to write in, the network, and nothing of the system's state, its
+  packages or the world. It keeps the caller's environment, which it needs to sign in.
+- The final check before a change is adopted runs the cases the change is for, and such a case is
+  never let through as unstable. A case id is one plain word and is never taken twice.
+- A `run` tool's command is timed and killed in one place, where it runs. A listing (`list_files`)
+  that starts through a folder link out of the world is refused.
+- A copy of a system built to run one case gets every definition as it stands now in the child
+  systems too.
+- `release-desk`: the director checks the commits and the notes file in the world itself, not what
+  the two child systems told it: the commits git lists for the range, each named once by an id that fits one
+  commit only, and each commit with its text on one line of the one file the notes system writes
+  (the whole line, and an item with an empty part is in no file).
+- A link inside the world is not a second name for a file a tool leaves out: a path is checked
+  as it was named and as where it leads.
+- Work is not sent with not one model call left for it, or given less than one; to an agent of
+  the same system, not with no attempt left either. A child system counts its own attempts. A
+  budget of nothing can be sent, and a child whose caller has no money left is given none.
+- A model is not called with no money left to pay it. After a live regression case the ledger is
+  looked at again, what an assignment was given included.
+- An orchestrator may name whom every run of it asks (`asks`). The director of `release-desk`
+  does: an announcement put together from notes that lay in the world, with nobody asked in this
+  run, is not accepted.
+- A run that was turned down (`blocked`, `not_accepted`) is over: its copy of the world is set
+  aside, and the next run of the same task starts from the world as it is. Only a run that broke
+  off (`stopped`, `error`) is gone on from. What was accepted on the way to a task that was
+  turned down has its records changed to say it was not delivered.
+- `file_has` takes `whole_line: true`; an item filled with blanks or holding a line break is in
+  no file. `listed_by` takes an id that is listed as that id, though another begins with it.
+- The state directory and the world are not one folder; the files a case gives stay inside its
+  world; a file's mode is part of what it is when a change is compared and taken back.
+- A pull request starts one run of the checks for each push, not two.
+- A change that was accepted and could not be put into the world is not left on record as
+  accepted: every accepted run of the task has its record put right, in child systems too, and
+  one that could not be is named in the Output.
+- A tool does not take a name in other letters (`.GIT` for `.git`) for the file's name.
+- A regression case's copy of the world leaves out the system's state, and hides the packages at
+  their places in the copy.
 - The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
   at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a

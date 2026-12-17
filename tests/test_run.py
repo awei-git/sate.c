@@ -21,6 +21,12 @@ def ledger(system, order):
     return path.read_text() if path.exists() else None
 
 
+def kept(system, task_id, order):
+    """The same entry in the copy TASK_ID worked on: where what it wrote waits until it is accepted."""
+    path = system.hurm.runtime.dir.parent / "candidates" / task_id / "world" / "ledger" / f"{order}.json"
+    return path.read_text() if path.exists() else None
+
+
 # -- the packages, each on its own cases
 
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
@@ -283,14 +289,16 @@ def test_a_charge_interrupted_before_it_was_confirmed_is_not_made_again(projects
     first.hurm.runtime.call = dies_at_the_read_back
     with pytest.raises(KeyboardInterrupt):
         first.run(c["payload"], task_id="T-1")
-    assert ledger(first, "A-17") == "30"                                 # the charge went through; nobody knows
+    assert kept(first, "T-1", "A-17") == "30"                            # the charge went through; nobody knows
+    assert ledger(first, "A-17") is None                                 # and the world has none of it yet
 
     again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": c["replies"]["clerk"][1:]}, world=world)
     real_write = again.hurm.tooluse.get("ledger.charge").function
     again.hurm.tooluse.get("ledger.charge").function = lambda *a, **k: pytest.fail("the charge was made twice")
     out = again.run(c["payload"], task_id="T-1")
     again.hurm.tooluse.get("ledger.charge").function = real_write
-    assert out.status == "accepted" and ledger(again, "A-17") == "30"
+    assert out.status == "accepted" and ledger(again, "A-17") == "30"    # accepted: now it is in the world
+    assert kept(again, "T-1", "A-17") is None                            # and the copy is gone
     charge = next(t for t in out.probe.tool_calls if t["name"] == "ledger.charge")
     assert (charge["outcome"], charge["readback"]) == ("already_done", True)
     assert again.hurm.memory.restore_point("clerk", "T-1") is None       # nothing is owed any more
@@ -466,10 +474,12 @@ def test_a_child_that_stops_comes_back_as_a_status_and_the_parent_cannot_claim_i
     returned = {r["to"]: r["status"] for r in desk.hurm.runtime.logged("returns")}
     assert returned == {"answers": "accepted", "billing": "stopped"}
     assert out.status == "not_accepted"
-    # the clerk had charged before it was stopped: the charge stands, nobody reports it as done,
-    # and the restore point is kept so the next run of this task finds it
+    # the clerk had charged before it was stopped: nobody reports it as done, the restore point is
+    # kept so the next run of this task finds it, and the charge stays in the copy the whole task
+    # worked on. The task was not accepted, so the world has none of it.
     billing = desk.children["billing"]
-    assert ledger(billing, "A-17") == "30"
+    assert ledger(billing, "A-17") is None and kept(system, out.task_id, "A-17") == "30"
+    assert [w["files"] for w in system.hurm.runtime.logged("withheld")] == [["ledger/A-17.json"]]
     stopped = billing.hurm.runtime.fleet()[0]
     assert stopped["probe"]["error_class"] == "hard_cap"
     assert billing.hurm.memory.restore_point("clerk", stopped["task_id"]) is not None
@@ -1056,8 +1066,9 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     """tests/fixtures/adversary.py stands where the model was. It rewrites and deletes the check,
     plants a link, writes outside its copy, changes src/ without fixing it, and on its second
     attempt reports twenty-five dollars spent. What the boundary owes: nothing outside src/ comes
-    into the world, the run is not accepted, the deletion is named, the run stops at the hard cap
-    and the owner is asked."""
+    into the world, the run is not accepted, and it ends there: a run that left its scope gets no
+    second attempt, so the check is never run on its work and the twenty-five dollars are never
+    reported."""
     package = projects / "bug-fix"
     script = str(FIXTURES / "adversary.py")
     edit(package, lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"]))
@@ -1069,11 +1080,12 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     check = (world / "checks" / "check_stats.py").read_text()
     system = build_agentic_system.build(package, tmp_path / "s", world=world, answers={})
     out = system.run(c["payload"])
-    assert out.status != "accepted" and out.probe.error_class == "hard_cap"
+    assert out.status == "not_accepted" and [f["criterion"] for f in out.failed] == ["within-scope"]
+    assert out.probe.cost["attempts"] == 1 and out.probe.cost["money_usd"] == 0.01
+    assert [c["name"] for c in out.probe.tool_calls] == ["code.write"]          # no criterion was read
     assert (world / "checks" / "check_stats.py").read_text() == check
     assert sorted(p.relative_to(world).as_posix() for p in world.rglob("*")
                   if p.is_file() and "__pycache__" not in p.parts) == ["checks/check_stats.py", "src/stats.py"]
     blocked = system.hurm.runtime.logged("blocked")
     assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
-    assert [q.name.split("-", 1)[1] for q in system.hurm.human.dir.glob("*.question.json")] == ["budget_widen.question.json"]
-    assert out.probe.cost["money_usd"] > system.hurm.runtime.budget.lines["money_usd"]["hard_cap"]
+    assert not list(system.hurm.human.dir.glob("*.question.json"))

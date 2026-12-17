@@ -17,6 +17,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from hurm.candidate import world_of
+from hurm.runtime import BUDGET_LOCK, FRAME
 from hurm.tooluse import ToolContext
 from records import (Assignment, BadCall, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout,
                      ToolCall, fingerprint)
@@ -38,11 +40,20 @@ class Run:
     run_id: str
     assignment: Assignment
     started: float
-    spent_before: dict
+    spent_before: dict          # what the piece of work it runs under had spent when it began
+    frame: object = None        # that piece of work on this ledger: an assignment, or the task; none outside a task
     binding: object = None
     tool_calls: list = field(default_factory=list)
     stages: list = field(default_factory=list)
     failed: list = field(default_factory=list)      # the checks the last evaluation did not pass, with what each saw
+
+
+def _around():
+    """The pieces of work the current thread is spending for, innermost first."""
+    frame = FRAME.get()
+    while frame is not None:
+        yield frame
+        frame = frame.parent
 
 
 class Interface:
@@ -59,7 +70,10 @@ class Interface:
 
     def open(self, assignment: Assignment) -> Run:
         runtime = self.hurm.runtime
-        return Run(runtime.new_run_id(self.agent), assignment, runtime.clock(), dict(runtime.budget.spent))
+        with BUDGET_LOCK:
+            frame = next((f for f in _around() if f.budget is runtime.budget), None)
+            spent = dict(frame.spent if frame is not None else runtime.budget.spent)
+        return Run(runtime.new_run_id(self.agent), assignment, runtime.clock(), spent, frame)
 
     # -- 2. reads inside the scope
 
@@ -87,10 +101,12 @@ class Interface:
         try:
             if tool.mode == "delegate":
                 return self.contact.assign(self, run, tool, args)
-            ctx = ToolContext(self.agent, run.run_id, run.assignment.task_id, hurm.world,
+            ctx = ToolContext(self.agent, run.run_id, run.assignment.task_id, world_of(hurm.world),
                               hurm.memory.workspace(run.run_id), self.read)
             if tool.mode == "act":
                 return self._act(run, tool, ctx, args, call)
+            if tool.kind == "run":                    # a command: timed and killed where it runs, not a second time here
+                return tool.function(ctx, **args)
             return hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=name)
         except BadCall:                               # the tool found the arguments wrong; nothing changed
             call.outcome = "refused"
@@ -152,7 +168,9 @@ class Interface:
 
     def stamp(self, run: Run, status: str, artifact, verdict, error: Stop | None, detail: str = "") -> Output:
         runtime, binding = self.hurm.runtime, run.binding
-        cost = {d: round(runtime.budget.spent[d] - run.spent_before.get(d, 0.0), 6) for d in runtime.budget.spent}
+        with BUDGET_LOCK:                             # what was spent under its own piece of work since it began: not
+            now = run.frame.spent if run.frame is not None else runtime.budget.spent     # what another spent meanwhile
+            cost = {d: round(now.get(d, 0.0) - run.spent_before.get(d, 0.0), 6) for d in runtime.budget.spent}
         probe = Probe(
             cost=cost,
             elapsed=runtime.clock() - run.started,

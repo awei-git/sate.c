@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 
 from hurm import human, memory, runtime, tooluse
-from records import PackageError
+from records import PackageError, case_id_problem
 from sate import act, evaluate, improve, recreate
 from satec import ROLES
 
@@ -204,9 +204,10 @@ def _check(package: dict, package_dir: Path) -> list:
         if role is None:
             errors.append(f"agents/{name}.yaml: role must be one of {', '.join(ROLES)}")
             continue
-        if set(a) != {"name", "role", *SATE, *role.KEYS}:
+        if set(a) - set(getattr(role, "OPTIONAL", ())) != {"name", "role", *SATE, *role.KEYS}:
             errors.append(f"agents/{name}.yaml: a {role.NAME} has the keys role, "
-                          f"{', '.join(SATE)}{''.join(', ' + k for k in role.KEYS)}")
+                          f"{', '.join(SATE)}{''.join(', ' + k for k in role.KEYS)}"
+                          f"{''.join(f', and may have {k}' for k in getattr(role, 'OPTIONAL', ()))}")
             continue
         if not all(isinstance(a[k], dict) for k in SATE):
             errors.append(f"agents/{name}.yaml: {', '.join(SATE)} are each a mapping")
@@ -230,7 +231,13 @@ def cases_check(cases) -> list:
         return ["cases.yaml: no case; a system with no regression case cannot be checked"]
     errors, seen = [], set()
     for c in cases:
-        if not isinstance(c, dict) or not c.get("id") or c["id"] in seen:
+        if not isinstance(c, dict) or not c.get("id"):
+            errors.append("cases.yaml: every case has an id of its own")
+            continue
+        if case_id_problem(c["id"]):                  # before it is looked up: an id need not even be text
+            errors.append(f"cases.yaml: {case_id_problem(c['id'])}")
+            continue
+        if c["id"] in seen:
             errors.append("cases.yaml: every case has an id of its own")
             continue
         seen.add(c["id"])

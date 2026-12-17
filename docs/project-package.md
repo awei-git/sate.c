@@ -132,7 +132,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 | `run` | observe | one value for each `{mark}` in `argv` | `argv`, a pattern for each mark in `args`, `max_chars` |
 | `memory_read` | observe | `name` | `source` |
 | `write_file` | act | `path`, `text` | `paths` |
-| `delegate` | delegate | the payload | `agent` or `system`, and a `budget` for a child |
+| `delegate` | delegate | the payload | `agent` or `system`, and a `budget`: what the one assignment may spend, enforced for an agent of the same system as for a child system |
 
 - **Mode comes from the kind.** It is not set separately. Mode decides how a call is charged and
   checked; only `write_file` acts.
@@ -144,7 +144,11 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   text that was written.
 - **`run` fills only its marks.** The rest of the command is fixed in the package. Each value must
   match its pattern and may not start with `-`. The command runs in the world with a bare
-  environment: `PATH`, `HOME` set to the run's workspace, no git system config, `LC_ALL=C`.
+  environment: the caller's `PATH`, `HOME` and `TMPDIR` set to the run's workspace, no git system
+  config, `LC_ALL=C`. The operating system holds it ([`hurm/sandbox.py`](../src/hurm/sandbox.py)): it
+  reads the world, writes only its workspace, has no network, and cannot read the state or the
+  package of any system in the tree, also where a package lies inside the world. That holds
+  where the machine has one of the two mechanisms; see the limits at the end of this page.
 - **A `run` tool is for commands that read.** Nothing can tell what a command does, so a command
   that writes would be a write with no read-back. Choosing the command is the package author's
   responsibility.
@@ -260,10 +264,13 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   whose paths take it, and read back; a change no write tool takes is not taken. An agent with no
   `write_file` tool hands its changes in as its artifact only. A file it deleted, or changed into
   something that is not text, is not carried out either; the artifact names it. A run that
-  changed a file outside `files` fails the `within-scope` check, even when it also did what it
-  was asked: trying is enough. The command sees
+  changed a file outside `files`, or one that no write tool of the agent takes, fails the
+  `within-scope` check, even when it also did what it was asked: trying is enough. Such a run
+  ends there: it gets no second attempt and is not run again after an improvement. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
-  and what it spent is charged also when it fails. No path pattern reaches out of the world (no
+  and what it spent is charged also when it fails. The operating system holds the command to its
+  copy and a scratch folder (its `TMPDIR`): it writes nowhere else, and it cannot read the world
+  itself, the system's state or its package. It keeps the network, which a model's client needs. No path pattern reaches out of the world (no
   `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
   work, and the checks and the improvement loop stay on this side.
 
@@ -278,8 +285,8 @@ ways. With `check`, it is a check of a fixed kind:
 | `max_words` | `field` has at most `max` words |
 | `matches` | `field` matches `pattern`; a value from the run (`{payload.x}`) is matched as written |
 | `cites` | `field` is a list of `{path, line, quote}`, and each quote is on that line (give or take two) of that file, read through `tool` |
-| `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` tool) lists, one per line: none invented, none left out, none twice |
-| `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item |
+| `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` tool) lists, one per line: none invented, none left out, none twice. An item names a listed id by that id, or by its first seven characters or more where that fits one listed id only |
+| `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item. A text of one line is looked for line by line, as a part of a line, or with `whole_line: true` as the whole of one; an item that fills a part of the text with nothing, with blanks or with a line break is in no file |
 | `runs` | `tool` (a `run` tool), given `args`, ends without an error, and what it prints matches the pattern `stdout`, if there is one; `code-writer` runs the program this way |
 
 With `by`, it is a verdict from a judge: an Evaluator reached through a `delegate` tool. Two or
@@ -300,7 +307,7 @@ error to an Evolver once more: the Evolver of the agent where it happened, or th
 | Role | Extra key | Rules |
 |---|---|---|
 | worker | none | owns the artifact |
-| orchestrator | `fan_out` | the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts |
+| orchestrator | `fan_out`, and it may have `asks` | `fan_out`: the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts. `asks`: the agents or systems every run hands work to; a result put together without an accepted assignment to each of them in this run is not accepted, whatever lay in the world already |
 | evaluator | `calibration` | `{references: {source, name}, min_agreement}`, or `null` (its verdicts are recorded and never count); has no act tool; writes nothing but its record; the references stay out of its reads |
 | evolver | none | it is handed an error and its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case`); it is compared with the baseline on the regression set, must make the error's case pass, and goes to a human |
 
@@ -377,7 +384,7 @@ package.read ─▶ package.check ─▶ package.load ─▶ build file ─▶ S
 |---|---|---|
 | [`build_agent.py`](../src/build_agent.py) | a package with one agent and no child | `hurm_base`: the four supports, each built by its own file from its own YAML. Memory is seeded with the items and every agent's prompt. `agent`: the role and the four stages, joined into one `Agent` with one `Interface` |
 | [`build_multi_agents.py`](../src/build_multi_agents.py) | any number of agents, no child | C: one `Contact` for the system, and each `delegate` tool bound to the agent it names |
-| [`build_agentic_system.py`](../src/build_agentic_system.py) | any package | each child package built first, by this same function, with its own HURM base on the same world, then bound to the parent's delegate tool. A package that is its own ancestor is refused |
+| [`build_agentic_system.py`](../src/build_agentic_system.py) | any package | each child package built first, by this same function, with its own HURM base on the same world, then bound to the parent's delegate tool. A package that is its own ancestor is refused. A copy built to run one case gets each child's definitions as they stand now, not as its package has them |
 
 The larger build file takes the smaller packages too, so `build_agentic_system.py` builds any
 package.
@@ -424,7 +431,9 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    error from a run has no case, so its fix brings one). Runtime then reruns the regression set
    with the change (the final check). A case that passed with the change in the comparison and
    fails with it now gives no one answer: it is written down as an error of its own (`unstable`),
-   named in the report, and does not count against the change. A case that fails both times does.
+   named in the report, and does not count against the change. A case that fails both times does,
+   and so does a case the change is for (the error's own, or the one the proposal brings): that
+   one is always run, and is never let through as unstable.
    A human approves the change, it is written as a new version, and the next Create binds it.
    Each try is written down against the error (`fixes.jsonl`).
 7. **Deliver**. An accepted run is written back to the sources in the agent's `writes`: the
@@ -433,11 +442,46 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
 A delegate call is the same run one level down. The child gets its own receipt, budget and
 timeout. What it spends is charged to the caller, and the caller sees only the child's Output.
 
+Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). Neither is one sent with not one model call left here, or given less than one; to an agent of the same system, which counts its attempts on the same ledger, the same holds for attempts. A child system counts its own attempts. A child system whose tool names no money is given what is left here, up to its own cap; with nothing left it is given nothing, and can still do work that costs nothing. What the receiver spends is written to the sender's ledger as it is spent; across systems that is money and model calls only. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. Work for which no thread could be started holds nothing. What late work spends after its task is over is written to that task's frame and to no later task.
+
+A call's price is known only when the call is over, so the call that crosses a line is written down and is the last one: a model is not called with no money left to pay it, on this ledger or on one above that the cost is written to, and after a live regression case the ledger is looked at again, what an assignment was given included.
+
 ## Worlds, cases and recorded replies
 
 - **The world** is the folder a system works on: `--world DIR`, or an empty folder in the state
-  directory by default. A run acts on it. A regression case never does: it runs on a copy, with
-  the case's `world` files laid over it.
+  directory by default. A regression case never acts on it: it runs on a copy, with the case's
+  `world` files laid over it.
+- **A task writes to a copy until it is accepted** ([`hurm/candidate.py`](../src/hurm/candidate.py)).
+  If any tool in the system or in a system under it can write, the task works on a copy of the
+  world, kept in the state directory under `candidates/` by the task's id, and every child system
+  it calls is handed the same copy. When the task's Output is accepted, the files that changed
+  inside the tree's write scopes are put into the world: each is compared with what it was when
+  the copy was made (what it said and its mode), the moment before it is replaced whole, and read
+  back. Any other Output leaves the world as it was and keeps the copy for a human to read. A
+  run that broke off (`stopped`, `error`) may be taken up again: a later run of the same task
+  goes on from the copy. A run that was turned down (`blocked`, `not_accepted`) is over: its copy
+  is set aside under another name, and a later run of the same task starts from the world as it
+  is then, so nothing a refused run wrote is delivered by the next one.
+  A child system that was accepted has changed the copy only; the world changes when the task
+  handed in from outside is accepted. If that task is turned down, or its change cannot be put
+  into the world (the world changed under the task, a file cannot be written, the copy cannot be
+  read), the Output is not `accepted`, every file already replaced is put back as it was, every
+  folder made for one is taken away, and every run that was accepted on the way, in the child
+  systems too, has its record for the next run and the Output kept of it changed to say that it
+  was not delivered. This is taking back, not one step that happens whole or not at all: a file
+  that cannot be put back is named in the Output instead of "nothing was written"; a file someone
+  else changed after it was put is left as they made it and named; a record that could not be
+  put right is named; and an edit that lands between the last look at a file and its replacement
+  is lost. A process that dies between an accepted run's record and the delivery leaves that
+  record saying `accepted`, and so does a run that broke off, until its task is taken up again.
+- **The state is not the world.** A state directory that is the world itself is refused. One
+  that lies inside the world is left out of every copy of the world. The files a case gives
+  (`world:`) are paths inside its world: no `..`, no absolute path, never written through a link.
+- **What a command can reach is the machine's business, not the package's.** `SATEC_SANDBOX` is
+  `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
+  `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
+  lists more folders an agent run may write under, and `SATEC_SANDBOX_HIDE` more that no command
+  may read.
 - **Live.** `--run JSON` gives one task, and `--regress --live` runs the cases on the models in
   `runtime.yaml`. Both need the `claude` command line, signed in. What they spend is charged to
   the package's budget.
@@ -486,8 +530,22 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
 ## What a package cannot do
 
 - **Reach the network.** No tool kind does that yet.
-- **Run its own code.** A `run` tool runs a command, with the user's rights. Its arguments are
-  checked; what the command does is not.
-- **Run assignments side by side.** They run one after another.
-- **Sandbox.** The whitelist and the paths are enforced by the interface, not by the operating
-  system.
+- **Run its own code.** A `run` tool runs a command the package names. Its arguments are checked;
+  what the command does is not, beyond what the operating system holds it to.
+- **Run assignments side by side.** They are sent one after another. Work a sender stopped
+  waiting for at its timeout may still be running beside what comes next.
+- **Hold a command by itself.** For the file tools the whitelist and the paths are enforced by the
+  interface, in the same process. A command is held by the operating system, and only where the
+  machine has `sandbox-exec` or a usable `bwrap`: with `SATEC_SANDBOX=auto` and neither, it runs
+  with the user's rights, and the run says so (standard error once, `runtime/unheld.jsonl` each
+  time, and the description a build file prints when it is given no task; for a case run in a
+  copy the line is written to the copy's state, which is gone when the case is over). Where it is held, writing is limited to the folders it was given and
+  reading is not limited beyond what is hidden: the state and the packages of the tree, a short
+  list of credential folders, and what `SATEC_SANDBOX_HIDE` adds. On Linux a hidden path that
+  does not exist yet cannot be covered, and neither can a link on the way to a hidden place that
+  lies in a folder the command may write (on macOS such a link is held too). A regression case,
+  and a recorded run played again, runs on a copy of the world without the system's state, with
+  the packages hidden at their places in that copy and the state of the system it is a copy of
+  hidden as well. A name is taken as it is written on the disk: `.GIT` is not a name for `.git`,
+  also where a link leads there; a file that does not exist yet has no spelling to compare with. A read tool whose `paths` take a package lying inside the
+  world reads it: keep the package out of the world, or out of the tool's paths.

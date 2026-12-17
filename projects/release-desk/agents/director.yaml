@@ -1,5 +1,6 @@
 role: orchestrator
 fan_out: 4
+asks: [notes, qa]     # every announcement is put together from work handed over in this run
 
 recreate:
   model: small
@@ -9,7 +10,7 @@ recreate:
   requires: [range]
   reads: [prompts, criteria]
   writes: [results, log]
-  tools: [ask.notes, ask.qa, repo.read]
+  tools: [ask.notes, ask.qa, repo.read, git.log]
 
 act:
   kind: model
@@ -47,6 +48,31 @@ evaluate:
       object: outcome
       check: fields
       required: [notes_file, items, getting_started.answer, getting_started.sources]
+    - id: notes-file-is-the-notes-systems
+      object: outcome
+      check: matches
+      field: notes_file
+      pattern: '^RELEASE_NOTES[.]draft[.]md\Z'
+    # What the children returned is a summary. These two read the world: the commits git lists
+    # for the range, and the notes file as it is on disk, by the name the notes system writes it
+    # under and not by a name the announcement gives. A line of that file holds a commit and its
+    # text together. An announcement put together without the work having been done, or with an
+    # item changed on the way up, fails here.
+    - id: items-are-the-commits-in-the-range
+      object: outcome
+      check: listed_by
+      field: items
+      key: commit
+      tool: git.log
+      args: {range: "{payload.range}"}
+    - id: every-item-is-in-the-notes-file
+      object: effects
+      check: file_has
+      tool: repo.read
+      path: RELEASE_NOTES.draft.md
+      each: items
+      text: "- {item.text} ({item.commit})"
+      whole_line: true
     - id: getting-started-quotes-are-real
       object: outcome
       check: cites

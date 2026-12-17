@@ -55,7 +55,7 @@ CHECKS = {"fields": ({"required"}, set(), None),
           "matches": ({"field", "pattern"}, set(), None),
           "cites": ({"field", "tool"}, set(), "read_file"),
           "listed_by": ({"field", "key", "tool"}, {"args", "pattern"}, "run"),
-          "file_has": ({"tool", "path"}, {"text", "each"}, "read_file"),
+          "file_has": ({"tool", "path"}, {"text", "each", "whole_line"}, "read_file"),
           "runs": ({"tool"}, {"args", "stdout"}, "run")}
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
 NEAR = 2
@@ -68,13 +68,17 @@ class Evaluate:
     def run(self, agent, run, candidate: Candidate, attempt: int) -> Verdict:
         hurm = agent.interface.hurm
         hurm.runtime.beat(agent.name, run.run_id, "eval")
-        if candidate.blockers:                       # a blocker is returned as a blocker
-            return Verdict("stop", [], [{"blocker": b} for b in candidate.blockers])
         blocked = [c.name for c in run.tool_calls if c.outcome == "blocked"]
         tried = sorted({n for b in hurm.runtime.logged("blocked") if b.get("run") == run.run_id
                         for n in b.get("outside_write_scope", [])})     # an agent run that changed what it may not
-        checks = [Check("within-scope", "process", not blocked and not tried,
+        checks = [Check("within-scope", "process", not tried and not (blocked and not candidate.blockers),
                         {"blocked_calls": blocked, "outside_write_scope": tried}, by="interface")]
+        if checks[0].passed is False:                # it left its scope: there is nothing to revise, and no
+            return Verdict("stop", checks,           # criterion is read and no judge asked about work done that way
+                           [{"criterion": "within-scope", "observation": checks[0].observation}] +
+                           [{"blocker": b} for b in candidate.blockers])
+        if candidate.blockers:                       # a blocker is returned as a blocker
+            return Verdict("stop", [], [{"blocker": b} for b in candidate.blockers])
         checks += [fn(agent, run, candidate) for fn in agent.role.checks]
         checks += [self._criterion(agent, run, candidate, c) for c in self.spec["criteria"]]
         failed = [c for c in checks if c.counts and c.passed is False]
@@ -163,11 +167,14 @@ class Evaluate:
         pattern = re.compile(c.get("pattern") or r"^(\S+)")
         listed = [m.group(1) for m in map(pattern.match, got["stdout"].splitlines()) if m]
         keys = [str(i.get(c["key"], "")) if isinstance(i, dict) else "" for i in items]
-        same = lambda a, b: bool(a) and (a == b or (min(len(a), len(b)) >= 7                # noqa: E731
-                                                    and (a.startswith(b) or b.startswith(a))))   # a short id, as git prints it
-        invented = [k for k in keys if not any(same(k, x) for x in listed)]
-        left_out = [x for x in listed if not any(same(k, x) for k in keys)]
-        twice = sorted({k for k in keys if keys.count(k) > 1})
+        same = lambda a, b: bool(a) and (a == b or (len(a) >= 7 and b.startswith(a)))   # noqa: E731  a short id of a listed
+                                                                                         # one; never a listed one with more on it
+        named = {k: [k] if k in listed else [x for x in listed if same(k, x)] for k in keys}   # what each item's id
+                                                                 # names among the listed: itself, if it is listed
+        invented = [k for k in keys if len(named[k]) != 1]               # nothing, or more than one: not an id of one
+        hit = [named[k][0] for k in keys if len(named[k]) == 1]
+        left_out = [x for x in listed if x not in hit]
+        twice = sorted({x for x in hit if hit.count(x) > 1})             # one listed entry, handed in more than once
         return not invented and not left_out and not twice, {"listed": len(listed), "items": len(keys),
                                                             "invented": invented, "left_out": left_out, "twice": twice}
 
@@ -183,9 +190,26 @@ class Evaluate:
         text = "\n".join(lines)
         if "text" not in c:
             return True, {"path": path, "exists": True}
-        wanted = [fill(c["text"], i) for i in _get(art, c["each"]) or []] if "each" in c else [fill(c["text"])]
-        absent = [str(w)[:120] for w in wanted if " ".join(str(w).split()) not in " ".join(text.split())]
-        return bool(wanted) and not absent, {"path": path, "looked_for": len(wanted), "absent": absent}
+        plain = lambda w: " ".join(str(w).split())                                      # noqa: E731
+        lines, marks = [plain(line) for line in text.splitlines()], ["{%s.%s}" % m for m in MARK.findall(c["text"])]
+
+        def there(item=None):
+            """The text, filled, on one line of the file; a text of several lines, in the file as a
+            whole. An item that leaves a mark of the text empty is in no file."""
+            wanted = str(fill(c["text"], item)) if "each" in c else str(fill(c["text"]))
+            filled = [str(fill(m, item)) for m in marks if m.startswith("{item.")] if "each" in c else []
+            if any(not plain(f) for f in filled):                      # blanks are nothing too
+                return False, wanted
+            if "\n" in c["text"].strip():                              # the package asks for several lines
+                return bool(plain(wanted)) and plain(wanted) in plain(text), wanted
+            if any("\n" in f for f in filled):                         # one line is asked for: an item with a
+                return False, wanted                                   # line break in it is on no one line
+            if c.get("whole_line"):                                    # the line is the text, and nothing more
+                return bool(plain(wanted)) and plain(wanted) in lines, wanted
+            return bool(plain(wanted)) and any(plain(wanted) in line for line in lines), wanted
+        found = [there(i) for i in _get(art, c["each"]) or []] if "each" in c else [there()]
+        absent = [wanted[:120] for ok, wanted in found if not ok]
+        return bool(found) and not absent, {"path": path, "looked_for": len(found), "absent": absent}
 
     @staticmethod
     def _runs(c, art, fill, call):

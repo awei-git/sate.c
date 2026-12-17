@@ -51,6 +51,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from hurm import sandbox
+from hurm.candidate import world_of
 from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
 
@@ -157,7 +159,7 @@ class Act:
 
     def _agent_run(self, agent, run, feedback) -> Candidate:
         iface, spec, runtime = agent.interface, self.spec, agent.interface.hurm.runtime
-        world, scope = iface.hurm.world, Scope({"paths": spec["files"]})
+        world, scope = world_of(iface.hurm.world), Scope({"paths": spec["files"]})
         copied = Scope({"paths": spec["files"] + spec.get("reads_files", [])})
         prompt = self.prompt(agent, run, feedback, [])
         runtime.budget.charge("model_calls", 1, f"{agent.name}.agent_run")
@@ -169,14 +171,27 @@ class Act:
         else:
             with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
                 copy = Path(tmp)
+                judging = runtime.package_places()   # a package inside the world is not part of what the agent is given
                 for name in copied.files(world):
+                    if any(place in Path(name).parents for place in judging):
+                        continue
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
                 before = _files(copy)
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
-                out, problem = runtime.launch(argv, copy, spec["timeout_s"], env)
+                limits = None
+                if runtime.held(f"{agent.name}.agent_run") != "none":    # held to its copy and a scratch folder; the world is not shown
+                    scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))
+                    env["TMPDIR"] = str(scratch)
+                    limits = sandbox.Limits(write=(copy, scratch, *sandbox.listed("SATEC_SANDBOX_WRITE")),
+                                            hide=(*runtime.sealed(copy), iface.hurm.world, world), network=True)
+                try:
+                    out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, limits)
+                finally:
+                    if limits is not None:
+                        shutil.rmtree(scratch, ignore_errors=True)
                 try:
                     cost = float(json.loads(out).get("total_cost_usd") or 0.0)
                 except (ValueError, AttributeError, TypeError):
@@ -199,18 +214,26 @@ class Act:
         if not files:
             return Candidate(blockers=["the agent run changed nothing it can hand in inside its write scope"] + said)
         writers = [n for n in iface.tools if iface.hurm.tooluse.get(n).kind == "write_file"]
-        written = []
-        for name, text in files.items() if writers else ():
+        if not writers:                              # no write tool: the changes are handed in as the artifact only
+            return Candidate(artifact={"files": files, "not_taken": sorted(outside)})
+        written, refused = [], []
+        for name, text in files.items():
             tool = next((w for w in writers if Scope(iface.hurm.tooluse.get(w).spec).allows(name)), None)
-            if tool is None:
-                outside.append(name)
-                continue
-            iface.call(run, tool, path=name, text=text)
-            written.append(name)
-        if writers and not written:
+            try:
+                if tool is None:
+                    raise BadCall(f"no write tool of {agent.name} takes {name}")
+                iface.call(run, tool, path=name, text=text)
+                written.append(name)
+            except BadCall:                          # the write tools are the scope that counts in the world
+                refused.append(name)
+        if refused:                                  # a change no write tool takes is a try outside the scope
+            runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": refused,
+                                    "refused_by": "write_file"})
+        if not written:
             return Candidate(blockers=["no write tool of the agent takes the files it changed"] +
-                             [f"{n}: not taken" for n in outside])
-        return Candidate(artifact={"files": files, "not_taken": sorted(outside)} | ({"written": written} if writers else {}))
+                             [f"{n}: not taken" for n in outside + refused])
+        return Candidate(artifact={"files": {n: files[n] for n in written}, "not_taken": sorted(outside + refused),
+                                   "written": written})
 
 
 def _files(folder: Path) -> dict:

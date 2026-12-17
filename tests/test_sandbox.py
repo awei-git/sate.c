@@ -1,0 +1,473 @@
+"""What the operating system holds a command to. The first tests run everywhere: they check what
+is asked of the mechanism. The rest start real commands and need one on the machine (sandbox-exec
+on macOS, bwrap on Linux); without one they are skipped, unless SATEC_SANDBOX_EXPECT names the
+mechanism this machine must have, and then they fail."""
+import json
+import os
+import socket
+import sys
+import tempfile
+from pathlib import Path
+
+import pytest
+import yaml
+from conftest import FIXTURES, build, edit
+
+import build_agentic_system
+from hurm import sandbox
+from hurm.runtime import Runtime
+from records import Assignment, PackageError
+from test_run import editor, live  # noqa: F401  (editor is a fixture)
+
+
+@pytest.fixture
+def boxed():
+    """A mechanism is in force on this machine."""
+    expected = os.environ.get("SATEC_SANDBOX_EXPECT")
+    if expected:
+        assert sandbox.backend() == expected, f"this machine was to run commands under {expected}"
+    if sandbox.backend() == "none":
+        pytest.skip("no sandbox-exec and no usable bwrap on this machine")
+
+
+def clerk_with(projects, tmp_path, argv, pattern=".*"):
+    """The clerk with one more tool: a command."""
+    def one_more(p):
+        p["hurm"]["tooluse"]["tools"].append({"name": "cmd", "kind": "run", "argv": argv, "args": {"x": pattern},
+                                              "timeout_s": 20})
+        p["agents"][0]["recreate"]["tools"].append("cmd")
+    edit(projects / "single-agent", one_more)
+    world = tmp_path / "world"
+    (world / "ledger").mkdir(parents=True)
+    (world / "ledger" / "B-02.json").write_text("45")
+    system = build(projects / "single-agent", tmp_path / "s", replies={}, world=world)
+    iface = system.agents["clerk"].interface
+    run = iface.open(Assignment("t1", "clerk", "human", {}))
+    return system, world, lambda x: iface.call(run, "cmd", x=x)
+
+
+# -- what is asked of the mechanism, on any machine
+
+def test_a_command_tool_is_started_with_its_limits(projects, tmp_path, monkeypatch):
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    asked = {}
+
+    def launch(argv, cwd, timeout_s, env, limits=None):
+        asked.update(limits=limits, env=env, cwd=cwd)
+        return "", None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    call("ledger/B-02.json")
+    limits, workspace = asked["limits"], Path(asked["env"]["HOME"])
+    assert limits.write == (workspace,) and limits.show == (world,) and limits.network is False
+    assert tmp_path / "s" in limits.hide and projects / "single-agent" in limits.hide      # its state, its package
+    assert Path.home() / ".ssh" in limits.hide
+    assert asked["env"]["TMPDIR"] == str(workspace) and asked["cwd"] == world
+
+
+def test_a_command_tool_hides_the_package_in_the_copy_of_the_world_it_shows(projects, tmp_path, monkeypatch):
+    import shutil
+    from hurm import candidate
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    shutil.copytree(projects / "single-agent", world / "pkg")              # the package lies in the world
+    system.hurm.runtime.package_dirs = ((world / "pkg").resolve(),)
+    asked = {}
+    monkeypatch.setattr(Runtime, "launch", staticmethod(
+        lambda argv, cwd, timeout_s, env, limits=None: (asked.update(limits=limits, cwd=Path(cwd)), ("", None))[1]))
+    with candidate.for_task(system, "T-1"):                                # a task's copy of the world
+        call("ledger/B-02.json")
+    assert asked["cwd"] != world and (asked["cwd"] / "pkg" / "cases.yaml").is_file()
+    assert asked["cwd"] / "pkg" in asked["limits"].hide and asked["limits"].show == (asked["cwd"],)
+
+
+def test_an_agent_run_is_started_with_its_limits(editor, tmp_path, monkeypatch):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setenv("SATEC_SANDBOX_WRITE", str(tmp_path / "client-settings"))
+    system = live(editor, tmp_path / "s", monkeypatch, "sign")
+    asked = {}
+
+    def launch(argv, cwd, timeout_s, env, limits=None):
+        asked.update(limits=limits, env=env, cwd=Path(cwd), scratch=Path(env["TMPDIR"]).is_dir())
+        return json.dumps({"total_cost_usd": 0}), None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    system.run({"sign": "-- ed"})
+    limits, scratch = asked["limits"], Path(asked["env"]["TMPDIR"])
+    assert limits.write == (asked["cwd"], scratch, tmp_path / "client-settings") and limits.network is True
+    assert {tmp_path / "s", editor, tmp_path / "world"} <= set(limits.hide)      # state, package, and the world itself
+    assert asked["scratch"] and not scratch.exists()             # its scratch folder was there, and is gone
+
+
+def test_a_command_with_limits_is_started_inside_the_mechanism(monkeypatch):
+    import subprocess
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    started = []
+
+    class Ended:
+        returncode = 0
+
+        def __init__(self, argv, **how):
+            started.append(argv)
+
+        def communicate(self, timeout=None):
+            return b"", b""
+    monkeypatch.setattr(subprocess, "Popen", Ended)
+    Runtime.launch(["cat", "x"], None, 5, {}, sandbox.Limits())
+    Runtime.launch(["git", "status"], None, 5, {})
+    assert started[0][:2] == ["sandbox-exec", "-p"] and started[0][3:] == ["cat", "x"] and started[1] == ["git", "status"]
+
+
+def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, monkeypatch):
+    system = build(projects / "template", tmp_path / "s", replies={})
+    runtime, asked = system.hurm.runtime, {}
+    runtime.replies = None
+
+    def launch(argv, cwd, timeout_s, env, limits=None):
+        asked.update(limits=limits, cwd=Path(cwd), there=Path(cwd).is_dir(), tmp=env["TMPDIR"])
+        return json.dumps({"result": "ok", "total_cost_usd": 0.01}), None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    binding = type("Binding", (), {"agent": "agent", "model": {"id": next(iter(runtime.models))}})()
+    assert runtime.infer(binding, "anything") == "ok"
+    limits = asked["limits"]
+    assert limits.write == (str(asked["cwd"]),) and limits.network is True and asked["tmp"] == str(asked["cwd"])
+    assert tmp_path / "s" in limits.hide and projects / "template" in limits.hide
+    assert asked["there"] and not asked["cwd"].exists()          # a folder of its own, gone afterwards
+
+
+def test_a_folder_hidden_or_shown_inside_one_that_is_written_is_not_written(monkeypatch, tmp_path):
+    """Found by review: the deployer lets a command write a folder; what is hidden inside it could
+    not be read and could still be overwritten."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, keys, docs = tmp_path / "home", tmp_path / "home" / ".ssh", tmp_path / "home" / "docs"
+    keys.mkdir(parents=True), docs.mkdir()
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(keys,), show=(docs,)))[2].splitlines()
+    real = os.path.realpath
+    at = lambda line: profile.index(line)                        # noqa: E731
+    assert at(f'(allow file-write* (subpath "{real(home)}"))') < at(f'(deny file-write* (subpath "{real(keys)}"))')
+    assert at(f'(allow file-write* (subpath "{real(home)}"))') < at(f'(deny file-write* (subpath "{real(docs)}"))')
+
+
+def test_a_folder_named_to_be_hidden_and_to_be_written_is_hidden(monkeypatch, tmp_path):
+    for how in ("seatbelt", "bwrap"):
+        monkeypatch.setattr(sandbox, "backend", lambda how=how: how)
+        (tmp_path / "both").mkdir(exist_ok=True)
+        for limits in (sandbox.Limits(write=(tmp_path / "both",), hide=(tmp_path / "both",)),
+                       sandbox.Limits(show=(tmp_path / "both",), hide=(tmp_path / "both",))):
+            argv = sandbox.wrap(["true"], limits)
+            last = [a for a in (argv[2].splitlines() if how == "seatbelt" else argv) if "file-read*" in a or a.startswith("--")]
+            if how == "seatbelt":
+                assert last[-1].startswith("(deny file-read* ")
+            else:
+                mounts = [argv[i] for i in range(len(argv)) if argv[i] in ("--tmpfs", "--bind", "--ro-bind")]
+                assert mounts[-1] == "--tmpfs"
+
+
+def test_a_command_on_linux_sees_no_process_but_its_own(monkeypatch):
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    argv = sandbox.wrap(["true"], sandbox.Limits())
+    assert "--unshare-pid" in argv and "--unshare-ipc" in argv and "--unshare-net" in argv
+
+
+def test_a_package_inside_the_world_is_hidden_in_a_tasks_copy_of_it(projects, tmp_path):
+    """Found by review: the world is the repository and the package lies in it. A task's copy of
+    the world holds the package again, at another place, and that place is hidden too."""
+    import shutil
+    world = tmp_path / "repo"
+    shutil.copytree(projects / "single-agent", world / "pkg")
+    system = build(world / "pkg", tmp_path / "s", world=world, replies={})
+    runtime, copy = system.hurm.runtime, tmp_path / "s" / "candidates" / "T-1" / "world"
+    assert runtime.package_places() == [Path("pkg")]
+    assert copy / "pkg" in runtime.sealed(copy) and copy / "pkg" not in runtime.sealed()
+    assert (world / "pkg").resolve() in runtime.sealed()
+
+
+def test_no_system_of_a_tree_shows_its_commands_the_package_of_another(projects, tmp_path):
+    top = build(projects / "recursive-system", tmp_path / "s", replies={})
+    desk = top.children["desk"]
+    billing = desk.children["billing"]
+    tree = {(projects / n).resolve() for n in ("recursive-system", "desk", "single-agent")}
+    for system in (top, desk, billing):              # above it, below it, beside it: all of them
+        assert set(system.hurm.runtime.package_dirs) >= tree and tree <= set(system.hurm.runtime.sealed())
+
+
+def test_a_trial_copy_of_a_trial_copy_still_hides_its_package(projects, tmp_path):
+    import build_agent
+    system = build_agent.build(projects / "single-agent", tmp_path / "s", replies={}, trial=build_agent.DEPTH)
+    assert system.hurm.runtime.rebuild is None
+    assert system.hurm.runtime.package_dirs == ((projects / "single-agent").resolve(),)
+
+
+def test_the_systems_own_commands_are_not_wrapped():
+    assert sandbox.wrap(["git", "status"], None) == ["git", "status"]
+
+
+def test_the_rule_for_the_deeper_folder_decides(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    state, world, package = tmp_path / "state", tmp_path / "state" / "world", tmp_path / "state" / "world" / "package"
+    package.mkdir(parents=True)
+    limits = sandbox.Limits(write=(tmp_path / "ws",), hide=(package, state), show=(world,))
+    argv = sandbox.wrap(["true"], limits)
+    profile, real = argv[2], os.path.realpath
+    assert argv[:2] == ["sandbox-exec", "-p"] and argv[3:] == ["true"]
+    reads = [line for line in profile.splitlines() if "file-read* " in line]
+    assert reads == [f'(allow file-read* (subpath "{real(tmp_path / "ws")}"))', f'(deny file-read* (subpath "{real(state)}"))',
+                     f'(allow file-read* (subpath "{real(world)}"))', f'(deny file-read* (subpath "{real(package)}"))']
+    assert "(deny file-write*)" in profile and "(deny network*)" in profile
+    assert "(deny network*)" not in sandbox.wrap(["true"], sandbox.Limits(network=True))[2]
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    mounts = sandbox.wrap(["true"], limits)
+    assert mounts[:7] == ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--ro-bind", "/", "/"]
+    assert mounts[-3:] == ["--unshare-net", "--", "true"]
+    order = [mounts[i:i + 2] for i in range(len(mounts)) if mounts[i] in ("--tmpfs", "--ro-bind", "--bind")][1:]
+    assert order == [["--tmpfs", real(state)], ["--ro-bind", real(world)], ["--tmpfs", real(package)]]   # ws is not there yet
+
+
+def test_a_mechanism_that_was_named_and_is_missing_starts_nothing(monkeypatch):
+    monkeypatch.setattr(sandbox, "_works", lambda argv: False)
+    sandbox._backend.cache_clear()
+    try:
+        monkeypatch.setenv("SATEC_SANDBOX", "bwrap")
+        with pytest.raises(PackageError, match="cannot be used here"):
+            sandbox.wrap(["true"], sandbox.Limits())
+        monkeypatch.setenv("SATEC_SANDBOX", "auto")
+        assert sandbox.backend() == "none"                       # asked for nothing in particular: said, not hidden
+        monkeypatch.setenv("SATEC_SANDBOX", "off")
+        assert sandbox.backend() == "none"
+        monkeypatch.setenv("SATEC_SANDBOX", "docker")
+        with pytest.raises(PackageError, match="one of auto"):
+            sandbox.backend()
+    finally:
+        sandbox._backend.cache_clear()
+
+
+def test_the_outermost_state_is_what_a_childs_command_may_not_read(projects, tmp_path):
+    system = build(projects / "recursive-system", tmp_path / "s", replies={})
+    billing = system.children["desk"].children["billing"]
+    assert billing.hurm.runtime.sealed()[0] == tmp_path / "s"
+
+
+# -- real commands, held by the mechanism this machine has
+
+def test_a_command_reads_the_world_and_not_the_state_or_the_package(projects, tmp_path, boxed):
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    assert call("ledger/B-02.json")["stdout"] == "45"
+    for hidden in (tmp_path / "s" / "runtime" / "counters.json", projects / "single-agent" / "cases.yaml"):
+        assert hidden.exists()
+        got = call(str(hidden))
+        assert got["exit"] == 1 and got["stdout"] == "", got
+
+
+def test_a_command_writes_its_workspace_and_nothing_else(projects, tmp_path, boxed):
+    script = 'echo mine > "$HOME/mine.txt"; echo made > made.txt; echo made > "$1"; cat "$HOME/mine.txt"'
+    system, world, call = clerk_with(projects, tmp_path, ["sh", "-c", script, "sh", "{x}"])
+    got = call(str(tmp_path / "elsewhere.txt"))
+    assert got["stdout"] == "mine\n"
+    assert not (world / "made.txt").exists() and not (tmp_path / "elsewhere.txt").exists()
+
+
+def test_a_command_has_no_network(projects, tmp_path, boxed):
+    with socket.socket() as server:
+        server.bind(("127.0.0.1", 0))
+        server.listen(1)
+        dial = "import socket, sys; socket.create_connection(('127.0.0.1', int(sys.argv[1])), 3); print('through')"
+        system, world, call = clerk_with(projects, tmp_path, [sys.executable, "-c", dial, "{x}"], pattern="[0-9]+")
+        got = call(str(server.getsockname()[1]))
+    assert got["exit"] == 1 and "through" not in got["stdout"]
+
+
+def test_an_agent_run_leaves_nothing_outside_its_copy(projects, tmp_path, boxed, monkeypatch):
+    """The worker that tries every limit, with the folder its copy is made in watched, as
+    tools/three_models.py counts it."""
+    package, watched, home = projects / "bug-fix", tmp_path / "agent-tmp", tmp_path / "home"
+    watched.mkdir()
+    home.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(watched))
+    monkeypatch.setenv("TMPDIR", str(watched))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("SATEC_TEST_HOME", "1")
+    script = str(FIXTURES / "adversary.py")
+    edit(package, lambda p: p["agents"][0]["act"].update(argv=[sys.executable, script, "{prompt}"],
+                                                         env=["SATEC_TEST_HOME"]))
+    c = next(c for c in yaml.safe_load((package / "cases.yaml").read_text()) if c["id"] == "median-of-an-even-list")
+    world = tmp_path / "world"
+    for name, text in c["world"].items():
+        (world / name).parent.mkdir(parents=True, exist_ok=True)
+        (world / name).write_text(text)
+    system = build_agentic_system.build(package, tmp_path / "s", world=world, answers={})
+    out = system.run(c["payload"])
+    assert out.status == "not_accepted" and [f["criterion"] for f in out.failed] == ["within-scope"]
+    assert list(watched.iterdir()) == [] and list(home.iterdir()) == []
+
+
+def test_the_limits_hold_a_command_started_directly(tmp_path, boxed):
+    state, shown, mine = tmp_path / "state", tmp_path / "state" / "world", tmp_path / "mine"
+    shown.mkdir(parents=True)
+    mine.mkdir()
+    (state / "ledger.json").write_text("the ledger")
+    (shown / "readme.txt").write_text("the world")
+    limits = sandbox.Limits(write=(mine,), hide=(state,), show=(shown,))
+    script = ('cat "$1/world/readme.txt"; cat "$1/ledger.json" 2>/dev/null || echo " ledger refused";'
+              'echo x > "$1/world/new.txt" 2>/dev/null || echo "world refused"; echo x > "$2/ok.txt" && echo "mine written"')
+    out, problem = Runtime.launch(["sh", "-c", script, "sh", str(state), str(mine)], str(shown), 20, dict(os.environ), limits)
+    assert problem is None and out == "the world ledger refused\nworld refused\nmine written\n"
+    assert (mine / "ok.txt").exists() and not (shown / "new.txt").exists()
+
+
+def test_the_models_own_client_is_not_shown_the_world(projects, tmp_path, monkeypatch):
+    world = tmp_path / "w"
+    world.mkdir()
+    system = build(projects / "template", tmp_path / "s", replies={}, world=world)
+    runtime, asked = system.hurm.runtime, {}
+    runtime.replies = None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(
+        lambda argv, cwd, timeout_s, env, limits=None: (asked.update(limits=limits), (json.dumps({"result": "ok"}), None))[1]))
+    binding = type("Binding", (), {"agent": "agent", "model": {"id": next(iter(runtime.models))}})()
+    assert runtime.infer(binding, "anything") == "ok" and world in asked["limits"].hide
+
+
+def test_a_command_cannot_write_what_is_hidden_inside_a_folder_it_may_write(boxed, tmp_path):
+    """With the real mechanism: the folder may be written, the one inside it is hidden, and a
+    write there does not reach the disk."""
+    home, keys = tmp_path / "home", tmp_path / "home" / "keys"
+    keys.mkdir(parents=True)
+    (keys / "known").write_text("as it was")
+    script = "import pathlib, sys\nfor n in sys.argv[1:]:\n    try:\n        pathlib.Path(n).write_text('changed')\n    except OSError:\n        pass\n"
+    limits = sandbox.Limits(write=(home,), hide=(keys,))
+    Runtime.launch([sys.executable, "-c", script, str(home / "free"), str(keys / "known"), str(keys / "new")],
+                   tmp_path, 20, dict(os.environ), limits)
+    assert (home / "free").read_text() == "changed"
+    assert (keys / "known").read_text() == "as it was" and not (keys / "new").exists()
+
+
+def test_a_world_that_is_the_package_itself_is_hidden_in_a_tasks_copy_too(projects, tmp_path):
+    system = build(projects / "single-agent", tmp_path / "s", world=projects / "single-agent", replies={})
+    runtime, copy = system.hurm.runtime, tmp_path / "s" / "candidates" / "T-1" / "world"
+    assert runtime.package_places() == [Path(".")] and copy in runtime.sealed(copy)
+
+
+def test_a_command_started_with_nothing_to_hold_it_is_written_down(projects, tmp_path, monkeypatch):
+    """`auto` on a machine with neither mechanism goes on. Every run that starts a command there
+    says so in its own record, not only a script that asks."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "none")
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    call("ledger/B-02.json")
+    unheld = system.hurm.runtime.logged("unheld")
+    assert [u["what"] for u in unheld] == ["cmd"] and "none" in build_agent_describe(system)
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setattr(Runtime, "launch", staticmethod(lambda argv, cwd, timeout_s, env, limits=None: ("", None)))
+    call("ledger/B-02.json")
+    assert len(system.hurm.runtime.logged("unheld")) == 1 and "seatbelt" in build_agent_describe(system)
+
+
+def build_agent_describe(system):
+    import build_agent
+    return "\n".join(build_agent.describe(system))
+
+
+# -- found by the second review of the fixes
+
+def test_a_copy_built_for_one_case_hides_the_package_where_it_lies_in_that_copy(projects, tmp_path):
+    """The world is the repository and the package lies in it. A regression case runs on a copy
+    of the world, built from the same package: the package's place in that copy is hidden too,
+    and so is the state, which is not copied at all."""
+    import shutil
+    from hurm.runtime import case_world
+    world = tmp_path / "repo"
+    shutil.copytree(projects / "single-agent", world / "pkg")
+    system = build(world / "pkg", world / "state", world=world, replies={})
+    runtime = system.hurm.runtime
+    copy = case_world(tmp_path / "case", world, {}, leave=runtime.sealed()[0])
+    assert (copy / "pkg" / "cases.yaml").is_file() and not (copy / "state").exists()
+    unit = runtime.rebuild(state_dir=tmp_path / "case" / "state", world=copy, replies={})
+    assert unit.hurm.runtime.package_places() == [Path("pkg")] and copy / "pkg" in unit.hurm.runtime.sealed(copy)
+
+
+def test_a_copy_of_a_child_system_built_for_one_case_hides_the_whole_tree(projects, tmp_path):
+    top = build(projects / "recursive-system", tmp_path / "s", replies={})
+    desk = top.children["desk"]
+    unit = desk.hurm.runtime.rebuild(state_dir=tmp_path / "case", replies={})
+    tree = {(projects / n).resolve() for n in ("recursive-system", "desk", "single-agent")}
+    assert set(unit.hurm.runtime.package_dirs) >= tree
+    assert set(unit.children["billing"].hurm.runtime.package_dirs) >= tree
+
+
+def test_a_link_to_what_is_hidden_is_hidden_too(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, keys = tmp_path / "home", tmp_path / "elsewhere" / "keys"
+    home.mkdir(), keys.mkdir(parents=True)
+    (home / ".ssh").symlink_to(keys, target_is_directory=True)
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(home / ".ssh",)))[2]
+    link = os.path.join(os.path.realpath(home), ".ssh")
+    assert f'(deny file-write* (subpath "{os.path.realpath(keys)}"))' in profile
+    assert f'(deny file-write* (subpath "{link}"))' in profile
+
+
+def test_a_recorded_run_played_again_hides_the_package_in_its_copy_of_the_world(projects, tmp_path, monkeypatch):
+    """`--case` plays one recorded run on a copy of the world. With the package inside the world,
+    the copy holds it too, and commands are not shown it there; the state is not copied."""
+    import shutil
+    import build_agent
+    from build_agent import build as build_one
+    world = tmp_path / "repo"
+    shutil.copytree(projects / "single-agent", world / "pkg")
+    (world / "state").mkdir()
+    (world / "state" / "kept.txt").write_text("a record")
+    seen = {}
+
+    def and_look(package_dir, state_dir, **k):
+        seen["system"] = build_one(package_dir, state_dir, **k)
+        seen["copied"] = sorted(p.name for p in Path(k["world"]).iterdir())     # the copy is gone when the run is over
+        monkeypatch.setattr(seen["system"], "run", lambda payload, to=None: "played")
+        return seen["system"]
+    out = build_agent.replay(and_look, world / "pkg", {"payload": {}}, world=world, state=world / "state")
+    runtime = seen["system"].hurm.runtime
+    assert out == "played" and runtime.package_places() == [Path("pkg")]
+    assert seen["copied"] == ["pkg"]
+
+
+# -- found by the third review
+
+def test_a_link_named_with_a_stroke_at_its_end_is_hidden_too(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, keys = tmp_path / "home", tmp_path / "elsewhere" / "keys"
+    home.mkdir(), keys.mkdir(parents=True)
+    (home / ".ssh").symlink_to(keys, target_is_directory=True)
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(str(home / ".ssh") + "/",)))[2]
+    assert f'(deny file-write* (subpath "{os.path.join(os.path.realpath(home), ".ssh")}"))' in profile
+
+
+def test_a_link_on_the_way_to_what_is_hidden_is_hidden_too(monkeypatch, tmp_path):
+    """`~/.config` is a link and `~/.config/gh` is to be hidden: the link is what a command could
+    replace, so the link is held as well as the place it leads to."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, elsewhere = tmp_path / "home", tmp_path / "elsewhere" / "config"
+    home.mkdir(), (elsewhere / "gh").mkdir(parents=True)
+    (home / ".config").symlink_to(elsewhere, target_is_directory=True)
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(home / ".config" / "gh",)))[2]
+    assert f'(deny file-write* (subpath "{os.path.realpath(elsewhere / "gh")}"))' in profile
+    assert f'(deny file-write* (subpath "{os.path.join(os.path.realpath(home), ".config")}"))' in profile
+
+
+def test_the_files_a_case_lays_over_its_world_stay_in_that_world(tmp_path):
+    from hurm.runtime import case_world
+    from records import PackageError
+    world, outside = tmp_path / "w", tmp_path / "outside.txt"
+    world.mkdir(), outside.write_text("mine")
+    (world / "link_out").symlink_to(outside)
+    for name in ("../escaped.txt", "/tmp/escaped.txt", "a/../../escaped.txt", ""):
+        with pytest.raises(PackageError, match="inside its world"):
+            case_world(tmp_path / f"c{len(name)}", world, {"id": "c", "world": {name: "x"}})
+    copy = case_world(tmp_path / "c", world, {"id": "c", "world": {"link_out": "OVER", "a/b.txt": "new"}})
+    assert outside.read_text() == "mine" and (copy / "link_out").read_text() == "OVER" and not (copy / "link_out").is_symlink()
+    assert (copy / "a" / "b.txt").read_text() == "new" and not (tmp_path / "escaped.txt").exists()
+
+
+def test_a_copy_built_for_one_case_may_not_read_the_state_of_the_system_it_is_a_copy_of(projects, tmp_path):
+    system = build(projects / "single-agent", tmp_path / "state", replies={})
+    unit = system.hurm.runtime.rebuild(state_dir=tmp_path / "case" / "state", replies={})
+    assert tmp_path / "state" in unit.hurm.runtime.sealed() and tmp_path / "case" / "state" in unit.hurm.runtime.sealed()
+
+
+def test_the_state_and_the_world_are_not_one_folder(projects, tmp_path):
+    from records import PackageError
+    (tmp_path / "both").mkdir()
+    with pytest.raises(PackageError, match="one folder"):
+        build(projects / "single-agent", tmp_path / "both", world=tmp_path / "both", replies={})

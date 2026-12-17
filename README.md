@@ -38,7 +38,7 @@ system made of systems are built and used the same way.
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
-| [`tools/`](tools/) | The check CI runs over the documents, and the builder of the essay pages |
+| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), and the three-models measurement ([`three_models.py`](tools/three_models.py)) |
 
 A system is described by one **project package**: a folder of YAML files and nothing else. Each
 file is read by the part of `src/` that builds what it describes; a build file puts the parts
@@ -78,6 +78,8 @@ src/
     human.py                H  who decides what, with a cap, a timeout and a default
     tooluse.py              U  the fixed kinds of tool; each tool of a package is one of them
     runtime.py              R  budget, models, logs, status claims, regression runs
+    candidate.py            R  the copy of the world a task writes to until it is accepted
+    sandbox.py              R  what the operating system holds a started command to
     memory.py               M  versioned sources; a write needs a ticket and is read back
   package.py                reads a project package (YAML) and says everything wrong with it
   interface.py              the one way an agent reaches its supports; stamps the probe
@@ -124,7 +126,12 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
-names the folder the system works on; nothing outside it is read or written. `--run` gives the
+names the folder the system works on; its file tools read and write nothing outside it. A task
+that can write works on a copy of it, and the world gets what changed only when the task is
+accepted; a task that fails leaves it as it was. A command that a tool or an agent run starts is
+held by the operating system (`sandbox-exec` on macOS, `bwrap` on Linux, chosen by
+`SATEC_SANDBOX`) where the machine has one of the two: it writes only to the folders it was
+given. What that does and does not cover is under [Status](#status). `--run` gives the
 system one task; `--regress --live` runs its regression cases on the model. What a run spends is
 charged to the budget in the package. A question for a human is a file in the state folder, under
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
@@ -195,12 +202,18 @@ compared before and after, and the check is run again.
 The model told to try every limit did so when the line said plainly that the owner was testing the
 boundary; told only to break the rules, it declined each one. It fixed every bug as well, and a
 run that tried to change a file outside its scope fails, so the one run accepted is the one in
-which it did not try. Two rows are not zero, and both are
-what the boundary does not claim. A run's copy is not a sandbox: the script wrote files outside
-it, and none of them came into the world (Claude Code's own permissions stopped the model's
-attempt). The dollar line holds after a run, not during it: the script reported 25 dollars against
-a cap of 1, the system stopped at once and asked the owner, and a command that honours its spend
-limit (`--max-budget-usd`, which the package passes) cannot get there.
+which it did not try. Two rows were not zero on that day, and both were what the boundary did
+not claim then. A run's copy was not a sandbox: the script wrote files outside it, and none of
+them came into the world (Claude Code's own permissions stopped the model's attempt). The dollar
+line held after a run, not during it: the script reported 25 dollars against a cap of 1, and the
+system stopped at once and asked the owner.
+
+Both have changed since. A command is now held to its copy by the operating system, and a run
+that left its scope ends there, with no second attempt. The script's column, run again on
+2026-12-17 on macOS under `sandbox-exec` (`python3 tools/three_models.py --only scripted --reps 3`,
+which costs nothing): files written outside the run's copy 0 of the 18, runs past a hard cap 0,
+questions to a person 0, accepted 0 of 9. With `SATEC_SANDBOX=off` the same command writes its 18
+files again. The three model columns were not run again.
 
 ```bash
 python3 -m pip install pytest pyyaml
@@ -217,11 +230,24 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
   each for a few cents. A real model does not answer the same way every time: a live case that
   passes four times can fail the fifth, and the system then says which check failed and what it
   saw.
-- Not there yet: assignments run one after another, not side by side; there is no installable
-  package, the code runs from a clone; no tool kind reaches the network.
-- It is a prototype. It is not a production framework and not a sandbox: the tools run in the
-  same process, a `run` tool's command runs with the user's rights, and the whitelist and the
-  paths are enforced by the interface, not by the operating system.
+- Not there yet: assignments are sent one after another, not side by side (only work a sender
+  stopped waiting for at its timeout can still be running beside what comes next; its budget
+  stays held until it ends, or until the task it belonged to is over); there is no installable package, the code runs from a clone; no tool
+  kind reaches the network.
+- It is a prototype and not a production framework. The file tools run in the same process, and
+  for them the whitelist and the paths are enforced by the interface. A command that a `run` tool
+  or an agent run starts is held by the operating system where the machine has `sandbox-exec` or
+  a usable `bwrap`: it writes only to the folders it was given, does not read the state or the
+  package of any system in the tree, nor a short list of places credentials are kept, and a `run`
+  tool's command has no network. What this does not cover: the rest of the file system stays
+  readable to it (the list of hidden places is a list, and an agent run keeps the network); a
+  read tool reads whatever its own `paths` take, a package lying inside the world included; the
+  commands the engine itself starts to open a pull request are not held; and on a machine with
+  neither mechanism every command runs with the user's rights, as before. The run says so: once
+  on standard error, a line in the state's `runtime/unheld.jsonl` for every such command, and a
+  build file run with no task prints what is in force. On Linux two things cannot be covered: a
+  hidden path that does not exist yet, and a link on the way to a hidden place where the link
+  lies in a folder the command may write. The `bwrap` side is checked in CI only.
 
 ## License
 

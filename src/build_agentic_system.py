@@ -42,16 +42,25 @@ def build(package_dir, state_dir=None, world=None, replies=None, answers=None, o
     for name, folder in package["systems"].items():
         part = lambda given: None if given is None else (given.get(name) or {})   # noqa: E731  the child's own share
         mine = {k: v[name] for k, v in (recorded or {}).items() if isinstance(v, dict) and isinstance(v.get(name), dict)}
+        theirs = ((overrides or {}).get(build_agent.SYSTEMS) or {}).get(name)        # a trial copy: the child's own
         children[name] = build(package_dir / folder, state_dir / "systems" / name, world, part(replies), part(answers),
-                               None, trial, mine, above + (package_dir,))
+                               theirs, trial, mine, above + (package_dir,))
         children[name].name = name
     system = build_multi_agents.assemble(package, state_dir, world, replies, answers, overrides, trial, children,
                                          recorded)
+    tree = {package_dir, *above}.union(*(child.hurm.runtime.package_dirs for child in children.values()))
+    _tell(system, tuple(sorted(tree)))              # no command of any system in the tree reads any of its packages
     if trial < build_agent.DEPTH:
-        system.hurm.runtime.rebuild = build_agent.rebuilder(build, package_dir, system.hurm, trial)
+        system.hurm.runtime.rebuild = build_agent.rebuilder(build, package_dir, system.hurm, trial, system.children)
     if not trial:                                   # a fix goes to the package itself, never from a copy
         system.hurm.human.package_dir = Path(package_dir)
     return system
+
+
+def _tell(system, package_dirs: tuple):
+    system.hurm.runtime.package_dirs = package_dirs
+    for child in system.children.values():
+        _tell(child, package_dirs)
 
 
 if __name__ == "__main__":
