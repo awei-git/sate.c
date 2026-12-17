@@ -1,7 +1,9 @@
 """What a task writes waits in a copy of the world until the task is accepted; what a parent
 accepts it has checked in the world itself; a trial copy is built from what stands now, in the
 child systems too; and a listing starts inside the world."""
+import json
 import os
+from pathlib import Path
 import threading
 
 import pytest
@@ -182,7 +184,7 @@ def test_an_announcement_put_together_without_the_notes_is_not_accepted(desk):
         del replies[:-1]
     system, out = desk(only_the_last_reply)
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file"]
 
 
 def test_an_item_changed_on_the_way_up_is_not_accepted(desk):
@@ -378,7 +380,7 @@ def test_an_announcement_that_names_an_old_file_as_its_notes_is_not_accepted(pro
     system = build(projects / "release-desk", tmp_path / "s", replies=c["replies"], world=world)
     out = system.run(c["payload"])
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert [f["criterion"] for f in out.failed] == ["every-item-is-in-the-notes-file"]
+    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file"]
 
 
 def test_a_short_id_with_more_on_it_is_not_one_of_the_listed():
@@ -558,3 +560,251 @@ def test_a_name_in_other_letters_is_not_a_way_to_a_file_a_tool_leaves_out(tmp_pa
         assert scope.files(world, ".GIT") == []              # no such folder here: nothing is listed
     except BadCall as refused:                               # the folder is there under that name: refused
         assert "is not the name" in str(refused)
+
+
+# -- found by the third review
+
+def test_an_announcement_is_not_put_together_from_a_draft_of_an_earlier_run(projects, tmp_path):
+    """The notes are in the world from a run that was accepted. A second run that asks nobody
+    finds them there and the commits as they were: it is not accepted for that."""
+    c = case(projects / "release-desk", "announce-last-three")
+    world = world_for(projects / "release-desk", c, tmp_path / "w")
+    first = build(projects / "release-desk", tmp_path / "s1", replies=c["replies"], world=world)
+    assert first.run(c["payload"]).status == "accepted" and (world / "RELEASE_NOTES.draft.md").is_file()
+    again = case(projects / "release-desk", "announce-last-three")["replies"]
+    again["director"] = again["director"][-1:]                   # only the announcement; nobody is asked
+    second = build(projects / "release-desk", tmp_path / "s2", replies=again, world=world)
+    out = second.run(c["payload"])
+    assert second.hurm.runtime.logged("assignments") == [] and out.status != "accepted"
+    failed = [f for f in out.failed if f["criterion"] == "assignments-accounted"]
+    assert failed and failed[0]["observation"]["not_asked"] == ["notes", "qa"]
+
+
+def test_an_orchestrator_names_only_whom_it_can_ask(projects):
+    import package as packages
+    from conftest import edit
+    edit(projects / "release-desk", lambda p: next(a for a in p["agents"] if a["name"] == "director").update(asks=["notes", "nobody"]))
+    errors = packages.check(packages.read(projects / "release-desk"), projects / "release-desk")
+    assert any("it asks nobody" in e for e in errors), errors
+
+
+def test_a_second_run_of_a_task_does_not_deliver_what_the_first_was_turned_down_for(projects, tmp_path):
+    """The first run charged one order and then said it could not go on: blocked. The second run
+    of the same task charges another and is accepted. Only the second charge is in the world; the
+    copy the first worked on is kept for whoever wants to see what it did."""
+    turned_down = [{"call": {"tool": "ledger.charge", "args": {"path": "ledger/A-17.json", "text": "30"}}},
+                   {"blocker": "wrong order"}]
+    system, c, world = clerk(projects, tmp_path, replies={"clerk": turned_down})
+    payload = {"order": "B-02", "amount": 45}
+    assert system.run(payload, task_id="same").status == "blocked" and list((world / "ledger").iterdir()) == []
+    system.hurm.runtime.replies["clerk"] = [
+        {"call": {"tool": "ledger.charge", "args": {"path": "ledger/B-02.json", "text": "45"}}},
+        {"artifact": {"order": "B-02", "charged": 45}}]
+    out = system.run(payload, task_id="same")
+    assert out.status == "accepted", out.detail
+    assert sorted(p.name for p in (world / "ledger").iterdir()) == ["B-02.json"]
+    assert [sorted(d["files"]) for d in system.hurm.runtime.logged("delivered")] == [["ledger/B-02.json"]]
+    kept = [p for p in (tmp_path / "s" / "candidates").iterdir() if (p / "world" / "ledger" / "A-17.json").is_file()]
+    assert len(kept) == 1                                        # what the first run did can still be read
+
+
+def test_a_run_that_was_stopped_goes_on_from_its_copy(projects, tmp_path):
+    """Stopped is not turned down: the next run of the task finds what was written."""
+    system, c, world = clerk(projects, tmp_path)
+    held = candidate.for_task(system, "T-9")
+    with held:
+        (held.dir / "ledger" / "A-17.json").write_text("30")
+        held.settle(type("O", (), {"status": "stopped"})())
+    again = candidate.for_task(system, "T-9")
+    with again:
+        assert (again.dir / "ledger" / "A-17.json").read_text() == "30"
+    held = candidate.for_task(system, "T-9")
+    with held:
+        held.settle(type("O", (), {"status": "not_accepted"})())
+    fresh = candidate.for_task(system, "T-9")
+    with fresh:
+        assert not (fresh.dir / "ledger" / "A-17.json").exists()
+
+
+def test_a_folder_that_cannot_be_taken_away_is_named_wherever_the_world_is(projects, tmp_path, monkeypatch):
+    """The world is reached through a link. A change is taken back, a folder made for it cannot
+    be removed: that is said in the answer, and nothing is thrown."""
+    from hurm.tooluse import Scope
+    system, c, real = clerk(projects, tmp_path)
+    world = tmp_path / "by-link"
+    world.symlink_to(real, target_is_directory=True)
+    held = candidate.Candidate(world, system.hurm.runtime, "T-1", [Scope({"paths": ["ledger/**"]})])
+    with held:
+        (held.dir / "ledger" / "new").mkdir()
+        (held.dir / "ledger" / "new" / "A.json").write_text("1")
+        (held.dir / "ledger" / "new" / "B.json").write_text("2")
+        real_digest = candidate.digest
+        monkeypatch.setattr(candidate, "digest", lambda path: "not what was written"
+                            if path == world / "ledger" / "new" / "B.json" else real_digest(path))
+        real_rmdir = Path.rmdir
+        monkeypatch.setattr(Path, "rmdir", lambda self: (_ for _ in ()).throw(OSError("in use"))
+                            if self.name == "new" else real_rmdir(self))
+        problem = held._put(held._files(held.dir), ["ledger/new/A.json", "ledger/new/B.json"], [])
+    assert held.mixed and "the folder ledger/new" in problem
+
+
+def test_a_candidate_of_a_child_system_run_alone_leaves_out_the_whole_state(projects, tmp_path):
+    """The state of the outermost system lies inside the world. A child system run on its own
+    copies the world for its task: none of the tree's state goes into the copy."""
+    world = tmp_path / "w"
+    (world / "ledger").mkdir(parents=True)
+    top = build(projects / "recursive-system", world / ".state", replies={}, world=world)
+    billing = top.children["desk"].children["billing"]
+    held = candidate.for_task(billing, "T-1")
+    with held:
+        assert not (held.dir / ".state").exists()
+
+
+def test_a_link_to_a_name_in_other_letters_does_not_lead_to_what_a_tool_leaves_out(tmp_path, monkeypatch):
+    from hurm.tooluse import Scope
+    from records import BadCall
+    world = tmp_path / "w"
+    (world / ".git").mkdir(parents=True)
+    (world / ".git" / "config").write_text("secret")
+    real = Path.resolve
+    # as a file system that does not tell .GIT from .git answers: the link's target as it was written
+    monkeypatch.setattr(Path, "resolve", lambda self, strict=False: real(world) / ".GIT" / "config"
+                        if self.name == "by-link" else real(self, strict))
+    (world / "by-link").symlink_to(world / ".git" / "config")
+    scope = Scope({"paths": ["**/*"], "exclude": [".git/**"]})
+    with pytest.raises(BadCall):
+        scope.resolve(world, "by-link")
+
+
+def test_a_name_with_its_accents_stored_another_way_is_the_same_name(tmp_path):
+    import unicodedata
+    from hurm.tooluse import Scope
+    nfc, nfd = unicodedata.normalize("NFC", "café.txt"), unicodedata.normalize("NFD", "café.txt")
+    assert nfc != nfd
+    assert not Scope({"paths": ["**/*", "*"], "exclude": [nfc]}).allows(nfd)
+    assert not Scope({"paths": ["**/*", "*"], "exclude": [nfd]}).allows(nfc)
+    assert Scope({"paths": [nfc]}).allows(nfd)
+
+
+def test_a_text_of_blanks_is_empty_and_a_line_in_an_item_is_not_one_line():
+    from sate.evaluate import Evaluate
+    notes = ["- The kettle whistles", "(abc1234)", "- (def5678)"]
+    numbered = "\n".join(f"{n}| {line}" for n, line in enumerate(notes, 1))
+    call = lambda tool, **a: {"text": numbered, "to": 3, "total_lines": 3}                   # noqa: E731
+    fill = lambda t, i=None: t.replace("{item.text}", (i or {}).get("text", "")).replace("{item.commit}", (i or {}).get("commit", ""))   # noqa: E731
+    check = {"tool": "t", "path": "f", "each": "items", "text": "- {item.text} ({item.commit})"}
+    for item in ({"text": " ", "commit": "def5678"}, {"text": "\t\n", "commit": "def5678"},
+                 {"text": "The kettle\nwhistles", "commit": "abc1234"},
+                 {"text": "The kettle whistles\n", "commit": "abc1234"}):
+        ok, seen = Evaluate._file_has(check, {"items": [item]}, fill, call)
+        assert ok is False, item
+    one_line = lambda tool, **a: {"text": "1| - The kettle whistles (abc1234)", "to": 1, "total_lines": 1}   # noqa: E731
+    broken = {"text": "The kettle\nwhistles", "commit": "abc1234"}
+    assert Evaluate._file_has(check, {"items": [broken]}, fill, one_line)[0] is False
+    assert Evaluate._file_has(check, {"items": [{"text": "The kettle whistles", "commit": "abc1234"}]}, fill, one_line)[0] is True
+
+
+def test_an_id_that_is_listed_names_itself_though_another_begins_with_it():
+    from sate.evaluate import Evaluate
+    call = lambda tool, **a: {"stdout": "service\nservice-api\n"}                             # noqa: E731
+    ok, seen = Evaluate._listed_by({"tool": "t", "field": "items", "key": "id"},
+                                   {"items": [{"id": "service"}, {"id": "service-api"}]}, lambda v: v, call)
+    assert ok is True, seen
+
+
+def test_taking_a_change_back_touches_no_file_but_its_own(projects, tmp_path, monkeypatch):
+    """Beside a file that is put back lies a file with the name a careless put-back would use;
+    and a file already put was edited by someone since. Neither is touched, and the edit is named."""
+    from hurm.tooluse import Scope
+    system, c, world = clerk(projects, tmp_path, ledger={"A.json": "1", "B.json": "2", "C.json": "3", ".A.json.back": "mine"})
+    held = candidate.Candidate(world, system.hurm.runtime, "T-1", [Scope({"paths": ["ledger/*.json"]})])
+    real_digest = candidate.digest
+
+    def someone_edits_b_and_c_cannot_be_read_back(path):
+        if path == world / "ledger" / "C.json" and path.read_text() == "30":
+            (world / "ledger" / "B.json").write_text("theirs")       # after B was put and read back
+            return "not what was written"
+        return real_digest(path)
+    with held:
+        for name, text in (("A.json", "10"), ("B.json", "20"), ("C.json", "30")):
+            (held.dir / "ledger" / name).write_text(text)
+        monkeypatch.setattr(candidate, "digest", someone_edits_b_and_c_cannot_be_read_back)
+        problem = held._put(held._files(held.dir), ["ledger/A.json", "ledger/B.json", "ledger/C.json"], [])
+    read = lambda name: (world / "ledger" / name).read_text()                              # noqa: E731
+    assert (read("A.json"), read("B.json"), read("C.json"), read(".A.json.back")) == ("1", "theirs", "3", "mine")
+    assert held.mixed and "ledger/B.json (changed by someone else since" in problem
+    assert sorted(p.name for p in (world / "ledger").iterdir()) == [".A.json.back", "A.json", "B.json", "C.json"]
+
+
+def test_a_file_whose_mode_alone_someone_changed_is_a_file_that_changed(projects, tmp_path, monkeypatch):
+    system, c, world = clerk(projects, tmp_path, ledger={"A-17.json": "29"})
+    real = candidate.Candidate.settle
+    monkeypatch.setattr(candidate.Candidate, "settle",
+                        lambda self, output: ((world / "ledger" / "A-17.json").chmod(0o600), real(self, output))[1])
+    (world / "ledger" / "A-17.json").chmod(0o644)
+    out = system.run(c["payload"], task_id="T-1")
+    assert out.status == "blocked" and "changed under this task" in out.detail
+    assert (world / "ledger" / "A-17.json").read_text() == "29" and (world / "ledger" / "A-17.json").stat().st_mode & 0o777 == 0o600
+
+
+def test_no_output_of_a_task_that_was_not_delivered_is_kept_as_accepted(desk):
+    """Not the records in memory alone: the Outputs each system keeps of its runs."""
+    system, out = desk(lambda replies: None, before_settle=lambda world: (world / "RELEASE_NOTES.draft.md").write_text("someone else\n"))
+    assert out.status == "blocked"
+    kept = [(s.name, o["run_id"]) for s in (system, *system.children.values())
+            for o in s.hurm.runtime.fleet() if o["status"] == "accepted"]
+    assert kept == []
+
+
+def test_what_a_child_was_accepted_for_is_not_on_record_as_done_when_the_task_is_turned_down(desk):
+    """The notes system was accepted and wrote the notes into the copy. The announcement was then
+    turned down, so the world has no notes: no record says the notes were accepted work."""
+    def an_item_is_changed(replies):
+        replies[-1]["artifact"]["items"][0]["text"] = "Something nobody wrote"
+        replies.append(json.loads(json.dumps(replies[-1])))      # and it says the same when it is sent back
+    system, out = desk(an_item_is_changed)
+    notes = system.children["notes"]
+    assert out.status == "not_accepted" and not (system.hurm.world / "RELEASE_NOTES.draft.md").exists()
+    assert [o["status"] for o in notes.hurm.runtime.fleet() if o["status"] == "accepted"] == []
+    for sid, source in notes.hurm.memory.sources.items():
+        if source["form"] == "state":
+            assert all('"status": "accepted"' not in e["versions"][e["current"]]["text"]
+                       for e in notes.hurm.memory._load(sid).values())
+
+
+def test_a_copy_that_cannot_be_read_when_the_task_ends_is_a_change_not_delivered(projects, tmp_path, monkeypatch):
+    system, c, world = clerk(projects, tmp_path)
+    real, looks = candidate.Candidate._files, []
+
+    def unreadable_at_the_end(self, root):
+        looks.append(root)
+        if root == self.dir:
+            raise PermissionError("the copy cannot be read")
+        return real(self, root)
+    monkeypatch.setattr(candidate.Candidate, "_files", unreadable_at_the_end)
+    out = system.run(c["payload"], task_id="T-1")
+    assert out.status == "blocked" and "could not be read" in out.detail and list((world / "ledger").iterdir()) == []
+    assert [o["status"] for o in system.hurm.runtime.fleet()] == ["blocked"]
+
+
+def test_the_directors_look_at_the_notes_takes_whole_lines(projects):
+    """A text that is only part of a line of the notes is not that line. Without `whole_line` it
+    counts: that is what `file_has` does where a package does not ask for the whole line."""
+    import package as packages
+    from sate.evaluate import Evaluate
+    director = next(a for a in packages.read(projects / "release-desk")["agents"] if a["name"] == "director")
+    spec = next(c for c in director["evaluate"]["criteria"] if c["id"] == "every-item-is-in-the-notes-file")
+    call = lambda tool, **a: {"text": "1| - Support read-only - fast mode (0fcfae0)", "to": 1, "total_lines": 1}   # noqa: E731
+    fill = lambda t, i=None: t.replace("{item.text}", (i or {}).get("text", "")).replace("{item.commit}", (i or {}).get("commit", ""))   # noqa: E731
+    part, whole = {"text": "fast mode", "commit": "0fcfae0"}, {"text": "Support read-only - fast mode", "commit": "0fcfae0"}
+    assert spec.get("whole_line") is True
+    assert Evaluate._file_has(spec, {"items": [part]}, fill, call)[0] is False
+    assert Evaluate._file_has(spec, {"items": [whole]}, fill, call)[0] is True
+    assert Evaluate._file_has({**spec, "whole_line": False}, {"items": [part]}, fill, call)[0] is True
+
+
+def test_the_name_of_the_notes_file_ends_where_it_ends(desk):
+    def a_line_break_after_the_name(replies):
+        replies[-1]["artifact"]["notes_file"] += "\n"
+    system, out = desk(a_line_break_after_the_name)
+    assert out.status != "accepted" and "notes-file-is-the-notes-systems" in [f["criterion"] for f in out.failed]

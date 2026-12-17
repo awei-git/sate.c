@@ -104,10 +104,11 @@ class Scope:
     """The files of the world one tool may touch."""
 
     def __init__(self, spec: dict):
-        self.paths = [_glob(p) for p in spec.get("paths", [])]
-        self.exclude = [_glob(p) for p in spec.get("exclude", [])]
+        self.paths = [_glob(_nfc(p)) for p in spec.get("paths", [])]
+        self.exclude = [_glob(_nfc(p)) for p in spec.get("exclude", [])]
 
     def allows(self, rel: str) -> bool:
+        rel = _nfc(rel)                              # one name, however its accents are stored
         return any(p.match(rel) for p in self.paths) and not any(p.match(rel) for p in self.exclude)
 
     def resolve(self, world: Path, rel) -> Path:
@@ -122,6 +123,7 @@ class Scope:
         real = path.resolve()
         if root not in real.parents:
             raise BadCall(f"{rel} leads outside the world")
+        _as_named(root, real.relative_to(root).parts, rel)       # where it leads, as that is written there
         names = (Path(*parts).as_posix(), real.relative_to(root).as_posix())     # as it was named, and where that is:
         if not all(self.allows(n) for n in names):                               # a link is not a second name for a file
             raise BadCall(f"{rel} is outside this tool's paths")
@@ -140,6 +142,7 @@ class Scope:
             rel, real = p.relative_to(world).as_posix(), p.resolve()
             if p.is_file() and not p.is_symlink() and self.allows(rel) and home in real.parents \
                     and self.allows(real.relative_to(home).as_posix()):       # nor through a linked folder
+                _as_named(home, real.relative_to(home).parts, rel)
                 found.append(rel)
         return found
 

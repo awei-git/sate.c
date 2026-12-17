@@ -1,13 +1,18 @@
 name: check
-# Every push and pull request, and every Monday so that a change outside the repository (a runner
-# image, a new pytest) shows up without a commit. A red run on main opens an issue for the owner:
-# .github/workflows/ci-alert.yml.
+# Every pull request and every push to main, and every Monday so that a change outside the
+# repository (a runner image, a new pytest) shows up without a commit. A push to a pull request's
+# branch starts one run, not two, and ends the run of the push before it. A red run on main opens
+# an issue for the owner: .github/workflows/ci-alert.yml.
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: "17 6 * * 1"
   workflow_dispatch:
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     name: check (Python 3.15)

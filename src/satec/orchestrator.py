@@ -4,12 +4,15 @@ Reads one agent file whose `role` is `orchestrator`:
 
     role: orchestrator
     fan_out: 4
+    asks: [notes, qa]        # optional
     recreate: ...
 
 It owns bounded coordination. Its work is done through delegate tools: every assignment it makes
 is a tool call that goes through C (satec/interaction.py), and `fan_out` is the most assignments
 one run may make. It does not act on the world itself and does not edit a child's artifact. It
-stops with a combined result, with every assignment it made accounted for.
+stops with a combined result, with every assignment it made accounted for. `asks` names the
+agents or systems every run of it hands work to: a result put together without an accepted
+assignment to each of them is not accepted, whatever it found lying in the world.
 """
 from __future__ import annotations
 
@@ -19,6 +22,7 @@ from satec import Role
 
 NAME = "orchestrator"
 KEYS = ("fan_out",)
+OPTIONAL = ("asks",)
 
 
 def accounted(agent, run, candidate) -> Check:
@@ -37,8 +41,12 @@ def accounted(agent, run, candidate) -> Check:
         return later is not None and later not in seen and settled(later, (*seen, task_id))
     open_ = {a["task_id"]: {"to": a["to"], "status": status.get(a["task_id"], "never returned")}
              for a in made if not settled(a["task_id"])}
-    return Check("assignments-accounted", "process", not open_,
-                 {"returned": {a["task_id"]: status.get(a["task_id"]) for a in made}, "not_accepted": open_}, by=NAME)
+    asks = (getattr(getattr(agent, "role", None), "extras", None) or {}).get("asks") or []
+    not_asked = [to for to in asks                                         # work this run had to hand over itself
+                 if not any(a["to"] == to and settled(a["task_id"]) for a in made)]
+    return Check("assignments-accounted", "process", not open_ and not not_asked,
+                 {"returned": {a["task_id"]: status.get(a["task_id"]) for a in made}, "not_accepted": open_,
+                  "not_asked": not_asked}, by=NAME)
 
 
 def settle(agent, run, candidate, verdict):
@@ -54,6 +62,10 @@ def check(spec: dict, package: dict) -> list:
         errors.append(f"{spec['name']}: an orchestrator declares `fan_out`, the most assignments one run may make")
     if "delegate" not in kinds:
         errors.append(f"{spec['name']}: an orchestrator with no delegate tool has nobody to assign work to")
+    asks, reach = spec.get("asks", []), [t.get("agent") or t.get("system") for t in mine if t["kind"] == "delegate"]
+    if not isinstance(asks, list) or any(to not in reach for to in asks):
+        errors.append(f"{spec['name']}: `asks` lists agents or systems its delegate tools reach ({', '.join(reach)}); "
+                      f"it asks {', '.join(str(a) for a in asks if a not in reach) if isinstance(asks, list) else asks}")
     if "write_file" in kinds:
         errors.append(f"{spec['name']}: an orchestrator coordinates; an act tool belongs to the agent that owns the work")
     return errors
@@ -61,4 +73,4 @@ def check(spec: dict, package: dict) -> list:
 
 def build(spec: dict) -> Role:
     return Role(NAME, "bounded coordination", "a combined result, every assignment accounted for", settle,
-                [accounted], {"fan_out": spec["fan_out"]})
+                [accounted], {"fan_out": spec["fan_out"], "asks": list(spec.get("asks") or [])})

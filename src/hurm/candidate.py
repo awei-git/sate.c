@@ -7,9 +7,11 @@ the write scopes of the tree are put into the world: each is checked against wha
 the copy was made, replaced whole and read back, and if one of them cannot be, the ones already
 put are put back. Any other Output leaves the world exactly as it was.
 
-A copy that was not put into the world stays where it is. A later run of the same task goes on
-from it, so what an interrupted run already wrote is not written twice; and a human can look at
-what a run that failed had done.
+A copy that was not put into the world stays where it is, and a human can look at what the run
+had done. A run that was stopped or broke off may be taken up again: a later run of the same task
+goes on from the copy, so what was already written is not written twice. A run that was turned
+down (blocked, not accepted) is over: its copy is set aside under another name, and a later run
+of the same task starts from the world as it is then.
 
 What decides is the Output of the task that was handed in from outside, and nothing below it: a
 child system that was accepted has changed the copy, and the world only if its caller is
@@ -26,10 +28,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from hurm import sandbox
 from hurm.tooluse import Scope
 from records import Stop, write_atomic
 
 CANDIDATE = contextvars.ContextVar("satec-candidate", default=None)     # the copy the current thread works on
+RESUMED = ("stopped", "error")                 # a run that ended so broke off; the next run of its task goes on
 
 
 def world_of(world: Path) -> Path:
@@ -61,7 +65,8 @@ def for_task(system, task_id: str):
 
 
 def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    """What a file is: what it says and its mode. A file whose mode alone was changed is changed."""
+    return hashlib.sha256(path.read_bytes() + b"\0mode %o" % (path.stat().st_mode & 0o7777)).hexdigest()
 
 
 class Candidate:
@@ -77,9 +82,15 @@ class Candidate:
 
     def __enter__(self):
         manifest = self.home / "before.json"
-        if not manifest.exists():                  # the first run of this task
+        if (self.home / "turned-down").exists():   # the run that worked on it was turned down: not gone on from
+            aside = next(p for p in (self.home.with_name(f"{self.home.name}.turned-down-{n}") for n in range(1, 10 ** 6))
+                         if not p.exists())
+            self.home.rename(aside)
+            self.runtime.log("set_aside", {"task_id": self.task_id, "kept_at": str(aside / "world")})
+        if not manifest.exists():                  # the first run of this task, or the first since one was turned down
             shutil.rmtree(self.home, ignore_errors=True)        # a copy that was never finished
-            state = self.runtime.dir.parent.resolve()           # a world that holds the state: the state is not copied
+            state = sandbox.state_root(self.runtime.dir.parent).resolve()    # a world that holds the state of the
+                                                                             # tree: the state is not copied
             shutil.copytree(self.real, self.dir, symlinks=True,
                             ignore=lambda folder, names: [n for n in names if (Path(folder) / n).resolve() == state])
             write_atomic(manifest, json.dumps(self._files(self.real)))
@@ -97,19 +108,27 @@ class Candidate:
 
     def settle(self, output):
         """Accepted: what changed in the copy is put into the world. Anything else: the world is
-        left as it was and the copy stays. What comes back is why an accepted change was not
-        delivered, or None."""
-        after = self._files(self.dir)
-        changed = [r for r, d in after.items() if self.before.get(r) != d]
-        gone = [r for r in self.before if r not in after]
+        left as it was and the copy stays. What comes back is why what was accepted while the task
+        ran was not delivered (the change could not be put, or the task was turned down), or None:
+        it was delivered, or the run broke off and may still be taken up again."""
+        try:
+            after = self._files(self.dir)
+        except Exception as failure:               # the copy cannot be read: nothing of it is put anywhere
+            after, unread = None, f"the task's copy of the world could not be read ({type(failure).__name__}: {failure})"
+        changed = [r for r, d in (after or {}).items() if self.before.get(r) != d]
+        gone = [r for r in self.before if r not in after] if after is not None else []
         if output.status != "accepted":
             if changed or gone:
                 self.runtime.log("withheld", {"task_id": self.task_id, "status": output.status, "files": changed,
                                               "deleted": gone, "kept_at": str(self.dir)})
-            return
-        problem = self._put(after, changed, gone)
+            if output.status not in RESUMED:       # turned down, not broken off: the next run starts anew, and
+                write_atomic(self.home / "turned-down", output.status)     # what was accepted on the way was not
+                return f"the task it was part of ended {output.status}"    # delivered: its records say so
+            return None
+        problem = unread if after is None else self._put(after, changed, gone)
         if problem:                                # accepted, and not delivered: that is not accepted work
             output.status = "blocked"
+            write_atomic(self.home / "turned-down", "not delivered")       # the world it was made for is not there now
             output.detail = problem if self.mixed else f"{problem}; nothing was written to the world"
             output.failed = output.failed + [{"criterion": "delivered", "observation": {"problem": problem}}]
             self.runtime.persist(output)
@@ -130,9 +149,10 @@ class Candidate:
         replaced: one that someone changed since is not written over, and the change is taken
         back. Between that look and the replacing nothing is held, so an edit landing in that
         instant is still lost."""
-        was, made, kept = {}, [], self.home / "was"
+        was, made, kept, in_hand = {}, [], self.home / "was", None
         try:
             for n, rel in enumerate(changed + gone):
+                in_hand = rel
                 target = next(s for s in self.scopes if s.allows(rel)).resolve(self.real, rel)   # no link out
                 if (digest(target) if target.is_file() else None) != self.before.get(rel):
                     raise OSError(f"the world changed under this task ({rel})")
@@ -161,6 +181,12 @@ class Candidate:
             stuck = []
             for rel, (target, copy) in was.items():
                 try:
+                    now = digest(target) if target.is_file() else None
+                    if now == self.before.get(rel):                    # it never changed: nothing to put back
+                        continue
+                    if rel != in_hand and now != after.get(rel):       # it was put and read back, and is something
+                        stuck.append(f"{rel} (changed by someone else since; left as it is)")     # else now: theirs
+                        continue
                     put_back(target, copy)
                 except OSError as again:
                     stuck.append(f"{rel} ({again})")
@@ -168,7 +194,7 @@ class Candidate:
                 try:
                     folder.rmdir()
                 except OSError as again:
-                    stuck.append(f"the folder {folder.relative_to(self.real.resolve()).as_posix()} ({again})")
+                    stuck.append(f"the folder {Path(os.path.relpath(folder, self.real)).as_posix()} ({again})")
             problem = str(failure) if "changed under this task" in str(failure) else f"{type(failure).__name__}: {failure}"
             if stuck:
                 self.mixed = True
@@ -184,9 +210,10 @@ def put_back(target: Path, copy: Path | None):
     if copy is None:
         target.unlink(missing_ok=True)
         return
-    part = target.with_name(f".{target.name}.back")
+    handle, part = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".back")
+    os.close(handle)                               # a name of its own: no file of the world is in its way
     try:
         shutil.copy2(copy, part)
         os.replace(part, target)
     finally:
-        part.unlink(missing_ok=True)
+        Path(part).unlink(missing_ok=True)

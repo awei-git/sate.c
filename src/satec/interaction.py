@@ -16,8 +16,10 @@ out in Act; asking its judges and its Evolver is not handing out work.
 """
 from __future__ import annotations
 
-from hurm.runtime import CARRIED
-from records import Assignment, Blocked, Disagreement, NotSent, fingerprint
+import threading
+
+from hurm.runtime import CARRIED, COUNTED
+from records import Assignment, Blocked, Disagreement, NotSent, Timeout, fingerprint
 from sate.act import Act
 from satec import evaluator
 
@@ -37,8 +39,9 @@ class Contact:
             raise Blocked(f"{sender.agent}: fan-out is bounded at {most} assignments a run")
         inner, where = tool.target in self.agents, f"{sender.agent} -> {tool.target}"
         given = self._given(tool, unit, inner)
-        frame = runtime.budget.allot(given, where)   # Blocked: what is left does not cover it, and it is not sent
-        sent = False
+        frame = runtime.budget.allot(given, where,   # Blocked: what is left does not cover it, and it is not sent
+                                     counted=COUNTED if inner else tuple(d for d in COUNTED if d in CARRIED))
+        begun = threading.Event()                 # set by the work itself: it runs, whatever its sender does next
         try:
             task_id = runtime.new_task_id()
             work = fingerprint({k: v for k, v in args.items() if k != "feedback"})
@@ -47,6 +50,7 @@ class Contact:
                                         "retry_of": self._retry_of(run, tool.target, work, "feedback" in args)})
 
             def handed_over():
+                begun.set()
                 try:
                     with frame:                   # what the receiver spends from here on is spent under this assignment
                         if inner:                 # an agent of this system: same HURM, same ledger
@@ -56,13 +60,12 @@ class Contact:
                 finally:
                     if runtime.budget.close(frame):   # it ended after its sender stopped waiting
                         runtime.log("late", {"task_id": task_id, "to": tool.target, "spent": dict(frame.spent)})
-            sent = True                               # from here on the work may be out, whatever comes back
             out = runtime.call(handed_over, timeout_s=tool.timeout_s,
                                what=where if inner else f"{sender.agent} -> system {tool.target}")
-        except BaseException:
-            if sent:                                  # its budget stays held until the work really ends; work that
-                runtime.budget.abandon(frame)         # has ended closed it itself, and this changes nothing
-            else:                                     # it could not be sent: nothing stays held
+        except BaseException as stopped:
+            if begun.is_set() or isinstance(stopped, Timeout):   # the work is out: its budget stays held until it
+                runtime.budget.abandon(frame)         # really ends; work that has ended closed it itself
+            else:                                     # it never began (not sent, or no thread for it): nothing stays held
                 runtime.budget.close(frame)
             raise
         if not unit.received(task_id):
@@ -83,11 +86,8 @@ class Contact:
         given = {d: v for d, v in tool.budget.items() if d not in CARRIED}
         for d in CARRIED:
             if d in theirs and d in mine.lines:
-                if d not in tool.budget and mine.left(d) <= 0:       # what is left would be the child's, and
-                    raise Blocked(f"{tool.name}: nothing left of {d} here, and the tool names none for "   # there is none
-                                  f"{tool.target}; not sent")
                 given[d] = (min(tool.budget[d], theirs[d]["hard_cap"]) if d in tool.budget
-                            else min(theirs[d]["hard_cap"], mine.left(d)))
+                            else max(min(theirs[d]["hard_cap"], mine.left(d)), 0.0))   # nothing left: it is given nothing
             elif d in tool.budget:
                 given[d] = tool.budget[d]
         return given

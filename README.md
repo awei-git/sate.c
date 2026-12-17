@@ -232,7 +232,7 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
   saw.
 - Not there yet: assignments are sent one after another, not side by side (only work a sender
   stopped waiting for at its timeout can still be running beside what comes next; its budget
-  stays held until it ends); there is no installable package, the code runs from a clone; no tool
+  stays held until it ends, or until the task it belonged to is over); there is no installable package, the code runs from a clone; no tool
   kind reaches the network.
 - It is a prototype and not a production framework. The file tools run in the same process, and
   for them the whitelist and the paths are enforced by the interface. A command that a `run` tool
@@ -245,7 +245,9 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
   commands the engine itself starts to open a pull request are not held; and on a machine with
   neither mechanism every command runs with the user's rights, as before. The run says so: once
   on standard error, a line in the state's `runtime/unheld.jsonl` for every such command, and a
-  build file run with no task prints what is in force. The `bwrap` side is checked in CI only.
+  build file run with no task prints what is in force. On Linux two things cannot be covered: a
+  hidden path that does not exist yet, and a link on the way to a hidden place where the link
+  lies in a folder the command may write. The `bwrap` side is checked in CI only.
 
 ## License
 

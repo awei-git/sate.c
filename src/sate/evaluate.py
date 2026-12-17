@@ -55,7 +55,7 @@ CHECKS = {"fields": ({"required"}, set(), None),
           "matches": ({"field", "pattern"}, set(), None),
           "cites": ({"field", "tool"}, set(), "read_file"),
           "listed_by": ({"field", "key", "tool"}, {"args", "pattern"}, "run"),
-          "file_has": ({"tool", "path"}, {"text", "each"}, "read_file"),
+          "file_has": ({"tool", "path"}, {"text", "each", "whole_line"}, "read_file"),
           "runs": ({"tool"}, {"args", "stdout"}, "run")}
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
 NEAR = 2
@@ -169,7 +169,8 @@ class Evaluate:
         keys = [str(i.get(c["key"], "")) if isinstance(i, dict) else "" for i in items]
         same = lambda a, b: bool(a) and (a == b or (len(a) >= 7 and b.startswith(a)))   # noqa: E731  a short id of a listed
                                                                                          # one; never a listed one with more on it
-        named = {k: [x for x in listed if same(k, x)] for k in keys}     # what each item's id names among the listed
+        named = {k: [k] if k in listed else [x for x in listed if same(k, x)] for k in keys}   # what each item's id
+                                                                 # names among the listed: itself, if it is listed
         invented = [k for k in keys if len(named[k]) != 1]               # nothing, or more than one: not an id of one
         hit = [named[k][0] for k in keys if len(named[k]) == 1]
         left_out = [x for x in listed if x not in hit]
@@ -196,10 +197,15 @@ class Evaluate:
             """The text, filled, on one line of the file; a text of several lines, in the file as a
             whole. An item that leaves a mark of the text empty is in no file."""
             wanted = str(fill(c["text"], item)) if "each" in c else str(fill(c["text"]))
-            if "each" in c and any(_empty(fill(m, item)) for m in marks if m.startswith("{item.")):
+            filled = [str(fill(m, item)) for m in marks if m.startswith("{item.")] if "each" in c else []
+            if any(not plain(f) for f in filled):                      # blanks are nothing too
                 return False, wanted
-            if "\n" in wanted.strip():
+            if "\n" in c["text"].strip():                              # the package asks for several lines
                 return bool(plain(wanted)) and plain(wanted) in plain(text), wanted
+            if any("\n" in f for f in filled):                         # one line is asked for: an item with a
+                return False, wanted                                   # line break in it is on no one line
+            if c.get("whole_line"):                                    # the line is the text, and nothing more
+                return bool(plain(wanted)) and plain(wanted) in lines, wanted
             return bool(plain(wanted)) and any(plain(wanted) in line for line in lines), wanted
         found = [there(i) for i in _get(art, c["each"]) or []] if "each" in c else [there()]
         absent = [wanted[:120] for ok, wanted in found if not ok]

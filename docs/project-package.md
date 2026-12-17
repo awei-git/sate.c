@@ -285,8 +285,8 @@ ways. With `check`, it is a check of a fixed kind:
 | `max_words` | `field` has at most `max` words |
 | `matches` | `field` matches `pattern`; a value from the run (`{payload.x}`) is matched as written |
 | `cites` | `field` is a list of `{path, line, quote}`, and each quote is on that line (give or take two) of that file, read through `tool` |
-| `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` tool) lists, one per line: none invented, none left out, none twice |
-| `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item |
+| `listed_by` | the `key` of the items in `field` are exactly the ids that `tool` (a `run` tool) lists, one per line: none invented, none left out, none twice. An item names a listed id by that id, or by its first seven characters or more where that fits one listed id only |
+| `file_has` | the file `path`, read through `tool`, holds `text`; with `each`, the text of every item. A text of one line is looked for line by line, as a part of a line, or with `whole_line: true` as the whole of one; an item that fills a part of the text with nothing, with blanks or with a line break is in no file |
 | `runs` | `tool` (a `run` tool), given `args`, ends without an error, and what it prints matches the pattern `stdout`, if there is one; `code-writer` runs the program this way |
 
 With `by`, it is a verdict from a judge: an Evaluator reached through a `delegate` tool. Two or
@@ -307,7 +307,7 @@ error to an Evolver once more: the Evolver of the agent where it happened, or th
 | Role | Extra key | Rules |
 |---|---|---|
 | worker | none | owns the artifact |
-| orchestrator | `fan_out` | the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts |
+| orchestrator | `fan_out`, and it may have `asks` | `fan_out`: the most assignments one run may make (asking its judges and its Evolver is not an assignment); needs a delegate tool; has no act tool; every assignment must come back accepted before its own work counts. `asks`: the agents or systems every run hands work to; a result put together without an accepted assignment to each of them in this run is not accepted, whatever lay in the world already |
 | evaluator | `calibration` | `{references: {source, name}, min_agreement}`, or `null` (its verdicts are recorded and never count); has no act tool; writes nothing but its record; the references stay out of its reads |
 | evolver | none | it is handed an error and its artifact is a proposal (`source`, `name`, `text`, `reason`, and a new `case`); it is compared with the baseline on the regression set, must make the error's case pass, and goes to a human |
 
@@ -442,7 +442,9 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
 A delegate call is the same run one level down. The child gets its own receipt, budget and
 timeout. What it spends is charged to the caller, and the caller sees only the child's Output.
 
-Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). Neither is one sent with not one attempt or model call left here, or to a child system from a money or model-call line that has nothing left and that the tool does not name. What the receiver spends is written to the sender's ledger as it is spent; across systems that is money and model calls only, each system counts its own attempts. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. What such work spends after its task is over is written to that task's frame and to no later task. A call's price is known only when the call is over, so the call that crosses a line is written down and is the last one.
+Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). Neither is one sent with not one model call left here, or given less than one; to an agent of the same system, which counts its attempts on the same ledger, the same holds for attempts. A child system counts its own attempts. A child system whose tool names no money is given what is left here, up to its own cap; with nothing left it is given nothing, and can still do work that costs nothing. What the receiver spends is written to the sender's ledger as it is spent; across systems that is money and model calls only. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. Work for which no thread could be started holds nothing. What late work spends after its task is over is written to that task's frame and to no later task.
+
+A call's price is known only when the call is over, so the call that crosses a line is written down and is the last one: a model is not called with no money left to pay it, on this ledger or on one above that the cost is written to, and after a live regression case the ledger is looked at again, what an assignment was given included.
 
 ## Worlds, cases and recorded replies
 
@@ -453,19 +455,28 @@ Before the call is made, the tool's `budget` is taken out of what the sender has
   If any tool in the system or in a system under it can write, the task works on a copy of the
   world, kept in the state directory under `candidates/` by the task's id, and every child system
   it calls is handed the same copy. When the task's Output is accepted, the files that changed
-  inside the tree's write scopes are put into the world: each is checked against what it was when
-  the copy was made, the moment before it is replaced whole, and read back. Any other Output leaves
-  the world as it was and keeps the copy: a later run of the same task goes on from it, and a
-  human can read what the run had done. A child system that was accepted has changed the copy
-  only; the world changes when the task handed in from outside is accepted. If the world changed
-  under the task, or a file cannot be written, the Output is `blocked`, every file already
-  replaced is put back as it was (what it said and its mode), every folder made for one is taken
-  away, and the record each accepted run of the task wrote for the next run, in the child systems
-  too, says `blocked`. This is taking back, not one step that happens whole or not at all: a file
-  that cannot be put back is named in the Output instead of "nothing was written", so is a record
-  that could not be put right, and an edit that lands between the last look at a file and its
-  replacement is lost. A process that dies between an accepted run's record and the delivery
-  leaves that record saying `accepted`.
+  inside the tree's write scopes are put into the world: each is compared with what it was when
+  the copy was made (what it said and its mode), the moment before it is replaced whole, and read
+  back. Any other Output leaves the world as it was and keeps the copy for a human to read. A
+  run that broke off (`stopped`, `error`) may be taken up again: a later run of the same task
+  goes on from the copy. A run that was turned down (`blocked`, `not_accepted`) is over: its copy
+  is set aside under another name, and a later run of the same task starts from the world as it
+  is then, so nothing a refused run wrote is delivered by the next one.
+  A child system that was accepted has changed the copy only; the world changes when the task
+  handed in from outside is accepted. If that task is turned down, or its change cannot be put
+  into the world (the world changed under the task, a file cannot be written, the copy cannot be
+  read), the Output is not `accepted`, every file already replaced is put back as it was, every
+  folder made for one is taken away, and every run that was accepted on the way, in the child
+  systems too, has its record for the next run and the Output kept of it changed to say that it
+  was not delivered. This is taking back, not one step that happens whole or not at all: a file
+  that cannot be put back is named in the Output instead of "nothing was written"; a file someone
+  else changed after it was put is left as they made it and named; a record that could not be
+  put right is named; and an edit that lands between the last look at a file and its replacement
+  is lost. A process that dies between an accepted run's record and the delivery leaves that
+  record saying `accepted`, and so does a run that broke off, until its task is taken up again.
+- **The state is not the world.** A state directory that is the world itself is refused. One
+  that lies inside the world is left out of every copy of the world. The files a case gives
+  (`world:`) are paths inside its world: no `..`, no absolute path, never written through a link.
 - **What a command can reach is the machine's business, not the package's.** `SATEC_SANDBOX` is
   `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
   `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
@@ -527,10 +538,14 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
   interface, in the same process. A command is held by the operating system, and only where the
   machine has `sandbox-exec` or a usable `bwrap`: with `SATEC_SANDBOX=auto` and neither, it runs
   with the user's rights, and the run says so (standard error once, `runtime/unheld.jsonl` each
-  time, and the description a build file prints when it is given no task). Where it is held, writing is limited to the folders it was given and
+  time, and the description a build file prints when it is given no task; for a case run in a
+  copy the line is written to the copy's state, which is gone when the case is over). Where it is held, writing is limited to the folders it was given and
   reading is not limited beyond what is hidden: the state and the packages of the tree, a short
   list of credential folders, and what `SATEC_SANDBOX_HIDE` adds. On Linux a hidden path that
-  does not exist yet cannot be covered, and neither can a link to a hidden place that lies in a
-  folder the command may write. A regression case runs on a copy of the world without the
-  system's state, and with the packages hidden at their places in that copy. A read tool whose `paths` take a package lying inside the
+  does not exist yet cannot be covered, and neither can a link on the way to a hidden place that
+  lies in a folder the command may write (on macOS such a link is held too). A regression case,
+  and a recorded run played again, runs on a copy of the world without the system's state, with
+  the packages hidden at their places in that copy and the state of the system it is a copy of
+  hidden as well. A name is taken as it is written on the disk: `.GIT` is not a name for `.git`,
+  also where a link leads there; a file that does not exist yet has no spelling to compare with. A read tool whose `paths` take a package lying inside the
   world reads it: keep the package out of the world, or out of the tool's paths.

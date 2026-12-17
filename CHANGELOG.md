@@ -101,12 +101,26 @@ command line. 0.1.0 stays available at its tag.
 - `release-desk`: the director checks the commits and the notes file in the world itself, not what
   the two child systems told it: the commits git lists for the range, each named once by an id that fits one
   commit only, and each commit with its text on one line of the one file the notes system writes
-  (`file_has` looks for a one-line text line by line, and an item with an empty part is in no
-  file). It does not check that the child systems were asked at all.
+  (the whole line, and an item with an empty part is in no file).
 - A link inside the world is not a second name for a file a tool leaves out: a path is checked
   as it was named and as where it leads.
-- Work is not sent with not one attempt or model call left for it, nor to a child system from a
-  line with nothing left that the tool does not name. A budget of nothing can be sent.
+- Work is not sent with not one model call left for it, or given less than one; to an agent of
+  the same system, not with no attempt left either. A child system counts its own attempts. A
+  budget of nothing can be sent, and a child whose caller has no money left is given none.
+- A model is not called with no money left to pay it. After a live regression case the ledger is
+  looked at again, what an assignment was given included.
+- An orchestrator may name whom every run of it asks (`asks`). The director of `release-desk`
+  does: an announcement put together from notes that lay in the world, with nobody asked in this
+  run, is not accepted.
+- A run that was turned down (`blocked`, `not_accepted`) is over: its copy of the world is set
+  aside, and the next run of the same task starts from the world as it is. Only a run that broke
+  off (`stopped`, `error`) is gone on from. What was accepted on the way to a task that was
+  turned down has its records changed to say it was not delivered.
+- `file_has` takes `whole_line: true`; an item filled with blanks or holding a line break is in
+  no file. `listed_by` takes an id that is listed as that id, though another begins with it.
+- The state directory and the world are not one folder; the files a case gives stay inside its
+  world; a file's mode is part of what it is when a change is compared and taken back.
+- A pull request starts one run of the checks for each push, not two.
 - A change that was accepted and could not be put into the world is not left on record as
   accepted: every accepted run of the task has its record put right, in child systems too, and
   one that could not be is named in the Output.

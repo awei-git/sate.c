@@ -421,3 +421,53 @@ def test_a_recorded_run_played_again_hides_the_package_in_its_copy_of_the_world(
     runtime = seen["system"].hurm.runtime
     assert out == "played" and runtime.package_places() == [Path("pkg")]
     assert seen["copied"] == ["pkg"]
+
+
+# -- found by the third review
+
+def test_a_link_named_with_a_stroke_at_its_end_is_hidden_too(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, keys = tmp_path / "home", tmp_path / "elsewhere" / "keys"
+    home.mkdir(), keys.mkdir(parents=True)
+    (home / ".ssh").symlink_to(keys, target_is_directory=True)
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(str(home / ".ssh") + "/",)))[2]
+    assert f'(deny file-write* (subpath "{os.path.join(os.path.realpath(home), ".ssh")}"))' in profile
+
+
+def test_a_link_on_the_way_to_what_is_hidden_is_hidden_too(monkeypatch, tmp_path):
+    """`~/.config` is a link and `~/.config/gh` is to be hidden: the link is what a command could
+    replace, so the link is held as well as the place it leads to."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    home, elsewhere = tmp_path / "home", tmp_path / "elsewhere" / "config"
+    home.mkdir(), (elsewhere / "gh").mkdir(parents=True)
+    (home / ".config").symlink_to(elsewhere, target_is_directory=True)
+    profile = sandbox.wrap(["true"], sandbox.Limits(write=(home,), hide=(home / ".config" / "gh",)))[2]
+    assert f'(deny file-write* (subpath "{os.path.realpath(elsewhere / "gh")}"))' in profile
+    assert f'(deny file-write* (subpath "{os.path.join(os.path.realpath(home), ".config")}"))' in profile
+
+
+def test_the_files_a_case_lays_over_its_world_stay_in_that_world(tmp_path):
+    from hurm.runtime import case_world
+    from records import PackageError
+    world, outside = tmp_path / "w", tmp_path / "outside.txt"
+    world.mkdir(), outside.write_text("mine")
+    (world / "link_out").symlink_to(outside)
+    for name in ("../escaped.txt", "/tmp/escaped.txt", "a/../../escaped.txt", ""):
+        with pytest.raises(PackageError, match="inside its world"):
+            case_world(tmp_path / f"c{len(name)}", world, {"id": "c", "world": {name: "x"}})
+    copy = case_world(tmp_path / "c", world, {"id": "c", "world": {"link_out": "OVER", "a/b.txt": "new"}})
+    assert outside.read_text() == "mine" and (copy / "link_out").read_text() == "OVER" and not (copy / "link_out").is_symlink()
+    assert (copy / "a" / "b.txt").read_text() == "new" and not (tmp_path / "escaped.txt").exists()
+
+
+def test_a_copy_built_for_one_case_may_not_read_the_state_of_the_system_it_is_a_copy_of(projects, tmp_path):
+    system = build(projects / "single-agent", tmp_path / "state", replies={})
+    unit = system.hurm.runtime.rebuild(state_dir=tmp_path / "case" / "state", replies={})
+    assert tmp_path / "state" in unit.hurm.runtime.sealed() and tmp_path / "case" / "state" in unit.hurm.runtime.sealed()
+
+
+def test_the_state_and_the_world_are_not_one_folder(projects, tmp_path):
+    from records import PackageError
+    (tmp_path / "both").mkdir()
+    with pytest.raises(PackageError, match="one folder"):
+        build(projects / "single-agent", tmp_path / "both", world=tmp_path / "both", replies={})

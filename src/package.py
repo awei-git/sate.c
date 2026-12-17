@@ -204,9 +204,10 @@ def _check(package: dict, package_dir: Path) -> list:
         if role is None:
             errors.append(f"agents/{name}.yaml: role must be one of {', '.join(ROLES)}")
             continue
-        if set(a) != {"name", "role", *SATE, *role.KEYS}:
+        if set(a) - set(getattr(role, "OPTIONAL", ())) != {"name", "role", *SATE, *role.KEYS}:
             errors.append(f"agents/{name}.yaml: a {role.NAME} has the keys role, "
-                          f"{', '.join(SATE)}{''.join(', ' + k for k in role.KEYS)}")
+                          f"{', '.join(SATE)}{''.join(', ' + k for k in role.KEYS)}"
+                          f"{''.join(f', and may have {k}' for k in getattr(role, 'OPTIONAL', ()))}")
             continue
         if not all(isinstance(a[k], dict) for k in SATE):
             errors.append(f"agents/{name}.yaml: {', '.join(SATE)} are each a mapping")

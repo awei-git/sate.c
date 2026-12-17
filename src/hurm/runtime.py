@@ -194,9 +194,58 @@ class Budget:
         """Stop here if a line stands past its hard cap. For what was written to this ledger while
         the work was somewhere else: a regression case run in a copy."""
         with BUDGET_LOCK:
-            around = self._around()
-            for dimension in self.lines:
-                self._lines(dimension, where, self._held(dimension, around)(None))
+            for budget, around in self._ledgers():
+                for dimension in budget.lines if budget is self else [d for d in CARRIED if d in budget.lines]:
+                    held = budget._held(dimension, around)
+                    for given in around:             # what an assignment was given is a line too
+                        if dimension in given.limits and given.state != "closed" and \
+                                given.spent.get(dimension, 0.0) + held(given) > given.limits[dimension] + ROUNDING:
+                            raise HardCap(f"{dimension}: the {given.limits[dimension]:g} given to {given.where} "
+                                          f"is spent, at {where}")
+                    budget._lines(dimension, where, held(None))
+
+    def _ledgers(self) -> list:
+        """(ledger, the assignments around the caller on it): this ledger, then every ledger above
+        that what is spent here is also written to."""
+        found, frame, budget = [], FRAME.get(), self
+        if frame is not None and frame.budget is not self:           # the caller stands on another ledger:
+            return [(self, [])]                                      # this one is looked at by itself
+        while True:
+            around = []
+            while frame is not None and frame.budget is budget and frame.task is None:
+                around.append(frame)
+                frame = frame.parent
+            found.append((budget, around))
+            if frame is not None and frame.budget is budget:         # the task this work belongs to here
+                frame = frame.parent
+            if frame is None or frame.budget is budget or not frame.carried:
+                return found
+            budget = frame.budget
+
+    def room(self, dimension: str) -> float:
+        """What can still be spent on DIMENSION here and on every ledger above that it is written to."""
+        with BUDGET_LOCK:
+            rooms = []
+            for budget, around in self._ledgers():
+                if budget is not self and dimension not in CARRIED:
+                    break
+                held = budget._held(dimension, around)
+                rooms += [g.limits[dimension] - g.spent.get(dimension, 0.0) - held(g) for g in around
+                          if dimension in g.limits and g.state != "closed"]
+                if dimension in budget.lines:
+                    rooms.append(budget.lines[dimension]["hard_cap"] - budget.spent[dimension] - held(None))
+            return min(rooms) if rooms else float("inf")
+
+    def covered(self, dimension: str, where: str):
+        """HardCap unless something of DIMENSION is left to spend: what is about to be started
+        costs, and it is not started with nothing to pay for it."""
+        with BUDGET_LOCK:
+            if self.room(dimension) <= ROUNDING and dimension in self.lines:      # an answer that came since
+                self._decided(dimension, self.human.answered(self.warned.get(dimension)))
+            if self.room(dimension) <= ROUNDING:
+                self.events.append({"line": dimension, "event": "hard_cap", "spent": self.spent.get(dimension),
+                                    "at": where, "not_made": True})
+                raise HardCap(f"{dimension}: nothing is left to spend at {where}; the call is not made")
 
     def _decided(self, dimension: str, d):
         if d is None:
@@ -213,13 +262,17 @@ class Budget:
 
     # -- an assignment's budget: taken out before it is sent, held until the work ends
 
-    def allot(self, limits: dict, where: str) -> Frame:
+    def allot(self, limits: dict, where: str, counted: tuple = COUNTED) -> Frame:
         """The frame of one assignment that may spend LIMITS. Blocked when what the sender has left
-        does not cover it: the assignment is not sent."""
+        does not cover it: the assignment is not sent. COUNTED are the lines the work will take at
+        least one of from this ledger: for a child system, which counts its own attempts, not those."""
         with BUDGET_LOCK:
-            for dimension in COUNTED:                # any work takes one of each, whatever the tool names
+            for dimension in counted:                # any work takes one of each, whatever the tool names
                 if dimension in self.lines and self.left(dimension) < 1:
                     raise Blocked(f"{where}: no {dimension} left here, and any work takes one; not sent")
+                if limits.get(dimension, 1) < 1:
+                    raise Blocked(f"{where}: it would be given {limits[dimension]:g} {dimension}, and any work "
+                                  "takes one; not sent")
             for dimension, most in limits.items():
                 left = self.left(dimension)
                 if most > left + ROUNDING:           # 0.30 less 0.10 is a hair under 0.20, and covers 0.20
@@ -302,6 +355,9 @@ class Runtime:
         self.recorded = recorded or {}                     # case id -> recorded replies, for offline runs
         self.models = {m["id"]: m for m in spec["models"]}
         self.replies = replies              # None: the model named in the package answers
+        if self.world and self.world.resolve() == sandbox.state_root(Path(state_dir)).resolve():
+            raise PackageError(f"{name}: the state directory and the world are one folder ({state_dir}); the state "
+                               "is what no task may read or change, so it is kept somewhere else")
         self.dir = Path(state_dir) / "runtime"
         self.runs = Path(state_dir) / "runs"
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -312,6 +368,7 @@ class Runtime:
         self.package_dirs = ()              # set by the build file: the folders the packages of the whole tree
                                             # of systems this one is part of were read from
         self.places = None                  # set for a copy built to run one case: where those lie in its world
+        self.states = ()                    # and the state of the system it is a copy of, which it may not read
         self.entry = None                   # set by the system: the agent at its door
 
     # -- ids
@@ -414,7 +471,7 @@ class Runtime:
         package of every system in its tree, and the places credentials are kept. SHOWN is a folder
         the command is shown in place of the world (a task's copy): a package that lies inside the
         world lies inside that too, and is as hidden there."""
-        hidden = [sandbox.state_root(self.dir.parent), *self.package_dirs, *sandbox.credentials()]
+        hidden = [sandbox.state_root(self.dir.parent), *self.states, *self.package_dirs, *sandbox.credentials()]
         if shown is not None:
             hidden += [Path(shown) / place for place in self.package_places()]
         return tuple(hidden)
@@ -465,6 +522,8 @@ class Runtime:
     def infer(self, binding, prompt: str, system: str | None = None) -> str:
         """One model call for the agent BINDING belongs to, under the model fixed at Create."""
         where = f"{binding.agent}.infer"
+        if self.replies is None:                      # a call that costs: not made with nothing left to pay for it
+            self.budget.covered("money_usd", where)
         self.budget.charge("model_calls", 1, where)
         model = self.models[binding.model["id"]]
         if self.replies is not None:
@@ -538,6 +597,16 @@ class Runtime:
         return {**claim, "age_s": age}
 
     # -- probe records: Runtime keeps them; the fleet view is a query over them
+
+    def not_delivered(self, run_id: str, status: str, why: str):
+        """The Output of RUN_ID as it is kept here said accepted; the change was not delivered."""
+        path = self.runs / f"{run_id}.json"
+        if path.exists():
+            kept = json.loads(path.read_text())
+            if kept.get("status") == "accepted":
+                kept.update(status=status, detail=why,
+                            failed=list(kept.get("failed") or []) + [{"criterion": "delivered", "observation": {"problem": why}}])
+                write_atomic(path, json.dumps(kept, ensure_ascii=False, indent=1, default=str))
 
     def persist(self, output):
         write_atomic(self.runs / f"{output.run_id}.json", 
@@ -662,9 +731,16 @@ def case_world(tmp: Path, world: Path | None, case: dict, leave=None) -> Path:
                         ignore=lambda folder, names: [n for n in names if (Path(folder) / n).resolve() == out])
     else:
         copy.mkdir(parents=True)
+    home = copy.resolve()
     for name, content in (case.get("world") or {}).items():
-        path = copy / name
+        parts = Path(name).parts if isinstance(name, str) else ()
+        path = copy.joinpath(*parts)
+        if not parts or Path(name).is_absolute() or ".." in parts or home not in path.parent.resolve().parents \
+                and path.parent.resolve() != home:
+            raise PackageError(f"case {case.get('id')}: the file {name!r} it gives is not a path inside its world")
         path.parent.mkdir(parents=True, exist_ok=True)
+        if path.is_symlink():                        # a link the world holds is replaced, never written through
+            path.unlink()
         path.write_text(content if isinstance(content, str) else json.dumps(content))
     return copy
 

@@ -32,8 +32,8 @@ class System:
                 return self.agents[to or self.entry].run(assignment)
             with held:
                 output = self.agents[to or self.entry].run(assignment)
-                if held.settle(output):               # accepted, and not delivered: the record of every run of
-                    stuck = improve.not_delivered(held.accepted, output)      # the task says so too
+                if held.settle(output):               # accepted on the way, and not delivered: the record of every
+                    stuck = improve.not_delivered(held.accepted, output)      # such run of the task says so too
                     if stuck:
                         output.detail += f"; the run's record still says accepted and could not be put right in: {', '.join(stuck)}"
                         runtime.persist(output)

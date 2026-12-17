@@ -136,17 +136,20 @@ def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
         _lay_over(now, overrides or {})
         unit = build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
                         trial=trial + 1, recorded=hurm.runtime.recorded)
-        _as_here(unit, hurm.runtime.package_dirs, hurm.runtime.package_places())
+        _as_here(unit, hurm.runtime.package_dirs, hurm.runtime.package_places(),
+                 (sandbox.state_root(hurm.runtime.dir.parent), *hurm.runtime.states))
         return unit
     return rebuild
 
 
-def _as_here(unit, package_dirs: tuple, places: list):
+def _as_here(unit, package_dirs: tuple, places: list, states: tuple = ()):
     """A copy built to run one case hides what the system it is a copy of hides: every package of
-    the tree, and each at its place in the copy's world, which is a copy of this one's."""
-    unit.hurm.runtime.package_dirs, unit.hurm.runtime.places = tuple(package_dirs), list(places)
+    the tree, each at its place in the copy's world, which is a copy of this one's, and STATES,
+    the state of the system it is a copy of."""
+    runtime = unit.hurm.runtime
+    runtime.package_dirs, runtime.places, runtime.states = tuple(package_dirs), list(places), tuple(states)
     for child in unit.children.values():
-        _as_here(child, package_dirs, places)
+        _as_here(child, package_dirs, places, states)
 
 
 def _lay_over(now: dict, overrides: dict):
@@ -180,7 +183,7 @@ def replay(build_fn, package_dir, case: dict, world=None, recorded=None, state=N
         real = Path(os.path.realpath(world)) if world else None
         places = [p.relative_to(real) for p in (Path(os.path.realpath(d)) for d in dirs)
                   if real is not None and (p == real or real in p.parents)]
-        _as_here(system, dirs, places)
+        _as_here(system, dirs, places, (sandbox.state_root(state),) if state else ())
         return system.run(case["payload"], to=case.get("to"))
 
 

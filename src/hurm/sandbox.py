@@ -99,14 +99,25 @@ def _works(argv: list) -> bool:
         return False
 
 
+def _links(path) -> list:
+    """Every link on the way to PATH, each named by where it really lies."""
+    found, at = [], os.path.sep
+    for part in Path(os.path.abspath(path)).parts[1:]:
+        here = os.path.join(os.path.realpath(at), part)
+        if os.path.islink(here):
+            found.append(here)
+        at = here
+    return found
+
+
 def wrap(argv: list, limits: Limits | None) -> list:
     """ARGV as it is started: inside the mechanism in force, held to LIMITS."""
     how = backend() if limits is not None else "none"
     if how == "none":
         return list(argv)
     real = lambda paths: [os.path.realpath(p) for p in paths]              # noqa: E731  (a link is not a way round)
-    links = [p for p in (os.path.join(os.path.realpath(os.path.dirname(os.path.abspath(h))), os.path.basename(str(h)))
-                         for h in limits.hide) if os.path.islink(p)]       # a link to what is hidden: the link too
+    links = [link for h in limits.hide for link in _links(h)                # a link on the way to what is hidden,
+             if any(Path(w) in Path(link).parents for w in real(limits.write))]    # where the command may write: it too
     rules = [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \
             [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])]
     rules.sort(key=lambda rule: len(Path(rule[0]).parts))      # the rule for the deeper folder decides; for one

@@ -277,6 +277,10 @@ def not_delivered(runs: list, output: Output) -> list:
     stuck, why = [], f"not delivered, so {output.status}: {output.detail}"
     for agent, run_id, task_id in runs:
         memory = agent.interface.hurm.memory
+        try:                                         # the Output as it is kept, which says accepted too
+            agent.interface.hurm.runtime.not_delivered(run_id, output.status, why)
+        except Exception as failure:
+            stuck.append(f"the Output of {run_id} ({type(failure).__name__}: {failure})")
         ticket = mint("run-writeback", run_id, "the change was not delivered: the record of the run is put right")
         for sid in agent.interface.writes:
             form = memory.sources[sid]["form"]

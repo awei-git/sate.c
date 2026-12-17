@@ -514,14 +514,24 @@ def test_an_assignment_of_nothing_can_be_sent_and_a_sum_is_not_refused_for_a_rou
 
 
 def test_a_child_is_not_sent_work_it_would_have_to_pay_for_from_nothing(projects, tmp_path):
-    """The tool names no number of model calls for the child, and the sender has none left."""
+    """The tool names no number of model calls for the child, and the sender has none left: not
+    sent. With no money left the child is given none and is sent: work that costs nothing can be
+    done, and a call that costs is not made (the test of that is further down)."""
     from records import Blocked
     desk = build(projects / "desk", tmp_path / "s", replies={})
     budget, tool = desk.hurm.runtime.budget, desk.hurm.tooluse.get("ask.billing")
     with budget.reset():
+        budget.spent["money_usd"] = budget.lines["money_usd"]["hard_cap"]
+        given = desk.contact._given(tool, desk.children["billing"], False)
+        assert given["money_usd"] == 0 or "money_usd" in tool.budget
+        budget.close(budget.allot({"money_usd": 0}, "desk -> billing", counted=("model_calls",)))
+        with pytest.raises(Blocked, match="given 0 model_calls"):
+            budget.allot({"model_calls": 0}, "desk -> billing", counted=("model_calls",))
         budget.spent["model_calls"] = budget.lines["model_calls"]["hard_cap"]
-        with pytest.raises(Blocked, match="nothing left"):
-            desk.contact._given(tool, desk.children["billing"], False)
+        with pytest.raises(Blocked, match="no model_calls left"):
+            budget.allot(desk.contact._given(tool, desk.children["billing"], False), "desk -> billing",
+                         counted=("model_calls",))
+        assert budget.out == []
 
 
 def test_a_model_client_that_exits_with_an_error_has_failed_whatever_it_printed(projects, tmp_path, monkeypatch):
@@ -561,3 +571,74 @@ def test_work_is_not_sent_when_there_is_not_one_attempt_left_for_it(projects, tm
             with pytest.raises(Blocked, match=f"no {dimension} left"):
                 budget.allot({}, "lead -> writer")
             assert budget.out == []
+
+
+# -- found by the third review
+
+def test_a_model_is_not_called_with_no_money_left_to_pay_it(projects, tmp_path):
+    from records import HardCap
+    system = build(projects / "template", tmp_path / "s", replies={})
+    runtime, calls = system.hurm.runtime, []
+    runtime.replies = None
+    runtime._claude_cli = lambda model, prompt, system_prompt: (calls.append(prompt), ("{}", 0.01))[1]
+    binding = type("B", (), {"agent": "worker", "model": {"id": next(iter(runtime.models))}})()
+    with runtime.budget.reset({"money_usd": 0}):
+        assert runtime.budget.left("money_usd") == 0
+        with pytest.raises(HardCap, match="not made"):
+            runtime.infer(binding, "offline test")
+        assert calls == [] and runtime.budget.spent["money_usd"] == 0
+    with runtime.budget.reset():
+        assert runtime.infer(binding, "offline test") == "{}" and len(calls) == 1
+
+
+def test_a_look_at_the_ledger_counts_what_an_assignment_was_given(projects, tmp_path):
+    """Live cases are run for an assignment that was given two cents. The first case spends
+    more: the look at the ledger after it stops the rest."""
+    from records import HardCap
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    with budget.reset():
+        with budget.allot({"money_usd": 0.02}, "lead -> evolver") as given:
+            given.spent["money_usd"] = 0.025                 # written while the work was in a copy
+            with pytest.raises(HardCap, match="given to lead -> evolver"):
+                budget.check("case c1")
+
+
+def test_a_child_system_is_sent_work_though_its_caller_has_no_attempt_left(projects, tmp_path):
+    """A child system counts its own attempts. The caller's last attempt is the one it is in."""
+    from conftest import edit, run_case
+    edit(projects / "release-desk", lambda p: next(b for b in p["hurm"]["runtime"]["budget"]
+                                                   if b["dimension"] == "attempts").update(warning=1, hard_cap=1))
+    system, out = run_case(projects / "release-desk", tmp_path / "s", "announce-last-three")
+    assert out.status == "accepted", out.detail
+
+
+def test_a_call_is_not_made_after_one_that_went_a_hair_past_the_line(projects, tmp_path):
+    """What a call costs is known when it is over. The next one is known before it starts."""
+    from records import HardCap
+    system = build(projects / "template", tmp_path / "s", replies={})
+    runtime, calls = system.hurm.runtime, []
+    runtime.replies = None
+    runtime._claude_cli = lambda model, prompt, system_prompt: (calls.append(prompt), ("{}", 1.0000000005))[1]
+    binding = type("B", (), {"agent": "worker", "model": {"id": next(iter(runtime.models))}})()
+    runtime.budget.lines["money_usd"].update(warning=1, hard_cap=1)
+    with runtime.budget.reset():
+        runtime.budget.base["money_usd"].update(warning=1, hard_cap=1)
+        runtime.budget.lines["money_usd"].update(warning=1, hard_cap=1)
+        try:
+            runtime.infer(binding, "one")
+        except HardCap:
+            pass
+        with pytest.raises(HardCap, match="not made"):
+            runtime.infer(binding, "two")
+        assert len(calls) == 1 and runtime.budget.spent["money_usd"] == pytest.approx(1.0000000005)
+
+
+def test_work_no_thread_could_be_started_for_holds_nothing(projects, tmp_path, monkeypatch):
+    import threading
+    desk = build(projects / "desk", tmp_path / "s", replies={})
+    tool, front = desk.hurm.tooluse.get("ask.billing"), desk.agents["front"].interface
+    run = front.open(Assignment("t1", "front", "human", {}))
+    monkeypatch.setattr(threading.Thread, "start", lambda self: (_ for _ in ()).throw(RuntimeError("can't start new thread")))
+    with pytest.raises(Exception, match="start new thread"):
+        desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    assert desk.hurm.runtime.budget.out == [] and desk.hurm.runtime.budget.left("money_usd") == pytest.approx(4.0)
