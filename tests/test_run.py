@@ -354,7 +354,8 @@ def test_an_improvement_step_that_changes_nothing_says_why(projects, tmp_path):
 
     c = case(projects / "multi-agents", "improve-writer")
     out = build(projects / "multi-agents", tmp_path / "c", replies=c["replies"], answers={}).run(c["payload"])
-    assert out.status == "not_accepted" and "improve: ask.tuner returned accepted: freeze" in out.detail
+    assert out.status == "not_accepted" and "improve: ask.tuner returned accepted: promoted" in out.detail
+    assert "the adoption waits for a human" in out.detail
 
 
 def test_fan_out_is_bounded(projects, tmp_path):

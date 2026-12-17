@@ -69,6 +69,10 @@ class System:
             if decision is not None:
                 record = {"settles": url, "adopted": decision.choice == "approve",
                           "closed": decision.choice == "closed", "why": decision.note}
+                promoted = next((f.get("candidate") for f in runtime.logged("fixes")
+                                 if f["error"] == error["id"] and f.get("question") == url), None)
+                if decision.choice == "approve" and promoted:     # asked as a file: the write is made here
+                    record.update(improve.adopt_promoted(self.hurm, promoted, decision.by), candidate=promoted)
                 runtime.record_fix(error["id"], record)
                 tried.append({"error": error["id"], **record})
         for error in runtime.open_errors():

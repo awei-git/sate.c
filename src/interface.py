@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from hurm.candidate import world_of
-from hurm.runtime import BUDGET_LOCK, FRAME
+from hurm.budget import BUDGET_LOCK, FRAME
 from hurm.tooluse import ToolContext, tampered
 from records import (Assignment, BadCall, Blocked, HumanStop, Output, Probe, ReadbackMismatch, Receipt, Stop,
                      Timeout, ToolCall, fingerprint)

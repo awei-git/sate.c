@@ -17,8 +17,8 @@ set once as things are and once with the change in place, and the change must fi
 break nothing. The error is fixed when its case fails as things are and passes with the change:
 the case the error came from, when a regression case failed, and the case the proposal brings.
 An error from a run has no case of its own, so a proposal for it brings one. A case that passes
-either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py), where a human
-authorizes it. The Evolver may add a regression case; it cannot remove or soften one, it cannot
+either way shows nothing about the change. A supported change then goes through Adopt change (sate/improve.py): it is
+promoted to a candidate package without asking anyone, and a human authorizes its adoption. The Evolver may add a regression case; it cannot remove or soften one, it cannot
 touch the protected criteria, and a change to the Human support is a recommendation only.
 """
 from __future__ import annotations

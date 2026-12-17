@@ -258,15 +258,20 @@ def _write_file(tool, scope):
     return write_file, written, ["path", "text"], ["path", "text"]
 
 
+def _fits(tool, names, patterns, values):
+    """BadCall unless each mark's value is text that matches its pattern and is not an option."""
+    for name in names:
+        value = values.get(name)
+        if not isinstance(value, str) or value.startswith("-") or not re.fullmatch(patterns[name], value):
+            raise BadCall(f"{tool.name}: {name}={value!r} does not match {patterns[name]}")
+
+
 def _run(tool, runtime):
     argv, patterns, most = tool.spec["argv"], tool.spec.get("args", {}), tool.spec.get("max_chars", 20000)
     names = sorted({m for a in argv for m in MARK.findall(a)})
 
     def run(ctx, **values):
-        for name in names:
-            value = values.get(name)
-            if not isinstance(value, str) or value.startswith("-") or not re.fullmatch(patterns[name], value):
-                raise BadCall(f"{tool.name}: {name}={value!r} does not match {patterns[name]}")
+        _fits(tool, names, patterns, values)
         line = [MARK.sub(lambda m: values[m.group(1)], a) for a in argv]
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace), "TMPDIR": str(ctx.workspace),
                "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}           # the command sees none of the caller's settings
@@ -293,10 +298,7 @@ def _script(tool, runtime):
         given = values.pop(INPUT, None)
         if given is not None and (not isinstance(given, str) or len(given) > MOST_INPUT):
             raise BadCall(f"{tool.name}: input is text, at most {MOST_INPUT} characters")
-        for name in names:
-            value = values.get(name)
-            if not isinstance(value, str) or value.startswith("-") or not re.fullmatch(patterns[name], value):
-                raise BadCall(f"{tool.name}: {name}={value!r} does not match {patterns[name]}")
+        _fits(tool, names, patterns, values)
         with tempfile.TemporaryDirectory(prefix="satec-oracle-") as home:
             path = Path(home) / Path(tool.spec["script"]).name
             path.write_bytes(tool.code)

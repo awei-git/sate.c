@@ -145,12 +145,13 @@ class Human:
     def via(self, point: str) -> str:
         return self.points.get(point, {}).get("via", "file")
 
-    def submit(self, point: str, question: dict, title: str, body: str, write) -> Decision:
+    def submit(self, point: str, question: dict, title: str, body: str, write, wait: bool = True) -> Decision:
         """Ask POINT as a pull request. WRITE(package_dir) writes the change into a copy of the
         package and returns the paths it changed, relative to it. A question that cannot go as a
-        pull request (no checkout, no `gh`, a failed push) is asked as a file instead."""
+        pull request (no checkout, no `gh`, a failed push) is asked as a file instead; WAIT off, it
+        is put and looked at once, as `ask` does."""
         if self.via(point) != "pull_request":
-            return self.ask(point, question)
+            return self.ask(point, question, wait=wait)
         p, owner = self.points[point], (self.holders(point) or ["nobody"])[0]
         if self._count(point) >= p["daily_cap"]:
             decision = Decision("freeze", "nobody", "cap_reached", "the daily cap", question="")
@@ -160,7 +161,7 @@ class Human:
             url = self._pull_request(title, body, write)
         except PackageError as problem:
             print(f"human: {point} goes as a file, not a pull request: {problem}", file=sys.stderr)
-            return self.ask(point, {**question, "not_a_pull_request": str(problem)})
+            return self.ask(point, {**question, "not_a_pull_request": str(problem)}, wait=wait)
         self._bump(point)
         self._record(point, question, Decision("pending", owner, "submitted", url, question=url))
         return Decision("pending", owner, "submitted", url, question=url)

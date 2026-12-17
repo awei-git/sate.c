@@ -146,7 +146,7 @@ def test_i3_a_widen_that_names_no_new_cap_is_no_answer(projects, tmp_path):
 
 
 def test_i3_the_warning_asks_and_does_not_wait_and_an_answer_that_comes_before_the_cap_counts(tmp_path):
-    from hurm.runtime import Budget
+    from hurm.budget import Budget
     spec = {"authorities": [{"id": "owner", "holds": ["budget_widen"]}], "protected": ["criteria"],
             "judgment_points": [{"point": "budget_widen", "daily_cap": 3, "timeout_s": 3600, "on_timeout": "freeze"}]}
     owner = Human(spec, tmp_path, None, sleep=lambda s: pytest.fail("the run waited for the human at a warning line"))

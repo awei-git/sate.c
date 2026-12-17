@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import threading
 
-from hurm.runtime import CARRIED, COUNTED
+from hurm.budget import CARRIED, COUNTED
 from records import Assignment, Blocked, Disagreement, NotSent, Timeout, fingerprint
 from sate.act import Act
 from satec import evaluator
