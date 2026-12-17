@@ -104,6 +104,17 @@ command line. 0.1.0 stays available at its tag.
   a folder on the way to a script, may not be a link.
 - `bug-fix`'s oracle runs the candidate's code in a child process and asks more than the worker's
   copy of the check shows. `release-desk`'s compares with the latest accepted return of each system.
+- An approval is for the candidate on the baseline it was checked on. The candidate keeps the
+  version of every definition as it stood when it was promoted; if one changed while the question
+  was open, or the case it brings has an id the regression set holds since, the approval adopts
+  nothing, the error stays open and is tried again. A candidate that holds a link, or names the
+  protected criteria, is not adopted; an error whose candidate was found changed is frozen, and
+  `--fix` does not hand it to the Evolver again. A change that cannot be written into a candidate
+  package is not adopted, even with an approval at hand.
+- A retry of a task that was cut off (an interrupt, a killed process) goes on from its copy, and
+  delivers only the files it wrote itself or read back as the write it owed; the others stay in
+  the copy, set aside. An agent run's `{spend_usd}` is what the whole ledger tree has left, and a
+  widen already answered when a run is stopped at its hard cap is used.
 
 ### Changed
 
