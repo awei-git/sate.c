@@ -58,6 +58,11 @@ small command line of this package's own is a script in `oracles/`, run by a `sc
 - **Nothing the agent does reaches it.** No command reads the package of any system in the tree,
   and no tool and no agent run writes into a package that lies inside the world, whatever its
   path patterns say. A try is a scope failure: the run stops there, and a human is asked.
+  The question is a file in `human/` like any other, at the point that decides adoptions, until
+  that point's daily cap is used up; after that the try is only written to `unanswered.jsonl`.
+  An answer to it changes nothing by itself: a package is changed by its owner, who then writes
+  the script's new digest. A path that reaches the package through a link in the world, or in
+  another Unicode spelling, is a write into it; delivery looks once more before a file is put.
 - **The check language stops here.** Evaluate's kinds of check are the ones listed under
   `agents/<name>.yaml`; a check that needs more is an `oracle`, a script of the package.
 

@@ -92,6 +92,18 @@ command line. 0.1.0 stays available at its tag.
   adoption is the human's; the run does not wait for it, and `--fix` adopts the candidate when the
   answer comes. A change to the protected criteria or an oracle, and a budget past its hard cap,
   stop the work and leave a question open.
+- What is adopted is what the human was asked about: the adoption question names the digest of
+  the candidate, and an approve for a candidate that changed since, or under a question that
+  shows another change, adopts nothing. A proposal for the protected criteria is not tried.
+- A write into a package stops the run there (`stopped`) and puts a question a human can read
+  and answer in `human/`; a path that reaches the package through a link, or in another Unicode
+  spelling, is such a write, and delivery looks once more. Act is not offered the oracle that
+  judges it.
+- A `script` tool's command gets a home and a temporary folder of its own for one call, with no
+  user site-packages: nothing one call leaves behind is there for the next. `oracles/` itself, or
+  a folder on the way to a script, may not be a link.
+- `bug-fix`'s oracle runs the candidate's code in a child process and asks more than the worker's
+  copy of the check shows. `release-desk`'s compares with the latest accepted return of each system.
 
 ### Changed
 
