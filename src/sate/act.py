@@ -51,6 +51,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from hurm.runtime import served
 from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
 
@@ -166,6 +167,7 @@ class Act:
             if not queue:
                 raise ModelFailed(f"{agent.name}: no recorded change set left for this run")
             changed, cost = dict(queue.pop(0).get("files", {})), 0.0
+            run.binding.served.append("recorded")
         else:
             with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
                 copy = Path(tmp)
@@ -173,14 +175,19 @@ class Act:
                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(world / name, copy / name)
                 before = _files(copy)
-                argv = [render(a, prompt=prompt, model=run.binding.model["model"],
+                argv = [render(a, prompt=prompt, model=run.binding.requested["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
                 out, problem = runtime.launch(argv, copy, spec["timeout_s"], env)
                 try:
-                    cost = float(json.loads(out).get("total_cost_usd") or 0.0)
-                except (ValueError, AttributeError, TypeError):
+                    reply = json.loads(out)
+                except ValueError:
+                    reply = None
+                try:
+                    cost = float(reply.get("total_cost_usd") or 0.0)
+                except (AttributeError, TypeError, ValueError):
                     cost = 0.0
+                run.binding.served.append(served(reply))
                 if problem:                          # what it spent before it failed is spent
                     runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
                     raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")

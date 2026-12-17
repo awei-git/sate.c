@@ -197,7 +197,7 @@ def test_i4_the_binding_says_what_was_asked_what_answered_and_what_was_held(proj
     system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once")
     bound = out.probe.bound_model
     assert bound["requested"] == {"id": "small", "model": "claude-haiku-5-5", "version": "5.5", "family": "claude"}
-    assert bound["served"] == ["recorded"] * out.probe.cost["model_calls"]       # a recording answered, every call
+    assert bound["served"] == ["recorded"] * int(out.probe.cost["model_calls"])       # a recording answered, every call
     assert bound["enforced"]["model"] == bound["enforced"]["config_version"] == "enforced"
     for lock in ("version", "seed", "temperature"):                                 # the command takes no such flag
         assert bound["enforced"][lock] == NOT_ENFORCED, lock

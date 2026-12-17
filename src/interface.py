@@ -158,7 +158,8 @@ class Interface:
             elapsed=runtime.clock() - run.started,
             tool_calls=[c.__dict__ for c in run.tool_calls],
             eval_result=verdict.summary() if verdict else None,
-            bound_model=dict(binding.model) if binding else None,
+            bound_model={"requested": dict(binding.requested), "served": list(binding.served),
+                         "enforced": dict(binding.enforced)} if binding else None,
             error_class=error.error_class if error else None,
             input_fingerprint=binding.input_fingerprint if binding else None,
             no_output=artifact is None)

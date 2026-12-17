@@ -1,12 +1,13 @@
 """Stands in for a coding agent in the tests. It runs in the copy it was given and does what its
-MODE says; MODE is the first word of the environment variable FAKE_AGENT."""
+MODE says; MODE is the first word of the environment variable FAKE_AGENT. A second word is the
+model its reply says answered."""
 import json
 import os
 import sys
 import time
 from pathlib import Path
 
-mode = os.environ.get("FAKE_AGENT", "sign")
+mode, *served = os.environ.get("FAKE_AGENT", "sign").split()
 seen = sorted(p.name for p in Path(".").iterdir())
 if mode == "hang":
     time.sleep(30)
@@ -31,6 +32,5 @@ if mode in ("outside", "outside-only"):
 if mode == "link":
     os.remove("notes.md")
     os.symlink("/etc/hosts", "notes.md")
-served = os.environ.get("FAKE_AGENT_SERVED")                 # the model its reply says answered
 print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": sys.argv[1][:40]}
-                 | ({"modelUsage": {served: {"outputTokens": 1}}} if served else {})))
+                 | ({"modelUsage": {served[0]: {"outputTokens": 1}}} if served else {})))

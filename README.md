@@ -160,7 +160,7 @@ Seventeen invariants. Each is enforced in the code named here and has tests in
 | I-1 | Every write to governed memory enters through Adopt change | [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
 | I-2 | The protected criteria belong to a human and are in no agent's write scope | [`package.py`](src/package.py), [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
 | I-3 | A budget has a warning line and a hard cap; at the cap the run stops; only a human widens it | [`runtime.py`](src/hurm/runtime.py), [`human.py`](src/hurm/human.py) |
-| I-4 | Create fixes model version, configuration version, seed and temperature for the run | [`recreate.py`](src/sate/recreate.py) |
+| I-4 | Create declares model, version, configuration version, seed and temperature; what the provider can hold is held; what was requested, what was served and what was enforced are recorded | [`recreate.py`](src/sate/recreate.py), [`runtime.py`](src/hurm/runtime.py) |
 | I-5 | The eight probe fields are stamped by the interface, not reported by the agent | [`interface.py`](src/interface.py) |
 | I-6 | Every agent runs the one lifecycle; a role adds no stage | [`agent.py`](src/agent.py) |
 | I-7 | Regression cases are selected and run by Runtime, never by the agent under test | [`runtime.py`](src/hurm/runtime.py), [`evolver.py`](src/satec/evolver.py) |

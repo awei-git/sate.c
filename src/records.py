@@ -127,13 +127,18 @@ class Disagreement:
 
 @dataclass
 class Binding:
-    """What Create fixes for one run. Nothing in it changes until the next Create."""
+    """What Create fixes for one run, and what it can say about how far that held.
+
+    `requested` is the model the package asked for. `enforced` says, for each lock Create declares,
+    whether the provider holds it or only hears of it. `served` grows by one entry per model call:
+    the model the provider's reply says answered, "recorded" when a recording stood in, "unknown"
+    when the reply does not say. Nothing else in it changes until the next Create."""
     run_id: str
     agent: str
     role: str
     task_id: str
     input_fingerprint: str
-    model: dict                 # {"id", "model", "version", "family", "served"}
+    requested: dict             # {"id", "model", "version", "family"}: what the package asked for
     config_version: str
     seed: int
     temperature: float
@@ -144,6 +149,8 @@ class Binding:
     tools: list
     authorities: list
     owed: dict | None = None    # what the restore point says an earlier run left unfinished
+    enforced: dict = field(default_factory=dict)    # lock -> "enforced" | NOT_ENFORCED
+    served: list = field(default_factory=list)      # one entry per model call: what answered
 
 
 @dataclass

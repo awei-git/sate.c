@@ -247,6 +247,13 @@ and temperature are required. These, the version of every definition the agent r
 and the whitelist are all fixed at Create and do not move until the next Create. Every name in
 `reads`, `writes` and `tools` must exist in the package.
 
+A lock is declared at Create and enforced only as far as the provider can hold it. The binding,
+and the probe after it, keep three things apart: `requested`, the model the package asked for;
+`enforced`, for each lock, `enforced` or `declared; this provider does not enforce it` (with
+`claude -p`, the model name is passed and held; version, seed and temperature are not); and
+`served`, one entry per model call, the model the reply's `modelUsage` names, `recorded` when a
+recording answered, `unknown` when the reply does not say.
+
 **act** ([`sate/act.py`](../src/sate/act.py)). There are two kinds:
 
 - **`model`.** Each step is one model call, and its reply is one JSON object:
@@ -394,7 +401,9 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    was never handed over.
 2. **Create** ([`sate/recreate.py`](../src/sate/recreate.py)). Restore what an interrupted run
    owes, refuse a payload without its `requires`, and fix the binding: model and version, seed,
-   temperature, the version of each definition read, the budget, the whitelist.
+   temperature, the version of each definition read, the budget, the whitelist. Which of these
+   the provider enforces is recorded with them; what each call was served by is added as it
+   returns.
 3. **Act** ([`sate/act.py`](../src/sate/act.py)). Read the prompt from memory, fill its marks,
    and call the model. Each tool call goes through the interface, in this order:
    1. A tool off the whitelist is blocked, logged and held for a human.

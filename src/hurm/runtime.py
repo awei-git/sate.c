@@ -37,6 +37,26 @@ DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
 
+# What a provider can be made to hold of the locks Create declares. The rest is still declared and
+# recorded, marked as not enforced: a run does not claim a lock nobody held. `claude -p` takes a
+# model name and no seed or temperature; the name does not pin a version, so `served` says which
+# one answered. The configuration version is Create's own and needs no provider.
+NOT_ENFORCED = "declared; this provider does not enforce it"
+HOLDS = {"claude-cli": {"model"}}
+LOCKS = ("model", "version", "config_version", "seed", "temperature")
+
+
+def enforced(model: dict) -> dict:
+    """For each lock Create declares: whether MODEL's provider holds it."""
+    held = HOLDS.get(model["provider"], set()) | {"config_version"}
+    return {lock: "enforced" if lock in held else NOT_ENFORCED for lock in LOCKS}
+
+
+def served(reply) -> str:
+    """The model a provider's JSON reply says answered (its `modelUsage`), or "unknown"."""
+    usage = reply.get("modelUsage") if isinstance(reply, dict) else None
+    return ",".join(sorted(usage)) if isinstance(usage, dict) and usage else "unknown"
+
 
 class Budget:
     """One warning line and one hard cap per dimension. Crossing the warning line asks the human
@@ -214,14 +234,16 @@ class Runtime:
     # -- inference
 
     def infer(self, binding, prompt: str, system: str | None = None) -> str:
-        """One model call for the agent BINDING belongs to, under the model fixed at Create."""
+        """One model call for the agent BINDING belongs to, under the model fixed at Create. What
+        answered is added to the binding's `served`."""
         where = f"{binding.agent}.infer"
         self.budget.charge("model_calls", 1, where)
-        model = self.models[binding.model["id"]]
+        model = self.models[binding.requested["id"]]
         if self.replies is not None:
-            text, cost = self._recorded(binding.agent, prompt), 0.0
+            text, cost, answered = self._recorded(binding.agent, prompt), 0.0, "recorded"
         else:
-            text, cost = self._claude_cli(model, prompt, system)
+            text, cost, answered = self._claude_cli(model, prompt, system)
+        binding.served.append(answered)
         self.budget.charge("money_usd", cost, where)
         return text
 
@@ -252,7 +274,7 @@ class Runtime:
             raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
         if reply.get("is_error") or not isinstance(reply.get("result"), str):
             raise ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
-        return reply["result"], float(reply.get("total_cost_usd") or 0.0)
+        return reply["result"], float(reply.get("total_cost_usd") or 0.0), served(reply)
 
     # -- claims: a status is a claim tied to evidence, and it expires with the evidence
 

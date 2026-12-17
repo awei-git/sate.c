@@ -223,7 +223,7 @@ def scripted_model(monkeypatch, answer, cost=0.01):
 
     def fake(self, model, prompt, system):
         calls.append(model["id"])
-        return json.dumps(answer(model, prompt)), cost
+        return json.dumps(answer(model, prompt)), cost, model["model"]
 
     monkeypatch.setattr("hurm.runtime.Runtime._claude_cli", fake)
     return calls
@@ -502,8 +502,7 @@ def test_the_command_runs_in_a_copy_that_holds_only_its_files(editor, tmp_path, 
 
 
 def test_an_agent_run_records_the_model_its_reply_says_answered(editor, tmp_path, monkeypatch):
-    monkeypatch.setenv("FAKE_AGENT_SERVED", "claude-haiku-5-5-20261101")
-    out = live(editor, tmp_path / "s", monkeypatch, "sign").run({"sign": "-- ed"})
+    out = live(editor, tmp_path / "s", monkeypatch, "sign claude-haiku-5-5-20261101").run({"sign": "-- ed"})
     assert out.probe.bound_model["requested"]["model"] == "claude-haiku-5-5"
     assert out.probe.bound_model["served"] == ["claude-haiku-5-5-20261101"]
 

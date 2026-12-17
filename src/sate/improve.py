@@ -249,8 +249,11 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
             lines = [f"# {run.run_id}: {status}", "",
                      f"- agent: {agent.name} ({agent.role.name})",
                      f"- task: {run.assignment.task_id}, from {run.assignment.sender}",
-                     f"- model: {run.binding.model['model']} {run.binding.model['version']}, "
-                     f"configuration {run.binding.config_version}, seed {run.binding.seed}",
+                     f"- model: requested {run.binding.requested['model']} {run.binding.requested['version']}, "
+                     f"served {', '.join(run.binding.served) or 'none'}, "
+                     f"configuration {run.binding.config_version}, seed {run.binding.seed}, "
+                     f"temperature {run.binding.temperature}",
+                     f"- enforced: {json.dumps(run.binding.enforced, sort_keys=True)}",
                      f"- definitions: {json.dumps(run.binding.definitions, sort_keys=True)}",
                      f"- tool calls: {', '.join(f'{c.name} ({c.outcome})' for c in run.tool_calls) or 'none'}", ""]
             lines += [f"- {c.criterion} [{c.object}] by {c.by}: "

@@ -17,9 +17,14 @@ what an earlier run left owed, refuses an input that does not fit, and fixes eve
 works under: the model and its version, the configuration version, the seed, the temperature,
 the versions of the definitions it reads, the budget lines, the scope and the whitelist. Nothing
 fixed here changes before the next Create.
+
+A lock is declared here; it is enforced only as far as the provider can hold it. The binding
+says which locks are held (`enforced`), and Runtime adds what each model call was actually
+answered by (`served`), so a record never claims more than happened.
 """
 from __future__ import annotations
 
+from hurm.runtime import enforced
 from records import Binding, Blocked, fingerprint
 
 
@@ -42,12 +47,11 @@ class Recreate:
         binding = Binding(
             run_id=run.run_id, agent=agent.name, role=agent.role.name, task_id=a.task_id,
             input_fingerprint=fingerprint([a.payload, a.criteria, definitions, spec]),
-            model={"id": model["id"], "model": model["model"], "version": model["version"],
-                   "family": model["family"],
-                   "served": "recorded" if hurm.runtime.replies is not None else model["provider"]},
+            requested={"id": model["id"], "model": model["model"], "version": model["version"],
+                       "family": model["family"]},
             config_version=spec["config_version"], seed=spec["seed"], temperature=spec["temperature"],
             definitions=definitions, budget=bound["budget"], reads=bound["reads"], writes=bound["writes"],
-            tools=bound["tools"], authorities=bound["authorities"], owed=owed)
+            tools=bound["tools"], authorities=bound["authorities"], owed=owed, enforced=enforced(model))
         hurm.memory.set_restore_point(agent.name, a.task_id, {**(owed or {}), "run_id": run.run_id, "stage": "created"})
         hurm.runtime.beat(agent.name, run.run_id, "create")
         return binding

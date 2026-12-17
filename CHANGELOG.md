@@ -65,6 +65,11 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- I-4 records what held instead of claiming it. The binding and the probe's `bound_model` keep
+  `requested` (the model asked for), `served` (per model call, the model the reply's `modelUsage`
+  names, or `recorded`, or `unknown`; it used to be the provider's name) and `enforced` (per lock;
+  with `claude -p`, version, seed and temperature are declared and not enforced). `Binding.model`
+  is now `Binding.requested`.
 - The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
   at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a
