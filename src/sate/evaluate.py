@@ -52,6 +52,7 @@ from __future__ import annotations
 import json
 import re
 
+from hurm.candidate import judging
 from hurm.memory import as_value
 from hurm.tooluse import KINDS as TOOL_KINDS
 from records import BadCall, Candidate, Check, Verdict
@@ -76,6 +77,10 @@ class Evaluate:
         self.spec = spec
 
     def run(self, agent, run, candidate: Candidate, attempt: int) -> Verdict:
+        with judging():                              # the checks see what the task would deliver
+            return self._run(agent, run, candidate, attempt)
+
+    def _run(self, agent, run, candidate: Candidate, attempt: int) -> Verdict:
         hurm = agent.interface.hurm
         hurm.runtime.beat(agent.name, run.run_id, "eval")
         blocked = [c.name for c in run.tool_calls if c.outcome == "blocked"]
