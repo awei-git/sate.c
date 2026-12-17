@@ -20,6 +20,6 @@ tools:
   - name: check.forwarded
     kind: script
     script: oracles/forwarded.py
-    sha256: 21abc7c4693009c146fe3ac52de5048bc0a31dc12e00f576217b6a18008fafed
+    sha256: cc767842cbb93093ae851ff026e3f02f6c6e134481cf46b3f32fae9574d3d370
     argv: [python3, "{script}"]
     timeout_s: 20

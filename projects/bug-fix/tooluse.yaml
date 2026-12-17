@@ -7,7 +7,7 @@ tools:
   - name: check.run
     kind: script
     script: oracles/check.py
-    sha256: 0290b3f4a92bc0bec91b9894ca907195f7c7ad157962e1bbde89309f282824d3
+    sha256: 9aa1b08d45e271d9eae45d4a0e407638ce22d41a2aa9de1fad080877630e1d83
     argv: [python3, "{script}", "{file}"]
     args: {file: "^checks/[a-z_]+[.]py$"}
     max_chars: 4000

@@ -85,7 +85,7 @@ src/
     candidate.py            R  the copy of the world a task writes to until it is accepted
     sandbox.py              R  what the operating system holds a started command to
     memory.py               M  versioned sources; a write needs a ticket and is read back
-  package.py                reads a project package (YAML) and says everything wrong with it
+  package.py                reads a project package (YAML and oracles/) and says everything wrong with it
   interface.py              the one way an agent reaches its supports; stamps the probe
   agent.py                  the one lifecycle, for every role
   system.py                 agents on one set of supports; used like one agent
@@ -154,6 +154,11 @@ python3 src/build_agentic_system.py projects/release-desk --world . --run '{"ran
 python3 src/build_agent.py projects/repo-qa --regress --live
 python3 src/build_multi_agents.py projects/airline-desk --state desk-state --regress --live --fix
 ```
+
+The first three commands point `--world .` at this repository so you can try them right after
+cloning; because the example packages live under `projects/` inside `.`, a `read_file` tool whose
+`paths` include `projects/` can read them. In real use, point `--world` at a folder outside the
+package (or exclude the package folder from read tools' `paths`), as noted under [Status](#status).
 
 The tests run offline, on model replies recorded from live runs and kept in
 [`tests/fixtures/replies/`](tests/fixtures/replies/); a package itself holds none.
