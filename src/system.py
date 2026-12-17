@@ -23,9 +23,9 @@ class System:
         if (to or self.entry) not in self.agents:
             raise PackageError(f"{self.name}: no agent {to!r}")
         runtime = self.hurm.runtime
-        runtime.budget.reset(budget)
         assignment = Assignment(task_id or runtime.new_task_id(), to or self.entry, sender, payload, budget=budget or {})
-        return self.agents[to or self.entry].run(assignment)
+        with runtime.budget.reset(budget):            # the task's own ledger; what it spends is its caller's too
+            return self.agents[to or self.entry].run(assignment)
 
     def received(self, task_id: str) -> bool:
         return any(r["task_id"] == task_id for r in self.hurm.runtime.logged("receipts"))

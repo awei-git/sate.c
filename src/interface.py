@@ -91,6 +91,8 @@ class Interface:
                               hurm.memory.workspace(run.run_id), self.read)
             if tool.mode == "act":
                 return self._act(run, tool, ctx, args, call)
+            if tool.kind == "run":                    # a command: timed and killed where it runs, not a second time here
+                return tool.function(ctx, **args)
             return hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=name)
         except BadCall:                               # the tool found the arguments wrong; nothing changed
             call.outcome = "refused"

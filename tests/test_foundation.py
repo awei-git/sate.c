@@ -114,3 +114,198 @@ def test_adopt_hands_the_final_check_the_proposals_case_and_the_errors_case(proj
     proposal = Proposal("tuner-0001", "tuner", "prompts", "writer", "new", "why", {})
     said = improve.adopt(hurm, proposal, ["prompts"], case=MINE, error={"id": "e0001", "case": theirs})
     assert seen["must_fix"] == ["mine", "theirs"] and said["outcome"] == "refused"
+
+
+# -- an assignment's budget: taken out before it is sent, written down once, held while it is out
+
+def test_an_assignment_is_not_sent_when_what_is_left_does_not_cover_it(projects, tmp_path):
+    from records import Blocked
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget   # money: cap 3.0
+    budget.charge("money_usd", 2.5, "earlier work")
+    with pytest.raises(Blocked, match="0.5 is left; not sent"):
+        budget.allot({"money_usd": 1.0}, "lead -> writer")
+    assert budget.out == []
+    frame = budget.allot({"money_usd": 0.5}, "lead -> writer")
+    assert budget.left("money_usd") == 0.0                   # all of it is held by the assignment that is out
+    budget.close(frame)
+    assert budget.left("money_usd") == 0.5
+
+
+def test_a_delegate_tool_that_gives_more_than_is_left_hands_nothing_over(projects, tmp_path):
+    def too_much(p):
+        next(t for t in p["hurm"]["tooluse"]["tools"] if t["name"] == "ask.writer")["budget"] = {"money_usd": 5.0}
+    edit(projects / "multi-agents", too_much)                # the system's own cap is 3.0
+    c = case(projects / "multi-agents", "refund-window")
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
+    out = system.run(c["payload"])
+    assert out.status == "blocked" and "not sent" in out.detail
+    assert "writer" not in [a["to"] for a in system.hurm.runtime.logged("assignments")]
+    assert "writer" not in [r["owner"] for r in system.hurm.runtime.logged("receipts")]
+
+
+def test_an_agent_cannot_spend_past_what_its_assignment_gave_it(projects, tmp_path):
+    """The writer shares its sender's ledger. What bounds it is the assignment: one model call."""
+    def one_call(p):
+        next(t for t in p["hurm"]["tooluse"]["tools"] if t["name"] == "ask.writer")["budget"] = {"model_calls": 1}
+    edit(projects / "multi-agents", one_call)
+    c = case(projects / "multi-agents", "refund-window")
+    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
+    system.run(c["payload"])
+    writer = next(r for r in system.hurm.runtime.fleet() if r["agent"] == "writer")
+    assert (writer["status"], writer["probe"]["error_class"]) == ("stopped", "hard_cap")
+    assert "given to lead -> writer is spent" in writer["detail"]
+    assert writer["probe"]["cost"]["model_calls"] == 2       # the call that crossed the line is written down
+    assert system.hurm.runtime.logged("returns")[0]["status"] == "stopped"
+    assert system.hurm.runtime.budget.out == []
+
+
+class SlowChild:
+    """Stands where the billing system was. It takes the task on its own ledger, spends, takes its
+    time, and spends again; `ended` says how the second spending went."""
+
+    def __init__(self, child, pause):
+        self.hurm, self.pause, self.ended = child.hurm, pause, None
+        self.over = __import__("threading").Event()
+
+    def received(self, task_id):
+        return True
+
+    def run(self, args, task_id=None, budget=None, sender="human"):
+        import time
+        from types import SimpleNamespace
+        ledger = self.hurm.runtime.budget
+        try:
+            with ledger.reset(budget):
+                ledger.charge("money_usd", 0.2, "first call")
+                time.sleep(self.pause)
+                ledger.charge("money_usd", 0.3, "second call")
+            self.ended = "to the end"
+            return SimpleNamespace(status="accepted", artifact={}, detail="", failed=[], run_id="clerk-0001")
+        except Exception as stop:
+            self.ended = str(stop)
+            raise
+        finally:
+            self.over.set()
+
+
+def slow_billing(projects, tmp_path, pause, timeout_s):
+    """The desk, about to hand a payment to a billing system that takes PAUSE seconds."""
+    desk = build(projects / "desk", tmp_path / "s", replies={})
+    tool = desk.hurm.tooluse.get("ask.billing")              # gives 0.5; the desk's own cap is 4.0
+    tool.timeout_s, tool.unit = timeout_s, SlowChild(desk.children["billing"], pause)
+    front = desk.agents["front"].interface
+    return desk, tool, front, front.open(Assignment("t1", "front", "human", {}))
+
+
+def test_what_a_child_system_spends_is_written_to_its_caller_once(projects, tmp_path):
+    desk, tool, front, run = slow_billing(projects, tmp_path, pause=0, timeout_s=5)
+    back = desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    ledger = desk.hurm.runtime.budget
+    assert back["status"] == "accepted" and tool.unit.ended == "to the end"
+    assert ledger.spent["money_usd"] == pytest.approx(0.5) == pytest.approx(tool.unit.hurm.runtime.budget.spent["money_usd"])
+    assert ledger.out == [] and ledger.left("money_usd") == pytest.approx(3.5)
+    assert desk.hurm.runtime.logged("late") == []
+
+
+def test_an_assignment_that_timed_out_keeps_its_budget_held(projects, tmp_path):
+    from records import Blocked, Timeout
+    desk, tool, front, run = slow_billing(projects, tmp_path, pause=0.6, timeout_s=0.1)
+    with pytest.raises(Timeout):
+        desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    ledger = desk.hurm.runtime.budget
+    assert ledger.spent["money_usd"] == pytest.approx(0.2)   # what it had spent is here already
+    assert ledger.left("money_usd") == pytest.approx(3.5)    # and the rest of its 0.5 is not free: it is still out
+    with pytest.raises(Blocked, match="not sent"):
+        ledger.allot({"money_usd": 3.6}, "front -> answers")
+    tool.unit.over.wait(5)
+
+
+def test_work_that_ends_after_its_sender_stopped_waiting_is_written_down_once_and_stopped(projects, tmp_path):
+    from records import Timeout
+    desk, tool, front, run = slow_billing(projects, tmp_path, pause=0.4, timeout_s=0.1)
+    with pytest.raises(Timeout):
+        desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    assert tool.unit.over.wait(5)
+    ledger, runtime = desk.hurm.runtime.budget, desk.hurm.runtime
+    for _ in range(100):                                     # the frame closes right after the child's run ends
+        if not ledger.out:
+            break
+        __import__("time").sleep(0.01)
+    assert "the sender stopped waiting" in tool.unit.ended   # its next spending stopped it
+    assert ledger.spent["money_usd"] == pytest.approx(0.5)   # and that spending is written down, once
+    assert tool.unit.hurm.runtime.budget.spent["money_usd"] == pytest.approx(0.5)
+    assert ledger.out == [] and ledger.left("money_usd") == pytest.approx(3.5)
+    late = runtime.logged("late")
+    assert [e["amount"] for e in late if "amount" in e] == [0.3]
+    assert [e["spent"]["money_usd"] for e in late if "task_id" in e] == [pytest.approx(0.5)]
+    assert ledger.spent["money_usd"] <= ledger.lines["money_usd"]["hard_cap"]
+
+
+def test_work_of_a_task_that_is_over_no_longer_spends_on_the_ledger(projects, tmp_path):
+    import contextvars
+    import threading
+    from records import Stop
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    go, said = threading.Event(), {}
+
+    def earlier_task():
+        with budget.reset() as mine:
+            go.wait(5)
+            try:
+                budget.charge("money_usd", 0.7, "a call that came back late")
+            except Stop as stop:
+                said["stop"], said["mine"] = str(stop), dict(mine.spent)
+    thread = threading.Thread(target=contextvars.copy_context().run, args=(earlier_task,))
+    thread.start()
+    __import__("time").sleep(0.05)
+    with budget.reset():                                     # the next task has the ledger now
+        go.set()
+        thread.join(5)
+        assert "the task this work belonged to is over" in said["stop"] and said["mine"] == {"money_usd": 0.7}
+        assert budget.spent["money_usd"] == 0.0
+
+
+def test_charges_from_several_threads_are_all_counted(projects, tmp_path):
+    import threading
+    import time
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+
+    class Slow(dict):                                        # a read that gives another thread time to write
+        def __getitem__(self, key):
+            value = super().__getitem__(key)
+            time.sleep(0.001)
+            return value
+    budget.spent = Slow(budget.spent)
+    threads = [threading.Thread(target=lambda: [budget.charge("model_calls", 1, "a call") for _ in range(10)])
+               for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert dict.__getitem__(budget.spent, "model_calls") == 80
+
+
+# -- a command is timed where it runs
+
+def test_a_command_tool_is_timed_by_the_process_layer_alone(projects, tmp_path):
+    def quick(p):
+        p["hurm"]["tooluse"]["tools"].append({"name": "quick", "kind": "run", "argv": ["true"], "timeout_s": 5})
+        p["agents"][0]["recreate"]["tools"].append("quick")
+    edit(projects / "single-agent", quick)
+    system = build(projects / "single-agent", tmp_path / "s", replies={})
+    iface = system.agents["clerk"].interface
+    run = iface.open(Assignment("t1", "clerk", "human", {}))
+    system.hurm.runtime.call = lambda *a, **k: pytest.fail("a second clock was started around the command")
+    assert iface.call(run, "quick")["exit"] == 0
+
+
+def test_a_command_that_ended_on_its_own_at_the_timeout_is_still_a_timeout(monkeypatch):
+    import os
+    from hurm.runtime import Runtime
+    from records import Timeout
+
+    def gone(pid, sig):
+        raise ProcessLookupError
+    monkeypatch.setattr(os, "killpg", gone)
+    with pytest.raises(Timeout, match="no end within"):
+        Runtime.launch(["sleep", "0.5"], None, 0.1, {})
