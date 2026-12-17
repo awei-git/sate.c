@@ -5,7 +5,7 @@ import os
 import threading
 
 import pytest
-from conftest import build, case, edit, run_case, world_for
+from conftest import build, case, run_case, world_for
 
 from hurm import candidate
 from hurm.memory import mint

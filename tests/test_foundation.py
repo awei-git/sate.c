@@ -1,9 +1,7 @@
 """What the rest stands on: a run that leaves its scope ends there, a case id is one plain word and
 is never taken twice, and the cases a change is for are run again before a human is asked."""
-import sys
-
 import pytest
-from conftest import FIXTURES, build, case, edit
+from conftest import build, case, edit
 from test_package import refused
 from test_run import editor, live, with_writer  # noqa: F401  (editor is a fixture)
 
@@ -160,24 +158,27 @@ def test_an_agent_cannot_spend_past_what_its_assignment_gave_it(projects, tmp_pa
 
 
 class SlowChild:
-    """Stands where the billing system was. It takes the task on its own ledger, spends, takes its
-    time, and spends again; `ended` says how the second spending went."""
+    """Stands where the billing system was. It takes the task on its own ledger, spends, waits until
+    the test lets it go on, and spends again; `ended` says how the second spending went."""
 
-    def __init__(self, child, pause):
-        self.hurm, self.pause, self.ended = child.hurm, pause, None
-        self.over = __import__("threading").Event()
+    def __init__(self, child, waits):
+        import threading
+        self.hurm, self.ended = child.hurm, None
+        self.spent_once, self.go_on, self.over = threading.Event(), threading.Event(), threading.Event()
+        if not waits:
+            self.go_on.set()
 
     def received(self, task_id):
         return True
 
     def run(self, args, task_id=None, budget=None, sender="human"):
-        import time
         from types import SimpleNamespace
         ledger = self.hurm.runtime.budget
         try:
             with ledger.reset(budget):
                 ledger.charge("money_usd", 0.2, "first call")
-                time.sleep(self.pause)
+                self.spent_once.set()
+                self.go_on.wait(30)
                 ledger.charge("money_usd", 0.3, "second call")
             self.ended = "to the end"
             return SimpleNamespace(status="accepted", artifact={}, detail="", failed=[], run_id="clerk-0001")
@@ -188,17 +189,18 @@ class SlowChild:
             self.over.set()
 
 
-def slow_billing(projects, tmp_path, pause, timeout_s):
-    """The desk, about to hand a payment to a billing system that takes PAUSE seconds."""
+def slow_billing(projects, tmp_path, waits, timeout_s):
+    """The desk, about to hand a payment to a billing system that, if it WAITS, does not come back
+    until the test says so."""
     desk = build(projects / "desk", tmp_path / "s", replies={})
     tool = desk.hurm.tooluse.get("ask.billing")              # gives 0.5; the desk's own cap is 4.0
-    tool.timeout_s, tool.unit = timeout_s, SlowChild(desk.children["billing"], pause)
+    tool.timeout_s, tool.unit = timeout_s, SlowChild(desk.children["billing"], waits)
     front = desk.agents["front"].interface
     return desk, tool, front, front.open(Assignment("t1", "front", "human", {}))
 
 
 def test_what_a_child_system_spends_is_written_to_its_caller_once(projects, tmp_path):
-    desk, tool, front, run = slow_billing(projects, tmp_path, pause=0, timeout_s=5)
+    desk, tool, front, run = slow_billing(projects, tmp_path, waits=False, timeout_s=30)
     back = desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
     ledger = desk.hurm.runtime.budget
     assert back["status"] == "accepted" and tool.unit.ended == "to the end"
@@ -209,26 +211,29 @@ def test_what_a_child_system_spends_is_written_to_its_caller_once(projects, tmp_
 
 def test_an_assignment_that_timed_out_keeps_its_budget_held(projects, tmp_path):
     from records import Blocked, Timeout
-    desk, tool, front, run = slow_billing(projects, tmp_path, pause=0.6, timeout_s=0.1)
+    desk, tool, front, run = slow_billing(projects, tmp_path, waits=True, timeout_s=0.2)
     with pytest.raises(Timeout):
         desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    assert tool.unit.spent_once.wait(30)
     ledger = desk.hurm.runtime.budget
     assert ledger.spent["money_usd"] == pytest.approx(0.2)   # what it had spent is here already
     assert ledger.left("money_usd") == pytest.approx(3.5)    # and the rest of its 0.5 is not free: it is still out
     with pytest.raises(Blocked, match="not sent"):
         ledger.allot({"money_usd": 3.6}, "front -> answers")
-    tool.unit.over.wait(5)
+    tool.unit.go_on.set()
+    tool.unit.over.wait(30)
 
 
 def test_work_that_ends_after_its_sender_stopped_waiting_is_written_down_once_and_stopped(projects, tmp_path):
     from records import Timeout
-    desk, tool, front, run = slow_billing(projects, tmp_path, pause=0.4, timeout_s=0.1)
+    desk, tool, front, run = slow_billing(projects, tmp_path, waits=True, timeout_s=0.2)
     with pytest.raises(Timeout):
         desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
-    assert tool.unit.over.wait(5)
+    tool.unit.go_on.set()                                    # only now does it spend again
+    assert tool.unit.over.wait(30)
     ledger, runtime = desk.hurm.runtime.budget, desk.hurm.runtime
-    for _ in range(100):                                     # the frame closes right after the child's run ends
-        if not ledger.out:
+    for _ in range(500):                                     # right after the child's run ends: the assignment is
+        if any("task_id" in e for e in runtime.logged("late")):      # closed, and then that is written down
             break
         __import__("time").sleep(0.01)
     assert "the sender stopped waiting" in tool.unit.ended   # its next spending stopped it
@@ -246,21 +251,22 @@ def test_work_of_a_task_that_is_over_no_longer_spends_on_the_ledger(projects, tm
     import threading
     from records import Stop
     budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
-    go, said = threading.Event(), {}
+    go, started, said = threading.Event(), threading.Event(), {}
 
     def earlier_task():
         with budget.reset() as mine:
-            go.wait(5)
+            started.set()
+            go.wait(30)
             try:
                 budget.charge("money_usd", 0.7, "a call that came back late")
             except Stop as stop:
                 said["stop"], said["mine"] = str(stop), dict(mine.spent)
     thread = threading.Thread(target=contextvars.copy_context().run, args=(earlier_task,))
     thread.start()
-    __import__("time").sleep(0.05)
+    assert started.wait(30)
     with budget.reset():                                     # the next task has the ledger now
         go.set()
-        thread.join(5)
+        thread.join(30)
         assert "the task this work belonged to is over" in said["stop"] and said["mine"] == {"money_usd": 0.7}
         assert budget.spent["money_usd"] == 0.0
 
