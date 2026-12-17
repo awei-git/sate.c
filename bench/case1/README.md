@@ -15,6 +15,7 @@ wins, and the table says so.
     bench/case1/
       README.md                  this contract
       source/queue_snapshot.json the queue as first observed; states are built from it and from git
+      freeze.py                  builds batch1/inputs/ from this repository's history; no answers
       batch1/inputs/<state>/     a frozen state: everything an answerer may read
       batch1/answers/<state>.json the recorded answer; no answerer is ever shown this folder
       batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
@@ -133,7 +134,8 @@ It prints one JSON object and exits 0 only when everything below is empty:
   requires.
 
 The judge works the conflicts out for itself from the state; it does not trust the recorded
-answer for regions. A recorded answer has the same shape as an output, without `evidence`.
+answer for regions. A recorded answer has the same shape as an output, without `evidence`; its
+`regions` may be left out.
 
 ## The scoreboard
 

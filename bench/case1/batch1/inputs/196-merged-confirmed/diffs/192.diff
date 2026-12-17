@@ -1,0 +1,347 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1a139cb..9af7eb1 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -131,6 +131,11 @@ command line. 0.1.0 stays available at its tag.
+   when it also did the work. Until now the change was only left out and logged.
+ - A call that times out is written down as unfinished; a write or a handover that timed out has
+   the outcome `unknown`, since it may still land.
++- Two writes to one memory source, or two questions put to a human, no longer interleave in one
++  process: a thread that timed out and keeps running cannot lose a version, reuse a question's
++  number or miss the daily count. An answer file still being written is no answer yet.
++- The command line keeps no state folder it was not asked for (`--state`), refuses a `--run` that
++  is not JSON with a sentence, and an error filed as an issue leaves no file behind.
+ 
+ ## [0.1.0] - 2026-12-14
+ 
+diff --git a/src/build_agent.py b/src/build_agent.py
+index 6159f8e..8543c02 100755
+--- a/src/build_agent.py
++++ b/src/build_agent.py
+@@ -148,11 +148,23 @@ def main(build_fn, argv=None) -> int:
+     parser.add_argument("--live", action="store_true", help="with --regress: the models the package names answer")
+     parser.add_argument("--replies", metavar="FILE", help="recorded replies by case id (YAML), for --regress and for a judge's calibration")
+     parser.add_argument("--case", metavar="FILE", help="replay one recorded run (YAML) and print its Output")
+-    parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
++    parser.add_argument("--state", help="where the system keeps its state (default: a temporary folder, removed when the command ends)")
+     parser.add_argument("--errors", action="store_true", help="list the errors written down in the state and not fixed yet")
+     parser.add_argument("--fix", action="store_true", help="hand each open error to its Evolver once (after --regress, if both)")
+     args = parser.parse_args(argv)
++    if args.state:
++        return command(build_fn, args)
++    with tempfile.TemporaryDirectory(prefix="satec-") as state:   # no state asked for: none is kept
++        args.state = state
++        return command(build_fn, args)
++
++
++def command(build_fn, args) -> int:
+     try:
++        try:
++            task = json.loads(args.run) if args.run else None
++        except ValueError as problem:
++            raise PackageError(f"--run takes one task as JSON: {problem}") from None
+         recorded = read_data(args.replies) if args.replies else None
+         system = build_fn(args.package, args.state, world=args.world, recorded=recorded)
+         if args.regress:
+@@ -196,7 +208,7 @@ def main(build_fn, argv=None) -> int:
+             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
+             return 0 if out.status == "accepted" else 2
+         if args.run:
+-            out = system.run(json.loads(args.run))
++            out = system.run(task)
+             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
+             return 0 if out.status == "accepted" else 2
+         print("\n".join(describe(system)))
+diff --git a/src/hurm/human.py b/src/hurm/human.py
+index df7c972..b7ffe41 100644
+--- a/src/hurm/human.py
++++ b/src/hurm/human.py
+@@ -29,6 +29,7 @@ import os
+ import shutil
+ import sys
+ import tempfile
++import threading
+ import time
+ from dataclasses import dataclass, field
+ from pathlib import Path
+@@ -37,6 +38,9 @@ from records import HumanStop, PackageError, write_atomic
+ 
+ VIA = ("file", "pull_request")
+ GIT_TIMEOUT_S = 120
++# A question whose wait timed out may still be running in its thread: numbering the questions and
++# counting them against the day's cap are one read and one write, and two of them must not interleave.
++COUNTING = threading.Lock()
+ 
+ ON_TIMEOUT = ("freeze", "escalate", "apply_rule")
+ # A rule cannot adopt a change, widen a budget or admit a tool on a human's behalf.
+@@ -167,9 +171,11 @@ class Human:
+             return None
+         try:
+             top, _, _ = self._checkout()
+-            with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
+-                f.write(body)
+-            return self._sh(["gh", "issue", "create", "--title", title, "--body-file", f.name], top).strip().splitlines()[-1]
++            with tempfile.TemporaryDirectory(prefix="satec-issue-") as tmp:
++                body_file = Path(tmp) / "body.md"
++                body_file.write_text(body)
++                return self._sh(["gh", "issue", "create", "--title", title, "--body-file", str(body_file)],
++                                top).strip().splitlines()[-1]
+         except PackageError as problem:
+             print(f"human: the error is not filed as an issue: {problem}", file=sys.stderr)
+             return None
+@@ -230,10 +236,11 @@ class Human:
+ 
+     def _put(self, point, target, question) -> Path:
+         """Write one question down: <NNN>-<point>.question.json. Returns its name without the ending."""
+-        seq = len(list(self.dir.glob("*.question.json"))) + 1
+-        stem = self.dir / f"{seq:03d}-{point}"
+-        write_atomic(Path(f"{stem}.question.json"), 
+-            json.dumps({"point": point, "to": target, **question}, ensure_ascii=False, indent=1, default=str))
++        with COUNTING:
++            seq = len(list(self.dir.glob("*.question.json"))) + 1
++            stem = self.dir / f"{seq:03d}-{point}"
++            write_atomic(Path(f"{stem}.question.json"),
++                json.dumps({"point": point, "to": target, **question}, ensure_ascii=False, indent=1, default=str))
+         return stem
+ 
+     def _take(self, stem: Path, timeout_s: float):
+@@ -250,8 +257,8 @@ class Human:
+         else:                                        # files: <stem>.answer.json, written by the human
+             answer, deadline, told = None, self.clock() + timeout_s, False
+             while True:
+-                if path.exists():
+-                    answer = json.loads(path.read_text())
++                answer = self._read_answer(path)
++                if answer is not None:
+                     break
+                 if self.clock() >= deadline:
+                     break
+@@ -270,6 +277,14 @@ class Human:
+         write_atomic(path, json.dumps(answer, ensure_ascii=False))
+         return answer
+ 
++    @staticmethod
++    def _read_answer(path: Path):
++        """The answer a human wrote by hand. None: no file yet, or one still being written."""
++        try:
++            return json.loads(path.read_text())
++        except (FileNotFoundError, ValueError):
++            return None
++
+     @staticmethod
+     def _invalid(answer, question):
+         if not isinstance(answer, dict) or answer.get("choice") not in question["choices"]:
+@@ -293,10 +308,11 @@ class Human:
+         return self._ledger().get(self._day(), {}).get(point, 0)
+ 
+     def _bump(self, point):
+-        ledger = self._ledger()
+-        day = ledger.setdefault(self._day(), {})
+-        day[point] = day.get(point, 0) + 1
+-        write_atomic(self.dir / "ledger.json", json.dumps(ledger))
++        with COUNTING:
++            ledger = self._ledger()
++            day = ledger.setdefault(self._day(), {})
++            day[point] = day.get(point, 0) + 1
++            write_atomic(self.dir / "ledger.json", json.dumps(ledger))
+ 
+     def _record(self, point, question, decision):
+         with (self.dir / "unanswered.jsonl").open("a") as f:
+diff --git a/src/hurm/memory.py b/src/hurm/memory.py
+index 94a1de3..5bb44e6 100644
+--- a/src/hurm/memory.py
++++ b/src/hurm/memory.py
+@@ -21,6 +21,7 @@ version, and an earlier version can be put back.
+ from __future__ import annotations
+ 
+ import json
++import threading
+ import time
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -29,6 +30,9 @@ from records import Blocked, ReadbackMismatch, write_atomic
+ 
+ FORMS = ("log", "state", "definitions", "workspace")
+ KINDS = ("run-writeback", "reusable-change", "rollback")
++# A source is one file: a write reads all of it, adds a version and writes all of it back. Two writes
++# that interleave lose one of them, so each runs whole before the next (a timed-out thread may still write).
++WRITING = threading.RLock()
+ 
+ 
+ @dataclass(frozen=True)
+@@ -148,10 +152,11 @@ class Memory:
+             raise Blocked(f"memory: a write to {sid}/{name} with no ticket; writes enter through Adopt change")
+         if sid in self.protected:
+             raise Blocked(f"memory: {sid!r} holds the protected criteria; a human owns it and no run writes it")
+-        store = self._load(sid)
+-        version = self._add(store, name, text, ticket.authorized_by, ticket.kind, ticket.reference)
+-        self._save(sid, store)
+-        landed = self._load(sid).get(name)             # read back from the disk, not from what was just built
++        with WRITING:
++            store = self._load(sid)
++            version = self._add(store, name, text, ticket.authorized_by, ticket.kind, ticket.reference)
++            self._save(sid, store)
++            landed = self._load(sid).get(name)         # read back from the disk, not from what was just built
+         if landed is None or landed["current"] != version or landed["versions"][version]["text"] != text:
+             raise ReadbackMismatch(f"memory: {sid}/{name} {version} was written and does not read back")
+         return {"source": sid, "name": name, "version": version, "readback": True,
+@@ -162,13 +167,14 @@ class Memory:
+             raise Blocked(f"memory: rolling {sid}/{name} back needs a rollback ticket")
+         if sid in self.protected:
+             raise Blocked(f"memory: {sid!r} holds the protected criteria")
+-        store = self._load(sid)
+-        if to_version not in store.get(name, {"versions": {}})["versions"]:
+-            raise Blocked(f"memory: {sid}/{name} has no version {to_version}")
+-        text = store[name]["versions"][to_version]["text"]      # history only grows: the old text comes back
+-        version = self._add(store, name, text, ticket.authorized_by, ticket.kind, f"back to {to_version}")
+-        self._save(sid, store)
+-        landed = self._load(sid).get(name)
++        with WRITING:
++            store = self._load(sid)
++            if to_version not in store.get(name, {"versions": {}})["versions"]:
++                raise Blocked(f"memory: {sid}/{name} has no version {to_version}")
++            text = store[name]["versions"][to_version]["text"]  # history only grows: the old text comes back
++            version = self._add(store, name, text, ticket.authorized_by, ticket.kind, f"back to {to_version}")
++            self._save(sid, store)
++            landed = self._load(sid).get(name)
+         if landed is None or landed["current"] != version or landed["versions"][version]["text"] != text:
+             raise ReadbackMismatch(f"memory: {sid}/{name} was rolled back to {to_version} and does not read back")
+         return {"source": sid, "name": name, "version": version, "restores": to_version, "readback": True}
+diff --git a/tests/break_the_code.py b/tests/break_the_code.py
+index 4a3c609..5f4d839 100644
+--- a/tests/break_the_code.py
++++ b/tests/break_the_code.py
+@@ -220,6 +220,12 @@ BREAKS = [
+     ('I-15', 'a write past its timeout is reported as not done', 'src/interface.py', '            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"', '            call.outcome = "timeout"', 'test_i15_a_write_past_its_timeout'),
+     ('I-17', 'a question put without waiting goes to every holder at once', 'src/hurm/human.py', '        if not wait and not over_cap:\n            targets = targets[:1]\n', '', 'test_a_question_put_without_waiting'),
+     ('I-10', 'an agent run that changed files outside its scope still passes', 'src/sate/evaluate.py', '        checks = [Check("within-scope", "process", not blocked and not tried,', '        checks = [Check("within-scope", "process", not blocked,', 'test_a_change_outside_the_write_scope_does_not_come_back'),
++    ('I-13', 'two writes to one memory source interleave', 'src/hurm/memory.py', 'WRITING = threading.RLock()\n', 'WRITING = __import__("contextlib").nullcontext()\n', 'test_two_writes_to_one_source_at_once'),
++    ('I-17', 'two questions put at once count as one', 'src/hurm/human.py', 'COUNTING = threading.Lock()\n', 'COUNTING = __import__("contextlib").nullcontext()\n', 'test_two_questions_put_at_once or test_two_questions_asked_at_once'),
++    ('I-17', 'a half-written answer file ends the wait', 'src/hurm/human.py', '        except (FileNotFoundError, ValueError):\n            return None\n', '        except FileNotFoundError:\n            return None\n', 'test_an_answer_file_still_being_written'),
++    ('I-13', "an issue's body file is left behind", 'src/hurm/human.py', '            with tempfile.TemporaryDirectory(prefix="satec-issue-") as tmp:\n', '            if tmp := tempfile.mkdtemp(prefix="satec-issue-"):\n', 'test_an_error_filed_as_an_issue_leaves_no_file'),
++    ('I-13', 'a command with no --state keeps its state folder', 'src/build_agent.py', '    with tempfile.TemporaryDirectory(prefix="satec-") as state:', '    if state := tempfile.mkdtemp(prefix="satec-"):', 'test_a_command_with_no_state_folder'),
++    ('I-13', 'a --run that is not JSON ends in a traceback', 'src/build_agent.py', '        except ValueError as problem:\n            raise PackageError(f"--run', '        except KeyError as problem:\n            raise PackageError(f"--run', 'test_a_run_that_is_not_json'),
+ ]
+ 
+ 
+diff --git a/tests/test_run.py b/tests/test_run.py
+index 0ef07fa..950e95c 100644
+--- a/tests/test_run.py
++++ b/tests/test_run.py
+@@ -5,6 +5,7 @@ import os
+ import shutil
+ import subprocess
+ import sys
++from pathlib import Path
+ 
+ import pytest
+ import yaml
+@@ -1077,3 +1078,108 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
+     assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
+     assert [q.name.split("-", 1)[1] for q in system.hurm.human.dir.glob("*.question.json")] == ["budget_widen.question.json"]
+     assert out.probe.cost["money_usd"] > system.hurm.runtime.budget.lines["money_usd"]["hard_cap"]
++
++
++@pytest.mark.parametrize("script, name", [("build_agent.py", "template"), ("build_multi_agents.py", "multi-agents"),
++                                          ("build_agentic_system.py", "recursive-system")])
++def test_a_command_with_no_state_folder_leaves_none_behind(projects, tmp_path, script, name):
++    tmp = tmp_path / "tmp"
++    tmp.mkdir()
++    done = subprocess.run([sys.executable, str(ROOT / "src" / script), str(projects / name)],
++                          capture_output=True, text=True, timeout=120, env={**os.environ, "TMPDIR": str(tmp)})
++    assert done.returncode == 0, done.stderr
++    assert [p.name for p in tmp.iterdir()] == []
++
++
++def test_a_run_that_is_not_json_is_refused_with_a_sentence(projects):
++    code, out, err = cli("build_agent.py", projects / "template", "--run", '{"question": ')
++    assert code == 3 and out == ""
++    assert "--run" in err and "Traceback" not in err
++
++
++# -- state that two threads touch, and files a human writes by hand
++
++def two_at_once(monkeypatch, module):
++    """Make MODULE's write_atomic wait, up to a second, for a second writer to arrive: two
++    read-modify-writes that are not kept apart both read before either writes."""
++    import threading
++    real, both = module.write_atomic, threading.Barrier(2, timeout=1)
++
++    def write_atomic(path, text):
++        try:
++            both.wait()
++        except threading.BrokenBarrierError:
++            pass
++        real(path, text)
++    monkeypatch.setattr(module, "write_atomic", write_atomic)
++
++    def run(*calls):
++        threads = [threading.Thread(target=c) for c in calls]
++        for t in threads:
++            t.start()
++        for t in threads:
++            t.join()
++    return run
++
++
++def owner(tmp_path, **more):
++    from hurm.human import Human
++    spec = {"authorities": [{"id": "owner", "holds": ["adjudication", "adopt_or_rollback"]}],
++            "judgment_points": [{"point": "adjudication", "daily_cap": 5, "timeout_s": 60, "on_timeout": "freeze"},
++                                {"point": "adopt_or_rollback", "daily_cap": 5, "timeout_s": 60, "on_timeout": "freeze",
++                                 "via": "pull_request"}],
++            "protected": ["criteria"]}
++    return Human(spec, tmp_path, None, **more)
++
++
++def test_two_questions_put_at_once_get_two_numbers(tmp_path, monkeypatch):
++    from hurm import human
++    h, run = owner(tmp_path), two_at_once(monkeypatch, human)
++    run(lambda: h._put("adjudication", "owner", {"n": 1}), lambda: h._put("adjudication", "owner", {"n": 2}))
++    asked = sorted(json.loads(p.read_text())["n"] for p in h.dir.glob("*.question.json"))
++    assert asked == [1, 2]
++
++
++def test_two_questions_asked_at_once_both_count_against_the_daily_cap(tmp_path, monkeypatch):
++    from hurm import human
++    h, run = owner(tmp_path), two_at_once(monkeypatch, human)
++    run(lambda: h._bump("adjudication"), lambda: h._bump("adjudication"))
++    assert h._count("adjudication") == 2
++
++
++def test_an_answer_file_still_being_written_is_no_answer_yet(tmp_path):
++    now = [1000.0]
++    h = owner(tmp_path, clock=lambda: now[0], sleep=lambda s: now.__setitem__(0, now[0] + s))
++    stem = h._put("adjudication", "owner", {"choices": ["accept", "reject"]})
++    Path(f"{stem}.answer.json").write_text('{"choice": "acc')
++    assert h.answered(stem.name) is None                   # looked at once: not there yet
++    assert not Path(f"{stem}.invalid.json").exists()       # and not written off: the human is still typing
++    assert h._take(stem, 5) is None                         # waited for: still half, so nobody answered
++    Path(f"{stem}.answer.json").write_text('{"choice": "accept"}')
++    assert h.answered(stem.name).choice == "accept"
++
++
++def test_an_error_filed_as_an_issue_leaves_no_file_behind(tmp_path, monkeypatch):
++    import tempfile
++    from hurm.human import Human
++    tmp = tmp_path / "tmp"
++    tmp.mkdir()
++    monkeypatch.setattr(tempfile, "tempdir", str(tmp))
++    h = owner(tmp_path / "s")
++    monkeypatch.setattr(h, "_checkout", lambda: (tmp_path, "", "main"))
++    monkeypatch.setattr(Human, "_sh", staticmethod(lambda argv, cwd, check=True: "https://example.invalid/issues/1\n"))
++    assert h.report("an error", "what went wrong") == "https://example.invalid/issues/1"
++    assert [p.name for p in tmp.iterdir()] == []
++
++
++def test_two_writes_to_one_source_at_once_both_land(projects, tmp_path, monkeypatch):
++    from hurm import memory
++    system = build(projects / "template", tmp_path / "s", replies={})
++    mem, run = system.hurm.memory, two_at_once(monkeypatch, memory)
++    sid = next(s for s, spec in mem.sources.items() if spec["form"] == "state")
++    ticket = memory.mint("run-writeback", "run-1", "owner")
++    landed = []
++    run(lambda: landed.append(mem.commit(ticket, sid, "a", "one")),
++        lambda: landed.append(mem.commit(ticket, sid, "b", "two")))
++    assert len(landed) == 2
++    assert (mem.read(sid, "a"), mem.read(sid, "b")) == ("one", "two")

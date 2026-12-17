@@ -1,0 +1,92 @@
+diff --git a/tests/break_the_code.py b/tests/break_the_code.py
+index 4a3c609..b97b2ff 100644
+--- a/tests/break_the_code.py
++++ b/tests/break_the_code.py
+@@ -3,9 +3,9 @@
+     python tests/break_the_code.py            every break, one after another
+     python tests/break_the_code.py I-9        only the breaks of one invariant
+ 
+-Each break is one edit to one source file, made in a throwaway copy of the repository. The tests
+-named beside it are run there. A break that leaves all of them passing means those tests would
+-not notice the mechanism going missing; this script then exits 1.
++First run the unmodified test suite. Each break is then one edit to one source file, made in a
++throwaway copy of the repository. A break is caught only if pytest reports a failure for one of
++the tests named beside it. The script exits 1 if the baseline fails or any break is missed.
+ """
+ import shutil
+ import subprocess
+@@ -223,23 +223,68 @@ BREAKS = [
+ ]
+ 
+ 
++def copy_suite(folder):
++    for part in ("src", "projects", "tests"):
++        shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
++
++
++def pytest_run(folder, *args):
++    return subprocess.run(
++        [sys.executable, "-m", "pytest", "-q", "--color=no", "-p", "no:cacheprovider", *args],
++        cwd=folder, capture_output=True, text=True, timeout=300,
++    )
++
++
++def summary_lines(output):
++    lines = output.splitlines()
++    for index in range(len(lines) - 1, -1, -1):
++        if lines[index].strip("= ") == "short test summary info":
++            return lines[index + 1:]
++    return []
++
++
+ def run(only=None):
+     chosen = [b for b in BREAKS if only is None or b[0] == only]
++    with tempfile.TemporaryDirectory() as tmp:
++        folder = Path(tmp)
++        copy_suite(folder)
++        baseline = pytest_run(folder, "-rp", "tests")
++    if baseline.returncode != 0:
++        print("Baseline pytest run failed.", file=sys.stderr)
++        print(baseline.stdout + baseline.stderr, file=sys.stderr, end="")
++        return 1
++
++    passed = [line.removeprefix("PASSED ") for line in summary_lines(baseline.stdout)
++              if line.startswith("PASSED ")]
++    if not passed:
++        print("Baseline pytest run reported no passing tests.", file=sys.stderr)
++        return 1
++
+     missed = []
+     for invariant, what, file, find, put, tests in chosen:
++        prefixes = tuple(tests.split(" or "))
++        nodes = [node for node in passed
++                 if node.split("[", 1)[0].rsplit("::", 1)[-1].startswith(prefixes)]
++        if not nodes:
++            print(f"  MISS {invariant}  {what}: no passing baseline test matches {tests}")
++            missed.append(what)
++            continue
+         source = (ROOT / file).read_text()
+         if source.count(find) != 1:
+             print(f"  ??   {invariant}  {what}: the text to break is in {file} {source.count(find)} times, not once")
+             missed.append(what)
+             continue
+         with tempfile.TemporaryDirectory() as tmp:
+-            for part in ("src", "projects", "tests"):
+-                shutil.copytree(ROOT / part, Path(tmp) / part, ignore=shutil.ignore_patterns("__pycache__"))
+-            (Path(tmp) / file).write_text(source.replace(find, put))
+-            done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests", "-k", tests],
+-                                  cwd=tmp, capture_output=True, text=True, timeout=300)
++            folder = Path(tmp)
++            copy_suite(folder)
++            (folder / file).write_text(source.replace(find, put))
++            done = pytest_run(folder, "-rfE", *nodes)
+         last = (done.stdout.strip().splitlines() or done.stderr.strip().splitlines() or ["no output"])[-1]
+-        if done.returncode == 1:                      # tests ran and at least one failed
++        failures = [line for line in summary_lines(done.stdout) if line.startswith("FAILED ")]
++        if done.returncode == 1 and any(
++            line == f"FAILED {node}" or line.startswith(f"FAILED {node} - ")
++            for line in failures for node in nodes
++        ):
+             print(f"  ok   {invariant}  {what}: {last}")
+         else:
+             print(f"  MISS {invariant}  {what}: {last}")
