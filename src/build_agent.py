@@ -125,6 +125,8 @@ def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
     """How Runtime gets a fresh copy of this system for one case: the package, with every
     definition as it stands now in this system and in each system under it (CHILDREN), and the
     case's own overrides on top (a child's under `systems`, by its name)."""
+    hurm.runtime.package_dir = Path(package_dir)
+
     def rebuild(state_dir, world=None, overrides=None, replies=None, answers=None):
         now = hurm.memory.definitions()
         if children:

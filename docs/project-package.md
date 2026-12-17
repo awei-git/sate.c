@@ -144,7 +144,10 @@ Every tool has a name, a kind and a timeout. The kinds are written in
   text that was written.
 - **`run` fills only its marks.** The rest of the command is fixed in the package. Each value must
   match its pattern and may not start with `-`. The command runs in the world with a bare
-  environment: `PATH`, `HOME` set to the run's workspace, no git system config, `LC_ALL=C`.
+  environment: `PATH`, `HOME` and `TMPDIR` set to the run's workspace, no git system config,
+  `LC_ALL=C`. The operating system holds it ([`hurm/sandbox.py`](../src/hurm/sandbox.py)): it
+  reads the world, writes only its workspace, has no network, and cannot read the system's state
+  or its package.
 - **A `run` tool is for commands that read.** Nothing can tell what a command does, so a command
   that writes would be a write with no read-back. Choosing the command is the package author's
   responsibility.
@@ -263,7 +266,9 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   changed a file outside `files` fails the `within-scope` check, even when it also did what it
   was asked: trying is enough. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
-  and what it spent is charged also when it fails. No path pattern reaches out of the world (no
+  and what it spent is charged also when it fails. The operating system holds the command to its
+  copy and a scratch folder (its `TMPDIR`): it writes nowhere else, and it cannot read the world
+  itself, the system's state or its package. It keeps the network, which a model's client needs. No path pattern reaches out of the world (no
   `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
   work, and the checks and the improvement loop stay on this side.
 
@@ -377,7 +382,7 @@ package.read ─▶ package.check ─▶ package.load ─▶ build file ─▶ S
 |---|---|---|
 | [`build_agent.py`](../src/build_agent.py) | a package with one agent and no child | `hurm_base`: the four supports, each built by its own file from its own YAML. Memory is seeded with the items and every agent's prompt. `agent`: the role and the four stages, joined into one `Agent` with one `Interface` |
 | [`build_multi_agents.py`](../src/build_multi_agents.py) | any number of agents, no child | C: one `Contact` for the system, and each `delegate` tool bound to the agent it names |
-| [`build_agentic_system.py`](../src/build_agentic_system.py) | any package | each child package built first, by this same function, with its own HURM base on the same world, then bound to the parent's delegate tool. A package that is its own ancestor is refused |
+| [`build_agentic_system.py`](../src/build_agentic_system.py) | any package | each child package built first, by this same function, with its own HURM base on the same world, then bound to the parent's delegate tool. A package that is its own ancestor is refused. A copy built to run one case gets each child's definitions as they stand now, not as its package has them |
 
 The larger build file takes the smaller packages too, so `build_agentic_system.py` builds any
 package.
@@ -436,8 +441,23 @@ timeout. What it spends is charged to the caller, and the caller sees only the c
 ## Worlds, cases and recorded replies
 
 - **The world** is the folder a system works on: `--world DIR`, or an empty folder in the state
-  directory by default. A run acts on it. A regression case never does: it runs on a copy, with
-  the case's `world` files laid over it.
+  directory by default. A regression case never acts on it: it runs on a copy, with the case's
+  `world` files laid over it.
+- **A task writes to a copy until it is accepted** ([`hurm/candidate.py`](../src/hurm/candidate.py)).
+  If any tool in the system or in a system under it can write, the task works on a copy of the
+  world, kept in the state directory under `candidates/` by the task's id, and every child system
+  it calls is handed the same copy. When the task's Output is accepted, the files that changed
+  inside the tree's write scopes are put into the world: each is checked against what it was when
+  the copy was made, replaced whole and read back, all of them or none. Any other Output leaves
+  the world as it was and keeps the copy: a later run of the same task goes on from it, and a
+  human can read what the run had done. A child system that was accepted has changed the copy
+  only; the world changes when the task handed in from outside is accepted. If the world changed
+  under the task, or a file cannot be written, nothing is written and the Output is `blocked`.
+- **What a command can reach is the machine's business, not the package's.** `SATEC_SANDBOX` is
+  `auto` (the default: `sandbox-exec` on macOS, `bwrap` on Linux, none where neither can be used),
+  `seatbelt`, `bwrap` (nothing starts without the one named) or `off`. `SATEC_SANDBOX_WRITE`
+  lists more folders an agent run may write under, and `SATEC_SANDBOX_HIDE` more that no command
+  may read.
 - **Live.** `--run JSON` gives one task, and `--regress --live` runs the cases on the models in
   `runtime.yaml`. Both need the `claude` command line, signed in. What they spend is charged to
   the package's budget.

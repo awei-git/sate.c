@@ -32,6 +32,7 @@ import threading
 import time
 from pathlib import Path
 
+from hurm import sandbox
 from records import (LOCK, Blocked, HardCap, HumanStop, ModelFailed, PackageError, Stop, Timeout, case_id_problem,
                      write_atomic)
 
@@ -244,6 +245,7 @@ class Runtime:
         self.budget = Budget(spec["budget"], human, name, self.log)
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
+        self.package_dir = None             # set by the build file: the folder the package was read from
         self.entry = None                   # set by the system: the agent at its door
 
     # -- ids
@@ -339,11 +341,18 @@ class Runtime:
             raise box["error"]
         return box["value"]
 
+    def sealed(self) -> tuple:
+        """What no command this system starts may read: its state, with its caller's above it, its
+        package, and the places credentials are kept."""
+        return (sandbox.state_root(self.dir.parent), *([self.package_dir] if self.package_dir else []),
+                *sandbox.credentials())
+
     @staticmethod
-    def launch(argv: list, cwd, timeout_s: float, env: dict) -> tuple:
+    def launch(argv: list, cwd, timeout_s: float, env: dict, limits=None) -> tuple:
         """Run one command to its end: (stdout, what went wrong or None). Past its timeout it is
-        killed with every process it started."""
-        proc = subprocess.Popen(argv, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        killed with every process it started. LIMITS is what the operating system holds it to
+        (hurm/sandbox.py); None is for the system's own commands, which nothing in a package names."""
+        proc = subprocess.Popen(sandbox.wrap(argv, limits), cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, start_new_session=True, env=env)
         try:
             out, err = proc.communicate(timeout=timeout_s)

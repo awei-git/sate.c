@@ -51,6 +51,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from hurm import sandbox
 from hurm.candidate import world_of
 from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
@@ -177,7 +178,17 @@ class Act:
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
-                out, problem = runtime.launch(argv, copy, spec["timeout_s"], env)
+                limits = None
+                if sandbox.backend() != "none":      # held to its copy and a scratch folder; the world is not shown
+                    scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))
+                    env["TMPDIR"] = str(scratch)
+                    limits = sandbox.Limits(write=(copy, scratch, *sandbox.listed("SATEC_SANDBOX_WRITE")),
+                                            hide=(*runtime.sealed(), iface.hurm.world, world), network=True)
+                try:
+                    out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, limits)
+                finally:
+                    if limits is not None:
+                        shutil.rmtree(scratch, ignore_errors=True)
                 try:
                     cost = float(json.loads(out).get("total_cost_usd") or 0.0)
                 except (ValueError, AttributeError, TypeError):

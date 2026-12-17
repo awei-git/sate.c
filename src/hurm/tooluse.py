@@ -41,6 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from hurm import sandbox
 from records import BadCall, PackageError
 
 KINDS = {"read_file": "observe", "list_files": "observe", "search": "observe", "run": "observe",
@@ -217,9 +218,11 @@ def _run(tool, runtime):
             if not isinstance(value, str) or value.startswith("-") or not re.fullmatch(patterns[name], value):
                 raise BadCall(f"{tool.name}: {name}={value!r} does not match {patterns[name]}")
         line = [MARK.sub(lambda m: values[m.group(1)], a) for a in argv]
-        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace),
+        env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace), "TMPDIR": str(ctx.workspace),
                "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}           # the command sees none of the caller's settings
-        out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env)
+        # held by the operating system: it reads the world and writes nowhere but its own workspace
+        limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(), show=(ctx.world,))
+        out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits)
         return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
                 **({"problem": problem} if problem else {})}
     return run, names, names

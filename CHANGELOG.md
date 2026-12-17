@@ -63,8 +63,33 @@ command line. 0.1.0 stays available at its tag.
   `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
   `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.
 
+- `hurm/candidate.py`: a task that can write works on a copy of the world. The world gets what
+  changed, inside the write scopes, only when the task is accepted, all of it or none; a task that
+  is not accepted leaves the world as it was, whatever its child systems wrote.
+- `hurm/sandbox.py`: every command a `run` tool or an agent run starts is held by the operating
+  system (`sandbox-exec` on macOS, `bwrap` on Linux; `SATEC_SANDBOX`). It writes only where it was
+  told to, and does not read the system's state, its package or the usual credential folders.
+- An assignment's budget is taken out of what its sender has left before it is sent, and one that
+  is not covered is not sent. This holds for an agent of the same system too, where a delegate
+  tool's `budget` was not enforced before.
+- `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
+
 ### Changed
 
+- What a child system or a live regression case spends is written to its caller's ledger at the
+  moment it is spent, once. Nothing is settled when the work comes back, so work that comes back
+  late, or never, is neither lost nor charged twice; its budget stays held until it ends, and the
+  next thing it spends stops it.
+- A run that changed a file outside its scope ends there. It was sent back for a second attempt
+  before.
+- The final check before a change is adopted runs the cases the change is for, and such a case is
+  never let through as unstable. A case id is one plain word and is never taken twice.
+- A `run` tool's command is timed and killed in one place, where it runs. A listing (`list_files`)
+  that starts through a folder link out of the world is refused.
+- A copy of a system built to run one case gets every definition as it stands now in the child
+  systems too.
+- `release-desk`: the director checks the commits and the notes file in the world itself, not what
+  the two child systems told it.
 - The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
   at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
 - A rollback of an adopted change adds a new version holding the earlier text; the history of a
