@@ -135,8 +135,9 @@ def read(package_dir) -> dict:
     missing = [f for f in FILES if not (package_dir / f).is_file()]
     if missing:
         raise PackageError(f"{package_dir}: a package holds {', '.join(FILES)} and agents/; missing: {', '.join(missing)}")
-    others = sorted(p.relative_to(package_dir).as_posix() for p in package_dir.rglob("*")
-                    if p.is_file() and p.name not in FILES and not (p.parent.name == "agents" and p.suffix == ".yaml"))
+    paths = (p.relative_to(package_dir) for p in package_dir.rglob("*") if p.is_file())
+    others = sorted(p.as_posix() for p in paths
+                    if p.as_posix() not in FILES and not (p.parent == Path("agents") and p.suffix == ".yaml"))
     if others:
         raise PackageError(f"{package_dir}: a package is YAML only; not part of one: {', '.join(others)}")
     system = _load(package_dir / "system.yaml")

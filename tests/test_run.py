@@ -842,6 +842,48 @@ def test_a_change_that_does_not_read_back_as_written_is_not_sent(tmp_path, monke
         improve.write_into_package(package, sources, "prompts", "triage", "what was meant")
 
 
+@pytest.mark.parametrize("text", ["  first\nsecond", "  first\n", "\n  first\nsecond\n\n"])
+def test_a_block_keeps_leading_spaces(text):
+    from sate import improve
+
+    written = improve.set_block("act:\n  prompt: old\n  kind: command\n", ["act", "prompt"], text)
+    assert yaml.safe_load(written)["act"]["prompt"] == text
+
+
+@pytest.mark.parametrize("changed", ["other field", "existing case", "added case"])
+def test_readback_refuses_other_changes(projects, monkeypatch, changed):
+    from sate import improve
+
+    package = projects / "airline-desk"
+    sources = {s["id"]: s for s in yaml.safe_load((package / "memory.yaml").read_text())["sources"]}
+    case_ = {"id": "new-case", "payload": {}, "expect": {"status": "accepted"}, "replies": []}
+    write = improve.set_block
+    dump = yaml.safe_dump
+
+    def set_block(original, path, value):
+        if changed == "other field":
+            system = package / "system.yaml"
+            data = yaml.safe_load(system.read_text())
+            data["goal"] += " Changed."
+            system.write_text(dump(data))
+        if changed == "existing case":
+            cases = package / "cases.yaml"
+            data = yaml.safe_load(cases.read_text())
+            data[0]["id"] += "-changed"
+            cases.write_text(dump(data))
+        return write(original, path, value)
+
+    def safe_dump(data, **kwargs):
+        if changed == "added case":
+            data = [{**data[0], "id": "changed-case"}]
+        return dump(data, **kwargs)
+
+    monkeypatch.setattr(improve, "set_block", set_block)
+    monkeypatch.setattr(yaml, "safe_dump", safe_dump)
+    with pytest.raises(PackageError, match="did not read back"):
+        improve.write_into_package(package, sources, "prompts", "triage", "New prompt.", case_)
+
+
 def test_only_adopt_or_rollback_can_be_asked_as_a_pull_request(projects):
     import package as packages
     def via(point, how):

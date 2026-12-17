@@ -154,6 +154,8 @@ def test_cites_passes_a_quote_on_its_line_or_near_it(projects, tmp_path):
 @pytest.mark.parametrize("cite", [{"path": "kettle/settings.py", "line": 1, "quote": "BOIL_TIMEOUT_S = 999"},
                                   {"path": "kettle/other.py", "line": 1, "quote": "BOIL_TIMEOUT_S = 240"},
                                   {"path": ".git/config", "line": 1, "quote": "[core]"},
+                                  {"path": "kettle/settings.py", "line": True, "quote": "BOIL_TIMEOUT_S = 240"},
+                                  {"path": "kettle/settings.py", "line": False, "quote": "BOIL_TIMEOUT_S = 240"},
                                   {"path": "kettle/settings.py", "quote": "BOIL_TIMEOUT_S = 240"}])
 def test_cites_fails_a_quote_that_is_not_there(projects, tmp_path, cite):
     out = run_answerer(projects, tmp_path, [cite])
@@ -186,6 +188,36 @@ def test_listed_by_names_what_is_invented_left_out_or_listed_twice(projects, tmp
     out = notes(projects, tmp_path, items, "\n".join(i["text"] for i in items) + "\n")
     failed = {f["criterion"]: f["observation"] for f in out.failed}
     assert out.status == "not_accepted" and failed["one-item-per-commit"][word]
+
+
+SHORT_HASH = "abcdef0"
+LONG_HASH = SHORT_HASH + "1" * 33
+OTHER_HASH = SHORT_HASH + "2" * 33
+
+
+@pytest.mark.parametrize("ids, listed, passed, problem", [
+    ([SHORT_HASH], [LONG_HASH], True, None),
+    ([LONG_HASH], [SHORT_HASH], True, None),
+    ([SHORT_HASH, LONG_HASH], [LONG_HASH], False, "twice"),
+    ([LONG_HASH, OTHER_HASH], [SHORT_HASH], False, "twice"),
+    ([SHORT_HASH], [LONG_HASH, OTHER_HASH], False, "ambiguous"),
+    (["release"], ["release-1"], False, "invented"),
+    ([None], ["None"], False, "invented"),
+    (["None"], ["None"], True, None),
+])
+def test_listed_by_matches_each_id_once(ids, listed, passed, problem):
+    from sate.evaluate import Evaluate
+
+    criterion = {"field": "items", "key": "id", "tool": "list"}
+    artifact = {"items": [{"id": key} for key in ids]}
+
+    def call(tool):
+        return {"exit": 0, "stdout": "\n".join(listed)}
+
+    ok, evidence = Evaluate._listed_by(criterion, artifact, None, call)
+    assert ok is passed
+    if problem:
+        assert evidence[problem]
 
 
 def test_file_has_fails_an_item_the_file_does_not_hold(projects, tmp_path):

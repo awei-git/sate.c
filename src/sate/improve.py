@@ -160,16 +160,24 @@ def write_into_package(package_dir, sources: dict, source: str, name: str, text:
     come out as given, and nothing else may change."""
     import package as packages
     package_dir = Path(package_dir)
-    before = packages.load(package_dir)
+    expected = packages.load(package_dir)
     try:
         if sources.get(source, {}).get("from") == "agents":
             path = package_dir / "agents" / f"{name}.yaml"
-            path.write_text(set_block(path.read_text(), ["act", "prompt"], text))
+            updated = set_block(path.read_text(), ["act", "prompt"], text)
+            agents = expected["agents"]
+            index, agent = next((i, a) for i, a in enumerate(agents) if a["name"] == name)
+            sate = agent["sate"]
+            agents[index] = {**agent, "sate": {**sate, "act": {**sate["act"], "prompt": text}}}
         else:
             path = package_dir / "memory.yaml"
-            path.write_text(set_item(path.read_text(), source, name, text))
+            updated = set_item(path.read_text(), source, name, text)
+            memory_sources = expected["hurm"]["memory"]["sources"]
+            index, spec = next((i, s) for i, s in enumerate(memory_sources) if s["id"] == source)
+            memory_sources[index] = {**spec, "items": {**spec["items"], name: text}}
     except (StopIteration, FileNotFoundError):
         raise PackageError(f"the package has no {source}/{name} to change") from None
+    path.write_text(updated)
     changed = [str(path.relative_to(package_dir))]
     if case:
         case = {k: v for k, v in case.items() if k != "replies"}    # recorded replies never go in a package
@@ -178,14 +186,10 @@ def write_into_package(package_dir, sources: dict, source: str, name: str, text:
         added = yaml.safe_dump([case], allow_unicode=True, sort_keys=False, width=100)
         cases.write_text(cases.read_text().rstrip("\n") + "\n\n" + added)
         changed.append("cases.yaml")
+        expected["cases"] = expected["cases"] + [case]
     after = packages.load(package_dir)
-    got = (next(a for a in after["agents"] if a["name"] == name)["sate"]["act"]["prompt"]
-           if sources.get(source, {}).get("from") == "agents"
-           else next(s for s in after["hurm"]["memory"]["sources"] if s["id"] == source)["items"][name])
-    if got != text:
-        raise PackageError(f"the change to {source}/{name} did not read back as written")
-    if len(after["cases"]) != len(before["cases"]) + (1 if case else 0):
-        raise PackageError("cases.yaml did not read back with the one case added")
+    if after != expected:
+        raise PackageError(f"the package did not read back as expected after the change to {source}/{name}")
     return changed
 
 
@@ -194,6 +198,8 @@ def block(text: str, indent: int) -> list:
     chomp = "|-" if not text.endswith("\n") else "|+" if text.endswith("\n\n") else "|"
     body = text.rstrip("\n").split("\n")
     extra = [""] * (len(text) - len(text.rstrip("\n")) - 1) if chomp == "|+" else []
+    if next((line for line in body if line), "").startswith(" "):
+        chomp = "|2" + chomp[1:]
     return [chomp] + [" " * indent + line if line else "" for line in body] + extra
 
 

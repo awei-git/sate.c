@@ -51,6 +51,15 @@ def test_a_package_is_yaml_only(projects, stray):
         packages.load(projects / "template")
 
 
+@pytest.mark.parametrize("stray", ["nested/agents/extra.yaml", "nested/system.yaml", "agents/nested/agent.yaml"])
+def test_a_package_refuses_misplaced_yaml(projects, stray):
+    path = projects / "template" / stray
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}\n")
+    with pytest.raises(PackageError, match=stray):
+        packages.read(projects / "template")
+
+
 def test_a_file_that_is_not_yaml_is_named(projects):
     (projects / "template" / "runtime.yaml").write_text("models: [unclosed\n")
     with pytest.raises(PackageError, match="runtime.yaml: not YAML"):

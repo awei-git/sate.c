@@ -42,6 +42,7 @@ a candidate cannot supply its own.
 from __future__ import annotations
 
 import re
+from collections import Counter
 
 from hurm.memory import as_value
 from hurm.tooluse import KINDS as TOOL_KINDS
@@ -59,6 +60,7 @@ CHECKS = {"fields": ({"required"}, set(), None),
           "runs": ({"tool"}, {"args", "stdout"}, "run")}
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
 NEAR = 2
+HASH = re.compile(r"[0-9a-fA-F]{7,}")
 
 
 class Evaluate:
@@ -140,7 +142,8 @@ class Evaluate:
             return False, {"problem": f"{c['field']} holds no citation"}
         for cite in cites:
             path, line, quote = (cite.get(k) for k in ("path", "line", "quote")) if isinstance(cite, dict) else (None,) * 3
-            if not isinstance(path, str) or not isinstance(line, int) or not isinstance(quote, str) or not quote.strip():
+            if (not isinstance(path, str) or not isinstance(line, int) or isinstance(line, bool)
+                    or not isinstance(quote, str) or not quote.strip()):
                 seen.append({"cite": cite, "ok": False, "problem": "a citation gives path, line and quote"})
                 continue
             try:
@@ -162,14 +165,23 @@ class Evaluate:
             return False, {"problem": got.get("problem", "the command failed")}
         pattern = re.compile(c.get("pattern") or r"^(\S+)")
         listed = [m.group(1) for m in map(pattern.match, got["stdout"].splitlines()) if m]
-        keys = [str(i.get(c["key"], "")) if isinstance(i, dict) else "" for i in items]
-        same = lambda a, b: bool(a) and (a == b or (min(len(a), len(b)) >= 7                # noqa: E731
-                                                    and (a.startswith(b) or b.startswith(a))))   # a short id, as git prints it
-        invented = [k for k in keys if not any(same(k, x) for x in listed)]
-        left_out = [x for x in listed if not any(same(k, x) for k in keys)]
-        twice = sorted({k for k in keys if keys.count(k) > 1})
-        return not invented and not left_out and not twice, {"listed": len(listed), "items": len(keys),
-                                                            "invented": invented, "left_out": left_out, "twice": twice}
+        keys = [i.get(c["key"]) if isinstance(i, dict) else None for i in items]
+        invented, ambiguous, matched = [], [], Counter()
+        for value in keys:
+            key = "" if value is None else str(value)
+            matches = [x for x in listed if key and (key == x or (
+                HASH.fullmatch(key) and HASH.fullmatch(x) and (key.startswith(x) or x.startswith(key))))]
+            if not matches:
+                invented.append(key)
+            elif len(matches) > 1:
+                ambiguous.append(key)
+            else:
+                matched[matches[0]] += 1
+        left_out = [x for x in listed if x not in matched]
+        twice = sorted(x for x, count in matched.items() if count > 1)
+        return not (invented or ambiguous or left_out or twice), {
+            "listed": len(listed), "items": len(keys), "invented": invented,
+            "left_out": left_out, "twice": twice, "ambiguous": ambiguous}
 
     @staticmethod
     def _file_has(c, art, fill, call):
