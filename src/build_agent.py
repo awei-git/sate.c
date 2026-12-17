@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -165,13 +166,21 @@ def read_data(path) -> dict:
     return packages._load(path)
 
 
-def replay(build_fn, package_dir, case: dict, world=None, recorded=None):
+def replay(build_fn, package_dir, case: dict, world=None, recorded=None, state=None):
     """Run one recorded run whole, on a copy of the world, and return its Output. Unlike a
-    regression case run by Runtime, this is the full system: its improvement loop is on."""
+    regression case run by Runtime, this is the full system: its improvement loop is on. The copy
+    leaves out STATE, the state directory the command was given, and the packages are hidden at
+    the places they have in the world."""
     with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-        copy = case_world(Path(tmp), Path(world) if world else None, case)
+        copy = case_world(Path(tmp), Path(world) if world else None, case,
+                          leave=sandbox.state_root(state) if state else None)
         system = build_fn(package_dir, Path(tmp) / "state", world=copy, replies=case.get("replies") or {},
                           answers=case.get("human") or {}, recorded=recorded)
+        dirs = system.hurm.runtime.package_dirs
+        real = Path(os.path.realpath(world)) if world else None
+        places = [p.relative_to(real) for p in (Path(os.path.realpath(d)) for d in dirs)
+                  if real is not None and (p == real or real in p.parents)]
+        _as_here(system, dirs, places)
         return system.run(case["payload"], to=case.get("to"))
 
 
@@ -228,7 +237,7 @@ def main(build_fn, argv=None) -> int:
                       + (f", waiting: {waits}" if waits else "") + f": {str(e['detail'])[:200]}")
             return 0
         if args.case:
-            out = replay(build_fn, args.package, read_data(args.case), args.world, recorded)
+            out = replay(build_fn, args.package, read_data(args.case), args.world, recorded, state=args.state)
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         if args.run:

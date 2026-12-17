@@ -398,3 +398,26 @@ def test_a_link_to_what_is_hidden_is_hidden_too(monkeypatch, tmp_path):
     link = os.path.join(os.path.realpath(home), ".ssh")
     assert f'(deny file-write* (subpath "{os.path.realpath(keys)}"))' in profile
     assert f'(deny file-write* (subpath "{link}"))' in profile
+
+
+def test_a_recorded_run_played_again_hides_the_package_in_its_copy_of_the_world(projects, tmp_path, monkeypatch):
+    """`--case` plays one recorded run on a copy of the world. With the package inside the world,
+    the copy holds it too, and commands are not shown it there; the state is not copied."""
+    import shutil
+    import build_agent
+    from build_agent import build as build_one
+    world = tmp_path / "repo"
+    shutil.copytree(projects / "single-agent", world / "pkg")
+    (world / "state").mkdir()
+    (world / "state" / "kept.txt").write_text("a record")
+    seen = {}
+
+    def and_look(package_dir, state_dir, **k):
+        seen["system"] = build_one(package_dir, state_dir, **k)
+        seen["copied"] = sorted(p.name for p in Path(k["world"]).iterdir())     # the copy is gone when the run is over
+        monkeypatch.setattr(seen["system"], "run", lambda payload, to=None: "played")
+        return seen["system"]
+    out = build_agent.replay(and_look, world / "pkg", {"payload": {}}, world=world, state=world / "state")
+    runtime = seen["system"].hurm.runtime
+    assert out == "played" and runtime.package_places() == [Path("pkg")]
+    assert seen["copied"] == ["pkg"]
