@@ -122,7 +122,8 @@ One JSON object on standard output:
   - `{"fact": "checks", "pr": P, "checks": [...], "checked_on": "<commit>"}`: for `review`, and
     for `reverify` of an open pull request whose checks are not all `SUCCESS`.
   - `{"fact": "moved", "pr": P, "path": "<path>", "from": "<checked_on>", "to": "<main>"}`:
-    for `reverify` of an open pull request, one for every path that makes its checks stale.
+    for `reverify` of an open pull request, one for every path that makes its checks stale. A
+    pull request whose checks are both not green and stale carries the `checks` fact and these.
   - `{"fact": "merged", "pr": P, "confirmed": bool}`: for `done`, and for `reverify` of a merged
     pull request.
 - `conflicts`: `between` is two pull request numbers in rising order, or `[P, "main"]`. `regions`
@@ -147,12 +148,14 @@ It prints one JSON object and exits 0 only when everything below is empty:
 - `missing`, `extra`: tasks with no entry, entries for no task or a second entry for one;
 - `conflicts_missed`, `conflicts_false`: by `between` and `path`. A reported conflict counts as
   found when each of its true regions is overlapped by a reported one, and no reported region
-  lies clear of every true one;
+  lies clear of every true one. One whose regions are all somewhere else is counted both as
+  missed and as false;
 - `evidence_bad`: evidence the state does not bear out, or advice without the evidence its form
   requires.
 
-The judge works the conflicts out for itself from the state; it does not trust the recorded
-answer for regions. A recorded answer has the same shape as an output, without `evidence`; its
+The judge works the conflicts out for itself from the state, with the merge code of
+`baseline.py`; it does not trust the recorded answer for regions. That code is held to a second
+one written apart from it, the oracle of `projects/queue-desk`, by a test. A recorded answer has the same shape as an output, without `evidence`; its
 `regions` may be left out.
 
 ## The scoreboard

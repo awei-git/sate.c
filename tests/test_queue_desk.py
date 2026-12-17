@@ -152,3 +152,20 @@ def test_the_oracle_and_the_recorded_answer_agree(holds, state):
     assert {a["issue"]: a["advice"] for a in theirs["advice"]} == {a["issue"]: a["advice"] for a in ours["advice"]}
     pairs = lambda answer: sorted((json.dumps(c["between"]), c["path"]) for c in answer["conflicts"])  # noqa: E731
     assert pairs(theirs) == pairs(ours)
+
+
+@pytest.mark.parametrize("state", ["review-time", "196-merged-unconfirmed", "196-merged-confirmed"])
+def test_the_script_and_the_oracle_agree_line_for_line(holds, state):
+    """The plain script of the benchmark and this oracle were written apart. What one gives, the
+    other finds to hold, evidence and regions included; the judge takes its regions from the script."""
+    import subprocess
+    import sys
+    script = ROOT / "bench" / "case1" / "baseline.py"
+    if not script.is_file() or not (BATCH1 / state / "state.json").is_file():
+        pytest.skip("the benchmark is not in this checkout")
+    given = json.loads(subprocess.run([sys.executable, str(script), str(BATCH1 / state)], capture_output=True,
+                                      text=True, check=True).stdout)
+    assert holds.problems(given, BATCH1 / state) == []
+    ours = holds.reference(BATCH1 / state)
+    regions = lambda answer: sorted((json.dumps(c["between"]), c["path"], c["regions"]) for c in answer["conflicts"])  # noqa: E731
+    assert regions(given) == regions(ours)

@@ -100,6 +100,7 @@ def reference(state_dir) -> dict:
         elif pr and (not pr["checks"] or any(c != "SUCCESS" for c in pr["checks"])):
             said = "reverify"
             facts = [{"fact": "checks", "pr": pr["number"], "checks": pr["checks"], "checked_on": pr["checked_on"]}]
+            facts += [{"fact": "moved", "pr": pr["number"], "path": p, "from": pr["checked_on"], "to": main} for p in moved(pr)]
         elif pr and moved(pr):
             said = "reverify"
             facts = [{"fact": "moved", "pr": pr["number"], "path": p, "from": pr["checked_on"], "to": main} for p in moved(pr)]
