@@ -4,7 +4,8 @@ behind it is taken out.
     I-1   every write to governed memory enters through Adopt change
     I-2   the protected criteria are owned by a human and are in no agent's write scope
     I-3   the budget has a warning line and a hard cap; at the cap Runtime stops; only a human widens
-    I-4   Create locks model version, configuration version, seed and temperature
+    I-4   Create declares model, version, configuration version, seed and temperature; what the
+          provider can hold is held; what was asked, what answered and what was held are recorded
     I-5   the eight probe fields are stamped by the interface, not reported by the agent
     I-6   every agent runs the one lifecycle; a role adds no stage
     I-7   regression cases are selected and run by Runtime, never by the agent under test
@@ -21,6 +22,8 @@ behind it is taken out.
 """
 import copy
 import json
+import os
+import sys
 import time
 from pathlib import Path
 
@@ -33,7 +36,7 @@ import package as packages
 from agent import STAGES, Agent
 from hurm.human import Human
 from hurm.memory import mint
-from hurm.runtime import Runtime
+from hurm.runtime import NOT_ENFORCED, Runtime
 from hurm.tooluse import ToolContext
 from records import PROBE_FIELDS, Assignment, Blocked, HardCap, Proposal, ReadbackMismatch, Timeout
 from sate import improve
@@ -182,12 +185,49 @@ def test_i4_what_create_fixed_does_not_move_during_the_run(projects, tmp_path):
     clerk = system.agents["clerk"]
     run = clerk.interface.open(Assignment("t1", "clerk", "human", {"order": "A-1", "amount": 5}))
     binding = clerk.recreate.run(clerk, run)
-    assert (binding.model["model"], binding.model["version"]) == ("claude-haiku-5-5", "5.5")
+    assert (binding.requested["model"], binding.requested["version"]) == ("claude-haiku-5-5", "5.5")
     assert (binding.config_version, binding.seed, binding.temperature) == ("1", 7, 0)
     assert binding.definitions["prompts"] == {"clerk": "v1"}
     system.hurm.runtime.models["small"]["version"] = "9.9"
     system.hurm.memory.commit(mint("reusable-change", "p", "owner"), "prompts", "clerk", "new text")
-    assert binding.model["version"] == "5.5" and binding.definitions["prompts"] == {"clerk": "v1"}
+    assert binding.requested["version"] == "5.5" and binding.definitions["prompts"] == {"clerk": "v1"}
+
+
+def test_i4_the_binding_says_what_was_asked_what_answered_and_what_was_held(projects, tmp_path):
+    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once")
+    bound = out.probe.bound_model
+    assert bound["requested"] == {"id": "small", "model": "claude-haiku-5-5", "version": "5.5", "family": "claude"}
+    assert bound["served"] == ["recorded"] * out.probe.cost["model_calls"]       # a recording answered, every call
+    assert bound["enforced"]["model"] == bound["enforced"]["config_version"] == "enforced"
+    for lock in ("version", "seed", "temperature"):                                 # the command takes no such flag
+        assert bound["enforced"][lock] == NOT_ENFORCED, lock
+
+
+@pytest.fixture
+def claude_on_path(tmp_path, monkeypatch):
+    """A `claude` that answers like `claude -p --output-format json`; SERVED(name) sets what its
+    reply says answered."""
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    (bin_dir / "claude").write_text(f"#!/bin/sh\nexec {sys.executable} {ROOT / 'tests' / 'fixtures' / 'fake_claude.py'}\n")
+    (bin_dir / "claude").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
+    return lambda name: monkeypatch.setenv("FAKE_CLAUDE_SERVED", name)
+
+
+def test_i4_served_is_read_from_the_reply_and_unknown_when_it_says_nothing(projects, tmp_path, claude_on_path):
+    system = build(projects / "single-agent", tmp_path / "s", recorded_replies={})
+    assert system.hurm.runtime.replies is None                                     # live: the command runs
+    clerk = system.agents["clerk"]
+    run = clerk.interface.open(Assignment("t1", "clerk", "human", {"order": "A-1", "amount": 5}))
+    binding = clerk.recreate.run(clerk, run)
+    assert binding.served == []                                                    # nothing has answered yet
+    claude_on_path("claude-haiku-5-5-20261101")
+    assert system.hurm.runtime.infer(binding, "hello") == "fine"
+    claude_on_path("")
+    system.hurm.runtime.infer(binding, "hello")
+    assert binding.served == ["claude-haiku-5-5-20261101", "unknown"]              # never the provider's name
+    assert binding.requested["model"] == "claude-haiku-5-5"
 
 
 def test_i4_the_next_create_binds_the_adopted_version(projects, tmp_path):
@@ -215,7 +255,7 @@ def test_i5_the_probe_has_the_eight_fields_and_the_agent_fills_none(projects, tm
     assert tuple(out.probe.__dataclass_fields__) == PROBE_FIELDS
     assert [t["name"] for t in out.probe.tool_calls] == ["ledger.list", "ledger.charge", "ledger.read", "ledger.read"]
     assert out.probe.cost["model_calls"] == 3 and out.probe.eval_result["route"] == "accept"
-    assert out.probe.bound_model["served"] == "recorded" and out.probe.no_output is False
+    assert out.probe.bound_model["served"] == ["recorded"] * 3 and out.probe.no_output is False
     logged = [t["name"] for t in system.hurm.runtime.logged("tool-calls") if t["run"] == out.run_id]
     assert logged == [t["name"] for t in out.probe.tool_calls]
 

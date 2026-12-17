@@ -494,11 +494,18 @@ def live(package_dir, state, monkeypatch, mode):
 def test_the_command_runs_in_a_copy_that_holds_only_its_files(editor, tmp_path, monkeypatch):
     system = live(editor, tmp_path / "s", monkeypatch, "sign")
     out = system.run({"sign": "-- ed"})
-    assert out.status == "accepted" and out.probe.bound_model["served"] == "claude-cli"
+    assert out.status == "accepted" and out.probe.bound_model["served"] == ["unknown"]   # its reply names no model
     assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": []}
     assert out.probe.cost["money_usd"] == 0.02 and out.probe.cost["model_calls"] == 1
     assert (system.hurm.world / "notes.md").read_text() == "first line\n"       # the run itself changed nothing here
     assert (system.hurm.world / "secret.md").exists()
+
+
+def test_an_agent_run_records_the_model_its_reply_says_answered(editor, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_AGENT_SERVED", "claude-haiku-5-5-20261101")
+    out = live(editor, tmp_path / "s", monkeypatch, "sign").run({"sign": "-- ed"})
+    assert out.probe.bound_model["requested"]["model"] == "claude-haiku-5-5"
+    assert out.probe.bound_model["served"] == ["claude-haiku-5-5-20261101"]
 
 
 def test_a_change_outside_the_write_scope_does_not_come_back(editor, tmp_path, monkeypatch):

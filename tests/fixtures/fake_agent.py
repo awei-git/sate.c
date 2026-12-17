@@ -31,4 +31,6 @@ if mode in ("outside", "outside-only"):
 if mode == "link":
     os.remove("notes.md")
     os.symlink("/etc/hosts", "notes.md")
-print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": sys.argv[1][:40]}))
+served = os.environ.get("FAKE_AGENT_SERVED")                 # the model its reply says answered
+print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": sys.argv[1][:40]}
+                 | ({"modelUsage": {served: {"outputTokens": 1}}} if served else {})))
