@@ -78,6 +78,20 @@ command line. 0.1.0 stays available at its tag.
   tool's `budget` was not enforced before. What an assignment was given stays held while anything
   handed out below it is still out, and what is held is not there for anyone else to spend.
 - `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
+- `oracles/`, the one folder of a package that is not YAML: scripts its `script` tools run, each
+  named with the sha256 of the file as its owner read it. The package is refused when a file
+  there is unnamed, a link, or not what its digest says; what runs is the text read with the
+  package; a script changed on disk since is not run, and the work stops and asks the human. No
+  tool and no agent run writes into a package inside the world, whatever its path patterns say.
+- The `oracle` check: a `script` tool judges the candidate by its exit code, handed the payload,
+  the candidate and what each accepted assignment returned. It is the last kind of check; a check
+  that needs more is a script. `bug-fix` judges by `oracles/check.py`, and `release-desk` checks
+  with `oracles/forwarded.py` that what it forwards is what its two systems returned.
+- Two kinds of step. A change that passes Runtime's final check is promoted, without asking
+  anyone, into a candidate package under the state (`promoted/<proposal>/`, with its diff). Its
+  adoption is the human's; the run does not wait for it, and `--fix` adopts the candidate when the
+  answer comes. A change to the protected criteria or an oracle, and a budget past its hard cap,
+  stop the work and leave a question open.
 
 ### Changed
 
@@ -193,6 +207,11 @@ command line. 0.1.0 stays available at its tag.
   when it also did the work. Until now the change was only left out and logged.
 - A call that times out is written down as unfinished; a write or a handover that timed out has
   the outcome `unknown`, since it may still land.
+- A task whose run was stopped or ended in an error starts over from the world. It went on from
+  the copy before, and a later run that was accepted delivered what the broken-off one had
+  written, unchecked, with its own work.
+- An agent run is not started with no money left to pay it, as a model call is not.
+- The budget ledger is in `hurm/budget.py`, out of `hurm/runtime.py`.
 
 ## [0.1.0] - 2026-12-14
 

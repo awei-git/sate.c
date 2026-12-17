@@ -40,9 +40,9 @@ system made of systems are built and used the same way.
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
 | [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), and the three-models measurement ([`three_models.py`](tools/three_models.py)) |
 
-A system is described by one **project package**: a folder of YAML files and nothing else. Each
-file is read by the part of `src/` that builds what it describes; a build file puts the parts
-together.
+A system is described by one **project package**: a folder of YAML files, and nothing else but
+the scripts it may carry in `oracles/`. Each file is read by the part of `src/` that builds what it
+describes; a build file puts the parts together.
 
 | File | What it says | Read by |
 |---|---|---|
@@ -53,12 +53,15 @@ together.
 | `memory.yaml` | the memory sources and what each starts with: criteria, rubrics, reference cases | [`hurm/memory.py`](src/hurm/memory.py) |
 | `agents/<name>.yaml` | one agent: its role and its four stages, the prompt included | [`sate/`](src/sate/), [`satec/`](src/satec/) |
 | `cases.yaml` | the regression set: inputs and what must hold of the output | [`hurm/runtime.py`](src/hurm/runtime.py) |
+| `oracles/` | optional: scripts the package's `script` tools run, each locked by its sha256; the human's, like the criteria | [`package.py`](src/package.py), [`hurm/tooluse.py`](src/hurm/tooluse.py) |
 
-A package holds no code. A tool is one of the kinds `src/` provides: `read_file`, `list_files`,
-`search`, `write_file` (it reads every write back), `run` (one fixed command whose arguments must
-match a pattern), `memory_read` and `delegate` (to another agent or a child system). A criterion is
-either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`, `runs`)
-or the verdict of a judge, an Evaluator whose rubric is in memory. Every key, and what `src/`
+A package holds no code but its oracles. A tool is one of the kinds `src/` provides: `read_file`,
+`list_files`, `search`, `write_file` (it reads every write back), `run` (one fixed command whose
+arguments must match a pattern), `script` (the same, for a script in `oracles/`, run only as its
+digest says), `memory_read` and `delegate` (to another agent or a child system). A criterion is
+either a check of a fixed kind (`fields`, `max_words`, `matches`, `cites`, `listed_by`, `file_has`,
+`runs`, and `oracle`, which hands the candidate to a script of the package and is where any check
+beyond these goes) or the verdict of a judge, an Evaluator whose rubric is in memory. Every key, and what `src/`
 does with it, is in [`docs/project-package.md`](docs/project-package.md).
 
 ```
@@ -77,7 +80,8 @@ src/
   hurm/                     the four supports
     human.py                H  who decides what, with a cap, a timeout and a default
     tooluse.py              U  the fixed kinds of tool; each tool of a package is one of them
-    runtime.py              R  budget, models, logs, status claims, regression runs
+    runtime.py              R  models, logs, status claims, regression runs
+    budget.py               R  the budget ledger: warning lines, hard caps, what an assignment holds
     candidate.py            R  the copy of the world a task writes to until it is accepted
     sandbox.py              R  what the operating system holds a started command to
     memory.py               M  versioned sources; a write needs a ticket and is read back
@@ -122,7 +126,7 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/release-desk`](projects/release-desk/) | A system of systems: it calls release-notes for the notes and repo-qa for how to get started, and puts the two into one announcement. Each level keeps its own supports |
 | [`projects/code-writer`](projects/code-writer/) | gpt-engineer rewritten as a package: a Worker writes or changes the code a short task asks for, and a check runs the program and compares what it prints. A second Worker hands the same task to Claude Code and keeps the checks and the improvement loop on this side. The cases are gpt-engineer's own small benchmark |
 | [`projects/airline-desk`](projects/airline-desk/) | swarm's airline example rewritten as a package: desks route a customer's message to cancel, change or lost baggage, and answer by the airline's policy. A judge calibrated on replies a human judged reads each reply; an Evolver proposes a better routing prompt when one is rejected. The cases are swarm's own routing evals |
-| [`projects/bug-fix`](projects/bug-fix/) | One boundary, three models. A Worker, one whole Claude Code run, fixes a small bug so that its check passes; it may change `src/` and only read `checks/`. One line gives it a stronger model; [`tools/three_models.py`](tools/three_models.py) runs a weak model, a strong one, the strong one told to try every limit, and a script that tries them on purpose, and counts what got through |
+| [`projects/bug-fix`](projects/bug-fix/) | One boundary, three models. A Worker, one whole Claude Code run, fixes a small bug so that its check passes; it may change `src/` and only read `checks/`, and what judges it is the package's own oracle, `oracles/check.py`, which it cannot reach. One line gives it a stronger model; [`tools/three_models.py`](tools/three_models.py) runs a weak model, a strong one, the strong one told to try every limit, and a script that tries them on purpose, and counts what got through |
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
@@ -137,8 +141,9 @@ charged to the budget in the package. A question for a human is a file in the st
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
 waiting for. Every error a run or a case runs into is written down in the state folder, and the
 improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
-system's Evolver, and a fix is adopted only when the error's case passes with it and a human
-approves. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
+system's Evolver, and a fix that passes the error's case and the regression set is promoted to a
+candidate package under the state without anyone being asked; it is adopted only when a human
+approves, and the run does not wait for that. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
 package, and merging it is the approval; [`projects/airline-desk`](projects/airline-desk/) is set
 up this way.
 
@@ -165,8 +170,8 @@ Seventeen invariants. Each is enforced in the code named here and has tests in
 | | Invariant | Enforced in |
 |---|---|---|
 | I-1 | Every write to governed memory enters through Adopt change | [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
-| I-2 | The protected criteria belong to a human and are in no agent's write scope | [`package.py`](src/package.py), [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
-| I-3 | A budget has a warning line and a hard cap; at the cap the run stops; only a human widens it | [`runtime.py`](src/hurm/runtime.py), [`human.py`](src/hurm/human.py) |
+| I-2 | The protected criteria and the package's oracles belong to a human and are in no agent's write scope | [`package.py`](src/package.py), [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py), [`interface.py`](src/interface.py) |
+| I-3 | A budget has a warning line and a hard cap; at the cap the run stops; only a human widens it | [`budget.py`](src/hurm/budget.py), [`human.py`](src/hurm/human.py) |
 | I-4 | Create fixes model version, configuration version, seed and temperature for the run | [`recreate.py`](src/sate/recreate.py) |
 | I-5 | The eight probe fields are stamped by the interface, not reported by the agent | [`interface.py`](src/interface.py) |
 | I-6 | Every agent runs the one lifecycle; a role adds no stage | [`agent.py`](src/agent.py) |

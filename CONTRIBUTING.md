@@ -27,8 +27,10 @@ What the reviewers will ask about:
 - **No new concept.** The architecture has SATE, C, HURM and four roles. A change that needs a
   fifth role, a new stage or a new support is a change to the architecture; open an issue first.
 - **A system is described by its project package and nothing else.** No second file that says
-  what the system is. A package is YAML only: a tool or a check that needs new behaviour is a new
-  kind in `src/`, with its tests, not code in a package.
+  what the system is. A package is YAML, and the scripts it carries in `oracles/`, each locked by
+  its digest. A tool that every package can use is a new kind in `src/`, with its tests. A check
+  of one package's own is a script in its `oracles/`, read by an `oracle` check; Evaluate gets no
+  new kind of check.
 - **An invariant has a test that bites.** If you add or change a mechanism behind one of the
   seventeen invariants, add its break to `tests/break_the_code.py`.
 - **Offline by default.** No test may need a network, a model or an API key. The tests run on
