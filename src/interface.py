@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from hurm.candidate import world_of
+from hurm.runtime import FRAME
 from hurm.tooluse import ToolContext
 from records import (Assignment, BadCall, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout,
                      ToolCall, fingerprint)
@@ -40,10 +41,19 @@ class Run:
     assignment: Assignment
     started: float
     spent_before: dict
+    epoch: int = 0              # the task on the ledger this run began under
     binding: object = None
     tool_calls: list = field(default_factory=list)
     stages: list = field(default_factory=list)
     failed: list = field(default_factory=list)      # the checks the last evaluation did not pass, with what each saw
+
+
+def _around():
+    """The pieces of work the current thread is spending for, innermost first."""
+    frame = FRAME.get()
+    while frame is not None:
+        yield frame
+        frame = frame.parent
 
 
 class Interface:
@@ -60,7 +70,8 @@ class Interface:
 
     def open(self, assignment: Assignment) -> Run:
         runtime = self.hurm.runtime
-        return Run(runtime.new_run_id(self.agent), assignment, runtime.clock(), dict(runtime.budget.spent))
+        return Run(runtime.new_run_id(self.agent), assignment, runtime.clock(), dict(runtime.budget.spent),
+                   runtime.budget.epoch)
 
     # -- 2. reads inside the scope
 
@@ -156,6 +167,9 @@ class Interface:
     def stamp(self, run: Run, status: str, artifact, verdict, error: Stop | None, detail: str = "") -> Output:
         runtime, binding = self.hurm.runtime, run.binding
         cost = {d: round(runtime.budget.spent[d] - run.spent_before.get(d, 0.0), 6) for d in runtime.budget.spent}
+        if run.epoch != runtime.budget.epoch:         # a later task has the ledger: what this work spent is on its own frame
+            mine = next((f for f in _around() if f.budget is runtime.budget), None)
+            cost = {d: round(mine.spent.get(d, 0.0), 6) if mine else 0.0 for d in runtime.budget.spent}
         probe = Probe(
             cost=cost,
             elapsed=runtime.clock() - run.started,

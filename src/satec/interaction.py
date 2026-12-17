@@ -38,26 +38,30 @@ class Contact:
         inner, where = tool.target in self.agents, f"{sender.agent} -> {tool.target}"
         given = self._given(tool, unit, inner)
         frame = runtime.budget.allot(given, where)   # Blocked: what is left does not cover it, and it is not sent
-        task_id = runtime.new_task_id()
-        work = fingerprint({k: v for k, v in args.items() if k != "feedback"})
-        runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,
-                                    "sender_run": run.run_id, "budget": given, "work": work,
-                                    "retry_of": self._retry_of(run, tool.target, work, "feedback" in args)})
-
-        def handed_over():
-            try:
-                with frame:                       # what the receiver spends from here on is spent under this assignment
-                    if inner:                     # an agent of this system: same HURM, same ledger
-                        return unit.run(Assignment(task_id, tool.target, sender.agent, args, budget=given))
-                    return unit.run(args, task_id=task_id, budget=given,     # a child system: its own HURM, and what
-                                    sender=f"{self.system}.{sender.agent}")  # it spends is written here as it spends
-            finally:
-                if runtime.budget.close(frame):   # it ended after its sender stopped waiting
-                    runtime.log("late", {"task_id": task_id, "to": tool.target, "spent": dict(frame.spent)})
         try:
-            out = runtime.call(handed_over, timeout_s=tool.timeout_s, what=where if inner else f"{sender.agent} -> system {tool.target}")
+            task_id = runtime.new_task_id()
+            work = fingerprint({k: v for k, v in args.items() if k != "feedback"})
+            runtime.log("assignments", {"task_id": task_id, "from": sender.agent, "to": tool.target,
+                                        "sender_run": run.run_id, "budget": given, "work": work,
+                                        "retry_of": self._retry_of(run, tool.target, work, "feedback" in args)})
+
+            def handed_over():
+                try:
+                    with frame:                   # what the receiver spends from here on is spent under this assignment
+                        if inner:                 # an agent of this system: same HURM, same ledger
+                            return unit.run(Assignment(task_id, tool.target, sender.agent, args, budget=given))
+                        return unit.run(args, task_id=task_id, budget=given,     # a child system: its own HURM, and what
+                                        sender=f"{self.system}.{sender.agent}")  # it spends is written here as it spends
+                finally:
+                    if runtime.budget.close(frame):   # it ended after its sender stopped waiting
+                        runtime.log("late", {"task_id": task_id, "to": tool.target, "spent": dict(frame.spent)})
+            out = runtime.call(handed_over, timeout_s=tool.timeout_s,
+                               what=where if inner else f"{sender.agent} -> system {tool.target}")
         except Timeout:
-            runtime.budget.abandon(frame)         # its budget stays held until the work really ends
+            runtime.budget.abandon(frame)             # its budget stays held until the work really ends
+            raise
+        except BaseException:                         # it could not be sent, or broke on the way: nothing stays held
+            runtime.budget.close(frame)
             raise
         if not unit.received(task_id):
             raise NotSent(f"{sender.agent} -> {tool.target}: no receipt for {task_id}; the work was never handed over")

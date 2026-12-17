@@ -23,6 +23,7 @@ import json
 import os
 import re
 import shutil
+import tempfile
 from pathlib import Path
 
 from hurm.tooluse import Scope
@@ -71,6 +72,7 @@ class Candidate:
         self.real, self.runtime, self.task_id, self.scopes = world, runtime, task_id, scopes
         self.home = runtime.dir.parent / "candidates" / name
         self.dir, self.closed, self._token = self.home / "world", False, None
+        self.mixed = False                          # a put that failed and could not all be taken back
 
     def __enter__(self):
         manifest = self.home / "before.json"
@@ -107,7 +109,8 @@ class Candidate:
         moved = [r for r in changed + gone if now.get(r) != self.before.get(r)]
         problem = f"the world changed under this task ({', '.join(moved)})" if moved else self._put(after, changed, gone)
         if problem:                                # accepted, and not delivered: that is not accepted work
-            output.status, output.detail = "blocked", f"{problem}; nothing was written to the world"
+            output.status = "blocked"
+            output.detail = problem if self.mixed else f"{problem}; nothing was written to the world"
             output.failed = output.failed + [{"criterion": "delivered", "observation": {"problem": problem}}]
             self.runtime.persist(output)
             self.runtime.record_error({"agent": output.agent, "run": output.run_id, "task": self.task_id,
@@ -118,27 +121,36 @@ class Candidate:
         shutil.rmtree(self.home, ignore_errors=True)
 
     def _put(self, after: dict, changed: list, gone: list) -> str | None:
-        """Replace each changed file whole and read it back. None when all are in; otherwise why
-        not, with every file already replaced put back as it was."""
+        """Replace each changed file whole and read it back. None when all are in. Otherwise why
+        not: every file already replaced is put back as it was, and one that cannot be is named."""
         was = {}
         try:
             for rel in changed + gone:
                 target = next(s for s in self.scopes if s.allows(rel)).resolve(self.real, rel)   # no link out
-                was[rel] = target.read_bytes() if target.exists() else None
+                was[rel] = (target, target.read_bytes() if target.exists() else None)
                 if rel in after:
                     target.parent.mkdir(parents=True, exist_ok=True)
-                    part = target.with_name(target.name + ".part")
-                    shutil.copy2(self.dir / rel, part)
-                    os.replace(part, target)
+                    handle, part = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".part")
+                    os.close(handle)
+                    try:
+                        shutil.copy2(self.dir / rel, part)
+                        os.replace(part, target)
+                    finally:                       # whatever happened, no part of the file stays beside it
+                        Path(part).unlink(missing_ok=True)
                     if digest(target) != after[rel]:
                         raise OSError(f"{rel}: what was read back is not what was written")
                 else:
                     target.unlink(missing_ok=True)
         except Exception as failure:
-            for rel, data in was.items():
-                if data is None:
-                    (self.real / rel).unlink(missing_ok=True)
-                else:
-                    (self.real / rel).write_bytes(data)
-            return f"{type(failure).__name__}: {failure}"
+            stuck = []
+            for rel, (target, data) in was.items():
+                try:
+                    target.unlink(missing_ok=True) if data is None else target.write_bytes(data)
+                except OSError as again:
+                    stuck.append(f"{rel} ({again})")
+            problem = f"{type(failure).__name__}: {failure}"
+            if stuck:
+                self.mixed = True
+                problem += f"; and could not be put back as it was: {', '.join(stuck)}"
+            return problem
         return None

@@ -55,12 +55,16 @@ class Frame:
     A frame is entered by the thread that does the work, and every charge made under it is written
     to it and to every frame around it. So an expense is written once, where it happens, and is on
     every ledger above at that moment: there is nothing to settle when the work comes back, and
-    nothing is lost when it comes back late or never."""
+    nothing is lost when it comes back late or never.
+
+    An assignment is open while its sender waits, abandoned once the sender stopped waiting,
+    returned when its work ended, and closed when nothing handed out below it, on any ledger, is
+    still out. What it was given is held until it is closed."""
 
     def __init__(self, budget, limits: dict, where: str, task: int | None = None, carried: bool = True):
         self.budget, self.limits, self.where, self.task, self.carried = budget, dict(limits), where, task, carried
         self.spent, self.parent, self.state, self.epoch = {}, FRAME.get(), "open", budget.epoch
-        self._token = None
+        self.under, self._token = 0, None            # under: assignments handed out below this one that have not ended
 
     def __enter__(self):
         self._token = FRAME.set(self)
@@ -68,6 +72,21 @@ class Frame:
 
     def __exit__(self, *exc):
         FRAME.reset(self._token)
+
+
+def _release(frame: Frame):
+    """FRAME's work ended. With nothing still out below it, it is closed: what it held is free, and
+    every piece of work it was part of has one fewer out below it, which may close that one too."""
+    if frame.state != "returned" or frame.under:
+        return
+    frame.state = "closed"
+    if frame in frame.budget.out:
+        frame.budget.out.remove(frame)
+    above = frame.parent
+    while above is not None:
+        above.under -= 1
+        _release(above)
+        above = above.parent
 
 
 class Budget:
@@ -80,7 +99,11 @@ class Budget:
     receiver then spends is written to this ledger as it is spent, whether the receiver is an agent
     on this ledger or a child system with a ledger of its own. If the sender stops waiting, the
     amount stays held until the work really ends, and the next thing that work spends is written
-    down and stops it."""
+    down and stops it. What is held is held against everyone else: neither a new assignment nor
+    the sender's own spending gets at it.
+
+    One thing no ledger can do: a call's price is known when the call is over. The call that
+    crosses a line is written down and is the last one; it is not prevented."""
 
     def __init__(self, lines: list, human, name: str = "system", log=None):
         self.base = {b["dimension"]: {"warning": b["warning"], "hard_cap": b["hard_cap"]} for b in lines}
@@ -95,6 +118,7 @@ class Budget:
         spends on this ledger."""
         with BUDGET_LOCK:
             self.epoch += 1
+            self.out = []                             # what an earlier task still has out holds nothing of this one
             self.lines = {d: dict(line) for d, line in self.base.items()}
             self.spent, self.warned, self.events = {d: 0.0 for d in self.lines}, {}, []
             for dimension, most in (limits or {}).items():
@@ -112,33 +136,39 @@ class Budget:
             raise stops[0]
 
     def _record(self, frame, dimension: str, amount: float, where: str, stops: list):
-        stale = False
+        stale, around = False, []
         while frame is not None and frame.budget is self:
             frame.spent[dimension] = frame.spent.get(dimension, 0.0) + amount
             if frame.task is not None:               # the task this work belongs to, on this ledger
                 stale, frame = frame.task != self.epoch, frame.parent
                 break
+            around.append(frame)
             if frame.state == "abandoned":
                 self.log("late", {"assignment": frame.where, "dimension": dimension, "amount": amount, "at": where})
                 stops.append(Stop(f"{frame.where}: the sender stopped waiting at its timeout; what was spent since "
                                   "is written down, and the work ends here"))
-            elif dimension in frame.limits and frame.spent[dimension] > frame.limits[dimension]:
-                stops.append(HardCap(f"{dimension}: the {frame.limits[dimension]:g} given to {frame.where} "
-                                     f"is spent, at {where}"))
             frame = frame.parent
         if stale:                                    # a later task has this ledger now
             self.log("late", {"task": "an earlier one", "dimension": dimension, "amount": amount, "at": where})
             stops.append(Stop(f"{where}: the task this work belonged to is over"))
-        elif dimension in self.lines:
-            self.spent[dimension] += amount
-            try:
-                self._lines(dimension, where)
-            except Stop as stop:
-                stops.append(stop)
+        else:
+            held = self._held(dimension, around)
+            for given in around:                     # what an assignment was given, less what it has handed on
+                if dimension in given.limits and given.state != "closed" and \
+                        given.spent[dimension] + held(given) > given.limits[dimension]:
+                    stops.append(HardCap(f"{dimension}: the {given.limits[dimension]:g} given to {given.where} "
+                                         f"is spent, at {where}"))
+            if dimension in self.lines:
+                self.spent[dimension] += amount
+                try:
+                    self._lines(dimension, where, held(None))
+                except Stop as stop:
+                    stops.append(stop)
         if frame is not None and frame.budget is not self and frame.carried and dimension in CARRIED:
             frame.budget._record(frame, dimension, amount, f"{self.name}: {where}", stops)
 
-    def _lines(self, dimension: str, where: str):
+    def _lines(self, dimension: str, where: str, held: float = 0.0):
+        """HELD is what assignments still out are holding of this line: it is not there to spend."""
         line, spent = self.lines[dimension], self.spent[dimension]
         if spent > line["warning"] and dimension not in self.warned:
             self.events.append({"line": dimension, "event": "warning", "spent": spent, "at": where})
@@ -146,11 +176,15 @@ class Budget:
                                                 "warning": line["warning"], "hard_cap": line["hard_cap"]}, wait=False)
             self.warned[dimension] = d.question
             self._decided(dimension, d)
-        if spent > line["hard_cap"]:
+        if spent + held > line["hard_cap"]:
             self._decided(dimension, self.human.answered(self.warned.get(dimension)))    # an answer that came since
             if spent > line["hard_cap"]:
                 self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "at": where})
                 raise HardCap(f"{dimension} hard cap {line['hard_cap']:g} crossed at {where}")
+            if spent + held > line["hard_cap"]:
+                self.events.append({"line": dimension, "event": "hard_cap", "spent": spent, "held": held, "at": where})
+                raise HardCap(f"{dimension}: {spent:g} is spent and {held:g} of the hard cap {line['hard_cap']:g} is "
+                              f"held by assignments that have not ended, at {where}")
 
     def check(self, where: str):
         """Stop here if a line stands past its hard cap. For what was written to this ledger while
@@ -184,6 +218,10 @@ class Budget:
                     raise Blocked(f"{where}: it would be given {most:g} {dimension} and {max(left, 0.0):g} is left; "
                                   "not sent")
             frame = Frame(self, limits, where)
+            above = frame.parent
+            while above is not None:                 # every piece of work it is part of has one more out below it
+                above.under += 1
+                above = above.parent
             self.out.append(frame)
             return frame
 
@@ -194,12 +232,34 @@ class Budget:
                 frame.state = "abandoned"
 
     def close(self, frame: Frame) -> bool:
-        """The work ended: what it did not spend is free again. True if it ended late."""
+        """The work ended. What it did not spend is free again once nothing handed out below it is
+        still out. True if it ended after its sender had stopped waiting."""
         with BUDGET_LOCK:
-            late, frame.state = frame.state == "abandoned", "closed"
-            if frame in self.out:
-                self.out.remove(frame)
+            if frame.state not in ("open", "abandoned"):
+                return False
+            late, frame.state = frame.state == "abandoned", "returned"
+            _release(frame)
             return late
+
+    def _holder(self, frame: Frame, dimension: str):
+        """The nearest assignment around FRAME on this ledger that still holds DIMENSION; None: the
+        ledger itself."""
+        above = frame.parent
+        while above is not None and above.budget is self and above.task is None:
+            if dimension in above.limits and above.state != "closed":
+                return above
+            above = above.parent
+        return None
+
+    def _held(self, dimension: str, around: list):
+        """held(BY): what the assignments still out hold of DIMENSION directly under BY (None: under
+        the ledger), leaving out the ones AROUND whoever is asking: those are what it spends from."""
+        out = [f for f in self.out if f.epoch == self.epoch and f not in around and dimension in f.limits]
+
+        def held(by):
+            return sum(max(f.limits[dimension] - f.spent.get(dimension, 0.0), 0.0) for f in out
+                       if self._holder(f, dimension) is by)
+        return held
 
     def left(self, dimension: str) -> float:
         """What can still be spent on DIMENSION from where the caller stands: under the hard cap
@@ -209,19 +269,9 @@ class Budget:
             while f is not None and f.budget is self and f.task is None:
                 around.append(f)
                 f = f.parent
-            out = [f for f in self.out if f.epoch == self.epoch and f not in around and dimension in f.limits]
-
-            def inside(f):                           # the nearest assignment around F that limits this dimension
-                g = f.parent
-                while g is not None and g.budget is self and g.task is None:
-                    if dimension in g.limits:
-                        return g
-                    g = g.parent
-                return None
-
-            def held(by):
-                return sum(max(f.limits[dimension] - f.spent.get(dimension, 0.0), 0.0) for f in out if inside(f) is by)
-            rooms = [g.limits[dimension] - g.spent.get(dimension, 0.0) - held(g) for g in around if dimension in g.limits]
+            held = self._held(dimension, around)
+            rooms = [g.limits[dimension] - g.spent.get(dimension, 0.0) - held(g) for g in around
+                     if dimension in g.limits and g.state != "closed"]
             if dimension in self.lines:
                 rooms.append(self.lines[dimension]["hard_cap"] - self.spent[dimension] - held(None))
             return min(rooms) if rooms else float("inf")
@@ -376,7 +426,11 @@ class Runtime:
         if self.replies is not None:
             text, cost = self._recorded(binding.agent, prompt), 0.0
         else:
-            text, cost = self._claude_cli(model, prompt, system)
+            try:
+                text, cost = self._claude_cli(model, prompt, system)
+            except ModelFailed as failed:             # what a call cost before it failed is spent
+                self.budget.charge("money_usd", getattr(failed, "cost", 0.0), where)
+                raise
         self.budget.charge("money_usd", cost, where)
         return text
 
@@ -400,14 +454,19 @@ class Runtime:
             argv += ["--effort", model["effort"]]
         if system:
             argv += ["--system-prompt", system]
-        out, problem = self.launch(argv, tempfile.gettempdir(), model["timeout_s"], dict(os.environ))
+        with tempfile.TemporaryDirectory(prefix="satec-model-") as scratch:      # the client's own folder: it has no tool,
+            limits = sandbox.Limits(write=(scratch,), hide=self.sealed(), network=True)    # and it is held all the same
+            out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch}, limits)
         try:
             reply = json.loads(out)
-        except ValueError:
+            cost = float(reply.get("total_cost_usd") or 0.0)
+        except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
             raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
         if reply.get("is_error") or not isinstance(reply.get("result"), str):
-            raise ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
-        return reply["result"], float(reply.get("total_cost_usd") or 0.0)
+            failed = ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
+            failed.cost = cost
+            raise failed
+        return reply["result"], cost
 
     # -- claims: a status is a claim tied to evidence, and it expires with the evidence
 

@@ -71,7 +71,8 @@ command line. 0.1.0 stays available at its tag.
   told to, and does not read the system's state, its package or the usual credential folders.
 - An assignment's budget is taken out of what its sender has left before it is sent, and one that
   is not covered is not sent. This holds for an agent of the same system too, where a delegate
-  tool's `budget` was not enforced before.
+  tool's `budget` was not enforced before. What an assignment was given stays held while anything
+  handed out below it is still out, and what is held is not there for anyone else to spend.
 - `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
 
 ### Changed
@@ -81,7 +82,10 @@ command line. 0.1.0 stays available at its tag.
   late, or never, is neither lost nor charged twice; its budget stays held until it ends, and the
   next thing it spends stops it.
 - A run that changed a file outside its scope ends there. It was sent back for a second attempt
-  before.
+  before; it is not run again after an improvement either.
+- A model call that failed is charged what it cost. The model's own client is started under the
+  same limits as any other command (its own folder to write in, the network, nothing of the
+  system's state).
 - The final check before a change is adopted runs the cases the change is for, and such a case is
   never let through as unstable. A case id is one plain word and is never taken twice.
 - A `run` tool's command is timed and killed in one place, where it runs. A listing (`list_files`)

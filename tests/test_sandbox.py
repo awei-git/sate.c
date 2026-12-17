@@ -100,6 +100,23 @@ def test_a_command_with_limits_is_started_inside_the_mechanism(monkeypatch):
     assert started[0][:2] == ["sandbox-exec", "-p"] and started[0][3:] == ["cat", "x"] and started[1] == ["git", "status"]
 
 
+def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, monkeypatch):
+    system = build(projects / "template", tmp_path / "s", replies={})
+    runtime, asked = system.hurm.runtime, {}
+    runtime.replies = None
+
+    def launch(argv, cwd, timeout_s, env, limits=None):
+        asked.update(limits=limits, cwd=Path(cwd), there=Path(cwd).is_dir(), tmp=env["TMPDIR"])
+        return json.dumps({"result": "ok", "total_cost_usd": 0.01}), None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    binding = type("Binding", (), {"agent": "agent", "model": {"id": next(iter(runtime.models))}})()
+    assert runtime.infer(binding, "anything") == "ok"
+    limits = asked["limits"]
+    assert limits.write == (str(asked["cwd"]),) and limits.network is True and asked["tmp"] == str(asked["cwd"])
+    assert tmp_path / "s" in limits.hide and projects / "template" in limits.hide
+    assert asked["there"] and not asked["cwd"].exists()          # a folder of its own, gone afterwards
+
+
 def test_the_systems_own_commands_are_not_wrapped():
     assert sandbox.wrap(["git", "status"], None) == ["git", "status"]
 

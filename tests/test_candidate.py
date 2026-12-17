@@ -234,3 +234,45 @@ def test_a_listing_that_starts_through_a_folder_link_out_of_the_world_is_refused
     assert system.hurm.runtime.logged("tool-calls")[-1]["outcome"] == "refused"
     assert "kettle/out/deep/secret.txt" not in call("repo.list")["files"]
     assert call("repo.list", under="kettle")["files"] == ["kettle/deep/more.py", "kettle/settings.py"]
+
+
+# -- found by review: a change that fails half way leaves nothing behind
+
+def test_a_file_that_could_not_be_put_leaves_no_part_of_itself(projects, tmp_path, monkeypatch):
+    import shutil
+    system, c, world = clerk(projects, tmp_path, ledger={"B-02.json": "45"})
+    real = shutil.copy2
+
+    def written_and_then_fails(src, dst, **how):
+        real(src, dst, **how)
+        if str(src).startswith(str(tmp_path / "s" / "candidates")):
+            raise OSError("the disk is full")
+    monkeypatch.setattr(candidate.shutil, "copy2", written_and_then_fails)
+    out = system.run(c["payload"], task_id="T-1")
+    assert out.status == "blocked" and "nothing was written to the world" in out.detail
+    assert sorted(p.name for p in (world / "ledger").iterdir()) == ["B-02.json"]
+
+
+def test_a_file_that_cannot_be_put_back_is_named_and_the_rest_are_put_back(projects, tmp_path, monkeypatch):
+    from pathlib import Path
+    replies = case(projects / "single-agent", "charge-once")["replies"]
+    more = [{"call": {"tool": "ledger.charge", "args": {"path": f"ledger/{n}.json", "text": "46"}}} for n in ("B-02", "C-03")]
+    replies["clerk"] = replies["clerk"][:2] + more + replies["clerk"][2:]
+    system, c, world = clerk(projects, tmp_path, replies=replies, ledger={"B-02.json": "45", "C-03.json": "45"})
+    real_digest, real_write = candidate.digest, Path.write_bytes
+
+    def last_read_back_fails(path):
+        return "not what was written" if path == world / "ledger" / "C-03.json" and path.read_text() == "46" else real_digest(path)
+
+    def one_cannot_be_put_back(self, data):
+        if self == world / "ledger" / "B-02.json":
+            raise OSError("read-only now")
+        return real_write(self, data)
+    monkeypatch.setattr(candidate, "digest", last_read_back_fails)
+    monkeypatch.setattr(Path, "write_bytes", one_cannot_be_put_back)
+    out = system.run(c["payload"], task_id="T-1")
+    assert out.status == "blocked" and "ledger/B-02.json" in out.detail and "could not be put back" in out.detail
+    assert "nothing was written to the world" not in out.detail
+    assert not (world / "ledger" / "A-17.json").exists()          # put back
+    assert (world / "ledger" / "C-03.json").read_text() == "45"   # put back, though the one before it could not be
+    assert (world / "ledger" / "B-02.json").read_text() == "46"   # and this is the one the Output names

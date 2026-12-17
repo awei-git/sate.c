@@ -230,13 +230,16 @@ def cases_check(cases) -> list:
         return ["cases.yaml: no case; a system with no regression case cannot be checked"]
     errors, seen = [], set()
     for c in cases:
-        if not isinstance(c, dict) or not c.get("id") or c["id"] in seen:
+        if not isinstance(c, dict) or not c.get("id"):
+            errors.append("cases.yaml: every case has an id of its own")
+            continue
+        if case_id_problem(c["id"]):                  # before it is looked up: an id need not even be text
+            errors.append(f"cases.yaml: {case_id_problem(c['id'])}")
+            continue
+        if c["id"] in seen:
             errors.append("cases.yaml: every case has an id of its own")
             continue
         seen.add(c["id"])
-        if case_id_problem(c["id"]):
-            errors.append(f"cases.yaml: {case_id_problem(c['id'])}")
-            continue
         if not isinstance(c.get("payload"), dict) or not isinstance(c.get("expect"), dict):
             errors.append(f"cases.yaml {c['id']!r}: a case gives a `payload` and what to `expect`")
         elif "status" not in c["expect"]:

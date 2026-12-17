@@ -315,3 +315,112 @@ def test_a_command_that_ended_on_its_own_at_the_timeout_is_still_a_timeout(monke
     monkeypatch.setattr(os, "killpg", gone)
     with pytest.raises(Timeout, match="no end within"):
         Runtime.launch(["sleep", "0.5"], None, 0.1, {})
+
+
+# -- found by review: what is held stays held while anything below it is still out
+
+def test_a_budget_stays_held_while_work_below_it_is_still_out(projects, tmp_path):
+    """The ledger's cap is 3. A middle assignment is given all of it and hands 1 on; the one below
+    stops answering and the middle one comes back. Nothing is free until the one below ends: no
+    new assignment, and no spending by anyone else past what is not held."""
+    from records import Blocked, HardCap
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    with budget.reset():
+        middle = budget.allot({"money_usd": 3.0}, "lead -> writer")
+        with middle:
+            below = budget.allot({"money_usd": 1.0}, "writer -> checker")
+            with below:
+                budget.charge("money_usd", 0.25, "checker, first call")
+            budget.abandon(below)                            # the writer stopped waiting for it
+        assert budget.close(middle) is False                 # the writer came back in time
+        assert budget.left("money_usd") == pytest.approx(0.0)        # and still nothing is free
+        with pytest.raises(Blocked, match="not sent"):
+            budget.allot({"money_usd": 0.5}, "lead -> tuner")
+        with pytest.raises(HardCap, match="held by assignments that have not ended"):
+            budget.charge("money_usd", 0.5, "lead, its own call")
+        assert budget.close(below) is True                   # the one below ended, late
+        assert budget.out == [] and budget.left("money_usd") == pytest.approx(3.0 - 0.75)
+
+
+def test_a_child_systems_budget_stays_held_while_work_below_the_child_is_out(projects, tmp_path):
+    """The same across ledgers: the desk gives billing 0.5, and billing has handed 0.3 on to work
+    that is still out when billing comes back."""
+    from records import Stop
+    desk = build(projects / "desk", tmp_path / "s", replies={})
+    mine, theirs = desk.hurm.runtime.budget, desk.children["billing"].hurm.runtime.budget
+    with mine.reset():
+        to_billing = mine.allot({"money_usd": 0.5}, "front -> billing")
+        with to_billing, theirs.reset({"money_usd": 0.5}):
+            below = theirs.allot({"money_usd": 0.3}, "clerk -> a helper")
+            theirs.abandon(below)
+        mine.close(to_billing)                               # billing came back; its helper has not
+        assert mine.left("money_usd") == pytest.approx(3.5)  # 4.0, less the 0.5 still held
+        with below, pytest.raises(Stop, match="stopped waiting"):
+            theirs.charge("money_usd", 0.3, "the helper, late")
+        assert mine.spent["money_usd"] == pytest.approx(0.3)     # inside the 0.5 that was held for it
+        theirs.close(below)
+        assert mine.out == [] and theirs.out == [] and mine.left("money_usd") == pytest.approx(3.7)
+
+
+def test_an_assignment_that_could_not_be_sent_holds_nothing(projects, tmp_path):
+    desk = build(projects / "desk", tmp_path / "s", replies={})
+    tool, front = desk.hurm.tooluse.get("ask.billing"), desk.agents["front"].interface
+    run = front.open(Assignment("t1", "front", "human", {}))
+
+    def no_id():
+        raise OSError("the counter file cannot be written")
+    desk.hurm.runtime.new_task_id = no_id
+    with pytest.raises(OSError):
+        desk.contact.assign(front, run, tool, {"order": "A-1", "amount": 5})
+    assert desk.hurm.runtime.budget.out == [] and desk.hurm.runtime.budget.left("money_usd") == pytest.approx(4.0)
+
+
+def test_a_new_task_starts_with_nothing_held(projects, tmp_path):
+    budget = build(projects / "multi-agents", tmp_path / "s", replies={}).hurm.runtime.budget
+    with budget.reset():
+        budget.abandon(budget.allot({"money_usd": 2.0}, "lead -> writer"))
+    with budget.reset():
+        assert budget.out == [] and budget.left("money_usd") == pytest.approx(3.0)
+
+
+def test_a_model_call_that_failed_is_charged_what_it_cost(projects, tmp_path, monkeypatch):
+    import json
+    from hurm.runtime import Runtime
+    from records import ModelFailed
+    system = build(projects / "template", tmp_path / "s", replies={})
+    runtime = system.hurm.runtime
+    runtime.replies = None
+    reply = json.dumps({"is_error": True, "result": "overloaded", "total_cost_usd": 0.02})
+    monkeypatch.setattr(Runtime, "launch", staticmethod(lambda argv, cwd, timeout_s, env, limits=None: (reply, None)))
+    binding = type("Binding", (), {"agent": "agent", "model": {"id": next(iter(runtime.models))}})()
+    with pytest.raises(ModelFailed, match="overloaded"):
+        runtime.infer(binding, "anything")
+    assert runtime.budget.spent["money_usd"] == pytest.approx(0.02) and runtime.budget.spent["model_calls"] == 1
+
+
+def test_a_run_that_ends_after_its_task_is_over_reports_what_it_spent_itself(projects, tmp_path):
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    budget, iface = system.hurm.runtime.budget, system.agents["writer"].interface
+    with budget.reset():
+        frame = budget.allot({"money_usd": 1.0}, "lead -> writer")
+        with frame:
+            run = iface.open(Assignment("t1", "writer", "lead", {}))
+            budget.charge("money_usd", 0.4, "writer, a call")
+            with budget.reset():                             # the next task has the ledger now
+                budget.charge("money_usd", 2.0, "the next task's own spending")
+            out = iface.stamp(run, "stopped", None, None, None)
+    assert out.probe.cost["money_usd"] == pytest.approx(0.4) and out.probe.cost["model_calls"] == 0
+
+
+def test_a_run_that_left_its_scope_is_not_run_again_after_an_improvement(editor, tmp_path, monkeypatch):
+    system = live(editor, tmp_path / "s", monkeypatch, "outside")
+    worker = system.agents[system.entry]
+    worker.improve.n = 2
+    worker.improve.run = lambda *a: pytest.fail("a run that left its scope was handed on to be run again")
+    out = system.run({"sign": "-- ed"})
+    assert out.status == "not_accepted" and [f["criterion"] for f in out.failed] == ["within-scope"]
+    assert out.probe.cost["attempts"] == 1
+
+
+def test_a_case_id_that_is_not_text_is_refused_and_nothing_crashes(projects):
+    refused(projects, "single-agent", lambda p: p["cases"][0].update(id=["charge", "once"]), "is not a plain word")

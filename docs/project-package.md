@@ -438,6 +438,8 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
 A delegate call is the same run one level down. The child gets its own receipt, budget and
 timeout. What it spends is charged to the caller, and the caller sees only the child's Output.
 
+Before the call is made, the tool's `budget` is taken out of what the sender has left, and a call that is not covered is not made (the Output is `blocked`). What the receiver spends is written to the sender's ledger as it is spent. If the sender stops waiting at the timeout, the amount stays held until the work really ends, and so does the budget of any assignment above it; what is held is not there for anyone else to spend. A call's price is known only when the call is over, so the call that crosses a line is written down and is the last one.
+
 ## Worlds, cases and recorded replies
 
 - **The world** is the folder a system works on: `--world DIR`, or an empty folder in the state
