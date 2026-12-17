@@ -91,14 +91,17 @@ class System:
             if by is None:
                 tried.append({"error": error["id"], "adopted": False, "why": "no Evolver here"})
                 continue
-            evolver = self.hurm.tooluse.get(by).spec["agent"]
-            out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
-                            "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
-                            "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
-            back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
-            result = out.artifact if isinstance(out.artifact, dict) else {}
-            adopted = out.status == "accepted" and bool(result.get("adopted"))
-            why = out.detail or result.get("reason") or result.get("outcome") or "no change proposed"
+            if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package
+                back = improve.build_change(self.hurm, by, error)
+            else:
+                evolver = self.hurm.tooluse.get(by).spec["agent"]
+                out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
+                                "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
+                                "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
+                back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
+            result = back["artifact"] if isinstance(back["artifact"], dict) else {}
+            adopted = back["status"] == "accepted" and bool(result.get("adopted"))
+            why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
             record = improve.fix_record(self.hurm, by, back, adopted, why, error)
             runtime.record_fix(error["id"], record)
             tried.append({"error": error["id"], **record})

@@ -1,0 +1,9 @@
+lists-then-says:
+  teller:
+    - {call: {tool: notes.list, args: {}}}
+    - {artifact: {lines: 2}}
+# The task of the run that failed, tried again (tests/test_tree.py): the id is the error's.
+retry-e0001:
+  teller:
+    - {call: {tool: lines.count, args: {path: long.txt}}}
+    - {artifact: {lines: 5}}

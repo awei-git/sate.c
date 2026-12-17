@@ -1,0 +1,33 @@
+role: worker
+recreate:
+  model: small
+  config_version: "1"
+  seed: 1
+  temperature: 0
+  requires: [note]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [notes.list, answer.right, ask.smith]
+act:
+  kind: model
+  max_steps: 4
+  prompt: |
+    Say how many lines the note has. Count with a tool; do not guess.
+
+    {payload}
+
+    Your tools:
+    {tools}
+
+    What you have seen:
+    {observations}
+
+    {feedback}
+
+    Reply with one JSON object: {"call": {"tool": "...", "args": {...}}} or {"artifact": {"lines": <number>}}.
+evaluate:
+  max_attempts: 1
+  criteria:
+    - {id: says-a-number, object: outcome, check: fields, required: [lines]}
+    - {id: the-number-is-right, object: outcome, check: oracle, tool: answer.right}
+improve: {n: 2, by: ask.smith}

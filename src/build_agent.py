@@ -125,16 +125,23 @@ def standing(system) -> dict:
     return now
 
 
-def rebuilder(build_fn, package_dir, hurm: Hurm, trial: int, children=None):
+def rebuilder(build_fn, package_dir_, hurm: Hurm, trial: int, children=None):
     """How Runtime gets a fresh copy of this system for one case: the package, with every
     definition as it stands now in this system and in each system under it (CHILDREN), and the
-    case's own overrides on top (a child's under `systems`, by its name)."""
-    def rebuild(state_dir, world=None, overrides=None, replies=None, answers=None):
+    case's own overrides on top (a child's under `systems`, by its name). Given a `package_dir`,
+    the copy is built from that folder instead (a candidate tree, sate/tree.py)."""
+    def rebuild(state_dir, world=None, overrides=None, replies=None, answers=None, package_dir=None):
+        if package_dir is not None:                  # a candidate tree: built as it is, and nothing laid over it
+            unit = build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=None,
+                            trial=trial + 1, recorded=hurm.runtime.recorded)
+            _as_here(unit, hurm.runtime.package_dirs, hurm.runtime.package_places(),
+                     (sandbox.state_root(hurm.runtime.dir.parent), *hurm.runtime.states))
+            return unit
         now = hurm.memory.definitions()
         if children:
             now[SYSTEMS] = {name: standing(child) for name, child in children.items()}
         _lay_over(now, overrides or {})
-        unit = build_fn(package_dir, state_dir, world=world, replies=replies, answers=answers, overrides=now,
+        unit = build_fn(package_dir_, state_dir, world=world, replies=replies, answers=answers, overrides=now,
                         trial=trial + 1, recorded=hurm.runtime.recorded)
         _as_here(unit, hurm.runtime.package_dirs, hurm.runtime.package_places(),
                  (sandbox.state_root(hurm.runtime.dir.parent), *hurm.runtime.states))

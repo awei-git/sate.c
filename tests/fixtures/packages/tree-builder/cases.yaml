@@ -1,0 +1,4 @@
+- id: writes-a-tool
+  world: {"tree/target/tools/keep.py": ""}
+  payload: {package: tree/target}
+  expect: {status: accepted}

@@ -331,7 +331,8 @@ class Runtime:
         order = sorted(found, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
         chosen = {c["id"] for c in order[:spec["select"]]}
         added = [json.loads(p.read_text()) for p in sorted((self.dir / "cases").glob("*.json"))]
-        return [c for c in found if c["id"] in chosen] + added
+        return [c for c in found if c["id"] in chosen] + [c for c in added if c["id"] not in chosen]    # one that has since
+                                                                                                         # reached the package: once
 
     def case_ids(self) -> set:
         """The id of every case there is: all the package gives, selected for a run or not, and
@@ -357,10 +358,12 @@ class Runtime:
         (self.dir / "cases").mkdir(exist_ok=True)
         write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
 
-    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False) -> list:
+    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False, package_dir=None) -> list:
         """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
         definitions. A case answers from its recorded replies; LIVE, the models the package names
-        answer, and what the copy spent is charged to this system's budget."""
+        answer, and what the copy spent is charged to this system's budget. PACKAGE_DIR: the copy
+        is built from that folder instead, a candidate tree, with an empty state and nothing on
+        top: what the tree holds is what runs."""
         if self.rebuild is None:
             raise PackageError("runtime: this system was built without a way to rebuild it for a case")
         results = []
@@ -374,7 +377,8 @@ class Runtime:
                 world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
                 unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                     replies=None if live else json.loads(json.dumps(replies)),
-                                    answers=json.loads(json.dumps(case.get("human") or {})))
+                                    answers=json.loads(json.dumps(case.get("human") or {})),
+                                    **({"package_dir": package_dir} if package_dir is not None else {}))
                 for record in self.logged("calibrations"):   # a judge measured here is not measured again there
                     unit.hurm.runtime.log("calibrations", record)
                 try:                                  # live: what the copy spends is spent here, as it is spent
@@ -391,7 +395,7 @@ class Runtime:
                                 "failed": out.get("failed", []), "artifact": out.get("artifact")})
         return results
 
-    def final_check(self, proposal, must_fix: list | None = None) -> dict:
+    def final_check(self, proposal, must_fix: list | None = None, package_dir=None) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
         regression set rerun with the change in place. MUST_FIX are the cases the change is for,
         the one the proposal brings and the one the error came from: they are run here too,
@@ -407,7 +411,8 @@ class Runtime:
             if case["id"] not in {c["id"] for c in cases}:
                 cases.append(case)
             must.append(case["id"])
-        results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
+        results = (self.run_cases(cases, live=self.replies is None, package_dir=package_dir) if package_dir is not None
+                   else self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None))
         passed_with = set((proposal.evidence or {}).get("passed_with") or [])
         unstable = []
         for case, r in zip(cases, results):
