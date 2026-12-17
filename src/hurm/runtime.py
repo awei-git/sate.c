@@ -499,14 +499,17 @@ class Runtime:
         return [p.relative_to(real) for p in dirs if p == real or real in p.parents]
 
     @staticmethod
-    def launch(argv: list, cwd, timeout_s: float, env: dict, limits=None) -> tuple:
+    def launch(argv: list, cwd, timeout_s: float, env: dict, limits=None, stdin: str | None = None) -> tuple:
         """Run one command to its end: (stdout, what went wrong or None). Past its timeout it is
         killed with every process it started. LIMITS is what the operating system holds it to
-        (hurm/sandbox.py); None is for the system's own commands, which nothing in a package names."""
-        proc = subprocess.Popen(sandbox.wrap(argv, limits), cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        (hurm/sandbox.py); None is for the system's own commands, which nothing in a package names.
+        STDIN is text handed to it; without it the command reads nothing."""
+        proc = subprocess.Popen(sandbox.wrap(argv, limits), cwd=cwd,
+                                stdin=subprocess.DEVNULL if stdin is None else subprocess.PIPE, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE, start_new_session=True, env=env)
         try:
-            out, err = proc.communicate(timeout=timeout_s)
+            out, err = proc.communicate(timeout=timeout_s) if stdin is None else \
+                proc.communicate(stdin.encode(), timeout=timeout_s)
         except subprocess.TimeoutExpired:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)

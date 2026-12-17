@@ -270,5 +270,5 @@ def test_a_runs_check_reads_through_a_run_tool_on_the_agents_whitelist(projects,
     from records import PackageError
     edit(projects / "code-writer", lambda p: next(a for a in p["agents"] if a["name"] == "engineer")
          ["evaluate"]["criteria"].append({"id": "x", "object": "effects", "check": "runs", "tool": "code.read"}))
-    with pytest.raises(PackageError, match="a runs check reads through a run tool"):
+    with pytest.raises(PackageError, match="a runs check reads through a run or script tool"):
         build(projects / "code-writer", tmp_path / "s", replies={})

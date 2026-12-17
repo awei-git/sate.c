@@ -125,6 +125,11 @@ class Human:
             raise PackageError(f"human: the package declares no judgment point {point!r}")
         self._record(point, question, Decision("freeze", "nobody", "held", "held for a human"))
 
+    def freeze(self, what: dict):
+        """Something tried what only a human may do: change an oracle or the criteria. The work
+        that tried it stops, and the human who decides adoptions is asked, without waiting."""
+        self.hold("adopt_or_rollback", {"protected": what})
+
     def should_stop(self) -> bool:
         """Pause or stop: a human may end a run between any two steps."""
         if self.answers is not None:

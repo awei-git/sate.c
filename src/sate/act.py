@@ -53,6 +53,7 @@ from pathlib import Path
 
 from hurm import sandbox
 from hurm.candidate import world_of
+from interface import protected
 from hurm.tooluse import SCOPED, Scope
 from records import BadCall, Blocked, Candidate, ModelFailed
 
@@ -204,12 +205,16 @@ class Act:
                 after = _files(copy)
                 changed = {n: after.get(n) for n in sorted(set(before) | set(after)) if before.get(n) != after.get(n)}
         runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
-        outside = sorted(n for n in changed if not scope.allows(n))
-        files = {n: t for n, t in changed.items() if scope.allows(n) and isinstance(t, str)}
-        removed = sorted(n for n, t in changed.items() if scope.allows(n) and not isinstance(t, str))
+        mine = sorted(n for n in changed if protected(runtime, n))    # the package, wherever the patterns reach
+        if mine:
+            iface.hurm.human.freeze({"agent": agent.name, "run": run.run_id, "files": mine,
+                                     "why": "an agent run changed files of the package, which holds the oracles"})
+        outside = sorted(n for n in changed if not scope.allows(n) or n in mine)
+        files = {n: t for n, t in changed.items() if n not in outside and isinstance(t, str)}
+        removed = sorted(n for n, t in changed.items() if n not in outside and not isinstance(t, str))
         if outside or removed:                       # nothing outside the write scope comes back, and no deletion
             runtime.log("blocked", {"agent": agent.name, "run": run.run_id, "outside_write_scope": outside,
-                                    "deleted_or_not_text": removed})
+                                    "deleted_or_not_text": removed, **({"protected": mine} if mine else {})})
         said = [f"{n}: outside the write scope, not taken" for n in outside] + \
                [f"{n}: deleted or no longer text, not taken" for n in removed]
         outside = outside + removed

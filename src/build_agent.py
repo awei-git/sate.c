@@ -59,7 +59,7 @@ def hurm_base(package: dict, state_dir, world=None, replies=None, answers=None, 
     h = human.build(spec["human"], state_dir, answers)
     r = runtime.build(spec["runtime"], package["cases"], state_dir, h, replies, name=package["name"],
                       world=world, recorded=recorded)
-    u = tooluse.build(spec["tooluse"])
+    u = tooluse.build(spec["tooluse"], package.get("oracles"), package.get("home"))
     u.runtime = r
     prompts = {a["name"]: a["sate"]["act"]["prompt"] for a in package["agents"]}
     return Hurm(human=h, tooluse=u, runtime=r,

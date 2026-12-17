@@ -13,6 +13,9 @@ set of kinds that this file provides, and the package only chooses kinds and fix
       - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
       - {name: ask.checker, kind: delegate,   agent: checker, timeout_s: 300}
       - {name: ask.desk,    kind: delegate,   system: desk, timeout_s: 900, budget: {money_usd: 0.5}}
+      - {name: check.fix,   kind: script,     script: oracles/check.py, sha256: "<64 hex digits>",
+                            argv: [python3, "{script}", "{file}"], args: {file: "^checks/[a-z_]+[.]py$"},
+                            timeout_s: 20}
 
 The kinds, and the verb of U each one is:
 
@@ -20,6 +23,10 @@ The kinds, and the verb of U each one is:
     run                              observe   one fixed command, run in the world; the caller fills
                                                only the marks in `argv`, and each value must match
                                                its pattern in `args` and may not start with "-"
+    script                           observe   a script the package carries in its protected folder
+                                               `oracles/`, run as a `run` command is; `{script}` in
+                                               `argv` is where it goes. It may also be handed text
+                                               on its standard input (`input`)
     memory_read                      observe   one definition from a memory source, inside the
                                                calling agent's read scope
     write_file                       act       one file of the world inside `paths`; every write is
@@ -32,10 +39,22 @@ tools one agent may call is fixed per agent at Create and enforced by the interf
 A `run` tool is for a command that reads, such as `git log`. Nothing here can tell what a command
 does, so a command that changes the world would be a write with no read-back: the package author
 owns that choice, and the only kind that acts is `write_file`.
+
+A `script` tool is how a package carries a check or a small command line of its own, written in
+whatever language the machine runs, without a new kind in src. The script lies in the package's
+`oracles/` folder, which belongs to the human like the protected criteria: no tool and no agent
+run writes there, and no command reads the package. Its `sha256` is the script as the owner read
+it. The package is refused when the file is something else; the text read then is the one that
+runs, from a folder of its own that the command cannot write; and a script that changed on disk
+since is not run at all: the call stops, and a human is asked (hurm/human.py, `freeze`). As a
+judge's evidence it is an Oracle: Evaluate's `oracle` check runs it on the candidate (sate/evaluate.py).
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import os
+import tempfile
 import unicodedata
 import re
 from dataclasses import dataclass, field
@@ -46,13 +65,18 @@ from hurm import sandbox
 from records import BadCall, PackageError
 
 KINDS = {"read_file": "observe", "list_files": "observe", "search": "observe", "run": "observe",
-         "memory_read": "observe", "write_file": "act", "delegate": "delegate"}
+         "script": "observe", "memory_read": "observe", "write_file": "act", "delegate": "delegate"}
 SCOPED = ("read_file", "list_files", "search", "write_file")
 KEYS = {"read_file": {"paths", "exclude", "max_lines"}, "list_files": {"paths", "exclude"},
         "search": {"paths", "exclude", "max_hits"}, "write_file": {"paths", "exclude"},
-        "run": {"argv", "args", "max_chars"}, "memory_read": {"source"},
+        "run": {"argv", "args", "max_chars"}, "script": {"script", "sha256", "argv", "args", "max_chars"},
+        "memory_read": {"source"},
         "delegate": {"agent", "system", "budget"}}
 MARK = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+ORACLES = "oracles"                                  # the package's protected folder of scripts
+SCRIPT = "{script}"                                  # where in a script tool's argv the script goes
+INPUT = "input"                                      # a script tool's standard input
+MOST_INPUT = 200_000
 
 
 @dataclass
@@ -69,6 +93,7 @@ class Tool:
     target: str | None = None                        # delegate: the agent or child system it reaches
     budget: dict = field(default_factory=dict)
     unit: object = None                              # delegate: bound by the build file
+    code: bytes | None = None                        # script: the script as the package was read with it
 
 
 @dataclass
@@ -254,6 +279,50 @@ def _run(tool, runtime):
     return run, names, names
 
 
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _script(tool, runtime):
+    """A `run` command whose program is a script of the package. It is written out from what was
+    read with the package, into a folder of its own that the command may read and not write."""
+    argv, patterns, most = tool.spec["argv"], tool.spec.get("args", {}), tool.spec.get("max_chars", 20000)
+    names = sorted({m for a in argv for m in MARK.findall(a)} - {SCRIPT[1:-1]})
+
+    def script(ctx, **values):
+        given = values.pop(INPUT, None)
+        if given is not None and (not isinstance(given, str) or len(given) > MOST_INPUT):
+            raise BadCall(f"{tool.name}: input is text, at most {MOST_INPUT} characters")
+        for name in names:
+            value = values.get(name)
+            if not isinstance(value, str) or value.startswith("-") or not re.fullmatch(patterns[name], value):
+                raise BadCall(f"{tool.name}: {name}={value!r} does not match {patterns[name]}")
+        with tempfile.TemporaryDirectory(prefix="satec-oracle-") as home:
+            path = Path(home) / Path(tool.spec["script"]).name
+            path.write_bytes(tool.code)
+            path.chmod(0o500)
+            line = [str(path) if a == SCRIPT else MARK.sub(lambda m: values[m.group(1)], a) for a in argv]
+            env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace),
+                   "TMPDIR": str(ctx.workspace), "LC_ALL": "C", "PYTHONDONTWRITEBYTECODE": "1"}
+            limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world, Path(home)))
+            runtime().held(tool.name)
+            more = {} if given is None else {"stdin": given}
+            out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits, **more)
+        return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
+                **({"problem": problem} if problem else {})}
+    return script, [*names, INPUT], names
+
+
+def tampered(tool, package_dir) -> str | None:
+    """Why the script of TOOL on disk is not the one the package was read with, or None."""
+    path = Path(package_dir) / tool.spec["script"]
+    try:
+        now = sha256(path.read_bytes())
+    except OSError as failure:
+        return f"{tool.spec['script']} cannot be read now ({type(failure).__name__})"
+    return None if now == tool.spec["sha256"] else f"{tool.spec['script']} changed since the package was read"
+
+
 def _memory_read(tool):
     source = tool.spec["source"]
 
@@ -263,8 +332,9 @@ def _memory_read(tool):
 
 
 class ToolUse:
-    def __init__(self, spec: dict):
+    def __init__(self, spec: dict, oracles: dict | None = None, home=None):
         self.tools, self.runtime = {}, None        # runtime: set by the build file; `run` launches through it
+        self.home = Path(home) if home else None   # the package's folder: where its scripts are looked at again
         for t in spec["tools"]:
             kind = t["kind"]
             tool = Tool(name=t["name"], kind=kind, mode=KINDS[kind], timeout_s=t["timeout_s"],
@@ -281,6 +351,9 @@ class ToolUse:
                 tool.function, tool.readback, tool.takes, tool.needs = _write_file(tool, scope)
             elif kind == "run":
                 tool.function, tool.takes, tool.needs = _run(tool, lambda: self.runtime)
+            elif kind == "script":
+                tool.code = (oracles or {}).get(t["script"])
+                tool.function, tool.takes, tool.needs = _script(tool, lambda: self.runtime)
             elif kind == "memory_read":
                 tool.function, tool.takes, tool.needs = _memory_read(tool)
             self.tools[t["name"]] = tool
@@ -346,7 +419,29 @@ def check(spec: dict, agents=(), systems=(), sources=()) -> list:
             errors.append(f"tool {name!r}: source {t.get('source')!r} is not a memory source")
         if kind == "run":
             errors += _check_run(name, t)
+        if kind == "script":
+            errors += _check_script(name, t)
     return errors
+
+
+def _check_script(name, t) -> list:
+    script, digest, argv = t.get("script"), t.get("sha256"), t.get("argv")
+    errors = []
+    if not isinstance(script, str) or not script.startswith(ORACLES + "/") or script.startswith("/") \
+            or ".." in script.split("/") or "\\" in script:
+        errors.append(f"tool {name!r}: `script` is a file in the package's {ORACLES}/ folder")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        errors.append(f"tool {name!r}: `sha256` is the script's digest as its owner read it (64 hex digits)")
+    if not isinstance(argv, list) or argv.count(SCRIPT) != 1 or argv[0] == SCRIPT:
+        errors.append(f"tool {name!r}: argv names the program that runs the script, and {SCRIPT} once, as a word "
+                      "of its own")
+        return errors
+    if any(SCRIPT in a and a != SCRIPT for a in argv if isinstance(a, str)):
+        return errors + [f"tool {name!r}: {SCRIPT} is a word of its own in argv"]
+    if INPUT in (t.get("args") or {}):
+        errors.append(f"tool {name!r}: {INPUT!r} is the script's standard input, not a mark")
+    run = {**t, "argv": [a for a in argv if a != SCRIPT]}
+    return errors + _check_run(name, run)
 
 
 def _check_run(name, t) -> list:
@@ -368,8 +463,10 @@ def _check_run(name, t) -> list:
     return errors
 
 
-def build(spec: dict) -> ToolUse:
+def build(spec: dict, oracles: dict | None = None, home=None) -> ToolUse:
+    """ORACLES: the package's scripts, by path, as they were read and checked with it; HOME: the
+    package's folder."""
     try:
-        return ToolUse(spec)
+        return ToolUse(spec, oracles, home)
     except (KeyError, TypeError) as exc:
         raise PackageError(f"tooluse: a tool could not be built: {exc}") from None

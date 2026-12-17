@@ -25,6 +25,14 @@ this file, that look at the candidate and, through the agent's own observe tools
                 from every item of that field of the artifact
     runs        `tool` (a run tool), given `args`, ends without an error, and what it prints
                 matches the pattern `stdout`, if there is one
+    oracle      `tool` (a script tool: a script in the package's protected oracles/ folder),
+                given `args`, ends without an error. It is handed on its standard input, as one
+                JSON object, the task (`payload`), the candidate (`artifact`) and what each
+                assignment of this run that came back accepted returned (`returned`: to, task_id,
+                artifact); it reads the world as the candidate left it
+
+The kinds above are all there will be. A check that needs more than they say is written as an
+oracle: a script of the package's own, run where the agent cannot reach it, and not a new key here.
 
 Values may name what they stand for: {payload.x}, {artifact.x}, {item.x} (with `each`), and
 {source.name} for a definition in a memory source the agent reads, such as the protected criteria.
@@ -41,6 +49,7 @@ a candidate cannot supply its own.
 """
 from __future__ import annotations
 
+import json
 import re
 
 from hurm.memory import as_value
@@ -54,9 +63,10 @@ CHECKS = {"fields": ({"required"}, set(), None),
           "max_words": ({"field", "max"}, set(), None),
           "matches": ({"field", "pattern"}, set(), None),
           "cites": ({"field", "tool"}, set(), "read_file"),
-          "listed_by": ({"field", "key", "tool"}, {"args", "pattern"}, "run"),
+          "listed_by": ({"field", "key", "tool"}, {"args", "pattern"}, ("run", "script")),
           "file_has": ({"tool", "path"}, {"text", "each", "whole_line"}, "read_file"),
-          "runs": ({"tool"}, {"args", "stdout"}, "run")}
+          "runs": ({"tool"}, {"args", "stdout"}, ("run", "script")),
+          "oracle": ({"tool"}, {"args"}, "script")}
 MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
 NEAR = 2
 
@@ -115,7 +125,10 @@ class Evaluate:
         fill = lambda v, item=None, regex=False: _fill(v, {**values, "item": item or {}}, agent.interface, regex)  # noqa: E731
         call = lambda tool, **args: agent.interface.call(run, tool, **args)                   # noqa: E731
         try:
-            passed, seen = getattr(self, "_" + kind)(c, art, fill, call)
+            if kind == "oracle":
+                passed, seen = self._oracle(c, fill, call, {**values, "artifact": art, "returned": returned(agent, run)})
+            else:
+                passed, seen = getattr(self, "_" + kind)(c, art, fill, call)
         except BadCall as bad:
             passed, seen = False, {"problem": str(bad)}
         return Check(c["id"], c["object"], passed, seen, by=f"check {kind}" + (f" via {c['tool']}" if "tool" in c else ""))
@@ -222,6 +235,22 @@ class Evaluate:
         pattern = fill(c["stdout"], regex=True)
         return bool(re.search(pattern, got.get("stdout", ""), re.M)), {**seen, "pattern": pattern}
 
+    @staticmethod
+    def _oracle(c, fill, call, facts):
+        got = call(c["tool"], input=json.dumps(facts, ensure_ascii=False, default=str),
+                   **{k: str(fill(v)) for k, v in (c.get("args") or {}).items()})
+        out = got.get("stdout", "")
+        seen = {"exit": got.get("exit"), "stdout": out[-600:]}
+        last = (out.strip().splitlines() or [""])[-1]
+        try:                                         # a last line that is a JSON object is what the oracle said
+            said = json.loads(last)
+            seen.update({"said": said} if isinstance(said, dict) else {})
+        except ValueError:
+            pass
+        if got.get("exit"):
+            return False, {**seen, "problem": got.get("problem", "the oracle failed")}
+        return True, seen
+
     def _judge(self, agent, run, candidate, criterion, by) -> tuple:
         """One judge's verdict on the candidate: (True, False or None, its evidence)."""
         back = agent.interface.call(run, by, candidate=candidate.artifact, criterion=criterion["id"],
@@ -295,8 +324,9 @@ def _check_check(c, where, whitelist, tools, reads) -> list:
     if through and "tool" in c:
         if c["tool"] not in whitelist:
             errors.append(f"{where}: it reads through {c['tool']!r}, which is not on the agent's whitelist")
-        elif tools is not None and tools[c["tool"]]["kind"] != through:
-            errors.append(f"{where}: a {kind} check reads through a {through} tool")
+        elif tools is not None and tools[c["tool"]]["kind"] not in (through if isinstance(through, tuple) else (through,)):
+            errors.append(f"{where}: a {kind} check reads through a "
+                          f"{' or '.join(through) if isinstance(through, tuple) else through} tool")
     for text in _strings(c):
         for root, _ in MARK.findall(text):
             if root not in ("payload", "artifact", "item") and root not in reads:
@@ -308,6 +338,14 @@ def _check_check(c, where, whitelist, tools, reads) -> list:
             except re.error:
                 errors.append(f"{where}: {key} is not a pattern")
     return errors
+
+
+def returned(agent, run) -> list:
+    """What each assignment this run made returned, of those that came back accepted, as Runtime
+    wrote it down when it came back: not as the candidate says it."""
+    return [{"to": r["to"], "task_id": r["task_id"], "artifact": r.get("artifact")}
+            for r in agent.interface.hurm.runtime.logged("returns")
+            if r.get("sender_run") == run.run_id and r.get("status") == "accepted"]
 
 
 # -- values in a criterion

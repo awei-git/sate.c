@@ -184,7 +184,8 @@ def test_an_announcement_put_together_without_the_notes_is_not_accepted(desk):
         del replies[:-1]
     system, out = desk(only_the_last_reply)
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file"]
+    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file",
+                                                    "forwarded-as-returned"]
 
 
 def test_an_item_changed_on_the_way_up_is_not_accepted(desk):
@@ -201,6 +202,19 @@ def test_an_items_text_changed_on_the_way_up_is_not_accepted(desk):
         replies[-1]["artifact"]["items"][0]["text"] = "The kettle now makes coffee."
     system, out = desk(another_text)
     assert out.status != "accepted" and out.failed[0]["criterion"] == "every-item-is-in-the-notes-file"
+
+
+def test_an_answer_swapped_on_the_way_up_is_not_accepted(desk):
+    """Both systems were asked and came back accepted; the announcement keeps qa's sources and
+    puts another answer beside them. The quotes still read back. The oracle compares what is
+    forwarded with what came back, and only it fails."""
+    def another_answer(replies):
+        replies[-1]["artifact"]["getting_started"]["answer"] = "Download the binary and double-click it."
+    system, out = desk(another_answer)
+    assert out.status != "accepted" and len(system.hurm.runtime.logged("assignments")) == 2
+    assert [f["criterion"] for f in out.failed] == ["forwarded-as-returned"]
+    assert out.failed[0]["observation"]["said"] == {"forwarded_as_returned": False,
+                                                    "not_as_returned": ["getting_started"]}
 
 
 # -- a trial copy is built from what stands now, in the systems under it too
@@ -380,7 +394,8 @@ def test_an_announcement_that_names_an_old_file_as_its_notes_is_not_accepted(pro
     system = build(projects / "release-desk", tmp_path / "s", replies=c["replies"], world=world)
     out = system.run(c["payload"])
     assert out.status != "accepted" and system.hurm.runtime.logged("assignments") == []
-    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file"]
+    assert [f["criterion"] for f in out.failed] == ["assignments-accounted", "every-item-is-in-the-notes-file",
+                                                    "forwarded-as-returned"]
 
 
 def test_a_short_id_with_more_on_it_is_not_one_of_the_listed():

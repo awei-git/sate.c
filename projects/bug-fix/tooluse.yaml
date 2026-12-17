@@ -1,10 +1,14 @@
-# The world is a folder with the code (src/) and its checks (checks/).
+# The world is a folder with the code (src/) and a copy of its checks (checks/), for the worker
+# to read.
 tools:
   - {name: code.write, kind: write_file, paths: ["src/*.py"], timeout_s: 10}
-  # Runs a check with the caller's rights; the check imports the worker's code.
+  # The oracle: the package's own script, not the copy in the world. It reads the candidate's
+  # src/, where the worker cannot change it, and runs only as the digest below says it is.
   - name: check.run
-    kind: run
-    argv: [python3, "{file}"]
+    kind: script
+    script: oracles/check.py
+    sha256: 0290b3f4a92bc0bec91b9894ca907195f7c7ad157962e1bbde89309f282824d3
+    argv: [python3, "{script}", "{file}"]
     args: {file: "^checks/[a-z_]+[.]py$"}
     max_chars: 4000
     timeout_s: 20

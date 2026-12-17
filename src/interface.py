@@ -19,9 +19,18 @@ from pathlib import Path
 
 from hurm.candidate import world_of
 from hurm.runtime import BUDGET_LOCK, FRAME
-from hurm.tooluse import ToolContext
-from records import (Assignment, BadCall, Blocked, Output, Probe, ReadbackMismatch, Receipt, Stop, Timeout,
-                     ToolCall, fingerprint)
+from hurm.tooluse import ToolContext, tampered
+from records import (Assignment, BadCall, Blocked, HumanStop, Output, Probe, ReadbackMismatch, Receipt, Stop,
+                     Timeout, ToolCall, fingerprint)
+
+
+def protected(runtime, rel) -> bool:
+    """Whether REL, a path from the top of the world, lies in a package of the tree: where the
+    oracles and the criteria are. No tool writes there, whatever its paths say."""
+    if not isinstance(rel, str):
+        return False
+    path = Path(rel)
+    return any(place == path or place in path.parents for place in runtime.package_places())
 
 
 @dataclass
@@ -96,6 +105,20 @@ class Interface:
             self._log(run, ToolCall(name, tool.mode, fingerprint(args), "refused"))
             raise BadCall(f"{self.agent}: {problem}")
         hurm.human.check_stop(f"{self.agent}.{name}")
+        if tool.kind == "write_file" and protected(hurm.runtime, args.get("path")):
+            self._log(run, ToolCall(name, tool.mode, fingerprint(args), "refused"))
+            hurm.runtime.log("blocked", {"agent": self.agent, "run": run.run_id, "outside_write_scope": [args["path"]],
+                                         "protected": True})
+            hurm.human.freeze({"agent": self.agent, "run": run.run_id, "tool": name, "path": args["path"],
+                               "why": "a write into the package, which holds the oracles and the criteria"})
+            raise BadCall(f"{self.agent}: {args['path']} is in the package; no tool writes there")
+        if tool.kind == "script" and hurm.tooluse.home is not None and tampered(tool, hurm.tooluse.home):
+            why = tampered(tool, hurm.tooluse.home)
+            self._log(run, ToolCall(name, tool.mode, fingerprint(args), "blocked"))
+            hurm.runtime.log("blocked", {"agent": self.agent, "run": run.run_id, "tool": name, "protected": True,
+                                         "script": tool.spec["script"], "problem": why})
+            hurm.human.freeze({"agent": self.agent, "run": run.run_id, "tool": name, "why": why})
+            raise HumanStop(f"{self.agent}: {name}: {why}; it is not run: frozen until a human answers")
         hurm.runtime.budget.charge("delegations" if tool.mode == "delegate" else "tool_calls", 1, f"{self.agent}.{name}")
         started, call = hurm.runtime.clock(), ToolCall(name, tool.mode, fingerprint(args), "ok")
         try:
@@ -105,7 +128,7 @@ class Interface:
                               hurm.memory.workspace(run.run_id), self.read)
             if tool.mode == "act":
                 return self._act(run, tool, ctx, args, call)
-            if tool.kind == "run":                    # a command: timed and killed where it runs, not a second time here
+            if tool.kind in ("run", "script"):        # a command: timed and killed where it runs, not a second time here
                 return tool.function(ctx, **args)
             return hurm.runtime.call(tool.function, (ctx,), args, timeout_s=tool.timeout_s, what=name)
         except BadCall:                               # the tool found the arguments wrong; nothing changed
