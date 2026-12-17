@@ -47,7 +47,8 @@ def contract() -> str:
 
 
 def last_object(text: str):
-    """The last JSON object in TEXT that has an `advice` key, or None."""
+    """The last JSON object in TEXT whose `advice` is a list (an entry of that list has an
+    `advice` of its own, which is a word), or None."""
     decoder, found = json.JSONDecoder(), None
     for i, ch in enumerate(text):
         if ch == "{":
@@ -55,7 +56,7 @@ def last_object(text: str):
                 value, _ = decoder.raw_decode(text[i:])
             except ValueError:
                 continue
-            if isinstance(value, dict) and "advice" in value:
+            if isinstance(value, dict) and isinstance(value.get("advice"), list):
                 found = value
     return found
 
@@ -99,7 +100,7 @@ def main():
            "turns": reply.get("num_turns"), "held_by": sandbox.backend(), "answered": answer is not None,
            "network_mode": "the model's own client only; no web tools, no shell", "problem": problem}
     (out / "run.json").write_text(json.dumps(run, indent=1) + "\n")
-    (out / "reply.txt").write_text(str(reply.get("result", printed))[-20000:])
+    (out / "reply.txt").write_text(str(reply.get("result", printed)))
     print(json.dumps(run))
     return 0
 

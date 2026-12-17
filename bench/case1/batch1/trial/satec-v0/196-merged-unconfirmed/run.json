@@ -1,0 +1,16 @@
+{
+ "seconds": 222.0,
+ "usd": 0.065919,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-haiku-5-5",
+ "max_usd": 0.75,
+ "status": "error",
+ "detail": "the reply holds no JSON object: '<parameter name=\"placeholder\">\\n</parameter>\\n</invoke>'",
+ "model_calls": 13.0,
+ "tool_calls": 12.0,
+ "attempts": 1,
+ "held_by": "seatbelt",
+ "network_mode": "the model's own client only; no web tools, no shell",
+ "package": "projects/queue-desk as first committed, with the money hard cap of a state lowered to 0.75"
+}

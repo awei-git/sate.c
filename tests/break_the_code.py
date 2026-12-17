@@ -417,7 +417,7 @@ BREAKS = [
 
 
 def copy_suite(folder):
-    for part in ("src", "projects", "tests"):
+    for part in ("src", "projects", "tests", "bench", "tools"):       # what the tests read or run
         shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
 
 

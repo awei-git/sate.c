@@ -26,7 +26,8 @@ command line. 0.1.0 stays available at its tag.
   judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.
 - `projects/queue-desk`: the system for that case as first built, with no tool that merges files.
   Its oracle is the queue's rules and a real three-way merge; its three cases are small queues.
-  The replies its tests replay are written by hand: it has not been run on a model yet.
+  The replies its tests replay are written by hand; its one run on a model is the trial under
+  `bench/case1/batch1/`.
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.
@@ -35,6 +36,13 @@ command line. 0.1.0 stays available at its tag.
   merges find seven conflicts among the six pull requests of that time, where the review that
   started the case had named one. `batch2/SEALING.md` fixes how the held-out batch is sampled,
   sealed and run, before any state of it exists.
+  `baseline.py` is the plain script, `judge.py` compares an output with a recorded answer and
+  works the conflicts out again for itself, and `tools/scoreboard.py` prints the table with a
+  column for the script, a bare coding agent and the system; a column nobody ran says `not run`.
+  The script and the oracle of `queue-desk`, written apart, are held to each other by a test.
+  `bare_agent.py` is the bare coding agent's run. `batch1/trial/` is one run of the two model
+  columns on the smallest model: each answered two states of three, the same one unanswered,
+  and the script was right on all three.
 
 - `src/`: the code, one file for each part of the architecture. `sate/` holds the four stages
   (`recreate`, `act`, `evaluate`, `improve`), `satec/` the four roles and C (`orchestrator`,
