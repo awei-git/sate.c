@@ -149,6 +149,16 @@ class Candidate:
         replaced: one that someone changed since is not written over, and the change is taken
         back. Between that look and the replacing nothing is held, so an edit landing in that
         instant is still lost."""
+        from interface import protected
+
+        package_files = [rel for rel in changed + gone
+                         if protected(self.runtime, rel, world=self.real)
+                         or protected(self.runtime, rel, world=self.dir)]
+        if package_files:
+            why = "delivery would change protected package files"
+            self.runtime.human.freeze({"task": self.task_id, "files": package_files, "why": why})
+            return f"{why}: {', '.join(package_files)}"
+
         was, made, kept, in_hand = {}, [], self.home / "was", None
         try:
             for n, rel in enumerate(changed + gone):

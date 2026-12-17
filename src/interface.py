@@ -15,7 +15,9 @@ Governed writes do not pass through here at all. They enter through Adopt change
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from os.path import realpath
 from pathlib import Path
+from unicodedata import normalize
 
 from hurm.candidate import world_of
 from hurm.budget import BUDGET_LOCK, FRAME
@@ -24,13 +26,19 @@ from records import (Assignment, BadCall, Blocked, HumanStop, Output, Probe, Rea
                      Timeout, ToolCall, fingerprint)
 
 
-def protected(runtime, rel) -> bool:
+def protected(runtime, rel, *, world=None) -> bool:
     """Whether REL, a path from the top of the world, lies in a package of the tree: where the
     oracles and the criteria are. No tool writes there, whatever its paths say."""
-    if not isinstance(rel, str):
+    if not isinstance(rel, str) or runtime.world is None:
         return False
-    path = Path(rel)
-    return any(place == path or place in path.parents for place in runtime.package_places())
+    root = world if world is not None else world_of(runtime.world)
+    root = Path(realpath(root))
+    path = root / rel
+    paths = (path, Path(realpath(path)))
+    packages = [root / place for place in runtime.package_places()]
+    packages.extend(Path(realpath(place)) for place in runtime.package_dirs)
+    return any(Path(normalize("NFC", str(path))).is_relative_to(Path(normalize("NFC", str(place))))
+               for path in paths for place in packages)
 
 
 @dataclass
@@ -111,9 +119,8 @@ class Interface:
                                          "protected": True})
             hurm.human.freeze({"agent": self.agent, "run": run.run_id, "tool": name, "path": args["path"],
                                "why": "a write into the package, which holds the oracles and the criteria"})
-            raise BadCall(f"{self.agent}: {args['path']} is in the package; no tool writes there")
-        if tool.kind == "script" and hurm.tooluse.home is not None and tampered(tool, hurm.tooluse.home):
-            why = tampered(tool, hurm.tooluse.home)
+            raise HumanStop(f"{self.agent}: {args['path']} is in the package; no tool writes there")
+        if tool.kind == "script" and hurm.tooluse.home is not None and (why := tampered(tool, hurm.tooluse.home)):
             self._log(run, ToolCall(name, tool.mode, fingerprint(args), "blocked"))
             hurm.runtime.log("blocked", {"agent": self.agent, "run": run.run_id, "tool": name, "protected": True,
                                          "script": tool.spec["script"], "problem": why})

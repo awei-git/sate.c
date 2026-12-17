@@ -128,7 +128,14 @@ class Human:
     def freeze(self, what: dict):
         """Something tried what only a human may do: change an oracle or the criteria. The work
         that tried it stops, and the human who decides adoptions is asked, without waiting."""
-        self.hold("adopt_or_rollback", {"protected": what})
+        point, question = "adopt_or_rollback", {"protected": what}
+        targets = self.holders(point)
+        if point not in self.points or not targets or self._count(point) >= self.points[point]["daily_cap"]:
+            self.hold(point, question)
+            return
+        self._put(point, targets[0], {**question, "choices": list(CHOICES[point])})
+        self._bump(point)
+        self._record(point, question, Decision("freeze", "nobody", "not_yet", "held for a human"))
 
     def should_stop(self) -> bool:
         """Pause or stop: a human may end a run between any two steps."""
