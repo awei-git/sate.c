@@ -666,10 +666,14 @@ def test_a_link_to_a_name_in_other_letters_does_not_lead_to_what_a_tool_leaves_o
     world = tmp_path / "w"
     (world / ".git").mkdir(parents=True)
     (world / ".git" / "config").write_text("secret")
-    real = Path.resolve
-    # as a file system that does not tell .GIT from .git answers: the link's target as it was written
+    real, there = Path.resolve, os.path.lexists
+    # as a file system that does not tell .GIT from .git answers: the link's target as it was written,
+    # and yes to the question whether that is there
     monkeypatch.setattr(Path, "resolve", lambda self, strict=False: real(world) / ".GIT" / "config"
                         if self.name == "by-link" else real(self, strict))
+    monkeypatch.setattr(os.path, "lexists", lambda path: there(path) or (
+        os.path.isdir(os.path.dirname(str(path))) and
+        os.path.basename(str(path)).lower() in [n.lower() for n in os.listdir(os.path.dirname(str(path)))]))
     (world / "by-link").symlink_to(world / ".git" / "config")
     scope = Scope({"paths": ["**/*"], "exclude": [".git/**"]})
     with pytest.raises(BadCall):
