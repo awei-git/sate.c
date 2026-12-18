@@ -168,12 +168,17 @@ answer in its own check. A recorded answer has the same shape as an output, with
 
 ## The scoreboard
 
-    python3 tools/scoreboard.py --results <dir>
+    python3 tools/scoreboard.py --results <dir> [--batch <batch-dir>]
+
+`--batch` defaults to `bench/case1/batch1`. The output starts with a line naming the batch and
+its state count. If the batch folder does not exist, is missing `inputs/` or `answers/`, or holds
+no states, the script prints one sentence saying what is missing to standard error and exits
+non-zero without printing a table.
 
 `<dir>/<column>/<state>/output.json` is what a column answered, and `run.json` beside it what the
 run cost: `{"seconds": s, "usd": d, "human_minutes": m, "hand_changed_lines": n}`. The `script`
-column is run on the spot when it has no folder. A column that was not run is printed as
-`not run`, never as a number.
+column is run on the spot when it has no folder. A column that has no results for the batch is
+printed as `not run`, never as a number.
 
 Coverage rows use all scheduled states as the denominator. A state counts as attempted
 when either result file exists or the script was run on the spot. It counts as scored

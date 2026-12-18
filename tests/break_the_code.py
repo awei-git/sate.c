@@ -562,6 +562,11 @@ BREAKS = [
 
     ('I-17', 'a tree is checked against a baseline taken after it was copied', 'src/sate/tree.py', '"baseline": made_from}', '"baseline": baseline(hurm)}', 'test_a_file_changed_after_the_copy'),
     ('I-17', 'a copy is not held to the baseline taken before it', 'src/sate/tree.py', '        if all(of(files(place)) == made_from["packages"]', '        if True or all(of(files(place)) == made_from["packages"]', 'test_a_copy_is_the_package_its_baseline'),
+    ('I-12', 'the scoreboard ignores --batch and reads batch1', 'tools/scoreboard.py', '        print(render(args.results, args.batch))', '        print(render(args.results, DEFAULT_BATCH))', 'test_scoreboard_batch_option_uses_given_batch'),
+    ('I-12', 'the scoreboard prints a table without naming the batch and state count', 'tools/scoreboard.py', '    table = [f"Batch: {batch_label(batch)} ({len(answers)} {noun})",\n             "",\n', '    table = [', 'test_scoreboard_batch_option_uses_given_batch or test_scoreboard_default_batch_is_batch1'),
+    ('I-12', 'the scoreboard skips checking that inputs/ and answers/ exist', 'tools/scoreboard.py', '    if missing:', '    if False:', 'test_scoreboard_rejects_invalid_batch'),
+    ('I-12', 'the scoreboard exits zero when the batch is invalid', 'tools/scoreboard.py', '    except BatchError as err:\n        print(str(err), file=sys.stderr)\n        return 1', '    except BatchError as err:\n        print(str(err), file=sys.stderr)\n        return 0', 'test_scoreboard_rejects_invalid_batch'),
+    ('I-12', 'the scoreboard prints zero instead of not run for a column absent from a batch', 'tools/scoreboard.py', '        if not runs:\n            values[key] = "not run"', '        if not runs:\n            values[key] = "0"', 'test_scoreboard_missing_column_for_batch_reports_not_run'),
 ]
 
 

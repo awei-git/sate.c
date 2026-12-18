@@ -196,11 +196,13 @@ class SmallStateTests(unittest.TestCase):
             "seconds": 2.5, "usd": 0.01, "human_minutes": 3, "hand_changed_lines": 4,
         })
         table = scoreboard.render(results, self.batch)
+        self.assertTrue(table.startswith(f"Batch: {self.batch.name} (1 state)\n"))
         self.assertIn("| wrong_release | 0 | 0 | not run | not run |", table)
         self.assertIn("| hand_changed_lines | 0 | 4 | not run | not run |", table)
         self.assertIn("| human_minutes | 0 | 3 | not run | not run |", table)
         self.assertIn("| usd | 0 | 0.01 | not run | not run |", table)
-        self.assertIn("No answers to compare", scoreboard.render(results, self.batch / "empty"))
+        with self.assertRaises(scoreboard.BatchError):
+            scoreboard.render(results, self.batch / "empty")
 
     def test_missing_output_still_counts_cost_and_flags_overrun(self):
         results = self.batch / "results"
@@ -302,6 +304,140 @@ class FrozenStateTests(unittest.TestCase):
         output = self.baseline("196-merged-confirmed")
         self.assertEqual({row["issue"] for row in output["advice"] if row["advice"] == "ready"},
                          {172, 173, 174, 178})
+
+
+class ScoreboardBatchTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def copy_batch(self, name, states):
+        batch = self.root / name
+        (batch / "inputs").mkdir(parents=True)
+        (batch / "answers").mkdir(parents=True)
+        for state in states:
+            shutil.copytree(CASE / "batch1" / "inputs" / state, batch / "inputs" / state)
+            shutil.copy2(CASE / "batch1" / "answers" / f"{state}.json", batch / "answers" / f"{state}.json")
+        return batch
+
+    def run_scoreboard(self, results, batch=None):
+        args = ["--results", str(results)]
+        if batch is not None:
+            args.extend(["--batch", str(batch)])
+        return cli(ROOT / "tools" / "scoreboard.py", *args)
+
+    @unittest.skipUnless(GIT_AVAILABLE, "git merge-file is unavailable")
+    def test_scoreboard_batch_option_uses_given_batch(self):
+        other = self.copy_batch("other-batch", ("review-time", "196-merged-confirmed"))
+        result = self.run_scoreboard(self.root / "results", other)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        lines = result.stdout.splitlines()
+        self.assertEqual(lines[0], "Batch: other-batch (2 states)")
+        self.assertIn("| states_attempted | 2/2 | not run | not run | not run |", result.stdout)
+        self.assertIn("| states_scored | 2/2 | not run | not run | not run |", result.stdout)
+        self.assertIn("| states_correct | 2/2 | not run | not run | not run |", result.stdout)
+        self.assertIn("| wrong_release | 0 | not run | not run | not run |", result.stdout)
+
+        single = self.copy_batch("single-batch", ("review-time",))
+        one = self.run_scoreboard(self.root / "results-single", single)
+        self.assertEqual(one.returncode, 0, one.stderr)
+        self.assertEqual(one.stdout.splitlines()[0], "Batch: single-batch (1 state)")
+        self.assertIn("| states_attempted | 1/1 | not run | not run | not run |", one.stdout)
+
+    @unittest.skipUnless(GIT_AVAILABLE, "git merge-file is unavailable")
+    def test_scoreboard_default_batch_is_batch1(self):
+        result = self.run_scoreboard(CASE / "batch1" / "trial")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(result.stdout.splitlines()[0], "Batch: bench/case1/batch1 (3 states)")
+        self.assertIn("| states_attempted | 3/3 | 3/3 | 3/3 | not run |", result.stdout)
+        self.assertIn("| states_scored | 3/3 | 2/3 | 2/3 | not run |", result.stdout)
+        self.assertIn("| states_correct | 3/3 | 1/3 | 2/3 | not run |", result.stdout)
+
+    @unittest.skipUnless(GIT_AVAILABLE, "git merge-file is unavailable")
+    def test_scoreboard_missing_column_for_batch_reports_not_run(self):
+        states = ("review-time", "196-merged-confirmed")
+        other = self.copy_batch("other-batch", states)
+        results = self.root / "results"
+        for state in states:
+            output = baseline.answer(baseline.State(other / "inputs" / state))
+            write_json(results / "bare-agent" / state / "output.json", output)
+            write_json(results / "bare-agent" / state / "run.json", {
+                "seconds": 1.5, "usd": 0.02, "human_minutes": 0, "hand_changed_lines": 0,
+            })
+        # satec-v0 only has a result for a state that is not in other-batch; satec-v1 has no folder.
+        write_json(results / "satec-v0" / "196-merged-unconfirmed" / "output.json", {})
+        write_json(results / "satec-v0" / "196-merged-unconfirmed" / "run.json", {"seconds": 9.0, "usd": 0.5})
+
+        result = self.run_scoreboard(results, other)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stderr, "")
+        self.assertEqual(result.stdout.splitlines()[0], "Batch: other-batch (2 states)")
+        self.assertIn("| states_attempted | 2/2 | 2/2 | not run | not run |", result.stdout)
+        self.assertIn("| states_scored | 2/2 | 2/2 | not run | not run |", result.stdout)
+        self.assertIn("| states_correct | 2/2 | 2/2 | not run | not run |", result.stdout)
+        self.assertIn("| usd | 0 | 0.04 | not run | not run |", result.stdout)
+        metric_rows = [line for line in result.stdout.splitlines() if line.startswith("| ")][2:]
+        self.assertEqual(len(metric_rows), len(scoreboard.COVERAGE) + len(scoreboard.ROWS))
+        for line in metric_rows:
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            self.assertEqual(cells[3], "not run", line)
+            self.assertEqual(cells[4], "not run", line)
+
+    def test_scoreboard_rejects_invalid_batch(self):
+        results = self.root / "results"
+
+        not_a_dir = self.root / "batch-file"
+        not_a_dir.write_text("not a folder", encoding="utf-8")
+
+        missing_both = self.root / "missing-both"
+        missing_both.mkdir()
+
+        missing_inputs = self.root / "missing-inputs"
+        write_json(missing_inputs / "answers" / "s1.json", {})
+
+        missing_answers = self.root / "missing-answers"
+        (missing_answers / "inputs" / "s1").mkdir(parents=True)
+
+        empty_both = self.root / "empty-both"
+        (empty_both / "inputs").mkdir(parents=True)
+        (empty_both / "answers").mkdir(parents=True)
+
+        no_answers = self.root / "no-answers"
+        (no_answers / "inputs" / "s1").mkdir(parents=True)
+        (no_answers / "answers").mkdir(parents=True)
+        (no_answers / "answers" / "NOTES.md").write_text("notes only", encoding="utf-8")
+
+        no_inputs = self.root / "no-inputs"
+        (no_inputs / "inputs").mkdir(parents=True)
+        write_json(no_inputs / "answers" / "s1.json", {})
+
+        unmatched = self.root / "unmatched"
+        (unmatched / "inputs" / "other").mkdir(parents=True)
+        write_json(unmatched / "answers" / "s1.json", {})
+
+        cases = [
+            ("missing_folder", self.root / "does-not-exist", ("does not exist", "does-not-exist")),
+            ("not_a_folder", not_a_dir, ("not a folder", "batch-file")),
+            ("missing_both", missing_both, ("inputs/", "answers/")),
+            ("missing_inputs", missing_inputs, ("inputs/",)),
+            ("missing_answers", missing_answers, ("answers/",)),
+            ("empty_both", empty_both, ("no states",)),
+            ("no_answers", no_answers, ("no states", "answers/")),
+            ("no_inputs", no_inputs, ("no states", "inputs/")),
+            ("unmatched", unmatched, ("no matching state",)),
+        ]
+        for label, batch_path, expected in cases:
+            result = self.run_scoreboard(results, batch_path)
+            self.assertNotEqual(result.returncode, 0, label)
+            self.assertEqual(result.stdout, "", label)
+            self.assertNotIn("Traceback", result.stderr, label)
+            lines = result.stderr.strip().splitlines()
+            self.assertEqual(len(lines), 1, f"{label}: {result.stderr}")
+            for fragment in expected:
+                self.assertIn(fragment, lines[0], label)
 
 
 if __name__ == "__main__":
