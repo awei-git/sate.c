@@ -28,6 +28,10 @@ def read_answer(path, label, *, recorded=False):
         raise ValueError(f"{label} is not valid JSON") from error
     except OSError as error:
         raise ValueError(f"could not read {label}") from error
+    return validate_answer(data, label, recorded=recorded)
+
+
+def validate_answer(data, label, *, recorded=False):
     require(isinstance(data, dict), f"{label} must be a JSON object")
     require(isinstance(data.get("state"), str), f"{label}.state must be a string")
     for name in ("advice", "conflicts"):
