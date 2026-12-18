@@ -375,7 +375,12 @@ added that is not a script under `tools/`; a tool the package already had, given
 not have it; a change to any agent but the one whose run failed, or to an evaluator; any change to `memory.yaml`; a file that is none of these; a change to another package; and a change set with which the
 package no longer reads as one, since what it reaches cannot be told. The engine then sets the `sha256` of every script under `tools/` from the
 file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
-empty state, and runs the task that failed again there beside the regression set. A tree under
+empty state, and runs the task that failed again there beside the regression set. The task is the case
+`retry-<error>`. An error's id is counted from `e0001` again in every new state, so that id may be held, in the
+regression set or in the tree, by a case that asks something else (one an earlier fix carried into the package):
+the task then takes the first `retry-<error>-<n>` that no such case holds, and the case that holds the id is never
+run, compared or carried in its place. Runtime's final check holds to the same: a case it must fix whose id the
+set holds for another task is not run, and the report fails and names it (`clashes`). A tree under
 which that task passes, with a call to a tool the change brings whose command did not fail, and no case is lost is tried once
 more with each of those tools emptied (its call is answered with nothing, as one that went well, and the tool is not run). If the task passes so
 too, the tool was called and what it said was not used: nothing is gained. Recorded replies say this

@@ -75,13 +75,17 @@ from __future__ import annotations
 import contextlib
 import difflib
 import hashlib
+import itertools
 import json
 import re
 import shutil
 from pathlib import Path
 
+import yaml
+
 from hurm.candidate import CANDIDATE
 from hurm.memory import mint
+from hurm.runtime import same_task
 from records import Blocked, NotSent, Output, PackageError, Proposal, Stop, Timeout, ToolCall, fingerprint
 from sate import tree
 
@@ -310,9 +314,11 @@ def _build(hurm, by: str, error: dict, send) -> dict:
         packages.load(target)
     except tree.UNREAD as problem:                   # a file that is no text, a folder where a file is due
         return said("not_accepted", "refused", f"what the builder left is not a package: {problem}")
-    must = error["case"] if isinstance(error.get("case"), dict) else \
-        {"id": f"retry-{error['id']}", "payload": error.get("payload") or {}, "expect": {"status": "accepted"},
-         **({"to": error["agent"]} if error.get("agent") else {})}
+    must = error["case"] if isinstance(error.get("case"), dict) else retry_case(runtime, made, error)
+    if isinstance(error.get("case"), dict) and runtime.known_case(must["id"]) is not None \
+            and not same_task(runtime.known_case(must["id"]), must):
+        return said("not_accepted", "refused", f"the case {must['id']!r} the error came from is held by another task "
+                                               "in the regression set: the task that failed could not be tried again")
     cases = runtime.cases()
     if must["id"] not in {c["id"] for c in cases}:
         cases.append(must)
@@ -353,6 +359,24 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     proposal = Proposal(proposal_id, builder.name, tree.SOURCE, tree.TARGET, tree.diff(at, changed),
                         f"built by {builder.name} for {error['id']}: {', '.join(files)}", evidence)
     return {"status": "accepted", "detail": "", "artifact": adopt_tree(hurm, proposal, at, files, must, error)}
+
+
+def retry_case(runtime, made, error: dict) -> dict:
+    """The task of the run that failed, as a case: `retry-<error>`. An error's id is counted from
+    e0001 again in every new state, so that id may already be held, in the regression set or in
+    the tree, by another task: one carried into the package with an earlier fix. The task then
+    takes the first `retry-<error>-<n>` nobody holds, so that what is compared, checked and carried
+    is the task that failed and no other. A case of that id that asks the same is the task."""
+    case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"},
+            **({"to": error["agent"]} if error.get("agent") else {})}
+    path = Path(made) / "tree" / tree.TARGET / tree.CASES
+    in_tree = {c.get("id"): c for c in (yaml.safe_load(path.read_text()) if path.is_file() else None) or []
+               if isinstance(c, dict)}
+    for n in itertools.count(1):
+        case_id = f"retry-{error['id']}" + (f"-{n}" if n > 1 else "")
+        held = [c for c in (runtime.known_case(case_id), in_tree.get(case_id)) if c is not None]
+        if all(same_task(c, case) for c in held):
+            return {"id": case_id, **case}
 
 
 def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dict) -> dict:

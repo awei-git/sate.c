@@ -346,6 +346,14 @@ class Runtime:
         every one added since."""
         return {c["id"] for c in self.package_cases} | {p.stem for p in (self.dir / "cases").glob("*.json")}
 
+    def known_case(self, case_id) -> dict | None:
+        """The case of that id, as the package gives it or as it was added since, selected for a
+        run or not. None: there is no case of that id."""
+        added = self.dir / "cases" / f"{case_id}.json"
+        if isinstance(case_id, str) and not case_id_problem(case_id) and added.is_file():
+            return json.loads(added.read_text())
+        return next((json.loads(json.dumps(c)) for c in self.package_cases if c["id"] == case_id), None)
+
     def case_problem(self, case) -> str | None:
         """Why CASE cannot join the regression set. None: it can. Asked before anything is run
         with it and before any definition is written."""
@@ -443,9 +451,16 @@ class Runtime:
         not give one answer: it is unstable. That is an error of its own, written down to be
         fixed, and it does not count against this change; the report names it. A case that fails
         both times counts. So does a case the change must fix: it is what the change is for, and
-        failing it here is failing."""
-        cases, must = self.cases(), []
+        failing it here is failing.
+
+        A case the change must fix whose id is held by another task is not run in its place: the
+        report fails, and names it under `clashes`."""
+        cases, must, clashes = self.cases(), [], []
         for case in must_fix or []:
+            held = self.known_case(case["id"])
+            if held is not None and not same_task(held, case):
+                clashes.append(case["id"])
+                continue
             if case["id"] not in {c["id"] for c in cases}:
                 cases.append(case)
             must.append(case["id"])
@@ -463,7 +478,15 @@ class Runtime:
                                    "artifact": r["artifact"], "payload": case["payload"]})
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
-                "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results)}
+                "clashes": clashes,
+                "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def same_task(one: dict, other: dict) -> bool:
+    """Whether two cases ask the same: the same task, to the same agent, on the same files, with
+    the same expected. Recorded replies are not the task."""
+    return all(json.dumps(one.get(k), sort_keys=True, default=str) == json.dumps(other.get(k), sort_keys=True, default=str)
+               for k in ("payload", "to", "world", "human", "expect"))
 
 
 def case_world(tmp: Path, world: Path | None, case: dict, leave=None) -> Path:

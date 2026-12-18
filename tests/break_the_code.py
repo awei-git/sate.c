@@ -546,6 +546,8 @@ BREAKS = [
     ('I-7', 'a task counts as fixed by a tool that was never called', 'src/sate/improve.py', '    if must["id"] in evidence["fixed"] and not evidence["regressions"] and brought and not used:', '    if False:', 'test_a_tool_that_was_built_and_not_called'),
     ('I-11', 'a builder is run outside any assignment: no budget taken out, no receipt, no timeout', 'src/sate/improve.py', '        out = send(tool, unit, task)\n', '        o = unit.run(task)\n        out = {"status": o.status, "artifact": o.artifact, "detail": o.detail, "failed": o.failed}\n', 'test_a_builder_is_an_assignment_like_any_other'),
     ('I-7', 'a case that reached the package is run twice, or refused as a second one', 'src/hurm/runtime.py', '[c for c in added if c["id"] not in chosen]', 'added', 'test_a_case_adopted_earlier_is_in_the_tree'),
+    ('I-7', 'a case carried by an earlier fix is tried in the place of the task that failed', 'src/sate/improve.py', '        if all(same_task(c, case) for c in held):', '        if True:', 'test_a_case_carried_by_an_earlier_fix_does_not_stand'),
+    ('I-7', "Runtime's final check runs the case the set holds in the place of one it must fix", 'src/hurm/runtime.py', '            if held is not None and not same_task(held, case):', '            if False:', 'test_the_final_check_does_not_run_another_task_in_the_place'),
 ]
 
 
