@@ -357,6 +357,20 @@ human has approved since, then hands each open error to an Evolver once more: th
 agent where it happened, or the entry agent's. Where `by` names a builder (below), the error
 goes to the builder instead, the same way.
 
+An agent whose errors go to a builder may name an Evolver as well:
+`{n: 2, by: ask.smith, then: ask.tuner}`. One answer of the builder sends the error on to it: a
+change that brings no tool (`no_tool`, below). What is left to try then is a prompt, and the
+Evolver is handed the same error as it would be had the agent named it alone: the run, the task
+and what failed, and nothing the builder wrote. Its proposal goes through the Evolver's own gate.
+Every other way a builder's try ends (it handed in nothing, reached for what is a human's, left
+something that is not a package, or brought a tool that did not do the task) is a builder that
+failed as a builder, and the error stays with the record. The error goes on once: what the
+Evolver makes of it is not taken back to the builder in the same pass. Both tries are written
+down against the error, the builder's with `handed_on`. `then` is a `delegate` tool on the
+agent's whitelist that reaches an agent of this system, and has a use only after a builder;
+anything else is refused when the package is read. Like `by`, it is not offered to the model
+doing the task. `--fix` hands an error on the same way.
+
 `by` may instead name a `delegate` tool that reaches a child system: a **builder**
 ([`sate/tree.py`](../src/sate/tree.py)). An Evolver proposes one definition; a builder changes a
 copy of the whole package, which is how a system gets a tool it lacks. The builder is an
@@ -375,7 +389,7 @@ added that is not a script under `tools/`; a tool the package already had, given
 not have it; a change to any agent but the one whose run failed, or to an evaluator; any change to `memory.yaml`; a file that is none of these; a change to another package; and a change set with which the
 package no longer reads as one, since what it reaches cannot be told. A change set that brings no tool, new or with its entry or script rewritten,
 is not a builder's to hand in, even if the task would pass with it: it ends the try as `no_tool`, is not run, and nothing is put to the human.
-A change to a prompt alone is an Evolver's to propose, through its own gate. The engine then sets the `sha256` of every script under `tools/` from the
+A change to a prompt alone is an Evolver's to propose, through its own gate: where the agent names one (`improve.then`, above), the error goes on to it at once. The engine then sets the `sha256` of every script under `tools/` from the
 file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. The task is the case
 `retry-<error>`. An error's id is counted from `e0001` again in every new state, so that id may be held, in the
@@ -548,7 +562,8 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    one is always run, and is never let through as unstable.
    A change that passed is **promoted**: written into a copy of the package under the state,
    `promoted/<proposal>/`, with `change.diff` and the proposal beside it. Nobody is asked for
-   that, and nothing that runs reads it. Then the human who decides adoptions is asked, and the
+   that, and nothing that runs reads it. The copy is of the package alone: a child system it
+   names by a path out of its folder is read from where the package is, and is not copied. Then the human who decides adoptions is asked, and the
    run does not wait: an answer already there is used; otherwise the run ends with the change
    promoted and the question open (`fixes.jsonl` names it), and `--fix` adopts the candidate when
    the answer is approve. The question names the candidate's digest (its proposal, its diff and

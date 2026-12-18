@@ -21,6 +21,12 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- `improve.then`: an agent whose errors go to a builder may name an Evolver as well
+  (`{n: 2, by: ask.smith, then: ask.tuner}`). A builder's change that brings no tool is refused
+  (`no_tool`: it is not run, and nothing is put to the human), and the error then goes on to that
+  Evolver, once, as it would have gone had the agent named the Evolver alone; nothing the builder
+  wrote goes with it. No other way a builder's try ends sends the error on. Both tries are in
+  `fixes.jsonl`, the builder's with `handed_on`. In a run and with `--fix` alike.
 - A builder: `improve.by` may name a `delegate` tool that reaches a child system, and an error
   then goes to that system with a copy of the whole package as its world (`src/sate/tree.py`).
   The copy is the package as it is in force, without its oracles and its cases. The error is
@@ -201,6 +207,9 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- A candidate of a package that names a child system by a path out of its folder
+  (`systems: {desk: ../desk}`) is now written and read back: the child is read from where the
+  package is. Before, an Evolver's change in such a package could not be promoted at all.
 - What a child system or a live regression case spends is written to its caller's ledger at the
   moment it is spent, once. Nothing is settled when the work comes back, so work that comes back
   late, or never, is neither lost nor charged twice; its budget stays held until it ends, and the

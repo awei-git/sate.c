@@ -91,25 +91,32 @@ class System:
                 continue
             handed[sign] = error["id"]
             agent = self.agents.get(error["agent"])
-            by = next((a.improve.by for a in (agent, self.agents[self.entry]) if a and a.improve.n > 1), None)
-            if by is None:
+            owner = next((a for a in (agent, self.agents[self.entry]) if a and a.improve.n > 1), None)
+            if owner is None:
                 tried.append({"error": error["id"], "adopted": False, "why": "no Evolver here"})
                 continue
+            by = owner.improve.by
+
+            def evolver(tool, error=error):
+                out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
+                                "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
+                                "error": {k: error[k] for k in ("id", "case") if k in error}},
+                               to=self.hurm.tooluse.get(tool).spec["agent"], sender="runtime")
+                return {"status": out.status, "detail": out.detail, "artifact": out.artifact}
             if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package
-                owner = next(a for a in (agent, self.agents[self.entry]) if a and a.improve.by == by)
                 asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
                 with runtime.budget.reset(None):     # its own ledger, as the task handed to an Evolver has
                     back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: improve.asked(
                         owner.interface, asked, tool, unit, task))    # the same assignment, in the same log
+                if improve.goes_on(back, owner.improve.then):         # no tool in it: the error goes on to the Evolver
+                    record = {**improve.fix_record(self.hurm, by, back, False, improve.came_of(back)[2], error),
+                              "handed_on": owner.improve.then}
+                    runtime.record_fix(error["id"], record)
+                    tried.append({"error": error["id"], **record})
+                    by, back = owner.improve.then, evolver(owner.improve.then)
             else:
-                evolver = self.hurm.tooluse.get(by).spec["agent"]
-                out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
-                                "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
-                                "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
-                back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
-            result = back["artifact"] if isinstance(back["artifact"], dict) else {}
-            adopted = back["status"] == "accepted" and bool(result.get("adopted"))
-            why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
+                back = evolver(by)
+            _, adopted, why = improve.came_of(back)
             record = improve.fix_record(self.hurm, by, back, adopted, why, error)
             runtime.record_fix(error["id"], record)
             tried.append({"error": error["id"], **record})
