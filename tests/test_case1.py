@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from bench.case1 import baseline, judge
+from hurm.runtime import mismatches
 from tools import scoreboard
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,9 +137,17 @@ class SmallStateTests(unittest.TestCase):
         self.assertIn("missing: 1", report["why"])
 
     def test_say_wrong_reports_region_errors_without_forbidding_a_real_conflict(self):
+        correct_regions = self.output["conflicts"][0]["regions"]
         self.output["conflicts"][0]["regions"] = [[8, 8]]
         report = json.loads(self.say_wrong())
-        self.assertIsNone(report["expect"])
+        expect = report["expect"]
+        self.assertEqual(expect, {"artifact": {"conflicts": {
+            "has": [{"between": [10, 20], "path": PATH}],
+            "has_no": [{"between": [10, 20], "path": PATH, "regions": [[8, 8]]}],
+        }}})
+        self.assertTrue(mismatches(expect, {"artifact": self.output}))
+        self.output["conflicts"][0]["regions"] = correct_regions
+        self.assertEqual(mismatches(expect, {"artifact": self.output}), [])
         self.assertIn("conflicts missed: 1", report["why"])
         self.assertIn("conflicts false: 1", report["why"])
 
@@ -427,6 +436,7 @@ class ScoreboardBatchTests(unittest.TestCase):
             cells = [cell.strip() for cell in line.strip("|").split("|")]
             self.assertEqual(cells[3], "not run", line)
             self.assertEqual(cells[4], "not run", line)
+            self.assertEqual(cells[5], "not run", line)
 
     def test_scoreboard_rejects_invalid_batch(self):
         results = self.root / "results"

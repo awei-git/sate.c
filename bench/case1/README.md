@@ -188,9 +188,12 @@ That is an error at the desk, with the task as a case, and `--fix` (with the sam
 "Said wrong from outside"). Three limits:
 
 - The generated check requires missing conflicts and forbids false conflicts by pair and path.
-  It also requires the recorded advice for missing tasks or tasks with wrong advice. Region,
-  evidence, and extra-entry findings contribute to `why`. If there is no generated check,
-  `expect` is `null` and you can report the error with `--why` alone.
+  When the same pair and path are both missed and false, the check requires that conflict and
+  forbids the submitted regions list. The judge checks whether a replacement overlaps the
+  true regions, which are kept out of `expect`. The check also requires the recorded
+  advice for missing tasks or tasks with wrong advice. Missing region coverage alone, evidence,
+  and extra-entry findings contribute only to `why`. If there is no generated check, `expect`
+  is `null` and you can report the error with `--why` alone.
 - Development batch only. The builder is shown where the answer did not hold and not what it
   should have held; but what is expected goes to an Evolver with the error, and is written into
   the package's `cases.yaml` when a change is adopted. An answer of the sealed batch given this
