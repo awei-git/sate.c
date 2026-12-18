@@ -189,9 +189,10 @@ def _in_force(place: Path, hurm):
             continue
         items = prompts if source.get("from") == "agents" else sources.get(sid, {}).get("items") or {}
         for name in hurm.memory.names(sid):
-            if name not in items:
-                continue
             text = hurm.memory.read(sid, name)
+            if name not in items:                    # adopted under a name the package never had
+                improve.write_into_package(place, hurm.memory.sources, sid, name, text)
+                continue
             on_disk = as_text(items[name])
             if on_disk == text:
                 continue
