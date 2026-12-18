@@ -123,6 +123,8 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     result = back["artifact"] if isinstance(back["artifact"], dict) else {}
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
               "proposal": result.get("proposal"), "version": result.get("version")}
+    if result.get("frozen"):                         # handed to nobody again until a human deals with it
+        record["frozen"] = True
     if result.get("candidate"):
         record.update(candidate=result["candidate"], candidate_digest=result.get("candidate_digest"))
     if result.get("files"):
@@ -402,9 +404,19 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
                 "reason": f"promoted to a candidate tree ({promoted}); the adoption waits for a human"}
     if decision.choice != "approve":
         return {**said, "outcome": "not_authorized", "reason": f"{decision.choice} ({decision.how}, {decision.by})"}
-    if json.loads(json.dumps(tree.baseline(hurm), default=str)) != made_from or sealed(promoted) != digest:
+    try:
+        touched = None if sealed(promoted) == digest else "the candidate changed after it was promoted"
+    except (OSError, ValueError) as failure:
+        touched = f"the candidate cannot be read ({type(failure).__name__})"
+    if touched:                                      # not what the human was asked about: a human is told
+        runtime.log("blocked", {"candidate": str(promoted), "protected": True, "problem": touched})
+        hurm.human.freeze({"candidate": str(promoted), "proposal": proposal.id,
+                           "why": f"an approval for a change that is not the one asked about: {touched}"})
+        return {**said, "outcome": "frozen", "frozen": True,
+                "reason": f"approved, but it is not what the human was asked about: {touched}"}
+    if json.loads(json.dumps(tree.baseline(hurm), default=str)) != made_from:
         runtime.log("stale_approvals", {"candidate": str(promoted), "proposal": proposal.id,
-                                        "problem": "the package or the tree changed while the tree was built and tried"})
+                                        "problem": "the package changed while the tree was built and tried"})
         return {**said, "outcome": "stale", "reason": "approved, but the package changed while the tree was built and "
                                                       "tried: it is to be built again"}
     try:

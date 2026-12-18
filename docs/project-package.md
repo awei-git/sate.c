@@ -551,7 +551,8 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    `promoted/<id>/tree/` with `change.diff`, the diff against the package the copy was made
    from, and `manifest.json`, the digest of every file of that package. The approval is for the
    digest of the tree on the package as it stood: a package that changed since is `stale`, a
-   tree that was touched is not adopted and the human is told.
+   tree that was touched is not adopted and the human is told (`freeze`), whether the answer
+   was there when the tree was promoted or came later; the error then waits for that human.
 
    **Two kinds of step.** What can be taken back is done without asking anyone: Act and
    Evaluate in the task's copy of the world, the Evolver's proposal, its trial in copies of the

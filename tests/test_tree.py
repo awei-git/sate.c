@@ -540,7 +540,33 @@ def test_an_approval_already_there_is_not_for_a_package_that_moved_meanwhile(pro
     system, out = run(projects, tmp_path, [change(projects)], human={"adopt_or_rollback": [{"choice": "approve"}]})
     assert "adopt" not in out.stages and system.hurm.runtime.logged("adoptions") == []
     assert "never guess" in path.read_text() and not (projects / "tree-target" / "tools").exists()
-    assert "changed while the tree was built" in system.hurm.runtime.logged("fixes")[-1]["why"]
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "changed while the tree was built" in fix["why"] and not fix.get("frozen")
+    assert system.hurm.runtime.logged("blocked") == []  # stale: built again, nobody is told
+
+
+def test_an_approval_already_there_is_not_for_a_tree_touched_meanwhile(projects, tmp_path, monkeypatch):
+    """The answer is there before the tree is, and the tree is touched after it was promoted.
+    That is no stale approval: what the human approved is not what is there. Nothing is
+    adopted, the human is told, and the error is handed to nobody until they deal with it."""
+    from hurm.human import Human
+    real, before = Human.submit, files_of(projects / "tree-target")
+
+    def touched(self, point, question, *a, **k):
+        decision = real(self, point, question, *a, **k)
+        (Path(question["candidate"]) / "tree" / "target" / "tools" / "count.py").write_text("print(5)\n")
+        return decision
+    monkeypatch.setattr(Human, "submit", touched)
+    system, out = run(projects, tmp_path, [change(projects)], human={"adopt_or_rollback": [{"choice": "approve"}]})
+    assert "adopt" not in out.stages and system.hurm.runtime.logged("adoptions") == []
+    assert files_of(projects / "tree-target") == before
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert fix["frozen"] is True and "changed after it was promoted" in fix["why"]
+    assert system.hurm.runtime.logged("stale_approvals") == []
+    assert system.hurm.runtime.logged("blocked")[-1]["protected"] is True
+    held = [json.loads(line) for line in (system.hurm.human.dir / "unanswered.jsonl").read_text().splitlines()]
+    assert held[-1]["choice"] == "freeze" and held[-1]["question"]["protected"]["candidate"] == str(promoted(system))
+    assert system.fix() == []                           # frozen: handed to nobody until a human deals with it
 
 
 def test_an_approval_after_a_case_joined_the_set_is_stale(projects, tmp_path):
