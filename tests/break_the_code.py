@@ -466,7 +466,7 @@ BREAKS = [
     ('I-17', 'an approval adopts a tree though a case it was run on holds something else now', 'src/sate/tree.py', '        held[path.stem] = json.loads(path.read_text())', '        held[path.stem] = None', 'test_an_approval_after_a_case'),
     ('I-10', 'a builder is started after a human said stop', 'src/sate/improve.py', '    hurm.human.check_stop(f"improve.{by}")', '    pass', 'test_a_builder_is_not_started_after_a_stop'),
     ('I-7', 'a command that failed counts as a call that went well', 'src/hurm/runtime.py', 'if c["outcome"] == "ok" and not c.get("exit")})', 'if c["outcome"] == "ok"})', 'test_a_tool_that_fails_when_called'),
-    ('I-7', 'the final check passes a tree whose tool was not called there', 'src/sate/improve.py', '    if brought and not set(brought) & set(again):', '    if False:', 'test_the_final_check_holds_the_call_too'),
+    ('I-7', 'the final check passes a tree whose tool was not called there', 'src/sate/improve.py', '    if not set(brought) & set(again):', '    if False:', 'test_the_final_check_holds_the_call_too'),
     ('I-13', 'what a builder leaves that is no text ends the run instead of the try', 'src/sate/improve.py', '    except tree.UNREAD as problem:  ', '    except PackageError as problem:  ', 'test_a_tree_that_cannot_be_put_together'),
     ('I-13', 'a tool that was called and whose answer was not used counts as the fix', 'src/sate/improve.py', '        if still:\n', '        if False:\n', 'test_a_tool_whose_answer_is_not_used'),
     ('I-2', 'a new tool runs the script of a tool that was there', 'src/sate/tree.py', '        elif tool["script"] in {t.get("script") for t in old.values()}:', '        elif False:', 'test_a_script_another_agent_runs'),
@@ -543,7 +543,8 @@ BREAKS = [
     ('I-17', 'a tree is held to the package there when the question was put, not the one it was made from', 'src/sate/improve.py', '"tree": checked, "baseline": made_from}', '"tree": checked, "baseline": tree.baseline(hurm)}', 'test_a_later_approval_is_held'),
     ('I-17', 'an approval adopts a tree never run on a case that joined the set since', 'src/sate/tree.py', '"versions": versions, "cases": cases}', '"versions": versions}', 'test_an_approval_after_a_case_joined'),
     ('I-17', 'a tree is adopted without the task it was tried on', 'src/sate/improve.py', '    carried = tree.carry_case(made, must)', '    carried = None', 'test_an_approval_adopts_the_tree_that_was_sealed'),
-    ('I-7', 'a task counts as fixed by a tool that was never called', 'src/sate/improve.py', '    if must["id"] in evidence["fixed"] and not evidence["regressions"] and brought and not used:', '    if False:', 'test_a_tool_that_was_built_and_not_called'),
+    ('I-7', 'a builder hands in a prompt alone and it is put to the human', 'src/sate/improve.py', '    if not brought:\n        runtime.log("not_promoted"', '    if False:\n        runtime.log("not_promoted"', 'test_a_change_that_brings_no_tool'),
+    ('I-7', 'a task counts as fixed by a tool that was never called', 'src/sate/improve.py', '    if must["id"] in evidence["fixed"] and not evidence["regressions"] and not used:', '    if False:', 'test_a_tool_that_was_built_and_not_called'),
     ('I-11', 'a builder is run outside any assignment: no budget taken out, no receipt, no timeout', 'src/sate/improve.py', '        out = send(tool, unit, task)\n', '        o = unit.run(task)\n        out = {"status": o.status, "artifact": o.artifact, "detail": o.detail, "failed": o.failed}\n', 'test_a_builder_is_an_assignment_like_any_other'),
     ('I-7', 'a case that reached the package is run twice, or refused as a second one', 'src/hurm/runtime.py', '[c for c in added if c["id"] not in chosen]', 'added', 'test_a_case_adopted_earlier_is_in_the_tree'),
 ]
