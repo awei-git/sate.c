@@ -1,0 +1,85 @@
+diff --git a/data/ledger.txt b/data/ledger.txt
+index a279a42..4883569 100644
+--- a/data/ledger.txt
++++ b/data/ledger.txt
+@@ -13,6 +13,12 @@ item 012
+ item 013
+ item 014
+ item 015
++ins 202 01
++ins 202 02
++ins 202 03
++ins 202 04
++ins 202 05
++ins 202 06
+ item 016
+ item 017
+ item 018
+@@ -47,9 +53,6 @@ item 046
+ item 047
+ item 048
+ item 049
+-item 050
+-item 051
+-item 052
+ item 053
+ item 054
+ item 055
+diff --git a/data/records.txt b/data/records.txt
+index 9c1cbfa..4fbdc59 100644
+--- a/data/records.txt
++++ b/data/records.txt
+@@ -87,16 +87,6 @@ row 0086
+ row 0087
+ row 0088
+ row 0089
+-row 0090
+-row 0091
+-row 0092
+-row 0093
+-row 0094
+-row 0095
+-row 0096
+-row 0097
+-row 0098
+-row 0099
+ row 0100
+ row 0101
+ row 0102
+@@ -237,14 +227,6 @@ row 0236
+ row 0237
+ row 0238
+ row 0239
+-row 0240
+-row 0241
+-row 0242
+-row 0243
+-row 0244
+-row 0245
+-row 0246
+-row 0247
+ row 0248
+ row 0249
+ row 0250
+@@ -425,7 +407,7 @@ row 0424
+ row 0425
+ row 0426
+ row 0427
+-row 0428
++row 0428 pr202
+ row 0429
+ row 0430
+ row 0431
+@@ -433,9 +415,9 @@ row 0432
+ row 0433
+ row 0434
+ row 0435
+-row 0436
+-row 0437
+-row 0438
++row 0436 pr202
++row 0437 pr202
++row 0438 pr202
+ row 0439
+ row 0440
+ row 0441

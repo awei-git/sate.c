@@ -18,6 +18,7 @@ wins, and the table says so.
       freeze.py                  builds batch1/inputs/ from this repository's history; no answers
       batch1/inputs/<state>/     a frozen state: everything an answerer may read
       batch1/answers/<state>.json the recorded answer; no answerer is ever shown this folder
+      dev-synthetic/             synthetic development state whose shifted conflict lines require a real merge
       batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
       baseline.py                the plain script
       judge.py                   compares an output with a recorded answer
