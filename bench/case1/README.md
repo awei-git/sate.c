@@ -166,6 +166,26 @@ one written apart from it, `holds.py`, by a test. `holds.py` was first the oracl
 answer in its own check. A recorded answer has the same shape as an output, without `evidence`; its
 `regions` may be left out.
 
+## When the desk is accepted and wrong
+
+The desk's own checks say whether an answer is whole and reads back from the state. They do not
+say whether a conflict was left out or the advice follows from the rules: that is the judge, and
+the judge is outside the package. So a desk that answers wrongly is accepted, nothing is written
+down, and nothing asks the tool builder.
+
+What the judge found reaches the system from outside:
+
+    python3 src/build_agentic_system.py <wired desk> --state <state> --world <inputs/state> \
+        --wrong <run id> --why "<what was wrong>" --expect '{"artifact": {"conflicts": [...]}}'
+
+That is an error at the desk, with the task as a case, and `--fix` hands it to the tool builder
+(see [the project package](../../docs/project-package.md), "Said wrong from outside"). Two limits:
+
+- `--expect` is compared as a case's `expect` is, a list as a whole. The judge compares by pair
+  and path and takes any regions; its findings do not turn into an `--expect` by themselves yet.
+- Development batch only. What is expected becomes a case of the package, which a builder reads.
+  An answer of the sealed batch given this way is no longer sealed.
+
 ## The scoreboard
 
     python3 tools/scoreboard.py --results <dir>

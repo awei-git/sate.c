@@ -61,6 +61,10 @@ def gain(agent, run, candidate) -> Check:
     error = run.assignment.payload.get("error")
     error = error if isinstance(error, dict) else None
     own = [a["case"]] if isinstance(a.get("case"), dict) else []
+    if own and given(hurm, error) is not None:
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": "the error brings the task a change must fix, as someone outside gave it: "
+                                 "a proposal for it brings no case of its own"}, by=NAME)
     if error is not None and not own and not isinstance(error.get("case"), dict):
         return Check("gain-over-baseline", "outcome", False,
                      {"problem": "the error came from a run, not a case: a fix brings a case that shows it"}, by=NAME)
@@ -85,6 +89,14 @@ def gain(agent, run, candidate) -> Check:
     return Check("gain-over-baseline", "outcome", bool(gained) and not evidence["regressions"], evidence, by=NAME)
 
 
+def given(hurm, error) -> dict | None:
+    """The case an error brings that the regression set does not hold: the task of an answer
+    someone outside said was wrong, with what they expect of it. It comes with the change as a
+    case of the proposal's own would, and joins the set when the change is adopted."""
+    case = error.get("case") if isinstance(error, dict) else None
+    return case if isinstance(case, dict) and hurm.runtime.known_case(case.get("id")) is None else None
+
+
 def settle(agent, run, candidate, verdict):
     """An accepted proposal is taken to Adopt change. What comes back is what happened to it."""
     hurm, a = agent.interface.hurm, candidate.artifact
@@ -92,10 +104,10 @@ def settle(agent, run, candidate, verdict):
     proposal = Proposal(run.run_id, agent.name, a["source"], a["name"], a["text"], a["reason"], evidence)
     error = run.assignment.payload.get("error")
     error = error if isinstance(error, dict) else None
-    case = a.get("case") if isinstance(a.get("case"), dict) else None
+    case = a.get("case") if isinstance(a.get("case"), dict) else given(hurm, error)
     result = improve.adopt(hurm, proposal, run.binding.writes, case=case, error=error)
-    if result["adopted"] and isinstance(a.get("case"), dict):
-        hurm.runtime.add_case(a["case"])
+    if result["adopted"] and case is not None:
+        hurm.runtime.add_case(case)
     improve.writeback(agent, run, "accepted", {"proposal": proposal.id, "outcome": result["outcome"]}, verdict)
     return {"proposal": {k: a[k] for k in FIELDS}, "evidence": evidence, **result}   # `pull_request`, when one was opened
 

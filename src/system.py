@@ -5,11 +5,15 @@ also how one system uses another, which is all recursion is here.
 """
 from __future__ import annotations
 
+import itertools
 from types import SimpleNamespace
 
 from hurm import candidate
+from hurm.runtime import mismatches
 from records import Assignment, Output, PackageError
 from sate import improve
+
+OUTSIDE = "outside"                                  # the criterion of an error nothing inside saw: someone outside said so
 
 
 class System:
@@ -28,6 +32,7 @@ class System:
             raise PackageError(f"{self.name}: no agent {to!r}")
         runtime = self.hurm.runtime
         assignment = Assignment(task_id or runtime.new_task_id(), to or self.entry, sender, payload, budget=budget or {})
+        runtime.log("tasks", {"task_id": assignment.task_id, "to": assignment.to, "sender": sender, "payload": payload})
         with runtime.budget.reset(budget):            # the task's own ledger; what it spends is its caller's too
             held = candidate.for_task(self, assignment.task_id)
             if held is None:                          # nothing here writes, or the caller's copy is this one's too
@@ -43,6 +48,48 @@ class System:
 
     def received(self, task_id: str) -> bool:
         return any(r["task_id"] == task_id for r in self.hurm.runtime.logged("receipts"))
+
+    def wrong(self, run_id: str, why: str, expect: dict | None = None, by: str = "human") -> dict:
+        """Someone outside says an answer this system accepted is wrong: WHY, and, if they can say
+        it, what the output should have held (EXPECT, read as a case's `expect` is). Nothing
+        inside saw a failure, so nothing was written down; this writes the error down, at the
+        agent that answered and for the task it was given. With EXPECT the task comes with it as a
+        case, which a change is then held to like the case of any error; it joins the regression
+        set with the change that passes it. No agent can call this: it is the word of BY, a person
+        or a judge the system does not carry. The same run said wrong again is the same error."""
+        runtime = self.hurm.runtime
+        if not isinstance(why, str) or not why.strip():
+            raise PackageError(f"{self.name}: say what was wrong with {run_id}")
+        if expect is not None and not isinstance(expect, dict):
+            raise PackageError(f"{self.name}: what is expected of {run_id} is an object, as the `expect` of a case is")
+        said = next((e for e in runtime.logged("errors") if e.get("run") == run_id and from_outside(e)), None)
+        if said is not None:
+            return {k: v for k, v in said.items() if k != "at"}
+        run = next((r for r in runtime.fleet() if r.get("run_id") == run_id), None)
+        if run is None:
+            raise PackageError(f"{self.name}: no run {run_id!r} is on record here")
+        if run["status"] != "accepted":
+            raise PackageError(f"{self.name}: {run_id} was {run['status']}, which is already an error")
+        agent = self.agents.get(run["agent"])
+        if agent is None or agent.role.name == "evolver":     # what came of a proposal is written down as the try at a fix
+            raise PackageError(f"{self.name}: {run_id} is an Evolver's run, not an answer to a task")
+        task = next((t for t in runtime.logged("tasks") if t["task_id"] == run["task_id"] and t["to"] == run["agent"]), None)
+        if task is None:                             # an agent asked by another, or a state from before tasks were kept
+            raise PackageError(f"{self.name}: the task of {run_id} is not on record here, so it cannot be asked again")
+        observation = {"by": by, "why": why}
+        entry = {"agent": run["agent"], "run": run_id, "task": run["task_id"], "status": run["status"], "detail": why,
+                 "artifact": run.get("artifact"), "payload": task["payload"],
+                 "tool_calls": [f"{c.get('name')}: {c.get('outcome')}" for c in (run.get("probe") or {}).get("tool_calls") or []]}
+        if expect is not None:
+            expect = {"status": "accepted", **expect}
+            problems = mismatches(expect, run)
+            if not problems:                         # nothing a change could be held to: the answer passes it as it is
+                raise PackageError(f"{self.name}: what {run_id} said already holds what is expected of it")
+            observation["problems"] = problems
+            case_id = next(i for i in (f"wrong-{run_id}" + (f"-{n}" if n > 1 else "") for n in itertools.count(1))
+                           if runtime.known_case(i) is None)      # run ids start again in every new state
+            entry["case"] = {"id": case_id, "payload": task["payload"], "to": run["agent"], "expect": expect}
+        return runtime.record_error({**entry, "failed": [{"criterion": OUTSIDE, "observation": observation}]})
 
     def regress(self, live: bool = False) -> list:
         """The regression set, selected and run by Runtime: on recorded replies, or LIVE on the
@@ -130,6 +177,12 @@ def frozen(runtime, error_id: str) -> bool:
     return bool(fixes) and bool(fixes[-1].get("frozen"))
 
 
+def from_outside(error: dict) -> bool:
+    return any(f.get("criterion") == OUTSIDE for f in error.get("failed") or [] if isinstance(f, dict))
+
+
 def signature(error: dict) -> tuple:
     first = (error.get("failed") or [{}])[0]
+    if from_outside(error):                          # each has a task of its own a change is held to: none is "the same"
+        return error.get("agent"), error.get("status"), f"{OUTSIDE}: {error.get('run')}"
     return error.get("agent"), error.get("status"), first.get("criterion") or str(first.get("blocker", ""))[:80]

@@ -221,6 +221,71 @@ def test_the_task_is_done_again_with_what_the_tool_said(projects, tmp_path):
     assert "retry-e0001" in fix["why"] and system.hurm.runtime.logged("promoted") == []
 
 
+def said_wrong(projects, tmp_path, expected=True):
+    """The desk reads the state, has no tool that merges, and answers that nothing conflicts. Its
+    own checks take the answer: every fact in it reads back. Then someone outside, who merged the
+    two, says a conflict was left out, and what the answer should have listed."""
+    from conftest import build, recorded, world_for
+    desk = wired(projects)
+    c = case(desk, DESK_CASE)
+    right = c["replies"]["desk"][-1]
+    missed = {"artifact": {**right["artifact"], "conflicts": []}}
+    again = {**recorded(ROOT / "projects" / "queue-desk"), "wrong-desk-0001": {"desk": [READ, ASK, {"when": TOLD, "reply": right}]},
+             "retry-e0001": {"desk": [READ, missed]}}                    # asked again with nothing expected: the same answer
+    system = build(desk, tmp_path / "s", world=world_for(desk, c, tmp_path / "w"), answers={},
+                   replies={"desk": [READ, missed], "toolsmith": {"builder": [{"files": built(desk)}]}}, recorded_replies=again)
+    out = system.run(c["payload"])
+    assert out.status == "accepted" and out.artifact["conflicts"] == [] and system.hurm.runtime.open_errors() == []
+    assert system.hurm.runtime.logged("builds") == []                    # nothing failed, so nobody was asked to build
+    error = system.wrong(out.run_id, "11 and 12 both change notes.txt and do not merge: the conflict is not listed",
+                         expect={"artifact": {"conflicts": right["artifact"]["conflicts"]}} if expected else None)
+    return desk, system, error
+
+
+def test_an_answer_said_wrong_from_outside_gets_the_tool_built(projects, tmp_path):
+    """What starts the loop when the desk does not fail by itself. A desk without the tool does not
+    get blocked: it answers, wrongly, and is accepted. The word that it was wrong comes from
+    outside, with what the answer should have held. From there it is the same loop: the builder is
+    asked, the tool is bound, and the task is asked again and held to what the outside expects,
+    which it gives only with a call to the tool that went well. One question is put: adopt it?"""
+    desk, system, error = said_wrong(projects, tmp_path)
+    assert error["case"]["id"] == "wrong-desk-0001" and error["case"]["expect"]["artifact"]["conflicts"]
+    tried = system.fix()
+    assert [(t["error"], t["adopted"]) for t in tried] == [(error["id"], False)] and tried[0]["candidate"]
+    built_by = system.hurm.runtime.logged("builds")
+    assert len(built_by) == 1 and built_by[0]["by"] == "ask.toolsmith"
+    question = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert question["evidence"]["fixed"] == ["wrong-desk-0001"] and question["evidence"]["regressions"] == []
+    assert question["evidence"]["tools_brought"] == ["merge.conflicts"]
+    assert question["report"]["passed"] and question["report"]["must_fix"] == {"wrong-desk-0001": True}
+    assert not (desk / "tools").exists()                                 # the package itself is as it was
+
+
+def test_said_wrong_with_nothing_expected_a_built_tool_has_nothing_to_show(projects, tmp_path):
+    """Only the reason was given. The builder is asked and builds, but the task is accepted as
+    things stand, with the same wrong answer: there is nothing the tool can be shown to fix, and
+    nothing is put to the human. The error stays open."""
+    desk, system, error = said_wrong(projects, tmp_path, expected=False)
+    assert "case" not in error
+    tried = system.fix()
+    assert [t["adopted"] for t in tried] == [False] and not tried[0].get("candidate")
+    assert "passes without the change too" in tried[0]["why"]
+    assert system.hurm.runtime.logged("promoted") == [] and list(system.hurm.human.dir.glob("*.question.json")) == []
+    assert [e["id"] for e in system.hurm.runtime.open_errors()] == [error["id"]]
+
+
+def test_once_approved_the_task_the_outside_gave_is_a_case_of_the_package(projects, tmp_path):
+    desk, system, error = said_wrong(projects, tmp_path)
+    system.fix()
+    system.hurm.human.answers["adopt_or_rollback"] = [{"choice": "approve"}]
+    settled = [t for t in system.fix() if t.get("settles")]
+    assert [t["adopted"] for t in settled] == [True] and system.hurm.runtime.open_errors() == []
+    assert sorted(settled[0]["files"]) == ["agents/desk.yaml", "cases.yaml", "tools/conflicts.py", "tooluse.yaml"]
+    kept = next(c for c in yaml.safe_load((desk / "cases.yaml").read_text()) if c["id"] == "wrong-desk-0001")
+    assert kept["expect"] == error["case"]["expect"] and kept["payload"] == error["payload"]
+    assert packages.check(packages.read(desk), desk) == []
+
+
 def test_a_successful_call_with_wrong_conflict_regions_does_not_reach_approval(projects, tmp_path, merge_results):
     def wrong_regions(files):
         # Keep the builder's contract cases intact so the desk's retry sees the wrong result.

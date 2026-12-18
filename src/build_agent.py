@@ -206,6 +206,9 @@ def main(build_fn, argv=None) -> int:
     parser.add_argument("--state", help="where the system keeps its state (default: a new temporary folder)")
     parser.add_argument("--errors", action="store_true", help="list the errors written down in the state and not fixed yet")
     parser.add_argument("--fix", action="store_true", help="hand each open error to its Evolver once (after --regress, if both)")
+    parser.add_argument("--wrong", metavar="RUN", help="say that an accepted run was wrong: written down as an error (before --fix, if both)")
+    parser.add_argument("--why", metavar="TEXT", help="with --wrong: what was wrong with it")
+    parser.add_argument("--expect", metavar="JSON", help="with --wrong: what the output should have held, as the `expect` of a case")
     args = parser.parse_args(argv)
     try:
         recorded = read_data(args.replies) if args.replies else None
@@ -214,6 +217,16 @@ def main(build_fn, argv=None) -> int:
             print(json.dumps(out.as_dict(), ensure_ascii=False, indent=1, default=str))
             return 0 if out.status == "accepted" else 2
         system = build_fn(args.package, args.state, world=args.world, recorded=recorded)
+        if args.wrong:
+            try:
+                expect = json.loads(args.expect) if args.expect else None
+            except ValueError as problem:
+                raise PackageError(f"--expect is not JSON: {problem}")
+            error = system.wrong(args.wrong, args.why or "", expect)
+            print(f"  {error['id']}: {args.wrong} said wrong, " + (f"a change is held to case {error['case']['id']}"
+                                                                  if error.get("case") else "with nothing a change is held to"))
+            if not (args.regress or args.fix):
+                return 0
         if args.regress:
             if not args.live and recorded is None:
                 raise PackageError("--regress runs on the models (--live) or on recorded replies (--replies FILE)")

@@ -21,6 +21,14 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- `--wrong RUN --why TEXT [--expect JSON]` (`System.wrong`): someone outside says an accepted run
+  was wrong. Until now the improvement loop started only from a failure the system saw itself, so
+  an answer that was wrong and accepted started nothing. It is now written down as an error
+  (criterion `outside`) and handed over like any other. With `--expect` the task comes with the
+  error as a case (`wrong-<run>`): an Evolver's or a builder's change is held to it, and it joins
+  the regression set when the change is adopted. `--expect` must fail on what the run said; a run
+  is said wrong once; a failed run, an Evolver's run and a task the state has no record of are
+  refused. Each task handed to a system is kept in the state (`tasks.jsonl`).
 - `improve.then`: an agent whose errors go to a builder may name an Evolver as well
   (`{n: 2, by: ask.smith, then: ask.tuner}`). A builder's change that brings no tool is refused
   (`no_tool`: it is not run, and nothing is put to the human), and the error then goes on to that
