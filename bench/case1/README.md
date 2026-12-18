@@ -175,16 +175,22 @@ down, and nothing asks the tool builder.
 
 What the judge found reaches the system from outside:
 
+    python3 bench/case1/say_wrong.py <inputs/state> <answers/state.json> <output.json>
+
+The script is silent on a correct answer. Otherwise it prints a JSON object with `why` and
+`expect`. Pass the `why` string to `--why` and the JSON value of `expect` to `--expect`.
+
     python3 src/build_agentic_system.py <wired desk> --state <state> --world <inputs/state> \
-        --wrong <run id> --why "<what was wrong>" --expect '{"artifact": {"conflicts": [...]}}'
+        --wrong <run id> --why '<why>' --expect '<expect JSON>'
 
 That is an error at the desk, with the task as a case, and `--fix` (with the same `--state` and
 `--world`) hands it to the tool builder (see [the project package](../../docs/project-package.md),
 "Said wrong from outside"). Three limits:
 
-- `--expect` is compared as a case's `expect` is, a list as a whole. The judge counts a conflict
-  as found by pair and path when its regions overlap the true ones (above); its findings do not
-  turn into an `--expect` by themselves yet.
+- The generated check requires missing conflicts and forbids false conflicts by pair and path.
+  It also requires the recorded advice for missing tasks or tasks with wrong advice. Region,
+  evidence, and extra-entry findings contribute to `why`. If there is no generated check,
+  `expect` is `null` and you can report the error with `--why` alone.
 - Development batch only. The builder is shown where the answer did not hold and not what it
   should have held; but what is expected goes to an Evolver with the error, and is written into
   the package's `cases.yaml` when a change is adopted. An answer of the sealed batch given this

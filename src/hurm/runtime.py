@@ -535,8 +535,20 @@ def case_world(tmp: Path, world: Path | None, case: dict, leave=None) -> Path:
 
 def mismatches(expect, actual, path="") -> list:
     """Where ACTUAL does not hold what EXPECT asks for. EXPECT is read as a part: keys it does not
-    name are not compared."""
+    name are not compared. A list can be checked for parts it must hold or must exclude."""
     if isinstance(expect, dict):
+        if (isinstance(actual, list) and expect.keys() and expect.keys() <= {"has", "has_no"}
+                and all(isinstance(parts, list) for parts in expect.values())):
+            problems = []
+            for part in expect.get("has", []):
+                if not any(not mismatches(part, item) for item in actual):
+                    problems.append(f"{path or 'output'}: expected an item holding {part!r}, got {actual!r}")
+            for part in expect.get("has_no", []):
+                for item in actual:
+                    if not mismatches(part, item):
+                        problems.append(f"{path or 'output'}: expected no item holding {part!r}, got {item!r}")
+                        break
+            return problems
         if not isinstance(actual, dict):
             return [f"{path or 'output'}: expected an object, got {actual!r}"]
         return [m for k, v in expect.items() for m in mismatches(v, actual.get(k), f"{path}.{k}" if path else k)]

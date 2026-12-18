@@ -620,6 +620,9 @@ BREAKS = [
     ('I-7', '`--wrong` with `--fix` stops after the error is written down', 'src/build_agent.py', '            if not (args.regress or args.fix):\n                return 0\n        if args.regress:', '            if True:\n                return 0\n        if args.regress:', 'test_said_wrong_and_handed_over_in_one_command'),
     ('I-7', 'an `--expect` that is not JSON is taken as none given', 'src/build_agent.py', '                raise PackageError(f"--expect is not JSON: {problem}")', '                expect = None', 'test_from_the_command_line'),
     ('I-7', 'an empty `--expect` is taken as none given', 'src/build_agent.py', 'if args.expect is not None else None', 'if args.expect else None', 'test_from_the_command_line'),
+    ('I-7', 'a required list part may be missing', 'src/hurm/runtime.py', '                if not any(not mismatches(part, item) for item in actual):', '                if False:', 'test_expect_requires_each_list_part'),
+    ('I-7', 'a forbidden list part may be present', 'src/hurm/runtime.py', '                    if not mismatches(part, item):', '                    if False:', 'test_expect_forbids_any_list_part'),
+    ('I-7', 'the case 1 judge drops a missed conflict from the expectation', 'bench/case1/say_wrong.py', '"has": [row for row in results["conflicts_missed"]', '"has": [row for row in []', 'test_say_wrong_requires_a_missing_conflict_by_pair_and_path or test_a_judged_missing_conflict_holds_the_tool_builder_to_a_case'),
 ]
 
 
