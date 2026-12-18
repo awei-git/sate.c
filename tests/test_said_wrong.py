@@ -275,6 +275,21 @@ def test_two_answers_said_wrong_are_each_handed_over(projects, tmp_path):
     assert not any(f.get("same_as") for f in system.hurm.runtime.logged("fixes"))
 
 
+def test_two_answers_said_wrong_with_nothing_expected_are_each_handed_over(projects, tmp_path):
+    """The same question answered twice, each answer said wrong and nothing expected of either.
+    They have no case to tell them apart, the same task and the same input: each is still handed
+    over, since each is an answer somebody outside said was wrong."""
+    package, system, out = desk(projects, tmp_path, times=2,
+                                tuner=lambda p: [{"blocker": "nothing in a prompt fixes this"}] * 2)
+    second = system.run(dict(QUESTION))
+    assert second.status == "accepted" and second.run_id != out.run_id
+    one, two = system.wrong(out.run_id, WHY), system.wrong(second.run_id, WHY)
+    assert "case" not in one and "case" not in two
+    tried = system.fix()
+    assert [t["error"] for t in tried] == [one["id"], two["id"]] and not any(t.get("same_as") for t in tried)
+    assert not any(f.get("same_as") for f in system.hurm.runtime.logged("fixes"))
+
+
 def test_the_case_takes_an_id_nobody_holds(projects, tmp_path):
     """Run ids start again in every new state, and a case adopted earlier may hold the id."""
     package = projects / "multi-agents"
