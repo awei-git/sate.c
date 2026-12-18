@@ -83,6 +83,8 @@ class System:
         for error in runtime.open_errors():
             if runtime.waiting(error["id"]) or frozen(runtime, error["id"]):
                 continue
+            if not error.get("agent"):               # a run no agent is named for was the entry agent's: the
+                error = {**error, "agent": self.entry}                # one it is handed for, and the one a builder may change
             sign = signature(error)
             if sign in handed:
                 runtime.record_fix(error["id"], {"same_as": handed[sign], "adopted": False})
@@ -96,8 +98,9 @@ class System:
             if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package
                 owner = next(a for a in (agent, self.agents[self.entry]) if a and a.improve.by == by)
                 asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
-                back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: self.contact.assign(
-                    owner.interface, asked, tool, task, unit=unit))
+                with runtime.budget.reset(None):     # its own ledger, as the task handed to an Evolver has
+                    back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: self.contact.assign(
+                        owner.interface, asked, tool, task, unit=unit))
             else:
                 evolver = self.hurm.tooluse.get(by).spec["agent"]
                 out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),

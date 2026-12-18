@@ -386,7 +386,8 @@ class Runtime:
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
-                called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls") if c["outcome"] == "ok"})
+                called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
+                                 if c["outcome"] == "ok" and not c.get("exit")})             # was called, and not well
                 if live:
                     self.budget.check(f"case {case['id']}")
                 expect = case.get("expect") or {}

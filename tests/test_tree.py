@@ -7,6 +7,7 @@ The two packages are fixtures (tree-target, tree-builder). The builder's change 
 teller's replies are recorded: nothing here calls a model."""
 import hashlib
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -18,7 +19,7 @@ import package as packages
 from hurm.runtime import case_world
 from sate import improve, tree
 
-COUNT = "import sys\nprint(len(open(sys.argv[1]).read().splitlines()))\n"
+COUNT = "import sys\nprint('counted', len(open(sys.argv[1]).read().splitlines()))\n"
 ENTRY = ('  - {name: lines.count, kind: script, script: tools/count.py, sha256: "0",\n'
          '     argv: [python3, "{script}", "{path}"], args: {path: "^[a-z]+[.]txt$"}, timeout_s: 10}\n')
 NOTE = {"long.txt": "a\nb\nc\nd\ne\n"}
@@ -153,6 +154,10 @@ def test_a_rejection_leaves_the_package_alone(projects, tmp_path):
 WEAK = "import sys\nprint('{\"holds\": true}')\n"
 FENCED = {
     "an oracle": {"tree/target/oracles/right.py": WEAK},
+    "an agent's file that no longer reads": {"tree/target/agents/teller.yaml": "role: [worker\n"},
+    "a list of tools of a shape no package has": {"tree/target/tooluse.yaml": "tools: 5\n"},
+    "a file that is none of the three it may write": {"tree/target/extra.yaml": "kept: for later\n"},
+    "an item of memory that is not protected": {"tree/target/memory.yaml": lambda t: t + "\n# a note\n"},
     "what the human holds": {"tree/target/human.yaml": lambda t: t.replace("protected: [criteria]", "protected: []")},
     "the cases": {"tree/target/cases.yaml": lambda t: "[]\n"},
     "the budget": {"tree/target/runtime.yaml": lambda t: t.replace("hard_cap: 1.0", "hard_cap: 100.0")},
@@ -467,12 +472,24 @@ def test_a_script_another_agent_runs_is_not_rewritten():
     assert "other than the one" in tree._tools(before, wider, {}, "teller")[0]
     mine = package_of({**WORKER, "recreate": {"tools": ["notes.list", "lines.count"]}}, JUDGE, tools=[LIST, OWN])
     assert tree._tools(mine, mine, {"target/tools/count.py": "changed"}, "teller") == []
+    checked = package_of({**WORKER, "recreate": {"tools": ["notes.list", "lines.count"]},
+                          "evaluate": {"criteria": [{"id": "counted", "check": "runs", "tool": "lines.count"}]}}, tools=[LIST, OWN])
+    assert "a check is made with" in tree._tools(checked, checked, {"target/tools/count.py": "changed"}, "teller")[0]
+    assert "other than the one" in tree._tools(before, before, {"target/tools/count.py": "changed"}, "judge")[0]   # its own, and it judges
+    fewer = package_of({**WORKER, "recreate": {"tools": ["notes.list"]}}, JUDGE, tools=[LIST])
+    assert "the tool lines.count taken away" in tree._tools(before, fewer, {}, "teller")[0]
+    second = package_of(WORKER, JUDGE, tools=[LIST, OWN, {**OWN, "name": "lines.again"}])
+    assert "runs the script of a tool that was there" in tree._tools(before, second, {}, "teller")[0]
 
 
 @pytest.mark.parametrize("what, entry, said", [
     ("the digest is an alias of the oracle's", None, "an alias"),
     ("the list of tools is written twice", ENTRY + "tools:\n  - {name: notes.list, kind: list_files, paths: ['*.txt'], timeout_s: 10}\n", "written twice"),
     ("a key of the tool is written twice", ENTRY.replace('sha256: "0",', 'sha256: "0", sha256: "1",'), "written twice"),
+    ("a second tool takes its keys from the first", ENTRY.replace("- {name: lines.count", "- &first {name: lines.count")
+     + "  - {<<: *first, name: lines.again}\n", "from another entry"),
+    ("the digest is a block of lines", "  - name: lines.count\n    kind: script\n    script: tools/count.py\n    sha256: |\n      0\n"
+     "    argv: [python3, \"{script}\", \"{path}\"]\n    args: {path: \"^[a-z]+[.]txt$\"}\n    timeout_s: 10\n", "block of lines"),
 ])
 def test_a_digest_is_written_where_the_tool_has_it_or_not_at_all(tmp_path, projects, what, entry, said):
     """Binding writes into the file. Where a reader and a writer could take two places for one,
@@ -567,3 +584,272 @@ def test_a_later_approval_is_held_to_the_package_the_tree_was_made_from(projects
     tried = system.fix()
     assert tried[0]["adopted"] is False and tried[0]["stale"] is True
     assert "never guess" in path.read_text() and not (projects / "tree-target" / "tools").exists()
+
+
+# -- a third reading: what a failed command is, who may stop a builder, what an approval is held to
+
+def loop(projects, tmp_path, files, again, human=None):
+    package = projects / "tree-target"
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, tmp_path / "s", replies={"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": f} for f in files]}},
+                   answers=human or {}, world=world, recorded_replies={**recorded(package), **again})
+    return system, system.run(dict(TASK))
+
+
+FIVE = {"tree/target/agents/teller.yaml": lambda t: t.replace("do not guess", "do not guess; FIVE")}
+CALLS_THEN_SAYS = {"retry-e0001": {"teller": [{"when": "FIVE", "reply": TELLER[0]}, {"when": "FIVE", "reply": TELLER[1]}]}}
+
+
+def test_a_tool_that_fails_when_called_fixed_nothing(projects, tmp_path):
+    """The tool the builder brings ends with an error each time it is run. The teller, told the
+    answer by its new prompt, calls it all the same and then answers. A command that failed was
+    called, and not well: it is not what made the task pass."""
+    broken = change(projects, {**FIVE, "tree/target/tools/count.py": "import sys\nsys.exit(1)\n"})
+    system, out = loop(projects, tmp_path, [broken], CALLS_THEN_SAYS)
+    assert "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    assert "with no call to a tool the change brings (lines.count)" in system.hurm.runtime.logged("fixes")[-1]["why"]
+
+
+def test_a_tool_whose_answer_is_not_used_fixed_nothing(projects, tmp_path):
+    """The tool works. The new prompt gives the answer away, and the teller calls the tool and
+    answers without what it printed. Tried once more with the tool emptied, the task passes just
+    the same: nothing is gained. Where the answer is said for what the tool printed, it is."""
+    system, out = loop(projects, tmp_path, [change(projects, FIVE)], CALLS_THEN_SAYS)
+    assert "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "passes as well with every tool the change brings emptied (lines.count)" in fix["why"]
+    assert not (tmp_path / "s" / "promoted").exists()
+    hangs = {"retry-e0001": {"teller": [TELLER[0], {"when": "counted 5", "reply": TELLER[1]}]}}
+    system, out = loop(projects, tmp_path / "used", [change(projects, FIVE)], hangs)
+    assert "promote" in out.stages
+    held = json.loads((promoted(system) / "proposal.json").read_text())["proposal"]["evidence"]
+    assert held["passes_with_the_tools_emptied"] is False and held["tools_called_on_the_task"] == ["lines.count"]
+
+
+def test_the_final_check_holds_the_call_too(projects, tmp_path, monkeypatch):
+    """The comparison saw the tool called. In Runtime's final check, on the sealed tree, the task
+    passes without it: the tree is not promoted."""
+    from hurm.runtime import Runtime
+    real = Runtime.final_check
+    monkeypatch.setattr(Runtime, "final_check", lambda self, *a, **k: (lambda r: {**r, "regression": [
+        {**c, "called": []} for c in r["regression"]]})(real(self, *a, **k)))
+    system, out = run(projects, tmp_path, [change(projects)])
+    assert "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    assert "final check" in system.hurm.runtime.logged("fixes")[-1]["why"]
+
+
+def test_a_builder_is_not_started_after_a_stop(projects, tmp_path, monkeypatch):
+    """A human says stop while the copy of the package is made. The builder is not sent the
+    error: no assignment is written, and nothing is built."""
+    real, said = tree.world, {}
+
+    def stopped(at):
+        said["system"].hurm.human.answers["stop"] = True
+        return real(at)
+    monkeypatch.setattr(tree, "world", stopped)
+    package = projects / "tree-target"
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = said["system"] = build(package, tmp_path / "s", answers={}, world=world, recorded_replies=recorded(package),
+                                    replies={"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": change(projects)}]}})
+    try:
+        system.run(dict(TASK))
+    except Exception as stop:                         # however the run ends, it is by the stop
+        assert "a human stopped the run" in str(stop)
+    assert [a for a in system.hurm.runtime.logged("assignments") if a["to"] == "smith"] == []
+    assert system.hurm.runtime.logged("promoted") == []
+
+
+def test_a_tree_that_cannot_be_put_together_ends_the_try_and_not_the_run(projects, tmp_path, monkeypatch):
+    """Putting the tree together fails on a file that is no file. The try ends as any other that
+    left no package; the run goes on to its Output."""
+    def no_file(folder):
+        raise IsADirectoryError("tooluse.yaml is a folder")
+    monkeypatch.setattr(tree, "bind", no_file)
+    system, out = run(projects, tmp_path, [change(projects)])
+    assert out.status == "blocked" and "no-gain" in out.stages
+    assert "not a package" in system.hurm.runtime.logged("fixes")[-1]["why"]
+
+
+def test_an_approval_after_a_case_changed_is_stale(projects, tmp_path):
+    """A case added earlier is in the set when the tree is tried. Before the answer comes, what
+    that case asks changes, under the same id. The tree was run on the case as it was."""
+    package = projects / "tree-target"
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    kept = {"id": "kept-from-a-fix", "world": {"memo.txt": "one\ntwo\n"}, "payload": {"note": "memo.txt"}, "expect": {"status": "accepted"}}
+    replies = {**recorded(package), "kept-from-a-fix": recorded(package)["lists-then-says"]}
+    system = build(package, tmp_path / "s", answers={}, world=world, recorded_replies=replies,
+                   replies={"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": change(projects)}]}})
+    system.hurm.runtime.add_case(kept)
+    out = system.run(dict(TASK))
+    assert "promote" in out.stages
+    at = system.hurm.runtime.dir / "cases" / "kept-from-a-fix.json"
+    at.write_text(json.dumps({**kept, "world": {"memo.txt": "one\ntwo\nthree\n"}}))
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["stale"] is True and "cases" in tried[0]["why"]
+
+
+def test_a_builder_asked_from_the_record_has_a_ledger_of_its_own(projects, tmp_path):
+    """The run spent the one delegation its budget has, on the builder. Later the error is handed
+    over again from the record: that is new work with its own ledger, as an Evolver's is, and is
+    not refused for what the run before it spent."""
+    path = projects / "tree-target" / "runtime.yaml"
+    path.write_text(path.read_text().replace("{dimension: delegations, warning: 5, hard_cap: 8}",
+                                             "{dimension: delegations, warning: 1, hard_cap: 1}"))
+    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME), change(projects)])
+    assert system.hurm.runtime.logged("promoted") == []
+    tried = system.fix()
+    assert tried[0]["candidate"] == str(promoted(system))
+
+
+# -- what a builder may leave that is no file of text, and a write that is all of it or none
+
+def left(monkeypatch, spoil):
+    """The builder's change set, and then SPOIL(the copy it wrote in) before the engine reads it."""
+    real = tree.changes
+
+    def changes(at):
+        spoil(Path(at) / "world" / "tree" / "target")
+        return real(at)
+    monkeypatch.setattr(tree, "changes", changes)
+
+
+def no_text(target):
+    (target / "tooluse.yaml").write_bytes(b"tools:\n  - \xff\xfe\n")
+
+
+def a_folder(target):
+    (target / "tooluse.yaml").unlink()
+    (target / "tooluse.yaml").mkdir()
+    (target / "tooluse.yaml" / "tools.yaml").write_text("tools: []\n")
+
+
+def no_script(target):
+    (target / "tools" / "count.py").write_bytes(b"\xff\xfe\x00")
+
+
+@pytest.mark.parametrize("spoil", [no_text, a_folder, no_script], ids=lambda f: f.__name__)
+def test_what_a_builder_leaves_that_is_no_text_ends_the_try_and_not_the_run(projects, tmp_path, monkeypatch, spoil):
+    """Bytes that are no text where the list of tools is, a folder where it was, a script that is
+    no script. The run goes on to its Output; nothing is promoted; the package is as it was."""
+    before = files_of(projects / "tree-target")
+    left(monkeypatch, spoil)
+    system, out = run(projects, tmp_path, [change(projects)])
+    assert out.status == "blocked" and "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert fix["adopted"] is False and files_of(projects / "tree-target") == before
+    if spoil is not no_script:                        # what cannot be read cannot be shown to stay inside the fence
+        assert "a human's" in fix["why"] and system.hurm.runtime.logged("blocked")[-1]["protected"] is True
+
+
+def test_an_error_no_agent_is_named_for_is_the_entry_agents(projects, tmp_path, monkeypatch):
+    """The record of an error holds no agent, or none by name. Handed over from the record, it is
+    the entry agent's: the builder is asked for it, and may change that agent and no other."""
+    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME), change(projects)])
+    assert system.hurm.runtime.logged("promoted") == []
+    real = system.hurm.runtime.open_errors
+    monkeypatch.setattr(system.hurm.runtime, "open_errors", lambda: [{k: v for k, v in e.items() if k != "agent"} for e in real()])
+    tried = system.fix()
+    assert tried[0]["candidate"] == str(promoted(system))
+
+
+@pytest.mark.parametrize("nameless", [{}, {"agent": None}, {"agent": ""}], ids=["no key", "None", "empty"])
+def test_an_error_with_no_agent_is_handed_over_all_the_same(projects, tmp_path, monkeypatch, nameless):
+    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME), change(projects, OTHER_NAME)])
+    real = system.hurm.runtime.open_errors
+    monkeypatch.setattr(system.hurm.runtime, "open_errors", lambda: [
+        {**{k: v for k, v in e.items() if k != "agent"}, **nameless} for e in real()])
+    assert system.fix()[0]["adopted"] is False        # tried, and no KeyError on the way
+
+
+def sealed_tree(projects, tmp_path):
+    system, out = run(projects, tmp_path, [change(projects)])
+    return system, promoted(system), projects / "tree-target"
+
+
+def test_one_adoption_writes_a_package_at_a_time(projects, tmp_path, monkeypatch):
+    """While one adoption holds the package, another is not made: it writes nothing."""
+    import fcntl
+    system, at, package = sealed_tree(projects, tmp_path)
+    before, opened = files_of(package), []
+    real = open
+
+    def watched(path, *a, **k):
+        f = real(path, *a, **k)
+        if "satec-adopting-" in str(path):
+            opened.append(str(path))
+        return f
+    monkeypatch.setattr("builtins.open", watched)
+    with pytest.raises(tree.Moved):                   # finds the lock: nothing there moves
+        tree.write_into(package, at, made_from="not this one")
+    monkeypatch.undo()
+    with real(opened[0], "w") as other:
+        fcntl.flock(other, fcntl.LOCK_EX)
+        with pytest.raises(tree.Moved, match="another adoption"):
+            tree.write_into(package, at)
+        assert files_of(package) == before
+    assert tree.write_into(package, at) and files_of(package) == files_of(at / "tree" / "target")
+
+
+def test_a_copy_that_is_not_the_package_the_tree_was_made_from_is_not_written(projects, tmp_path):
+    """A pull request is made in a fresh copy of the package. If that copy is not the package the
+    tree was made from, the tree is not written into it."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    made_from = json.loads((at / "proposal.json").read_text())["baseline"]["packages"]["."]
+    copy = tmp_path / "copy"
+    shutil.copytree(package, copy)
+    (copy / "agents" / "teller.yaml").write_text((copy / "agents" / "teller.yaml").read_text() + "# moved on\n")
+    before = files_of(copy)
+    with pytest.raises(tree.Moved, match="not the one the tree was made from"):
+        tree.write_into(copy, at, made_from=made_from)
+    assert files_of(copy) == before
+    same = tmp_path / "same"
+    shutil.copytree(package, same)
+    assert tree.write_into(same, at, made_from=made_from) and files_of(same) == files_of(at / "tree" / "target")
+
+
+def test_what_moved_after_the_approval_was_checked_is_not_written_over(projects, tmp_path, monkeypatch):
+    """The approval is checked against the package, and then, before the write, the package
+    changes. The write looks once more when nobody else can write, and is not made."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    real = tree.write_into
+
+    def late(package_dir, sealed_dir, **k):
+        note = Path(package_dir) / "system.yaml"
+        note.write_text(note.read_text() + "# changed by someone else\n")
+        return real(package_dir, sealed_dir, **k)
+    monkeypatch.setattr(tree, "write_into", late)
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["stale"] is True
+    assert not (package / "tools" / "count.py").exists() and system.hurm.runtime.logged("adoptions") == []
+    assert (package / "system.yaml").read_text().endswith("# changed by someone else\n")
+
+
+def test_a_write_that_fails_part_way_is_taken_back(projects, tmp_path, monkeypatch):
+    """The second file of an adoption cannot be written. The package is as it was before the
+    first: no file of the tree, no file half written, no folder made for one."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    before, real, n = files_of(package), os.replace, []
+
+    def fails(src, dst):
+        n.append(dst)
+        if len(n) == 2:
+            raise OSError("no space left on device")
+        return real(src, dst)
+    monkeypatch.setattr(tree.os, "replace", fails)
+    with pytest.raises(OSError):
+        tree.write_into(package, at)
+    monkeypatch.undo()
+    assert files_of(package) == before and not (package / "tools").exists()
+    assert tree.write_into(package, at) and files_of(package) == files_of(at / "tree" / "target")
+
+
+def test_a_package_file_that_is_no_text_is_a_package_error(projects):
+    """Read on its own, a package with such a file is refused as any other that is not one."""
+    for spoil in (no_text, a_folder):
+        folder = projects / f"spoiled-{spoil.__name__}"
+        shutil.copytree(projects / "tree-target", folder)
+        spoil(folder)
+        with pytest.raises(packages.PackageError):
+            packages.read(folder)

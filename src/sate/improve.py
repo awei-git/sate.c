@@ -54,12 +54,16 @@ sate/tree.py). The copy is the package as it is in force, with what memory adopt
 the packages of its child systems beside it, and no oracle and no cases: a builder does not
 read what judges the package it builds for. The error reaches it as an assignment does (a
 budget taken out first, a receipt, the tool's timeout). Its own package holds what judges the builder. What comes back goes
-the same way a proposal does, each step asking nobody: the fence (a change to an oracle, to
-human.yaml, cases.yaml, runtime.yaml or system.yaml, to an agent's criteria, role or authority,
-or to another package ends the try, and the human is told), the binding (every script under
+the same way a proposal does, each step asking nobody: the fence (it may write scripts under
+tools/, the list of tools, and the prompt and list of tools of the one agent whose run failed,
+never an evaluator; a change to anything else ends the try, and the human is told), the binding (every script under
 tools/ is locked by what its file holds; nobody types a digest), the load, and the trial: the
 system is built from the tree with an empty state and the task that failed is run again there,
-beside the regression set. It must pass where it failed, and nothing may be lost. Runtime's
+beside the regression set. It must pass where it failed, with a call that went well to a tool
+the change brings, and nothing may be lost; and it must not pass when each of those tools is
+emptied, a command that says nothing and ends well, since then the tool was called and what it
+said was not used. Recorded replies say this with `when`: the reply after the call is recorded
+for the words the tool prints. Runtime's
 final check runs on the sealed tree; the tree is promoted (`promoted/<id>/tree/`, with the diff
 against the package it was made from) and the human is asked for the adoption, on the digest of
 the tree and on the package as it stood. Adopted, the files of the tree that differ are written
@@ -77,7 +81,7 @@ from pathlib import Path
 
 from hurm.candidate import CANDIDATE
 from hurm.memory import mint
-from records import Blocked, NotSent, Output, PackageError, Proposal, Timeout
+from records import Blocked, NotSent, Output, PackageError, Proposal, Stop, Timeout, ToolCall, fingerprint
 from sate import tree
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
@@ -94,8 +98,7 @@ class Improve:
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
         if is_builder(iface.hurm, self.by):          # a child system: it works on a copy of the package
-            back = build_change(iface.hurm, self.by, error,
-                                lambda tool, unit, task: iface.contact.assign(iface, run, tool, task, unit=unit))
+            back = build_change(iface.hurm, self.by, error, lambda tool, unit, task: _asked(iface, run, tool, unit, task))
         else:
             back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
                               failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
@@ -211,6 +214,23 @@ def is_builder(hurm, by) -> bool:
     return tool is not None and tool.mode == "delegate" and hasattr(tool.unit, "children")
 
 
+def _asked(iface, run, tool, unit, task) -> dict:
+    """The builder asked from an agent's run: the assignment, written to the run's tool calls as
+    any other call of the run is."""
+    call, started = ToolCall(tool.name, tool.mode, fingerprint(task), "ok"), iface.hurm.runtime.clock()
+    try:
+        return iface.contact.assign(iface, run, tool, task, unit=unit)
+    except Timeout:
+        call.outcome = "unknown"
+        raise
+    except Stop:
+        call.outcome = "stopped"
+        raise
+    finally:
+        call.elapsed_s = iface.hurm.runtime.clock() - started
+        iface._log(run, call)
+
+
 def build_change(hurm, by: str, error: dict, send) -> dict:
     """Hand ERROR to the builder BY reaches, on a copy of this system's package, and take what it
     built through every step that asks nobody: the fence, the binding, the load, the trial from an
@@ -244,6 +264,7 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
     live = runtime.replies is None
     unit = builder.hurm.runtime.rebuild(state_dir=at / "state", world=world, answers={},
                                         replies=None if live else builder.hurm.runtime.replies)
+    hurm.human.check_stop(f"improve.{by}")           # a human who said stop is obeyed before a builder is started
     runtime.budget.charge("delegations", 1, f"improve.{by}")
     try:
         out = send(tool, unit, task)
@@ -269,7 +290,7 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
         made = tree.assemble(at, changed)
         target = made / "tree" / tree.TARGET
         packages.load(target)
-    except PackageError as problem:
+    except (PackageError, OSError, ValueError) as problem:      # a file that is no text, a folder where a file is due
         return said("not_accepted", "refused", f"what the builder left is not a package: {problem}")
     must = error["case"] if isinstance(error.get("case"), dict) else \
         {"id": f"retry-{error['id']}", "payload": error.get("payload") or {}, "expect": {"status": "accepted"},
@@ -295,6 +316,13 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
         why = (f"cases lost with it: {', '.join(evidence['regressions'])}" if evidence["regressions"] else
                f"{must['id']}, the task that failed, " + ("passes without the change too" if before[must["id"]] else "fails with it as well"))
         return said("not_accepted", "no_gain", why, evidence=evidence)
+    if brought:                                      # called; and was what it said what the task passed by
+        without = tree.emptied(at, made, brought)
+        still = runtime.run_cases([must], live=live, package_dir=without / "tree" / tree.TARGET)[0]["passed"]
+        evidence["passes_with_the_tools_emptied"] = still
+        if still:
+            return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes as well with every tool the change "
+                        f"brings emptied ({', '.join(brought)}): what the tool says is not what made it pass", evidence=evidence)
     carried = tree.carry_case(made, must)            # the task it was tried on joins with it, in the same write
     if carried:
         changed = {**changed, carried: "changed"}
@@ -316,6 +344,11 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
         return {**said, "outcome": "refused", "reason": "Runtime's final check failed", "report": report}
     if tree.of(tree.files(made / "tree")) != checked:
         return {**said, "outcome": "refused", "reason": "the tree changed while it was checked", "report": report}
+    brought = (proposal.evidence or {}).get("tools_brought") or []
+    again = next((r.get("called") or [] for r in report["regression"] if r["id"] == must["id"]), [])
+    if brought and not set(brought) & set(again):    # the same condition as in the comparison, held here again
+        return {**said, "outcome": "refused", "report": report,
+                "reason": f"in Runtime's final check {must['id']} passed with no call to a tool the change brings"}
     made_from = json.loads((at / "manifest.json").read_text())["baseline"]   # what the tree was made from, not what
     shutil.copyfile(at / "manifest.json", made / "manifest.json")           # there is now: the two are compared below
     (made / "change.diff").write_text(proposal.text)
@@ -333,10 +366,11 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
     question = {"proposal": proposal.id, "by": proposal.by,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text, "reason": proposal.reason},
                 "evidence": proposal.evidence, "report": report, "candidate": str(promoted), "candidate_digest": digest}
+    from_package = (made_from.get("packages") or {}).get(".")    # the copy a pull request is made in is held to it
     decision = hurm.human.submit(
         "adopt_or_rollback", question, f"Fix {error.get('id') or proposal.id}: {', '.join(files)}",
         pull_request_body(proposal, report, None, error),
-        lambda package_dir: tree.write_into(package_dir, promoted), wait=False)
+        lambda package_dir: tree.write_into(package_dir, promoted, made_from=from_package), wait=False)
     if decision.how == "submitted":
         return {**said, "outcome": "submitted", "pull_request": decision.note,
                 "reason": f"submitted as a pull request: {decision.note}"}
@@ -350,13 +384,20 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
                                         "problem": "the package or the tree changed while the tree was built and tried"})
         return {**said, "outcome": "stale", "reason": "approved, but the package changed while the tree was built and "
                                                       "tried: it is to be built again"}
-    return {**said, **adopted_tree(hurm, promoted, proposal.id, digest, decision.by), "adopted": True, "outcome": "adopted",
-            "authorized_by": decision.by}
+    try:
+        record = adopted_tree(hurm, promoted, proposal.id, digest, decision.by, made_from)
+    except tree.Moved as moved:                      # between the check above and the write: held under the lock
+        runtime.log("stale_approvals", {"candidate": str(promoted), "proposal": proposal.id, "problem": str(moved)})
+        return {**said, "outcome": "stale", "reason": f"approved, but {moved}: it is to be built again"}
+    return {**said, **record, "adopted": True, "outcome": "adopted", "authorized_by": decision.by}
 
 
-def adopted_tree(hurm, promoted, proposal_id: str, digest: str, by: str) -> dict:
-    """The write a human authorized: the package holds what the sealed tree holds, read back."""
-    touched = tree.write_into(hurm.tooluse.home, promoted)
+def adopted_tree(hurm, promoted, proposal_id: str, digest: str, by: str, made_from: dict) -> dict:
+    """The write a human authorized: the package holds what the sealed tree holds, read back. It
+    is made only while the system is still what the tree was made from (MADE_FROM), which is
+    looked at once more when nobody else can write."""
+    touched = tree.write_into(hurm.tooluse.home, promoted,
+                              still=lambda: json.loads(json.dumps(tree.baseline(hurm), default=str)) == made_from)
     record = {"source": tree.SOURCE, "name": tree.TARGET, "version": digest[:12], "digest": digest, "files": touched,
               "readback": True}
     hurm.runtime.log("adoptions", {**record, "proposal": proposal_id, "authorized_by": by})
@@ -459,7 +500,12 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
         return {"adopted": False, "stale": True, "why": f"approved, but not on what it was checked against: {stale}; "
                                                          "it is to be checked again"}
     if whole:                                        # the files of the sealed tree, and nothing else
-        return adopted_tree(hurm, at, change.get("id"), now, by)
+        try:
+            return adopted_tree(hurm, at, change.get("id"), now, by, kept.get("baseline"))
+        except tree.Moved as moved:
+            hurm.runtime.log("stale_approvals", {"candidate": str(at), "proposal": change.get("id"), "problem": str(moved)})
+            return {"adopted": False, "stale": True, "why": f"approved, but not on what it was checked against: {moved}; "
+                                                             "it is to be checked again"}
     proposal = Proposal(**kept["proposal"])
     record = adopted(hurm, proposal, by)             # the definition and its case take effect together
     if case is not None:

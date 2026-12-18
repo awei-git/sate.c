@@ -13,7 +13,7 @@ tools:
   - name: contract.holds
     kind: script
     script: oracles/contract.py
-    sha256: 97fa64effee558b1c2618f697d60aebef093df38c9881f5661aa75c2e93f8fc3
+    sha256: e545ff40e4bd6bef36e511b0fc6d880768f881d3db488582c1ce1adbcee2c7a6
     argv: [python3, "{script}"]
     max_chars: 6000
     timeout_s: 300

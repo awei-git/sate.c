@@ -120,7 +120,8 @@ def test_the_command_says_it_on_its_last_line(tmp_path, cases):
     whole = tmp_path / "whole.json"
     whole.write_text(json.dumps({"cases": WHOLE}))
     done = subprocess.run([sys.executable, str(CHECK), "--lay-out", str(whole)], capture_output=True, text=True)
-    assert done.returncode == 0 and json.loads(done.stdout)["cases"] == cases
+    assert done.returncode == 0                       # each case twice: as written, and with its paths moved
+    assert json.loads(done.stdout)["cases"] == cases + [contract_check.lay_out(contract_check.moved(c)) for c in WHOLE]
 
 
 WRONG = {
@@ -134,6 +135,8 @@ WRONG = {
     "the whole file for one line": (
         'for c in right.get("conflicts", []):\n    c["regions"] = [[1, 1000]]\n'
         "print(json.dumps(right)); sys.exit(code)\n", "is not the lines of a conflict there"),
+    "a key the contract does not name": ('right["took_ms"] = 3; print(json.dumps(right)); sys.exit(code)\n',
+                                         "does not hold the keys the contract names, and those only"),
     "no summary": ('right.pop("summary", None); print(json.dumps(right)); sys.exit(code)\n', "`summary` is not a line of text"),
     "a conflict that is none": (
         'if code == 0 and not right["conflicts"] and right["compared"]:\n'
@@ -165,6 +168,30 @@ def test_a_wrong_tool_is_refused_and_not_told_the_answer(tmp_path, cases, what):
             assert not any(str(r) in mine for r in c["regions"]), mine
         if expect["exit"] == 3 and what != "a conflict that is none":
             assert expect["path"] not in mine.replace(case["id"], "")
+
+
+def test_a_tool_that_knows_the_paths_of_the_cases_is_wrong_on_the_moved_ones(tmp_path, cases):
+    """A tool that answers from the paths it has seen and merges nothing is right on every case
+    as written. Each case is also run with its paths under one more folder, and there it is not."""
+    known = {json.dumps(c["argv"]) + json.dumps(c["files"], sort_keys=True): c["expect"] for c in cases}
+    seen = tmp_path / "seen.py"
+    seen.write_text(
+        "import json, os, sys\nfiles = {}\n"
+        "for top, dirs, names in os.walk('.'):\n"
+        "    for d in dirs:\n"
+        "        if not os.listdir(os.path.join(top, d)):\n            files[os.path.relpath(os.path.join(top, d)) + '/'] = None\n"
+        "    for n in names:\n        files[os.path.relpath(os.path.join(top, n))] = open(os.path.join(top, n)).read()\n"
+        f"known = json.loads({json.dumps(known)!r})\n"
+        "e = known.get(json.dumps(sys.argv[1:]) + json.dumps(files, sort_keys=True))\n"
+        "if e is None:\n    print(json.dumps({'compared': [], 'conflicts': [], 'summary': 'nothing'})); sys.exit(0)\n"
+        "out = {0: lambda: {'compared': e['compared'], 'conflicts': e['conflicts'], 'summary': 'as seen'},\n"
+        "       2: lambda: {'error': 'missing', 'what': e['what']},\n"
+        "       3: lambda: {'error': 'does_not_apply', 'diff': e['diff'], 'path': e['path']}}[e['exit']]()\n"
+        "print(json.dumps(out)); sys.exit(e['exit'])\n")
+    assert problems(seen, cases) == []
+    again = [contract_check.lay_out(contract_check.moved(c)) for c in WHOLE]
+    assert [c["id"] for c in again] == [c["id"] + "~moved" for c in cases] and problems(TOOL, again) == []
+    assert problems(seen, again) != []
 
 
 def test_a_tool_that_does_not_end_is_stopped(tmp_path, cases, monkeypatch):
@@ -204,6 +231,27 @@ def test_the_tool_and_the_second_reading_of_the_rules_find_the_same_regions():
             assert conflicts.regions(o, b, t) == holds.regions(o, b, t), (case["id"], path)
 
 
+LISTED = """tools:
+  - {name: notes.list, kind: list_dir, root: "."}
+  - name: merge.conflicts
+    kind: script
+    script: tools/conflicts.py
+    sha256: "0"
+    argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]
+    args: {base: "^[a-z/]+$", ours: "^[a-z/.]+$", theirs: "^[a-z/.]+$"}
+    max_chars: 4000
+    timeout_s: 60
+"""
+NOT_LISTED = {
+    "started another way": LISTED.replace('argv: [python3, "{script}", "{base}"', 'argv: [echo, "{script}", "{base}"'),
+    "another file": LISTED.replace("script: tools/conflicts.py", "script: tools/other.py"),
+    "not the last entry": LISTED + '  - {name: notes.keep, kind: write_file, root: "."}\n',
+    "named twice": LISTED.replace("  - {name: notes.list", "  - {name: merge.conflicts, kind: run, argv: [echo, ok]}\n  - {name: notes.list"),
+    "an argument more": LISTED.replace('ours: "^[a-z/.]+$", theirs', 'ours: "^[a-z/.]+$", more: ".*", theirs'),
+    "no entry": 'tools:\n  - {name: notes.list, kind: list_dir, root: "."}\n',
+}
+
+
 def test_the_oracle_is_the_runner_with_cases_inside_it(tmp_path, cases):
     """`--oracle` prints this runner with the cases in it. Run with nothing but a task on its
     standard input, that file finds the tool under the task's package and judges it."""
@@ -222,8 +270,17 @@ def test_the_oracle_is_the_runner_with_cases_inside_it(tmp_path, cases):
         return done.returncode, json.loads(done.stdout.splitlines()[-1])
     assert ask() == (1, {"holds": False, "problems": ["there is no tool at tools/conflicts.py of the package"]})
     shutil.copyfile(TOOL, world / "tree" / "target" / "tools" / "conflicts.py")
+    code, said = ask()                                # a tool nobody lists is not a tool of the package
+    assert code == 1 and said["problems"] == ["tooluse.yaml of the package cannot be read"]
+    listed = world / "tree" / "target" / "tooluse.yaml"
+    listed.write_text(LISTED)
     code, said = ask()
-    assert code == 0 and said["holds"] is True and said["classes"]["conflict"] == 5
+    assert code == 0 and said["holds"] is True and said["classes"]["conflict"] == 10
+    for what, text in NOT_LISTED.items():             # the entry starts the tool as the contract does, or it is no entry
+        listed.write_text(text)
+        code, said = ask()
+        assert code == 1 and "tooluse.yaml" in said["problems"][0], what
+    listed.write_text(LISTED)
     assert ask(json.dumps({"payload": {"package": "../elsewhere"}}))[1]["problems"] == ["the task names no package"]
     (world / "tree" / "target" / "tools" / "conflicts.py").write_text("print('{}')\n")
     code, said = ask()

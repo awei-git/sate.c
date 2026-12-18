@@ -145,7 +145,7 @@ charged to the budget in the package. A question for a human is a file in the st
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
 waiting for. Every error a run or a case runs into is written down in the state folder, and the
 improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
-system's Evolver, and a fix that passes the error's case and the regression set is promoted to a
+system's Evolver (or to its builder, a child system that changes a copy of the package), and a fix that passes the error's case and the regression set is promoted to a
 candidate package under the state without anyone being asked; it is adopted only when a human
 approves, and the run does not wait for that. A package may send its errors to a builder instead, a child system that changes a copy
 of the whole package (a new tool, its entry, the prompt that uses it); what it built is fenced, bound by its digest, tried on the task

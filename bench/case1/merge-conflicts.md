@@ -98,8 +98,10 @@ With `theirs_as: folder`, the folder holds the files of `base` (not of `shown_ba
 laid over them. In `expect`, `what` and `diff` name the argument by its place; the tool is run
 with paths of the runner's choosing and has to name the one it was given.
 
+Each case is run twice: as written, and with every one of its paths moved under one more folder.
 A tool is right on a case when its exit code is the one expected, it printed one JSON object and
-nothing else, and it changed nothing in the folder it was started in; for exit 0, `compared` is
+nothing else, the object holds the keys this page names for that exit code and no others, and it
+changed nothing in the folder it was started in; for exit 0, `compared` is
 the same list, `conflicts` is the same list, path for path and region for region, and `summary`
 is a line of text; for exit 2 and 3, the object names the same argument and path. The regions
 are compared exactly, not by overlap as an answer to the case is: a tool that merges has the
@@ -107,3 +109,23 @@ lines, and one that reports a whole file where a line conflicts has not merged.
 
 A builder is told which case failed and in what way (the exit code, the paths, a region with
 nothing behind it), never what was expected.
+
+## How the tool is listed
+
+In the package it is built for, the tool is the last entry of `tooluse.yaml`, written so:
+
+      - name: merge.conflicts
+        kind: script
+        script: tools/conflicts.py
+        sha256: "0"
+        argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]
+        args: {base: "<pattern>", ours: "<pattern>", theirs: "<pattern>"}
+        max_chars: 4000
+        timeout_s: 60
+
+The three patterns are the builder's: each is a regular expression in double quotes, with no
+double quote inside it, for the paths that package gives the argument. Every other character is
+this page's, and the tool and its file are named nowhere else in `tooluse.yaml`. The cases start
+the tool as that entry does, `python3 <file> <base> <ours> <theirs>`; a tool listed to be started
+another way is not accepted, whatever its file does. `sha256` is left as "0": it is set from the
+file by whoever takes the tool in.

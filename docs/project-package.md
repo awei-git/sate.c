@@ -365,22 +365,31 @@ ordinary package ([`projects/tool-builder`](../projects/tool-builder/) is one). 
 without theirs. The error is handed over as any assignment to a child system is: its budget is
 taken out first, it has a receipt, and it is waited for no longer than the tool's `timeout_s`. It may
 add a script under `tools/` with its entry in `tooluse.yaml`, change a script under `tools/` that
-is already there and that no other agent has, and change an item of `memory.yaml` that is not
-protected. Of the agents it changes one, the agent whose run failed, and of that one the prompt and
+is already there, if no other agent has it and no check is made with it. Of the agents it changes one, the agent whose run failed, and of that one the prompt and
 the list of tools, to which it may add a tool it brings; an evaluator it does not change at all. Anything else in what it hands back ends the try and is reported
 to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `runtime.yaml` or
 `system.yaml`; an agent added or removed; a change to an agent's role, criteria, improvement,
 what it reads or writes, or how it acts beyond its prompt; a tool removed; a tool changed or
 added that is not a script under `tools/`; a tool the package already had, given to an agent that did
-not have it; a change to any agent but the one whose run failed, or to an evaluator; a change to a protected item of `memory.yaml` or to its sources; a change to another package. (A tree that no longer
-reads as a package is refused when it is loaded, and nobody is asked.) The engine then sets the `sha256` of every script under `tools/` from the
-file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, or a digest as an alias, is refused), loads the tree as a package, builds the system from it with an
+not have it; a change to any agent but the one whose run failed, or to an evaluator; any change to `memory.yaml`; a file that is none of these; a change to another package; and a change set with which the
+package no longer reads as one, since what it reaches cannot be told. The engine then sets the `sha256` of every script under `tools/` from the
+file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. A tree under
-which that task passes, with a call to a tool the change brings, and no case is lost is promoted and put to the human as a candidate is.
-An approval is held to the package the tree was made from and to the cases there were then: if
-either changed, while the tree was tried or since, nothing is written and the error is tried
+which that task passes, with a call to a tool the change brings whose command did not fail, and no case is lost is tried once
+more with each of those tools emptied (a command that says nothing and ends well). If the task passes so
+too, the tool was called and what it said was not used: nothing is gained. Recorded replies say this
+with `when`: the reply after the call is recorded for the words the tool prints. Otherwise the tree
+is promoted and put to the human as a candidate is. A new tool brings its own script: one that names
+the script of a tool that was there is a human's to add.
+An approval is held to the package the tree was made from and to every case there was then, by what
+it holds: if either changed, while the tree was tried or since, nothing is written and the error is tried
 again. Adopted, the files that differ are written into the package and read back; the next build has
-the tool.
+the tool. One adoption writes a package at a time; under that lock the package and the cases are
+looked at once more, so that what changed after the approval was checked is not written over; and a
+write that fails part way is taken back, file by file. With `via: pull_request` the copy the pull
+request is made in is held to the same package: a copy that is not the one the tree was made from is
+not written, and the question is put as a file instead. An error whose record names no agent is the
+entry agent's, both for whom it is handed over and for whose file a builder may change.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
 

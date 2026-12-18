@@ -138,6 +138,8 @@ def _load(path: Path):
         return yaml.safe_load(path.read_text())
     except yaml.YAMLError as exc:
         raise PackageError(f"{path}: not YAML: {exc}") from None
+    except (OSError, ValueError) as exc:             # bytes that are no text, a folder where the file is due
+        raise PackageError(f"{path}: cannot be read as text ({type(exc).__name__})") from None
 
 
 def read(package_dir) -> dict:

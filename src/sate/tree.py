@@ -11,22 +11,31 @@ the world. It is run on a copy of the package the error came from:
             target/              the package says it is: the files, with every definition memory
             ...                  holds a later version of written in, and every case adopted since
         world/                   what the builder is shown and may write
-            tree/                the same, with every `oracles/` folder left out
+            tree/                the same, with every `oracles/` folder and every cases.yaml left out
             error.json           the error: the task, what failed, what the run did
         state/                   the builder's own state for this one job
 
 What the builder leaves in `world/tree` is compared with `tree/`. Five things are then done, in
 this order, none of which asks anyone:
 
-    fence     a change to what judges the package is a human's: an oracle, human.yaml, the cases,
-              the budget, the shape of the system, an agent's role, criteria or authority, the
-              protected criteria, a tool that is not a script under `tools/`, another package of
-              the tree. One such change and nothing of the change set is tried; the human is told.
+    fence     a builder writes scripts under `tools/`, the list of tools, and the file of the one
+              agent whose run failed: its prompt and its list of tools, and not if it is an
+              evaluator. Anything else is a human's: an oracle, human.yaml, the cases, the budget,
+              the shape of the system, memory.yaml, an agent's role, criteria or authority, any
+              other agent, a tool that is not a script under `tools/`, a script another agent has
+              or a check is made with, another package of the tree. A change set that does not
+              read as a package cannot be shown to stay inside this, and is a human's too. One
+              such change and nothing of the change set is tried; the human is told.
     bind      every script under `tools/` that a tool names is locked by the digest of what the
-              file holds. The builder does not say what its tool's digest is; the file does.
+              file holds. The builder does not say what its tool's digest is; the file does. A
+              file in which the place of a digest cannot be told (an alias, a key or `tools`
+              written twice, keys taken from another entry, a block of lines) is refused.
     load      the tree is read and checked as any package is. One that is refused is not tried.
     try       the regression set, and the task that failed, tried again: each in a system built
-              from the tree with an empty state. The task must pass now, and no case may be lost.
+              from the tree with an empty state. The task must pass now, with a call that went
+              well to a tool the change brings, and no case may be lost. It is then tried once
+              more with each of those tools emptied (a command that says nothing and ends well):
+              a task that passes so too did not pass by what the tool said, and nothing is gained.
     seal      the task that failed is written into the tree's cases.yaml, if no case there has
               its id, so the change and its case are adopted in one write. The tree that passed
               is kept with its diff under `<state>/promoted/<id>/`, and its digest is what a
@@ -34,15 +43,18 @@ this order, none of which asks anyone:
 
 Adoption is the human's step. An approval writes the files of the sealed tree that differ into the
 package, and reads them back; the next build of the system reads the package. It is given only on
-the tree that was sealed and only while the package is still the one the tree was made from.
+the tree that was sealed and only while the package, and each case of the system by what it holds,
+is still what the tree was made from.
 """
 from __future__ import annotations
 
 import difflib
+import fcntl
 import hashlib
 import json
 import os
 import shutil
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -53,7 +65,6 @@ from records import PackageError
 
 SOURCE = "package"              # what a proposal that is a tree names as its source
 TARGET = "target"               # where in a tree the package the change is for lies
-HUMANS = ("human.yaml", "cases.yaml", "runtime.yaml", "system.yaml")     # files of a package no builder changes
 NOT_ITS_OWN = {".git", "__pycache__"}        # found in a folder, and no part of the package there
 CASES = "cases.yaml"            # the tasks a package is checked on, and what is expected of each
 KEPT_BACK = (ORACLES, CASES)    # what judges a package: in no copy a builder is given
@@ -147,8 +158,8 @@ def _in_force(place: Path, hurm):
 
 def baseline(hurm) -> dict:
     """What a tree is made from and checked against: the files of every package of the system as
-    they are on disk now, the version of every definition, and the cases there are (a case that
-    joined the set since is one the tree was never run on)."""
+    they are on disk now, the version of every definition, and the cases of each by what they
+    hold (a case that joined the set or changed since is one the tree was never run on)."""
     home = Path(hurm.tooluse.home).resolve()
     disk = {}
     for folder, theirs in units(hurm):
@@ -156,7 +167,16 @@ def baseline(hurm) -> dict:
         disk[rel] = of(files(folder)) if folder.is_dir() else None
     versions = {os.path.relpath(folder, home): {sid: theirs.memory.versions(sid) for sid, s in sorted(theirs.memory.sources.items())
                                                if s["form"] == "definitions"} for folder, theirs in units(hurm)}
-    return {"packages": disk, "versions": versions, "cases": sorted(hurm.runtime.case_ids())}
+    cases = {os.path.relpath(folder, home): _cases(theirs.runtime) for folder, theirs in units(hurm)}
+    return {"packages": disk, "versions": versions, "cases": cases}
+
+
+def _cases(runtime) -> dict:
+    """Every case of one system, the package's and those added since, by what it holds."""
+    held = {c["id"]: c for c in runtime.package_cases}
+    for path in sorted((runtime.dir / "cases").glob("*.json")):
+        held[path.stem] = json.loads(path.read_text())
+    return {name: digest(json.dumps(c, sort_keys=True, ensure_ascii=False, default=str).encode()) for name, c in sorted(held.items())}
 
 
 def world(at) -> Path:
@@ -207,39 +227,29 @@ def fence(at, changed: dict, agent=None) -> list:
         parts = Path(path).parts
         if parts[0] != TARGET or len(parts) < 2:
             said.append(f"{path}: another package than the one the change is for")
-        elif parts[1] == ORACLES:
-            said.append(f"{path}: an oracle")
-        elif len(parts) == 2 and parts[1] in HUMANS:
-            said.append(f"{path}: {parts[1]} is not a builder's to change")
         elif parts[1] == "agents" and how != "changed":
             said.append(f"{path}: an agent is not added or taken away by a builder")
+        elif not (parts[1] == TOOLS and len(parts) >= 3 or parts[1:] == ("tooluse.yaml",)
+                  or parts[1] == "agents" and len(parts) == 3):
+            said.append(f"{path}: not a script under {TOOLS}/, the list of tools or an agent's file "   # an oracle,
+                        "(an oracle, the cases, the budget, memory and what the human holds are a human's)")   # human.yaml...
+        elif any((at / "tree").joinpath(*parts[:i], "system.yaml").is_file() for i in range(2, len(parts))):
+            said.append(f"{path}: a package inside the one the change is for")
     if said:
         return said
     laid = _lay(at, changed, at / "fenced")          # read as it would be in force: the builder's copy holds no cases
     try:
         before, after = packages.read(at / "tree" / TARGET), packages.read(laid / "tree" / TARGET)
-    except (PackageError, OSError, ValueError, yaml.YAMLError):
-        return []                                    # not a package any more: found, and said, when it is loaded
+    except (PackageError, OSError, ValueError, yaml.YAMLError) as problem:
+        return [f"{TARGET}: with the change it does not read as a package ({type(problem).__name__}), "
+                "so what the change reaches cannot be told"]
     finally:
         shutil.rmtree(laid, ignore_errors=True)
     try:
-        said += _memory(before, after) + _agents(before, after, agent) + _tools(before, after, changed, agent)
-    except (TypeError, KeyError, AttributeError):    # a shape no package has: found when it is loaded
-        return []
-    return said
-
-
-def _memory(before: dict, after: dict) -> list:
-    protected = set(before["hurm"]["human"].get("protected") or [])
-    was, now = before["hurm"]["memory"], after["hurm"]["memory"]
-    bare = lambda memory: [{k: v for k, v in s.items() if k != "items"} for s in memory["sources"]]      # noqa: E731
-    said = []
-    if {k: v for k, v in was.items() if k != "sources"} != {k: v for k, v in now.items() if k != "sources"} \
-            or bare(was) != bare(now):
-        said.append("memory.yaml: the sources of memory are not a builder's to change")
-    held = lambda memory: {s["id"]: s.get("items") for s in memory["sources"] if s["id"] in protected}   # noqa: E731
-    if held(was) != held(now):
-        said.append("memory.yaml: the protected criteria")
+        said += _agents(before, after, agent) + _tools(before, after, changed, agent)
+    except (TypeError, KeyError, AttributeError) as problem:    # a shape no package has
+        return [f"{TARGET}: with the change it has a shape no package has ({type(problem).__name__}), "
+                "so what the change reaches cannot be told"]
     return said
 
 
@@ -267,9 +277,13 @@ def _agents(before: dict, after: dict, agent=None) -> list:
     return said
 
 
-def _tools(before: dict, after: dict, changed=(), agent=None) -> list:
+def _tools(before: dict, after: dict, changed=None, agent=None) -> list:
+    changed = changed or {}
     was, now = before["hurm"]["tooluse"], after["hurm"]["tooluse"]
-    others = {t for a in before["agents"] if a["name"] != agent for t in (a.get("recreate") or {}).get("tools") or []}
+    others = {t for a in before["agents"] if a["name"] != agent or a.get("role") == "evaluator"
+              for t in (a.get("recreate") or {}).get("tools") or []}
+    others |= {c.get("tool") for a in before["agents"] for c in (a.get("evaluate") or {}).get("criteria") or []
+               if isinstance(c, dict)}               # a tool a check is made with is nobody's to build again
     if {k: v for k, v in was.items() if k != "tools"} != {k: v for k, v in now.items() if k != "tools"}:
         return ["tooluse.yaml: more than its list of tools"]
     mine = lambda t: t.get("kind") == "script" and _under_tools(t.get("script"))                          # noqa: E731
@@ -280,9 +294,15 @@ def _tools(before: dict, after: dict, changed=(), agent=None) -> list:
         elif new[name] != tool and not (mine(tool) and mine(new[name])):
             said.append(f"tooluse.yaml: the tool {name}, which is not a script under {TOOLS}/")
         elif name in others and mine(tool) and (new[name] != tool or f"{TARGET}/{tool['script']}" in changed):
-            said.append(f"tooluse.yaml: the tool {name}, which an agent other than the one whose run failed has")
-    said += [f"tooluse.yaml: the new tool {name}, which is not a script under {TOOLS}/"
-             for name, tool in new.items() if name not in old and not mine(tool)]
+            said.append(f"tooluse.yaml: the tool {name}, which an agent other than the one whose run failed has, "
+                        "or a check is made with")
+    for name, tool in new.items():
+        if name in old:
+            continue
+        if not mine(tool):
+            said.append(f"tooluse.yaml: the new tool {name}, which is not a script under {TOOLS}/")
+        elif tool["script"] in {t.get("script") for t in old.values()}:   # emptied for the comparison, it would
+            said.append(f"tooluse.yaml: the new tool {name}, which runs the script of a tool that was there")   # empty that one
     return said
 
 
@@ -339,10 +359,14 @@ def bind(package_dir) -> list:
         fields = {k.value: v for k, v in tool.value if isinstance(k, yaml.ScalarNode)}
         if len(fields) != len(tool.value):
             raise PackageError("tooluse.yaml: a tool with a key written twice, or a key that is not a word")
+        if any(k.tag == "tag:yaml.org,2002:merge" for k, _ in tool.value):
+            raise PackageError("tooluse.yaml: a tool that takes its keys from another entry (<<)")
         script, locked = fields.get("script"), fields.get("sha256")
         if isinstance(locked, yaml.ScalarNode) and not (
                 tool.start_mark.index <= locked.start_mark.index and locked.end_mark.index <= tool.end_mark.index):
             raise PackageError("tooluse.yaml: the digest of a tool is an alias of a value written somewhere else")
+        if isinstance(locked, yaml.ScalarNode) and locked.style in ("|", ">"):
+            raise PackageError("tooluse.yaml: the digest of a tool is written as a block of lines")
         if not all(isinstance(n, yaml.ScalarNode) for n in (script, locked, fields.get("name"))):
             continue
         if not _under_tools(script.value):
@@ -381,24 +405,64 @@ def diff(at, changed: dict) -> str:
     return "".join(line if line.endswith("\n") else line + "\n" for line in lines)
 
 
-def write_into(package_dir, sealed_dir) -> list:
+class Moved(PackageError):
+    """The package is not, or is no longer, the one the tree was made from: nothing was written."""
+
+
+def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
     """The adoption: make the package at PACKAGE_DIR hold what the target of the sealed tree
-    holds. Returns the paths written or taken away, and reads them back."""
+    holds. Returns the paths written or taken away, and reads them back.
+
+    One adoption writes a package at a time: the write is made under a lock that is the
+    package's. MADE_FROM, the digest of the package the tree was made from, and STILL, a check
+    of the caller's, are held under that lock, after which nobody else writes: what moved
+    between an approval and its write is not written over (`Moved`). A write that fails part
+    way is taken back, file by file, and the package is as it was."""
     package_dir, tree_dir = Path(package_dir), Path(sealed_dir) / "tree" / TARGET
-    now, wanted = files(package_dir), files(tree_dir)
-    touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
+    lock = Path(tempfile.gettempdir()) / f"satec-adopting-{digest(str(package_dir.resolve()).encode())[:24]}.lock"
+    with open(lock, "w") as held:
+        try:
+            fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise Moved("another adoption is writing this package") from None
+        now, wanted = files(package_dir), files(tree_dir)
+        if made_from is not None and of(now) != made_from:
+            raise Moved("the package is not the one the tree was made from")
+        if still is not None and not still():
+            raise Moved("the package or its cases changed since the tree was made")
+        touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
+        was = {path: (package_dir / path).read_bytes() for path in touched if path in now}
+        try:
+            for path in touched:
+                target = package_dir / path
+                if path not in wanted:
+                    target.unlink()
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                tmp = target.with_name(target.name + ".adopting")
+                shutil.copyfile(tree_dir / path, tmp)
+                os.replace(tmp, target)
+            if files(package_dir) != wanted:
+                raise PackageError("the package does not read back as the tree that was adopted")
+        except BaseException:                         # all of it or none of it
+            _take_back(package_dir, touched, was)
+            raise
+        return touched
+
+
+def _take_back(package_dir: Path, touched: list, was: dict):
+    """Put PACKAGE_DIR back as it was before a write that did not go through."""
     for path in touched:
         target = package_dir / path
-        if path not in wanted:
-            target.unlink()
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        tmp = target.with_name(target.name + ".adopting")
-        shutil.copyfile(tree_dir / path, tmp)
-        os.replace(tmp, target)
-    if files(package_dir) != wanted:
-        raise PackageError("the package does not read back as the tree that was adopted")
-    return touched
+        (target.with_name(target.name + ".adopting")).unlink(missing_ok=True)
+        if path in was:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(was[path])
+        else:
+            target.unlink(missing_ok=True)
+            for folder in target.relative_to(package_dir).parents:     # a folder made for it, if nothing else is in it
+                if str(folder) != "." and (package_dir / folder).is_dir() and not any((package_dir / folder).iterdir()):
+                    (package_dir / folder).rmdir()
 
 
 def carry_case(made, case: dict) -> str | None:
@@ -414,6 +478,24 @@ def carry_case(made, case: dict) -> str | None:
     path.write_text((before + "\n\n" if before else "") +
                     yaml.safe_dump([kept], allow_unicode=True, sort_keys=False, width=100))
     return f"{TARGET}/{CASES}"
+
+
+EMPTIED = "# emptied for the comparison: this command says nothing and ends well\n"
+
+
+def emptied(at, made, names) -> Path:
+    """The candidate once more, under AT/emptied, with the script of each tool in NAMES a command
+    that says nothing and ends well, and bound again. A task that passes on this tree as well did
+    not pass by what those tools said."""
+    out = Path(at) / "emptied"
+    shutil.rmtree(out, ignore_errors=True)
+    shutil.copytree(Path(made) / "tree", out / "tree", symlinks=True)
+    target = out / "tree" / TARGET
+    for tool in (yaml.safe_load((target / "tooluse.yaml").read_text()) or {}).get("tools") or []:
+        if isinstance(tool, dict) and tool.get("name") in names and _under_tools(tool.get("script")):
+            (target / tool["script"]).write_text(EMPTIED)
+    bind(target)
+    return out
 
 
 def brought(at, made) -> list:

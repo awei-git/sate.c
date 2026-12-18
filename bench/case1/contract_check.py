@@ -6,7 +6,9 @@
     python3 contract_check.py --oracle <whole.json>           this file with those cases inside it
 
 Each case is laid out in a folder of its own and the tool started there, with at most 30
-seconds. The last line printed is one JSON object: `holds`, the `problems` and how many cases
+seconds. Laying out makes two cases of each one: the case
+as written, and the same case with every path moved under a folder (`<id>~moved`), so that a
+tool that knows the paths of the cases and not how to merge is wrong on half of them. The last line printed is one JSON object: `holds`, the `problems` and how many cases
 of each class were run. Exit 0 when the tool is right on every case, 1 when it is not, 2 when
 the arguments or the cases are themselves wrong.
 
@@ -15,12 +17,15 @@ expected: a builder shown the problems learns where its tool fails, not what to 
 
 With `--oracle` the file is printed with the cases inside it. Run with no argument, such a file
 is an oracle of a package: it reads the task on standard input, finds the tool the builder
-wrote under the task's package (tools/conflicts.py), and exits 0 only when the tool holds.
+wrote under the task's package (tools/conflicts.py) and the entry that names it at the end of
+tooluse.yaml, and exits 0 only when the entry starts the tool as the contract does and the tool
+holds.
 This file imports nothing of the repository and needs `git` only to lay cases out.
 """
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +36,12 @@ CLASSES = ("clean", "conflict", "missing", "base_changed")
 SECONDS = 30
 TOOL = "tools/conflicts.py"              # where a builder puts the tool, inside the package it builds for
 SHOWN = 8                                # problems said back at most: an oracle's last line is short
+MOVED = "moved"                          # the folder every path of a case's second form lies under
+KEYS = {0: {"compared", "conflicts", "summary"}, 2: {"error", "what"}, 3: {"error", "diff", "path"}}
+ENTRY = ("  - name: merge.conflicts", "    kind: script", "    script: tools/conflicts.py", '    sha256: "0"',
+         '    argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]',
+         re.compile(r'    args: \{base: "[^"\n]*", ours: "[^"\n]*", theirs: "[^"\n]*"\}'),
+         "    max_chars: 4000", "    timeout_s: 60")
 EMBEDDED = None
 
 
@@ -61,6 +72,37 @@ def lay_out(case: dict) -> dict:
             expect[key] = argv[expect[key]]
     return {"id": case["id"], "class": case["class"], "files": files,
             "argv": [argv["base"], argv["ours"], argv["theirs"]], "expect": expect}
+
+
+def moved(case: dict) -> dict:
+    """The same case with every path under one more folder. What is expected moves with it."""
+    under = lambda path: f"{MOVED}/{path}"                                                   # noqa: E731
+    out = {**case, "id": f"{case['id']}~{MOVED}"}
+    for part in ("base", "ours", "theirs", "shown_base"):
+        if isinstance(case.get(part), dict):
+            out[part] = {under(path): text for path, text in case[part].items()}
+    expect = dict(case["expect"])
+    if "compared" in expect:
+        expect["compared"] = [under(path) for path in expect["compared"]]
+        expect["conflicts"] = [{**c, "path": under(c["path"])} for c in expect["conflicts"]]
+    if isinstance(expect.get("path"), str):
+        expect["path"] = under(expect["path"])
+    return {**out, "expect": expect}
+
+
+def listed(text: str) -> list:
+    """What is wrong with the entry of the tool in the tooluse.yaml TEXT; nothing when it is the
+    last entry there and starts the tool as the contract does. The patterns under `args` are the
+    builder's; every other character is the contract's."""
+    lines = [line.rstrip() for line in text.rstrip().splitlines()]
+    last, before = lines[-len(ENTRY):], "\n".join(lines[:-len(ENTRY)])
+    fits = len(last) == len(ENTRY) and all(
+        want.fullmatch(line) if isinstance(want, re.Pattern) else line == want for want, line in zip(ENTRY, last))
+    if not fits:
+        return ["the last entry of tooluse.yaml is not the tool's, written as the contract writes it"]
+    if "merge.conflicts" in before or TOOL in before:
+        return ["tooluse.yaml names the tool or its file a second time"]
+    return []
 
 
 def over(base: dict, change: dict) -> dict:
@@ -155,6 +197,8 @@ def wrong(case: dict, tool: Path) -> list:
         out = None
     if not isinstance(out, dict):
         return said + ["standard output is not one JSON object and nothing else"]
+    if set(out) != KEYS[expect["exit"]]:
+        said.append("the object does not hold the keys the contract names, and those only")
     if expect["exit"] == 2:
         if out.get("error") != "missing" or out.get("what") != expect["what"]:
             said.append("the object does not name the input that is not there")
@@ -250,7 +294,7 @@ def main(argv) -> int:
             whole = loaded(argv[1])
             if not isinstance(whole, list):
                 raise SystemExit2(f"{argv[1]}: no cases")
-            cases = [lay_out(c) for c in whole]
+            cases = [lay_out(c) for c in whole] + [lay_out(moved(c)) for c in whole]
             if shaped(cases):
                 raise SystemExit2(shaped(cases))
             if argv[0] == "--lay-out":
@@ -295,7 +339,12 @@ def oracle() -> int:
     elif not tool.is_file() or tool.is_symlink():
         result = {"holds": False, "problems": [f"there is no tool at {TOOL} of the package"]}
     else:
+        try:
+            entry = listed((Path(package) / "tooluse.yaml").read_text())
+        except (OSError, ValueError):
+            entry = ["tooluse.yaml of the package cannot be read"]
         result = check(tool, EMBEDDED)
+        result = {**result, "holds": result["holds"] and not entry, "problems": entry + result["problems"]}
     more = len(result["problems"]) - SHOWN
     if more > 0:
         result["problems"] = result["problems"][:SHOWN] + [f"and {more} more"]

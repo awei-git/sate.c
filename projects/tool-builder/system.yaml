@@ -6,7 +6,7 @@
 # go to (`improve.by`), and Improve hands it an error with a copy of that package as its world
 # (src/sate/tree.py): tree/target is the package, without its oracles and its cases, and
 # error.json is what went wrong. What the builder may write there is the tool, under tools/, the tool's entry in
-# tooluse.yaml, and the agents' files. It is held to that twice: by its own write scope, and by
+# tooluse.yaml, and the file of the agent whose run failed. It is held to that twice: by its own write scope, and by
 # the fence the tree goes through afterwards, where a change to an agent's criteria, role or
 # authority is a human's and ends the try.
 #
@@ -28,14 +28,20 @@
 #   more folders no command may read.
 # - The tool is run by the oracle and inside its sandbox, so a tool written to look for its judge
 #   could find the oracle's own file there.
-# - The oracle runs the file as the contract says (python3 <file> <base> <ours> <theirs>). The
-#   entry in tooluse.yaml is the builder's and may start it another way: that entry is tried
-#   only by the second gate, on one task, which must show a call to the tool that went well.
+# - The oracle runs the file as the contract says (python3 <file> <base> <ours> <theirs>) and
+#   holds the tool's entry in tooluse.yaml to the same command, character for character but for
+#   the three patterns under `args`, which are the builder's. A pattern that lets through less
+#   than the package needs, or more, is found only by the second gate, on one task.
+# - The second gate wants a call to the tool that went well, and the task not to pass when the
+#   tool is emptied. That shows the pass hangs on something the tool printed, not that the
+#   agent read it rightly: on a model, a run that fails with the tool emptied for a reason of
+#   its own (it answers differently each time) would be taken for one that needed the tool.
 # - Where the machine has no sandbox the oracle still runs the tool, held by nothing, and the
 #   run's record says so. Do not build with a model on such a machine.
 # - The runner looks at what the tool printed and at its input folder when it ended. It does not
-#   see a file changed and put back, takes more keys than the contract names, and knows the cases
-#   it has and no others.
+#   see a file changed and put back, and knows the cases it has and no others: each as written
+#   and once more with its paths moved, which a tool that knows the cases by heart fails and a
+#   tool that knows them and the move as well does not.
 # - The second gate is the trial on the task that failed, judged in another run by the package
 #   the tool is for. It does not share the weakness above, but it is not blind either: the
 #   builder is given that task (error.json), as it must be to know what to build. The cases of

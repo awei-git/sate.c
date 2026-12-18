@@ -26,15 +26,24 @@ command line. 0.1.0 stays available at its tag.
   The copy is the package as it is in force, without its oracles and its cases. The error is
   handed over as any assignment to a child system is: budget taken out first, a receipt, the
   tool's timeout. What the builder hands back is fenced (anything but a script under `tools/`,
-  its entry, an unprotected item of memory, and the prompt and the list of tools of the one
-  agent whose run failed, never an evaluator, ends the try and is reported to the human), bound (the digest of every script
+  its entry, and the prompt and the list of tools of the one agent whose run failed, never an
+  evaluator, ends the try and is reported to the human; so does a change set that does not
+  read as a package), bound (the digest of every script
   under `tools/` is set from the file), loaded, and tried: the system is built from the tree
   with an empty state and the task that failed is run again beside the regression set; it has
-  to pass with a call to a tool the change brings. That task is written into the tree's
-  `cases.yaml`, so the change and its case are adopted in the same write. A tree
+  to pass with a call to a tool the change brings, whose command did not fail, and not to pass
+  when those tools are emptied (a tool called and not used fixed nothing). That task is
+  written into the tree's `cases.yaml`, so the change and its case are adopted in the same
+  write. The write is one at a time for a package, looks at the package and the cases once more
+  under its lock, is taken back whole if it fails part way, and with `via: pull_request` is not
+  made into a copy that is not the package the tree was made from. A tree
   that passes is promoted under `promoted/<id>/tree/` and put to the human, and is adopted only
   as sealed and only onto the package it was made from, with the cases there were then. Before this, a change could reach one
   definition, and a tool added by hand needed its digest typed in.
+- The contract of `merge-conflicts` says how the tool is listed, and its runner holds the entry
+  in `tooluse.yaml` to it: the tool is accepted only if its entry starts it as the cases do. A
+  tool that prints a key the contract does not name is wrong, and each case is run twice, as
+  written and with its paths moved under a folder.
 - `projects/tool-builder`: an ordinary package that is such a builder. Its Worker is one coding
   agent's run in the copy; it is given the contract of the tool and never the cases; its oracle
   runs the tool on them. In the tests the tool it is recorded as writing is one written by hand
@@ -88,7 +97,8 @@ command line. 0.1.0 stays available at its tag.
   its part of the system. Three build files put the parts together: `build_agent.py`,
   `build_multi_agents.py`, `build_agentic_system.py`. One dependency: PyYAML. Python 3.15; CI
   runs on it alone, and 3.10 and 3.12 are no longer tested.
-- The project package: a folder of YAML files and nothing else. `system.yaml` (name, goal, entry
+- The project package: a folder of YAML files, and since then two folders of scripts beside them
+  (`oracles/` and `tools/`, above). `system.yaml` (name, goal, entry
   agent, child systems), one file for each HURM support (`human.yaml`, `tooluse.yaml`,
   `runtime.yaml`, `memory.yaml`), `agents/<name>.yaml` (role and the four stages, the prompt
   included) and `cases.yaml` (the regression set). A child system is a package of its own, named

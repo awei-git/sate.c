@@ -6,4 +6,4 @@ lists-then-says:
 retry-e0001:
   teller:
     - {call: {tool: lines.count, args: {path: long.txt}}}
-    - {artifact: {lines: 5}}
+    - {when: "counted 5", reply: {artifact: {lines: 5}}}     # said for what the tool printed, not without it
