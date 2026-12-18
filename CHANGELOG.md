@@ -207,6 +207,10 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- A tree built again from a state whose adopted case has since reached the package carries that
+  case once, as the package has it. Before, the case was written into the tree's `cases.yaml` a
+  second time.
+
 - A candidate of a package that names a child system by a path out of its folder
   (`systems: {desk: ../desk}`) is now written and read back: the child is read from where the
   package is. Before, an Evolver's change in such a package could not be promoted at all.

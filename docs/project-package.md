@@ -425,7 +425,7 @@ request is made in is held to the same tree: the package and every package under
 beside it or inside it) must each be as it was when the tree was made and tried. A copy where any one
 of them is not is not written and no pull request is made; the question is put as a file instead, and
 its approval is held to the package as above (a child that moved makes it stale). An error whose record names no agent is the
-entry agent's, both for whom it is handed over and for whose file a builder may change.
+entry agent's, both for whom it is handed over and for whose file a builder may change. "In force" is the package's files with what was adopted since written in: a definition whose adopted text is not the file's, and a case that came with an adopted fix and is not yet in `cases.yaml`. A case the package already holds is carried once, as the package has it.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
 
