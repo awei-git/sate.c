@@ -382,7 +382,8 @@ too, the tool was called and what it said was not used: nothing is gained. Recor
 with `when`: the reply after the call is recorded for the words the tool prints. Otherwise the tree
 passes Runtime's final check, has the task written into its `cases.yaml`, and is promoted and put to
 the human as a candidate is. A tool whose entry or script the change rewrites is held to the same as a
-new one. A new tool brings its own script: one that names the script of a tool that was there is a
+new one; that shows the task needs the tool, not that it needs the rewrite (a rewrite that changes
+nothing, beside a prompt that does the work, passes: the human reads the diff). A new tool brings its own script: one that names the script of a tool that was there is a
 human's to add.
 An approval is held to the package the tree was made from and to every case there was then, by what
 it holds: if either changed, while the tree was tried or since, nothing is written and the error is tried
@@ -390,8 +391,12 @@ again. Adopted, the files that differ are written into the package and read back
 the tool. One adoption writes a package at a time; under that lock the package and the cases are
 looked at once more, so that what changed after the approval was checked is not written over, and no
 case joins a set of the system until the write is made (the engine's own writers wait; a file changed
-by hand does not). A write that fails part way is taken back, file by file, and where a file cannot be
-put back the failure names it. With `via: pull_request` the copy the pull
+by hand does not). A file that was there keeps its mode. A write that fails part way is taken back,
+file by file, and where a file cannot be put back the failure names it; either way nothing is adopted,
+the error stays open, and the human is told (`freeze`). A file that cannot be read or written anywhere
+between the builder's answer and the promotion ends the try the same way a refusal does, never the run.
+A child system the package names and no tool of it reaches takes part in no run and is in no baseline,
+and is copied into the tree all the same, since the package does not load without it. With `via: pull_request` the copy the pull
 request is made in is held to the same package: a copy that is not the one the tree was made from is
 not written, and the question is put as a file instead. An error whose record names no agent is the
 entry agent's, both for whom it is handed over and for whose file a builder may change.

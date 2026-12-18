@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import threading
 import time
 from pathlib import Path
 
@@ -45,6 +46,10 @@ PROVIDERS = ("claude-cli",)
 
 
 UNHELD = []                                   # whether this process has said that nothing holds its commands
+
+
+_HOLDING = threading.RLock()     # `holding_cases`: who holds the cases of which state folder, in this program
+_HELD: dict = {}
 
 
 class Runtime:
@@ -365,13 +370,20 @@ class Runtime:
     def holding_cases(self):
         """While this is held, no case joins the set of this system: `add_case` waits. An adoption
         of a whole package holds it from its last look at the cases until the package is written."""
-        self.dir.mkdir(parents=True, exist_ok=True)
-        with open(self.dir / ".cases.lock", "w") as held:
-            fcntl.flock(held, fcntl.LOCK_EX)
-            try:
+        with _HOLDING:                               # one thread of this program at a time; the one that holds it may
+            key = str(self.dir.resolve())            # ask again (an adoption that adds a case), and is not made to wait
+            if _HELD.get(key):                       # for itself
                 yield
-            finally:
-                fcntl.flock(held, fcntl.LOCK_UN)
+                return
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with open(self.dir / ".cases.lock", "w") as held:
+                fcntl.flock(held, fcntl.LOCK_EX)
+                _HELD[key] = True
+                try:
+                    yield
+                finally:
+                    _HELD.pop(key, None)
+                    fcntl.flock(held, fcntl.LOCK_UN)
 
     def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False, package_dir=None,
                   emptied=()) -> list:
@@ -393,22 +405,23 @@ class Runtime:
                 continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
                 world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
-                unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
-                                    replies=None if live else json.loads(json.dumps(replies)),
-                                    answers=json.loads(json.dumps(case.get("human") or {})),
-                                    **({"package_dir": package_dir} if package_dir is not None else {}))
-                for name in emptied:
-                    if name in unit.hurm.tooluse.tools:
-                        unit.hurm.tooluse.tools[name].function = lambda ctx, **args: {"exit": 0, "stdout": "", "truncated": False}
-                for record in self.logged("calibrations"):   # a judge measured here is not measured again there
-                    unit.hurm.runtime.log("calibrations", record)
-                try:                                  # live: what the copy spends is spent here, as it is spent
-                    with Frame(self.budget, {}, f"case {case['id']}", carried=live):
+                unit = None
+                try:                                  # a system that cannot be built for the case has failed it too
+                    unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
+                                        replies=None if live else json.loads(json.dumps(replies)),
+                                        answers=json.loads(json.dumps(case.get("human") or {})),
+                                        **({"package_dir": package_dir} if package_dir is not None else {}))
+                    for name in emptied:
+                        if name in unit.hurm.tooluse.tools:
+                            unit.hurm.tooluse.tools[name].function = lambda ctx, **args: {"exit": 0, "stdout": "", "truncated": False}
+                    for record in self.logged("calibrations"):   # a judge measured here is not measured again there
+                        unit.hurm.runtime.log("calibrations", record)
+                    with Frame(self.budget, {}, f"case {case['id']}", carried=live):   # live: spent here, as it is spent
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
                 called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
-                                 if c["outcome"] == "ok" and not c.get("exit")})             # was called, and not well
+                                 if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
                     self.budget.check(f"case {case['id']}")
                 expect = case.get("expect") or {}

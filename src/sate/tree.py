@@ -106,7 +106,8 @@ def units(hurm) -> list:
     found = [(Path(hurm.tooluse.home).resolve(), hurm)]
     for tool in hurm.tooluse.tools.values():
         if tool.mode == "delegate" and hasattr(tool.unit, "children"):
-            found += units(tool.unit.hurm)
+            found += [unit for unit in units(tool.unit.hurm)      # once, whatever the number of tools that reach it
+                      if not any(unit[1] is known for _, known in found)]
     return found
 
 
@@ -122,19 +123,39 @@ def materialize(hurm, at) -> dict:
     shutil.rmtree(at, ignore_errors=True)
     root.mkdir(parents=True)
     inside = Path(os.path.realpath(root))
-    placed = []
+    placed, origins = [], []
     for folder, theirs in units(hurm):
         place = Path(os.path.normpath(inside / TARGET / os.path.relpath(folder, home)))
         if inside not in place.parents:
             raise PackageError(f"{folder.name}: a package of the tree lies above the one the change is for")
         if not place.exists():
             shutil.copytree(folder, place, ignore=SKIP, symlinks=True)
+        origins.append((place, folder))
         placed.append((place, theirs))
     for place, theirs in placed:                     # once every package is where the others say it is
         _in_force(place, theirs)
+    for place, origin in origins:                    # a child no tool reaches runs nowhere, and is still a folder the
+        _named(place, origin, inside)                # package names: without it the copy is no package
     manifest = {"target": TARGET, "files": files(root), "baseline": baseline(hurm)}
     (at / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True))
     return manifest
+
+
+def _named(place: Path, origin: Path, inside: Path):
+    """Copy under INSIDE each child folder the package at PLACE names (`systems`) and the tree
+    does not hold yet, from beside ORIGIN, the folder PLACE was copied from; and theirs in turn."""
+    try:
+        named = yaml.safe_load((place / "system.yaml").read_text())
+    except (OSError, ValueError, yaml.YAMLError):
+        return                                       # not a package: the load says so, with the file's name
+    named = named.get("systems") if isinstance(named, dict) else None
+    for folder in named.values() if isinstance(named, dict) else ():
+        there, here = Path(os.path.normpath(origin / str(folder))), Path(os.path.normpath(place / str(folder)))
+        if inside not in here.parents:
+            raise PackageError(f"{there.name}: a package of the tree lies above the one the change is for")
+        if there.is_dir() and not here.exists():
+            shutil.copytree(there, here, ignore=SKIP, symlinks=True)
+            _named(here, there, inside)
 
 
 def _in_force(place: Path, hurm):
@@ -300,8 +321,8 @@ def _tools(before: dict, after: dict, changed=None, agent=None) -> list:
             continue
         if not mine(tool):
             said.append(f"tooluse.yaml: the new tool {name}, which is not a script under {TOOLS}/")
-        elif tool["script"] in {t.get("script") for t in old.values()}:   # emptied for the comparison, it would
-            said.append(f"tooluse.yaml: the new tool {name}, which runs the script of a tool that was there")   # empty that one
+        elif tool["script"] in {t.get("script") for t in old.values()}:   # one script, one tool: a second name for a
+            said.append(f"tooluse.yaml: the new tool {name}, which runs the script of a tool that was there")   # tool an agent was not given
     return said
 
 
@@ -444,8 +465,9 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
         if still is not None and not still():
             raise Moved("the package or its cases changed since the tree was made")
         touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
-        was = {path: (package_dir / path).read_bytes() for path in touched if path in now}
-        half = []                                    # files of ours not yet in place: no name of the package's is taken
+        was = {path: ((package_dir / path).read_bytes(), (package_dir / path).stat().st_mode & 0o7777)
+               for path in touched if path in now}
+        half = []                                    # every file of ours on its way in: no name of the package's is taken
         try:
             for path in touched:                     # what goes, first: a folder may come where a file was
                 if path not in wanted:
@@ -456,11 +478,11 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
                     target = package_dir / path
                     target.parent.mkdir(parents=True, exist_ok=True)
                     handle, tmp = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".adopting")
-                    os.close(handle)
                     half.append(Path(tmp))
+                    os.close(handle)
                     shutil.copyfile(tree_dir / path, tmp)
-                    os.replace(tmp, target)
-                    half.pop()
+                    os.chmod(tmp, was[path][1] if path in was else (tree_dir / path).stat().st_mode & 0o7777)
+                    os.replace(tmp, target)          # a file that was there keeps its mode; a new one has the tree's
             if files(package_dir) != wanted:
                 raise PackageError("the package does not read back as the tree that was adopted")
         except BaseException as failure:              # all of it or none of it
@@ -485,10 +507,13 @@ def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
         target = package_dir / path                           # a folder was made
         try:
             if path in was:
-                if target.is_dir():
+                if target.is_dir() and not target.is_symlink():
                     shutil.rmtree(target)
+                else:
+                    target.unlink(missing_ok=True)    # not written through: what stands there may not be writable
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(was[path])
+                target.write_bytes(was[path][0])
+                target.chmod(was[path][1])
             else:
                 target.unlink(missing_ok=True)
                 _prune(package_dir, target.parent)

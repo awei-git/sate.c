@@ -61,8 +61,8 @@ tools/ is locked by what its file holds; nobody types a digest), the load, and t
 system is built from the tree with an empty state and the task that failed is run again there,
 beside the regression set. It must pass where it failed, with a call that went well to a tool
 the change brings, and nothing may be lost; and it must not pass when each of those tools is
-emptied, a command that says nothing and ends well, since then the tool was called and what it
-said was not used. Recorded replies say this with `when`: the reply after the call is recorded
+emptied (its call is answered with nothing, as one that went well, and the tool is not run),
+since then the tool was called and what it said was not used. Recorded replies say this with `when`: the reply after the call is recorded
 for the words the tool prints. Runtime's
 final check runs on the sealed tree; the tree is promoted (`promoted/<id>/tree/`, with the diff
 against the package it was made from) and the human is asked for the adoption, on the digest of
@@ -239,6 +239,17 @@ def asked(iface, run, tool, unit, task) -> dict:
 
 
 def build_change(hurm, by: str, error: dict, send) -> dict:
+    """`_build`, and whatever a file that cannot be read or written raises on the way: between any
+    two steps of the gate that ends the try, and never the run it was asked from."""
+    try:
+        return _build(hurm, by, error, send)
+    except tree.UNREAD as problem:
+        why = f"what the builder left could not be taken through the gate ({type(problem).__name__}: {problem})"
+        hurm.runtime.log("not_promoted", {"error": error.get("id"), "by": by, "problem": why})
+        return {"status": "not_accepted", "detail": "", "artifact": {"outcome": "refused", "reason": why, "adopted": False}}
+
+
+def _build(hurm, by: str, error: dict, send) -> dict:
     """Hand ERROR to the builder BY reaches, on a copy of this system's package, and take what it
     built through every step that asks nobody: the fence, the binding, the load, the trial from an
     empty state on the task that failed. A tree that passes goes to `adopt_tree`. Returns what an
@@ -395,7 +406,18 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
     except tree.Moved as moved:                      # between the check above and the write: held under the lock
         runtime.log("stale_approvals", {"candidate": str(promoted), "proposal": proposal.id, "problem": str(moved)})
         return {**said, "outcome": "stale", "reason": f"approved, but {moved}: it is to be built again"}
+    except (PackageError, OSError) as failed:        # the write did not go through, and was taken back as far as it could be
+        return {**said, "outcome": "not_written", "reason": not_written(hurm, promoted, proposal.id, failed)}
     return {**said, **record, "adopted": True, "outcome": "adopted", "authorized_by": decision.by}
+
+
+def not_written(hurm, promoted, proposal_id, failed) -> str:
+    """An approved tree could not be written into the package. Written down, and a human is told:
+    the write was taken back, or the failure names the files that are not as they were."""
+    why = f"approved, but the tree could not be written into the package: {failed}"
+    hurm.runtime.log("blocked", {"candidate": str(promoted), "proposal": proposal_id, "problem": why})
+    hurm.human.freeze({"candidate": str(promoted), "proposal": proposal_id, "why": why})
+    return why
 
 
 def adopted_tree(hurm, promoted, proposal_id: str, digest: str, by: str, made_from: dict) -> dict:
@@ -515,6 +537,8 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
             hurm.runtime.log("stale_approvals", {"candidate": str(at), "proposal": change.get("id"), "problem": str(moved)})
             return {"adopted": False, "stale": True, "why": f"approved, but not on what it was checked against: {moved}; "
                                                              "it is to be checked again"}
+        except (PackageError, OSError) as failed:
+            return {"adopted": False, "frozen": True, "why": not_written(hurm, at, change.get("id"), failed)}
     proposal = Proposal(**kept["proposal"])
     record = adopted(hurm, proposal, by)             # the definition and its case take effect together
     if case is not None:

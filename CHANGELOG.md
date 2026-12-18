@@ -147,6 +147,11 @@ command line. 0.1.0 stays available at its tag.
   tool's `budget` was not enforced before. What an assignment was given stays held while anything
   handed out below it is still out, and what is held is not there for anyone else to spend.
 - `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
+- A tree is made, tried and adopted without a file taking the run down with it: a child two tools
+  reach is one system (copied, counted and held once), a child no tool reaches is copied too, a
+  file that cannot be read back ends the try, a case whose system cannot be built has failed, a
+  file keeps its mode through an adoption and through one taken back, and an approved tree that
+  cannot be written is taken back and a human is told.
 - `oracles/`, the first folder of a package that is not YAML (`tools/`, above, is the second): scripts its `script` tools run, each
   named with the sha256 of the file as its owner read it. The package is refused when a file
   there is unnamed, a link, or not what its digest says; what runs is the text read with the
