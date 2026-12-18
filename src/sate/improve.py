@@ -290,7 +290,15 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
     if already_adopted(hurm, proposal, kept.get("baseline")):   # an adoption cut off after the definition was written
         record = {"source": proposal.source, "name": proposal.name, "readback": True, "resumed": True,
                   "version": hurm.memory.versions(proposal.source).get(proposal.name)}
-        if case is not None and case.get("id") not in hurm.runtime.case_ids():
+        if case is not None and case.get("id") in hurm.runtime.case_ids():
+            if stored_case(hurm.runtime, case["id"]) != case:   # the id holds another case: this one never joined
+                problem = (f"the definition is in effect, but the id of its case {case['id']!r} "
+                           "holds another case since")
+                hurm.runtime.log("blocked", {"candidate": str(at), "proposal": proposal.id, "problem": problem})
+                hurm.human.freeze({"candidate": str(at), "proposal": proposal.id,
+                                   "why": f"an adoption cut off before its case was written cannot finish: {problem}"})
+                return {"adopted": False, "frozen": True, "why": f"approved, but not finished: {problem}"}
+        elif case is not None:
             hurm.runtime.add_case(case)
         hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": by})
         return record
@@ -312,6 +320,15 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
     if case is not None:
         hurm.runtime.add_case(case)
     return record
+
+
+def stored_case(runtime, case_id: str) -> dict | None:
+    """The case the regression set holds under CASE_ID, as written: one added since, or one the
+    package gives. None: there is none."""
+    path = runtime.dir / "cases" / f"{case_id}.json"
+    if path.is_file():
+        return json.loads(path.read_text())
+    return next((json.loads(json.dumps(c)) for c in runtime.package_cases if c["id"] == case_id), None)
 
 
 def already_adopted(hurm, proposal: Proposal, was) -> bool:

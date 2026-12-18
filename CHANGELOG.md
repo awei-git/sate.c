@@ -115,7 +115,8 @@ command line. 0.1.0 stays available at its tag.
   delivers only the files it wrote itself or read back as the write it owed; the others stay in
   the copy, set aside. An approval is stale when the package's files (and its children's) changed
   since the candidate was checked, not only its definitions in memory; an adoption cut off between
-  its definition and its case is finished by the next approval of the same question. An agent run's `{spend_usd}` is what the whole ledger tree has left, and a
+  its definition and its case is finished by the next approval of the same question. If another case
+  has taken that case's id meanwhile, it is not finished: the error stays open and a human is asked. An agent run's `{spend_usd}` is what the whole ledger tree has left, and a
   widen already answered when a run is stopped at its hard cap is used.
 
 ### Changed
