@@ -59,13 +59,19 @@ from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
 ENV = ("PATH", "HOME", "LANG", "TMPDIR", "USER")      # what every agent run's command sees
+INVOKE = re.compile(r'<invoke name="([^"]+)">(.*?)</invoke>', re.S)       # a tool call as a larger model writes it unasked
+PARAMETER = re.compile(r'<parameter name="([^"]+)">(.*?)</parameter>', re.S)
 DEFINITION = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")    # {criteria.max_words}: a definition the agent reads
 
 
 def parse_reply(text: str) -> dict:
     """The protocol object in a model reply. Models wrap it in a code fence, write a line before
     it or let a stray word trail after it; what stands around it is dropped. The first JSON object
-    that holds one of `call`, `artifact`, `blocker` is the reply, and it is held to the protocol."""
+    that holds one of `call`, `artifact`, `blocker` is the reply, and it is held to the protocol.
+
+    A reply with no such object that holds a tool call in the model's own form, `<invoke name=...>`
+    with its `<parameter>`s, is that call: the first one, every argument a string. Larger models
+    write several of these a reply however the prompt asks; the rest are asked again."""
     decoder, found, at = json.JSONDecoder(), None, text.find("{")
     while at >= 0:
         try:
@@ -78,6 +84,9 @@ def parse_reply(text: str) -> dict:
             break
         found = found if found is not None else value
         at = text.find("{", end)
+    own = INVOKE.search(text)
+    if own and not (isinstance(found, dict) and {"call", "artifact", "blocker"} & set(found)):
+        return {"call": {"tool": own.group(1), "args": {k: v.strip() for k, v in PARAMETER.findall(own.group(2))}}}
     if not isinstance(found, dict):
         raise ModelFailed(f"the reply holds no JSON object: {text.strip()[:200]!r}")
     if len({"call", "artifact", "blocker"} & set(found)) != 1:
