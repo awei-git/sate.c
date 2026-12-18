@@ -340,12 +340,23 @@ LISTED = """tools:
     timeout_s: 60
 """
 AS_LISTED = {
+    "block arguments and command": LISTED.replace(
+        '    argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]\n'
+        '    args: {base: "^[a-z/]+$", ours: "^[a-z/.]+$", theirs: "^[a-z/.]+$"}',
+        '    argv:\n      - python3\n      - "{script}"\n      - "{base}"\n      - "{ours}"\n      - "{theirs}"\n'
+        '    args:\n      base: "^[a-z/]+$"\n      ours: "^[a-z/.]+$"\n      theirs: "^[a-z/.]+$"'),
+    "single quotes": LISTED.replace('"', "'"),
+    "keys in a different order": LISTED.replace(
+        "  - name: merge.conflicts\n    kind: script", "  - kind: script\n    name: merge.conflicts").replace(
+        'args: {base: "^[a-z/]+$", ours: "^[a-z/.]+$", theirs: "^[a-z/.]+$"}',
+        'args: {theirs: "^[a-z/.]+$", base: "^[a-z/]+$", ours: "^[a-z/.]+$"}'),
     "a comment above it that names it": LISTED.replace(
         "  - name: merge.conflicts", "  # merge.conflicts: a three-way merge, by tools/conflicts.py\n  - name: merge.conflicts"),
     "a list at the margin": "\n".join(line[2:] if line.startswith("  ") else line for line in LISTED.splitlines()) + "\n",
     "a list further in": "\n".join("   " + line if line.startswith("  ") else line for line in LISTED.splitlines()) + "\n",
     "a comment after a value, and one at the end": LISTED.replace('sha256: "0"', 'sha256: "0"   # set from the file') + "\n# end\n",
     "a pattern with a # in it": LISTED.replace('base: "^[a-z/]+$"', 'base: "^[a-z/#]+$"'),
+    "a single-quoted pattern containing a comment sign": LISTED.replace('base: "^[a-z/]+$"', "base: '^base #1$'"),
     "an entry before it over several lines": LISTED.replace(
         '  - {name: notes.list, kind: list_dir, root: "."}', '  - name: notes.list\n    kind: list_dir\n\n    root: "."'),
 }
@@ -355,10 +366,30 @@ NOT_LISTED = {
     "the command changed behind a comment sign in quotes": LISTED.replace(
         'argv: [python3, "{script}", "{base}"', 'argv: [python3, "{script}", "#", "{base}"'),
     "started another way": LISTED.replace('argv: [python3, "{script}", "{base}"', 'argv: [echo, "{script}", "{base}"'),
+    "argv out of order": LISTED.replace('"{ours}", "{theirs}"', '"{theirs}", "{ours}"'),
+    "another name": LISTED.replace("name: merge.conflicts", "name: merge.other"),
+    "another kind": LISTED.replace("kind: script", "kind: list_dir"),
     "another file": LISTED.replace("script: tools/conflicts.py", "script: tools/other.py"),
+    "another limit": LISTED.replace("max_chars: 4000", "max_chars: 4001"),
+    "another timeout": LISTED.replace("timeout_s: 60", "timeout_s: 61"),
+    "a float timeout": LISTED.replace("timeout_s: 60", "timeout_s: 60.0"),
+    "a numeric digest placeholder": LISTED.replace('sha256: "0"', "sha256: 0"),
+    "another digest placeholder": LISTED.replace('sha256: "0"', 'sha256: "1"'),
+    "a key missing": LISTED.replace("    timeout_s: 60\n", ""),
+    "an extra key": LISTED + "    enabled: true\n",
+    "a duplicate tools key": "tools: []\n" + LISTED,
+    "a duplicate entry key": LISTED + "    timeout_s: 60\n",
+    "a duplicate argument key": LISTED.replace('args: {base:', 'args: {base: ".*", base:'),
+    "an alias": LISTED.replace('ours: "^[a-z/.]+$", theirs: "^[a-z/.]+$"',
+                             'ours: &pattern "^[a-z/.]+$", theirs: *pattern'),
+    "a YAML merge key": LISTED.replace('args: {base:', 'args: {<<: {base: ".*"}, base:'),
     "not the last entry": LISTED + '  - {name: notes.keep, kind: write_file, root: "."}\n',
     "named twice": LISTED.replace("  - {name: notes.list", "  - {name: merge.conflicts, kind: run, argv: [echo, ok]}\n  - {name: notes.list"),
+    "the same script named earlier": LISTED.replace('root: "."', 'script: "tools/conflicts.py"'),
     "an argument more": LISTED.replace('ours: "^[a-z/.]+$", theirs', 'ours: "^[a-z/.]+$", more: ".*", theirs'),
+    "an argument missing": LISTED.replace('base: "^[a-z/]+$", ', ''),
+    "a non-string pattern": LISTED.replace('base: "^[a-z/]+$"', 'base: true'),
+    "an invalid tagged scalar": LISTED.replace('base: "^[a-z/]+$"', 'base: !!bool maybe'),
     "no entry": 'tools:\n  - {name: notes.list, kind: list_dir, root: "."}\n',
     "a tab where blanks are": LISTED.replace("    kind: script", "\t   kind: script"),
     "a tab in front of another entry": LISTED.replace("  - {name: notes.list", "\t- {name: notes.list"),
@@ -368,6 +399,16 @@ NOT_LISTED = {
     "an empty pattern": LISTED.replace('base: "^[a-z/]+$"', 'base: ""'),
     "a backslash in a pattern": LISTED.replace('ours: "^[a-z/.]+$"', 'ours: "^[a-z/]+\\\\.diff$"'),
 }
+
+
+@pytest.mark.parametrize("text", [LISTED, *AS_LISTED.values()], ids=["as written", *AS_LISTED])
+def test_lists_the_tool_by_meaning(text):
+    assert contract_check.listed(text) == []
+
+
+@pytest.mark.parametrize("text", NOT_LISTED.values(), ids=NOT_LISTED)
+def test_refuses_invalid_tool_entries(text):
+    assert contract_check.listed(text)
 
 
 def test_the_oracle_is_the_runner_with_cases_inside_it(tmp_path, cases):
@@ -394,13 +435,11 @@ def test_the_oracle_is_the_runner_with_cases_inside_it(tmp_path, cases):
     listed.write_text(LISTED)
     code, said = ask()
     assert code == 0 and said["holds"] is True and said["classes"]["conflict"] == 10
-    for what, text in AS_LISTED.items():               # the builder's to choose: where the list stands, what it notes
-        listed.write_text(text)
-        assert ask()[0] == 0, what
-    for what, text in NOT_LISTED.items():             # the entry starts the tool as the contract does, or it is no entry
-        listed.write_text(text)
-        code, said = ask()
-        assert code == 1 and "tooluse.yaml" in said["problems"][0], what
+    listed.write_text(AS_LISTED["block arguments and command"])
+    assert ask()[0] == 0
+    listed.write_text(NOT_LISTED["started another way"])
+    code, said = ask()
+    assert code == 1 and "tooluse.yaml" in said["problems"][0]
     listed.write_text(LISTED)
     assert ask(json.dumps({"payload": {"package": "../elsewhere"}}))[1]["problems"] == ["the task names no package"]
     (world / "tree" / "target" / "tools" / "conflicts.py").write_text("print('{}')\n")
