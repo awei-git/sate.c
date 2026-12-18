@@ -479,7 +479,7 @@ class Runtime:
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
                 "clashes": clashes,
-                "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+                "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results) and not clashes}
 
 
 def same_task(one: dict, other: dict) -> bool:
