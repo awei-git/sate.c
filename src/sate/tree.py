@@ -19,8 +19,8 @@ What the builder leaves in `world/tree` is compared with `tree/`. Five things ar
 this order, none of which asks anyone:
 
     fence     a builder writes scripts under `tools/`, the list of tools, and the file of the one
-              agent whose run failed: its prompt and its list of tools, and not if it is an
-              evaluator. Anything else is a human's: an oracle, human.yaml, the cases, the budget,
+              agent whose run failed: its list of tools and its prompt if the source is unprotected.
+              An evaluator's file is a human's, as are oracles, human.yaml, the cases, the budget,
               the shape of the system, memory.yaml, an agent's role, criteria or authority, any
               other agent, a tool that is not a script under `tools/`, a script another agent has
               or a check is made with, another package of the tree. A change set that does not
@@ -176,20 +176,29 @@ def _named(place: Path, origin: Path, inside: Path, seen=None):
 
 def _in_force(place: Path, hurm):
     """Write into the copy at PLACE what the system holds and its package does not: a definition
-    adopted since, a case adopted since. A case whose id the package already holds is not written
-    again: it reached the package with an earlier adoption, and the one there, as its owner has
-    it now, is the one the tree carries."""
+    adopted since, a case adopted since. A definition edited on disk since it was last read and
+    a case whose id the package already holds are carried as the package has them now."""
     import package as packages
     from sate import improve
     given = packages.read(place)
     prompts = {a["name"]: (a.get("act") or {}).get("prompt") for a in given["agents"]}
+    sources = {s["id"]: s for s in given["hurm"]["memory"]["sources"]}
+    protected = given["hurm"]["human"]["protected"]
     for sid, source in hurm.memory.sources.items():
-        if source["form"] != "definitions":
+        if source["form"] != "definitions" or sid in protected:
             continue
-        items = prompts if source.get("from") == "agents" else source.get("items") or {}
+        items = prompts if source.get("from") == "agents" else sources.get(sid, {}).get("items") or {}
         for name in hurm.memory.names(sid):
             text = hurm.memory.read(sid, name)
-            if name not in items or as_text(items[name]) != text:
+            if name not in items:                    # adopted under a name the package never had
+                improve.write_into_package(place, hurm.memory.sources, sid, name, text)
+                continue
+            on_disk = as_text(items[name])
+            if on_disk == text:
+                continue
+            last = max((v["version"] for v in hurm.memory.history(sid, name) if v["by"] == "package"),
+                       key=lambda version: int(version[1:]), default=None)
+            if last is not None and on_disk == hurm.memory.read(sid, name, last):
                 improve.write_into_package(place, hurm.memory.sources, sid, name, text)
     path = place / "cases.yaml"
     held = {c.get("id") for c in yaml.safe_load(path.read_text()) or [] if isinstance(c, dict)}
@@ -284,7 +293,10 @@ def fence(at, changed: dict, agent=None) -> list:
     try:                                             # read as it would be in force: the builder's copy holds no cases
         laid = _lay(at, changed, at / "fenced")
         before, after = packages.read(at / "tree" / TARGET), packages.read(laid / "tree" / TARGET)
-        return said + _agents(before, after, agent) + _tools(before, after, changed, agent)
+        protected = before["hurm"]["human"]["protected"]
+        prompts_protected = any(s.get("from") == "agents" and s["id"] in protected
+                                for s in before["hurm"]["memory"]["sources"])
+        return _agents(before, after, agent, prompts_protected) + _tools(before, after, changed, agent)
     except UNREAD as problem:                        # a file where a folder is due, text that is none, a shape no package has
         return [f"{TARGET}: with the change it does not read as a package ({type(problem).__name__}), "
                 "so what the change reaches cannot be told"]
@@ -292,7 +304,7 @@ def fence(at, changed: dict, agent=None) -> list:
         shutil.rmtree(at / "fenced", ignore_errors=True)
 
 
-def _agents(before: dict, after: dict, agent=None) -> list:
+def _agents(before: dict, after: dict, agent=None, prompts_protected=False) -> list:
     said, now = [], {a["name"]: a for a in after["agents"]}
     fresh = ({t["name"] for t in after["hurm"]["tooluse"]["tools"]}            # the tools this change brings
              - {t["name"] for t in before["hurm"]["tooluse"]["tools"]})
@@ -307,6 +319,8 @@ def _agents(before: dict, after: dict, agent=None) -> list:
             said.append(f"agents/{name}.yaml: an agent's role, criteria and improvement loop")
         elif rest(was, "recreate", ("tools",)) != rest(a, "recreate", ("tools",)):
             said.append(f"agents/{name}.yaml: what an agent reads, writes and runs on")
+        elif prompts_protected and (was.get("act") or {}).get("prompt") != (a.get("act") or {}).get("prompt"):
+            said.append(f"agents/{name}.yaml: the agent's prompt is protected")
         elif rest(was, "act", ("prompt",)) != rest(a, "act", ("prompt",)):
             said.append(f"agents/{name}.yaml: how an agent acts, beyond its prompt")
         elif set((was.get("recreate") or {}).get("tools") or []) - set((a.get("recreate") or {}).get("tools") or []):
