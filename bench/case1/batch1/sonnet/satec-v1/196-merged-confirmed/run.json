@@ -11,5 +11,11 @@
  "tool_calls": 31.0,
  "attempts": 1.0,
  "delegations": 0.0,
- "exit": 2
+ "exit": 2,
+ "tool_calls_by_name": {
+  "files.same": 21,
+  "merge.conflicts": 7,
+  "state.list": 2,
+  "state.read": 1
+ }
 }

@@ -11,5 +11,9 @@
  "tool_calls": 9.0,
  "attempts": 1.0,
  "delegations": null,
- "exit": 0
+ "exit": 0,
+ "tool_calls_by_name": {
+  "answer.reads-back": 1,
+  "state.read": 8
+ }
 }
