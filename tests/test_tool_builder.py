@@ -6,10 +6,12 @@ import json
 import subprocess
 import sys
 
+import pytest
 import yaml
 from conftest import FIXTURES, ROOT, case, run_case
 
 import package as packages
+from interface import Interface
 
 BUILDER = ROOT / "projects" / "tool-builder"
 PAGE = ROOT / "bench" / "case1" / "merge-conflicts.md"
@@ -128,6 +130,21 @@ TOLD = "[[4, 4]]"            # what the tool says of the two pull requests: the 
                              # only to a desk that was told this, so a tool that is not run or says nothing fixes nothing
 
 
+@pytest.fixture
+def merge_results(monkeypatch):
+    results = []
+    call = Interface.call
+
+    def capture(self, run, name, /, **args):
+        result = call(self, run, name, **args)
+        if name == "merge.conflicts":
+            results.append(result)
+        return result
+
+    monkeypatch.setattr(Interface, "call", capture)
+    return results
+
+
 def desk_run(projects, tmp_path, human=None, entry=None):
     from conftest import build, recorded, world_for
     desk = wired(projects)
@@ -167,7 +184,7 @@ def test_the_desk_lacks_a_tool_and_gets_it_built_bound_and_tried_again(projects,
     assert len(built_by) == 1 and built_by[0]["by"] == "ask.toolsmith"
 
 
-def test_once_adopted_the_desk_has_the_tool_and_uses_it(projects, tmp_path):
+def test_once_adopted_the_desk_has_the_tool_and_uses_it(projects, tmp_path, merge_results):
     """A human approves. The package holds the tool; a desk built from it calls the tool on the
     state and is given the conflict, with its lines."""
     from conftest import build, world_for
@@ -178,14 +195,14 @@ def test_once_adopted_the_desk_has_the_tool_and_uses_it(projects, tmp_path):
     assert sorted(tried[0]["files"]) == ["agents/desk.yaml", "cases.yaml", "tools/conflicts.py", "tooluse.yaml"]
     assert packages.check(packages.read(desk), desk) == []
     c = case(desk, DESK_CASE)
+    merge_results.clear()
     after = build(desk, tmp_path / "s2", world=world_for(desk, c, tmp_path / "w2"),
-                  replies={"desk": [READ, ASK, c["replies"]["desk"][-1]]})
+                  replies={"desk": [READ, ASK, {"when": TOLD, "reply": c["replies"]["desk"][-1]}]})
     done = after.run(c["payload"])
     assert done.status == "accepted"
-    assert "merge.conflicts" in json.dumps(done.probe.tool_calls)
-    made = subprocess.run([sys.executable, str(desk / "tools" / "conflicts.py"), "files/c0", "diffs/11.diff", "diffs/12.diff"],
-                          cwd=after.hurm.world, capture_output=True, text=True)
-    assert json.loads(made.stdout)["conflicts"] == [{"path": "notes.txt", "regions": [[4, 4]]}]
+    result, = merge_results
+    assert result["exit"] == 0
+    assert json.loads(result["stdout"])["conflicts"] == [{"path": "notes.txt", "regions": [[4, 4]]}]
 
 
 def test_the_task_is_done_again_with_what_the_tool_said(projects, tmp_path):
@@ -202,6 +219,29 @@ def test_the_task_is_done_again_with_what_the_tool_said(projects, tmp_path):
     assert out.status == "blocked" and "no-gain" in out.stages and "promote" not in out.stages
     fix = system.hurm.runtime.logged("fixes")[-1]
     assert "retry-e0001" in fix["why"] and system.hurm.runtime.logged("promoted") == []
+
+
+def test_a_successful_call_with_wrong_conflict_regions_does_not_reach_approval(projects, tmp_path, merge_results):
+    def wrong_regions(files):
+        # Keep the builder's contract cases intact so the desk's retry sees the wrong result.
+        header = "def said(code: int, what: dict):\n"
+        script = files[AT].replace(
+            header,
+            header + '    if code == 0 and sys.argv[1:] == ["files/c0", "diffs/11.diff", "diffs/12.diff"]:\n'
+                     '        for conflict in what["conflicts"]:\n'
+                     '            conflict["regions"] = [[5, 5]]\n',
+        )
+        return {**files, AT: script}
+
+    _, system, out = desk_run(projects, tmp_path, entry=wrong_regions)
+    result, = merge_results
+    assert result["exit"] == 0
+    assert json.loads(result["stdout"])["conflicts"] == [{"path": "notes.txt", "regions": [[5, 5]]}]
+    assert out.status == "blocked" and "no-gain" in out.stages and "promote" not in out.stages
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "retry-e0001" in fix["why"] and "fails with it as well" in fix["why"]
+    assert system.hurm.runtime.logged("promoted") == []
+    assert not list(system.hurm.human.dir.glob("*adopt*.question.json"))
 
 
 def test_a_built_tool_that_fails_its_contract_never_reaches_the_desk(projects, tmp_path):
