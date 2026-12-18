@@ -141,9 +141,14 @@ def materialize(hurm, at) -> dict:
     return manifest
 
 
-def _named(place: Path, origin: Path, inside: Path):
+def _named(place: Path, origin: Path, inside: Path, seen=None):
     """Copy under INSIDE each child folder the package at PLACE names (`systems`) and the tree
-    does not hold yet, from beside ORIGIN, the folder PLACE was copied from; and theirs in turn."""
+    does not hold yet, from beside ORIGIN, the folder PLACE was copied from; and theirs in turn,
+    also where a child came with the folder above it."""
+    seen = set() if seen is None else seen
+    if place in seen:
+        return
+    seen.add(place)
     try:
         named = yaml.safe_load((place / "system.yaml").read_text())
     except (OSError, ValueError, yaml.YAMLError):
@@ -153,9 +158,10 @@ def _named(place: Path, origin: Path, inside: Path):
         there, here = Path(os.path.normpath(origin / str(folder))), Path(os.path.normpath(place / str(folder)))
         if inside not in here.parents:
             raise PackageError(f"{there.name}: a package of the tree lies above the one the change is for")
-        if there.is_dir() and not here.exists():
-            shutil.copytree(there, here, ignore=SKIP, symlinks=True)
-            _named(here, there, inside)
+        if there.is_dir():
+            if not here.exists():
+                shutil.copytree(there, here, ignore=SKIP, symlinks=True)
+            _named(here, there, inside, seen)
 
 
 def _in_force(place: Path, hurm):
@@ -507,19 +513,33 @@ def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
         target = package_dir / path                           # a folder was made
         try:
             if path in was:
+                if target.is_file() and not target.is_symlink() and \
+                        (target.read_bytes(), target.stat().st_mode & 0o7777) == was[path]:
+                    continue                          # never reached: as it was
                 if target.is_dir() and not target.is_symlink():
                     shutil.rmtree(target)
-                else:
-                    target.unlink(missing_ok=True)    # not written through: what stands there may not be writable
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(was[path][0])
-                target.chmod(was[path][1])
+                _put(target, *was[path])
             else:
                 target.unlink(missing_ok=True)
                 _prune(package_dir, target.parent)
         except OSError:
             left.append(path)
     return left
+
+
+def _put(target: Path, data: bytes, mode: int):
+    """TARGET holds DATA with MODE, in one step: what stands there is not written through (it may
+    not be writable) and is not removed first (if this fails, it is still there)."""
+    handle, tmp = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".adopting")
+    try:
+        with os.fdopen(handle, "wb") as out:
+            out.write(data)
+        os.chmod(tmp, mode)
+        os.replace(tmp, target)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
 
 
 def carry_case(made, case: dict) -> str | None:

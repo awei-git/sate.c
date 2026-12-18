@@ -316,7 +316,13 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     cases = runtime.cases()
     if must["id"] not in {c["id"] for c in cases}:
         cases.append(must)
-    before = {r["id"]: r["passed"] for r in runtime.run_cases(cases, live=live)}
+    stood = runtime.run_cases(cases, live=live)
+    unasked = sorted(r["id"] for r in stood if r.get("began") is False)
+    if unasked:                                      # not failed: not run. Nothing shows what a change would fix there
+        runtime.log("not_promoted", {"proposal": proposal_id, "problem": f"cases that could not be set up: {unasked}"})
+        return said("not_accepted", "not_built", "the package as it stands could not be asked "
+                                                 f"({', '.join(unasked)}): {next(r['detail'] for r in stood if r['id'] in unasked)}")
+    before = {r["id"]: r["passed"] for r in stood}
     tried = runtime.run_cases(cases, live=live, package_dir=target)
     after = {r["id"]: r["passed"] for r in tried}
     brought = tree.brought(at, made)                 # a tool that was built and not called fixed nothing
@@ -414,7 +420,7 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
 def not_written(hurm, promoted, proposal_id, failed) -> str:
     """An approved tree could not be written into the package. Written down, and a human is told:
     the write was taken back, or the failure names the files that are not as they were."""
-    why = f"approved, but the tree could not be written into the package: {failed}"
+    why = f"approved, but the change could not be put into the package ({type(failed).__name__}): {failed}"
     hurm.runtime.log("blocked", {"candidate": str(promoted), "proposal": proposal_id, "problem": why})
     hurm.human.freeze({"candidate": str(promoted), "proposal": proposal_id, "why": why})
     return why
@@ -486,6 +492,15 @@ def sealed(at) -> str:
 
 
 def adopt_promoted(hurm, fix: dict, by: str) -> dict:
+    """`_adopt_promoted`; and a file that cannot be read on the way is no adoption and no end of
+    the pass over the errors: written down, and a human is told."""
+    try:
+        return _adopt_promoted(hurm, fix, by)
+    except OSError as failed:
+        return {"adopted": False, "frozen": True, "why": not_written(hurm, fix.get("candidate"), None, failed)}
+
+
+def _adopt_promoted(hurm, fix: dict, by: str) -> dict:
     """A human approved the question FIX put (a line of the fixes log: its candidate, the digest
     the candidate had then, the question). The change is adopted as it stands in the candidate,
     and its case with it, only if the candidate is still what it was when the human was asked and

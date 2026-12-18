@@ -372,13 +372,13 @@ class Runtime:
         of a whole package holds it from its last look at the cases until the package is written."""
         with _HOLDING:                               # one thread of this program at a time; the one that holds it may
             key = str(self.dir.resolve())            # ask again (an adoption that adds a case), and is not made to wait
-            if _HELD.get(key):                       # for itself
+            if _HELD.get(key) == os.getpid():        # for itself. A child of this program is another program
                 yield
                 return
             self.dir.mkdir(parents=True, exist_ok=True)
             with open(self.dir / ".cases.lock", "w") as held:
                 fcntl.flock(held, fcntl.LOCK_EX)
-                _HELD[key] = True
+                _HELD[key] = os.getpid()
                 try:
                     yield
                 finally:
@@ -404,9 +404,9 @@ class Runtime:
                                 "problems": ["no recorded replies for this case; run it live, or hand them in"]})
                 continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-                world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
-                unit = None
-                try:                                  # a system that cannot be built for the case has failed it too
+                unit, began = None, False
+                try:                                  # a case that cannot be laid out or built has failed too: said apart
+                    world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
                     unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                         replies=None if live else json.loads(json.dumps(replies)),
                                         answers=json.loads(json.dumps(case.get("human") or {})),
@@ -417,6 +417,7 @@ class Runtime:
                     for record in self.logged("calibrations"):   # a judge measured here is not measured again there
                         unit.hurm.runtime.log("calibrations", record)
                     with Frame(self.budget, {}, f"case {case['id']}", carried=live):   # live: spent here, as it is spent
+                        began = True
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
@@ -429,7 +430,7 @@ class Runtime:
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact"),
-                                "called": called})
+                                "called": called, "began": began})   # False: it failed before the system was asked
         return results
 
     def final_check(self, proposal, must_fix: list | None = None, package_dir=None) -> dict:

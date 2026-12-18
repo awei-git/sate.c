@@ -980,19 +980,12 @@ def test_what_cannot_be_taken_back_is_said(projects, tmp_path, monkeypatch):
     (package / "agents" / "teller.yaml.adopting").write_text("somebody's own file\n")   # a name a write might have taken
     before, real, n = files_of(package), os.replace, []
 
-    def fails(src, dst):
+    def fails(src, dst):                             # the second file going in, and the first coming back
         n.append(dst)
-        if len(n) == 2:
+        if len(n) == 2 or len(n) > 2 and Path(dst).name == "teller.yaml":
             raise OSError("no space left on device")
         return real(src, dst)
-    write = Path.write_bytes
-
-    def stuck(self, data):
-        if self.name == "teller.yaml":
-            raise OSError("read-only")
-        return write(self, data)
     monkeypatch.setattr(tree.os, "replace", fails)
-    monkeypatch.setattr(Path, "write_bytes", stuck)
     with pytest.raises(packages.PackageError, match="could not be taken back whole; not as they were: agents/teller.yaml"):
         tree.write_into(package, at)
     monkeypatch.undo()
@@ -1120,3 +1113,109 @@ def test_the_one_who_holds_the_cases_is_not_made_to_wait_for_itself(projects, tm
     worker.start()
     worker.join(10)
     assert done == [True] and (runtime.dir / "cases" / "one-more.json").is_file()
+
+
+# -- a sixth reading: a case that was never asked, a program that forks, a file nobody reached
+
+def test_a_case_that_cannot_be_laid_out_has_failed_and_fixed_nothing(projects, tmp_path, monkeypatch):
+    """A case gives a file under a path that is a file of the world. It cannot be laid out: it has
+    failed, apart from the cases that were asked, and the set goes on. And where the package as it
+    stands could not be asked, a change is not said to have fixed anything: the try ends."""
+    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME)])
+    runtime = system.hurm.runtime
+    under = {"id": "under-a-file", "world": {"memo.txt": "one\n", "memo.txt/child.txt": "x"},
+             "payload": {"note": "memo.txt"}, "expect": {"status": "accepted"}, "replies": {"teller": [{"artifact": {}}]}}
+    first, second = runtime.run_cases([under] + runtime.cases()[:1])
+    assert first["passed"] is False and first["began"] is False and second["began"] is True
+
+    package, state = projects / "tree-target", tmp_path / "again"
+    world = case_world(tmp_path / "again-world", None, {"world": NOTE})
+    replies = {"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": change(projects)}]}}
+    other = build(package, state, replies=replies, answers={}, world=world, recorded_replies=recorded(package))
+    real, n = other.hurm.runtime.rebuild, []
+
+    def once(**k):                                               # the package as it stands, asked the first time
+        n.append(1)
+        if len(n) == 1:
+            raise OSError("input/output error")
+        return real(**k)
+    monkeypatch.setattr(other.hurm.runtime, "rebuild", once)
+    out = other.run(dict(TASK))                                  # the same change is promoted when nothing fails
+    assert out.status == "blocked" and other.hurm.runtime.logged("promoted") == []
+    assert "could not be asked" in other.hurm.runtime.logged("fixes")[-1]["why"]
+
+
+def test_a_child_of_the_program_that_holds_the_cases_waits(projects, tmp_path):
+    """The program holds the cases and forks. Its child is another program: it holds nothing, and
+    waits as any other would."""
+    import signal
+    system, at, package = sealed_tree(projects, tmp_path)
+    runtime = system.hurm.runtime
+    with runtime.holding_cases():
+        child = os.fork()
+        if child == 0:                                           # 0: it waited. 1: it went in
+            signal.signal(signal.SIGALRM, lambda *a: os._exit(0))
+            signal.alarm(1)
+            try:
+                with runtime.holding_cases():
+                    os._exit(1)
+            finally:
+                os._exit(2)
+        _, status = os.waitpid(child, 0)
+    assert os.waitstatus_to_exitcode(status) == 0
+
+
+def test_a_file_the_write_never_reached_is_not_touched_by_taking_it_back(projects, tmp_path, monkeypatch):
+    """Nothing can be put in place, going or coming back. What the write never reached stays as
+    it was; what it did reach and cannot be put back is named; no file of the package is gone."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    before, real, n = files_of(package), os.replace, []
+    monkeypatch.setattr(tree.os, "replace", lambda a, b: (_ for _ in ()).throw(OSError("read-only file system")))
+    with pytest.raises(OSError, match="read-only"):              # nothing was reached: nothing to take back
+        tree.write_into(package, at)
+    assert files_of(package) == before
+
+    def after_two(src, dst):
+        n.append(dst)
+        if len(n) > 2:
+            raise OSError("read-only file system")
+        return real(src, dst)
+    monkeypatch.setattr(tree.os, "replace", after_two)
+    from records import PackageError
+    with pytest.raises(PackageError, match="could not be taken back whole") as failed:
+        tree.write_into(package, at)
+    monkeypatch.undo()
+    now = files_of(package)
+    assert set(now) >= set(before) - {"tools/count.py"} and not [p for p in package.rglob("*.adopting")]
+    assert all(now[path] == before[path] or path in str(failed.value) for path in before if path in now)
+
+
+def test_a_child_named_by_a_child_that_came_with_its_folder_is_copied(projects, tmp_path):
+    """A child no tool reaches lies inside the package, and names a child of its own beside the
+    package. The first came with the folder; the second is copied too."""
+    shutil.copytree(projects / "tree-builder", projects / "tree-target" / "inner")
+    shutil.copytree(projects / "tree-builder", projects / "outer")
+    inner = projects / "tree-target" / "inner" / "system.yaml"
+    assert "systems: {}" in inner.read_text()
+    inner.write_text(inner.read_text().replace("systems: {}", "systems:\n  outer: ../../outer"))
+    system_yaml = projects / "tree-target" / "system.yaml"
+    system_yaml.write_text(system_yaml.read_text().replace("  smith: ../tree-builder", "  smith: ../tree-builder\n  inner: inner"))
+    system, out = run(projects, tmp_path, [change(projects)])
+    made = Path(system.hurm.runtime.logged("builds")[-1]["at"])
+    assert (made / "tree" / "outer" / "system.yaml").is_file() and (made / "tree" / "target" / "inner" / "system.yaml").is_file()
+
+
+def test_an_approval_whose_files_cannot_be_read_does_not_end_the_pass(projects, tmp_path, monkeypatch):
+    """The human approved, and the package cannot be read when the approval is taken up. Nothing
+    is adopted, the pass over the errors goes on, and a human is told."""
+    system, out = run(projects, tmp_path, [change(projects)])
+    before = files_of(projects / "tree-target")
+    answer(system)
+
+    def unreadable(hurm):
+        raise OSError("input/output error")
+    monkeypatch.setattr(tree, "baseline", unreadable)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["frozen"] is True and "OSError" in tried[0]["why"]
+    monkeypatch.undo()
+    assert files_of(projects / "tree-target") == before and system.hurm.runtime.open_errors()
