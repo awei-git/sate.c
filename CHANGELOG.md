@@ -201,6 +201,9 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- A tree built again from a state whose adopted case has since reached the package carries that
+  case once, as the package has it. Before, the case was written into the tree's `cases.yaml` a
+  second time.
 - What a child system or a live regression case spends is written to its caller's ledger at the
   moment it is spent, once. Nothing is settled when the work comes back, so work that comes back
   late, or never, is neither lost nor charged twice; its budget stays held until it ends, and the

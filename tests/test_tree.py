@@ -425,10 +425,7 @@ def test_a_link_is_no_part_of_a_tree(tmp_path):
 
 @pytest.mark.parametrize("materialize_again", [
     pytest.param(False, id="after-write"),
-    pytest.param(True, id="after-rebuild", marks=pytest.mark.xfail(
-        strict=True, raises=AssertionError,
-        reason="Materializing again duplicates the case already stored in both the package and the state",
-    )),
+    pytest.param(True, id="after-rebuild"),
 ])
 def test_a_case_adopted_earlier_is_in_the_tree_and_counted_once(projects, tmp_path, materialize_again):
     """A case that came with an earlier fix is held by the state. The tree carries it in
@@ -447,6 +444,22 @@ def test_a_case_adopted_earlier_is_in_the_tree_and_counted_once(projects, tmp_pa
         tree.materialize(again.hurm, tmp_path / "c2")
         held = yaml.safe_load((tmp_path / "c2" / "tree" / "target" / "cases.yaml").read_text())
         assert sorted(c["id"] for c in held) == ["kept-from-a-fix", "lists-then-says"]
+
+
+def test_a_case_the_package_holds_is_the_one_a_tree_carries(projects, tmp_path):
+    """A case came with a fix, reached the package, and its owner has since changed it there. The
+    tree is the package as it is in force: it carries the case once, as the package has it, and
+    an adoption of the tree does not write the older one back over the owner's."""
+    world = case_world(tmp_path / "w", None, {"world": NOTE})
+    system = build(projects / "tree-target", tmp_path / "s", replies={}, world=world)
+    system.hurm.runtime.add_case({"id": "kept-from-a-fix", "payload": {"note": "memo.txt"}, "world": NOTE,
+                                  "expect": {"status": "accepted"}})
+    cases = projects / "tree-target" / "cases.yaml"
+    cases.write_text(cases.read_text() + "- {id: kept-from-a-fix, payload: {note: long.txt}, expect: {status: accepted}}\n")
+    tree.materialize(system.hurm, tmp_path / "c")
+    held = yaml.safe_load((tmp_path / "c" / "tree" / "target" / "cases.yaml").read_text())
+    assert [(c["id"], c["payload"]) for c in held if c["id"] == "kept-from-a-fix"] == [("kept-from-a-fix", {"note": "long.txt"})]
+    assert (tmp_path / "c" / "tree" / "target" / "cases.yaml").read_text() == cases.read_text()
 
 
 # -- the builder as it really runs: handed over as an assignment, in a copy, held by the sandbox

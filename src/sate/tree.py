@@ -176,7 +176,9 @@ def _named(place: Path, origin: Path, inside: Path, seen=None):
 
 def _in_force(place: Path, hurm):
     """Write into the copy at PLACE what the system holds and its package does not: a definition
-    adopted since, a case adopted since."""
+    adopted since, a case adopted since. A case whose id the package already holds is not written
+    again: it reached the package with an earlier adoption, and the one there, as its owner has
+    it now, is the one the tree carries."""
     import package as packages
     from sate import improve
     given = packages.read(place)
@@ -189,10 +191,11 @@ def _in_force(place: Path, hurm):
             text = hurm.memory.read(sid, name)
             if name not in items or as_text(items[name]) != text:
                 improve.write_into_package(place, hurm.memory.sources, sid, name, text)
-    added = sorted((hurm.runtime.dir / "cases").glob("*.json"))
-    if added:
-        cases = [{k: v for k, v in json.loads(p.read_text()).items() if k != "replies"} for p in added]
-        path = place / "cases.yaml"
+    path = place / "cases.yaml"
+    held = {c.get("id") for c in yaml.safe_load(path.read_text()) or [] if isinstance(c, dict)}
+    cases = [{k: v for k, v in json.loads(p.read_text()).items() if k != "replies"}
+             for p in sorted((hurm.runtime.dir / "cases").glob("*.json")) if p.stem not in held]
+    if cases:
         path.write_text(path.read_text().rstrip("\n") + "\n\n" +
                         yaml.safe_dump(cases, allow_unicode=True, sort_keys=False, width=100))
 
