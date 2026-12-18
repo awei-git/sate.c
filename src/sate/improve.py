@@ -347,10 +347,9 @@ def _build(hurm, by: str, error: dict, send) -> dict:
             return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes as well with every tool the change "
                         f"brings emptied ({', '.join(brought)}): what the tool says is not what made it pass", evidence=evidence)
     carried = tree.carry_case(made, must)            # the task it was tried on joins with it, in the same write
-    if carried:
-        changed = {**changed, carried: "changed"}
-    files = sorted(Path(*Path(p).parts[1:]).as_posix() for p in changed)
-    proposal = Proposal(proposal_id, builder.name, tree.SOURCE, tree.TARGET, tree.diff(at, changed),
+    home = hurm.tooluse.home                         # shown is what an approval writes: the package on disk against the
+    files = tree.written(home, made)                 # sealed target, with what memory holds and the package does not
+    proposal = Proposal(proposal_id, builder.name, tree.SOURCE, tree.TARGET, tree.diff(home, made),
                         f"built by {builder.name} for {error['id']}: {', '.join(files)}", evidence)
     return {"status": "accepted", "detail": "", "artifact": adopt_tree(hurm, proposal, at, files, must, error)}
 

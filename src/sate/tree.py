@@ -43,7 +43,9 @@ this order, none of which asks anyone:
               human is asked about.
 
 Adoption is the human's step. An approval writes the files of the sealed tree that differ into the
-package, and reads them back; the next build of the system reads the package. It is given only on
+package, and reads them back. The diff the human is asked about is made of the same files: the
+package on disk against the sealed target, so that a definition or a case that only the state held
+until now, and that the tree carries, is shown as what it is, a file the adoption writes; the next build of the system reads the package. It is given only on
 the tree that was sealed and only while the package, and each case of the system by what it holds,
 is still what the tree was made from.
 """
@@ -433,15 +435,26 @@ def _tool_nodes(root) -> list:
     return [n for n in tools.value if isinstance(n, yaml.MappingNode)] if isinstance(tools, yaml.SequenceNode) else []
 
 
-def diff(at, changed: dict) -> str:
-    """The change as a unified diff of the target package: the tree in force against the sealed one."""
-    at, lines = Path(at), []
-    for path in sorted(changed):
-        if Path(path).parts[0] != TARGET:
-            continue
-        rel = Path(*Path(path).parts[1:]).as_posix()
-        read = lambda p: p.read_text(errors="replace").splitlines(keepends=True) if p.is_file() else []   # noqa: E731
-        lines += difflib.unified_diff(read(at / "tree" / path), read(at / "sealed" / "tree" / path), f"a/{rel}", f"b/{rel}")
+def written(package_dir, sealed_dir) -> list:
+    """The paths an adoption of the sealed tree writes into, or takes away from, the package at
+    PACKAGE_DIR: every file the package holds differently from the tree's target. The diff a human
+    is shown and the write that follows an approval are both made of these, and of nothing else."""
+    return _differ(files(package_dir), files(Path(sealed_dir) / "tree" / TARGET))
+
+
+def _differ(now: dict, wanted: dict) -> list:
+    return sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
+
+
+def diff(package_dir, sealed_dir) -> str:
+    """The change as a unified diff of the package as it is on disk against the target of the
+    sealed tree: every file an adoption would write. The tree in force is not the start of it, for
+    what memory holds and the package does not (a definition adopted since, a case added since) is
+    written with the change, and so is shown with it."""
+    package_dir, tree_dir, lines = Path(package_dir), Path(sealed_dir) / "tree" / TARGET, []
+    read = lambda p: p.read_text(errors="replace").splitlines(keepends=True) if p.is_file() else []   # noqa: E731
+    for rel in written(package_dir, sealed_dir):
+        lines += difflib.unified_diff(read(package_dir / rel), read(tree_dir / rel), f"a/{rel}", f"b/{rel}")
     return "".join(line if line.endswith("\n") else line + "\n" for line in lines)
 
 
@@ -470,7 +483,7 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
             raise Moved("the package is not the one the tree was made from")
         if still is not None and not still():
             raise Moved("the package or its cases changed since the tree was made")
-        touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
+        touched = _differ(now, wanted)
         was = {path: ((package_dir / path).read_bytes(), (package_dir / path).stat().st_mode & 0o7777)
                for path in touched if path in now}
         half = []                                    # every file of ours on its way in: no name of the package's is taken

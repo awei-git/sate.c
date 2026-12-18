@@ -280,6 +280,40 @@ def test_what_was_adopted_into_memory_is_in_the_tree(projects, tmp_path):
     assert (tmp_path / "c" / "tree" / "tree-builder" / "agents" / "smith.yaml").is_file()   # its child, where it says it is
 
 
+def test_what_the_human_is_shown_is_what_an_approval_writes(projects, tmp_path):
+    """A prompt adopted earlier lives only in memory, so the tree in force holds it and the package
+    does not; so does an item of another definition, whose file the builder never touches. A tool is then built
+    and approved. The adoption writes both into the package as well: the diff and the files the
+    human is asked about name them, and name nothing the adoption does not write."""
+    from hurm.memory import mint
+    package, state = projects / "tree-target", tmp_path / "s"
+    memory = package / "memory.yaml"
+    memory.write_text(memory.read_text().replace("  - {id: results,", "  - id: style\n    form: definitions\n    items:\n      tone: Plain.\n  - {id: results,"))
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    shown = change(projects, {"tree/target/agents/teller.yaml": lambda t: t.replace("do not guess", "never guess")})
+    replies = {"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": shown}]}}
+    system = build(package, state, replies=replies, answers={}, world=world, recorded_replies=recorded(package))
+    now = system.hurm.memory.read("prompts", "teller").replace("do not guess", "never guess")
+    system.hurm.memory.commit(mint("reusable-change", "p1", "owner"), "prompts", "teller", now)
+    system.hurm.memory.commit(mint("reusable-change", "p2", "owner"), "style", "tone", "Plain. Blank lines count.")
+    assert "never guess" not in (package / "agents" / "teller.yaml").read_text()
+    out = system.run(dict(TASK))
+    assert "promote" in out.stages
+    asked = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    text = asked["change"]["text"]
+    shown = sorted(line[len("+++ b/"):] for line in text.splitlines() if line.startswith("+++ b/"))
+    assert any(line.startswith("+") and "never guess" in line for line in text.splitlines())
+    before = files_of(package)
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is True
+    after = files_of(package)
+    written = sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+    assert shown == written == tried[0]["files"] == system.hurm.runtime.logged("promoted")[-1]["files"]
+    assert {"agents/teller.yaml", "memory.yaml"} <= set(written) and "never guess" in after["agents/teller.yaml"].decode()
+    assert any(line.startswith("+") and "Blank lines count." in line for line in text.splitlines())
+
+
 def test_a_tool_is_bound_by_what_the_file_holds(tmp_path, projects):
     """Binding sets the digest of every script under tools/ and of none under oracles/."""
     target = tmp_path / "t"

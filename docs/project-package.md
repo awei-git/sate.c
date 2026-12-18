@@ -549,7 +549,8 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    With a builder in place of the Evolver the steps are the same and the change is a tree: the
    copy the builder worked in is under `builds/<id>/`, the promoted tree under
    `promoted/<id>/tree/` with `change.diff`, the diff against the package the copy was made
-   from, and `manifest.json`, the digest of every file of that package. The approval is for the
+   from as it is on disk (every file an approval writes, a definition or a case that only the
+   state held until then included, and no other), and `manifest.json`, the digest of every file of that package. The approval is for the
    digest of the tree on the package as it stood: a package that changed since is `stale`, a
    tree that was touched is not adopted and the human is told.
 
