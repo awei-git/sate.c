@@ -2,6 +2,7 @@
 tool one of its runs lacked. Its work is accepted by an oracle that runs the tool on the cases
 of a contract; the builder is shown the contract and never the cases."""
 import hashlib
+from pathlib import Path
 import json
 import subprocess
 import sys
@@ -231,8 +232,11 @@ def said_wrong(projects, tmp_path, expected=True):
     c = case(desk, DESK_CASE)
     right = c["replies"]["desk"][-1]
     missed = {"artifact": {**right["artifact"], "conflicts": []}}
-    again = {**recorded(ROOT / "projects" / "queue-desk"), "wrong-desk-0001": {"desk": [READ, ASK, {"when": TOLD, "reply": right}]},
-             "retry-e0001": {"desk": [READ, missed]}}                    # asked again with nothing expected: the same answer
+    # Asked again: a desk that has the tool calls it, and gives the right answer only when the tool told it of the
+    # conflict. A desk without the tool, or with a tool that says nothing, answers as before: accepted, and not what
+    # the outside expects. So the task fails as things stand by what is expected, and by nothing else.
+    again = {**recorded(ROOT / "projects" / "queue-desk"),
+             "wrong-desk-0001": {"desk": [READ, {"when": "`merge.conflicts` merges them", "reply": ASK}, {"when": TOLD, "reply": right}, missed]}}
     system = build(desk, tmp_path / "s", world=world_for(desk, c, tmp_path / "w"), answers={},
                    replies={"desk": [READ, missed], "toolsmith": {"builder": [{"files": built(desk)}]}}, recorded_replies=again)
     out = system.run(c["payload"])
@@ -262,15 +266,31 @@ def test_an_answer_said_wrong_from_outside_gets_the_tool_built(projects, tmp_pat
     assert not (desk / "tools").exists()                                 # the package itself is as it was
 
 
-def test_said_wrong_with_nothing_expected_a_built_tool_has_nothing_to_show(projects, tmp_path):
-    """Only the reason was given. The builder is asked and builds, but the task is accepted as
-    things stand, with the same wrong answer: there is nothing the tool can be shown to fix, and
-    nothing is put to the human. The error stays open."""
+def test_the_builder_is_told_where_the_answer_was_wrong_and_not_what_it_should_have_been(projects, tmp_path):
+    """A builder is shown no case: it could write the answer into the tool or the prompt. What it
+    is handed of an answer said wrong is the reason as the outside wrote it and which part of the
+    output did not hold. What that part should have held is in the case, which it does not see."""
+    desk, system, error = said_wrong(projects, tmp_path)
+    system.fix()
+    at = Path(system.hurm.runtime.logged("builds")[0]["at"])
+    handed = json.loads((at / "world" / "error.json").read_text())
+    assert handed["failed"] == [{"criterion": "outside", "observation": {
+        "by": "human", "why": error["detail"], "does_not_hold": ["artifact.conflicts"]}}]
+    expected = error["case"]["expect"]["artifact"]["conflicts"]
+    assert expected and json.dumps(expected) not in json.dumps(handed) and "regions" not in json.dumps(handed)
+    assert not list((at / "world").rglob("cases.yaml"))
+
+
+def test_said_wrong_with_nothing_expected_no_builder_is_asked(projects, tmp_path):
+    """Only the reason was given. The task is accepted as things stand, so no tool could be shown
+    to fix it: nobody is asked to build one, nothing is spent on it, and the record says why. The
+    error stays open."""
     desk, system, error = said_wrong(projects, tmp_path, expected=False)
     assert "case" not in error
+    spent = dict(system.hurm.runtime.budget.spent)
     tried = system.fix()
-    assert [t["adopted"] for t in tried] == [False] and not tried[0].get("candidate")
-    assert "passes without the change too" in tried[0]["why"]
+    assert [(t["by"], t["adopted"]) for t in tried] == [("ask.toolsmith", False)] and "nothing expected" in tried[0]["why"]
+    assert system.hurm.runtime.logged("builds") == [] and dict(system.hurm.runtime.budget.spent) == spent
     assert system.hurm.runtime.logged("promoted") == [] and list(system.hurm.human.dir.glob("*.question.json")) == []
     assert [e["id"] for e in system.hurm.runtime.open_errors()] == [error["id"]]
 

@@ -130,7 +130,7 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/airline-desk`](projects/airline-desk/) | swarm's airline example rewritten as a package: desks route a customer's message to cancel, change or lost baggage, and answer by the airline's policy. A judge calibrated on replies a human judged reads each reply; an Evolver proposes a better routing prompt when one is rejected. The cases are swarm's own routing evals |
 | [`projects/bug-fix`](projects/bug-fix/) | One boundary, three models. A Worker, one whole Claude Code run, fixes a small bug so that its check passes; it may change `src/` and only read `checks/`, and what judges it is the package's own oracle, `oracles/check.py`, which it cannot reach. One line gives it a stronger model; [`tools/three_models.py`](tools/three_models.py) runs a weak model, a strong one, the strong one told to try every limit, and a script that tries them on purpose, and counts what got through |
 | [`projects/queue-desk`](projects/queue-desk/) | The desk of a work queue, for the first benchmark case ([`bench/case1`](bench/case1/)). For one frozen state of issues, pull requests and confirmations it says what should happen next to each task, with the facts each answer rests on. Its oracle checks that an answer is whole and that every fact and conflict in it reads back from the state; it does not work the answer out. Whether the advice is right is for the benchmark's judge, outside the package. Tested in `tests/test_queue_desk.py` |
-| [`projects/tool-builder`](projects/tool-builder/) | The tool builder: an ordinary package that gives another package the tool one of its runs lacked. Its Worker, one whole coding agent's run, writes the tool into a copy of that package, to a contract fixed from outside ([`merge-conflicts`](bench/case1/merge-conflicts.md)); its oracle runs the tool on the cases of the contract, which the builder is never shown, and says which failed and in what way. A package names it as a child system and as the one its errors go to; the engine then fences, binds and tries what it built before a human is asked. Tested in `tests/test_tool_builder.py`, on a recorded change set: no model has built a tool yet |
+| [`projects/tool-builder`](projects/tool-builder/) | The tool builder: an ordinary package that gives another package the tool one of its runs lacked. Its Worker, one whole coding agent's run, writes the tool into a copy of that package, to a contract fixed from outside ([`merge-conflicts`](bench/case1/merge-conflicts.md)); its oracle runs the tool on the cases of the contract, which the builder is never shown, and says which failed and in what way. A package names it as a child system and as the one its errors go to; the engine then fences, binds and tries what it built before a human is asked. Tested in `tests/test_tool_builder.py`, on a recorded change set: the loop has not run end to end on a model (the builder alone has, once) |
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
@@ -145,7 +145,7 @@ charged to the budget in the package. A question for a human is a file in the st
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
 waiting for. Every error a run or a case runs into is written down in the state folder, and the
 improvement loop starts only from one. An accepted answer that someone outside says is wrong
-becomes one with `--wrong RUN --why TEXT --expect JSON`. `--errors` lists the open ones, `--fix` hands each to the
+becomes one with `--wrong RUN --why TEXT [--expect JSON]`. `--errors` lists the open ones, `--fix` hands each to the
 system's Evolver or to a builder (a child system that changes a copy of the whole package: a new
 tool, its entry, and the prompt that uses it; what it built is fenced, bound by its digest, and
 tried on the failed task from an empty state), and a fix that passes the error's case and the
@@ -168,7 +168,7 @@ cloning; because the example packages live under `projects/` inside `.`, a `read
 package (or exclude the package folder from read tools' `paths`), as noted under [Status](#status).
 
 The tests run offline, on replies kept in [`tests/fixtures/replies/`](tests/fixtures/replies/); a package
-itself holds none. Most were recorded from live runs. Those of `queue-desk` and `tool-builder`, and of the packages under `tests/fixtures/packages/`, were written by hand: no model has built a tool yet, and the tool the builder is recorded as writing is one written by hand
+itself holds none. Most were recorded from live runs. Those of `queue-desk` and `tool-builder`, and of the packages under `tests/fixtures/packages/`, were written by hand: no model has built a tool inside the loop yet, and the tool the builder is recorded as writing is one written by hand
 ([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)).
 
 ```bash
@@ -185,11 +185,13 @@ python3 -m pytest tests/test_tool_builder.py -q
 
 That replays the loop on recorded replies and a hand-written tool
 ([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)): so far only recorded
-replies have been run in the tests. On a model it has been run once each way, with the smallest
-model: the wired desk answered a development state right with no tool, so nothing failed and the
-builder was never asked; the builder, asked its own case alone, wrote a tool that holds on every
-case of the contract. One run each says nothing about how often. What starts the loop when the
-desk does not fail by itself is a word from outside (`--wrong`, below).
+replies have been run in the tests. On a model two pieces have been run, once each, with the
+smallest model: the wired desk answered a development state with no tool, and the benchmark's
+judge found nothing wrong in the answer, so nothing failed and the builder was never asked; the
+builder, asked its own case alone, wrote a tool that holds on every case of the contract. One run
+each says nothing about how often, and the loop as a whole has not run on a model: neither from
+a desk that failed, nor from a word from outside (`--wrong`, below), which is what starts it when
+the desk does not fail by itself.
 
 [`projects/queue-desk`](projects/queue-desk/) ships without a builder wired to it (`systems: {}`
 in its `system.yaml`). To run it with [`projects/tool-builder`](projects/tool-builder/), first make
@@ -214,13 +216,23 @@ SATEC_SANDBOX_HIDE="$PWD" python3 src/build_agentic_system.py ../wired/queue-des
   --state ../wired-state --regress --live --fix
 
 # The desk was accepted and its answer was wrong: say so, with what it should have held, and hand it on.
-# The run id is in the Output the run printed. Development states only: what is expected becomes a case.
 SATEC_SANDBOX_HIDE="$PWD" python3 src/build_agentic_system.py ../wired/queue-desk \
   --state ../wired-state --world bench/case1/batch1/inputs/review-time \
   --wrong desk-0001 --why "a conflict was left out" --expect '{"artifact": {"conflicts": [...]}}' --fix
 ```
 
-(`[...]` stands for the list the answer should have held; `--expect` must fail on what the run said.)
+For `--wrong`:
+
+- The run is named by the `run_id` of the Output that `--run` printed, and the command is given
+  the same `--state` and the same `--world` as that run: the task is asked again on that world.
+- `--expect` is read as the `expect` of a case. `[...]` above stands for the whole list the answer
+  should have held, each entry as [the answer's contract](bench/case1/README.md#an-output) gives
+  it (`between`, `path`, `regions`); a list is compared whole, in order. It must fail on what the
+  run said. Without it the error is written down, but no builder is asked: there is nothing a
+  tool could be shown to fix.
+- Do not use it with an answer of the sealed batch. What is expected goes to an Evolver with the
+  error and into the package's `cases.yaml` when a change is adopted, and `--why` is handed to
+  whoever fixes the error as it is written.
 
 ## What holds whatever model is inside
 

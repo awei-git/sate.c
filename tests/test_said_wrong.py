@@ -78,9 +78,12 @@ def test_an_accepted_answer_said_wrong_from_outside_is_an_error(projects, tmp_pa
     assert plain(runtime.open_errors()) == [error] == plain(runtime.logged("errors"))
     assert (error["agent"], error["run"], error["task"], error["status"]) == ("lead", out.run_id, out.task_id, "accepted")
     assert error["payload"] == QUESTION and error["artifact"] == LOOSE and error["detail"] == WHY
+    assert error["tool_calls"] == ["ask.writer: ok", "ask.checker: ok"]   # what the run did, as for an error it saw itself
     said, = error["failed"]
     assert said["criterion"] == "outside" and said["observation"]["by"] == "human" and said["observation"]["why"] == WHY
-    assert said["observation"]["problems"] == [f"artifact.reply: expected {RIGHT['reply']!r}, got {LOOSE['reply']!r}"]
+    assert said["observation"]["does_not_hold"] == ["artifact.reply"]
+    assert RIGHT["reply"] not in json.dumps({k: v for k, v in error.items() if k != "case"})   # where, and not what: what an
+                                                                           # error says failed goes to whoever fixes it
     assert error["case"] == {"id": CASE, "payload": QUESTION, "to": "lead",
                              "expect": {"status": "accepted", "artifact": {"reply": RIGHT["reply"]}}}
     assert json.loads((runtime.runs / f"{out.run_id}.json").read_text())["status"] == "accepted"
@@ -155,7 +158,17 @@ def test_what_was_said_wrong_is_said_once(projects, tmp_path):
     package, system, out = desk(projects, tmp_path)
     first = system.wrong(out.run_id, WHY, expect=EXPECT)
     assert system.wrong(out.run_id, "said again, in other words", expect=EXPECT) == first
+    assert system.wrong(out.run_id, "and again, with only the reason") == first
+    with pytest.raises(PackageError, match="said wrong already"):        # not taken silently, and not changed
+        system.wrong(out.run_id, WHY, expect={"artifact": {"reply": "Standard shipping takes 4 days (S1)."}})
     assert plain(system.hurm.runtime.logged("errors")) == [first]
+
+
+def test_what_is_expected_may_be_another_status(projects, tmp_path):
+    """The outside may say the question should not have been answered at all."""
+    package, system, out = desk(projects, tmp_path)
+    error = system.wrong(out.run_id, "no section covers this", expect={"status": "blocked"})
+    assert error["case"]["expect"] == {"status": "blocked"} and error["failed"][0]["observation"]["does_not_hold"] == ["status"]
 
 
 def test_with_nothing_expected_it_is_an_error_with_no_case(projects, tmp_path):
@@ -168,13 +181,26 @@ def test_with_nothing_expected_it_is_an_error_with_no_case(projects, tmp_path):
     assert [t["adopted"] for t in tried] == [False] and "a fix brings a case that shows it" in json.dumps(tuners(system)["failed"])
 
 
-@pytest.mark.parametrize("which, says", [("no-such-run", "no run"), ("not-accepted", "already an error"),
+def test_with_nothing_expected_a_case_the_evolver_brings_can_show_it(projects, tmp_path):
+    """The other way to a fix when only the reason was given: the Evolver brings the case itself."""
+    own = {"id": "shipping-in-days", "payload": dict(QUESTION), "expect": {"status": "accepted", **EXPECT}, "replies": AGAIN[CASE]}
+    package, system, out = desk(projects, tmp_path, tuner=lambda p: proposal(p, RULE, case=own))
+    error = system.wrong(out.run_id, WHY)
+    tried = system.fix()
+    assert [(t["error"], t["adopted"]) for t in tried] == [(error["id"], False)] and tried[0]["candidate"]
+    question = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert question["evidence"]["must_fix"] == ["shipping-in-days"] == question["evidence"]["fixed"]
+
+
+@pytest.mark.parametrize("which, says", [("no-such-run", "no run"), ("not-accepted", "only an accepted answer"),
                                          ("the-evolvers", "an Evolver"), ("no-task", "not on record"),
+                                         ("an-agent-asked-by-another", "not on record"),
                                          ("no-reason", "what was wrong"), ("not-an-object", "an object")])
 def test_what_cannot_be_said_wrong(projects, tmp_path, which, says):
     """Only an accepted answer to a task this system was given, with a reason. A run that failed is
     an error already; an Evolver's run is a try at a fix, and what came of it is written down as
-    that; a task the state has no record of cannot be asked again."""
+    that; a task the state has no record of cannot be asked again, and the task one agent gave
+    another inside the system is not on record: what is said wrong is what the system handed back."""
     package, system, out = desk(projects, tmp_path, tuner=lambda p: [{"blocker": "nothing in a prompt fixes this"}])
     runtime = system.hurm.runtime
     run_id, why, expect = out.run_id, WHY, EXPECT
@@ -192,6 +218,10 @@ def test_what_cannot_be_said_wrong(projects, tmp_path, which, says):
         (runtime.runs / f"{run_id}.json").write_text(json.dumps({**tuners(system), "status": "accepted"}))
     elif which == "no-task":
         (runtime.dir / "tasks.jsonl").unlink()
+    elif which == "an-agent-asked-by-another":
+        inner, = runtime.runs.glob("writer-*.json")
+        run_id = json.loads(inner.read_text())["run_id"]
+        assert json.loads(inner.read_text())["status"] == "accepted"
     elif which == "no-reason":
         why = "  "
     elif which == "not-an-object":
@@ -238,3 +268,19 @@ def test_from_the_command_line(projects, tmp_path, capsys):
     assert "e0001 lead accepted" in listed and CASE in listed and WHY[:40] in listed
     assert main(argv + ["--wrong", "lead-0099", "--why", WHY]) == 3
     assert main(argv + ["--wrong", out.run_id]) == 3              # no reason given
+    for not_json in ("{not json", ""):
+        assert main(argv + ["--wrong", out.run_id, "--why", WHY, "--expect", not_json]) == 3
+        assert "--expect is not JSON" in capsys.readouterr().err
+
+
+def test_said_wrong_and_handed_over_in_one_command(projects, tmp_path, capsys):
+    """`--wrong ... --fix`: the error is written down and then handed over. Here nobody fixes
+    errors (`improve: {n: 1}`), and the command says so and exits 1: an error is open."""
+    from conftest import run_case
+    package = projects / "single-agent"
+    system, out = run_case(package, tmp_path / "s", "charge-once")
+    assert out.status == "accepted"
+    code = build_agent.main(build_agentic_system.build, [str(package), "--state", str(tmp_path / "s"), "--wrong", out.run_id,
+                                                          "--why", "charged the wrong card", "--fix"])
+    said = capsys.readouterr().out
+    assert code == 1 and "e0001" in said and "no Evolver here" in said and "1 errors open" in said

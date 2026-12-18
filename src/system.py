@@ -14,6 +14,8 @@ from records import Assignment, Output, PackageError
 from sate import improve
 
 OUTSIDE = "outside"                                  # the criterion of an error nothing inside saw: someone outside said so
+NOTHING_EXPECTED = ("said wrong with nothing expected of the answer: there is no task a built tool could be shown to fix, "
+                    "so no builder was asked")
 
 
 class System:
@@ -56,7 +58,12 @@ class System:
         agent that answered and for the task it was given. With EXPECT the task comes with it as a
         case, which a change is then held to like the case of any error; it joins the regression
         set with the change that passes it. No agent can call this: it is the word of BY, a person
-        or a judge the system does not carry. The same run said wrong again is the same error."""
+        or a judge the system does not carry. The same run said wrong again is the same error.
+
+        What is expected is kept in the case and nowhere else. The error says which parts of the
+        output did not hold, not what they should have been, because what an error says failed is
+        handed to whoever fixes it, a builder among them, and a builder is shown no case. WHY is
+        handed on as written."""
         runtime = self.hurm.runtime
         if not isinstance(why, str) or not why.strip():
             raise PackageError(f"{self.name}: say what was wrong with {run_id}")
@@ -64,16 +71,21 @@ class System:
             raise PackageError(f"{self.name}: what is expected of {run_id} is an object, as the `expect` of a case is")
         said = next((e for e in runtime.logged("errors") if e.get("run") == run_id and from_outside(e)), None)
         if said is not None:
+            if expect is not None and {"status": "accepted", **expect} != (said.get("case") or {}).get("expect"):
+                raise PackageError(f"{self.name}: {run_id} was said wrong already ({said['id']}); "
+                                   "what is expected of it stays as it was given then")
             return {k: v for k, v in said.items() if k != "at"}
         run = next((r for r in runtime.fleet() if r.get("run_id") == run_id), None)
         if run is None:
             raise PackageError(f"{self.name}: no run {run_id!r} is on record here")
         if run["status"] != "accepted":
-            raise PackageError(f"{self.name}: {run_id} was {run['status']}, which is already an error")
+            raise PackageError(f"{self.name}: {run_id} was {run['status']}; only an accepted answer is said wrong")
         agent = self.agents.get(run["agent"])
-        if agent is None or agent.role.name == "evolver":     # what came of a proposal is written down as the try at a fix
+        if agent is None:
+            raise PackageError(f"{self.name}: {run_id} is a run of {run['agent']!r}, which is no agent of this system")
+        if agent.role.name == "evolver":             # what came of a proposal is written down as the try at a fix
             raise PackageError(f"{self.name}: {run_id} is an Evolver's run, not an answer to a task")
-        task = next((t for t in runtime.logged("tasks") if t["task_id"] == run["task_id"] and t["to"] == run["agent"]), None)
+        task = next((t for t in runtime.logged("tasks") if t["task_id"] == run["task_id"]), None)
         if task is None:                             # an agent asked by another, or a state from before tasks were kept
             raise PackageError(f"{self.name}: the task of {run_id} is not on record here, so it cannot be asked again")
         observation = {"by": by, "why": why}
@@ -85,7 +97,7 @@ class System:
             problems = mismatches(expect, run)
             if not problems:                         # nothing a change could be held to: the answer passes it as it is
                 raise PackageError(f"{self.name}: what {run_id} said already holds what is expected of it")
-            observation["problems"] = problems
+            observation["does_not_hold"] = sorted({p.split(": expected", 1)[0] for p in problems})   # where, and not what
             case_id = next(i for i in (f"wrong-{run_id}" + (f"-{n}" if n > 1 else "") for n in itertools.count(1))
                            if runtime.known_case(i) is None)      # run ids start again in every new state
             entry["case"] = {"id": case_id, "payload": task["payload"], "to": run["agent"], "expect": expect}
@@ -151,11 +163,16 @@ class System:
                                to=self.hurm.tooluse.get(tool).spec["agent"], sender="runtime")
                 return {"status": out.status, "detail": out.detail, "artifact": out.artifact}
             if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package
-                asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
-                with runtime.budget.reset(None):     # its own ledger, as the task handed to an Evolver has
-                    back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: improve.asked(
-                        owner.interface, asked, tool, unit, task))    # the same assignment, in the same log
-                if improve.goes_on(back, owner.improve.then):         # no tool in it: the error goes on to the Evolver
+                shown = not from_outside(error) or isinstance(error.get("case"), dict)
+                if not shown:                         # said wrong, with nothing expected: the task is accepted as things
+                    back = {"status": "not_accepted", "detail": NOTHING_EXPECTED,      # stand, so no tool could be shown
+                            "artifact": {"outcome": "nothing_expected", "adopted": False}}    # to fix it. Nobody builds
+                else:
+                    asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
+                    with runtime.budget.reset(None):     # its own ledger, as the task handed to an Evolver has
+                        back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: improve.asked(
+                            owner.interface, asked, tool, unit, task))    # the same assignment, in the same log
+                if owner.improve.then and (not shown or improve.goes_on(back, owner.improve.then)):   # the error goes on to the Evolver
                     record = {**improve.fix_record(self.hurm, by, back, False, improve.came_of(back)[2], error),
                               "handed_on": owner.improve.then}
                     runtime.record_fix(error["id"], record)

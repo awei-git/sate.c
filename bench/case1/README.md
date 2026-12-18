@@ -178,13 +178,19 @@ What the judge found reaches the system from outside:
     python3 src/build_agentic_system.py <wired desk> --state <state> --world <inputs/state> \
         --wrong <run id> --why "<what was wrong>" --expect '{"artifact": {"conflicts": [...]}}'
 
-That is an error at the desk, with the task as a case, and `--fix` hands it to the tool builder
-(see [the project package](../../docs/project-package.md), "Said wrong from outside"). Two limits:
+That is an error at the desk, with the task as a case, and `--fix` (with the same `--state` and
+`--world`) hands it to the tool builder (see [the project package](../../docs/project-package.md),
+"Said wrong from outside"). Three limits:
 
-- `--expect` is compared as a case's `expect` is, a list as a whole. The judge compares by pair
-  and path and takes any regions; its findings do not turn into an `--expect` by themselves yet.
-- Development batch only. What is expected becomes a case of the package, which a builder reads.
-  An answer of the sealed batch given this way is no longer sealed.
+- `--expect` is compared as a case's `expect` is, a list as a whole. The judge counts a conflict
+  as found by pair and path when its regions overlap the true ones (above); its findings do not
+  turn into an `--expect` by themselves yet.
+- Development batch only. The builder is shown where the answer did not hold and not what it
+  should have held; but what is expected goes to an Evolver with the error, and is written into
+  the package's `cases.yaml` when a change is adopted. An answer of the sealed batch given this
+  way is no longer sealed.
+- The case carries no world. It is asked again on the `--world` the command is given, so that
+  has to be the state the run was about.
 
 ## The scoreboard
 

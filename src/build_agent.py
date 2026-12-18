@@ -219,7 +219,7 @@ def main(build_fn, argv=None) -> int:
         system = build_fn(args.package, args.state, world=args.world, recorded=recorded)
         if args.wrong:
             try:
-                expect = json.loads(args.expect) if args.expect else None
+                expect = json.loads(args.expect) if args.expect is not None else None
             except ValueError as problem:
                 raise PackageError(f"--expect is not JSON: {problem}")
             error = system.wrong(args.wrong, args.why or "", expect)
