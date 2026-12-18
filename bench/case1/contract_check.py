@@ -5,8 +5,8 @@
     python3 contract_check.py --lay-out <whole.json>          cases as whole files -> laid out
     python3 contract_check.py --oracle <whole.json>           this file with those cases inside it
 
-Each case is laid out in a folder of its own and the tool started there, with at most 30
-seconds. Laying out makes two cases of each one: the case
+Each case is laid out in a folder of its own and the tool started there as its entry starts it
+(`python3`, found on PATH), with at most 30 seconds. Laying out makes two cases of each one: the case
 as written, and the same case with every path moved under a folder (`<id>~moved`), so that a
 tool that knows the paths of the cases and not how to merge is wrong on half of them. The last line printed is one JSON object: `holds`, the `problems` and how many cases
 of each class were run. Exit 0 when the tool is right on every case, 1 when it is not, 2 when
@@ -34,13 +34,16 @@ from pathlib import Path
 
 CLASSES = ("clean", "conflict", "missing", "base_changed")
 SECONDS = 30
+LEAST = 3                                # cases of each class, as written, at the least
+MOST_CHARS = 4000                        # what the entry lets through (max_chars); the rest is cut off
+PYTHON = shutil.which("python3") or "python3"   # as the entry starts the tool, not as this file was started
 TOOL = "tools/conflicts.py"              # where a builder puts the tool, inside the package it builds for
 SHOWN = 8                                # problems said back at most: an oracle's last line is short
 MOVED = "moved"                          # the folder every path of a case's second form lies under
 KEYS = {0: {"compared", "conflicts", "summary"}, 2: {"error", "what"}, 3: {"error", "diff", "path"}}
 ENTRY = ("- name: merge.conflicts", "  kind: script", "  script: tools/conflicts.py", '  sha256: "0"',
          '  argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]',
-         re.compile(r'  args: \{base: "[^"\n]*", ours: "[^"\n]*", theirs: "[^"\n]*"\}'),
+         re.compile(r'  args: \{base: "([^"\\\n]+)", ours: "([^"\\\n]+)", theirs: "([^"\\\n]+)"\}'),
          "  max_chars: 4000", "  timeout_s: 60")       # as written with the dash in the first column
 EMBEDDED = None
 
@@ -54,12 +57,18 @@ def lay_out(case: dict) -> dict:
     sides = {name: over(base, case.get(name) or {}) for name in ("ours", "theirs")}
     drop = case.get("drop") or []
     drop = [drop] if isinstance(drop, str) else list(drop)
+    other = case.get("wrong_kind") or []
+    other = [other] if isinstance(other, str) else list(other)
     as_folder = case.get("theirs_as", "diff") == "folder"
     argv = {"base": "base", "ours": "ours.diff", "theirs": "theirs" if as_folder else "theirs.diff"}
     files = {}
-    if "base" not in drop:
+    if "base" in other:
+        files["base"] = "a file where the folder is due\n"
+    elif "base" not in drop:
         folder(files, "base", case.get("shown_base", base) if case["class"] == "base_changed" else base)
-    if "ours" not in drop:
+    if "ours" in other:
+        files["ours.diff/"] = None                   # a folder where the diff is due
+    elif "ours" not in drop:
         files["ours.diff"] = diff(base, sides["ours"])
     if "theirs" not in drop:
         if as_folder:
@@ -94,17 +103,40 @@ def listed(text: str) -> list:
     """What is wrong with the entry of the tool in the tooluse.yaml TEXT; nothing when it is the
     last entry there and starts the tool as the contract does. The patterns under `args` are the
     builder's, and so are the depth the list is indented to and every comment; every other
-    character is the contract's."""
+    character is the contract's. The list is indented with blanks, its entries all to one depth."""
     lines = [line for line in map(plain, text.splitlines()) if line.strip()]     # comments and empty lines say nothing
-    last, before = lines[-len(ENTRY):], "\n".join(lines[:-len(ENTRY)])
-    depth = len(last[0]) - len(last[0].lstrip()) if last else 0                 # the list is indented as its file has it
-    fits = len(last) == len(ENTRY) and all(line[:depth].strip() == "" for line in last) and all(
-        want.fullmatch(line[depth:]) if isinstance(want, re.Pattern) else line[depth:] == want for want, line in zip(ENTRY, last))
-    if not fits:
+    last, earlier = lines[-len(ENTRY):], lines[:-len(ENTRY)]
+    if any("\t" in line[:len(line) - len(line.lstrip())] for line in lines):
+        return ["tooluse.yaml indents a line with a tab"]
+    depth = len(last[0]) - len(last[0].lstrip(" ")) if last else 0              # the list is indented as its file has it
+    found = [want.fullmatch(line[depth:]) if isinstance(want, re.Pattern) else line[depth:] == want
+             for want, line in zip(ENTRY, last)]
+    if not (len(last) == len(ENTRY) and all(line[:depth] == " " * depth for line in last) and all(found)):
         return ["the last entry of tooluse.yaml is not the tool's, written as the contract writes it"]
-    if "merge.conflicts" in before or TOOL in before:
+    if not aligned(earlier, depth):
+        return ["the entry of the tool is not indented as the other entries in tooluse.yaml are"]
+    if "merge.conflicts" in "\n".join(earlier) or TOOL in "\n".join(earlier):
         return ["tooluse.yaml names the tool or its file a second time"]
+    for pattern in next(m for m in found if isinstance(m, re.Match)).groups():
+        try:
+            re.compile(pattern)
+        except re.error:
+            return ["a pattern under `args` in tooluse.yaml is not a regular expression"]
     return []
+
+
+def aligned(earlier: list, depth: int) -> bool:
+    """Whether the lines before the entry are `tools:` at the margin and then a list whose entries
+    start, as the entry does, with a dash at DEPTH, each with what it holds deeper in."""
+    if not earlier or earlier[0] != "tools:":
+        return False
+    if len(earlier) > 1 and not earlier[1].startswith(" " * depth + "- "):      # the first entry starts the list
+        return False
+    for line in earlier[1:]:
+        at = len(line) - len(line.lstrip(" "))
+        if at < depth or at == depth and not line[depth:].startswith("- "):
+            return False
+    return True
 
 
 def plain(line: str) -> str:
@@ -147,14 +179,16 @@ def diff(before: dict, after: dict) -> str:
                 at.write_bytes(text.encode())
         env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
                "GIT_CEILING_DIRECTORIES": tmp, "LC_ALL": "C"}
-        made = subprocess.run(["git", "diff", "--no-index", "--no-prefix", "--no-color", "--no-ext-diff", "--no-renames", "a", "b"],
+        made = subprocess.run(["git", "diff", "--no-index", "--no-prefix", "--no-color", "--no-ext-diff", "--no-renames",
+                               "--binary", "a", "b"],
                               cwd=tmp, capture_output=True, env=env)
     if made.returncode not in (0, 1):
         raise RuntimeError(f"git diff failed: {made.stderr.decode(errors='replace')[:200]}")
     out = []                                         # a file on one side only is headed a/<path> a/<path> by --no-index
     for line in made.stdout.decode().splitlines(keepends=True):
         if line.startswith("diff --git "):
-            path = line.split()[2].split("/", 1)[1]
+            both = line[len("diff --git "):].rstrip("\n")   # "a/<path> b/<path>": two halves of one length,
+            path = both[2:(len(both) - 1) // 2]             # whatever blanks the path holds
             line = f"diff --git a/{path} b/{path}\n"
         out.append(line)
     return "".join(out)
@@ -196,7 +230,7 @@ def wrong(case: dict, tool: Path) -> list:
         write(root, case["files"])
         before = seen(root)
         try:
-            done = subprocess.run([sys.executable, str(tool), *case["argv"]], cwd=root, capture_output=True,
+            done = subprocess.run([PYTHON, str(tool), *case["argv"]], cwd=root, capture_output=True,
                                   timeout=SECONDS, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
             return ["it did not end in time"]
@@ -205,6 +239,8 @@ def wrong(case: dict, tool: Path) -> list:
         said = [] if seen(root) == before else ["it changed what it was given to read"]
     if done.returncode != expect["exit"]:
         return said + ["the exit code is not the one this case calls for"]
+    if len(done.stdout.decode(errors="replace")) > MOST_CHARS:
+        return said + [f"standard output is longer than the {MOST_CHARS} characters the entry lets through"]
     try:
         out = json.loads(done.stdout.decode())
     except ValueError:
@@ -252,9 +288,12 @@ def wrong(case: dict, tool: Path) -> list:
 
 
 def check(tool, cases: list) -> dict:
-    """The tool on every case. Each class has to be there: a set with one missing proves nothing."""
+    """The tool on every case. Each class has to be there with three cases as written at the least:
+    a set with one missing or thin proves little."""
     classes = {name: sum(c.get("class") == name for c in cases) for name in CLASSES}
-    problems = [f"the cases hold no case of the class {name}" for name, n in classes.items() if not n]
+    written = {name: len({c["id"].removesuffix("~" + MOVED) for c in cases if c.get("class") == name}) for name in CLASSES}
+    problems = [f"the cases hold no case of the class {name}" if not n else
+                f"the cases hold {n} of the class {name}, fewer than {LEAST}" for name, n in written.items() if n < LEAST]
     for case in cases:
         problems += [f"{case['id']} ({case['class']}): {what}" for what in wrong(case, Path(tool).resolve())]
     return {"holds": not problems, "problems": problems, "classes": classes}
@@ -301,6 +340,7 @@ def loaded(path, key="cases"):
 
 class SystemExit2(Exception):
     pass
+
 
 
 def main(argv) -> int:

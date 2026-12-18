@@ -54,8 +54,10 @@ def applied(base: Path, diff: Path, name: str, work: Path):
     side = work / name
     shutil.copytree(base, side)
     text = diff.read_bytes()
-    if not named(text):                              # a diff that names no path changes nothing
+    if not text:                                     # an empty diff changes nothing
         return side, None
+    if not named(text):                              # text that names no path is no diff that applies
+        return None, ""
     whole = git("apply", "--check", str(diff.resolve()), cwd=side)
     if whole.returncode == 0 and git("apply", str(diff.resolve()), cwd=side).returncode == 0:
         return side, None

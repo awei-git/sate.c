@@ -89,3 +89,24 @@ Even if a tool passes all 26 cases, several classes of broken or non-compliant i
    - No adjacent-line edits (0 unchanged lines between `ours` and `theirs` edits), which test `git merge-file`'s exact adjacency boundary.
    - No two-sided deletion, no delete-vs-modify under `theirs_as: "folder"`, no both-add-identical-content case, and no exit-3 failure caused by deleting a missing/modified file or by pure context-line mismatch (where the edited line itself still matches).
    - No empty (0-byte) diff test and no rename / mode-change diff test.
+
+---
+
+## 4. Cases added later (#249)
+
+The notes above are kept as written for the first 26 cases. Fourteen cases were added afterwards
+for the corners section 3 lists, by the author of the tool written by hand
+(`tests/fixtures/tools/conflicts.py`), not by this evaluator. Their expected regions were worked
+out by `bench/case1/holds.py` (a real `git merge-file`), the diffs are made by `git diff --no-index
+--binary`, and a test holds the two to each other:
+
+- `clean`: `clean-theirs-empty-diff`, `clean-both-remove-same-path`, `clean-folder-both-remove-same-path`,
+  `clean-nul-byte-not-compared`, `clean-nul-byte-in-folder`, `clean-path-with-blank`.
+- `conflict`: `conflict-no-final-newline`, `conflict-crlf`, `conflict-path-with-blank`,
+  `conflict-folder-theirs-removes-ours-edits`, `conflict-folder-ours-removes-theirs-edits`.
+- `missing`: `missing-base-is-a-file`, `missing-ours-is-a-folder` (the case's `wrong_kind`).
+- `base_changed`: `base-changed-removes-absent-path`.
+
+Since the notes were written the runner has also come to check items 1, 3 and 4 of section 3:
+regions are compared exactly, the input folder is compared before and after, and `summary` is
+required.

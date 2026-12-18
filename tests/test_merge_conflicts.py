@@ -3,6 +3,7 @@ tool to it, and the tool written by hand that stands in the tests where a builde
 
 The cases here are this file's own, a few of each class. The cases a built tool is accepted on
 are another set, written by someone who builds no tool (projects/tool-builder/oracles/)."""
+import importlib
 import json
 import shutil
 import subprocess
@@ -155,6 +156,8 @@ WRONG = {
                              "does not name the path that does not apply"),
     "the wrong diff named": ('if code == 3:\n    right["diff"] = "ours.diff"\nprint(json.dumps(right)); sys.exit(code)\n',
                              "does not name the diff that does not apply"),
+    "more than the entry lets through": ('print(json.dumps(right) + " " * 4000); sys.exit(code)\n',
+                                         "longer than the 4000 characters the entry lets through"),
 }
 
 
@@ -213,6 +216,94 @@ def test_cases_with_a_class_missing_prove_nothing(cases):
     assert result["holds"] is False and result["problems"] == ["the cases hold no case of the class base_changed"]
 
 
+def test_a_class_with_fewer_than_three_cases_proves_too_little(cases):
+    """Three of each class as written; a case's moved form is the same case and does not count."""
+    two = [c for c in cases if c["id"] != "already-there"]
+    two += [contract_check.lay_out(contract_check.moved(c)) for c in WHOLE if c["class"] == "base_changed" and c["id"] != "already-there"]
+    result = contract_check.check(TOOL, two)
+    assert result["holds"] is False and result["problems"] == ["the cases hold 2 of the class base_changed, fewer than 3"]
+
+
+def test_the_tool_is_started_by_the_python3_its_entry_names(tmp_path, monkeypatch, cases):
+    """Not by the interpreter the runner happens to run under: the entry says `python3`, and
+    the runner takes the one on the PATH, as the entry's command would."""
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    marker = tmp_path / "started"
+    (bin_ / "python3").write_text(f'#!/bin/sh\necho "$1" >> "{marker}"\nexec "{sys.executable}" "$@"\n')
+    (bin_ / "python3").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_}:{shutil.os.environ['PATH']}")
+    try:
+        importlib.reload(contract_check)
+        assert contract_check.PYTHON == str(bin_ / "python3")
+        assert contract_check.wrong(cases[0], TOOL) == [] and marker.read_text() == f"{TOOL}\n"
+        monkeypatch.setattr(contract_check, "PYTHON", str(tmp_path / "no-python3"))
+        assert contract_check.wrong(cases[0], TOOL) == ["it could not be started"]
+    finally:
+        monkeypatch.undo()
+        importlib.reload(contract_check)
+
+
+def test_an_argument_of_the_wrong_kind_is_missing(tmp_path):
+    """A file where the base folder is due, a folder where a diff is: exit 2, as if not there."""
+    whole = {"base": {"a.txt": "1\n"}, "ours": {"a.txt": "2\n"}, "theirs": {"a.txt": "3\n"}, "theirs_as": "diff", "class": "missing"}
+    base = contract_check.lay_out({**whole, "id": "base-a-file", "wrong_kind": "base", "expect": {"exit": 2, "what": "base"}})
+    ours = contract_check.lay_out({**whole, "id": "ours-a-folder", "wrong_kind": "ours", "expect": {"exit": 2, "what": "ours"}})
+    assert isinstance(base["files"]["base"], str) and ours["files"]["ours.diff/"] is None and "ours.diff" not in ours["files"]
+    assert contract_check.shaped([base, ours]) is None
+    assert contract_check.wrong(base, TOOL) == [] and contract_check.wrong(ours, TOOL) == []
+    exists = tmp_path / "exists.py"                  # a tool that asks only whether a path is there
+    exists.write_text("import json, os, sys\nfor a in sys.argv[1:]:\n    if not os.path.exists(a):\n"
+                      "        print(json.dumps({'error': 'missing', 'what': a})); sys.exit(2)\n"
+                      "print(json.dumps({'compared': [], 'conflicts': [], 'summary': 'none'}))\n")
+    assert contract_check.wrong(base, exists) == ["the exit code is not the one this case calls for"]
+
+
+def test_a_file_that_is_not_empty_and_names_no_path_does_not_apply(tmp_path):
+    """Only an empty diff is no change. Text that names no path is no diff: exit 3, with the
+    path `""`. The tool written by hand once took it for an empty diff."""
+    case = {"id": "not-a-diff", "class": "base_changed", "argv": ["base", "ours.diff", "theirs.diff"],
+            "files": {"base/a.txt": "1\n", "ours.diff": "this is no diff\n", "theirs.diff": ""},
+            "expect": {"exit": 3, "diff": "ours.diff", "path": ""}}
+    assert contract_check.shaped([case]) is None and contract_check.wrong(case, TOOL) == []
+    as_none = tool(tmp_path, 'print(json.dumps({"compared": [], "conflicts": [], "summary": "no change"}))\n')
+    assert contract_check.wrong(case, as_none) == ["the exit code is not the one this case calls for"]
+
+
+def test_a_path_with_a_blank_keeps_its_header_whole():
+    case = contract_check.lay_out({"id": "blank", "class": "clean", "base": {"my notes.txt": NINE},
+                                   "ours": {"my notes.txt": NINE.replace("1\n", "one\n")}, "theirs": {"my notes.txt": NINE.replace("9\n", "nine\n")},
+                                   "theirs_as": "diff", "expect": {"exit": 0, "compared": ["my notes.txt"], "conflicts": []}})
+    assert case["files"]["ours.diff"].startswith("diff --git a/my notes.txt b/my notes.txt\n")
+    assert contract_check.wrong(case, TOOL) == []
+
+
+def test_the_evaluators_cases_cover_the_corners_and_agree_with_the_second_reading():
+    """The cases a built tool is accepted on hold, among others, the corners the contract names:
+    an argument of the wrong kind, an empty diff, a path both sides remove (with a diff and with a
+    folder), a NUL byte, no newline at the end, CRLF, a blank in a path, a diff that removes what
+    the base lacks, and a removal against a change when `theirs` is a folder. What they expect of
+    each merged path is what bench/case1/holds.py works out for itself."""
+    sys.path.insert(0, str(ROOT / "bench" / "case1"))
+    import holds
+    held = json.loads((ROOT / "bench" / "case1" / "merge-conflicts-cases.json").read_text())["cases"]
+    ids = {c["id"] for c in held}
+    assert {"missing-base-is-a-file", "missing-ours-is-a-folder", "clean-theirs-empty-diff", "clean-both-remove-same-path",
+            "clean-folder-both-remove-same-path", "clean-nul-byte-not-compared", "clean-nul-byte-in-folder",
+            "conflict-no-final-newline", "conflict-crlf", "clean-path-with-blank", "conflict-path-with-blank",
+            "base-changed-removes-absent-path", "conflict-folder-theirs-removes-ours-edits",
+            "conflict-folder-ours-removes-theirs-edits"} <= ids
+    for case in held:
+        if case["expect"]["exit"] != 0:
+            continue
+        want = {c["path"]: c["regions"] for c in case["expect"]["conflicts"]}
+        for path in case["expect"]["compared"]:
+            base = case["base"].get(path)
+            o, t = (case[s][path] if path in case[s] else base for s in ("ours", "theirs"))
+            b, o, t = (None if x is None else x.encode() for x in (base, o, t))
+            assert holds.regions(o, b, t) == want.get(path, []), (case["id"], path)
+
+
 def test_a_side_that_changes_nothing_is_an_empty_diff(cases):
     """A diff that names no path is no change: nothing is compared, and nothing fails to apply."""
     case = contract_check.lay_out({"id": "nothing-there", "class": "clean", "base": {"a.txt": "1\n"}, "ours": {"a.txt": "2\n"},
@@ -255,6 +346,8 @@ AS_LISTED = {
     "a list further in": "\n".join("   " + line if line.startswith("  ") else line for line in LISTED.splitlines()) + "\n",
     "a comment after a value, and one at the end": LISTED.replace('sha256: "0"', 'sha256: "0"   # set from the file') + "\n# end\n",
     "a pattern with a # in it": LISTED.replace('base: "^[a-z/]+$"', 'base: "^[a-z/#]+$"'),
+    "an entry before it over several lines": LISTED.replace(
+        '  - {name: notes.list, kind: list_dir, root: "."}', '  - name: notes.list\n    kind: list_dir\n\n    root: "."'),
 }
 NOT_LISTED = {
     "something where the margin of a key is": LISTED.replace("    kind: script", "x   kind: script"),
@@ -267,6 +360,13 @@ NOT_LISTED = {
     "named twice": LISTED.replace("  - {name: notes.list", "  - {name: merge.conflicts, kind: run, argv: [echo, ok]}\n  - {name: notes.list"),
     "an argument more": LISTED.replace('ours: "^[a-z/.]+$", theirs', 'ours: "^[a-z/.]+$", more: ".*", theirs'),
     "no entry": 'tools:\n  - {name: notes.list, kind: list_dir, root: "."}\n',
+    "a tab where blanks are": LISTED.replace("    kind: script", "\t   kind: script"),
+    "a tab in front of another entry": LISTED.replace("  - {name: notes.list", "\t- {name: notes.list"),
+    "the other entries at another depth": LISTED.replace("  - {name: notes.list", "    - {name: notes.list"),
+    "the list not under tools at the margin": LISTED.replace("tools:\n", "  tools:\n"),
+    "a pattern that is no regular expression": LISTED.replace('base: "^[a-z/]+$"', 'base: "^[a-z/+$"'),
+    "an empty pattern": LISTED.replace('base: "^[a-z/]+$"', 'base: ""'),
+    "a backslash in a pattern": LISTED.replace('ours: "^[a-z/.]+$"', 'ours: "^[a-z/]+\\\\.diff$"'),
 }
 
 

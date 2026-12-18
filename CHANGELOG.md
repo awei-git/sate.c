@@ -76,11 +76,17 @@ command line. 0.1.0 stays available at its tag.
   `contract_check.py`, which lays the cases out, runs a tool on them and says which failed and
   in what way, never what was expected. The contract was tightened on the notes before any tool
   was built to it: regions are compared exactly, `summary` is required, a whole diff has to
-  apply, and an empty diff is no change. Not taken up yet, and so still weak: an input of the
-  wrong type (a file where a folder is due) has no case, nor do the edges the notes list (no
-  newline at the end, CRLF, both sides removing a file, bytes that are not text); the notes
-  themselves are kept as written, before these changes. The cases and the tool written by hand, made apart,
-  agree on all 26, region for region.
+  apply, and an empty diff is no change; the notes themselves are kept as written, before these
+  changes. The cases and the tool written by hand, made apart, agree on all 26, region for region.
+  Fourteen cases were added later for the corners the notes list (an input of the wrong kind,
+  an empty diff, both sides removing a path, a NUL byte, no newline at the end, CRLF, a blank in
+  a path, a removal of what the base lacks, a removal against a change when `theirs` is a
+  folder), by the author of the tool written by hand, with what they expect worked out by
+  `holds.py` (#249). The runner now holds the entry at the depth of the list's other entries and
+  refuses tabs, a pattern under `args` that is empty or does not compile, output past the
+  entry's 4000 characters, and a set with fewer than three cases of a class; it starts the tool
+  with the `python3` on the PATH, as the entry does. A file that is not empty and names no path
+  does not apply (exit 3, path `""`).
 - `tools/`, a second folder of a package for scripts: command lines that judge nothing. They are
   named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check
   judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.
@@ -214,6 +220,10 @@ command line. 0.1.0 stays available at its tag.
   widen already answered when a run is stopped at its hard cap is used.
 
 ### Changed
+
+- A tree built again from a state whose adopted case has since reached the package carries that
+  case once, as the package has it. Before, the case was written into the tree's `cases.yaml` a
+  second time.
 
 - A candidate of a package that names a child system by a path out of its folder
   (`systems: {desk: ../desk}`) is now written and read back: the child is read from where the
