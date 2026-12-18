@@ -173,7 +173,7 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
 
 
 def issue_body(error: dict, why: str) -> str:
-    where = f"regression case `{error['case']['id']}`" if error.get("case") else f"run `{error.get('run')}`"
+    where = f"run `{error['run']}`" if error.get("run") else f"regression case `{error['case']['id']}`"
     return "\n".join([
         f"Error `{error['id']}` at `{error.get('agent')}` ({where}): {error.get('status')}.", "",
         "What failed:", "", "```json", json.dumps(error.get("failed"), ensure_ascii=False, indent=1, default=str)[:3000], "```", "",

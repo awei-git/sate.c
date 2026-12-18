@@ -351,11 +351,49 @@ accepted, is blocked, or ends in an error is an error, and Runtime writes it dow
 `n` is; so is a regression case that fails. `{n: 1}` turns the improvement loop off: the error
 stays written down. `{n: 2, by: ask.tuner}` hands the error to an Evolver once; a change that
 passes is promoted to a candidate package, and the task runs again under it once a human has
-adopted it. An accepted run goes to no Evolver. What came of each try is written down against the
+adopted it. An accepted run goes to no Evolver by itself. What came of each try is written down against the
 error, and the error stays open until a fix is adopted. `--fix` first adopts a promoted change a
 human has approved since, then hands each open error to an Evolver once more: the Evolver of the
 agent where it happened, or the entry agent's. Where `by` names a builder (below), the error
 goes to the builder instead, the same way.
+
+**Said wrong from outside.** An accepted run is no error to the system: its own checks passed.
+Someone outside may know better: a person, or a judge the package does not carry.
+`--wrong RUN --why TEXT` writes that down as an error at the agent that answered, with the
+criterion `outside`, and from there it is handed over as any error is. `--expect JSON` says what
+the output should have held. It is read as the `expect` of a case (a status of `accepted` unless
+it names another), and it must fail on what the run said. The task then comes with the error as a
+case, `wrong-<run>` (`wrong-<run>-<n>` where that id is held), and a change is held to that case as to the case of any error: it fails as
+things stand and passes with the change, and where a builder made the change, it passes by a
+call that went well to a tool the change brings. The case joins the regression set with the
+change that is adopted, and not before, so an answer nobody has fixed yet does not fail every
+other change. A proposal for such an error brings no case of its own: one task comes with a
+change, and here it is the outside's.
+
+What is expected is kept in the case and nowhere else. The error itself says which parts of the
+output did not hold (`does_not_hold`), not what they should have been: what an error says failed
+is handed to whoever fixes it, and a builder is shown no case, so that it cannot write the answer
+into a tool or a prompt. An Evolver is handed the case, as it is for any error that has one.
+`--why` is handed on as it is written. So nothing of a sealed answer belongs in either.
+
+Without `--expect` there is nothing to hold a change to. An Evolver then has to bring a case that
+shows the error, as for any error from a run. A builder is not asked at all: the task is accepted
+as things stand, so no tool could be shown to fix it; where the agent names an Evolver after its
+builder (`then`), the error goes on to that Evolver. `expect` compares as a case does: what it
+names must be equal, and a list is compared whole. A judge whose word is not one exact output
+cannot be given this way yet.
+
+The case carries no world, like the `retry-<error>` case of a run that failed: it is asked again
+on the world the system is given. `--fix` and a later `--regress` therefore need the `--world`
+the run had, and a case adopted from one world fails on another.
+
+What can be said wrong is an accepted run of a task this system was given from outside (the
+state keeps each such task in `tasks.jsonl`, so that it can be asked again), and it is said once:
+the same run said wrong again is the same error, and something else expected of it the second
+time is refused. A run that was not accepted is not said wrong (one that failed is an error
+already), an Evolver's run is a try at a fix, and the run of an agent that another agent asked is
+not a task the system was given. No agent can say it: it is a command and not a tool. Two answers
+said wrong are never "alike" when errors are handed over: each has a task of its own.
 
 An agent whose errors go to a builder may name an Evolver as well:
 `{n: 2, by: ask.smith, then: ask.tuner}`. One answer of the builder sends the error on to it: a
@@ -649,12 +687,14 @@ A call's price is known only when the call is over, so the call that crosses a l
 - **Offline.** `--regress --replies FILE` runs the cases on recorded replies, by case id. A
   judge's calibration reads its replies from the same file, by reference id. The tests run this
   way. Most of their replies were recorded from live runs; those of `queue-desk`, `tool-builder` and the
-  packages under `tests/fixtures/packages/` were written by hand (no model has built a tool yet). The release examples were recorded on a
+  packages under `tests/fixtures/packages/` were written by hand (no model has built a tool inside the loop yet). The release examples were recorded on a
   small git repository that [`tests/fixtures/worlds/kettle.py`](../tests/fixtures/worlds/kettle.py)
   makes with fixed commit ids.
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
   the answer is a file beside it. Runs, logs and memory versions are under the same folder.
 - **Errors.** Every error, from a run or a regression case, is written down in the state folder.
+  `--wrong RUN --why TEXT [--expect JSON]` writes one down for an accepted run that someone outside
+  says is wrong.
   `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
   first reads what the human decided on those (merged, closed, or a question put as a file and
   answered since), then hands each error that waits for nobody to its Evolver or its builder once; errors alike (same agent, status and first failure) wait for

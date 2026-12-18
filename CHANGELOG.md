@@ -21,6 +21,17 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- `--wrong RUN --why TEXT [--expect JSON]` (`System.wrong`): someone outside says an accepted run
+  was wrong. Until now the improvement loop started only from a failure the system saw itself, so
+  an answer that was wrong and accepted started nothing. It is now written down as an error
+  (criterion `outside`) and handed over like any other. With `--expect` the task comes with the
+  error as a case (`wrong-<run>`): an Evolver's or a builder's change is held to it, and it joins
+  the regression set when the change is adopted. `--expect` must fail on what the run said; a run
+  is said wrong once; a run that was not accepted, an Evolver's run and a task the state has no
+  record of are refused. What is expected is kept in the case alone: the error says where the
+  output did not hold and not what it should have held, so a builder, which is shown no case,
+  is not shown the answer either. Without `--expect` no builder is asked. Each task handed to a
+  system is kept in the state (`tasks.jsonl`).
 - `improve.then`: an agent whose errors go to a builder may name an Evolver as well
   (`{n: 2, by: ask.smith, then: ask.tuner}`). A builder's change that brings no tool is refused
   (`no_tool`: it is not run, and nothing is put to the human), and the error then goes on to that
@@ -56,7 +67,7 @@ command line. 0.1.0 stays available at its tag.
 - `projects/tool-builder`: an ordinary package that is such a builder. Its Worker is one coding
   agent's run in the copy; it is given the contract of the tool and never the cases; its oracle
   runs the tool on them. In the tests the tool it is recorded as writing is one written by hand
-  (`tests/fixtures/tools/conflicts.py`): no model has built a tool yet.
+  (`tests/fixtures/tools/conflicts.py`): the loop has not run end to end on a model.
   `projects/queue-desk` stays the desk as first built, with no builder. `bench/case1/wire.py`
   makes a copy of it with the tool builder as its child; on that copy, with recorded replies,
   the desk asks for a tool that merges and is blocked, the tool is built, held to its contract,
