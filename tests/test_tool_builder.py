@@ -17,6 +17,7 @@ BUILDER = ROOT / "projects" / "tool-builder"
 PAGE = ROOT / "bench" / "case1" / "merge-conflicts.md"
 CASES = ROOT / "bench" / "case1" / "merge-conflicts-cases.json"
 CHECK = ROOT / "bench" / "case1" / "contract_check.py"
+WIRE = ROOT / "bench" / "case1" / "wire.py"
 TOOL = FIXTURES / "tools" / "conflicts.py"
 NAME = "a-desk-with-no-tool-that-merges"
 AT = "tree/target/tools/conflicts.py"
@@ -262,11 +263,106 @@ def test_a_built_tool_that_fails_its_contract_never_reaches_the_desk(projects, t
 
 
 def test_the_wiring_is_a_command_and_keeps_its_hands_off_the_packages(tmp_path):
-    made = subprocess.run([sys.executable, str(ROOT / "bench" / "case1" / "wire.py"), str(tmp_path / "w"), "--money", "6"],
+    made = subprocess.run([sys.executable, str(WIRE), str(tmp_path / "w"), "--money", "6"],
                           capture_output=True, text=True)
     desk = tmp_path / "w" / "queue-desk"
     assert made.returncode == 0 and made.stdout.strip() == str(desk)
     assert packages.check(packages.read(desk), desk) == []
     assert "{dimension: money_usd, warning: 4.8, hard_cap: 6}" in (desk / "runtime.yaml").read_text()
-    again = subprocess.run([sys.executable, str(ROOT / "bench" / "case1" / "wire.py"), str(tmp_path / "w")], capture_output=True, text=True)
+    again = subprocess.run([sys.executable, str(WIRE), str(tmp_path / "w")], capture_output=True, text=True)
     assert again.returncode == 2                                           # a folder that is there is not written over
+
+
+def test_default_wiring_preserves_the_builder_only_copy(tmp_path):
+    def files(folder):
+        return {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*")
+                if p.is_file() and "__pycache__" not in p.parts}
+
+    folder = tmp_path / "wired"
+    subprocess.run([sys.executable, str(WIRE), str(folder)], check=True, capture_output=True)
+    expected = files(ROOT / "projects" / "queue-desk")
+    expected["system.yaml"] = expected["system.yaml"].replace(b"systems: {}", b"systems: {toolsmith: ../tool-builder}")
+    expected["agents/desk.yaml"] = expected["agents/desk.yaml"].replace(
+        b"files.same, answer.reads-back]", b"files.same, answer.reads-back, ask.toolsmith]").replace(
+        b"improve: {n: 1}", b"improve: {n: 2, by: ask.toolsmith}")
+    expected["tooluse.yaml"] = (expected["tooluse.yaml"].rstrip(b"\n") +
+        b"\n  # The tool builder, a child system: Improve hands it an error and a copy of this package.\n"
+        b"  - {name: ask.toolsmith, kind: delegate, system: toolsmith, timeout_s: 1200}\n")
+    expected["runtime.yaml"] = expected["runtime.yaml"].replace(
+        b"regression: {select: 10}", b"  - {dimension: delegations, warning: 2, hard_cap: 3}\nregression: {select: 10}")
+    assert files(folder / "queue-desk") == expected
+    assert files(folder / "tool-builder") == files(BUILDER)
+
+
+@pytest.fixture
+def desk_with_evolver(tmp_path):
+    folder = tmp_path / "wired"
+    subprocess.run([sys.executable, str(WIRE), str(folder), "--evolver"], check=True, capture_output=True)
+    return folder / "queue-desk"
+
+
+def test_wiring_with_evolver_loads(desk_with_evolver):
+    package = packages.load(desk_with_evolver)
+    agents = {agent["name"]: agent for agent in package["agents"]}
+    assert set(agents) == {"desk", "tuner"}
+    desk, tuner = agents["desk"], agents["tuner"]
+    assert tuner["role"] == "evolver"
+    assert desk["sate"]["improve"] == {"n": 2, "by": "ask.toolsmith", "then": "ask.tuner"}
+    assert "ask.tuner" in desk["sate"]["recreate"]["tools"]
+    assert tuner["sate"]["recreate"]["tools"] == ["prompt.read"]
+
+
+@pytest.mark.parametrize("contract_passes", [True, False], ids=["recorded-contract", "real-contract"])
+def test_wired_evolver_takes_a_prompt_only_change_after_builder_acceptance(
+        desk_with_evolver, tmp_path, monkeypatch, contract_passes):
+    from conftest import build, recorded, world_for
+
+    if contract_passes:
+        # Replay contract acceptance to exercise the handoff after the builder delivers its files.
+        # The real contract requires a tool file and rejects this reply before delivery.
+        call = Interface.call
+
+        def recorded_contract(self, run, name, /, **args):
+            if name == "contract.holds":
+                return {"exit": 0, "stdout": '{"holds": true, "problems": []}'}
+            return call(self, run, name, **args)
+
+        monkeypatch.setattr(Interface, "call", recorded_contract)
+
+    desk = desk_with_evolver
+    c = case(desk, DESK_CASE)
+    agent_file = (desk / "agents" / "desk.yaml").read_text()
+    prompt = yaml.safe_load(agent_file)["act"]["prompt"]
+    addition = "Work out conflicts from the two diffs using the files at their merge base."
+    retry = {"id": "prompt-only-conflict-retry", "payload": c["payload"], "world": c["world"], "expect": c["expect"]}
+    proposal = {"artifact": {"source": "prompts", "name": "desk", "text": prompt.replace(NO_TOOL, addition),
+                             "reason": "The desk can compare the diffs with the base files.", "case": retry}}
+    builder_reply = {"files": {"tree/target/agents/desk.yaml": agent_file.replace(
+        NO_TOOL, "Use the available state tools to inspect diffs.")}}
+    replies = {
+        "desk": [READ, ASK],
+        "toolsmith": {"builder": [builder_reply, builder_reply]},
+        "tuner": [{"call": {"tool": "prompt.read", "args": {"name": "desk"}}}, proposal],
+    }
+    replay = {**recorded(desk), retry["id"]: {"desk": [
+        READ, {"when": addition, "reply": c["replies"]["desk"][-1]}, ASK,
+    ]}}
+    system = build(desk, tmp_path / "s", world=world_for(desk, c, tmp_path / "w"),
+                   replies=replies, recorded_replies=replay)
+    out = system.run(c["payload"])
+    runtime = system.hurm.runtime
+    fixes = runtime.logged("fixes")
+    assert out.status == "blocked"
+    if not contract_passes:
+        first, = fixes
+        assert first["by"] == "ask.toolsmith" and "the-contract-holds" in first["why"]
+        assert "handed_on" not in first and runtime.logged("promoted") == []
+        return
+
+    first, second = fixes
+    assert (first["by"], first["handed_on"], first["adopted"]) == ("ask.toolsmith", "ask.tuner", False)
+    assert "brings no tool" in first["why"]
+    assert (second["by"], second["error"], second["adopted"]) == ("ask.tuner", first["error"], False)
+    candidate, = runtime.logged("promoted")
+    assert candidate["proposal"] == second["proposal"] and second["candidate"]
+    assert "promote" in out.stages

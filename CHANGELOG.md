@@ -21,6 +21,10 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- `bench/case1/wire.py --evolver` adds a prompt Evolver to the wired desk and sets
+  `improve.then` to `ask.tuner`. The default copy is byte-for-byte compatible. Recorded
+  tests exercise the handoff and candidate promotion after builder acceptance, and cover the
+  shipped builder's earlier contract rejection when its reply only changes the prompt.
 - `improve.then`: an agent whose errors go to a builder may name an Evolver as well
   (`{n: 2, by: ask.smith, then: ask.tuner}`). A builder's change that brings no tool is refused
   (`no_tool`: it is not run, and nothing is put to the human), and the error then goes on to that

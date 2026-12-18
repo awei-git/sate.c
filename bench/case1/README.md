@@ -33,6 +33,17 @@ Batch 1 is for development: anyone may read it. Batch 2 is held out. Whoever bui
 answerer does not read batch 2, and no log of a batch 2 run is given to anything that changes an
 answerer.
 
+## Wiring the desk
+
+    python3 bench/case1/wire.py ../wired --evolver
+
+`--evolver` adds a desk-prompt Evolver and sets `improve.then` to `ask.tuner` in the wired
+copy. Omit the flag for the builder-only copy. When the engine receives a builder change
+and classifies it as `no_tool`, it hands the original error to the Evolver. On a fresh desk,
+the shipped builder's contract rejects a prompt-only reply before it reaches that step.
+The offline tests cover that rejection and replay contract acceptance to exercise the handoff
+and candidate promotion.
+
 ## A state
 
 `batch1/inputs/<state>/state.json`:

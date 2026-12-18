@@ -189,6 +189,11 @@ replies have been run, and no model has built a tool yet.
 [`projects/queue-desk`](projects/queue-desk/) ships without a builder wired to it (`systems: {}`
 in its `system.yaml`). To run it with [`projects/tool-builder`](projects/tool-builder/), first make
 a wired copy in a new folder outside this clone with [`bench/case1/wire.py`](bench/case1/wire.py).
+Add `--evolver` to wire `ask.tuner` as a fallback for builder changes the engine classifies
+as `no_tool`. The Evolver can propose a desk prompt change for review. On a fresh desk,
+the builder's contract rejects prompt-only replies before delivery. The offline tests replay
+contract acceptance to exercise the handoff.
+
 Because the wired package has a child system (`toolsmith`), build and run it with
 `src/build_agentic_system.py` instead of `src/build_agent.py`. When running on a real model, set
 `SATEC_SANDBOX_HIDE` to this repository clone (for example `SATEC_SANDBOX_HIDE="$PWD"` from the
