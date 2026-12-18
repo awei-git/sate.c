@@ -405,8 +405,10 @@ that was not asked (`not run`) is evidence of nothing, wherever it is looked at:
 it, not that a tool was needed, not that the case is unstable; whatever it expects, it has not passed.
 A child system the package names and no tool of it reaches takes part in no run and is in no baseline,
 and is copied into the tree all the same, since the package does not load without it. With `via: pull_request` the copy the pull
-request is made in is held to the same package: a copy that is not the one the tree was made from is
-not written, and the question is put as a file instead. An error whose record names no agent is the
+request is made in is held to the same tree: the package and every package under it (a child it names,
+beside it or inside it) must each be as it was when the tree was made and tried. A copy where any one
+of them is not is not written and no pull request is made; the question is put as a file instead, and
+its approval is held to the package as above (a child that moved makes it stale). An error whose record names no agent is the
 entry agent's, both for whom it is handed over and for whose file a builder may change.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:

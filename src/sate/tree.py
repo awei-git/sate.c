@@ -462,10 +462,11 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
     holds. Returns the paths written or taken away, and reads them back.
 
     One adoption writes a package at a time: the write is made under a lock that is the
-    package's. MADE_FROM, the digest of the package the tree was made from, and STILL, a check
-    of the caller's, are held under that lock, after which nobody else writes: what moved
-    between an approval and its write is not written over (`Moved`). A write that fails part
-    way is taken back, file by file, and the package is as it was."""
+    package's. MADE_FROM, the digest of the package the tree was made from (or, by their paths
+    from it, of every package of the tree: the one the change is for, ".", and each under it),
+    and STILL, a check of the caller's, are held under that lock, after which nobody else
+    writes: what moved between an approval and its write is not written over (`Moved`). A write
+    that fails part way is taken back, file by file, and the package is as it was."""
     package_dir, tree_dir = Path(package_dir), Path(sealed_dir) / "tree" / TARGET
     lock = Path(tempfile.gettempdir()) / f"satec-adopting-{digest(str(package_dir.resolve()).encode())[:24]}.lock"
     with open(lock, "w") as held:
@@ -474,8 +475,12 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
         except OSError:
             raise Moved("another adoption is writing this package") from None
         now, wanted = files(package_dir), files(tree_dir)
-        if made_from is not None and of(now) != made_from:
+        if made_from is not None and of(now) != (made_from.get(".") if isinstance(made_from, dict) else made_from):
             raise Moved("the package is not the one the tree was made from")
+        for rel, was_made in sorted(made_from.items() if isinstance(made_from, dict) else ()):
+            folder = Path(os.path.normpath(package_dir / rel))
+            if rel != "." and (of(files(folder)) if folder.is_dir() else None) != was_made:
+                raise Moved(f"{rel}: a package of the tree is not the one the tree was made from")
         if still is not None and not still():
             raise Moved("the package or its cases changed since the tree was made")
         touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
