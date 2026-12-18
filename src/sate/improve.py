@@ -94,7 +94,7 @@ from sate import tree
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
 NO_TOOL = "no_tool"             # what came of a builder's change that brings no tool: an Evolver's matter, if one is named
-NO_INPUT = "the original run's input files are unavailable"
+CURRENT_INPUT = "This retry uses the current world as its base (original_input: false)."
 
 
 class Improve:
@@ -111,7 +111,8 @@ class Improve:
 
         def evolver(tool):
             return iface.call(run, tool, target=agent.name, status=output.status, artifact=output.artifact,
-                              failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
+                              failed=output.failed, task=run.assignment.payload,
+                              error={"id": error["id"], "run": error.get("run")})
         if is_builder(hurm, by):                     # a child system: it works on a copy of the package
             back = build_change(hurm, by, error, lambda tool, unit, task: asked(iface, run, tool, unit, task))
             if goes_on(back, self.then):             # no tool in it: what is left to try is a prompt, and that is an Evolver's
@@ -154,7 +155,10 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     pull request."""
     result = back["artifact"] if isinstance(back["artifact"], dict) else {}
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
-              "proposal": result.get("proposal"), "version": result.get("version")}
+              "proposal": result.get("proposal"), "version": result.get("version"),
+              **input_evidence(error, error.get("case"))}
+    if "original_input" in result:
+        record["original_input"] = result["original_input"]
     if result.get("frozen"):                         # handed to nobody again until a human deals with it
         record["frozen"] = True
     if result.get("candidate"):
@@ -167,20 +171,27 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
         record["question"] = result["question"]
     elif back["status"] == "blocked":
         issue = hurm.human.report(f"An error no change could fix: {error['id']} at {error.get('agent')}",
-                                  issue_body(error, why))
+                                  issue_body(error, why, record))
         if issue:
             record["issue"] = issue
     return record
 
 
-def issue_body(error: dict, why: str) -> str:
+def issue_body(error: dict, why: str, record: dict) -> str:
     where = f"run `{error['run']}`" if error.get("run") else f"regression case `{error['case']['id']}`"
     return "\n".join([
         f"Error `{error['id']}` at `{error.get('agent')}` ({where}): {error.get('status')}.", "",
         "What failed:", "", "```json", json.dumps(error.get("failed"), ensure_ascii=False, indent=1, default=str)[:3000], "```", "",
         "The task:", "", "```json", json.dumps(error.get("payload"), ensure_ascii=False, indent=1, default=str)[:2000], "```", "",
         f"No change was proposed for it: {why}", "",
+        *([CURRENT_INPUT, ""] if record.get("original_input") is False else []),
         "Close this issue when the error is dealt with."])
+
+
+def input_evidence(error, case) -> dict:
+    if (error and error.get("run")) or (case and runtimes.RUN_CASE.fullmatch(case["id"])):
+        return {"original_input": bool(case and runtimes.has_original_input(case))}
+    return {}
 
 
 # -- Adopt change
@@ -188,7 +199,8 @@ def issue_body(error: dict, why: str) -> str:
 def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, error: dict | None = None) -> dict:
     """Take one proposal through the gate. Returns what happened to it; `adopted` says whether
     governed memory changed, `pull_request` where the human was asked instead."""
-    said = {"proposal": proposal.id, "source": proposal.source, "name": proposal.name, "adopted": False}
+    inputs = input_evidence(error, (error or {}).get("case"))
+    said = {"proposal": proposal.id, "source": proposal.source, "name": proposal.name, "adopted": False, **inputs}
     if proposal.source == HUMAN_SUPPORT:             # a change to what the human holds is theirs to make
         hurm.human.hold("adopt_or_rollback", {"recommendation": proposal.__dict__})
         return {**said, "outcome": "recommended", "reason": "a change to the Human support is a recommendation"}
@@ -211,7 +223,7 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
                 "report": report}
     digest = sealed(promoted) if promoted else None  # what the human is asked about, and nothing else, is adopted
     said = {**said, **({"candidate": promoted, "candidate_digest": digest} if promoted else {})}
-    question = {"proposal": proposal.id, "by": proposal.by,
+    question = {"proposal": proposal.id, "by": proposal.by, **inputs,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text,
                            "reason": proposal.reason},
                 "evidence": proposal.evidence, "report": report, "candidate": promoted, "candidate_digest": digest}
@@ -219,7 +231,7 @@ def adopt(hurm, proposal: Proposal, writes: list, case: dict | None = None, erro
     decision = hurm.human.submit(                    # cannot be taken back: a human's, and the run does not wait
         "adopt_or_rollback", question,
         f"Fix {(error or {}).get('id') or proposal.id}: {proposal.source}/{proposal.name}",
-        pull_request_body(proposal, report, case, error),
+        pull_request_body(proposal, report, case, error, inputs),
         lambda package_dir: write_into_package(package_dir, sources, proposal.source, proposal.name, proposal.text, case),
         wait=False)
     if decision.how == "submitted":                  # the pull request is the question; its merge is the write
@@ -295,15 +307,15 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     import package as packages
     runtime, tool = hurm.runtime, hurm.tooluse.get(by)
     builder = tool.unit
-
-    def said(status, outcome, reason, **more):
-        return {"status": status, "detail": "", "artifact": {"outcome": outcome, "reason": reason, "adopted": False, **more}}
-    if builder.hurm.runtime.rebuild is None or runtime.rebuild is None:
-        return said("abstained", "not_built", "a trial copy asks no builder")
     case = error.get("case")
     original = runtime.run_input(error.get("run")) if not isinstance(case, dict) else None
-    if original is None and not isinstance(case, dict):
-        return said("not_accepted", "not_built", NO_INPUT)
+    inputs = input_evidence(error, case) if isinstance(case, dict) else {"original_input": original is not None}
+
+    def said(status, outcome, reason, **more):
+        return {"status": status, "detail": "",
+                "artifact": {"outcome": outcome, "reason": reason, "adopted": False, **inputs, **more}}
+    if builder.hurm.runtime.rebuild is None or runtime.rebuild is None:
+        return said("abstained", "not_built", "a trial copy asks no builder")
     proposal_id = f"{builder.name}-{error['id']}-{sum(b['error'] == error['id'] for b in runtime.logged('builds')) + 1}"
     at = runtime.dir.parent / "builds" / proposal_id
     runtime.log("builds", {"error": error["id"], "proposal": proposal_id, "by": by, "at": str(at)})
@@ -401,13 +413,10 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     return {"status": "accepted", "detail": "", "artifact": adopt_tree(hurm, proposal, at, files, must, error)}
 
 
-def retry_case(runtime, made, error: dict, original: dict) -> dict:
-    """The task of the run that failed, as a case: `retry-<error>`. An error's id is counted from
-    e0001 again in every new state, so that id may already be held, in the regression set or in
-    the tree, by another task: one carried into the package with an earlier fix. The task then
-    takes the first `retry-<error>-<n>` nobody holds, so that what is compared, checked and carried
-    is the task that failed and no other. A case of that id that asks the same is the task."""
-    case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"}, "world": original,
+def retry_case(runtime, made, error: dict, original: dict | None) -> dict:
+    """Use the first retry id that is free or already names this task, including in the tree."""
+    case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"},
+            **({"world": original} if original is not None else {}),
             **({"to": error["agent"]} if error.get("agent") else {})}
     path = Path(made) / "tree" / tree.TARGET / tree.CASES
     in_tree = {c.get("id"): c for c in (yaml.safe_load(path.read_text()) if path.is_file() else None) or []
@@ -424,7 +433,8 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
     sealed and from an empty state; the promotion; then the one step that is a human's."""
     at, runtime = Path(at), hurm.runtime
     made = at / "sealed"
-    said = {"proposal": proposal.id, "source": proposal.source, "name": proposal.name, "adopted": False}
+    inputs = input_evidence(error, must)
+    said = {"proposal": proposal.id, "source": proposal.source, "name": proposal.name, "adopted": False, **inputs}
     checked = tree.of(tree.files(made / "tree"))
     report = runtime.final_check(proposal, [must], package_dir=made / "tree" / tree.TARGET)
     if not report["passed"]:
@@ -451,13 +461,13 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
                              "files": files, "at": str(promoted)})
     digest = sealed(promoted)                        # what the human is asked about, and nothing else, is adopted
     said = {**said, "candidate": str(promoted), "candidate_digest": digest, "files": files}
-    question = {"proposal": proposal.id, "by": proposal.by,
+    question = {"proposal": proposal.id, "by": proposal.by, **inputs,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text, "reason": proposal.reason},
                 "evidence": proposal.evidence, "report": report, "candidate": str(promoted), "candidate_digest": digest}
     from_tree = made_from.get("packages") or {}      # the copy a pull request is made in is held to it: every package
     decision = hurm.human.submit(
         "adopt_or_rollback", question, f"Fix {error.get('id') or proposal.id}: {', '.join(files)}",
-        pull_request_body(proposal, report, None, error),
+        pull_request_body(proposal, report, None, error, inputs),
         lambda package_dir: tree.write_into(package_dir, promoted, made_from=from_tree or None), wait=False)
     if decision.how == "submitted":
         return {**said, "outcome": "submitted", "pull_request": decision.note,
@@ -717,12 +727,14 @@ def already_adopted(hurm, proposal: Proposal, was) -> bool:
     return before != current and rest(now) == rest(was)
 
 
-def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
+def pull_request_body(proposal: Proposal, report: dict, case, error, inputs: dict) -> str:
     ev = proposal.evidence or {}
     lines = [f"A fix proposed by `{proposal.by}`, for an error the system wrote down. **Merge to adopt it, close to reject it.**", ""]
     if error:
         where = f"regression case `{error['case']['id']}`" if isinstance(error.get("case"), dict) else "a run"
         lines += [f"**The error:** `{error.get('id')}`, from {where}.", ""]
+    if inputs.get("original_input") is False:
+        lines += [CURRENT_INPUT, ""]
     lines += [f"**The change:** `{proposal.source}/{proposal.name}`, by `{proposal.by}` (proposal `{proposal.id}`).", "",
               proposal.reason, "",
               f"**The comparison** on the regression set, with and without the change "

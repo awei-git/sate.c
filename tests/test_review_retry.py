@@ -1,15 +1,12 @@
 import json
-import shutil
 import sys
 from pathlib import Path
 
-import yaml
+import pytest
 
 sys.path.insert(0, str(Path.cwd() / "tests"))
 from conftest import build, projects, recorded  # noqa: F401
-from test_tree import (TASK, TELLER, NOTE, answer, change, case_world, handed_on,
-                       prompt_alone, proposed, promoted, run)
-from sate import tree
+from test_tree import TASK, TELLER, NOTE, OTHER_NAME, answer, change, case_world, run
 
 
 ORIGINAL = {"long.txt": "one\ntwo\n"}
@@ -32,8 +29,6 @@ def assert_open_or_replays(system, error_id, case_id, package, tmp_path, replies
 
 def test_deferred_fix_retries_the_failed_input(projects, tmp_path):
     """A tool that works only on the second version must not close the first error."""
-    from test_tree import OTHER_NAME
-
     package = projects / "tree-target"
     world = case_world(tmp_path / "original", None, {"world": ORIGINAL})
     constant = change(projects, {"tree/target/tools/count.py": "print('counted 5')\n"})
@@ -68,8 +63,6 @@ def test_said_wrong_retries_the_accepted_runs_input(projects, tmp_path):
 
 
 def test_retry_uses_saved_files_without_copying_current_files(projects, tmp_path):
-    from test_tree import OTHER_NAME
-
     package = projects / "tree-target"
     world = case_world(tmp_path / "original", None, {"world": NOTE})
     count = change(projects, {"tree/target/tools/count.py": (
@@ -94,31 +87,55 @@ def test_retry_uses_saved_files_without_copying_current_files(projects, tmp_path
     assert fresh.hurm.runtime.run_cases([case])[0]["passed"]
 
 
-def test_missing_saved_input_keeps_error_open(projects, tmp_path):
-    from test_tree import OTHER_NAME
-
-    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME), change(projects)])
-    runtime = system.hurm.runtime
-    error, = runtime.open_errors()
-    (runtime.dir / "inputs" / f"{out.run_id}.json").unlink()
-    decision, = system.fix()
-    assert decision["error"] == error["id"] and decision["adopted"] is False
-    assert "input files are unavailable" in decision["why"]
-    assert runtime.logged("fixes")[-1]["why"] == decision["why"]
-    assert runtime.open_errors() == [error]
-    assert not runtime.logged("promoted")
-
-
-def test_said_wrong_without_saved_input_keeps_error_open(projects, tmp_path):
+@pytest.mark.parametrize("extra", ["executable", "oversized", "missing"])
+def test_fix_without_saved_input_uses_current_world(projects, tmp_path, extra):
     world = case_world(tmp_path / "original", None, {"world": ORIGINAL})
-    system = build(projects / "tree-target", tmp_path / "s",
-                   replies={"teller": [{"artifact": {"lines": 2}}]}, world=world)
+    if extra == "executable":
+        script = world / "extra.sh"
+        script.write_text("#!/bin/sh\n")
+        script.chmod(0o755)
+    elif extra == "oversized":
+        for name in ("extra-a", "extra-b"):
+            (world / name).write_bytes(b"x" * (600 * 1024))
+    replies = {"teller": json.loads(json.dumps(TELLER)),
+               "smith": {"smith": [{"files": change(projects, OTHER_NAME)}, {"files": change(projects)}]}}
+    system = build(projects / "tree-target", tmp_path / "s", replies=replies, world=world)
+    out = system.run(dict(TASK))
+    assert out.status == "blocked"
+    runtime = system.hurm.runtime
+    snapshot = runtime.dir / "inputs" / f"{out.run_id}.json"
+    if extra == "missing":
+        snapshot.unlink()
+        snapshot.parent.rmdir()
+    assert not list(snapshot.parent.glob(f"*{out.run_id}*"))
+    (world / "long.txt").write_text(NOTE["long.txt"])
+    calls = len(runtime.logged("builds"))
+    decision, = system.fix()
+    assert len(runtime.logged("builds")) == calls + 1
+    assert runtime.logged("fixes")[-1]["original_input"] is False
+    assert decision["original_input"] is False
+    question = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert question["original_input"] is False
+    answer(system)
+    settled, = system.fix()
+    assert settled["adopted"] and settled["original_input"] is False
+
+
+def test_said_wrong_without_saved_input_uses_current_world(projects, tmp_path):
+    world = case_world(tmp_path / "original", None, {"world": ORIGINAL})
+    package = projects / "tree-target"
+    system = build(package, tmp_path / "s", replies={"teller": [{"artifact": {"lines": 2}}]}, world=world)
     out = system.run(dict(TASK))
     assert out.status == "accepted"
     runtime = system.hurm.runtime
     (runtime.dir / "inputs" / f"{out.run_id}.json").unlink()
+    (world / "long.txt").write_text(NOTE["long.txt"])
+    replies = {**recorded(package), "wrong-" + out.run_id: recorded(package)["retry-e0001"]}
+    system = build(package, tmp_path / "s", world=world, recorded_replies=replies,
+                   replies={"smith": {"smith": [{"files": change(projects)}]}})
     error = system.wrong(out.run_id, "The answer should identify a verified count.",
-                         expect={"artifact": {"verified": True}})
+                         expect={"artifact": {"lines": 5}})
     decision, = system.fix()
-    assert decision["adopted"] is False and "input files are unavailable" in decision["why"]
-    assert [e["id"] for e in runtime.open_errors()] == [error["id"]]
+    assert decision["error"] == error["id"] and decision["original_input"] is False
+    answer(system)
+    assert system.fix()[0]["adopted"]
