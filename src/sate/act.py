@@ -110,9 +110,9 @@ class Act:
     @staticmethod
     def reserved(agent) -> set:
         """The tools on the agent's whitelist that its other stages use: the judges
-        and oracles Evaluate uses, and the Evolver that Improve hands a run to. Act is not offered
-        them and does not call them."""
-        by = [c.get("by") for c in agent.evaluate.spec["criteria"]] + [agent.improve.by]
+        and oracles Evaluate uses, and the Evolver or builder that Improve hands a run to, with
+        the Evolver a builder's error goes on to. Act is not offered them and does not call them."""
+        by = [c.get("by") for c in agent.evaluate.spec["criteria"]] + [agent.improve.by, agent.improve.then]
         by += [c["tool"] for c in agent.evaluate.spec["criteria"] if c.get("check") == "oracle"]
         return {name for b in by if b for name in (b if isinstance(b, list) else [b])}
 

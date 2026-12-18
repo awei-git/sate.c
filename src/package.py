@@ -68,7 +68,7 @@ SHAPE = {
                       "reads_files": [str], "timeout_s": NUM, "env": [str]},
               "evaluate": {"max_attempts": int, "criteria": [{"id": str, "object": str, "check": str,
                                                               "by": (str, [str]), "args": dict, "required": [str]}]},
-              "improve": {"n": int, "by": (None, str)}},
+              "improve": {"n": int, "by": (None, str), "then": (None, str)}},
     "cases": [{"id": str, "to": str, "payload": dict, "expect": dict, "human": dict, "world": dict}],
 }
 
@@ -172,20 +172,21 @@ def as_agent(spec: dict) -> dict:
     return {**{k: v for k, v in spec.items() if k not in SATE}, "sate": {k: spec[k] for k in SATE}}
 
 
-def check(package: dict, package_dir) -> list:
+def check(package: dict, package_dir, children_at=None) -> list:
     """Everything wrong with PACKAGE, as a list of sentences. Empty: it can be built. The shape of
     every file is checked first; what the checks after it find is added, as far as they can read
-    a package of the wrong shape."""
+    a package of the wrong shape. CHILDREN_AT: the folder the child systems are named from, when
+    the package is read somewhere else (a copy of it alone, as a candidate is)."""
     found = shapes(package)
     try:
-        return found + [e for e in _check(package, Path(package_dir)) if e not in found]
+        return found + [e for e in _check(package, Path(package_dir), children_at) if e not in found]
     except (TypeError, AttributeError, KeyError, ValueError, IndexError):
         if not found:
             raise
         return found
 
 
-def _check(package: dict, package_dir: Path) -> list:
+def _check(package: dict, package_dir: Path, children_at=None) -> list:
     system = {k: v for k, v in package.items() if k not in ("hurm", "agents", "cases")}
     if set(system) != set(SYSTEM):
         return [f"system.yaml has exactly these keys: {', '.join(SYSTEM)}"]
@@ -200,7 +201,7 @@ def _check(package: dict, package_dir: Path) -> list:
     if package["entry"] not in names:
         errors.append(f"system.yaml: entry {package['entry']!r} is not one of the agents in agents/")
     for child, folder in systems.items():
-        if not (package_dir / str(folder) / "system.yaml").is_file():
+        if not (Path(children_at or package_dir) / str(folder) / "system.yaml").is_file():
             errors.append(f"system.yaml: systems.{child}: {folder} holds no system.yaml")
     found = memory.check(hurm["memory"])
     errors += found
@@ -330,11 +331,11 @@ def cases_check(cases) -> list:
     return errors
 
 
-def load(package_dir) -> dict:
+def load(package_dir, children_at=None) -> dict:
     """Read and check. A package with anything wrong in it is refused whole. What comes back is
-    what the build files take: each agent's four stages under `sate`."""
+    what the build files take: each agent's four stages under `sate`. CHILDREN_AT: see `check`."""
     package = read(package_dir)
-    errors = check(package, package_dir)
+    errors = check(package, package_dir, children_at)
     if errors:
         raise PackageError(f"{package_dir}: the package is refused:\n  - " + "\n  - ".join(errors))
     oracles = {}                                     # read once and checked against its digest: what runs
