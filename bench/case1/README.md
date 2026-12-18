@@ -21,6 +21,7 @@ wins, and the table says so.
       batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
       baseline.py                the plain script
       judge.py                   compares an output with a recorded answer
+      confirm_fix.py             checks whether a pending repair can count on the scoreboard
       bare_agent.py              one run of a coding agent on a state, for the middle column
       merge-conflicts.md         the contract of the tool the system is to build for itself
       merge-conflicts-cases.json the cases that accept such a tool; no builder is ever shown them
@@ -197,6 +198,19 @@ That is an error at the desk, with the task as a case, and `--fix` (with the sam
   way is no longer sealed.
 - The case carries no world. It is asked again on the `--world` the command is given, so that
   has to be the state the run was about.
+
+## Confirming a repair
+
+Before counting a development-batch repair in `satec-v1` or in any tally of repairs, run:
+
+    python3 bench/case1/confirm_fix.py <system-state> <inputs/state> <answers/state.json>
+
+Use the state directory with one unanswered repair question in `human/` and the frozen world
+the retries ran on. The world directory's name must match `state` in the recorded answer.
+After the package's final check passes, counting the repair still requires a valid answer
+and zero findings from the external judge for every passing `must_fix` retry. The command
+prints one JSON line with `counted` and the totals, and exits 0 only when the repair can count.
+It leaves approval to the human and reads the state without changing it.
 
 ## The scoreboard
 
