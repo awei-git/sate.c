@@ -26,8 +26,10 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
@@ -43,6 +45,7 @@ from records import LOCK, ModelFailed, PackageError, Timeout, case_id_problem, w
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
+RUN_CASE = re.compile(r"(?:retry-e[0-9]+|wrong-.+-[0-9]{4,})(?:-[0-9]+)?")
 
 
 UNHELD = []                                   # whether this process has said that nothing holds its commands
@@ -104,7 +107,25 @@ class Runtime:
             return counters[counter]
 
     def new_run_id(self, agent: str) -> str:
-        return f"{agent}-{self._next('run'):04d}"
+        run_id = f"{agent}-{self._next('run'):04d}"
+        try:
+            files = self._input_files()
+            inputs = self.dir / "inputs"
+            inputs.mkdir(exist_ok=True)
+            write_atomic(inputs / f"{run_id}.json", json.dumps(files, ensure_ascii=False))
+        except (OSError, UnicodeError, PackageError):
+            pass                                    # the run can go on; no retry can claim to have its input
+        return run_id
+
+    def run_input(self, run_id) -> dict | None:
+        """The files seen at the start of this run. None means no usable snapshot was kept."""
+        if case_id_problem(run_id):
+            return None
+        try:
+            files = json.loads((self.dir / "inputs" / f"{run_id}.json").read_text())
+        except (OSError, ValueError):
+            return None
+        return files if isinstance(files, dict) and all(isinstance(v, str) for v in files.values()) else None
 
     def new_task_id(self) -> str:
         return f"{self.name}.t{self._next('task'):04d}"
@@ -349,6 +370,37 @@ class Runtime:
         from hurm.candidate import world_of           # here: candidate reads tooluse, which is built after this
         return world_of(self.world) if self.world else None
 
+    def _input_files(self) -> dict:
+        """The part of the world's input that can be carried as a case's text files."""
+        base = self._base()
+        if base is None:
+            return {}
+        root = base.resolve(strict=True)
+        hidden = {p.resolve() for p in self.sealed(base)}
+        state = sandbox.state_root(self.dir.parent).resolve()
+        if root in hidden or any(p != state and p in root.parents for p in hidden):
+            raise PackageError("case input is in a protected directory")
+        hidden = {p for p in hidden if root in p.parents}
+        files = {}
+
+        def unreadable(error):
+            raise error
+
+        for folder, dirs, names in os.walk(root, onerror=unreadable):
+            here = Path(folder)
+            dirs[:] = [d for d in dirs if here / d not in hidden]
+            if any((here / d).is_symlink() for d in dirs):
+                raise PackageError("case input cannot carry a linked directory")
+            for name in names:
+                path = here / name
+                if path in hidden:
+                    continue
+                mode = path.lstat().st_mode
+                if not stat.S_ISREG(mode) or mode & 0o111:
+                    raise PackageError("case input requires regular, non-executable text files")
+                files[path.relative_to(root).as_posix()] = path.read_bytes().decode("utf-8")
+        return files
+
     def cases(self) -> list:
         spec = self.spec["regression"]
         found = json.loads(json.dumps(self.package_cases))
@@ -431,7 +483,9 @@ class Runtime:
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
                 unit, began = None, False
                 try:                                  # a case that cannot be laid out or built has failed too: said apart
-                    world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
+                    # Generated retry cases describe the entire input, even when it was empty.
+                    base = None if RUN_CASE.fullmatch(case["id"]) else self._base()
+                    world = case_world(Path(tmp), base, case, leave=sandbox.state_root(self.dir.parent))
                     unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                         replies=None if live else json.loads(json.dumps(replies)),
                                         answers=json.loads(json.dumps(case.get("human") or {})),

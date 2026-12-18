@@ -384,9 +384,10 @@ names must be equal, and a list is compared whole unless it uses `has` or `has_n
 name the parts its findings require or forbid. For example, case 1 can require a conflict by its
 pair and path and leave the other conflicts and their regions up to the answer.
 
-The case carries no world, like the `retry-<error>` case of a run that failed: it is asked again
-on the world the system is given. `--fix` and a later `--regress` therefore need the `--world`
-the run had, and a case adopted from one world fails on another.
+The `wrong-<run>` case uses the files saved at the start of the accepted run. Its `world` gives
+the complete input for comparison, the final check, and later regression runs. An empty input
+also runs in a fresh, empty world. If the original input is unavailable, `--fix` records why
+and leaves the error open.
 
 What can be said wrong is an accepted run of a task this system was given from outside (the
 state keeps each such task in `tasks.jsonl`, so that it can be asked again), and it is said once:
@@ -431,7 +432,10 @@ is not a builder's to hand in, even if the task would pass with it: it ends the 
 A change to a prompt alone is an Evolver's to propose, through its own gate: where the agent names one (`improve.then`, above), the error goes on to it at once. The engine then sets the `sha256` of every script under `tools/` from the
 file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. The task is the case
-`retry-<error>`. An error's id is counted from `e0001` again in every new state, so that id may be held, in the
+`retry-<error>`. Like `wrong-<run>`, it runs in a fresh world built solely from the run's saved
+input files. The snapshot carries regular, non-executable UTF-8 text files. If those files could not be saved
+or recovered, the retry is skipped and the error remains open. An error's id is counted from
+`e0001` again in every new state, so that id may be held, in the
 regression set or in the tree, by a case that asks something else (one an earlier fix carried into the package):
 the task then takes the first `retry-<error>-<n>` that no such case holds, and the case that holds the id is never
 run, compared or carried in its place. Runtime's final check holds to the same: a case it must fix whose id the
@@ -489,7 +493,8 @@ entry agent's, both for whom it is handed over and for whose file a builder may 
 A case has `id`, `payload` and `expect`. Two keys are optional:
 
 - `to` sends the case to an agent other than the entry agent;
-- `world` lists files laid over the copy of the world the case runs on.
+- `world` lists files laid over the copy of the world the case runs on. For generated
+  `retry-<error>` and `wrong-<run>` cases, that copy starts empty.
 
 The case can also script a human's answers (`human`).
 

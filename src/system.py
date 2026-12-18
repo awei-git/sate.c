@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from hurm import candidate
 from hurm.runtime import mismatches
-from records import Assignment, Output, PackageError
+from records import Assignment, Output, PackageError, fingerprint
 from sate import improve
 
 OUTSIDE = "outside"                                  # the criterion of an error nothing inside saw: someone outside said so
@@ -101,6 +101,10 @@ class System:
             case_id = next(i for i in (f"wrong-{run_id}" + (f"-{n}" if n > 1 else "") for n in itertools.count(1))
                            if runtime.known_case(i) is None)      # run ids start again in every new state
             entry["case"] = {"id": case_id, "payload": task["payload"], "to": run["agent"], "expect": expect}
+            original = runtime.run_input(run_id)
+            entry["input_saved"] = original is not None
+            if original:
+                entry["case"]["world"] = original
         return runtime.record_error({**entry, "failed": [{"criterion": OUTSIDE, "observation": observation}]})
 
     def regress(self, live: bool = False) -> list:
@@ -126,9 +130,23 @@ class System:
         asked about is frozen: it is handed to nobody until a human deals with it. What came of each
         is written down."""
         runtime, tried, handed = self.hurm.runtime, [], {}
+        inputs, unavailable = {}, set()
         for error in runtime.open_errors():
             url = runtime.waiting(error["id"])
             decision = self.hurm.human.answered(url) if url else None
+            case = error.get("case")
+            if isinstance(case, dict) and from_outside(error):
+                original = case.get("world", {}) if error.get("input_saved") else None
+            else:
+                original = runtime.run_input(error.get("run"))
+            inputs[error["id"]] = fingerprint(original)
+            if (from_outside(error) or not isinstance(case, dict)) and original is None \
+                    and (not url or (decision is not None and decision.choice == "approve")):
+                record = {"adopted": False, "why": improve.NO_INPUT, **({"settles": url} if url else {})}
+                runtime.record_fix(error["id"], record)
+                tried.append({"error": error["id"], **record})
+                unavailable.add(error["id"])
+                continue
             if decision is not None:
                 record = {"settles": url, "adopted": decision.choice == "approve",
                           "closed": decision.choice == "closed", "why": decision.note}
@@ -140,11 +158,12 @@ class System:
                 runtime.record_fix(error["id"], record)
                 tried.append({"error": error["id"], **record})
         for error in runtime.open_errors():
-            if runtime.waiting(error["id"]) or frozen(runtime, error["id"]):
+            if error["id"] in unavailable or runtime.waiting(error["id"]) or frozen(runtime, error["id"]):
                 continue
             if not error.get("agent"):               # a run no agent is named for was the entry agent's: the
                 error = {**error, "agent": self.entry}                # one it is handed for, and the one a builder may change
-            sign = signature(error)
+            sign = (*signature(error), fingerprint((error.get("case") or error.get("payload"),
+                                                    inputs.get(error["id"]))))
             if sign in handed:
                 runtime.record_fix(error["id"], {"same_as": handed[sign], "adopted": False})
                 continue

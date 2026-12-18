@@ -94,6 +94,7 @@ from sate import tree
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
 NO_TOOL = "no_tool"             # what came of a builder's change that brings no tool: an Evolver's matter, if one is named
+NO_INPUT = "the original run's input files are unavailable"
 
 
 class Improve:
@@ -299,6 +300,10 @@ def _build(hurm, by: str, error: dict, send) -> dict:
         return {"status": status, "detail": "", "artifact": {"outcome": outcome, "reason": reason, "adopted": False, **more}}
     if builder.hurm.runtime.rebuild is None or runtime.rebuild is None:
         return said("abstained", "not_built", "a trial copy asks no builder")
+    case = error.get("case")
+    original = runtime.run_input(error.get("run")) if not isinstance(case, dict) else None
+    if original is None and not isinstance(case, dict):
+        return said("not_accepted", "not_built", NO_INPUT)
     proposal_id = f"{builder.name}-{error['id']}-{sum(b['error'] == error['id'] for b in runtime.logged('builds')) + 1}"
     at = runtime.dir.parent / "builds" / proposal_id
     runtime.log("builds", {"error": error["id"], "proposal": proposal_id, "by": by, "at": str(at)})
@@ -348,8 +353,8 @@ def _build(hurm, by: str, error: dict, send) -> dict:
         runtime.log("not_promoted", {"proposal": proposal_id, "problem": "the change brings no tool"})
         return said("not_accepted", NO_TOOL, "the change brings no tool, new or rewritten: a builder hands in a tool, "
                     "and a change to a prompt alone is an Evolver's to propose")
-    must = error["case"] if isinstance(error.get("case"), dict) else retry_case(runtime, made, error)
-    if isinstance(error.get("case"), dict) and runtime.known_case(must["id"]) is not None \
+    must = case if isinstance(case, dict) else retry_case(runtime, made, error, original)
+    if isinstance(case, dict) and runtime.known_case(must["id"]) is not None \
             and not same_task(runtime.known_case(must["id"]), must):
         return said("not_accepted", "refused", f"the case {must['id']!r} the error came from is held by another task "
                                                "in the regression set: the task that failed could not be tried again")
@@ -396,13 +401,13 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     return {"status": "accepted", "detail": "", "artifact": adopt_tree(hurm, proposal, at, files, must, error)}
 
 
-def retry_case(runtime, made, error: dict) -> dict:
+def retry_case(runtime, made, error: dict, original: dict) -> dict:
     """The task of the run that failed, as a case: `retry-<error>`. An error's id is counted from
     e0001 again in every new state, so that id may already be held, in the regression set or in
     the tree, by another task: one carried into the package with an earlier fix. The task then
     takes the first `retry-<error>-<n>` nobody holds, so that what is compared, checked and carried
     is the task that failed and no other. A case of that id that asks the same is the task."""
-    case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"},
+    case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"}, "world": original,
             **({"to": error["agent"]} if error.get("agent") else {})}
     path = Path(made) / "tree" / tree.TARGET / tree.CASES
     in_tree = {c.get("id"): c for c in (yaml.safe_load(path.read_text()) if path.is_file() else None) or []
