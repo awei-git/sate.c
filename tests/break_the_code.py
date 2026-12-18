@@ -587,6 +587,9 @@ BREAKS = [
     ('I-7', 'the task the outside gave is dropped when the change is adopted', 'src/satec/evolver.py', '    case = a.get("case") if isinstance(a.get("case"), dict) else given(hurm, error)', '    case = a.get("case") if isinstance(a.get("case"), dict) else None', 'test_once_approved_the_task_stays_in_the_regression_set'),
     ('I-7', 'a builder is held to the task asked again, not to what the outside expects', 'src/sate/improve.py', '    must = error["case"] if isinstance(error.get("case"), dict) else retry_case(runtime, made, error)', '    must = retry_case(runtime, made, error)', 'test_an_answer_said_wrong_from_outside_gets_the_tool_built'),
     ('I-7', 'the command line drops what is expected', 'src/build_agent.py', '            error = system.wrong(args.wrong, args.why or "", expect)', '            error = system.wrong(args.wrong, args.why or "", None)', 'test_from_the_command_line'),
+    ('I-7', 'a required list part may be missing', 'src/hurm/runtime.py', '                if not any(not mismatches(part, item) for item in actual):', '                if False:', 'test_expect_requires_each_list_part'),
+    ('I-7', 'a forbidden list part may be present', 'src/hurm/runtime.py', '                    if not mismatches(part, item):', '                    if False:', 'test_expect_forbids_any_list_part'),
+    ('I-7', 'the case 1 judge drops a missed conflict from the expectation', 'bench/case1/say_wrong.py', '"has": [row for row in results["conflicts_missed"]', '"has": [row for row in []', 'test_say_wrong_requires_a_missing_conflict_by_pair_and_path or test_a_judged_missing_conflict_holds_the_tool_builder_to_a_case'),
 ]
 
 

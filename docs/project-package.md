@@ -373,7 +373,9 @@ change, and here it is the outside's.
 Without `--expect` there is nothing to hold a change to. An Evolver then has to bring a case that
 shows the error, as for any error from a run; a builder's change is refused, because the task is
 accepted without it. `expect` compares as a case does: what it names must be equal, and a list is
-compared whole. A judge whose word is not one exact output cannot be given this way yet.
+compared whole unless it uses `has` or `has_no`. A judge can name the parts its findings require
+or forbid. For example, case 1 can require a conflict by its pair and path and leave the other
+conflicts and their regions up to the answer.
 
 What can be said wrong is an accepted run of a task this system was given from outside (the
 state keeps each such task in `tasks.jsonl`, so that it can be asked again), and it is said once:
@@ -482,6 +484,13 @@ The case can also script a human's answers (`human`).
 the run ends with (a case that expects nothing would pass on anything), and it can name fields of
 the `artifact` and of the `probe`, the record the interface stamps on every run. Every case keeps
 its id: a case that comes with a change cannot take the id of one already in the set.
+
+Ordinary lists and scalars compare for equality. When the actual value is a list, an expectation
+object containing only `has`, `has_no`, or both can compare individual items. Each key takes a
+list of parts. Every `has` part must match at least one item, and no `has_no` part may match an
+item. Object parts compare only the keys they name. For instance, `expect.artifact.advice` can
+use `{has: [{issue: 3, advice: ready}], has_no: [{issue: 3, advice: blocked}]}` to check advice
+for one task in a longer list.
 
 These cases have to hold on a real model. Runtime selects and runs them, never the agent under
 test, both before a change is adopted and whenever someone asks.

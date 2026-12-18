@@ -12,6 +12,7 @@ from conftest import build, recorded
 
 import build_agent
 import build_agentic_system
+from hurm.runtime import mismatches
 from records import PackageError
 
 QUESTION = {"question": "How long does standard shipping take?"}
@@ -30,6 +31,34 @@ CASE = "wrong-lead-0001"
 AGAIN = {CASE: {"lead": [ASK, {"when": "3 to 5 business days (S1)", "reply": {"artifact": RIGHT}}, {"artifact": LOOSE}],
                 "writer": [READ, {"when": "exactly as the policy gives it", "reply": {"artifact": RIGHT}}, {"artifact": LOOSE}],
                 "checker": [ACCEPT]}}
+
+
+def test_expect_requires_each_list_part():
+    actual = {"rows": [{"issue": 1, "advice": "ready"}, {"issue": 2}]}
+    assert mismatches({"rows": {"has": [{"issue": 2}, {"issue": 1}]}}, actual) == []
+    assert mismatches({"rows": {"has": [{"issue": 1}, {"issue": 3}]}}, actual) == [
+        f"rows: expected an item holding {{'issue': 3}}, got {actual['rows']!r}"
+    ]
+
+
+def test_expect_forbids_any_list_part():
+    actual = [{"issue": 1, "advice": "ready"}]
+    assert mismatches({"has_no": [{"issue": 2}, {"advice": "blocked"}]}, actual) == []
+    assert mismatches({"has": [{"issue": 1}], "has_no": [{"issue": 2}]}, actual) == []
+    assert mismatches({"has": [{"issue": 1}], "has_no": [{"issue": 2}, {"issue": 1}]}, actual) == [
+        f"output: expected no item holding {{'issue': 1}}, got {actual[0]!r}"
+    ]
+
+
+def test_expect_keeps_existing_object_list_and_scalar_comparisons():
+    assert mismatches({"has": [1]}, {"has": [1], "extra": True}) == []
+    assert mismatches({}, []) and mismatches({"has": [], "other": True}, [])
+    assert mismatches({"has_no": "bad"}, [])
+    assert mismatches({"has_no": []}, "not a list")
+    assert mismatches({"has": [], "has_no": []}, []) == []
+    assert mismatches([{"issue": 1}], [{"issue": 1, "advice": "ready"}])
+    assert mismatches([1, 2], [1, 2]) == [] and mismatches([1, 2], [2, 1])
+    assert mismatches("ready", "ready") == [] and mismatches("ready", "blocked")
 
 
 def plain(entries):

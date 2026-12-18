@@ -21,6 +21,9 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- Case `expect` supports `has` and `has_no` to require or forbid partial matches in a list.
+  The case 1 development judge's `say_wrong.py` turns missing or false conflicts and missing
+  or wrong advice into checks for `--wrong`.
 - `--wrong RUN --why TEXT [--expect JSON]` (`System.wrong`): someone outside says an accepted run
   was wrong. Until now the improvement loop started only from a failure the system saw itself, so
   an answer that was wrong and accepted started nothing. It is now written down as an error

@@ -221,7 +221,7 @@ def test_the_task_is_done_again_with_what_the_tool_said(projects, tmp_path):
     assert "retry-e0001" in fix["why"] and system.hurm.runtime.logged("promoted") == []
 
 
-def said_wrong(projects, tmp_path, expected=True):
+def said_wrong(projects, tmp_path, expected=True, from_judge=False):
     """The desk reads the state, has no tool that merges, and answers that nothing conflicts. Its
     own checks take the answer: every fact in it reads back. Then someone outside, who merged the
     two, says a conflict was left out, and what the answer should have listed."""
@@ -232,13 +232,26 @@ def said_wrong(projects, tmp_path, expected=True):
     missed = {"artifact": {**right["artifact"], "conflicts": []}}
     again = {**recorded(ROOT / "projects" / "queue-desk"), "wrong-desk-0001": {"desk": [READ, ASK, {"when": TOLD, "reply": right}]},
              "retry-e0001": {"desk": [READ, missed]}}                    # asked again with nothing expected: the same answer
-    system = build(desk, tmp_path / "s", world=world_for(desk, c, tmp_path / "w"), answers={},
+    world = world_for(desk, c, tmp_path / "w")
+    if from_judge:
+        world = world.rename(world.with_name(c["payload"]["state"]))
+    system = build(desk, tmp_path / "s", world=world, answers={},
                    replies={"desk": [READ, missed], "toolsmith": {"builder": [{"files": built(desk)}]}}, recorded_replies=again)
     out = system.run(c["payload"])
     assert out.status == "accepted" and out.artifact["conflicts"] == [] and system.hurm.runtime.open_errors() == []
     assert system.hurm.runtime.logged("builds") == []                    # nothing failed, so nobody was asked to build
-    error = system.wrong(out.run_id, "11 and 12 both change notes.txt and do not merge: the conflict is not listed",
-                         expect={"artifact": {"conflicts": right["artifact"]["conflicts"]}} if expected else None)
+    if from_judge:
+        answer = tmp_path / "answer.json"
+        answer.write_text(json.dumps(right["artifact"]))
+        output = tmp_path / "output.json"
+        output.write_text(json.dumps(out.artifact))
+        result = subprocess.run([sys.executable, "-B", str(PAGE.with_name("say_wrong.py")),
+                                 str(world), str(answer), str(output)], capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        error = system.wrong(out.run_id, **json.loads(result.stdout))
+    else:
+        error = system.wrong(out.run_id, "11 and 12 both change notes.txt and do not merge: the conflict is not listed",
+                             expect={"artifact": {"conflicts": right["artifact"]["conflicts"]}} if expected else None)
     return desk, system, error
 
 
@@ -259,6 +272,21 @@ def test_an_answer_said_wrong_from_outside_gets_the_tool_built(projects, tmp_pat
     assert question["evidence"]["tools_brought"] == ["merge.conflicts"]
     assert question["report"]["passed"] and question["report"]["must_fix"] == {"wrong-desk-0001": True}
     assert not (desk / "tools").exists()                                 # the package itself is as it was
+
+
+def test_a_judged_missing_conflict_holds_the_tool_builder_to_a_case(projects, tmp_path):
+    desk, system, error = said_wrong(projects, tmp_path, from_judge=True)
+    assert error["case"]["expect"] == {"status": "accepted", "artifact": {"conflicts": {
+        "has": [{"between": [11, 12], "path": "notes.txt"}]
+    }}}
+    tried, = system.fix()
+    assert tried["error"] == error["id"] and tried["candidate"] and tried["adopted"] is False
+    question_path, = system.hurm.human.dir.glob("*.question.json")
+    question = json.loads(question_path.read_text())
+    assert question["report"]["passed"] and question["report"]["must_fix"] == {error["case"]["id"]: True}
+    assert question["evidence"]["regressions"] == []
+    assert question["evidence"]["tools_brought"] == ["merge.conflicts"]
+    assert not (desk / "tools").exists()
 
 
 def test_said_wrong_with_nothing_expected_a_built_tool_has_nothing_to_show(projects, tmp_path):

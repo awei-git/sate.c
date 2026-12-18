@@ -100,6 +100,48 @@ class SmallStateTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return result.returncode, json.loads(result.stdout)
 
+    def say_wrong(self):
+        output = write_json(self.batch / "output.json", self.output)
+        result = cli(CASE / "say_wrong.py", self.state, self.answer, output)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout
+
+    def test_say_wrong_is_silent_for_a_correct_answer(self):
+        self.assertEqual(self.say_wrong(), "")
+
+    def test_say_wrong_requires_a_missing_conflict_by_pair_and_path(self):
+        self.output["conflicts"].clear()
+        report = json.loads(self.say_wrong())
+        self.assertEqual(report["expect"], {"artifact": {"conflicts": {
+            "has": [{"between": [10, 20], "path": PATH}]
+        }}})
+        self.assertIn("conflicts missed: 1", report["why"])
+
+    def test_say_wrong_excludes_a_false_conflict_by_pair_and_path(self):
+        self.output["conflicts"].append({"between": [20, "main"], "path": PATH, "regions": [[1, 1]]})
+        report = json.loads(self.say_wrong())
+        self.assertEqual(report["expect"], {"artifact": {"conflicts": {
+            "has_no": [{"between": [20, "main"], "path": PATH}]
+        }}})
+        self.assertIn("conflicts false: 1", report["why"])
+
+    def test_say_wrong_requires_recorded_advice_for_wrong_and_missing_tasks(self):
+        self.output["advice"][1]["advice"] = "ready"
+        self.output["advice"].pop()
+        report = json.loads(self.say_wrong())
+        self.assertEqual(report["expect"], {"artifact": {"advice": {"has": [
+            {"issue": 2, "advice": "blocked"}, {"issue": 3, "advice": "ready"}
+        ]}}})
+        self.assertIn("wrong release: 1", report["why"])
+        self.assertIn("missing: 1", report["why"])
+
+    def test_say_wrong_reports_region_errors_without_forbidding_a_real_conflict(self):
+        self.output["conflicts"][0]["regions"] = [[8, 8]]
+        report = json.loads(self.say_wrong())
+        self.assertIsNone(report["expect"])
+        self.assertIn("conflicts missed: 1", report["why"])
+        self.assertIn("conflicts false: 1", report["why"])
+
     def test_baseline_and_judge_use_frozen_facts(self):
         result = cli(CASE / "baseline.py", self.state)
         self.assertEqual(result.returncode, 0, result.stderr)
