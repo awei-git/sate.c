@@ -19,6 +19,7 @@ Run what CI runs, from the repository root:
 python3 -m pip install pytest pyyaml
 python3 -m pytest -q                  # every test, every package on its own cases among them
 python3 tests/break_the_code.py       # each mechanism taken out in turn; its tests must fail
+                                      # (a quarter of an hour; CI runs it on main, not on a pull request)
 python3 tools/check_docs.py           # links resolve; each essay's markdown and HTML agree
 ```
 

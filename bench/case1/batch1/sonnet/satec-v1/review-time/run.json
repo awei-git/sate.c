@@ -1,0 +1,15 @@
+{
+ "seconds": 119.1,
+ "usd": 0.873347,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-sonnet-5-5",
+ "max_usd": 2.0,
+ "status": "accepted",
+ "detail": "",
+ "model_calls": 17.0,
+ "tool_calls": 17.0,
+ "attempts": 1.0,
+ "delegations": 0.0,
+ "exit": 0
+}

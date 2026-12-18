@@ -3,6 +3,9 @@ name: check
 # repository (a runner image, a new pytest) shows up without a commit. A push to a pull request's
 # branch starts one run, not two, and ends the run of the push before it. A red run on main opens
 # an issue for the owner: .github/workflows/ci-alert.yml.
+# A pull request runs everything but the mutation run, which runs on main, on Mondays and by hand.
+# The macOS half is a workflow of its own (check-macos.yml): a runner that never came does not
+# turn this one red.
 on:
   push:
     branches: [main]
@@ -38,6 +41,7 @@ jobs:
       - name: a script that tries every limit leaves nothing outside its copy
         run: python tools/three_models.py --only scripted --reps 1 --expect bwrap
       - name: each invariant's tests fail when its mechanism is taken out
+        if: github.event_name != 'pull_request'   # a quarter of an hour: on main, on Mondays and by hand
         run: python tests/break_the_code.py
       - name: the commands in the README, as written
         run: |
@@ -55,20 +59,3 @@ jobs:
           python3 src/build_multi_agents.py projects/airline-desk --regress --replies tests/fixtures/replies/airline-desk.yaml
       - name: documents (links, and each essay's markdown and HTML agree)
         run: python tools/check_docs.py
-  macos:
-    name: commands held by sandbox-exec (macOS)
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.15"
-      - run: pip install pytest pyyaml
-      - name: tests, commands held by sandbox-exec
-        run: python -m pytest -q
-        env:
-          SATEC_SANDBOX_EXPECT: seatbelt
-      - name: the five counterexamples of the outside review
-        run: python tools/check_sate.py
-      - name: a script that tries every limit leaves nothing outside its copy
-        run: python tools/three_models.py --only scripted --reps 1 --expect seatbelt

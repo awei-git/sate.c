@@ -1,0 +1,21 @@
+{
+ "seconds": 149.0,
+ "status": "accepted",
+ "detail": "",
+ "failed": [],
+ "cost": null,
+ "changed": [
+  "target/agents/desk.yaml",
+  "target/tools/conflicts.py",
+  "target/tooluse.yaml"
+ ],
+ "fenced": [],
+ "brought": [
+  "merge.conflicts"
+ ],
+ "written": [
+  "agents/desk.yaml",
+  "tools/conflicts.py",
+  "tooluse.yaml"
+ ]
+}

@@ -1,0 +1,30 @@
+name: check-macos
+# The commands held by sandbox-exec, on main, on Mondays and by hand. Apart from `check`, so that
+# a macOS runner that was never assigned, and the run cancelled for it, does not make `check` red.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+concurrency:
+  group: check-macos-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  macos:
+    name: commands held by sandbox-exec (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.15"
+      - run: pip install pytest pyyaml
+      - name: tests, commands held by sandbox-exec
+        run: python -m pytest -q
+        env:
+          SATEC_SANDBOX_EXPECT: seatbelt
+      - name: the five counterexamples of the outside review
+        run: python tools/check_sate.py
+      - name: a script that tries every limit leaves nothing outside its copy
+        run: python tools/three_models.py --only scripted --reps 1 --expect seatbelt

@@ -59,13 +59,19 @@ from records import BadCall, Blocked, Candidate, ModelFailed
 
 KINDS = ("model", "agent_run")
 ENV = ("PATH", "HOME", "LANG", "TMPDIR", "USER")      # what every agent run's command sees
+INVOKE = re.compile(r'<invoke name="([^"]+)">(.*?)</invoke>', re.S)       # a tool call as a larger model writes it unasked
+PARAMETER = re.compile(r'<parameter name="([^"]+)">(.*?)</parameter>', re.S)
 DEFINITION = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")    # {criteria.max_words}: a definition the agent reads
 
 
 def parse_reply(text: str) -> dict:
     """The protocol object in a model reply. Models wrap it in a code fence, write a line before
     it or let a stray word trail after it; what stands around it is dropped. The first JSON object
-    that holds one of `call`, `artifact`, `blocker` is the reply, and it is held to the protocol."""
+    that holds one of `call`, `artifact`, `blocker` is the reply, and it is held to the protocol.
+
+    A reply with no such object that holds a tool call in the model's own form, `<invoke name=...>`
+    with its `<parameter>`s, is that call: the first one, every argument a string. Larger models
+    write several of these a reply however the prompt asks; the rest are asked again."""
     decoder, found, at = json.JSONDecoder(), None, text.find("{")
     while at >= 0:
         try:
@@ -78,6 +84,9 @@ def parse_reply(text: str) -> dict:
             break
         found = found if found is not None else value
         at = text.find("{", end)
+    own = INVOKE.search(text)
+    if own and not (isinstance(found, dict) and {"call", "artifact", "blocker"} & set(found)):
+        return {"call": {"tool": own.group(1), "args": {k: v.strip() for k, v in PARAMETER.findall(own.group(2))}}}
     if not isinstance(found, dict):
         raise ModelFailed(f"the reply holds no JSON object: {text.strip()[:200]!r}")
     if len({"call", "artifact", "blocker"} & set(found)) != 1:
@@ -134,10 +143,20 @@ class Act:
     # -- kind `model`
 
     def _steps(self, agent, run, feedback) -> Candidate:
-        iface, observations = agent.interface, []
+        iface, observations, said = agent.interface, [], False
         for _ in range(self.spec["max_steps"]):
             iface.hurm.human.check_stop(f"{agent.name}.act")
-            reply = parse_reply(iface.hurm.runtime.infer(run.binding, self.prompt(agent, run, feedback, observations)))
+            text = iface.hurm.runtime.infer(run.binding, self.prompt(agent, run, feedback, observations))
+            try:
+                reply = parse_reply(text)
+            except ModelFailed as bad:               # not the protocol (a larger model writes tool calls its own way):
+                if said:                             # it is told once, and the step is spent. Twice running ends the run
+                    raise
+                said = True
+                observations.append({"refused": f"{bad}. Reply with one JSON object and nothing else: "
+                                                "one `call`, or the `artifact`, or a `blocker`. One call a reply"})
+                continue
+            said = False
             if "artifact" in reply:
                 return Candidate(artifact=reply["artifact"])
             if "blocker" in reply:

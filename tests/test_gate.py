@@ -5,6 +5,8 @@ oracle, a budget past its hard cap. There the work stops and a human is asked.""
 import json
 from pathlib import Path
 
+import pytest
+
 from conftest import build, case, edit, run_case
 
 import package as packages
@@ -388,3 +390,129 @@ def test_a_package_that_names_a_child_beside_it_is_promoted_as_any_other(project
     assert len(promoted) == 1 and not (Path(promoted[0]["at"]) / "single-agent").exists()
     assert system.hurm.memory.versions("prompts")["writer"] == "v2"
     assert system.hurm.runtime.logged("not_promoted") == []
+
+
+# -- found by the review after #217 was merged (#210)
+
+def pending_writer_fix(tmp_path):
+    """multi-agents/improve-writer, promoted and waiting for a human, in a copy of the package."""
+    import shutil
+    from conftest import FIXTURES
+    desk = tmp_path / "multi-agents"
+    shutil.copytree(FIXTURES / "packages/multi-agents", desk)
+    state = tmp_path / "state"
+    system, _ = run_case(desk, state, "improve-writer", human={})
+    question = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert question["report"]["passed"]
+    return desk, state, case(desk, "improve-writer")["replies"]["tuner"][-1]["artifact"]["case"]
+
+
+def approving(desk, state):
+    return build(desk, state, replies={}, answers={"adopt_or_rollback": [{"choice": "approve"}]})
+
+
+def test_an_approval_given_after_a_criterion_changed_on_disk(tmp_path):
+    """After the candidate was checked, the lead's criterion is tightened in the package's files;
+    no definition in memory moved. The approval is stale: the candidate was not checked on this."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    path = desk / "agents/lead.yaml"
+    before = path.read_text()
+    assert "max: '{criteria.max_words}'" in before
+    path.write_text(before.replace("max: '{criteria.max_words}'", "max: 3"))
+    system = approving(desk, state)
+    system.fix()
+    h = system.hurm
+    assert h.memory.versions("prompts")["writer"] == "v1" and h.runtime.open_errors()
+    stale = h.runtime.logged("stale_approvals")[-1]
+    assert "the package's files" in stale["problem"]
+
+
+class CutOff(BaseException):
+    """The process ended there. An OSError would not do: a file that cannot be written is caught,
+    written down and frozen (`adopt_promoted`), which is another path."""
+
+
+def test_an_adoption_cut_off_before_its_case_is_finished_by_the_next_approval(tmp_path, monkeypatch):
+    """The definition is written and the case store fails. Taken up again, the same approval adds
+    the case and closes the error: never the new version without its case."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    system = approving(desk, state)
+
+    def unavailable(*args, **kwargs):
+        raise CutOff("the case store is not there")
+
+    monkeypatch.setattr(system.hurm.runtime, "add_case", unavailable)
+    try:
+        system.fix()
+    except CutOff:
+        pass
+    assert system.hurm.memory.versions("prompts")["writer"] == "v2"        # the half that was written
+    monkeypatch.undo()
+    again = approving(desk, state)
+    again.fix()
+    h = again.hurm
+    assert h.memory.versions("prompts")["writer"] == "v2"
+    assert original["id"] in {c["id"] for c in h.runtime.cases()}
+    assert not h.runtime.open_errors()
+    assert h.runtime.logged("adoptions")[-1].get("resumed") is True
+
+
+def test_a_cut_off_adoption_is_not_finished_on_another_case_with_its_id(tmp_path, monkeypatch):
+    """The definition is written and the case store fails; before the approval is taken up again,
+    another case is added under the same id. The adoption cannot finish: nothing is said adopted,
+    the case in the set stays as it is, the error stays open and a human is asked."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    system = approving(desk, state)
+
+    def unavailable(*args, **kwargs):
+        raise CutOff("the case store is not there")
+
+    monkeypatch.setattr(system.hurm.runtime, "add_case", unavailable)
+    with pytest.raises(CutOff):
+        system.fix()
+    monkeypatch.undo()
+    again = approving(desk, state)
+    other = {"id": original["id"], "payload": {"question": "unrelated question"}, "expect": {"status": "accepted"}}
+    again.hurm.runtime.add_case(other)
+    decisions = again.fix()
+    h = again.hurm
+    assert next(c for c in h.runtime.cases() if c["id"] == original["id"]) == other
+    assert not any(d.get("adopted") for d in decisions), decisions
+    assert h.runtime.open_errors()
+    assert "holds another case" in h.runtime.logged("blocked")[-1]["problem"]
+
+
+def test_a_cut_off_adoption_finishes_when_its_own_case_is_there(tmp_path, monkeypatch):
+    """The same, but the case under the id is the candidate's own (written before the cut): the
+    adoption finishes and the error closes."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    system = approving(desk, state)
+    add_case = system.hurm.runtime.add_case
+
+    def written_then_cut_off(case):
+        add_case(case)
+        raise CutOff("cut off after the case was written")
+
+    monkeypatch.setattr(system.hurm.runtime, "add_case", written_then_cut_off)
+    with pytest.raises(CutOff):
+        system.fix()
+    monkeypatch.undo()
+    again = approving(desk, state)
+    again.fix()
+    h = again.hurm
+    assert h.memory.versions("prompts")["writer"] == "v2"
+    assert not h.runtime.open_errors()
+    assert h.runtime.logged("adoptions")[-1].get("resumed") is True
+
+
+def test_an_adoption_is_not_taken_for_done_by_a_version_another_proposal_wrote(tmp_path):
+    """The current version has the proposal's text but was written by something else: not resumed."""
+    desk, state, original = pending_writer_fix(tmp_path)
+    system = approving(desk, state)
+    fix = next(f for f in system.hurm.runtime.logged("fixes") if f.get("candidate"))
+    kept = json.loads((Path(fix["candidate"]) / "proposal.json").read_text())
+    proposal = Proposal(**kept["proposal"])
+    from hurm.memory import mint
+    system.hurm.memory.commit(mint("reusable-change", "another-proposal", "a human"), proposal.source,
+                              proposal.name, proposal.text)
+    assert not improve.already_adopted(system.hurm, proposal, kept["baseline"])

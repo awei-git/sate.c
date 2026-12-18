@@ -166,14 +166,51 @@ one written apart from it, `holds.py`, by a test. `holds.py` was first the oracl
 answer in its own check. A recorded answer has the same shape as an output, without `evidence`; its
 `regions` may be left out.
 
+## When the desk is accepted and wrong
+
+The desk's own checks say whether an answer is whole and reads back from the state. They do not
+say whether a conflict was left out or the advice follows from the rules: that is the judge, and
+the judge is outside the package. So a desk that answers wrongly is accepted, nothing is written
+down, and nothing asks the tool builder.
+
+What the judge found reaches the system from outside:
+
+    python3 bench/case1/say_wrong.py <inputs/state> <answers/state.json> <output.json>
+
+The script is silent on a correct answer. Otherwise it prints a JSON object with `why` and
+`expect`. Pass the `why` string to `--why` and the JSON value of `expect` to `--expect`.
+
+    python3 src/build_agentic_system.py <wired desk> --state <state> --world <inputs/state> \
+        --wrong <run id> --why '<why>' --expect '<expect JSON>'
+
+That is an error at the desk, with the task as a case, and `--fix` (with the same `--state` and
+`--world`) hands it to the tool builder (see [the project package](../../docs/project-package.md),
+"Said wrong from outside"). Three limits:
+
+- The generated check requires missing conflicts and forbids false conflicts by pair and path.
+  It also requires the recorded advice for missing tasks or tasks with wrong advice. Region,
+  evidence, and extra-entry findings contribute to `why`. If there is no generated check,
+  `expect` is `null` and you can report the error with `--why` alone.
+- Development batch only. The builder is shown where the answer did not hold and not what it
+  should have held; but what is expected goes to an Evolver with the error, and is written into
+  the package's `cases.yaml` when a change is adopted. An answer of the sealed batch given this
+  way is no longer sealed.
+- The case carries no world. It is asked again on the `--world` the command is given, so that
+  has to be the state the run was about.
+
 ## The scoreboard
 
-    python3 tools/scoreboard.py --results <dir>
+    python3 tools/scoreboard.py --results <dir> [--batch <batch-dir>]
+
+`--batch` defaults to `bench/case1/batch1`. The output starts with a line naming the batch and
+its state count. If the batch folder does not exist, is missing `inputs/` or `answers/`, or holds
+no states, the script prints one sentence saying what is missing to standard error and exits
+non-zero without printing a table.
 
 `<dir>/<column>/<state>/output.json` is what a column answered, and `run.json` beside it what the
 run cost: `{"seconds": s, "usd": d, "human_minutes": m, "hand_changed_lines": n}`. The `script`
-column is run on the spot when it has no folder. A column that was not run is printed as
-`not run`, never as a number.
+column is run on the spot when it has no folder. A column that has no results for the batch is
+printed as `not run`, never as a number.
 
 Coverage rows use all scheduled states as the denominator. A state counts as attempted
 when either result file exists or the script was run on the spot. It counts as scored

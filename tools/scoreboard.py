@@ -12,10 +12,48 @@ sys.path.insert(0, str(ROOT))
 
 from bench.case1 import baseline, judge  # noqa: E402
 
-COLUMNS = ("script", "bare-agent", "satec-v0", "satec-v1")
+DEFAULT_BATCH = ROOT / "bench" / "case1" / "batch1"
+COLUMNS = ("script", "bare-agent", "bare-agent-shell", "satec-v0", "satec-v1")
 COSTS = ("hand_changed_lines", "human_minutes", "seconds", "usd")
 ROWS = (*judge.CATEGORIES, *COSTS)
 COVERAGE = ("states_attempted", "states_scored", "states_correct")
+
+
+class BatchError(ValueError):
+    """Raised when a batch folder is missing or holds no states."""
+
+
+def batch_label(batch):
+    path = Path(batch)
+    try:
+        rel = path.resolve().relative_to(ROOT)
+        return rel.as_posix() if rel != Path(".") else path.name
+    except ValueError:
+        return path.name or str(path)
+
+
+def validate_batch(batch):
+    path = Path(batch)
+    label = batch_label(path)
+    if not path.exists():
+        raise BatchError(f"Batch folder does not exist: {label}.")
+    if not path.is_dir():
+        raise BatchError(f"Batch path is not a folder: {label}.")
+    missing = [name for name in ("inputs", "answers") if not (path / name).is_dir()]
+    if missing:
+        parts = " and ".join(f"{name}/" for name in missing)
+        raise BatchError(f"Batch {label} is missing {parts}.")
+    answers = sorted(p for p in (path / "answers").glob("*.json") if p.is_file())
+    inputs = [p for p in (path / "inputs").iterdir() if p.is_dir()]
+    if not answers and not inputs:
+        raise BatchError(f"Batch {label} has no states in inputs/ or answers/.")
+    if not answers:
+        raise BatchError(f"Batch {label} has no states in answers/.")
+    if not inputs:
+        raise BatchError(f"Batch {label} has no states in inputs/.")
+    if not any((path / "inputs" / answer.stem).is_dir() for answer in answers):
+        raise BatchError(f"Batch {label} has no matching state folders in inputs/ for answers/.")
+    return answers
 
 
 def read_run(path):
@@ -97,11 +135,14 @@ def run_column(results, batch, answers, column):
 
 
 def render(results, batch):
-    answers = sorted((batch / "answers").glob("*.json"))
-    if not answers:
-        return "No answers to compare."
+    results = Path(results)
+    batch = Path(batch)
+    answers = validate_batch(batch)
     columns = [run_column(results, batch, answers, column) for column in COLUMNS]
-    table = ["| Metric | " + " | ".join(COLUMNS) + " |",
+    noun = "state" if len(answers) == 1 else "states"
+    table = [f"Batch: {batch_label(batch)} ({len(answers)} {noun})",
+             "",
+             "| Metric | " + " | ".join(COLUMNS) + " |",
              "| --- | " + " | ".join("---" for _ in COLUMNS) + " |"]
     for row in (*COVERAGE, *ROWS):
         table.append("| " + " | ".join([row, *(values[row] for values, _ in columns)]) + " |")
@@ -111,12 +152,18 @@ def render(results, batch):
     return "\n".join(table)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", required=True, type=Path)
-    args = parser.parse_args()
-    print(render(args.results, ROOT / "bench" / "case1" / "batch1"))
+    parser.add_argument("--batch", type=Path, default=DEFAULT_BATCH)
+    args = parser.parse_args(argv)
+    try:
+        print(render(args.results, args.batch))
+    except BatchError as err:
+        print(str(err), file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
