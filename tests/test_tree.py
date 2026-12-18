@@ -686,6 +686,26 @@ def test_a_tool_that_was_built_and_not_called_fixed_nothing(projects, tmp_path):
     assert "with no call to a tool the change brings (lines.count)" in fix["why"]
 
 
+def test_a_change_that_brings_no_tool_is_not_a_builders_to_hand_in(projects, tmp_path):
+    """The builder hands the list of tools back as it was and changes only the teller's prompt,
+    and with the new prompt the task passes. A builder's change is a tool: this one is not tried,
+    not promoted, and nothing is put to the human."""
+    package, state = projects / "tree-target", tmp_path / "s"
+    files = {"tree/target/tooluse.yaml": (package / "tooluse.yaml").read_text(),
+             "tree/target/agents/teller.yaml": (package / "agents" / "teller.yaml").read_text().replace(
+                 "do not guess", "do not guess; FIVE")}
+    again = {**recorded(package), "retry-e0001": {"teller": [{"when": "FIVE", "reply": {"artifact": {"lines": 5}}}]}}
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, state, replies={"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": files}]}},
+                   answers={}, world=world, recorded_replies=again)
+    out = system.run(dict(TASK))
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    assert "brings no tool" in fix["why"]
+    assert [p["problem"] for p in system.hurm.runtime.logged("not_promoted")] == ["the change brings no tool"]
+    assert "FIVE" not in (package / "agents" / "teller.yaml").read_text()
+
+
 def test_a_later_approval_is_held_to_the_package_the_tree_was_made_from(projects, tmp_path, monkeypatch):
     """The same change of the package while the tree was tried, and the answer comes later. What
     the approval is held to is the package the tree was made from, not the one there when the

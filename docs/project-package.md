@@ -373,7 +373,9 @@ to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `ru
 what it reads or writes, or how it acts beyond its prompt; a tool removed; a tool changed or
 added that is not a script under `tools/`; a tool the package already had, given to an agent that did
 not have it; a change to any agent but the one whose run failed, or to an evaluator; any change to `memory.yaml`; a file that is none of these; a change to another package; and a change set with which the
-package no longer reads as one, since what it reaches cannot be told. The engine then sets the `sha256` of every script under `tools/` from the
+package no longer reads as one, since what it reaches cannot be told. A change set that brings no tool, new or with its entry or script rewritten,
+is not a builder's to hand in, even if the task would pass with it: it ends the try as `no_tool`, is not run, and nothing is put to the human.
+A change to a prompt alone is an Evolver's to propose, through its own gate. The engine then sets the `sha256` of every script under `tools/` from the
 file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. The task is the case
 `retry-<error>`. An error's id is counted from `e0001` again in every new state, so that id may be held, in the
