@@ -546,6 +546,8 @@ BREAKS = [
     ('I-7', 'a task counts as fixed by a tool that was never called', 'src/sate/improve.py', '    if must["id"] in evidence["fixed"] and not evidence["regressions"] and brought and not used:', '    if False:', 'test_a_tool_that_was_built_and_not_called'),
     ('I-11', 'a builder is run outside any assignment: no budget taken out, no receipt, no timeout', 'src/sate/improve.py', '        out = send(tool, unit, task)\n', '        o = unit.run(task)\n        out = {"status": o.status, "artifact": o.artifact, "detail": o.detail, "failed": o.failed}\n', 'test_a_builder_is_an_assignment_like_any_other'),
     ('I-7', 'a case that reached the package is run twice, or refused as a second one', 'src/hurm/runtime.py', '[c for c in added if c["id"] not in chosen]', 'added', 'test_a_case_adopted_earlier_is_in_the_tree'),
+    ('I-17', 'a tree is checked against a baseline taken after it was copied', 'src/sate/tree.py', '"baseline": made_from}', '"baseline": baseline(hurm)}', 'test_a_file_changed_after_the_copy'),
+    ('I-17', 'a copy is not held to the baseline taken before it', 'src/sate/tree.py', '        if all(of(files(place)) == made_from["packages"]', '        if True or all(of(files(place)) == made_from["packages"]', 'test_a_copy_is_the_package_its_baseline'),
 ]
 
 
