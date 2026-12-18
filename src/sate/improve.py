@@ -295,6 +295,9 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
         why = (f"cases lost with it: {', '.join(evidence['regressions'])}" if evidence["regressions"] else
                f"{must['id']}, the task that failed, " + ("passes without the change too" if before[must["id"]] else "fails with it as well"))
         return said("not_accepted", "no_gain", why, evidence=evidence)
+    carried = tree.carry_case(made, must)            # the task it was tried on joins with it, in the same write
+    if carried:
+        changed = {**changed, carried: "changed"}
     files = sorted(Path(*Path(p).parts[1:]).as_posix() for p in changed)
     proposal = Proposal(proposal_id, builder.name, tree.SOURCE, tree.TARGET, tree.diff(at, changed),
                         f"built by {builder.name} for {error['id']}: {', '.join(files)}", evidence)

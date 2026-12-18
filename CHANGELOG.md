@@ -30,7 +30,8 @@ command line. 0.1.0 stays available at its tag.
   agent whose run failed, never an evaluator, ends the try and is reported to the human), bound (the digest of every script
   under `tools/` is set from the file), loaded, and tried: the system is built from the tree
   with an empty state and the task that failed is run again beside the regression set; it has
-  to pass with a call to a tool the change brings. A tree
+  to pass with a call to a tool the change brings. That task is written into the tree's
+  `cases.yaml`, so the change and its case are adopted in the same write. A tree
   that passes is promoted under `promoted/<id>/tree/` and put to the human, and is adopted only
   as sealed and only onto the package it was made from, with the cases there were then. Before this, a change could reach one
   definition, and a tool added by hand needed its digest typed in.

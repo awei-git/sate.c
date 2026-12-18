@@ -175,7 +175,7 @@ def test_once_adopted_the_desk_has_the_tool_and_uses_it(projects, tmp_path):
     system.hurm.human.answers["adopt_or_rollback"] = [{"choice": "approve"}]
     tried = system.fix()
     assert [t["adopted"] for t in tried if t.get("settles")] == [True]
-    assert sorted(tried[0]["files"]) == ["agents/desk.yaml", "tools/conflicts.py", "tooluse.yaml"]
+    assert sorted(tried[0]["files"]) == ["agents/desk.yaml", "cases.yaml", "tools/conflicts.py", "tooluse.yaml"]
     assert packages.check(packages.read(desk), desk) == []
     c = case(desk, DESK_CASE)
     after = build(desk, tmp_path / "s2", world=world_for(desk, c, tmp_path / "w2"),

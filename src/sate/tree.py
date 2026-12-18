@@ -27,8 +27,10 @@ this order, none of which asks anyone:
     load      the tree is read and checked as any package is. One that is refused is not tried.
     try       the regression set, and the task that failed, tried again: each in a system built
               from the tree with an empty state. The task must pass now, and no case may be lost.
-    seal      the tree that passed is kept with its diff under `<state>/promoted/<id>/`, and its
-              digest is what a human is asked about.
+    seal      the task that failed is written into the tree's cases.yaml, if no case there has
+              its id, so the change and its case are adopted in one write. The tree that passed
+              is kept with its diff under `<state>/promoted/<id>/`, and its digest is what a
+              human is asked about.
 
 Adoption is the human's step. An approval writes the files of the sealed tree that differ into the
 package, and reads them back; the next build of the system reads the package. It is given only on
@@ -397,6 +399,21 @@ def write_into(package_dir, sealed_dir) -> list:
     if files(package_dir) != wanted:
         raise PackageError("the package does not read back as the tree that was adopted")
     return touched
+
+
+def carry_case(made, case: dict) -> str | None:
+    """Write CASE, the task the tree was tried on, into the cases.yaml of the sealed target, so that
+    the adoption that writes the change writes its case with it. Recorded replies stay out, as in
+    any cases.yaml. Returns the path written, or None: the target holds a case of that id already."""
+    path = Path(made) / "tree" / TARGET / CASES
+    held = (yaml.safe_load(path.read_text()) if path.is_file() else None) or []
+    if case["id"] in {c.get("id") for c in held if isinstance(c, dict)}:
+        return None
+    kept = {k: v for k, v in case.items() if k != "replies"}
+    before = path.read_text().rstrip("\n") if path.is_file() else ""
+    path.write_text((before + "\n\n" if before else "") +
+                    yaml.safe_dump([kept], allow_unicode=True, sort_keys=False, width=100))
+    return f"{TARGET}/{CASES}"
 
 
 def brought(at, made) -> list:

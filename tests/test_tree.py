@@ -90,6 +90,7 @@ def test_a_run_that_lacks_a_tool_gets_one_built_bound_and_tried_again(projects, 
     assert asked["evidence"]["fixed"] == ["retry-e0001"] and asked["evidence"]["regressions"] == []
     assert asked["report"]["must_fix"] == {"retry-e0001": True} and asked["report"]["passed"]
     diff = (at / "change.diff").read_text()
+    assert "+++ b/cases.yaml" in diff and "+- id: retry-e0001" in diff   # the human is shown the case it brings
     assert "+++ b/tools/count.py" in diff and "+  - {name: lines.count" in diff and "lines.count]" in diff
     assert len(list(system.hurm.human.dir.glob("*.question.json"))) == 1
 
@@ -121,9 +122,12 @@ def test_an_approval_adopts_the_tree_that_was_sealed(projects, tmp_path):
     at, error = promoted(system), system.hurm.runtime.open_errors()[0]
     answer(system)
     tried = system.fix()
-    assert tried[0]["adopted"] is True and tried[0]["files"] == ["agents/teller.yaml", "tools/count.py", "tooluse.yaml"]
+    assert tried[0]["adopted"] is True
+    assert tried[0]["files"] == ["agents/teller.yaml", "cases.yaml", "tools/count.py", "tooluse.yaml"]
     assert files_of(projects / "tree-target") == files_of(at / "tree" / "target")
     assert system.hurm.runtime.open_errors() == []
+    held = yaml.safe_load((projects / "tree-target" / "cases.yaml").read_text())   # the task it was tried on, with it
+    assert [c["id"] for c in held] == ["lists-then-says", "retry-e0001"] and "replies" not in held[-1]
     assert system.hurm.runtime.logged("adoptions")[-1]["digest"] == improve.sealed(at)
     world = case_world(tmp_path / "again-world", None, {"world": NOTE})
     again = build(projects / "tree-target", tmp_path / "again", replies={"teller": json.loads(json.dumps(TELLER))}, world=world)
