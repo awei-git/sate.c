@@ -40,7 +40,7 @@ from satec import ROLES
 FILES = ("system.yaml", "human.yaml", "tooluse.yaml", "runtime.yaml", "memory.yaml", "cases.yaml")
 SYSTEM = ("name", "goal", "entry", "systems")
 SATE = ("recreate", "act", "evaluate", "improve")
-CASE = {"id", "payload", "expect", "to", "human", "world"}
+CASE = {"id", "payload", "expect", "to", "human", "world", "input"}
 
 # The shape of every file: what each key holds, checked before anything reads it. A mapping lists
 # its keys ("*": any key); [x] is a list of x; a tuple is one of; ANY is anything. A key that is
@@ -69,7 +69,7 @@ SHAPE = {
               "evaluate": {"max_attempts": int, "criteria": [{"id": str, "object": str, "check": str,
                                                               "by": (str, [str]), "args": dict, "required": [str]}]},
               "improve": {"n": int, "by": (None, str), "then": (None, str)}},
-    "cases": [{"id": str, "to": str, "payload": dict, "expect": dict, "human": dict, "world": dict}],
+    "cases": [{"id": str, "to": str, "payload": dict, "expect": dict, "human": dict, "world": dict, "input": str}],
 }
 
 

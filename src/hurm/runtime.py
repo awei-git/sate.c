@@ -26,7 +26,6 @@ import fcntl
 import hashlib
 import json
 import os
-import re
 import shutil
 import signal
 import stat
@@ -44,7 +43,6 @@ from records import LOCK, ModelFailed, PackageError, Timeout, case_id_problem, w
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
-RUN_CASE = re.compile(r"(?:retry-e[0-9]+|wrong-.+-[0-9]{4,})(?:-[0-9]+)?")
 MAX_INPUT_BYTES = 1024 * 1024
 
 
@@ -562,16 +560,14 @@ class Runtime:
 
 
 def has_original_input(case: dict) -> bool:
-    """Saved input replaces the world. Historically, wrong cases omitted a saved empty world."""
-    case_id, world = case["id"], case.get("world")
-    return bool(RUN_CASE.fullmatch(case_id)) and (world != {} if case_id.startswith("wrong-") else world is not None)
+    return case.get("input") == "saved"
 
 
 def same_task(one: dict, other: dict) -> bool:
     """Whether two cases ask the same: the same task, to the same agent, on the same files, with
     the same expected. Recorded replies are not the task."""
     return all(json.dumps(one.get(k), sort_keys=True, default=str) == json.dumps(other.get(k), sort_keys=True, default=str)
-               for k in ("payload", "to", "world", "human", "expect"))
+               for k in ("payload", "to", "world", "input", "human", "expect"))
 
 
 def case_world(tmp: Path, world: Path | None, case: dict, leave=None) -> Path:

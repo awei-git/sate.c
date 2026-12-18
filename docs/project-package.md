@@ -493,11 +493,12 @@ entry agent's, both for whom it is handed over and for whose file a builder may 
   expect: {status: accepted}
 ```
 
-A case has `id`, `payload` and `expect`. Two keys are optional:
+A case has `id`, `payload` and `expect`. It can also give:
 
 - `to` sends the case to an agent other than the entry agent;
-- `world` lists files laid over the copy of the world the case runs on. For generated
-  `retry-<error>` and `wrong-<run>` cases, that copy starts empty.
+- `world` lists files laid over a copy of the system's world;
+- `input: saved` marks that `world` holds the original input. Only cases with this marker
+  start from an empty copy and run with just the files in `world`.
 
 The case can also script a human's answers (`human`).
 
@@ -714,8 +715,10 @@ A call's price is known only when the call is over, so the call that crosses a l
   says is wrong.
   `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
   first reads what the human decided on those (merged, closed, or a question put as a file and
-  answered since), then hands each error that waits for nobody to its Evolver or its builder once; errors alike (same agent, status and first failure) wait for
-  the first. With `--regress --live --fix`, the cases run, the failures are written down, and
+  answered since), then hands each error that waits for nobody to its Evolver or its builder once.
+  Errors wait for the first one with the same agent, status, first failure, and case (including any
+  saved input). If there is no case, the task payload and any saved input are compared instead.
+  With `--regress --live --fix`, the cases run, the failures are written down, and
   each goes to be fixed; every fix still waits for a human.
 
 The exit codes:

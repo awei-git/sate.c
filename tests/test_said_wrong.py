@@ -113,8 +113,8 @@ def test_an_accepted_answer_said_wrong_from_outside_is_an_error(projects, tmp_pa
     assert said["observation"]["does_not_hold"] == ["artifact.reply"]
     assert RIGHT["reply"] not in json.dumps({k: v for k, v in error.items() if k != "case"})   # where, and not what: what an
                                                                            # error says failed goes to whoever fixes it
-    assert error["case"] == {"id": CASE, "payload": QUESTION, "to": "lead",
-                             "expect": {"status": "accepted", "artifact": {"reply": RIGHT["reply"]}}}
+    assert error["case"] == {"id": CASE, "payload": QUESTION, "to": "lead", "world": {}, "input": "saved",
+                             "expect": {"status": "accepted", "artifact": {"reply": RIGHT["reply"]}}}   # the run's input, here empty
     assert json.loads((runtime.runs / f"{out.run_id}.json").read_text())["status"] == "accepted"
     assert CASE not in runtime.case_ids()            # a case joins the set with the change that passes it, not before
 
