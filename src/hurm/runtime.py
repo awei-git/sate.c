@@ -34,7 +34,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import threading
 import time
 from pathlib import Path
 
@@ -46,6 +45,7 @@ DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
 RUN_CASE = re.compile(r"(?:retry-e[0-9]+|wrong-.+-[0-9]{4,})(?:-[0-9]+)?")
+MAX_INPUT_BYTES = 1024 * 1024
 
 
 UNHELD = []                                   # whether this process has said that nothing holds its commands
@@ -381,7 +381,7 @@ class Runtime:
         if root in hidden or any(p != state and p in root.parents for p in hidden):
             raise PackageError("case input is in a protected directory")
         hidden = {p for p in hidden if root in p.parents}
-        files = {}
+        files, remaining = {}, MAX_INPUT_BYTES
 
         def unreadable(error):
             raise error
@@ -395,10 +395,17 @@ class Runtime:
                 path = here / name
                 if path in hidden:
                     continue
-                mode = path.lstat().st_mode
-                if not stat.S_ISREG(mode) or mode & 0o111:
+                info = path.lstat()
+                if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o111:
                     raise PackageError("case input requires regular, non-executable text files")
-                files[path.relative_to(root).as_posix()] = path.read_bytes().decode("utf-8")
+                if info.st_size > remaining:
+                    raise PackageError("case input exceeds the snapshot limit")
+                with path.open("rb") as f:
+                    content = f.read(remaining + 1)
+                remaining -= len(content)
+                if remaining < 0:
+                    raise PackageError("case input exceeds the snapshot limit")
+                files[path.relative_to(root).as_posix()] = content.decode("utf-8")
         return files
 
     def cases(self) -> list:
@@ -483,8 +490,7 @@ class Runtime:
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
                 unit, began = None, False
                 try:                                  # a case that cannot be laid out or built has failed too: said apart
-                    # Generated retry cases describe the entire input, even when it was empty.
-                    base = None if RUN_CASE.fullmatch(case["id"]) else self._base()
+                    base = None if has_original_input(case) else self._base()
                     world = case_world(Path(tmp), base, case, leave=sandbox.state_root(self.dir.parent))
                     unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                         replies=None if live else json.loads(json.dumps(replies)),
@@ -553,6 +559,12 @@ class Runtime:
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
                 "clashes": clashes,
                 "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def has_original_input(case: dict) -> bool:
+    """Saved input replaces the world. Historically, wrong cases omitted a saved empty world."""
+    case_id, world = case["id"], case.get("world")
+    return bool(RUN_CASE.fullmatch(case_id)) and (world != {} if case_id.startswith("wrong-") else world is not None)
 
 
 def same_task(one: dict, other: dict) -> bool:
