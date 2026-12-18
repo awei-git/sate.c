@@ -627,7 +627,8 @@ def _adopt_promoted(hurm, fix: dict, by: str) -> dict:
     the question still shows that change. Otherwise nothing is adopted, and a human is told
     (`frozen`). An approval given on another baseline than the one the candidate was checked on,
     or for a case whose id is taken since, is stale: nothing is adopted, and the change is to be
-    checked again (`stale`)."""
+    checked again (`stale`). If this approval already wrote its definition and the rest of the
+    baseline changed, it is frozen for a human to resolve."""
     at, problem = Path(fix["candidate"]), None
     try:
         now, kept = sealed(at), json.loads((at / "proposal.json").read_text())
@@ -649,18 +650,23 @@ def _adopt_promoted(hurm, fix: dict, by: str) -> dict:
     case = kept.get("case") if isinstance(kept.get("case"), dict) else None
     stale, whole = None, kept.get("kind") == "tree"
     proposal = None if whole else Proposal(**kept["proposal"])
-    if proposal is not None and already_adopted(hurm, proposal, kept.get("baseline")):   # an adoption cut off after the definition was written
+    if proposal is not None and already_adopted(hurm, proposal, kept.get("baseline")):
         record = {"source": proposal.source, "name": proposal.name, "readback": True, "resumed": True,
                   "version": hurm.memory.versions(proposal.source).get(proposal.name)}
-        if case is not None and case.get("id") in hurm.runtime.case_ids():
-            if stored_case(hurm.runtime, case["id"]) != case:   # the id holds another case: this one never joined
-                problem = (f"the definition is in effect, but the id of its case {case['id']!r} "
-                           "holds another case since")
-                hurm.runtime.log("blocked", {"candidate": str(at), "proposal": proposal.id, "problem": problem})
-                hurm.human.freeze({"candidate": str(at), "proposal": proposal.id,
-                                   "why": f"an adoption cut off before its case was written cannot finish: {problem}"})
-                return {"adopted": False, "frozen": True, "why": f"approved, but not finished: {problem}"}
-        elif case is not None:
+        rest = lambda b: {s: ({n: v for n, v in names.items() if n != proposal.name} if s == proposal.source else names)  # noqa: E731
+                          for s, names in b.items()}
+        has_case = case is not None and case.get("id") in hurm.runtime.case_ids()
+        existing = stored_case(hurm.runtime, case["id"]) if has_case else None
+        if rest(baseline(hurm)) != rest(kept.get("baseline") or {}):
+            missing = ", its case was not written," if case is not None and existing != case else ""
+            problem = f"the definition is in effect{missing} and the package changed since the candidate was checked"
+        elif has_case and existing != case:
+            problem = f"the definition is in effect, but the id of its case {case['id']!r} holds another case since"
+        if problem:
+            hurm.runtime.log("blocked", {"candidate": str(at), "proposal": proposal.id, "problem": problem})
+            hurm.human.freeze({"candidate": str(at), "proposal": proposal.id, "why": problem})
+            return {"adopted": False, "frozen": True, "why": f"approved, but not finished: {problem}"}
+        if case is not None and not has_case:
             hurm.runtime.add_case(case)
         hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": by})
         return record
@@ -707,10 +713,7 @@ def stored_case(runtime, case_id: str) -> dict | None:
 
 
 def already_adopted(hurm, proposal: Proposal, was) -> bool:
-    """Whether PROPOSAL is in effect already, written by an adoption that was cut off before its
-    case joined the set: the definition's current version is this proposal's, with its text, and
-    everything else stands as the candidate was checked on. A read is not enough: the version
-    must name the proposal that wrote it."""
+    """Whether this adoption wrote the definition's current version, with the proposal's text."""
     memory, was = hurm.memory, was or {}
     current = memory.versions(proposal.source).get(proposal.name) if proposal.source in memory.sources else None
     if current is None:
@@ -719,11 +722,8 @@ def already_adopted(hurm, proposal: Proposal, was) -> bool:
     if made.get("reference") != proposal.id or made.get("kind") != "reusable-change" \
             or memory.read(proposal.source, proposal.name) != proposal.text:
         return False
-    now = baseline(hurm)
     before = was.get(proposal.source, {}).get(proposal.name)
-    rest = lambda b: {s: ({n: v for n, v in names.items() if n != proposal.name} if s == proposal.source else names)  # noqa: E731
-                      for s, names in b.items()}                 # the package digest is a string, kept as it is
-    return before != current and rest(now) == rest(was)
+    return before != current
 
 
 def pull_request_body(proposal: Proposal, report: dict, case, error, inputs: dict) -> str:
