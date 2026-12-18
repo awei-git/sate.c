@@ -41,6 +41,10 @@ command line. 0.1.0 stays available at its tag.
   Evolver, once, as it would have gone had the agent named the Evolver alone; nothing the builder
   wrote goes with it. No other way a builder's try ends sends the error on. Both tries are in
   `fixes.jsonl`, the builder's with `handed_on`. In a run and with `--fix` alike.
+- `tools/scoreboard.py` now takes `--batch <dir>` (defaulting to `bench/case1/batch1`), prints a
+  line naming the batch and its state count before the table, and exits non-zero with a
+  one-sentence error instead of an empty table when the batch folder is missing, lacks `inputs/`
+  or `answers/`, or holds no states. Columns with no results for the batch still print `not run`.
 - A builder: `improve.by` may name a `delegate` tool that reaches a child system, and an error
   then goes to that system with a copy of the whole package as its world (`src/sate/tree.py`).
   The copy is the package as it is in force, without its oracles and its cases. The error is

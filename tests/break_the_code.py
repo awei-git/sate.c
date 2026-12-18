@@ -623,6 +623,11 @@ BREAKS = [
     ('I-7', 'a required list part may be missing', 'src/hurm/runtime.py', '                if not any(not mismatches(part, item) for item in actual):', '                if False:', 'test_expect_requires_each_list_part'),
     ('I-7', 'a forbidden list part may be present', 'src/hurm/runtime.py', '                    if not mismatches(part, item):', '                    if False:', 'test_expect_forbids_any_list_part'),
     ('I-7', 'the case 1 judge drops a missed conflict from the expectation', 'bench/case1/say_wrong.py', '"has": [row for row in results["conflicts_missed"]', '"has": [row for row in []', 'test_say_wrong_requires_a_missing_conflict_by_pair_and_path or test_a_judged_missing_conflict_holds_the_tool_builder_to_a_case'),
+    ('I-12', 'the scoreboard ignores --batch and reads batch1', 'tools/scoreboard.py', '        print(render(args.results, args.batch))', '        print(render(args.results, DEFAULT_BATCH))', 'test_scoreboard_batch_option_uses_given_batch'),
+    ('I-12', 'the scoreboard prints a table without naming the batch and state count', 'tools/scoreboard.py', '    table = [f"Batch: {batch_label(batch)} ({len(answers)} {noun})",\n             "",\n', '    table = [', 'test_scoreboard_batch_option_uses_given_batch or test_scoreboard_default_batch_is_batch1'),
+    ('I-12', 'the scoreboard skips checking that inputs/ and answers/ exist', 'tools/scoreboard.py', '    if missing:', '    if False:', 'test_scoreboard_rejects_invalid_batch'),
+    ('I-12', 'the scoreboard exits zero when the batch is invalid', 'tools/scoreboard.py', '    except BatchError as err:\n        print(str(err), file=sys.stderr)\n        return 1', '    except BatchError as err:\n        print(str(err), file=sys.stderr)\n        return 0', 'test_scoreboard_rejects_invalid_batch'),
+    ('I-12', 'the scoreboard prints zero instead of not run for a column absent from a batch', 'tools/scoreboard.py', '        if not runs:\n            values[key] = "not run"', '        if not runs:\n            values[key] = "0"', 'test_scoreboard_missing_column_for_batch_reports_not_run'),
 ]
 
 
