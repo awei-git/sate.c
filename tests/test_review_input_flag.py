@@ -18,7 +18,8 @@ def test_old_wrong_case_uses_system_world(projects, tmp_path):
 
     result, = runtime.run_cases([stored])
     assert result["passed"], result
-    assert input_evidence(None, stored) == {"original_input": False}
+    assert input_evidence(None, stored) == {}                       # a case of the set: nothing is said of a run's input
+    assert input_evidence({"run": "answerer-0001"}, stored) == {"original_input": False}
 
 
 def test_handwritten_retry_case_overlays_system_world(projects, tmp_path):
@@ -36,4 +37,5 @@ def test_handwritten_retry_case_overlays_system_world(projects, tmp_path):
 
     result, = runtime.run_cases([stored])
     assert result["passed"], result
-    assert input_evidence(None, stored) == {"original_input": False}
+    assert input_evidence(None, stored) == {}                       # a case of the set: nothing is said of a run's input
+    assert input_evidence({"run": "answerer-0001"}, stored) == {"original_input": False}

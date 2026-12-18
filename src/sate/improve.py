@@ -189,9 +189,8 @@ def issue_body(error: dict, why: str, record: dict) -> str:
 
 
 def input_evidence(error, case) -> dict:
-    if case is not None or (error and error.get("run")):
-        return {"original_input": bool(case and runtimes.has_original_input(case))}
-    return {}
+    saved = bool(case and runtimes.has_original_input(case))
+    return {"original_input": saved} if saved or (error and error.get("run")) else {}
 
 
 # -- Adopt change
