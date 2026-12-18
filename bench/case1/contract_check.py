@@ -32,6 +32,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import yaml
+
 CLASSES = ("clean", "conflict", "missing", "base_changed")
 SECONDS = 30
 LEAST = 3                                # cases of each class, as written, at the least
@@ -41,10 +43,10 @@ TOOL = "tools/conflicts.py"              # where a builder puts the tool, inside
 SHOWN = 8                                # problems said back at most: an oracle's last line is short
 MOVED = "moved"                          # the folder every path of a case's second form lies under
 KEYS = {0: {"compared", "conflicts", "summary"}, 2: {"error", "what"}, 3: {"error", "diff", "path"}}
-ENTRY = ("- name: merge.conflicts", "  kind: script", "  script: tools/conflicts.py", '  sha256: "0"',
-         '  argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]',
-         re.compile(r'  args: \{base: "([^"\\\n]+)", ours: "([^"\\\n]+)", theirs: "([^"\\\n]+)"\}'),
-         "  max_chars: 4000", "  timeout_s: 60")       # as written with the dash in the first column
+ENTRY = {"name": "merge.conflicts", "kind": "script", "script": TOOL, "sha256": "0",
+         "argv": ["python3", "{script}", "{base}", "{ours}", "{theirs}"],
+         "max_chars": MOST_CHARS, "timeout_s": 60}
+ARGS = {"base", "ours", "theirs"}
 EMBEDDED = None
 
 
@@ -99,56 +101,71 @@ def moved(case: dict) -> dict:
     return {**out, "expect": expect}
 
 
+class ToolListLoader(yaml.SafeLoader):
+    """Read literal mappings without silently accepting duplicate keys or aliases."""
+
+    def get_single_data(self):
+        root = self.get_single_node()
+        if root is None or root.start_mark.column != 0:
+            raise yaml.YAMLError("tool list must start at the margin")
+        return self.construct_document(root)
+
+    def compose_node(self, parent, index):
+        if self.check_event(yaml.AliasEvent):
+            raise yaml.YAMLError("alias in tool list")
+        return super().compose_node(parent, index)
+
+    def construct_mapping(self, node, deep=False):
+        if not isinstance(node, yaml.MappingNode):
+            raise yaml.YAMLError("expected a mapping in tool list")
+        keys = set()
+        for key_node, _ in node.value:
+            key = self.construct_object(key_node, deep=deep)
+            if not isinstance(key, str) or key in keys:
+                raise yaml.YAMLError("non-string or duplicate key in tool list")
+            keys.add(key)
+        return super().construct_mapping(node, deep=deep)
+
+
+def mentions_tool(value) -> bool:
+    if isinstance(value, str):
+        return ENTRY["name"] in value or TOOL in value
+    if isinstance(value, dict):
+        return any(mentions_tool(key) or mentions_tool(item) for key, item in value.items())
+    return isinstance(value, (list, tuple, set)) and any(map(mentions_tool, value))
+
+
 def listed(text: str) -> list:
-    """What is wrong with the entry of the tool in the tooluse.yaml TEXT; nothing when it is the
-    last entry there and starts the tool as the contract does. The patterns under `args` are the
-    builder's, and so are the depth the list is indented to and every comment; every other
-    character is the contract's. The list is indented with blanks, its entries all to one depth."""
-    lines = [line for line in map(plain, text.splitlines()) if line.strip()]     # comments and empty lines say nothing
-    last, earlier = lines[-len(ENTRY):], lines[:-len(ENTRY)]
-    if any("\t" in line[:len(line) - len(line.lstrip())] for line in lines):
-        return ["tooluse.yaml indents a line with a tab"]
-    depth = len(last[0]) - len(last[0].lstrip(" ")) if last else 0              # the list is indented as its file has it
-    found = [want.fullmatch(line[depth:]) if isinstance(want, re.Pattern) else line[depth:] == want
-             for want, line in zip(ENTRY, last)]
-    if not (len(last) == len(ENTRY) and all(line[:depth] == " " * depth for line in last) and all(found)):
-        return ["the last entry of tooluse.yaml is not the tool's, written as the contract writes it"]
-    if not aligned(earlier, depth):
-        return ["the entry of the tool is not indented as the other entries in tooluse.yaml are"]
-    if "merge.conflicts" in "\n".join(earlier) or TOOL in "\n".join(earlier):
+    """Check the last entry of tooluse.yaml against the contract."""
+    for line in text.splitlines():
+        rest = line.lstrip(" \t")
+        if rest and not rest.startswith("#") and "\t" in line[:len(line) - len(rest)]:
+            return ["tooluse.yaml indents a line with a tab"]
+    try:
+        document = yaml.load(text, Loader=ToolListLoader)
+    except (yaml.YAMLError, ValueError, LookupError, AttributeError, RecursionError):
+        return ["tooluse.yaml is not an unambiguous YAML tool list"]
+
+    tools = document.get("tools") if isinstance(document, dict) and set(document) == {"tools"} else None
+    if not isinstance(tools, list) or not tools or not all(isinstance(tool, dict) for tool in tools):
+        return ["tooluse.yaml must contain a nonempty list of tool mappings"]
+    *earlier, entry = tools
+    args = entry.get("args")
+    fields = {key: value for key, value in entry.items() if key != "args"}
+    if fields != ENTRY or any(type(entry[key]) is not int for key in ("max_chars", "timeout_s")):
+        return ["the last entry of tooluse.yaml does not match the contract"]
+    if any(map(mentions_tool, earlier)):
         return ["tooluse.yaml names the tool or its file a second time"]
-    for pattern in next(m for m in found if isinstance(m, re.Match)).groups():
+    if not isinstance(args, dict) or set(args) != ARGS:
+        return ["tooluse.yaml must define patterns for base, ours and theirs"]
+    for pattern in args.values():
+        if not isinstance(pattern, str) or not pattern or any(char in pattern for char in '"\\\r\n'):
+            return ["tooluse.yaml has an invalid pattern under `args`"]
         try:
             re.compile(pattern)
-        except re.error:
+        except (re.error, OverflowError, RecursionError):
             return ["a pattern under `args` in tooluse.yaml is not a regular expression"]
     return []
-
-
-def aligned(earlier: list, depth: int) -> bool:
-    """Whether the lines before the entry are `tools:` at the margin and then a list whose entries
-    start, as the entry does, with a dash at DEPTH, each with what it holds deeper in."""
-    if not earlier or earlier[0] != "tools:":
-        return False
-    if len(earlier) > 1 and not earlier[1].startswith(" " * depth + "- "):      # the first entry starts the list
-        return False
-    for line in earlier[1:]:
-        at = len(line) - len(line.lstrip(" "))
-        if at < depth or at == depth and not line[depth:].startswith("- "):
-            return False
-    return True
-
-
-def plain(line: str) -> str:
-    """LINE without its comment and without the blanks at its end. A `#` inside double quotes is
-    no comment, and neither is one that follows no blank."""
-    quoted = False
-    for i, char in enumerate(line):
-        if char == '"':
-            quoted = not quoted
-        elif char == "#" and not quoted and (i == 0 or line[i - 1] in " \t"):
-            return line[:i].rstrip()
-    return line.rstrip()
 
 
 def over(base: dict, change: dict) -> dict:
