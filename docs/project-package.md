@@ -354,7 +354,8 @@ passes is promoted to a candidate package, and the task runs again under it once
 adopted it. An accepted run goes to no Evolver. What came of each try is written down against the
 error, and the error stays open until a fix is adopted. `--fix` first adopts a promoted change a
 human has approved since, then hands each open error to an Evolver once more: the Evolver of the
-agent where it happened, or the entry agent's.
+agent where it happened, or the entry agent's. Where `by` names a builder (below), the error
+goes to the builder instead, the same way.
 
 `by` may instead name a `delegate` tool that reaches a child system: a **builder**
 ([`sate/tree.py`](../src/sate/tree.py)). An Evolver proposes one definition; a builder changes a
@@ -376,17 +377,21 @@ package no longer reads as one, since what it reaches cannot be told. The engine
 file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
 empty state, and runs the task that failed again there beside the regression set. A tree under
 which that task passes, with a call to a tool the change brings whose command did not fail, and no case is lost is tried once
-more with each of those tools emptied (a command that says nothing and ends well). If the task passes so
+more with each of those tools emptied (its call is answered with nothing, as one that went well, and the tool is not run). If the task passes so
 too, the tool was called and what it said was not used: nothing is gained. Recorded replies say this
 with `when`: the reply after the call is recorded for the words the tool prints. Otherwise the tree
-is promoted and put to the human as a candidate is. A new tool brings its own script: one that names
-the script of a tool that was there is a human's to add.
+passes Runtime's final check, has the task written into its `cases.yaml`, and is promoted and put to
+the human as a candidate is. A tool whose entry or script the change rewrites is held to the same as a
+new one. A new tool brings its own script: one that names the script of a tool that was there is a
+human's to add.
 An approval is held to the package the tree was made from and to every case there was then, by what
 it holds: if either changed, while the tree was tried or since, nothing is written and the error is tried
 again. Adopted, the files that differ are written into the package and read back; the next build has
 the tool. One adoption writes a package at a time; under that lock the package and the cases are
-looked at once more, so that what changed after the approval was checked is not written over; and a
-write that fails part way is taken back, file by file. With `via: pull_request` the copy the pull
+looked at once more, so that what changed after the approval was checked is not written over, and no
+case joins a set of the system until the write is made (the engine's own writers wait; a file changed
+by hand does not). A write that fails part way is taken back, file by file, and where a file cannot be
+put back the failure names it. With `via: pull_request` the copy the pull
 request is made in is held to the same package: a copy that is not the one the tree was made from is
 not written, and the question is put as a file instead. An error whose record names no agent is the
 entry agent's, both for whom it is handed over and for whose file a builder may change.
@@ -617,8 +622,8 @@ A call's price is known only when the call is over, so the call that crosses a l
   the answer is a file beside it. Runs, logs and memory versions are under the same folder.
 - **Errors.** Every error, from a run or a regression case, is written down in the state folder.
   `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
-  first reads what the human decided on those (merged, closed), then hands each error that waits
-  for nobody to its Evolver once; errors alike (same agent, status and first failure) wait for
+  first reads what the human decided on those (merged, closed, or a question put as a file and
+  answered since), then hands each error that waits for nobody to its Evolver or its builder once; errors alike (same agent, status and first failure) wait for
   the first. With `--regress --live --fix`, the cases run, the failures are written down, and
   each goes to be fixed; every fix still waits for a human.
 

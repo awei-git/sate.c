@@ -51,7 +51,7 @@ command line. 0.1.0 stays available at its tag.
   `projects/queue-desk` stays the desk as first built, with no builder. `bench/case1/wire.py`
   makes a copy of it with the tool builder as its child; on that copy, with recorded replies,
   the desk asks for a tool that merges and is blocked, the tool is built, held to its contract,
-  bound and sealed, the blocked task passes on the tree, and an approval puts three files into
+  bound and sealed, the blocked task passes on the tree, and an approval puts four files into
   the desk's package.
 - `bench/case1/merge-conflicts.md`, the contract of the first tool; `merge-conflicts-cases.json`,
   26 cases in four classes (no conflict, conflict, an input missing, the base changed), worked
@@ -147,7 +147,7 @@ command line. 0.1.0 stays available at its tag.
   tool's `budget` was not enforced before. What an assignment was given stays held while anything
   handed out below it is still out, and what is held is not there for anyone else to spend.
 - `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
-- `oracles/`, the one folder of a package that is not YAML: scripts its `script` tools run, each
+- `oracles/`, the first folder of a package that is not YAML (`tools/`, above, is the second): scripts its `script` tools run, each
   named with the sha256 of the file as its owner read it. The package is refused when a file
   there is unnamed, a link, or not what its digest says; what runs is the text read with the
   package; a script changed on disk since is not run, and the work stops and asks the human. No

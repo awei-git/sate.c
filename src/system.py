@@ -99,8 +99,8 @@ class System:
                 owner = next(a for a in (agent, self.agents[self.entry]) if a and a.improve.by == by)
                 asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
                 with runtime.budget.reset(None):     # its own ledger, as the task handed to an Evolver has
-                    back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: self.contact.assign(
-                        owner.interface, asked, tool, task, unit=unit))
+                    back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: improve.asked(
+                        owner.interface, asked, tool, unit, task))    # the same assignment, in the same log
             else:
                 evolver = self.hurm.tooluse.get(by).spec["agent"]
                 out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),

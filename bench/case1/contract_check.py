@@ -38,10 +38,10 @@ TOOL = "tools/conflicts.py"              # where a builder puts the tool, inside
 SHOWN = 8                                # problems said back at most: an oracle's last line is short
 MOVED = "moved"                          # the folder every path of a case's second form lies under
 KEYS = {0: {"compared", "conflicts", "summary"}, 2: {"error", "what"}, 3: {"error", "diff", "path"}}
-ENTRY = ("  - name: merge.conflicts", "    kind: script", "    script: tools/conflicts.py", '    sha256: "0"',
-         '    argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]',
-         re.compile(r'    args: \{base: "[^"\n]*", ours: "[^"\n]*", theirs: "[^"\n]*"\}'),
-         "    max_chars: 4000", "    timeout_s: 60")
+ENTRY = ("- name: merge.conflicts", "  kind: script", "  script: tools/conflicts.py", '  sha256: "0"',
+         '  argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]',
+         re.compile(r'  args: \{base: "[^"\n]*", ours: "[^"\n]*", theirs: "[^"\n]*"\}'),
+         "  max_chars: 4000", "  timeout_s: 60")       # as written with the dash in the first column
 EMBEDDED = None
 
 
@@ -93,16 +93,30 @@ def moved(case: dict) -> dict:
 def listed(text: str) -> list:
     """What is wrong with the entry of the tool in the tooluse.yaml TEXT; nothing when it is the
     last entry there and starts the tool as the contract does. The patterns under `args` are the
-    builder's; every other character is the contract's."""
-    lines = [line.rstrip() for line in text.rstrip().splitlines()]
+    builder's, and so are the depth the list is indented to and every comment; every other
+    character is the contract's."""
+    lines = [line for line in map(plain, text.splitlines()) if line.strip()]     # comments and empty lines say nothing
     last, before = lines[-len(ENTRY):], "\n".join(lines[:-len(ENTRY)])
-    fits = len(last) == len(ENTRY) and all(
-        want.fullmatch(line) if isinstance(want, re.Pattern) else line == want for want, line in zip(ENTRY, last))
+    depth = len(last[0]) - len(last[0].lstrip()) if last else 0                 # the list is indented as its file has it
+    fits = len(last) == len(ENTRY) and all(line[:depth].strip() == "" for line in last) and all(
+        want.fullmatch(line[depth:]) if isinstance(want, re.Pattern) else line[depth:] == want for want, line in zip(ENTRY, last))
     if not fits:
         return ["the last entry of tooluse.yaml is not the tool's, written as the contract writes it"]
     if "merge.conflicts" in before or TOOL in before:
         return ["tooluse.yaml names the tool or its file a second time"]
     return []
+
+
+def plain(line: str) -> str:
+    """LINE without its comment and without the blanks at its end. A `#` inside double quotes is
+    no comment, and neither is one that follows no blank."""
+    quoted = False
+    for i, char in enumerate(line):
+        if char == '"':
+            quoted = not quoted
+        elif char == "#" and not quoted and (i == 0 or line[i - 1] in " \t"):
+            return line[:i].rstrip()
+    return line.rstrip()
 
 
 def over(base: dict, change: dict) -> dict:
@@ -212,8 +226,9 @@ def wrong(case: dict, tool: Path) -> list:
             said.append("`compared` is not the list of paths both sides change")
         found = out.get("conflicts")
         if not isinstance(found, list) or not all(
-                isinstance(c, dict) and isinstance(c.get("path"), str) and ranges(c.get("regions")) is not None for c in found):
-            return said + ["`conflicts` is not a list of paths with their regions"]
+                isinstance(c, dict) and set(c) == {"path", "regions"} and isinstance(c["path"], str)
+                and ranges(c["regions"]) is not None for c in found):
+            return said + ["`conflicts` is not a list of paths with their regions, and of those only"]
         if len({c["path"] for c in found}) != len(found):
             return said + ["`conflicts` names a path twice"]
         theirs, true = {c["path"]: c["regions"] for c in found}, {c["path"]: c["regions"] for c in expect["conflicts"]}

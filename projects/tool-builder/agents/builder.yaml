@@ -42,7 +42,8 @@ act:
            max_chars: 4000
            timeout_s: 60
 
-       Leave `sha256` as "0": it is set from the file. Each pattern under `args` is a regular
+       Indent it as the other entries of that list are, one key to a line as here; a comment
+       above it is fine. Leave `sha256` as "0": it is set from the file. Each pattern under `args` is a regular
        expression the whole argument must match; write them for the paths this package's world
        holds, which its agent's prompt and its other tools describe, and no wider. Change no
        other line of the file.

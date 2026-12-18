@@ -154,6 +154,7 @@ def test_a_rejection_leaves_the_package_alone(projects, tmp_path):
 WEAK = "import sys\nprint('{\"holds\": true}')\n"
 FENCED = {
     "an oracle": {"tree/target/oracles/right.py": WEAK},
+    "an agent under another's name": {"tree/target/agents/teller.yaml": lambda t: "name: judge\n" + t},
     "an agent's file that no longer reads": {"tree/target/agents/teller.yaml": "role: [worker\n"},
     "a list of tools of a shape no package has": {"tree/target/tooluse.yaml": "tools: 5\n"},
     "a file that is none of the three it may write": {"tree/target/extra.yaml": "kept: for later\n"},
@@ -853,3 +854,167 @@ def test_a_package_file_that_is_no_text_is_a_package_error(projects):
         spoil(folder)
         with pytest.raises(packages.PackageError):
             packages.read(folder)
+
+
+# -- a fourth reading: what crashes, what an emptied tool is, who writes while an adoption looks
+
+def test_a_folder_where_a_file_was_is_laid_and_a_tree_that_cannot_be_laid_is_refused(projects, tmp_path, monkeypatch):
+    """A script taken away and a folder of its name brought, and the other way round: the tree is
+    laid, what goes first. Where it cannot be laid at all, the fence says so and raises nothing."""
+    at = tmp_path / "at"
+    for side in ("tree", "world/tree"):
+        shutil.copytree(projects / "tree-target", at / side / "target")
+    (at / "tree" / "target" / "tools").mkdir()
+    (at / "tree" / "target" / "tools" / "x.py").write_text("print(1)\n")
+    (at / "tree" / "target" / "tools" / "d").mkdir()
+    (at / "tree" / "target" / "tools" / "d" / "y.py").write_text("print(2)\n")
+    (at / "world" / "tree" / "target" / "tools" / "x.py").mkdir(parents=True)
+    (at / "world" / "tree" / "target" / "tools" / "x.py" / "a.py").write_text("print(3)\n")
+    (at / "world" / "tree" / "target" / "tools" / "d").write_text("print(4)\n")
+    changed = {"target/tools/x.py": "removed", "target/tools/x.py/a.py": "added",
+               "target/tools/d/y.py": "removed", "target/tools/d": "added"}
+    made = tree._lay(at, changed, at / "laid")
+    assert (made / "tree" / "target" / "tools" / "x.py" / "a.py").read_text() == "print(3)\n"
+    assert (made / "tree" / "target" / "tools" / "d").read_text() == "print(4)\n"
+    assert tree.fence(at, changed, "teller") == []    # laid and read: scripts no tool names are the load's to refuse
+
+    def cannot(*a, **k):
+        raise FileExistsError("a folder where a file is due")
+    monkeypatch.setattr(tree, "_lay", cannot)
+    said = tree.fence(at, {"target/tools/x.py": "changed"}, "teller")
+    assert len(said) == 1 and "does not read as a package (FileExistsError)" in said[0]
+
+
+def test_a_tool_with_keys_no_tool_has_ends_the_try_and_not_the_run(projects, tmp_path):
+    """The entry of the new tool holds a key that is a number and one that is no key of a tool."""
+    odd = change(projects, {"tree/target/tooluse.yaml": lambda t: t.replace("timeout_s: 10}", "timeout_s: 10, 7: x, more: y}")})
+    system, out = run(projects, tmp_path, [odd])
+    assert out.status == "blocked" and system.hurm.runtime.logged("promoted") == []
+    assert system.hurm.runtime.logged("fixes")[-1]["adopted"] is False
+
+
+def test_a_list_of_tools_that_comes_from_elsewhere_in_the_file_is_not_bound(projects, tmp_path):
+    """`tools` is not written at the root: the root takes it from a mapping written above (<<).
+    The loader reads the tools there; the binding finds none to write. What is read is checked
+    after the write: a digest that is not the file's is no binding."""
+    target = tmp_path / "t"
+    shutil.copytree(projects / "tree-target", target)
+    (target / "tools").mkdir()
+    (target / "tools" / "count.py").write_text(COUNT)
+    text = (target / "tooluse.yaml").read_text() + ENTRY
+    assert text.count("\ntools:\n") == 1 or text.startswith("tools:\n")
+    moved = "shared: &all\n" + "".join("  " + line + "\n" if line else "\n" for line in text.splitlines()) + "<<: *all\n"
+    (target / "tooluse.yaml").write_text(moved)
+    assert yaml.safe_load(moved)["tools"][-1]["name"] == "lines.count"
+    with pytest.raises(packages.PackageError, match="cannot be written where it is read from"):
+        tree.bind(target)
+
+
+ANY_COMMAND = {"tree/target/tooluse.yaml": lambda t: t.replace(
+    'argv: [python3, "{script}", "{path}"]', 'argv: [python3, "-c", "print(\'counted\', 5)", "{script}", "{path}"]')}
+
+
+def test_an_emptied_tool_is_not_run_whatever_it_is_written_in(projects, tmp_path):
+    """The entry of the tool starts a command that never reads the script. Emptying is done to the
+    call and not to the file: the call is answered with nothing, so a task that needs what the
+    tool prints does not pass, and the tree is promoted. Nothing is written into any script."""
+    hangs = {"retry-e0001": {"teller": [TELLER[0], {"when": "counted 5", "reply": TELLER[1]}]}}
+    system, out = loop(projects, tmp_path, [change(projects, ANY_COMMAND)], hangs)
+    assert "promote" in out.stages
+    held = json.loads((promoted(system) / "proposal.json").read_text())["proposal"]["evidence"]
+    assert held["passes_with_the_tools_emptied"] is False
+    assert (promoted(system) / "tree" / "target" / "tools" / "count.py").read_text() == COUNT
+    system, out = loop(projects, tmp_path / "unused", [change(projects, {**ANY_COMMAND, **FIVE})], CALLS_THEN_SAYS)
+    assert "promote" not in out.stages
+    assert "passes as well with every tool the change brings emptied" in system.hurm.runtime.logged("fixes")[-1]["why"]
+
+
+def test_a_tool_that_is_rewritten_is_one_the_change_brings(tmp_path):
+    """A change may rewrite a script the agent that failed already had. That tool is held to the
+    same as a new one: called on the task, and not passed without."""
+    for side, sha in (("at", "0"), ("made", "1")):
+        folder = tmp_path / side / "tree" / "target"
+        folder.mkdir(parents=True)
+        (folder / "tooluse.yaml").write_text(yaml.safe_dump({"tools": [LIST, {**OWN, "sha256": sha}]}))
+    assert tree.brought(tmp_path / "at", tmp_path / "made") == ["lines.count"]
+    assert tree.brought(tmp_path / "at", tmp_path / "at") == []
+
+
+def test_no_case_joins_the_set_while_an_adoption_looks_at_it(projects, tmp_path, monkeypatch):
+    """From its last look at the cases until the package is written, an adoption holds the set of
+    every system of the tree: a case added meanwhile waits, and is added after."""
+    import fcntl
+    import threading
+    system, at, package = sealed_tree(projects, tmp_path)
+    runtime, real, seen = system.hurm.runtime, tree.write_into, {}
+
+    def watched(package_dir, sealed_dir, **k):
+        with open(runtime.dir / ".cases.lock", "w") as other:
+            try:
+                fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                seen["held"] = False
+            except OSError:
+                seen["held"] = True
+        late = threading.Thread(target=runtime.add_case, args=({"id": "late", "payload": {"note": "memo.txt"}, "expect": {"status": "accepted"}},))
+        late.start()
+        late.join(0.3)
+        seen["waited"] = late.is_alive()
+        seen["thread"] = late
+        return real(package_dir, sealed_dir, **k)
+    monkeypatch.setattr(tree, "write_into", watched)
+    answer(system)
+    assert system.fix()[0]["adopted"] is True
+    seen["thread"].join(5)
+    assert seen["held"] is True and seen["waited"] is True
+    assert (runtime.dir / "cases" / "late.json").is_file()     # added, once the adoption was written
+
+
+def test_what_cannot_be_taken_back_is_said(projects, tmp_path, monkeypatch):
+    """The second file cannot be written, and the first cannot be put back either. Every other file
+    is still put back, and the failure names the one that is not as it was."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    (package / "agents" / "teller.yaml.adopting").write_text("somebody's own file\n")   # a name a write might have taken
+    before, real, n = files_of(package), os.replace, []
+
+    def fails(src, dst):
+        n.append(dst)
+        if len(n) == 2:
+            raise OSError("no space left on device")
+        return real(src, dst)
+    write = Path.write_bytes
+
+    def stuck(self, data):
+        if self.name == "teller.yaml":
+            raise OSError("read-only")
+        return write(self, data)
+    monkeypatch.setattr(tree.os, "replace", fails)
+    monkeypatch.setattr(Path, "write_bytes", stuck)
+    with pytest.raises(packages.PackageError, match="could not be taken back whole; not as they were: agents/teller.yaml"):
+        tree.write_into(package, at)
+    monkeypatch.undo()
+    now = files_of(package)
+    assert {k: v for k, v in now.items() if k != "agents/teller.yaml"} == {k: v for k, v in before.items() if k != "agents/teller.yaml"}
+    assert now["agents/teller.yaml.adopting"] == b"somebody's own file\n"
+    assert not [name for name in now if name.endswith(".adopting") and name != "agents/teller.yaml.adopting"]
+
+
+def test_the_builder_asked_is_in_the_log_of_tool_calls(projects, tmp_path):
+    """Asked from a run or from the record, the assignment is a tool call like any other."""
+    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME), change(projects)])
+    calls = [c for c in system.hurm.runtime.logged("tool-calls") if c["name"] == "ask.smith"]
+    assert len(calls) == 1 and calls[0]["outcome"] == "ok"
+    system.fix()
+    assert len([c for c in system.hurm.runtime.logged("tool-calls") if c["name"] == "ask.smith"]) == 2
+
+
+def test_a_file_of_the_package_is_not_taken_for_a_half_written_one(projects, tmp_path):
+    """The package and the tree both hold a file named as a half-written file once was. The write
+    takes no name that is somebody's: the file is there afterwards, as it was."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    mine = tmp_path / "mine"
+    shutil.copytree(at, mine)
+    for folder in (mine / "tree" / "target", package):
+        (folder / "agents" / "teller.yaml.adopting").write_text("somebody's own file\n")
+    assert tree.write_into(package, mine) == ["agents/teller.yaml", "cases.yaml", "tools/count.py", "tooluse.yaml"]
+    assert (package / "agents" / "teller.yaml.adopting").read_text() == "somebody's own file\n"
+    assert files_of(package) == files_of(mine / "tree" / "target")

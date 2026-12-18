@@ -72,6 +72,7 @@ has the tool.
 """
 from __future__ import annotations
 
+import contextlib
 import difflib
 import hashlib
 import json
@@ -98,7 +99,7 @@ class Improve:
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
         if is_builder(iface.hurm, self.by):          # a child system: it works on a copy of the package
-            back = build_change(iface.hurm, self.by, error, lambda tool, unit, task: _asked(iface, run, tool, unit, task))
+            back = build_change(iface.hurm, self.by, error, lambda tool, unit, task: asked(iface, run, tool, unit, task))
         else:
             back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
                               failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
@@ -144,7 +145,7 @@ def issue_body(error: dict, why: str) -> str:
         f"Error `{error['id']}` at `{error.get('agent')}` ({where}): {error.get('status')}.", "",
         "What failed:", "", "```json", json.dumps(error.get("failed"), ensure_ascii=False, indent=1, default=str)[:3000], "```", "",
         "The task:", "", "```json", json.dumps(error.get("payload"), ensure_ascii=False, indent=1, default=str)[:2000], "```", "",
-        f"The Evolver proposed no change: {why}", "",
+        f"No change was proposed for it: {why}", "",
         "Close this issue when the error is dealt with."])
 
 
@@ -214,7 +215,7 @@ def is_builder(hurm, by) -> bool:
     return tool is not None and tool.mode == "delegate" and hasattr(tool.unit, "children")
 
 
-def _asked(iface, run, tool, unit, task) -> dict:
+def asked(iface, run, tool, unit, task) -> dict:
     """The builder asked from an agent's run: the assignment, written to the run's tool calls as
     any other call of the run is."""
     call, started = ToolCall(tool.name, tool.mode, fingerprint(task), "ok"), iface.hurm.runtime.clock()
@@ -225,6 +226,12 @@ def _asked(iface, run, tool, unit, task) -> dict:
         raise
     except Stop:
         call.outcome = "stopped"
+        raise
+    except (Blocked, NotSent):                       # not sent, or sent and not received: no call that went well
+        call.outcome = "refused"
+        raise
+    except Exception:
+        call.outcome = "error"
         raise
     finally:
         call.elapsed_s = iface.hurm.runtime.clock() - started
@@ -290,7 +297,7 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
         made = tree.assemble(at, changed)
         target = made / "tree" / tree.TARGET
         packages.load(target)
-    except (PackageError, OSError, ValueError) as problem:      # a file that is no text, a folder where a file is due
+    except tree.UNREAD as problem:                   # a file that is no text, a folder where a file is due
         return said("not_accepted", "refused", f"what the builder left is not a package: {problem}")
     must = error["case"] if isinstance(error.get("case"), dict) else \
         {"id": f"retry-{error['id']}", "payload": error.get("payload") or {}, "expect": {"status": "accepted"},
@@ -317,8 +324,7 @@ def build_change(hurm, by: str, error: dict, send) -> dict:
                f"{must['id']}, the task that failed, " + ("passes without the change too" if before[must["id"]] else "fails with it as well"))
         return said("not_accepted", "no_gain", why, evidence=evidence)
     if brought:                                      # called; and was what it said what the task passed by
-        without = tree.emptied(at, made, brought)
-        still = runtime.run_cases([must], live=live, package_dir=without / "tree" / tree.TARGET)[0]["passed"]
+        still = runtime.run_cases([must], live=live, package_dir=target, emptied=brought)[0]["passed"]
         evidence["passes_with_the_tools_emptied"] = still
         if still:
             return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes as well with every tool the change "
@@ -396,8 +402,11 @@ def adopted_tree(hurm, promoted, proposal_id: str, digest: str, by: str, made_fr
     """The write a human authorized: the package holds what the sealed tree holds, read back. It
     is made only while the system is still what the tree was made from (MADE_FROM), which is
     looked at once more when nobody else can write."""
-    touched = tree.write_into(hurm.tooluse.home, promoted,
-                              still=lambda: json.loads(json.dumps(tree.baseline(hurm), default=str)) == made_from)
+    with contextlib.ExitStack() as held:             # no case joins any set of the system from the last look to the write
+        for _, theirs in sorted(tree.units(hurm), key=lambda unit: str(unit[1].runtime.dir)):
+            held.enter_context(theirs.runtime.holding_cases())
+        touched = tree.write_into(hurm.tooluse.home, promoted,
+                                  still=lambda: json.loads(json.dumps(tree.baseline(hurm), default=str)) == made_from)
     record = {"source": tree.SOURCE, "name": tree.TARGET, "version": digest[:12], "digest": digest, "files": touched,
               "readback": True}
     hurm.runtime.log("adoptions", {**record, "proposal": proposal_id, "authorized_by": by})
@@ -515,7 +524,7 @@ def adopt_promoted(hurm, fix: dict, by: str) -> dict:
 
 def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
     ev = proposal.evidence or {}
-    lines = ["A fix proposed by the Evolver, for an error the system wrote down. **Merge to adopt it, close to reject it.**", ""]
+    lines = [f"A fix proposed by `{proposal.by}`, for an error the system wrote down. **Merge to adopt it, close to reject it.**", ""]
     if error:
         where = f"regression case `{error['case']['id']}`" if isinstance(error.get("case"), dict) else "a run"
         lines += [f"**The error:** `{error.get('id')}`, from {where}.", ""]

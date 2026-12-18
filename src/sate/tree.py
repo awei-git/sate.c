@@ -34,8 +34,9 @@ this order, none of which asks anyone:
     try       the regression set, and the task that failed, tried again: each in a system built
               from the tree with an empty state. The task must pass now, with a call that went
               well to a tool the change brings, and no case may be lost. It is then tried once
-              more with each of those tools emptied (a command that says nothing and ends well):
-              a task that passes so too did not pass by what the tool said, and nothing is gained.
+              more with each of those tools emptied (its call is answered with nothing, and as
+              one that went well, whatever the tool is written in): a task that passes so too
+              did not pass by what the tool said, and nothing is gained.
     seal      the task that failed is written into the tree's cases.yaml, if no case there has
               its id, so the change and its case are adopted in one write. The tree that passed
               is kept with its diff under `<state>/promoted/<id>/`, and its digest is what a
@@ -67,6 +68,9 @@ SOURCE = "package"              # what a proposal that is a tree names as its so
 TARGET = "target"               # where in a tree the package the change is for lies
 NOT_ITS_OWN = {".git", "__pycache__"}        # found in a folder, and no part of the package there
 CASES = "cases.yaml"            # the tasks a package is checked on, and what is expected of each
+UNREAD = (PackageError, OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, yaml.YAMLError)
+"""What reading files a builder left may raise. They are read as what they are, somebody else's
+text: whatever goes wrong there ends the try, and never the run."""
 KEPT_BACK = (ORACLES, CASES)    # what judges a package: in no copy a builder is given
 SKIP = shutil.ignore_patterns(*NOT_ITS_OWN)
 
@@ -237,20 +241,15 @@ def fence(at, changed: dict, agent=None) -> list:
             said.append(f"{path}: a package inside the one the change is for")
     if said:
         return said
-    laid = _lay(at, changed, at / "fenced")          # read as it would be in force: the builder's copy holds no cases
-    try:
+    try:                                             # read as it would be in force: the builder's copy holds no cases
+        laid = _lay(at, changed, at / "fenced")
         before, after = packages.read(at / "tree" / TARGET), packages.read(laid / "tree" / TARGET)
-    except (PackageError, OSError, ValueError, yaml.YAMLError) as problem:
+        return said + _agents(before, after, agent) + _tools(before, after, changed, agent)
+    except UNREAD as problem:                        # a file where a folder is due, text that is none, a shape no package has
         return [f"{TARGET}: with the change it does not read as a package ({type(problem).__name__}), "
                 "so what the change reaches cannot be told"]
     finally:
-        shutil.rmtree(laid, ignore_errors=True)
-    try:
-        said += _agents(before, after, agent) + _tools(before, after, changed, agent)
-    except (TypeError, KeyError, AttributeError) as problem:    # a shape no package has
-        return [f"{TARGET}: with the change it has a shape no package has ({type(problem).__name__}), "
-                "so what the change reaches cannot be told"]
-    return said
+        shutil.rmtree(at / "fenced", ignore_errors=True)
 
 
 def _agents(before: dict, after: dict, agent=None) -> list:
@@ -327,14 +326,23 @@ def _lay(at, changed: dict, made: Path) -> Path:
     at = Path(at)
     shutil.rmtree(made, ignore_errors=True)
     shutil.copytree(at / "tree", made / "tree", symlinks=True)
-    for path, how in changed.items():
-        target = made / "tree" / path
+    for path, how in changed.items():                # what goes, first: a folder may come where a file was
         if how == "removed":
-            target.unlink()
-        else:
+            (made / "tree" / path).unlink()
+            _prune(made / "tree", (made / "tree" / path).parent)
+    for path, how in changed.items():
+        if how != "removed":
+            target = made / "tree" / path
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(at / "world" / "tree" / path, target)
     return made
+
+
+def _prune(root: Path, folder: Path):
+    """Take away FOLDER and the folders above it under ROOT that hold nothing any more."""
+    while folder != root and folder.is_dir() and not any(folder.iterdir()):
+        folder.rmdir()
+        folder = folder.parent
 
 
 def bind(package_dir) -> list:
@@ -381,6 +389,11 @@ def bind(package_dir) -> list:
         text = text[:start] + f'"{now}"' + text[end:]
     if edits:
         path.write_text(text)
+    for tool in (yaml.safe_load(text) or {}).get("tools") or []:     # what the loader reads, not what was written:
+        if isinstance(tool, dict) and _under_tools(tool.get("script")):   # a list of tools that comes from somewhere
+            file = package_dir.joinpath(*str(tool["script"]).split("/"))   # else in the file was not found above
+            if file.is_file() and not file.is_symlink() and tool.get("sha256") != digest(file.read_bytes()):
+                raise PackageError(f"tooluse.yaml: the digest of {tool.get('name')} cannot be written where it is read from")
     return [name for _, _, _, name in sorted(edits)]
 
 
@@ -432,37 +445,56 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
             raise Moved("the package or its cases changed since the tree was made")
         touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
         was = {path: (package_dir / path).read_bytes() for path in touched if path in now}
+        half = []                                    # files of ours not yet in place: no name of the package's is taken
         try:
-            for path in touched:
-                target = package_dir / path
+            for path in touched:                     # what goes, first: a folder may come where a file was
                 if path not in wanted:
-                    target.unlink()
-                    continue
-                target.parent.mkdir(parents=True, exist_ok=True)
-                tmp = target.with_name(target.name + ".adopting")
-                shutil.copyfile(tree_dir / path, tmp)
-                os.replace(tmp, target)
+                    (package_dir / path).unlink()
+                    _prune(package_dir, (package_dir / path).parent)
+            for path in touched:
+                if path in wanted:
+                    target = package_dir / path
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    handle, tmp = tempfile.mkstemp(dir=target.parent, prefix=f".{target.name}.", suffix=".adopting")
+                    os.close(handle)
+                    half.append(Path(tmp))
+                    shutil.copyfile(tree_dir / path, tmp)
+                    os.replace(tmp, target)
+                    half.pop()
             if files(package_dir) != wanted:
                 raise PackageError("the package does not read back as the tree that was adopted")
-        except BaseException:                         # all of it or none of it
-            _take_back(package_dir, touched, was)
+        except BaseException as failure:              # all of it or none of it
+            left = _take_back(package_dir, touched, was, half)
+            if left:                                  # said, not hidden: these are not as they were
+                raise PackageError(f"the adoption failed ({type(failure).__name__}) and could not be taken back whole; "
+                                   f"not as they were: {', '.join(left)}") from failure
             raise
         return touched
 
 
-def _take_back(package_dir: Path, touched: list, was: dict):
-    """Put PACKAGE_DIR back as it was before a write that did not go through."""
-    for path in touched:
-        target = package_dir / path
-        (target.with_name(target.name + ".adopting")).unlink(missing_ok=True)
-        if path in was:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(was[path])
-        else:
-            target.unlink(missing_ok=True)
-            for folder in target.relative_to(package_dir).parents:     # a folder made for it, if nothing else is in it
-                if str(folder) != "." and (package_dir / folder).is_dir() and not any((package_dir / folder).iterdir()):
-                    (package_dir / folder).rmdir()
+def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
+    """Put PACKAGE_DIR back as it was before a write that did not go through. Every file is tried,
+    whatever happens to the one before it; returns the paths that could not be put back."""
+    left = []
+    for tmp in half:
+        try:
+            Path(tmp).unlink(missing_ok=True)
+        except OSError:
+            left.append(Path(tmp).relative_to(package_dir).as_posix())
+    for path in sorted(touched, key=lambda p: p in was):      # what was added goes first: a file may come back where
+        target = package_dir / path                           # a folder was made
+        try:
+            if path in was:
+                if target.is_dir():
+                    shutil.rmtree(target)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(was[path])
+            else:
+                target.unlink(missing_ok=True)
+                _prune(package_dir, target.parent)
+        except OSError:
+            left.append(path)
+    return left
 
 
 def carry_case(made, case: dict) -> str | None:
@@ -480,27 +512,12 @@ def carry_case(made, case: dict) -> str | None:
     return f"{TARGET}/{CASES}"
 
 
-EMPTIED = "# emptied for the comparison: this command says nothing and ends well\n"
-
-
-def emptied(at, made, names) -> Path:
-    """The candidate once more, under AT/emptied, with the script of each tool in NAMES a command
-    that says nothing and ends well, and bound again. A task that passes on this tree as well did
-    not pass by what those tools said."""
-    out = Path(at) / "emptied"
-    shutil.rmtree(out, ignore_errors=True)
-    shutil.copytree(Path(made) / "tree", out / "tree", symlinks=True)
-    target = out / "tree" / TARGET
-    for tool in (yaml.safe_load((target / "tooluse.yaml").read_text()) or {}).get("tools") or []:
-        if isinstance(tool, dict) and tool.get("name") in names and _under_tools(tool.get("script")):
-            (target / tool["script"]).write_text(EMPTIED)
-    bind(target)
-    return out
-
-
 def brought(at, made) -> list:
-    """The names of the tools the tree under MADE has and the tree it was made from has not."""
-    def names(folder):
-        return {t.get("name") for t in (yaml.safe_load((folder / TARGET / "tooluse.yaml").read_text()) or {}).get("tools") or []
+    """The names of the tools the change brings: those the tree under MADE has and the tree it was
+    made from has not, and those it has differently, by their entry or by what their script holds
+    (the digest in the entry is the script's)."""
+    def tools(folder):
+        return {t.get("name"): t for t in (yaml.safe_load((folder / TARGET / "tooluse.yaml").read_text()) or {}).get("tools") or []
                 if isinstance(t, dict)}
-    return sorted(names(Path(made) / "tree") - names(Path(at) / "tree"))
+    was, now = tools(Path(at) / "tree"), tools(Path(made) / "tree")
+    return sorted(name for name, tool in now.items() if was.get(name) != tool)

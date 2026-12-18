@@ -137,6 +137,8 @@ WRONG = {
         "print(json.dumps(right)); sys.exit(code)\n", "is not the lines of a conflict there"),
     "a key the contract does not name": ('right["took_ms"] = 3; print(json.dumps(right)); sys.exit(code)\n',
                                          "does not hold the keys the contract names, and those only"),
+    "a key more in a conflict": ('for c in right.get("conflicts", []):\n    c["lines"] = 3\n'
+                                 "print(json.dumps(right)); sys.exit(code)\n", "and of those only"),
     "no summary": ('right.pop("summary", None); print(json.dumps(right)); sys.exit(code)\n', "`summary` is not a line of text"),
     "a conflict that is none": (
         'if code == 0 and not right["conflicts"] and right["compared"]:\n'
@@ -242,7 +244,19 @@ LISTED = """tools:
     max_chars: 4000
     timeout_s: 60
 """
+AS_LISTED = {
+    "a comment above it that names it": LISTED.replace(
+        "  - name: merge.conflicts", "  # merge.conflicts: a three-way merge, by tools/conflicts.py\n  - name: merge.conflicts"),
+    "a list at the margin": "\n".join(line[2:] if line.startswith("  ") else line for line in LISTED.splitlines()) + "\n",
+    "a list further in": "\n".join("   " + line if line.startswith("  ") else line for line in LISTED.splitlines()) + "\n",
+    "a comment after a value, and one at the end": LISTED.replace('sha256: "0"', 'sha256: "0"   # set from the file') + "\n# end\n",
+    "a pattern with a # in it": LISTED.replace('base: "^[a-z/]+$"', 'base: "^[a-z/#]+$"'),
+}
 NOT_LISTED = {
+    "something where the margin of a key is": LISTED.replace("    kind: script", "x   kind: script"),
+    "a key not as deep as the others": LISTED.replace("    max_chars: 4000", "   max_chars: 4000"),
+    "the command changed behind a comment sign in quotes": LISTED.replace(
+        'argv: [python3, "{script}", "{base}"', 'argv: [python3, "{script}", "#", "{base}"'),
     "started another way": LISTED.replace('argv: [python3, "{script}", "{base}"', 'argv: [echo, "{script}", "{base}"'),
     "another file": LISTED.replace("script: tools/conflicts.py", "script: tools/other.py"),
     "not the last entry": LISTED + '  - {name: notes.keep, kind: write_file, root: "."}\n',
@@ -276,6 +290,9 @@ def test_the_oracle_is_the_runner_with_cases_inside_it(tmp_path, cases):
     listed.write_text(LISTED)
     code, said = ask()
     assert code == 0 and said["holds"] is True and said["classes"]["conflict"] == 10
+    for what, text in AS_LISTED.items():               # the builder's to choose: where the list stands, what it notes
+        listed.write_text(text)
+        assert ask()[0] == 0, what
     for what, text in NOT_LISTED.items():             # the entry starts the tool as the contract does, or it is no entry
         listed.write_text(text)
         code, said = ask()

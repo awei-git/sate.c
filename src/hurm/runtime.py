@@ -20,7 +20,9 @@ not part of a package: whoever runs the cases offline hands them in, by case id.
 """
 from __future__ import annotations
 
+import contextlib
 import contextvars
+import fcntl
 import hashlib
 import json
 import os
@@ -353,17 +355,33 @@ class Runtime:
     def add_case(self, case: dict):
         """A case that came with an adopted change joins the set for good. Nothing removes one, and
         nothing takes the place of one: an id already in the set is refused."""
-        if self.case_problem(case):
-            raise PackageError(f"runtime: {self.case_problem(case)}")
-        (self.dir / "cases").mkdir(exist_ok=True)
-        write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
+        with self.holding_cases():                   # not while an adoption is looking at the set
+            if self.case_problem(case):
+                raise PackageError(f"runtime: {self.case_problem(case)}")
+            (self.dir / "cases").mkdir(exist_ok=True)
+            write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
 
-    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False, package_dir=None) -> list:
+    @contextlib.contextmanager
+    def holding_cases(self):
+        """While this is held, no case joins the set of this system: `add_case` waits. An adoption
+        of a whole package holds it from its last look at the cases until the package is written."""
+        self.dir.mkdir(parents=True, exist_ok=True)
+        with open(self.dir / ".cases.lock", "w") as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(held, fcntl.LOCK_UN)
+
+    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False, package_dir=None,
+                  emptied=()) -> list:
         """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
         definitions. A case answers from its recorded replies; LIVE, the models the package names
         answer, and what the copy spent is charged to this system's budget. PACKAGE_DIR: the copy
         is built from that folder instead, a candidate tree, with an empty state and nothing on
-        top: what the tree holds is what runs."""
+        top: what the tree holds is what runs. EMPTIED names tools whose calls are answered
+        with nothing, as calls that went well, and without the tool being run: a case that passes
+        so too does not pass by what those tools say."""
         if self.rebuild is None:
             raise PackageError("runtime: this system was built without a way to rebuild it for a case")
         results = []
@@ -379,6 +397,9 @@ class Runtime:
                                     replies=None if live else json.loads(json.dumps(replies)),
                                     answers=json.loads(json.dumps(case.get("human") or {})),
                                     **({"package_dir": package_dir} if package_dir is not None else {}))
+                for name in emptied:
+                    if name in unit.hurm.tooluse.tools:
+                        unit.hurm.tooluse.tools[name].function = lambda ctx, **args: {"exit": 0, "stdout": "", "truncated": False}
                 for record in self.logged("calibrations"):   # a judge measured here is not measured again there
                     unit.hurm.runtime.log("calibrations", record)
                 try:                                  # live: what the copy spends is spent here, as it is spent

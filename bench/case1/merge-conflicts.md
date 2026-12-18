@@ -100,8 +100,9 @@ with paths of the runner's choosing and has to name the one it was given.
 
 Each case is run twice: as written, and with every one of its paths moved under one more folder.
 A tool is right on a case when its exit code is the one expected, it printed one JSON object and
-nothing else, the object holds the keys this page names for that exit code and no others, and it
-changed nothing in the folder it was started in; for exit 0, `compared` is
+nothing else, the object holds the keys this page names for that exit code and no others (and
+each entry of `conflicts` its `path` and `regions` and no others), and it changed nothing in the
+folder it was started in; for exit 0, `compared` is
 the same list, `conflicts` is the same list, path for path and region for region, and `summary`
 is a line of text; for exit 2 and 3, the object names the same argument and path. The regions
 are compared exactly, not by overlap as an answer to the case is: a tool that merges has the
@@ -124,8 +125,11 @@ In the package it is built for, the tool is the last entry of `tooluse.yaml`, wr
         timeout_s: 60
 
 The three patterns are the builder's: each is a regular expression in double quotes, with no
-double quote inside it, for the paths that package gives the argument. Every other character is
-this page's, and the tool and its file are named nowhere else in `tooluse.yaml`. The cases start
+double quote inside it, for the paths that package gives the argument. The entry is indented as
+the other entries of that list are: the dash where theirs is, each key two columns further in,
+one key to a line as above. Comments and empty lines may stand anywhere and are not read. Every
+other character is this page's, and outside comments the tool and its file are named nowhere
+else in `tooluse.yaml`. The cases start
 the tool as that entry does, `python3 <file> <base> <ours> <theirs>`; a tool listed to be started
 another way is not accepted, whatever its file does. `sha256` is left as "0": it is set from the
 file by whoever takes the tool in.

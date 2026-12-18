@@ -5,10 +5,11 @@
 # It is not started by hand. A package names it as a child (`systems`) and as the one its errors
 # go to (`improve.by`), and Improve hands it an error with a copy of that package as its world
 # (src/sate/tree.py): tree/target is the package, without its oracles and its cases, and
-# error.json is what went wrong. What the builder may write there is the tool, under tools/, the tool's entry in
-# tooluse.yaml, and the file of the agent whose run failed. It is held to that twice: by its own write scope, and by
-# the fence the tree goes through afterwards, where a change to an agent's criteria, role or
-# authority is a human's and ends the try.
+# error.json is what went wrong. What the builder is to write there is the tool, under tools/,
+# the tool's entry in tooluse.yaml, and the file of the agent whose run failed. Its own write
+# scope is wider than that by one thing, any file under agents/; the fence the tree goes through
+# afterwards is what holds it to the one agent that failed, and to that agent's prompt and list
+# of tools: any other change is a human's and ends the try.
 #
 # A tool is built to a contract, fixed from outside before any tool exists (memory.yaml,
 # `contracts`), and accepted on cases the builder is never shown (oracles/). Passing them is not
@@ -30,12 +31,21 @@
 #   could find the oracle's own file there.
 # - The oracle runs the file as the contract says (python3 <file> <base> <ours> <theirs>) and
 #   holds the tool's entry in tooluse.yaml to the same command, character for character but for
-#   the three patterns under `args`, which are the builder's. A pattern that lets through less
-#   than the package needs, or more, is found only by the second gate, on one task.
+#   the three patterns under `args`, which are the builder's, as are the depth of the list and
+#   the comments. The entry is compared as text: a file whose text and whose reading differ is
+#   the load's and the trial's to refuse. A pattern that lets through less than the task needs
+#   fails the second gate. One that lets through more than it should (`.*`) passes both gates:
+#   nothing but the human who reads the diff finds it.
 # - The second gate wants a call to the tool that went well, and the task not to pass when the
-#   tool is emptied. That shows the pass hangs on something the tool printed, not that the
-#   agent read it rightly: on a model, a run that fails with the tool emptied for a reason of
-#   its own (it answers differently each time) would be taken for one that needed the tool.
+#   tool is emptied (its call answered with nothing). That shows the pass hangs on something the
+#   tool printed, not that the agent read it rightly: on a model, a run that fails with the tool
+#   emptied for a reason of its own (it answers differently each time) would be taken for one
+#   that needed the tool. It is one run, not several.
+# - The cases do not cover everything the contract says. None gives an argument of the wrong
+#   kind (a file where the folder is due, a folder where a diff is), an empty diff, a path both
+#   sides remove, a file that is no text (a NUL byte), a last line without its newline or with
+#   CRLF, or a path with a blank in it; and nothing checks that the tool starts no program but
+#   `git`. A tool wrong only there is accepted.
 # - Where the machine has no sandbox the oracle still runs the tool, held by nothing, and the
 #   run's record says so. Do not build with a model on such a machine.
 # - The runner looks at what the tool printed and at its input folder when it ended. It does not
