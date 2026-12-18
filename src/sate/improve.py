@@ -189,7 +189,7 @@ def issue_body(error: dict, why: str, record: dict) -> str:
 
 
 def input_evidence(error, case) -> dict:
-    if (error and error.get("run")) or (case and runtimes.RUN_CASE.fullmatch(case["id"])):
+    if case is not None or (error and error.get("run")):
         return {"original_input": bool(case and runtimes.has_original_input(case))}
     return {}
 
@@ -416,7 +416,7 @@ def _build(hurm, by: str, error: dict, send) -> dict:
 def retry_case(runtime, made, error: dict, original: dict | None) -> dict:
     """Use the first retry id that is free or already names this task, including in the tree."""
     case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"},
-            **({"world": original} if original is not None else {}),
+            **({"world": original, "input": "saved"} if original is not None else {}),
             **({"to": error["agent"]} if error.get("agent") else {})}
     path = Path(made) / "tree" / tree.TARGET / tree.CASES
     in_tree = {c.get("id"): c for c in (yaml.safe_load(path.read_text()) if path.is_file() else None) or []

@@ -102,9 +102,8 @@ class System:
                            if runtime.known_case(i) is None)      # run ids start again in every new state
             entry["case"] = {"id": case_id, "payload": task["payload"], "to": run["agent"], "expect": expect}
             original = runtime.run_input(run_id)
-            entry["input_saved"] = original is not None
-            if original != {}:
-                entry["case"]["world"] = original or {}
+            if original is not None:
+                entry["case"].update(world=original, input="saved")
         return runtime.record_error({**entry, "failed": [{"criterion": OUTSIDE, "observation": observation}]})
 
     def regress(self, live: bool = False) -> list:
@@ -126,9 +125,9 @@ class System:
         reopens it, a closed issue is done with. Then each open error that waits for nobody, handed
         once to the Evolver of the agent it happened at (or, if that agent has none, to the entry
         agent's). An error like one already handed over in this pass (same agent, status and first
-        failure) waits for that one. An error whose approved candidate turned out not to be what was
-        asked about is frozen: it is handed to nobody until a human deals with it. What came of each
-        is written down."""
+        failure, and the same case or task and saved input) waits for that one. An error whose
+        approved candidate turned out not to be what was asked about is frozen: it is handed to
+        nobody until a human deals with it. What came of each is written down."""
         runtime, tried, handed = self.hurm.runtime, [], {}
         for error in runtime.open_errors():
             url = runtime.waiting(error["id"])
@@ -152,8 +151,6 @@ class System:
             if not error.get("agent"):               # a run no agent is named for was the entry agent's: the
                 error = {**error, "agent": self.entry}                # one it is handed for, and the one a builder may change
             case = error.get("case")
-            if isinstance(case, dict) and from_outside(error) and not error.get("input_saved"):
-                case.setdefault("world", {})          # older errors had no snapshot
             sign = (*signature(error), fingerprint(case if case is not None else
                                                     (error.get("payload"), runtime.run_input(error.get("run")))))
             if sign in handed:
