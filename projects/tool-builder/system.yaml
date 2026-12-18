@@ -29,11 +29,12 @@
 #   more folders no command may read.
 # - The tool is run by the oracle and inside its sandbox, so a tool written to look for its judge
 #   could find the oracle's own file there.
-# - The oracle runs the file as the contract says (python3 <file> <base> <ours> <theirs>) and
-#   holds the tool's entry in tooluse.yaml to the same command, character for character but for
-#   the three patterns under `args`, which are the builder's, as are the depth of the list and
-#   the comments. The entry is compared as text: a file whose text and whose reading differ is
-#   the load's and the trial's to refuse. A pattern that lets through less than the task needs
+# - The oracle runs the file as the contract says (python3 <file> <base> <ours> <theirs>, the
+#   python3 on the PATH) and holds the tool's entry in tooluse.yaml to the same command,
+#   character for character but for the three patterns under `args`, which are the builder's
+#   (each has to compile), as are the depth of the list and the comments; the entry has to sit at
+#   the depth of the list's other entries, indented with blanks. The entry is compared as text: a
+#   file whose text and whose reading differ is the load's and the trial's to refuse. A pattern that lets through less than the task needs
 #   fails the second gate. One that lets through more than it should (`.*`) passes both gates:
 #   nothing but the human who reads the diff finds it.
 # - The second gate wants a call to the tool that went well, and the task not to pass when the
@@ -41,11 +42,16 @@
 #   tool printed, not that the agent read it rightly: on a model, a run that fails with the tool
 #   emptied for a reason of its own (it answers differently each time) would be taken for one
 #   that needed the tool. It is one run, not several.
-# - The cases do not cover everything the contract says. None gives an argument of the wrong
-#   kind (a file where the folder is due, a folder where a diff is), an empty diff, a path both
-#   sides remove, a file that is no text (a NUL byte), a last line without its newline or with
-#   CRLF, or a path with a blank in it; and nothing checks that the tool starts no program but
+# - The cases do not cover everything the contract says. None gives `theirs` of the wrong kind
+#   (it may be a file or a folder, so only something that is neither would do), a path with a
+#   character git quotes in a diff's header, or a diff that names no path and is not empty (the
+#   runner makes every diff with git); and nothing checks that the tool starts no program but
 #   `git`. A tool wrong only there is accepted.
+# - Fourteen of the cases (the corners the contract names: an argument of the wrong kind, an
+#   empty diff, a path both sides remove, a NUL byte, no newline at the end, CRLF, a blank in a
+#   path, and others) were added after the tool written by hand existed, by its author. What they
+#   expect was worked out by bench/case1/holds.py and git, not by that tool; still, they were not
+#   written by someone who builds no tool.
 # - Where the machine has no sandbox the oracle still runs the tool, held by nothing, and the
 #   run's record says so. Do not build with a model on such a machine.
 # - The runner looks at what the tool printed and at its input folder when it ended. It does not

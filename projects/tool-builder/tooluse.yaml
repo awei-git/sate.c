@@ -6,14 +6,14 @@ tools:
     paths: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
     timeout_s: 10
   # The oracle: bench/case1/contract_check.py with the cases of the contract inside it
-  # (bench/case1/merge-conflicts-cases.json, written by someone who builds no tool), one file,
+  # (bench/case1/merge-conflicts-cases.json, most of them written by someone who builds no tool), one file,
   # made by `contract_check.py --oracle`. It runs the tool the builder wrote on every case and
   # says which failed and in what way, never what was expected. It runs only as the digest
   # below says it is.
   - name: contract.holds
     kind: script
     script: oracles/contract.py
-    sha256: b31881d86b25e13cf533e6364f90bd823e398a17f67f7e7ec8feb35845455af2
+    sha256: e679409028a9bd2227629a0a7b817332b1f109dcb1edc7b0ba8598ca7fbd14ec
     argv: [python3, "{script}"]
     max_chars: 6000
     timeout_s: 300
