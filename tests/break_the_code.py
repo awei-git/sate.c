@@ -639,7 +639,7 @@ def copy_suite(folder):
 def pytest_run(folder, *args):
     return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "--color=no", "-p", "no:cacheprovider", *args],
-        cwd=folder, capture_output=True, text=True, timeout=300,
+        cwd=folder, capture_output=True, text=True, timeout=900,   # the whole suite once takes about five minutes
     )
 
 
