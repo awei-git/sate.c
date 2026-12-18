@@ -1,0 +1,38 @@
+diff --git a/data/ledger.txt b/data/ledger.txt
+index a279a42..5e2178c 100644
+--- a/data/ledger.txt
++++ b/data/ledger.txt
+@@ -22,11 +22,6 @@ item 021
+ item 022
+ item 023
+ item 024
+-item 025
+-item 026
+-item 027
+-item 028
+-item 029
+ item 030
+ item 031
+ item 032
+@@ -47,9 +42,9 @@ item 046
+ item 047
+ item 048
+ item 049
+-item 050
+-item 051
+-item 052
++item 050 pr203
++item 051 pr203
++item 052 pr203
+ item 053
+ item 054
+ item 055
+@@ -69,7 +64,7 @@ item 068
+ item 069
+ item 070
+ item 071
+-item 072
++item 072 pr203
+ item 073
+ item 074
+ item 075

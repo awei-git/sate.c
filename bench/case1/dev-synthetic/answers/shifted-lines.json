@@ -1,0 +1,14 @@
+{
+ "state": "shifted-lines",
+ "advice": [
+  {"issue": 101, "advice": "review"},
+  {"issue": 102, "advice": "review"},
+  {"issue": 103, "advice": "reverify"},
+  {"issue": 104, "advice": "blocked"},
+  {"issue": 105, "advice": "ready"}
+ ],
+ "conflicts": [
+  {"between": [201, 202], "path": "data/records.txt", "regions": [[459, 461]]},
+  {"between": [202, 203], "path": "data/ledger.txt", "regions": [[56, 55]]}
+ ]
+}

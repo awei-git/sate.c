@@ -2,6 +2,7 @@ __pycache__/
 
 .pytest_cache/
 .venv/
+bench/case1/dev-synthetic/.work/
 
 # Never committed, whatever it holds.
 secrets.yaml
