@@ -434,7 +434,7 @@ BREAKS = [
      "        said[TREE] = package_tree(Path(home), state=hurm.runtime.dir.parent)", "        pass",
      "test_an_approval_given_after_a_criterion_changed_on_disk"),
     ("I-17", "an adoption cut off before its case leaves the new version without it", "src/sate/improve.py",
-     "    if already_adopted(hurm, proposal, kept.get(\"baseline\")):", "    if False:",
+     "    if proposal is not None and already_adopted(hurm, proposal, kept.get(\"baseline\")):", "    if False:",
      "test_an_adoption_cut_off_before_its_case"),
     ("I-17", "a cut-off adoption is finished on another case that took its id", "src/sate/improve.py",
      "            if stored_case(hurm.runtime, case[\"id\"]) != case:", "            if False:",
