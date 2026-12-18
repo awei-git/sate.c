@@ -5,6 +5,8 @@ Reads the `improve` part of one agent file (agents/<name>.yaml):
     improve: {n: 1}                       the improvement loop is off; Act and Evaluate still repeat
     improve: {n: 2, by: ask.evolver}      after an error, hand it to an Evolver once
     improve: {n: 2, by: ask.builder}      or to a builder: a child system that changes the package
+    improve: {n: 2, by: ask.builder, then: ask.evolver}
+                                          and what the builder answers with no tool goes on to an Evolver
 
 Improve fixes errors. It starts only after the task loop has produced an Output that is an error,
 which Runtime has already written down. It hands the error to an Evolver, which proposes a
@@ -91,11 +93,12 @@ from records import Blocked, NotSent, Output, PackageError, Proposal, Stop, Time
 from sate import tree
 
 HUMAN_SUPPORT = "human"         # a proposal aimed here is a recommendation and is never adopted
+NO_TOOL = "no_tool"             # what came of a builder's change that brings no tool: an Evolver's matter, if one is named
 
 
 class Improve:
     def __init__(self, spec: dict):
-        self.n, self.by = spec["n"], spec.get("by")
+        self.n, self.by, self.then = spec["n"], spec.get("by"), spec.get("then")
 
     def run(self, agent, run, output, error: dict) -> bool:
         """One improvement step after OUTPUT, which is the ERROR Runtime wrote down. True: a change
@@ -103,22 +106,45 @@ class Improve:
         or stop."""
         iface = agent.interface
         iface.hurm.runtime.beat(agent.name, run.run_id, "improve")
-        if is_builder(iface.hurm, self.by):          # a child system: it works on a copy of the package
-            back = build_change(iface.hurm, self.by, error, lambda tool, unit, task: asked(iface, run, tool, unit, task))
-        else:
-            back = iface.call(run, self.by, target=agent.name, status=output.status, artifact=output.artifact,
+        by, hurm = self.by, iface.hurm
+
+        def evolver(tool):
+            return iface.call(run, tool, target=agent.name, status=output.status, artifact=output.artifact,
                               failed=output.failed, task=run.assignment.payload, error={"id": error["id"]})
-        result = back["artifact"] if isinstance(back["artifact"], dict) else {}
-        adopted = back["status"] == "accepted" and result.get("adopted")
-        why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
-        iface.hurm.runtime.record_fix(error["id"], fix_record(iface.hurm, self.by, back, adopted, why, error))
+        if is_builder(hurm, by):                     # a child system: it works on a copy of the package
+            back = build_change(hurm, by, error, lambda tool, unit, task: asked(iface, run, tool, unit, task))
+            if goes_on(back, self.then):             # no tool in it: what is left to try is a prompt, and that is an Evolver's
+                hurm.runtime.record_fix(error["id"], {**fix_record(hurm, by, back, False, came_of(back)[2], error),
+                                                      "handed_on": self.then})
+                output.detail = f"{output.detail}; improve: {by} returned {back['status']}: {came_of(back)[2]}".lstrip("; ")
+                by, back = self.then, evolver(self.then)
+        else:
+            back = evolver(by)
+        result, adopted, why = came_of(back)
+        hurm.runtime.record_fix(error["id"], fix_record(hurm, by, back, adopted, why, error))
         if not adopted:                              # the Output says why nothing changed
-            output.detail = f"{output.detail}; improve: {self.by} returned {back['status']}: {why}".lstrip("; ")
+            output.detail = f"{output.detail}; improve: {by} returned {back['status']}: {why}".lstrip("; ")
         run.stages.append("adopt" if adopted else "promote" if result.get("outcome") == "promoted" else "no-gain")
         if adopted and result.get("source") == tree.SOURCE:      # the package changed: this system was built before it
             output.detail = f"{output.detail}; improve: adopted into the package, in force from the next build".lstrip("; ")
             return False
         return bool(adopted)
+
+
+def came_of(back: dict) -> tuple:
+    """What a try at a fix came to: its artifact, whether a change was adopted, and why not."""
+    result = back["artifact"] if isinstance(back["artifact"], dict) else {}
+    adopted = back["status"] == "accepted" and bool(result.get("adopted"))
+    return result, adopted, back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
+
+
+def goes_on(back: dict, then) -> bool:
+    """Whether the error a builder answered with BACK goes on to THEN, the Evolver its agent names.
+    One answer does: a change that brings no tool. What is left to try is a prompt, which is an
+    Evolver's to propose through its own gate. A builder that handed in nothing, reached for what
+    is a human's, or brought a tool that did not do the task has failed as a builder, and the
+    error stays with the record."""
+    return bool(then) and came_of(back)[0].get("outcome") == NO_TOOL
 
 
 def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dict:
@@ -320,7 +346,7 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     brought = tree.brought(at, made)                 # a builder's change is a tool; a prompt alone is an Evolver's
     if not brought:
         runtime.log("not_promoted", {"proposal": proposal_id, "problem": "the change brings no tool"})
-        return said("not_accepted", "no_tool", "the change brings no tool, new or rewritten: a builder hands in a tool, "
+        return said("not_accepted", NO_TOOL, "the change brings no tool, new or rewritten: a builder hands in a tool, "
                     "and a change to a prompt alone is an Evolver's to propose")
     must = error["case"] if isinstance(error.get("case"), dict) else retry_case(runtime, made, error)
     if isinstance(error.get("case"), dict) and runtime.known_case(must["id"]) is not None \
@@ -500,7 +526,7 @@ def promote(hurm, proposal: Proposal, case=None, error=None) -> str | None:
     shutil.copytree(home, at / "package", ignore=shutil.ignore_patterns(".git", "__pycache__"))
     try:
         changed = write_into_package(at / "package", hurm.memory.sources, proposal.source, proposal.name,
-                                     proposal.text, case)
+                                     proposal.text, case, children_at=home)    # the copy is of the package alone
     except PackageError as problem:
         hurm.runtime.log("not_promoted", {"proposal": proposal.id, "problem": str(problem)})
         shutil.rmtree(at, ignore_errors=True)
@@ -635,13 +661,14 @@ def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
 
 # -- the change, written into the package's own files
 
-def write_into_package(package_dir, sources: dict, source: str, name: str, text: str, case=None) -> list:
+def write_into_package(package_dir, sources: dict, source: str, name: str, text: str, case=None, children_at=None) -> list:
     """Write one definition, and a case, into the package at PACKAGE_DIR, keeping every comment.
     Returns the files changed, relative to the package. The package is read back: the text must
-    come out as given, and nothing else may change."""
+    come out as given, and nothing else may change. CHILDREN_AT: where the child systems the
+    package names are named from, when PACKAGE_DIR is a copy of the package alone."""
     import package as packages
     package_dir = Path(package_dir)
-    before = packages.load(package_dir)
+    before = packages.load(package_dir, children_at)
     try:
         if sources.get(source, {}).get("from") == "agents":
             path = package_dir / "agents" / f"{name}.yaml"
@@ -659,7 +686,7 @@ def write_into_package(package_dir, sources: dict, source: str, name: str, text:
         added = yaml.safe_dump([case], allow_unicode=True, sort_keys=False, width=100)
         cases.write_text(cases.read_text().rstrip("\n") + "\n\n" + added)
         changed.append("cases.yaml")
-    after = packages.load(package_dir)
+    after = packages.load(package_dir, children_at)
     got = (next(a for a in after["agents"] if a["name"] == name)["sate"]["act"]["prompt"]
            if sources.get(source, {}).get("from") == "agents"
            else next(s for s in after["hurm"]["memory"]["sources"] if s["id"] == source)["items"][name])
@@ -790,15 +817,28 @@ def rollback(hurm, source: str, name: str, to_version: str) -> dict:
 
 def check(spec: dict, agent: str, whitelist=(), tools=None) -> list:
     """What is wrong with this agent's `sate.improve` part. Empty: nothing."""
-    n, by = spec.get("n"), spec.get("by")
+    n, by, then = spec.get("n"), spec.get("by"), spec.get("then")
     if not isinstance(n, int) or isinstance(n, bool) or n < 1:
         return [f"{agent}.improve: n is the number of passes through the task loop, 1 or more"]
     if n == 1:
-        return [f"{agent}.improve: with n = 1 the loop is off; `by` has no use"] if by else []
+        return [f"{agent}.improve: with n = 1 the loop is off; `{key}` has no use" for key, v in (("by", by), ("then", then)) if v][:1]
     if by not in whitelist:
         return [f"{agent}.improve: with n > 1 it hands its runs to an Evolver, a delegate tool on its whitelist"]
     if tools is not None and tools[by]["kind"] != "delegate":
         return [f"{agent}.improve: {by!r} is not a delegate tool"]
+    if then is None:
+        return []
+    if then == by:
+        return [f"{agent}.improve: `then` is the builder itself: what it answers with no tool goes on to an Evolver"]
+    if then not in whitelist:
+        return [f"{agent}.improve: `then` names an Evolver, a delegate tool on its whitelist"]
+    if tools is not None and tools[then]["kind"] != "delegate":
+        return [f"{agent}.improve: {then!r} is not a delegate tool"]
+    if tools is not None and "system" not in tools[by]:
+        return [f"{agent}.improve: `then` takes what only a builder leaves, a change that brings no tool; "
+                f"{by!r} is not a builder"]
+    if tools is not None and "system" in tools[then]:
+        return [f"{agent}.improve: {then!r} is a builder: an error goes on to an Evolver, an agent of this system"]
     return []
 
 

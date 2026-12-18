@@ -1635,3 +1635,192 @@ def test_a_pull_request_is_made_only_from_the_tree_that_was_tried(projects, tmp_
     tried = system.fix()
     assert tried[0]["adopted"] is False and tried[0]["stale"] is True
     assert not (package / "tools" / "count.py").exists()
+
+
+# -- a change that brings no tool: the error goes on to an Evolver, through the Evolver's own gate
+
+TUNER = """role: evolver
+recreate:
+  model: small
+  config_version: "1"
+  seed: 1
+  temperature: 0
+  requires: [target]
+  reads: [prompts]
+  writes: [prompts, log]
+  tools: []
+act:
+  kind: model
+  max_steps: 2
+  prompt: |
+    Propose the teller's whole new prompt for the run that failed.
+
+    {payload}
+
+    {tools}
+
+    {observations}
+evaluate:
+  max_attempts: 1
+  criteria: []
+improve: {n: 1}
+"""
+SAYS_FIVE = {"id": "says-five", "world": NOTE, "payload": TASK, "expect": {"status": "accepted"}}
+
+
+def with_tuner(projects, then="ask.tuner") -> Path:
+    """The fixture, with an Evolver beside the builder: an error the builder answers with no tool
+    goes on to it (`improve.then`)."""
+    package = projects / "tree-target"
+    (package / "agents" / "tuner.yaml").write_text(TUNER)
+    (package / "tooluse.yaml").write_text((package / "tooluse.yaml").read_text()
+                                          + "  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 600}\n")
+    teller = package / "agents" / "teller.yaml"
+    teller.write_text(teller.read_text().replace("answer.right, ask.smith]", "answer.right, ask.smith, ask.tuner]").replace(
+        "improve: {n: 2, by: ask.smith}", f"improve: {{n: 2, by: ask.smith, then: {then}}}"))
+    return package
+
+
+def prompt_alone(package) -> dict:
+    """What the builder hands in: the list of tools as it was, and a word more in the teller's prompt."""
+    return {"tree/target/tooluse.yaml": (package / "tooluse.yaml").read_text(),
+            "tree/target/agents/teller.yaml": (package / "agents" / "teller.yaml").read_text().replace(
+                "do not guess", "do not guess; FIVE")}
+
+
+def proposed(package, case=SAYS_FIVE) -> dict:
+    """What the Evolver proposes: the teller's prompt with the word, and the case that shows the error."""
+    prompt = yaml.safe_load((package / "agents" / "teller.yaml").read_text())["act"]["prompt"]
+    return {"artifact": {"source": "prompts", "name": "teller", "text": prompt.replace("do not guess", "do not guess; FIVE"),
+                         "reason": "the teller has no tool that counts: it is told the answer",
+                         **({"case": case} if case else {})}}
+
+
+def handed_on(projects, tmp_path, smith, tuner, human=None, then="ask.tuner"):
+    package = with_tuner(projects, then)
+    again = {**recorded(package), "says-five": {"teller": [{"when": "FIVE", "reply": {"artifact": {"lines": 5}}}]}}
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    replies = {"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": f(package) if callable(f) else f} for f in smith]},
+               "tuner": [t(package) if callable(t) else t for t in tuner]}
+    system = build(package, tmp_path / "s", replies=replies, answers=human or {}, world=world, recorded_replies=again)
+    return system, system.run(dict(TASK))
+
+
+def test_an_error_a_builder_answers_with_no_tool_goes_on_to_the_evolver(projects, tmp_path):
+    """The builder changes the teller's prompt and brings no tool: refused. The same error is then
+    handed to the Evolver the agent names, whose proposal is compared with the baseline as any
+    proposal of its is, and promoted. Both tries are in the record, the first saying where it went."""
+    system, out = handed_on(projects, tmp_path, [prompt_alone], [proposed])
+    runtime = system.hurm.runtime
+    first, second = runtime.logged("fixes")
+    assert (first["by"], first["adopted"], first["handed_on"]) == ("ask.smith", False, "ask.tuner")
+    assert "brings no tool" in first["why"]
+    assert (second["by"], second["error"]) == ("ask.tuner", first["error"]) and "handed_on" not in second
+    assert "promote" in out.stages and "improve: ask.tuner returned accepted: promoted" in out.detail
+    tuner = next(r for r in runtime.fleet() if r["agent"] == "tuner")
+    assert tuner["artifact"]["evidence"]["must_fix"] == ["says-five"] and tuner["artifact"]["evidence"]["fixed"] == ["says-five"]
+    assert [p["proposal"] for p in runtime.logged("promoted")] == [second["proposal"]]   # the Evolver's, and no tree of the builder's
+    assert second["proposal"] != first["proposal"] and runtime.logged("promoted")[0]["files"] == ["agents/teller.yaml", "cases.yaml"]
+    assert "FIVE" not in (projects / "tree-target" / "agents" / "teller.yaml").read_text()
+
+
+def test_what_the_builder_wrote_is_not_what_the_evolver_is_handed(projects, tmp_path):
+    """The Evolver is handed the error, as it would be had the agent named it alone: the run, the
+    task, what failed. Nothing of the builder's change set is in it."""
+    system, _ = handed_on(projects, tmp_path, [prompt_alone], [proposed])
+    asked = next(a for a in system.hurm.runtime.logged("assignments") if a["to"] == "tuner")
+    assert "FIVE" not in json.dumps(asked) and "smith" not in json.dumps(asked.get("payload", {}))
+
+
+def test_an_approval_adopts_what_the_evolver_proposed_for_the_error_the_builder_left(projects, tmp_path):
+    """With the owner's approval there, the Evolver's version of the prompt is adopted, the error
+    is closed, and the task is done again with it."""
+    package = with_tuner(projects)
+    again = {**recorded(package), "says-five": {"teller": [{"when": "FIVE", "reply": {"artifact": {"lines": 5}}}]}}
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    replies = {"teller": json.loads(json.dumps(TELLER)) + [{"when": "FIVE", "reply": {"artifact": {"lines": 5}}}],
+               "smith": {"smith": [{"files": prompt_alone(package)}]}, "tuner": [proposed(package)]}
+    system = build(package, tmp_path / "s", replies=replies, answers={"adopt_or_rollback": [{"choice": "approve"}]},
+                   world=world, recorded_replies=again)
+    out = system.run(dict(TASK))
+    runtime = system.hurm.runtime
+    assert out.status == "accepted" and out.artifact == {"lines": 5}
+    assert [f["adopted"] for f in runtime.logged("fixes")] == [False, True] and runtime.open_errors() == []
+    assert "FIVE" in system.hurm.memory.read("prompts", "teller")
+
+
+@pytest.mark.parametrize("smith, why", [
+    (lambda package: {"tree/target/tooluse.yaml": (package / "tooluse.yaml").read_text()}, "changed nothing"),
+    (lambda package: {**prompt_alone(package), "tree/target/oracles/right.py": "print('{}')\n"}, "a human's to change"),
+])
+def test_a_change_refused_for_another_reason_is_not_handed_on(projects, tmp_path, smith, why):
+    """Only a change that brings no tool is an Evolver's matter. A builder that hands in nothing,
+    or reaches for what is a human's, has failed as a builder: the error stays with the record."""
+    system, out = handed_on(projects, tmp_path, [smith], [proposed])
+    fixes = system.hurm.runtime.logged("fixes")
+    assert len(fixes) == 1 and why in fixes[0]["why"] and "handed_on" not in fixes[0]
+    assert [a["to"] for a in system.hurm.runtime.logged("assignments") if a["to"] == "tuner"] == []
+
+
+def test_a_tool_that_works_is_the_builders_and_the_evolver_is_not_asked(projects, tmp_path):
+    system, out = handed_on(projects, tmp_path, [lambda package: change_with_tuner(projects)], [proposed])
+    fixes = system.hurm.runtime.logged("fixes")
+    assert len(fixes) == 1 and fixes[0]["by"] == "ask.smith" and "promote" in out.stages
+    assert [a["to"] for a in system.hurm.runtime.logged("assignments") if a["to"] == "tuner"] == []
+
+
+def change_with_tuner(projects) -> dict:
+    """The builder's tool, for the fixture as `with_tuner` left it."""
+    target = projects / "tree-target"
+    return {"tree/target/tools/count.py": COUNT,
+            "tree/target/tooluse.yaml": (target / "tooluse.yaml").read_text() + ENTRY,
+            "tree/target/agents/teller.yaml": (target / "agents" / "teller.yaml").read_text().replace(
+                "ask.smith, ask.tuner]", "ask.smith, ask.tuner, lines.count]")}
+
+
+def test_an_error_handed_on_is_handed_on_once(projects, tmp_path):
+    """The Evolver's proposal shows nothing. The error is not taken back to the builder in the same
+    pass: two tries, and it stays open."""
+    system, out = handed_on(projects, tmp_path, [prompt_alone, prompt_alone], [lambda package: proposed(package, case=None)])
+    runtime = system.hurm.runtime
+    assert [f["by"] for f in runtime.logged("fixes")] == ["ask.smith", "ask.tuner"]
+    assert [f["adopted"] for f in runtime.logged("fixes")] == [False, False] and len(runtime.open_errors()) == 1
+    assert len(runtime.logged("builds")) == 1
+
+
+def test_an_error_fixed_from_the_record_is_handed_on_the_same_way(projects, tmp_path):
+    """The first pass: the builder hands in nothing at all. Later, from the record, the builder
+    brings a prompt alone, and the error goes on to the Evolver there too."""
+    nothing = lambda package: {"tree/target/tooluse.yaml": (package / "tooluse.yaml").read_text()}    # noqa: E731
+    system, out = handed_on(projects, tmp_path, [nothing, prompt_alone], [proposed])
+    assert len(system.hurm.runtime.logged("fixes")) == 1
+    tried = system.fix()
+    assert [(t["by"], t["adopted"]) for t in tried] == [("ask.smith", False), ("ask.tuner", False)]
+    assert tried[0]["handed_on"] == "ask.tuner" and tried[1]["proposal"] == system.hurm.runtime.logged("promoted")[-1]["proposal"]
+
+
+def test_the_one_an_error_goes_on_to_is_not_a_tool_of_the_task(projects, tmp_path):
+    """`then`, as `by`, is Improve's: the model doing the task is not offered it."""
+    system, _ = handed_on(projects, tmp_path, [prompt_alone], [proposed])
+    teller = system.agents["teller"]
+    assert {"ask.smith", "ask.tuner"} <= teller.act.reserved(teller)
+
+
+@pytest.mark.parametrize("improve_part, said", [
+    ("{n: 2, by: ask.smith, then: ask.smith}", "the builder itself"),
+    ("{n: 2, by: ask.smith, then: notes.list}", "not a delegate tool"),
+    ("{n: 2, by: ask.smith, then: ask.nobody}", "on its whitelist"),
+    ("{n: 2, by: ask.tuner, then: ask.smith}", "only a builder"),
+    ("{n: 1, then: ask.tuner}", "has no use"),
+    ("{n: 2, by: ask.smith, then: ask.again}", "is a builder"),
+])
+def test_a_second_hand_that_cannot_take_the_error_is_found_at_load(projects, improve_part, said):
+    package = with_tuner(projects)
+    teller = package / "agents" / "teller.yaml"
+    (package / "tooluse.yaml").write_text((package / "tooluse.yaml").read_text()           # the builder, under a second name
+                                          + "  - {name: ask.again, kind: delegate, system: smith, timeout_s: 600}\n")
+    teller.write_text(teller.read_text().replace("ask.smith, ask.tuner]", "ask.smith, ask.tuner, ask.again]"))
+    teller.write_text(teller.read_text().replace("improve: {n: 2, by: ask.smith, then: ask.tuner}", f"improve: {improve_part}"))
+    with pytest.raises(packages.PackageError, match=said):
+        packages.load(package)
+

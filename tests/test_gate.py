@@ -362,13 +362,29 @@ def test_an_approval_whose_case_id_was_taken_meanwhile_adopts_nothing(projects, 
     assert next(c for c in system.hurm.runtime.cases() if c["id"] == "shipping-time")["payload"] == other["payload"]
 
 
-def test_a_change_that_could_not_be_promoted_is_not_adopted_even_if_approved(projects, tmp_path):
-    """The package folder is there, and the change cannot be written into a copy of it (a child
-    package beside it that the copy does not take): the owner's approval at hand changes nothing."""
+def test_a_change_that_could_not_be_promoted_is_not_adopted_even_if_approved(projects, tmp_path, monkeypatch):
+    """The package folder is there, and the change cannot be written into a copy of it (the copy
+    does not read back as a package): the owner's approval at hand changes nothing."""
     package = projects / "multi-agents"
-    spec = package / "system.yaml"
-    spec.write_text(spec.read_text().replace("systems: {}", "systems: {billing: ../single-agent}"))
+
+    def not_a_package(package_dir, *a, **k):
+        raise packages.PackageError(f"{package_dir}: the package is refused")
+    monkeypatch.setattr(improve, "write_into_package", not_a_package)
     system, out = run_case(package, tmp_path / "s", "improve-writer")
     assert system.hurm.runtime.logged("adoptions") == [] and system.hurm.runtime.logged("promoted") == []
     assert system.hurm.memory.versions("prompts")["writer"] == "v1"
     assert any(f.get("why") and "candidate package" in f["why"] for f in system.hurm.runtime.logged("fixes"))
+
+
+def test_a_package_that_names_a_child_beside_it_is_promoted_as_any_other(projects, tmp_path):
+    """The candidate is a copy of the package alone, somewhere else. A child system the package
+    names by a path out of its folder is read from where the package is: the change is written,
+    checked and adopted as it is in a package with no child."""
+    package = projects / "multi-agents"
+    spec = package / "system.yaml"
+    spec.write_text(spec.read_text().replace("systems: {}", "systems: {billing: ../single-agent}"))
+    system, out = run_case(package, tmp_path / "s", "improve-writer")
+    promoted = system.hurm.runtime.logged("promoted")
+    assert len(promoted) == 1 and not (Path(promoted[0]["at"]) / "single-agent").exists()
+    assert system.hurm.memory.versions("prompts")["writer"] == "v2"
+    assert system.hurm.runtime.logged("not_promoted") == []
