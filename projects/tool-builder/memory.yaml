@@ -34,8 +34,8 @@ sources:
         A side's version of a path is the base's file with that side's diff applied; a path absent at
         the base is an empty file there, and a diff that deletes a path leaves the side without it. When
         `<theirs>` is a folder, its version of a path is the file in that folder, or no file. A diff that
-        names no path (an empty file) changes nothing. A diff is made without rename detection: a rename
-        is a removal and an addition.
+        is an empty file changes nothing; a file that is not empty and names no path is no diff that
+        applies (exit 3). A diff is made without rename detection: a rename is a removal and an addition.
 
         The paths compared are those both sides change. With two diffs: the paths both diffs name. With
         a folder: the paths the diff names whose file in the folder is not byte for byte the base's
@@ -66,6 +66,10 @@ sources:
         changed is `[1, 0]`; one `ours` changed and `theirs` removed is the whole of `ours`' file,
         `[1, <its last line>]`. `summary` is one line of text.
 
+        The whole output is at most 4000 characters, the `max_chars` of its entry (under "How the tool is
+        listed"): where the tool is run, what is longer is cut off, and the cases count it as the tool
+        failing.
+
         Exit 2, an input is not there: `<base>` is not a folder, `<ours>` is not a file, or `<theirs>` is
         neither. The first such argument, in that order, is named as it was given:
 
@@ -75,7 +79,7 @@ sources:
         refuses it: a hunk does not match, the diff changes or removes a path the base lacks, or creates
         one the base has). The whole diff has to apply, whichever of its paths are compared. `<ours>` is
         tried first. The diff is named as it was given, with the first path of it, in the diff's own
-        order, that does not apply:
+        order, that does not apply, or `""` when it names no path:
 
             {"error": "does_not_apply", "diff": "<the argument>", "path": "<path>"}
 
@@ -83,7 +87,7 @@ sources:
 
         ## The cases that accept it
 
-        Four classes, each with at least three cases: `clean` (both sides change a path and the merge
+        Four classes, each with at least three cases as written (a set with fewer accepts no tool): `clean` (both sides change a path and the merge
         leaves no conflict, or no path is changed by both), `conflict`, `missing` (exit 2) and
         `base_changed` (exit 3).
 
@@ -97,6 +101,8 @@ sources:
              "theirs_as": "diff" | "folder",
              "drop": "base" | "ours" | "theirs" | [...],     class missing only: the argument that is not there,
                                                              or a list of them
+             "wrong_kind": "base" | "ours" | [...],          class missing only: the argument that is there as the
+                                                             wrong kind (a file for base, a folder for ours)
              "shown_base": {"<path>": "<text>", ...},        class base_changed only: the base the tool is given,
                                                              which is not the one the diffs were made from
              "expect": {"exit": 0, "compared": [...], "conflicts": [{"path": ..., "regions": [...]}]}
@@ -109,7 +115,7 @@ sources:
 
         Each case is run twice: as written, and with every one of its paths moved under one more folder.
         A tool is right on a case when its exit code is the one expected, it printed one JSON object and
-        nothing else, the object holds the keys this page names for that exit code and no others (and
+        nothing else and at most 4000 characters of it, the object holds the keys this page names for that exit code and no others (and
         each entry of `conflicts` its `path` and `regions` and no others), and it changed nothing in the
         folder it was started in; for exit 0, `compared` is
         the same list, `conflicts` is the same list, path for path and region for region, and `summary`
@@ -133,14 +139,15 @@ sources:
                 max_chars: 4000
                 timeout_s: 60
 
-        The three patterns are the builder's: each is a regular expression in double quotes, with no
-        double quote inside it, for the paths that package gives the argument. The entry is indented as
-        the other entries of that list are: the dash where theirs is, each key two columns further in,
-        one key to a line as above. Comments and empty lines may stand anywhere and are not read. Every
-        other character is this page's, and outside comments the tool and its file are named nowhere
-        else in `tooluse.yaml`. The cases start
-        the tool as that entry does, `python3 <file> <base> <ours> <theirs>`; a tool listed to be started
-        another way is not accepted, whatever its file does. `sha256` is left as "0": it is set from the
+        The three patterns are the builder's: each is a regular expression in double quotes, not empty,
+        with no double quote and no backslash inside it (`[.]` for a dot), that Python's `re` compiles,
+        for the paths that package gives the argument. `tools:` stands at the margin, and the entry is
+        indented with blanks as the other entries of that list are: the dash where theirs is, each key
+        two columns further in, one key to a line as above. No line is indented with a tab. Comments and
+        empty lines may stand anywhere and are not read. Every other character is this page's, and
+        outside comments the tool and its file are named nowhere else in `tooluse.yaml`. The cases start
+        the tool as that entry does, `python3 <file> <base> <ours> <theirs>`, with the `python3` found on
+        the PATH; a tool listed to be started another way is not accepted, whatever its file does. `sha256` is left as "0": it is set from the
         file by whoever takes the tool in.
   - {id: results, form: state}
   - {id: log, form: log}

@@ -130,6 +130,133 @@
       }
     },
     {
+      "id": "clean-theirs-empty-diff",
+      "class": "clean",
+      "base": {
+        "todo.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "todo.txt": "line 1\nline 2\nline 3 ours\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {},
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-both-remove-same-path",
+      "class": "clean",
+      "base": {
+        "old.txt": "retired\n",
+        "keep.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "old.txt": null,
+        "keep.txt": "line 1 ours\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "old.txt": null
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "old.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-folder-both-remove-same-path",
+      "class": "clean",
+      "base": {
+        "old.txt": "retired\n",
+        "keep.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "old.txt": null
+      },
+      "theirs": {
+        "old.txt": null,
+        "keep.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8 theirs\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "old.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-nul-byte-not-compared",
+      "class": "clean",
+      "base": {
+        "blob.dat": "head\u0000body\n",
+        "notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "blob.dat": "head\u0000ours\n",
+        "notes.txt": "line 1\nline 2 ours\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "blob.dat": "head\u0000theirs\n",
+        "notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7 theirs\nline 8\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "notes.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-nul-byte-in-folder",
+      "class": "clean",
+      "base": {
+        "data.txt": "alpha\nbeta\n"
+      },
+      "ours": {
+        "data.txt": "alpha\nbeta ours\n"
+      },
+      "theirs": {
+        "data.txt": "alpha\nbeta\u0000theirs\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-path-with-blank",
+      "class": "clean",
+      "base": {
+        "my notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "my notes.txt": "line 1 ours\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "my notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8 theirs\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "my notes.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
       "id": "conflict-same-line",
       "class": "conflict",
       "base": {
@@ -395,6 +522,148 @@
       }
     },
     {
+      "id": "conflict-no-final-newline",
+      "class": "conflict",
+      "base": {
+        "end.txt": "one\ntwo\nthree"
+      },
+      "ours": {
+        "end.txt": "one\ntwo\nthree ours"
+      },
+      "theirs": {
+        "end.txt": "one\ntwo\nthree theirs"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "end.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "end.txt",
+            "regions": [
+              [3, 3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-crlf",
+      "class": "conflict",
+      "base": {
+        "win.txt": "one\r\ntwo\r\nthree\r\nfour\r\n"
+      },
+      "ours": {
+        "win.txt": "one\r\ntwo ours\r\nthree\r\nfour\r\n"
+      },
+      "theirs": {
+        "win.txt": "one\r\ntwo theirs\r\nthree\r\nfour\r\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "win.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "win.txt",
+            "regions": [
+              [2, 2]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-path-with-blank",
+      "class": "conflict",
+      "base": {
+        "docs/read me.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "docs/read me.txt": "line 1\nline 2\nline 3\nline 4 ours\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "docs/read me.txt": "line 1\nline 2\nline 3\nline 4 theirs\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "docs/read me.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "docs/read me.txt",
+            "regions": [
+              [4, 4]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-folder-theirs-removes-ours-edits",
+      "class": "conflict",
+      "base": {
+        "plan.txt": "a\nb\nc\nd\n",
+        "k.txt": "k\n"
+      },
+      "ours": {
+        "plan.txt": "a\nb ours\nc\nd\n"
+      },
+      "theirs": {
+        "plan.txt": null
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "plan.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "plan.txt",
+            "regions": [
+              [1, 4]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-folder-ours-removes-theirs-edits",
+      "class": "conflict",
+      "base": {
+        "plan.txt": "a\nb\nc\nd\n",
+        "k.txt": "k\n"
+      },
+      "ours": {
+        "plan.txt": null
+      },
+      "theirs": {
+        "plan.txt": "a\nb\nc theirs\nd\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "plan.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "plan.txt",
+            "regions": [
+              [1, 0]
+            ]
+          }
+        ]
+      }
+    },
+    {
       "id": "missing-base",
       "class": "missing",
       "base": {
@@ -490,6 +759,44 @@
         "ours",
         "theirs"
       ],
+      "expect": {
+        "exit": 2,
+        "what": "ours"
+      }
+    },
+    {
+      "id": "missing-base-is-a-file",
+      "class": "missing",
+      "base": {
+        "a.txt": "1\n"
+      },
+      "ours": {
+        "a.txt": "2\n"
+      },
+      "theirs": {
+        "a.txt": "3\n"
+      },
+      "theirs_as": "diff",
+      "wrong_kind": "base",
+      "expect": {
+        "exit": 2,
+        "what": "base"
+      }
+    },
+    {
+      "id": "missing-ours-is-a-folder",
+      "class": "missing",
+      "base": {
+        "a.txt": "1\n"
+      },
+      "ours": {
+        "a.txt": "2\n"
+      },
+      "theirs": {
+        "a.txt": "3\n"
+      },
+      "theirs_as": "folder",
+      "wrong_kind": "ours",
       "expect": {
         "exit": 2,
         "what": "ours"
@@ -637,6 +944,29 @@
         "exit": 3,
         "diff": "ours",
         "path": "b.txt"
+      }
+    },
+    {
+      "id": "base-changed-removes-absent-path",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "1\n2\n",
+        "gone.txt": "g\n"
+      },
+      "shown_base": {
+        "a.txt": "1\n2\n"
+      },
+      "ours": {
+        "gone.txt": null
+      },
+      "theirs": {
+        "a.txt": "1\ntwo\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "gone.txt"
       }
     }
   ]

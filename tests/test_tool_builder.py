@@ -61,7 +61,8 @@ def test_a_tool_that_holds_to_the_contract_is_accepted(projects, tmp_path):
 def test_a_tool_that_does_not_is_refused_and_told_where_not_what(projects, tmp_path):
     """Both attempts hand in a tool that never finds a conflict. The oracle says which cases
     failed and in what way; what it expected of them is in nothing the builder is shown."""
-    never = 'import json\nprint(json.dumps({"compared": [], "conflicts": [], "summary": "nothing"}))\n'
+    never = TOOL.read_text().replace('found.append({"path": path, "regions": where})', "pass")   # right but for that
+    assert never != TOOL.read_text()
     bad = {**recorded(), AT: never}
     system, out = run_case(projects / "tool-builder", tmp_path / "s", NAME, replies={"builder": [{"files": bad}, {"files": bad}]})
     assert out.status == "not_accepted"
