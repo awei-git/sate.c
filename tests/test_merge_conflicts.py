@@ -357,6 +357,10 @@ AS_LISTED = {
     "a comment after a value, and one at the end": LISTED.replace('sha256: "0"', 'sha256: "0"   # set from the file') + "\n# end\n",
     "a pattern with a # in it": LISTED.replace('base: "^[a-z/]+$"', 'base: "^[a-z/#]+$"'),
     "a single-quoted pattern containing a comment sign": LISTED.replace('base: "^[a-z/]+$"', "base: '^base #1$'"),
+    "backslashes in patterns": LISTED.replace(
+        'ours: "^[a-z/.]+$", theirs: "^[a-z/.]+$"',
+        r"ours: '^diffs/\d+\.diff$', theirs: '^[\w./-]+$'"),
+    "a double quote in a pattern": LISTED.replace('base: "^[a-z/]+$"', "base: '^base\"$'"),
     "an entry before it over several lines": LISTED.replace(
         '  - {name: notes.list, kind: list_dir, root: "."}', '  - name: notes.list\n    kind: list_dir\n\n    root: "."'),
 }
@@ -397,7 +401,9 @@ NOT_LISTED = {
     "the list not under tools at the margin": LISTED.replace("tools:\n", "  tools:\n"),
     "a pattern that is no regular expression": LISTED.replace('base: "^[a-z/]+$"', 'base: "^[a-z/+$"'),
     "an empty pattern": LISTED.replace('base: "^[a-z/]+$"', 'base: ""'),
-    "a backslash in a pattern": LISTED.replace('ours: "^[a-z/.]+$"', 'ours: "^[a-z/]+\\\\.diff$"'),
+    "a trailing backslash in a pattern": LISTED.replace('base: "^[a-z/]+$"', "base: 'base\\'"),
+    "a line feed in a pattern": LISTED.replace('base: "^[a-z/]+$"', r'base: "^base\n$"'),
+    "a carriage return in a pattern": LISTED.replace('base: "^[a-z/]+$"', r'base: "^base\r$"'),
 }
 
 

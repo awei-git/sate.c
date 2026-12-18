@@ -18,14 +18,20 @@ def report(state, answer, output):
 
     supplied = judge.read_answer(output, "output")
     reported = judge.indexed_conflicts(supplied["conflicts"])
-    # A region error can count as both missed and false for a pair and path that exists.
     missed = {(tuple(row["between"]), row["path"]) for row in results["conflicts_missed"]}
+    false = {(tuple(row["between"]), row["path"]) for row in results["conflicts_false"]}
+    region_errors = missed & false
     conflicts = {
         "has": [row for row in results["conflicts_missed"]
-                if (tuple(row["between"]), row["path"]) not in reported],
+                if (key := (tuple(row["between"]), row["path"])) not in reported or key in region_errors],
         "has_no": [row for row in results["conflicts_false"]
                    if (tuple(row["between"]), row["path"]) not in missed],
     }
+    # Use the submitted rows so each forbidden regions list matches an actual output entry.
+    conflicts["has_no"].extend(
+        {name: row[name] for name in ("between", "path", "regions")}
+        for row in supplied["conflicts"] if (tuple(row["between"]), row["path"]) in region_errors
+    )
     wrong_advice = set().union(*(results[category] for category in
                                  ("wrong_release", "missed_release", "wrong_other", "missing")))
     supplied_advice = {(row["issue"], row["advice"]) for row in supplied["advice"]}
