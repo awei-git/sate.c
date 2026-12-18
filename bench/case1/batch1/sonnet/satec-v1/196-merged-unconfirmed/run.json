@@ -11,5 +11,10 @@
  "tool_calls": 5.0,
  "attempts": 1.0,
  "delegations": 0.0,
- "exit": 2
+ "exit": 2,
+ "tool_calls_by_name": {
+  "files.same": 4,
+  "mcp__placeholder": 1,
+  "state.read": 1
+ }
 }

@@ -11,5 +11,10 @@
  "tool_calls": 23.0,
  "attempts": 1.0,
  "delegations": null,
- "exit": 2
+ "exit": 2,
+ "tool_calls_by_name": {
+  "files.same": 16,
+  "state.list": 2,
+  "state.read": 6
+ }
 }

@@ -3,7 +3,12 @@
  "status": "accepted",
  "detail": "",
  "failed": [],
- "cost": null,
+ "cost": {
+  "usd": 0.342932,
+  "model_calls": 2.0,
+  "attempts": 2.0,
+  "tool_calls": 6.0
+ },
  "changed": [
   "target/agents/desk.yaml",
   "target/tools/conflicts.py",
@@ -17,5 +22,10 @@
   "agents/desk.yaml",
   "tools/conflicts.py",
   "tooluse.yaml"
- ]
+ ],
+ "tool_calls_by_name": {
+  "contract.holds": 2,
+  "tree.write": 4
+ },
+ "handed": "the satec-v0 run on 196-merged-unconfirmed, stopped at its cap after 24 tool calls"
 }

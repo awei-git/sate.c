@@ -1,10 +1,13 @@
 # A first comparison on a larger model
 
 One run per state, on the three states of batch 1, with `claude-sonnet-5-5` through the Claude
-Code command line on macOS, each command held by `sandbox-exec`, 2 USD a state. One run per cell
+Code command line on macOS, 2 USD a state. The bare-agent runs were held by `sandbox-exec` and say
+so (`held_by` in their `run.json`); the two `satec` columns ran with the engine's default, which on
+macOS is `sandbox-exec` too, and their files do not record it. One run per cell
 says nothing about how often a column is right. Batch 1 is the public development sample; the
-columns were written with its answers in view. Every number below is the judge's
-(`bench/case1/judge.py`), from outside the system.
+columns were written with its answers in view. Every number in the table is the judge's
+(`bench/case1/judge.py`), from outside the system; the counts of tool calls further down are in
+each `run.json` (`tool_calls_by_name`).
 
     python3 tools/scoreboard.py --results bench/case1/batch1/sonnet
 
@@ -12,8 +15,8 @@ columns were written with its answers in view. Every number below is the judge's
 | --- | --- | --- | --- | --- | --- |
 | states answered | 3 of 3 | 3 of 3 | 3 of 3 | 1 of 3 | 1 of 3 |
 | states right in full | 3 | 3 | 1 | 1 | 1 |
-| conflicts_missed | 0 | 0 | 4 | 0 | 0 |
-| conflicts_false | 0 | 0 | 4 | 0 | 0 |
+| conflicts_missed | 0 | 0 | 4 | 0 (1 of 3 recorded) | 0 (1 of 3 recorded) |
+| conflicts_false | 0 | 0 | 4 | 0 (1 of 3 recorded) | 0 (1 of 3 recorded) |
 | seconds, three states | 1 | 432 | 197 | 810 | 604 |
 | usd, three states | 0 | 1.38 | 0.65 | 5.46 | 3.19 |
 | human_minutes, hand_changed_lines | 0, 0 | 0, 0 | 0, 0 | 0, 0 | 0, 0 |
@@ -44,15 +47,17 @@ What happened:
   went to the builder, which brought no tool, and it ended there. In one it used the tool seven
   times and still reached the cap.
 - The tool itself (`built/conflicts.py`): the builder, handed the `satec-v0` run that was
-  stopped, wrote it in two attempts for 0.34 USD in 149 seconds. It holds on all eighty cases of
+  stopped on `196-merged-unconfirmed`, wrote it in two attempts for 0.34 USD in 149 seconds
+  (`built/builder.json`). It holds on all eighty cases of
   the contract as laid out, and is not the hand-written one in `tests/fixtures/tools/`.
 
 What this does and does not show:
 
 - The desk loses on how it runs, not on the tool. Each step of Act is a new model call that
   sends everything again, so the price grows with the number of steps; and the replies are a
-  text protocol that the larger model left three times in a day for its own tool-call form (two
-  small changes to `src/sate/act.py` came of that, with their tests).
+  text protocol that the larger model left for its own tool-call form more than once; one such
+  reply is the blocked run here, the others were in earlier runs that are not in this directory
+  (two small changes to `src/sate/act.py` came of that, with their tests).
 - **The loop did not run by itself.** `satec-v1` was put together by a local script from the
   engine's own steps (copy the package, hand it to the builder, fence, bind). The engine's
   trigger, its comparison before and after, and its adoption did not run: a run stopped at its
