@@ -1,0 +1,5 @@
+# Test fixture: a builder. Its world holds a copy of the package it builds for, under tree/target.
+name: tree-builder
+goal: Give a package the tool one of its runs lacked.
+entry: smith
+systems: {}

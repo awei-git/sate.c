@@ -21,6 +21,12 @@ wins, and the table says so.
       batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
       baseline.py                the plain script
       judge.py                   compares an output with a recorded answer
+      bare_agent.py              one run of a coding agent on a state, for the middle column
+      merge-conflicts.md         the contract of the tool the system is to build for itself
+      merge-conflicts-cases.json the cases that accept such a tool; no builder is ever shown them
+      merge-conflicts-NOTES.md   what the writer of those cases found unclear in the contract
+      contract_check.py          runs a tool on those cases; the tool builder's oracle is made from it
+      wire.py                    a copy of the desk with the tool builder as its child, in a folder of its own
     tools/scoreboard.py          runs what can be run and prints the table
 
 Batch 1 is for development: anyone may read it. Batch 2 is held out. Whoever builds or changes an

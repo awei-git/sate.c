@@ -20,7 +20,9 @@ not part of a package: whoever runs the cases offline hands them in, by case id.
 """
 from __future__ import annotations
 
+import contextlib
 import contextvars
+import fcntl
 import hashlib
 import json
 import os
@@ -29,6 +31,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import threading
 import time
 from pathlib import Path
@@ -43,6 +46,10 @@ PROVIDERS = ("claude-cli",)
 
 
 UNHELD = []                                   # whether this process has said that nothing holds its commands
+
+
+_HOLDING = threading.RLock()     # `holding_cases`: who holds the cases of which state folder, in this program
+_HELD: dict = {}
 
 
 class Runtime:
@@ -331,7 +338,8 @@ class Runtime:
         order = sorted(found, key=lambda c: hashlib.sha256(c["id"].encode()).hexdigest())
         chosen = {c["id"] for c in order[:spec["select"]]}
         added = [json.loads(p.read_text()) for p in sorted((self.dir / "cases").glob("*.json"))]
-        return [c for c in found if c["id"] in chosen] + added
+        return [c for c in found if c["id"] in chosen] + [c for c in added if c["id"] not in chosen]    # one that has since
+                                                                                                         # reached the package: once
 
     def case_ids(self) -> set:
         """The id of every case there is: all the package gives, selected for a run or not, and
@@ -352,15 +360,40 @@ class Runtime:
     def add_case(self, case: dict):
         """A case that came with an adopted change joins the set for good. Nothing removes one, and
         nothing takes the place of one: an id already in the set is refused."""
-        if self.case_problem(case):
-            raise PackageError(f"runtime: {self.case_problem(case)}")
-        (self.dir / "cases").mkdir(exist_ok=True)
-        write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
+        with self.holding_cases():                   # not while an adoption is looking at the set
+            if self.case_problem(case):
+                raise PackageError(f"runtime: {self.case_problem(case)}")
+            (self.dir / "cases").mkdir(exist_ok=True)
+            write_atomic(self.dir / "cases" / f"{case['id']}.json", json.dumps(case, ensure_ascii=False, indent=1))
 
-    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False) -> list:
+    @contextlib.contextmanager
+    def holding_cases(self):
+        """While this is held, no case joins the set of this system: `add_case` waits. An adoption
+        of a whole package holds it from its last look at the cases until the package is written."""
+        with _HOLDING:                               # one thread of this program at a time; the one that holds it may
+            key = str(self.dir.resolve())            # ask again (an adoption that adds a case), and is not made to wait
+            if _HELD.get(key) == os.getpid():        # for itself. A child of this program is another program
+                yield
+                return
+            self.dir.mkdir(parents=True, exist_ok=True)
+            with open(self.dir / ".cases.lock", "w") as held:
+                fcntl.flock(held, fcntl.LOCK_EX)
+                _HELD[key] = os.getpid()
+                try:
+                    yield
+                finally:
+                    _HELD.pop(key, None)
+                    fcntl.flock(held, fcntl.LOCK_UN)
+
+    def run_cases(self, cases: list, overrides: dict | None = None, live: bool = False, package_dir=None,
+                  emptied=()) -> list:
         """Each case in a fresh copy of the system as it stands now, with OVERRIDES on top of its
         definitions. A case answers from its recorded replies; LIVE, the models the package names
-        answer, and what the copy spent is charged to this system's budget."""
+        answer, and what the copy spent is charged to this system's budget. PACKAGE_DIR: the copy
+        is built from that folder instead, a candidate tree, with an empty state and nothing on
+        top: what the tree holds is what runs. EMPTIED names tools whose calls are answered
+        with nothing, as calls that went well, and without the tool being run: a case that passes
+        so too does not pass by what those tools say."""
         if self.rebuild is None:
             raise PackageError("runtime: this system was built without a way to rebuild it for a case")
         results = []
@@ -371,27 +404,36 @@ class Runtime:
                                 "problems": ["no recorded replies for this case; run it live, or hand them in"]})
                 continue
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
-                world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
-                unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
-                                    replies=None if live else json.loads(json.dumps(replies)),
-                                    answers=json.loads(json.dumps(case.get("human") or {})))
-                for record in self.logged("calibrations"):   # a judge measured here is not measured again there
-                    unit.hurm.runtime.log("calibrations", record)
-                try:                                  # live: what the copy spends is spent here, as it is spent
-                    with Frame(self.budget, {}, f"case {case['id']}", carried=live):
+                unit, began = None, False
+                try:                                  # a case that cannot be laid out or built has failed too: said apart
+                    world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
+                    unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
+                                        replies=None if live else json.loads(json.dumps(replies)),
+                                        answers=json.loads(json.dumps(case.get("human") or {})),
+                                        **({"package_dir": package_dir} if package_dir is not None else {}))
+                    for name in emptied:
+                        if name in unit.hurm.tooluse.tools:
+                            unit.hurm.tooluse.tools[name].function = lambda ctx, **args: {"exit": 0, "stdout": "", "truncated": False}
+                    for record in self.logged("calibrations"):   # a judge measured here is not measured again there
+                        unit.hurm.runtime.log("calibrations", record)
+                    with Frame(self.budget, {}, f"case {case['id']}", carried=live):   # live: spent here, as it is spent
+                        began = True
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
+                                 if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
                     self.budget.check(f"case {case['id']}")
                 expect = case.get("expect") or {}
                 problems = mismatches(expect, out) if "status" in expect else ["expect names no status"]
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
-                                "failed": out.get("failed", []), "artifact": out.get("artifact")})
+                                "failed": out.get("failed", []), "artifact": out.get("artifact"),
+                                "called": called, "began": began})   # False: it failed before the system was asked
         return results
 
-    def final_check(self, proposal, must_fix: list | None = None) -> dict:
+    def final_check(self, proposal, must_fix: list | None = None, package_dir=None) -> dict:
         """The report a human reads before authorizing a change: budget, versions, and the
         regression set rerun with the change in place. MUST_FIX are the cases the change is for,
         the one the proposal brings and the one the error came from: they are run here too,
@@ -407,7 +449,8 @@ class Runtime:
             if case["id"] not in {c["id"] for c in cases}:
                 cases.append(case)
             must.append(case["id"])
-        results = self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None)
+        results = (self.run_cases(cases, live=self.replies is None, package_dir=package_dir) if package_dir is not None
+                   else self.run_cases(cases, {proposal.source: {proposal.name: proposal.text}}, live=self.replies is None))
         passed_with = set((proposal.evidence or {}).get("passed_with") or [])
         unstable = []
         for case, r in zip(cases, results):

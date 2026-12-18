@@ -5,6 +5,8 @@ also how one system uses another, which is all recursion is here.
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from hurm import candidate
 from records import Assignment, Output, PackageError
 from sate import improve
@@ -81,6 +83,8 @@ class System:
         for error in runtime.open_errors():
             if runtime.waiting(error["id"]) or frozen(runtime, error["id"]):
                 continue
+            if not error.get("agent"):               # a run no agent is named for was the entry agent's: the
+                error = {**error, "agent": self.entry}                # one it is handed for, and the one a builder may change
             sign = signature(error)
             if sign in handed:
                 runtime.record_fix(error["id"], {"same_as": handed[sign], "adopted": False})
@@ -91,14 +95,21 @@ class System:
             if by is None:
                 tried.append({"error": error["id"], "adopted": False, "why": "no Evolver here"})
                 continue
-            evolver = self.hurm.tooluse.get(by).spec["agent"]
-            out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
-                            "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
-                            "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
-            back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
-            result = out.artifact if isinstance(out.artifact, dict) else {}
-            adopted = out.status == "accepted" and bool(result.get("adopted"))
-            why = out.detail or result.get("reason") or result.get("outcome") or "no change proposed"
+            if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package
+                owner = next(a for a in (agent, self.agents[self.entry]) if a and a.improve.by == by)
+                asked = SimpleNamespace(run_id=f"fix-{error['id']}", tool_calls=[])   # no run of an agent asks: the system does
+                with runtime.budget.reset(None):     # its own ledger, as the task handed to an Evolver has
+                    back = improve.build_change(self.hurm, by, error, lambda tool, unit, task: improve.asked(
+                        owner.interface, asked, tool, unit, task))    # the same assignment, in the same log
+            else:
+                evolver = self.hurm.tooluse.get(by).spec["agent"]
+                out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
+                                "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
+                                "error": {k: error[k] for k in ("id", "case") if k in error}}, to=evolver, sender="runtime")
+                back = {"status": out.status, "detail": out.detail, "artifact": out.artifact}
+            result = back["artifact"] if isinstance(back["artifact"], dict) else {}
+            adopted = back["status"] == "accepted" and bool(result.get("adopted"))
+            why = back["detail"] or result.get("reason") or result.get("outcome") or "no change proposed"
             record = improve.fix_record(self.hurm, by, back, adopted, why, error)
             runtime.record_fix(error["id"], record)
             tried.append({"error": error["id"], **record})

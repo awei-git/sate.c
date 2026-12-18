@@ -1,0 +1,5 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - {id: criteria, form: definitions, items: {in_the_tools_folder: "A tool is a script under tools/."}}
+  - {id: results, form: state}
+  - {id: log, form: log}

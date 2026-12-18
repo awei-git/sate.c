@@ -1,0 +1,5 @@
+tools:
+  - name: tree.write
+    kind: write_file
+    paths: ["tree/**/*.py", "tree/**/*.yaml"]
+    timeout_s: 10

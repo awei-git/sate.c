@@ -24,8 +24,8 @@ The kinds, and the verb of U each one is:
     run                              observe   one fixed command, run in the world; the caller fills
                                                only the marks in `argv`, and each value must match
                                                its pattern in `args` and may not start with "-"
-    script                           observe   a script the package carries in its protected folder
-                                               `oracles/`, run as a `run` command is; `{script}` in
+    script                           observe   a script the package carries, in its protected folder
+                                               `oracles/` or in `tools/`, run as a `run` command is; `{script}` in
                                                `argv` is where it goes. It may also be handed text
                                                on its standard input (`input`)
     memory_read                      observe   one definition from a memory source, inside the
@@ -418,7 +418,7 @@ def check(spec: dict, agents=(), systems=(), sources=()) -> list:
             errors.append(f"tool {name!r}: every tool carries a timeout (`timeout_s`, seconds)")
         unknown = set(t) - {"name", "kind", "timeout_s"} - KEYS[kind]
         if unknown:
-            errors.append(f"tool {name!r}: a {kind} tool has no {', '.join(sorted(unknown))}")
+            errors.append(f"tool {name!r}: a {kind} tool has no {', '.join(sorted(map(str, unknown)))}")
         if kind in SCOPED and (not isinstance(t.get("paths"), list) or not t["paths"]
                                or not all(isinstance(p, str) and p for p in t["paths"])):
             errors.append(f"tool {name!r}: a {kind} tool names the files it may touch (`paths`)")

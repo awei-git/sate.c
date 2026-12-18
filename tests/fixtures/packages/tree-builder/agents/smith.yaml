@@ -1,0 +1,26 @@
+role: worker
+recreate:
+  model: small
+  config_version: "1"
+  seed: 1
+  temperature: 0
+  requires: [package]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [tree.write]
+act:
+  kind: agent_run
+  prompt: |
+    A run of the package under {payload.package} failed for want of a tool. Write the tool under
+    its tools/ folder, name it in its tooluse.yaml, and put it on the agent's list.
+
+    {payload}
+  argv: [python3, fake_agent.py, "{prompt}"]
+  files: ["tree/**/*.py", "tree/**/*.yaml"]
+  reads_files: ["error.json"]
+  timeout_s: 20
+evaluate:
+  max_attempts: 1
+  criteria:
+    - {id: wrote-something, object: outcome, check: fields, required: [written]}
+improve: {n: 1}
