@@ -544,9 +544,45 @@ def promote(hurm, proposal: Proposal, case=None, error=None) -> str | None:
 
 
 def baseline(hurm) -> dict:
-    """What a change is checked against: the version of every definition as it stands now."""
+    """What a change is checked against: the version of every definition as it stands now and,
+    when the system was built from a package folder, the digest of that package's files and of
+    every package under it (`package_tree`). A criterion, a tool or a child changed on disk is a
+    change of the baseline as much as a definition adopted in memory."""
     memory = hurm.memory
-    return {sid: memory.versions(sid) for sid, source in sorted(memory.sources.items()) if source["form"] == "definitions"}
+    said = {sid: memory.versions(sid) for sid, source in sorted(memory.sources.items()) if source["form"] == "definitions"}
+    home = hurm.tooluse.home
+    if home is not None and Path(home).is_dir():
+        said[TREE] = package_tree(Path(home), state=hurm.runtime.dir.parent)
+    return said
+
+
+TREE = "the package's files"                             # the key of the package digest in a baseline
+
+
+def package_tree(home: Path, state: Path | None = None) -> str:
+    """The digest of the package at HOME and of every package its `systems:` names, followed down:
+    each file's path and bytes, with the folder of each child named as system.yaml names it. A
+    folder of state, of git or of compiled files is not part of a package."""
+    import package as packages                      # the package reader; imported here, as the build does
+    from hurm import sandbox
+    skip = {sandbox.state_root(state).resolve()} if state is not None else set()
+    digest, todo, seen = hashlib.sha256(), [("", Path(home).resolve())], set()
+    while todo:
+        label, folder = todo.pop(0)
+        if folder in seen:
+            continue
+        seen.add(folder)
+        files = sorted(p for p in folder.rglob("*") if p.is_file()
+                       and not {".git", "__pycache__"} & set(p.relative_to(folder).parts)
+                       and not any(s == p.resolve() or s in p.resolve().parents for s in skip))
+        for path in files:
+            digest.update(f"{label}{path.relative_to(folder).as_posix()}".encode() + b"\0" + path.read_bytes() + b"\0")
+        try:
+            systems = packages.read(folder).get("systems") or {}
+        except Exception:                            # not a package to read: its files are all there is
+            systems = {}
+        todo += [(f"{label}{name}/", (folder / str(rel)).resolve()) for name, rel in sorted(systems.items())]
+    return digest.hexdigest()
 
 
 def sealed(at) -> str:
@@ -598,6 +634,22 @@ def _adopt_promoted(hurm, fix: dict, by: str) -> dict:
                 "why": f"approved, but it is not what the human was asked about: {problem}"}
     case = kept.get("case") if isinstance(kept.get("case"), dict) else None
     stale, whole = None, kept.get("kind") == "tree"
+    proposal = None if whole else Proposal(**kept["proposal"])
+    if proposal is not None and already_adopted(hurm, proposal, kept.get("baseline")):   # an adoption cut off after the definition was written
+        record = {"source": proposal.source, "name": proposal.name, "readback": True, "resumed": True,
+                  "version": hurm.memory.versions(proposal.source).get(proposal.name)}
+        if case is not None and case.get("id") in hurm.runtime.case_ids():
+            if stored_case(hurm.runtime, case["id"]) != case:   # the id holds another case: this one never joined
+                problem = (f"the definition is in effect, but the id of its case {case['id']!r} "
+                           "holds another case since")
+                hurm.runtime.log("blocked", {"candidate": str(at), "proposal": proposal.id, "problem": problem})
+                hurm.human.freeze({"candidate": str(at), "proposal": proposal.id,
+                                   "why": f"an adoption cut off before its case was written cannot finish: {problem}"})
+                return {"adopted": False, "frozen": True, "why": f"approved, but not finished: {problem}"}
+        elif case is not None:
+            hurm.runtime.add_case(case)
+        hurm.runtime.log("adoptions", {**record, "proposal": proposal.id, "authorized_by": by})
+        return record
     if kept.get("baseline") != (tree.baseline(hurm) if whole else baseline(hurm)):
         now = tree.baseline(hurm) if whole else baseline(hurm)
         was = kept.get("baseline") or {}
@@ -624,11 +676,40 @@ def _adopt_promoted(hurm, fix: dict, by: str) -> dict:
                                                              "it is to be checked again"}
         except (PackageError, OSError) as failed:
             return {"adopted": False, "frozen": True, "why": not_written(hurm, at, change.get("id"), failed)}
-    proposal = Proposal(**kept["proposal"])
-    record = adopted(hurm, proposal, by)             # the definition and its case take effect together
+    record = adopted(hurm, proposal, by)             # the definition, then its case: cut off between the two, the
+                                                     # next approval of the same question finishes (already_adopted)
     if case is not None:
         hurm.runtime.add_case(case)
     return record
+
+
+def stored_case(runtime, case_id: str) -> dict | None:
+    """The case the regression set holds under CASE_ID, as written: one added since, or one the
+    package gives. None: there is none."""
+    path = runtime.dir / "cases" / f"{case_id}.json"
+    if path.is_file():
+        return json.loads(path.read_text())
+    return next((json.loads(json.dumps(c)) for c in runtime.package_cases if c["id"] == case_id), None)
+
+
+def already_adopted(hurm, proposal: Proposal, was) -> bool:
+    """Whether PROPOSAL is in effect already, written by an adoption that was cut off before its
+    case joined the set: the definition's current version is this proposal's, with its text, and
+    everything else stands as the candidate was checked on. A read is not enough: the version
+    must name the proposal that wrote it."""
+    memory, was = hurm.memory, was or {}
+    current = memory.versions(proposal.source).get(proposal.name) if proposal.source in memory.sources else None
+    if current is None:
+        return False
+    made = next((h for h in memory.history(proposal.source, proposal.name) if h["version"] == current), {})
+    if made.get("reference") != proposal.id or made.get("kind") != "reusable-change" \
+            or memory.read(proposal.source, proposal.name) != proposal.text:
+        return False
+    now = baseline(hurm)
+    before = was.get(proposal.source, {}).get(proposal.name)
+    rest = lambda b: {s: ({n: v for n, v in names.items() if n != proposal.name} if s == proposal.source else names)  # noqa: E731
+                      for s, names in b.items()}                 # the package digest is a string, kept as it is
+    return before != current and rest(now) == rest(was)
 
 
 def pull_request_body(proposal: Proposal, report: dict, case, error) -> str:
