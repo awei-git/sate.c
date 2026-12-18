@@ -21,6 +21,14 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+
+- `bench/case1/bare_agent.py --shell`: the bare agent with Bash, Write and Edit as well, in a copy
+  of the state, as a column of its own (`bare-agent-shell`); every command it ran is kept in
+  `commands.json`. A first comparison of the five columns on a larger model is in
+  `bench/case1/batch1/sonnet/`.
+- Act: a reply that is a tool call in the model's own form (an `<invoke>` block) is taken as that
+  call, the first one when there are several; a reply that is not the protocol at all is said
+  back once and costs the step, and a second one running ends the run as before.
 - Case `expect` supports `has` and `has_no` to require or forbid partial matches in a list.
   The case 1 development judge's `say_wrong.py` turns missing or false conflicts and missing
   or wrong advice into checks for `--wrong`.

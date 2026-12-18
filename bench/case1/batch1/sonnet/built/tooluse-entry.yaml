@@ -1,0 +1,8 @@
+  - name: merge.conflicts
+    kind: script
+    script: tools/conflicts.py
+    sha256: "236399f9c5f7e87689504e7870f325393d22cc3148eb1daf868ad11d86bff862"
+    argv: [python3, "{script}", "{base}", "{ours}", "{theirs}"]
+    args: {base: "^files/[0-9a-z]+$", ours: "^diffs/[0-9]+[.]diff$", theirs: "^(diffs/[0-9]+[.]diff|files/[0-9a-z]+)$"}
+    max_chars: 4000
+    timeout_s: 60

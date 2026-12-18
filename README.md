@@ -185,13 +185,16 @@ python3 -m pytest tests/test_tool_builder.py -q
 
 That replays the loop on recorded replies and a hand-written tool
 ([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)): so far only recorded
-replies have been run in the tests. On a model two pieces have been run, once each, with the
-smallest model: the wired desk answered a development state with no tool, and the benchmark's
-judge found nothing wrong in the answer, so nothing failed and the builder was never asked; the
-builder, asked its own case alone, wrote a tool that holds on every case of the contract. One run
-each says nothing about how often, and the loop as a whole has not run on a model: neither from
-a desk that failed, nor from a word from outside (`--wrong`, below), which is what starts it when
-the desk does not fail by itself.
+replies have been run in the tests. On a model the pieces have been run, once each, and the loop
+as a whole has not. With the smallest model the wired desk answered a development state with no
+tool and the judge found nothing wrong, so nothing failed and the builder was never asked. With a
+larger one ([`bench/case1/batch1/sonnet`](bench/case1/batch1/sonnet/)) the desk without a tool
+answered one state of three and was stopped at its budget on the other two; the builder, handed
+that failure, wrote a tool that holds on every case of the contract; the desk with that tool
+again answered one state of three. A script and a bare agent were right on all three. The
+engine's own trigger, comparison and adoption did not run there: the tool was fitted by a local
+script, and a run stopped at its budget is not yet an error that starts anything. One run each
+says nothing about how often.
 
 [`projects/queue-desk`](projects/queue-desk/) ships without a builder wired to it (`systems: {}`
 in its `system.yaml`). To run it with [`projects/tool-builder`](projects/tool-builder/), first make

@@ -1,0 +1,15 @@
+{
+ "seconds": 147.7,
+ "usd": 0.4676301,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-sonnet-5-5",
+ "max_usd": 2.0,
+ "tools": "Read,Glob,Grep",
+ "turns": 11,
+ "tool_calls": 10,
+ "held_by": "seatbelt",
+ "answered": true,
+ "network_mode": "the model's own client only; no web tools, no shell",
+ "problem": null
+}
