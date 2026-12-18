@@ -30,7 +30,10 @@ command line. 0.1.0 stays available at its tag.
   evaluator, ends the try and is reported to the human; so does a change set that does not
   read as a package), bound (the digest of every script
   under `tools/` is set from the file), loaded, and tried: the system is built from the tree
-  with an empty state and the task that failed is run again beside the regression set; it has
+  with an empty state and the task that failed is run again beside the regression set (as
+  `retry-<error>`, or the first `retry-<error>-<n>` no case that asks something else holds: error
+  ids start again in every state, and a case an earlier fix carried in is never run in its place;
+  Runtime's final check fails a case to fix whose id the set holds for another task); it has
   to pass with a call to a tool the change brings, whose command did not fail, and not to pass
   when those tools are emptied (a tool called and not used fixed nothing). That task is
   written into the tree's `cases.yaml`, so the change and its case are adopted in the same

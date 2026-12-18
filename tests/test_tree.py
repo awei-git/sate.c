@@ -1318,3 +1318,68 @@ def test_a_file_that_cannot_be_read_when_a_write_is_taken_back_is_put_back(proje
         tree.write_into(package, at)
     monkeypatch.undo()
     assert files_of(package) == before
+
+# -- a task that failed is the task tried again (#243): an error's id is counted anew in every state
+
+CARRIED = {"id": "retry-e0001", "world": {"memo.txt": "one\ntwo\n"}, "payload": {"note": "memo.txt"},
+           "expect": {"status": "accepted"}}
+CARRIED_REPLIES = {"retry-e0001": {"teller": [{"call": {"tool": "lines.count", "args": {"path": "memo.txt"}}},
+                                              {"when": "counted 2", "reply": {"artifact": {"lines": 2}}}]}}
+
+
+def carried_before(projects):
+    """The package as an earlier fix left it: `retry-e0001` came with that fix, for another task."""
+    path = projects / "tree-target" / "cases.yaml"
+    path.write_text(path.read_text().rstrip("\n") + "\n\n" + yaml.safe_dump([CARRIED], sort_keys=False))
+
+
+def test_a_case_carried_by_an_earlier_fix_does_not_stand_for_the_task_that_failed(projects, tmp_path):
+    """The package holds `retry-e0001` from an earlier fix; a new state counts its first error
+    e0001 again, for another task. The tree fixes the case the package holds and not the task that
+    failed, which is tried under an id of its own and has nothing to pass with: nothing is promoted."""
+    carried_before(projects)
+    package = projects / "tree-target"
+    replies = {k: v for k, v in recorded(package).items() if k != "retry-e0001"} | CARRIED_REPLIES
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, tmp_path / "s", replies={"teller": json.loads(json.dumps(TELLER)),
+                                                     "smith": {"smith": [{"files": change(projects)}]}},
+                   answers={}, world=world, recorded_replies=replies)
+    out = system.run(dict(TASK))
+    assert system.hurm.runtime.open_errors()[0]["id"] == "e0001"
+    assert "promote" not in out.stages and system.hurm.runtime.logged("promoted") == []
+    assert not list(system.hurm.human.dir.glob("*.question.json"))
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert "retry-e0001-2, the task that failed, fails with it as well" in fix["why"]
+
+
+def test_the_task_that_failed_takes_an_id_nobody_holds_and_is_carried_beside_the_other(projects, tmp_path):
+    """The same, with the task that failed answerable: it is tried as `retry-e0001-2`, the tree is
+    promoted for it, and the case the package held is kept as it was."""
+    carried_before(projects)
+    package = projects / "tree-target"
+    again = {"retry-e0001-2": recorded(package)["retry-e0001"]}
+    replies = {k: v for k, v in recorded(package).items() if k != "retry-e0001"} | CARRIED_REPLIES | again
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, tmp_path / "s", replies={"teller": json.loads(json.dumps(TELLER)),
+                                                     "smith": {"smith": [{"files": change(projects)}]}},
+                   answers={}, world=world, recorded_replies=replies)
+    out = system.run(dict(TASK))
+    assert "promote" in out.stages
+    asked = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert asked["evidence"]["must_fix"] == ["retry-e0001-2"] and asked["report"]["must_fix"] == {"retry-e0001-2": True}
+    held = yaml.safe_load((promoted(system) / "tree" / "target" / "cases.yaml").read_text())
+    assert [c["id"] for c in held] == ["lists-then-says", "retry-e0001", "retry-e0001-2"]
+    assert held[1] == CARRIED and held[2]["payload"] == TASK
+
+
+def test_the_final_check_does_not_run_another_task_in_the_place_of_one_it_must_fix(projects, tmp_path):
+    """Handed a case to fix whose id the regression set holds for another task, Runtime's final
+    check does not run the one it holds instead: the report fails and names the clash."""
+    from records import Proposal
+    carried_before(projects)
+    package = projects / "tree-target"
+    system = build(package, tmp_path / "s", replies={}, recorded_replies={**recorded(package), **CARRIED_REPLIES})
+    other = {"id": "retry-e0001", "payload": TASK, "expect": {"status": "accepted"}, "to": "teller"}
+    proposal = Proposal("p", "smith", tree.SOURCE, tree.TARGET, "", "", {})
+    report = system.hurm.runtime.final_check(proposal, [other], package_dir=package)
+    assert report["clashes"] == ["retry-e0001"] and report["must_fix"] == {} and report["passed"] is False
