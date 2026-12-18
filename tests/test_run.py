@@ -407,6 +407,25 @@ def test_a_proposal_whose_own_case_passes_without_it_shows_no_gain(projects, tmp
     assert gain({"mine": False}, {other: False}).passed is False         # fixed, and broke another
 
 
+def test_a_case_not_asked_as_things_stand_is_not_one_a_proposal_fixed(projects, tmp_path, monkeypatch):
+    """The proposal's own case could not be set up before the change (it was not asked), and
+    passes with it. That is not a case the change fixed: nothing shows what it did before."""
+    from records import Candidate
+    from satec import evolver
+    system = build(projects / "multi-agents", tmp_path / "s", replies={})
+    tuner = system.agents["tuner"]
+    run = tuner.interface.open(Assignment("t1", "tuner", "lead", {"target": "writer"}))
+
+    def run_cases(cases, overrides=None, live=False):
+        return [{"id": c["id"], "passed": bool(overrides) or c["id"] != "mine",
+                 **({} if overrides or c["id"] != "mine" else {"began": False})} for c in cases]
+    monkeypatch.setattr(system.hurm.runtime, "run_cases", run_cases)
+    proposal = {"source": "prompts", "name": "writer", "text": "new", "reason": "why",
+                "case": {"id": "mine", "payload": {"question": "q"}, "expect": {"status": "accepted"}}}
+    check = evolver.gain(tuner, run, Candidate(artifact=proposal))
+    assert check.passed is False and "could not be set up" in check.observation["problem"]
+
+
 def test_an_adopted_change_can_be_rolled_back_by_the_human(projects, tmp_path):
     from sate import improve
     c = case(projects / "multi-agents", "improve-writer")

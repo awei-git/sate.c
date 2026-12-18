@@ -52,6 +52,23 @@ _HOLDING = threading.RLock()     # `holding_cases`: who holds the cases of which
 _HELD: dict = {}
 
 
+def _alone():
+    """A child of this program is another program: it holds nothing, whichever thread held what."""
+    global _HOLDING
+    _HOLDING = threading.RLock()
+    _HELD.clear()
+
+
+os.register_at_fork(after_in_child=_alone)
+
+
+def unasked(results: list) -> list:
+    """The cases among RESULTS that failed before the system was asked anything: not laid out, or
+    not built. They are failed cases, and they are evidence of nothing: not that a change fixed
+    them, not that a tool was needed, not that a case is unstable."""
+    return sorted(r["id"] for r in results if r.get("began") is False)
+
+
 class Runtime:
     def __init__(self, spec: dict, cases: list, state_dir, human, replies=None, clock=time.time, name="system",
                  world=None, recorded=None):
@@ -346,6 +363,14 @@ class Runtime:
         every one added since."""
         return {c["id"] for c in self.package_cases} | {p.stem for p in (self.dir / "cases").glob("*.json")}
 
+    def known_case(self, case_id) -> dict | None:
+        """The case of that id, as the package gives it or as it was added since, selected for a
+        run or not. None: there is no case of that id."""
+        added = self.dir / "cases" / f"{case_id}.json"
+        if isinstance(case_id, str) and not case_id_problem(case_id) and added.is_file():
+            return json.loads(added.read_text())
+        return next((json.loads(json.dumps(c)) for c in self.package_cases if c["id"] == case_id), None)
+
     def case_problem(self, case) -> str | None:
         """Why CASE cannot join the regression set. None: it can. Asked before anything is run
         with it and before any definition is written."""
@@ -372,13 +397,13 @@ class Runtime:
         of a whole package holds it from its last look at the cases until the package is written."""
         with _HOLDING:                               # one thread of this program at a time; the one that holds it may
             key = str(self.dir.resolve())            # ask again (an adoption that adds a case), and is not made to wait
-            if _HELD.get(key) == os.getpid():        # for itself. A child of this program is another program
+            if _HELD.get(key):                       # for itself
                 yield
                 return
             self.dir.mkdir(parents=True, exist_ok=True)
             with open(self.dir / ".cases.lock", "w") as held:
                 fcntl.flock(held, fcntl.LOCK_EX)
-                _HELD[key] = os.getpid()
+                _HELD[key] = True
                 try:
                     yield
                 finally:
@@ -420,13 +445,15 @@ class Runtime:
                         began = True
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
-                    out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                    out = {"status": "error" if began else "not run", "detail": f"{type(exc).__name__}: {exc}"}
                 called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
                                  if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
                     self.budget.check(f"case {case['id']}")
                 expect = case.get("expect") or {}
                 problems = mismatches(expect, out) if "status" in expect else ["expect names no status"]
+                if not began:                         # whatever it expects: it was not asked
+                    problems = [f"the case could not be set up: {out['detail']}"]
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact"),
@@ -443,9 +470,16 @@ class Runtime:
         not give one answer: it is unstable. That is an error of its own, written down to be
         fixed, and it does not count against this change; the report names it. A case that fails
         both times counts. So does a case the change must fix: it is what the change is for, and
-        failing it here is failing."""
-        cases, must = self.cases(), []
+        failing it here is failing.
+
+        A case the change must fix whose id is held by another task is not run in its place: the
+        report fails, and names it under `clashes`."""
+        cases, must, clashes = self.cases(), [], []
         for case in must_fix or []:
+            held = self.known_case(case["id"])
+            if held is not None and not same_task(held, case):
+                clashes.append(case["id"])
+                continue
             if case["id"] not in {c["id"] for c in cases}:
                 cases.append(case)
             must.append(case["id"])
@@ -463,7 +497,15 @@ class Runtime:
                                    "artifact": r["artifact"], "payload": case["payload"]})
         return {"proposal": proposal.id, "budget": self.budget.snapshot(), "regression": results,
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
-                "passed": bool(results) and all(r["passed"] or r["id"] in unstable for r in results)}
+                "clashes": clashes,
+                "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def same_task(one: dict, other: dict) -> bool:
+    """Whether two cases ask the same: the same task, to the same agent, on the same files, with
+    the same expected. Recorded replies are not the task."""
+    return all(json.dumps(one.get(k), sort_keys=True, default=str) == json.dumps(other.get(k), sort_keys=True, default=str)
+               for k in ("payload", "to", "world", "human", "expect"))
 
 
 def case_world(tmp: Path, world: Path | None, case: dict, leave=None) -> Path:

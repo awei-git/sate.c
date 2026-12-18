@@ -30,7 +30,10 @@ command line. 0.1.0 stays available at its tag.
   evaluator, ends the try and is reported to the human; so does a change set that does not
   read as a package), bound (the digest of every script
   under `tools/` is set from the file), loaded, and tried: the system is built from the tree
-  with an empty state and the task that failed is run again beside the regression set; it has
+  with an empty state and the task that failed is run again beside the regression set (as
+  `retry-<error>`, or the first `retry-<error>-<n>` no case that asks something else holds: error
+  ids start again in every state, and a case an earlier fix carried in is never run in its place;
+  Runtime's final check fails a case to fix whose id the set holds for another task); it has
   to pass with a call to a tool the change brings, whose command did not fail, and not to pass
   when those tools are emptied (a tool called and not used fixed nothing). That task is
   written into the tree's `cases.yaml`, so the change and its case are adopted in the same
@@ -72,8 +75,9 @@ command line. 0.1.0 stays available at its tag.
   rules worked out in full, with a real three-way merge, would make an accepted answer right by
   construction, so that reading lives in `bench/case1/holds.py`, outside every package. Its
   three cases are small queues.
-  The replies its tests replay are written by hand; its one run on a model is the trial under
-  `bench/case1/batch1/`.
+  The replies its tests replay are written by hand. The trial under `bench/case1/batch1/trial/`
+  ran on the earlier package, before its oracle was replaced with the read-back check (see
+  `bench/case1/batch1/trial/README.md`); the current package has not been run on a model.
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.
@@ -153,7 +157,10 @@ command line. 0.1.0 stays available at its tag.
   file keeps its mode through an adoption and through one taken back, and an approved tree that
   cannot be written is taken back and a human is told. A case that could not be set up was
   not asked: it has failed, apart, and a change is not said to have fixed it. Taking a write
-  back leaves alone what the write never reached and puts each file back in one step.
+  back leaves alone what the write never reached and puts each file back in one step. A case
+  that was not asked is `not run` and evidence of nothing: in a builder's comparison, in the
+  run with the tools emptied, in an Evolver's gain and in the final check. A child of a program
+  that holds the cases holds nothing, whichever thread held them.
 - `oracles/`, the first folder of a package that is not YAML (`tools/`, above, is the second): scripts its `script` tools run, each
   named with the sha256 of the file as its owner read it. The package is refused when a file
   there is unnamed, a link, or not what its digest says; what runs is the text read with the

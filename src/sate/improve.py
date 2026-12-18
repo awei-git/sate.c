@@ -75,13 +75,18 @@ from __future__ import annotations
 import contextlib
 import difflib
 import hashlib
+import itertools
 import json
 import re
 import shutil
 from pathlib import Path
 
+import yaml
+
+from hurm import runtime as runtimes
 from hurm.candidate import CANDIDATE
 from hurm.memory import mint
+from hurm.runtime import same_task
 from records import Blocked, NotSent, Output, PackageError, Proposal, Stop, Timeout, ToolCall, fingerprint
 from sate import tree
 
@@ -123,6 +128,8 @@ def fix_record(hurm, by: str, back: dict, adopted, why: str, error: dict) -> dic
     result = back["artifact"] if isinstance(back["artifact"], dict) else {}
     record = {"by": by, "adopted": bool(adopted), "status": back["status"], "why": None if adopted else why,
               "proposal": result.get("proposal"), "version": result.get("version")}
+    if result.get("frozen"):                         # handed to nobody again until a human deals with it
+        record["frozen"] = True
     if result.get("candidate"):
         record.update(candidate=result["candidate"], candidate_digest=result.get("candidate_digest"))
     if result.get("files"):
@@ -310,14 +317,21 @@ def _build(hurm, by: str, error: dict, send) -> dict:
         packages.load(target)
     except tree.UNREAD as problem:                   # a file that is no text, a folder where a file is due
         return said("not_accepted", "refused", f"what the builder left is not a package: {problem}")
-    must = error["case"] if isinstance(error.get("case"), dict) else \
-        {"id": f"retry-{error['id']}", "payload": error.get("payload") or {}, "expect": {"status": "accepted"},
-         **({"to": error["agent"]} if error.get("agent") else {})}
+    brought = tree.brought(at, made)                 # a builder's change is a tool; a prompt alone is an Evolver's
+    if not brought:
+        runtime.log("not_promoted", {"proposal": proposal_id, "problem": "the change brings no tool"})
+        return said("not_accepted", "no_tool", "the change brings no tool, new or rewritten: a builder hands in a tool, "
+                    "and a change to a prompt alone is an Evolver's to propose")
+    must = error["case"] if isinstance(error.get("case"), dict) else retry_case(runtime, made, error)
+    if isinstance(error.get("case"), dict) and runtime.known_case(must["id"]) is not None \
+            and not same_task(runtime.known_case(must["id"]), must):
+        return said("not_accepted", "refused", f"the case {must['id']!r} the error came from is held by another task "
+                                               "in the regression set: the task that failed could not be tried again")
     cases = runtime.cases()
     if must["id"] not in {c["id"] for c in cases}:
         cases.append(must)
     stood = runtime.run_cases(cases, live=live)
-    unasked = sorted(r["id"] for r in stood if r.get("began") is False)
+    unasked = runtimes.unasked(stood)
     if unasked:                                      # not failed: not run. Nothing shows what a change would fix there
         runtime.log("not_promoted", {"proposal": proposal_id, "problem": f"cases that could not be set up: {unasked}"})
         return said("not_accepted", "not_built", "the package as it stands could not be asked "
@@ -325,7 +339,6 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     before = {r["id"]: r["passed"] for r in stood}
     tried = runtime.run_cases(cases, live=live, package_dir=target)
     after = {r["id"]: r["passed"] for r in tried}
-    brought = tree.brought(at, made)                 # a tool that was built and not called fixed nothing
     used = sorted(set(brought) & set(next((r.get("called") or [] for r in tried if r["id"] == must["id"]), [])))
     evidence = {"baseline": tree.of(json.loads((at / "manifest.json").read_text())["files"]), "cases": sorted(before),
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),
@@ -333,26 +346,46 @@ def _build(hurm, by: str, error: dict, send) -> dict:
                 "regressions": sorted(c for c in before if before[c] and not after[c]),
                 "passed_with": sorted(c for c in after if after[c]), "must_fix": [must["id"]],
                 "tools_brought": brought, "tools_called_on_the_task": used}
-    if must["id"] in evidence["fixed"] and not evidence["regressions"] and brought and not used:
+    if must["id"] in evidence["fixed"] and not evidence["regressions"] and not used:
         return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes on the tree with no call to a tool "
                     f"the change brings ({', '.join(brought)}): the tool is not what made it pass", evidence=evidence)
     if must["id"] not in evidence["fixed"] or evidence["regressions"]:
         why = (f"cases lost with it: {', '.join(evidence['regressions'])}" if evidence["regressions"] else
                f"{must['id']}, the task that failed, " + ("passes without the change too" if before[must["id"]] else "fails with it as well"))
         return said("not_accepted", "no_gain", why, evidence=evidence)
-    if brought:                                      # called; and was what it said what the task passed by
-        still = runtime.run_cases([must], live=live, package_dir=target, emptied=brought)[0]["passed"]
-        evidence["passes_with_the_tools_emptied"] = still
-        if still:
-            return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes as well with every tool the change "
-                        f"brings emptied ({', '.join(brought)}): what the tool says is not what made it pass", evidence=evidence)
+    without = runtime.run_cases([must], live=live, package_dir=target, emptied=brought)   # called; and was what it
+    if runtimes.unasked(without):                    # said what the task passed by. Not asked: not a task that needs the tool
+        return said("not_accepted", "not_built", f"{must['id']} could not be asked with the tools emptied: "
+                                                 f"{without[0]['detail']}", evidence=evidence)
+    still = without[0]["passed"]
+    evidence["passes_with_the_tools_emptied"] = still
+    if still:
+        return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes as well with every tool the change "
+                    f"brings emptied ({', '.join(brought)}): what the tool says is not what made it pass", evidence=evidence)
     carried = tree.carry_case(made, must)            # the task it was tried on joins with it, in the same write
-    if carried:
-        changed = {**changed, carried: "changed"}
-    files = sorted(Path(*Path(p).parts[1:]).as_posix() for p in changed)
-    proposal = Proposal(proposal_id, builder.name, tree.SOURCE, tree.TARGET, tree.diff(at, changed),
+    home = hurm.tooluse.home                         # shown is what an approval writes: the package on disk against the
+    files = tree.written(home, made)                 # sealed target, with what memory holds and the package does not
+    proposal = Proposal(proposal_id, builder.name, tree.SOURCE, tree.TARGET, tree.diff(home, made),
                         f"built by {builder.name} for {error['id']}: {', '.join(files)}", evidence)
     return {"status": "accepted", "detail": "", "artifact": adopt_tree(hurm, proposal, at, files, must, error)}
+
+
+def retry_case(runtime, made, error: dict) -> dict:
+    """The task of the run that failed, as a case: `retry-<error>`. An error's id is counted from
+    e0001 again in every new state, so that id may already be held, in the regression set or in
+    the tree, by another task: one carried into the package with an earlier fix. The task then
+    takes the first `retry-<error>-<n>` nobody holds, so that what is compared, checked and carried
+    is the task that failed and no other. A case of that id that asks the same is the task."""
+    case = {"payload": error.get("payload") or {}, "expect": {"status": "accepted"},
+            **({"to": error["agent"]} if error.get("agent") else {})}
+    path = Path(made) / "tree" / tree.TARGET / tree.CASES
+    in_tree = {c.get("id"): c for c in (yaml.safe_load(path.read_text()) if path.is_file() else None) or []
+               if isinstance(c, dict)}
+    for n in itertools.count(1):
+        case_id = f"retry-{error['id']}" + (f"-{n}" if n > 1 else "")
+        held = [c for c in (runtime.known_case(case_id), in_tree.get(case_id)) if c is not None]
+        if all(same_task(c, case) for c in held):
+            return {"id": case_id, **case}
 
 
 def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dict) -> dict:
@@ -369,7 +402,8 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
         return {**said, "outcome": "refused", "reason": "the tree changed while it was checked", "report": report}
     brought = (proposal.evidence or {}).get("tools_brought") or []
     again = next((r.get("called") or [] for r in report["regression"] if r["id"] == must["id"]), [])
-    if brought and not set(brought) & set(again):    # the same condition as in the comparison, held here again
+    if not set(brought) & set(again):                # the same condition as in the comparison, held here again:
+                                                     # a change that brings no tool is refused here too
         return {**said, "outcome": "refused", "report": report,
                 "reason": f"in Runtime's final check {must['id']} passed with no call to a tool the change brings"}
     made_from = json.loads((at / "manifest.json").read_text())["baseline"]   # what the tree was made from, not what
@@ -389,11 +423,11 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
     question = {"proposal": proposal.id, "by": proposal.by,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text, "reason": proposal.reason},
                 "evidence": proposal.evidence, "report": report, "candidate": str(promoted), "candidate_digest": digest}
-    from_package = (made_from.get("packages") or {}).get(".")    # the copy a pull request is made in is held to it
+    from_tree = made_from.get("packages") or {}      # the copy a pull request is made in is held to it: every package
     decision = hurm.human.submit(
         "adopt_or_rollback", question, f"Fix {error.get('id') or proposal.id}: {', '.join(files)}",
         pull_request_body(proposal, report, None, error),
-        lambda package_dir: tree.write_into(package_dir, promoted, made_from=from_package), wait=False)
+        lambda package_dir: tree.write_into(package_dir, promoted, made_from=from_tree or None), wait=False)
     if decision.how == "submitted":
         return {**said, "outcome": "submitted", "pull_request": decision.note,
                 "reason": f"submitted as a pull request: {decision.note}"}
@@ -402,9 +436,19 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
                 "reason": f"promoted to a candidate tree ({promoted}); the adoption waits for a human"}
     if decision.choice != "approve":
         return {**said, "outcome": "not_authorized", "reason": f"{decision.choice} ({decision.how}, {decision.by})"}
-    if json.loads(json.dumps(tree.baseline(hurm), default=str)) != made_from or sealed(promoted) != digest:
+    try:
+        touched = None if sealed(promoted) == digest else "the candidate changed after it was promoted"
+    except (OSError, ValueError) as failure:
+        touched = f"the candidate cannot be read ({type(failure).__name__})"
+    if touched:                                      # not what the human was asked about: a human is told
+        runtime.log("blocked", {"candidate": str(promoted), "protected": True, "problem": touched})
+        hurm.human.freeze({"candidate": str(promoted), "proposal": proposal.id,
+                           "why": f"an approval for a change that is not the one asked about: {touched}"})
+        return {**said, "outcome": "frozen", "frozen": True,
+                "reason": f"approved, but it is not what the human was asked about: {touched}"}
+    if json.loads(json.dumps(tree.baseline(hurm), default=str)) != made_from:
         runtime.log("stale_approvals", {"candidate": str(promoted), "proposal": proposal.id,
-                                        "problem": "the package or the tree changed while the tree was built and tried"})
+                                        "problem": "the package changed while the tree was built and tried"})
         return {**said, "outcome": "stale", "reason": "approved, but the package changed while the tree was built and "
                                                       "tried: it is to be built again"}
     try:

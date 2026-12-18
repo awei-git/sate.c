@@ -43,12 +43,15 @@ this order, none of which asks anyone:
               human is asked about.
 
 Adoption is the human's step. An approval writes the files of the sealed tree that differ into the
-package, and reads them back; the next build of the system reads the package. It is given only on
+package, and reads them back. The diff the human is asked about is made of the same files: the
+package on disk against the sealed target, so that a definition or a case that only the state held
+until now, and that the tree carries, is shown as what it is, a file the adoption writes; the next build of the system reads the package. It is given only on
 the tree that was sealed and only while the package, and each case of the system by what it holds,
 is still what the tree was made from.
 """
 from __future__ import annotations
 
+import contextlib
 import difflib
 import fcntl
 import hashlib
@@ -73,6 +76,7 @@ UNREAD = (PackageError, OSError, ValueError, TypeError, KeyError, AttributeError
 text: whatever goes wrong there ends the try, and never the run."""
 KEPT_BACK = (ORACLES, CASES)    # what judges a package: in no copy a builder is given
 SKIP = shutil.ignore_patterns(*NOT_ITS_OWN)
+COPIES = 2                      # tries at a copy of the package that is the one its baseline was taken from
 
 
 def digest(data: bytes) -> str:
@@ -120,23 +124,29 @@ def materialize(hurm, at) -> dict:
     if home is None or not Path(home).is_dir():
         raise PackageError("this system was built from a package read elsewhere: there is no folder to copy")
     home, root = Path(home).resolve(), at / "tree"
-    shutil.rmtree(at, ignore_errors=True)
-    root.mkdir(parents=True)
-    inside = Path(os.path.realpath(root))
-    placed, origins = [], []
-    for folder, theirs in units(hurm):
-        place = Path(os.path.normpath(inside / TARGET / os.path.relpath(folder, home)))
-        if inside not in place.parents:
-            raise PackageError(f"{folder.name}: a package of the tree lies above the one the change is for")
-        if not place.exists():
-            shutil.copytree(folder, place, ignore=SKIP, symlinks=True)
-        origins.append((place, folder))
-        placed.append((place, theirs))
+    for _ in range(COPIES):                          # what the tree is checked against is taken first, and the copy
+        made_from = baseline(hurm)                   # is held to it: a file a person changed meanwhile is not
+        shutil.rmtree(at, ignore_errors=True)        # written back as it was by an adoption of the tree
+        root.mkdir(parents=True)
+        inside = Path(os.path.realpath(root))
+        placed, origins = [], []
+        for folder, theirs in units(hurm):
+            place = Path(os.path.normpath(inside / TARGET / os.path.relpath(folder, home)))
+            if inside not in place.parents:
+                raise PackageError(f"{folder.name}: a package of the tree lies above the one the change is for")
+            if not place.exists():
+                shutil.copytree(folder, place, ignore=SKIP, symlinks=True)
+            origins.append((place, folder))
+            placed.append((place, theirs))
+        if all(of(files(place)) == made_from["packages"][os.path.relpath(folder, home)] for place, folder in origins):
+            break
+    else:
+        raise PackageError("the package changed while it was copied: the copy is not what it is checked against")
     for place, theirs in placed:                     # once every package is where the others say it is
         _in_force(place, theirs)
     for place, origin in origins:                    # a child no tool reaches runs nowhere, and is still a folder the
         _named(place, origin, inside)                # package names: without it the copy is no package
-    manifest = {"target": TARGET, "files": files(root), "baseline": baseline(hurm)}
+    manifest = {"target": TARGET, "files": files(root), "baseline": made_from}
     (at / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True))
     return manifest
 
@@ -433,15 +443,26 @@ def _tool_nodes(root) -> list:
     return [n for n in tools.value if isinstance(n, yaml.MappingNode)] if isinstance(tools, yaml.SequenceNode) else []
 
 
-def diff(at, changed: dict) -> str:
-    """The change as a unified diff of the target package: the tree in force against the sealed one."""
-    at, lines = Path(at), []
-    for path in sorted(changed):
-        if Path(path).parts[0] != TARGET:
-            continue
-        rel = Path(*Path(path).parts[1:]).as_posix()
-        read = lambda p: p.read_text(errors="replace").splitlines(keepends=True) if p.is_file() else []   # noqa: E731
-        lines += difflib.unified_diff(read(at / "tree" / path), read(at / "sealed" / "tree" / path), f"a/{rel}", f"b/{rel}")
+def written(package_dir, sealed_dir) -> list:
+    """The paths an adoption of the sealed tree writes into, or takes away from, the package at
+    PACKAGE_DIR: every file the package holds differently from the tree's target. The diff a human
+    is shown and the write that follows an approval are both made of these, and of nothing else."""
+    return _differ(files(package_dir), files(Path(sealed_dir) / "tree" / TARGET))
+
+
+def _differ(now: dict, wanted: dict) -> list:
+    return sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
+
+
+def diff(package_dir, sealed_dir) -> str:
+    """The change as a unified diff of the package as it is on disk against the target of the
+    sealed tree: every file an adoption would write. The tree in force is not the start of it, for
+    what memory holds and the package does not (a definition adopted since, a case added since) is
+    written with the change, and so is shown with it."""
+    package_dir, tree_dir, lines = Path(package_dir), Path(sealed_dir) / "tree" / TARGET, []
+    read = lambda p: p.read_text(errors="replace").splitlines(keepends=True) if p.is_file() else []   # noqa: E731
+    for rel in written(package_dir, sealed_dir):
+        lines += difflib.unified_diff(read(package_dir / rel), read(tree_dir / rel), f"a/{rel}", f"b/{rel}")
     return "".join(line if line.endswith("\n") else line + "\n" for line in lines)
 
 
@@ -454,10 +475,11 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
     holds. Returns the paths written or taken away, and reads them back.
 
     One adoption writes a package at a time: the write is made under a lock that is the
-    package's. MADE_FROM, the digest of the package the tree was made from, and STILL, a check
-    of the caller's, are held under that lock, after which nobody else writes: what moved
-    between an approval and its write is not written over (`Moved`). A write that fails part
-    way is taken back, file by file, and the package is as it was."""
+    package's. MADE_FROM, the digest of the package the tree was made from (or, by their paths
+    from it, of every package of the tree: the one the change is for, ".", and each under it),
+    and STILL, a check of the caller's, are held under that lock, after which nobody else
+    writes: what moved between an approval and its write is not written over (`Moved`). A write
+    that fails part way is taken back, file by file, and the package is as it was."""
     package_dir, tree_dir = Path(package_dir), Path(sealed_dir) / "tree" / TARGET
     lock = Path(tempfile.gettempdir()) / f"satec-adopting-{digest(str(package_dir.resolve()).encode())[:24]}.lock"
     with open(lock, "w") as held:
@@ -466,11 +488,15 @@ def write_into(package_dir, sealed_dir, made_from=None, still=None) -> list:
         except OSError:
             raise Moved("another adoption is writing this package") from None
         now, wanted = files(package_dir), files(tree_dir)
-        if made_from is not None and of(now) != made_from:
+        if made_from is not None and of(now) != (made_from.get(".") if isinstance(made_from, dict) else made_from):
             raise Moved("the package is not the one the tree was made from")
+        for rel, was_made in sorted(made_from.items() if isinstance(made_from, dict) else ()):
+            folder = Path(os.path.normpath(package_dir / rel))
+            if rel != "." and (of(files(folder)) if folder.is_dir() else None) != was_made:
+                raise Moved(f"{rel}: a package of the tree is not the one the tree was made from")
         if still is not None and not still():
             raise Moved("the package or its cases changed since the tree was made")
-        touched = sorted(p for p in set(now) | set(wanted) if now.get(p) != wanted.get(p))
+        touched = _differ(now, wanted)
         was = {path: ((package_dir / path).read_bytes(), (package_dir / path).stat().st_mode & 0o7777)
                for path in touched if path in now}
         half = []                                    # every file of ours on its way in: no name of the package's is taken
@@ -513,9 +539,8 @@ def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
         target = package_dir / path                           # a folder was made
         try:
             if path in was:
-                if target.is_file() and not target.is_symlink() and \
-                        (target.read_bytes(), target.stat().st_mode & 0o7777) == was[path]:
-                    continue                          # never reached: as it was
+                if _as_it_was(target, was[path]):
+                    continue                          # never reached
                 if target.is_dir() and not target.is_symlink():
                     shutil.rmtree(target)
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -528,6 +553,14 @@ def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
     return left
 
 
+def _as_it_was(target: Path, was: tuple) -> bool:
+    """Whether TARGET holds what it held. A file that cannot be read is not known to: it is put back."""
+    try:
+        return target.is_file() and not target.is_symlink() and (target.read_bytes(), target.stat().st_mode & 0o7777) == was
+    except OSError:
+        return False
+
+
 def _put(target: Path, data: bytes, mode: int):
     """TARGET holds DATA with MODE, in one step: what stands there is not written through (it may
     not be writable) and is not removed first (if this fails, it is still there)."""
@@ -538,7 +571,8 @@ def _put(target: Path, data: bytes, mode: int):
         os.chmod(tmp, mode)
         os.replace(tmp, target)
     except BaseException:
-        Path(tmp).unlink(missing_ok=True)
+        with contextlib.suppress(OSError):           # the failure that is told is the first one
+            Path(tmp).unlink(missing_ok=True)
         raise
 
 

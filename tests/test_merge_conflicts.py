@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from time import monotonic
 
 import pytest
 
@@ -199,8 +200,11 @@ def test_a_tool_that_knows_the_paths_of_the_cases_is_wrong_on_the_moved_ones(tmp
 def test_a_tool_that_does_not_end_is_stopped(tmp_path, cases, monkeypatch):
     monkeypatch.setattr(contract_check, "SECONDS", 1)
     slow = tmp_path / "slow.py"
-    slow.write_text("import time\ntime.sleep(30)\n")
-    assert "it did not end in time" in problems(slow, cases[:1])[-1]
+    slow.write_text("import time\ntime.sleep(4)\n")
+    started = monotonic()
+    found = problems(slow, cases[:1])
+    assert monotonic() - started < 3
+    assert "it did not end in time" in found[-1]
 
 
 def test_cases_with_a_class_missing_prove_nothing(cases):

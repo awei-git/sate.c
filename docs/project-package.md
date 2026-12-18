@@ -373,9 +373,16 @@ to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `ru
 what it reads or writes, or how it acts beyond its prompt; a tool removed; a tool changed or
 added that is not a script under `tools/`; a tool the package already had, given to an agent that did
 not have it; a change to any agent but the one whose run failed, or to an evaluator; any change to `memory.yaml`; a file that is none of these; a change to another package; and a change set with which the
-package no longer reads as one, since what it reaches cannot be told. The engine then sets the `sha256` of every script under `tools/` from the
+package no longer reads as one, since what it reaches cannot be told. A change set that brings no tool, new or with its entry or script rewritten,
+is not a builder's to hand in, even if the task would pass with it: it ends the try as `no_tool`, is not run, and nothing is put to the human.
+A change to a prompt alone is an Evolver's to propose, through its own gate. The engine then sets the `sha256` of every script under `tools/` from the
 file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
-empty state, and runs the task that failed again there beside the regression set. A tree under
+empty state, and runs the task that failed again there beside the regression set. The task is the case
+`retry-<error>`. An error's id is counted from `e0001` again in every new state, so that id may be held, in the
+regression set or in the tree, by a case that asks something else (one an earlier fix carried into the package):
+the task then takes the first `retry-<error>-<n>` that no such case holds, and the case that holds the id is never
+run, compared or carried in its place. Runtime's final check holds to the same: a case it must fix whose id the
+set holds for another task is not run, and the report fails and names it (`clashes`). A tree under
 which that task passes, with a call to a tool the change brings whose command did not fail, and no case is lost is tried once
 more with each of those tools emptied (its call is answered with nothing, as one that went well, and the tool is not run). If the task passes so
 too, the tool was called and what it said was not used: nothing is gained. Recorded replies say this
@@ -395,12 +402,15 @@ by hand does not). A file that was there keeps its mode. A write that fails part
 file by file, and where a file cannot be put back the failure names it; either way nothing is adopted,
 the error stays open, and the human is told (`freeze`). A file that cannot be read or written anywhere
 between the builder's answer and the promotion ends the try the same way a refusal does, never the run;
-so does a case that could not be set up on the package as it stands (it was not asked, so nothing shows
-what a change would fix there).
+so does a case that could not be set up on the package as it stands, or with the tools emptied. A case
+that was not asked (`not run`) is evidence of nothing, wherever it is looked at: not that a change fixed
+it, not that a tool was needed, not that the case is unstable; whatever it expects, it has not passed.
 A child system the package names and no tool of it reaches takes part in no run and is in no baseline,
 and is copied into the tree all the same, since the package does not load without it. With `via: pull_request` the copy the pull
-request is made in is held to the same package: a copy that is not the one the tree was made from is
-not written, and the question is put as a file instead. An error whose record names no agent is the
+request is made in is held to the same tree: the package and every package under it (a child it names,
+beside it or inside it) must each be as it was when the tree was made and tried. A copy where any one
+of them is not is not written and no pull request is made; the question is put as a file instead, and
+its approval is held to the package as above (a child that moved makes it stale). An error whose record names no agent is the
 entry agent's, both for whom it is handed over and for whose file a builder may change.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
@@ -549,9 +559,11 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    With a builder in place of the Evolver the steps are the same and the change is a tree: the
    copy the builder worked in is under `builds/<id>/`, the promoted tree under
    `promoted/<id>/tree/` with `change.diff`, the diff against the package the copy was made
-   from, and `manifest.json`, the digest of every file of that package. The approval is for the
+   from as it is on disk (every file an approval writes, a definition or a case that only the
+   state held until then included, and no other), and `manifest.json`, the digest of every file of that package. The approval is for the
    digest of the tree on the package as it stood: a package that changed since is `stale`, a
-   tree that was touched is not adopted and the human is told.
+   tree that was touched is not adopted and the human is told (`freeze`), whether the answer
+   was there when the tree was promoted or came later; the error then waits for that human.
 
    **Two kinds of step.** What can be taken back is done without asking anyone: Act and
    Evaluate in the task's copy of the world, the Evolver's proposal, its trial in copies of the
