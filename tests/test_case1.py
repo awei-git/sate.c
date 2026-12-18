@@ -394,9 +394,9 @@ class ScoreboardBatchTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
         self.assertEqual(result.stdout.splitlines()[0], "Batch: bench/case1/batch1 (3 states)")
-        self.assertIn("| states_attempted | 3/3 | 3/3 | 3/3 | not run |", result.stdout)
-        self.assertIn("| states_scored | 3/3 | 2/3 | 2/3 | not run |", result.stdout)
-        self.assertIn("| states_correct | 3/3 | 1/3 | 2/3 | not run |", result.stdout)
+        self.assertIn("| states_attempted | 3/3 | 3/3 | not run | 3/3 | not run |", result.stdout)
+        self.assertIn("| states_scored | 3/3 | 2/3 | not run | 2/3 | not run |", result.stdout)
+        self.assertIn("| states_correct | 3/3 | 1/3 | not run | 2/3 | not run |", result.stdout)
 
     @unittest.skipUnless(GIT_AVAILABLE, "git merge-file is unavailable")
     def test_scoreboard_missing_column_for_batch_reports_not_run(self):
