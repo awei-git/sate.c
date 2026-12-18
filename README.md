@@ -145,11 +145,11 @@ charged to the budget in the package. A question for a human is a file in the st
 `human/`; the answer is a file beside it, and the run says on standard error which one it is
 waiting for. Every error a run or a case runs into is written down in the state folder, and the
 improvement loop starts only from one: `--errors` lists the open ones, `--fix` hands each to the
-system's Evolver (or to its builder, a child system that changes a copy of the package), and a fix that passes the error's case and the regression set is promoted to a
-candidate package under the state without anyone being asked; it is adopted only when a human
-approves, and the run does not wait for that. A package may send its errors to a builder instead, a child system that changes a copy
-of the whole package (a new tool, its entry, the prompt that uses it); what it built is fenced, bound by its digest, tried on the task
-that failed from an empty state, and promoted the same way. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
+system's Evolver or to a builder (a child system that changes a copy of the whole package: a new
+tool, its entry, and the prompt that uses it; what it built is fenced, bound by its digest, and
+tried on the failed task from an empty state), and a fix that passes the error's case and the
+regression set is promoted to a candidate package under the state without anyone being asked; it
+is adopted only when a human approves, and the run does not wait for that. With `via: pull_request` in `human.yaml` the fix comes as a pull request against the
 package, and merging it is the approval; [`projects/airline-desk`](projects/airline-desk/) is set
 up this way.
 
@@ -172,6 +172,41 @@ itself holds none. Most were recorded from live runs. Those of `queue-desk` and 
 
 ```bash
 python3 src/build_agent.py projects/repo-qa --regress --replies tests/fixtures/replies/repo-qa.yaml
+```
+
+### Trying the tool-building loop
+
+To see the tool-building loop offline, run its test suite:
+
+```bash
+python3 -m pytest tests/test_tool_builder.py -q
+```
+
+That replays the loop on recorded replies and a hand-written tool
+([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)): so far only recorded
+replies have been run, and no model has built a tool yet.
+
+[`projects/queue-desk`](projects/queue-desk/) ships without a builder wired to it (`systems: {}`
+in its `system.yaml`). To run it with [`projects/tool-builder`](projects/tool-builder/), first make
+a wired copy in a new folder outside this clone with [`bench/case1/wire.py`](bench/case1/wire.py).
+Because the wired package has a child system (`toolsmith`), build and run it with
+`src/build_agentic_system.py` instead of `src/build_agent.py`. When running on a real model, set
+`SATEC_SANDBOX_HIDE` to this repository clone (for example `SATEC_SANDBOX_HIDE="$PWD"` from the
+clone root): `wire.py`'s copy hides only the copy, so without `SATEC_SANDBOX_HIDE` commands started
+by the builder can read the hidden contract cases
+([`bench/case1/merge-conflicts-cases.json`](bench/case1/merge-conflicts-cases.json)) and the
+hand-written reference tool in this clone.
+
+```bash
+python3 bench/case1/wire.py ../wired --money 6                  # make a wired copy in a new folder outside the clone
+python3 src/build_agentic_system.py ../wired/queue-desk         # inspect the wired desk and its child tool-builder
+
+# Live run on a model (requires signing in to `claude`; hides this clone from the builder):
+SATEC_SANDBOX_HIDE="$PWD" python3 src/build_agentic_system.py ../wired/queue-desk \
+  --state ../wired-state --world bench/case1/batch1/inputs/review-time \
+  --run '{"state": "review-time"}'
+SATEC_SANDBOX_HIDE="$PWD" python3 src/build_agentic_system.py ../wired/queue-desk \
+  --state ../wired-state --regress --live --fix
 ```
 
 ## What holds whatever model is inside

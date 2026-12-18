@@ -75,8 +75,9 @@ command line. 0.1.0 stays available at its tag.
   rules worked out in full, with a real three-way merge, would make an accepted answer right by
   construction, so that reading lives in `bench/case1/holds.py`, outside every package. Its
   three cases are small queues.
-  The replies its tests replay are written by hand; its one run on a model is the trial under
-  `bench/case1/batch1/`.
+  The replies its tests replay are written by hand. The trial under `bench/case1/batch1/trial/`
+  ran on the earlier package, before its oracle was replaced with the read-back check (see
+  `bench/case1/batch1/trial/README.md`); the current package has not been run on a model.
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.
