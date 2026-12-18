@@ -19,6 +19,7 @@ from conftest import FIXTURES, build, recorded
 import package as packages
 from hurm.runtime import case_world
 from sate import improve, tree
+from test_run import git, logged_by_gh, on_github  # noqa: F401 (a fixture)
 
 COUNT = "import sys\nprint('counted', len(open(sys.argv[1]).read().splitlines()))\n"
 ENTRY = ('  - {name: lines.count, kind: script, script: tools/count.py, sha256: "0",\n'
@@ -1219,3 +1220,72 @@ def test_an_approval_whose_files_cannot_be_read_does_not_end_the_pass(projects, 
     assert tried[0]["adopted"] is False and tried[0]["frozen"] is True and "OSError" in tried[0]["why"]
     monkeypatch.undo()
     assert files_of(projects / "tree-target") == before and system.hurm.runtime.open_errors()
+
+
+# -- a pull request is made in a fresh copy: every package of the tree is held to what was tried
+
+def test_a_copy_where_a_package_under_the_tree_moved_is_not_written(projects, tmp_path):
+    """The tree was tried with the builder beside the target as it was then. A copy whose target is
+    the same and whose builder is not is no copy of what was tried: nothing is written into it."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    made_from = json.loads((at / "proposal.json").read_text())["baseline"]["packages"]
+    assert set(made_from) == {".", "../tree-builder"}
+    copy = tmp_path / "copy"
+    for name in ("tree-target", "tree-builder"):
+        shutil.copytree(projects / name, copy / name)
+    note = copy / "tree-builder" / "system.yaml"
+    note.write_text(note.read_text() + "# moved on\n")
+    before = files_of(copy)
+    with pytest.raises(tree.Moved, match="tree-builder: a package of the tree is not the one the tree was made from"):
+        tree.write_into(copy / "tree-target", at, made_from=made_from)
+    assert files_of(copy) == before
+    shutil.rmtree(copy / "tree-builder")
+    with pytest.raises(tree.Moved, match="tree-builder"):          # a package that is not there at all moved too
+        tree.write_into(copy / "tree-target", at, made_from=made_from)
+    shutil.copytree(projects / "tree-builder", copy / "tree-builder")
+    assert tree.write_into(copy / "tree-target", at, made_from=made_from)
+    assert files_of(copy / "tree-target") == files_of(at / "tree" / "target")
+
+
+@pytest.mark.parametrize("moved", [False, True], ids=["as tried", "builder moved after the try"])
+def test_a_pull_request_is_made_only_from_the_tree_that_was_tried(projects, tmp_path, on_github, monkeypatch, moved):
+    """With `via: pull_request`, the builder (a package beside the target) changes and is pushed
+    after the tree was tried and before the pull request is made. The target is as it was; the
+    pull request is not made all the same, the question is put as a file, and its approval is
+    stale. As tried, the pull request is made."""
+    from hurm.runtime import Runtime
+    clone = on_github["clone"]
+    human = projects / "tree-target" / "human.yaml"                 # by hand: the files stay as change() reads them
+    human.write_text(human.read_text().replace("{point: adopt_or_rollback,", "{point: adopt_or_rollback, via: pull_request,"))
+    for name in ("tree-target", "tree-builder"):
+        shutil.copytree(projects / name, clone / name)
+    package = clone / "tree-target"
+    git("add", "-A", cwd=clone)
+    git("commit", "-q", "-m", "the packages", cwd=clone)
+    git("push", "-q", "-u", "origin", "main", cwd=clone)
+    real, note = Runtime.final_check, clone / "tree-builder" / "system.yaml"
+
+    def after_the_try(self, *a, **k):
+        if moved and "moved on" not in note.read_text():
+            note.write_text(note.read_text() + "# moved on\n")
+            git("commit", "-q", "-am", "the builder moves on", cwd=clone)
+            git("push", "-q", "origin", "main", cwd=clone)
+        return real(self, *a, **k)
+    monkeypatch.setattr(Runtime, "final_check", after_the_try)
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    replies = {"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": change(projects)}]}}
+    system = build(package, tmp_path / "s", replies=replies, answers={}, world=world,
+                   recorded_replies=recorded(projects / "tree-target"))
+    system.run(dict(TASK))
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    pulls = logged_by_gh(on_github["gh"], "pull")
+    if not moved:
+        assert fix["pull_request"] == "https://github.com/example/repo/pull/1" and len(pulls) == 1
+        return
+    assert "pull_request" not in fix and fix["question"] and pulls == []
+    asked = json.loads(next(system.hurm.human.dir.glob("*.question.json")).read_text())
+    assert "tree-builder: a package of the tree is not the one" in asked["not_a_pull_request"]
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["stale"] is True
+    assert not (package / "tools" / "count.py").exists()

@@ -389,11 +389,11 @@ def adopt_tree(hurm, proposal: Proposal, at, files: list, must: dict, error: dic
     question = {"proposal": proposal.id, "by": proposal.by,
                 "change": {"source": proposal.source, "name": proposal.name, "text": proposal.text, "reason": proposal.reason},
                 "evidence": proposal.evidence, "report": report, "candidate": str(promoted), "candidate_digest": digest}
-    from_package = (made_from.get("packages") or {}).get(".")    # the copy a pull request is made in is held to it
+    from_tree = made_from.get("packages") or {}      # the copy a pull request is made in is held to it: every package
     decision = hurm.human.submit(
         "adopt_or_rollback", question, f"Fix {error.get('id') or proposal.id}: {', '.join(files)}",
         pull_request_body(proposal, report, None, error),
-        lambda package_dir: tree.write_into(package_dir, promoted, made_from=from_package), wait=False)
+        lambda package_dir: tree.write_into(package_dir, promoted, made_from=from_tree or None), wait=False)
     if decision.how == "submitted":
         return {**said, "outcome": "submitted", "pull_request": decision.note,
                 "reason": f"submitted as a pull request: {decision.note}"}
