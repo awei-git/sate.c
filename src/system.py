@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from hurm import candidate
 from hurm.runtime import mismatches
-from records import Assignment, Output, PackageError
+from records import Assignment, Output, PackageError, fingerprint
 from sate import improve
 
 OUTSIDE = "outside"                                  # the criterion of an error nothing inside saw: someone outside said so
@@ -101,6 +101,10 @@ class System:
             case_id = next(i for i in (f"wrong-{run_id}" + (f"-{n}" if n > 1 else "") for n in itertools.count(1))
                            if runtime.known_case(i) is None)      # run ids start again in every new state
             entry["case"] = {"id": case_id, "payload": task["payload"], "to": run["agent"], "expect": expect}
+            original = runtime.run_input(run_id)
+            entry["input_saved"] = original is not None
+            if original != {}:
+                entry["case"]["world"] = original or {}
         return runtime.record_error({**entry, "failed": [{"criterion": OUTSIDE, "observation": observation}]})
 
     def regress(self, live: bool = False) -> list:
@@ -132,8 +136,11 @@ class System:
             if decision is not None:
                 record = {"settles": url, "adopted": decision.choice == "approve",
                           "closed": decision.choice == "closed", "why": decision.note}
-                promoted = next((f for f in runtime.logged("fixes") if f["error"] == error["id"]
-                                 and f.get("question") == url and f.get("candidate")), None)
+                asked = next((f for f in runtime.logged("fixes") if f["error"] == error["id"]
+                              and url in (f.get("question"), f.get("pull_request"), f.get("issue"))), {})
+                if "original_input" in asked:
+                    record["original_input"] = asked["original_input"]
+                promoted = asked if asked.get("question") and asked.get("candidate") else None
                 if decision.choice == "approve" and promoted:     # asked as a file: the write is made here,
                     record.update(candidate=promoted["candidate"],          # of what was asked about and nothing else
                                   **improve.adopt_promoted(self.hurm, promoted, decision.by))
@@ -144,7 +151,11 @@ class System:
                 continue
             if not error.get("agent"):               # a run no agent is named for was the entry agent's: the
                 error = {**error, "agent": self.entry}                # one it is handed for, and the one a builder may change
-            sign = signature(error)
+            case = error.get("case")
+            if isinstance(case, dict) and from_outside(error) and not error.get("input_saved"):
+                case.setdefault("world", {})          # older errors had no snapshot
+            sign = (*signature(error), fingerprint(case if case is not None else
+                                                    (error.get("payload"), runtime.run_input(error.get("run")))))
             if sign in handed:
                 runtime.record_fix(error["id"], {"same_as": handed[sign], "adopted": False})
                 continue
@@ -159,7 +170,7 @@ class System:
             def evolver(tool, error=error):
                 out = self.run({"target": error["agent"], "status": error["status"], "artifact": error.get("artifact"),
                                 "failed": error["failed"], "tool_calls": error.get("tool_calls", []), "task": error["payload"],
-                                "error": {k: error[k] for k in ("id", "case") if k in error}},
+                                "error": {k: error[k] for k in ("id", "case", "run") if k in error}},
                                to=self.hurm.tooluse.get(tool).spec["agent"], sender="runtime")
                 return {"status": out.status, "detail": out.detail, "artifact": out.artifact}
             if improve.is_builder(self.hurm, by):     # a child system: it works on a copy of the package

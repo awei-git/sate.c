@@ -26,12 +26,13 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shutil
 import signal
+import stat
 import subprocess
 import sys
 import tempfile
-import threading
 import threading
 import time
 from pathlib import Path
@@ -43,6 +44,8 @@ from records import LOCK, ModelFailed, PackageError, Timeout, case_id_problem, w
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
+RUN_CASE = re.compile(r"(?:retry-e[0-9]+|wrong-.+-[0-9]{4,})(?:-[0-9]+)?")
+MAX_INPUT_BYTES = 1024 * 1024
 
 
 UNHELD = []                                   # whether this process has said that nothing holds its commands
@@ -104,7 +107,25 @@ class Runtime:
             return counters[counter]
 
     def new_run_id(self, agent: str) -> str:
-        return f"{agent}-{self._next('run'):04d}"
+        run_id = f"{agent}-{self._next('run'):04d}"
+        try:
+            files = self._input_files()
+            inputs = self.dir / "inputs"
+            inputs.mkdir(exist_ok=True)
+            write_atomic(inputs / f"{run_id}.json", json.dumps(files, ensure_ascii=False))
+        except (OSError, UnicodeError, PackageError):
+            pass                                    # the run can go on; no retry can claim to have its input
+        return run_id
+
+    def run_input(self, run_id) -> dict | None:
+        """The files seen at the start of this run. None means no usable snapshot was kept."""
+        if case_id_problem(run_id):
+            return None
+        try:
+            files = json.loads((self.dir / "inputs" / f"{run_id}.json").read_text())
+        except (OSError, ValueError):
+            return None
+        return files if isinstance(files, dict) and all(isinstance(v, str) for v in files.values()) else None
 
     def new_task_id(self) -> str:
         return f"{self.name}.t{self._next('task'):04d}"
@@ -349,6 +370,44 @@ class Runtime:
         from hurm.candidate import world_of           # here: candidate reads tooluse, which is built after this
         return world_of(self.world) if self.world else None
 
+    def _input_files(self) -> dict:
+        """The part of the world's input that can be carried as a case's text files."""
+        base = self._base()
+        if base is None:
+            return {}
+        root = base.resolve(strict=True)
+        hidden = {p.resolve() for p in self.sealed(base)}
+        state = sandbox.state_root(self.dir.parent).resolve()
+        if root in hidden or any(p != state and p in root.parents for p in hidden):
+            raise PackageError("case input is in a protected directory")
+        hidden = {p for p in hidden if root in p.parents}
+        files, remaining = {}, MAX_INPUT_BYTES
+
+        def unreadable(error):
+            raise error
+
+        for folder, dirs, names in os.walk(root, onerror=unreadable):
+            here = Path(folder)
+            dirs[:] = [d for d in dirs if here / d not in hidden]
+            if any((here / d).is_symlink() for d in dirs):
+                raise PackageError("case input cannot carry a linked directory")
+            for name in names:
+                path = here / name
+                if path in hidden:
+                    continue
+                info = path.lstat()
+                if not stat.S_ISREG(info.st_mode) or info.st_mode & 0o111:
+                    raise PackageError("case input requires regular, non-executable text files")
+                if info.st_size > remaining:
+                    raise PackageError("case input exceeds the snapshot limit")
+                with path.open("rb") as f:
+                    content = f.read(remaining + 1)
+                remaining -= len(content)
+                if remaining < 0:
+                    raise PackageError("case input exceeds the snapshot limit")
+                files[path.relative_to(root).as_posix()] = content.decode("utf-8")
+        return files
+
     def cases(self) -> list:
         spec = self.spec["regression"]
         found = json.loads(json.dumps(self.package_cases))
@@ -431,7 +490,8 @@ class Runtime:
             with tempfile.TemporaryDirectory(prefix="satec-case-") as tmp:
                 unit, began = None, False
                 try:                                  # a case that cannot be laid out or built has failed too: said apart
-                    world = case_world(Path(tmp), self._base(), case, leave=sandbox.state_root(self.dir.parent))
+                    base = None if has_original_input(case) else self._base()
+                    world = case_world(Path(tmp), base, case, leave=sandbox.state_root(self.dir.parent))
                     unit = self.rebuild(state_dir=Path(tmp) / "state", world=world, overrides=overrides,
                                         replies=None if live else json.loads(json.dumps(replies)),
                                         answers=json.loads(json.dumps(case.get("human") or {})),
@@ -499,6 +559,12 @@ class Runtime:
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
                 "clashes": clashes,
                 "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def has_original_input(case: dict) -> bool:
+    """Saved input replaces the world. Historically, wrong cases omitted a saved empty world."""
+    case_id, world = case["id"], case.get("world")
+    return bool(RUN_CASE.fullmatch(case_id)) and (world != {} if case_id.startswith("wrong-") else world is not None)
 
 
 def same_task(one: dict, other: dict) -> bool:
