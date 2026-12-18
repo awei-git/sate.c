@@ -80,6 +80,7 @@ import re
 import shutil
 from pathlib import Path
 
+from hurm import runtime as runtimes
 from hurm.candidate import CANDIDATE
 from hurm.memory import mint
 from records import Blocked, NotSent, Output, PackageError, Proposal, Stop, Timeout, ToolCall, fingerprint
@@ -317,7 +318,7 @@ def _build(hurm, by: str, error: dict, send) -> dict:
     if must["id"] not in {c["id"] for c in cases}:
         cases.append(must)
     stood = runtime.run_cases(cases, live=live)
-    unasked = sorted(r["id"] for r in stood if r.get("began") is False)
+    unasked = runtimes.unasked(stood)
     if unasked:                                      # not failed: not run. Nothing shows what a change would fix there
         runtime.log("not_promoted", {"proposal": proposal_id, "problem": f"cases that could not be set up: {unasked}"})
         return said("not_accepted", "not_built", "the package as it stands could not be asked "
@@ -341,7 +342,11 @@ def _build(hurm, by: str, error: dict, send) -> dict:
                f"{must['id']}, the task that failed, " + ("passes without the change too" if before[must["id"]] else "fails with it as well"))
         return said("not_accepted", "no_gain", why, evidence=evidence)
     if brought:                                      # called; and was what it said what the task passed by
-        still = runtime.run_cases([must], live=live, package_dir=target, emptied=brought)[0]["passed"]
+        without = runtime.run_cases([must], live=live, package_dir=target, emptied=brought)
+        if runtimes.unasked(without):                # not a task that needs the tool: a task that was not asked
+            return said("not_accepted", "not_built", f"{must['id']} could not be asked with the tools emptied: "
+                                                     f"{without[0]['detail']}", evidence=evidence)
+        still = without[0]["passed"]
         evidence["passes_with_the_tools_emptied"] = still
         if still:
             return said("not_accepted", "no_gain", f"{must['id']}, the task that failed, passes as well with every tool the change "

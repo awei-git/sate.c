@@ -153,7 +153,10 @@ command line. 0.1.0 stays available at its tag.
   file keeps its mode through an adoption and through one taken back, and an approved tree that
   cannot be written is taken back and a human is told. A case that could not be set up was
   not asked: it has failed, apart, and a change is not said to have fixed it. Taking a write
-  back leaves alone what the write never reached and puts each file back in one step.
+  back leaves alone what the write never reached and puts each file back in one step. A case
+  that was not asked is `not run` and evidence of nothing: in a builder's comparison, in the
+  run with the tools emptied, in an Evolver's gain and in the final check. A child of a program
+  that holds the cases holds nothing, whichever thread held them.
 - `oracles/`, the first folder of a package that is not YAML (`tools/`, above, is the second): scripts its `script` tools run, each
   named with the sha256 of the file as its owner read it. The package is refused when a file
   there is unnamed, a link, or not what its digest says; what runs is the text read with the

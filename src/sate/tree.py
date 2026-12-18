@@ -49,6 +49,7 @@ is still what the tree was made from.
 """
 from __future__ import annotations
 
+import contextlib
 import difflib
 import fcntl
 import hashlib
@@ -513,9 +514,8 @@ def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
         target = package_dir / path                           # a folder was made
         try:
             if path in was:
-                if target.is_file() and not target.is_symlink() and \
-                        (target.read_bytes(), target.stat().st_mode & 0o7777) == was[path]:
-                    continue                          # never reached: as it was
+                if _as_it_was(target, was[path]):
+                    continue                          # never reached
                 if target.is_dir() and not target.is_symlink():
                     shutil.rmtree(target)
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -528,6 +528,14 @@ def _take_back(package_dir: Path, touched: list, was: dict, half=()) -> list:
     return left
 
 
+def _as_it_was(target: Path, was: tuple) -> bool:
+    """Whether TARGET holds what it held. A file that cannot be read is not known to: it is put back."""
+    try:
+        return target.is_file() and not target.is_symlink() and (target.read_bytes(), target.stat().st_mode & 0o7777) == was
+    except OSError:
+        return False
+
+
 def _put(target: Path, data: bytes, mode: int):
     """TARGET holds DATA with MODE, in one step: what stands there is not written through (it may
     not be writable) and is not removed first (if this fails, it is still there)."""
@@ -538,7 +546,8 @@ def _put(target: Path, data: bytes, mode: int):
         os.chmod(tmp, mode)
         os.replace(tmp, target)
     except BaseException:
-        Path(tmp).unlink(missing_ok=True)
+        with contextlib.suppress(OSError):           # the failure that is told is the first one
+            Path(tmp).unlink(missing_ok=True)
         raise
 
 

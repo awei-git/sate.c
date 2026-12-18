@@ -395,8 +395,9 @@ by hand does not). A file that was there keeps its mode. A write that fails part
 file by file, and where a file cannot be put back the failure names it; either way nothing is adopted,
 the error stays open, and the human is told (`freeze`). A file that cannot be read or written anywhere
 between the builder's answer and the promotion ends the try the same way a refusal does, never the run;
-so does a case that could not be set up on the package as it stands (it was not asked, so nothing shows
-what a change would fix there).
+so does a case that could not be set up on the package as it stands, or with the tools emptied. A case
+that was not asked (`not run`) is evidence of nothing, wherever it is looked at: not that a change fixed
+it, not that a tool was needed, not that the case is unstable; whatever it expects, it has not passed.
 A child system the package names and no tool of it reaches takes part in no run and is in no baseline,
 and is copied into the tree all the same, since the package does not load without it. With `via: pull_request` the copy the pull
 request is made in is held to the same package: a copy that is not the one the tree was made from is

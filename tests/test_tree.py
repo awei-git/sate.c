@@ -18,6 +18,7 @@ from conftest import FIXTURES, build, recorded
 
 import package as packages
 from hurm.runtime import case_world
+from records import Proposal
 from sate import improve, tree
 
 COUNT = "import sys\nprint('counted', len(open(sys.argv[1]).read().splitlines()))\n"
@@ -1093,7 +1094,7 @@ def test_a_case_whose_system_cannot_be_built_has_failed(projects, tmp_path, monk
         return real(**k)
     monkeypatch.setattr(runtime, "rebuild", once)
     first, second = runtime.run_cases(runtime.cases() * 2)
-    assert first["passed"] is False and first["status"] == "error" and "OSError" in first["detail"] and first["called"] == []
+    assert first["passed"] is False and first["status"] == "not run" and "OSError" in first["detail"] and first["called"] == []
     assert second["passed"] is True
 
 
@@ -1219,3 +1220,101 @@ def test_an_approval_whose_files_cannot_be_read_does_not_end_the_pass(projects, 
     assert tried[0]["adopted"] is False and tried[0]["frozen"] is True and "OSError" in tried[0]["why"]
     monkeypatch.undo()
     assert files_of(projects / "tree-target") == before and system.hurm.runtime.open_errors()
+
+
+# -- a seventh reading: a case that was not asked is evidence of nothing, wherever it is looked at
+
+def test_a_case_that_was_not_asked_passes_nowhere(projects, tmp_path, monkeypatch):
+    """A case whose system could not be built was not run, whatever it expects: an error too. In
+    the final check it is a case that failed, never one that is unstable."""
+    system, out = run(projects, tmp_path, [change(projects, OTHER_NAME)])
+    runtime, real = system.hurm.runtime, system.hurm.runtime.rebuild
+    monkeypatch.setattr(runtime, "rebuild", lambda **k: (_ for _ in ()).throw(OSError("no such folder")))
+    wants_an_error = {**runtime.cases()[0], "expect": {"status": "error"}}
+    result = runtime.run_cases([wants_an_error])[0]
+    assert result["passed"] is False and result["status"] == "not run" and "could not be set up" in result["problems"][0]
+
+    case = runtime.cases()[0]
+    proposal = Proposal("p1", "x", "prompts", "teller", "as it is", "none", {"passed_with": [case["id"]]})
+    report = runtime.final_check(proposal)
+    assert report["passed"] is False and report["unstable"] == []
+    monkeypatch.setattr(runtime, "rebuild", real)
+
+
+def test_a_comparison_that_was_not_run_shows_no_need_of_the_tool(projects, tmp_path, monkeypatch):
+    """The task is run once more with the tools the change brings emptied, and that run cannot be
+    set up. That is not a task that needs the tool: nothing is promoted."""
+    package, state = projects / "tree-target", tmp_path / "s"
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    replies = {"teller": json.loads(json.dumps(TELLER)), "smith": {"smith": [{"files": change(projects)}]}}
+    system = build(package, state, replies=replies, answers={}, world=world, recorded_replies=recorded(package))
+    runtime = system.hurm.runtime
+    cases, rebuild = runtime.run_cases, runtime.rebuild
+
+    def watched(*a, **k):
+        if k.get("emptied"):
+            monkeypatch.setattr(runtime, "rebuild", lambda **kw: (_ for _ in ()).throw(OSError("input/output error")))
+            try:
+                return cases(*a, **k)
+            finally:
+                monkeypatch.setattr(runtime, "rebuild", rebuild)
+        return cases(*a, **k)
+    monkeypatch.setattr(runtime, "run_cases", watched)
+    out = system.run(dict(TASK))
+    assert out.status == "blocked" and runtime.logged("promoted") == []
+    assert "could not be asked with the tools emptied" in runtime.logged("fixes")[-1]["why"]
+
+
+def test_a_child_forked_while_another_thread_holds_the_cases_is_not_stuck(projects, tmp_path):
+    """One thread holds the cases, another forks. The child holds nothing and is held by nothing
+    of its parent's: once the parent lets go, it goes in."""
+    import signal
+    import warnings
+    system, at, package = sealed_tree(projects, tmp_path)
+    runtime = system.hurm.runtime
+    holding, let_go = threading.Event(), threading.Event()
+
+    def holder():
+        with runtime.holding_cases():
+            holding.set()
+            let_go.wait(20)
+    worker = threading.Thread(target=holder, daemon=True)
+    worker.start()
+    assert holding.wait(10)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)      # a fork with threads: what is being looked at
+        child = os.fork()
+    if child == 0:                                               # 0: it went in. 3: it never did
+        signal.signal(signal.SIGALRM, lambda *a: os._exit(3))
+        signal.alarm(10)
+        try:
+            with runtime.holding_cases():
+                os._exit(0)
+        finally:
+            os._exit(2)
+    let_go.set()
+    worker.join(10)
+    _, status = os.waitpid(child, 0)
+    assert os.waitstatus_to_exitcode(status) == 0
+
+
+def test_a_file_that_cannot_be_read_when_a_write_is_taken_back_is_put_back(projects, tmp_path, monkeypatch):
+    """A file went in, and then cannot be read: not to check the write, not to see whether it was
+    reached. It is put back all the same."""
+    system, at, package = sealed_tree(projects, tmp_path)
+    before, real, read, n = files_of(package), os.replace, Path.read_bytes, []
+
+    def counted(src, dst):
+        n.append(dst)
+        return real(src, dst)
+
+    def unreadable(self):
+        if n and self == package / "agents" / "teller.yaml":
+            raise OSError("input/output error")
+        return read(self)
+    monkeypatch.setattr(tree.os, "replace", counted)
+    monkeypatch.setattr(Path, "read_bytes", unreadable)
+    with pytest.raises(OSError, match="input/output"):
+        tree.write_into(package, at)
+    monkeypatch.undo()
+    assert files_of(package) == before

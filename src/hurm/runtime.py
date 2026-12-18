@@ -52,6 +52,23 @@ _HOLDING = threading.RLock()     # `holding_cases`: who holds the cases of which
 _HELD: dict = {}
 
 
+def _alone():
+    """A child of this program is another program: it holds nothing, whichever thread held what."""
+    global _HOLDING
+    _HOLDING = threading.RLock()
+    _HELD.clear()
+
+
+os.register_at_fork(after_in_child=_alone)
+
+
+def unasked(results: list) -> list:
+    """The cases among RESULTS that failed before the system was asked anything: not laid out, or
+    not built. They are failed cases, and they are evidence of nothing: not that a change fixed
+    them, not that a tool was needed, not that a case is unstable."""
+    return sorted(r["id"] for r in results if r.get("began") is False)
+
+
 class Runtime:
     def __init__(self, spec: dict, cases: list, state_dir, human, replies=None, clock=time.time, name="system",
                  world=None, recorded=None):
@@ -372,13 +389,13 @@ class Runtime:
         of a whole package holds it from its last look at the cases until the package is written."""
         with _HOLDING:                               # one thread of this program at a time; the one that holds it may
             key = str(self.dir.resolve())            # ask again (an adoption that adds a case), and is not made to wait
-            if _HELD.get(key) == os.getpid():        # for itself. A child of this program is another program
+            if _HELD.get(key):                       # for itself
                 yield
                 return
             self.dir.mkdir(parents=True, exist_ok=True)
             with open(self.dir / ".cases.lock", "w") as held:
                 fcntl.flock(held, fcntl.LOCK_EX)
-                _HELD[key] = os.getpid()
+                _HELD[key] = True
                 try:
                     yield
                 finally:
@@ -420,13 +437,15 @@ class Runtime:
                         began = True
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
-                    out = {"status": "error", "detail": f"{type(exc).__name__}: {exc}"}
+                    out = {"status": "error" if began else "not run", "detail": f"{type(exc).__name__}: {exc}"}
                 called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
                                  if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
                     self.budget.check(f"case {case['id']}")
                 expect = case.get("expect") or {}
                 problems = mismatches(expect, out) if "status" in expect else ["expect names no status"]
+                if not began:                         # whatever it expects: it was not asked
+                    problems = [f"the case could not be set up: {out['detail']}"]
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact"),
