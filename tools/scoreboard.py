@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from bench.case1 import baseline, judge  # noqa: E402
 
 DEFAULT_BATCH = ROOT / "bench" / "case1" / "batch1"
-COLUMNS = ("script", "bare-agent", "satec-v0", "satec-v1")
+COLUMNS = ("script", "bare-agent", "bare-agent-shell", "satec-v0", "satec-v1")
 COSTS = ("hand_changed_lines", "human_minutes", "seconds", "usd")
 ROWS = (*judge.CATEGORIES, *COSTS)
 COVERAGE = ("states_attempted", "states_scored", "states_correct")

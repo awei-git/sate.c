@@ -1077,9 +1077,35 @@ def test_the_protocol_object_is_found_wherever_it_stands_in_a_reply(text):
 def test_a_reply_with_no_protocol_object_is_refused():
     from records import ModelFailed
     from sate.act import parse_reply
-    for text in ('<invoke name="x"></invoke>', '{"note": 1}', '{"artifact": 1, "blocker": 2}'):
+    for text in ('<invoke>x</invoke>', '{"note": 1}', '{"artifact": 1, "blocker": 2}'):
         with pytest.raises(ModelFailed):
             parse_reply(text)
+
+
+def test_a_tool_call_in_the_models_own_form_is_that_call():
+    """On the first live runs of the desk with a larger model, the model wrote its calls this way,
+    several a reply, and went on doing so when told. The first is taken; an object of the
+    protocol in the same reply stands before it."""
+    from sate.act import parse_reply
+    two = ('<invoke name="state.read">\n<parameter name="path">diffs/191.diff</parameter>\n</invoke>\n'
+           '<invoke name="files.same">\n<parameter name="path">a.py</parameter>\n<parameter name="at">1</parameter>\n</invoke>')
+    assert parse_reply(two) == {"call": {"tool": "state.read", "args": {"path": "diffs/191.diff"}}}
+    assert parse_reply('<invoke name="x.y">\n</invoke>') == {"call": {"tool": "x.y", "args": {}}}
+    assert parse_reply('{"artifact": {"a": 1}}\n' + two) == {"artifact": {"a": 1}}
+
+
+def test_a_reply_that_is_not_the_protocol_is_said_back_once_and_the_run_goes_on(projects, tmp_path):
+    """A reply that is neither the protocol nor a call in the model's own form: the model is told
+    what a reply is and the step is spent; it goes on from what it has seen. A second such reply
+    running ends the run, as before."""
+    native = 'Let me read the ledger first, then decide.'
+    usual = recorded(projects / "single-agent")["charge-once"]["clerk"]
+    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once",
+                           replies={"clerk": [usual[0], native, *usual[1:]]})
+    assert out.status == "accepted" and out.probe.cost["model_calls"] == len(usual) + 1
+    system, out = run_case(projects / "single-agent", tmp_path / "t", "charge-once",
+                           replies={"clerk": [usual[0], native, native, *usual[1:]]})
+    assert out.status == "error" and "no JSON object" in out.detail
 
 
 def test_a_state_file_is_written_whole_and_a_torn_log_line_is_left_out(tmp_path):

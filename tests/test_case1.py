@@ -262,8 +262,8 @@ class SmallStateTests(unittest.TestCase):
         write_json(results / "bare-agent/small/output.json", dict(self.output, advice=[]))
         write_json(results / "satec-v0/small/output.json", {})
         table = scoreboard.render(results, self.batch)
-        self.assertIn("| states_scored | 1/1 | 1/1 | 0/1 | not run |", table)
-        self.assertIn("| states_correct | 1/1 | 0/1 | 0/1 | not run |", table)
+        self.assertIn("| states_scored | 1/1 | 1/1 | not run | 0/1 | not run |", table)
+        self.assertIn("| states_correct | 1/1 | 0/1 | not run | 0/1 | not run |", table)
 
     def test_partial_column_uses_all_scheduled_states_as_denominator(self):
         results = self.batch / "results"
