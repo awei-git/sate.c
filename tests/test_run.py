@@ -1082,6 +1082,20 @@ def test_a_reply_with_no_protocol_object_is_refused():
             parse_reply(text)
 
 
+def test_a_reply_that_is_not_the_protocol_is_said_back_once_and_the_run_goes_on(projects, tmp_path):
+    """A larger model wrote its tool calls its own way on the first live run of the desk, and the
+    run ended there. Now the model is told what a reply is and the step is spent; it goes on from
+    what it has seen. A second such reply running ends the run, as before."""
+    native = '<invoke name="ledger.read">\n<parameter name="path">ledger.json</parameter>\n</invoke>'
+    usual = recorded(projects / "single-agent")["charge-once"]["clerk"]
+    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once",
+                           replies={"clerk": [usual[0], native, *usual[1:]]})
+    assert out.status == "accepted" and out.probe.cost["model_calls"] == len(usual) + 1
+    system, out = run_case(projects / "single-agent", tmp_path / "t", "charge-once",
+                           replies={"clerk": [usual[0], native, native, *usual[1:]]})
+    assert out.status == "error" and "no JSON object" in out.detail
+
+
 def test_a_state_file_is_written_whole_and_a_torn_log_line_is_left_out(tmp_path):
     from records import write_atomic
     from hurm.runtime import Runtime

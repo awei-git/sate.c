@@ -134,10 +134,20 @@ class Act:
     # -- kind `model`
 
     def _steps(self, agent, run, feedback) -> Candidate:
-        iface, observations = agent.interface, []
+        iface, observations, said = agent.interface, [], False
         for _ in range(self.spec["max_steps"]):
             iface.hurm.human.check_stop(f"{agent.name}.act")
-            reply = parse_reply(iface.hurm.runtime.infer(run.binding, self.prompt(agent, run, feedback, observations)))
+            text = iface.hurm.runtime.infer(run.binding, self.prompt(agent, run, feedback, observations))
+            try:
+                reply = parse_reply(text)
+            except ModelFailed as bad:               # not the protocol (a larger model writes tool calls its own way):
+                if said:                             # it is told once, and the step is spent. Twice running ends the run
+                    raise
+                said = True
+                observations.append({"refused": f"{bad}. Reply with one JSON object and nothing else: "
+                                                "one `call`, or the `artifact`, or a `blocker`. One call a reply"})
+                continue
+            said = False
             if "artifact" in reply:
                 return Candidate(artifact=reply["artifact"])
             if "blocker" in reply:
