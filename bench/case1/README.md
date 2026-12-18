@@ -174,3 +174,9 @@ answer in its own check. A recorded answer has the same shape as an output, with
 run cost: `{"seconds": s, "usd": d, "human_minutes": m, "hand_changed_lines": n}`. The `script`
 column is run on the spot when it has no folder. A column that was not run is printed as
 `not run`, never as a number.
+
+Coverage rows use all scheduled states as the denominator. A state counts as attempted
+when either result file exists or the script was run on the spot. It counts as scored
+when the judge produces a report, and as correct when every error category is empty.
+An attempt with only `run.json` still contributes its recorded costs. When `run.json`
+includes `max_usd`, the scoreboard flags any recorded cost above that limit.

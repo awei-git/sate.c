@@ -15,18 +15,19 @@ from bench.case1 import baseline, judge  # noqa: E402
 COLUMNS = ("script", "bare-agent", "satec-v0", "satec-v1")
 COSTS = ("hand_changed_lines", "human_minutes", "seconds", "usd")
 ROWS = (*judge.CATEGORIES, *COSTS)
+COVERAGE = ("states_attempted", "states_scored", "states_correct")
 
 
-def read_costs(path):
+def read_run(path):
     try:
         data = json.loads(path.read_bytes())
     except (OSError, ValueError):
         return {}
-    if not isinstance(data, dict):
-        return {}
-    return {key: value for key, value in data.items() if key in COSTS
-            and (type(value) is int or (type(value) is float and math.isfinite(value)))
-            and value >= 0}
+    return data if isinstance(data, dict) else {}
+
+
+def is_amount(value):
+    return (type(value) is int or (type(value) is float and math.isfinite(value))) and value >= 0
 
 
 def run_column(results, batch, answers, column):
@@ -35,12 +36,14 @@ def run_column(results, batch, answers, column):
     totals = dict.fromkeys(ROWS, 0)
     available = dict.fromkeys(ROWS, 0)
     issues = []
-    runs = 0
+    runs = scored = correct = 0
     for answer_path in answers:
         name = answer_path.stem
         run = folder / name
         state_path = batch / "inputs" / name
-        if not auto and not (run / "output.json").is_file():
+        output_path = run / "output.json"
+        run_path = run / "run.json"
+        if not auto and not (output_path.is_file() or run_path.is_file()):
             continue
         runs += 1
         if auto:
@@ -55,11 +58,21 @@ def run_column(results, batch, answers, column):
                 issues.append(f"{column}/{name}: could not run or score the script.")
                 continue
         else:
-            costs = read_costs(run / "run.json")
-            report = judge.judge(state_path, answer_path, run / "output.json")
+            metadata = read_run(run_path)
+            costs = {key: metadata[key] for key in COSTS if is_amount(metadata.get(key))}
+            limit = metadata.get("max_usd")
+            if is_amount(limit) and "usd" in costs and costs["usd"] > limit:
+                issues.append(f"{column}/{name}: usd {costs['usd']:.6g} exceeds max_usd {limit:.6g}.")
+            if not output_path.is_file():
+                report = {"error": "no output.json"}
+            else:
+                report = judge.judge(state_path, answer_path, output_path)
         if "error" in report:
             issues.append(f"{column}/{name}: {report['error']}.")
         else:
+            scored += 1
+            if not any(report[key] for key in judge.CATEGORIES):
+                correct += 1
             for key in judge.CATEGORIES:
                 totals[key] += len(report[key])
                 available[key] += 1
@@ -67,7 +80,8 @@ def run_column(results, batch, answers, column):
             totals[key] += value
             available[key] += 1
 
-    values = {}
+    values = {key: f"{count}/{len(answers)}" if runs else "not run"
+              for key, count in zip(COVERAGE, (runs, scored, correct))}
     for key in ROWS:
         if not runs:
             values[key] = "not run"
@@ -89,7 +103,7 @@ def render(results, batch):
     columns = [run_column(results, batch, answers, column) for column in COLUMNS]
     table = ["| Metric | " + " | ".join(COLUMNS) + " |",
              "| --- | " + " | ".join("---" for _ in COLUMNS) + " |"]
-    for row in ROWS:
+    for row in (*COVERAGE, *ROWS):
         table.append("| " + " | ".join([row, *(values[row] for values, _ in columns)]) + " |")
     notes = [note for _, issues in columns for note in issues]
     if notes:

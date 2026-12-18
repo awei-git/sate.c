@@ -202,6 +202,34 @@ class SmallStateTests(unittest.TestCase):
         self.assertIn("| usd | 0 | 0.01 | not run | not run |", table)
         self.assertIn("No answers to compare", scoreboard.render(results, self.batch / "empty"))
 
+    def test_missing_output_still_counts_cost_and_flags_overrun(self):
+        results = self.batch / "results"
+        saved = results / "bare-agent" / "small"
+        write_json(saved / "run.json", {"usd": 0.81, "max_usd": 0.75})
+        table = scoreboard.render(results, self.batch)
+        self.assertIn("| states_attempted | 1/1 | 1/1 | not run | not run |", table)
+        self.assertIn("| states_scored | 1/1 | 0/1 | not run | not run |", table)
+        self.assertIn("| states_correct | 1/1 | 0/1 | not run | not run |", table)
+        self.assertIn("| usd | 0 | 0.81 | not run | not run |", table)
+        self.assertIn("bare-agent/small: usd 0.81 exceeds max_usd 0.75", table)
+
+    def test_scored_is_not_correct_and_invalid_is_not_scored(self):
+        results = self.batch / "results"
+        write_json(results / "bare-agent/small/output.json", dict(self.output, advice=[]))
+        write_json(results / "satec-v0/small/output.json", {})
+        table = scoreboard.render(results, self.batch)
+        self.assertIn("| states_scored | 1/1 | 1/1 | 0/1 | not run |", table)
+        self.assertIn("| states_correct | 1/1 | 0/1 | 0/1 | not run |", table)
+
+    def test_partial_column_uses_all_scheduled_states_as_denominator(self):
+        results = self.batch / "results"
+        write_json(results / "bare-agent/small/output.json", self.output)
+        write_json(self.batch / "answers/unattempted.json", {})
+        values, _ = scoreboard.run_column(results, self.batch, sorted((self.batch / "answers").glob("*.json")),
+                                          "bare-agent")
+        for key in ("states_attempted", "states_scored", "states_correct"):
+            self.assertEqual(values[key], "1/2")
+
     @unittest.skipUnless(GIT_AVAILABLE, "git merge-file is unavailable")
     def test_text_conflict_uses_first_pr_line_numbers(self):
         (self.state / "diffs" / "10.diff").write_text(
