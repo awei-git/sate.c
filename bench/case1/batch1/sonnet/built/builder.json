@@ -27,5 +27,16 @@
   "contract.holds": 2,
   "tree.write": 4
  },
- "handed": "the satec-v0 run on 196-merged-unconfirmed, stopped at its cap after 24 tool calls"
+ "handed": "the satec-v0 run on 196-merged-unconfirmed, stopped at its cap after 24 recorded tool calls (23 charged, 1 refused)",
+ "contract_cases": {
+  "holds": true,
+  "problems": [],
+  "classes": {
+   "clean": 24,
+   "conflict": 28,
+   "missing": 14,
+   "base_changed": 14
+  },
+  "how": "bench/case1/contract_check.py --lay-out bench/case1/merge-conflicts-cases.json, then contract_check.py built/conflicts.py on the result; checked after the run, not by the builder"
+ }
 }

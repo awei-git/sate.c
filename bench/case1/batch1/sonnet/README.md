@@ -5,9 +5,12 @@ Code command line on macOS, 2 USD a state. The bare-agent runs were held by `san
 so (`held_by` in their `run.json`); the two `satec` columns ran with the engine's default, which on
 macOS is `sandbox-exec` too, and their files do not record it. One run per cell
 says nothing about how often a column is right. Batch 1 is the public development sample; the
-columns were written with its answers in view. Every number in the table is the judge's
-(`bench/case1/judge.py`), from outside the system; the counts of tool calls further down are in
-each `run.json` (`tool_calls_by_name`).
+columns were written with its answers in view. What is answered, right, missed and false in the
+table is the judge's (`bench/case1/judge.py`), from outside the system; seconds and cost are each
+run's own (`run.json`). The counts of tool calls further down are in each `run.json`:
+`tool_calls_by_name` is every call the run recorded, and where one of them was refused or blocked
+before it was charged, `tool_calls_not_charged` names it, so the names add up to `tool_calls`
+plus that one.
 
     python3 tools/scoreboard.py --results bench/case1/batch1/sonnet
 
@@ -49,14 +52,16 @@ What happened:
 - The tool itself (`built/conflicts.py`): the builder, handed the `satec-v0` run that was
   stopped on `196-merged-unconfirmed`, wrote it in two attempts for 0.34 USD in 149 seconds
   (`built/builder.json`). It holds on all eighty cases of
-  the contract as laid out, and is not the hand-written one in `tests/fixtures/tools/`.
+  the contract as laid out (`contract_cases` there: the check was run on the tool after the
+  builder was done, and says how), and is not the hand-written one in `tests/fixtures/tools/`.
 
 What this does and does not show:
 
 - The desk loses on how it runs, not on the tool. Each step of Act is a new model call that
   sends everything again, so the price grows with the number of steps; and the replies are a
-  text protocol that the larger model left for its own tool-call form more than once; one such
-  reply is the blocked run here, the others were in earlier runs that are not in this directory
+  text protocol that the larger model left for its own tool-call form more than once, in earlier
+  runs that are not in this directory. The blocked run here called `mcp__placeholder`, which is
+  no tool of the desk's; the reply itself was not kept, so why it did is a reading and not a record
   (two small changes to `src/sate/act.py` came of that, with their tests).
 - **The loop did not run by itself.** `satec-v1` was put together by a local script from the
   engine's own steps (copy the package, hand it to the builder, fence, bind). The engine's

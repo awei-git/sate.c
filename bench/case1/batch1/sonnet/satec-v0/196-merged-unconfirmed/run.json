@@ -16,5 +16,8 @@
   "files.same": 16,
   "state.list": 2,
   "state.read": 6
+ },
+ "tool_calls_not_charged": {
+  "state.read": "refused"
  }
 }

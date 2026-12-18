@@ -16,5 +16,8 @@
   "files.same": 4,
   "mcp__placeholder": 1,
   "state.read": 1
+ },
+ "tool_calls_not_charged": {
+  "mcp__placeholder": "blocked"
  }
 }
