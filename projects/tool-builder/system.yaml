@@ -6,10 +6,11 @@
 # go to (`improve.by`), and Improve hands it an error with a copy of that package as its world
 # (src/sate/tree.py): tree/target is the package, without its oracles and its cases, and
 # error.json is what went wrong. What the builder is to write there is the tool, under tools/,
-# the tool's entry in tooluse.yaml, and the file of the agent whose run failed. Its own write
-# scope is wider than that by one thing, any file under agents/; the fence the tree goes through
-# afterwards is what holds it to the one agent that failed, and to that agent's prompt and list
-# of tools: any other change is a human's and ends the try.
+# the tool's entry in tooluse.yaml, and the prompt and tool list of the agent whose run failed.
+# Its own write scope is wider on all three (`tools/*.py`, all of `tooluse.yaml`, and any
+# top-level `.yaml` under `agents/`); the oracle criterion and the fence the tree goes through
+# afterwards are what narrow it back to the tool, its entry, and the prompt and tool list of the
+# one agent that failed: any other change is a human's and ends the try.
 #
 # A tool is built to a contract, fixed from outside before any tool exists (memory.yaml,
 # `contracts`), and accepted on cases the builder is never shown (oracles/). Passing them is not
