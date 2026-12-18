@@ -20,6 +20,9 @@ word: its copy is gone on from, so that a write it made and never read back is f
 made twice. What it wrote is not delivered on that account. A file the copy held changed when the
 run began goes into the world only if the run itself wrote it, or read it back as the write it
 still owed; the rest stays in the copy, set aside for a human, and the world keeps what it had.
+What judges the run sees the same: while Evaluate runs, the tools look at a view of the copy in
+which each of those files is as the world has it. A run is not accepted on a file it would not
+deliver.
 
 What decides is the Output of the task that was handed in from outside, and nothing below it: a
 child system that was accepted has changed the copy, and the world only if its caller is
@@ -42,6 +45,7 @@ from hurm.tooluse import Scope
 from records import Stop, write_atomic
 
 CANDIDATE = contextvars.ContextVar("satec-candidate", default=None)     # the copy the current thread works on
+JUDGING = contextvars.ContextVar("satec-judging", default=False)        # Evaluate is running on this thread
 
 
 def world_of(world: Path) -> Path:
@@ -52,7 +56,20 @@ def world_of(world: Path) -> Path:
         return world
     if held.closed:                                # work that went on after its task ended
         raise Stop("the task this work belonged to is over: nothing more is read or written for it")
-    return held.dir
+    return held.view() if JUDGING.get() else held.dir
+
+
+class judging:
+    """While Evaluate runs: the tools see what the task's copy would deliver."""
+    def __enter__(self):
+        self._token = JUDGING.set(True)
+        return self
+
+    def __exit__(self, *exc):
+        JUDGING.reset(self._token)
+        held = CANDIDATE.get()
+        if held is not None and not JUDGING.get():
+            held.drop_view()
 
 
 def wrote(world: Path, path):
@@ -96,6 +113,7 @@ class Candidate:
         self.mixed = False                          # a put that failed and could not all be taken back
         self.accepted = []                          # the runs that wrote down "accepted" while this copy was the world
         self.inherited, self.claimed = {}, set()    # what a run cut off had changed in the copy; what this run wrote
+        self._view = None                           # the copy as it would be delivered, while Evaluate runs
 
     def __enter__(self):
         manifest = self.home / "before.json"
@@ -123,6 +141,41 @@ class Candidate:
         if isinstance(path, str) and path:
             self.claimed.add(_name(Path(*Path(path).parts).as_posix()))
 
+    def owed_by_others(self) -> list:
+        """The files a run cut off changed in the copy that this run has not written or read back."""
+        return [r for r in self.inherited if _name(r) not in self.claimed]
+
+    def view(self) -> Path:
+        """The copy as it would be delivered now: each file a run cut off changed, and this run did
+        not claim, is as the world has it (or absent, if the world has none). The copy itself when
+        there is no such file."""
+        left = self.owed_by_others()
+        if not left:
+            return self.dir
+        if self._view is None:
+            view = self.home / "view"
+            shutil.rmtree(view, ignore_errors=True)
+            shutil.copytree(self.dir, view, symlinks=True)
+            for rel in left:
+                scope = next((s for s in self.scopes if s.allows(rel)), None)
+                there = view / rel
+                if there.is_file() or there.is_symlink():
+                    there.unlink()
+                try:
+                    source = scope.resolve(self.real, rel) if scope is not None else None
+                except Exception:                  # a path that leads out of the world: nothing of it is seen
+                    source = None
+                if source is not None and source.is_file():
+                    there.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(source, there)
+            self._view = view
+        return self._view
+
+    def drop_view(self):
+        if self._view is not None:
+            shutil.rmtree(self._view, ignore_errors=True)
+            self._view = None
+
     def _set_aside(self, why: str) -> Path:
         aside = next(p for p in (self.home.with_name(f"{self.home.name}.{why}-{n}") for n in range(1, 10 ** 6))
                      if not p.exists())
@@ -132,6 +185,7 @@ class Candidate:
 
     def __exit__(self, *exc):
         self.closed = True
+        self.drop_view()
         CANDIDATE.reset(self._token)
 
     def _files(self, root: Path) -> dict:
@@ -156,6 +210,7 @@ class Candidate:
             write_atomic(self.home / "turned-down", output.status)         # the next run starts anew, and what
             return f"the task it was part of ended {output.status}"        # was accepted on the way was not
                                                                            # delivered: its records say so
+        self.drop_view()
         left = [r for r in changed + gone if r in self.inherited and _name(r) not in self.claimed]
         changed, gone = [r for r in changed if r not in left], [r for r in gone if r not in left]
         problem = unread if after is None else self._put(after, changed, gone)

@@ -1,0 +1,15 @@
+{
+ "seconds": 361.6,
+ "usd": 2.095423,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-sonnet-5-5",
+ "max_usd": 2.0,
+ "status": "stopped",
+ "detail": "money_usd hard cap 2 crossed at desk.infer",
+ "model_calls": 22.0,
+ "tool_calls": 21.0,
+ "attempts": 1.0,
+ "delegations": null,
+ "exit": 2
+}

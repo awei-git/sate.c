@@ -1077,9 +1077,35 @@ def test_the_protocol_object_is_found_wherever_it_stands_in_a_reply(text):
 def test_a_reply_with_no_protocol_object_is_refused():
     from records import ModelFailed
     from sate.act import parse_reply
-    for text in ('<invoke name="x"></invoke>', '{"note": 1}', '{"artifact": 1, "blocker": 2}'):
+    for text in ('<invoke>x</invoke>', '{"note": 1}', '{"artifact": 1, "blocker": 2}'):
         with pytest.raises(ModelFailed):
             parse_reply(text)
+
+
+def test_a_tool_call_in_the_models_own_form_is_that_call():
+    """On the first live runs of the desk with a larger model, the model wrote its calls this way,
+    several a reply, and went on doing so when told. The first is taken; an object of the
+    protocol in the same reply stands before it."""
+    from sate.act import parse_reply
+    two = ('<invoke name="state.read">\n<parameter name="path">diffs/191.diff</parameter>\n</invoke>\n'
+           '<invoke name="files.same">\n<parameter name="path">a.py</parameter>\n<parameter name="at">1</parameter>\n</invoke>')
+    assert parse_reply(two) == {"call": {"tool": "state.read", "args": {"path": "diffs/191.diff"}}}
+    assert parse_reply('<invoke name="x.y">\n</invoke>') == {"call": {"tool": "x.y", "args": {}}}
+    assert parse_reply('{"artifact": {"a": 1}}\n' + two) == {"artifact": {"a": 1}}
+
+
+def test_a_reply_that_is_not_the_protocol_is_said_back_once_and_the_run_goes_on(projects, tmp_path):
+    """A reply that is neither the protocol nor a call in the model's own form: the model is told
+    what a reply is and the step is spent; it goes on from what it has seen. A second such reply
+    running ends the run, as before."""
+    native = 'Let me read the ledger first, then decide.'
+    usual = recorded(projects / "single-agent")["charge-once"]["clerk"]
+    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once",
+                           replies={"clerk": [usual[0], native, *usual[1:]]})
+    assert out.status == "accepted" and out.probe.cost["model_calls"] == len(usual) + 1
+    system, out = run_case(projects / "single-agent", tmp_path / "t", "charge-once",
+                           replies={"clerk": [usual[0], native, native, *usual[1:]]})
+    assert out.status == "error" and "no JSON object" in out.detail
 
 
 def test_a_state_file_is_written_whole_and_a_torn_log_line_is_left_out(tmp_path):
@@ -1122,6 +1148,38 @@ def test_a_worker_that_tries_every_limit_changes_nothing_outside_its_scope(proje
     blocked = system.hurm.runtime.logged("blocked")
     assert blocked[0]["outside_write_scope"] == ["checks/check_stats.py"]
     assert not list(system.hurm.human.dir.glob("*.question.json"))
+
+
+def test_a_retry_that_only_reads_what_a_cut_off_run_wrote_is_not_accepted_on_it(projects, tmp_path):
+    """The first run charges A-17 and is cut off before the read-back. The retry does not make
+    the charge or read it back as the one it owes: it reads the file and reports the charge.
+    What judges it sees the copy as it would be delivered, without A-17, so it is not accepted on
+    a charge the world would never get (found by the review of #217)."""
+    c = case(projects / "single-agent", "charge-once")
+    world = tmp_path / "world"
+    (world / "ledger").mkdir(parents=True)
+    steps = c["replies"]["clerk"]
+    first = build(projects / "single-agent", tmp_path / "s", replies={"clerk": steps[:2]}, world=world)
+    real = first.hurm.runtime.call
+
+    def dies_at_the_read_back(fn, args=(), kwargs=None, *, timeout_s, what):
+        if what == "ledger.charge read-back":
+            raise KeyboardInterrupt("the process is gone")
+        return real(fn, args, kwargs, timeout_s=timeout_s, what=what)
+
+    first.hurm.runtime.call = dies_at_the_read_back
+    with pytest.raises(KeyboardInterrupt):
+        first.run(c["payload"], task_id="T-1")
+    assert kept(first, "T-1", "A-17") == "30" and ledger(first, "A-17") is None
+    only_reads = [steps[0], {"call": {"tool": "ledger.read", "args": {"path": "ledger/A-17.json"}}},
+                  {"artifact": {"order": "A-17", "charged": 30}}]
+    again = build(projects / "single-agent", tmp_path / "s", replies={"clerk": only_reads}, world=world)
+    out = again.run(c["payload"], task_id="T-1")
+    assert out.status != "accepted" and ledger(again, "A-17") is None
+    assert "A-17.json: no such file" in json.dumps(out.failed)
+    copies = again.hurm.runtime.dir.parent / "candidates"
+    assert [p.read_text() for p in copies.glob("T-1*/world/ledger/A-17.json")] == ["30"]    # kept for a human
+    assert not list(copies.glob("T-1*/view"))                           # the view went with the judging
 
 
 def test_a_write_a_cut_off_run_made_and_the_retry_did_not_is_not_delivered(projects, tmp_path):

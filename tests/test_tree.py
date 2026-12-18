@@ -1799,6 +1799,25 @@ def test_an_error_fixed_from_the_record_is_handed_on_the_same_way(projects, tmp_
     assert tried[0]["handed_on"] == "ask.tuner" and tried[1]["proposal"] == system.hurm.runtime.logged("promoted")[-1]["proposal"]
 
 
+def test_an_answer_said_wrong_with_nothing_expected_goes_past_the_builder_to_the_evolver(projects, tmp_path):
+    """The teller's answer was accepted, and someone outside says it is wrong, with only the reason.
+    The task is accepted as things stand, so no tool could be shown to fix it: no builder is asked.
+    An Evolver can bring a case that shows the error, so the error goes on to the one the agent
+    names. Both are in the record."""
+    package = with_tuner(projects)
+    system = build(package, tmp_path / "s", answers={}, world=case_world(tmp_path / "s-world", None, {"world": NOTE}),
+                   replies={"teller": [{"artifact": {"lines": 5}}], "smith": {"smith": []},
+                            "tuner": [{"blocker": "nothing in the prompt makes it count"}]})
+    out = system.run(dict(TASK))
+    assert out.status == "accepted"
+    error = system.wrong(out.run_id, "the note has a sixth line on the back")
+    tried = system.fix()
+    assert [(t["by"], t["adopted"]) for t in tried] == [("ask.smith", False), ("ask.tuner", False)]
+    assert tried[0]["handed_on"] == "ask.tuner" and "nothing expected" in tried[0]["why"]
+    assert system.hurm.runtime.logged("builds") == []
+    assert [e["id"] for e in system.hurm.runtime.open_errors()] == [error["id"]]
+
+
 def test_the_one_an_error_goes_on_to_is_not_a_tool_of_the_task(projects, tmp_path):
     """`then`, as `by`, is Improve's: the model doing the task is not offered it."""
     system, _ = handed_on(projects, tmp_path, [prompt_alone], [proposed])

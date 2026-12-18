@@ -1,0 +1,552 @@
+{
+ "state": "196-merged-confirmed",
+ "advice": [
+  {
+   "issue": 171,
+   "advice": "done",
+   "evidence": [
+    {
+     "fact": "merged",
+     "pr": 196,
+     "confirmed": true
+    }
+   ]
+  },
+  {
+   "issue": 172,
+   "advice": "ready",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": true,
+     "confirmed": true
+    }
+   ]
+  },
+  {
+   "issue": 173,
+   "advice": "ready",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": true,
+     "confirmed": true
+    }
+   ]
+  },
+  {
+   "issue": 174,
+   "advice": "ready",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": true,
+     "confirmed": true
+    }
+   ]
+  },
+  {
+   "issue": 175,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 176,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 177,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 178,
+   "advice": "ready",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": true,
+     "confirmed": true
+    }
+   ]
+  },
+  {
+   "issue": 179,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 172,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 180,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 181,
+   "advice": "reverify",
+   "evidence": [
+    {
+     "fact": "moved",
+     "pr": 195,
+     "path": "tests/break_the_code.py",
+     "from": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+     "to": "14190afd81aea87acca82caa00d7b477aab18221"
+    }
+   ]
+  },
+  {
+   "issue": 182,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 183,
+   "advice": "reverify",
+   "evidence": [
+    {
+     "fact": "moved",
+     "pr": 191,
+     "path": "tests/break_the_code.py",
+     "from": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+     "to": "14190afd81aea87acca82caa00d7b477aab18221"
+    }
+   ]
+  },
+  {
+   "issue": 184,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 172,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 175,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 176,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 177,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 178,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 179,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 180,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 182,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 183,
+     "pr": 191,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 185,
+   "advice": "reverify",
+   "evidence": [
+    {
+     "fact": "moved",
+     "pr": 193,
+     "path": "tests/break_the_code.py",
+     "from": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+     "to": "14190afd81aea87acca82caa00d7b477aab18221"
+    }
+   ]
+  },
+  {
+   "issue": 186,
+   "advice": "reverify",
+   "evidence": [
+    {
+     "fact": "moved",
+     "pr": 192,
+     "path": "tests/break_the_code.py",
+     "from": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+     "to": "14190afd81aea87acca82caa00d7b477aab18221"
+    }
+   ]
+  },
+  {
+   "issue": 187,
+   "advice": "reverify",
+   "evidence": [
+    {
+     "fact": "moved",
+     "pr": 194,
+     "path": "tests/break_the_code.py",
+     "from": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+     "to": "14190afd81aea87acca82caa00d7b477aab18221"
+    }
+   ]
+  },
+  {
+   "issue": 188,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": true,
+     "confirmed": true
+    },
+    {
+     "fact": "requirement",
+     "issue": 172,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 175,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 176,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 177,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 178,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 179,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 180,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 182,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 183,
+     "pr": 191,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 184,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 185,
+     "pr": 193,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 186,
+     "pr": 192,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 187,
+     "pr": 194,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 189,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 188,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 190,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 189,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "between": [
+    191,
+    192
+   ],
+   "path": "CHANGELOG.md",
+   "regions": [
+    [
+     134,
+     136
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    192
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     223,
+     225
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    194
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     223,
+     225
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    195
+   ],
+   "path": "src/sate/act.py",
+   "regions": [
+    [
+     178,
+     184
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    195
+   ],
+   "path": "tests/fixtures/fake_agent.py",
+   "regions": [
+    [
+     38,
+     38
+    ]
+   ]
+  },
+  {
+   "between": [
+    192,
+    194
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     223,
+     228
+    ]
+   ]
+  },
+  {
+   "between": [
+    194,
+    "main"
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     284,
+     288
+    ]
+   ]
+  }
+ ]
+}
