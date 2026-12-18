@@ -334,9 +334,16 @@ def test_a_link_is_no_part_of_a_tree(tmp_path):
         tree.files(tmp_path / "t")
 
 
-def test_a_case_adopted_earlier_is_in_the_tree_and_counted_once(projects, tmp_path):
+@pytest.mark.parametrize("materialize_again", [
+    pytest.param(False, id="after-write"),
+    pytest.param(True, id="after-rebuild", marks=pytest.mark.xfail(
+        strict=True, raises=AssertionError,
+        reason="Materializing again duplicates the case already stored in both the package and the state",
+    )),
+])
+def test_a_case_adopted_earlier_is_in_the_tree_and_counted_once(projects, tmp_path, materialize_again):
     """A case that came with an earlier fix is held by the state. The tree carries it in
-    cases.yaml; once such a tree is adopted the package holds it too, and it is run once."""
+    cases.yaml; after adoption it appears once in the runtime case list and in the next tree."""
     world = case_world(tmp_path / "w", None, {"world": NOTE})
     system = build(projects / "tree-target", tmp_path / "s", replies={}, world=world)
     system.hurm.runtime.add_case({"id": "kept-from-a-fix", "payload": {"note": "memo.txt"}, "world": NOTE,
@@ -347,6 +354,10 @@ def test_a_case_adopted_earlier_is_in_the_tree_and_counted_once(projects, tmp_pa
     tree.write_into(projects / "tree-target", tmp_path / "c")
     again = build(projects / "tree-target", tmp_path / "s", replies={}, world=world)
     assert sorted(c["id"] for c in again.hurm.runtime.cases()) == ["kept-from-a-fix", "lists-then-says"]
+    if materialize_again:
+        tree.materialize(again.hurm, tmp_path / "c2")
+        held = yaml.safe_load((tmp_path / "c2" / "tree" / "target" / "cases.yaml").read_text())
+        assert sorted(c["id"] for c in held) == ["kept-from-a-fix", "lists-then-says"]
 
 
 # -- the builder as it really runs: handed over as an assignment, in a copy, held by the sandbox
@@ -942,6 +953,32 @@ def test_a_tool_that_is_rewritten_is_one_the_change_brings(tmp_path):
         (folder / "tooluse.yaml").write_text(yaml.safe_dump({"tools": [LIST, {**OWN, "sha256": sha}]}))
     assert tree.brought(tmp_path / "at", tmp_path / "made") == ["lines.count"]
     assert tree.brought(tmp_path / "at", tmp_path / "at") == []
+
+
+def test_a_rewritten_tool_that_the_task_does_not_call_is_refused(projects, tmp_path):
+    package = projects / "tree-target"
+    script = "tree/target/tools/count.py"
+    for name, content in change(projects, {script: "print('counted 0')\n"}).items():
+        path = package / name.removeprefix("tree/target/")
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(content)
+    assert tree.bind(package) == ["lines.count"]
+
+    prompt = "tree/target/agents/teller.yaml"
+    rewritten = {script: COUNT, prompt: FIVE[prompt]((package / "agents/teller.yaml").read_text())}
+    wrong = {"when": "counted 0", "reply": {"artifact": {"lines": 0}}}
+    retry = {"teller": [{"when": "FIVE", "reply": TELLER[1]}, TELLER[0], wrong]}
+    world = case_world(tmp_path / "s-world", None, {"world": NOTE})
+    system = build(package, tmp_path / "s", world=world,
+                   replies={"teller": [TELLER[0], wrong], "smith": {"smith": [{"files": rewritten}]}},
+                   recorded_replies={**recorded(package), "retry-e0001": retry})
+
+    out = system.run(dict(TASK))
+    fix = system.hurm.runtime.logged("fixes")[-1]
+    assert out.status == "not_accepted" and "no-gain" in out.stages and "promote" not in out.stages
+    assert "passes on the tree with no call to a tool the change brings (lines.count)" in fix["why"]
+    assert system.hurm.runtime.logged("promoted") == []
+    assert not list(system.hurm.human.dir.glob("*adopt*.question.json"))
 
 
 def test_no_case_joins_the_set_while_an_adoption_looks_at_it(projects, tmp_path, monkeypatch):
