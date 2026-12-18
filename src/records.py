@@ -167,6 +167,7 @@ class ToolCall:
     outcome: str                # ok | blocked | timeout | readback_mismatch | error | already_done
     elapsed_s: float = 0.0
     readback: bool | None = None
+    exit: int | None = None     # of a command: 0, or 1 when it failed. The call itself went through either way
 
 
 @dataclass

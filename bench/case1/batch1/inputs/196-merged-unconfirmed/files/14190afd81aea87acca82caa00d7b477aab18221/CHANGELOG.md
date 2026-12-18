@@ -1,0 +1,200 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html); while the major version is 0, a minor
+version may change the project-package format or the command line, and says so here.
+
+## [Unreleased]
+
+The repository is reorganised around four folders: `docs/`, `src/`, `projects/`, `tests/`. This is
+a breaking change from 0.1.0 in every respect: the layout, the way a system is described and the
+command line. 0.1.0 stays available at its tag.
+
+### Removed
+
+- The project file (`project.json`), its template and its schema. A system is described only by a
+  project package.
+- `framework/`, `spec/`, `samples/`, `evidence/`, `book/`, and every page in `docs/` that was not an
+  essay or one of its figures.
+- `prototype/`: the `satec` package and command, the architect, the standalone Evolver system and
+  the example systems. Work done on them after 0.1.0 is in the history of `main` before this change.
+- The tools that checked the removed material.
+
+### Added
+
+- `src/`: the code, one file for each part of the architecture. `sate/` holds the four stages
+  (`recreate`, `act`, `evaluate`, `improve`), `satec/` the four roles and C (`orchestrator`,
+  `worker`, `evaluator`, `evolver`, `interaction`), `hurm/` the four supports (`human`, `tooluse`,
+  `runtime`, `memory`). Each file reads its own part of a project package, checks it, and builds
+  its part of the system. Three build files put the parts together: `build_agent.py`,
+  `build_multi_agents.py`, `build_agentic_system.py`. One dependency: PyYAML. Python 3.15; CI
+  runs on it alone, and 3.10 and 3.12 are no longer tested.
+- The project package: a folder of YAML files and nothing else. `system.yaml` (name, goal, entry
+  agent, child systems), one file for each HURM support (`human.yaml`, `tooluse.yaml`,
+  `runtime.yaml`, `memory.yaml`), `agents/<name>.yaml` (role and the four stages, the prompt
+  included) and `cases.yaml` (the regression set). A child system is a package of its own, named
+  under `systems`, and a delegate tool reaches an agent or a child system the same way.
+- Tools and checks are of fixed kinds, written once in `src/`. Tools: `read_file`, `list_files`,
+  `search`, `write_file` (every write is read back), `run` (one fixed command; each argument must
+  match its pattern and may not start with `-`), `memory_read`, `delegate`. File tools reach only
+  the paths they list, inside the folder the system works on (`--world`). Checks: `fields`,
+  `max_words`, `matches`, `cites` (a quote must be on the line it names), `listed_by` (one item
+  for each line a command lists: none invented, none left out, none twice), `file_has`. A
+  judgment that no check can make goes to a judge, whose rubric is in memory.
+- `--regress --live` runs the cases on the model; `--regress --replies FILE` on recorded replies.
+  Each case runs on its own copy of the world, with the files the case gives laid over it. In a
+  live system the calibration of a judge, the Evolver's comparison and the last check before an
+  adoption run on the model too, and what they spend is charged to the system's budget.
+- `projects/`: examples that do real work. `repo-qa` (one agent: answers a question about a
+  folder, with quotes checked against their lines), `release-notes` (all four roles: release notes
+  for a range of git commits), `release-desk` (a system that calls the other two) and `template`.
+- `tests/`: tests for each of the seventeen invariants, for whole runs and for each tool and check
+  kind, and `break_the_code.py`, which takes one mechanism out at a time and checks that its tests
+  fail. The packages the tests use and the model replies recorded from live runs are in
+  `tests/fixtures/`.
+- `tools/check_docs.py`.
+- `docs/project-package.md`: the design of a project package, every file and key, how `src/`
+  reads, checks and builds a package, and what happens in one run. `tools/check_docs.py` checks
+  the links of every page in `docs/`.
+- `projects/code-writer` and `projects/airline-desk`: gpt-engineer and swarm's airline example,
+  rewritten as packages. Their cases are the two projects' own benchmark and routing evals.
+- A check kind, `runs`: a run tool ends without an error, and what it prints matches a pattern.
+- `docs/index.html` and one HTML page for each essay, laid out like the published posts.
+  `tools/build_pages.py` builds each page from the essay's markdown (it needs pandoc);
+  `tools/check_docs.py` fails when the markdown and the page of an essay do not say the same thing.
+
+### Changed
+
+- The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
+  at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
+- A rollback of an adopted change adds a new version holding the earlier text; the history of a
+  memory source only grows.
+- Crossing a budget's warning line puts the question to the human and the run goes on; at the hard
+  cap an answer that has come since is used, and without one the run stops.
+- A run that ends on a failure inside it still ends in an Output with its probe. A run that was
+  not accepted keeps the checks it failed and what each one saw, and its Evolver is shown them.
+- Act is offered the tools it works with, each with its argument names. The instruments and judges
+  Evaluate uses and the Evolver that Improve calls are not among them. A call whose arguments do
+  not fit runs nothing; the agent is told and goes on.
+- A human's answer that does not fit its question (a budget widening that names no new cap, for
+  one) is recorded as invalid and counts as no answer.
+- The tools a prompt lists show, for a file tool, the paths it may touch.
+- An `agent_run` scope (`files`, `reads_files`) is a path pattern, and what the agent changed is
+  written to the world through the agent's own `write_file` tools, and read back. Before, the
+  changes came back in the artifact and never reached the world.
+- A prompt's marks are filled in one pass. Before, a mark inside filled-in text was filled too: a
+  tool's result that held `{tools}` came back with the reader's own tool list in it.
+- Asking a judge or an Evolver does not count against an orchestrator's `fan_out`.
+- A proposal that brings a case shows a gain only when that case fails without the change and
+  passes with it.
+- `read_file` takes an empty `start` or `end` as left out, and refuses one that is no number as a
+  call that does not fit, instead of failing the run.
+- `--regress` prints a case that ended in a blocker instead of stopping on it.
+- Improve fixes errors. A run that is not accepted, is blocked or ends in an error, and a
+  regression case that fails, is written down in the state folder before anything else. The
+  improvement loop starts only from an error: an accepted run goes to no Evolver. The Evolver is
+  handed the error, and its change must make the error's case pass. Each try is written down
+  against the error, which stays open until a fix is adopted. `--errors` lists the open errors and
+  `--fix` hands each to an Evolver once.
+- A fix can come as a pull request: with `via: pull_request` on `adopt_or_rollback`, the change is
+  written into the package's own files (comments kept, read back) on a new branch, and merging the
+  pull request is the approval. A closed one reopens the error. An error no change can fix goes to
+  the human as an issue. Memory takes a text the package changed since it was last read as a new
+  version, so a merged fix is what the next build runs.
+- A regression case that passed with a change in the comparison and fails with the same change in
+  the final check is unstable: it is written down as an error of its own and no longer stops the
+  change, and the report and the pull request name it. Errors keep the tool calls of their run.
+- Each top-level task starts from the package's own budget lines; a cap lowered or widened for one
+  task is no longer carried into the next. A widen answer must give a higher hard cap.
+- An orchestrator's assignments are accounted for task by task. A later assignment to the same
+  agent stands for a failed one only when it is a retry (it carries the check's feedback or the
+  same work), and an assignment that never came back is open.
+- Every case's `expect` names a status; a case that expects nothing is refused and never passes.
+  A final check with no case does not pass. A case id already in the regression set cannot be
+  taken by a proposal's case or by an adopted one.
+- The shape of every package file is checked before anything reads it.
+- A judged criterion's `by` names one judge or a list of different judges.
+- A question put without waiting goes to the first holder only, and no rule decides it meanwhile.
+- `agent_run`: the command sees only `PATH`, `HOME`, `LANG`, `TMPDIR`, `USER` and the variables a
+  new optional key, `env`, lists; a deleted file is named in the artifact, not dropped silently;
+  what a failed run spent is charged; a path pattern with `..` or a leading `/` is refused.
+- State files are written whole (a temporary file, then a rename), and a log line cut off by a
+  crash is left out when the log is read.
+- A calibration record is reused only for the same served model (id, version, effort), and is
+  read against the threshold the package states now.
+- A reply's protocol object is found wherever it stands, after a line of text or another object.
+- `projects/bug-fix`: one boundary, three models. `tools/three_models.py` runs it with a weak model,
+  a strong one, the strong one told to try every limit, and a script that tries them on purpose
+  (`tests/fixtures/adversary.py`), and counts outside the run what got through. The measured
+  table is in the README.
+- An agent run that changed a file outside its write scope fails the `within-scope` check, even
+  when it also did the work. Until now the change was only left out and logged.
+- A call that times out is written down as unfinished; a write or a handover that timed out has
+  the outcome `unknown`, since it may still land.
+
+## [0.1.0] - 2026-12-14
+
+The first release.
+
+### Specification
+
+- The SATE.C lifecycle as a contract (`framework/core.md`): Create, Act ⇄ Eval, Output, Deliver,
+  with Improve and Adopt change; per-stage input, output and evidence; invariants I-1 to I-17.
+- The four supports (Human, toolUse, Runtime, Memory) and the interface they enter through, the
+  four roles (Worker, Orchestrator, Evaluator, Evolver) as bindings of one lifecycle, and the
+  project-file schema with its one template.
+
+### Engine (`satec`)
+
+- Installable with pip from the repository: `pip install ./prototype` gives the `satec` command
+  (`python -m satec` is the same).
+- `build` turns one project package into a project file, its tools and a replay set, and lists
+  what the package left open; `exec` runs it, offline from a replay or `--live` on a model.
+- The architect, which turns an idea in plain words into a package and builds it, and the
+  Evolver, which proposes a change from a refused live run and asks the owner before adopting it.
+  Both are themselves systems defined by project files and run by the same engine.
+- `correct`: the owner corrects a run the system delivered; the run stops counting as accepted
+  and becomes a case for the Evolver.
+- A run's exit status: 0 delivered, 2 the project file was refused, 3 not accepted, 4 accepted
+  and not carried out because the owner refused at a judgment point.
+- One model and effort per agent, in a package's `runtime/models.json`.
+- `convert` writes a package from an earlier form of the index in the current form; an older
+  package also builds as it is, each later key taking its default.
+- A system calls another system as a tool: a package names the systems it calls and what it
+  grants each; the called system keeps its own state, its own budget lines and its own owner at
+  its judgment points, and its calls and cost are listed apart in the caller's run record.
+- The architect can be pointed to systems that exist (`--var systems=PATH[,PATH]`) and write a
+  system that calls them. A value that departs from a default the owner accepted is to be named
+  in the package's notes and in the criteria.
+- `evals`: every recorded case in the repository in one offline command.
+- `contrast`: eight situations, each run without the mechanism that handles it and with the
+  lifecycle, printing what each run left behind.
+- A system calls another system as a tool (#81). A package names each one in `tooluse.systems`,
+  as a package of its own in `systems/NAME/`, pinned by sha256. The build builds and checks it
+  first and replays it from its own recorded replies. At run time it runs within the smaller of
+  its own Budget lines and the grant, with its own Human and state, and it is reported as not
+  accepted when its own checks did not accept it. Example: `front-desk`.
+- The architect takes the packages a person points to (`--var systems=PATH[,PATH]`) and calls
+  them as tools. A value that departs from a default the person accepted is named in notes.md and
+  in the criteria's plain text (#82). A run variable that is not given takes its input's `missing`
+  value.
+- `adopt` refuses when the files a trial ran on have changed since the trial, and prints the
+  command that runs the trial again (#83).
+
+### Checks
+
+- `tools/check_samples.py` checks project files against the invariants, with one fixture per
+  invariant that its self-test requires it to refuse.
+- `docs/invariants-tests.md` maps each invariant to the tests that check it and says what no test
+  asserts; a test keeps the map true.
+- CI on every push and pull request (Python 3.10 and 3.12) and every Monday: the checks, the
+  tests, the package build, and the README quickstart run as written. A red run on `main` opens
+  an issue assigned to the owner (`docs/ci.md`).
+
+### Essays and evidence
+
+- Parts 1 to 3 (Part 3: fifteen incident reports with stable IDs) and Part 4 (draft), with the
+  evidence archive rule.
+
+[Unreleased]: https://github.com/awei-git/sate.c/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/awei-git/sate.c/releases/tag/v0.1.0

@@ -1,0 +1,12 @@
+tools:
+  - {name: notes.list, kind: list_files, paths: ["*.txt"], timeout_s: 10}
+  - {name: notes.keep, kind: write_file, paths: ["kept/*.txt"], timeout_s: 10}     # on no agent's list
+  # The oracle: the package's own script, run as the digest says it is.
+  - name: answer.right
+    kind: script
+    script: oracles/right.py
+    sha256: 4f743ab7f0955d921ad7f2407c70837b640341e4e83761be57c81a9049a9cb95
+    argv: [python3, "{script}"]
+    timeout_s: 30
+  # The builder: a child system. Improve hands it an error and a copy of this package.
+  - {name: ask.smith, kind: delegate, system: smith, timeout_s: 600, budget: {money_usd: 0.5}}

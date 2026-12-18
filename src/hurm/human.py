@@ -166,7 +166,7 @@ class Human:
             return decision
         try:
             url = self._pull_request(title, body, write)
-        except PackageError as problem:
+        except (PackageError, OSError) as problem:    # the copy could not be written either: the question is still put
             print(f"human: {point} goes as a file, not a pull request: {problem}", file=sys.stderr)
             return self.ask(point, {**question, "not_a_pull_request": str(problem)}, wait=wait)
         self._bump(point)

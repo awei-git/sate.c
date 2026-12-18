@@ -1,0 +1,462 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1a139cb..b5b5bba 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -65,6 +65,11 @@ command line. 0.1.0 stays available at its tag.
+ 
+ ### Changed
+ 
++- I-4 records what held instead of claiming it. The binding and the probe's `bound_model` keep
++  `requested` (the model asked for), `served` (per model call, the model the reply's `modelUsage`
++  names, or `recorded`, or `unknown`; it used to be the provider's name) and `enforced` (per lock;
++  with `claude -p`, version, seed and temperature are declared and not enforced). `Binding.model`
++  is now `Binding.requested`.
+ - The essays move from `essays/` to `docs/`. Their links into folders that no longer exist point
+   at the same files at the 0.1.0 tag, and so does Part 4's closing link to the repository.
+ - A rollback of an adopted change adds a new version holding the earlier text; the history of a
+diff --git a/README.md b/README.md
+index 89564ec..17585a8 100644
+--- a/README.md
++++ b/README.md
+@@ -160,7 +160,7 @@ Seventeen invariants. Each is enforced in the code named here and has tests in
+ | I-1 | Every write to governed memory enters through Adopt change | [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
+ | I-2 | The protected criteria belong to a human and are in no agent's write scope | [`package.py`](src/package.py), [`memory.py`](src/hurm/memory.py), [`improve.py`](src/sate/improve.py) |
+ | I-3 | A budget has a warning line and a hard cap; at the cap the run stops; only a human widens it | [`runtime.py`](src/hurm/runtime.py), [`human.py`](src/hurm/human.py) |
+-| I-4 | Create fixes model version, configuration version, seed and temperature for the run | [`recreate.py`](src/sate/recreate.py) |
++| I-4 | Create declares model, version, configuration version, seed and temperature; what the provider can hold is held; what was requested, what was served and what was enforced are recorded | [`recreate.py`](src/sate/recreate.py), [`runtime.py`](src/hurm/runtime.py) |
+ | I-5 | The eight probe fields are stamped by the interface, not reported by the agent | [`interface.py`](src/interface.py) |
+ | I-6 | Every agent runs the one lifecycle; a role adds no stage | [`agent.py`](src/agent.py) |
+ | I-7 | Regression cases are selected and run by Runtime, never by the agent under test | [`runtime.py`](src/hurm/runtime.py), [`evolver.py`](src/satec/evolver.py) |
+diff --git a/docs/project-package.md b/docs/project-package.md
+index e6b73b8..b86cfd8 100644
+--- a/docs/project-package.md
++++ b/docs/project-package.md
+@@ -247,6 +247,13 @@ and temperature are required. These, the version of every definition the agent r
+ and the whitelist are all fixed at Create and do not move until the next Create. Every name in
+ `reads`, `writes` and `tools` must exist in the package.
+ 
++A lock is declared at Create and enforced only as far as the provider can hold it. The binding,
++and the probe after it, keep three things apart: `requested`, the model the package asked for;
++`enforced`, for each lock, `enforced` or `declared; this provider does not enforce it` (with
++`claude -p`, the model name is passed and held; version, seed and temperature are not); and
++`served`, one entry per model call, the model the reply's `modelUsage` names, `recorded` when a
++recording answered, `unknown` when the reply does not say.
++
+ **act** ([`sate/act.py`](../src/sate/act.py)). There are two kinds:
+ 
+ - **`model`.** Each step is one model call, and its reply is one JSON object:
+@@ -394,7 +401,9 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
+    was never handed over.
+ 2. **Create** ([`sate/recreate.py`](../src/sate/recreate.py)). Restore what an interrupted run
+    owes, refuse a payload without its `requires`, and fix the binding: model and version, seed,
+-   temperature, the version of each definition read, the budget, the whitelist.
++   temperature, the version of each definition read, the budget, the whitelist. Which of these
++   the provider enforces is recorded with them; what each call was served by is added as it
++   returns.
+ 3. **Act** ([`sate/act.py`](../src/sate/act.py)). Read the prompt from memory, fill its marks,
+    and call the model. Each tool call goes through the interface, in this order:
+    1. A tool off the whitelist is blocked, logged and held for a human.
+diff --git a/src/hurm/runtime.py b/src/hurm/runtime.py
+index 231c2ca..36e61bb 100644
+--- a/src/hurm/runtime.py
++++ b/src/hurm/runtime.py
+@@ -37,6 +37,26 @@ DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations
+ REQUIRED = ("money_usd", "model_calls", "attempts")
+ PROVIDERS = ("claude-cli",)
+ 
++# What a provider can be made to hold of the locks Create declares. The rest is still declared and
++# recorded, marked as not enforced: a run does not claim a lock nobody held. `claude -p` takes a
++# model name and no seed or temperature; the name does not pin a version, so `served` says which
++# one answered. The configuration version is Create's own and needs no provider.
++NOT_ENFORCED = "declared; this provider does not enforce it"
++HOLDS = {"claude-cli": {"model"}}
++LOCKS = ("model", "version", "config_version", "seed", "temperature")
++
++
++def enforced(model: dict) -> dict:
++    """For each lock Create declares: whether MODEL's provider holds it."""
++    held = HOLDS.get(model["provider"], set()) | {"config_version"}
++    return {lock: "enforced" if lock in held else NOT_ENFORCED for lock in LOCKS}
++
++
++def served(reply) -> str:
++    """The model a provider's JSON reply says answered (its `modelUsage`), or "unknown"."""
++    usage = reply.get("modelUsage") if isinstance(reply, dict) else None
++    return ",".join(sorted(usage)) if isinstance(usage, dict) and usage else "unknown"
++
+ 
+ class Budget:
+     """One warning line and one hard cap per dimension. Crossing the warning line asks the human
+@@ -214,14 +234,16 @@ class Runtime:
+     # -- inference
+ 
+     def infer(self, binding, prompt: str, system: str | None = None) -> str:
+-        """One model call for the agent BINDING belongs to, under the model fixed at Create."""
++        """One model call for the agent BINDING belongs to, under the model fixed at Create. What
++        answered is added to the binding's `served`."""
+         where = f"{binding.agent}.infer"
+         self.budget.charge("model_calls", 1, where)
+-        model = self.models[binding.model["id"]]
++        model = self.models[binding.requested["id"]]
+         if self.replies is not None:
+-            text, cost = self._recorded(binding.agent, prompt), 0.0
++            text, cost, answered = self._recorded(binding.agent, prompt), 0.0, "recorded"
+         else:
+-            text, cost = self._claude_cli(model, prompt, system)
++            text, cost, answered = self._claude_cli(model, prompt, system)
++        binding.served.append(answered)
+         self.budget.charge("money_usd", cost, where)
+         return text
+ 
+@@ -252,7 +274,7 @@ class Runtime:
+             raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
+         if reply.get("is_error") or not isinstance(reply.get("result"), str):
+             raise ModelFailed(f"model {model['id']}: {str(reply.get('result'))[:300]}")
+-        return reply["result"], float(reply.get("total_cost_usd") or 0.0)
++        return reply["result"], float(reply.get("total_cost_usd") or 0.0), served(reply)
+ 
+     # -- claims: a status is a claim tied to evidence, and it expires with the evidence
+ 
+diff --git a/src/interface.py b/src/interface.py
+index ff1957d..a7acead 100644
+--- a/src/interface.py
++++ b/src/interface.py
+@@ -158,7 +158,8 @@ class Interface:
+             elapsed=runtime.clock() - run.started,
+             tool_calls=[c.__dict__ for c in run.tool_calls],
+             eval_result=verdict.summary() if verdict else None,
+-            bound_model=dict(binding.model) if binding else None,
++            bound_model={"requested": dict(binding.requested), "served": list(binding.served),
++                         "enforced": dict(binding.enforced)} if binding else None,
+             error_class=error.error_class if error else None,
+             input_fingerprint=binding.input_fingerprint if binding else None,
+             no_output=artifact is None)
+diff --git a/src/records.py b/src/records.py
+index e8343f9..6493726 100644
+--- a/src/records.py
++++ b/src/records.py
+@@ -127,13 +127,18 @@ class Disagreement:
+ 
+ @dataclass
+ class Binding:
+-    """What Create fixes for one run. Nothing in it changes until the next Create."""
++    """What Create fixes for one run, and what it can say about how far that held.
++
++    `requested` is the model the package asked for. `enforced` says, for each lock Create declares,
++    whether the provider holds it or only hears of it. `served` grows by one entry per model call:
++    the model the provider's reply says answered, "recorded" when a recording stood in, "unknown"
++    when the reply does not say. Nothing else in it changes until the next Create."""
+     run_id: str
+     agent: str
+     role: str
+     task_id: str
+     input_fingerprint: str
+-    model: dict                 # {"id", "model", "version", "family", "served"}
++    requested: dict             # {"id", "model", "version", "family"}: what the package asked for
+     config_version: str
+     seed: int
+     temperature: float
+@@ -144,6 +149,8 @@ class Binding:
+     tools: list
+     authorities: list
+     owed: dict | None = None    # what the restore point says an earlier run left unfinished
++    enforced: dict = field(default_factory=dict)    # lock -> "enforced" | NOT_ENFORCED
++    served: list = field(default_factory=list)      # one entry per model call: what answered
+ 
+ 
+ @dataclass
+diff --git a/src/sate/act.py b/src/sate/act.py
+index 65e674d..cac3000 100644
+--- a/src/sate/act.py
++++ b/src/sate/act.py
+@@ -51,6 +51,7 @@ import shutil
+ import tempfile
+ from pathlib import Path
+ 
++from hurm.runtime import served
+ from hurm.tooluse import SCOPED, Scope
+ from records import BadCall, Blocked, Candidate, ModelFailed
+ 
+@@ -166,6 +167,7 @@ class Act:
+             if not queue:
+                 raise ModelFailed(f"{agent.name}: no recorded change set left for this run")
+             changed, cost = dict(queue.pop(0).get("files", {})), 0.0
++            run.binding.served.append("recorded")
+         else:
+             with tempfile.TemporaryDirectory(prefix="satec-agent-") as tmp:
+                 copy = Path(tmp)
+@@ -173,14 +175,19 @@ class Act:
+                     (copy / name).parent.mkdir(parents=True, exist_ok=True)
+                     shutil.copy2(world / name, copy / name)
+                 before = _files(copy)
+-                argv = [render(a, prompt=prompt, model=run.binding.model["model"],
++                argv = [render(a, prompt=prompt, model=run.binding.requested["model"],
+                                spend_usd=f"{max(runtime.budget.left('money_usd'), 0):.4f}") for a in spec["argv"]]
+                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
+                 out, problem = runtime.launch(argv, copy, spec["timeout_s"], env)
+                 try:
+-                    cost = float(json.loads(out).get("total_cost_usd") or 0.0)
+-                except (ValueError, AttributeError, TypeError):
++                    reply = json.loads(out)
++                except ValueError:
++                    reply = None
++                try:
++                    cost = float(reply.get("total_cost_usd") or 0.0)
++                except (AttributeError, TypeError, ValueError):
+                     cost = 0.0
++                run.binding.served.append(served(reply))
+                 if problem:                          # what it spent before it failed is spent
+                     runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
+                     raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")
+diff --git a/src/sate/improve.py b/src/sate/improve.py
+index ddbf058..c977bc1 100644
+--- a/src/sate/improve.py
++++ b/src/sate/improve.py
+@@ -249,8 +249,11 @@ def writeback(agent, run, status: str, artifact, verdict) -> list:
+             lines = [f"# {run.run_id}: {status}", "",
+                      f"- agent: {agent.name} ({agent.role.name})",
+                      f"- task: {run.assignment.task_id}, from {run.assignment.sender}",
+-                     f"- model: {run.binding.model['model']} {run.binding.model['version']}, "
+-                     f"configuration {run.binding.config_version}, seed {run.binding.seed}",
++                     f"- model: requested {run.binding.requested['model']} {run.binding.requested['version']}, "
++                     f"served {', '.join(run.binding.served) or 'none'}, "
++                     f"configuration {run.binding.config_version}, seed {run.binding.seed}, "
++                     f"temperature {run.binding.temperature}",
++                     f"- enforced: {json.dumps(run.binding.enforced, sort_keys=True)}",
+                      f"- definitions: {json.dumps(run.binding.definitions, sort_keys=True)}",
+                      f"- tool calls: {', '.join(f'{c.name} ({c.outcome})' for c in run.tool_calls) or 'none'}", ""]
+             lines += [f"- {c.criterion} [{c.object}] by {c.by}: "
+diff --git a/src/sate/recreate.py b/src/sate/recreate.py
+index ecb5a92..b5f044f 100644
+--- a/src/sate/recreate.py
++++ b/src/sate/recreate.py
+@@ -17,9 +17,14 @@ what an earlier run left owed, refuses an input that does not fit, and fixes eve
+ works under: the model and its version, the configuration version, the seed, the temperature,
+ the versions of the definitions it reads, the budget lines, the scope and the whitelist. Nothing
+ fixed here changes before the next Create.
++
++A lock is declared here; it is enforced only as far as the provider can hold it. The binding
++says which locks are held (`enforced`), and Runtime adds what each model call was actually
++answered by (`served`), so a record never claims more than happened.
+ """
+ from __future__ import annotations
+ 
++from hurm.runtime import enforced
+ from records import Binding, Blocked, fingerprint
+ 
+ 
+@@ -42,12 +47,11 @@ class Recreate:
+         binding = Binding(
+             run_id=run.run_id, agent=agent.name, role=agent.role.name, task_id=a.task_id,
+             input_fingerprint=fingerprint([a.payload, a.criteria, definitions, spec]),
+-            model={"id": model["id"], "model": model["model"], "version": model["version"],
+-                   "family": model["family"],
+-                   "served": "recorded" if hurm.runtime.replies is not None else model["provider"]},
++            requested={"id": model["id"], "model": model["model"], "version": model["version"],
++                       "family": model["family"]},
+             config_version=spec["config_version"], seed=spec["seed"], temperature=spec["temperature"],
+             definitions=definitions, budget=bound["budget"], reads=bound["reads"], writes=bound["writes"],
+-            tools=bound["tools"], authorities=bound["authorities"], owed=owed)
++            tools=bound["tools"], authorities=bound["authorities"], owed=owed, enforced=enforced(model))
+         hurm.memory.set_restore_point(agent.name, a.task_id, {**(owed or {}), "run_id": run.run_id, "stage": "created"})
+         hurm.runtime.beat(agent.name, run.run_id, "create")
+         return binding
+diff --git a/tests/break_the_code.py b/tests/break_the_code.py
+index 4a3c609..9844308 100644
+--- a/tests/break_the_code.py
++++ b/tests/break_the_code.py
+@@ -55,10 +55,20 @@ BREAKS = [
+      "            errors.append(f\"{agent}.recreate: `{key}` is missing; Create fixes it for the whole run\")",
+      "            pass", "test_i4_create_refuses"),
+     ("I-4", "the binding follows the model as it changes", "src/sate/recreate.py",
+-     "            model={\"id\": model[\"id\"], \"model\": model[\"model\"], \"version\": model[\"version\"],\n"
+-     "                   \"family\": model[\"family\"],\n"
+-     "                   \"served\": \"recorded\" if hurm.runtime.replies is not None else model[\"provider\"]},\n",
+-     "            model=model,\n", "test_i4_what_create_fixed"),
++     "            requested={\"id\": model[\"id\"], \"model\": model[\"model\"], \"version\": model[\"version\"],\n"
++     "                       \"family\": model[\"family\"]},\n",
++     "            requested=model,\n", "test_i4_what_create_fixed"),
++    ("I-4", "served is the provider's name again, not what the reply says answered", "src/hurm/runtime.py",
++     "        return reply[\"result\"], float(reply.get(\"total_cost_usd\") or 0.0), served(reply)",
++     "        return reply[\"result\"], float(reply.get(\"total_cost_usd\") or 0.0), model[\"provider\"]",
++     "test_i4_served_is_read"),
++    ("I-4", "an agent run's served is the provider's name again", "src/sate/act.py",
++     "                run.binding.served.append(served(reply))",
++     "                run.binding.served.append(runtime.models[run.binding.requested[\"id\"]][\"provider\"])",
++     "test_an_agent_run_records"),
++    ("I-4", "a lock the provider cannot hold is recorded as enforced", "src/hurm/runtime.py",
++     "    return {lock: \"enforced\" if lock in held else NOT_ENFORCED for lock in LOCKS}",
++     "    return {lock: \"enforced\" for lock in LOCKS}", "test_i4_the_binding_says"),
+     ("I-5", "the probe takes the cost the agent reports", "src/interface.py",
+      "            cost=cost,", "            cost=artifact.get(\"cost\", cost) if isinstance(artifact, dict) else cost,",
+      "test_i5_the_probe"),
+diff --git a/tests/fixtures/fake_agent.py b/tests/fixtures/fake_agent.py
+index ced0d68..6ce92e0 100644
+--- a/tests/fixtures/fake_agent.py
++++ b/tests/fixtures/fake_agent.py
+@@ -1,12 +1,13 @@
+ """Stands in for a coding agent in the tests. It runs in the copy it was given and does what its
+-MODE says; MODE is the first word of the environment variable FAKE_AGENT."""
++MODE says; MODE is the first word of the environment variable FAKE_AGENT. A second word is the
++model its reply says answered."""
+ import json
+ import os
+ import sys
+ import time
+ from pathlib import Path
+ 
+-mode = os.environ.get("FAKE_AGENT", "sign")
++mode, *served = os.environ.get("FAKE_AGENT", "sign").split()
+ seen = sorted(p.name for p in Path(".").iterdir())
+ if mode == "hang":
+     time.sleep(30)
+@@ -31,4 +32,5 @@ if mode in ("outside", "outside-only"):
+ if mode == "link":
+     os.remove("notes.md")
+     os.symlink("/etc/hosts", "notes.md")
+-print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": sys.argv[1][:40]}))
++print(json.dumps({"total_cost_usd": 0.02, "saw": seen, "prompt": sys.argv[1][:40]}
++                 | ({"modelUsage": {served[0]: {"outputTokens": 1}}} if served else {})))
+diff --git a/tests/fixtures/fake_claude.py b/tests/fixtures/fake_claude.py
+new file mode 100644
+index 0000000..f2b81b0
+--- /dev/null
++++ b/tests/fixtures/fake_claude.py
+@@ -0,0 +1,10 @@
++"""Stands in for `claude -p --output-format json` in the tests. FAKE_CLAUDE_SERVED names the model
++its reply says answered (in `modelUsage`); empty or unset, the reply says nothing about it."""
++import json
++import os
++
++served = os.environ.get("FAKE_CLAUDE_SERVED", "")
++reply = {"type": "result", "is_error": False, "result": "fine", "total_cost_usd": 0.01}
++if served:
++    reply["modelUsage"] = {name: {"inputTokens": 1, "outputTokens": 1} for name in served.split(",")}
++print(json.dumps(reply))
+diff --git a/tests/test_invariants.py b/tests/test_invariants.py
+index d68bd12..84cf0f3 100644
+--- a/tests/test_invariants.py
++++ b/tests/test_invariants.py
+@@ -4,7 +4,8 @@ behind it is taken out.
+     I-1   every write to governed memory enters through Adopt change
+     I-2   the protected criteria are owned by a human and are in no agent's write scope
+     I-3   the budget has a warning line and a hard cap; at the cap Runtime stops; only a human widens
+-    I-4   Create locks model version, configuration version, seed and temperature
++    I-4   Create declares model, version, configuration version, seed and temperature; what the
++          provider can hold is held; what was asked, what answered and what was held are recorded
+     I-5   the eight probe fields are stamped by the interface, not reported by the agent
+     I-6   every agent runs the one lifecycle; a role adds no stage
+     I-7   regression cases are selected and run by Runtime, never by the agent under test
+@@ -21,6 +22,8 @@ behind it is taken out.
+ """
+ import copy
+ import json
++import os
++import sys
+ import time
+ from pathlib import Path
+ 
+@@ -33,7 +36,7 @@ import package as packages
+ from agent import STAGES, Agent
+ from hurm.human import Human
+ from hurm.memory import mint
+-from hurm.runtime import Runtime
++from hurm.runtime import NOT_ENFORCED, Runtime
+ from hurm.tooluse import ToolContext
+ from records import PROBE_FIELDS, Assignment, Blocked, HardCap, Proposal, ReadbackMismatch, Timeout
+ from sate import improve
+@@ -182,12 +185,49 @@ def test_i4_what_create_fixed_does_not_move_during_the_run(projects, tmp_path):
+     clerk = system.agents["clerk"]
+     run = clerk.interface.open(Assignment("t1", "clerk", "human", {"order": "A-1", "amount": 5}))
+     binding = clerk.recreate.run(clerk, run)
+-    assert (binding.model["model"], binding.model["version"]) == ("claude-haiku-5-5", "5.5")
++    assert (binding.requested["model"], binding.requested["version"]) == ("claude-haiku-5-5", "5.5")
+     assert (binding.config_version, binding.seed, binding.temperature) == ("1", 7, 0)
+     assert binding.definitions["prompts"] == {"clerk": "v1"}
+     system.hurm.runtime.models["small"]["version"] = "9.9"
+     system.hurm.memory.commit(mint("reusable-change", "p", "owner"), "prompts", "clerk", "new text")
+-    assert binding.model["version"] == "5.5" and binding.definitions["prompts"] == {"clerk": "v1"}
++    assert binding.requested["version"] == "5.5" and binding.definitions["prompts"] == {"clerk": "v1"}
++
++
++def test_i4_the_binding_says_what_was_asked_what_answered_and_what_was_held(projects, tmp_path):
++    system, out = run_case(projects / "single-agent", tmp_path / "s", "charge-once")
++    bound = out.probe.bound_model
++    assert bound["requested"] == {"id": "small", "model": "claude-haiku-5-5", "version": "5.5", "family": "claude"}
++    assert bound["served"] == ["recorded"] * int(out.probe.cost["model_calls"])       # a recording answered, every call
++    assert bound["enforced"]["model"] == bound["enforced"]["config_version"] == "enforced"
++    for lock in ("version", "seed", "temperature"):                                 # the command takes no such flag
++        assert bound["enforced"][lock] == NOT_ENFORCED, lock
++
++
++@pytest.fixture
++def claude_on_path(tmp_path, monkeypatch):
++    """A `claude` that answers like `claude -p --output-format json`; SERVED(name) sets what its
++    reply says answered."""
++    bin_dir = tmp_path / "bin"
++    bin_dir.mkdir()
++    (bin_dir / "claude").write_text(f"#!/bin/sh\nexec {sys.executable} {ROOT / 'tests' / 'fixtures' / 'fake_claude.py'}\n")
++    (bin_dir / "claude").chmod(0o755)
++    monkeypatch.setenv("PATH", f"{bin_dir}:{os.environ['PATH']}")
++    return lambda name: monkeypatch.setenv("FAKE_CLAUDE_SERVED", name)
++
++
++def test_i4_served_is_read_from_the_reply_and_unknown_when_it_says_nothing(projects, tmp_path, claude_on_path):
++    system = build(projects / "single-agent", tmp_path / "s", recorded_replies={})
++    assert system.hurm.runtime.replies is None                                     # live: the command runs
++    clerk = system.agents["clerk"]
++    run = clerk.interface.open(Assignment("t1", "clerk", "human", {"order": "A-1", "amount": 5}))
++    binding = clerk.recreate.run(clerk, run)
++    assert binding.served == []                                                    # nothing has answered yet
++    claude_on_path("claude-haiku-5-5-20261101")
++    assert system.hurm.runtime.infer(binding, "hello") == "fine"
++    claude_on_path("")
++    system.hurm.runtime.infer(binding, "hello")
++    assert binding.served == ["claude-haiku-5-5-20261101", "unknown"]              # never the provider's name
++    assert binding.requested["model"] == "claude-haiku-5-5"
+ 
+ 
+ def test_i4_the_next_create_binds_the_adopted_version(projects, tmp_path):
+@@ -215,7 +255,7 @@ def test_i5_the_probe_has_the_eight_fields_and_the_agent_fills_none(projects, tm
+     assert tuple(out.probe.__dataclass_fields__) == PROBE_FIELDS
+     assert [t["name"] for t in out.probe.tool_calls] == ["ledger.list", "ledger.charge", "ledger.read", "ledger.read"]
+     assert out.probe.cost["model_calls"] == 3 and out.probe.eval_result["route"] == "accept"
+-    assert out.probe.bound_model["served"] == "recorded" and out.probe.no_output is False
++    assert out.probe.bound_model["served"] == ["recorded"] * 3 and out.probe.no_output is False
+     logged = [t["name"] for t in system.hurm.runtime.logged("tool-calls") if t["run"] == out.run_id]
+     assert logged == [t["name"] for t in out.probe.tool_calls]
+ 
+diff --git a/tests/test_run.py b/tests/test_run.py
+index 0ef07fa..b6c86f7 100644
+--- a/tests/test_run.py
++++ b/tests/test_run.py
+@@ -223,7 +223,7 @@ def scripted_model(monkeypatch, answer, cost=0.01):
+ 
+     def fake(self, model, prompt, system):
+         calls.append(model["id"])
+-        return json.dumps(answer(model, prompt)), cost
++        return json.dumps(answer(model, prompt)), cost, model["model"]
+ 
+     monkeypatch.setattr("hurm.runtime.Runtime._claude_cli", fake)
+     return calls
+@@ -494,13 +494,19 @@ def live(package_dir, state, monkeypatch, mode):
+ def test_the_command_runs_in_a_copy_that_holds_only_its_files(editor, tmp_path, monkeypatch):
+     system = live(editor, tmp_path / "s", monkeypatch, "sign")
+     out = system.run({"sign": "-- ed"})
+-    assert out.status == "accepted" and out.probe.bound_model["served"] == "claude-cli"
++    assert out.status == "accepted" and out.probe.bound_model["served"] == ["unknown"]   # its reply names no model
+     assert out.artifact == {"files": {"notes.md": "first line\n-- ed\n"}, "not_taken": []}
+     assert out.probe.cost["money_usd"] == 0.02 and out.probe.cost["model_calls"] == 1
+     assert (system.hurm.world / "notes.md").read_text() == "first line\n"       # the run itself changed nothing here
+     assert (system.hurm.world / "secret.md").exists()
+ 
+ 
++def test_an_agent_run_records_the_model_its_reply_says_answered(editor, tmp_path, monkeypatch):
++    out = live(editor, tmp_path / "s", monkeypatch, "sign claude-haiku-5-5-20261101").run({"sign": "-- ed"})
++    assert out.probe.bound_model["requested"]["model"] == "claude-haiku-5-5"
++    assert out.probe.bound_model["served"] == ["claude-haiku-5-5-20261101"]
++
++
+ def test_a_change_outside_the_write_scope_does_not_come_back(editor, tmp_path, monkeypatch):
+     system = live(editor, tmp_path / "s", monkeypatch, "outside")
+     out = system.run({"sign": "-- ed"})

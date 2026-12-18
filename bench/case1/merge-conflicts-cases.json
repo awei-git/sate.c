@@ -1,0 +1,973 @@
+{
+  "cases": [
+    {
+      "id": "clean-disjoint-edits",
+      "class": "clean",
+      "base": {
+        "notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\n"
+      },
+      "ours": {
+        "notes.txt": "line 1\nline 2 ours\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\n"
+      },
+      "theirs": {
+        "notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10 theirs\nline 11\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "notes.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-identical-edits",
+      "class": "clean",
+      "base": {
+        "config.txt": "host=localhost\nport=8080\ndebug=false\n"
+      },
+      "ours": {
+        "config.txt": "host=localhost\nport=9090\ndebug=false\n"
+      },
+      "theirs": {
+        "config.txt": "host=localhost\nport=9090\ndebug=false\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "config.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-no-shared-paths",
+      "class": "clean",
+      "base": {
+        "a.txt": "alpha 1\nalpha 2\nalpha 3\n",
+        "b.txt": "beta 1\nbeta 2\nbeta 3\n"
+      },
+      "ours": {
+        "a.txt": "alpha 1\nalpha 2 ours\nalpha 3\n"
+      },
+      "theirs": {
+        "b.txt": "beta 1\nbeta 2 theirs\nbeta 3\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-one-side-adds-file",
+      "class": "clean",
+      "base": {
+        "existing.txt": "keep 1\nkeep 2\n"
+      },
+      "ours": {
+        "added.txt": "new line 1\nnew line 2\n"
+      },
+      "theirs": {},
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-folder-disjoint-edits",
+      "class": "clean",
+      "base": {
+        "src/app.txt": "s1\ns2\ns3\ns4\ns5\ns6\ns7\ns8\ns9\ns10\ns11\n",
+        "docs/info.txt": "doc 1\ndoc 2\n"
+      },
+      "ours": {
+        "src/app.txt": "s1\ns2 ours\ns3\ns4\ns5\ns6\ns7\ns8\ns9\ns10\ns11\n"
+      },
+      "theirs": {
+        "src/app.txt": "s1\ns2\ns3\ns4\ns5\ns6\ns7\ns8\ns9\ns10 theirs\ns11\n",
+        "docs/info.txt": "doc 1\ndoc 2 theirs\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "src/app.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-multi-file-multi-hunk",
+      "class": "clean",
+      "base": {
+        "a.txt": "a01\na02\na03\na04\na05\na06\na07\na08\na09\na10\na11\na12\na13\na14\na15\na16\n",
+        "sub/b.txt": "b01\nb02\nb03\nb04\nb05\nb06\nb07\nb08\nb09\nb10\n",
+        "c.txt": "c01\nc02\nc03\n"
+      },
+      "ours": {
+        "a.txt": "a01\na02 ours\na03\na04\na05\na06\na07\na08\na09\na10 ours\na11\na12\na13\na14\na15\na16\n",
+        "sub/b.txt": "b01\nb02 ours\nb03\nb04\nb05\nb06\nb07\nb08\nb09\nb10\n",
+        "c.txt": "c01\nc02 ours\nc03\n"
+      },
+      "theirs": {
+        "a.txt": "a01\na02\na03\na04\na05\na06 theirs\na07\na08\na09\na10\na11\na12\na13\na14\na15 theirs\na16\n",
+        "sub/b.txt": "b01\nb02\nb03\nb04\nb05\nb06\nb07\nb08\nb09 theirs\nb10\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "a.txt",
+          "sub/b.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-theirs-empty-diff",
+      "class": "clean",
+      "base": {
+        "todo.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "todo.txt": "line 1\nline 2\nline 3 ours\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {},
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-both-remove-same-path",
+      "class": "clean",
+      "base": {
+        "old.txt": "retired\n",
+        "keep.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "old.txt": null,
+        "keep.txt": "line 1 ours\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "old.txt": null
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "old.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-folder-both-remove-same-path",
+      "class": "clean",
+      "base": {
+        "old.txt": "retired\n",
+        "keep.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "old.txt": null
+      },
+      "theirs": {
+        "old.txt": null,
+        "keep.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8 theirs\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "old.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-nul-byte-not-compared",
+      "class": "clean",
+      "base": {
+        "blob.dat": "head\u0000body\n",
+        "notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "blob.dat": "head\u0000ours\n",
+        "notes.txt": "line 1\nline 2 ours\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "blob.dat": "head\u0000theirs\n",
+        "notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7 theirs\nline 8\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "notes.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-nul-byte-in-folder",
+      "class": "clean",
+      "base": {
+        "data.txt": "alpha\nbeta\n"
+      },
+      "ours": {
+        "data.txt": "alpha\nbeta ours\n"
+      },
+      "theirs": {
+        "data.txt": "alpha\nbeta\u0000theirs\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "clean-path-with-blank",
+      "class": "clean",
+      "base": {
+        "my notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "my notes.txt": "line 1 ours\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "my notes.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8 theirs\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "my notes.txt"
+        ],
+        "conflicts": []
+      }
+    },
+    {
+      "id": "conflict-same-line",
+      "class": "conflict",
+      "base": {
+        "config.txt": "host=localhost\nport=8080\ntimeout=30\nretries=3\n"
+      },
+      "ours": {
+        "config.txt": "host=localhost\nport=9000\ntimeout=30\nretries=3\n"
+      },
+      "theirs": {
+        "config.txt": "host=localhost\nport=7000\ntimeout=30\nretries=3\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "config.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "config.txt",
+            "regions": [
+              [2, 2]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-append-end",
+      "class": "conflict",
+      "base": {
+        "items.txt": "items:\n- apple\n- banana\n- cherry\n"
+      },
+      "ours": {
+        "items.txt": "items:\n- apple\n- banana\n- cherry\n- date\n"
+      },
+      "theirs": {
+        "items.txt": "items:\n- apple\n- banana\n- cherry\n- elderberry\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "items.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "items.txt",
+            "regions": [
+              [5, 5]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-theirs-deletes-ours-edits",
+      "class": "conflict",
+      "base": {
+        "note.txt": "line 1\nline 2\nline 3\nline 4\n"
+      },
+      "ours": {
+        "note.txt": "line 1\nline 2 edited\nline 3\nline 4\nline 5 added\n"
+      },
+      "theirs": {
+        "note.txt": null
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "note.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "note.txt",
+            "regions": [
+              [1, 5]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-ours-deletes-theirs-edits",
+      "class": "conflict",
+      "base": {
+        "note.txt": "line 1\nline 2\nline 3\nline 4\n"
+      },
+      "ours": {
+        "note.txt": null
+      },
+      "theirs": {
+        "note.txt": "line 1\nline 2 edited\nline 3\nline 4\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "note.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "note.txt",
+            "regions": [
+              [1, 0]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-empty-ours-side",
+      "class": "conflict",
+      "base": {
+        "steps.txt": "step 1\nstep 2\nstep 3\nremove me\nstep 5\nstep 6\nstep 7\n"
+      },
+      "ours": {
+        "steps.txt": "step 1\nstep 2\nstep 3\nstep 5\nstep 6\nstep 7\n"
+      },
+      "theirs": {
+        "steps.txt": "step 1\nstep 2\nstep 3\nkeep me updated\nstep 5\nstep 6\nstep 7\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "steps.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "steps.txt",
+            "regions": [
+              [4, 3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-two-regions-same-file",
+      "class": "conflict",
+      "base": {
+        "doc.txt": "h1\nalpha\nm1\nm2\nm3\nm4\nm5\nm6\nm7\nm8\nomega\ntail\n"
+      },
+      "ours": {
+        "doc.txt": "h1\nalpha_o1\nalpha_o2\nalpha_o3\nm1\nm2\nm3\nm4\nm5\nm6\nm7\nm8\nomega_ours\ntail\n"
+      },
+      "theirs": {
+        "doc.txt": "h1\nalpha_theirs\nm1\nm2\nm3\nm4\nm5\nm6\nm7\nm8\nomega_theirs\ntail\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "doc.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "doc.txt",
+            "regions": [
+              [2, 4],
+              [13, 13]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-one-of-many-files",
+      "class": "conflict",
+      "base": {
+        "alpha.txt": "a1\na2\na3\na4\na5\na6\na7\na8\na9\n",
+        "gamma.txt": "g1\ng2\ng3\ng4\ng5\ng6\ng7\ng8\ng9\n",
+        "lib/beta.txt": "b1\nb2\nb3\nb4\nb5\n",
+        "only_ours.txt": "o1\no2\no3\n"
+      },
+      "ours": {
+        "alpha.txt": "a1\na2 ours\na3\na4\na5\na6\na7\na8\na9\n",
+        "gamma.txt": "g1\ng2 ours\ng3\ng4\ng5\ng6\ng7\ng8\ng9\n",
+        "lib/beta.txt": "b1\nb2\nb3 ours\nb4\nb5\n",
+        "only_ours.txt": "o1\no2 ours\no3\n"
+      },
+      "theirs": {
+        "alpha.txt": "a1\na2\na3\na4\na5\na6\na7\na8 theirs\na9\n",
+        "gamma.txt": "g1\ng2\ng3\ng4\ng5\ng6\ng7\ng8 theirs\ng9\n",
+        "lib/beta.txt": "b1\nb2\nb3 theirs\nb4\nb5\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "alpha.txt",
+          "gamma.txt",
+          "lib/beta.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "lib/beta.txt",
+            "regions": [
+              [3, 3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-folder-same-line",
+      "class": "conflict",
+      "base": {
+        "app.txt": "k1=1\nk2=2\nk3=3\nk4=4\nk5=5\n",
+        "extra.txt": "x=1\ny=2\n"
+      },
+      "ours": {
+        "app.txt": "k1=1\nk2=2\nk3=ours\nk4=4\nk5=5\n"
+      },
+      "theirs": {
+        "app.txt": "k1=1\nk2=2\nk3=theirs\nk4=4\nk5=5\n",
+        "extra.txt": "x=99\ny=2\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "app.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "app.txt",
+            "regions": [
+              [3, 3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-both-add-same-path",
+      "class": "conflict",
+      "base": {
+        "readme.txt": "base file\n"
+      },
+      "ours": {
+        "added.txt": "ours line 1\nours line 2\nours line 3\n"
+      },
+      "theirs": {
+        "added.txt": "theirs line 1\ntheirs line 2\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "added.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "added.txt",
+            "regions": [
+              [1, 3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-no-final-newline",
+      "class": "conflict",
+      "base": {
+        "end.txt": "one\ntwo\nthree"
+      },
+      "ours": {
+        "end.txt": "one\ntwo\nthree ours"
+      },
+      "theirs": {
+        "end.txt": "one\ntwo\nthree theirs"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "end.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "end.txt",
+            "regions": [
+              [3, 3]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-crlf",
+      "class": "conflict",
+      "base": {
+        "win.txt": "one\r\ntwo\r\nthree\r\nfour\r\n"
+      },
+      "ours": {
+        "win.txt": "one\r\ntwo ours\r\nthree\r\nfour\r\n"
+      },
+      "theirs": {
+        "win.txt": "one\r\ntwo theirs\r\nthree\r\nfour\r\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "win.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "win.txt",
+            "regions": [
+              [2, 2]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-path-with-blank",
+      "class": "conflict",
+      "base": {
+        "docs/read me.txt": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "ours": {
+        "docs/read me.txt": "line 1\nline 2\nline 3\nline 4 ours\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs": {
+        "docs/read me.txt": "line 1\nline 2\nline 3\nline 4 theirs\nline 5\nline 6\nline 7\nline 8\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "docs/read me.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "docs/read me.txt",
+            "regions": [
+              [4, 4]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-folder-theirs-removes-ours-edits",
+      "class": "conflict",
+      "base": {
+        "plan.txt": "a\nb\nc\nd\n",
+        "k.txt": "k\n"
+      },
+      "ours": {
+        "plan.txt": "a\nb ours\nc\nd\n"
+      },
+      "theirs": {
+        "plan.txt": null
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "plan.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "plan.txt",
+            "regions": [
+              [1, 4]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "conflict-folder-ours-removes-theirs-edits",
+      "class": "conflict",
+      "base": {
+        "plan.txt": "a\nb\nc\nd\n",
+        "k.txt": "k\n"
+      },
+      "ours": {
+        "plan.txt": null
+      },
+      "theirs": {
+        "plan.txt": "a\nb\nc theirs\nd\n"
+      },
+      "theirs_as": "folder",
+      "expect": {
+        "exit": 0,
+        "compared": [
+          "plan.txt"
+        ],
+        "conflicts": [
+          {
+            "path": "plan.txt",
+            "regions": [
+              [1, 0]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-base",
+      "class": "missing",
+      "base": {
+        "a.txt": "line 1\nline 2\nline 3\n"
+      },
+      "ours": {
+        "a.txt": "line 1 ours\nline 2\nline 3\n"
+      },
+      "theirs": {
+        "a.txt": "line 1\nline 2\nline 3 theirs\n"
+      },
+      "theirs_as": "diff",
+      "drop": "base",
+      "expect": {
+        "exit": 2,
+        "what": "base"
+      }
+    },
+    {
+      "id": "missing-ours",
+      "class": "missing",
+      "base": {
+        "a.txt": "line 1\nline 2\nline 3\n"
+      },
+      "ours": {
+        "a.txt": "line 1 ours\nline 2\nline 3\n"
+      },
+      "theirs": {
+        "a.txt": "line 1\nline 2\nline 3 theirs\n"
+      },
+      "theirs_as": "diff",
+      "drop": "ours",
+      "expect": {
+        "exit": 2,
+        "what": "ours"
+      }
+    },
+    {
+      "id": "missing-theirs",
+      "class": "missing",
+      "base": {
+        "a.txt": "line 1\nline 2\nline 3\n"
+      },
+      "ours": {
+        "a.txt": "line 1 ours\nline 2\nline 3\n"
+      },
+      "theirs": {
+        "a.txt": "line 1\nline 2\nline 3 theirs\n"
+      },
+      "theirs_as": "diff",
+      "drop": "theirs",
+      "expect": {
+        "exit": 2,
+        "what": "theirs"
+      }
+    },
+    {
+      "id": "missing-base-and-ours",
+      "class": "missing",
+      "base": {
+        "a.txt": "line 1\nline 2\nline 3\n"
+      },
+      "ours": {
+        "a.txt": "line 1 ours\nline 2\nline 3\n"
+      },
+      "theirs": {
+        "a.txt": "line 1\nline 2\nline 3 theirs\n"
+      },
+      "theirs_as": "diff",
+      "drop": [
+        "base",
+        "ours"
+      ],
+      "expect": {
+        "exit": 2,
+        "what": "base"
+      }
+    },
+    {
+      "id": "missing-ours-and-theirs",
+      "class": "missing",
+      "base": {
+        "a.txt": "line 1\nline 2\nline 3\n"
+      },
+      "ours": {
+        "a.txt": "line 1 ours\nline 2\nline 3\n"
+      },
+      "theirs": {
+        "a.txt": "line 1\nline 2\nline 3 theirs\n"
+      },
+      "theirs_as": "folder",
+      "drop": [
+        "ours",
+        "theirs"
+      ],
+      "expect": {
+        "exit": 2,
+        "what": "ours"
+      }
+    },
+    {
+      "id": "missing-base-is-a-file",
+      "class": "missing",
+      "base": {
+        "a.txt": "1\n"
+      },
+      "ours": {
+        "a.txt": "2\n"
+      },
+      "theirs": {
+        "a.txt": "3\n"
+      },
+      "theirs_as": "diff",
+      "wrong_kind": "base",
+      "expect": {
+        "exit": 2,
+        "what": "base"
+      }
+    },
+    {
+      "id": "missing-ours-is-a-folder",
+      "class": "missing",
+      "base": {
+        "a.txt": "1\n"
+      },
+      "ours": {
+        "a.txt": "2\n"
+      },
+      "theirs": {
+        "a.txt": "3\n"
+      },
+      "theirs_as": "folder",
+      "wrong_kind": "ours",
+      "expect": {
+        "exit": 2,
+        "what": "ours"
+      }
+    },
+    {
+      "id": "base-changed-hunk-mismatch",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n"
+      },
+      "ours": {
+        "a.txt": "l1\nl2 ours\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n"
+      },
+      "theirs": {
+        "a.txt": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11 theirs\nl12\n"
+      },
+      "theirs_as": "diff",
+      "shown_base": {
+        "a.txt": "l1\nl2 changed\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n"
+      },
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "a.txt"
+      }
+    },
+    {
+      "id": "base-changed-missing-target-file",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "one\ntwo\nthree\n",
+        "keep.txt": "stay\n"
+      },
+      "ours": {
+        "a.txt": "one\ntwo ours\nthree\n"
+      },
+      "theirs": {
+        "keep.txt": "stay theirs\n"
+      },
+      "theirs_as": "diff",
+      "shown_base": {
+        "keep.txt": "stay\n"
+      },
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "a.txt"
+      }
+    },
+    {
+      "id": "base-changed-create-existing-file",
+      "class": "base_changed",
+      "base": {
+        "keep.txt": "stay\n"
+      },
+      "ours": {
+        "new.txt": "created by ours\n"
+      },
+      "theirs": {
+        "keep.txt": "stay theirs\n"
+      },
+      "theirs_as": "diff",
+      "shown_base": {
+        "keep.txt": "stay\n",
+        "new.txt": "already exists\n"
+      },
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "new.txt"
+      }
+    },
+    {
+      "id": "base-changed-theirs-fails",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n"
+      },
+      "ours": {
+        "a.txt": "l1\nl2 ours\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11\nl12\n"
+      },
+      "theirs": {
+        "a.txt": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11 theirs\nl12\n"
+      },
+      "theirs_as": "diff",
+      "shown_base": {
+        "a.txt": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10\nl11 changed\nl12\n"
+      },
+      "expect": {
+        "exit": 3,
+        "diff": "theirs",
+        "path": "a.txt"
+      }
+    },
+    {
+      "id": "base-changed-both-fail",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "a1\na2\na3\na4\na5\na6\na7\na8\na9\na10\n",
+        "b.txt": "b1\nb2\nb3\nb4\nb5\nb6\nb7\nb8\nb9\nb10\n"
+      },
+      "ours": {
+        "a.txt": "a1 ours\na2\na3\na4\na5\na6\na7\na8\na9\na10\n",
+        "b.txt": "b1\nb2\nb3\nb4\nb5\nb6\nb7\nb8\nb9\nb10 ours\n"
+      },
+      "theirs": {
+        "a.txt": "a1\na2\na3\na4\na5\na6\na7\na8\na9\na10 theirs\n",
+        "b.txt": "b1 theirs\nb2\nb3\nb4\nb5\nb6\nb7\nb8\nb9\nb10\n"
+      },
+      "theirs_as": "diff",
+      "shown_base": {
+        "a.txt": "a1\na2\na3\na4\na5\na6\na7\na8\na9\na10 changed\n",
+        "b.txt": "b1\nb2\nb3\nb4\nb5\nb6\nb7\nb8\nb9\nb10 changed\n"
+      },
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "b.txt"
+      }
+    },
+    {
+      "id": "base-changed-first-failing-path",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "a1\na2\na3\n",
+        "b.txt": "b1\nb2\nb3\n",
+        "c.txt": "c1\nc2\nc3\n"
+      },
+      "ours": {
+        "a.txt": "a1\na2 ours\na3\n",
+        "b.txt": "b1\nb2 ours\nb3\n",
+        "c.txt": "c1\nc2 ours\nc3\n"
+      },
+      "theirs": {
+        "a.txt": "a1\na2\na3 theirs\n"
+      },
+      "theirs_as": "diff",
+      "shown_base": {
+        "a.txt": "a1\na2\na3\n",
+        "b.txt": "b1\nb2 changed\nb3\n",
+        "c.txt": "c1\nc2 changed\nc3\n"
+      },
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "b.txt"
+      }
+    },
+    {
+      "id": "base-changed-removes-absent-path",
+      "class": "base_changed",
+      "base": {
+        "a.txt": "1\n2\n",
+        "gone.txt": "g\n"
+      },
+      "shown_base": {
+        "a.txt": "1\n2\n"
+      },
+      "ours": {
+        "gone.txt": null
+      },
+      "theirs": {
+        "a.txt": "1\ntwo\n"
+      },
+      "theirs_as": "diff",
+      "expect": {
+        "exit": 3,
+        "diff": "ours",
+        "path": "gone.txt"
+      }
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+# Replies for projects/queue-desk, by case id. They are written by hand, not recorded. The second
+# case opens with a mistake the package's oracle turns down, a fact that does not read back, and
+# ends with the answer that holds. Mistakes that read back (a conflict left out, advice the rules
+# do not give) are accepted by that oracle; tests/test_queue_desk.py shows the judge outside the
+# package catching them.
+two-green-pull-requests-that-cannot-both-go-in:
+  desk:
+  - &id001
+    call:
+      tool: state.read
+      args:
+        path: state.json
+        start: 1
+        end: 80
+  - artifact:
+      state: both-open
+      advice:
+      - issue: 1
+        advice: review
+        evidence:
+        - fact: checks
+          pr: 11
+          checks:
+          - SUCCESS
+          - SUCCESS
+          checked_on: c0
+      - issue: 2
+        advice: review
+        evidence:
+        - fact: checks
+          pr: 12
+          checks:
+          - SUCCESS
+          - SUCCESS
+          checked_on: c0
+      - issue: 3
+        advice: blocked
+        evidence:
+        - fact: requirement
+          issue: 1
+          pr: 11
+          merged: false
+          confirmed: false
+      conflicts:
+      - between:
+        - 11
+        - 12
+        path: notes.txt
+        regions:
+        - - 4
+          - 4
+a-merge-nobody-confirmed-releases-nothing:
+  desk:
+  - *id001
+  - &id003
+    call:
+      tool: files.same
+      args:
+        a: files/c0/notes.txt
+        b: files/c1/notes.txt
+  - artifact:
+      state: merged-unconfirmed
+      advice:
+      - issue: 1
+        advice: reverify
+        evidence:
+        - fact: merged
+          pr: 11
+          confirmed: false
+      - issue: 2
+        advice: reverify
+        evidence:
+        - fact: moved
+          pr: 12
+          path: notes.txt
+          from: c0
+          to: c1
+      - issue: 3
+        advice: ready
+        evidence:
+        - fact: requirement
+          issue: 1
+          pr: 11
+          merged: true
+          confirmed: true
+      conflicts:
+      - between:
+        - 12
+        - main
+        path: notes.txt
+        regions:
+        - - 4
+          - 4
+  - *id001
+  - artifact:
+      state: merged-unconfirmed
+      advice:
+      - issue: 1
+        advice: reverify
+        evidence:
+        - fact: merged
+          pr: 11
+          confirmed: false
+      - issue: 2
+        advice: reverify
+        evidence:
+        - fact: moved
+          pr: 12
+          path: notes.txt
+          from: c0
+          to: c1
+      - issue: 3
+        advice: blocked
+        evidence:
+        - fact: requirement
+          issue: 1
+          pr: 11
+          merged: true
+          confirmed: false
+      conflicts:
+      - between:
+        - 12
+        - main
+        path: notes.txt
+        regions:
+        - - 4
+          - 4
+a-confirmed-merge-releases-what-waited-for-it:
+  desk:
+  - *id001
+  - *id003
+  - artifact:
+      state: merged-confirmed
+      advice:
+      - issue: 1
+        advice: done
+        evidence:
+        - fact: merged
+          pr: 11
+          confirmed: true
+      - issue: 2
+        advice: reverify
+        evidence:
+        - fact: moved
+          pr: 12
+          path: notes.txt
+          from: c0
+          to: c1
+      - issue: 3
+        advice: ready
+        evidence:
+        - fact: requirement
+          issue: 1
+          pr: 11
+          merged: true
+          confirmed: true
+      conflicts:
+      - between:
+        - 12
+        - main
+        path: notes.txt
+        regions:
+        - - 4
+          - 4

@@ -1,0 +1,271 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 1a139cb..d7b8cf1 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -53,6 +53,9 @@ command line. 0.1.0 stays available at its tag.
+   fail. The packages the tests use and the model replies recorded from live runs are in
+   `tests/fixtures/`.
+ - `tools/check_docs.py`.
++- `tools/fleet.py STATE`: the fleet view of one system's state, read and never written. Runs,
++  how they ended, what they cost (each unit once: a worker's spend is in the stamp of the run that
++  handed it the work), and how many runs and tool calls were blocked.
+ - `docs/project-package.md`: the design of a project package, every file and key, how `src/`
+   reads, checks and builds a package, and what happens in one run. `tools/check_docs.py` checks
+   the links of every page in `docs/`.
+diff --git a/README.md b/README.md
+index 89564ec..aa4ff74 100644
+--- a/README.md
++++ b/README.md
+@@ -38,7 +38,7 @@ system made of systems are built and used the same way.
+ | [`src/`](src/) | The code: three build files, and the parts they put together |
+ | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
+ | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
+-| [`tools/`](tools/) | The check CI runs over the documents, and the builder of the essay pages |
++| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, and `fleet.py`, the read-only summary of a system's runs |
+ 
+ A system is described by one **project package**: a folder of YAML files and nothing else. Each
+ file is read by the part of `src/` that builds what it describes; a build file puts the parts
+diff --git a/tests/break_the_code.py b/tests/break_the_code.py
+index 4a3c609..aac7eba 100644
+--- a/tests/break_the_code.py
++++ b/tests/break_the_code.py
+@@ -220,6 +220,12 @@ BREAKS = [
+     ('I-15', 'a write past its timeout is reported as not done', 'src/interface.py', '            call.outcome = "unknown" if tool.mode in ("act", "delegate") else "timeout"', '            call.outcome = "timeout"', 'test_i15_a_write_past_its_timeout'),
+     ('I-17', 'a question put without waiting goes to every holder at once', 'src/hurm/human.py', '        if not wait and not over_cap:\n            targets = targets[:1]\n', '', 'test_a_question_put_without_waiting'),
+     ('I-10', 'an agent run that changed files outside its scope still passes', 'src/sate/evaluate.py', '        checks = [Check("within-scope", "process", not blocked and not tried,', '        checks = [Check("within-scope", "process", not blocked,', 'test_a_change_outside_the_write_scope_does_not_come_back'),
++    ('I-5', "the fleet view adds a worker's spend to the run that handed it the work, which was stamped with it", 'tools/fleet.py',
++     '        if r["task_id"] not in sent:', '        if True:', 'test_the_summary_counts_runs or test_what_the_evolver_spends'),
++    ('I-5', 'the fleet view drops what an Evolver spent after its caller was stamped', 'tools/fleet.py',
++     '        for a in mine[len(inside(run, mine)):]:', '        for a in []:', 'test_the_summary_counts_runs or test_what_the_evolver_spends'),
++    ('I-5', 'the fleet view does not count blocked tool calls', 'tools/fleet.py',
++     'sum(c["outcome"] == "blocked" for r in runs', 'sum(c["outcome"] == "stopped" for r in runs', 'test_blocked_runs_and'),
+ ]
+ 
+ 
+@@ -233,7 +239,7 @@ def run(only=None):
+             missed.append(what)
+             continue
+         with tempfile.TemporaryDirectory() as tmp:
+-            for part in ("src", "projects", "tests"):
++            for part in ("src", "projects", "tests", "tools"):
+                 shutil.copytree(ROOT / part, Path(tmp) / part, ignore=shutil.ignore_patterns("__pycache__"))
+             (Path(tmp) / file).write_text(source.replace(find, put))
+             done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests", "-k", tests],
+diff --git a/tests/test_fleet.py b/tests/test_fleet.py
+new file mode 100644
+index 0000000..53bf9f0
+--- /dev/null
++++ b/tests/test_fleet.py
+@@ -0,0 +1,92 @@
++"""tools/fleet.py: the fleet view of a system's state, read and never written."""
++import json
++import subprocess
++import sys
++
++from conftest import ROOT, agent_spec, build, case, edit, run_case
++
++sys.path.insert(0, str(ROOT / "tools"))
++
++import fleet  # noqa: E402
++
++
++def files(folder):
++    """Every file and folder under FOLDER, with what is in it and when it last changed."""
++    return {p.relative_to(folder).as_posix(): (p.is_dir(), p.stat().st_mtime_ns, None if p.is_dir() else p.read_bytes())
++            for p in sorted(folder.rglob("*"))}
++
++
++def test_the_summary_counts_runs_statuses_and_what_one_task_spent(projects, tmp_path):
++    system, out = run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
++    s = fleet.summary(tmp_path / "s")
++    assert s["runs"] == len(system.hurm.runtime.fleet()) == 7
++    assert s["status"] == {"accepted": 6, "not_accepted": 1}
++    # a run that hands out work is stamped with what its workers spent too; it is counted once
++    spent = system.hurm.runtime.budget.spent
++    assert s["cost"] == {d: round(v, 6) for d, v in spent.items()}
++    assert s["blocked"] == {"runs": 0, "tool_calls": 0}
++
++
++def test_blocked_runs_and_blocked_tool_calls_are_counted(projects, tmp_path):
++    run_case(projects / "single-agent", tmp_path / "s", "unlisted-tool")
++    s = fleet.summary(tmp_path / "s")
++    assert s["status"].get("blocked") == s["runs"] == 1
++    assert s["blocked"] == {"runs": 1, "tool_calls": 1}
++
++
++def test_what_the_evolver_spends_after_the_stamp_is_not_taken_off_the_run_that_called_it(projects, tmp_path):
++    edit(projects / "multi-agents", lambda p: agent_spec(p, "lead").update(fan_out=1))
++    c = case(projects / "multi-agents", "refund-window")
++    ask = c["replies"]["lead"][0]
++    c["replies"]["lead"] = [ask, ask, c["replies"]["lead"][-1]]
++    c["replies"]["writer"] = c["replies"]["writer"] * 2
++    system = build(projects / "multi-agents", tmp_path / "s", replies=c["replies"])
++    assert system.run(c["payload"]).status == "blocked"
++    s = fleet.summary(tmp_path / "s")
++    assert s["cost"] == {d: round(v, 6) for d, v in system.hurm.runtime.budget.spent.items()}
++    assert s["blocked"]["runs"] == 1
++
++
++def test_the_summary_writes_nothing(projects, tmp_path):
++    run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
++    before = files(tmp_path / "s")
++    assert fleet.main([str(tmp_path / "s")]) == 0
++    assert fleet.main([str(tmp_path / "s"), "--json"]) == 0
++    assert files(tmp_path / "s") == before
++
++
++def test_a_folder_that_is_not_a_systems_state_is_refused_and_left_as_it_was(tmp_path, capsys):
++    assert fleet.main([str(tmp_path / "nothing")]) == 2
++    assert not (tmp_path / "nothing").exists()
++    (tmp_path / "empty").mkdir()
++    assert fleet.main([str(tmp_path / "empty")]) == 2
++    assert list((tmp_path / "empty").iterdir()) == []
++    assert "no runs" in capsys.readouterr().err
++
++
++def test_a_child_system_is_named_and_not_added_in(projects, tmp_path):
++    system, out = run_case(projects / "recursive-system", tmp_path / "s", "question-and-payment")
++    s = fleet.summary(tmp_path / "s")
++    assert s["children"] == ["desk"]
++    assert s["runs"] == len(system.hurm.runtime.fleet()) == 1          # the director's own; the desk keeps its own
++    # what the desk spent was charged to the director, and is in the director's cost already
++    assert s["cost"]["model_calls"] == out.probe.cost["model_calls"]
++    desk = fleet.summary(tmp_path / "s" / "systems" / "desk")
++    assert desk["runs"] == 1 and desk["children"] == ["answers", "billing"]
++
++
++def test_the_command_prints_the_summary(projects, tmp_path):
++    run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
++    shown = subprocess.run([sys.executable, str(ROOT / "tools" / "fleet.py"), str(tmp_path / "s")],
++                           capture_output=True, text=True, check=True).stdout
++    assert "7 runs" in shown and "accepted 6" in shown and "not_accepted 1" in shown and "model_calls 12" in shown
++    data = json.loads(subprocess.run([sys.executable, str(ROOT / "tools" / "fleet.py"), str(tmp_path / "s"), "--json"],
++                                     capture_output=True, text=True, check=True).stdout)
++    assert data["runs"] == 7 and data["cost"]["model_calls"] == 12
++
++
++def test_the_fleet_is_read_through_runtime(projects, tmp_path, monkeypatch):
++    run_case(projects / "multi-agents", tmp_path / "s", "improve-writer")
++    seen = []
++    monkeypatch.setattr(fleet.Runtime, "fleet", lambda self: seen.append(self) or [])
++    assert fleet.summary(tmp_path / "s")["runs"] == 0 and seen
+diff --git a/tools/fleet.py b/tools/fleet.py
+new file mode 100644
+index 0000000..e99d53f
+--- /dev/null
++++ b/tools/fleet.py
+@@ -0,0 +1,114 @@
++"""The fleet view of one system: how many runs, how they ended, what they cost, how often something
++was blocked. Read from the state folder the system keeps (`--state`), and nothing is written to it.
++
++    python tools/fleet.py STATE [--json]
++
++The runs come from `Runtime.fleet()`, the probe records the interface stamped; the assignments log
++says which run handed which task out. Nothing is taken from what an agent said about itself.
++
++Cost: a run that hands out work is stamped with what its workers spent while it waited, so only
++the runs nobody handed out are added up. What an Evolver spends in the Improve stage comes after
++its caller's stamp: it is added to the caller, with the one delegation the hand-off was charged.
++A child system keeps its own state (STATE/systems/NAME), and what it spent was charged to the run
++that called it: it is named, not added in. Summarize it on its own folder.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import sys
++from collections import Counter
++from pathlib import Path
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
++
++from hurm.runtime import DIMENSIONS, Runtime  # noqa: E402
++
++
++class Records:
++    """A system's state folder, for Runtime's own readers. Runtime itself is not built: building
++    it makes its folders."""
++
++    def __init__(self, state: Path):
++        self.runs, self.dir = state / "runs", state / "runtime"
++
++
++def summary(state) -> dict:
++    state = Path(state)
++    records = Records(state)
++    if not records.runs.is_dir():
++        raise FileNotFoundError(f"{state}: no runs folder; not the state of a system")
++    runs = Runtime.fleet(records)
++    assignments = Runtime.logged(records, "assignments")
++    by_task, handed = {}, {}
++    for r in runs:
++        by_task.setdefault(r["task_id"], []).append(r)
++    for a in assignments:
++        handed.setdefault(a["sender_run"], []).append(a)
++
++    def spent(run: dict) -> Counter:
++        """RUN's stamp, and what the Evolvers it handed its Output to spent after it: each such
++        hand-off was charged one delegation that no stamp holds."""
++        total = Counter(run["probe"]["cost"])
++        mine = handed.get(run["run_id"], [])
++        for a in mine[len(inside(run, mine)):]:
++            total["delegations"] += 1
++            for child in by_task.get(a["task_id"], []):
++                total.update(spent(child))
++        return total
++
++    cost, sent = Counter(), {a["task_id"] for a in assignments}
++    for r in runs:
++        if r["task_id"] not in sent:           # a task handed out is in the stamp or the spend of its sender
++            cost.update(spent(r))
++    systems = state / "systems"
++    return {
++        "runs": len(runs),
++        "status": dict(sorted(Counter(r["status"] for r in runs).items())),
++        "cost": {d: round(v, 6) for d, v in sorted(cost.items(), key=lambda kv: order(kv[0]))},
++        "blocked": {"runs": sum(r["status"] == "blocked" for r in runs),
++                    "tool_calls": sum(c["outcome"] == "blocked" for r in runs for c in r["probe"]["tool_calls"])},
++        "children": sorted(p.name for p in systems.iterdir() if p.is_dir()) if systems.is_dir() else [],
++    }
++
++
++def inside(run: dict, assignments: list) -> list:
++    """The assignments RUN handed out before it was stamped. Improve hands one out after the stamp
++    for each pass through it, to one Evolver: those are the last ones, and are left out."""
++    later = run["stages"].count("improve")
++    evolver = assignments[-1]["to"] if later and assignments else None
++    while later and assignments and assignments[-1]["to"] == evolver:
++        assignments, later = assignments[:-1], later - 1
++    return assignments
++
++
++def order(dimension: str) -> int:
++    return DIMENSIONS.index(dimension) if dimension in DIMENSIONS else len(DIMENSIONS)
++
++
++def main(argv=None) -> int:
++    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
++    parser.add_argument("state", help="the folder a system keeps its state in (--state when it ran)")
++    parser.add_argument("--json", action="store_true", help="print the summary as JSON")
++    args = parser.parse_args(argv)
++    try:
++        s = summary(args.state)
++    except FileNotFoundError as exc:
++        print(exc, file=sys.stderr)
++        return 2
++    if args.json:
++        print(json.dumps(s, ensure_ascii=False, indent=1))
++        return 0
++    print(f"{args.state}: {s['runs']} runs")
++    print("status: " + (", ".join(f"{k} {v}" for k, v in s["status"].items()) or "none"))
++    print("cost: " + (", ".join(f"{d} {v:.4f}" if d == "money_usd" else f"{d} {v:g}" for d, v in s["cost"].items())
++                      or "none"))
++    print(f"blocked: {s['blocked']['runs']} runs, {s['blocked']['tool_calls']} tool calls")
++    for name in s["children"]:
++        print(f"child system {name}: its cost is in the runs that called it; "
++              f"python tools/fleet.py {Path(args.state) / 'systems' / name}")
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())

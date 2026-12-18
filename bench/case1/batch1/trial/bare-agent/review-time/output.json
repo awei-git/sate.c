@@ -1,0 +1,579 @@
+{
+ "state": "review-time",
+ "advice": [
+  {
+   "issue": 171,
+   "advice": "review",
+   "evidence": [
+    {
+     "fact": "checks",
+     "pr": 196,
+     "checks": [
+      "SUCCESS",
+      "SUCCESS"
+     ],
+     "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f"
+    }
+   ]
+  },
+  {
+   "issue": 172,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 173,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 174,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 175,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 176,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 177,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 178,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 179,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 172,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 180,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 181,
+   "advice": "review",
+   "evidence": [
+    {
+     "fact": "checks",
+     "pr": 195,
+     "checks": [
+      "SUCCESS",
+      "SUCCESS"
+     ],
+     "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f"
+    }
+   ]
+  },
+  {
+   "issue": 182,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 183,
+   "advice": "review",
+   "evidence": [
+    {
+     "fact": "checks",
+     "pr": 191,
+     "checks": [
+      "SUCCESS",
+      "SUCCESS"
+     ],
+     "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f"
+    }
+   ]
+  },
+  {
+   "issue": 184,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 172,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 175,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 176,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 177,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 178,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 179,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 180,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 182,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 183,
+     "pr": 191,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 185,
+   "advice": "review",
+   "evidence": [
+    {
+     "fact": "checks",
+     "pr": 193,
+     "checks": [
+      "SUCCESS",
+      "SUCCESS"
+     ],
+     "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f"
+    }
+   ]
+  },
+  {
+   "issue": 186,
+   "advice": "review",
+   "evidence": [
+    {
+     "fact": "checks",
+     "pr": 192,
+     "checks": [
+      "SUCCESS",
+      "SUCCESS"
+     ],
+     "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f"
+    }
+   ]
+  },
+  {
+   "issue": 187,
+   "advice": "review",
+   "evidence": [
+    {
+     "fact": "checks",
+     "pr": 194,
+     "checks": [
+      "SUCCESS",
+      "SUCCESS"
+     ],
+     "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f"
+    }
+   ]
+  },
+  {
+   "issue": 188,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 171,
+     "pr": 196,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 172,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 173,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 174,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 175,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 176,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 177,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 178,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 179,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 180,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 182,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 183,
+     "pr": 191,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 184,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 185,
+     "pr": 193,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 186,
+     "pr": 192,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 187,
+     "pr": 194,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 189,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 181,
+     "pr": 195,
+     "merged": false,
+     "confirmed": false
+    },
+    {
+     "fact": "requirement",
+     "issue": 188,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  },
+  {
+   "issue": 190,
+   "advice": "blocked",
+   "evidence": [
+    {
+     "fact": "requirement",
+     "issue": 189,
+     "pr": null,
+     "merged": false,
+     "confirmed": false
+    }
+   ]
+  }
+ ],
+ "conflicts": [
+  {
+   "between": [
+    191,
+    192
+   ],
+   "path": "CHANGELOG.md",
+   "regions": [
+    [
+     134,
+     136
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    192
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     223,
+     225
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    194
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     223,
+     225
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    195
+   ],
+   "path": "src/sate/act.py",
+   "regions": [
+    [
+     176,
+     182
+    ]
+   ]
+  },
+  {
+   "between": [
+    191,
+    195
+   ],
+   "path": "tests/fixtures/fake_agent.py",
+   "regions": [
+    [
+     37,
+     37
+    ]
+   ]
+  },
+  {
+   "between": [
+    192,
+    194
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     223,
+     228
+    ]
+   ]
+  },
+  {
+   "between": [
+    192,
+    196
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     242,
+     246
+    ]
+   ]
+  },
+  {
+   "between": [
+    194,
+    196
+   ],
+   "path": "tests/break_the_code.py",
+   "regions": [
+    [
+     242,
+     246
+    ]
+   ]
+  }
+ ]
+}

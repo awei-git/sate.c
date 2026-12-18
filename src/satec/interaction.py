@@ -29,9 +29,11 @@ class Contact:
         self.hurm, self.system = hurm, system
         self.agents = {}                          # name -> Agent, the agents of this system
 
-    def assign(self, sender, run, tool, args: dict) -> dict:
-        """Hand ARGS to the agent or child system TOOL reaches, and bring back what it returns."""
-        runtime, unit = self.hurm.runtime, tool.unit
+    def assign(self, sender, run, tool, args: dict, unit=None) -> dict:
+        """Hand ARGS to the agent or child system TOOL reaches, and bring back what it returns.
+        UNIT, when given, is that child system built again somewhere else (a builder, on a copy
+        of the package): the work goes to it, by the same rules."""
+        runtime, unit = self.hurm.runtime, unit or tool.unit
         agent = self.agents[sender.agent]
         most, others = (agent.role.extras or {}).get("fan_out"), Act.reserved(agent)
         made = sum(1 for c in run.tool_calls if c.mode == "delegate" and c.name not in others)

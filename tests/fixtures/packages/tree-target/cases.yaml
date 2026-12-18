@@ -1,0 +1,4 @@
+- id: lists-then-says
+  world: {"memo.txt": "one\ntwo\n"}
+  payload: {note: memo.txt}
+  expect: {status: accepted}

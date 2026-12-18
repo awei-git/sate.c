@@ -327,6 +327,9 @@ def _check_check(c, where, whitelist, tools, reads) -> list:
         elif tools is not None and tools[c["tool"]]["kind"] not in (through if isinstance(through, tuple) else (through,)):
             errors.append(f"{where}: a {kind} check reads through a "
                           f"{' or '.join(through) if isinstance(through, tuple) else through} tool")
+        elif tools[c["tool"]]["kind"] == "script" and not str(tools[c["tool"]].get("script")).startswith("oracles/"):
+            errors.append(f"{where}: a check judges by a script in oracles/, the human's folder; "
+                          f"{tools[c['tool']].get('script')} is not there")
     for text in _strings(c):
         for root, _ in MARK.findall(text):
             if root not in ("payload", "artifact", "item") and root not in reads:

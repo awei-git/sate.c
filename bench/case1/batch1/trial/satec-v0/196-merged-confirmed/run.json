@@ -1,0 +1,16 @@
+{
+ "seconds": 536.0,
+ "usd": 0.171393,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-haiku-5-5",
+ "max_usd": 0.75,
+ "status": "accepted",
+ "detail": "",
+ "model_calls": 21.0,
+ "tool_calls": 21.0,
+ "attempts": 1,
+ "held_by": "seatbelt",
+ "network_mode": "the model's own client only; no web tools, no shell",
+ "package": "projects/queue-desk as first committed, with the money hard cap of a state lowered to 0.75"
+}

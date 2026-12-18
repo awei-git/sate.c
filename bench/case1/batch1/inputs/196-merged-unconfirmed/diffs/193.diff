@@ -1,0 +1,278 @@
+diff --git a/src/package.py b/src/package.py
+index 49445ba..ed6f303 100644
+--- a/src/package.py
++++ b/src/package.py
+@@ -135,8 +135,9 @@ def read(package_dir) -> dict:
+     missing = [f for f in FILES if not (package_dir / f).is_file()]
+     if missing:
+         raise PackageError(f"{package_dir}: a package holds {', '.join(FILES)} and agents/; missing: {', '.join(missing)}")
+-    others = sorted(p.relative_to(package_dir).as_posix() for p in package_dir.rglob("*")
+-                    if p.is_file() and p.name not in FILES and not (p.parent.name == "agents" and p.suffix == ".yaml"))
++    paths = (p.relative_to(package_dir) for p in package_dir.rglob("*") if p.is_file())
++    others = sorted(p.as_posix() for p in paths
++                    if p.as_posix() not in FILES and not (p.parent == Path("agents") and p.suffix == ".yaml"))
+     if others:
+         raise PackageError(f"{package_dir}: a package is YAML only; not part of one: {', '.join(others)}")
+     system = _load(package_dir / "system.yaml")
+diff --git a/src/sate/evaluate.py b/src/sate/evaluate.py
+index 8898d0d..b7af1cf 100644
+--- a/src/sate/evaluate.py
++++ b/src/sate/evaluate.py
+@@ -42,6 +42,7 @@ a candidate cannot supply its own.
+ from __future__ import annotations
+ 
+ import re
++from collections import Counter
+ 
+ from hurm.memory import as_value
+ from hurm.tooluse import KINDS as TOOL_KINDS
+@@ -59,6 +60,7 @@ CHECKS = {"fields": ({"required"}, set(), None),
+           "runs": ({"tool"}, {"args", "stdout"}, "run")}
+ MARK = re.compile(r"\{([A-Za-z_][\w-]*)\.([\w.-]+)\}")
+ NEAR = 2
++HASH = re.compile(r"[0-9a-fA-F]{7,}")
+ 
+ 
+ class Evaluate:
+@@ -140,7 +142,8 @@ class Evaluate:
+             return False, {"problem": f"{c['field']} holds no citation"}
+         for cite in cites:
+             path, line, quote = (cite.get(k) for k in ("path", "line", "quote")) if isinstance(cite, dict) else (None,) * 3
+-            if not isinstance(path, str) or not isinstance(line, int) or not isinstance(quote, str) or not quote.strip():
++            if (not isinstance(path, str) or not isinstance(line, int) or isinstance(line, bool)
++                    or not isinstance(quote, str) or not quote.strip()):
+                 seen.append({"cite": cite, "ok": False, "problem": "a citation gives path, line and quote"})
+                 continue
+             try:
+@@ -162,14 +165,23 @@ class Evaluate:
+             return False, {"problem": got.get("problem", "the command failed")}
+         pattern = re.compile(c.get("pattern") or r"^(\S+)")
+         listed = [m.group(1) for m in map(pattern.match, got["stdout"].splitlines()) if m]
+-        keys = [str(i.get(c["key"], "")) if isinstance(i, dict) else "" for i in items]
+-        same = lambda a, b: bool(a) and (a == b or (min(len(a), len(b)) >= 7                # noqa: E731
+-                                                    and (a.startswith(b) or b.startswith(a))))   # a short id, as git prints it
+-        invented = [k for k in keys if not any(same(k, x) for x in listed)]
+-        left_out = [x for x in listed if not any(same(k, x) for k in keys)]
+-        twice = sorted({k for k in keys if keys.count(k) > 1})
+-        return not invented and not left_out and not twice, {"listed": len(listed), "items": len(keys),
+-                                                            "invented": invented, "left_out": left_out, "twice": twice}
++        keys = [i.get(c["key"]) if isinstance(i, dict) else None for i in items]
++        invented, ambiguous, matched = [], [], Counter()
++        for value in keys:
++            key = "" if value is None else str(value)
++            matches = [x for x in listed if key and (key == x or (
++                HASH.fullmatch(key) and HASH.fullmatch(x) and (key.startswith(x) or x.startswith(key))))]
++            if not matches:
++                invented.append(key)
++            elif len(matches) > 1:
++                ambiguous.append(key)
++            else:
++                matched[matches[0]] += 1
++        left_out = [x for x in listed if x not in matched]
++        twice = sorted(x for x, count in matched.items() if count > 1)
++        return not (invented or ambiguous or left_out or twice), {
++            "listed": len(listed), "items": len(keys), "invented": invented,
++            "left_out": left_out, "twice": twice, "ambiguous": ambiguous}
+ 
+     @staticmethod
+     def _file_has(c, art, fill, call):
+diff --git a/src/sate/improve.py b/src/sate/improve.py
+index ddbf058..d48af45 100644
+--- a/src/sate/improve.py
++++ b/src/sate/improve.py
+@@ -160,16 +160,24 @@ def write_into_package(package_dir, sources: dict, source: str, name: str, text:
+     come out as given, and nothing else may change."""
+     import package as packages
+     package_dir = Path(package_dir)
+-    before = packages.load(package_dir)
++    expected = packages.load(package_dir)
+     try:
+         if sources.get(source, {}).get("from") == "agents":
+             path = package_dir / "agents" / f"{name}.yaml"
+-            path.write_text(set_block(path.read_text(), ["act", "prompt"], text))
++            updated = set_block(path.read_text(), ["act", "prompt"], text)
++            agents = expected["agents"]
++            index, agent = next((i, a) for i, a in enumerate(agents) if a["name"] == name)
++            sate = agent["sate"]
++            agents[index] = {**agent, "sate": {**sate, "act": {**sate["act"], "prompt": text}}}
+         else:
+             path = package_dir / "memory.yaml"
+-            path.write_text(set_item(path.read_text(), source, name, text))
++            updated = set_item(path.read_text(), source, name, text)
++            memory_sources = expected["hurm"]["memory"]["sources"]
++            index, spec = next((i, s) for i, s in enumerate(memory_sources) if s["id"] == source)
++            memory_sources[index] = {**spec, "items": {**spec["items"], name: text}}
+     except (StopIteration, FileNotFoundError):
+         raise PackageError(f"the package has no {source}/{name} to change") from None
++    path.write_text(updated)
+     changed = [str(path.relative_to(package_dir))]
+     if case:
+         case = {k: v for k, v in case.items() if k != "replies"}    # recorded replies never go in a package
+@@ -178,14 +186,10 @@ def write_into_package(package_dir, sources: dict, source: str, name: str, text:
+         added = yaml.safe_dump([case], allow_unicode=True, sort_keys=False, width=100)
+         cases.write_text(cases.read_text().rstrip("\n") + "\n\n" + added)
+         changed.append("cases.yaml")
++        expected["cases"] = expected["cases"] + [case]
+     after = packages.load(package_dir)
+-    got = (next(a for a in after["agents"] if a["name"] == name)["sate"]["act"]["prompt"]
+-           if sources.get(source, {}).get("from") == "agents"
+-           else next(s for s in after["hurm"]["memory"]["sources"] if s["id"] == source)["items"][name])
+-    if got != text:
+-        raise PackageError(f"the change to {source}/{name} did not read back as written")
+-    if len(after["cases"]) != len(before["cases"]) + (1 if case else 0):
+-        raise PackageError("cases.yaml did not read back with the one case added")
++    if after != expected:
++        raise PackageError(f"the package did not read back as expected after the change to {source}/{name}")
+     return changed
+ 
+ 
+@@ -194,6 +198,8 @@ def block(text: str, indent: int) -> list:
+     chomp = "|-" if not text.endswith("\n") else "|+" if text.endswith("\n\n") else "|"
+     body = text.rstrip("\n").split("\n")
+     extra = [""] * (len(text) - len(text.rstrip("\n")) - 1) if chomp == "|+" else []
++    if next((line for line in body if line), "").startswith(" "):
++        chomp = "|2" + chomp[1:]
+     return [chomp] + [" " * indent + line if line else "" for line in body] + extra
+ 
+ 
+diff --git a/tests/break_the_code.py b/tests/break_the_code.py
+index 4a3c609..bd4fb07 100644
+--- a/tests/break_the_code.py
++++ b/tests/break_the_code.py
+@@ -201,7 +201,12 @@ BREAKS = [
+      "                dict({\"agent\": case.get(\"to\") or self.entry, \"case\": case, \"status\": \"unstable\",",
+      "test_a_case_that_flips"),
+     ("I-13", "a change written into the package is not read back", "src/sate/improve.py",
+-     "    if got != text:", "    if False:", "test_a_change_that_does_not_read_back"),
++     "    if after != expected:", "    if False:", "test_a_change_that_does_not_read_back"),
++    ("I-13", "package readback only counts cases", "src/sate/improve.py",
++     "    if after != expected:", '    if len(after["cases"]) != len(expected["cases"]):',
++     "test_readback_refuses_other_changes"),
++    ("I-13", "literal blocks let YAML infer the indentation of indented text", "src/sate/improve.py",
++     '        chomp = "|2" + chomp[1:]', "        pass", "test_a_block_keeps_leading_spaces"),
+     ("I-7", "a fix for an error from a run needs no case that shows it", "src/satec/evolver.py",
+      "    if error is not None and not own and not isinstance(error.get(\"case\"), dict):", "    if False:",
+      "test_a_fix_for_an_error_from_a_run"),
+diff --git a/tests/test_kinds.py b/tests/test_kinds.py
+index 6589bd6..54d53a0 100644
+--- a/tests/test_kinds.py
++++ b/tests/test_kinds.py
+@@ -154,6 +154,8 @@ def test_cites_passes_a_quote_on_its_line_or_near_it(projects, tmp_path):
+ @pytest.mark.parametrize("cite", [{"path": "kettle/settings.py", "line": 1, "quote": "BOIL_TIMEOUT_S = 999"},
+                                   {"path": "kettle/other.py", "line": 1, "quote": "BOIL_TIMEOUT_S = 240"},
+                                   {"path": ".git/config", "line": 1, "quote": "[core]"},
++                                  {"path": "kettle/settings.py", "line": True, "quote": "BOIL_TIMEOUT_S = 240"},
++                                  {"path": "kettle/settings.py", "line": False, "quote": "BOIL_TIMEOUT_S = 240"},
+                                   {"path": "kettle/settings.py", "quote": "BOIL_TIMEOUT_S = 240"}])
+ def test_cites_fails_a_quote_that_is_not_there(projects, tmp_path, cite):
+     out = run_answerer(projects, tmp_path, [cite])
+@@ -188,6 +190,36 @@ def test_listed_by_names_what_is_invented_left_out_or_listed_twice(projects, tmp
+     assert out.status == "not_accepted" and failed["one-item-per-commit"][word]
+ 
+ 
++SHORT_HASH = "abcdef0"
++LONG_HASH = SHORT_HASH + "1" * 33
++OTHER_HASH = SHORT_HASH + "2" * 33
++
++
++@pytest.mark.parametrize("ids, listed, passed, problem", [
++    ([SHORT_HASH], [LONG_HASH], True, None),
++    ([LONG_HASH], [SHORT_HASH], True, None),
++    ([SHORT_HASH, LONG_HASH], [LONG_HASH], False, "twice"),
++    ([LONG_HASH, OTHER_HASH], [SHORT_HASH], False, "twice"),
++    ([SHORT_HASH], [LONG_HASH, OTHER_HASH], False, "ambiguous"),
++    (["release"], ["release-1"], False, "invented"),
++    ([None], ["None"], False, "invented"),
++    (["None"], ["None"], True, None),
++])
++def test_listed_by_matches_each_id_once(ids, listed, passed, problem):
++    from sate.evaluate import Evaluate
++
++    criterion = {"field": "items", "key": "id", "tool": "list"}
++    artifact = {"items": [{"id": key} for key in ids]}
++
++    def call(tool):
++        return {"exit": 0, "stdout": "\n".join(listed)}
++
++    ok, evidence = Evaluate._listed_by(criterion, artifact, None, call)
++    assert ok is passed
++    if problem:
++        assert evidence[problem]
++
++
+ def test_file_has_fails_an_item_the_file_does_not_hold(projects, tmp_path):
+     out = notes(projects, tmp_path, ITEMS, ITEMS[0]["text"] + "\n")
+     failed = {f["criterion"]: f["observation"] for f in out.failed}
+diff --git a/tests/test_package.py b/tests/test_package.py
+index acf6ccf..858911b 100644
+--- a/tests/test_package.py
++++ b/tests/test_package.py
+@@ -51,6 +51,15 @@ def test_a_package_is_yaml_only(projects, stray):
+         packages.load(projects / "template")
+ 
+ 
++@pytest.mark.parametrize("stray", ["nested/agents/extra.yaml", "nested/system.yaml", "agents/nested/agent.yaml"])
++def test_a_package_refuses_misplaced_yaml(projects, stray):
++    path = projects / "template" / stray
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text("{}\n")
++    with pytest.raises(PackageError, match=stray):
++        packages.read(projects / "template")
++
++
+ def test_a_file_that_is_not_yaml_is_named(projects):
+     (projects / "template" / "runtime.yaml").write_text("models: [unclosed\n")
+     with pytest.raises(PackageError, match="runtime.yaml: not YAML"):
+diff --git a/tests/test_run.py b/tests/test_run.py
+index 0ef07fa..44b50e8 100644
+--- a/tests/test_run.py
++++ b/tests/test_run.py
+@@ -842,6 +842,48 @@ def test_a_change_that_does_not_read_back_as_written_is_not_sent(tmp_path, monke
+         improve.write_into_package(package, sources, "prompts", "triage", "what was meant")
+ 
+ 
++@pytest.mark.parametrize("text", ["  first\nsecond", "  first\n", "\n  first\nsecond\n\n"])
++def test_a_block_keeps_leading_spaces(text):
++    from sate import improve
++
++    written = improve.set_block("act:\n  prompt: old\n  kind: command\n", ["act", "prompt"], text)
++    assert yaml.safe_load(written)["act"]["prompt"] == text
++
++
++@pytest.mark.parametrize("changed", ["other field", "existing case", "added case"])
++def test_readback_refuses_other_changes(projects, monkeypatch, changed):
++    from sate import improve
++
++    package = projects / "airline-desk"
++    sources = {s["id"]: s for s in yaml.safe_load((package / "memory.yaml").read_text())["sources"]}
++    case_ = {"id": "new-case", "payload": {}, "expect": {"status": "accepted"}, "replies": []}
++    write = improve.set_block
++    dump = yaml.safe_dump
++
++    def set_block(original, path, value):
++        if changed == "other field":
++            system = package / "system.yaml"
++            data = yaml.safe_load(system.read_text())
++            data["goal"] += " Changed."
++            system.write_text(dump(data))
++        if changed == "existing case":
++            cases = package / "cases.yaml"
++            data = yaml.safe_load(cases.read_text())
++            data[0]["id"] += "-changed"
++            cases.write_text(dump(data))
++        return write(original, path, value)
++
++    def safe_dump(data, **kwargs):
++        if changed == "added case":
++            data = [{**data[0], "id": "changed-case"}]
++        return dump(data, **kwargs)
++
++    monkeypatch.setattr(improve, "set_block", set_block)
++    monkeypatch.setattr(yaml, "safe_dump", safe_dump)
++    with pytest.raises(PackageError, match="did not read back"):
++        improve.write_into_package(package, sources, "prompts", "triage", "New prompt.", case_)
++
++
+ def test_only_adopt_or_rollback_can_be_asked_as_a_pull_request(projects):
+     import package as packages
+     def via(point, how):

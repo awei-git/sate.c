@@ -21,6 +21,90 @@ command line. 0.1.0 stays available at its tag.
 - The tools that checked the removed material.
 
 ### Added
+- `improve.then`: an agent whose errors go to a builder may name an Evolver as well
+  (`{n: 2, by: ask.smith, then: ask.tuner}`). A builder's change that brings no tool is refused
+  (`no_tool`: it is not run, and nothing is put to the human), and the error then goes on to that
+  Evolver, once, as it would have gone had the agent named the Evolver alone; nothing the builder
+  wrote goes with it. No other way a builder's try ends sends the error on. Both tries are in
+  `fixes.jsonl`, the builder's with `handed_on`. In a run and with `--fix` alike.
+- A builder: `improve.by` may name a `delegate` tool that reaches a child system, and an error
+  then goes to that system with a copy of the whole package as its world (`src/sate/tree.py`).
+  The copy is the package as it is in force, without its oracles and its cases. The error is
+  handed over as any assignment to a child system is: budget taken out first, a receipt, the
+  tool's timeout. What the builder hands back is fenced (anything but a script under `tools/`,
+  its entry, and the prompt and the list of tools of the one agent whose run failed, never an
+  evaluator, ends the try and is reported to the human; so does a change set that does not
+  read as a package), bound (the digest of every script
+  under `tools/` is set from the file), loaded, and tried: the system is built from the tree
+  with an empty state and the task that failed is run again beside the regression set (as
+  `retry-<error>`, or the first `retry-<error>-<n>` no case that asks something else holds: error
+  ids start again in every state, and a case an earlier fix carried in is never run in its place;
+  Runtime's final check fails a case to fix whose id the set holds for another task); it has
+  to pass with a call to a tool the change brings, whose command did not fail, and not to pass
+  when those tools are emptied (a tool called and not used fixed nothing). That task is
+  written into the tree's `cases.yaml`, so the change and its case are adopted in the same
+  write. The write is one at a time for a package, looks at the package and the cases once more
+  under its lock, is taken back whole if it fails part way, and with `via: pull_request` is not
+  made into a copy that is not the package the tree was made from. A tree
+  that passes is promoted under `promoted/<id>/tree/` and put to the human, and is adopted only
+  as sealed and only onto the package it was made from, with the cases there were then. Before this, a change could reach one
+  definition, and a tool added by hand needed its digest typed in.
+- The contract of `merge-conflicts` says how the tool is listed, and its runner holds the entry
+  in `tooluse.yaml` to it: the tool is accepted only if its entry starts it as the cases do. A
+  tool that prints a key the contract does not name is wrong, and each case is run twice, as
+  written and with its paths moved under a folder.
+- `projects/tool-builder`: an ordinary package that is such a builder. Its Worker is one coding
+  agent's run in the copy; it is given the contract of the tool and never the cases; its oracle
+  runs the tool on them. In the tests the tool it is recorded as writing is one written by hand
+  (`tests/fixtures/tools/conflicts.py`): no model has built a tool yet.
+  `projects/queue-desk` stays the desk as first built, with no builder. `bench/case1/wire.py`
+  makes a copy of it with the tool builder as its child; on that copy, with recorded replies,
+  the desk asks for a tool that merges and is blocked, the tool is built, held to its contract,
+  bound and sealed, the blocked task passes on the tree, and an approval puts four files into
+  the desk's package.
+- `bench/case1/merge-conflicts.md`, the contract of the first tool; `merge-conflicts-cases.json`,
+  26 cases in four classes (no conflict, conflict, an input missing, the base changed), worked
+  out by hand from the contract by an evaluator who builds no tool, with that evaluator's notes;
+  `contract_check.py`, which lays the cases out, runs a tool on them and says which failed and
+  in what way, never what was expected. The contract was tightened on the notes before any tool
+  was built to it: regions are compared exactly, `summary` is required, a whole diff has to
+  apply, and an empty diff is no change; the notes themselves are kept as written, before these
+  changes. The cases and the tool written by hand, made apart, agree on all 26, region for region.
+  Fourteen cases were added later for the corners the notes list (an input of the wrong kind,
+  an empty diff, both sides removing a path, a NUL byte, no newline at the end, CRLF, a blank in
+  a path, a removal of what the base lacks, a removal against a change when `theirs` is a
+  folder), by the author of the tool written by hand, with what they expect worked out by
+  `holds.py` (#249). The runner now holds the entry at the depth of the list's other entries and
+  refuses tabs, a pattern under `args` that is empty or does not compile, output past the
+  entry's 4000 characters, and a set with fewer than three cases of a class; it starts the tool
+  with the `python3` on the PATH, as the entry does. A file that is not empty and names no path
+  does not apply (exit 3, path `""`).
+- `tools/`, a second folder of a package for scripts: command lines that judge nothing. They are
+  named by `script` tools, locked by their sha256 and run as a script in `oracles/` is. No check
+  judges by one: what Evaluate reads through lies in `oracles/`, which stays the human's.
+- `projects/queue-desk`: the system for that case as first built, with no tool that merges files.
+  Its oracle checks only that an answer is whole and reads back from the state: the queue's
+  rules worked out in full, with a real three-way merge, would make an accepted answer right by
+  construction, so that reading lives in `bench/case1/holds.py`, outside every package. Its
+  three cases are small queues.
+  The replies its tests replay are written by hand. The trial under `bench/case1/batch1/trial/`
+  ran on the earlier package, before its oracle was replaced with the read-back check (see
+  `bench/case1/batch1/trial/README.md`); the current package has not been run on a model.
+- `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
+  state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
+  from history by `freeze.py`, and the queue as first observed.
+  The recorded answers of the three states were worked out from the contract alone by an
+  evaluator who builds no answerer; they and `holds.py`, a second reading of the rules, agree. The three-way
+  merges find seven conflicts among the six pull requests of that time, where the review that
+  started the case had named one. `batch2/SEALING.md` fixes how the held-out batch is sampled,
+  sealed and run, before any state of it exists.
+  `baseline.py` is the plain script, `judge.py` compares an output with a recorded answer and
+  works the conflicts out again for itself, and `tools/scoreboard.py` prints the table with a
+  column for the script, a bare coding agent and the system; a column nobody ran says `not run`.
+  The script and `holds.py`, written apart, are held to each other by a test.
+  `bare_agent.py` is the bare coding agent's run. `batch1/trial/` is one run of the two model
+  columns on the smallest model: each answered two states of three, the same one unanswered,
+  and the script was right on all three.
 
 - `src/`: the code, one file for each part of the architecture. `sate/` holds the four stages
   (`recreate`, `act`, `evaluate`, `improve`), `satec/` the four roles and C (`orchestrator`,
@@ -29,7 +113,8 @@ command line. 0.1.0 stays available at its tag.
   its part of the system. Three build files put the parts together: `build_agent.py`,
   `build_multi_agents.py`, `build_agentic_system.py`. One dependency: PyYAML. Python 3.15; CI
   runs on it alone, and 3.10 and 3.12 are no longer tested.
-- The project package: a folder of YAML files and nothing else. `system.yaml` (name, goal, entry
+- The project package: a folder of YAML files, and since then two folders of scripts beside them
+  (`oracles/` and `tools/`, above). `system.yaml` (name, goal, entry
   agent, child systems), one file for each HURM support (`human.yaml`, `tooluse.yaml`,
   `runtime.yaml`, `memory.yaml`), `agents/<name>.yaml` (role and the four stages, the prompt
   included) and `cases.yaml` (the regression set). A child system is a package of its own, named
@@ -78,7 +163,17 @@ command line. 0.1.0 stays available at its tag.
   tool's `budget` was not enforced before. What an assignment was given stays held while anything
   handed out below it is still out, and what is held is not there for anyone else to spend.
 - `tools/check_sate.py`: five counterexamples from an outside review of the engine, as checks.
-- `oracles/`, the one folder of a package that is not YAML: scripts its `script` tools run, each
+- A tree is made, tried and adopted without a file taking the run down with it: a child two tools
+  reach is one system (copied, counted and held once), a child no tool reaches is copied too, a
+  file that cannot be read back ends the try, a case whose system cannot be built has failed, a
+  file keeps its mode through an adoption and through one taken back, and an approved tree that
+  cannot be written is taken back and a human is told. A case that could not be set up was
+  not asked: it has failed, apart, and a change is not said to have fixed it. Taking a write
+  back leaves alone what the write never reached and puts each file back in one step. A case
+  that was not asked is `not run` and evidence of nothing: in a builder's comparison, in the
+  run with the tools emptied, in an Evolver's gain and in the final check. A child of a program
+  that holds the cases holds nothing, whichever thread held them.
+- `oracles/`, the first folder of a package that is not YAML (`tools/`, above, is the second): scripts its `script` tools run, each
   named with the sha256 of the file as its owner read it. The package is refused when a file
   there is unnamed, a link, or not what its digest says; what runs is the text read with the
   package; a script changed on disk since is not run, and the work stops and asks the human. No
@@ -118,6 +213,13 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- A tree built again from a state whose adopted case has since reached the package carries that
+  case once, as the package has it. Before, the case was written into the tree's `cases.yaml` a
+  second time.
+
+- A candidate of a package that names a child system by a path out of its folder
+  (`systems: {desk: ../desk}`) is now written and read back: the child is read from where the
+  package is. Before, an Evolver's change in such a package could not be promoted at all.
 - What a child system or a live regression case spends is written to its caller's ledger at the
   moment it is spent, once. Nothing is settled when the work comes back, so work that comes back
   late, or never, is neither lost nor charged twice; its budget stays held until it ends, and the

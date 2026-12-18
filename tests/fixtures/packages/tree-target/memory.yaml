@@ -1,0 +1,5 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - {id: criteria, form: definitions, items: {counted: "The number given is the number of lines the note has."}}
+  - {id: results, form: state}
+  - {id: log, form: log}

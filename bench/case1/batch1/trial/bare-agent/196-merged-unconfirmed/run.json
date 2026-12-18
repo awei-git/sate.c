@@ -1,0 +1,14 @@
+{
+ "seconds": 503.8,
+ "usd": 0.8019874300000001,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-haiku-5-5",
+ "max_usd": 0.75,
+ "tools": "Read,Glob,Grep",
+ "turns": 53,
+ "held_by": "seatbelt",
+ "answered": false,
+ "network_mode": "the model's own client only; no web tools, no shell",
+ "problem": "stopped at its budget"
+}

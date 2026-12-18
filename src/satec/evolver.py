@@ -23,6 +23,7 @@ touch the protected criteria, and a change to the Human support is a recommendat
 """
 from __future__ import annotations
 
+from hurm import runtime as runtimes
 from records import Check, Proposal
 from sate import improve
 from satec import Role
@@ -68,7 +69,11 @@ def gain(agent, run, candidate) -> Check:
         cases.append(error["case"])
     must = [c["id"] for c in own] + ([error["case"]["id"]] if error and isinstance(error.get("case"), dict) else [])
     live = hurm.runtime.replies is None
-    before = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, live=live)}
+    stood = hurm.runtime.run_cases(cases, live=live)
+    if runtimes.unasked(stood):                      # not failed: not asked. Nothing shows what a change would fix
+        return Check("gain-over-baseline", "outcome", False,
+                     {"problem": f"cases that could not be set up as things stand: {', '.join(runtimes.unasked(stood))}"}, by=NAME)
+    before = {r["id"]: r["passed"] for r in stood}
     after = {r["id"]: r["passed"] for r in hurm.runtime.run_cases(cases, {a["source"]: {a["name"]: a["text"]}}, live=live)}
     evidence = {"baseline": hurm.memory.versions(a["source"]).get(a["name"]), "cases": sorted(before),
                 "baseline_passed": sum(before.values()), "candidate_passed": sum(after.values()),

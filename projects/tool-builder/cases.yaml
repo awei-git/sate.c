@@ -1,0 +1,71 @@
+# One case: a small desk that was asked whether two changes fit together, called a tool it does
+# not have, and was blocked. The world is what Improve hands the builder: the desk's package as
+# tree/target, without its oracles, and the run that failed as error.json.
+- id: a-desk-with-no-tool-that-merges
+  world:
+    error.json: |
+      {
+       "package": "tree/target",
+       "agent": "desk",
+       "status": "blocked",
+       "detail": "desk: tool 'merge.conflicts' is not on its whitelist; blocked, logged, held for a human",
+       "failed": [],
+       "tool_calls": [{"tool": "state.read", "args": {"path": "state.json"}}],
+       "task": {"state": "both-open"}
+      }
+    tree/target/system.yaml: |
+      name: small-desk
+      goal: For one state of a queue, say which open pull requests cannot both go in.
+      entry: desk
+      systems: {}
+    tree/target/tooluse.yaml: |
+      # The state is a folder: state.json, diffs/<number>.diff (each pull request against its
+      # merge base) and files/<commit>/<path> (the files those diffs touch, at each commit).
+      tools:
+        - {name: state.list, kind: list_files, paths: ["**/*"], timeout_s: 10}
+        - {name: state.read, kind: read_file, paths: ["**/*"], max_lines: 400, timeout_s: 10}
+    tree/target/agents/desk.yaml: |
+      role: worker
+
+      recreate:
+        model: weak
+        config_version: "1"
+        seed: 7
+        temperature: 0
+        requires: [state]
+        reads: [prompts]
+        writes: [results, log]
+        tools: [state.list, state.read]
+
+      act:
+        kind: model
+        max_steps: 20
+        prompt: |
+          The folder in front of you is one state of a work queue. For every two open pull
+          requests that change the same path, say whether they conflict.
+
+          How to work:
+          - Read state.json first.
+          - Read the two diffs around the lines both touch. You have no tool that merges files.
+
+          Tools you may call:
+          {tools}
+
+          What you have seen so far:
+          {observations}
+
+          Reply with one JSON object: {"call": {"tool": "<name>", "args": {...}}} or
+          {"artifact": {"conflicts": [...]}}.
+
+      evaluate:
+        max_attempts: 1
+        criteria:
+          - {id: answered, object: outcome, check: fields, required: [conflicts]}
+
+      improve: {n: 1}
+  payload:
+    package: tree/target
+    agent: desk
+    status: blocked
+    detail: "desk: tool 'merge.conflicts' is not on its whitelist; blocked, logged, held for a human"
+  expect: {status: accepted}

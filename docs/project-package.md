@@ -1,7 +1,7 @@
 # The project package
 
 A project package describes one system, and nothing else describes it. It is a folder of YAML
-files, plus any scripts it carries in `oracles/`. This page covers what goes in each file, how
+files, plus any scripts it carries in `oracles/` and `tools/`. This page covers what goes in each file, how
 `src/` reads a package and builds a system from it, and what happens when that system runs.
 
 The examples here come from [`projects/`](../projects/). [`repo-qa`](../projects/repo-qa/) has one
@@ -11,9 +11,9 @@ agent, [`release-notes`](../projects/release-notes/) has four agents (one of eac
 earlier open-source agent projects, gpt-engineer and swarm's airline example, rewritten as
 packages.
 
-## The rule: YAML, plus `oracles/`, and nothing else
+## The rule: YAML, plus `oracles/` and `tools/`, and nothing else
 
-A package holds seven kinds of file, and one folder of scripts, and nothing else:
+A package holds seven kinds of file, and two folders of scripts, and nothing else:
 
 ```
 my-system/
@@ -25,10 +25,11 @@ my-system/
   agents/
     <name>.yaml        one agent: its role and its four stages, prompt included
   cases.yaml           the regression set
-  oracles/             optional: scripts its `script` tools run, each locked by its digest
+  oracles/             optional: scripts that judge, each locked by its digest; the human's
+  tools/               optional: command lines that judge nothing, locked the same way
 ```
 
-A package with any other file is refused: a Python file outside `oracles/`, a markdown prompt, a
+A package with any other file is refused: a Python file outside `oracles/` and `tools/`, a markdown prompt, a
 JSON file, or a `.yml` spelling. A package also holds no recorded model replies; those are test data and live in
 [`tests/fixtures/replies/`](../tests/fixtures/replies/).
 
@@ -44,13 +45,21 @@ Three reasons for the rule:
 
 When a package needs behaviour that no kind has, there are two ways, and code in the YAML is
 neither. A behaviour every package can use is a new kind in `src/`, with its tests. A check or a
-small command line of this package's own is a script in `oracles/`, run by a `script` tool:
+small command line of this package's own is a script the package carries, run by a `script` tool.
+A script that judges lies in `oracles/`; one that judges nothing lies in `tools/`:
 
 - **`oracles/` is the human's**, like the protected criteria. Every file in it is named by a
   `script` tool, with `sha256`, the digest of the file as its owner read it. A file there that no
   tool names, a link (including `oracles/` itself or any folder on the way to a script), two tools
   naming the same script under different spellings, or a script that is not what its digest says,
   and the package is refused.
+- **`tools/` is the builder's.** A command line that only looks something up or works something
+  out, such as one that tells whether two changes can be merged, lies in `tools/`. It is named,
+  locked by its digest, read and run exactly as a script in `oracles/` is, and the same things
+  get the package refused. What differs is whose it is: a change to a file in `tools/`, with the
+  new digest in `tooluse.yaml`, is an ordinary change to a candidate package. No check judges by
+  a script in `tools/`: a criterion that reads through a `script` tool reads through one in
+  `oracles/`, or the package is refused. Otherwise a builder could rewrite its own judge.
 - **What runs is what was read.** The script is read once with the package and written out, for
   each call, to a folder of its own that the command can read and not write. A script that
   changed on disk since the package was read is not run: the work stops, frozen, and the human
@@ -159,7 +168,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 | `list_files` | observe | `under` | `paths`, `exclude` |
 | `search` | observe | `text` | `paths`, `exclude`, `max_hits` |
 | `run` | observe | one value for each `{mark}` in `argv` | `argv`, a pattern for each mark in `args`, `max_chars` |
-| `script` | observe | one value for each `{mark}` in `argv`, and `input`, text handed on its standard input | `script` (a file in `oracles/`), `sha256`, `argv` with `{script}` once, `args`, `max_chars` |
+| `script` | observe | one value for each `{mark}` in `argv`, and `input`, text handed on its standard input | `script` (a file in `oracles/` or `tools/`), `sha256`, `argv` with `{script}` once, `args`, `max_chars` |
 | `memory_read` | observe | `name` | `source` |
 | `write_file` | act | `path`, `text` | `paths` |
 | `delegate` | delegate | the payload | `agent` or `system`, and a `budget`: what the one assignment may spend, enforced for an agent of the same system as for a child system |
@@ -182,7 +191,7 @@ Every tool has a name, a kind and a timeout. The kinds are written in
 - **A `run` tool is for commands that read.** Nothing can tell what a command does, so a command
   that writes would be a write with no read-back. Choosing the command is the package author's
   responsibility.
-- **A `script` tool is a `run` tool whose program the package carries**, in `oracles/` (see the
+- **A `script` tool is a `run` tool whose program the package carries**, in `oracles/` or `tools/` (see the
   rule at the top of this page). It is held the same way, except that each call gets a fresh
   temporary folder for `HOME`, `TMPDIR` and its only writable place (deleted when the call ends),
   with Python's user site-packages disabled; the folder its script is written to is shown to it and
@@ -345,7 +354,78 @@ passes is promoted to a candidate package, and the task runs again under it once
 adopted it. An accepted run goes to no Evolver. What came of each try is written down against the
 error, and the error stays open until a fix is adopted. `--fix` first adopts a promoted change a
 human has approved since, then hands each open error to an Evolver once more: the Evolver of the
-agent where it happened, or the entry agent's.
+agent where it happened, or the entry agent's. Where `by` names a builder (below), the error
+goes to the builder instead, the same way.
+
+An agent whose errors go to a builder may name an Evolver as well:
+`{n: 2, by: ask.smith, then: ask.tuner}`. One answer of the builder sends the error on to it: a
+change that brings no tool (`no_tool`, below). What is left to try then is a prompt, and the
+Evolver is handed the same error as it would be had the agent named it alone: the run, the task
+and what failed, and nothing the builder wrote. Its proposal goes through the Evolver's own gate.
+Every other way a builder's try ends (it handed in nothing, reached for what is a human's, left
+something that is not a package, or brought a tool that did not do the task) is a builder that
+failed as a builder, and the error stays with the record. The error goes on once: what the
+Evolver makes of it is not taken back to the builder in the same pass. Both tries are written
+down against the error, the builder's with `handed_on`. `then` is a `delegate` tool on the
+agent's whitelist that reaches an agent of this system, and has a use only after a builder;
+anything else is refused when the package is read. Like `by`, it is not offered to the model
+doing the task. `--fix` hands an error on the same way.
+
+`by` may instead name a `delegate` tool that reaches a child system: a **builder**
+([`sate/tree.py`](../src/sate/tree.py)). An Evolver proposes one definition; a builder changes a
+copy of the whole package, which is how a system gets a tool it lacks. The builder is an
+ordinary package ([`projects/tool-builder`](../projects/tool-builder/) is one). Its world is
+`tree/target`, this package as it is in force without its `oracles/` and its `cases.yaml`, and
+`error.json`, the run that failed; the packages of this system's children lie beside it, also
+without theirs. The error is handed over as any assignment to a child system is: its budget is
+taken out first, it has a receipt, and it is waited for no longer than the tool's `timeout_s`. It may
+add a script under `tools/` with its entry in `tooluse.yaml`, change a script under `tools/` that
+is already there, if no other agent has it and no check is made with it. Of the agents it changes one, the agent whose run failed, and of that one the prompt and
+the list of tools, to which it may add a tool it brings; an evaluator it does not change at all. Anything else in what it hands back ends the try and is reported
+to the human (`freeze`): a change to `oracles/`, `human.yaml`, `cases.yaml`, `runtime.yaml` or
+`system.yaml`; an agent added or removed; a change to an agent's role, criteria, improvement,
+what it reads or writes, or how it acts beyond its prompt; a tool removed; a tool changed or
+added that is not a script under `tools/`; a tool the package already had, given to an agent that did
+not have it; a change to any agent but the one whose run failed, or to an evaluator; any change to `memory.yaml`; a file that is none of these; a change to another package; and a change set with which the
+package no longer reads as one, since what it reaches cannot be told. A change set that brings no tool, new or with its entry or script rewritten,
+is not a builder's to hand in, even if the task would pass with it: it ends the try as `no_tool`, is not run, and nothing is put to the human.
+A change to a prompt alone is an Evolver's to propose, through its own gate: where the agent names one (`improve.then`, above), the error goes on to it at once. The engine then sets the `sha256` of every script under `tools/` from the
+file (a builder writes `"0"`; a `tooluse.yaml` that writes `tools` or a tool's key twice, takes a tool's keys from another entry, or writes a digest as an alias or a block of lines, is refused), loads the tree as a package, builds the system from it with an
+empty state, and runs the task that failed again there beside the regression set. The task is the case
+`retry-<error>`. An error's id is counted from `e0001` again in every new state, so that id may be held, in the
+regression set or in the tree, by a case that asks something else (one an earlier fix carried into the package):
+the task then takes the first `retry-<error>-<n>` that no such case holds, and the case that holds the id is never
+run, compared or carried in its place. Runtime's final check holds to the same: a case it must fix whose id the
+set holds for another task is not run, and the report fails and names it (`clashes`). A tree under
+which that task passes, with a call to a tool the change brings whose command did not fail, and no case is lost is tried once
+more with each of those tools emptied (its call is answered with nothing, as one that went well, and the tool is not run). If the task passes so
+too, the tool was called and what it said was not used: nothing is gained. Recorded replies say this
+with `when`: the reply after the call is recorded for the words the tool prints. Otherwise the tree
+passes Runtime's final check, has the task written into its `cases.yaml`, and is promoted and put to
+the human as a candidate is. A tool whose entry or script the change rewrites is held to the same as a
+new one; that shows the task needs the tool, not that it needs the rewrite (a rewrite that changes
+nothing, beside a prompt that does the work, passes: the human reads the diff). A new tool brings its own script: one that names the script of a tool that was there is a
+human's to add.
+An approval is held to the package the tree was made from and to every case there was then, by what
+it holds: if either changed, while the tree was tried or since, nothing is written and the error is tried
+again. Adopted, the files that differ are written into the package and read back; the next build has
+the tool. One adoption writes a package at a time; under that lock the package and the cases are
+looked at once more, so that what changed after the approval was checked is not written over, and no
+case joins a set of the system until the write is made (the engine's own writers wait; a file changed
+by hand does not). A file that was there keeps its mode. A write that fails part way is taken back,
+file by file, and where a file cannot be put back the failure names it; either way nothing is adopted,
+the error stays open, and the human is told (`freeze`). A file that cannot be read or written anywhere
+between the builder's answer and the promotion ends the try the same way a refusal does, never the run;
+so does a case that could not be set up on the package as it stands, or with the tools emptied. A case
+that was not asked (`not run`) is evidence of nothing, wherever it is looked at: not that a change fixed
+it, not that a tool was needed, not that the case is unstable; whatever it expects, it has not passed.
+A child system the package names and no tool of it reaches takes part in no run and is in no baseline,
+and is copied into the tree all the same, since the package does not load without it. With `via: pull_request` the copy the pull
+request is made in is held to the same tree: the package and every package under it (a child it names,
+beside it or inside it) must each be as it was when the tree was made and tried. A copy where any one
+of them is not is not written and no pull request is made; the question is put as a file instead, and
+its approval is held to the package as above (a child that moved makes it stale). An error whose record names no agent is the
+entry agent's, both for whom it is handed over and for whose file a builder may change. "In force" is the package's files with what was adopted since written in: a definition whose adopted text is not the file's, and a case that came with an adopted fix and is not yet in `cases.yaml`. A case the package already holds is carried once, as the package has it.
 
 **The role** ([`satec/`](../src/satec/)) adds no stage. It adds rules and, for two roles, a key:
 
@@ -482,7 +562,8 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    one is always run, and is never let through as unstable.
    A change that passed is **promoted**: written into a copy of the package under the state,
    `promoted/<proposal>/`, with `change.diff` and the proposal beside it. Nobody is asked for
-   that, and nothing that runs reads it. Then the human who decides adoptions is asked, and the
+   that, and nothing that runs reads it. The copy is of the package alone: a child system it
+   names by a path out of its folder is read from where the package is, and is not copied. Then the human who decides adoptions is asked, and the
    run does not wait: an answer already there is used; otherwise the run ends with the change
    promoted and the question open (`fixes.jsonl` names it), and `--fix` adopts the candidate when
    the answer is approve. The question names the candidate's digest (its proposal, its diff and
@@ -490,6 +571,14 @@ Input ─▶ admit ─▶ Create ─▶ Act ⇄ Evaluate ─▶ Output ─▶ De
    since, or a question that shows another change, is not adopted on an approve; the error stays
    open and a human is told. Adopted, it is written as a new version and the next Create binds it.
    Each try is written down against the error (`fixes.jsonl`).
+   With a builder in place of the Evolver the steps are the same and the change is a tree: the
+   copy the builder worked in is under `builds/<id>/`, the promoted tree under
+   `promoted/<id>/tree/` with `change.diff`, the diff against the package the copy was made
+   from as it is on disk (every file an approval writes, a definition or a case that only the
+   state held until then included, and no other), and `manifest.json`, the digest of every file of that package. The approval is for the
+   digest of the tree on the package as it stood: a package that changed since is `stale`, a
+   tree that was touched is not adopted and the human is told (`freeze`), whether the answer
+   was there when the tree was promoted or came later; the error then waits for that human.
 
    **Two kinds of step.** What can be taken back is done without asking anyone: Act and
    Evaluate in the task's copy of the world, the Evolver's proposal, its trial in copies of the
@@ -559,15 +648,16 @@ A call's price is known only when the call is over, so the call that crosses a l
   the package's budget.
 - **Offline.** `--regress --replies FILE` runs the cases on recorded replies, by case id. A
   judge's calibration reads its replies from the same file, by reference id. The tests run this
-  way. Their replies were recorded from live runs, and the release examples were recorded on a
+  way. Most of their replies were recorded from live runs; those of `queue-desk`, `tool-builder` and the
+  packages under `tests/fixtures/packages/` were written by hand (no model has built a tool yet). The release examples were recorded on a
   small git repository that [`tests/fixtures/worlds/kettle.py`](../tests/fixtures/worlds/kettle.py)
   makes with fixed commit ids.
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
   the answer is a file beside it. Runs, logs and memory versions are under the same folder.
 - **Errors.** Every error, from a run or a regression case, is written down in the state folder.
   `--errors` lists the ones still open, and the pull request or issue each waits on. `--fix`
-  first reads what the human decided on those (merged, closed), then hands each error that waits
-  for nobody to its Evolver once; errors alike (same agent, status and first failure) wait for
+  first reads what the human decided on those (merged, closed, or a question put as a file and
+  answered since), then hands each error that waits for nobody to its Evolver or its builder once; errors alike (same agent, status and first failure) wait for
   the first. With `--regress --live --fix`, the cases run, the failures are written down, and
   each goes to be fixed; every fix still waits for a human.
 
@@ -603,7 +693,7 @@ file to use is the smallest one that takes the package: `build_agent.py` for one
 
 - **Reach the network.** No tool kind does that yet.
 - **Run its own code unchecked.** A `run` tool runs a command the package names, and a `script`
-  tool a script the package carries in `oracles/`, as its owner read it. Their arguments are
+  tool a script the package carries in `oracles/` or `tools/`, as its owner read it or as the engine bound it. Their arguments are
   checked; what the command does is not, beyond what the operating system holds it to.
 - **Go on from a run that broke off.** A task whose run was stopped or ended in an error starts
   over from the world; the copy it left is kept for a human to read.

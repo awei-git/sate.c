@@ -1,0 +1,7 @@
+# Test fixture: a teller that is asked how long a note is and has no tool that counts. Its errors
+# go to a builder, a child system that works on a copy of this package (tests/test_tree.py).
+name: tree-target
+goal: Say how many lines a note has.
+entry: teller
+systems:
+  smith: ../tree-builder

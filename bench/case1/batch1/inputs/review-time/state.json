@@ -1,0 +1,323 @@
+{
+ "repo": "awei-git/sate.c",
+ "main": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+ "tasks": [
+  {
+   "issue": 171,
+   "task": "T0",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 196
+  },
+  {
+   "issue": 172,
+   "task": "T1",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 173,
+   "task": "T2",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 174,
+   "task": "T3",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 175,
+   "task": "T4",
+   "queue": "queue/blocked",
+   "requires": [
+    174
+   ],
+   "pr": null
+  },
+  {
+   "issue": 176,
+   "task": "T5",
+   "queue": "queue/blocked",
+   "requires": [
+    173
+   ],
+   "pr": null
+  },
+  {
+   "issue": 177,
+   "task": "T6",
+   "queue": "queue/blocked",
+   "requires": [
+    173
+   ],
+   "pr": null
+  },
+  {
+   "issue": 178,
+   "task": "T7",
+   "queue": "queue/blocked",
+   "requires": [
+    171
+   ],
+   "pr": null
+  },
+  {
+   "issue": 179,
+   "task": "T8",
+   "queue": "queue/blocked",
+   "requires": [
+    172
+   ],
+   "pr": null
+  },
+  {
+   "issue": 180,
+   "task": "T9",
+   "queue": "queue/blocked",
+   "requires": [
+    174
+   ],
+   "pr": null
+  },
+  {
+   "issue": 181,
+   "task": "T10",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 195
+  },
+  {
+   "issue": 182,
+   "task": "T11",
+   "queue": "queue/blocked",
+   "requires": [
+    181
+   ],
+   "pr": null
+  },
+  {
+   "issue": 183,
+   "task": "T12",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 191
+  },
+  {
+   "issue": 184,
+   "task": "T13",
+   "queue": "queue/blocked",
+   "requires": [
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183
+   ],
+   "pr": null
+  },
+  {
+   "issue": 185,
+   "task": "T14a",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 193
+  },
+  {
+   "issue": 186,
+   "task": "T14b",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 192
+  },
+  {
+   "issue": 187,
+   "task": "T15",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 194
+  },
+  {
+   "issue": 188,
+   "task": "T20",
+   "queue": "queue/blocked",
+   "requires": [
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    181,
+    182,
+    183,
+    184,
+    185,
+    186,
+    187
+   ],
+   "pr": null
+  },
+  {
+   "issue": 189,
+   "task": "T21",
+   "queue": "queue/blocked",
+   "requires": [
+    181,
+    188
+   ],
+   "pr": null
+  },
+  {
+   "issue": 190,
+   "task": "T22",
+   "queue": "queue/blocked",
+   "requires": [
+    189
+   ],
+   "pr": null
+  }
+ ],
+ "prs": [
+  {
+   "number": 191,
+   "head": "3e9a99a6f3c4efc25852b80b69ec0ae8199ff81e",
+   "merge_base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "paths": [
+    "CHANGELOG.md",
+    "docs/project-package.md",
+    "src/hurm/runtime.py",
+    "src/sate/act.py",
+    "tests/break_the_code.py",
+    "tests/fixtures/fake_agent.py",
+    "tests/test_run.py"
+   ]
+  },
+  {
+   "number": 192,
+   "head": "5529762a0eab368a2ad3e4623f4f514ec0861694",
+   "merge_base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "paths": [
+    "CHANGELOG.md",
+    "src/build_agent.py",
+    "src/hurm/human.py",
+    "src/hurm/memory.py",
+    "tests/break_the_code.py",
+    "tests/test_run.py"
+   ]
+  },
+  {
+   "number": 193,
+   "head": "908c1e0cf3f626700d2e383b1db3b77e1e638061",
+   "merge_base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "paths": [
+    "src/package.py",
+    "src/sate/evaluate.py",
+    "src/sate/improve.py",
+    "tests/break_the_code.py",
+    "tests/test_kinds.py",
+    "tests/test_package.py",
+    "tests/test_run.py"
+   ]
+  },
+  {
+   "number": 194,
+   "head": "2580ee07616b1d34830c86e5a18b50494a26f473",
+   "merge_base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "paths": [
+    "CHANGELOG.md",
+    "README.md",
+    "tests/break_the_code.py",
+    "tests/test_fleet.py",
+    "tools/fleet.py"
+   ]
+  },
+  {
+   "number": 195,
+   "head": "528a08306a3cdd86cef128cd28e7b59e77cd8d04",
+   "merge_base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "paths": [
+    "CHANGELOG.md",
+    "README.md",
+    "docs/project-package.md",
+    "src/hurm/runtime.py",
+    "src/interface.py",
+    "src/records.py",
+    "src/sate/act.py",
+    "src/sate/improve.py",
+    "src/sate/recreate.py",
+    "tests/break_the_code.py",
+    "tests/fixtures/fake_agent.py",
+    "tests/fixtures/fake_claude.py",
+    "tests/test_invariants.py",
+    "tests/test_run.py"
+   ]
+  },
+  {
+   "number": 196,
+   "head": "70d17f582a47929a25c51673559cf96c41d724ab",
+   "merge_base": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "cc8b4fb37fa14fb76f2e5b8101bc230d4de4455f",
+   "paths": [
+    "tests/break_the_code.py"
+   ]
+  }
+ ],
+ "confirmed": []
+}
