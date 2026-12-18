@@ -266,6 +266,59 @@ def test_an_approval_after_the_package_moved_is_stale(projects, tmp_path):
     assert files_of(projects / "tree-target") == moved
 
 
+def edit(projects):
+    """A person's ordinary change to a file of the package that no builder touches."""
+    path = projects / "tree-target" / "runtime.yaml"
+    path.write_text(path.read_text() + "# changed by a person\n")
+
+
+def test_a_file_changed_after_the_copy_is_not_written_back_as_it_was(projects, tmp_path, monkeypatch):
+    """A person changes a file of the package after it was copied and before what is in force is
+    written into the copy. The tree holds the file as it was. An approval does not write that
+    back over the person's change: the tree was made from another package, and is stale."""
+    def changed_then(place, hurm, was=tree._in_force):
+        if place.name == "target" and "changed by a person" not in (projects / "tree-target" / "runtime.yaml").read_text():
+            edit(projects)
+        return was(place, hurm)
+    monkeypatch.setattr(tree, "_in_force", changed_then)
+    system, out = run(projects, tmp_path, [change(projects), change(projects)])
+    assert "promote" in out.stages, system.hurm.runtime.logged("fixes")[-1]["why"]
+    assert "changed by a person" not in (promoted(system) / "tree" / "target" / "runtime.yaml").read_text()
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is False and tried[0]["stale"] is True
+    assert "changed by a person" in (projects / "tree-target" / "runtime.yaml").read_text()
+
+
+@pytest.mark.parametrize("times", [1, tree.COPIES])
+def test_a_copy_is_the_package_its_baseline_was_taken_from(projects, tmp_path, monkeypatch, times):
+    """A person changes a file of the package after its baseline was taken and before it is
+    copied. The copy is made again from what the package holds now, and the tree is adopted
+    with the person's change in it; a package that changes at every copy ends the try."""
+    made = []
+
+    def taken_then(hurm, was=tree.baseline):
+        held = was(hurm)
+        if len(made) < times:
+            made.append(held)
+            path = projects / "tree-target" / "runtime.yaml"
+            path.write_text(path.read_text() + f"# changed by a person {len(made)}\n")
+        return held
+    monkeypatch.setattr(tree, "baseline", taken_then)
+    system, out = run(projects, tmp_path, [change(projects), change(projects)])
+    if times == tree.COPIES:
+        assert out.status == "blocked" and not system.hurm.runtime.logged("promoted")
+        assert "changed while it was copied" in system.hurm.runtime.logged("not_promoted")[-1]["problem"]
+        return
+    assert "promote" in out.stages, system.hurm.runtime.logged("fixes")[-1]["why"]
+    assert "changed by a person 1" in (promoted(system) / "tree" / "target" / "runtime.yaml").read_text()
+    monkeypatch.undo()
+    answer(system)
+    tried = system.fix()
+    assert tried[0]["adopted"] is True
+    assert "changed by a person 1" in (projects / "tree-target" / "runtime.yaml").read_text()
+
+
 def test_what_was_adopted_into_memory_is_in_the_tree(projects, tmp_path):
     """The tree starts from what is in force, not from the files as first written: a prompt
     adopted earlier, which only memory holds, is in the copy the builder is shown."""

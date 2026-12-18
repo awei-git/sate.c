@@ -553,6 +553,9 @@ BREAKS = [
     ('I-7', 'a case that reached the package is run twice, or refused as a second one', 'src/hurm/runtime.py', '[c for c in added if c["id"] not in chosen]', 'added', 'test_a_case_adopted_earlier_is_in_the_tree'),
     ('I-7', 'a case carried by an earlier fix is tried in the place of the task that failed', 'src/sate/improve.py', '        if all(same_task(c, case) for c in held):', '        if True:', 'test_a_case_carried_by_an_earlier_fix_does_not_stand'),
     ('I-7', "Runtime's final check runs the case the set holds in the place of one it must fix", 'src/hurm/runtime.py', '            if held is not None and not same_task(held, case):', '            if False:', 'test_the_final_check_does_not_run_another_task_in_the_place'),
+
+    ('I-17', 'a tree is checked against a baseline taken after it was copied', 'src/sate/tree.py', '"baseline": made_from}', '"baseline": baseline(hurm)}', 'test_a_file_changed_after_the_copy'),
+    ('I-17', 'a copy is not held to the baseline taken before it', 'src/sate/tree.py', '        if all(of(files(place)) == made_from["packages"]', '        if True or all(of(files(place)) == made_from["packages"]', 'test_a_copy_is_the_package_its_baseline'),
 ]
 
 

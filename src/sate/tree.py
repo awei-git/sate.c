@@ -74,6 +74,7 @@ UNREAD = (PackageError, OSError, ValueError, TypeError, KeyError, AttributeError
 text: whatever goes wrong there ends the try, and never the run."""
 KEPT_BACK = (ORACLES, CASES)    # what judges a package: in no copy a builder is given
 SKIP = shutil.ignore_patterns(*NOT_ITS_OWN)
+COPIES = 2                      # tries at a copy of the package that is the one its baseline was taken from
 
 
 def digest(data: bytes) -> str:
@@ -121,23 +122,29 @@ def materialize(hurm, at) -> dict:
     if home is None or not Path(home).is_dir():
         raise PackageError("this system was built from a package read elsewhere: there is no folder to copy")
     home, root = Path(home).resolve(), at / "tree"
-    shutil.rmtree(at, ignore_errors=True)
-    root.mkdir(parents=True)
-    inside = Path(os.path.realpath(root))
-    placed, origins = [], []
-    for folder, theirs in units(hurm):
-        place = Path(os.path.normpath(inside / TARGET / os.path.relpath(folder, home)))
-        if inside not in place.parents:
-            raise PackageError(f"{folder.name}: a package of the tree lies above the one the change is for")
-        if not place.exists():
-            shutil.copytree(folder, place, ignore=SKIP, symlinks=True)
-        origins.append((place, folder))
-        placed.append((place, theirs))
+    for _ in range(COPIES):                          # what the tree is checked against is taken first, and the copy
+        made_from = baseline(hurm)                   # is held to it: a file a person changed meanwhile is not
+        shutil.rmtree(at, ignore_errors=True)        # written back as it was by an adoption of the tree
+        root.mkdir(parents=True)
+        inside = Path(os.path.realpath(root))
+        placed, origins = [], []
+        for folder, theirs in units(hurm):
+            place = Path(os.path.normpath(inside / TARGET / os.path.relpath(folder, home)))
+            if inside not in place.parents:
+                raise PackageError(f"{folder.name}: a package of the tree lies above the one the change is for")
+            if not place.exists():
+                shutil.copytree(folder, place, ignore=SKIP, symlinks=True)
+            origins.append((place, folder))
+            placed.append((place, theirs))
+        if all(of(files(place)) == made_from["packages"][os.path.relpath(folder, home)] for place, folder in origins):
+            break
+    else:
+        raise PackageError("the package changed while it was copied: the copy is not what it is checked against")
     for place, theirs in placed:                     # once every package is where the others say it is
         _in_force(place, theirs)
     for place, origin in origins:                    # a child no tool reaches runs nowhere, and is still a folder the
         _named(place, origin, inside)                # package names: without it the copy is no package
-    manifest = {"target": TARGET, "files": files(root), "baseline": baseline(hurm)}
+    manifest = {"target": TARGET, "files": files(root), "baseline": made_from}
     (at / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True))
     return manifest
 
