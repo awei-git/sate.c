@@ -1,0 +1,14 @@
+# The world is a copy of the package a tool is built for (tree/target, without its oracles) and
+# error.json, the run that failed.
+tools:
+  - name: tree.write
+    kind: write_file
+    paths: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+    timeout_s: 10
+  - name: contract.holds
+    kind: script
+    script: oracles/contract.py
+    sha256: f5dd880d49a25d55a0f3c6cf39e1deae3d51d07d1c14791784e9508022e4716c
+    argv: [python3, "{script}"]
+    max_chars: 6000
+    timeout_s: 300

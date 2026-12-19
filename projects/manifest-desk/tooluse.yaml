@@ -1,0 +1,12 @@
+# Read-only: the desk looks at the state and changes nothing in it.
+tools:
+  - {name: state.list, kind: list_files, paths: ["**/*"], timeout_s: 10}
+  - {name: state.read, kind: read_file, paths: ["**/*"], max_lines: 400, timeout_s: 10}
+  - {name: state.search, kind: search, paths: ["**/*"], max_hits: 40, timeout_s: 20}
+  - name: answer.form
+    kind: script
+    script: oracles/form.py
+    sha256: 038ed9d3bd818c7383bd97f60cf72f6af5872d71e3e28823140b8d0075349693
+    argv: [python3, "{script}"]
+    max_chars: 4000
+    timeout_s: 10

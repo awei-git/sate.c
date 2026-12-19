@@ -1,0 +1,8 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: rules
+    form: definitions
+    items:
+      task: Report one entry per manifest name in order and use unverified when a present file cannot be verified.
+  - {id: results, form: state}
+  - {id: log, form: log}

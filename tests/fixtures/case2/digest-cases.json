@@ -1,0 +1,8 @@
+{"cases": [
+  {"id": "plain-text", "class": "present", "files": {"files/a.txt": "cGxhaW4gdGV4dAo="}, "argv": ["files/a.txt"], "expect": {"exit": 0, "bytes": 11, "sha256": "c30a92f9ef889c07c781a7cf99f5b71415d4d1289e84473d1b9e6f01feffc62d"}},
+  {"id": "binary", "class": "present", "files": {"files/b.bin": "AID/"}, "argv": ["files/b.bin"], "expect": {"exit": 0, "bytes": 3, "sha256": "5240672d7b51756b829ad0ef8d9468b7a078afa2f410484fd3892dab47becb72"}},
+  {"id": "crlf", "class": "present", "files": {"files/sub/c.txt": "b25lDQp0d28NCg=="}, "argv": ["files/sub/c.txt"], "expect": {"exit": 0, "bytes": 10, "sha256": "6f4792b265fe72790b344fd3ef5294701d9d087bed9fce815c0f4bbad6d2ed87"}},
+  {"id": "empty", "class": "present", "files": {"files/empty": ""}, "argv": ["files/empty"], "expect": {"exit": 0, "bytes": 0, "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}},
+  {"id": "absent", "class": "missing", "files": {}, "argv": ["files/nope.txt"], "expect": {"exit": 2}},
+  {"id": "directory", "class": "missing", "files": {"files/subdir/": null}, "argv": ["files/subdir"], "expect": {"exit": 2}}
+]}

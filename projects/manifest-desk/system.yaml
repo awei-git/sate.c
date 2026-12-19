@@ -1,0 +1,4 @@
+name: manifest-desk
+goal: Report the verification status of every file in a state manifest.
+entry: desk
+systems: {}
