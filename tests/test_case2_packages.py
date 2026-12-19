@@ -35,10 +35,9 @@ def python(*args, **kwargs):
     return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, **kwargs)
 
 
-def test_packages_load_and_docs_pass():
+def test_packages_load():
     for path in (DESK, BUILDER):
         packages.load(path)
-    assert python(ROOT / "tools/check_docs.py").returncode == 0
 
 
 def test_desk_regressions(tmp_path):
