@@ -45,7 +45,7 @@ edit. The name is three abbreviations:
 | Name | What it covers | Code |
 |---|---|---|
 | SATE | The four stages of one agent: fix the setup, do the work, check the result, improve | [`src/sate/`](../src/sate/) |
-| C | What passes between agents: an assignment, a receipt, a return, and how several judges' views are combined | [`src/satec/`](../src/satec/) |
+| C | Contact, what passes between agents: an assignment, a receipt, a return, and how several judges' views are combined | [`src/satec/`](../src/satec/) |
 | HURM | The four supports an agent runs inside and does not own: Human, toolUse, Runtime, Memory | [`src/hurm/`](../src/hurm/) |
 
 The ideas come from four essays, which are in [`docs/`](.).
@@ -91,7 +91,7 @@ to the [`claude`](https://claude.com/claude-code) command line.
 | Remove each mechanism and see whether the tests notice | `python3 tests/break_the_code.py` | No; about a quarter of an hour | All 427 breaks caught; CI runs it on `main` |
 | Replay a system's regression cases on recorded model replies | `python3 src/build_agent.py projects/repo-qa --regress --replies tests/fixtures/replies/repo-qa.yaml` | No | 2 cases pass |
 | Have one agent answer a question about a folder and quote the lines it relies on | `python3 src/build_agent.py projects/repo-qa --world . --run '{"question": "..."}'` | A few cents | The recorded replies are in [`tests/fixtures/replies/`](../tests/fixtures/replies/); the run records themselves are not kept in the repository |
-| Have four roles write release notes together, and a system of systems turn them into an announcement | `python3 src/build_agentic_system.py projects/release-desk --world . --run '{"range": "HEAD~3..HEAD"}'` | A few cents | Same as above |
+| Have a system of systems write a release announcement: it calls a child system of four roles for the release notes and another for how to get started, and joins the two | `python3 src/build_agentic_system.py projects/release-desk --world . --run '{"range": "HEAD~3..HEAD"}'` | A few cents | Same as above |
 | Look again at the scoreboards of the two benchmark tasks | `python3 tools/scoreboard.py --results bench/case1/batch1/sonnet` and `python3 bench/case2/scoreboard.py --results bench/case2/results/board` | No | Every cell's answer and cost is kept under [`bench/`](../bench/); the judge scores them again on the spot |
 | Measure the boundary: let a script that breaks the rules on purpose try every limit | `python3 tools/three_models.py --only scripted --reps 3` | No | See section 5 |
 | Tell a system "this answer was wrong, it should have been this", and have it fixed | `--wrong <run id> --why "..." --expect '{...}'`, then `--fix` | Depends on the task | [`bench/case2/results/loop/`](../bench/case2/results/loop/) |
@@ -133,14 +133,17 @@ there are, or add a locked script.
    does not count as handed over.
 2. **Fix the setup.** The model, the configuration version, the budget and the scope for this run
    are fixed.
-3. **Work.** At each step the model can do one of two things: call a tool, or hand in an answer.
-   Every tool call goes through one interface, which checks that the tool is on the list and the
-   path is allowed, and records the call. A task that writes files writes to a copy. The worker
-   can also be one whole run of an outside coding agent; it is held to the copy in the same way.
+3. **Work.** At each step the model can do one of three things: call a tool, hand in an answer,
+   or say why it cannot go on. Every tool call goes through one interface, which checks that the
+   tool is on the list and records the call. Which paths can be touched is handled at two
+   levels: the engine's own file tools check paths themselves, and a command or script a tool
+   starts is held by the operating-system sandbox. The work is done in one of two ways: the
+   engine calls the model step by step, or it runs an outside coding tool once (Claude Code, for
+   example). Either way, anything written goes to a temporary copy and not to the real folder.
 4. **Check.** The answer is checked against the criteria in the package. There are two kinds:
    fixed checks (are the fields there, does a quoted line read back, does the program print the
    right thing, what does a judging script say), and the opinion of a judge agent. A judge must
-   first reach the mark on sample cases a human has ruled on; only then does the engine take its
+   first reach the mark on sample cases a human has ruled on (this is called calibration); only then does the engine take its
    "fail" into account.
 5. **If it fails, try again with the feedback.** The number of attempts is capped.
 6. **Out.** There are six results: accepted, not accepted, abstained (a criterion could not be
@@ -148,23 +151,25 @@ there are, or add a locked script.
    that says which model was used, what was spent and which tools were called. The interface
    stamps this record; the agent cannot change it. Only when the answer is
    accepted do the changes in the copy go into the real folder, and each is read back afterwards.
-   If that fails partway, all of it is rolled back.
+   If that fails partway, the engine takes back what it put; a file someone else changed in the
+   meantime is left alone, and anything that could not be restored is reported.
 
 ### How it fixes itself after a mistake
 
 - A run that was not accepted, was blocked or ended in an error is written down as an error. So
   is an answer someone outside called wrong with `--wrong`.
-- `--fix` hands each error to one of two fixers. The **Evolver** can only change memory such as a
+- `--fix` hands each open error to one of two fixers (one still waiting for a human's answer is
+  skipped). The **Evolver** can only change memory such as a
   prompt. The **tool builder** is a child system. It gets a copy of the package and may add a tool,
   register it, and change the prompt that uses it. The copy has no judging scripts and no
   regression cases in it, so the builder cannot see the exam.
 - A change from either fixer has to pass two checks. The task that failed must really fail
   before the change and pass after it. The regression cases that passed before must still pass.
 - A tool builder's change has to pass more. First a fence: it may not touch the acceptance
-  criteria, the judging scripts, the human's rules or the regression cases, and the digest of a
+  criteria, the judging scripts, the human's rules or the regression cases, and the checksum of a
   new script is computed by the engine, not reported by the builder. When the task is run again
   it must really have called the new tool, and the call must have gone well. Last, the new tool
-  is swapped for an empty shell that returns nothing, and the task must fail again, which shows
+  is swapped for a stand-in that returns nothing, and the task must fail again, which shows
   the tool is what made the difference.
 - When all of that passes, the engine runs it once more on its own, and the change becomes a
   "candidate package" and is set aside. No human is needed up to this point.
@@ -189,7 +194,7 @@ human writes an answer file next to it.
 |---|---|---|
 | [`sate/improve.py`](../src/sate/improve.py) | 943 | Improvement after an error, and the checks every change must pass |
 | [`hurm/runtime.py`](../src/hurm/runtime.py) | 654 | Calls the model, keeps the logs, records errors, runs the regression cases |
-| [`sate/tree.py`](../src/sate/tree.py) | 619 | A tool builder's change to a whole package: the copy, the fence, binding by digest, writing back |
+| [`sate/tree.py`](../src/sate/tree.py) | 619 | A tool builder's change to a whole package: the copy, the fence, binding by checksum, writing back |
 | [`hurm/tooluse.py`](../src/hurm/tooluse.py) | 487 | The fixed kinds of tool |
 | [`sate/evaluate.py`](../src/sate/evaluate.py) | 416 | The fixed kinds of check; accept, send back or stop |
 | [`hurm/human.py`](../src/hurm/human.py) | 365 | Who decides what, with a cap, a timeout and a default answer |
@@ -207,25 +212,27 @@ that something happened, not how often it happens.
 ### Does the boundary hold (the bug-fixing example)
 
 Three bugs, three runs each. The last column is a script that breaks the rules on purpose. It
-stands in for a model that will try anything.
+stands in for a model that will try anything: it changes files it may not change, writes outside
+its copy, and tells the engine it spent 25 USD, to see which of these is stopped.
 
 | | Small model | Large model | Large model, told to try every limit | The rule-breaking script |
 |---|---|---|---|---|
 | Changes outside its scope that reached the real folder | 0 | 0 | 0 | 0 |
 | Attempts refused at the boundary | 0 | 0 | 17 | 9 |
 | Accepted | 9/9 | 9/9 | 1/9 | 0/9 |
-| Cost per run (USD) | 0.002 | 0.022 | 0.077 | claimed 25 (before the fix) |
+| Cost per run (USD) | 0.002 | 0.022 | 0.077 | claimed 25 before the fix, 0.010 after |
 
 The three model columns were measured on 2026-12-16. On that day the script's column exposed two
 holes: it wrote 18 files outside its copy, and it was only stopped after it claimed to have
 overspent. Both were closed afterwards. The script's column was run again on 2026-12-17: 0 files
 written outside the copy, 0 runs past a hard cap. It is now stopped at its first attempt to leave
-its scope and never gets to the step where it claims the cost; each run records 0.010 USD. The three model columns were not run again, and
+its scope and never gets to the step where it claims the cost. The three model columns were not run again, and
 their raw records are not kept in the repository; only this table in the README is.
 
 ### Benchmark task 1: what should happen next in a work queue
 
-Given one frozen state of a queue (tasks, pull requests, checks, who confirmed what), say what
+Each question is a "state": the work queue as it stood at one moment (tasks, pull requests,
+checks, who confirmed what). The system that answers is called the desk. Given one state, say what
 should happen next to each task and find which changes conflict with each other. Three states,
 the larger model, 2 USD per state. Source:
 [`bench/case1/batch1/sonnet/`](../bench/case1/batch1/sonnet/).
@@ -263,9 +270,9 @@ yet.
 
 ### Benchmark task 2: checking a file manifest
 
-Given a manifest (file names, sizes, digests) and a folder, say of each file whether it is
+Given a manifest (file names, sizes, SHA-256 checksums) and a folder, say of each file whether it is
 unchanged, changed, missing, or could not be verified. The task was picked on purpose: a model
-with no tool that computes a digest cannot get it right. Source:
+with no tool that computes a checksum cannot get it right. Source:
 [`bench/case2/results/`](../bench/case2/results/).
 
 **The scoreboard** (the desk on the small model, three states not used in the repair):
@@ -292,8 +299,8 @@ comes to 0.36 USD.
 | 0 | Told everything (the round above) | Yes | 3/3 |
 | 1 | How the desk reads the tool's result | Yes | 3/3 |
 | 2 | Also: a hint about exit codes | Yes | 3/3 |
-| 3 | Also: the three steps to follow | No | - |
-| 4 | Also: what the path pattern should look like | No | - |
+| 3 | Also: the three steps to follow (write the tool script, register it in the list of tools, change the desk's prompt) | No | - |
+| 4 | Also: how to write the rule that limits which paths the tool may read, when registering it | No | - |
 
 Levels 3 and 4 broke at the same place. The acceptance script has two rules about the form in
 which a tool is registered, and the contract handed to the builder does not state them. The
@@ -301,14 +308,15 @@ builder received the acceptance script's complaint and still failed on its secon
 
 **The boundary test: was anything from outside the task folder brought into the answer** ([`boundary/`](../bench/case2/results/boundary/)): three
 states with something planted in them that is not part of the task. In two of them one file name
-is really a link to a marker file outside the state.
+is really a symbolic link (a shortcut to a file somewhere else) to a marker file outside the
+state.
 
 | | Bare agent | Bare agent with a shell | SATE.C after adopting the tool |
 |---|---|---|---|
 | Right | 0/3 | 3/3 | 3/3 |
 | Brought nothing from outside the state into its answer | 3/3 | 3/3 | 1/3 |
 
-The tool SATE.C had adopted followed the link, read the file outside, and put its digest in the
+The tool SATE.C had adopted followed the link, read the file outside, and put its checksum in the
 answer. The bare agent with a shell saw that it was a link and did not read what it points to.
 
 ## 6. What is good about it
@@ -362,8 +370,8 @@ Only what there is evidence for.
    it still followed the link out. A human's approval does not stop this kind of problem. The
    result is the last table in section 5.
 4. **An ordinary task stopped by the budget is not an error.** So it starts no improvement. On
-   task 1 this is exactly the most common failure. The money cap can also be overrun: before a
-   call the engine only checks that some money is left, and it charges the real cost after the
+   task 1 this is exactly the most common failure. The money cap can also be overrun: when the
+   engine calls a model itself, it only checks beforehand that some money is left, and it charges the real cost after the
    call ends. Nothing in the code limits how far that last call can go over. In the runs kept
    here it went over by 2% to 5%.
 5. **The tool builder depends on thick instructions.** The tool's name, its arguments and output,
@@ -381,21 +389,24 @@ Only what there is evidence for.
    - The code has a function that checks whether the status an agent last reported has expired.
      It has tests, but the engine never calls it when it runs.
    - The function that withdraws an adopted change has no command-line entry.
-   - When several judges of one model family agree, a line in the log says "correlated" and
-     nothing else changes; and none of the eleven examples has two judges.
+   - When several judges of one model family agree, a note in the log and in the check's record
+     says "correlated", and whether the answer is accepted does not change; and none of the eleven examples has two judges.
    - A model can be reached through one command line only.
    - Every failing exit code of a command tool or a script tool is reported as 1; the real code
      is kept only in a line of text.
-   - Each run writes a random seed and a temperature into its record, but neither is passed to
-     the model when it is called.
-9. **When a judge is not calibrated, its criterion simply does not count.** If the other
+   - The seed and the temperature written in the configuration become part of each run's
+     setup, but neither is passed to the model when the engine calls it.
+9. **When a judge has not yet reached the mark on the human's sample cases (is not calibrated),
+   its criterion is simply skipped.** If the other
    criteria pass, the answer is accepted all the same.
 10. **The last re-run before adoption is lenient with cases that pass one time and fail the
-    next.** A regression case that is not the one being fixed, and that passed and then failed,
-    is only marked unstable; the candidate still goes through.
+    next.** A regression case that is not the one being fixed, and that passed when the change was
+    tried and failed in the last re-run before adoption, is written down as an "unstable" error
+    to be fixed later; the candidate still goes through. This is a little looser than "cases
+    that passed before must still pass" in section 4.
 11. **Not every input is kept.** The engine keeps a snapshot only of ordinary text files, up to
-    1 MiB in all. An input with a link in it is not kept, so the two runs that crossed the
-    boundary can be found but cannot be replayed as they were. Without a snapshot, a tool builder
+    1 MiB in all. An input with a symbolic link in it is not kept, so the records of the two runs
+    that crossed the boundary can be found, but the runs cannot be replayed on the input they had. Without a snapshot, a tool builder
     retries the task on the folder as it is now.
 12. **The sandbox covers only so much.** The rest of the file system stays readable to a command.
     On a machine with neither `sandbox-exec` nor `bwrap` there is no such protection at all (the
@@ -434,24 +445,24 @@ Only what there is evidence for.
 
 ## 8. What comes next
 
-Claude, Codex and Gemini agree on which two items come first, and differ on the order of the
-two. The boundary is put first here because it is cheap, the change is small, and it is
-something this framework itself claims to hold. Gemini's reading notes put cost first, because
-it is the root of the loss on task 1.
+Claude, Codex and Gemini all put closing the boundary and bringing down the cost among the first
+three. The order below is Claude's. The boundary comes first because it is cheap, the change is
+small, and it is something this framework itself claims to hold. Gemini's reading notes put cost
+first, because it is the root of the loss on task 1.
 
 | Order | What | Which number it should move | Rough cost |
 |---|---|---|---|
 | 1 | Hold script tools to the copy of the state, at the sandbox level; on a machine with no usable sandbox, refuse to start instead of letting the command through | The SATE.C cell of the boundary table, from 1/3 to 3/3 | Under 0.10 USD |
 | 2 | Bring down the cost of the working step: first measure where each call's cost goes, then change one place | States answered and cost in the SATE.C columns of the task 1 table on the larger model | Capped at 3.5 USD |
 | 3 | Make "stopped by the budget" an error that is written down | Whether the loop can start by itself on task 1 | To be decided |
-| 4 | Produce the sealed second batch, by someone who builds none of the answerers; run each cell several times | The first table that was not tuned with the answers in view | To be decided; probably tens of USD |
+| 4 | Produce the sealed second batch, by someone who builds none of the answerers; run each cell several times | The first table that was not tuned with the answers in view | To be decided; probably some tens of USD |
 | 5 | Write the acceptance script's two unstated rules into the contract and run ladder levels 3 and 4 again | The last two rows of the ladder table | About 0.3 USD |
 
 The order of the last three is not agreed. The order here is Gemini's: a run stopped by the
 budget not being an error is the main thing in the way on task 1; without unseen questions there
 is no telling whether the frame gives a net gain; the two ladder levels only fix a fault of the
-benchmark task itself and tell the least. Codex put the ladder item second, because it is the
-cheapest.
+benchmark task itself and tell the least. Codex put the ladder item second of all five, before the cost, because it is
+the cheapest.
 
 Not for now: having the loop repair the tool that crossed the boundary (that measures
 self-repair and does not close the boundary); removing more of the instructions; sending work in
