@@ -1,0 +1,1 @@
+{"command": "run", "status": "accepted", "usd": 0.009482, "desk_usd": 0.009482, "builder_usd": 0.0, "known_usd": 0.009482, "unknown": false, "state": "k1", "run_id": "desk-0001", "seconds": 31.82100009918213, "tool_calls_by_name": {"state.read": 1, "file.sha256": 5, "answer.form": 1}, "engine_exit": 0}

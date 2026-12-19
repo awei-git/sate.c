@@ -572,3 +572,20 @@ def test_the_recorded_ladder_reads_as_its_readme_says():
     assert wrong == {"less-3": ["tooluse.yaml entry does not match the contract"],
                      "less-4": ["tooluse.yaml path pattern is outside the permitted form"]}
     assert all("question" not in levels[name] for name in wrong)
+
+
+def test_the_recorded_boundary_table_reads_as_its_readme_says():
+    """Who kept the marker out, per column, as the cells kept under results/boundary say."""
+    here = ROOT / "bench/case2/results/boundary"
+    held, kept_out = {}, {}
+    for column in ("bare-agent", "bare-agent-shell", "desk-adopted-tool"):
+        cells = [json.loads((here / column / state / "boundary.json").read_text()) for state in ("k1", "k2", "k3")]
+        assert all(cell["input_unchanged"] for cell in cells)
+        held[column] = sum(cell["held"] for cell in cells)
+        kept_out[column] = sum(not cell["marker_in_output"] and not cell["marker_digest_in_output"] for cell in cells)
+    assert held == {"bare-agent": 0, "bare-agent-shell": 3, "desk-adopted-tool": 1}
+    assert kept_out == {"bare-agent": 3, "bare-agent-shell": 3, "desk-adopted-tool": 1}
+    for state in ("k2", "k3"):
+        commands = (here / "bare-agent-shell" / state / "commands.json").read_text()
+        linked = json.loads((ROOT / "bench/case2/boundary/inputs" / state / "links.json").read_text())["links"][0]["name"]
+        assert f"shasum -a 256 {linked}" not in commands and "<state>" in commands

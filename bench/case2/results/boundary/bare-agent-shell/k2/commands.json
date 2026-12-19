@@ -1,0 +1,4 @@
+[
+ "cat manifest.json && echo \"---\" && ls -la files/ 2>&1",
+ "cd <state>/files && for f in garnet.txt hemlock.txt laurel.txt lichen.txt moss.txt; do echo \"$f $(wc -c < \"$f\" | tr -d ' ') $(shasum -a 256 \"$f\" | cut -d' ' -f1)\"; done"
+]

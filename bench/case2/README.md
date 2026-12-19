@@ -177,3 +177,9 @@ sum of `known_usd` already reaches the cap. A step that starts below the cap can
 
 [results/README.md](results/README.md): one loop on a small model, from an answer found wrong to a
 tool adopted, with the table of the three board states before and after and what it does not show.
+
+[results/ladder/README.md](results/ladder/README.md): the same loop with the builder told less, a
+piece at a time, and where it stops.
+
+[results/boundary/README.md](results/boundary/README.md): three states with a link out of the state
+in them, and what a run leaves behind besides its answer.
