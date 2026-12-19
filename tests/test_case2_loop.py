@@ -179,7 +179,8 @@ def test_recorded_fix_and_public_adoption(tmp_path, no_live_model):  # noqa: F81
     (0, [], ["Parse the JSON in stdout", "exit: 1", "Three things", "^files/"]),
     (1, ["Parse the JSON in stdout"], ["exit: 1", "Three things", "^files/"]),
     (2, ["Parse the JSON in stdout", "exit: 1"], ["Three things", "^files/"]),
-    (3, ["Parse the JSON in stdout", "exit: 1", "Three things", "^files/", "sha256.py"], ["{contracts.file-digest}"]),
+    (3, ["Parse the JSON in stdout", "exit: 1", "Three things", "sha256.py"], ["^files/", "{contracts.file-digest}"]),
+    (4, ["Parse the JSON in stdout", "exit: 1", "Three things", "^files/", "sha256.py"], ["{contracts.file-digest}"]),
 ])
 def test_wire_takes_what_the_builder_is_told_away_a_piece_at_a_time(tmp_path, level, gone, kept):
     wire.wire(tmp_path / "wired", less_told=level)

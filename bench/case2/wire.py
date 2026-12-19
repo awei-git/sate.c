@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # What the builder is told beforehand, taken away a piece at a time (--less N, each level on top of the last):
 # 1 how the desk is to read the tool's answer; 2 that the desk sees every failing exit as 1;
-# 3 the three numbered steps, the file to write and the pattern for the path. The contract stays.
+# 3 the three numbered steps and the file to write; 4 the pattern for the path. The contract stays.
 STEP_3 = """    3. In the file of the agent named by error.json under agents/, add `file.sha256`
        to `recreate.tools` and update the prompt. Tell the desk to call the tool with
        each manifest entry's relative path, files/<name>. Parse the JSON in stdout.
@@ -40,19 +40,23 @@ STEPS_LESS = """    Build the tool of the contract below for that package, and m
     error.json use it. Change nothing that this does not need.
 
 """
+PATTERN = """    In tooluse.yaml use the path pattern "^files/(?!.*[.][.])[A-Za-z0-9_./-]+$" or a narrower
+    pattern of the same form.
+
+"""
 
 
 def less(text, level):
     """The builder's prompt with `level` pieces of what it is told beforehand taken away."""
-    if level not in (0, 1, 2, 3):
-        raise ValueError("--less takes 0, 1, 2 or 3")
+    if level not in (0, 1, 2, 3, 4):
+        raise ValueError("--less takes 0, 1, 2, 3 or 4")
     if text.count(STEP_3) != 1 or any(text.count(mark) != 1 for mark in STEPS):
         raise ValueError("builder.yaml: the prompt is not the one --less was written for")
     if level in STEP_3_LESS:
         return text.replace(STEP_3, STEP_3_LESS[level])
-    if level == 3:
+    if level in (3, 4):
         start, end = (text.index(mark) for mark in STEPS)
-        return text[:start] + STEPS_LESS + text[end:]
+        return text[:start] + STEPS_LESS + (PATTERN if level == 3 else "") + text[end:]
     return text
 
 
@@ -103,7 +107,7 @@ def main():
     parser.add_argument("--builder-model", choices=("weak", "strong"))
     for flag, kind in (("--money", float), ("--model-calls", int), ("--tool-calls", int)):
         parser.add_argument(flag, type=kind)
-    parser.add_argument("--less", dest="less_told", type=int, default=0, choices=(0, 1, 2, 3),
+    parser.add_argument("--less", dest="less_told", type=int, default=0, choices=(0, 1, 2, 3, 4),
                         help="take this many pieces of what the builder is told beforehand out of its prompt")
     args = parser.parse_args()
     caps = (args.money, args.model_calls, args.tool_calls)
