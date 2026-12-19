@@ -2,8 +2,8 @@
 
 [中文](release-0.2.0.zh.md)
 
-This report answers six questions: what it can be used for, how it compares with a single agent
-and with a mature framework, how it works, what is good about it, what is wrong with it, and what
+This report answers six questions: what it can be used for, what is gained and lost by building
+this way, how it works, what is good about it, what is wrong with it, and what
 comes next. It describes `main` as it stands at 0.2.0. The full
 list of changes is in [`CHANGELOG.md`](../CHANGELOG.md); this page gives the big picture.
 
@@ -15,6 +15,9 @@ table at the end. Where something was run only once, the report says so.
 - **What it is.** Code that puts a frame around an AI agent system. The model works inside the
   frame. Who has authority, where the limits are, what happened, and who accepts the result all
   sit on the frame, where the model cannot change them.
+- **What it is for.** To take an agent system that already exists, write it in this format, and
+  have it be testable and able to change itself. Two older open-source systems have been
+  rewritten this way and both can be tested; "changing itself" has not yet been run on them.
 - **What stands.** The frame itself: seventeen rules, each enforced in code, each with tests. Take
   any of them out and a test goes red (427 ways of breaking it, all caught).
 - **What has worked on a real model.** A system gave a wrong answer, someone outside said so, it
@@ -53,98 +56,136 @@ The systems in the repository do the following work. Each has been run on a real
 | Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | 0 of 3 without the tool, 3 of 3 after adopting the tool it built |
 | When a system lacks a tool, builds it, has it checked, and waits for a human to approve | The two tool-building systems | Worked three times on the same problem |
 
-All of this work is small. An existing coding agent can do any of it today. What this repository
-sets out to show is at the other end: for the same work, which things need not depend on the
-model behaving well.
+All of this work is small; these are examples. They are here to show that the same way of
+building can be set up, and tested, on different kinds of work.
 
 So there are three things you can really do with it today:
 
-1. **Build a small system of your own.** Write a folder from the template and have the system
-   work inside fixed permissions, a fixed budget and fixed acceptance criteria. Every run leaves
-   a record the agent cannot change.
-2. **Have a system repair its own mistakes.** When it answers wrongly it can change its prompt or
+1. **Move an existing agent system in.** Write a folder from its code; the tests it had become
+   regression cases. Once moved in, it works inside fixed permissions, a fixed budget and fixed
+   acceptance criteria, and every run leaves a record the agent cannot change. For now this step
+   is done by hand.
+2. **Build a new small system from the template.** What you get is the same as above.
+3. **Have a system repair its own mistakes.** When it answers wrongly it can change its prompt or
    build a tool. What it produces takes effect only after it has passed the checks and you have
    said yes.
-3. **Use it as a yardstick.** Give the same problems to a plain script, a bare agent and a system
-   with the frame, and see whether the frame is worth having.
 
-## Compared with a single agent, and with LangGraph
+## Built this way or not built this way: what is gained and what is lost
 
-### Compared with a single agent
+This section compares two things. Neither is about who answers more accurately; that depends
+mostly on the model.
 
-A single agent here means using a coding agent directly (Claude Code, for instance) with nothing
-around it.
+- One agent system written in this format, against the same system not written in it (its
+  prompts, its flow and its rules written straight into its own code).
+- A system that can be reused, against having a model write one from nothing each time.
 
-What was measured goes against SATE.C, and it is all in the tables of section 5: on both
-benchmark tasks the single agent did as well or better, and cost less. The ability to do the work
-comes from the model. The frame does not make the model smarter, and for now it makes it more
-expensive.
+### The aim: take an old system and bring it to life, so that it can be tested and can change
 
-What the frame adds is the following. A single agent cannot give these to itself:
+What this work is meant to become is a process. Take an agent system that already exists and go
+through four steps:
 
-| | A single agent | SATE.C |
+1. **Write it as a package.** Its agents, tools and prompts move into those few YAML files.
+2. **It can be tested.** The tests it already had become regression cases, rerun with one command.
+3. **Every run is accepted or rejected, and recorded.** When something goes wrong it is written
+   down as an error.
+4. **It can change.** The error is handed to an Evolver or a tool builder to repair, and the
+   repair takes effect once it has passed the gates and a human has approved.
+
+Two older open-source systems in the repository have been rewritten this way:
+
+| | gpt-engineer → [`code-writer`](../projects/code-writer/) | swarm's airline example → [`airline-desk`](../projects/airline-desk/) |
 |---|---|---|
-| Permissions and limits | The tool the agent runs in has its own permissions, set by whoever uses it, time by time | Written in the package and enforced by the engine; take any one out and a test goes red |
-| Who says an answer is good | The agent says it is done | Checks written in the package and a calibrated judge; the agent doing the work cannot change them |
-| Spending | Depends on whether that tool has a cap | A hard cap in dollars; the run stops there and only a human can raise it (the last call can go a little over, see problem 4) |
-| What record is left | The conversation | One record per run, stamped by the interface, which the agent cannot change |
-| Does the same mistake come back | Yes, unless a person changes the prompt or adds a tool | The error is recorded and the system can be asked to repair it; the repair stays once it has passed the gates and a human has approved |
-| When an ability is missing | Give it a shell and it can do anything | It gets narrow tools only; when one is missing, another narrow tool is added by way of checks and human approval |
+| Size of the package | 237 lines of YAML | 543 lines of YAML |
+| The tests it had | The 5 tasks of its small benchmark that a file tool can do, now regression cases | Its own 8 routing evals, now regression cases |
+| What the rewrite added | The original checked the output only when its benchmark ran, after the fact; now every run is checked on the spot | The original used an uncalibrated model as judge; now the judge must first agree with replies a human judged |
+| Can it be tested | Yes. The regression cases were run on a real model, and the tests replay the recorded replies every time | Same |
+| Can it change | The improvement path is wired in, but no real run of it is on record | Same; and it is set up so that a change comes as a pull request |
 
-The last row is where the two approaches part. Give a single agent a shell and it gets 3 of 3 on
-benchmark task 2 straight away. SATE.C gives no shell and has the system earn, by a checked and
-human-approved path, a tool that can only compute checksums. The first way is fast. The second
-gives fewer permissions. The numbers so far say the first way is the better deal, and the tool
-earned the second way crossed the boundary once.
+What is still missing for this aim:
 
-### Compared with LangGraph
+- **The first step was done by hand.** Both rewrites were written file by file from the original
+  project's code. No command reads an old system and hands back a package, and the effort the
+  rewrites took was not recorded.
+- **The rewrite was never run side by side with the original.** How the original scores on the
+  same cases, and at what cost, is not recorded in the repository. So "better after the rewrite"
+  cannot be said today. What can be said is that after the rewrite it has acceptance, a record
+  and a path to improvement.
+- **"It can change" has not yet happened to an old system.** The path from a wrong answer to a
+  repair has worked three times, each time on a desk built for a benchmark and not on either of
+  these two rewritten systems.
+- **Both old systems are small, example-sized projects.** A real old system goes on the network,
+  talks to outside services and carries long-lived state. The engine today has no tool that
+  reaches the network and calls the models of one vendor only.
 
-LangGraph is a mature orchestration framework. By its official documentation (read in December
-2026) what it manages is the flow: steps are joined into a graph; the state of each step is
-saved, so [a run that breaks off can resume from the last
-step](https://docs.langchain.com/oss/python/langgraph/durable-execution); a run can [stop at any
-step and wait for a person](https://docs.langchain.com/oss/python/langgraph/interrupts); there is
-memory across sessions; the number of model calls and tool calls can be capped. Around it there
-is tooling for deployment and observation, and many people use it.
+### A reusable system, against having a model write one from nothing each time
 
-In these respects SATE.C has nothing or is far behind: tasks are handed out one after another and
-cannot run in parallel; it can call the models of one vendor only, through one command line;
-there is no installable package; there is no tooling for deployment or observation; only this
-one repository uses it.
+"Reusable" here means: the 6,977 lines of the engine are written once and tested once, and the
+eleven systems share them. Each system is only a folder of 101 to 839 lines. A new system does
+not write its budget, sandbox, acceptance, run records, questions to a human or improvement path
+again; it gets the seventeen rules and their tests as they are.
 
-The two do not manage the same layer:
-
-| | LangGraph | SATE.C |
+| | A model writes one from nothing each time | Built in this format |
 |---|---|---|
-| What you write | Python code: the steps and the lines between them | A folder of YAML; apart from locked scripts, no code of your own |
-| The flow | Any graph you draw | One fixed flow: fix the setting, do the work, accept or reject, improve after an error |
-| Permissions, budget, acceptance, who approves | The framework gives parts (pausing for a person, caps on the number of calls); you write the rules yourself in each graph | Fixed in the engine and the same for every system; each rule has tests, and taking it out raises an alarm |
-| Where the commands a tool starts are confined | This report found no operating-system isolation of its own in its documentation | The operating system's own sandbox on macOS and on Linux (with gaps, see problems 3 and 12) |
-| A cap on spending | Caps on the number of calls were found; none by amount of money | In dollars |
-| A system changing itself | The framework has no such notion; you would write it yourself | One fixed path: a candidate package, several gates, human approval, and it can be withdrawn |
-| Maturity | High | Low: one repository, two small benchmark tasks |
+| What each new system has to write | A whole body of code | A folder of YAML, with a few optional scripts |
+| The rules (permissions, budget, acceptance, who approves) | Each body of code implements them again, each in its own way, and whether they hold must be checked one by one | One copy in the engine, shared by every system; take any one out and a test goes red |
+| How it is tested | Each in its own way | Always a set of regression cases and the same command |
+| How it changes itself | A model changes the code, with no fixed gates | One fixed path: a candidate package, several gates, human approval, and it can be withdrawn |
+| Can it be read | The code has to be read | Read those few YAML files |
+| Freedom | Written any way one likes | The flow is one fixed flow and the tools are of a few kinds; a system that does not fit the format cannot be built |
 
 "What you write is YAML" is what makes it possible for a system to change itself. Because a
 system is a piece of data, another system can read it and change it, and the engine can put a
 fence around the change and compare, item by item, what was there before with what is there
 after.
 
-LangGraph answers how to join a flow and keep it running. SATE.C answers which things the model
-must not decide for itself, and shows with tests that they really are stopped. The two do not
-conflict, and the same rules could in principle be written by hand on LangGraph. This repository
-has not done that, and has not run LangGraph on the two benchmark tasks, so the right-hand
-column of the table above has numbers behind it and the left-hand column has only documentation.
+What building this way costs:
 
-### So which one to use now
+- **The format is narrow.** Tasks are handed out one after another and cannot run in parallel;
+  no tool reaches the network; the models of one vendor only.
+- **Much has to be written up front.** Benchmark task 2 had 2,156 lines written before its first
+  loop, and the tool that came out of it is 33 lines.
+- **It is expensive to run.** In the working step every step is a fresh model call (see problem
+  2).
+- **The two were never measured side by side.** The repository has no run in which a model wrote
+  the same system from nothing. The left-hand column of the table above is inference, with no
+  numbers behind it.
 
-To get a piece of work done: use a single agent. For a long flow, for parallel work, for
-production: use a framework of LangGraph's kind.
+### Compared with a mature framework such as LangGraph
 
-SATE.C fits one situation today: you want to let an agent system run and change itself without
-you, you require the limits and the acceptance to be held where it cannot reach them, and you
-want to see evidence. For that situation it has two things that are not common elsewhere: a set
-of rules that tests can check, and a path of self-repair that has worked. It still owes one
-number: a real task on which a system with it does better than one without.
+LangGraph is reusable too; what it reuses is the parts of a flow. By its official documentation
+(read in December 2026): steps are joined into a graph; the state of each step is saved, so [a
+run that breaks off can resume from the last
+step](https://docs.langchain.com/oss/python/langgraph/durable-execution); a run can [stop at any
+step and wait for a person](https://docs.langchain.com/oss/python/langgraph/interrupts); there is
+memory across sessions; the number of model calls and tool calls can be capped. Around it there
+is tooling for deployment and observation, and many people use it. In these respects SATE.C has
+nothing or is far behind.
+
+Move the same old system to each, and what you get differs:
+
+| | Moved to LangGraph | Moved to SATE.C |
+|---|---|---|
+| What you write | Python code: the steps and the lines between them | A folder of YAML |
+| The flow | Any graph you draw | One fixed flow: fix the setting, do the work, accept or reject, improve after an error |
+| The rules (permissions, budget, acceptance, who approves) | The framework gives parts (pausing for a person, caps on the number of calls); you write the rules yourself in each graph | Fixed in the engine and the same for every system |
+| Testing | By a companion product (LangSmith), not in the graph itself | The regression cases are part of the package, rerun with one command |
+| Changing itself | No such notion was found in the framework; you would write it yourself | One fixed path |
+| Running reliably, in parallel, in production | Strong | Weak: no parallel work, one vendor's models, no tooling for deployment |
+| Maturity | High | Low: one repository, two rewritten examples, two small benchmark tasks |
+
+This repository has not built any system on LangGraph, so the left-hand column of the table
+above has only documentation behind it and no numbers.
+
+### The numbers in section 5 answer a different question
+
+The two scoreboards in section 5 set a system with the frame against a bare agent on the same
+problem. Those results go against the frame and stay there as they are. But what they measure is
+whether adding the frame makes answers more accurate or cheaper, which is neither of the two
+comparisons in this section.
+
+For the comparisons this section is about, the repository has no side-by-side run yet: one old
+system run before and after its rewrite; a model writing a system from nothing against one built
+in this format. Nor has an old system, once rewritten, repaired one of its own mistakes yet.
 
 ## 1. What this is
 
