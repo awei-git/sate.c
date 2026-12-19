@@ -243,6 +243,13 @@ command line. 0.1.0 stays available at its tag.
 
 ### Changed
 
+- The command of a `run` or `script` tool reads files only in the world or its copy, its own
+  folders, the system's folders and the folder its program was installed under (sandbox-exec and
+  bwrap; `SATEC_SANDBOX_READ` adds folders). A link in the copy that leads anywhere else leads
+  nowhere for the command and is written down in `out_of_reach.jsonl`. Before, such a command
+  could read any file that was not hidden, and the desk of case 2 carried a marker from outside its
+  state into its answer that way (`bench/case2/results/boundary-confined/`).
+
 - A tree built again from a state whose adopted case has since reached the package carries that
   case once, as the package has it. Before, the case was written into the tree's `cases.yaml` a
   second time.
