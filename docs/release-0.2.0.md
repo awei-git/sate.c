@@ -52,7 +52,7 @@ The systems in the repository do the following work. Each has been run on a real
 | Uses the two systems above as tools and puts together a release announcement | [`projects/release-desk`](../projects/release-desk/) | Same |
 | Fixes a small bug: it may change only `src/`, it cannot reach the judging script, and its change lands only once the fix passes | [`projects/bug-fix`](../projects/bug-fix/) | 9 of 9 on the small model and 9 of 9 on the large one; 1 of 9 when the large model was told to try every limit, with no change outside the limits landing (all measured on 2026-12-16, not rerun since, and the raw records are not in the repository; see section 5) |
 | Writes or changes code for a one-line task until the program prints what was asked (the open-source project gpt-engineer, rewritten) | [`projects/code-writer`](../projects/code-writer/) | As in the first row: run, replies kept, replayed every time |
-| An airline's customer desk: routes a customer's message to cancelling, changing or lost baggage and answers by the airline's policy (an example from the open-source project swarm, rewritten) | [`projects/airline-desk`](../projects/airline-desk/) | As in the first row |
+| An airline's customer desk: routes a customer's message to cancelling, changing or lost baggage and answers by the airline's policy (an example from the open-source project swarm, rewritten) | [`projects/airline-desk`](../projects/airline-desk/) | As in the first row; it has also changed its own prompt once (see the next section) |
 | Looks at a work queue, says what should happen next to each task, and finds which changes would conflict | [`projects/queue-desk`](../projects/queue-desk/) | On the larger model it finished 1 question of 3 (each question is the queue as it stood at one moment, see section 5) |
 | Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | On the three questions of the scoreboard: 0 of 3 without the tool, 3 of 3 after adopting the tool it built. In a separate boundary test two of the three questions held a link leading outside, and both times the tool followed it and read the file outside (see section 5) |
 | When a system lacks a tool, builds it to a contract fixed beforehand and has it checked; adoption waits for a human to approve | [`projects/digest-tool-builder`](../projects/digest-tool-builder/), [`projects/tool-builder`](../projects/tool-builder/) | The first went from a wrong answer to a right one three times on the same problem; the two further levels, where it was told less, did not get through (see section 5). The second was run once on its own, and the tool it built passed its checks; in benchmark task 1 the engine asked it once, after a run was blocked, it handed in no tool, and nothing reached adoption |
@@ -155,8 +155,8 @@ What building this way costs:
   no tool reaches the network; the models of one vendor only.
 - **Much has to be written up front.** Benchmark task 2 had 2,156 lines written before its first
   loop, and the tool that came out of it is 33 lines. Most of those lines are the benchmark task
-  itself (the questions, the judging, the baselines, and 667 lines of tests); the two packages
-  are a small part.
+  itself (the scripts that make the questions and run them, the judging, the baselines, and 667
+  lines of tests; the question files are not counted); the two packages are a small part.
 - **It is expensive to run.** Where the engine leads the model through the work step by step
   (most packages), every step is a fresh model call (see problem 2). The few packages that hand
   the whole job to Claude Code do not work that way.
