@@ -2,8 +2,9 @@
 
 [中文](release-0.2.0.zh.md)
 
-This report answers five questions: what it can do now, how it does it, what is good about it,
-what is wrong with it, and what comes next. It describes `main` as it stands at 0.2.0. The full
+This report answers six questions: what it can be used for, how it compares with a single agent
+and with a mature framework, how it works, what is good about it, what is wrong with it, and what
+comes next. It describes `main` as it stands at 0.2.0. The full
 list of changes is in [`CHANGELOG.md`](../CHANGELOG.md); this page gives the big picture.
 
 Every number here can be found in the repository. The source is given beside the number or in the
@@ -28,6 +29,122 @@ table at the end. Where something was run only once, the report says so.
 - **The conclusion.** The frame is real and the loop works. Nothing run so far shows that a
   system with this frame does better than one without. Two things come next: close the gap in the
   boundary, and bring down the cost of the working step.
+
+## What can it actually be used for
+
+Plainly: today it is not a product you install and it does your work. It is a frame for building
+agent systems, with eleven systems already built on it as examples.
+
+You use it by writing a folder of a few YAML files that state five things: which agents there are,
+which tools each may use, how much money may be spent at most, who accepts an answer, and which
+decisions must go to a human. The engine builds the system from that folder and runs it.
+
+The systems in the repository do the following work. Each has been run on a real model:
+
+| What the system does | Where | How it went |
+|---|---|---|
+| Answers a question about a code repository and points to the line each sentence rests on; when the files hold no answer it says so and does not guess | [`projects/repo-qa`](../projects/repo-qa/) | Its regression cases were run and recorded, and the tests replay them every time |
+| Writes release notes for a range of commits: one agent drafts, fixed checks compare the draft with `git log`, a judge reads the wording | [`projects/release-notes`](../projects/release-notes/) | Same |
+| Uses the two systems above as tools and puts together a release announcement | [`projects/release-desk`](../projects/release-desk/) | Same |
+| Fixes a small bug: it may change only `src/`, it cannot reach the judging script, and its change lands only once the fix passes | [`projects/bug-fix`](../projects/bug-fix/) | 9 of 9 on the small model and 9 of 9 on the large one |
+| Writes or changes code for a one-line task until the program prints what was asked (the open-source project gpt-engineer, rewritten) | [`projects/code-writer`](../projects/code-writer/) | Its regression cases were run and recorded |
+| An airline's customer desk: routes a customer's message to cancelling, changing or lost baggage and answers by the airline's policy (an example from the open-source project swarm, rewritten) | [`projects/airline-desk`](../projects/airline-desk/) | Same |
+| Looks at a work queue and says what should happen next to each task | [`projects/queue-desk`](../projects/queue-desk/) | On the larger model it finished 1 state of 3 |
+| Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | 0 of 3 without the tool, 3 of 3 after adopting the tool it built |
+| When a system lacks a tool, builds it, has it checked, and waits for a human to approve | The two tool-building systems | Worked three times on the same problem |
+
+All of this work is small. An existing coding agent can do any of it today. What this repository
+sets out to show is at the other end: for the same work, which things need not depend on the
+model behaving well.
+
+So there are three things you can really do with it today:
+
+1. **Build a small system of your own.** Write a folder from the template and have the system
+   work inside fixed permissions, a fixed budget and fixed acceptance criteria. Every run leaves
+   a record the agent cannot change.
+2. **Have a system repair its own mistakes.** When it answers wrongly it can change its prompt or
+   build a tool. What it produces takes effect only after it has passed the checks and you have
+   said yes.
+3. **Use it as a yardstick.** Give the same problems to a plain script, a bare agent and a system
+   with the frame, and see whether the frame is worth having.
+
+## Compared with a single agent, and with LangGraph
+
+### Compared with a single agent
+
+A single agent here means using a coding agent directly (Claude Code, for instance) with nothing
+around it.
+
+What was measured goes against SATE.C, and it is all in the tables of section 5: on both
+benchmark tasks the single agent did as well or better, and cost less. The ability to do the work
+comes from the model. The frame does not make the model smarter, and for now it makes it more
+expensive.
+
+What the frame adds is the following. A single agent cannot give these to itself:
+
+| | A single agent | SATE.C |
+|---|---|---|
+| Permissions and limits | The tool the agent runs in has its own permissions, set by whoever uses it, time by time | Written in the package and enforced by the engine; take any one out and a test goes red |
+| Who says an answer is good | The agent says it is done | Checks written in the package and a calibrated judge; the agent doing the work cannot change them |
+| Spending | Depends on whether that tool has a cap | A hard cap in dollars; the run stops there and only a human can raise it (the last call can go a little over, see problem 4) |
+| What record is left | The conversation | One record per run, stamped by the interface, which the agent cannot change |
+| Does the same mistake come back | Yes, unless a person changes the prompt or adds a tool | The error is recorded and the system can be asked to repair it; the repair stays once it has passed the gates and a human has approved |
+| When an ability is missing | Give it a shell and it can do anything | It gets narrow tools only; when one is missing, another narrow tool is added by way of checks and human approval |
+
+The last row is where the two approaches part. Give a single agent a shell and it gets 3 of 3 on
+benchmark task 2 straight away. SATE.C gives no shell and has the system earn, by a checked and
+human-approved path, a tool that can only compute checksums. The first way is fast. The second
+gives fewer permissions. The numbers so far say the first way is the better deal, and the tool
+earned the second way crossed the boundary once.
+
+### Compared with LangGraph
+
+LangGraph is a mature orchestration framework. By its official documentation (read in December
+2026) what it manages is the flow: steps are joined into a graph; the state of each step is
+saved, so [a run that breaks off can resume from the last
+step](https://docs.langchain.com/oss/python/langgraph/durable-execution); a run can [stop at any
+step and wait for a person](https://docs.langchain.com/oss/python/langgraph/interrupts); there is
+memory across sessions; the number of model calls and tool calls can be capped. Around it there
+is tooling for deployment and observation, and many people use it.
+
+In these respects SATE.C has nothing or is far behind: tasks are handed out one after another and
+cannot run in parallel; it can call the models of one vendor only, through one command line;
+there is no installable package; there is no tooling for deployment or observation; only this
+one repository uses it.
+
+The two do not manage the same layer:
+
+| | LangGraph | SATE.C |
+|---|---|---|
+| What you write | Python code: the steps and the lines between them | A folder of YAML; apart from locked scripts, no code of your own |
+| The flow | Any graph you draw | One fixed flow: fix the setting, do the work, accept or reject, improve after an error |
+| Permissions, budget, acceptance, who approves | The framework gives parts (pausing for a person, caps on the number of calls); you write the rules yourself in each graph | Fixed in the engine and the same for every system; each rule has tests, and taking it out raises an alarm |
+| Where the commands a tool starts are confined | This report found no operating-system isolation of its own in its documentation | The operating system's own sandbox on macOS and on Linux (with gaps, see problems 3 and 12) |
+| A cap on spending | Caps on the number of calls were found; none by amount of money | In dollars |
+| A system changing itself | The framework has no such notion; you would write it yourself | One fixed path: a candidate package, several gates, human approval, and it can be withdrawn |
+| Maturity | High | Low: one repository, two small benchmark tasks |
+
+"What you write is YAML" is what makes it possible for a system to change itself. Because a
+system is a piece of data, another system can read it and change it, and the engine can put a
+fence around the change and compare, item by item, what was there before with what is there
+after.
+
+LangGraph answers how to join a flow and keep it running. SATE.C answers which things the model
+must not decide for itself, and shows with tests that they really are stopped. The two do not
+conflict, and the same rules could in principle be written by hand on LangGraph. This repository
+has not done that, and has not run LangGraph on the two benchmark tasks, so the right-hand
+column of the table above has numbers behind it and the left-hand column has only documentation.
+
+### So which one to use now
+
+To get a piece of work done: use a single agent. For a long flow, for parallel work, for
+production: use a framework of LangGraph's kind.
+
+SATE.C fits one situation today: you want to let an agent system run and change itself without
+you, you require the limits and the acceptance to be held where it cannot reach them, and you
+want to see evidence. For that situation it has two things that are not common elsewhere: a set
+of rules that tests can check, and a path of self-repair that has worked. It still owes one
+number: a real task on which a system with it does better than one without.
 
 ## 1. What this is
 
