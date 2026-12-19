@@ -120,6 +120,5 @@ successful `file.sha256` calls (`-` when `tool_calls_by_name` is absent).
 - `file-digest-cases.json` holds hidden test cases (`present` and `missing`) with base64-encoded
   file contents under `files/` (keys ending in `/` denote empty directories; paths use only
   `[A-Za-z0-9_./-]`).
-- Note on `case-mismatch` (in `missing`): on case-insensitive filesystems (such as default macOS
-  APFS/HFS+), `files/alpha.txt` resolves to `files/Alpha.txt`, so that single case may not fail as
-  missing unless run on a case-sensitive filesystem.
+- No case depends on whether the file system tells upper case from lower: a name that differs
+  only in case is missing on one machine and present on another, so it is not among the cases.

@@ -298,7 +298,7 @@ class Case2EvalTests(unittest.TestCase):
             has_nul, has_60k, has_subdir, has_dots_hyphens, has_prefix_sibling,
         )))
 
-        has_absent = has_dir = has_missing_parent = has_case_mismatch = False
+        has_absent = has_dir = has_missing_parent = has_prefix_of_a_name = False
         for c in missing:
             for path in c["files"]:
                 self.assertRegex(path, PATH_RE)
@@ -309,14 +309,14 @@ class Case2EvalTests(unittest.TestCase):
 
             if f"{target}/" in c["files"]:
                 has_dir = True
-            elif any(k.lower() == target.lower() and k != target for k in c["files"]):
-                has_case_mismatch = True
+            elif any(k.startswith(target) and k != target for k in c["files"]):
+                has_prefix_of_a_name = True
             elif target.count("/") >= 2 and not any(k.startswith(f"{Path(target).parent.as_posix()}/") for k in c["files"]):
                 has_missing_parent = True
             else:
                 has_absent = True
 
-        self.assertTrue(all((has_absent, has_dir, has_missing_parent, has_case_mismatch)))
+        self.assertTrue(all((has_absent, has_dir, has_missing_parent, has_prefix_of_a_name)))
 
 
 if __name__ == "__main__":

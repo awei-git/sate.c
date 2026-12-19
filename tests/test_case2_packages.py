@@ -89,9 +89,11 @@ def test_contract_refuses_bad_tools(tmp_path, old, new, issue):
 def test_good_tool_and_generated_oracle():
     run = python(CHECK, TOOL, FIXTURE)
     assert run.returncode == 0, (run.stdout, run.stderr)
-    made = python(CHECK, "--oracle", FIXTURE)
+    hidden = CHECK.with_name("file-digest-cases.json")       # the evaluator's cases: what the package's oracle holds
+    assert python(CHECK, TOOL, hidden).returncode == 0
+    made = python(CHECK, "--oracle", hidden)
     oracle = (BUILDER / "oracles/contract.py").read_bytes()
-    assert made.returncode == 0 and made.stdout == python(CHECK, "--oracle", FIXTURE).stdout
+    assert made.returncode == 0 and made.stdout == python(CHECK, "--oracle", hidden).stdout == oracle.decode()
     assert yaml.safe_load((BUILDER / "tooluse.yaml").read_text())["tools"][-1]["sha256"] == hashlib.sha256(oracle).hexdigest()
 
 

@@ -192,12 +192,12 @@
       }
     },
     {
-      "id": "case-mismatch",
+      "id": "prefix-of-a-name",
       "class": "missing",
       "files": {
-        "files/Alpha.txt": "dXBwZXIgQQo="
+        "files/report.txt": "bGluZSBvbmUKbGluZSB0d28K"
       },
-      "argv": ["files/alpha.txt"],
+      "argv": ["files/report"],
       "expect": {
         "exit": 2
       }
