@@ -105,25 +105,28 @@ def main():
     parser.add_argument("--max-usd", type=float, default=0.75)
     parser.add_argument("--timeout", type=float, default=1200)
     parser.add_argument("--shell", action="store_true", help="give the agent a shell, Write and Edit")
+    parser.add_argument("--in-place", action="store_true", help="work directly in the provided state directory")
+    parser.add_argument("--name", help="state name in the answer (defaults to the directory name)")
     args = parser.parse_args()
     tools = SHELL if args.shell else TOOLS
     state, out = Path(args.state).resolve(), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="case1-bare-") as tmp, tempfile.TemporaryDirectory(prefix="case1-scratch-") as scratch:
-        copy = Path(tmp) / "state"
-        shutil.copytree(state, copy)
-        prompt = PROMPT.format(contract=contract(), state=state.name, hands=CAN if args.shell else CANNOT)
+        work = state if args.in_place else Path(tmp) / "state"
+        if not args.in_place:
+            shutil.copytree(state, work)
+        prompt = PROMPT.format(contract=contract(), state=args.name or state.name, hands=CAN if args.shell else CANNOT)
         argv = ["claude", "-p", prompt, "--model", args.model, "--output-format", "stream-json", "--verbose",
                 "--tools", tools, "--allowedTools", tools, "--permission-mode", "acceptEdits",
                 "--setting-sources", "", "--strict-mcp-config", "--max-budget-usd", f"{args.max_usd:.2f}"]
         env = {k: os.environ[k] for k in ("PATH", "HOME", "LANG", "USER") if k in os.environ}
         env.update(TMPDIR=scratch, CLAUDE_CODE_TMPDIR=scratch,      # the client's own files too: the machine's temp folder may be hidden
                    GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1")   # git as on any machine: nobody's settings
-        limits = sandbox.Limits(write=(copy, Path(scratch), *sandbox.listed("SATEC_SANDBOX_WRITE")),
+        limits = sandbox.Limits(write=(work, Path(scratch), *sandbox.listed("SATEC_SANDBOX_WRITE")),
                                 hide=(ROOT, *sandbox.credentials()), network=True)
         started = time.time()
         try:
-            done = subprocess.run(sandbox.wrap(argv, limits), cwd=copy, env=env, capture_output=True, text=True,
+            done = subprocess.run(sandbox.wrap(argv, limits), cwd=work, env=env, capture_output=True, text=True,
                                   stdin=subprocess.DEVNULL, timeout=args.timeout)
             printed, problem = done.stdout, done.stderr.strip()[:500] if done.returncode else None
         except subprocess.TimeoutExpired:

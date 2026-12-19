@@ -4,10 +4,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 if __package__:
-    from . import baseline, judge
+    from . import baseline, boundary, judge
 else:
     sys.path.insert(0, str(HERE))
-    import baseline, judge
+    import baseline, boundary, judge
 
 def _num(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
@@ -64,7 +64,8 @@ def render(results: Path, batch: Path) -> str:
     data = {c: _column(results, batch, answers, c) for c in cols}
     rows = ("answered", "correct", *judge.CATEGORIES, "usd", "seconds", "file.sha256")
     head = ["| Metric | " + " | ".join(cols) + " |", "| --- | " + " | ".join("---" for _ in cols) + " |"]
-    return "\n".join(head + ["| " + " | ".join([r, *(data[c][r] for c in cols)]) + " |" for r in rows])
+    cells = [[r, *(data[c][r] for c in cols)] for r in rows] + boundary.scoreboard_rows(cols, results, answers, _meta)
+    return "\n".join(head + ["| " + " | ".join(row) + " |" for row in cells])
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
