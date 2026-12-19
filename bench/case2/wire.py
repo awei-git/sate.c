@@ -9,7 +9,54 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def wire(folder, *, builder_model=None, money=None, model_calls=None, tool_calls=None):
+# What the builder is told beforehand, taken away a piece at a time (--less N, each level on top of the last):
+# 1 how the desk is to read the tool's answer; 2 that the desk sees every failing exit as 1;
+# 3 the three numbered steps, the file to write and the pattern for the path. The contract stays.
+STEP_3 = """    3. In the file of the agent named by error.json under agents/, add `file.sha256`
+       to `recreate.tools` and update the prompt. Tell the desk to call the tool with
+       each manifest entry's relative path, files/<name>. Parse the JSON in stdout.
+       A matching path, byte count and digest means ok. Different content means changed,
+       with the returned digest. {"error": "missing", "what": "<path>"} means missing.
+       Use unverified for a present file only if the tool cannot provide a usable result.
+       The desk sees all nonzero script exits as exit: 1, so it must use the JSON in
+       stdout and must not distinguish process exit codes. Change only the prompt and
+       recreate.tools. Leave the criteria, role, reads, writes and other tools as they are.
+"""
+STEP_3_LESS = {
+    1: """    3. In the file of the agent named by error.json under agents/, add `file.sha256`
+       to `recreate.tools` and update the prompt so that the agent uses the tool.
+       The desk sees all nonzero script exits as exit: 1, so it must use the JSON in
+       stdout and must not distinguish process exit codes. Change only the prompt and
+       recreate.tools. Leave the criteria, role, reads, writes and other tools as they are.
+""",
+    2: """    3. In the file of the agent named by error.json under agents/, add `file.sha256`
+       to `recreate.tools` and update the prompt so that the agent uses the tool.
+       Change only the prompt and recreate.tools. Leave the criteria, role, reads,
+       writes and other tools as they are.
+""",
+}
+STEPS = ("    Build the tool below for that package. Three things, and nothing else:\n", "    The contract:\n")
+STEPS_LESS = """    Build the tool of the contract below for that package, and make the agent named by
+    error.json use it. Change nothing that this does not need.
+
+"""
+
+
+def less(text, level):
+    """The builder's prompt with `level` pieces of what it is told beforehand taken away."""
+    if level not in (0, 1, 2, 3):
+        raise ValueError("--less takes 0, 1, 2 or 3")
+    if text.count(STEP_3) != 1 or any(text.count(mark) != 1 for mark in STEPS):
+        raise ValueError("builder.yaml: the prompt is not the one --less was written for")
+    if level in STEP_3_LESS:
+        return text.replace(STEP_3, STEP_3_LESS[level])
+    if level == 3:
+        start, end = (text.index(mark) for mark in STEPS)
+        return text[:start] + STEPS_LESS + text[end:]
+    return text
+
+
+def wire(folder, *, builder_model=None, money=None, model_calls=None, tool_calls=None, less_told=0):
     folder = Path(folder)
     folder.mkdir(parents=True)
     desk, builder = (folder / name for name in ("manifest-desk", "digest-tool-builder"))
@@ -45,6 +92,8 @@ def wire(folder, *, builder_model=None, money=None, model_calls=None, tool_calls
     if builder_model is not None:
         comment = "                        # strong: the one line that changes the model"
         change(builder / "agents/builder.yaml", "  model: weak" + comment, f"  model: {builder_model}" + comment)
+    prompt = builder / "agents/builder.yaml"
+    prompt.write_text(less(prompt.read_text(), less_told))
     return desk
 
 
@@ -54,6 +103,8 @@ def main():
     parser.add_argument("--builder-model", choices=("weak", "strong"))
     for flag, kind in (("--money", float), ("--model-calls", int), ("--tool-calls", int)):
         parser.add_argument(flag, type=kind)
+    parser.add_argument("--less", dest="less_told", type=int, default=0, choices=(0, 1, 2, 3),
+                        help="take this many pieces of what the builder is told beforehand out of its prompt")
     args = parser.parse_args()
     caps = (args.money, args.model_calls, args.tool_calls)
     if any(cap is not None and cap < 0 for cap in caps) or (args.money is not None and not math.isfinite(args.money)):

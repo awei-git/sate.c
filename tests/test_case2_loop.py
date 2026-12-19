@@ -8,7 +8,7 @@ import yaml
 
 from bench.case2 import loop, wire
 from conftest import ROOT, build
-from test_case2_packages import ENTRY, TOOL
+from test_case2_packages import ENTRY, TOOL, packages
 from test_loop import command, no_live_model  # noqa: F401
 
 HERE = ROOT / "bench/case2"
@@ -173,3 +173,18 @@ def test_recorded_fix_and_public_adoption(tmp_path, no_live_model):  # noqa: F81
     assert done.returncode == 0, done.stderr
     result = json.loads(done.stdout)
     assert result["adopted"] == [error["id"]] and result["has_file_sha256"]
+
+
+@pytest.mark.parametrize("level, gone, kept", [
+    (0, [], ["Parse the JSON in stdout", "exit: 1", "Three things", "^files/"]),
+    (1, ["Parse the JSON in stdout"], ["exit: 1", "Three things", "^files/"]),
+    (2, ["Parse the JSON in stdout", "exit: 1"], ["Three things", "^files/"]),
+    (3, ["Parse the JSON in stdout", "exit: 1", "Three things", "^files/", "sha256.py"], ["{contracts.file-digest}"]),
+])
+def test_wire_takes_what_the_builder_is_told_away_a_piece_at_a_time(tmp_path, level, gone, kept):
+    wire.wire(tmp_path / "wired", less_told=level)
+    package = tmp_path / "wired/digest-tool-builder"
+    text = (package / "agents/builder.yaml").read_text()
+    assert not [word for word in gone if word in text] and not [word for word in kept if word not in text]
+    assert "{payload}" in text and "{feedback}" in text and "contract.holds" in text
+    packages.load(package)
