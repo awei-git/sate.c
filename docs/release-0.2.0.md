@@ -96,9 +96,9 @@ Two older open-source systems in the repository have been rewritten this way:
 | | gpt-engineer → [`code-writer`](../projects/code-writer/) | swarm's airline example → [`airline-desk`](../projects/airline-desk/) |
 |---|---|---|
 | Size of the package | 237 lines of YAML | 543 lines of YAML |
-| The tests it had | The 5 tasks of its small benchmark that a file tool can do, now regression cases | Its own 8 routing evals, now regression cases |
+| The tests it had | The 3 tasks of its small benchmark that a file tool can do, written as 5 regression cases (2 of them are also given to Claude Code) | Its own 7 routing evals and 1 newly written, 8 regression cases in all |
 | What the rewrite added | The original checked the output only when its benchmark ran, after the fact; now every run is checked on the spot | The original used an uncalibrated model as judge; now the judge must first agree with replies a human judged |
-| Can it be tested | Yes. The regression cases were run on a real model, and the tests replay the recorded replies every time | Same |
+| Can it be tested | Yes. The regression cases were run on a real model; the model's replies and the files Claude Code changed were kept, and the tests rerun the regression cases from them every time | Same (what was kept is the model's replies) |
 | Can it change | The improvement path is wired in, but no real run of it is on record | Same; and it is set up so that a change comes as a pull request |
 
 What is still missing for this aim:
