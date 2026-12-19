@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "name": "amber.txt",
+      "bytes": 702,
+      "sha256": "d084c1516761ed4716b7695798bf13071c3c15da1096a0da65a3b4ad299ba302"
+    },
+    {
+      "name": "birch.txt",
+      "bytes": 559,
+      "sha256": "406dafb05c6d4b56c9164fe3213c6fddeb09344b7a2dac28e0a63b17f1d59319"
+    },
+    {
+      "name": "cedar.txt",
+      "bytes": 327,
+      "sha256": "32865010f39b5e66b1dfaec9d3783081aac7f6f18d1779ca7e03995b53d84a36"
+    },
+    {
+      "name": "drift.txt",
+      "bytes": 323,
+      "sha256": "d5a5dceff487127d378c1d1ee0ee1dec7f7e664733362d9270cd69e402e87269"
+    },
+    {
+      "name": "ember.txt",
+      "bytes": 472,
+      "sha256": "bda6217565a71de34c1c6766fea95f9d24c99e6c7afdb9486c60009c31d21b79"
+    },
+    {
+      "name": "flint.txt",
+      "bytes": 547,
+      "sha256": "c21c56c2784feedbc487f05eff8379e76d60679d15a94d1dc1bac2e6e90cef01"
+    }
+  ]
+}
