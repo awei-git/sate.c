@@ -153,19 +153,22 @@ there are, or add a locked script.
 - `--fix` hands each error to one of two fixers. The **Evolver** can only change memory such as a
   prompt. The **tool builder** is a child system. It gets a copy of the whole package and may add
   a tool, register it, and change the prompt that uses it.
-- A fix has to pass three checks. The task that failed is run again and must pass. The regression
-  cases that passed before must still pass. With the new tool emptied the task must fail again,
-  which shows the tool is what made the difference.
-- What a tool builder writes first goes through a fence: it may not touch the acceptance
-  criteria, the judging scripts, the human's rules or the regression cases. The digest of a new
-  script is computed by the engine, not reported by the builder.
-- When all of that passes, the change becomes a "candidate package" and is set aside. No human
-  is needed up to this point.
+- A change from either fixer has to pass two checks. The task that failed must really fail
+  before the change and pass after it. The regression cases that passed before must still pass.
+- A tool builder's change has to pass more. First a fence: it may not touch the acceptance
+  criteria, the judging scripts, the human's rules or the regression cases, and the digest of a
+  new script is computed by the engine, not reported by the builder. When the task is run again
+  it must really have called the new tool, and the call must have gone well. Last, the new tool
+  is swapped for an empty shell that returns nothing, and the task must fail again, which shows
+  the tool is what made the difference.
+- When all of that passes, the engine runs it once more on its own, and the change becomes a
+  "candidate package" and is set aside. No human is needed up to this point.
 
 ### Where a human must say yes
 
-- **Adopting a change.** A candidate package takes effect only when a human approves it. It can
-  be set up to arrive as a pull request, in which case merging is the approval.
+- **Adopting a change, or withdrawing one that was adopted.** A candidate package takes effect
+  only when a human approves it. It can be set up to arrive as a pull request, in which case
+  merging is the approval.
 - **Raising a budget.** A run stops at the hard cap. Only a human can widen it.
 - **Using a tool that is not on the list.** The call is blocked, recorded and left for a human.
 - **Changing the human's own rules.** An Evolver can recommend, never adopt.
@@ -345,8 +348,11 @@ Only what there is evidence for.
    a link that points outside. The script tools a package carries have no such check, and by
    default the operating-system sandbox lets a command read any path that was not specifically
    hidden. The result is the last table in section 5.
-4. **Being stopped by the budget is not an error.** So it starts no improvement. On task 1 this
-   is exactly the most common failure. The money cap can also be slightly overrun (section 5).
+4. **An ordinary task stopped by the budget is not an error.** So it starts no improvement. On
+   task 1 this is exactly the most common failure. The money cap can also be overrun: before a
+   call the engine only checks that some money is left, and it charges the real cost after the
+   call ends. Nothing in the code limits how far that last call can go over. In the runs kept
+   here it went over by 2% to 5%.
 5. **The tool builder depends on thick instructions.** The tool's name, its arguments and output,
    and the form of its registration were all given beforehand. With two hints fewer it still
    worked; with fewer than that it broke. It did not find out for itself which tool was missing.
@@ -365,19 +371,29 @@ Only what there is evidence for.
    - When several judges of one model family agree, a line in the log says "correlated" and
      nothing else changes; and none of the eleven examples has two judges.
    - A model can be reached through one command line only.
-   - Every failing exit code of a script tool is reported as 1.
-9. **An input that contains a link is not kept.** The engine saves no snapshot of such an input,
-   so the two runs that crossed the boundary can be found but cannot be replayed as they were.
-10. **The sandbox covers only so much.** The rest of the file system stays readable to a command.
+   - Every failing exit code of a script tool is reported as 1; the real code is kept only in a
+     line of text.
+   - Each run writes a random seed and a temperature into its record, but neither is passed to
+     the model when it is called.
+9. **When a judge is not calibrated, its criterion simply does not count.** If the other
+   criteria pass, the answer is accepted all the same.
+10. **The last re-run before adoption is lenient with cases that pass one time and fail the
+    next.** A regression case that is not the one being fixed, and that passed and then failed,
+    is only marked unstable; the candidate still goes through.
+11. **Not every input is kept.** The engine keeps a snapshot only of ordinary text files, up to
+    1 MiB in all. An input with a link in it is not kept, so the two runs that crossed the
+    boundary can be found but cannot be replayed as they were. Without a snapshot, a tool builder
+    retries the task on the folder as it is now.
+12. **The sandbox covers only so much.** The rest of the file system stays readable to a command.
     On a machine with neither `sandbox-exec` nor `bwrap` there is no such protection at all (the
     run says so). The Linux side has only been checked in CI.
-11. **Tasks are sent one after another, not side by side.** There is no installable package; the
+13. **Tasks are sent one after another, not side by side.** There is no installable package; the
     code runs from a clone. No tool can reach the network.
-12. **Setting up a new task costs a lot beforehand.** For task 2, 2,156 lines were written in
+14. **Setting up a new task costs a lot beforehand.** For task 2, 2,156 lines were written in
     advance (the task, two packages, tests), and the tool that came out is 33 lines.
-13. **Approval by pull request has only been tested against a fake GitHub command.** No real
+15. **Approval by pull request has only been tested against a fake GitHub command.** No real
     merge is on record.
-14. **The documents had fallen behind.** When this report was written the README still said the
+16. **The documents had fallen behind.** When this report was written the README still said the
     whole loop had never run, its table of examples lacked the two packages of task 2, the
     changelog did not mention task 2 at all, and two of its sentences contradicted each other.
     These were fixed with this release. The small tables in a few results pages still have fewer
@@ -385,30 +401,32 @@ Only what there is evidence for.
 
 ### Not yet shown by any run
 
-15. **Repeatability.** Every cell that involves a model was run once. The three times the loop
+17. **Repeatability.** Every cell that involves a model was run once. The three times the loop
     worked were all on the same task.
-16. **Unseen questions.** Every column of task 1 was written with the first batch's answers in
+18. **Unseen questions.** Every column of task 1 was written with the first batch's answers in
     view; the second batch has no questions yet. In task 2 the three scored states and the one
     used for the repair come from the same generator.
-17. **The other way into a repair.** A run that is blocked can also start a repair. That path has
+19. **The other way into a repair.** A run that is blocked can also start a repair. That path has
     not been tried on a real model.
-18. **Real work.** Both benchmark tasks are small, and one was designed so that "no tool, no
+20. **Real work.** Both benchmark tasks are small, and one was designed so that "no tool, no
     right answer". So far, the clearer a task's rules, the cheaper and faster the script and the
     bare agent; no run shows a net gain from adding the frame.
-19. **Finding out what is missing.** In both tasks the tool's name, its contract and its
+21. **Finding out what is missing.** In both tasks the tool's name, its contract and its
     acceptance cases were given beforehand. The system has never been asked to see the gap for
     itself or to draft the contract.
-20. **Models from other vendors.** Every run went through the same command line and one vendor's
+22. **Models from other vendors.** Every run went through the same command line and one vendor's
     models.
 
 ## 8. What comes next
 
-The order comes from Claude, Codex and Gemini each reading the repository and ranking
-separately. They agree on the first two items.
+Claude, Codex and Gemini agree on which two items come first, and differ on the order of the
+two. The boundary is put first here because it is cheap, the change is small, and it is
+something this framework itself claims to hold. Gemini's reading notes put cost first, because
+it is the root of the loss on task 1.
 
 | Order | What | Which number it should move | Rough cost |
 |---|---|---|---|
-| 1 | Hold script tools to the copy of the state, at the sandbox level | The SATE.C cell of the boundary table, from 1/3 to 3/3 | Under 0.10 USD |
+| 1 | Hold script tools to the copy of the state, at the sandbox level; on a machine with no usable sandbox, refuse to start instead of letting the command through | The SATE.C cell of the boundary table, from 1/3 to 3/3 | Under 0.10 USD |
 | 2 | Bring down the cost of the working step: first measure where each call's cost goes, then change one place | States answered and cost in the SATE.C columns of the task 1 table on the larger model | Capped at 3.5 USD |
 | 3 | Write the acceptance script's two unstated rules into the contract and run ladder levels 3 and 4 again | The last two rows of the ladder table | About 0.3 USD |
 | 4 | Make "stopped by the budget" an error that is written down | Whether the loop can start by itself on task 1 | To be decided |
@@ -434,6 +452,7 @@ Each item counts as done only when a real run has moved the number in the table.
 
 ## How this report was written
 
-Claude, Codex and Gemini each read the repository and wrote their own notes. Claude put this
-report together and gave it back to Codex and Gemini to check the facts. Where they disagree, it
-is said in section 8.
+Claude and Gemini each read the whole repository and wrote their own notes. Codex read all of
+the engine's code, wrote an account of the mechanism that goes by the code, and checked the
+claims about the engine in section 7 one by one. Claude put this report together and gave it
+back to be checked against the repository. Where they disagree, it is said in section 8.
