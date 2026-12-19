@@ -321,3 +321,20 @@ class Case2EvalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_the_recorded_board_reads_as_its_readme_says():
+    """bench/case2/results: the desk is right on no state without the tool and on all three with it."""
+    import subprocess
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    table = subprocess.run([sys.executable, str(root / "bench/case2/scoreboard.py"), "--results",
+                            str(root / "bench/case2/results/board")], capture_output=True, text=True, check=True).stdout
+    rows = {line.split("|")[1].strip(): [cell.strip() for cell in line.split("|")[2:-1]] for line in table.splitlines()}
+    right = dict(zip(rows["Metric"], rows["correct"]))
+    assert right == {"script": "3/3", "bare-agent": "0/3", "bare-agent-shell": "3/3",
+                     "desk-adopted-tool": "3/3", "desk-no-tool": "0/3"}
+    assert dict(zip(rows["Metric"], rows["file.sha256"]))["desk-adopted-tool"] == "17"
+    loop = json.loads((root / "bench/case2/results/loop/loop.json").read_text())
+    assert loop["question"]["original_input"] is True and loop["hand_changed_lines"] == 0
+    assert loop["question"]["evidence"]["passes_with_the_tools_emptied"] is False

@@ -152,3 +152,8 @@ and dollar amounts `usd` (total), `desk_usd`, `builder_usd` and `known_usd`. Una
 amounts are `null` and set `unknown` to true. `known_usd` counts the recorded spend once,
 including a recorded partial amount when the total is unavailable. A command exits 3 if the
 sum of `known_usd` already reaches the cap. A step that starts below the cap can exceed it.
+
+## A recorded run
+
+[results/README.md](results/README.md): one loop on a small model, from an answer found wrong to a
+tool adopted, with the table of the three board states before and after and what it does not show.

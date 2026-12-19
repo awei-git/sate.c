@@ -1,0 +1,15 @@
+{
+ "seconds": 6.1,
+ "usd": 0.0014137900000000003,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-haiku-5-5",
+ "max_usd": 0.25,
+ "tools": "Read,Glob,Grep",
+ "turns": 3,
+ "tool_calls": 2,
+ "held_by": "seatbelt",
+ "answered": true,
+ "network_mode": "the model's own client only; no web tools, no shell",
+ "problem": null
+}
