@@ -705,7 +705,7 @@ A call's price is known only when the call is over, so the call that crosses a l
 - **Offline.** `--regress --replies FILE` runs the cases on recorded replies, by case id. A
   judge's calibration reads its replies from the same file, by reference id. The tests run this
   way. Most of their replies were recorded from live runs; those of `queue-desk`, `tool-builder` and the
-  packages under `tests/fixtures/packages/` were written by hand (no model has built a tool inside the loop yet). The release examples were recorded on a
+  packages under `tests/fixtures/packages/` were written by hand. The release examples were recorded on a
   small git repository that [`tests/fixtures/worlds/kettle.py`](../tests/fixtures/worlds/kettle.py)
   makes with fixed commit ids.
 - **State.** A question for a human is a file under `human/` in the state folder (`--state`), and
@@ -726,7 +726,7 @@ The exit codes:
 | Code | Meaning |
 |---|---|
 | 0 | the run was accepted, or every case passed |
-| 1 | a case failed |
+| 1 | a case failed, or `--fix` ended with an error still open |
 | 2 | the run was not accepted |
 | 3 | the package was refused |
 

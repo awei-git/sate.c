@@ -18,10 +18,13 @@ wins, and the table says so.
       freeze.py                  builds batch1/inputs/ from this repository's history; no answers
       batch1/inputs/<state>/     a frozen state: everything an answerer may read
       batch1/answers/<state>.json the recorded answer; no answerer is ever shown this folder
+      batch1/trial/, batch1/sonnet/ what two rounds of runs on a model left, each with a README
       dev-synthetic/             synthetic development state whose shifted conflict lines require a real merge
       batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
       baseline.py                the plain script
       judge.py                   compares an output with a recorded answer
+      holds.py                   a second working-out of the conflicts, written apart; a test holds the judge to it
+      say_wrong.py               turns what the judge found into the arguments of --wrong
       confirm_fix.py             checks whether a pending repair can count on the scoreboard
       bare_agent.py              one run of a coding agent on a state, for the middle column
       merge-conflicts.md         the contract of the tool the system is to build for itself
