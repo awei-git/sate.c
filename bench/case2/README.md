@@ -1,0 +1,125 @@
+# Case 2: manifest check
+
+A small benchmark task designed to prove one narrow thing: on a task that a model without a
+hashing tool cannot answer correctly, a SATE.C system can go from a failed run to a built and
+adopted tool and a right answer through the public engine commands, with one human approval and
+zero hand-edited lines after the configuration is frozen.
+
+This task does not prove that the system discovers which tool is missing on its own (the tool's
+name and contract are given ahead of time), that the mechanism pays off on real work (this is a
+toy task), or that it beats a bare agent with shell access (which can run a hashing command
+directly).
+
+## Layout
+
+    bench/case2/
+      README.md                 this contract
+      make.py                   deterministic generator for dev/ and board/ states and answers
+      baseline.py               plain script baseline using hashlib
+      judge.py                  compares an output with a recorded answer
+      say_wrong.py              turns judge findings into --wrong arguments (why and expect)
+      scoreboard.py             runs the script baseline and prints a Markdown table
+      file-digest.md            verbatim contract of the tool to be built (file.sha256)
+      file-digest-cases.json    hidden test cases for file.sha256; never shown to the builder
+      dev/
+        inputs/d1/              development state used during repair
+        answers/d1.json         recorded answer for d1
+      board/
+        inputs/{b1,b2,b3}/      three held-out states used for the scoreboard
+        answers/{b1,b2,b3}.json recorded answers for b1..b3
+
+`dev/` is for development and repair. `board/` is for the scoreboard and is kept separate from the
+repair loop.
+
+Contract checking (`contract_check.py`) and experiment drivers (`wire.py`, `loop.py`,
+`confirm_fix.py`, `bare_agent.py`) sit beside these files when added, separate from the evaluation
+side.
+
+## A state
+
+A state is one folder:
+
+    manifest.json      {"files": [{"name": "a.txt", "bytes": 123, "sha256": "<64 lowercase hex>"}, ...]}
+    files/<name>       the files named in the manifest; changed files are present, missing ones are absent
+
+- Entries in `manifest.json` are sorted by `name`.
+- Each generated state has 6 UTF-8 files without execute permissions, 8 to 20 lines of
+  deterministic random alphanumeric text per file, and a total state size under 8 KB.
+- 1 to 2 files have a single interior alphanumeric character replaced (byte length unchanged);
+  0 to 1 files are missing. Across the four states, both 1 and 2 changed files and both 0 and 1
+  missing files occur.
+
+## An output
+
+One JSON object:
+
+    {
+      "state": "<state folder name>",
+      "files": [
+        {"name": "a.txt", "status": "ok"},
+        {"name": "b.txt", "status": "changed", "sha256": "<current SHA-256 of the file>"},
+        {"name": "c.txt", "status": "missing"},
+        {"name": "d.txt", "status": "unverified"}
+      ]
+    }
+
+- Every file in `manifest.json` appears once, sorted by `name`.
+- `status` is one of `ok` (bytes match the manifest), `changed` (present with different bytes;
+  must include its current `sha256`), `missing` (absent), or `unverified` (present, unable to
+  verify content). Only `changed` entries carry `sha256`.
+- A recorded answer has the same shape without `unverified`. An output is right if and only if it
+  equals the recorded answer item for item.
+
+## Generating states
+
+`make.py` generates `dev/inputs/d1`, `board/inputs/{b1,b2,b3}`, and their recorded answers offline
+with fixed seeds. Re-running it produces byte-identical files:
+
+    python3 bench/case2/make.py
+    python3 bench/case2/make.py --out <dir> --work bench/case2/.work
+
+Temporary staging files default to the system temporary directory; pass `--work <dir>` to place
+them elsewhere.
+
+## Scoring and scoreboard
+
+Run the script baseline:
+
+    python3 bench/case2/baseline.py bench/case2/dev/inputs/d1
+
+Score an output:
+
+    python3 bench/case2/judge.py <inputs/state> <answers/state.json> <output.json>
+
+`judge.py` prints a JSON object with five lists of file names: `wrong_status`, `wrong_digest`,
+`unverified`, `missing_entry`, and `extra_entry`. It exits 0 when all five are empty and 1
+otherwise. If an input cannot be read or does not match the required format, it prints
+`{"error": "..."}` and exits 1. It can also be imported (`judge.score(state_dir, answer, output)`
+and `judge.CATEGORIES`).
+
+Produce `--wrong` arguments from a wrong output:
+
+    python3 bench/case2/say_wrong.py <inputs/state> <answers/state.json> <output.json>
+
+`say_wrong.py` prints nothing when the output is right. Otherwise it prints
+`{"why": "...", "expect": {...}}`, where `why` reports only category counts (no per-file statuses
+or digests) and `expect` follows `hurm.runtime.mismatches` covering the full answer.
+
+Print the scoreboard table:
+
+    python3 bench/case2/scoreboard.py --results <results-dir> [--batch bench/case2/board]
+
+Each result sits at `<results-dir>/<column>/<state>/output.json` with `run.json` (`usd`,
+`seconds`, and optional `tool_calls_by_name`). The `script` column is computed live. The table
+reports answered and correct counts, totals for the five error categories, `usd`, `seconds`, and
+successful `file.sha256` calls (`-` when `tool_calls_by_name` is absent).
+
+## Tool contract and hidden cases
+
+- `file-digest.md` holds the exact `file.sha256` contract shown to the tool builder.
+- `file-digest-cases.json` holds hidden test cases (`present` and `missing`) with base64-encoded
+  file contents under `files/` (keys ending in `/` denote empty directories; paths use only
+  `[A-Za-z0-9_./-]`).
+- Note on `case-mismatch` (in `missing`): on case-insensitive filesystems (such as default macOS
+  APFS/HFS+), `files/alpha.txt` resolves to `files/Alpha.txt`, so that single case may not fail as
+  missing unless run on a case-sensitive filesystem.

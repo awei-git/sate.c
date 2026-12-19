@@ -1,0 +1,31 @@
+{
+  "state": "b3",
+  "files": [
+    {
+      "name": "maple.txt",
+      "status": "ok"
+    },
+    {
+      "name": "nickel.txt",
+      "status": "changed",
+      "sha256": "74349e29403b35c0ab2b21f8a7ddd2a1ad741190a87c1fc7b39c7ba98eb3e88f"
+    },
+    {
+      "name": "ochre.txt",
+      "status": "ok"
+    },
+    {
+      "name": "pebble.txt",
+      "status": "ok"
+    },
+    {
+      "name": "quartz.txt",
+      "status": "changed",
+      "sha256": "f78028e9114e03d218fb9f7c44c664735fc2e4070b82fbee4ebc23bcc4772630"
+    },
+    {
+      "name": "reed.txt",
+      "status": "ok"
+    }
+  ]
+}

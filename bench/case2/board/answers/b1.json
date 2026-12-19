@@ -1,0 +1,30 @@
+{
+  "state": "b1",
+  "files": [
+    {
+      "name": "amber.txt",
+      "status": "ok"
+    },
+    {
+      "name": "birch.txt",
+      "status": "ok"
+    },
+    {
+      "name": "cedar.txt",
+      "status": "ok"
+    },
+    {
+      "name": "drift.txt",
+      "status": "changed",
+      "sha256": "3e9be6ef3dbc55778916692448627c1d76255eef1c98244ae2a4398c10c3c1ec"
+    },
+    {
+      "name": "ember.txt",
+      "status": "ok"
+    },
+    {
+      "name": "flint.txt",
+      "status": "ok"
+    }
+  ]
+}
