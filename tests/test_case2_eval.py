@@ -338,3 +338,22 @@ def test_the_recorded_board_reads_as_its_readme_says():
     loop = json.loads((root / "bench/case2/results/loop/loop.json").read_text())
     assert loop["question"]["original_input"] is True and loop["hand_changed_lines"] == 0
     assert loop["question"]["evidence"]["passes_with_the_tools_emptied"] is False
+
+
+def test_the_recorded_ladder_reads_as_its_readme_says():
+    """Levels 1 and 2 reach the question and are right on the board; 3 and 4 end at the contract's check."""
+    here = ROOT / "bench/case2/results/ladder"
+    board = ROOT / "bench/case2/board"
+    levels = json.loads((here / "ladder.json").read_text())
+    for name in ("less-1", "less-2"):
+        level = levels[name]
+        assert level["fix"]["confirm_fix"]["counted"] and level["question"]["original_input"] is True
+        assert level["question"]["evidence"]["passes_with_the_tools_emptied"] is False
+        assert level["answer"] == "approve" and level["adopt"]["has_file_sha256"]
+        for state in ("b1", "b2", "b3"):
+            output = here / "board" / name / state / "output.json"
+            assert not any(judge.score(board / "inputs" / state, board / "answers" / f"{state}.json", output).values())
+    wrong = {name: levels[name]["builder"]["found_wrong"][-1]["problems"] for name in ("less-3", "less-4")}
+    assert wrong == {"less-3": ["tooluse.yaml entry does not match the contract"],
+                     "less-4": ["tooluse.yaml path pattern is outside the permitted form"]}
+    assert all("question" not in levels[name] for name in wrong)

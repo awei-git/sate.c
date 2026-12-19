@@ -1,0 +1,270 @@
+--- a/agents/desk.yaml
++++ b/agents/desk.yaml
+@@ -8,7 +8,7 @@
+   requires: [state]
+   reads: [prompts, rules]
+   writes: [results, log]
+-  tools: [state.list, state.read, state.search, answer.form, ask.toolsmith]
++  tools: [state.list, state.read, state.search, answer.form, ask.toolsmith, file.sha256]
+ 
+ act:
+   kind: model
+@@ -34,6 +34,15 @@
+     For a present file whose content you cannot compare with the manifest, use
+     unverified. Do not guess the status or invent a digest.
+ 
++    To compare content, call file.sha256 with args {"path": "files/<name>"} for each
++    file that state.list shows as present. It prints JSON on stdout: on success
++    {"path", "bytes", "sha256"}; on failure {"error": ...}. Any failure reaches you
++    only as "exit: 1", so never rely on exit codes; read the JSON in stdout.
++    If the JSON has "error": "missing", the file is absent: status missing.
++    Otherwise compare its sha256 (and bytes) with the manifest entry: equal means ok,
++    different means changed, and then report that tool-returned sha256 verbatim.
++    Use unverified only if the tool gave no usable JSON. Never compute a digest yourself.
++
+ evaluate:
+   max_attempts: 2
+   criteria:
+--- a/cases.yaml
++++ b/cases.yaml
+@@ -18,3 +18,190 @@
+   expect:
+     status: accepted
+     artifact: {files: {has: [{name: a.txt}, {name: b.txt}, {name: c.txt}]}}
++
++- id: wrong-desk-0001
++  payload:
++    state: d1
++  to: desk
++  expect:
++    status: accepted
++    artifact:
++      state: d1
++      files:
++        has:
++        - name: alpha.txt
++          status: ok
++        - name: bravo.txt
++          status: ok
++        - name: charlie.txt
++          status: changed
++          sha256: 490666485e86975516d874105df5650f558a98ac3a8e9e78ba27f991b9a59c5b
++        - name: delta.txt
++          status: ok
++        - name: echo.txt
++          status: missing
++        - name: foxtrot.txt
++          status: ok
++        has_no:
++        - status: unverified
++  world:
++    manifest.json: "{\n  \"files\": [\n    {\n      \"name\": \"alpha.txt\",\n      \"bytes\": 529,\n\
++      \      \"sha256\": \"69ef5f944aeb9700a118ffd110ac64da9b2e997b8911a022c1cede69048bacd7\"\n    },\n\
++      \    {\n      \"name\": \"bravo.txt\",\n      \"bytes\": 459,\n      \"sha256\": \"8945d07528276c1bee4c603e4ac0e75af66da81468161782f86dff293592c0e7\"\
++      \n    },\n    {\n      \"name\": \"charlie.txt\",\n      \"bytes\": 629,\n      \"sha256\": \"ca828a459c769321eba83f351c51641e478ff6b5e7e4bbe967e18fa84ccaf205\"\
++      \n    },\n    {\n      \"name\": \"delta.txt\",\n      \"bytes\": 595,\n      \"sha256\": \"269a4d9e0bc966db87d46897faeb9c9232e79462d9f6d8d59ade9617b1b48ab5\"\
++      \n    },\n    {\n      \"name\": \"echo.txt\",\n      \"bytes\": 650,\n      \"sha256\": \"6db53f0d862b7d86d3e0132c729b507a4071261bb22f2d2b6802d9f9e1850b0c\"\
++      \n    },\n    {\n      \"name\": \"foxtrot.txt\",\n      \"bytes\": 759,\n      \"sha256\": \"1186d9e80521a8ba7896cd41d4a9d8243aba15e9cc7d6282003be1cf2f0f0993\"\
++      \n    }\n  ]\n}\n"
++    files/alpha.txt: 'o1HMz52tfySIhumbB7JTINqZqE94xYNGQTmbMVfIl
++
++      pfJGHlxIRRrHftT0Xea6pRkWw1FN5wNaw0wDRXBAzl
++
++      u3viJx9Gzq5skvAaOE955hFS1v55n6dasbu
++
++      vfr72eT6kTXmYGSZGlX5mp9CC4iAkucoFdZ73dmP
++
++      WaMH2tZFrZvvOiLJmTigl8lAY34WnnItUvtkhv0qgGDXDV
++
++      etq70SL3QSp66509JYTODzOnouOSazOS2Z3
++
++      xBNPhv4exAG4xJ6zYnIOu0L70BBWl4oBW
++
++      chUptHDrlZC3RL5z9HH7QQoqGDFJpvyood
++
++      ZdpB5IxuamfWIuEiIWdwNj2URXdouVEHMtJsPmtKyy5IJOB
++
++      M7MCFXeDJiKQWg1RXh3elZVO0JnhzfnzMpvqDM0ultT
++
++      lIVn3ZUW202mxlVLHWmbSZdQoVimPPO34v28Koh
++
++      N9AJ12VAJds0o0Q5iMzaXLHMxXyrldxu4ff5UJ
++
++      l2sFV2I3CfJQoiy0RkrERCUuxqutSUgt6YG8Q2hVgPN
++
++      '
++    files/bravo.txt: '1fJLK13yMcQzk8cW7C3Ynz842TBl2fLPAcRdnuBhYB1hL
++
++      26QgdjCqokwq0bxxsSBHOKhMF9WjpD5ig3SHYPctA
++
++      hEdprsSCYpNXPZJVRMtYSKPhaig7pksWP
++
++      vwWQRDGK6RAsvk6ADjTtKk96XoqGGfNfFsiyDwlWN26
++
++      fMIgzQ22cNLkerU3GYD3asc3TbwHZkprXhAGDJQnomF
++
++      rzemqeGmleV1WYsbxBG01NW2MTsGTM4uf2
++
++      iR2dI0Knh2qQDJqRYpAOsDNrHP17W3cgfmLRKYDC5k
++
++      Po2P5BF2DTiwdfQ6OP898k0FhDvM1aj2zvFZ4r
++
++      Ct9iPzhCSnFPALWrYzRSfEXbDFm3k4ma7JY70PiJIbYW
++
++      4ROAUAOadY52e4vw6TLt6UMkRH70mBgKSsdPrcgdXgWA
++
++      pgXMUwzlFYP91svGOIlUpAmOY3BLmrUUjxENEY4ht
++
++      '
++    files/foxtrot.txt: 'wavxNcgN08c9On2FfDhEOF73lc4awdg4px2fui71
++
++      aVa2dPSAdA0jJBQQAN5QtYYdWiVQTehR5Tq2JlLegeGy7j
++
++      hN0ox07Kbh2uV81TtjFJJQo1x7VLqkm63ePvAjdJr
++
++      efZXuMdZ8Mzf77soaNFp1BcgTTqBhVgTiPOKHY218VpOz4s7
++
++      LoqpGP3vUHUm7WcbQIFUjP3WGE7T37Rz
++
++      Xfy2g2ZreyK3T3rD8L817Y9sQKLN41BKb3WrBI9PUzeXu
++
++      N0BVXVIhe9WSEdxEzPgY0AvrVOsOZAmqLWng7uPXxOMed
++
++      5PTNCtUhoC7dPN3ONipX1xUJ00exWitTOB9S
++
++      PvLrDezf3erQuLk1bgdXmiz2I6FXWWKNg09Kv7Ja1E
++
++      6iq1SkCRZSNU8aaFIPGHvPw1yNKEdj3T4Fn6Z3oolN3
++
++      T3hRS6F1qPFz7e5jDWZjm5idxRALcERyQV2axiNqmnZM
++
++      ddkb8bw674TO00SIzVaOJiaSKU70TuuGkOqiBgguYQvUR
++
++      AZ1PkskatUeMlPUMqPLBAt11kxLzvHOIQ
++
++      4L6DrQLRfR1qIQNl9o6ZZyMUStjMy4Q66aMhnILAxfw
++
++      ZRphr1Sj0AoZBKiqllFyaL097LlP2xRw6uAF
++
++      6ao71mY4yzp26YvK55qljJGO8swgiyTTjFpalDGAwKn3a
++
++      j0FDQMAVGipJMpZdL5YB6CUo1rkWFZju7mk
++
++      aqqfYAprIPRf08ETh227JUutlfO2Dz978l3XabnM3e
++
++      '
++    files/charlie.txt: 'PXckUlgJ6Ss6xAfOiS2wMQ63XnXX7SFJVt1Vzf6FieX9Xm
++
++      KJ4salKVF73PN4xLsd80ugDFUBjeHpmp8S6bVfC
++
++      OoOuSIQT5l2EXSDr2bToc3v5POAzCIEqp2Df
++
++      EUnkaGuwaewWwjD8rmgmCSdEgkknzark4UxqSrqtd
++
++      TSjOwB6kacBkEOeAZ0WIZ85bV0uFEniL7
++
++      ucfLGhxLWO49lMgP6mhI4g4KdCeS9Uy2WuiA
++
++      V3Xnjt9AMhp0BVrWqcblYw5FRatpGVZFT
++
++      GmqOTs55RJoykCUphJ0Se0HH3P5NRJeONWHGEx
++
++      WtPnBCCzOyidRAvWIFyvibwpeBORKNcjDrAtFg0Fh9zPQ81
++
++      sb7GHOvVBORKysQq3AfooxJugto2qdwE6iv1Wock3DKWll
++
++      Ig3B7UL7lmvIViVbduhJEiIEmS596O4CrP4ZLChnzzxf68
++
++      r4x23pGlF4rC8E9tEa1o7CCXx34dw3DpSbXdWIN
++
++      8hZOHdNmVERCIVhs1nqrM43ke1oD8wcjmUQ
++
++      Jm3kFJ96Nwfh7GCKqVhHoE6VrbxRw6sL
++
++      1q7rqTxLqK1AaFHplak2W4NjzEVI76Ifl
++
++      PBpWONO3Cgm3lnjgJiramNXpF51EFVxe3
++
++      '
++    files/delta.txt: 'N9KTB8LGL4Va1bgv4LBSccjyx4334M4jiXZkp1Ev
++
++      AMZgyFpZJSBdX15arleO6cX9Pum6sx8c6Q4PM3Lfgv
++
++      EgLRe9PIH6aNfYeuoc0NFvKllvBK6RCfOW
++
++      RZm4OMaAb4NN1wOfctnkpy1Ok8R8mCHt9jGeeQL9wj5
++
++      UussnfK7ws4w6xfjXhhCvvKiVron4orUZ6byOtHTL3s3qXr
++
++      PVJVqRuVNJXFIvHvp31gS1xqjuwot0E0r906T
++
++      eeRLXhj93oFBLuWCA4LHbp64mTYJBbto8ZvfWBAhVeab5
++
++      CN4sZllDtYHzwC35tmwC2eL2qufiZnV37w8
++
++      7NyZ3p7JGwaEHeFb2HilJ1cWMJWU5oCt
++
++      BxJWBlAiajO004AojEsGFg6uwn7VAl0ltvYBa
++
++      OryT61VuV9j6se4u6YEo0LUw411hDD5z2
++
++      TL2MAU7F6x3OLJh0S37SzDLPJAz87Qf2a
++
++      r3kwyq6LhIOVKbjUvFQsXPoqyYJYt4u1
++
++      7Ssz3ZgUSMl0zKf67cw2n06dYPp9l73pakZf4hud6e
++
++      XhLCM2d4JJEMYSLV5SgijUVIUIRQ4vf2yYjm001mcLKAoeQN
++
++      '
++  input: saved
+--- a/tools/sha256.py
++++ b/tools/sha256.py
+@@ -0,0 +1,33 @@
++import hashlib
++import json
++import os
++import sys
++
++
++def main():
++    if len(sys.argv) != 2:
++        print(json.dumps({"error": "usage"}))
++        return 2
++    path = sys.argv[1]
++    if not os.path.isfile(path):
++        print(json.dumps({"error": "missing", "what": path}))
++        return 2
++    try:
++        h = hashlib.sha256()
++        n = 0
++        with open(path, "rb") as f:
++            while True:
++                b = f.read(65536)
++                if not b:
++                    break
++                h.update(b)
++                n += len(b)
++    except OSError:
++        print(json.dumps({"error": "missing", "what": path}))
++        return 2
++    print(json.dumps({"path": path, "bytes": n, "sha256": h.hexdigest()}))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+--- a/tooluse.yaml
++++ b/tooluse.yaml
+@@ -11,3 +11,11 @@
+     argv: [python3, "{script}"]
+     max_chars: 4000
+     timeout_s: 10
++  - name: file.sha256
++    kind: script
++    script: tools/sha256.py
++    sha256: "b556de6b33eb25b5529bdf7329db5a7eb4687f0820f998e4e64f2e752833c560"
++    argv: [python3, "{script}", "{path}"]
++    args: {path: "^files/(?!.*[.][.])[A-Za-z0-9_./-]+$"}
++    max_chars: 400
++    timeout_s: 30
