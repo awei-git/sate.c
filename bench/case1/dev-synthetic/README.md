@@ -31,14 +31,14 @@ does not: see "What a run showed" below. What it was built with:
 ## What a run showed
 
 One run, `claude-haiku-5-5`, `projects/queue-desk` as committed, which has no tool that merges
-(`results/satec-v0/shifted-lines/`: the answer, the judge's finding on it, cost and tool calls).
-The desk was accepted and the judge found nothing wrong: both conflicts, with the right regions,
+(`results/satec-v0/shifted-lines/`: the answer, the judge's finding on it, how the engine ended
+the run, cost and tool calls). The desk was accepted and the judge found nothing wrong: both conflicts, with the right regions,
 after four reads of the state, for 0.014 USD.
 
 The regions the contract asks for are counted in the first pull request's own lines, and a diff
 says where those are in the header of each hunk (`@@ -433,9 +456,9 @@` in `diffs/201.diff`). No
-merge is needed to read them. So this state does not do what it was built for, and to this day no
-run on case 1 has been wrong for want of a merge tool. `bench/case2` exists because of that.
+merge is needed to read them. So this state does not do what it was built for: this run was right
+without a merge tool. `bench/case2` exists because of that.
 
 One run says nothing about how often. The run's own records beyond these three files stayed on the
 runner's machine.

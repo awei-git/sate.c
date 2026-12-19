@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # What the builder is told beforehand, taken away a piece at a time (--less N, each level on top of the last):
 # 1 how the desk is to read the tool's answer; 2 that the desk sees every failing exit as 1;
-# 3 the three numbered steps and the file to write; 4 the pattern for the path. The contract stays.
+# 3 the three numbered steps; 4 the pattern for the path. The contract stays, and names the file.
 STEP_3 = """    3. In the file of the agent named by error.json under agents/, add `file.sha256`
        to `recreate.tools` and update the prompt. Tell the desk to call the tool with
        each manifest entry's relative path, files/<name>. Parse the JSON in stdout.
