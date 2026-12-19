@@ -42,19 +42,19 @@ You use it by writing a folder of a few YAML files that state five things: which
 which tools each may use, how much money may be spent at most, who accepts an answer, and which
 decisions must go to a human. The engine builds the system from that folder and runs it.
 
-The systems in the repository do the following work. Each has been run on a real model:
+The systems in the repository do the following work. Each has been run on a real model; how far it got is in the last column:
 
 | What the system does | Where | How it went |
 |---|---|---|
-| Answers a question about a code repository and points to the line each sentence rests on; when the files hold no answer it says so and does not guess | [`projects/repo-qa`](../projects/repo-qa/) | Its regression cases were run and recorded, and the tests replay them every time |
+| Answers a question about a code repository and gives, for each claim, the line it rests on; when the files hold no answer it says so and does not guess | [`projects/repo-qa`](../projects/repo-qa/) | Its regression cases were run on a real model and the replies were kept; the automated tests replay those replies offline every time |
 | Writes release notes for a range of commits: one agent drafts, fixed checks compare the draft with `git log`, a judge reads the wording | [`projects/release-notes`](../projects/release-notes/) | Same |
 | Uses the two systems above as tools and puts together a release announcement | [`projects/release-desk`](../projects/release-desk/) | Same |
-| Fixes a small bug: it may change only `src/`, it cannot reach the judging script, and its change lands only once the fix passes | [`projects/bug-fix`](../projects/bug-fix/) | 9 of 9 on the small model and 9 of 9 on the large one |
-| Writes or changes code for a one-line task until the program prints what was asked (the open-source project gpt-engineer, rewritten) | [`projects/code-writer`](../projects/code-writer/) | Its regression cases were run and recorded |
-| An airline's customer desk: routes a customer's message to cancelling, changing or lost baggage and answers by the airline's policy (an example from the open-source project swarm, rewritten) | [`projects/airline-desk`](../projects/airline-desk/) | Same |
-| Looks at a work queue and says what should happen next to each task | [`projects/queue-desk`](../projects/queue-desk/) | On the larger model it finished 1 state of 3 |
-| Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | 0 of 3 without the tool, 3 of 3 after adopting the tool it built |
-| When a system lacks a tool, builds it, has it checked, and waits for a human to approve | The two tool-building systems | Worked three times on the same problem |
+| Fixes a small bug: it may change only `src/`, it cannot reach the judging script, and its change lands only once the fix passes | [`projects/bug-fix`](../projects/bug-fix/) | 9 of 9 on the small model and 9 of 9 on the large one (measured on 2026-12-16, not rerun since, and the raw records are not in the repository) |
+| Writes or changes code for a one-line task until the program prints what was asked (the open-source project gpt-engineer, rewritten) | [`projects/code-writer`](../projects/code-writer/) | As in the first row: run, replies kept, replayed every time |
+| An airline's customer desk: routes a customer's message to cancelling, changing or lost baggage and answers by the airline's policy (an example from the open-source project swarm, rewritten) | [`projects/airline-desk`](../projects/airline-desk/) | As in the first row |
+| Looks at a work queue, says what should happen next to each task, and finds which changes would conflict | [`projects/queue-desk`](../projects/queue-desk/) | On the larger model it finished 1 state of 3 |
+| Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | On the three states of the scoreboard: 0 of 3 without the tool, 3 of 3 after adopting the tool it built. In a separate boundary test the tool read a file outside in two states of three (see section 5) |
+| When a system lacks a tool, builds it to a contract fixed beforehand, has it checked, and waits for a human to approve | [`projects/digest-tool-builder`](../projects/digest-tool-builder/), [`projects/tool-builder`](../projects/tool-builder/) | The first went from a wrong answer to a right one three times on the same problem; levels 3 and 4, where it was told less, did not get through. The second was run once on its own: the tool it built passed its checks, but the engine's trigger and adoption were not run |
 
 All of this work is small; these are examples. They are here to show that the same way of
 building can be set up, and tested, on different kinds of work.
@@ -127,16 +127,16 @@ again; it gets the seventeen rules and their tests as they are.
 | | A model writes one from nothing each time | Built in this format |
 |---|---|---|
 | What each new system has to write | A whole body of code | A folder of YAML, with a few optional scripts |
-| The rules (permissions, budget, acceptance, who approves) | Each body of code implements them again, each in its own way, and whether they hold must be checked one by one | One copy in the engine, shared by every system; take any one out and a test goes red |
+| The rules (permissions, budget, acceptance, who approves) | Each body of code implements them again, each in its own way, and whether they hold must be checked one by one | One copy in the engine, shared by every system; each of the seventeen has tests, and taking it out raises an alarm (the rules themselves still have gaps, see problems 3, 8 and 12) |
 | How it is tested | Each in its own way | Always a set of regression cases and the same command |
-| How it changes itself | A model changes the code, with no fixed gates | One fixed path: a candidate package, several gates, human approval, and it can be withdrawn |
+| How it changes itself | A model changes the code; gates would have to be written again each time | One fixed path: the change is made in a copy, passes the fence, the failed task and the regression cases, and is written into the package only after a human approves |
 | Can it be read | The code has to be read | Read those few YAML files |
 | Freedom | Written any way one likes | The flow is one fixed flow and the tools are of a few kinds; a system that does not fit the format cannot be built |
 
-"What you write is YAML" is what makes it possible for a system to change itself. Because a
-system is a piece of data, another system can read it and change it, and the engine can put a
-fence around the change and compare, item by item, what was there before with what is there
-after.
+"What you write is YAML" makes a system changing itself much easier to do. Every system is data
+in the same format, so the engine can use one method to put a fence around a change and compare,
+item by item, what was there before with what is there after. Code can of course be read,
+changed and compared too; each system would then have to build these gates for itself.
 
 What building this way costs:
 
@@ -166,7 +166,7 @@ Move the same old system to each, and what you get differs:
 | | Moved to LangGraph | Moved to SATE.C |
 |---|---|---|
 | What you write | Python code: the steps and the lines between them | A folder of YAML |
-| The flow | Any graph you draw | One fixed flow: fix the setting, do the work, accept or reject, improve after an error |
+| The flow | Any graph you draw | Four fixed steps: fix the model, budget and permissions, then do the work, then accept or reject, and go to repair after an error |
 | The rules (permissions, budget, acceptance, who approves) | The framework gives parts (pausing for a person, caps on the number of calls); you write the rules yourself in each graph | Fixed in the engine and the same for every system |
 | Testing | By a companion product (LangSmith), not in the graph itself | The regression cases are part of the package, rerun with one command |
 | Changing itself | No such notion was found in the framework; you would write it yourself | One fixed path |
