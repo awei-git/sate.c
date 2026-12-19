@@ -1,0 +1,20 @@
+- id: desk-needs-digests
+  payload: {package: tree/target, agent: desk, status: not_accepted}
+  world:
+    error.json: '{"package": "tree/target", "agent": "desk", "status": "not_accepted"}'
+    tree/target/system.yaml: |
+      name: manifest-desk
+      goal: Verify the files in a manifest.
+      entry: desk
+      systems: {}
+    tree/target/tooluse.yaml: |
+      tools:
+        - {name: state.list, kind: list_files, paths: ["**/*"], timeout_s: 10}
+    tree/target/agents/desk.yaml: |
+      role: worker
+      recreate:
+        tools: [state.list]
+      act:
+        kind: model
+        prompt: Report every manifest file's verification status.
+  expect: {status: accepted}

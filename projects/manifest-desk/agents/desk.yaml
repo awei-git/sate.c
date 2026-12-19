@@ -1,0 +1,42 @@
+role: worker
+
+recreate:
+  model: weak                        # the one line that changes the model
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [state.list, state.read, state.search, answer.form]
+
+act:
+  kind: model
+  max_steps: 40
+  prompt: |
+    Verify the file manifest for this state: {payload}
+    Read manifest.json, then check which listed files are present under files/<name>.
+    Each manifest entry gives the name, byte count and expected SHA-256. Change nothing.
+
+    Tools you may call:
+    {tools}
+
+    Observations: {observations}
+    Previous feedback: {feedback}
+
+    Reply with one JSON object, a tool call or an artifact:
+    {"call": {"tool": "<name>", "args": {...}}}
+    {"artifact": {"state": "<state directory name>", "files": [...]}}
+    {rules.task}
+    Each item has name and status. Use missing when the file is absent, ok when its
+    content matches, and changed when it is present and its content differs.
+    Only changed includes sha256, the current SHA-256 as 64 lowercase hex digits.
+    For a present file whose content you cannot compare with the manifest, use
+    unverified. Do not guess the status or invent a digest.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: answer-form, object: outcome, check: oracle, tool: answer.form}
+
+improve: {n: 1}

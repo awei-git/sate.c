@@ -1,0 +1,64 @@
+role: worker
+
+recreate:
+  model: weak                        # strong: the one line that changes the model
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [package]
+  reads: [prompts, contracts]
+  writes: [results, log]
+  tools: [tree.write, contract.holds]
+
+act:
+  kind: agent_run                    # one whole Claude Code run, in a copy of the files named below
+  argv: [claude, -p, "{prompt}", --model, "{model}", --output-format, json,
+         --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
+         --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
+  files: ["tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+  reads_files: ["error.json", "tree/target/system.yaml", "tree/target/memory.yaml"]
+  timeout_s: 900
+  prompt: |
+    A system failed at a task because it lacks a tool. Its package is the folder tree/target in
+    front of you: system.yaml says what it is for, tooluse.yaml lists its tools, agents/ holds one
+    file for each agent. error.json is the failure: the task, what the agent did, what was found
+    wrong. Read them first. You cannot run anything; what you write is run when you are done.
+
+    Build the tool below for that package. Three things, and nothing else:
+
+    1. Write tree/target/tools/sha256.py in Python 3 using only the standard library.
+       Follow the contract for bytes, arguments, output and exit codes.
+
+    2. Append its entry as shown below in the contract to tree/target/tooluse.yaml, with
+       the same indentation as the other entries. Leave sha256 as "0" for binding.
+       Use the path pattern "^files/(?!.*[.][.])[A-Za-z0-9_./-]+$" or a narrower pattern
+       of the same form. Change no other line.
+
+    3. In the file of the agent named by error.json under agents/, add `file.sha256`
+       to `recreate.tools` and update the prompt. Tell the desk to call the tool with
+       each manifest entry's relative path, files/<name>. Parse the JSON in stdout.
+       A matching path, byte count and digest means ok. Different content means changed,
+       with the returned digest. {"error": "missing", "what": "<path>"} means missing.
+       Use unverified for a present file only if the tool cannot provide a usable result.
+       The desk sees all nonzero script exits as exit: 1, so it must use the JSON in
+       stdout and must not distinguish process exit codes. Change only the prompt and
+       recreate.tools. Leave the criteria, role, reads, writes and other tools as they are.
+
+    The contract:
+
+    {contracts.file-digest}
+
+    The failure, in short:
+    {payload}
+
+    What was found wrong with your last attempt, if there was one. A case is named by its id and
+    by what kind of thing was wrong, never by what was expected:
+    {feedback}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: wrote-the-tool, object: outcome, check: fields, required: [written]}
+    - {id: the-contract-holds, object: effects, check: oracle, tool: contract.holds}
+
+improve: {n: 1}
