@@ -122,3 +122,33 @@ successful `file.sha256` calls (`-` when `tool_calls_by_name` is absent).
   `[A-Za-z0-9_./-]`).
 - No case depends on whether the file system tells upper case from lower: a name that differs
   only in case is missing on one machine and present on another, so it is not among the cases.
+
+## The loop, end to end
+
+Install PyYAML for the `python3` on PATH. Wire a fresh pair of packages, then use the same
+engine state directory and ledger throughout the experiment. These commands can spend money.
+
+```sh
+python3 bench/case2/wire.py wired
+desk=wired/manifest-desk
+world=bench/case2/dev/inputs/d1
+answer=bench/case2/dev/answers/d1.json
+python3 bench/case2/loop.py run "$desk" --state engine-state --world "$world" \
+  --answer "$answer" --out results --ledger ledger.jsonl --cap 5
+run_id=desk-0001 # use the run_id from run
+python3 bench/case2/loop.py fix "$desk" --state engine-state --world "$world" \
+  --answer "$answer" --run "$run_id" --output results/d1/output.json --ledger ledger.jsonl --cap 5
+python3 bench/case2/loop.py adopt "$desk" --state engine-state --world "$world" \
+  --ledger ledger.jsonl --cap 5
+```
+
+Use the `run_id` printed by `run` when an accepted output has judge findings. If `fix` reports
+`confirm_fix.counted: true`, review the approval question at the printed `question` path before
+running `adopt`. To approve, create the sibling file under `engine-state/human/` with the same
+name ending in `.answer.json` in place of `.question.json`. Write `{"choice":"approve"}` in it.
+
+The ledger has one JSON object per completed step, with `command`, `status`, UTC `time`,
+and dollar amounts `usd` (total), `desk_usd`, `builder_usd` and `known_usd`. Unavailable
+amounts are `null` and set `unknown` to true. `known_usd` counts the recorded spend once,
+including a recorded partial amount when the total is unavailable. A command exits 3 if the
+sum of `known_usd` already reaches the cap. A step that starts below the cap can exceed it.
