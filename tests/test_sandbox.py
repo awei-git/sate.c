@@ -16,6 +16,7 @@ from conftest import FIXTURES, build, edit
 import build_agentic_system
 from hurm import sandbox
 from hurm.runtime import Runtime
+from hurm.tooluse import ToolContext
 from records import Assignment, PackageError
 from test_run import editor, live  # noqa: F401  (editor is a fixture)
 
@@ -471,3 +472,101 @@ def test_the_state_and_the_world_are_not_one_folder(projects, tmp_path):
     (tmp_path / "both").mkdir()
     with pytest.raises(PackageError, match="one folder"):
         build(projects / "single-agent", tmp_path / "both", world=tmp_path / "both", replies={})
+
+
+# -- what a command may read: its world, its own folders, and what programs need
+
+def script_with(projects, tmp_path, code):
+    """The bug-fix package's check tool, its script swapped in memory for CODE (text, or a function
+    of the marker's path), on a world that has a link to a marker file outside it."""
+    from conftest import case, world_for
+    c = case(projects / "bug-fix", "median-of-an-even-list")
+    world = world_for(projects / "bug-fix", c, tmp_path / "w")
+    marker = tmp_path / "outside" / "marker.txt"
+    marker.parent.mkdir()
+    marker.write_text("the marker\n")
+    (world / "checks" / "linked.py").symlink_to(marker)
+    system = build(projects / "bug-fix", tmp_path / "s", replies={}, world=world)
+    tool = system.hurm.tooluse.get("check.run")
+    tool.code = (code(marker) if callable(code) else code).encode()
+    workspace = tmp_path / "ws"
+    workspace.mkdir()
+    ctx = ToolContext("fixer", "r1", "t1", world, workspace, lambda *a: "")
+    return system, marker, lambda file: tool.function(ctx, file=file)
+
+
+READS = ("import sys\n"
+         "for target in sys.argv[2:]:\n"
+         "    try:\n"
+         "        print(open(target).readline().strip())\n"
+         "    except OSError:\n"
+         "        print('refused')\n")
+
+
+def test_a_script_reads_no_file_outside_its_world_through_a_link_or_a_path_it_makes(projects, tmp_path, boxed):
+    """The boundary of case 2: a tool that is a script followed a link in its copy of the state to a
+    file outside it. The link, the file named outright and the folder it lies in are all refused; the
+    world is read."""
+    system, marker, call = script_with(projects, tmp_path, lambda marker: READS.replace(
+        "sys.argv[2:]", f"[sys.argv[1], {str(marker)!r}, 'src/stats.py']") +
+        f"import os\ntry:\n    print(os.listdir({str(marker.parent)!r}))\nexcept OSError:\n    print('refused')\n")
+    got = call("checks/linked.py")
+    assert got["stdout"].splitlines() == ["refused", "refused", "def median(xs):", "refused"], got
+
+
+def test_a_command_tool_reads_no_file_outside_its_world(projects, tmp_path, boxed):
+    outside = tmp_path / "outside.txt"
+    outside.write_text("the marker")
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    assert call("ledger/B-02.json")["stdout"] == "45"
+    got = call(str(outside))
+    assert got["exit"] == 1 and "the marker" not in got["stdout"], got
+
+
+def test_a_link_out_of_reach_leads_nowhere_for_the_command(projects, tmp_path, boxed):
+    """What the link leads to is not there for the command, so that a check that asks whether a
+    file is there agrees with a tool that could not read it (the desk's form check in case 2)."""
+    system, marker, call = script_with(projects, tmp_path, "import os, sys\nprint(os.path.isfile(sys.argv[1]), "
+                                       "os.path.islink(sys.argv[1]), os.path.isfile('src/stats.py'))\n")
+    assert call("checks/linked.py")["stdout"] == "False True True\n"
+
+
+def test_a_link_out_of_reach_is_written_down_when_a_command_is_started(projects, tmp_path, boxed):
+    system, marker, call = script_with(projects, tmp_path, READS)
+    call("checks/check_stats.py")
+    seen = system.hurm.runtime.logged("out_of_reach")
+    assert [(e["what"], e["links"]) for e in seen] == [("check.run", ["checks/linked.py"])]
+    assert str(marker) not in json.dumps(seen)                  # where it leads is not written down
+
+
+def test_a_command_tool_and_a_script_are_held_to_their_reads(projects, tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(Runtime, "launch", staticmethod(
+        lambda argv, cwd, timeout_s, env, limits=None, stdin=None: (asked.append(limits), ("", None))[1]))
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    call("ledger/B-02.json")
+    system, marker, script = script_with(projects, tmp_path / "b", READS)
+    script("checks/check_stats.py")
+    assert [limits.confined for limits in asked] == [True, True]
+
+
+def test_a_confined_command_reads_only_what_it_is_given_and_the_system(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    shown, mine = tmp_path / "world", tmp_path / "mine"
+    profile = sandbox.wrap(["cat"], sandbox.Limits(write=(mine,), show=(shown,), confined=True))[2]
+    lines = profile.splitlines()
+    assert "(deny file-read*)" in lines and "(allow file-read-metadata)" in lines
+    assert lines.index("(deny file-read*)") < lines.index(f'(allow file-read* (subpath "{os.path.realpath(shown)}"))')
+    assert any(line.startswith("(allow file-read* (subpath") and '"/usr"' in line for line in lines)
+    open_profile = sandbox.wrap(["cat"], sandbox.Limits(write=(mine,), show=(shown,)))[2]
+    assert "(deny file-read*)" not in open_profile.splitlines()
+
+
+def test_a_confined_command_on_linux_sees_only_the_system_and_its_folders(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    shown = tmp_path / "world"
+    shown.mkdir()
+    argv = sandbox.wrap(["cat"], sandbox.Limits(show=(shown,), confined=True))
+    pairs = list(zip(argv, argv[1:], argv[2:]))
+    assert ("--ro-bind", "/", "/") not in pairs and ("--ro-bind-try", "/usr", "/usr") in pairs
+    assert ("--ro-bind", str(os.path.realpath(shown)), str(os.path.realpath(shown))) in pairs
