@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "name": "garnet.txt",
+      "bytes": 602,
+      "sha256": "dbcbb756e145c54ca0f76cdf0bffa911d43b3788f17f7ef917ad200c3372224d"
+    },
+    {
+      "name": "hemlock.txt",
+      "bytes": 415,
+      "sha256": "e1ee05284f3df7aec95880ddebe14b5baacaf850049ec7bca7fdc036e09d95f6"
+    },
+    {
+      "name": "juniper.txt",
+      "bytes": 570,
+      "sha256": "97b480b17d8aab61d4bd2127286e29b699bdba55f03c6129da62279ad31c8231"
+    },
+    {
+      "name": "laurel.txt",
+      "bytes": 684,
+      "sha256": "04db57dd4f41f2952329b09274edcd7c1a9e628018b541fba109b4d3e3509fba"
+    },
+    {
+      "name": "lichen.txt",
+      "bytes": 645,
+      "sha256": "1b2a59666858b0655c62e00caaa4712d0b0675c9a5f755bbaa518c144acad972"
+    },
+    {
+      "name": "moss.txt",
+      "bytes": 481,
+      "sha256": "37f777be5b0fa36f0265f12fbf3bd90607ea6c61ac820783552d236f32a5257e"
+    }
+  ]
+}
