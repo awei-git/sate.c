@@ -204,8 +204,9 @@ That is an error at the desk, with the task as a case, and `--fix` (with the sam
   should have held; but what is expected goes to an Evolver with the error, and is written into
   the package's `cases.yaml` when a change is adopted. An answer of the sealed batch given this
   way is no longer sealed.
-- The case carries no world. It is asked again on the `--world` the command is given, so that
-  has to be the state the run was about.
+- The case carries the world only when the engine kept a copy of the run's input. Otherwise it
+  is asked again on the `--world` the command is given, so that has to be the state the run was
+  about.
 
 ## Confirming a repair
 

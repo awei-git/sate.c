@@ -36,7 +36,7 @@ system made of systems are built and used the same way.
 |---|---|
 | [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures; [`project-package.md`](docs/project-package.md), the design of a package and how `src/` builds and runs it |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
-| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
+| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, a bug-fixing example for measuring the boundary, the desk and the tool builder of each benchmark case, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
 | [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), the three-models measurement ([`three_models.py`](tools/three_models.py)), and the scoreboard of the first benchmark case ([`scoreboard.py`](tools/scoreboard.py)) |
 | [`bench/`](bench/) | Two benchmark cases. Each has its task, a judge outside any system, a plain script and a bare agent to compare with, and the kept answers and costs of every run on a model: [`case1`](bench/case1/), this repository's own work queue, and [`case2`](bench/case2/), a manifest check a model cannot do without a tool |
@@ -188,10 +188,11 @@ python3 -m pytest tests/test_tool_builder.py -q
 
 That replays the loop on recorded replies and a hand-written tool
 ([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)): the tests run on
-recorded replies only. On a model the whole loop has run to its end once, on the second benchmark
-case and not on this one: a desk that was accepted and wrong, said wrong from outside, the tool
+recorded replies only. On a model the whole loop has run to its end three times, all on the second benchmark
+case and not on this one (the second and third time with the builder told less): a desk that was accepted and wrong, said wrong from outside, the tool
 built, tried, approved by a human and adopted, and the desk right afterwards
-([`bench/case2/results`](bench/case2/results/README.md)). On the first case the pieces have been
+([`bench/case2/results`](bench/case2/results/README.md),
+[`ladder`](bench/case2/results/ladder/README.md)). On the first case the pieces have been
 run, once each, and the loop as a whole has not. With the smallest model the wired desk answered
 a development state with no tool and the judge found nothing wrong, so nothing failed and the
 builder was never asked. With a larger one ([`bench/case1/batch1/sonnet`](bench/case1/batch1/sonnet/)) the desk without a tool

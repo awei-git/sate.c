@@ -108,7 +108,7 @@ layout, the way a system is described and the command line. 0.1.0 stays availabl
 - `projects/tool-builder`: an ordinary package that is such a builder. Its Worker is one coding
   agent's run in the copy; it is given the contract of the tool and never the cases; its oracle
   runs the tool on them. In the tests the tool it is recorded as writing is one written by hand
-  (`tests/fixtures/tools/conflicts.py`): the loop has not run end to end on a model.
+  (`tests/fixtures/tools/conflicts.py`): on this case the loop has not run end to end on a model.
   `projects/queue-desk` stays the desk as first built, with no builder. `bench/case1/wire.py`
   makes a copy of it with the tool builder as its child; on that copy, with recorded replies,
   the desk asks for a tool that merges and is blocked, the tool is built, held to its contract,

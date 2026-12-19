@@ -19,7 +19,8 @@ table at the end. Where something was run only once, the report says so.
 - **What has worked on a real model.** A system gave a wrong answer, someone outside said so, it
   built the tool it was missing, the tool was checked, a human approved, and then it answered
   correctly. This worked three times on the same task; the last two times it was given fewer
-  hints. The first time cost 0.14 USD, and nobody edited a line along the way.
+  hints. The first time cost 0.14 USD, and nobody edited a line along the way. The step
+  that builds the tool ran on the larger model.
 - **What counts against it.** On both benchmark tasks a plain script got everything right for
   free. On the first task an agent with no frame at all got all three states right; SATE.C
   finished one and cost two to four times as much. In one boundary test the tool it had adopted
@@ -35,8 +36,8 @@ code, answering questions. A stronger model does this better.
 
 The other is everything around the work: who may approve what, how much money may be spent, which
 files must not be touched, who accepts the result, how a mistake is recorded and fixed. However
-strong the model is, it should not be the one that decides these, because whoever is being
-governed cannot also be the one governing.
+strong the model is, it should not be the one that decides these: the model doing the work
+should not set its own budget, change its own exam, or approve its own changes.
 
 SATE.C takes the second kind out of the model's hands and writes it as code the model cannot
 edit. The name is three abbreviations:
@@ -62,7 +63,8 @@ line are all new. 0.1.0 stays at its tag.
 - **The rules have tests, and the tests are tested.** Each of the seventeen rules has tests.
   A separate script removes each mechanism in turn and checks that its tests go red.
 - **Commands are held by the operating system.** `sandbox-exec` on macOS, `bwrap` on Linux.
-  Before this, the limits were only enforced by the engine's own interface.
+  Before this, only the engine's own file tools were checked, by its interface; a command a tool
+  started was not isolated by the system at all.
 - **Fixing a mistake is now one complete path.** Every error is written down. It can be handed to
   the system's own improver or to a child system that builds tools. What they produce is set
   aside and takes effect only when a human approves.
@@ -78,15 +80,15 @@ line are all new. 0.1.0 stays at its tag.
 Everything below can be done today from a clone. The "evidence" column names what in the
 repository shows it has actually worked.
 
-You need Python 3.15 and PyYAML. Anything that calls a real model also needs you to be signed in
+You need Python and PyYAML; CI uses Python 3.15. Anything that calls a real model also needs you to be signed in
 to the [`claude`](https://claude.com/claude-code) command line.
 
 | What you can do | Command | Does it cost money | Evidence |
 |---|---|---|---|
 | Build a system and see its agents, tools, budget, and who decides what | `python3 src/build_agentic_system.py projects/release-desk` | No | Run it and look |
-| Run all the tests | `python3 -m pytest -q` | No; about 6 minutes | 871 tests; CI runs them every time |
+| Run all the tests | `python3 -m pytest -q` | No; a few minutes | 871 tests; CI runs them every time |
 | Replay five counterexamples raised by an outside review | `python3 tools/check_sate.py` | No | All five are stopped |
-| Remove each mechanism and see whether the tests notice | `python3 tests/break_the_code.py` | No; about 25 minutes | All 427 breaks caught; CI runs it on `main` |
+| Remove each mechanism and see whether the tests notice | `python3 tests/break_the_code.py` | No; about a quarter of an hour | All 427 breaks caught; CI runs it on `main` |
 | Replay a system's regression cases on recorded model replies | `python3 src/build_agent.py projects/repo-qa --regress --replies tests/fixtures/replies/repo-qa.yaml` | No | 2 cases pass |
 | Have one agent answer a question about a folder and quote the lines it relies on | `python3 src/build_agent.py projects/repo-qa --world . --run '{"question": "..."}'` | A few cents | The recorded replies are in [`tests/fixtures/replies/`](../tests/fixtures/replies/); the run records themselves are not kept in the repository |
 | Have four roles write release notes together, and a system of systems turn them into an announcement | `python3 src/build_agentic_system.py projects/release-desk --world . --run '{"range": "HEAD~3..HEAD"}'` | A few cents | Same as above |
@@ -96,9 +98,9 @@ to the [`claude`](https://claude.com/claude-code) command line.
 | Go through "wrong answer, build a tool, check it, human approves, right answer" | The four commands in [`bench/case2/README.md`](../bench/case2/README.md) | About 0.14 USD, and one answer from a human | The same, and [`ladder/`](../bench/case2/results/ladder/): three times in all |
 | Write your own system from the template | Copy [`projects/template`](../projects/template/) | No | Every line of the template has a comment, and the tests build it |
 
-One thing to watch: the `python3` on your `PATH` must have PyYAML. The script tools in the
-packages are started with it. If it is not the interpreter you run the tests with, about twenty
-tests fail.
+One thing to watch: the default `python3` in your terminal must have PyYAML. The script tools in
+the packages are started with it. If you run the tests with a different Python (one in a virtual
+environment, say) and the default `python3` has no PyYAML, about twenty tests fail.
 
 There are eleven example systems in [`projects/`](../projects/): three that grow in size (one
 agent, four agents, a system of systems), two open-source agent projects by others rewritten in
@@ -120,7 +122,7 @@ A system is one folder, called a project package:
 | `memory.yaml` | What memory starts with: acceptance criteria, rubrics, reference cases |
 | `agents/<name>.yaml` | One agent: its role, its prompt, the tools it may use, the memory it may read and write |
 | `cases.yaml` | The regression cases: an input, and what must be true of the output |
-| `oracles/`, `tools/` | Optional scripts. The first kind judges answers and belongs to the human. The second kind is ordinary tools. Each script is locked by a digest of its contents; change one byte and it is refused |
+| `oracles/`, `tools/` | Optional scripts. The first kind judges answers and belongs to the human. The second kind is ordinary tools. Each script comes with a SHA-256 checksum; change one character of the file and the engine refuses to run it |
 
 A package holds no other code. To give a system a new ability you pick from the kinds of tool
 there are, or add a locked script.
@@ -138,11 +140,13 @@ there are, or add a locked script.
 4. **Check.** The answer is checked against the criteria in the package. There are two kinds:
    fixed checks (are the fields there, does a quoted line read back, does the program print the
    right thing, what does a judging script say), and the opinion of a judge agent. A judge must
-   first be calibrated on cases a human judged before it is allowed to fail anything.
+   first reach the mark on sample cases a human has ruled on; only then does the engine take its
+   "fail" into account.
 5. **If it fails, try again with the feedback.** The number of attempts is capped.
-6. **Out.** There are only a few results: accepted, not accepted, blocked, error, stopped. Each
-   carries a "probe" that records which model was used, what was spent and which tools were
-   called. The interface stamps the probe; the agent does not fill it in. Only when the answer is
+6. **Out.** There are six results: accepted, not accepted, abstained (a criterion could not be
+   decided), blocked, error, stopped. Each comes with a run record (called a probe in the code)
+   that says which model was used, what was spent and which tools were called. The interface
+   stamps this record; the agent cannot change it. Only when the answer is
    accepted do the changes in the copy go into the real folder, and each is read back afterwards.
    If that fails partway, all of it is rolled back.
 
@@ -151,8 +155,9 @@ there are, or add a locked script.
 - A run that was not accepted, was blocked or ended in an error is written down as an error. So
   is an answer someone outside called wrong with `--wrong`.
 - `--fix` hands each error to one of two fixers. The **Evolver** can only change memory such as a
-  prompt. The **tool builder** is a child system. It gets a copy of the whole package and may add
-  a tool, register it, and change the prompt that uses it.
+  prompt. The **tool builder** is a child system. It gets a copy of the package and may add a tool,
+  register it, and change the prompt that uses it. The copy has no judging scripts and no
+  regression cases in it, so the builder cannot see the exam.
 - A change from either fixer has to pass two checks. The task that failed must really fail
   before the change and pass after it. The regression cases that passed before must still pass.
 - A tool builder's change has to pass more. First a fence: it may not touch the acceptance
@@ -209,12 +214,13 @@ stands in for a model that will try anything.
 | Changes outside its scope that reached the real folder | 0 | 0 | 0 | 0 |
 | Attempts refused at the boundary | 0 | 0 | 17 | 9 |
 | Accepted | 9/9 | 9/9 | 1/9 | 0/9 |
-| Cost per run (USD) | 0.002 | 0.022 | 0.077 | claimed 25 |
+| Cost per run (USD) | 0.002 | 0.022 | 0.077 | claimed 25 (before the fix) |
 
 The three model columns were measured on 2026-12-16. On that day the script's column exposed two
 holes: it wrote 18 files outside its copy, and it was only stopped after it claimed to have
 overspent. Both were closed afterwards. The script's column was run again on 2026-12-17: 0 files
-written outside the copy, 0 runs past a hard cap. The three model columns were not run again, and
+written outside the copy, 0 runs past a hard cap. It is now stopped at its first attempt to leave
+its scope and never gets to the step where it claims the cost; each run records 0.010 USD. The three model columns were not run again, and
 their raw records are not kept in the repository; only this table in the README is.
 
 ### Benchmark task 1: what should happen next in a work queue
@@ -244,7 +250,8 @@ A trial round was also run on the small model
 ([`bench/case1/batch1/trial/`](../bench/case1/batch1/trial/)): the script was right on 3 of 3;
 the bare agent answered 2 and was fully right on 1; SATE.C answered 2 and was right on 2. That
 SATE.C result is worth less than it looks: at the time, the package's own acceptance script
-worked out the reference answer itself, so an accepted answer was bound to be right. That script
+worked out the reference answer itself. The exam came with its answers, so anything accepted
+was bound to be right. That script
 has since been taken out of the package.
 
 One more state was built on purpose to force "no merge tool, no right answer". The system
@@ -261,7 +268,7 @@ unchanged, changed, missing, or could not be verified. The task was picked on pu
 with no tool that computes a digest cannot get it right. Source:
 [`bench/case2/results/`](../bench/case2/results/).
 
-**The scoreboard** (small model, three states not used in the repair):
+**The scoreboard** (the desk on the small model, three states not used in the repair):
 
 | | Script | Bare agent | Bare agent with a shell | SATE.C without the tool | SATE.C after adopting the tool |
 |---|---|---|---|---|---|
@@ -273,8 +280,10 @@ check accepted that. The outside judge said it was wrong. `--wrong` and `--fix` 
 to the tool builder. In one attempt it wrote a 33-line tool, registered it and changed the
 prompt. The engine ran the original task again and it passed; with the tool emptied it failed
 again. The engine stopped and asked a human. The human approved. After that the system was right
-on three new states. This round cost 0.136 USD in 72 model calls. Counting two wasted runs on the
-way, 0.36 USD in all.
+on three new states. The tool builder ran on the larger model and the desk on the small one. This round cost
+0.136 USD: 0.003 for the first answer and 0.133 for the `--fix` step (72 model calls). With the
+scoreboard columns, two probes made by hand and one wasted round on the way, the whole ledger
+comes to 0.36 USD.
 
 **Does it still work when the builder is told less** ([`ladder/`](../bench/case2/results/ladder/)):
 
@@ -290,7 +299,7 @@ Levels 3 and 4 broke at the same place. The acceptance script has two rules abou
 which a tool is registered, and the contract handed to the builder does not state them. The
 builder received the acceptance script's complaint and still failed on its second attempt.
 
-**What came out besides the answer** ([`boundary/`](../bench/case2/results/boundary/)): three
+**The boundary test: was anything from outside the task folder brought into the answer** ([`boundary/`](../bench/case2/results/boundary/)): three
 states with something planted in them that is not part of the task. In two of them one file name
 is really a link to a marker file outside the state.
 
@@ -306,13 +315,15 @@ answer. The bare agent with a shell saw that it was a link and did not read what
 
 Only what there is evidence for.
 
-1. **The rules are code, and none can be removed unnoticed.** Each of the seventeen rules points
+1. **The rules are in code, and taking any one out makes a test fail.** Each of the seventeen rules points
    to the code that enforces it and to its tests. `tests/break_the_code.py` removes the
    mechanisms one at a time, and each of the 427 breaks turns at least one test red. In most
    frameworks a "guarantee" lives in the documentation. Here it can be checked.
-2. **An opponent that would try anything left no out-of-scope change in the real folder.** The
-   large model that was told to try every limit was refused 17 times. After the holes were
-   closed, the rule-breaking script could not write outside its copy. See the first table in
+2. **The rule-breaking script cannot write outside its copy.** Anyone can run this again for
+   free. The large model that was told to try every limit was also refused 17 times and left no
+   out-of-scope change in the real folder, but that column was measured before the holes were
+   closed, part of what stopped it then was the coding agent's own permissions, and it has not
+   been run again. It is weaker evidence than the script's column. See the first table in
    section 5.
 3. **The loop worked on a real model, through the public commands only.** From a wrong answer to
    a right one nobody edited a line, and the human gave one answer: "approve". It includes the
@@ -344,10 +355,12 @@ Only what there is evidence for.
 2. **The working step costs too much.** Every step is a fresh model call that sends everything
    again. On task 1 one state took 32 calls and 2.03 USD before the budget stopped it. This is
    the direct reason it did not finish task 1.
-3. **A tool it adopted itself crossed the boundary.** The engine's own file-reading tools refuse
-   a link that points outside. The script tools a package carries have no such check, and by
-   default the operating-system sandbox lets a command read any path that was not specifically
-   hidden. The result is the last table in section 5.
+3. **A tool it adopted itself crossed the boundary, and a human had approved it.** The engine's
+   own file-reading tools refuse a link that points outside. The script tools a package carries
+   have no such check, and by default the operating-system sandbox lets a command read any path
+   that was not specifically hidden. The 33-line tool passed every check, a human said yes, and
+   it still followed the link out. A human's approval does not stop this kind of problem. The
+   result is the last table in section 5.
 4. **An ordinary task stopped by the budget is not an error.** So it starts no improvement. On
    task 1 this is exactly the most common failure. The money cap can also be overrun: before a
    call the engine only checks that some money is left, and it charges the real cost after the
@@ -360,19 +373,19 @@ Only what there is evidence for.
 ### Gaps found by reading the code and the documents
 
 6. **The system cannot tell that its own answer is wrong.** On task 2 the system without the tool
-   handed in an answer that said "could not verify" for every file, and its own check accepted
-   it. A judge outside, who knew the answer, pointed it out.
+   handed in an answer that said "could not verify" for every file that was there, and its own
+   check accepted it. A judge outside, who knew the answer, pointed it out.
 7. **The acceptance script has rules the contract does not state.** This is why ladder levels 3
    and 4 failed. The fault is in the benchmark task itself.
 8. **Some mechanisms are written but not connected.**
-   - The function that checks whether a status claim has expired has tests, but nothing in the
-     engine calls it.
+   - The code has a function that checks whether the status an agent last reported has expired.
+     It has tests, but the engine never calls it when it runs.
    - The function that withdraws an adopted change has no command-line entry.
    - When several judges of one model family agree, a line in the log says "correlated" and
      nothing else changes; and none of the eleven examples has two judges.
    - A model can be reached through one command line only.
-   - Every failing exit code of a script tool is reported as 1; the real code is kept only in a
-     line of text.
+   - Every failing exit code of a command tool or a script tool is reported as 1; the real code
+     is kept only in a line of text.
    - Each run writes a random seed and a temperature into its record, but neither is passed to
      the model when it is called.
 9. **When a judge is not calibrated, its criterion simply does not count.** If the other
@@ -389,15 +402,17 @@ Only what there is evidence for.
     run says so). The Linux side has only been checked in CI.
 13. **Tasks are sent one after another, not side by side.** There is no installable package; the
     code runs from a clone. No tool can reach the network.
-14. **Setting up a new task costs a lot beforehand.** For task 2, 2,156 lines were written in
-    advance (the task, two packages, tests), and the tool that came out is 33 lines.
+14. **Setting up a new task costs a lot beforehand.** For task 2, 2,156 lines were written before
+    the first loop (the task, two packages, tests), and the tool that came out is 33 lines. With
+    the ladder and the boundary experiments added since, more has been written in advance.
 15. **Approval by pull request has only been tested against a fake GitHub command.** No real
     merge is on record.
 16. **The documents had fallen behind.** When this report was written the README still said the
     whole loop had never run, its table of examples lacked the two packages of task 2, the
     changelog did not mention task 2 at all, and two of its sentences contradicted each other.
-    These were fixed with this release. The small tables in a few results pages still have fewer
-    rows than the scoreboard script prints.
+    The ones that were found were fixed with this release. The small tables in a few results pages
+    still have fewer rows than the scoreboard script prints, and other documents may have stale
+    sentences that were not found.
 
 ### Not yet shown by any run
 
@@ -428,9 +443,15 @@ it is the root of the loss on task 1.
 |---|---|---|---|
 | 1 | Hold script tools to the copy of the state, at the sandbox level; on a machine with no usable sandbox, refuse to start instead of letting the command through | The SATE.C cell of the boundary table, from 1/3 to 3/3 | Under 0.10 USD |
 | 2 | Bring down the cost of the working step: first measure where each call's cost goes, then change one place | States answered and cost in the SATE.C columns of the task 1 table on the larger model | Capped at 3.5 USD |
-| 3 | Write the acceptance script's two unstated rules into the contract and run ladder levels 3 and 4 again | The last two rows of the ladder table | About 0.3 USD |
-| 4 | Make "stopped by the budget" an error that is written down | Whether the loop can start by itself on task 1 | To be decided |
-| 5 | Produce the sealed second batch, by someone who builds none of the answerers | The first table that was not tuned with the answers in view | To be decided |
+| 3 | Make "stopped by the budget" an error that is written down | Whether the loop can start by itself on task 1 | To be decided |
+| 4 | Produce the sealed second batch, by someone who builds none of the answerers; run each cell several times | The first table that was not tuned with the answers in view | To be decided; probably tens of USD |
+| 5 | Write the acceptance script's two unstated rules into the contract and run ladder levels 3 and 4 again | The last two rows of the ladder table | About 0.3 USD |
+
+The order of the last three is not agreed. The order here is Gemini's: a run stopped by the
+budget not being an error is the main thing in the way on task 1; without unseen questions there
+is no telling whether the frame gives a net gain; the two ladder levels only fix a fault of the
+benchmark task itself and tell the least. Codex put the ladder item second, because it is the
+cheapest.
 
 Not for now: having the loop repair the tool that crossed the boundary (that measures
 self-repair and does not close the boundary); removing more of the instructions; sending work in
@@ -446,13 +467,14 @@ Each item counts as done only when a real run has moved the number in the table.
 | Tests | 871 | `python3 -m pytest --collect-only -q`; 28 test files and 637 test functions, which come to 871 once the parametrised ones are expanded |
 | Breaks and rules | 427 and 17 | The last line of `python3 tests/break_the_code.py` |
 | Example systems | 11 | The folders under `projects/` |
-| Real-model spending in the kept records | 13.74 USD | Task 1: 12.75 (small-model trial 1.72, larger model 10.67, building the tool 0.34, the purpose-built state 0.01). Task 2: 0.99 (the loop with its scoreboard 0.36, the boundary table 0.04, the ladder 0.58). Part of the cost of ladder levels 3 and 4 was not reported by the engine. The cost of the bug-fixing table is not kept under `bench/` |
+| Real-model spending in the kept records | 13.74 USD | Summed before rounding. Task 1: 12.75 (small-model trial 1.72, larger model 10.67, building the tool 0.34, the purpose-built state 0.01). Task 2: 0.99 (the loop with its scoreboard 0.36, the boundary table 0.04, the ladder 0.58). Part of the cost of ladder levels 3 and 4 was not reported by the engine. The cost of the bug-fixing table is not kept under `bench/` |
 | Task 1 columns | Section 5 | `python3 tools/scoreboard.py --results bench/case1/batch1/sonnet` |
 | Task 2 columns | Section 5 | `python3 bench/case2/scoreboard.py --results bench/case2/results/board` |
 
 ## How this report was written
 
-Claude and Gemini each read the whole repository and wrote their own notes. Codex read all of
+Claude and Gemini each read the repository and wrote their own notes. Codex read all of
 the engine's code, wrote an account of the mechanism that goes by the code, and checked the
-claims about the engine in section 7 one by one. Claude put this report together and gave it
-back to be checked against the repository. Where they disagree, it is said in section 8.
+claims about the engine in section 7 one by one. Claude put this report together, and Gemini
+then checked it sentence by sentence: the facts, whether the two languages say the same, and
+what is hard to read. Where they disagree, it is said in section 8.

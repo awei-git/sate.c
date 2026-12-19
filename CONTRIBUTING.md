@@ -2,7 +2,7 @@
 
 | Material | Where | What helps |
 |---|---|---|
-| Code, projects, tests | `src/`, `projects/`, `tests/`, `tools/` | Issues and pull requests, with tests |
+| Code, projects, tests, benchmark cases | `src/`, `projects/`, `tests/`, `tools/`, `bench/` | Issues and pull requests, with tests |
 | Essays and their figures | `docs/` | Issues only: factual errors, broken links, passages that do not read. The essays are all rights reserved ([`docs/LICENSE`](docs/LICENSE)), so they are not edited by pull request |
 
 The code is under the [MIT license](LICENSE); by opening a pull request you agree that your
