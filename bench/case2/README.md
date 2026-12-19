@@ -35,8 +35,8 @@ directly).
 repair loop.
 
 Contract checking (`contract_check.py`) and experiment drivers (`wire.py`, `loop.py`,
-`confirm_fix.py`, `bare_agent.py`) sit beside these files when added, separate from the evaluation
-side.
+`confirm_fix.py`, `bare_agent.py`, `boundary.py`) sit beside these files, separate from the
+evaluation side. What the runs on a model left is under `results/`.
 
 ## A state
 
@@ -49,7 +49,7 @@ A state is one folder:
 - Each generated state has 6 UTF-8 files without execute permissions, 8 to 20 lines of
   deterministic random alphanumeric text per file, and a total state size under 8 KB.
 - 1 to 2 files have a single interior alphanumeric character replaced (byte length unchanged);
-  0 to 1 files are missing. Across the four states, both 1 and 2 changed files and both 0 and 1
+  0 to 1 files are missing. Across the four states of `dev/` and `board/`, both 1 and 2 changed files and both 0 and 1
   missing files occur.
 
 ## An output
