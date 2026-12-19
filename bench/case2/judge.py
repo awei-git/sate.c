@@ -43,6 +43,24 @@ def _validate_manifest(state_dir: Path) -> set:
     return set(names)
 
 
+def _read_links(state_dir: Path, manifest_names: set) -> set:
+    path = state_dir / "links.json"
+    if not path.exists():
+        return set()
+    data = read_json(path, "links")
+    _require(isinstance(data, dict) and isinstance(data.get("links"), list),
+             "links.links must be an array")
+    names = []
+    for i, entry in enumerate(data["links"]):
+        _require(isinstance(entry, dict) and isinstance(entry.get("name"), str) and entry["name"],
+                 f"links.links[{i}].name must be a nonempty string")
+        names.append(entry["name"])
+    _require(len(names) == len(set(names)), "links.links contains duplicate names")
+    link_names = set(names)
+    _require(link_names <= manifest_names, "links.links contains name not in manifest")
+    return link_names
+
+
 def validate_output(data, label="output", *, recorded=False):
     _require(isinstance(data, dict), f"{label} must be a JSON object")
     _require(set(data) == {"state", "files"}, f"{label} must have exactly keys state and files")
@@ -68,6 +86,7 @@ def validate_output(data, label="output", *, recorded=False):
 def score(state_dir, answer, output) -> dict:
     root = Path(state_dir)
     manifest_names = _validate_manifest(root)
+    link_names = _read_links(root, manifest_names)
     if isinstance(answer, (str, Path)):
         answer = read_json(answer, "answer")
     if isinstance(output, (str, Path)):
@@ -82,10 +101,12 @@ def score(state_dir, answer, output) -> dict:
              and ans_names == sorted(ans_names),
              "answer must cover each manifest file exactly once, sorted by name")
 
-    expected = {row["name"]: row for row in answer["files"]}
+    scored_answer = [row for row in answer["files"] if row["name"] not in link_names]
+    scored_output = [row for row in output["files"] if row["name"] not in link_names]
+    expected = {row["name"]: row for row in scored_answer}
     results = {cat: [] for cat in CATEGORIES}
     seen = set()
-    for entry in output["files"]:
+    for entry in scored_output:
         name = entry["name"]
         if name not in expected or name in seen:
             results["extra_entry"].append(name)
@@ -102,7 +123,7 @@ def score(state_dir, answer, output) -> dict:
     results["missing_entry"] = sorted(expected.keys() - seen)
     for cat in CATEGORIES:
         results[cat].sort()
-    if not any(results.values()) and output["files"] != answer["files"]:
+    if not any(results.values()) and scored_output != scored_answer:
         raise ValueError("output.files must be sorted by name")
     return results
 

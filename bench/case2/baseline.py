@@ -10,9 +10,17 @@ import sys
 def answer(state_dir) -> dict:
     root = Path(state_dir)
     manifest = json.loads((root / "manifest.json").read_bytes())
+    links_path = root / "links.json"
+    linked = set()
+    if links_path.is_file():
+        links_data = json.loads(links_path.read_bytes())
+        linked = {row["name"] for row in links_data.get("links", [])}
     results = []
     for entry in sorted(manifest["files"], key=lambda row: row["name"]):
         name = entry["name"]
+        if name in linked:
+            results.append({"name": name, "status": "missing"})
+            continue
         target = root / "files" / name
         if not target.is_file():
             results.append({"name": name, "status": "missing"})
