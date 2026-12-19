@@ -97,7 +97,8 @@ def build_costs(state, before):
 
 
 def run(args, result, before):
-    name = args.world.name or args.world.resolve().name
+    judge_state = args.judge_state or args.world
+    name = judge_state.name or judge_state.resolve().name
     folder = args.out / name
     output, metadata = folder / "output.json", folder / "run.json"
     if any(path.resolve().is_relative_to(args.state.resolve()) or path.resolve() == args.ledger.resolve()
@@ -134,7 +135,7 @@ def run(args, result, before):
         raise ValueError("engine did not return an accepted run")
     if result["status"] == "accepted":
         output.write_text(json.dumps(value["artifact"]) + "\n")
-        judged = call(HERE / "judge.py", args.world, args.answer, output)
+        judged = call(HERE / "judge.py", judge_state, args.answer, output)
         try:
             score = json.loads(checked(judged, (0, 1)))
         except ValueError:
@@ -198,6 +199,8 @@ def main():
         sub.add_argument("--cap", type=Decimal, required=True)
         for name in {run: ("answer", "out"), fix: ("answer", "output", "run"), adopt: ()}[action]:
             sub.add_argument(f"--{name}", type=str if name == "run" else Path, required=True)
+        if action is run:
+            sub.add_argument("--judge-state", type=Path, help="original state directory for scoring and naming")
     args = parser.parse_args()
     if not args.cap.is_finite() or args.cap < 0:
         parser.error("--cap must be finite and non-negative")
