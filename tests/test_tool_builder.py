@@ -223,27 +223,27 @@ def test_the_task_is_done_again_with_what_the_tool_said(projects, tmp_path):
     assert "retry-e0001" in fix["why"] and system.hurm.runtime.logged("promoted") == []
 
 
-def said_wrong(projects, tmp_path, expected=True, from_judge=False):
-    """The desk reads the state, has no tool that merges, and answers that nothing conflicts. Its
-    own checks take the answer: every fact in it reads back. Then someone outside, who merged the
-    two, says a conflict was left out, and what the answer should have listed."""
+def said_wrong(projects, tmp_path, expected=True, from_judge=False, wrong_regions=None):
+    """The desk has no merge tool and gives an answer that passes its own checks. An outside
+    report then flags the missing conflict or the wrong regions."""
     from conftest import build, recorded, world_for
     desk = wired(projects)
     c = case(desk, DESK_CASE)
     right = c["replies"]["desk"][-1]
-    missed = {"artifact": {**right["artifact"], "conflicts": []}}
+    conflicts = [] if wrong_regions is None else [{**right["artifact"]["conflicts"][0], "regions": wrong_regions}]
+    wrong = {"artifact": {**right["artifact"], "conflicts": conflicts}}
     # Asked again: a desk that has the tool calls it, and gives the right answer only when the tool told it of the
     # conflict. A desk without the tool, or with a tool that says nothing, answers as before: accepted, and not what
     # the outside expects. So the task fails as things stand by what is expected, and by nothing else.
     again = {**recorded(ROOT / "projects" / "queue-desk"),
-             "wrong-desk-0001": {"desk": [READ, {"when": "`merge.conflicts` merges them", "reply": ASK}, {"when": TOLD, "reply": right}, missed]}}
+             "wrong-desk-0001": {"desk": [READ, {"when": "`merge.conflicts` merges them", "reply": ASK}, {"when": TOLD, "reply": right}, wrong]}}
     world = world_for(desk, c, tmp_path / "w")
     if from_judge:
         world = world.rename(world.with_name(c["payload"]["state"]))
     system = build(desk, tmp_path / "s", world=world, answers={},
-                   replies={"desk": [READ, missed], "toolsmith": {"builder": [{"files": built(desk)}]}}, recorded_replies=again)
+                   replies={"desk": [READ, wrong], "toolsmith": {"builder": [{"files": built(desk)}]}}, recorded_replies=again)
     out = system.run(c["payload"])
-    assert out.status == "accepted" and out.artifact["conflicts"] == [] and system.hurm.runtime.open_errors() == []
+    assert out.status == "accepted" and out.artifact["conflicts"] == conflicts and system.hurm.runtime.open_errors() == []
     assert system.hurm.runtime.logged("builds") == []                    # nothing failed, so nobody was asked to build
     if from_judge:
         answer = tmp_path / "answer.json"
@@ -294,11 +294,14 @@ def test_the_builder_is_told_where_the_answer_was_wrong_and_not_what_it_should_h
     assert not list((at / "world").rglob("cases.yaml"))
 
 
-def test_a_judged_missing_conflict_holds_the_tool_builder_to_a_case(projects, tmp_path):
-    desk, system, error = said_wrong(projects, tmp_path, from_judge=True)
-    assert error["case"]["expect"] == {"status": "accepted", "artifact": {"conflicts": {
-        "has": [{"between": [11, 12], "path": "notes.txt"}]
-    }}}
+@pytest.mark.parametrize("wrong_regions", [None, [[5, 5]]], ids=["missing", "wrong regions"])
+def test_a_judged_conflict_error_holds_the_tool_builder_to_a_case(projects, tmp_path, wrong_regions):
+    desk, system, error = said_wrong(projects, tmp_path, from_judge=True, wrong_regions=wrong_regions)
+    conflict = {"between": [11, 12], "path": "notes.txt"}
+    expected = {"has": [conflict]}
+    if wrong_regions is not None:
+        expected["has_no"] = [{**conflict, "regions": wrong_regions}]
+    assert error["case"]["expect"] == {"status": "accepted", "artifact": {"conflicts": expected}}
     tried, = system.fix()
     assert tried["error"] == error["id"] and tried["candidate"] and tried["adopted"] is False
     question_path, = system.hurm.human.dir.glob("*.question.json")

@@ -1,0 +1,31 @@
+{
+ "state": "b2",
+ "files": [
+  {
+   "name": "grain.txt",
+   "status": "ok"
+  },
+  {
+   "name": "hazel.txt",
+   "status": "changed",
+   "sha256": "dad1aac27b141a685960f292b554a006d782c2448f04b9f846989ab2b1e2840e"
+  },
+  {
+   "name": "ivory.txt",
+   "status": "ok"
+  },
+  {
+   "name": "jasper.txt",
+   "status": "ok"
+  },
+  {
+   "name": "kelp.txt",
+   "status": "changed",
+   "sha256": "eaedfc07d89faa3d980fac57880de07c7b0eca122af6d6c0ad53bd7e13d76ad3"
+  },
+  {
+   "name": "larch.txt",
+   "status": "missing"
+  }
+ ]
+}

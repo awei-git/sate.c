@@ -1,0 +1,4 @@
+name: digest-tool-builder
+goal: Build the file digest tool for a package that needs it to verify a manifest.
+entry: builder
+systems: {}

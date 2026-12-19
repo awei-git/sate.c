@@ -18,6 +18,7 @@ wins, and the table says so.
       freeze.py                  builds batch1/inputs/ from this repository's history; no answers
       batch1/inputs/<state>/     a frozen state: everything an answerer may read
       batch1/answers/<state>.json the recorded answer; no answerer is ever shown this folder
+      dev-synthetic/             synthetic development state whose shifted conflict lines require a real merge
       batch2/                    sealed later, by someone who builds no answerer (batch2/SEALING.md)
       baseline.py                the plain script
       judge.py                   compares an output with a recorded answer
@@ -28,6 +29,7 @@ wins, and the table says so.
       merge-conflicts-NOTES.md   what the writer of those cases found unclear in the contract
       contract_check.py          runs a tool on those cases; the tool builder's oracle is made from it
       wire.py                    a copy of the desk with the tool builder as its child, in a folder of its own
+      loop.py                    runs, scores, repairs and adopts through the public commands
     tools/scoreboard.py          runs what can be run and prints the table
 
 Batch 1 is for development: anyone may read it. Batch 2 is held out. Whoever builds or changes an
@@ -189,9 +191,12 @@ That is an error at the desk, with the task as a case, and `--fix` (with the sam
 "Said wrong from outside"). Three limits:
 
 - The generated check requires missing conflicts and forbids false conflicts by pair and path.
-  It also requires the recorded advice for missing tasks or tasks with wrong advice. Region,
-  evidence, and extra-entry findings contribute to `why`. If there is no generated check,
-  `expect` is `null` and you can report the error with `--why` alone.
+  When the same pair and path are both missed and false, the check requires that conflict and
+  forbids the submitted regions list. The judge checks whether a replacement overlaps the
+  true regions, which are kept out of `expect`. The check also requires the recorded
+  advice for missing tasks or tasks with wrong advice. Missing region coverage alone, evidence,
+  and extra-entry findings contribute only to `why`. If there is no generated check, `expect`
+  is `null` and you can report the error with `--why` alone.
 - Development batch only. The builder is shown where the answer did not hold and not what it
   should have held; but what is expected goes to an Evolver with the error, and is written into
   the package's `cases.yaml` when a change is adopted. An answer of the sealed batch given this
@@ -211,6 +216,44 @@ After the package's final check passes, counting the repair still requires a val
 and zero findings from the external judge for every passing `must_fix` retry. The command
 prints one JSON line with `counted` and the totals, and exits 0 only when the repair can count.
 It leaves approval to the human and reads the state without changing it.
+
+## The loop, end to end
+
+The `python3` on `PATH` must be able to `import yaml` (PyYAML). The builder's script tools
+also use that interpreter. Make a wired copy in a new folder:
+
+    python3 bench/case1/wire.py <folder> [--builder-model weak|strong] \
+        [--money USD] [--model-calls N] [--tool-calls N]
+
+Omitted options keep the package defaults. The caps apply to an ordinary run and to a repair
+with `--fix`. Allow enough for the builder and the dozen or more desk runs a repair can need,
+including the original, candidate, emptied-tool and final checks. The call-cap warnings are set
+to 80% of the specified caps, rounded down.
+
+Use the same wired desk (`<folder>/queue-desk`), engine state directory, and frozen world in
+all three commands. Use development-batch answers for repairs.
+
+    python3 bench/case1/loop.py run <wired-desk> --state <system-state> \
+        --world <inputs/state> --answer <answers/state.json> --out <results/column>
+    python3 bench/case1/loop.py fix <wired-desk> --state <system-state> \
+        --world <inputs/state> --answer <answers/state.json> --run <run-id> \
+        --output <results/column/state/output.json>
+    python3 bench/case1/loop.py adopt <wired-desk> --state <system-state> --world <inputs/state>
+
+`run` saves `output.json` and `run.json` under `<results/column>/<state>` and prints the run ID,
+judge counts and recorded cost. `fix` stops if the judge finds nothing that can become a repair
+check. When there is a candidate, it prints the repair question's path, the external confirmation
+and the recorded cost. Unavailable costs are `null`.
+
+Before running `adopt`, review the reported question and the confirmation. To approve, create an
+answer alongside the question in `<system-state>/human/`. For
+`001-adopt_or_rollback.question.json`, write `{"choice":"approve"}` to
+`001-adopt_or_rollback.answer.json`. Keep the question file, then run `adopt` to apply the approval
+and print the adopted error IDs.
+
+`run` and `fix` use the models named in the packages. The public engine's `--replies` option
+supplies regression replies and does not switch these commands to replay. Its `--case` command
+replays in a temporary state that a later `--wrong` cannot use.
 
 ## The scoreboard
 

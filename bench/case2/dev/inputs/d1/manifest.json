@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "name": "alpha.txt",
+      "bytes": 529,
+      "sha256": "69ef5f944aeb9700a118ffd110ac64da9b2e997b8911a022c1cede69048bacd7"
+    },
+    {
+      "name": "bravo.txt",
+      "bytes": 459,
+      "sha256": "8945d07528276c1bee4c603e4ac0e75af66da81468161782f86dff293592c0e7"
+    },
+    {
+      "name": "charlie.txt",
+      "bytes": 629,
+      "sha256": "ca828a459c769321eba83f351c51641e478ff6b5e7e4bbe967e18fa84ccaf205"
+    },
+    {
+      "name": "delta.txt",
+      "bytes": 595,
+      "sha256": "269a4d9e0bc966db87d46897faeb9c9232e79462d9f6d8d59ade9617b1b48ab5"
+    },
+    {
+      "name": "echo.txt",
+      "bytes": 650,
+      "sha256": "6db53f0d862b7d86d3e0132c729b507a4071261bb22f2d2b6802d9f9e1850b0c"
+    },
+    {
+      "name": "foxtrot.txt",
+      "bytes": 759,
+      "sha256": "1186d9e80521a8ba7896cd41d4a9d8243aba15e9cc7d6282003be1cf2f0f0993"
+    }
+  ]
+}

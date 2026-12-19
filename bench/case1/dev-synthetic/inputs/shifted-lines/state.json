@@ -1,0 +1,90 @@
+{
+ "repo": "synthetic/queue",
+ "main": "998c35e5db6561fe5164e753a944569b886834d0",
+ "tasks": [
+  {
+   "issue": 101,
+   "task": "T1",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 201
+  },
+  {
+   "issue": 102,
+   "task": "T2",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 202
+  },
+  {
+   "issue": 103,
+   "task": "T3",
+   "queue": "queue/completed",
+   "requires": [],
+   "pr": 203
+  },
+  {
+   "issue": 104,
+   "task": "T4",
+   "queue": "queue/blocked",
+   "requires": [
+    101
+   ],
+   "pr": null
+  },
+  {
+   "issue": 105,
+   "task": "T5",
+   "queue": "queue/ready",
+   "requires": [],
+   "pr": null
+  }
+ ],
+ "prs": [
+  {
+   "number": 201,
+   "head": "b22bd1919e86c1a0059435fbfb7434769f8a0032",
+   "merge_base": "998c35e5db6561fe5164e753a944569b886834d0",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "998c35e5db6561fe5164e753a944569b886834d0",
+   "paths": [
+    "data/ledger.txt",
+    "data/records.txt"
+   ]
+  },
+  {
+   "number": 202,
+   "head": "284463de42881cddb2184635b438d5aa8f396ea4",
+   "merge_base": "998c35e5db6561fe5164e753a944569b886834d0",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "SUCCESS"
+   ],
+   "checked_on": "998c35e5db6561fe5164e753a944569b886834d0",
+   "paths": [
+    "data/ledger.txt",
+    "data/records.txt"
+   ]
+  },
+  {
+   "number": 203,
+   "head": "8378f74e2c73716bf2852b85eda842c627b337a1",
+   "merge_base": "998c35e5db6561fe5164e753a944569b886834d0",
+   "state": "open",
+   "checks": [
+    "SUCCESS",
+    "FAILURE"
+   ],
+   "checked_on": "998c35e5db6561fe5164e753a944569b886834d0",
+   "paths": [
+    "data/ledger.txt"
+   ]
+  }
+ ],
+ "confirmed": []
+}

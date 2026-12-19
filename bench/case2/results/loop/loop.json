@@ -1,0 +1,145 @@
+{
+ "state": "d1",
+ "before": {
+  "command": "run",
+  "status": "accepted",
+  "usd": 0.003092,
+  "desk_usd": 0.003092,
+  "builder_usd": 0.0,
+  "known_usd": 0.003092,
+  "unknown": false,
+  "state": "d1",
+  "run_id": "desk-0001",
+  "seconds": 9.880676031112671,
+  "tool_calls_by_name": {
+   "state.read": 1,
+   "state.list": 1,
+   "answer.form": 1
+  },
+  "engine_exit": 0
+ },
+ "fix": {
+  "command": "fix",
+  "status": "awaiting_approval",
+  "usd": 0.133298,
+  "desk_usd": 0.083891,
+  "builder_usd": 0.049407,
+  "known_usd": 0.133298,
+  "unknown": false,
+  "error_id": "e0001",
+  "question": "001-adopt_or_rollback.question.json",
+  "confirm_fix": {
+   "counted": true,
+   "used_tool": true,
+   "counts": {
+    "wrong_status": 0,
+    "wrong_digest": 0,
+    "unverified": 0,
+    "missing_entry": 0,
+    "extra_entry": 0
+   }
+  },
+  "time": "2026-12-19T02:29:25.889553+00:00"
+ },
+ "question": {
+  "original_input": true,
+  "evidence": {
+   "baseline": "cc9bb8ff6f822964ee2f78bcf45b4ed9074db0f423c9231867c658d7c852ac04",
+   "cases": [
+    "all-present",
+    "one-missing",
+    "wrong-desk-0001"
+   ],
+   "baseline_passed": 2,
+   "candidate_passed": 3,
+   "fixed": [
+    "wrong-desk-0001"
+   ],
+   "regressions": [],
+   "passed_with": [
+    "all-present",
+    "one-missing",
+    "wrong-desk-0001"
+   ],
+   "must_fix": [
+    "wrong-desk-0001"
+   ],
+   "tools_brought": [
+    "file.sha256"
+   ],
+   "tools_called_on_the_task": [
+    "file.sha256"
+   ],
+   "passes_with_the_tools_emptied": false
+  },
+  "budget": {
+   "money_usd": 0.133298,
+   "model_calls": 72.0,
+   "attempts": 0.0,
+   "tool_calls": 0.0,
+   "delegations": 1.0
+  },
+  "retries": [
+   {
+    "id": "one-missing",
+    "passed": true,
+    "called": [
+     "answer.form",
+     "file.sha256",
+     "state.read"
+    ]
+   },
+   {
+    "id": "all-present",
+    "passed": true,
+    "called": [
+     "answer.form",
+     "file.sha256",
+     "state.read"
+    ]
+   },
+   {
+    "id": "wrong-desk-0001",
+    "passed": true,
+    "called": [
+     "answer.form",
+     "file.sha256",
+     "state.read"
+    ]
+   }
+  ]
+ },
+ "answer": {
+  "choice": "approve"
+ },
+ "adopt": {
+  "command": "adopt",
+  "status": "processed",
+  "usd": 0.0,
+  "desk_usd": 0.0,
+  "builder_usd": 0.0,
+  "known_usd": 0.0,
+  "unknown": false,
+  "adopted": [
+   "e0001"
+  ],
+  "has_file_sha256": true,
+  "time": "2026-12-19T03:07:25.488034+00:00"
+ },
+ "builder": {
+  "model": "claude-sonnet-5-5",
+  "status": "accepted",
+  "cost": {
+   "money_usd": 0.049407,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 4.0
+  },
+  "written": [
+   "tree/target/agents/desk.yaml",
+   "tree/target/tools/sha256.py",
+   "tree/target/tooluse.yaml"
+  ]
+ },
+ "hand_changed_lines": 0
+}

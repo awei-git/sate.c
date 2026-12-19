@@ -159,7 +159,7 @@ def listed(text: str) -> list:
     if not isinstance(args, dict) or set(args) != ARGS:
         return ["tooluse.yaml must define patterns for base, ours and theirs"]
     for pattern in args.values():
-        if not isinstance(pattern, str) or not pattern or any(char in pattern for char in '"\\\r\n'):
+        if not isinstance(pattern, str) or not pattern or any(char in pattern for char in "\r\n"):
             return ["tooluse.yaml has an invalid pattern under `args`"]
         try:
             re.compile(pattern)

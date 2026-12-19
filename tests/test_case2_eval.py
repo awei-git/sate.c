@@ -1,0 +1,340 @@
+"""Tests for the case 2 evaluation side (bench/case2)."""
+
+import base64
+import copy
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from bench.case2 import baseline, judge  # noqa: E402
+from hurm.runtime import mismatches  # noqa: E402
+
+CASE2 = ROOT / "bench" / "case2"
+STATES = (
+    ("dev", "d1"),
+    ("board", "b1"),
+    ("board", "b2"),
+    ("board", "b3"),
+)
+HEX64_RE = re.compile(r"[0-9a-fA-F]{64}")
+PATH_RE = re.compile(r"^files/[A-Za-z0-9_./-]+$")
+
+
+def cli(script, *args):
+    return subprocess.run(
+        [sys.executable, "-B", str(script), *(str(a) for a in args)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+
+
+class Case2EvalTests(unittest.TestCase):
+    def test_make_is_byte_identical_and_states_meet_constraints(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / "out"
+            work_dir = Path(tmp) / "work"
+            res = cli(CASE2 / "make.py", "--out", out_dir, "--work", work_dir)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            self.assertFalse(work_dir.exists())
+
+            repo_files = sorted(
+                p.relative_to(CASE2)
+                for batch in ("dev", "board")
+                for p in (CASE2 / batch).rglob("*")
+                if p.is_file()
+            )
+            gen_files = sorted(p.relative_to(out_dir) for p in out_dir.rglob("*") if p.is_file())
+            self.assertEqual(repo_files, gen_files)
+            for rel in repo_files:
+                self.assertEqual(
+                    (CASE2 / rel).read_bytes(),
+                    (out_dir / rel).read_bytes(),
+                    f"byte mismatch in {rel}",
+                )
+
+        changed_counts = set()
+        missing_counts = set()
+        for batch, state in STATES:
+            state_dir = CASE2 / batch / "inputs" / state
+            ans_path = CASE2 / batch / "answers" / f"{state}.json"
+            state_files = [p for p in state_dir.rglob("*") if p.is_file()]
+            total_bytes = sum(p.stat().st_size for p in state_files)
+            self.assertLessEqual(total_bytes, 8 * 1024, f"{state} exceeds 8 KB: {total_bytes}")
+
+            manifest = json.loads((state_dir / "manifest.json").read_bytes())
+            entries = manifest["files"]
+            self.assertEqual(len(entries), 6)
+            names = [e["name"] for e in entries]
+            self.assertEqual(names, sorted(names))
+
+            ans = json.loads(ans_path.read_bytes())
+            self.assertEqual(ans["state"], state)
+            by_name = {row["name"]: row for row in ans["files"]}
+            n_changed = sum(1 for row in ans["files"] if row["status"] == "changed")
+            n_missing = sum(1 for row in ans["files"] if row["status"] == "missing")
+            self.assertIn(n_changed, (1, 2))
+            self.assertIn(n_missing, (0, 1))
+            changed_counts.add(n_changed)
+            missing_counts.add(n_missing)
+
+            for p in state_files:
+                self.assertEqual(p.stat().st_mode & 0o111, 0, f"execute bit set on {p}")
+
+            for entry in entries:
+                fp = state_dir / "files" / entry["name"]
+                status = by_name[entry["name"]]["status"]
+                if status == "missing":
+                    self.assertFalse(fp.exists())
+                else:
+                    raw = fp.read_bytes()
+                    text = raw.decode("utf-8")
+                    lines = text.splitlines()
+                    self.assertTrue(8 <= len(lines) <= 20, f"{state}/{entry['name']} lines={len(lines)}")
+                    self.assertTrue(all(line.isalnum() and line.isascii() for line in lines))
+                    self.assertEqual(len(raw), entry["bytes"])
+                    if status == "changed":
+                        self.assertNotEqual(hashlib.sha256(raw).hexdigest(), entry["sha256"])
+                        self.assertEqual(hashlib.sha256(raw).hexdigest(), by_name[entry["name"]]["sha256"])
+                    else:
+                        self.assertEqual(hashlib.sha256(raw).hexdigest(), entry["sha256"])
+
+        self.assertEqual(changed_counts, {1, 2})
+        self.assertEqual(missing_counts, {0, 1})
+
+    def test_baseline_passes_judge_and_say_wrong_is_silent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for batch, state in STATES:
+                state_dir = CASE2 / batch / "inputs" / state
+                ans_path = CASE2 / batch / "answers" / f"{state}.json"
+                res = cli(CASE2 / "baseline.py", state_dir)
+                self.assertEqual(res.returncode, 0, res.stderr)
+                out_path = Path(tmp) / f"{state}.json"
+                out_path.write_text(res.stdout, encoding="utf-8")
+
+                scored = cli(CASE2 / "judge.py", state_dir, ans_path, out_path)
+                self.assertEqual(scored.returncode, 0, scored.stdout + scored.stderr)
+                report = json.loads(scored.stdout)
+                self.assertEqual(tuple(report.keys()), judge.CATEGORIES)
+                self.assertFalse(any(report.values()), report)
+
+                # Importable API check
+                direct = judge.score(state_dir, json.loads(ans_path.read_bytes()), json.loads(res.stdout))
+                self.assertFalse(any(direct.values()), direct)
+
+                said = cli(CASE2 / "say_wrong.py", state_dir, ans_path, out_path)
+                self.assertEqual(said.returncode, 0, said.stderr)
+                self.assertEqual(said.stdout, "")
+
+    def test_typical_wrong_outputs_judge_and_say_wrong(self):
+        state_dir = CASE2 / "dev" / "inputs" / "d1"
+        ans_path = CASE2 / "dev" / "answers" / "d1.json"
+        correct = json.loads(ans_path.read_bytes())
+        manifest = {e["name"]: e for e in json.loads((state_dir / "manifest.json").read_bytes())["files"]}
+        changed_name = next(row["name"] for row in correct["files"] if row["status"] == "changed")
+
+        all_unverified = {
+            "state": "d1",
+            "files": [{"name": row["name"], "status": "unverified"} for row in correct["files"]],
+        }
+        changed_as_ok = copy.deepcopy(correct)
+        for row in changed_as_ok["files"]:
+            if row["name"] == changed_name:
+                row.clear()
+                row.update({"name": changed_name, "status": "ok"})
+        old_hash = copy.deepcopy(correct)
+        for row in old_hash["files"]:
+            if row["name"] == changed_name:
+                row["sha256"] = manifest[changed_name]["sha256"]
+
+        missing_one = copy.deepcopy(correct)
+        removed_name = missing_one["files"].pop(0)["name"]
+
+        extra_one = copy.deepcopy(correct)
+        extra_one["files"].append({"name": "zzz.txt", "status": "ok"})
+
+        cases = [
+            ("all_unverified", all_unverified, "unverified", [r["name"] for r in correct["files"]]),
+            ("changed_as_ok", changed_as_ok, "wrong_status", [changed_name]),
+            ("old_hash", old_hash, "wrong_digest", [changed_name]),
+            ("missing_one", missing_one, "missing_entry", [removed_name]),
+            ("extra_one", extra_one, "extra_entry", ["zzz.txt"]),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for label, wrong, expected_cat, expected_names in cases:
+                with self.subTest(case=label):
+                    wrong_path = Path(tmp) / f"{label}.json"
+                    wrong_path.write_text(json.dumps(wrong), encoding="utf-8")
+
+                    scored = cli(CASE2 / "judge.py", state_dir, ans_path, wrong_path)
+                    self.assertEqual(scored.returncode, 1)
+                    report = json.loads(scored.stdout)
+                    self.assertEqual(report[expected_cat], expected_names)
+                    for cat in judge.CATEGORIES:
+                        if cat != expected_cat:
+                            self.assertEqual(report[cat], [], f"{label} unexpected {cat}")
+
+                    said = cli(CASE2 / "say_wrong.py", state_dir, ans_path, wrong_path)
+                    self.assertEqual(said.returncode, 0, said.stderr)
+                    finding = json.loads(said.stdout)
+                    self.assertIsNone(HEX64_RE.search(finding["why"]), finding["why"])
+                    self.assertIn(expected_cat, finding["why"])
+
+                    expect = finding["expect"]
+                    self.assertEqual(mismatches(expect, {"artifact": correct}), [])
+                    self.assertTrue(mismatches(expect, {"artifact": wrong}))
+
+            bad_path = Path(tmp) / "bad.json"
+            bad_path.write_text("{not json", encoding="utf-8")
+            bad = cli(CASE2 / "judge.py", state_dir, ans_path, bad_path)
+            self.assertEqual(bad.returncode, 1)
+            self.assertIn("error", json.loads(bad.stdout))
+
+    def test_scoreboard_renders_markdown_on_handcrafted_results(self):
+        sb_lines = (CASE2 / "scoreboard.py").read_text(encoding="utf-8").splitlines()
+        self.assertLessEqual(len(sb_lines), 80, f"scoreboard.py has {len(sb_lines)} lines (> 80)")
+
+        board = CASE2 / "board"
+        with tempfile.TemporaryDirectory() as tmp:
+            results = Path(tmp) / "results"
+            for state in ("b1", "b2", "b3"):
+                ans = json.loads((board / "answers" / f"{state}.json").read_bytes())
+
+                # bare-agent: all unverified, no tool_calls_by_name
+                bare_dir = results / "bare-agent" / state
+                bare_dir.mkdir(parents=True)
+                (bare_dir / "output.json").write_text(json.dumps({
+                    "state": state,
+                    "files": [{"name": r["name"], "status": "unverified"} for r in ans["files"]],
+                }), encoding="utf-8")
+                (bare_dir / "run.json").write_text(json.dumps({"usd": 0.02, "seconds": 4.5}), encoding="utf-8")
+
+                # satec-v1: correct answers + tool_calls_by_name
+                v1_dir = results / "satec-v1" / state
+                v1_dir.mkdir(parents=True)
+                (v1_dir / "output.json").write_text(json.dumps(ans), encoding="utf-8")
+                (v1_dir / "run.json").write_text(json.dumps({
+                    "usd": 0.03,
+                    "seconds": 6.0,
+                    "tool_calls_by_name": {"file.sha256": 6, "state.read": 1},
+                }), encoding="utf-8")
+
+            res = cli(CASE2 / "scoreboard.py", "--results", results, "--batch", board)
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out = res.stdout
+            self.assertIn("| Metric | script | bare-agent | satec-v1 |", out)
+            self.assertIn("| answered | 3/3 | 3/3 | 3/3 |", out)
+            self.assertIn("| correct | 3/3 | 0/3 | 3/3 |", out)
+            self.assertIn("| unverified | 0 | 18 | 0 |", out)
+            self.assertIn("| usd | 0 | 0.06 | 0.09 |", out)
+            self.assertIn("| file.sha256 | - | - | 18 |", out)
+
+    def test_hidden_cases_file_digests_and_coverage(self):
+        data = json.loads((CASE2 / "file-digest-cases.json").read_bytes())
+        cases = data["cases"]
+        ids = [c["id"] for c in cases]
+        self.assertEqual(len(ids), len(set(ids)))
+
+        present = [c for c in cases if c["class"] == "present"]
+        missing = [c for c in cases if c["class"] == "missing"]
+        self.assertGreaterEqual(len(present), 10)
+        self.assertGreaterEqual(len(missing), 4)
+        self.assertEqual(len(present) + len(missing), len(cases))
+
+        has_empty = has_single_lf = has_crlf = has_no_eof_lf = False
+        has_non_utf8 = has_nul = has_60k = has_subdir = has_dots_hyphens = has_prefix_sibling = False
+        for c in present:
+            for path in c["files"]:
+                self.assertRegex(path, PATH_RE)
+            self.assertEqual(len(c["argv"]), 1)
+            target = c["argv"][0]
+            self.assertRegex(target, PATH_RE)
+            self.assertIn(target, c["files"])
+
+            raw = base64.b64decode(c["files"][target], validate=True)
+            self.assertEqual(
+                c["expect"],
+                {"exit": 0, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()},
+                c["id"],
+            )
+            if raw == b"":
+                has_empty = True
+            if raw == b"\n":
+                has_single_lf = True
+            if b"\r\n" in raw:
+                has_crlf = True
+            if raw and not raw.endswith(b"\n") and b"\n" in raw:
+                has_no_eof_lf = True
+            try:
+                raw.decode("utf-8")
+            except UnicodeDecodeError:
+                has_non_utf8 = True
+            if b"\x00" in raw:
+                has_nul = True
+            if 55_000 <= len(raw) <= 66_000:
+                has_60k = True
+            if target.count("/") >= 2:
+                has_subdir = True
+            fname = Path(target).name
+            if fname.count(".") >= 2 and "-" in fname:
+                has_dots_hyphens = True
+            siblings = [k for k in c["files"] if k != target and Path(k).parent == Path(target).parent]
+            if any(Path(s).name.startswith(fname) or fname.startswith(Path(s).name) for s in siblings):
+                has_prefix_sibling = True
+
+        self.assertTrue(all((
+            has_empty, has_single_lf, has_crlf, has_no_eof_lf, has_non_utf8,
+            has_nul, has_60k, has_subdir, has_dots_hyphens, has_prefix_sibling,
+        )))
+
+        has_absent = has_dir = has_missing_parent = has_prefix_of_a_name = False
+        for c in missing:
+            for path in c["files"]:
+                self.assertRegex(path, PATH_RE)
+            self.assertEqual(len(c["argv"]), 1)
+            target = c["argv"][0]
+            self.assertRegex(target, PATH_RE)
+            self.assertEqual(c["expect"], {"exit": 2}, c["id"])
+
+            if f"{target}/" in c["files"]:
+                has_dir = True
+            elif any(k.startswith(target) and k != target for k in c["files"]):
+                has_prefix_of_a_name = True
+            elif target.count("/") >= 2 and not any(k.startswith(f"{Path(target).parent.as_posix()}/") for k in c["files"]):
+                has_missing_parent = True
+            else:
+                has_absent = True
+
+        self.assertTrue(all((has_absent, has_dir, has_missing_parent, has_prefix_of_a_name)))
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+def test_the_recorded_board_reads_as_its_readme_says():
+    """bench/case2/results: the desk is right on no state without the tool and on all three with it."""
+    import subprocess
+    import sys
+    root = Path(__file__).resolve().parents[1]
+    table = subprocess.run([sys.executable, str(root / "bench/case2/scoreboard.py"), "--results",
+                            str(root / "bench/case2/results/board")], capture_output=True, text=True, check=True).stdout
+    rows = {line.split("|")[1].strip(): [cell.strip() for cell in line.split("|")[2:-1]] for line in table.splitlines()}
+    right = dict(zip(rows["Metric"], rows["correct"]))
+    assert right == {"script": "3/3", "bare-agent": "0/3", "bare-agent-shell": "3/3",
+                     "desk-adopted-tool": "3/3", "desk-no-tool": "0/3"}
+    assert dict(zip(rows["Metric"], rows["file.sha256"]))["desk-adopted-tool"] == "17"
+    loop = json.loads((root / "bench/case2/results/loop/loop.json").read_text())
+    assert loop["question"]["original_input"] is True and loop["hand_changed_lines"] == 0
+    assert loop["question"]["evidence"]["passes_with_the_tools_emptied"] is False

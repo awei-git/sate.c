@@ -1,0 +1,15 @@
+{
+ "seconds": 6.4,
+ "usd": 0.00181725,
+ "human_minutes": 0,
+ "hand_changed_lines": 0,
+ "model": "claude-haiku-5-5",
+ "max_usd": 0.25,
+ "tools": "Read,Glob,Grep,Bash,Write,Edit",
+ "turns": 3,
+ "tool_calls": 2,
+ "held_by": "seatbelt",
+ "answered": true,
+ "network_mode": "no web tools; the shell is not kept from the network, its commands are in commands.json",
+ "problem": null
+}

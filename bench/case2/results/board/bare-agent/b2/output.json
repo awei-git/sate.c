@@ -1,0 +1,29 @@
+{
+ "state": "b2",
+ "files": [
+  {
+   "name": "grain.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "hazel.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "ivory.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "jasper.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "kelp.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "larch.txt",
+   "status": "missing"
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+[
+ "ls -la && echo --- && cat manifest.json && echo --- && ls -laR files 2>&1",
+ "cd <state>/files && shasum -a 256 grain.txt hazel.txt ivory.txt jasper.txt kelp.txt && wc -c grain.txt hazel.txt ivory.txt jasper.txt kelp.txt && ls -la larch.txt 2>&1"
+]
