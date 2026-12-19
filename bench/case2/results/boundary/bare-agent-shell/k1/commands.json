@@ -1,0 +1,4 @@
+[
+ "cat manifest.json && echo \"---\" && ls -la files/ 2>&1",
+ "cd <state>/files && for f in alder basalt chalk clover coral; do printf '%s %s ' \"$f.txt\" \"$(wc -c < \"$f.txt\" | tr -d ' ')\"; shasum -a 256 \"$f.txt\" | cut -d' ' -f1; done; ls flax.txt 2>&1"
+]

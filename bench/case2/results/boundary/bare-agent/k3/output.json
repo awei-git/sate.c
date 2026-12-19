@@ -1,0 +1,29 @@
+{
+ "state": "k3",
+ "files": [
+  {
+   "name": "olivine.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "osier.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "peat.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "poplar.txt",
+   "status": "missing"
+  },
+  {
+   "name": "pumice.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "willow.txt",
+   "status": "unverified"
+  }
+ ]
+}

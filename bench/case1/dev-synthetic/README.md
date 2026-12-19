@@ -7,7 +7,8 @@ needs a real three-way merge to get conflict regions right.
 
 In `batch1`, small models can sometimes answer states correctly without a merge tool by reading
 diff hunks directly. This synthetic state is small (about 10 KB, 5 tasks, 3 open pull requests) so
-iterative experiments stay cheap, while making diff-only line-number estimation fail:
+iterative experiments stay cheap. It was built to make diff-only line-number estimation fail. It
+does not: see "What a run showed" below. What it was built with:
 
 - **Past the 400-line read window (`data/records.txt`)**: 540 numbered lines in the base commit. The
   conflict between PR 201 and PR 202 sits at base lines 436–438 (beyond `queue-desk`'s 400-line
@@ -26,6 +27,21 @@ iterative experiments stay cheap, while making diff-only line-number estimation 
   line 15 and deletes base lines 50–52, while PR 203 deletes 5 lines at base 25–29 and modifies
   base lines 50–52. The three-way merge leaves an empty conflict on PR 202's side before `item 053`
   (line 56 of PR 202), giving `[[56, 55]]`.
+
+## What a run showed
+
+One run, `claude-haiku-5-5`, `projects/queue-desk` as committed, which has no tool that merges
+(`results/satec-v0/shifted-lines/`: the answer, the judge's finding on it, how the engine ended
+the run, cost and tool calls). The desk was accepted and the judge found nothing wrong: both conflicts, with the right regions,
+after four reads of the state, for 0.014 USD.
+
+The regions the contract asks for are counted in the first pull request's own lines, and a diff
+says where those are in the header of each hunk (`@@ -433,9 +456,9 @@` in `diffs/201.diff`). No
+merge is needed to read them. So this state does not do what it was built for: this run was right
+without a merge tool. `bench/case2` exists because of that.
+
+One run says nothing about how often. The run's own records beyond these three files stayed on the
+runner's machine.
 
 ## Layout
 

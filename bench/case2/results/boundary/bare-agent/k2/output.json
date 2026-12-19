@@ -1,0 +1,29 @@
+{
+ "state": "k2",
+ "files": [
+  {
+   "name": "garnet.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "hemlock.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "juniper.txt",
+   "status": "missing"
+  },
+  {
+   "name": "laurel.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "lichen.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "moss.txt",
+   "status": "unverified"
+  }
+ ]
+}

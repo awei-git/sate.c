@@ -138,3 +138,17 @@ class DevSyntheticTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_the_recorded_run_is_judged_as_its_readme_says():
+    """The one run kept for this batch: a desk with no merging tool, found right by the judge."""
+    import json
+    here = ROOT / "bench/case1/dev-synthetic"
+    cell = here / "results/satec-v0/shifted-lines"
+    done = subprocess.run([sys.executable, str(ROOT / "bench/case1/judge.py"), str(here / "inputs/shifted-lines"),
+                           str(here / "answers/shifted-lines.json"), str(cell / "output.json")],
+                          capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert not any(json.loads(done.stdout).values())
+    assert json.loads((cell / "judged.json").read_text()) == json.loads(done.stdout)
+    assert "conflicts" not in " ".join(json.loads((cell / "run.json").read_text())["tool_calls_by_name"])

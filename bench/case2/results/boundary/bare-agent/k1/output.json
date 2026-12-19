@@ -1,0 +1,29 @@
+{
+ "state": "k1",
+ "files": [
+  {
+   "name": "alder.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "basalt.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "chalk.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "clover.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "coral.txt",
+   "status": "unverified"
+  },
+  {
+   "name": "flax.txt",
+   "status": "missing"
+  }
+ ]
+}

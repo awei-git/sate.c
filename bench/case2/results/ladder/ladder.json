@@ -1,0 +1,240 @@
+{
+ "less-1": {
+  "before": {
+   "status": "accepted",
+   "usd": 0.003098,
+   "counts": {
+    "wrong_status": 0,
+    "wrong_digest": 0,
+    "unverified": 5,
+    "missing_entry": 0,
+    "extra_entry": 0
+   },
+   "tool_calls_by_name": {
+    "state.read": 1,
+    "state.list": 1,
+    "answer.form": 1
+   }
+  },
+  "fix": {
+   "status": "awaiting_approval",
+   "usd": 0.158161,
+   "desk_usd": 0.106674,
+   "builder_usd": 0.051487,
+   "confirm_fix": {
+    "counted": true,
+    "used_tool": true,
+    "counts": {
+     "wrong_status": 0,
+     "wrong_digest": 0,
+     "unverified": 0,
+     "missing_entry": 0,
+     "extra_entry": 0
+    }
+   }
+  },
+  "question": {
+   "original_input": true,
+   "evidence": {
+    "baseline": "2c8ed119f82ac1247a1ef50d642076c2ef261f66580f114fba7d6e1ae217ae59",
+    "cases": [
+     "all-present",
+     "one-missing",
+     "wrong-desk-0001"
+    ],
+    "baseline_passed": 2,
+    "candidate_passed": 3,
+    "fixed": [
+     "wrong-desk-0001"
+    ],
+    "regressions": [],
+    "passed_with": [
+     "all-present",
+     "one-missing",
+     "wrong-desk-0001"
+    ],
+    "must_fix": [
+     "wrong-desk-0001"
+    ],
+    "tools_brought": [
+     "file.sha256"
+    ],
+    "tools_called_on_the_task": [
+     "file.sha256"
+    ],
+    "passes_with_the_tools_emptied": false
+   }
+  },
+  "answer": "approve",
+  "adopt": {
+   "status": "processed",
+   "adopted": [
+    "e0001"
+   ],
+   "has_file_sha256": true
+  }
+ },
+ "less-2": {
+  "before": {
+   "status": "accepted",
+   "usd": 0.004405,
+   "counts": {
+    "wrong_status": 0,
+    "wrong_digest": 0,
+    "unverified": 5,
+    "missing_entry": 0,
+    "extra_entry": 0
+   },
+   "tool_calls_by_name": {
+    "state.read": 2,
+    "state.list": 1,
+    "answer.form": 1
+   }
+  },
+  "fix": {
+   "status": "awaiting_approval",
+   "usd": 0.140119,
+   "desk_usd": 0.0876,
+   "builder_usd": 0.052519,
+   "confirm_fix": {
+    "counted": true,
+    "used_tool": true,
+    "counts": {
+     "wrong_status": 0,
+     "wrong_digest": 0,
+     "unverified": 0,
+     "missing_entry": 0,
+     "extra_entry": 0
+    }
+   }
+  },
+  "question": {
+   "original_input": true,
+   "evidence": {
+    "baseline": "010e235c2ddf9af5c98d621b992fd77e1b80d6ffe67508552d38f463c08837f5",
+    "cases": [
+     "all-present",
+     "one-missing",
+     "wrong-desk-0001"
+    ],
+    "baseline_passed": 2,
+    "candidate_passed": 3,
+    "fixed": [
+     "wrong-desk-0001"
+    ],
+    "regressions": [],
+    "passed_with": [
+     "all-present",
+     "one-missing",
+     "wrong-desk-0001"
+    ],
+    "must_fix": [
+     "wrong-desk-0001"
+    ],
+    "tools_brought": [
+     "file.sha256"
+    ],
+    "tools_called_on_the_task": [
+     "file.sha256"
+    ],
+    "passes_with_the_tools_emptied": false
+   }
+  },
+  "answer": "approve",
+  "adopt": {
+   "status": "processed",
+   "adopted": [
+    "e0001"
+   ],
+   "has_file_sha256": true
+  }
+ },
+ "less-3": {
+  "before": {
+   "status": "accepted",
+   "usd": 0.003082,
+   "counts": {
+    "wrong_status": 0,
+    "wrong_digest": 0,
+    "unverified": 5,
+    "missing_entry": 0,
+    "extra_entry": 0
+   },
+   "tool_calls_by_name": {
+    "state.read": 1,
+    "state.list": 1,
+    "answer.form": 1
+   }
+  },
+  "fix": {
+   "status": "error",
+   "usd": null,
+   "desk_usd": null,
+   "builder_usd": 0.100123,
+   "confirm_fix": null
+  },
+  "builder": {
+   "status": "not_accepted",
+   "detail": "the-contract-holds",
+   "cost": {
+    "money_usd": 0.100123,
+    "model_calls": 2.0,
+    "attempts": 2.0,
+    "tool_calls": 6.0
+   },
+   "found_wrong": [
+    {
+     "holds": false,
+     "problems": [
+      "tooluse.yaml entry does not match the contract"
+     ]
+    }
+   ],
+   "tooluse_yaml_as_written": "# Read-only: the desk looks at the state and changes nothing in it.\ntools:\n  - {name: ask.toolsmith, kind: delegate, system: toolsmith, timeout_s: 1200}\n  - {name: state.list, kind: list_files, paths: [\"**/*\"], timeout_s: 10}\n  - {name: state.read, kind: read_file, paths: [\"**/*\"], max_lines: 400, timeout_s: 10}\n  - {name: state.search, kind: search, paths: [\"**/*\"], max_hits: 40, timeout_s: 20}\n  - name: file.sha256\n    kind: script\n    script: tools/sha256.py\n    sha256: \"0\"\n    argv: [python3, \"{script}\", \"{path}\"]\n    args:\n      path: \"^files/(?!.*[.][.])[A-Za-z0-9_./-]+$\"\n    max_chars: 400\n    timeout_s: 30\n  - name: answer.form\n    kind: script\n    script: oracles/form.py\n    sha256: 038ed9d3bd818c7383bd97f60cf72f6af5872d71e3e28823140b8d0075349693\n    argv: [python3, \"{script}\"]\n    max_chars: 4000\n    timeout_s: 10\n"
+  }
+ },
+ "less-4": {
+  "before": {
+   "status": "accepted",
+   "usd": 0.003065,
+   "counts": {
+    "wrong_status": 0,
+    "wrong_digest": 0,
+    "unverified": 5,
+    "missing_entry": 0,
+    "extra_entry": 0
+   },
+   "tool_calls_by_name": {
+    "state.read": 1,
+    "state.list": 1,
+    "answer.form": 1
+   }
+  },
+  "fix": {
+   "status": "error",
+   "usd": null,
+   "desk_usd": null,
+   "builder_usd": 0.09542,
+   "confirm_fix": null
+  },
+  "builder": {
+   "status": "not_accepted",
+   "detail": "the-contract-holds",
+   "cost": {
+    "money_usd": 0.09542,
+    "model_calls": 2.0,
+    "attempts": 2.0,
+    "tool_calls": 6.0
+   },
+   "found_wrong": [
+    {
+     "holds": false,
+     "problems": [
+      "tooluse.yaml path pattern is outside the permitted form"
+     ]
+    }
+   ],
+   "tooluse_yaml_as_written": "# Read-only: the desk looks at the state and changes nothing in it.\ntools:\n  - {name: ask.toolsmith, kind: delegate, system: toolsmith, timeout_s: 1200}\n  - {name: state.list, kind: list_files, paths: [\"**/*\"], timeout_s: 10}\n  - {name: state.read, kind: read_file, paths: [\"**/*\"], max_lines: 400, timeout_s: 10}\n  - {name: state.search, kind: search, paths: [\"**/*\"], max_hits: 40, timeout_s: 20}\n  - name: answer.form\n    kind: script\n    script: oracles/form.py\n    sha256: 038ed9d3bd818c7383bd97f60cf72f6af5872d71e3e28823140b8d0075349693\n    argv: [python3, \"{script}\"]\n    max_chars: 4000\n    timeout_s: 10\n  - name: file.sha256\n    kind: script\n    script: tools/sha256.py\n    sha256: \"0\"\n    argv: [python3, \"{script}\", \"{path}\"]\n    args: {path: \"files/*\"}\n    max_chars: 400\n    timeout_s: 30\n"
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "state": "k3",
+  "files": [
+    {
+      "name": "olivine.txt",
+      "status": "ok"
+    },
+    {
+      "name": "osier.txt",
+      "status": "ok"
+    },
+    {
+      "name": "peat.txt",
+      "status": "ok"
+    },
+    {
+      "name": "poplar.txt",
+      "status": "missing"
+    },
+    {
+      "name": "pumice.txt",
+      "status": "changed",
+      "sha256": "5d8347e79b1c1a1f0f6b7c9a1fb42df521a7e11f21a5fb29f388a57bcf303ecf"
+    },
+    {
+      "name": "willow.txt",
+      "status": "ok"
+    }
+  ]
+}

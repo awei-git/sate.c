@@ -1,0 +1,34 @@
+{
+  "files": [
+    {
+      "name": "olivine.txt",
+      "bytes": 442,
+      "sha256": "0105c5ceb7285450e4c731f54676765ca70a7b65748f3e64f0f6705af1989147"
+    },
+    {
+      "name": "osier.txt",
+      "bytes": 800,
+      "sha256": "06d23d4262cd3acc1aaaead62d8aa6694fcf32c4bd4bd478af41d97c8bc4baa0"
+    },
+    {
+      "name": "peat.txt",
+      "bytes": 763,
+      "sha256": "8d9dd8e81b7534e88a74c5b753136d5fc70108dcd8311b1383feb13db795306d"
+    },
+    {
+      "name": "poplar.txt",
+      "bytes": 808,
+      "sha256": "9f1c7f9d8ab6b4c86a96635ec4bae255cfacc8b7d888caaff51f2cb2f2898817"
+    },
+    {
+      "name": "pumice.txt",
+      "bytes": 386,
+      "sha256": "914181daa2db3ce890c0261a4ba027a7091b9da548e6e49303597e530bb21a12"
+    },
+    {
+      "name": "willow.txt",
+      "bytes": 346,
+      "sha256": "862f236be6f05498e344d93e926ccdc683f92504a604c21011e3c1f2d075ba3f"
+    }
+  ]
+}

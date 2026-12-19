@@ -1,0 +1,4 @@
+[
+ "ls -la && echo \"---\" && cat manifest.json && echo \"---\" && ls -la files/ 2>&1",
+ "cd <state>/files && for f in olivine.txt osier.txt peat.txt pumice.txt willow.txt; do printf '%s %s ' \"$f\" \"$(wc -c < \"$f\" | tr -d ' ')\"; shasum -a 256 \"$f\" | cut -d' ' -f1; done; echo \"--- poplar link:\"; test -e poplar.txt && echo exists || echo \"dangling or absent\"; readlink poplar.txt"
+]
