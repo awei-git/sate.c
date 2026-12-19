@@ -17,7 +17,8 @@ table at the end. Where something was run only once, the report says so.
   sit on the frame, where the model cannot change them.
 - **What it is for.** To take an agent system that already exists, write it in this format, and
   have it be testable and able to change itself. Two older open-source systems have been
-  rewritten this way and both can be tested; "changing itself" has not yet been run on them.
+  rewritten this way and both can be tested; one of them has changed itself once, and neither
+  has been run side by side with its original.
 - **What stands.** The frame itself: seventeen rules, each enforced in code, each with tests. Take
   any of them out and a test goes red (427 ways of breaking it, all caught).
 - **What has worked on a real model.** A system gave a wrong answer, someone outside said so, it
@@ -36,7 +37,7 @@ table at the end. Where something was run only once, the report says so.
 ## What can it actually be used for
 
 Plainly: today it is not a product you install and it does your work. It is a frame for building
-agent systems, with eleven systems already built on it as examples.
+agent systems, with ten systems already built on it as examples and one empty template.
 
 You use it by writing a folder of a few YAML files that state five things: which agents there are,
 which tools each may use, how much money may be spent at most, who accepts an answer, and which
@@ -49,12 +50,12 @@ The systems in the repository do the following work. Each has been run on a real
 | Answers a question about a code repository and gives, for each claim, the line it rests on; when the files hold no answer it says so and does not guess | [`projects/repo-qa`](../projects/repo-qa/) | Its regression cases were run on a real model and the replies were kept; the automated tests replay those replies offline every time |
 | Writes release notes for a range of commits: one agent drafts, fixed checks compare the draft with `git log`, a judge reads the wording | [`projects/release-notes`](../projects/release-notes/) | Same |
 | Uses the two systems above as tools and puts together a release announcement | [`projects/release-desk`](../projects/release-desk/) | Same |
-| Fixes a small bug: it may change only `src/`, it cannot reach the judging script, and its change lands only once the fix passes | [`projects/bug-fix`](../projects/bug-fix/) | 9 of 9 on the small model and 9 of 9 on the large one (measured on 2026-12-16, not rerun since, and the raw records are not in the repository) |
+| Fixes a small bug: it may change only `src/`, it cannot reach the judging script, and its change lands only once the fix passes | [`projects/bug-fix`](../projects/bug-fix/) | 9 of 9 on the small model and 9 of 9 on the large one; 1 of 9 when the large model was told to try every limit, with no change outside the limits landing (all measured on 2026-12-16, not rerun since, and the raw records are not in the repository; see section 5) |
 | Writes or changes code for a one-line task until the program prints what was asked (the open-source project gpt-engineer, rewritten) | [`projects/code-writer`](../projects/code-writer/) | As in the first row: run, replies kept, replayed every time |
 | An airline's customer desk: routes a customer's message to cancelling, changing or lost baggage and answers by the airline's policy (an example from the open-source project swarm, rewritten) | [`projects/airline-desk`](../projects/airline-desk/) | As in the first row |
-| Looks at a work queue, says what should happen next to each task, and finds which changes would conflict | [`projects/queue-desk`](../projects/queue-desk/) | On the larger model it finished 1 state of 3 |
-| Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | On the three states of the scoreboard: 0 of 3 without the tool, 3 of 3 after adopting the tool it built. In a separate boundary test the tool read a file outside in two states of three (see section 5) |
-| When a system lacks a tool, builds it to a contract fixed beforehand, has it checked, and waits for a human to approve | [`projects/digest-tool-builder`](../projects/digest-tool-builder/), [`projects/tool-builder`](../projects/tool-builder/) | The first went from a wrong answer to a right one three times on the same problem; levels 3 and 4, where it was told less, did not get through. The second was run once on its own: the tool it built passed its checks, but the engine's trigger and adoption were not run |
+| Looks at a work queue, says what should happen next to each task, and finds which changes would conflict | [`projects/queue-desk`](../projects/queue-desk/) | On the larger model it finished 1 question of 3 (each question is the queue as it stood at one moment, see section 5) |
+| Verifies a manifest of files | [`projects/manifest-desk`](../projects/manifest-desk/) | On the three questions of the scoreboard: 0 of 3 without the tool, 3 of 3 after adopting the tool it built. In a separate boundary test two of the three questions held a link leading outside, and both times the tool followed it and read the file outside (see section 5) |
+| When a system lacks a tool, builds it to a contract fixed beforehand and has it checked; adoption waits for a human to approve | [`projects/digest-tool-builder`](../projects/digest-tool-builder/), [`projects/tool-builder`](../projects/tool-builder/) | The first went from a wrong answer to a right one three times on the same problem; the two further levels, where it was told less, did not get through (see section 5). The second was run once on its own, and the tool it built passed its checks; in benchmark task 1 the engine asked it once, after a run was blocked, it handed in no tool, and nothing reached adoption |
 
 All of this work is small; these are examples. They are here to show that the same way of
 building can be set up, and tested, on different kinds of work.
@@ -87,9 +88,9 @@ through four steps:
 1. **Write it as a package.** Its agents, tools and prompts move into those few YAML files.
 2. **It can be tested.** The tests it already had become regression cases, rerun with one command.
 3. **Every run is accepted or rejected, and recorded.** When something goes wrong it is written
-   down as an error.
-4. **It can change.** The error is handed to an Evolver or a tool builder to repair, and the
-   repair takes effect once it has passed the gates and a human has approved.
+   down as an error (a run stopped at its budget is not; see problem 4).
+4. **It can change.** The error is handed to an improver agent (the Evolver) or a tool builder to
+   repair, and the repair takes effect once it has passed the gates and a human has approved.
 
 Two older open-source systems in the repository have been rewritten this way:
 
@@ -97,9 +98,9 @@ Two older open-source systems in the repository have been rewritten this way:
 |---|---|---|
 | Size of the package | 237 lines of YAML | 543 lines of YAML |
 | The tests it had | The 3 tasks of its small benchmark that a file tool can do, written as 5 regression cases (2 of them are also given to Claude Code) | Its own 7 routing evals and 1 newly written, 8 regression cases in all |
-| What the rewrite added | The original checked the output only when its benchmark ran, after the fact; now every run is checked on the spot | The original used an uncalibrated model as judge; now the judge must first agree with replies a human judged |
+| What the rewrite added | The original checked the output only when its benchmark ran, after the fact; now every run is checked on the spot | The original used a model as judge as it was; now the judge must first agree with a human on 75% of sample replies before its opinion counts |
 | Can it be tested | Yes. The regression cases were run on a real model; the model's replies and the files Claude Code changed were kept, and the tests rerun the regression cases from them every time | Same (what was kept is the model's replies) |
-| Can it change | The improvement path is wired in, but no real run of it is on record | Same; and it is set up so that a change comes as a pull request |
+| Can it change | The improvement path is wired in, but no real run of it is on record | It did once (2026-12-16): a customer message with two requests had one of them left unanswered, the Evolver added a rule to the routing prompt, of the 8 regression cases (the new one included) 7 passed before the change and 8 with it, and the change came as a pull request and was merged (commit `9be300f`). The records of that run are not in the repository |
 
 What is still missing for this aim:
 
@@ -110,9 +111,13 @@ What is still missing for this aim:
   same cases, and at what cost, is not recorded in the repository. So "better after the rewrite"
   cannot be said today. What can be said is that after the rewrite it has acceptance, a record
   and a path to improvement.
-- **"It can change" has not yet happened to an old system.** The path from a wrong answer to a
-  repair has worked three times, each time on a desk built for a benchmark and not on either of
-  these two rewritten systems.
+- **"It can change" has happened to an old system once, and left no run records.** That is the
+  `airline-desk` change in the table above. Its error came from a newly written customer
+  message, not from scoring; by the notes in the pull requests of that day, three earlier tries
+  failed (one change broke two regression cases, and two were stopped at the last check by a
+  regression case that passes only some of the time). Nothing was tried on `code-writer`. The
+  path that builds a tool has worked three times, each time on an example built for a benchmark
+  (`manifest-desk`).
 - **Both old systems are small, example-sized projects.** A real old system goes on the network,
   talks to outside services and carries long-lived state. The engine today has no tool that
   reaches the network and calls the models of one vendor only.
@@ -120,32 +125,41 @@ What is still missing for this aim:
 ### A reusable system, against having a model write one from nothing each time
 
 "Reusable" here means: the 6,977 lines of the engine are written once and tested once, and the
-eleven systems share them. Each system is only a folder of 101 to 839 lines. A new system does
-not write its budget, sandbox, acceptance, run records, questions to a human or improvement path
-again; it gets the seventeen rules and their tests as they are.
+eleven packages share them. Each package is only a folder of 101 to 839 lines. A new system does
+not write its budget, sandbox, run records, questions to a human or improvement path again, nor
+the flow of acceptance; how an answer is judged it still decides for itself, and six of the
+eleven packages bring their own judging script. It gets the seventeen rules and their tests as
+they are.
+
+The left-hand column of the table below is inference; the repository has no such run. It also
+leaves out what lies in between, such as writing the rules as one shared library.
 
 | | A model writes one from nothing each time | Built in this format |
 |---|---|---|
 | What each new system has to write | A whole body of code | A folder of YAML, with a few optional scripts |
 | The rules (permissions, budget, acceptance, who approves) | Each body of code implements them again, each in its own way, and whether they hold must be checked one by one | One copy in the engine, shared by every system; each of the seventeen has tests, and taking it out raises an alarm (the rules themselves still have gaps, see problems 3, 8 and 12) |
 | How it is tested | Each in its own way | Always a set of regression cases and the same command |
-| How it changes itself | A model changes the code; gates would have to be written again each time | One fixed path: the change is made in a copy, passes the fence, the failed task and the regression cases, and is written into the package only after a human approves |
-| Can it be read | The code has to be read | Read those few YAML files |
+| How it changes itself | A model changes the code; gates would have to be written again each time | Two fixed paths. A change to a prompt: the failed task must fail before it and pass after it, and no regression case may get worse. A new tool: built in a copy of the package, with further gates, the first being the engine's check that it touched neither the acceptance criteria nor the regression cases. Either takes effect only after a human approves (the gates have gaps, see problems 10 and 11) |
+| Where to read it | Its code | Those few YAML files, and the scripts in the package if it has any |
 | Freedom | Written any way one likes | The flow is one fixed flow and the tools are of a few kinds; a system that does not fit the format cannot be built |
 
-"What you write is YAML" makes a system changing itself much easier to do. Every system is data
-in the same format, so the engine can use one method to put a fence around a change and compare,
-item by item, what was there before with what is there after. Code can of course be read,
-changed and compared too; each system would then have to build these gates for itself.
+"What you write is YAML" is meant to make a system changing itself easier to do. Every system is
+data in the same format, so the engine can use one method to check what a change touched and
+compare, item by item, what was there before with what is there after. Code can of course be
+read, changed and compared too; each system would then have to build these gates for itself.
+This is a reason of design, with no side-by-side run behind it.
 
 What building this way costs:
 
 - **The format is narrow.** Tasks are handed out one after another and cannot run in parallel;
   no tool reaches the network; the models of one vendor only.
 - **Much has to be written up front.** Benchmark task 2 had 2,156 lines written before its first
-  loop, and the tool that came out of it is 33 lines.
-- **It is expensive to run.** In the working step every step is a fresh model call (see problem
-  2).
+  loop, and the tool that came out of it is 33 lines. Most of those lines are the benchmark task
+  itself (the questions, the judging, the baselines, and 667 lines of tests); the two packages
+  are a small part.
+- **It is expensive to run.** Where the engine leads the model through the work step by step
+  (most packages), every step is a fresh model call (see problem 2). The few packages that hand
+  the whole job to Claude Code do not work that way.
 - **The two were never measured side by side.** The repository has no run in which a model wrote
   the same system from nothing. The left-hand column of the table above is inference, with no
   numbers behind it.
@@ -165,10 +179,10 @@ Move the same old system to each, and what you get differs:
 
 | | Moved to LangGraph | Moved to SATE.C |
 |---|---|---|
-| What you write | Python code: the steps and the lines between them | A folder of YAML |
+| What you write | Python code: the steps and the lines between them | A folder of YAML, with a few optional scripts |
 | The flow | Any graph you draw | Four fixed steps: fix the model, budget and permissions, then do the work, then accept or reject, and go to repair after an error |
-| The rules (permissions, budget, acceptance, who approves) | The framework gives parts (pausing for a person, caps on the number of calls); you write the rules yourself in each graph | Fixed in the engine and the same for every system |
-| Testing | By a companion product (LangSmith), not in the graph itself | The regression cases are part of the package, rerun with one command |
+| The rules (permissions, budget, acceptance, who approves) | The framework gives parts (pausing for a person, caps on the number of calls); you write the rules yourself, and can write them as shared parts used by several graphs | The mechanism is fixed in the engine and the same for every system; each package writes its own acceptance criteria |
+| Testing | A graph is ordinary Python code and can be tested in the ordinary way; a full evaluation suite comes from a companion product (LangSmith) | The regression cases are part of the package, rerun with one command |
 | Changing itself | No such notion was found in the framework; you would write it yourself | One fixed path |
 | Running reliably, in parallel, in production | Strong | Weak: no parallel work, one vendor's models, no tooling for deployment |
 | Maturity | High | Low: one repository, two rewritten examples, two small benchmark tasks |
@@ -185,7 +199,8 @@ comparisons in this section.
 
 For the comparisons this section is about, the repository has no side-by-side run yet: one old
 system run before and after its rewrite; a model writing a system from nothing against one built
-in this format. Nor has an old system, once rewritten, repaired one of its own mistakes yet.
+in this format. An old system, once rewritten, has repaired one of its own mistakes only the one time told
+above, and that left no run records.
 
 ## 1. What this is
 
@@ -408,8 +423,10 @@ blocked. The three stopped runs had spent 2.03 to 2.11 USD when they stopped, sl
 2 USD cap, because a call is charged after it ends.
 
 The tool in the last column was written by a model and passes eighty acceptance cases it was
-never shown. But it was fitted into the system by a local script. The engine's own trigger,
-comparison and adoption have not run on this task.
+never shown. But it was fitted into the system by a local script. The engine's own
+comparison and adoption have not run on this task; its trigger fired once, when the engine asked
+the builder after the blocked run and the builder handed in no tool
+([`run.json`](../bench/case1/batch1/sonnet/satec-v1/196-merged-unconfirmed/run.json)).
 
 A trial round was also run on the small model
 ([`bench/case1/batch1/trial/`](../bench/case1/batch1/trial/)): the script was right on 3 of 3;
@@ -574,8 +591,9 @@ Only what there is evidence for.
 14. **Setting up a new task costs a lot beforehand.** For task 2, 2,156 lines were written before
     the first loop (the task, two packages, tests), and the tool that came out is 33 lines. With
     the ladder and the boundary experiments added since, more has been written in advance.
-15. **Approval by pull request has only been tested against a fake GitHub command.** No real
-    merge is on record.
+15. **Approval by pull request has really happened once, and left no run records.** On
+    2026-12-16 a change to `airline-desk` came that way and was merged (commit `9be300f`). The
+    automated tests use a fake GitHub command.
 16. **The documents had fallen behind.** When this report was written the README still said the
     whole loop had never run, its table of examples lacked the two packages of task 2, the
     changelog did not mention task 2 at all, and two of its sentences contradicted each other.
@@ -590,8 +608,9 @@ Only what there is evidence for.
 18. **Unseen questions.** Every column of task 1 was written with the first batch's answers in
     view; the second batch has no questions yet. In task 2 the three scored states and the one
     used for the repair come from the same generator.
-19. **The other way into a repair.** A run that is blocked can also start a repair. That path has
-    not been tried on a real model.
+19. **The other way into a repair.** A run that is blocked can also start a repair. On a real
+    model that path was met once (task 1): the builder handed in no tool and nothing reached
+    adoption.
 20. **Real work.** Both benchmark tasks are small, and one was designed so that "no tool, no
     right answer". So far, the clearer a task's rules, the cheaper and faster the script and the
     bare agent; no run shows a net gain from adding the frame.

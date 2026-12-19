@@ -199,8 +199,9 @@ builder was never asked. With a larger one ([`bench/case1/batch1/sonnet`](bench/
 answered one state of three and was stopped at its budget on the other two; the builder, handed
 that failure, wrote a tool that holds on every case of the contract; the desk with that tool
 again answered one state of three. A script and a bare agent were right on all three. The
-engine's own trigger, comparison and adoption did not run there: the tool was fitted by a local
-script, and a run stopped at its budget is not yet an error that starts anything. One run each
+engine's own comparison and adoption did not run there: the tool was fitted by a local
+script, and a run stopped at its budget is not yet an error that starts anything. Its trigger
+fired once, after the one run that was blocked, and the builder handed in no tool. One run each
 says nothing about how often.
 
 [`projects/queue-desk`](projects/queue-desk/) ships without a builder wired to it (`systems: {}`
