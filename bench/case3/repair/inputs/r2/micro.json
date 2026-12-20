@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "PPRX",
+      "name": "Peparoxi systems",
+      "earnings": {
+        "released_on": "2026-12-22",
+        "actual_eps_usd": 1.609,
+        "estimate_eps_usd": 1.75,
+        "surprise_pct": -8.06,
+        "previous_surprise_pct": -8.94
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-22",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 748
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-22",
+        "analysts": 3,
+        "consensus_eps_change_pct": -5.61
+      }
+    },
+    {
+      "symbol": "RLXP",
+      "name": "Relaxopi systems",
+      "earnings": {
+        "released_on": "2026-12-22",
+        "actual_eps_usd": 1.723,
+        "estimate_eps_usd": 1.962,
+        "surprise_pct": -12.18,
+        "previous_surprise_pct": -7.17
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-22",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 775
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-22",
+        "analysts": 6,
+        "consensus_eps_change_pct": -8.33
+      }
+    },
+    {
+      "symbol": "HMPZ",
+      "name": "Hemapozi systems",
+      "earnings": {
+        "released_on": "2026-12-22",
+        "actual_eps_usd": 2.056,
+        "estimate_eps_usd": 1.81,
+        "surprise_pct": 13.59,
+        "previous_surprise_pct": 6.87
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-22",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 689
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-22",
+        "analysts": 7,
+        "consensus_eps_change_pct": 4.35
+      }
+    }
+  ]
+}

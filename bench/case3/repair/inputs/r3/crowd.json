@@ -1,0 +1,70 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "XJHX",
+      "name": "Xejahoxi perpetual swap",
+      "contract": "XJHX-PERP",
+      "observed_on": "2026-09-19",
+      "positioning": {
+        "funding_pct": -0.209,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 33.4,
+        "oi_change_5d_pct": 25.6,
+        "liquidation_cluster_usd": 47.55,
+        "long_short_ratio": 0.374,
+        "volume_24h_usd_millions": 23.84
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 198,
+        "mentions_change_24h_pct": 31.5,
+        "sentiment_polarity": -0.796
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -21.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "NJZH",
+      "name": "Nejazohi perpetual swap",
+      "contract": "NJZH-PERP",
+      "observed_on": "2026-09-19",
+      "positioning": {
+        "funding_pct": -0.273,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 57.4,
+        "oi_change_5d_pct": 28.58,
+        "liquidation_cluster_usd": 53.67,
+        "long_short_ratio": 0.484,
+        "volume_24h_usd_millions": 35.78
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 396,
+        "mentions_change_24h_pct": 21.3,
+        "sentiment_polarity": -0.755
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -22.2
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "KZNG",
+      "name": "Kezanogi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-09-19",
+      "yes_price_pct": 53.36,
+      "volume_24h_usd_thousands": 37.3,
+      "price_history": [
+        {
+          "observed_on": "2026-09-18",
+          "yes_price_pct": 35.28
+        }
+      ]
+    }
+  ]
+}

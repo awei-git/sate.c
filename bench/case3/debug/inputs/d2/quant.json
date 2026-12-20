@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "HQSH",
+      "score": 0.663,
+      "action": "buy",
+      "coverage": 52
+    },
+    {
+      "symbol": "NQKT",
+      "score": -0.773,
+      "action": "sell",
+      "coverage": 56
+    }
+  ]
+}

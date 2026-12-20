@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "HQSH",
+      "name": "Heqasohi systems",
+      "earnings": {
+        "released_on": "2026-10-31",
+        "actual_eps_usd": 1.798,
+        "estimate_eps_usd": 1.935,
+        "surprise_pct": -7.08,
+        "previous_surprise_pct": -5.86
+      },
+      "insider_filings": {
+        "filed_on": "2026-10-31",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 782
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-10-31",
+        "analysts": 5,
+        "consensus_eps_change_pct": -8.97
+      }
+    },
+    {
+      "symbol": "NQKT",
+      "name": "Neqakoti systems",
+      "earnings": {
+        "released_on": "2026-10-31",
+        "actual_eps_usd": 1.324,
+        "estimate_eps_usd": 1.561,
+        "surprise_pct": -15.18,
+        "previous_surprise_pct": -6.45
+      },
+      "insider_filings": {
+        "filed_on": "2026-10-31",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 901
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-10-31",
+        "analysts": 6,
+        "consensus_eps_change_pct": -6.57
+      }
+    },
+    {
+      "symbol": "VZNH",
+      "name": "Vezanohi systems",
+      "earnings": {
+        "released_on": "2026-10-31",
+        "actual_eps_usd": 2.315,
+        "estimate_eps_usd": 2.07,
+        "surprise_pct": 11.84,
+        "previous_surprise_pct": 6.61
+      },
+      "insider_filings": {
+        "filed_on": "2026-10-31",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 929
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-10-31",
+        "analysts": 7,
+        "consensus_eps_change_pct": 8.64
+      }
+    }
+  ]
+}

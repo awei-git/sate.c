@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "ZBFV",
+      "name": "Zebafovi systems",
+      "earnings": {
+        "released_on": "2026-09-19",
+        "actual_eps_usd": 2.061,
+        "estimate_eps_usd": 1.878,
+        "surprise_pct": 9.74,
+        "previous_surprise_pct": 8.73
+      },
+      "insider_filings": {
+        "filed_on": "2026-09-19",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 631
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-09-19",
+        "analysts": 7,
+        "consensus_eps_change_pct": 7.44
+      }
+    },
+    {
+      "symbol": "GKZK",
+      "name": "Gekazoki systems",
+      "earnings": {
+        "released_on": "2026-09-19",
+        "actual_eps_usd": 1.156,
+        "estimate_eps_usd": 1.376,
+        "surprise_pct": -15.99,
+        "previous_surprise_pct": -6.41
+      },
+      "insider_filings": {
+        "filed_on": "2026-09-19",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 758
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-09-19",
+        "analysts": 7,
+        "consensus_eps_change_pct": -8.71
+      }
+    },
+    {
+      "symbol": "NJZH",
+      "name": "Nejazohi systems",
+      "earnings": {
+        "released_on": "2026-09-19",
+        "actual_eps_usd": 1.036,
+        "estimate_eps_usd": 1.256,
+        "surprise_pct": -17.52,
+        "previous_surprise_pct": -8.74
+      },
+      "insider_filings": {
+        "filed_on": "2026-09-19",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 691
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-09-19",
+        "analysts": 5,
+        "consensus_eps_change_pct": -6.97
+      }
+    }
+  ]
+}

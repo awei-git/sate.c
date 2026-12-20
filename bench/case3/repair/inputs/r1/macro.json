@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-09-25",
+      "yield_pct": 3.86,
+      "change_5d_bp": 29.2
+    },
+    "5Y": {
+      "observed_on": "2026-09-25",
+      "yield_pct": 4.05,
+      "change_5d_bp": 17.3
+    },
+    "10Y": {
+      "observed_on": "2026-09-25",
+      "yield_pct": 4.42,
+      "change_5d_bp": 22.5
+    },
+    "30Y": {
+      "observed_on": "2026-09-25",
+      "yield_pct": 4.55,
+      "change_5d_bp": 23.1
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-09-25",
+    "ig_oas_bp": 114.4,
+    "hy_oas_bp": 416.1,
+    "hy_minus_ig_bp": 301.7,
+    "hy_oas_change_5d_bp": -50.2
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-09-25",
+      "value": 47.22,
+      "previous_observed_on": "2026-08-28",
+      "previous": 47.48
+    },
+    "ism_services_index": {
+      "observed_on": "2026-09-25",
+      "value": 54.29,
+      "previous_observed_on": "2026-08-28",
+      "previous": 50.58
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-09-25",
+      "value": 235,
+      "previous_observed_on": "2026-08-28",
+      "previous": 174
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-09-25",
+      "value": 3.57,
+      "previous_observed_on": "2026-08-28",
+      "previous": 2.62
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-09-25",
+      "value": 2.78,
+      "previous_observed_on": "2026-08-28",
+      "previous": 2.46
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-09-25",
+      "value": 3.94,
+      "previous_observed_on": "2026-08-28",
+      "previous": 4.44
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-09-25",
+    "vix_index": 23.84,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 2.32,
+    "move_index": 110.9
+  },
+  "policy_rate": {
+    "observed_on": "2026-09-25",
+    "ffr_pct": 4.19,
+    "market_terminal_pct": 3.45,
+    "dots_minus_futures_bp": 24.3
+  },
+  "instruments": [
+    {
+      "symbol": "CQML",
+      "name": "Ceqamoli duration fund",
+      "kind": "duration",
+      "observed_on": "2026-09-25",
+      "nav_usd": 64.42,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": -2.48
+    },
+    {
+      "symbol": "KVQV",
+      "name": "Kevaqovi credit fund",
+      "kind": "credit",
+      "observed_on": "2026-09-25",
+      "nav_usd": 43.91,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": 1.51
+    },
+    {
+      "symbol": "VDKX",
+      "name": "Vedakoxi sector fund",
+      "kind": "sector",
+      "observed_on": "2026-09-25",
+      "nav_usd": 30.99,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": 3.17
+    }
+  ]
+}

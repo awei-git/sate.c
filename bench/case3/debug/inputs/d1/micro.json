@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "TXPT",
+      "name": "Texapoti systems",
+      "earnings": {
+        "released_on": "2026-03-02",
+        "actual_eps_usd": 1.845,
+        "estimate_eps_usd": 2.031,
+        "surprise_pct": -9.16,
+        "previous_surprise_pct": -9.14
+      },
+      "insider_filings": {
+        "filed_on": "2026-03-02",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 876
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-03-02",
+        "analysts": 6,
+        "consensus_eps_change_pct": -6.25
+      }
+    },
+    {
+      "symbol": "NZDP",
+      "name": "Nezadopi systems",
+      "earnings": {
+        "released_on": "2026-03-02",
+        "actual_eps_usd": 1.214,
+        "estimate_eps_usd": 1.397,
+        "surprise_pct": -13.1,
+        "previous_surprise_pct": -7.49
+      },
+      "insider_filings": {
+        "filed_on": "2026-03-02",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 677
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-03-02",
+        "analysts": 6,
+        "consensus_eps_change_pct": -5.36
+      }
+    },
+    {
+      "symbol": "XFTJ",
+      "name": "Xefatoji systems",
+      "earnings": {
+        "released_on": "2026-03-02",
+        "actual_eps_usd": 1.711,
+        "estimate_eps_usd": 1.557,
+        "surprise_pct": 9.89,
+        "previous_surprise_pct": 9.18
+      },
+      "insider_filings": {
+        "filed_on": "2026-03-02",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 678
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-03-02",
+        "analysts": 6,
+        "consensus_eps_change_pct": 8.24
+      }
+    }
+  ]
+}

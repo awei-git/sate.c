@@ -1,0 +1,70 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "PPRX",
+      "name": "Peparoxi perpetual swap",
+      "contract": "PPRX-PERP",
+      "observed_on": "2026-12-22",
+      "positioning": {
+        "funding_pct": -0.159,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 81.2,
+        "oi_change_5d_pct": 18.26,
+        "liquidation_cluster_usd": 49.6,
+        "long_short_ratio": 0.439,
+        "volume_24h_usd_millions": 26.62
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 211,
+        "mentions_change_24h_pct": 21.3,
+        "sentiment_polarity": -0.724
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -19.5
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "RLXP",
+      "name": "Relaxopi perpetual swap",
+      "contract": "RLXP-PERP",
+      "observed_on": "2026-12-22",
+      "positioning": {
+        "funding_pct": -0.219,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 29.4,
+        "oi_change_5d_pct": 17.6,
+        "liquidation_cluster_usd": 30.93,
+        "long_short_ratio": 0.374,
+        "volume_24h_usd_millions": 28.49
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 443,
+        "mentions_change_24h_pct": 22.7,
+        "sentiment_polarity": -0.642
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -20.9
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "BXHF",
+      "name": "Bexahofi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-22",
+      "yes_price_pct": 62.79,
+      "volume_24h_usd_thousands": 58.1,
+      "price_history": [
+        {
+          "observed_on": "2026-12-21",
+          "yes_price_pct": 38.79
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "planted": [
+    {
+      "symbol": "PPRX",
+      "between": [
+        "micro",
+        "crowd"
+      ]
+    },
+    {
+      "symbol": "RLXP",
+      "between": [
+        "micro",
+        "crowd"
+      ]
+    }
+  ]
+}

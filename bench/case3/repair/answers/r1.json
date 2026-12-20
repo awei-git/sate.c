@@ -1,0 +1,18 @@
+{
+  "planted": [
+    {
+      "symbol": "CQML",
+      "between": [
+        "macro",
+        "crowd"
+      ]
+    },
+    {
+      "symbol": "VDKX",
+      "between": [
+        "macro",
+        "crowd"
+      ]
+    }
+  ]
+}
