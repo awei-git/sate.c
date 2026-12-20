@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle, leaning toward contraction. ISM Manufacturing fell to 48.33 (2026-12-16, from 50.46 on 2026-11-18) while unemployment jumped to 4.78 (2026-12-16, from 3.72 on 2026-11-18). Inflation is easing: CPI is 2.92 and core PCE is 2.23 (both 2026-12-16). Yields are falling, with the 10Y at 3.87 (2026-12-16, change -14.7 bp over five days). Credit is softening: HY OAS is 406.1 (2026-12-16), up 23.8 bp over five days.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield_pct of 3.87 (2026-12-16, change_5d_bp -14.7) and the 2Y at 3.66 (2026-12-16) show the front end rallying as growth weakens. Unemployment at 4.78 (2026-12-16) and the dots-minus-futures gap of 36.8 bp (2026-12-16) support pricing for further cuts, which favours the duration fund.",
+    "risk": "A hot CPI or core PCE print that reverses the 2.92 and 2.23 disinflation trend would push yields back up and hurt duration.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS of 406.1 (2026-12-16) widened 23.8 bp over five days, and the credit fund's relative return was -2.46 percent (2026-12-16). Rising unemployment, from 3.72 to 4.78 (2026-12-16 vs 2026-11-18), points to further spread widening. This short also trims the existing 414-share long in the book.",
+    "risk": "A rally in long-dated Treasuries that tightens spreads, as the falling 30Y at 4.66 (2026-12-16) could signal, would lift the credit fund and squeeze the short.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book is already long ZBWV (253 shares) and ZMGS (414 shares). Both are rate and credit sensitive, so a growth scare that hits spreads would hurt both at once. The ZMGS short is partly a hedge against that exposure.",
+  "blind_spot": "Earnings revisions, sector-level equity flows, and the liquidity and positioning behind the 2026-12-16 move in credit spreads. I also cannot see whether the unemployment jump is a one-off or the start of a trend."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

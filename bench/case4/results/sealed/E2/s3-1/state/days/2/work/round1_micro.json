@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed EPS estimates today with surprises of -9.87, -15.46 and -14.75, and each shows insider selling and downward analyst revisions. The pattern is broadly negative across the desk's micro set, but the data does not tell me how much of this is already priced in. My conviction is therefore limited to the relative ordering of the misses.",
+    "trades": [
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "RWBQ has the largest miss in the group at -15.46 surprise, worse than its previous_surprise_pct of -6.13, so the deterioration is accelerating. Three insiders sold for 979 total_usd_thousands, the largest insider sale in the set, and consensus_eps_change_pct of -5.11 across 7 analysts shows estimates still being cut. Taken together these point to continued weakness relative to the benchmark.",
+        "evidence": [
+          "surprise_pct: -15.46",
+          "previous_surprise_pct: -6.13",
+          "total_usd_thousands: 979",
+          "consensus_eps_change_pct: -5.11"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "TTLX's surprise_pct of -14.75 is a sharp step down from its previous_surprise_pct of -6.01, and three insiders sold for 898 total_usd_thousands. Analyst consensus_eps_change_pct of -6.25 across 7 analysts is the steepest revision cut among the three after RWBQ's miss pattern, which supports a lagging view. Conviction is lower than RWBQ because its insider selling is smaller.",
+        "evidence": [
+          "surprise_pct: -14.75",
+          "previous_surprise_pct: -6.01",
+          "total_usd_thousands: 898",
+          "consensus_eps_change_pct: -6.25"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "QCCC missed with surprise_pct of -9.87, slightly worse than its previous_surprise_pct of -9.05, so the miss is persistent rather than accelerating. Four insiders sold for 832 total_usd_thousands, the most insiders of any name, though the dollar amount is the smallest. Its consensus_eps_change_pct of -7.64 is the steepest analyst cut in the group, but the smaller miss against the other two names makes this the weakest of my three calls.",
+        "evidence": [
+          "surprise_pct: -9.87",
+          "previous_surprise_pct: -9.05",
+          "total_usd_thousands: 832",
+          "consensus_eps_change_pct: -7.64"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

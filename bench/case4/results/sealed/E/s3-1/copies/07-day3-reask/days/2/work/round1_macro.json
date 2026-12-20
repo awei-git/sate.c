@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields fell sharply across the curve, with the 10Y down 25.6 bp over the period, and high-yield spreads tightened. Inflation re-accelerated, with CPI at 3.24 and core PCE at 3.14, while unemployment rose to 4.54, so growth is softening as prices heat up. This is a mixed backdrop, and I have less confidence in the duration call than in the credit and equity reads.",
+  "trades": [
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "thesis": "High-yield spreads tightened, with the HY OAS at 391.8 and the IG OAS at 85.4, so credit risk appetite is still firm. The credit fund should keep benefiting from that spread compression while the rates backdrop stays mixed.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "thesis": "The equity sector fund is trailing its benchmark by -3.04 percent, and the VIX at 21.52 shows that volatility is still elevated. Unemployment rising to 4.54 and the ISM services index easing to 54.23 point to slowing demand that can weigh on equities.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "thesis": "CPI at 3.24 and core PCE at 3.14 are both well above their prior readings, which argues against the rally in government bonds. The market terminal rate of 3.39 sits below the policy rate of 4.09, so pricing for cuts looks vulnerable if inflation keeps running hot.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

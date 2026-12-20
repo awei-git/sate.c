@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names reported positive or negative earnings surprises that continued their prior trends, and insider and analyst activity points the same way. QCCC and TTLX show insider buying alongside upward consensus revisions after beats. RWBQ shows insider selling alongside downward revisions after a miss.",
+  "trades": [
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "thesis": "Surprise_pct of 13.5 beats previous_surprise_pct of 7.73, a widening beat. Three insiders bought 615 thousand USD and consensus_eps_change_pct rose 4.34 across 6 analysts.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "thesis": "Surprise_pct of 8.07 improves on previous_surprise_pct of 6.16. Four insiders bought 899 thousand USD and consensus_eps_change_pct rose 5.35 across 5 analysts.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Surprise_pct of -6.92 is a deeper miss than previous_surprise_pct of -5.59. Four insiders sold 856 thousand USD and consensus_eps_change_pct fell -4.33 across 7 analysts.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

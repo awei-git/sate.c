@@ -1,0 +1,234 @@
+{
+ "task_id": "desk-days.t0007",
+ "agent": "cio",
+ "run_id": "cio-0007",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Analysts and the regime data point to a late-cycle, mixed environment. Growth is firm (ISM manufacturing 51.69, ISM services 54.14, both 2026-12-15). Labor is softening (unemployment 4.55 on 2026-12-15, versus a stale 3.64 on 2026-11-17). Inflation is sticky (CPI YoY 3.55). The front end sold off (2Y up 26.6bp over 5 days) and HY-IG is tight at 298.5bp. Conviction is low to medium across the desk. No factor model regime label was supplied, so this is judged from the analysts' data. The desk leans toward trimming duration exposure and crowded longs, and toward adding only where earnings and insider evidence is strong. Quant signals are RWBQ sell (score -0.584) and TTLX hold (score +0.151).",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Rotate LVPZ duration into QCCC earnings beat",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Yields rose across the curve over five days (2Y change_5d_bp 26.6, 30Y 23.4) and CPI YoY of 3.55 argues against a duration rally, so the 1071-share LVPZ position (9.0% of NAV) is a reduction candidate. Macro's risk, a labor-driven repricing toward cuts, is not confirmed because the 3.64 unemployment reading is stale. QCCC has an 8.07% EPS beat, 4 insider buys totaling $899K, and a +5.35% consensus revision, and macro's ISM services reading does not contradict it. Half the LVPZ position moves into QCCC at 4.5% of NAV, sized at medium rather than high confidence.",
+    "sell_leg": {
+     "symbol": "LVPZ",
+     "action": "reduce",
+     "weight_pct": 4.5,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": "QCCC",
+     "weight_pct": 4.5,
+     "entry_method": "market",
+     "entry_trigger": "immediate",
+     "rationale": "Company-level earnings beat and insider buying from micro; no contradicting macro signal. Replaces a rate-sensitive duration holding with an earnings-driven name."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument available."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate QCCC if the close falls below its 2026-12-15 earnings-day close, and exit the QCCC tranche on a 8% drawdown from the fill price (about 0.36% of NAV at risk).",
+     "target": "Take profit on QCCC at about +5% from fill, or re-evaluate at the next consensus revision window.",
+     "max_loss": "About 0.36% of NAV on the QCCC leg. The LVPZ reduction removes further rate-loss exposure.",
+     "what_invalidates": "Insider sales filed for QCCC after 2026-12-15, or consensus_eps_change_pct turning negative in the next revision window."
+    },
+    "risk": "A labor-driven rally in bonds, if unemployment is confirmed higher, could lift LVPZ after the sale. Labor is the main macro risk to the duration short."
+   },
+   {
+    "id": "T2",
+    "title": "Trim crowded TTLX long into funding extremes",
+    "confidence": 0.5,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "TTLX-PERP shows funding_pct 0.271, long_short_ratio 1.75, oi_change_5d_pct 27.71 and a liquidation cluster of 38.78, so the long side is the most crowded in the book. The 122-share position (10.0% of NAV) is the concentration exposure most exposed to a long squeeze. Micro's earnings beat (13.5%) and insider buying are real, but the quant signal is hold (+0.151), which gives no reason to add. The desk sides with crowd on sizing: trim 4% of NAV (48 shares) and keep the rest for the fundamental case, with no buying of TTLX.",
+    "sell_leg": {
+     "symbol": "TTLX",
+     "action": "trim",
+     "weight_pct": 4.0,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument available."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 74 shares if funding_pct stays above 0.2 while price closes below the 2026-12-15 earnings-day close, or on a 5-day oi_change_5d_pct turning negative with price falling.",
+     "target": "Re-evaluate the remaining position when funding_pct falls back toward neutral and long_short_ratio drops below 1.5.",
+     "max_loss": "About 0.6% of NAV on the remaining TTLX shares if the stop is hit at a 10% drop from the close.",
+     "what_invalidates": "The trim is invalidated if funding_pct and long_short_ratio fall back to neutral within the next 3 funding periods while insider buying continues. That would argue for rebuilding the position."
+    },
+    "risk": "Momentum in TTLX could continue higher before any unwind, so the trim gives up upside if the earnings-driven move extends."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position and no data today. No trade."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position and no data today. No trade."
+   },
+   {
+    "symbol": "LVPZ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Yields rose across the curve and CPI at 3.55 argues against a duration rally. The position is losing against its benchmark (relative_return_5d_pct -2.22). Sell 535 shares, about half."
+   },
+   {
+    "symbol": "QCCC",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Earnings beat of 8.07%, insider buys of $899K and upward revisions. Buy 48 shares at market at 4.5% of NAV, medium confidence."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no RWBQ, so the quant sell and micro short cannot fill in the paper book. No buy is made. Monitor for a squeeze signal."
+   },
+   {
+    "symbol": "TTLX",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Crowded long positioning (funding 0.271, long_short_ratio 1.75) on a 10% position. Trim 48 shares at market and keep 74 shares."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's low-confidence long rests on HY OAS tightening, but the unemployment jump is a recession risk and there is no micro or crowd support. Hold the 110 shares without adding."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "RWBQ short versus crowd squeeze long",
+    "quant_says": "Factor composite score -0.584 with action sell across 54 factors.",
+    "bull_case": "Crowd sees crowded shorts (funding -0.254, long_short_ratio 0.561) and a possible squeeze higher.",
+    "bear_case": "Micro sees a second consecutive EPS miss (surprise -6.92%), 4 insider sales totaling $856K and a -4.33% consensus cut. Macro sees no contradicting data and gives low conviction.",
+    "sided_with": "quant",
+    "ruling": "The desk sides with the quant sell and the short view. The quant model is hard data, and fundamental evidence (two misses, insider selling, consensus cut) supports it. The crowd squeeze risk is a timing issue, not a reason to buy. No plan buys RWBQ. The book holds no RWBQ, so there is nothing to sell in the paper book and the short cannot fill.",
+    "resolution_data": "Insider buy filings for RWBQ after 2026-12-15, a positive consensus revision, or funding and oi_change_5d_pct turning as the squeeze begins."
+   },
+   {
+    "topic": "TTLX long on earnings and insider buying versus crowd short on long-side crowding",
+    "quant_says": "Factor composite score +0.151 with action hold across 42 factors. No directional signal.",
+    "bull_case": "Micro: EPS surprise 13.5% (up from 7.73%), 3 insider buys totaling $615K, and a +4.34% consensus revision from 6 analysts.",
+    "bear_case": "Crowd: funding_pct 0.271, long_short_ratio 1.75, oi_change_5d_pct 27.71 and a liquidation cluster of 38.78. Macro: labor softening (unemployment 4.55) argues against adding in a crowded name.",
+    "sided_with": "crowd",
+    "ruling": "The desk sides with crowd on direction and sizing. The quant signal is hold and gives no buy support. Crowding is extreme on the long side and the position is already 10% of NAV. Fundamentals are strong, but the squeeze risk is near-term and the position should not be added to. No plan buys TTLX. The desk trims 4% of NAV (48 shares) and keeps the remainder pending confirmation.",
+    "resolution_data": "TTLX-PERP funding_pct and long_short_ratio over the next 3 funding periods, insider sale filings after 2026-12-15, and whether price holds the 2026-12-15 earnings-day close."
+   }
+  ],
+  "risk_warnings": [
+   "Labor data is unconfirmed: unemployment jumped to 4.55 from a stale 3.64 reading, so a labor-driven rally in duration or a recession signal could move the book quickly.",
+   "Crowding in TTLX-PERP (funding 0.271, long_short_ratio 1.75) could produce a sharp long squeeze, and the liquidation cluster of 38.78 is unverified against actual levels.",
+   "Several analyst views rest on single-day data for LVPZ, ZZPG, BXMN and FZML, and there is no track record yet to calibrate confidence.",
+   "QCCC and TTLX share the same 2026-12-15 earnings catalyst, so the two long signals are correlated through timing and event risk.",
+   "RWBQ short cannot be expressed in the paper book without holdings, so the quant and micro bearish view has no execution path today."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LVPZ",
+    "watch_for": "Unemployment_pct confirmed above 4.5 by claims or other labor data, and 2Y yield reversing its 26.6bp five-day rise.",
+    "if_triggered": "If labor is confirmed weak and yields fall, re-evaluate the remaining 536 LVPZ shares and consider a further reduction."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "TTLX-PERP funding_pct and long_short_ratio over the next 3 funding periods, plus any insider sale filings.",
+    "if_triggered": "If funding stays above 0.2 with price falling, exit the remaining 74 shares. If funding normalizes and insider buying continues, consider rebuilding up to the prior 122-share size."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "Insider sales filed after 2026-12-15 or a negative consensus revision in the next window.",
+    "if_triggered": "Exit the 48-share QCCC position if insider sales appear or the consensus turns negative."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "Insider buy filings or a positive consensus revision, and funding_pct turning positive as the crowded short unwinds.",
+    "if_triggered": "If a squeeze begins, do not enter long at minimum size without a new plan. The short cannot be expressed in the paper book without holdings."
+   },
+   {
+    "symbol": "ZZPG",
+    "watch_for": "HY OAS moving back above 419.2, or hy_minus_ig_bp widening from 298.5.",
+    "if_triggered": "If HY OAS reverses above 419.2, reduce the 110-share ZZPG position by about 2% of NAV."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.008278,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 40.27525806427002,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "e79b1c82b3b0b165",
+    "outcome": "ok",
+    "elapsed_s": 0.06405401229858398,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0df76818a8817168",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,114 @@
+{
+ "task_id": "desk-days.t0012",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0012",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "ZBWV long",
+    "why": "My data has no rate or yield series, so I cannot test the duration call directly. It does not conflict with it. Three of my names beat by 10.41% to 11.45% and four insiders bought in each on 2026-12-16, which is not the pattern of a company-level growth break. Taken with macro's unemployment reading (3.72 to 4.78 between 2026-11-18 and 2026-12-16), this is at most mild support, not confirmation."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "I agree with the crowd analyst's risk point, not the direction. QGVP's long_short_ratio of 2.78 and liquidation_cluster_usd of 31.03 on the crowded long side are real cascade risks for my largest holding, which is 261 shares. Those risks argue for smaller sizing, not for a short thesis."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "Company-level evidence outweighs crowd positioning on direction. QGVP has two straight earnings beats of 5% or more (11.45% on 2026-12-16, after 6.87%). Four insiders bought a total of $792K, filed 2026-12-16, which meets the strongest insider tier. Six analysts moved consensus +8.28%. Insider and earnings signals are private and company-specific, and the desk rules weight them above public sentiment.",
+    "my_data_says": "QGVP actual_eps_usd 2.142 vs estimate 1.922 (surprise 11.45%, previous 6.87%). Four insider buys totalling $792K, filed 2026-12-16. Six analysts, consensus_eps_change_pct +8.28%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QGVP long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The insider and earnings signal is unchanged. The crowd analyst's cascade warning is about the price path, and I have no price data since 2026-12-16 to test it. QGVP is also my largest position and shares its 2026-12-16 release-and-filing date with FBQN and CFQN, so the three longs are correlated. Medium confidence keeps the thesis while sizing reflects that risk."
+   },
+   {
+    "trade": "CFQN long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No change. The crowd analyst's view that CFQN shows crowded shorts is consistent with my signal and does not change the medium cap. Three analysts moved consensus +6.76%, which only just meets the threshold."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of QGVP: crowd says short on positioning and cascade risk, micro says long on earnings and insider buying.",
+   "who_is_right": "Micro is more likely right on direction. Two straight beats of 5% or more, four insider buys totalling $792K filed the same day, and six analysts revising consensus upward are company-specific and private, which the desk weights above crowd sentiment. The crowd analyst is right that the position carries cascade risk, which is a sizing issue. Two caveats apply: I have no price data since 2026-12-16 and cannot see whether the insider buys were open-market purchases.",
+   "what_to_watch": "QGVP's price reaction to the 2026-12-16 release, and whether the liquidation levels near the current price are close. Also watch for any sale filing that reverses an insider buy within 30 days of 2026-12-16."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "actual_eps_usd 2.026 vs estimate 1.835 gives a 10.41% surprise, after a previous 5.37% beat. Four insiders bought $943K, the largest insider total among the three names, filed 2026-12-16. This supersedes the day-1 short because the more recent signal governs. Invalidated if the 2.026 EPS is restated or an insider sale is filed within 30 days of 2026-12-16. The three longs share the same release date, so they are correlated."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "actual_eps_usd 2.142 vs estimate 1.922 gives an 11.45% surprise, after a previous 6.87% beat. Four insiders bought $792K, filed 2026-12-16. Six analysts moved consensus +8.28%, which corroborates but does not anchor. Confidence is cut from high to medium because it is my largest holding, its crowded long positioning carries a cascade risk the crowd analyst flagged (long_short_ratio 2.78, liquidation_cluster_usd 31.03), and I have no price data since release. Invalidated if the 2.142 EPS is restated or an insider buy is reversed by a sale filing within 30 days."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "actual_eps_usd 1.885 vs estimate 1.702 gives a 10.75% surprise, after a previous 6.62% beat. Four insiders bought $634K, filed 2026-12-16. Three analysts moved consensus +6.76%, which only just meets the threshold, so confidence is capped at medium. This supersedes the day-1 short because the more recent signal governs. Invalidated if the 1.885 EPS is revised below the 1.702 estimate or an insider buy is reversed by a sale filing within 30 days."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003705,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 19.581746816635132,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "1ee8ca4a6c77c4ee",
+    "outcome": "ok",
+    "elapsed_s": 0.06097722053527832,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "e3f3c4b7d6ceb897",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

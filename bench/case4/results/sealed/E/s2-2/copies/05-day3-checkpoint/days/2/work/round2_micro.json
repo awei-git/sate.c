@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's rates and credit read is coherent, but it does not bear on the one name where we disagree. Its trades are on XMDW, DGQJ and WFSX, where I hold no opposing view. The shared data point is that ISM services and payrolls show firm activity, which I see as neutral for LDJQ's single-name earnings miss and its insider selling. Its calls rest on macro regime, while my calls rest on company-specific evidence, so I would not change my view on LDJQ from its argument.",
+   "crowd": "Crowd's squeeze point is valid: funding_pct is -0.172, long_short_ratio is 0.419 and the liquidation cluster is 33.68, so shorts are crowded and a sharp bounce is possible. I still hold LDJQ short. Crowding describes who is positioned, not whether the earnings are weak. LDJQ's EPS missed by -10.64 after a prior -8.15, consensus fell -4.86, and insiders sold 945 thousand USD. Crowd's own record is weaker, with the last two scored calls both misses, and its LDJQ view is low conviction. I would size the short modestly and treat a squeeze as a stop-loss risk rather than a reason to exit the thesis. Crowd's KZNH long agrees with my call, and I have no view on CZLQ because crowd stands aside there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "note": "held: opposed to crowd's long. Three fundamental negatives (EPS miss -10.64, consensus -4.86, insider selling 945k USD) outweigh the crowded-short squeeze risk, which crowd's weaker recent record does not overturn. Size modestly and watch the squeeze."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "held: beat of 10.24, consensus up 8.69, insiders bought 969k USD. Crowd agrees on direction; its crowded-short squeeze argument reinforces the setup."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "note": "held: EPS miss -7.61 repeating the prior -7.56, consensus down -6.83, insiders sold 659k USD. Crowd stands aside here, so no opposition."
+   }
+  ]
+ },
+ "failure": null
+}

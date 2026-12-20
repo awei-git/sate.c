@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names missed EPS estimates on the same day, with insiders selling and analysts cutting consensus. RWBQ and TTLX worsened sharply from their previous surprises, while QCCC's miss was roughly stable. Since my recent long calls missed, I am taking only short-side trades, where the data points clearly.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "surprise_pct of -15.46 against previous_surprise_pct of -6.13 shows a sharp deterioration, with insiders selling (total_usd_thousands 979) and consensus_eps_change_pct at -5.11.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "surprise_pct of -14.75 against previous_surprise_pct of -6.01 shows a sharp deterioration, with insiders selling (total_usd_thousands 898) and consensus_eps_change_pct at -6.25.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "surprise_pct of -9.87 against previous_surprise_pct of -9.05 is a persistent miss, with insiders selling (total_usd_thousands 832) and consensus_eps_change_pct at -7.64.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

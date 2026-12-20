@@ -1,0 +1,32 @@
+{
+ "view": {
+  "view": "Several perpetuals show crowded, one-sided positioning with negative or extreme long-short ratios, large liquidation clusters on the crowded side, and sharp recent growth in open interest. I fade the crowd where the crowd is short or long, and I lean with the prediction market's recent move higher on PVGX. Conviction is limited because the news narratives are one-sided and the information gap points to unpriced liquidation risk.",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "thesis": "Shorts look crowded: long_short_ratio is 0.411 and funding_pct is -0.279, so shorts are paying to hold. The liquidation_cluster_usd of 37.98 sits on the short side, so a modest bounce could force covering. I am fading the downside chase, where sentiment_polarity is -0.875 and mentions_change_24h_pct is 34.6.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "thesis": "Positioning is short-heavy, with long_short_ratio at 0.522 and funding_pct at -0.189, and open interest rose by oi_change_5d_pct of 27.3. The liquidation_cluster_usd of 58.82 is large against the crowded side, which is squeeze fuel if price turns. I am fading the downside narrative where sentiment_polarity is -0.859.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "thesis": "Longs are crowded: long_short_ratio is 1.65 and funding_pct is 0.177, with open_interest_usd_millions at 62.6 after an oi_change_5d_pct of 25.38. The upside chase, with sentiment_polarity at 0.572, is the crowd, and the liquidation_cluster_usd of 21.14 means a pullback can cascade. I fade the crowd here.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "thesis": "The yes price moved from 33.15 to 47.42 in one day, and volume_24h_usd_thousands of 38.2 shows the move has some participation. I am following this move rather than fading it, since the prediction market is the only source here that is not a crowded perpetual position. The thesis is limited by thin volume.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,41 @@
+{
+  "value": {
+    "summary": "QGVP is the only disputed symbol, and I rule long on it because micro's earnings evidence is strong and quant's buy signal (0.861, 53 coverage) independently agrees, while the crowd short rests on positioning alone and the crowd analyst has 1 hit in 4 scored calls. I size the add modestly at 10% of NAV, below the 22% already held, because crowding is a real risk. No sell leg is used.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at today's close using available cash, which brings the position to roughly 32% of NAV, under the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the added shares if QGVP closes below 333 (about 6% under today's 355.03 close), roughly the level where the next liquidation cluster would be tested.",
+          "target": "Scale out toward a 10% move above entry, around 390, or reassess once the next earnings or revision cycle reports.",
+          "what_invalidates": "Funding normalizing is not invalidation. Invalidation is insider selling replacing the recent buying, downward consensus revisions, or the quant score turning negative."
+        },
+        "rationale": "The strongest and most broadly revised earnings beat in the set, confirmed by a buy-side quant score, justifies a moderate add despite crowded long positioning."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "QGVP: micro long against crowd short",
+        "symbol": "QGVP",
+        "sided_with": "micro",
+        "ruling": "Long. Micro's 11.45 beat (up from 6.87), 8.28 consensus revision across 6 analysts and 792k of insider buying are fundamental support, and quant's buy signal agrees. Crowd's short depends on a 2.78 long/short ratio and funding, which the crowd analyst has already downgraded to lower conviction, and crowd's record (1 hit in 4) is the weakest on the desk. Crowding is a reason to keep size moderate, not to short against the earnings evidence.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

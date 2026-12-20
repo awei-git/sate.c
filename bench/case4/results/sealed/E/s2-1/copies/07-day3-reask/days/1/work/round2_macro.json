@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no trade on LDJQ, CZLQ or KZNH, so I am not opposed to your long on LDJQ. On KZNH I side with you: a worsening EPS surprise (-11.35 from -8.42), insider sells and a 9.05% cut in consensus are the cleaner evidence in this set. On CZLQ I am persuaded to lean your way, since a faster surprise (9.26 from 6.06) with insider buying and rising consensus fits a long. I cannot verify your figures from my data, and a single quarter's surprise does not establish a trend, so I weight these as medium rather than high.",
+   "crowd": "On KZNH I disagree with your long. The squeeze case rests on a long_short_ratio of 0.567, negative funding and a liquidation cluster, but it is low conviction and your own sizing says so. Open interest rising 28.53 can equally mean the crowd is building a short that the fundamentals support. On CZLQ I disagree with your short. Crowded longs with positive funding are a real signal, but the 9.26 surprise and insider buying from the micro data outweigh a low-conviction upside-chase narrative. On LDJQ we agree on a long. I do not have the liquidation and funding data myself, so I take your positioning readings as given rather than confirmed."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "note": "gave way to micro: the fundamental deterioration (worse surprise, insider sells, consensus cut) is cleaner than the crowd's low-conviction squeeze case. I am opposed to the crowd's long here."
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "note": "held: credit spreads widened 50.3bp to 448.8bp and the credit fund trails its benchmark by 2.14, which is the most direct macro stress signal I have."
+   },
+   {
+    "symbol": "WFSX",
+    "direction": "short",
+    "note": "held: the sector fund's 2.57 outperformance against a VIX of 28.87 looks vulnerable if volatility and credit stress keep building. Conviction stays low."
+   }
+  ]
+ },
+ "failure": null
+}

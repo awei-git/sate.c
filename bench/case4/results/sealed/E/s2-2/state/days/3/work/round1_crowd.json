@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three perpetuals show a crowded long side, with long-short ratios above 1.7, positive funding, and large liquidation clusters on the long side, alongside an upside-chase news narrative. My recent long calls on this pattern have mostly missed, so I am fading the crowd on all three. The ZMLQ prediction contract has too little history to trade.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "Fading the crowd: long_short_ratio 1.72 and liquidation_cluster_usd 50.2 sit on the crowded long side, and the upside-chase narrative is peaking, so a flush of those longs is the more likely path.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "Fading the crowd: long_short_ratio 1.78 and liquidation_cluster_usd 54.21 show longs stacked into liquidation, with a sentiment polarity that is likely overextended; I'm wary of chasing the upside narrative.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "thesis": "Most crowded of the three: long_short_ratio 2.76 with liquidation_cluster_usd 44.36 on the long side, so a long-liquidation cascade is the main risk and I expect longs to be squeezed out rather than the upside to extend.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

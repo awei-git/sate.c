@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "Your ZMGS short and RZQH short rest on widening high-yield spreads, but a 25.9 weekly widening is a one-week move and you ignore that ZBWV's long relies on the opposite rates reading. I disagree with your RZQH short: I'm on the other side of the equity-sector call (I'm not trading RZQH), and your VIX and spread evidence doesn't show equity-sector leadership reversing, so I'd want a price or relative-strength trigger before fading it. Your ZBWV long is the weakest of your three because CPI at 3.61 and a 29.2 dots gap argue the rates backdrop is still hawkish, so I'd lower conviction there further."
+      },
+      {
+        "to": "micro",
+        "point": "I agree with your QGVP and CFQN longs on earnings beats and insider buying, and I'm also long QGVP, so the data supports the direction. Where I push back: your FBQN short is the same name I'm long, and your thesis treats the crowded short positioning as evidence for downside, when that same crowding is exactly what makes a squeeze likely. A miss plus insider selling is real information, but a 41.6% mentions acceleration on the squeeze side is a reason to size FBQN small or drop it. Your CFQN long also sits against my short, so I'm giving way on CFQN: its earnings and revisions are strong enough that my crowded-long flush thesis is the weaker call on this name."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "reason": "Shorts are crowded at a 0.479 long-short ratio with negative funding and a 55.1 liquidation cluster on the short side, and micro's earnings beat and insider buying point the same way."
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "reason": "Shorts are crowded at a 0.401 long-short ratio with negative funding and a 47.99 short-side liquidation cluster, so the squeeze risk outweighs the earnings miss, though I'm sizing it small."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "reason": "I'm giving way on this name because micro's earnings beat, insider buying and upward revisions outweigh my crowded-long flush thesis, despite the 2.29 long-short ratio."
+      }
+    ]
+  },
+  "failure": null
+}

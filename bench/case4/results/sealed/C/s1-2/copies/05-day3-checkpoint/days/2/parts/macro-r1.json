@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle, tilting toward contraction. Unemployment rose from 3.72 to 4.78 (released 2026-12-16, previous 2026-11-18) and ISM Manufacturing is 48.33 (2026-12-16), below 50. Core PCE fell from 2.87 to 2.23 (2026-12-16), and the 10Y is 3.87 (2026-12-16), down 14.7bp over 5 days. Inflation is easing and growth is slowing. Credit is starting to price this: HY OAS is 406.1 (2026-12-16), up 23.8bp over 5 days. ISM Services at 51.64 still shows some expansion, so the signal is mixed rather than a clean break.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Core PCE of 2.23 (released 2026-12-16, down from 2.87) and unemployment of 4.78 (released 2026-12-16, up from 3.72) support lower policy-rate expectations. The 10Y at 3.87 (observed 2026-12-16) already fell 14.7bp over 5 days, and duration tends to extend further when the easing trend holds. The fund has also beaten its benchmark by 1.13 over 5 days (observed 2026-12-16).",
+    "risk": "A hot NFP reprint or a rebound in CPI, which is 2.92 (released 2026-12-16), could push yields back up. The 30Y at 4.66 (observed 2026-12-16) also carries term-premium risk.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "HY OAS widened to 406.1 (observed 2026-12-16, up 23.8bp over 5 days) and the HY-IG gap is 321.8 (observed 2026-12-16), which points to rising credit stress as growth slows. ISM Manufacturing of 48.33 (released 2026-12-16) supports the view that corporate spreads will widen further. The fund already lagged its benchmark by 2.46 over 5 days (observed 2026-12-16).",
+    "risk": "IG OAS at 84.3 (observed 2026-12-16) is still tight, and ISM Services of 51.64 (released 2026-12-16) shows the economy is not contracting. A soft-landing rally would hurt this short.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book holds 276 units of ZMGS (position in book as of today), and the ZMGS short call conflicts with that long exposure. If the credit view holds, I'd trim ZMGS rather than add a short against it. Duration exposure through ZBWV (230 units) also carries the risk that a rate reversal would hit both the position and the duration call together.",
+  "blind_spot": "I cannot see the corporate earnings revisions or default and downgrade flows that would show whether the HY widening is driven by fundamentals or by technical selling. I also lack a clean read on the ISM and payroll data's revision history, which would tell me how much of the 2026-12-16 releases are noise."
+ },
+ "run": "macro-r1-0008",
+ "task": "desk-days.t0008"
+}

@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "TTLX-PERP is short-crowded: long/short ratio 0.554, funding -0.184 per 8h, OI up 27.43% over 5 days, a 36.52M USD liquidation cluster against the shorts, and downside-chase polarity -0.803. A fresh earnings beat of 14.29% with 3 insider buys landing on a short-heavy book is squeeze fuel. The catalyst and the positioning point the same way."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QCCC long",
+    "why": "The earnings and insider signals are real, but the long side is already crowded. The crowd has positioned for the beat, so a long here carries flush risk even if fundamentals hold. My disagreement is with the timing and sizing of the long, not with the earnings read.",
+    "my_data_says": "QCCC-PERP long/short ratio 1.76, funding +0.131 per 8h, OI up 13.41% over 5 days, a 30.45M USD liquidation cluster against the longs, and 448 upside-chase mentions at polarity 0.588."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ long",
+    "why": "The revisions are the broadest in the set, but RWBQ-PERP is the most crowded long in my data and shows a late chase. A long at this positioning is exposed to a flush even if the fundamentals hold. Again, the disagreement is about timing and sizing.",
+    "my_data_says": "RWBQ-PERP long/short ratio 2.41, funding +0.286 per 8h (highest of the three perps I see), OI up 27.95% over 5 days, mentions up 39.2% to 418 at polarity 0.791, and a 19.5M USD liquidation cluster against the longs."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QCCC short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's beat, the 9.23% prior surprise, and 5 insider buys totaling $942 thousand are a multi-signal catalyst I cannot verify. The crowd short now rests on timing a flush, not on a directional mispricing."
+   },
+   {
+    "trade": "RWBQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's 9.15% beat, 4 insider buys, and 7 analyst upgrades are fresher and broader than my crowding signal. My short is now a timing trade on crowding, and the catalyst could delay any flush."
+   },
+   {
+    "trade": "TTLX long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's catalyst (14.29% beat, 3 insider buys, 4 upgrades) lands on a book where shorts are crowded, funding is negative, and the liquidation cluster sits against the shorts. That turns my squeeze thesis from speculative into a catalyst-backed setup."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the 2026-12-17 earnings beats and same-day insider buys in QCCC and RWBQ outweigh the perpetual-swap long crowding that my data shows.",
+   "who_is_right": "Micro is more likely right on direction. The catalyst is multi-signal and fresh, while crowding is a timing and sizing risk. A crowded long can still rise, and flushes can be delayed by catalyst-driven buying. My shorts are kept at low confidence and reduced size because the crowding argues for caution, not for a directional call.",
+   "what_to_watch": "Funding, long/short ratio, and OI on QCCC-PERP and RWBQ-PERP over the next 5 days. If OI falls and funding normalizes while price holds, the crowd short is being unwound without a flush and the micro long is confirmed. If the liquidation clusters of 30.45M and 19.5M USD are tested with price falling, my short is validated."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Short-crowded perp (L/S 0.554, funding -0.184 per 8h, 36.52M USD liquidation cluster against shorts) meets a fresh earnings beat of 14.29% and 3 insider buys. The squeeze thesis is now catalyst-backed. Size modestly, since the book already holds 74 shares and adding would double the directional bet."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Long-crowded perp (L/S 1.76, funding +0.131 per 8h, OI +13.41%, 30.45M USD liquidation cluster against longs). The earnings and insider catalyst weakens the short's directional case, so this is a timing trade on a flush only. Keep at reduced size and exit if funding normalizes and OI falls while price holds."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Most crowded long in my data (L/S 2.41, funding +0.286 per 8h, OI +27.95%, late chase at 418 mentions). Micro's broader revisions argue against a directional short, so this is a reduced-size timing trade. A news-driven upside chase could delay the unwind of the 19.5M USD liquidation cluster."
+   }
+  ]
+ },
+ "run": "crowd-r2-0020",
+ "task": "desk-days.t0020"
+}

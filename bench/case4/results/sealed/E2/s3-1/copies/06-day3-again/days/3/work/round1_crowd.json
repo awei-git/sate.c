@@ -1,0 +1,56 @@
+{
+  "value": {
+    "view": "The crowd is one-sided in all three perpetual swaps, with the longs crowded in QCCC and RWBQ and the shorts crowded in TTLX, each with large liquidation clusters on the crowded side. I lean against the crowd in those three names. FZML has no positioning data, so that call rests only on the sharp repricing of its yes contract.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "Longs are crowded, with long_short_ratio at 1.76 and funding_pct at 0.131, and liquidation_cluster_usd of 30.45 sits against that crowded side. Mentions rose 26.1 percent in 24 hours on an upside-chase narrative, and the information_gap notes that few mentions cover the clustered liquidations. A squeeze down looks more likely than a continuation.",
+        "evidence": [
+          1.76,
+          0.131,
+          30.45,
+          26.1
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "This is the most crowded long of the three, with long_short_ratio at 2.41 and the highest funding_pct at 0.286. Open interest rose 27.95 percent over five days and mentions rose 39.2 percent, which is a late-chase pattern. The liquidation cluster of 19.5 is smaller than in the other names, so the squeeze risk is real but the magnitude is less certain.",
+        "evidence": [
+          2.41,
+          0.286,
+          27.95,
+          39.2,
+          19.5
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "Shorts are crowded, with long_short_ratio at 0.554 and funding_pct at -0.184, and liquidation_cluster_usd of 36.52 sits against them, the largest cluster in the set. Sentiment_polarity is -0.803 on a downside-chase narrative, so the squeeze risk is upward. The move has already been heavy, which makes a squeeze reversal a real but uncertain bet.",
+        "evidence": [
+          0.554,
+          -0.184,
+          36.52,
+          -0.803
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The yes price rose from 32.8 to 53.73 in one observation, a sharp repricing on a launch-deadline question with only modest volume_24h_usd_thousands of 60.1. The price move looks ahead of any confirmed milestone, so I lean toward fading it. My data has no positioning or sentiment for this contract, so conviction is low.",
+        "evidence": [
+          53.73,
+          32.8,
+          60.1
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

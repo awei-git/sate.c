@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "The crowd is heavily one-sided in QGVP and FBQN, with shorts crowded and negative funding, while CFQN longs are crowded. Liquidation clusters sit against the crowded side in all three, so squeeze risk is the main concern. PVGX has no positioning data, so that call rests on a thin price move toward a deadline.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.479 with funding_pct at -0.169 and sentiment_polarity at -0.838, so the downside chase looks stretched. A liquidation_cluster_usd of 55.1 sits against that crowded short side, which could force a squeeze higher. Conviction is low because the bearish narrative is strong and open interest rose 21.36 percent over five days.",
+        "evidence": [
+          "0.479",
+          "-0.169",
+          "-0.838",
+          "55.1",
+          "21.36"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "thesis": "Longs are crowded: long_short_ratio is 2.29 with funding_pct at 0.168 and sentiment_polarity at 0.644, so the upside chase is one-sided. A liquidation_cluster_usd of 34.66 sits against the crowded long side, so a flush down is the risk to that side. Conviction is medium because the momentum_5d_index_points of 20.8 still points up.",
+        "evidence": [
+          "2.29",
+          "0.168",
+          "0.644",
+          "34.66",
+          "20.8"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "Shorts are crowded: long_short_ratio is 0.401 with funding_pct at -0.213 and sentiment_polarity at -0.647 on a downside chase. A liquidation_cluster_usd of 47.99 sits against the crowded short side, so a squeeze is the risk for shorts. Conviction is medium because volume_24h_usd_millions of 31.85 suggests the move is active, and mentions_change_24h_pct of 41.6 shows the narrative is still accelerating.",
+        "evidence": [
+          "0.401",
+          "-0.213",
+          "-0.647",
+          "47.99",
+          "41.6"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes_price_pct rose from 33.34 to 47.52 in a single observation, so the market has bid up a launch deadline with no positioning data behind it. Deadline contracts of this kind often resolve no as timelines slip, so fading the move is the lean. Conviction is low because the volume_24h_usd_thousands of 41.5 is thin and I have no crowd data to confirm the drift.",
+        "evidence": [
+          "47.52",
+          "33.34",
+          "41.5"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

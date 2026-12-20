@@ -1,0 +1,109 @@
+{
+ "task_id": "desk-days.t0012",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0012",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ long",
+    "why": "Crowd's contrarian long rests on positioning that my data does not show. My earnings and insider data points the other way: the largest miss in the set, following a prior miss, with insiders selling on the same filing day.",
+    "my_data_says": "EPS actual 1.117 vs estimate 1.25 is a -10.64% miss, following a prior miss of -8.15%. Three insiders sold 945 (total_usd_thousands), filed 2026-12-16. Three analysts revised consensus by -4.86%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "CZLQ long",
+    "why": "Crowd's long is a low-confidence, correlated bet on the same squeeze thesis. My earnings and insider data is consistently negative for CZLQ, so I do not see the long as supported.",
+    "my_data_says": "EPS actual 1.979 vs estimate 2.142 is a -7.61% miss, following a prior miss of -7.56%. Five insiders sold 659 (total_usd_thousands), filed 2026-12-16, the largest insider count in the set. Three analysts revised consensus by -6.83%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH long",
+    "why": "Crowd's portfolio concern places KZNH inside the downside-chase cluster with LDJQ. My data does not support grouping KZNH with the miss names: its earnings and insider signals run the opposite way, so it should not share their risk factor.",
+    "my_data_says": "EPS actual 1.959 vs estimate 1.777 is a +10.24% beat, following a prior beat of +7.12%. Three insiders bought 969 (total_usd_thousands), filed 2026-12-16. Seven analysts revised consensus by +8.69%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDJQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "The crowd analyst's funding and liquidation data is outside my view, but it gives a concrete squeeze risk: shorts are crowded and a 33.68 USD million liquidation cluster sits against them. Combined with the desk holding 1364 LDJQ shares, the short now carries sizing and timing risk, so I reduce conviction. The fundamental thesis is unchanged."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LDJQ direction: crowd positioning says long on a squeeze, while earnings and insider data says short",
+   "who_is_right": "Micro analyst (me). The earnings miss is the largest in the set and follows a prior miss, and insider selling filed on the same day is private information, which the desk weights above consensus and positioning. Crowd funding and liquidation data shows timing risk but does not establish the direction of earnings-driven price. The squeeze risk is real enough to cut conviction to low, though.",
+   "what_to_watch": "The next LDJQ quarterly EPS print against consensus, whether any insider buy filing appears within 30 days of 2026-12-16, and whether the 33.68 USD million liquidation cluster is tested or the squeeze builds."
+  },
+  "revised_top3": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Two consecutive EPS beats, +10.24% (1.959 vs 1.777) after +7.12%. Three insiders bought 969 (total_usd_thousands), filed 2026-12-16, and seven analysts revised consensus +8.69%. The combined private and public signal is the strongest in the set. Crowd negative funding does not change this read, and KZNH's signals run opposite to the miss names. Invalidation: an insider sell filing above 969 (total_usd_thousands) dated within 30 days, or a miss on the next print."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Two consecutive EPS misses, -7.61% (1.979 vs 2.142) after -7.56%. Five insiders sold 659 (total_usd_thousands), filed 2026-12-16, and three analysts revised -6.83%. Crowd's long is a low-confidence squeeze bet that my earnings and insider data does not support. The desk's 75 long shares are reduced by this short. Invalidation: an insider buy filing within 30 days or an EPS beat above 2 on the next quarter."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Two consecutive EPS misses, -10.64% (1.117 vs 1.25) after -8.15%, the largest miss in the set. Three insiders sold 945 (total_usd_thousands), filed 2026-12-16, and three analysts revised -4.86%. Confidence is reduced from medium because crowd data shows crowded shorts with a 33.68 USD million liquidation cluster against them, and the desk holds 1364 long shares. Invalidation: an insider buy filing within 30 days, an EPS beat above 2 on the next quarter, or the squeeze in the liquidation cluster forcing a size reduction."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004384,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 23.324172019958496,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "79e8ee9325b72b6d",
+    "outcome": "ok",
+    "elapsed_s": 0.058619022369384766,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "f6cc6ab8a14dccad",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

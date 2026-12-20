@@ -1,0 +1,147 @@
+{
+ "task_id": "desk-days.t0019",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0019",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDJQ long",
+    "why": "My own data does not cover LDJQ's earnings or insider filings, but the micro analyst's read is consistent with the book's existing long. The macro and crowd views say nothing contrary on LDJQ specifically, and crowd's short is a positioning call I weigh below. I accept the micro long as a stock-specific call, sized as the micro analyst sized it."
+   },
+   {
+    "analyst": "micro",
+    "trade": "KZNH long",
+    "why": "Same logic as LDJQ: the micro analyst reports two straight earnings beats above the 5% threshold, 712 thousand USD of insider buying and a 6.41% consensus rise across 4 analysts. Crowd's KZNH short is a contrarian positioning call on the same name, which I view as a timing risk, not a fundamental contradiction. I agree with the micro direction."
+   },
+   {
+    "analyst": "macro",
+    "trade": "DGQJ short",
+    "why": "The macro analyst's credit thesis rests on HY OAS at 452.4 bp (2026-12-17) after a 33.4 bp five-day widening, and HY minus IG at 365.0 bp. I have no data on DGQJ itself, so I cannot confirm the fund-level link, but the credit-deterioration read is consistent with a short on a corporate credit basket. I hold this at medium on macro's evidence alone."
+   },
+   {
+    "analyst": "macro",
+    "trade": "XMDW short",
+    "why": "Macro's case is that the 2Y rose 19.8 bp to 3.59 and the 5Y rose 27.3 bp to 4.04 on 2026-12-17 while headline CPI rose to 3.23. I have no data on XMDW, and macro itself flags conflicting inflation signals (core PCE fell to 2.26) and low confidence. I agree only weakly and would not size it up."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ short",
+    "why": "Crowd shows LDJQ-PERP long_short_ratio 1.72, oi_change_5d_pct 17.93 and liquidation_cluster_usd 50.2 below the crowded side. This is a positioning argument, and my own data shows LDJQ has two straight earnings beats with insider buying (2026-12-17). A short that fights strong company-level signals should be sized small, so I note the crowd risk without changing my long."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDJQ short",
+    "why": "Crowd's short fights the earnings and insider evidence. Two straight beats above 5% (surprise_pct 10.68, previous 9.38) and 643 thousand USD of insider buying on 2026-12-17 are fresher and larger in dollar terms than a perpetual positioning signal. Under the tiebreak rule, the more recent and larger-magnitude company-level signal wins.",
+    "my_data_says": "actual_eps_usd 1.99 vs estimate_eps_usd 1.798, surprise_pct 10.68; five insiders filed buys totalling 643 thousand USD on 2026-12-17; seven analysts raised consensus by 4.64%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "KZNH short",
+    "why": "Crowd's short contradicts a strong company-level setup: two straight beats (surprise_pct 12.89 vs previous 7.93), 712 thousand USD of insider buying on 2026-12-17 and a 6.41% consensus rise across 4 analysts. Crowd's own confidence is low and it admits the last KZNH long hit.",
+    "my_data_says": "surprise_pct 12.89, previous_surprise_pct 7.93; five insiders filed buys totalling 712 thousand USD on 2026-12-17; consensus rose 6.41% across 4 analysts."
+   },
+   {
+    "analyst": "macro",
+    "trade": "DGQJ short",
+    "why": "The macro credit thesis is the one place I see a tension with my own book view: my micro data says nothing on DGQJ, so I cannot test whether company-level credit is deteriorating. I disagree only in the sense that macro's sizing ignores that the book already gives DGQJ no company-level support. I keep the direction but flag the gap.",
+    "my_data_says": "No micro data is available for DGQJ on 2026-12-17; the micro analyst's own regime view lists DGQJ as having no data."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDJQ long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "Crowd's LDJQ short does not change the company-level read. The crowd signal is low-conviction positioning and is outweighed by fresher earnings and insider data. Confidence stays high."
+   },
+   {
+    "trade": "KZNH long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's short shows KZNH is the most crowded name in the set (long_short_ratio 2.76, oi_change_5d_pct 23.95). Crowded positioning raises the chance that a beat is already priced in, and the 4-analyst consensus base is thin, so one revision moves the figure a lot. I lower confidence to medium while keeping the long."
+   },
+   {
+    "trade": "CZLQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No other analyst data covers CZLQ, so nothing changes my view. It is still a medium-confidence short on a second straight miss and 868 thousand USD of insider selling, with the prior miss on this name noted as a caution."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether KZNH and LDJQ longs should be held against crowd's positioning-based shorts on the same names.",
+   "who_is_right": "Micro is more likely right on the company-level direction. Earnings beats and insider buying on 2026-12-17 are more recent and carry larger dollar magnitude than the perpetual positioning signal, which is a short-horizon timing call. Crowd is right that crowding raises reversal risk, so the sizing should reflect that, but not the direction.",
+   "what_to_watch": "The next scored-day close for LDJQ and KZNH against today's close, and any later insider filing that shows net selling, which would invalidate the micro longs."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Two straight earnings beats (surprise_pct 10.68 and 9.38) and 643 thousand USD of insider buying on 2026-12-17, with consensus up 4.64%. Crowd's short on crowded positioning (long_short_ratio 1.72) is noted as a reversal risk, but company-level signals are fresher and larger, so the long holds. Book already holds 1667 shares, so size should not increase."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Two straight beats (surprise_pct 12.89, previous 7.93) and 712 thousand USD of insider buying on 2026-12-17, consensus up 6.41% across 4 analysts. Confidence is lowered from high because crowd shows KZNH is the most crowded name (long_short_ratio 2.76), which raises the chance the beat is priced in, and the thin analyst base makes the consensus figure fragile."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Second consecutive earnings miss (surprise_pct -16.48 vs previous -8.02) and 868 thousand USD of insider selling by three insiders on 2026-12-17, with consensus down 5.67% across 7 analysts. Medium confidence because the prior CZLQ short missed with excess 0.051937, so the name's record is mixed."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003103,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 11.668190002441406,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "6d04369b348d2bb2",
+    "outcome": "ok",
+    "elapsed_s": 0.061505794525146484,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "d0f902b237ac66de",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,109 @@
+{
+ "task_id": "desk-days.t0019",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0019",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QGVP long",
+    "why": "My data supports this. QGVP beat by 16.78% (actual 1.51 vs estimate 1.293), a second consecutive beat after 8.84%. Five insiders bought $621K on 2026-12-17 and 7 analysts raised consensus EPS by 7.69%. The crowd's crowded-short read (funding -0.169, liquidation cluster 55.1) points the same way and adds squeeze fuel, but I weigh my insider and earnings signals above it. My high conviction stands."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "My company-level data contradicts this. CFQN beat by 12.21% (actual 2.031 vs estimate 1.81) after a prior beat of 9.45%. Four insiders bought $632K on 2026-12-17, which is the strongest insider tier, and 7 analysts raised EPS by 6.83%. Private and fundamental information ranks above crowd positioning, and the crowd's long_short_ratio of 2.29 is a timing risk, not evidence that earnings are wrong.",
+    "my_data_says": "Earnings surprise +12.21% (2026-12-17), 4 insider buys totaling $632K on 2026-12-17, 7 analysts revising EPS up 6.83%, prior beat +9.45%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN long",
+    "why": "My company-level data contradicts this. FBQN missed by -10.51% (actual 1.541 vs estimate 1.722), its second consecutive miss after -9.15%. Four insiders sold $753K on 2026-12-17, and 3 analysts cut EPS by 8.88%. The crowd's contrarian capitulation read rests on sentiment and funding, which rank below insider and earnings data. Its own record on FBQN is mixed, with one miss and one hit.",
+    "my_data_says": "Earnings surprise -10.51% (2026-12-17), prior miss -9.15%, 4 insider sales totaling $753K on 2026-12-17, 3 analysts cutting EPS by 8.88%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "CFQN long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd's warning that longs are crowded (long_short_ratio 2.29, funding 0.168) is outside my data, so I cannot verify it. It does raise a near-term reversal risk. CFQN and QGVP also share the same earnings-day catalyst, so a broad sell-off could hit both. I keep the long because the insider and earnings signals stay strongest, but I lower confidence to medium until the crowd's funding and ratio data are confirmed."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of CFQN: micro is long on strong earnings and insider buying, while crowd is short on crowded long positioning.",
+   "who_is_right": "Micro is more likely right over a multi-week horizon. Four insiders buying $632K on the same day and a 12.21% earnings beat are recent, private, and fundamental, and they rank above crowd positioning. The crowd's short is a short-horizon timing call, so it may still be right over days even if the thesis holds over weeks.",
+   "what_to_watch": "CFQN-PERP funding_pct and long_short_ratio over the next 1-3 funding periods. If funding turns sharply negative while price falls, the crowd's view gains weight. Also watch any new CFQN insider sale of comparable size to the $632K buy, which would undercut the micro long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Second consecutive earnings beat of 16.78% (2026-12-17), five insiders buying $621K, and 7 analysts raising EPS by 7.69%. The crowd's crowded-short read with funding -0.169 reinforces the long direction. Sized as an add to the existing 382-share holding."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Second consecutive earnings miss of -10.51% (2026-12-17), four insiders selling $753K, and 3 analysts cutting EPS by 8.88%. Confidence stays at medium because two earlier FBQN calls missed. The crowd's contrarian long does not outweigh the insider and earnings signals."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Earnings beat of 12.21% (2026-12-17) after a prior beat of 9.45%, four insiders buying $632K, and 7 analysts raising EPS by 6.83%. Confidence is lowered from high because the crowd shows long crowding (long_short_ratio 2.29, funding 0.168) and the earnings-day catalyst is shared with QGVP."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00352,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 16.05235004425049,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "f9403e3b0ec6784d",
+    "outcome": "ok",
+    "elapsed_s": 0.05446314811706543,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "c1badd68f32ae7ba",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

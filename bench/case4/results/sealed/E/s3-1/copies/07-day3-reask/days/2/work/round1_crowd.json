@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "QCCC and TTLX are both crowded short with negative funding and downside-chase narratives, and RWBQ is crowded long with positive funding and an upside-chase narrative. My recent long calls have missed, so I am leaning toward fading the crowded long and following the crowded short, and I am standing aside on QCCC. FZML is a prediction market with a rising yes price, and I have no clear directional edge on it.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "Crowded long with long_short_ratio 1.93, funding_pct 0.214 and liquidation_cluster_usd 55.77 sitting on the long side, so a flush is more likely than further upside. This reverses my missed RWBQ long; the upside-chase narrative with sentiment_polarity 0.646 is the crowd, not new information.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Shorts are crowded with long_short_ratio 0.557 and negative funding_pct -0.188, while momentum_5d_index_points -13.9 and sentiment_polarity -0.867 confirm the downside chase. My last TTLX short hit, so I follow the trend here, but the crowded short side leaves squeeze risk.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

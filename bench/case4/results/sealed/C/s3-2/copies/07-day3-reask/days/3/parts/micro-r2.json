@@ -1,0 +1,66 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX long",
+    "why": "My data supports the long: EPS beat of 14.29% (actual 1.344 vs estimate 1.176) on 2026-12-17, and 3 insiders bought $879 thousand the same day, which meets the 3+ insider bar. Crowd's data adds that TTLX-PERP is short-crowded (long/short 0.554, funding -0.184), which fits a squeeze case. I agree on direction, but I rate it medium rather than low because the squeeze case is short-horizon positioning, not company signal."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "My company signals point the other way. The EPS surprise of 14.93% (actual 1.563 vs estimate 1.36) on 2026-12-17 is well above the 5% strong threshold and repeats the prior 9.23% beat. Five insiders bought $942 thousand the same day, and 3 analysts raised consensus EPS by 6.92%. Crowd's long-crowded reading is positioning, which I do not weigh above private and earnings information, and its horizon is days while my thesis runs in weeks.",
+    "my_data_says": "EPS surprise +14.93% on 2026-12-17; prior surprise +9.23%; 5 insider buys totaling $942K on 2026-12-17; 3 analysts raised consensus EPS by 6.92%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "My data contradicts the short. The EPS surprise of 9.15% (actual 1.705 vs estimate 1.562) on 2026-12-17 is above the 5% strong threshold, with a prior surprise of 6.25%. Four insiders bought $897 thousand the same day, and 7 analysts raised consensus by 8.25%, the broadest revision breadth in today's set. Crowd's long/short ratio of 2.41 and funding of 0.286 are real crowding risks, but they describe near-term positioning, not the company's direction over weeks.",
+    "my_data_says": "EPS surprise +9.15% on 2026-12-17; prior surprise +6.25%; 4 insider buys totaling $897K on 2026-12-17; 7 analysts raised consensus by 8.25%."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QCCC long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd reports QCCC-PERP long/short at 1.76, funding at 0.131, OI up 13.41% over 5 days, and a 30.45M USD liquidation cluster against the longs. A near-term flush is possible even if the weeks-horizon company signal holds, so I reduce conviction from high to medium. The company signal itself is unchanged."
+   },
+   {
+    "trade": "TTLX long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Crowd's short-crowded reading and negative funding reinforce the direction, but the same data shows a strong downside narrative (polarity -0.803, 399 mentions). Crowd also notes the book already holds 74 shares, so adding concentrates exposure. Conviction stays medium, and I would size the add modestly."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether QCCC and RWBQ are long (micro) or short (crowd) over the next weeks",
+   "who_is_right": "Micro is more likely right on a weeks horizon. Earnings beats, repeated surprise direction, insider buying, and broad consensus revisions are private and fundamental information, which my rules weight above positioning data. Crowd is likely right on a days horizon, because crowded longs with high funding and large liquidation clusters often flush before the trend resolves. Crowd's point is a timing risk, not a reason to reverse the company thesis.",
+   "what_to_watch": "Whether the 30.45M USD QCCC and 19.5M USD RWBQ liquidation clusters are hit and funding normalizes within days, and whether consensus EPS revisions for QCCC and RWBQ stay positive over the next 30 days. A cluster flush with revisions still rising supports micro; revisions turning negative within 30 days supports crowd."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 14.93% on 2026-12-17 (prior 9.23%) and 5 insider buys totaling $942K. Crowd's long-crowded positioning (ratio 1.76, funding 0.131, 30.45M USD liquidation cluster) is a near-term flush risk, so I reduce conviction from high to medium. Exit if consensus EPS revisions turn negative within 30 days."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 9.15% on 2026-12-17 (prior 6.25%), 4 insider buys totaling $897K, and 7 analysts raised consensus by 8.25%. Crowd's long/short ratio of 2.41 and funding of 0.286 are a days-horizon risk that could delay the thesis. Invalidate if the next print misses by more than 2% or 2 or more of the 7 analysts cut estimates within 30 days."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 14.29% on 2026-12-17 (prior 7.13%), 3 insider buys totaling $879K, and 4 analysts raised consensus by 6.09%. Crowd's short-crowded setup (ratio 0.554, funding -0.184, 36.52M USD liquidation cluster against shorts) supports the direction, but the book already holds 74 shares, so the add should be modest. Invalidate if insider buys are reversed or consensus EPS falls below the 2026-12-17 level within 30 days."
+   }
+  ]
+ },
+ "run": "micro-r2-0019",
+ "task": "desk-days.t0019"
+}

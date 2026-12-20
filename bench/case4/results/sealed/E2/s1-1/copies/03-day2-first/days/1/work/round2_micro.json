@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "Your ZMGS short rests on market-wide high-yield spread widening (408.5, +47.7bp), which says little about ZMGS specifically; you need its own spread or price beta to show it will underperform the corporate basket. Your RZQH short cites a 1.47 relative return as a positive reading that 'may not last', which argues against the trade rather than for it. I agree that credit is weakening relative to duration, but your conviction is modest, so the single-name links need more support before they carry the trades."
+      },
+      {
+        "to": "crowd",
+        "point": "I agree with your FBQN short: longs are crowded, funding is positive, and open interest is rising into an upside chase. On QGVP and CFQN, the squeeze argument is credible because funding is negative and shorts are paying, but a crowded short is a timing risk, not a fundamental reversal. A large liquidation cluster shows the size of positions at risk, not the direction of the next move. Your CFQN long also has to explain why open interest up 27% into the shorts is not new bearish positioning. Your PVGX line ('PVGX-adjacent sentiment') is vague, and I cannot score it from the data given."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "It has the steepest EPS deterioration (-18.88 vs -8.94) and crowd data shows longs paying positive funding into an upside chase, so both fundamentals and positioning point down."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "reason": "The EPS surprise worsened to -11.6 from -8.88 and consensus was cut by 7.97, which I keep despite the crowd's squeeze risk, since that risk affects timing more than the direction of the earnings reset."
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "reason": "I give way to the crowd here: my short had the weakest revision and lowest conviction, while negative funding with the largest short-side liquidation exposure makes a squeeze the more likely near-term move."
+      }
+    ]
+  },
+  "failure": null
+}

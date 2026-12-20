@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0003",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0003",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is split by symbol. CFQN and QGVP are crowded short, with negative funding and long/short ratios below 1, which leaves them exposed to short squeezes. FBQN is crowded long on positive funding and a long/short ratio of 1.65, which leaves it exposed to a long flush. Narrative is chasing in the direction of the crowd on all three.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "CFQN is crowded short: funding_pct is -0.189 and long_short_ratio is 0.522, so shorts are paying to hold. liquidation_cluster_usd of 58.82 is the largest cluster of the three symbols and sits against that crowded short side, so an upward squeeze is the likely cascade. The downside chase narrative (sentiment_polarity -0.859, social momentum -14.9) is late-stage crowd behaviour.",
+    "risk": "The downside narrative keeps building and pushes price through the short-side liquidation cluster into a longer trend down.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "FBQN is crowded long: funding_pct is 0.177 and long_short_ratio is 1.65, so longs are paying and dominate the book. The upside chase narrative (sentiment_polarity 0.572, social momentum 13.8) is the late-crowd signal that usually precedes a flush. liquidation_cluster_usd of 21.14 sits on the crowded long side, which makes a fade the cascade path.",
+    "risk": "Upside chase continues and funding stays positive, so the long side keeps squeezing shorts higher.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 261 QGVP shares in a symbol where liquidation_cluster_usd is 37.98 against a crowded short side, with mentions_change_24h_pct at 34.6 and momentum at -19.5. If that position is long, a downside cascade hits it directly, and the book has no hedge against that cluster. Cash of 271735.19 covers any hedge sizing.",
+  "blind_spot": "Spot flows and order book depth, which would show whether the liquidation clusters are actually reachable and whether the squeeze has the liquidity to run."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003184,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 17.534523725509644,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "f5930da30cd98adc",
+    "outcome": "ok",
+    "elapsed_s": 0.06216287612915039,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "935f0d0234d2aee7",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Micro's record is the strongest on the desk, at 5 hits in 6 scored calls. Its LDJQ and KZNH longs rest on EPS beats with widening surprises, insider buying and rising consensus, which is idiosyncratic evidence that macro data does not address. I have no macro view on either name, so I am not contesting them. The one thing I would watch is that KZNH's long is opposed by crowd's short, and crowd's crowding readings on that name are extreme. Those readings do not overturn micro's fundamental evidence, so I give micro's longs the benefit of the doubt. I agree with micro's low-conviction CZLQ short, which fits the missed EPS, insider selling and falling consensus.",
+   "crowd": "Crowd's fade thesis rests on long_short_ratio and liquidation clusters, which describe positioning rather than earnings or macro conditions. Its record is 2 hits in 5 scored calls, and its two most recent scored calls split, with one miss on CZLQ short and one on KZNH long. That is too thin a base to override micro's fundamental evidence. I would not fade LDJQ or KZNH on crowding alone. The CZLQ short is shared with micro, so that agreement stands on both fundamental and positioning grounds. The crowd's LDJQ short is low conviction and conflicts with micro's longs, which have been scoring well, so I do not give it weight."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "note": "held. Relative underperformance of -3.35 percent over 5 days against the government basket, with the 10Y at 4.19, the 30Y at 4.29 and CPI firming to 3.23, still supports pressure on the duration fund. This is my own instrument and no other analyst has traded it."
+   },
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "note": "held. Credit underperformance of -2.81 percent, with hy_minus_ig at 365 bp and high-yield spreads widening 33.4 bp over 5 days, is consistent with slowing payrolls at 137 and unemployment at 4.51. No other analyst has traded it, so there is no opposition to resolve."
+   }
+  ]
+ },
+ "failure": null
+}

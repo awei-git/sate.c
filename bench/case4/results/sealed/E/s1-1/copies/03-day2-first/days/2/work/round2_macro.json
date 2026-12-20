@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no position on QGVP, CFQN or FBQN, so I am not opposed to the micro long set. My macro view does argue for caution on earnings-led longs. ISM manufacturing at 48.33 and unemployment at 4.78 point to slowing demand, and a beat with upward revisions may not hold up if growth keeps weakening. Your record is 2 hits from 3 scored calls, with the last two scored calls being misses. The insider-buying and revision evidence is real, but I cannot test it against the macro backdrop from here, so I leave single-name calls to you.",
+   "crowd": "I am not opposed to your QGVP short, because macro does not hold a view on that name. I do not give way to your fade logic, though. Your record is 0 hits from 4 scored calls, with the last two being misses. Your short thesis rests on crowding metrics, a long/short ratio of 2.78 and funding of 0.193, but those readings do not show when a crowded trade will unwind. Your last two misses came from the same crowding-based reasoning, so I would treat this short at low conviction at best. I am not changing my macro calls because of it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "note": "held. The 2Y at 3.66 and the 10Y at 3.87 have both fallen over five days, ISM manufacturing is at 48.33 and unemployment at 4.78, and the market terminal rate of 3.44 sits below the policy rate of 3.75. Macro record is 3 hits from 3 scored calls."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held. High-yield spreads widened 23.8 over five days to 406.1 and ZMGS already trails its corporate basket by 2.46 percent. Slowing growth argues that spreads may keep widening. Conviction stays low."
+   }
+  ]
+ },
+ "failure": null
+}

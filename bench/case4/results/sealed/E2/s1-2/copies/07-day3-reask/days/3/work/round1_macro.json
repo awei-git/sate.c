@@ -1,0 +1,48 @@
+{
+  "value": {
+    "view": "Credit is weakening while the rate picture is mixed: high-yield spreads have widened, and inflation is running above the policy rate's trajectory suggests it should. Duration has rallied on softer labor data, but hawkish-leaning dots keep the rates backdrop fragile. Equity-sector strength looks stretched against a widening credit backdrop.",
+    "trades": [
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "thesis": "High-yield spreads have widened by 25.9 over the past week, with the high-yield OAS at 402.5 against an investment-grade OAS of 114.2, which signals deteriorating credit conditions. ZMGS already trails its corporate bond benchmark by -3.26, consistent with that stress continuing into the next session.",
+        "evidence": [
+          25.9,
+          402.5,
+          114.2,
+          -3.26
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "thesis": "Ten-year yields fell 16.2 basis points over the past week to 4.24, and payroll growth slowed to 165 thousand from 233 thousand while unemployment eased to 4.43. ZBWV has beaten its government bond benchmark by 1.64, so duration is still benefiting from softer labor data, though CPI at 3.61 and a dots-minus-futures gap of 29.2 limit conviction.",
+        "evidence": [
+          4.24,
+          -16.2,
+          165,
+          4.43,
+          1.64,
+          3.61,
+          29.2
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RZQH",
+        "direction": "short",
+        "thesis": "RZQH has outperformed its equity benchmark by 2.25, but VIX at 21.89 and widening high-yield spreads of 25.9 point to rising risk aversion that has not yet hit equity-sector leadership. ISM manufacturing at 50.54 and services at 50.21 are near expansion thresholds with little upside, so the relative lead looks vulnerable to reversal.",
+        "evidence": [
+          2.25,
+          21.89,
+          25.9,
+          50.54,
+          50.21
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

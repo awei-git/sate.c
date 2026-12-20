@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed EPS on the same day, sold stock through insider filings, and saw consensus cut, so the desk's data points to negative drift across the group. I lean short on each, with conviction scaled to how much the miss and the revisions worsened against the prior quarter.",
+    "trades": [
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "The surprise fell to -18.88 from -8.94 the prior quarter, the steepest deterioration in the group. Consensus EPS was revised by -8.03 across six analysts, and four insiders filed sales totaling 837 thousand dollars. Every signal points the same way.",
+        "evidence": [
+          -18.88,
+          -8.94,
+          -8.03,
+          837
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "thesis": "The surprise of -11.6 is worse than the prior -8.88, and consensus was cut by -7.97 across five analysts. Four insiders sold 869 thousand dollars of stock, which adds to the negative picture.",
+        "evidence": [
+          -11.6,
+          -8.88,
+          -7.97,
+          869
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "The surprise of -11.1 is worse than the prior -9.21, and consensus was revised by -6.34, the smallest cut of the three. Five insiders sold 932 thousand dollars, the largest insider total in the group, but the revision is the mildest, so conviction is lower.",
+        "evidence": [
+          -11.1,
+          -9.21,
+          -6.34,
+          932
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,75 @@
+{
+  "value": {
+    "summary": "Micro and crowd now agree that LDJQ and CZLQ are shorts, and the quant buy signals are outweighed by persistent EPS misses and downward revisions. The plans exit the held LDJQ and CZLQ positions at today's close and redeploy part of the proceeds into KZNH, the one name all three analysts support, while keeping the rest in cash given the one-day horizon and the crowd's squeeze risk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "LDJQ",
+          "weight_pct": 23,
+          "size": "23% of nav",
+          "entry_method": "Market-on-close sale of the full held position (about 23% of nav) at today's close price of 61.91."
+        },
+        "buy_leg": {
+          "symbol": "KZNH",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Market-on-close purchase at today's close price of 64.56, using proceeds from the LDJQ sale and existing cash, bringing KZNH to roughly 21.7% of nav."
+        },
+        "risk_management": {
+          "stop_loss": "On the KZNH buy, exit if KZNH closes below 60.00 (about 7% under entry), since the trend is still negative at -27.8 momentum.",
+          "target": "Hold KZNH toward a 10% gain (about 71.00) over several sessions as the beat and revision are digested and the crowded shorts are squeezed.",
+          "what_invalidates": "A new upward EPS revision for LDJQ or a clear short squeeze in LDJQ would invalidate the exit, and the KZNH thesis is invalidated by an upward revision reversal or a sharp fall in its open interest without a price rise."
+        },
+        "rationale": "LDJQ's repeat EPS miss, downward revision and insider selling justify exiting the position, and the proceeds move into KZNH, where the beat, upgrade, insider buying and large squeeze pool align."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.45,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "CZLQ",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Market-on-close sale of 15% of nav, roughly 95% of the held position, at today's close price of 193.42."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "If CZLQ closes above 205.00 (about 6% above today's close) before the sale is completed, re-evaluate the short and halt further selling.",
+          "target": "Stay out of CZLQ and monitor for a stabilised consensus revision; a re-entry short would target a further 5 to 8% decline.",
+          "what_invalidates": "An upward consensus revision, a reversal of the EPS miss pattern, or a rise in insider buying would invalidate the bearish view and argue for re-buying."
+        },
+        "rationale": "CZLQ's persistent EPS miss and steepest consensus downgrade in the group outweigh the weak short crowding and small liquidation cluster, so the position is reduced to lock in the negative signal."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDJQ: crowd long against micro short",
+        "symbol": "LDJQ",
+        "sided_with": "micro",
+        "ruling": "Micro's record is 3 of 3 hits overall, though its last two scored calls missed, and its short is backed by a -10.64 EPS surprise after a -8.15 miss, a -4.86 consensus revision and $945k of insider selling. Crowd conceded that these fundamentals outweigh its squeeze thesis, and the quant buy score rests on factor data that does not address the fresh miss, so the short stands.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "CZLQ: crowd long against micro short",
+        "symbol": "CZLQ",
+        "sided_with": "micro",
+        "ruling": "The EPS miss at -7.61 repeats a -7.56 miss, and the -6.83 consensus revision is the steepest in the group with $659k of insider selling. Crowd conceded its squeeze case was the weakest of the three perpetuals, and the quant buy has only 38% coverage against a clear fundamental deterioration, so the short stands.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

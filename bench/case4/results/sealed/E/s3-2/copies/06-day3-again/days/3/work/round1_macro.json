@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Inflation is re-accelerating (CPI 3.88 from 2.98, core PCE 3.36 from 3.14) while payrolls strengthened to 194 and unemployment fell to 3.96. The 10Y yield rose to 4.01 and high-yield spreads widened to 349.3, and the market terminal rate of 2.88 sits well below the policy rate of 4.15, so duration and credit look vulnerable. My record is clean so far, but the sample is small, so I keep conviction measured.",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "thesis": "The 10Y yield rose to 4.01 with a sharp move of 22.3 basis points, and CPI climbed to 3.88 from 2.98 while core PCE rose to 3.36. The dots sit 26.6 basis points above futures, so the market is pricing cuts the inflation data does not support. Duration should keep lagging its government bond benchmark.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "short",
+    "thesis": "High-yield OAS widened to 349.3 with a 36.6 basis point move, and the HY-minus-IG gap is 235.3, which signals credit stress building beneath the investment-grade market. Rising yields and firm payrolls make the funding backdrop tighter for weaker issuers. Credit fund relative return of -1.69 shows the underperformance is already under way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "thesis": "Broad equity relative return of -3.19 and high-yield OAS at 349.3 with a 36.6 widening point to risk-off pressure. Higher yields with CPI at 3.88 pressure equity valuations. The ISM services reading of 53.4 gives some growth support, so I keep conviction low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

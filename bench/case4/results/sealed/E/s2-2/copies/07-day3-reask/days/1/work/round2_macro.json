@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I agree with LDJQ long: the EPS beat, insider buying and rising consensus all point the same way, and the crowd analyst's short-crowding read gives a squeeze-risk reason to hold it too. I have no macro view on CZLQ or KZNH, so I neither back nor oppose your CZLQ long or KZNH short. Macro conditions here are firming inflation and softening growth, which do not separate single names on earnings, so I'm not persuaded that macro should override your earnings-driven calls. I can't verify the underlying EPS and insider records beyond your summary, so my support for LDJQ depends on those figures being accurate.",
+   "crowd": "I take your crowding read on LDJQ as consistent with the micro signals, so LDJQ long is not a point of disagreement. On CZLQ, your short against a crowded long conflicts with the micro long, and I have no macro basis to settle it, so I don't adopt your fade. On KZNH, your long against a crowded short conflicts with the micro short; the momentum-exhaustion argument is plausible but I cannot check the sentiment and momentum records, so I don't adopt it either. My own calls rest on macro: DGQJ short on credit repricing and XMDW long on duration support, with the caveat that the CPI rise limits XMDW conviction. Liquidation and funding data are outside my macro lens, so I defer on the perp mechanics."
+  },
+  "revised_top3": [
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "note": "held: credit spreads widened to 448.8 and the VIX at 28.87 support continued underperformance against the corporate bond basket."
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "long",
+    "note": "held at low conviction: yields fell and softer core PCE supports duration, but CPI at 3.52 limits it."
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "note": "not opposed; adopted in agreement with the micro and crowd analysts on the EPS beat, insider buying and consensus rise. Macro is neutral on this name, so this rests on their evidence."
+   }
+  ]
+ },
+ "failure": null
+}

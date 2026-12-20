@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0009",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0009",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Company-level data only, so no macro or price read. Three of three names show earnings and insider signals in the same direction. KZNH is a beat with insider buying and upward revisions. LDJQ and CZLQ are misses with insider selling and downward revisions. Signals are strong on the thresholds: surprise at or above 5%, 3+ insiders, and 3+ analysts.",
+  "conviction_level": "high",
+  "trades": [
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 10.24 (actual 1.959 vs estimate 1.777) follows a prior beat of 7.12, so two consecutive beats. Three insiders bought 969 (total_usd_thousands), filed 2026-12-16, and 7 analysts revised consensus by 8.69, both above threshold. This is the strongest combined private and public signal in the set.",
+    "risk": "Invalidation if a later filing dated within 30 days shows insider selling of more than 969 (total_usd_thousands), or if the next earnings print is a miss.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS miss of -7.61 (actual 1.979 vs estimate 2.142) follows a prior miss of -7.56, so two consecutive misses. Five insiders sold 659 (total_usd_thousands), filed 2026-12-16, the largest insider count in the set, and 3 analysts revised consensus by -6.83. The desk holds 75 long shares, so this call reduces existing exposure.",
+    "risk": "Invalidation if an insider buy filing appears within 30 days or the next quarter shows an EPS beat above 2.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -10.64 (actual 1.117 vs estimate 1.25) follows a prior miss of -8.15, so two consecutive misses and the largest miss in the set. Three insiders sold 945 (total_usd_thousands), filed 2026-12-16, and 3 analysts revised consensus by -4.86. Confidence is medium because the desk holds 1364 long shares, so this call runs against the current book.",
+    "risk": "Invalidation if an insider buy filing appears within 30 days or the next quarter shows an EPS beat above 2. Also a risk if the long position is kept and the short is not sized down.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book is long LDJQ at 1364 shares and CZLQ at 75 shares, and both have negative earnings and insider signals. The desk's exposure to these names is against the data.",
+  "blind_spot": "Price, volume, sector flows, and macro conditions. The earnings and insider signals cannot show whether the market has already priced in the misses or the insider sales."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003212,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 18.063355922698975,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "ee14471a0c11837a",
+    "outcome": "ok",
+    "elapsed_s": 0.07414388656616211,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "9b3e99cdef1053a7",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

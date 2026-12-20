@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only. All three names reported on 2026-12-17 with EPS beats, and insiders filed buys the same day. Each name shows strong or meaningful signals in the same direction, so the desk's view leans constructive. I cannot see macro, sector, or price data, so this is a read of company signals alone, not of the market.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS surprise of 14.93% (actual 1.563 vs estimate 1.36) on 2026-12-17 is well above the 5% strong threshold, and the prior surprise was 9.23%, so the beat is repeated. Five insiders filed buys totaling $942 thousand the same day, which clears the 3+ insider strongest-signal bar, and 3 analysts raised consensus EPS by 6.92%. My record shows two QCCC shorts, both misses, so I am not fading a beat-and-buy setup again.",
+    "risk": "A reversal of the earnings-driven revisions, or insider buys being explained by a non-signal event, would invalidate the thesis. Exit if consensus EPS revisions turn negative within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS surprise of 9.15% (actual 1.705 vs estimate 1.562) is above the 5% strong threshold, and the prior surprise was 6.25%. Four insiders bought $897 thousand on 2026-12-17, and 7 analysts raised consensus by 8.25%, the broadest revision breadth in today's set. My earlier RWBQ shorts were hits, but the new data points the other way, so I am following the fresher signal.",
+    "risk": "The thesis fails if the next quarterly print shows an estimate miss below 2% or if 2 or more of the 7 analysts cut estimates within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS surprise of 14.29% (actual 1.344 vs estimate 1.176) on 2026-12-17 is strong, and the prior surprise was 7.13%. Three insiders bought $879 thousand, meeting the 3+ insider strongest-signal bar, and 4 analysts raised consensus by 6.09%. I hold 74 shares, and my earlier TTLX short call was a hit, but today's signals reverse that view, so I would add on this new evidence.",
+    "risk": "The thesis is invalidated if the insider buys are reported as reversed or if consensus EPS falls back below the 2026-12-17 level within 30 days.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "Today's three signals share one catalyst, the 2026-12-17 earnings releases with same-day insider buys, so the book's exposure to this single event is concentrated. LVPZ (297 shares) and ZZPG (110 shares) have no data in today's set, so I cannot judge them, and that is a gap in the book's coverage. Cash of 410224.88 is large relative to the three long calls, which leaves room to size in if the signals hold.",
+  "blind_spot": "I cannot see price levels, valuation, sector flows, or macro conditions, so I cannot tell whether the earnings beats are already priced in. I also cannot see the 2026-12-17 insider transaction detail or guidance language that would explain the beats."
+ },
+ "run": "micro-r1-0016",
+ "task": "desk-days.t0016"
+}

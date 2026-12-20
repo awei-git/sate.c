@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle, with credit stress building. The 10Y yield of 4.24 (observed 2026-12-17) fell 16.2 bp over 5 days, but CPI rose to 3.61 (released 2026-12-17) from 3.47, and payrolls slowed to 165 thousand from 233 (released 2026-12-17). HY OAS of 402.5 bp (observed 2026-12-17) widened 25.9 bp over 5 days, with HY minus IG at 288.3 bp. Credit is weakening while rates rally. The Fed funds rate of 4.17 against a market terminal of 3.06 means the market is pricing cuts. Conviction in the regime call is medium.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 30Y yield fell 26.1 bp over 5 days to 4.67 (observed 2026-12-17) and payrolls slowed to 165 thousand (released 2026-12-17), which favors duration. ZBWV's 5-day relative return of 1.64 (observed 2026-12-17) confirms the benchmark-beating move. The record is mixed, though: the last scored long on ZBWV missed, so this is sized as a medium-conviction call.",
+    "risk": "A hot CPI print or a rise in the MOVE index from 110.4 (observed 2026-12-17) would push yields back up and erase the duration gain.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened 25.9 bp over 5 days to 402.5 bp (observed 2026-12-17), and the credit fund's 5-day relative return of -3.26 (observed 2026-12-17) shows corporate bonds lagging their basket. Both scored short calls on ZMGS hit, so the pattern is supported by the record.",
+    "risk": "A reversal in spreads, for example HY OAS tightening back below 402.5 bp, would take the short against the position.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   }
+  ],
+  "portfolio_concern": "The book is long duration through ZBWV (230 shares) and short credit through ZMGS (137 shares), so both positions depend on the same rates and credit view. A sharp reversal in the 10Y yield from 4.24 or in HY OAS from 402.5 bp would hit both at once. The book's exposure to CFQN and QGVP cannot be assessed from macro data.",
+  "blind_spot": "I cannot see equity earnings, sector positioning, or sentiment data, so I cannot tell whether the spread widening is driven by weakening corporate fundamentals or by technical selling. I also lack the flow and positioning data that would show whether the duration rally is crowded."
+ },
+ "run": "macro-r1-0015",
+ "task": "desk-days.t0015"
+}

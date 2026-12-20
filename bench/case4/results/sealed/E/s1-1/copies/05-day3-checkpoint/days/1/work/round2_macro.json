@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Outside macro scope. Your EPS, insider and consensus evidence is about firm-specific fundamentals, which my rates, credit and growth data cannot test, so I neither confirm nor oppose your QGVP, CFQN and FBQN shorts. I hold no view on those names. Your point that EPS misses worsened round over round is noted, but it does not change my credit or duration calls.",
+   "crowd": "Outside macro scope. Funding, long_short_ratio, liquidation clusters and sentiment chases describe positioning in single names, and my data does not cover those series, so I neither confirm nor oppose your long QGVP, long CFQN, short FBQN or long PVGX. I hold no view on those names. Your fade-the-chase logic is a short-horizon positioning argument that does not alter my view that growth is softening, inflation is rising, yields are falling and high-yield spreads are widening."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "note": "held: 10Y fell 28.9 bp to 3.96, the duration fund beat its government basket by 3.34, and payrolls at 159 and unemployment at 4.55 still support rate relief."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held: high-yield spreads widened 47.7 bp to 408.5 and the credit fund trails its corporate basket by 1.26, consistent with weakening risk appetite."
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "note": "held, low conviction: the equity sector fund's 1.47 outperformance conflicts with widening spreads and rising unemployment, so the relative strength looks fragile if the slowdown reaches equities."
+   }
+  ]
+ },
+ "failure": null
+}

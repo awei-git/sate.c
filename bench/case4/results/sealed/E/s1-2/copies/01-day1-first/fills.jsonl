@@ -1,0 +1,3 @@
+{"id": "d1-T1-sell", "day": 1, "symbol": "QGVP", "side": "sell", "shares": 130, "price": 373.37, "value": 48538.1}
+{"id": "d1-T2-sell", "day": 1, "symbol": "ZMGS", "side": "sell", "shares": 275, "price": 157.16, "value": 43219}
+{"id": "d1-T3-buy", "day": 1, "symbol": "ZBWV", "side": "buy", "shares": 57, "price": 468.12, "value": 26682.84}

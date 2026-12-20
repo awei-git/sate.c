@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Micro's round-1 case rests on single-name fundamentals: a widening beat on TTLX, insider buying, and upward revisions, with the mirror image on RWBQ. I cannot see the underlying earnings or insider records and have no macro read on any one company, so I am not in a position to dispute those facts. The macro desk does not take a view on TTLX, QCCC or RWBQ, so I am not opposed to micro's direction on any of them. My own book stays with rates and credit, and the desk should weigh micro's names on micro's evidence.",
+   "crowd": "Crowd's fade logic is contrarian positioning analysis, which the macro desk does not run, so I cannot test its liquidation and funding readings. Its RWBQ call is self-rated low conviction, and it conflicts with micro's direction there, but I hold no view on that name. On TTLX, crowd's crowded-long reading is a real risk to a long, yet it does not address the fundamental evidence micro cites. I am not persuaded to adopt crowd's trades, and I am not opposing them either, since they sit outside my macro remit. The desk should resolve these single-name disagreements on the micro and crowd evidence, not on macro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "note": "held: stronger inflation and payroll data keep pressure on long-dated government bonds, and LVPZ is lagging its basket as yields rise across the curve."
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "note": "held: credit is outperforming duration, high-yield spreads have tightened, and ISM readings in expansion support corporate credit."
+   }
+  ]
+ },
+ "failure": null
+}

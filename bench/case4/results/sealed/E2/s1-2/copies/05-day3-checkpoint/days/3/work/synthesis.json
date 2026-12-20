@@ -1,0 +1,99 @@
+{
+  "value": {
+    "summary": "CFQN and FBQN are both ruled long: CFQN has unanimous support from micro, crowd and quant, and FBQN's crowded-short squeeze risk outweighs the earnings miss, so it gets a small position. Sizing reflects the weak recent records of micro and crowd, and the ZBWV trim reflects macro's low-conviction call.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "CFQN",
+          "weight_pct": 15,
+          "size": "15% of nav",
+          "entry_method": "Buy at today's close (2026-12-17 close 212.94), using available cash to lift the position from about 13% to about 28% of nav."
+        },
+        "risk_management": {
+          "stop_loss": "Close below the 34.66 liquidation-cluster zone equivalent, roughly a 6-8% drop from 212.94 (about 197-200).",
+          "target": "Roughly 5-8% upside to about 225-230 over the next session or two.",
+          "what_invalidates": "A flush through the long-side liquidation cluster, funding turning sharply more positive with rising longs, or a downward revision to consensus EPS."
+        },
+        "rationale": "A 12.21 EPS surprise, four insider buys and upward consensus revisions, together with quant's buy score of 0.555, support a next-session long despite crowded longs."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.35,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "FBQN",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 60 shares at today's close (441.77), roughly 5% of nav, as a small squeeze-risk position."
+        },
+        "risk_management": {
+          "stop_loss": "Close below about 420 (roughly -5%).",
+          "target": "A squeeze back toward 460-470 (about 4-6%) over the next session.",
+          "what_invalidates": "Insider selling continuing, further downward estimate revisions, or squeeze pressure fading as the short-side liquidation cluster is cleared without a rally."
+        },
+        "rationale": "Crowded shorts with negative funding and a 47.99 liquidation cluster on the short side make a near-term squeeze likely, even though the earnings miss is real."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "ZBWV",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Sell about 10 shares at today's close (481.68), trimming the low-conviction macro duration position from 17.6% toward 12.6% of nav."
+        },
+        "buy_leg": {
+          "symbol": "QGVP",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 77 shares at today's close (347.53), using the cash from the ZBWV trim and existing cash to add to the crowded-short squeeze long."
+        },
+        "risk_management": {
+          "stop_loss": "Close below about 330 (roughly -5%) on QGVP.",
+          "target": "About 365-375 (5-8%) on QGVP over the next session or two.",
+          "what_invalidates": "A rally in yields that reverses the softer payroll signal, a widening of the dots-minus-futures gap, or the short-side liquidation cluster unwinding without a squeeze."
+        },
+        "rationale": "Micro and crowd both back QGVP on the earnings beat, insider buying and crowded shorts, while macro's ZBWV long is low conviction given CPI at 3.61 and the 29.2 dots gap."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "CFQN: micro long against crowd short",
+        "symbol": "CFQN",
+        "sided_with": "micro",
+        "ruling": "Micro, crowd and quant all land on long, and the earnings beat, insider buying and upward revisions outweigh the crowded-long flush risk (long_short_ratio 2.29). Micro's record is 3 hits in 6, but the call is supported by independent signals, so I add modestly.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "FBQN: crowd long against micro short",
+        "symbol": "FBQN",
+        "sided_with": "crowd",
+        "ruling": "Shorts are crowded (long_short_ratio 0.401, funding -0.213) with a 47.99 liquidation cluster against them and mentions accelerating, so squeeze risk is high over the next session. Micro has already retracted its short, the quant signal is only 'hold', and crowd's record (4 of 8) is the stronger of the two. The position is kept small because the fundamental miss and insider selling are real.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

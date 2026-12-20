@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The macro view is about yields, credit spreads and the VIX, and I have no positioning data on XMDW, DGQJ or WFSX, so I cannot test those calls against crowd signals. Their risk-on backdrop is a reasonable tailwind for equities, but it does not address whether the crowd in KZNH or LDJQ is about to be squeezed. I am not opposed to any macro call, so I have no direct challenge, and their 2 of 3 record is respectable. I would weigh their calls on their own evidence.",
+   "micro": "The micro record is 3 of 3, and its LDJQ short rests on concrete evidence: an EPS miss of -10.64 after a prior miss, a 945 thousand USD insider sell, and a -4.86 percent downward revision. Those are firmer facts than my crowd signal, which is a positioning read with a 1 of 3 record and two recent misses. Short-heavy books with negative funding can squeeze, but that is a timing risk and does not outweigh a fundamental miss with insider selling. I give way on LDJQ. On KZNH we agree: a beat, insider buying and upward revisions support my long, and my crowd read on the short-heavy book is a secondary reason. I am not opposed to the CZLQ short, so I have no challenge there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "note": "gave way to micro: EPS miss of -10.64 after a prior miss, insider selling of 945 thousand USD and downward revisions outweigh my low-conviction squeeze thesis on the crowded short book"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "note": "held: micro is also long on the EPS beat, insider buying and upward revisions, and my crowd read on the stretched short book supports the same side, though my last KZNH long missed so conviction stays low"
+   }
+  ]
+ },
+ "failure": null
+}

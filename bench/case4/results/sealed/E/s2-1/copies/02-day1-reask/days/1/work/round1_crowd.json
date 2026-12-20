@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three perpetuals show crowded positioning with clustered liquidations against the crowded side, so I am fading the crowd on each. LDJQ and KZNH have shorts crowded with negative funding and downside-chase narratives, which leaves squeeze risk. CZLQ has longs crowded with positive funding and an upside-chase narrative, which leaves long-liquidation risk. ZMLQ has no positioning signal in this data, so I take no trade there.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "Shorts are crowded, with long_short_ratio at 0.492 and funding_pct at -0.192, and liquidation_cluster_usd of 33.07 sits against that short side. A squeeze is more likely than further downside. The downside-chase narrative is growing, with mentions up 33.9, which suggests the crowd is late. I fade it.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "Shorts are crowded, with long_short_ratio at 0.567 and funding_pct at -0.279, and liquidation_cluster_usd of 28.38 sits against the short side. Open interest rose 28.53 over the period, so the crowd is still adding shorts into the cluster. I fade the downside chase with low conviction.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "Longs are crowded, with long_short_ratio at 1.89 and funding_pct at 0.159, and liquidation_cluster_usd of 22.27 sits against the long side. Positive funding means longs are paying to hold a crowded position. The upside-chase narrative has sentiment_polarity at 0.549, which suggests the move is stretched. I fade it with low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your top-down read (inflation re-accelerating, unemployment up, a growth-scare rally rather than a clean duration signal) is outside the single-name earnings data I work from, so I can't test it directly. Your records are a small sample (2 of 2 hits), so I'm not updating on them. I see no direct conflict: I hold no ZZPG or BXMN position, and your ZZPG long and BXMN short don't overlap with my shorts. My earnings-based shorts don't depend on the macro call either way.",
+   "crowd": "Your RWBQ and TTLX shorts agree with mine, so no conflict there. Your QCCC short rests on crowd positioning and a downside chase, which is a separate signal from the persistent EPS miss and insider selling behind my view. I'm holding QCCC at low conviction on the earnings evidence, not on your reasoning. Your RWBQ and TTLX shorts are at similar or lower conviction than mine. Your FZML long is outside my data, so I have no view on it. Your record (2 of 4 hits, with your RWBQ long missing) doesn't change my read of the earnings data."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held. Surprise deteriorated to -15.46 from -6.13, with insider selling of 979 and consensus cut 5.11%. Crowd analyst's short agrees. My last RWBQ short hit."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "held. Surprise worsened to -14.75 from -6.01, with insider selling of 898 and consensus cut 6.25%. Crowd analyst's short agrees, though they flag thin edge. My prior TTLX long missed, but this is a separate short thesis."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "note": "held at low conviction. Persistent miss (-9.87 vs -9.05) with insider selling of 832 and consensus cut 7.64%. Crowd analyst agrees for different reasons; my basis is the earnings data. Weakest of the three, so it sits last."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0016",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0016",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Only QGVP, CFQN and FBQN have company data today. ZBWV, PVGX, RZQH and ZMGS have none, so I make no calls on them and deliver three trades, not five. For QGVP and CFQN, earnings beats, insider buys and rising consensus all point the same way. FBQN has a miss, insider sales and falling consensus. All of these signals were released or filed on 2026-12-17, so none is decaying. My record is 3 hits in 6 scored calls, and I give FBQN less weight after its two misses.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Actual EPS of 1.51 against an estimate of 1.293 is a 16.78% surprise, above the 5% strong threshold, and it follows an 8.84% beat. Five insiders filed buys totalling 621 (thousands USD) on 2026-12-17, the strongest insider tier, and 7 analysts raised consensus EPS by 7.69%. The thesis rests on insider and earnings signals, not on consensus alone.",
+    "risk": "Invalidated if insiders' buys are reversed by sell filings in the next 30 days, or if the next earnings report is a miss. QGVP and CFQN share the 2026-12-17 earnings catalyst, so a sector-wide reversal would hit both.",
+    "time_horizon": "weeks",
+    "target_return": "5%"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Actual EPS of 2.031 against an estimate of 1.81 is a 12.21% surprise, above the 5% threshold, and it follows a 9.45% beat. Four insiders filed buys totalling 632 (thousands USD) on 2026-12-17, and 7 analysts raised consensus EPS by 6.83%. This is the third consecutive signal set in the same direction, and the insider count clears the 3+ tier.",
+    "risk": "Invalidated if insider buys are reversed by sell filings within 30 days, or if the next earnings report is a miss. This call is correlated with QGVP through the shared 2026-12-17 earnings catalyst, so a sector-wide reversal would hit both.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Actual EPS of 1.541 against an estimate of 1.722 is a -10.51% surprise, above the 5% threshold, and it follows a -9.15% miss, so two consecutive misses. Four insiders filed sells totalling 753 (thousands USD) on 2026-12-17, and 3 analysts cut consensus EPS by 8.88%. Confidence is medium because the analyst count sits exactly at the 3-analyst threshold and my two prior FBQN calls both missed.",
+    "risk": "Invalidated if the 3 analysts revise consensus upward within 30 days, or if insiders reverse their sells with buys. A beat at the next report would also invalidate the thesis.",
+    "time_horizon": "weeks",
+    "target_return": "4%"
+   }
+  ],
+  "portfolio_concern": "The book holds QGVP 291, CFQN 152, ZBWV 253 and ZMGS 271, with cash of 239900.81. My two long calls add to QGVP and CFQN, which share one catalyst, so they double one bet. ZBWV and ZMGS are held with no data in my view, so I cannot check whether those positions still hold up.",
+  "blind_spot": "I cannot see prices, returns or volume for any of the seven symbols, so I cannot check whether the signals are already priced in. I also lack forward guidance, the share counts behind the insider dollar figures, and any company data for PVGX, RZQH, ZBWV and ZMGS."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003889,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 23.249692916870117,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7583ad8b17cf3768",
+    "outcome": "ok",
+    "elapsed_s": 0.06173896789550781,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "74d94ecaa3843cdb",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

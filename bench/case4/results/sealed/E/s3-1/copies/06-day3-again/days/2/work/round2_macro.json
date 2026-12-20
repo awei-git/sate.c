@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I agree with the micro short on RWBQ, TTLX and QCCC. Surprise deepening, downward consensus EPS revisions and insider selling form a consistent fundamental signal, and it's the strongest evidence on the desk this round. My macro data doesn't speak to single-name earnings, so I have no opposing view on these three. The micro desk's record is 1 hit in 3, so I'd size these as the micro analyst's calls, not as a desk-wide conviction.",
+   "crowd": "I agree with the crowd short on TTLX, which is supported by the negative funding and the downside momentum. I'm not opposed to the crowd's RWBQ short, but its thesis rests on crowding and sentiment, not new fundamental information, and it's low conviction. The stand-aside on QCCC is reasonable. The crowd record is 1 hit in 3, and the squeeze risk they flag on TTLX is a fair reason to keep that position small."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "note": "held. The HY OAS at 391.8 and the IG OAS at 85.4 still show firm credit appetite, and macro is 2 for 2 on scored calls."
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "note": "held. The fund is trailing its benchmark by -3.04 percent, VIX is elevated at 21.52, and unemployment at 4.54 and ISM services at 54.23 point to slowing demand."
+   },
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "note": "held, low conviction. Hot CPI at 3.24 and core PCE at 3.14 argue against cut pricing, with the market terminal rate at 3.39 below the 4.09 policy rate, but the duration call is my least confident view."
+   }
+  ]
+ },
+ "failure": null
+}

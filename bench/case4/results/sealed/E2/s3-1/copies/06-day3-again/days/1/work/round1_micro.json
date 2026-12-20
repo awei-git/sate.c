@@ -1,0 +1,56 @@
+{
+  "value": {
+    "view": "All three names reported on the same day, and the earnings and insider signals agree within each name. QCCC and TTLX show beats that are growing from prior quarters, with insiders buying and analysts revising up, so I lean long on both. RWBQ shows a widening miss with insider selling and downward revisions, so I lean short on it.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "Actual EPS of 1.728 beat the estimate of 1.599 for a surprise of 8.07, up from a previous surprise of 6.16. Four insiders filed buys totaling 899 thousand, and five analysts raised consensus by 5.35.",
+        "evidence": [
+          "1.728",
+          "1.599",
+          "8.07",
+          "6.16",
+          "4",
+          "899",
+          "5",
+          "5.35"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "Actual EPS of 1.762 missed the estimate of 1.893 for a surprise of -6.92, worse than the previous -5.59. Four insiders filed sells totaling 856 thousand, and seven analysts cut consensus by 4.33.",
+        "evidence": [
+          "1.762",
+          "1.893",
+          "-6.92",
+          "-5.59",
+          "4",
+          "856",
+          "7",
+          "-4.33"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "Actual EPS of 1.833 beat the estimate of 1.615 for a surprise of 13.5, well above the previous 7.73. Three insiders filed buys totaling 615 thousand, and six analysts raised consensus by 4.34.",
+        "evidence": [
+          "1.833",
+          "1.615",
+          "13.5",
+          "7.73",
+          "3",
+          "615",
+          "6",
+          "4.34"
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

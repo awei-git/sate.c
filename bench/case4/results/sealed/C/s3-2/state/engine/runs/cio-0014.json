@@ -1,0 +1,201 @@
+{
+ "task_id": "desk-days.t0014",
+ "agent": "cio",
+ "run_id": "cio-0014",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Analysts agree the environment is late-cycle with inflation-tinged stagflation risk: CPI rose to 3.24 and core PCE to 3.14 while unemployment rose to 4.54, yet growth is still positive (payrolls 226k, ISM services 54.23). Macro and micro both lean defensive on the names they cover, and crowd data shows one-sided positioning that raises reversal risk. The HMM regime model did not supply a regime label in today's quant block, so the regime read rests on the analysts and the quant factor scores alone.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit QCCC long into negative micro and quant signals",
+    "confidence": 0.7,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "macro",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "QCCC posted a second consecutive EPS miss (surprise_pct -9.87 on 2026-12-16 after -9.05), four insiders sold 832k that day, and three analysts cut consensus to -7.64. The quant factor score is -0.729 with action sell across 44 factors, and macro also stated short. Crowd's long on crowded shorts is a short-horizon squeeze overlay that does not outweigh hard earnings, insider and factor evidence, so the desk exits the existing 48-share long.",
+    "sell_leg": {
+     "symbol": "QCCC",
+     "action": "exit",
+     "weight_pct": 5,
+     "entry_method": "limit at $446.16"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the exit removes the exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "If the limit at $446.16 does not fill at today's close, cancel and re-run the exit on the next scored day at market. No re-entry long while the thesis is open.",
+     "target": "Re-evaluate when an insider purchase filing for QCCC or a consensus upgrade from the three analysts lands within two weeks of 2026-12-16.",
+     "max_loss": "Exit removes further downside on the 48 shares; no new loss is created by the sell itself.",
+     "what_invalidates": "An insider purchase filing for QCCC within two weeks, or a consensus upgrade from the three analysts, which would undercut micro's short and support crowd's squeeze case."
+    },
+    "risk": "A short squeeze driven by crowded shorts (funding -0.196, long_short_ratio 0.414) could lift the price before the exit fills and leave the desk out of a bounce."
+   },
+   {
+    "id": "T2",
+    "title": "Trim LVPZ duration fund to reduce rate exposure",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y fell 25.6bp over five days to 3.98 while core PCE rose to 3.14 from 2.55, and the market terminal of 3.39 sits 70bp below the FFR of 4.09, so the rally looks overextended against sticky inflation. Macro has scored 2 of 2 on its round 1 calls, the best record on the desk, so its short on LVPZ is trimmed rather than exited. Trimming 2% of nav reduces the 4.48% duration weight without removing the position.",
+    "sell_leg": {
+     "symbol": "LVPZ",
+     "action": "trim",
+     "weight_pct": 2,
+     "entry_method": "limit at $40.96"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the trim reduces duration exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate if the 10Y closes below 3.90 or if unemployment prints below 4.54 with weak payrolls, since either would extend the duration rally. Stop trimming further if the rally continues.",
+     "target": "Re-evaluate when core PCE or CPI prints reverse the trend, or when the 10Y reaches the 3.39 market terminal.",
+     "max_loss": "Sized to 2% of nav in the trim; the remaining 297 shares keep the rest of the duration position.",
+     "what_invalidates": "Weak payrolls or unemployment above 4.54 pushing yields lower, which would make the short wrong on this horizon."
+    },
+    "risk": "A dovish Fed pivot or weak labor data could extend the rally in duration and leave the trimmed LVPZ shares underperforming."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "QCCC",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Micro, macro and the quant sell signal agree on a negative earnings and insider picture; the crowd squeeze case is a short-horizon overlay that does not change the weeks-horizon view."
+   },
+   {
+    "symbol": "LVPZ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Trimming 2% of nav reduces duration exposure while macro's rate view is still tested by the data."
+   },
+   {
+    "symbol": "TTLX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The quant factor score is +0.734 (buy), while micro and crowd both hold low-conviction shorts and crowd flags a crowded short side. Neither the quant buy nor the analyst short is strong enough to trade against the other, so the 74 shares are held and watched."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst or quant signal this round contradicts the 110-share position, and macro's round 1 long on ZZPG scored a hit."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no RWBQ and cannot sell short, so micro and crowd's short thesis (second EPS miss, insider sales, crowded longs) cannot be executed; the name is watched for a re-entry opportunity only."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QCCC direction: crowd is long on crowded shorts and negative funding, while micro, macro and the quant factor sell signal point to a short.",
+    "quant_says": "Factor score -0.729 with action sell across 44 factors, the hard signal on QCCC.",
+    "bull_case": "Crowd: shorts are crowded (long_short_ratio 0.414, funding -0.196, short-side liquidation cluster 41.53), so a squeeze is the likely near-term path and the downside narrative (mentions_24h 205) may be exhausted.",
+    "bear_case": "Micro: second consecutive EPS miss (-9.87 after -9.05), four insiders sold 832k on 2026-12-16, and three analysts cut consensus to -7.64. Macro: core PCE and unemployment are both rising, which does not favour a squeeze in a name with negative fundamentals.",
+    "sided_with": "quant",
+    "ruling": "The quant sell signal is hard data and agrees with micro and macro on direction, so the desk sides with quant. The crowd squeeze is a days-horizon timing overlay that does not change the weeks-horizon fundamental picture. T1 exits the QCCC long and no plan buys QCCC.",
+    "resolution_data": "An insider purchase filing for QCCC within two weeks, a consensus upgrade from the three analysts, or QCCC funding moving from -0.196 to positive with the long_short_ratio above 0.5 without any insider buy."
+   }
+  ],
+  "risk_warnings": [
+   "Liquidity data (ADV) for the traded names is not in today's inputs, so the illiquid-position checks cannot be run; the trades are kept to small weights (2% and 5% of nav) pending that data.",
+   "The book is about 77% cash after today's sells, so the cash drag is large; no buy leg is taken because no analyst and quant pair supports a new long with enough conviction.",
+   "RWBQ short and BXMN short cannot be expressed on this desk because it cannot sell short, so the strongest analyst-side negative signals are not captured in the book."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "QCCC",
+    "watch_for": "Insider purchase filing or consensus upgrade within two weeks of 2026-12-16, or funding turning positive with long_short_ratio above 0.5.",
+    "if_triggered": "An insider purchase or consensus upgrade invalidates the exit thesis; re-evaluate the flat position and do not re-enter until the squeeze is confirmed by price."
+   },
+   {
+    "symbol": "TTLX",
+    "watch_for": "Quant buy signal (+0.734) confirming versus analysts' short thesis; insider buy filing within two weeks or consensus revision above zero.",
+    "if_triggered": "A consensus revision above zero or an insider buy filing turns the short thesis against the 74-share long; consider adding on the quant signal alone only if the analyst short is also withdrawn."
+   },
+   {
+    "symbol": "LVPZ",
+    "watch_for": "10Y closing below 3.90, or unemployment printing below 4.54 with weak payrolls.",
+    "if_triggered": "Halt further trims and re-evaluate the remaining 297 shares, since a labour-led rally would extend the duration gain."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "Price close above the 2026-12-16 level on a day with a raised consensus, or guidance reversing the miss within two weeks.",
+    "if_triggered": "Confirms the short thesis is invalidated; no action is needed because the desk holds no RWBQ."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.007652,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 35.90596008300781,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "25a40303e4d87b62",
+    "outcome": "ok",
+    "elapsed_s": 0.0645136833190918,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "9fb97447eb93c5e8",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

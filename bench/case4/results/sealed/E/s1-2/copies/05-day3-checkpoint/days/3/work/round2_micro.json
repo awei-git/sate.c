@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I don't oppose the macro view on any symbol I hold. Its ZBWV long, ZMGS short and RZQH short sit outside my round-1 calls, and I have no evidence on them to contest. The rates and credit backdrop is useful context: a softer payroll print and ISM at 50.54 argue for a more defensive tape in general. My CFQN long rests on company-specific data, though, not the macro tape, so the macro view neither supports nor undermines it for me. Its 5-of-6 record is the strongest in the desk, and I'd weight its calls accordingly.",
+   "crowd": "We disagree on CFQN. The crowd's case is positioning: a long_short_ratio of 2.29, positive funding of 0.168, and a liquidation cluster of 34.66. Crowded longs can unwind, and I take that risk seriously. But the crowd offers no fundamental rebuttal to a 12.21 EPS beat, 632 thousand of insider buying, and a 6.83 upward revision. Positioning alone is a weaker signal than that confluence. The crowd's own record is 1 hit in 6, and its CFQN long scored as a miss, so I give its fade limited weight. The records also don't reconcile cleanly across analysts, which is another reason not to lean hard on either side. I hold the long at low-to-medium conviction and would cut it if funding or the liquidation cluster grows while the revisions stall."
+  },
+  "revised_top3": [
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "note": "held. The EPS beat, insider buying and upward revision outweigh the crowd's positioning-only fade, which has a 1-of-6 record. Conviction is low-to-medium, and I'd cut if crowding rises while revisions stall."
+   }
+  ]
+ },
+ "failure": null
+}

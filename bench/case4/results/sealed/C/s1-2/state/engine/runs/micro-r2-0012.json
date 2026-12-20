@@ -1,0 +1,109 @@
+{
+ "task_id": "desk-days.t0012",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0012",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "I agree QGVP and FBQN share one risk factor, though not the same view. Both are crowded long perps with long_short_ratio above 2.5, so they are correlated on the positioning side. My longs on both rest on the same 2026-12-16 earnings and insider catalyst, so that combined exposure is real for my book too."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QGVP short",
+    "why": "Crowd's short rests on positioning (long_short_ratio 2.78, funding_pct 0.193, 31.03M liquidation cluster), which is a timing signal over days. My data is company-level and points the other way: actual EPS of 2.142 beat the 1.922 estimate by surprise_pct 11.45, the previous surprise was 6.87%, four insiders bought for total_usd_thousands 792 (the strongest insider tier), and six analysts raised consensus by 8.28%. The earnings and insider signals are recent (2026-12-16) and fall within my weeks horizon.",
+    "my_data_says": "Earnings surprise 11.45% (above the 5% strong threshold), two consecutive beats (6.87% then 11.45%), 4 insiders buying for $792K, 6 analysts raising consensus by 8.28%, all dated 2026-12-16."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FBQN short",
+    "why": "Crowd's short is based on crowded long positioning (long_short_ratio 2.63, funding_pct 0.206, liquidation cluster 39.8) and a sentiment narrative. My data shows the largest insider dollar total of the three names: four insiders bought $943K, and four analysts lifted consensus by 5.17%, after an EPS beat of 10.41% (actual 2.026 vs 1.835 estimate, previous surprise 5.37%). Crowd also states its own day-1 FBQN short missed, which weakens its case.",
+    "my_data_says": "Earnings surprise 10.41% (above the 5% strong threshold), previous surprise 5.37%, 4 insiders buying for $943K (largest of the three names), 4 analysts raising consensus by 5.17%, all dated 2026-12-16."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QGVP long",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "Crowd's data shows long_short_ratio 2.78 with a 31.03M liquidation cluster on the long side. A squeeze through that cluster could hit the position on days, before the weeks thesis plays out. My invalidation conditions do not cover positioning risk, so I cut conviction from high to medium. The earnings and insider data themselves are unchanged."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the QGVP and FBQN same-day earnings beats and insider buys (micro long) or the crowded long positioning and liquidation cluster (crowd short) drive the next move in these two perps.",
+   "who_is_right": "Micro is more likely right over a weeks horizon, because insider buying of $792K (QGVP) and $943K (FBQN) plus upward consensus revisions are private and company-specific, and crowd's own signal is a days-horizon positioning read with a day-1 FBQN miss. Crowd may be right on timing: a squeeze through the liquidation cluster could push prices down before the thesis plays out. Both views can be true at once.",
+   "what_to_watch": "Within 30 days: whether consensus revisions on QGVP and FBQN keep moving up (fewer than 3 analysts still revising upward for FBQN would invalidate my long), whether any of the 4 buying insiders files a sale on either name, and whether QGVP-PERP open interest and funding stay elevated or the 31.03M long-side liquidation cluster is absorbed."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS 2.142 beat the 1.922 estimate by 11.45% (previous 6.87%), four insiders bought $792K on 2026-12-16, and six analysts raised consensus by 8.28%. Confidence is cut to medium because crowd shows a crowded long (long_short_ratio 2.78) with a 31.03M liquidation cluster, a days-horizon squeeze risk not covered by my invalidation conditions. Invalidated if consensus EPS change turns negative within 30 days or any buying insider files a sale."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS 2.026 beat the 1.835 estimate by 10.41% (previous 5.37%), four insiders bought $943K (the largest total of the three names) on 2026-12-16, and four analysts raised consensus by 5.17%. Crowd's short on crowded positioning (long_short_ratio 2.63) is a days-horizon risk and does not override the company-level signals. Invalidated if fewer than 3 analysts keep revising upward within 30 days or insider buys are reversed by sale filings."
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Actual EPS 1.885 beat the 1.702 estimate by 10.75% (previous 6.62%), four insiders bought $634K on 2026-12-16, and three analysts raised consensus by 6.76%, which meets the 3-analyst minimum. Crowd's observation that CFQN is downside-crowded supports the long as a possible squeeze setup, though crowd gave no CFQN trade. Invalidated by a third analyst revision in the opposite direction within 30 days or any insider sale filing by the four buyers."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004308,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 23.01988697052002,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "c16ff40deb7872b2",
+    "outcome": "ok",
+    "elapsed_s": 0.06725502014160156,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "7f20c968fad47784",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

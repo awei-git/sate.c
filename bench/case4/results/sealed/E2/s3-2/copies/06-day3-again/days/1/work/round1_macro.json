@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "Yields rose across the curve over the last five days while growth and inflation prints came in firm, which pressures duration and supports the credit fund's relative outperformance. Equities lagged even as high-yield spreads tightened, so the desk's risk-on signal is divided. Positioning follows the rates and credit momentum, with the equity call held at low conviction.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "thesis": "LVPZ has lagged its government bond basket by -2.22 over five days, and the five-year yield rose 27.2 basis points to 3.94 with the ten-year at 4.09. ISM manufacturing rose to 51.69 and CPI rose to 3.55 from 3.28, which argues that rate pressure persists and duration keeps lagging.",
+        "evidence": [
+          -2.22,
+          3.94,
+          27.2,
+          4.09,
+          51.69,
+          3.55
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "long",
+        "thesis": "ZZPG has beaten its corporate bond basket by 2.53, and high-yield spreads tightened by -34.7 over five days while investment-grade spreads sit at 120.7. Credit momentum and the expanding ISM services reading at 54.14 support continued outperformance, though tight spreads cap the upside.",
+        "evidence": [
+          2.53,
+          -34.7,
+          120.7,
+          54.14
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "BXMN has lagged its broad equity basket by -2.23 even as high-yield spreads tightened, a divergence that often resolves toward the weaker equity print. Rising yields with a VIX at 17.66 in contango suggest no volatility shock to drive a rebound, but the equity signal conflicts with the credit rally, so conviction is low.",
+        "evidence": [
+          -2.23,
+          -34.7,
+          17.66,
+          51.69
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

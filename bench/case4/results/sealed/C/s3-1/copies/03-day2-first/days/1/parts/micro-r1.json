@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Company-level data only, no market view. QCCC and TTLX both beat EPS estimates on 2026-12-15 with insider buying and rising analyst consensus. RWBQ missed estimates with insider selling and falling consensus. Signals are fresh, none are decaying, and no signals conflict.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "QCCC beat EPS with actual 1.728 against estimate 1.599, a surprise of 8.07, which is strong (at or above 5) and up from a previous surprise of 6.16, so two consecutive beats. Four insiders bought 899 in total on 2026-12-15, meeting the 3+ insider tier, and 5 analysts lifted consensus EPS by 5.35, which is meaningful (3 or more analysts).",
+    "risk": "Invalidated if an insider sell is filed within 30 days, if consensus EPS falls below 0 within 30 days, or if guidance is cut at the next report.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "TTLX beat EPS with actual 1.833 against estimate 1.615, a surprise of 13.5, the strongest beat in the set, and up from a previous surprise of 7.73. Three insiders bought 615 in total on 2026-12-15, meeting the 3+ insider tier, and 6 analysts raised consensus by 4.34, which is meaningful. Note the book already holds 122 shares, so this adds to an existing position.",
+    "risk": "Invalidated if a sell is filed by any of the three buying insiders within 30 days, or if a miss occurs at the next report, which would make the 13.5 beat a one-off. Position concentration is the main sizing risk.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "RWBQ missed EPS with actual 1.762 against estimate 1.893, a surprise of -6.92, which is strong on magnitude and follows a previous miss of -5.59, so two consecutive misses, below the 3-quarter pattern threshold. Four insiders sold 856 in total on 2026-12-15, meeting the 3+ insider tier, and 7 analysts cut consensus EPS by -4.33, which is meaningful.",
+    "risk": "Invalidated if an insider buy is filed within 30 days, if consensus EPS turns positive within 30 days, or if the next report beats estimates. Confidence is capped at medium because only two quarters of misses are on record.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "LVPZ (1071 shares) and ZZPG (110 shares) are held but have no company data in this desk view, so their risk cannot be checked. TTLX is already held at 122 shares, so a long adds concentration.",
+  "blind_spot": "Price, sector flow, and macro data, which would show whether the earnings and insider signals are already priced in. Also any data on LVPZ and ZZPG, which the book holds but the desk cannot see."
+ },
+ "run": "micro-r1-0002",
+ "task": "desk-days.t0002"
+}

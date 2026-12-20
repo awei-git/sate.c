@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "The macro analyst's names (DGQJ, XMDW) do not overlap with my desk symbols, so I have no direct position to contest. Their backdrop of softening growth, firm CPI and a VIX at 28.87 does argue for caution on high-beta longs, but my three calls rest on company-level earnings, insider and revision data, so I do not change them on that basis.",
+   "crowd": "On LDJQ we agree: the crowd's fade of a crowded short (ratio 0.492, funding -0.192) matches my earnings beat, insider buy and rising consensus. On CZLQ we disagree. The crowd's 1.89 long/short ratio and positive funding are a real squeeze-down risk, and I accept that as a sizing concern. But their short is only low conviction, while my earnings beat, insider buying and upward revision are stronger evidence, so I hold long. On KZNH we disagree. The crowd's short-side crowding (ratio 0.567, negative funding) and exhausted-momentum read are a valid squeeze risk, but they do not offset a miss, a falling consensus and insider selling all pointing the same way, so I hold short with that squeeze risk noted."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "note": "Gave way to agreement: both analysts land long. Earnings beat of 10.23%, insider buy and consensus up 6.79%, with a crowded short that can squeeze."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "note": "Held: EPS miss of -11.35%, consensus down -9.05% and insider sell outweigh the crowd's short-squeeze risk (ratio 0.567, funding -0.279). Keep size modest given the squeeze risk."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "note": "Held: EPS beat of 9.26%, consensus up 4.64% and insider buying outweigh the crowd's crowded-long concern (ratio 1.89, funding 0.159). Crowd's short is low conviction. Size down because of the crowding risk."
+   }
+  ]
+ },
+ "failure": null
+}

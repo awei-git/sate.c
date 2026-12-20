@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no macro read on RWBQ or TTLX, so I am not opposed to your shorts on them. Your fade of the consensus beat rests on crowding, and the data you cite (surprise, revisions, insider buying) does not show that the read is wrong. Your record is 3 hits in 6 scored calls, so fading the crowd has not been reliably profitable. I would size these at low conviction, as you have, and watch whether the RWBQ and TTLX short hits hold up. Standing aside on QCCC is reasonable, since I have nothing macro-driven on it either.",
+   "crowd": "I have no macro view on QCCC, RWBQ or TTLX, so I am not opposed to your positioning. Your long_short_ratio, funding and liquidation-cluster evidence is specific and internally consistent, and a crowded long with a liquidation cluster below it is a reasonable fade. The risk I would flag is squeeze risk: your own TTLX note shows a liquidation cluster against the shorts, and a rising-rate, wider-HY backdrop could support either side. Your record of 3 hits in 5 is modest, so I would keep the conviction you have assigned rather than raise it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "note": "held. The 30Y at 4.89 after a 25.5bp five-day rise and CPI at 3.88 with core PCE at 3.36 support a short on duration; the macro record is 5 for 5 on scored calls, though the sample is small."
+   },
+   {
+    "symbol": "BXMN",
+    "direction": "short",
+    "note": "held. The sector fund trails its benchmark by -3.19 over five days, and higher discount rates from rising yields and wider high-yield spreads weigh on equities; conviction is low."
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "short",
+    "note": "held. High-yield OAS widened 36.6bp to 349.3 while investment-grade OAS is 114.0, so corporate bonds are exposed to repricing; conviction is low and the bond basket's underperformance may not yet be confirmed."
+   }
+  ]
+ },
+ "failure": null
+}

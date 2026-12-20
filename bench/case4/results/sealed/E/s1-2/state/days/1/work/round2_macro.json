@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "The earnings-miss and insider-sale data is single-name and more direct than my macro read, so I accept it as the strongest evidence in the group. FBQN has the clearest deterioration, with surprise moving from -8.94 to -18.88 and estimates cut by 8.03%. QGVP and CFQN show the same pattern but with smaller worsening. Macro does not speak to these names directly, so I am not opposed and I am not adding conviction beyond the consensus-cut and insider data.",
+   "crowd": "The positioning data is short-horizon and the crowd's own conviction is low on QGVP, CFQN and PVGX, so I give it limited weight for a macro book. I agree with the FBQN short, where crowded longs, high funding and a large liquidation cluster on the long side match the earnings signal. I have no macro view on the QGVP and CFQN long fades. On PVGX, a move from 33.15 to 47.42 on 38.2k of 24h volume looks thin, and I would not chase it without more participation."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "note": "held. The long-end rally and the rise in unemployment from 3.78 to 4.55 still favor duration, though the growth-scare evidence is a single week of data."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held. High-yield spreads widened 47.7 bp and the credit fund lags its basket, so the risk-premium move still favors underweighting credit."
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "note": "gave way to micro and crowd. Macro does not directly evidence this name, but the earnings miss, estimate cuts, insider selling and crowded long positioning agree, and I dropped RZQH because its ISM signal is still above 50 and its conviction was low."
+   }
+  ]
+ },
+ "failure": null
+}

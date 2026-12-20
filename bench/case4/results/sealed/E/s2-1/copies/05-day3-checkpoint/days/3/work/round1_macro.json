@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields are rising across the curve, high-yield spreads widened 33.4 basis points, and the fund-to-benchmark gaps for the duration and credit funds are negative. Inflation re-accelerated (CPI up to 3.23) while payrolls slowed to 137 thousand, so the market's 3.13 terminal rate sits well below the 4.02 policy rate and the dots are 25.6 basis points above futures. I have no reliable edge on the equity sector fund after two recent misses in each direction, so I am standing aside there.",
+  "trades": [
+   {
+    "symbol": "DGQJ",
+    "direction": "short",
+    "thesis": "High-yield OAS is at 452.4 after widening by 33.4 over the window, and the credit fund already trails its corporate bond benchmark by -2.81. With CPI at 3.23 and unemployment at 4.51, spreads have room to keep widening.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "XMDW",
+    "direction": "short",
+    "thesis": "The 30-year yield of 4.29 rose 20.1 basis points, and the duration fund trails its government benchmark by -3.35. The market terminal of 3.13 against the 4.02 policy rate, with dots 25.6 basis points above futures, leaves room for yields to reprice higher if inflation keeps running at 3.23.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

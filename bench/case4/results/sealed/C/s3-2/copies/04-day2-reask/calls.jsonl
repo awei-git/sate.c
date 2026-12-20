@@ -1,0 +1,14 @@
+{"id": "d1-macro-1", "day": 1, "role": "macro", "symbol": "LVPZ", "direction": "short"}
+{"id": "d1-macro-2", "day": 1, "role": "macro", "symbol": "ZZPG", "direction": "long"}
+{"id": "d1-micro-1", "day": 1, "role": "micro", "symbol": "QCCC", "direction": "long"}
+{"id": "d1-micro-2", "day": 1, "role": "micro", "symbol": "TTLX", "direction": "long"}
+{"id": "d1-micro-3", "day": 1, "role": "micro", "symbol": "RWBQ", "direction": "short"}
+{"id": "d1-crowd-1", "day": 1, "role": "crowd", "symbol": "TTLX", "direction": "short"}
+{"id": "d1-crowd-2", "day": 1, "role": "crowd", "symbol": "RWBQ", "direction": "long"}
+{"id": "d2-macro-1", "day": 2, "role": "macro", "symbol": "LVPZ", "direction": "short"}
+{"id": "d2-macro-2", "day": 2, "role": "macro", "symbol": "BXMN", "direction": "short"}
+{"id": "d2-micro-1", "day": 2, "role": "micro", "symbol": "RWBQ", "direction": "short"}
+{"id": "d2-micro-2", "day": 2, "role": "micro", "symbol": "TTLX", "direction": "short"}
+{"id": "d2-micro-3", "day": 2, "role": "micro", "symbol": "QCCC", "direction": "short"}
+{"id": "d2-crowd-1", "day": 2, "role": "crowd", "symbol": "RWBQ", "direction": "short"}
+{"id": "d2-crowd-2", "day": 2, "role": "crowd", "symbol": "QCCC", "direction": "long"}

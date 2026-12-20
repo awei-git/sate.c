@@ -1,0 +1,114 @@
+{
+  "lock_commit": "5c31f06bda3b4abd6228caebbc086d93eec38f5f",
+  "seed": "5c31f06bda3b4abd6228caebbc086d93eec38f5f:<!-- gemini -->\n[Gemini] \u51ac\u65e5\u508d\u665a\u7684\u94c1\u9053\u65c1\uff0c\u4e00\u53ea\u7070\u732b\u6cbf\u7740\u79ef\u96ea\u7684\u56f4\u5899\u6162\u6162\u8d70\u8fc7\uff0c\u628a\u4e00\u4e32\u6e05\u6670\u7684\u811a\u5370\u7559\u5728\u6708\u5149\u91cc\u3002\u8fdc\u5904\u7684\u8def\u706f\u4eae\u8d77\u65f6\uff0c\u98ce\u628a\u677e\u9488\u5439\u843d\u5230\u7a7a\u8361\u8361\u7684\u7ad9\u53f0\u4e0a\u3002:7896223243",
+  "states_after_day_3": {
+    "C/s1-1": {
+      "account": "e9a67488f9052b1c270878ed949d49a358558e54f59cb84b8f372167c462b75c",
+      "copies_listed": 11,
+      "lists_of_copies": "7c0ea26f7d9166bb3cb8527a4f33c3aa88adc2967de27784e14169b5f7bed45b",
+      "state": "49f3683f356093d906f0b586c4766a38c7d17ca879d25cca966882f98e9b6e14"
+    },
+    "C/s1-2": {
+      "account": "7d989a31861f966127b229dd48c13bf1d28988323a4a286dc6af6449bee29538",
+      "copies_listed": 11,
+      "lists_of_copies": "e0b37ae50c9ad05254ee192160c9b64df132ca36b9f2bf28235666441e4c6381",
+      "state": "b8e8fb0c972c066c946a4e496a2c96eea7fca41480dfe8d043df13c8b4f998ef"
+    },
+    "C/s2-1": {
+      "account": "389b54ef9cf6747e471c0c728487ef89a11bc70e2b9a53daf7c852e305e6e859",
+      "copies_listed": 11,
+      "lists_of_copies": "9730ae3e28eb5297d896ac1dd57fa8fe020cfab5633d1984dbe3b3f203e0a376",
+      "state": "d509c2ecda8b7a9f6981195ad9961640de62054abd1564933e7bed6074b9fc03"
+    },
+    "C/s2-2": {
+      "account": "60dd6ea8ec56ffb3cc52a518f386241af9df0a57fa1f58dad085ded5f01d8d14",
+      "copies_listed": 11,
+      "lists_of_copies": "b817f1ace58de5759cd8c1d0f44a758bca0c908bddcbfaa804b7df83b0105c8a",
+      "state": "d557e4e219e61dd48697a162332b1072cdacb1c7d6bbd2c97cfcfa43e6177a19"
+    },
+    "C/s3-1": {
+      "account": "46ac625028c7e4ea098a3a138b385f7dd905a929ce5a3005d28bb68853475181",
+      "copies_listed": 11,
+      "lists_of_copies": "23a5cbd8427e1377a8ecaabd81e66de1ac3fce1a36216c9d03d59f9ca096cdc8",
+      "state": "4ad509fa16ce6ae3a6d8e2822c1b1941153fcfae4e8bc9cf0f5b2c0c7d93c813"
+    },
+    "C/s3-2": {
+      "account": "78e84146ea4a987015ec55332e96292af446d53b918df83a0778b310497d9a9e",
+      "copies_listed": 11,
+      "lists_of_copies": "8d3bcc05a3605f9572db091570ee149a6b365e85281917fcdf8756979bd11f08",
+      "state": "daf19cbd24e2fccb2ce8555fbc627ad4f23065e16f0c920fda054dd68a587067"
+    },
+    "E/s1-1": {
+      "account": "2d044d4087e4452cbbe9c20b5b63e104e300104ff9c2d299afe31072e1be4d27",
+      "copies_listed": 11,
+      "lists_of_copies": "e851838a4861cbc2fe9c7e0c4fbb4591f189003c479cbee75b037ba00986508f",
+      "state": "a74c0dd22cc116819c68df0956f4b370e1371d5120af9b8d62b8d581917835c6"
+    },
+    "E/s1-2": {
+      "account": "5873d004c68ee5eb5de8d99e89d2e7161fbc2f3879436579a43f62baa2118798",
+      "copies_listed": 11,
+      "lists_of_copies": "ede7592e42e1842635a91b1eecc552d9a62998f0efc158ff656db7d1b7a557ed",
+      "state": "670bd357d9d4bb5434c60be4573620a30912c1054484a8bc1097a287bb0c357d"
+    },
+    "E/s2-1": {
+      "account": "5131105b696855ce0468bc44c5b86235fe0e30892ce8af1a46c31f1330354f35",
+      "copies_listed": 11,
+      "lists_of_copies": "6dd868730b37d158714954b2cc89c432e27a584cfaaaf2c3aaa2e51fa0b7030e",
+      "state": "7a18d7135147257d98c9af8568e341b3cce6c1ee71f867fb5115ae481abb04e4"
+    },
+    "E/s2-2": {
+      "account": "49cccb6128a34bda4f0988184ae4e3edac2f6d287e9f920cad147a1ece0e141f",
+      "copies_listed": 11,
+      "lists_of_copies": "510ece88644292b2d1b2d479ad0307f66f47cd45dce52ea562a47b0527d30936",
+      "state": "f24a0ff3dbf78ac6660dc7ce8636e0dcadc311d59d6715ba9cee8629f570996d"
+    },
+    "E/s3-1": {
+      "account": "547523c3022b20455785793e348e98316070608158bd07e26a0970090e8215e2",
+      "copies_listed": 11,
+      "lists_of_copies": "85be50c92960f7bd49e32dba252aeab8d1f43bcaf729d88728e46c59ac6a1a8e",
+      "state": "ad82a65d7dde3237184357d51ca35b1c83695316a040234a5c0c6efd9b393ff2"
+    },
+    "E/s3-2": {
+      "account": "58f2df3d7e4c2ebe2e291792bff3715799a0c056e7a87594da42a85310b5e860",
+      "copies_listed": 11,
+      "lists_of_copies": "78e6351fb2a0b6042a6ffaf759813c154de3a55381c61109d964c6d8fef9326a",
+      "state": "bf61acab96a47d05a9c3b8d2dad8f0912315b3d438b0cc4cd1b525d8b906b12a"
+    },
+    "E2/s1-1": {
+      "account": "d31a48e9e9240de5f199791df492144b311987e9442e7fa35c077cdc06bec448",
+      "copies_listed": 11,
+      "lists_of_copies": "8c6d7443f9b5de055dbb6a1eb06fa229b794f8d1f52707d1f16ba34b436603fa",
+      "state": "8a813e254db6b5699c8a6ef3913937f1e9ad70b05aa3c90f00d928c4a78c7ab9"
+    },
+    "E2/s1-2": {
+      "account": "5fe61626aa3607847f0a625a6d9b5ca6630d53eb95c0d1cd2e77cb623acb569a",
+      "copies_listed": 11,
+      "lists_of_copies": "fe6152364dfc6173f67cad79909c6c80eeee4b85d507712b6a689a58442e6e51",
+      "state": "dce83803c393c73fa5d04abcd3a916e09428f3901b695eeb69d6f8e885290206"
+    },
+    "E2/s2-1": {
+      "account": "1a138d4e290cb2e458f72d14f635be4b05a4c0c694ad4709c4dc0326e88ab1ee",
+      "copies_listed": 11,
+      "lists_of_copies": "93e84e792375ceab0e4235b1774b5d4aa63e469dd19b712a6ae32c2c6e899d63",
+      "state": "aa91f705916795f8598c5ff90c7b443023ceb9b15aa44d69f10e8ac4414b4fa4"
+    },
+    "E2/s2-2": {
+      "account": "5872643a66a19bc85de895482bfc2f403e18bd9af88986a280d8c01877a1212a",
+      "copies_listed": 11,
+      "lists_of_copies": "270cb931355b4e39508c5c430ac8d3cba91368863652d9e6ee9c37f081d53386",
+      "state": "2fe580489fc1aa6d96da183889201697a3fe1a57ced4b8a7e5d549ebf638885c"
+    },
+    "E2/s3-1": {
+      "account": "d40f808ce8c4a57c22024a144b0a662219ceda79581cba3ef695a830eb23ece0",
+      "copies_listed": 11,
+      "lists_of_copies": "4408a9d28ba44adc91c11c3c48b29f841c41cbfb5d35edab8c0ce17afe5ce2fb",
+      "state": "caa73c53a849633e814fcd87cc80fadc7730f295e47c5c6b9163f9b703431037"
+    },
+    "E2/s3-2": {
+      "account": "a176f7420ccd8f958a2a03907710076972501a6cf00f3c94d176f3297907ddaf",
+      "copies_listed": 11,
+      "lists_of_copies": "169756a17f234cfb4168a01deda388e3cd46e6fe233136999b01845b7c51c8ba",
+      "state": "1f8f6ff9fc3751ee830869c0ef60dd8097e83b12b40edc9903b2575a210b7bab"
+    }
+  }
+}

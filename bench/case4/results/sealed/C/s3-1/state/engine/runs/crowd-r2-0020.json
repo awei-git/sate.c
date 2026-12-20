@@ -1,0 +1,115 @@
+{
+ "task_id": "desk-days.t0020",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0020",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "My crowd data supports this long. TTLX-PERP funding is -0.184 and long_short_ratio is 0.554, so shorts are crowded and paying to hold. The liquidation cluster of 36.52 sits on the short side, and sentiment polarity of -0.803 looks exhausted. Micro's three insider buys totaling 879 thousand and the 14.29 percent surprise add a fundamental catalyst that my data does not contain, which strengthens the squeeze case."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QCCC long",
+    "why": "Micro rates this high confidence on fundamentals, but my data shows the long side already crowded. Funding is positive at 0.131, long_short_ratio is 1.76, upside-chase mentions rose 26.1 percent, and the 5-day momentum index of 15.9 is still rising. Micro may well be right on a weeks horizon, but my horizon is days, and the crowd is already leaning long.",
+    "my_data_says": "QCCC-PERP funding 0.131 (8-hour), long_short_ratio 1.76, OI 51.3 million, liquidation cluster 30.45, upside-chase mentions +26.1 percent, 5-day momentum index 15.9"
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ long",
+    "why": "Micro's earnings beat and insider buying cut against my crowd short. My short rests on RWBQ longs being extremely crowded, which the data confirms. The fundamental catalyst is stronger than I assumed, though, so a flush may be delayed or may not come at all. Micro's medium conviction looks reasonable on the weeks horizon, while my short depends on a days-horizon flush.",
+    "my_data_says": "RWBQ-PERP funding 0.286 (8-hour), long_short_ratio 2.41, OI up 27.95 percent over 5 days to 79.5 million, long-side liquidation cluster 19.5 million, upside-chase mentions +39.2 percent"
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TTLX long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's insider buying of 879 thousand and the 14.29 percent earnings beat corroborate the squeeze setup in my crowd data. Crowd data alone did not justify more than low conviction."
+   },
+   {
+    "trade": "RWBQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's catalyst (4 insider buys totaling 897 thousand, 7 analysts raising consensus by 8.25 percent) makes a near-term long flush less certain, even though funding and long_short_ratio stay extreme."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the RWBQ and QCCC long setups, both built on the same earnings and insider catalyst, are a sound fundamental uptrend or a crowded long that is ready to flush.",
+   "who_is_right": "Micro is more likely right on the weeks horizon, because the beats and insider buying are fresh and I cannot see whether the price already reflects them. My crowd short on RWBQ is a days-horizon call that a fresh catalyst could override, so I have reduced its confidence. On QCCC, the crowd data shows the long side is stretched, but that alone does not justify a high-conviction short against a fresh beat.",
+   "what_to_watch": "RWBQ and QCCC funding and long_short_ratio over the next one to three scored days. If RWBQ funding falls toward zero and long_short_ratio drops while OI holds flat, the flush has started. If insider sells are filed within 30 days of 2026-12-17, micro's catalyst weakens and my short case strengthens."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "TTLX-PERP funding of -0.184 and long_short_ratio of 0.554 show shorts crowded and paying to hold, with a short-side liquidation cluster of 36.52 and sentiment polarity of -0.803 at an extreme. Micro's insider buying and earnings beat add a fundamental catalyst, so I now hold the long at medium confidence. The risk is that the downside chase persists, with the 5-day momentum index of -28.1 still falling."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "RWBQ-PERP funding of 0.286 and long_short_ratio of 2.41 show longs heavily crowded, with OI up 27.95 percent and upside-chase mentions up 39.2 percent. The long-side liquidation cluster of 19.5 million is the likely path for a flush. Micro's earnings beat and insider buying lower my confidence to low, because the catalyst can extend the rally before the crowd unwinds."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "QCCC-PERP funding of 0.131 and long_short_ratio of 1.76 show a crowded long side, with upside-chase mentions up 26.1 percent and a liquidation cluster of 30.45 against OI of 51.3 million. The setup is less crowded than RWBQ, so sizing stays reduced. Micro's fresh beat and insider buying make the short risky, and it is invalidated if the momentum index of 15.9 keeps rising."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.00455,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 24.78635597229004,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "93b2cb0845ef554b",
+    "outcome": "ok",
+    "elapsed_s": 0.060804128646850586,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "56e0407b90e574af",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

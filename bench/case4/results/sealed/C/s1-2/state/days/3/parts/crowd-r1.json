@@ -1,0 +1,48 @@
+{
+ "artifact": {
+  "regime_view": "The crowd is lopsided. QGVP and FBQN are crowded short with negative funding, while CFQN is crowded long, so squeeze risk runs both ways across the book.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CFQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "CFQN-PERP long_short_ratio is 2.29 with funding_pct 0.168 over an 8-hour funding period, so longs are crowded and paying to hold. Upside-chase mentions reached 377 with sentiment_polarity 0.644, which suggests late buyers. Our day 1 long on CFQN missed.",
+    "risk": "The crowded long can keep squeezing higher while funding stays positive and mentions keep rising.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "QGVP-PERP long_short_ratio is 0.479 with funding_pct -0.169, so shorts are crowded and paying funding. liquidation_cluster_usd of 55.1 sits on the crowded short side, which creates squeeze fuel. Our day 2 short on QGVP hit, so I am taking the other side only at a modest size against the 382 shares held.",
+    "risk": "A downside chase, with sentiment_polarity at -0.838, can keep pushing shorts further without a squeeze.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "FBQN-PERP long_short_ratio is 0.401 with funding_pct -0.213, so the crowd is short and paying. Downside-chase mentions reached 418 with sentiment_polarity -0.647, which points toward capitulation. The record is mixed: our day 1 short missed and our day 2 short hit.",
+    "risk": "Momentum_5d_index_points of -19.2 shows the downtrend still running, and the chase may extend.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "PVGX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The yes_price_pct for the launch contract rose to 47.52 from a prior-day level of 33.34, on volume_24h_usd_thousands of 41.5. The move is a sharp repricing, but the price is near even odds, so the edge is thin.",
+    "risk": "The launch can slip past month end, and a thin volume base can reverse the move quickly.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book is concentrated in QGVP at 382 shares, and QGVP is crowded short with a liquidation cluster of 55.1, so a sharp squeeze would hit the largest position at once.",
+  "blind_spot": "I cannot see spot flows, order book depth, or any data for ZBWV and ZMGS, so I cannot judge how much of the book they add to the risk."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}

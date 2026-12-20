@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0016",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0016",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Earnings-season read from company-level data only. QGVP and CFQN both beat by more than 5% with insider buying and upward analyst revisions. FBQN missed by more than 5% with insider selling and downward revisions. The signals are dispersed across three names, with no visible macro or sector context.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QGVP",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Earnings surprise of 16.78 (actual 1.51 vs estimate 1.293) is strong and follows a prior beat of 8.84, so it is a second consecutive beat. Five insiders filed buys totaling total_usd_thousands 621 on 2026-12-17, which meets the strongest-signal tier, and 7 analysts lifted consensus EPS by 7.69%.",
+    "risk": "Invalidation if the next-day return is negative with no news, or if a later insider filing reverses the buy cluster. Prior QGVP long on day 2 missed, so the position is sized as an add to the existing 382-share holding, not a new anchor.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "CFQN",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "Earnings surprise of 12.21 (actual 2.031 vs estimate 1.81) follows a prior beat of 9.45. Four insiders bought for total_usd_thousands 632 on 2026-12-17, and 7 analysts raised consensus EPS by 6.83%. All three signal sources are recent and point the same way.",
+    "risk": "Invalidation if an analyst revision reverses below 3 analysts, or if a subsequent insider sale of comparable size is filed. The shared earnings-day catalyst with QGVP means both trades could fail together in a broad sell-off.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "FBQN",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings surprise of -10.51 (actual 1.541 vs estimate 1.722) follows a prior miss of -9.15, so it is a second consecutive miss. Four insiders sold for total_usd_thousands 753 on 2026-12-17, and 3 analysts cut consensus EPS by 8.88%. Confidence is capped at medium because two earlier FBQN calls (one short, one long) both missed.",
+    "risk": "Invalidation if the next-day return is positive, or if a further insider buy is filed. A rebound would also invalidate the thesis if the market has already priced in the miss.",
+    "time_horizon": "weeks",
+    "target_return": "-3"
+   }
+  ],
+  "portfolio_concern": "QGVP and CFQN share the same earnings-day catalyst and would both add to existing long positions (382 and 125 shares), concentrating the book in one earnings-season bet. The track record is 3 hits out of 6 scored calls, and the earlier FBQN and QGVP calls missed in both directions, so the book's edge is unproven.",
+  "blind_spot": "Pre-announcement price levels, the implied expectations behind each estimate, and the sector or macro backdrop, none of which are visible in this data. These would show whether the beats were already priced in."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002775,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 14.124121189117432,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "c58be79b18a36bef",
+    "outcome": "ok",
+    "elapsed_s": 0.06437873840332031,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "e63495a262e14b5a",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

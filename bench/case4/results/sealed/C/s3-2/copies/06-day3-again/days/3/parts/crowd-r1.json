@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowded and leveraged, with a split between upside and downside chases. QCCC and RWBQ show long-heavy books with positive funding, while TTLX is short-heavy with negative funding. Liquidation clusters sit against the crowded side in all three perpetual swaps.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QCCC-PERP is long-crowded: long/short ratio 1.76, funding 0.131 per 8 hour period, and OI up 13.41 percent over 5 days. A liquidation cluster of 30.45 USD millions sits against the longs, while the upside chase has 448 mentions with polarity 0.588, which suggests the crowd is not pricing that downside.",
+    "risk": "Momentum continues: social momentum 15.9 and mentions up 26.1 percent could keep the upside chase running and squeeze the short before the longs are flushed.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "RWBQ-PERP is the most crowded long: long/short ratio 2.41, funding 0.286 per 8 hour period, and OI up 27.95 percent over 5 days. Its liquidation cluster of 19.5 USD millions is smaller than QCCC's, but mentions rose 39.2 percent to 418 with polarity 0.791, which signals a late chase.",
+    "risk": "A fresh news catalyst that lifts the upside chase would push more longs in and delay any flush. The cluster is also smaller, so the unwind may be slow.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "TTLX-PERP is short-crowded: long/short ratio 0.554, funding -0.184 per 8 hour period, and OI up 27.43 percent. The liquidation cluster of 36.52 USD millions sits against the shorts, and the downside chase has polarity -0.803 with social momentum -28.1, so a short squeeze could come if the downside narrative fades.",
+    "risk": "The downside chase is strong, with 399 mentions and polarity -0.803. The book already holds 74 TTLX shares, so adding long exposure doubles the directional bet on this name.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 74 TTLX shares, and today's TTLX call is long against that position's short-crowded setup and strong downside narrative. Track record is 3 hits from 4 scored calls, and the last two scored calls were not both misses, so the record does not show a losing streak. The data covers only QCCC, RWBQ, TTLX and FZML, so LVPZ and ZZPG have no crowd data and I have no view on them.",
+  "blind_spot": "I cannot see the spot order book, so I cannot tell whether the 36.52 USD millions liquidation cluster on TTLX is reachable at prevailing depth. I also have no fundamentals or macro data for FZML's launch deadline, so I have no view on whether the 53.73 yes price is justified."
+ },
+ "run": "crowd-r1-0017",
+ "task": "desk-days.t0017"
+}
