@@ -116,9 +116,11 @@ def sealed(tmp_path, monkeypatch, seed="abc:word:123"):
     used = drive.generate(seed, "2026-12-20", tmp_path / "sealed")
     drive.SEED.write_text(json.dumps({"lock_commit": "abc", "string": "word", "comment_id": "123",
                                       "as_of": "2026-12-20", "seed": used}))
-    monkeypatch.setenv("CASE3_REPLIES", str(tmp_path / "none.json"))
-    monkeypatch.delenv("CASE3_LEDGER", raising=False)
+    (tmp_path / "ledger.jsonl").write_text("")
+    monkeypatch.setenv("CASE3_LEDGER", str(tmp_path / "ledger.jsonl"))
+    monkeypatch.delenv("CASE3_REPLIES", raising=False)
     monkeypatch.delenv("SATEC_SRC", raising=False)
+    monkeypatch.setattr(drive, "estimate", lambda *a: 0.0)
     ran = []
     monkeypatch.setattr(drive, "run_batch", lambda *a, **k: ran.append((a, k)) or 0)
     return ran
@@ -136,6 +138,64 @@ def test_the_sealed_batch_runs_when_everything_agrees(tmp_path, monkeypatch):
     (batch, results, runs, columns), named = ran[0]
     assert (runs, columns, named["states"]) == (2, drive.COLUMNS, list(drive.SEALED_STATES))
     assert not (tmp_path / "results" / "sealed" / ".running").exists()
+    assert json.loads((tmp_path / "results" / "sealed" / "STARTED.json").read_text())["lock_commit"] == "abc"
+    assert drive.main(["run", "--results", str(tmp_path / "results")]) == 0 and len(ran) == 2      # a restart
+
+
+def test_the_sealed_batch_is_run_live_and_never_on_recorded_replies(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch)
+    monkeypatch.setenv("CASE3_REPLIES", str(tmp_path / "none.json"))
+    assert "run live" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+    monkeypatch.delenv("CASE3_REPLIES")
+    monkeypatch.delenv("CASE3_LEDGER")
+    with pytest.raises(SystemExit):
+        drive.main(["run", "--results", str(tmp_path / "results")])
+    assert not ran
+
+
+def test_sealed_results_the_driver_did_not_start_are_refused(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch)
+    planted = tmp_path / "results" / "sealed" / "C" / "s1-1"
+    planted.mkdir(parents=True)
+    (planted / "run.json").write_text('{"exit": "record"}')
+    assert "did not start" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+    (tmp_path / "results" / "sealed" / "STARTED.json").write_text('{"lock_commit": "other", "seed": "x"}')
+    assert "another lock or seed" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+
+
+def test_an_ordinary_batch_is_not_written_to_the_sealed_results(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch)
+    (tmp_path / "debug").mkdir()
+    (tmp_path / "results" / "sealed").mkdir(parents=True)
+    (tmp_path / "elsewhere").mkdir()
+    (tmp_path / "elsewhere" / "debug").symlink_to(tmp_path / "results" / "sealed")     # another way to the same folder
+    err = refused(capsys, "--batch", "debug", "--results", str(tmp_path / "elsewhere"))
+    assert "only the sealed batch" in err and not ran
+
+
+def test_the_seal_is_made_from_the_comment_as_the_site_has_it(tmp_path, monkeypatch, capsys):
+    held = drive.locked()
+    monkeypatch.setattr(drive, "HERE", tmp_path)
+    monkeypatch.setattr(drive, "LOCK", tmp_path / "LOCK.json")
+    monkeypatch.setattr(drive, "SEED", tmp_path / "sealed" / "SEED.json")
+    monkeypatch.setattr(drive, "locked", lambda: held)
+    drive.LOCK.write_text(json.dumps(held))
+    monkeypatch.setattr(drive, "lock_commit", lambda: "abc")
+    monkeypatch.setattr(drive, "git", lambda *words: "2026-12-20T10:00:00-05:00")
+    said = {"body": "[R] a word\nof mine", "created_at": "2026-12-20T14:59:59Z", "link": "https://example.test/c/7"}
+    monkeypatch.setattr(drive, "comment", lambda repo, n: said)
+    with pytest.raises(SystemExit):
+        drive.main(["seal", "--repo", "o/n", "--comment-id", "7"])
+    assert "not made after the lock commit" in capsys.readouterr().err and not drive.SEED.exists()
+    said["created_at"] = "2026-12-21T00:30:00Z"
+    assert drive.main(["seal", "--repo", "o/n", "--comment-id", "7"]) == 0
+    seed = json.loads(drive.SEED.read_text())
+    assert seed["string"] == "[R] a word\nof mine" and seed["as_of"] == "2026-12-21" and seed["comment"] == said["link"]
+    assert seed["seed"].startswith("abc:[R] a word\nof mine:7")
+    assert json.loads((tmp_path / "sealed" / "inputs" / "s1" / "meta.json").read_text())["as_of"] == "2026-12-21"
+    with pytest.raises(SystemExit):
+        drive.main(["seal", "--repo", "o/n", "--comment-id", "8"])
+    assert "made once" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("argv", [["--runs", "1"], ["--only", "A,C"], ["--results", "elsewhere"]])
@@ -186,18 +246,23 @@ def test_a_second_sealed_run_beside_the_first_is_refused(tmp_path, monkeypatch, 
 
 
 def test_a_sealed_run_whose_estimate_does_not_fit_does_not_start(tmp_path, monkeypatch, capsys):
+    real = drive.estimate
     ran = sealed(tmp_path, monkeypatch)
-    ledger = tmp_path / "ledger.jsonl"
-    drive.call_model.note(ledger, {"who": "before", "usd": drive.call_model.CAP_USD - 1})
-    monkeypatch.delenv("CASE3_REPLIES")
-    monkeypatch.setenv("CASE3_LEDGER", str(ledger))
+    monkeypatch.setattr(drive, "estimate", real)
+    drive.call_model.note(tmp_path / "ledger.jsonl", {"who": "before", "usd": drive.call_model.CAP_USD - 1})
     monkeypatch.setattr(drive, "command", lambda column, *a: [] if column in "ABC" else "nothing")
     for column, usd in (("A", 0.03), ("B", 0.04), ("C", 0.19)):
         folder = tmp_path / "results" / "debug" / column / "d1-1"
         folder.mkdir(parents=True)
         (folder / "run.json").write_text(json.dumps({"usd": usd}))
-    assert drive.estimate(tmp_path / "results", 2, 5) == 2.6
+    states = list(drive.SEALED_STATES)
+    assert drive.estimate(tmp_path / "results", 2, states) == 2.6
     assert "does not fit under what is left" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+    for run in ("s1-1", "s1-2"):                                # two of C's ten are made: eight are still to pay for
+        done = tmp_path / "results" / "sealed" / "C" / run
+        done.mkdir(parents=True)
+        (done / "run.json").write_text('{"usd": 9}')
+    assert drive.estimate(tmp_path / "results", 2, states) == round(0.3 + 0.4 + 0.19 * 8, 4)
 
 
 # --- one run ---

@@ -435,9 +435,11 @@ driver, `LOCK.json`, the sealed batch and every result.
   nothing runs them. All three sessions are in the ledger.
 - 2026-12-20: whose comment counts. The reviewers of this repository post through a worker that
   writes a fixed line ("taken") before it posts what the reviewer wrote. That line is the
-  worker's and is not the reviewer's comment. The reviewer's first comment after the lock
-  commit is the first one that carries what the reviewer wrote, the worker's second post on the
-  issue. Its whole body as the site returns it is the string, and its id is the id.
+  worker's and is not a reviewer's comment. The comment that counts is the first one on the
+  issue, after the lock commit, that carries a reviewer's own text. The string is that comment's
+  whole body as the site returns it, the id is its id, and the `as_of` is the UTC date it was
+  made. The page's condition stands: the issue's timeline shows no comment deleted after the
+  lock.
 - 2026-12-20: three things the non-author reading before the lock found in the package, written
   down here because the table is read with them in mind. The original's round-1 templates have a
   place for an analyst's track record, which the original leaves empty unless a history is

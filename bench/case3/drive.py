@@ -2,7 +2,7 @@
 
     python3 bench/case3/drive.py lock                      write LOCK.json (then commit it: that is the lock)
     python3 bench/case3/drive.py check                     do the files still match LOCK.json?
-    python3 bench/case3/drive.py seal --string S --comment-id N --date YYYY-MM-DD
+    python3 bench/case3/drive.py seal --repo OWNER/NAME --comment-id N
                                                            make the sealed batch from the reviewer's comment
     python3 bench/case3/drive.py run [--batch sealed] [--runs 2] [--only A,C]
                                                            run the columns on a batch, in the page's order
@@ -11,15 +11,20 @@
 of every file of the engine (`src/`), the model ids, and every limit. The commit that adds
 `LOCK.json` is the lock commit.
 
-`seal` is refused unless `LOCK.json` is committed and unchanged. The seed is
-`<lock commit>:<string>:<comment id>`, with `:2`, `:3` added when the generator refuses it, and
-what was used is written to `sealed/SEED.json`.
+`seal` is refused unless `LOCK.json` is committed and unchanged. It reads the comment from the
+site itself (`gh api`): its whole body is the string, the UTC date it was made is the `as_of`,
+and it must have been made after the lock commit. The seed is `<lock commit>:<string>:<comment
+id>`, with `:2`, `:3` added when the generator refuses it, and what was used is written to
+`sealed/SEED.json` with the link of the comment. That it is the reviewer's first comment after
+the lock, and that none was deleted, is for a person to look at on the issue: the link is there.
 
 `run` on the sealed batch is refused when a file differs from `LOCK.json`; when the engine is
 taken from anywhere but this repository (`SATEC_SRC`); when `sealed/SEED.json` does not hold the
 seed its own lock commit, string and comment id give; when making the batch again from that seed
-gives other files or bytes; when the cost estimated from the runs made so far does not fit under
-what is left of the cap; or when another run of it is under way. On the sealed batch there is
+gives another seed, other files or other bytes; when the cost estimated for the runs still to
+make does not fit under what is left of the cap; when it is not a live run through the ledger;
+when the results folder holds runs the driver did not start; or when another run of it is under
+way. On the sealed batch there is
 nothing to choose: all five columns, the five states, the number of runs in `LOCK.json`, and
 the case's own results folder. The order is state, then run, then the
 columns, starting one column later with each state. Every run gets a new empty folder with a copy
@@ -30,6 +35,7 @@ is written down as `not run` with the reason. Every live call goes through the l
 (`CASE3_LEDGER`), and the run stops when the ledger is at the cap.
 """
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -143,22 +149,36 @@ def generate(seed: str, as_of: str, out: Path) -> str:
 def same_bytes(a: Path, b: Path) -> bool:
     """The same folders and files, with the same bytes; SEED.json aside."""
     def names(root, files):
-        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() == files and p.name != "SEED.json")
+        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() == files and p != root / "SEED.json")
     return (names(a, False) == names(b, False) and names(a, True) == names(b, True)
             and all((a / n).read_bytes() == (b / n).read_bytes() for n in names(a, True)))
 
 
-def seed_holds(seed: dict) -> bool:
-    """Is the seed in SEED.json the one its lock commit, string and comment id give?"""
-    base = f"{seed.get('lock_commit')}:{seed.get('string')}:{seed.get('comment_id')}"
-    return seed.get("seed") in (base, *(f"{base}:{n}" for n in range(2, 10)))
+def base_seed(seed: dict) -> str:
+    """The seed a lock commit, a string and a comment id give, before the generator is asked."""
+    return f"{seed.get('lock_commit')}:{seed.get('string')}:{seed.get('comment_id')}"
 
 
-def estimate(results: Path, runs: int, states: int) -> float:
-    """What the run of every column may cost: the dearest run made so far of each, times the runs."""
+def comment(repo: str, comment_id: str) -> dict:
+    """The comment as the site has it: body, the time it was made (UTC), its link."""
+    done = subprocess.run(["gh", "api", f"repos/{repo}/issues/comments/{comment_id}"], capture_output=True, text=True)
+    if done.returncode != 0:
+        raise SystemExit(f"the comment could not be read from the site: {done.stderr.strip()[:200]}")
+    got = json.loads(done.stdout)
+    return {"body": got["body"], "created_at": got["created_at"], "link": got["html_url"]}
+
+
+def estimate(results: Path, runs: int, states: list) -> float:
+    """What the sealed runs still to make may cost: for each column, the dearest run made so far
+    on another batch, times the runs of it that have no account yet. D has no run of its own
+    before the sealed batch and is counted at C's price."""
     total = 0.0
     for column in COLUMNS:
         if isinstance(command(column, Path("."), Path("."), ""), str):
+            continue
+        to_make = sum(1 for state in states for run in range(1, runs + 1)
+                      if not (results / "sealed" / column / f"{state}-{run}" / "run.json").exists())
+        if not to_make:
             continue
         source = "C" if column == "D" else column
         costs = []
@@ -173,7 +193,7 @@ def estimate(results: Path, runs: int, states: int) -> float:
                 costs.append(float(usd))
         if not costs:
             raise SystemExit(f"no run of column {source} so far to estimate the cost from")
-        total += max(costs) * runs * states
+        total += max(costs) * to_make
     return round(total, 4)
 
 
@@ -254,10 +274,8 @@ def main(argv=None) -> int:
     sub.add_parser("lock")
     sub.add_parser("check")
     seal = sub.add_parser("seal")
-    seal.add_argument("--string", required=True, help="the reviewer's string, as posted")
-    seal.add_argument("--comment-id", required=True, help="the id the site gave that comment")
-    seal.add_argument("--date", required=True, help="the UTC date of that comment")
-    seal.add_argument("--issue", required=True, help="the issue the comment is on, as a link")
+    seal.add_argument("--repo", required=True, help="the repository the issue is in, as owner/name")
+    seal.add_argument("--comment-id", required=True, help="the id the site gave the reviewer's comment")
     run = sub.add_parser("run")
     run.add_argument("--batch", default="sealed")
     run.add_argument("--runs", type=int, default=2)
@@ -266,6 +284,8 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     if args.what == "lock":
+        if not tree(ROOT / "src"):
+            parser.error("there is no engine (src/) to lock")
         LOCK.write_text(json.dumps(locked(), indent=2, sort_keys=True) + "\n")
         print(f"wrote {LOCK.relative_to(ROOT)}; the commit that adds it is the lock")
         return 0
@@ -279,10 +299,16 @@ def main(argv=None) -> int:
             parser.error("LOCK.json is not committed as it stands, or a file differs from it")
         if SEED.exists():
             parser.error("the sealed batch is already there: it is made once")
-        used = generate(f"{commit}:{args.string}:{args.comment_id}", args.date, HERE / "sealed")
-        SEED.write_text(json.dumps({"lock_commit": commit, "string": args.string, "comment_id": args.comment_id,
-                                    "issue": args.issue, "as_of": args.date, "seed": used},
-                                   indent=2, ensure_ascii=False) + "\n")
+        said = comment(args.repo, args.comment_id)
+        locked_at = git("log", "-1", "--format=%cI", commit)
+        made = datetime.fromisoformat(said["created_at"].replace("Z", "+00:00"))
+        if not locked_at or made <= datetime.fromisoformat(locked_at):
+            parser.error("the comment was not made after the lock commit")
+        held = {"lock_commit": commit, "string": said["body"], "comment_id": str(args.comment_id),
+                "comment": said["link"], "comment_made": said["created_at"],
+                "as_of": made.astimezone(timezone.utc).date().isoformat()}
+        used = generate(base_seed(held), held["as_of"], HERE / "sealed")
+        SEED.write_text(json.dumps({**held, "seed": used}, indent=2, ensure_ascii=False) + "\n")
         print(f"sealed batch made from the seed {used!r}")
         return 0
 
@@ -293,6 +319,8 @@ def main(argv=None) -> int:
         parser.error("set CASE3_LEDGER (a live run) or CASE3_REPLIES (recorded replies)")
     batch = HERE / args.batch
     if batch.resolve() != (HERE / "sealed").resolve():
+        if (args.results / args.batch).resolve() == (HERE / "results" / "sealed").resolve():
+            parser.error("only the sealed batch is written to the sealed results")
         return run_batch(batch, args.results / args.batch, args.runs, columns)
 
     found = differences()
@@ -310,19 +338,15 @@ def main(argv=None) -> int:
         parser.error("there is no sealed batch yet (drive.py seal)")
     if seed.get("lock_commit") != lock_commit():
         parser.error("the sealed batch was made for another lock commit")
-    if not seed_holds(seed):
-        parser.error("SEED.json does not hold the seed its lock commit, string and comment id give")
-    with tempfile.TemporaryDirectory(prefix="case3-seal-") as again:
-        make.generate(seed["seed"], Path(again) / "sealed", list(SEALED_STATES), seed["as_of"])
+    with tempfile.TemporaryDirectory(prefix="case3-seal-") as again:      # the whole choice of the seed, made again
+        if generate(base_seed(seed), seed.get("as_of"), Path(again) / "sealed") != seed.get("seed"):
+            parser.error("SEED.json does not hold the seed its lock commit, string and comment id give")
         if not same_bytes(Path(again) / "sealed", batch):
             parser.error("making the sealed batch again from its seed gives other files or bytes")
-    results = args.results / "sealed"
     ledger = os.environ.get("CASE3_LEDGER")
-    if ledger and not any(results.rglob("run.json")):          # before the first sealed run, not on a restart
-        needed, left = estimate(args.results, args.runs, len(SEALED_STATES)), call_model.CAP_USD - call_model.spent(ledger)
-        if needed > left:
-            parser.error(f"the estimate ({needed:g} USD) does not fit under what is left of the cap ({left:g} USD)")
-        print(f"estimate {needed:g} USD; {left:g} USD is left under the cap")
+    if not ledger or os.environ.get("CASE3_REPLIES"):
+        parser.error("the sealed batch is run live, through the ledger (CASE3_LEDGER, and no CASE3_REPLIES)")
+    results = args.results / "sealed"
     results.mkdir(parents=True, exist_ok=True)
     try:
         held = os.open(results / ".running", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
@@ -331,6 +355,17 @@ def main(argv=None) -> int:
                      "look before taking the file away")
     try:
         os.close(held)
+        started = results / "STARTED.json"                    # the driver's own mark: the runs here are its own
+        if not started.exists():
+            if any(results.rglob("run.json")):
+                parser.error("the sealed results hold runs the driver did not start")
+            started.write_text(json.dumps({"lock_commit": seed["lock_commit"], "seed": seed["seed"]}, indent=2) + "\n")
+        elif json.loads(started.read_text()) != {"lock_commit": seed["lock_commit"], "seed": seed["seed"]}:
+            parser.error("the sealed results were started for another lock or seed")
+        needed, left = estimate(args.results, args.runs, list(SEALED_STATES)), call_model.CAP_USD - call_model.spent(ledger)
+        if needed > left:
+            parser.error(f"the estimate ({needed:g} USD) does not fit under what is left of the cap ({left:g} USD)")
+        print(f"estimate for the runs still to make {needed:g} USD; {left:g} USD is left under the cap")
         return run_batch(batch, results, args.runs, COLUMNS, states=list(SEALED_STATES))
     finally:
         (results / ".running").unlink(missing_ok=True)
