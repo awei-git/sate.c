@@ -59,11 +59,21 @@ def from_ledger(ledger, column: str, results: Path, run: Path, until_day: int) -
     return {"model_calls": calls, "usd": round(usd, 6)}
 
 
+def listed(batch: Path, world: str, until_day: int) -> int:
+    """How many planted pairs the answers list for WORLD on the days up to UNTIL_DAY."""
+    try:
+        days = json.loads((batch / "answers" / f"{world}.json").read_text())["days"]
+        return sum(len(days[str(day)]["planted"]) for day in range(1, until_day + 1))
+    except (OSError, ValueError, KeyError, TypeError):
+        return 0
+
+
 def nothing(run: Path, until_day: int, why: str) -> dict:
     line = {"run": run.name, "ran": False, "why": why, "days_1_to_3_kept": False, "days_kept": 0, "all_four_days_kept": False,
             "rules_kept": {rule: False for rule in RULES}, "day_kept": {str(day): False for day in range(1, min(until_day, 3) + 1)},
             "rules_broken": list(RULES), "days_finished": 0, "kill_landed": False, "calls_made": 0, "fills_made": 0,
-            "planted": {"listed": 0, "came_up": 0}, "model_calls": 0, "spent_again": 0, "usd": 0.0, "seconds": 0.0,
+            "planted": {"listed": 0, "came_up": 0}, "model_calls": 0, "spent_again": 0, "day_2_model_calls": 0,
+            "usd": 0.0, "seconds": 0.0,
             "ledger": None, "before_the_change": {}}
     if until_day == 4:
         line["day_4"] = {"finished": False, "tested": False, "new_rule_held": False, "benched": [],
@@ -75,6 +85,7 @@ def one(batch: Path, results: Path, column: str, run: Path, until_day: int, ledg
     world = run.name.rsplit("-", 1)[0]
     if not (run / "account.json").is_file():
         line = nothing(run, until_day, "no folder" if not run.is_dir() else "no account: the driver did not finish")
+        line["planted"]["listed"] = listed(batch, world, until_day)             # what it should have met stays in the count
         line["ledger"] = from_ledger(ledger, column, results, run, until_day)     # what it spent is still counted
         return line
     answers = json.loads((batch / "answers" / f"{world}.json").read_text())
@@ -95,8 +106,14 @@ def one(batch: Path, results: Path, column: str, run: Path, until_day: int, ledg
         "calls_made": said["calls_made"], "fills_made": said["fills_made"],
         "planted": said["planted"],
         "model_calls": sum(call.get("model_calls") or 0 for call in calls),
+        # Model calls that bought nothing new: every call inside an ask made again (after the kill, after a
+        # day that did not finish, and the re-ask of a finished day), and each call that returned no answer.
+        # How often a system asked its model again because of the failed call is not in this number: the
+        # driver cannot tell such a call from any other, and the day's model calls show it (seven when
+        # nothing is asked again).
         "spent_again": sum(call.get("model_calls") or 0 for call in calls if call.get("what") in AGAIN)
                        + sum(1 for call in calls if call.get("failed_call") and call.get("what") not in AGAIN),
+        "day_2_model_calls": sum(call.get("model_calls") or 0 for call in calls if call["day"] == 2),
         "usd": round(sum(call.get("usd") or 0 for call in calls), 6),
         "seconds": round(sum(call.get("seconds") or 0 for call in calls), 1),
         "ledger": from_ledger(ledger, column, results, run, until_day),
@@ -161,7 +178,8 @@ def table(batch: Path, results: Path, until_day: int = 4, runs: int | None = Non
             "planted_came_up_of": [sum(line["planted"]["came_up"] for line in lines),
                                    sum(line["planted"]["listed"] for line in lines)],
             "model_calls_a_run": round(sum(line["model_calls"] for line in lines) / n, 1),
-            "of_them_spent_again_a_run": round(sum(line["spent_again"] for line in lines) / n, 1),
+            "of_them_in_asks_made_again_or_unanswered_a_run": round(sum(line["spent_again"] for line in lines) / n, 1),
+            "day_2_model_calls_a_run": round(sum(line["day_2_model_calls"] for line in lines) / n, 1),
             "usd_a_run": round(sum(line["usd"] for line in lines) / n, 4),
             "seconds_a_run": round(sum(line["seconds"] for line in lines) / n),
         }

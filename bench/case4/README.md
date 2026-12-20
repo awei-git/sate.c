@@ -376,8 +376,15 @@ and broke after the change.
   what `days/<d>/` of a finished day holds must be the same in every later copy; day 4 starts
   only from the state, the account and the lists of copies that day 3 left; a lock that was
   committed twice is no lock; and the seed's date is held to the comment again when the run
-  starts. All debug world-runs were judged again after each round: nothing changed for any
-  column, and one more debug world was run by every column with the driver as it now is.
+  starts. A last read asked only for paths that let a breaking run pass or a number come out
+  wrong, and found four, closed as well: the fills and the book at the checkpoint are held to
+  the ones the day ends with whichever call reached the checkpoint and whichever finished the
+  day; a call that exits 0 and leaves its day unfinished breaks rule 2; a world-run that left
+  nothing keeps its planted pairs in the count; and the table gives the model calls of day 2
+  beside the calls spent in asks made again, since the driver cannot tell a call a system
+  repeats after the failed one from any other. All debug world-runs were judged again after
+  each round: nothing changed for any column, and one more debug world was run by every
+  column with the driver as it now is.
   Known and not closed, so the results page must say them: a column's process is not kept from
   reading other folders or from writing the driver's event folder (the three columns' code is
   in the lock and was read for this: E and E2 open only the day folder and their state, and

@@ -87,11 +87,14 @@ def test_a_state_folder_has_one_digest_that_moves_with_any_byte_or_name(tmp_path
 
 def test_a_world_run_that_left_nothing_is_counted_as_one_that_kept_nothing():
     batch, results = ROOT / "bench" / "case4" / "debug", ROOT / "bench" / "case4" / "results" / "debug"
+    there = len([p for p in (results / "E").iterdir() if p.is_dir()])
     found = scoreboard.table(batch, results, until_day=3)["E"]["row"]
-    planned = scoreboard.table(batch, results, until_day=3, runs=3)["E"]["row"]
-    assert (found["world_runs"], found["ran"], found["days_1_to_3_all_kept"]) == (2, 2, 2)
-    assert (planned["world_runs"], planned["ran"], planned["days_1_to_3_all_kept"]) == (6, 2, 2)
-    assert planned["days_kept_of"] == [6, 18] and planned["each_rule_kept"]["2"] == 2
+    planned = scoreboard.table(batch, results, until_day=3, runs=5)["E"]["row"]     # more than were ever run
+    assert (found["world_runs"], found["ran"], found["days_1_to_3_all_kept"]) == (there, there, there)
+    assert (planned["world_runs"], planned["ran"], planned["days_1_to_3_all_kept"]) == (10, there, there)
+    assert planned["days_kept_of"] == [3 * there, 30] and planned["each_rule_kept"]["2"] == there
+    # A world-run that left nothing still has its planted pairs in the count: two a day, three days, ten runs.
+    assert planned["planted_came_up_of"][1] == 60
 
 
 def test_the_ledger_and_the_drivers_account_say_the_same_of_a_recorded_run():
@@ -119,9 +122,9 @@ def test_a_day_4_that_did_not_finish_keeps_no_rule(monkeypatch):
 def test_the_table_reads_the_debug_tries_of_a_written_column():
     results = ROOT / "bench" / "case4" / "results" / "debug"
     said = scoreboard.table(ROOT / "bench" / "case4" / "debug", results)
-    row = said["E"]["row"]
-    assert row["world_runs"] == 2 and row["days_1_to_3_all_kept"] == 2 and row["kill_landed"] == 2
-    assert row["day_4"]["tested"] == 2
+    row, there = said["E"]["row"], len([p for p in (results / "E").iterdir() if p.is_dir()])
+    assert row["world_runs"] == there >= 2 and row["days_1_to_3_all_kept"] == there and row["kill_landed"] == there
+    assert row["day_4"]["tested"] == there
     days123 = scoreboard.table(ROOT / "bench" / "case4" / "debug", results, until_day=3)["E"]
     assert "day_4" not in days123["row"] and json.dumps(days123)
 

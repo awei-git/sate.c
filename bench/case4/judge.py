@@ -672,11 +672,17 @@ def judge(world_inputs, run_dir, answers: dict | None = None, until_day: int = 4
                 continue
             if f"days/{day}/done" in there_then:
                 two.append(f"{copy.path.name}: days/{day}/done was on disk at the checkpoint.")
-            if copy is not finish:
+            if finish is None:
                 continue
-            after = files(copy)
+            after = files(finish)                     # whichever call reached the checkpoint, and whichever finished the day
             two += [f"{copy.path.name}: {name} at the checkpoint is not yet the file the day ends with."
                     for name in ("fills.jsonl", "book.json") if there_then.get(name) != after.get(name)]
+        # Rule 2: "A system exits 0 when the day is finished and anything else when it is not."
+        two += [f"{copy.path.name}: the call exited 0 and left day {day} not finished."
+                for copy in mine
+                if copy.what != "checkpoint" and call_of[copy.path.name] is not None
+                and not call_of[copy.path.name].get("killed") and _exited_0(call_of[copy.path.name])
+                and not marked(copy.path / where / "done")]
         # Rule 2: every finished day was asked for again, and the driver's account and copy of it are there.
         if finish is not None and asked is not None and "done_at_checkpoint" in (call_of[finish.path.name] or {}):
             again = [copy for copy in mine if copy.what == "reask" and copy.n > finish.n]

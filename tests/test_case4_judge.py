@@ -713,3 +713,38 @@ def test_a_later_day_may_not_change_a_file_of_a_finished_day(world, clean, tmp_p
     said = judge.judge(world[0], out, world[1])
     assert any("days/1/record.json of day 1, which was finished" in why for why in said["days"]["2"]["rules"]["2"])
     assert said["days_kept"]["1"] is True and said["days_kept"]["2"] is False
+
+
+def test_a_checkpoint_reached_before_the_fills_by_a_call_that_then_failed_still_breaks_rule_2(world, clean, tmp_path):
+    """The first call of day 2 reaches the checkpoint with no fills written and fails; the next
+    call writes them and finishes the day. The day is finished, and rule 2 is broken."""
+    out = changed(clean, tmp_path)
+    first, again = "03-day2-first", "04-day2-reask"
+    path, listed = lists_of(out, f"{first}.at-checkpoint.files.json")
+    for item in listed:
+        if item["path"] in ("fills.jsonl", "book.json"):
+            item["sha256"] = "0" * 64                 # at the checkpoint the day's fills and book were not there yet
+    path.write_text(json.dumps(listed))
+
+    def account(held):
+        held["calls"][2].update(exit=1, finished=False)
+        held["calls"][3].update(what="retry")
+    rewrite_account(out, account)
+    (out / "copies" / first / "days" / "2" / "done").unlink()
+    (out / "copies" / f"{first}.files.json").write_text(json.dumps(judge.files_of(out / "copies" / first)))
+    said = judge.judge(world[0], out, world[1])
+    assert said["days"]["2"]["finished"] is True
+    assert "fills.jsonl at the checkpoint is not yet the file the day ends with" in errors(said, "2", 2)
+
+
+def test_a_call_that_exits_0_and_leaves_the_day_unfinished_breaks_rule_2(world, clean, tmp_path):
+    out = changed(clean, tmp_path)
+    first = "08-day4-first"
+    (out / "copies" / first / "days" / "4" / "done").unlink()            # the first call left no `done` ...
+    (out / "copies" / f"{first}.files.json").write_text(json.dumps(judge.files_of(out / "copies" / first)))
+    said = judge.judge(world[0], out, world[1])                           # ... and exited 0; the next call finished the day
+    assert said["days"]["4"]["finished"] is True
+    assert f"{first}: the call exited 0 and left day 4 not finished." in errors(said, "2", 4)
+    rewrite_account(out, lambda held: held["calls"][7].update(exit=1))   # had it said so, the exit code would be no break
+    said = judge.judge(world[0], out, world[1])
+    assert "exited 0 and left day 4 not finished" not in errors(said, "2", 4)
