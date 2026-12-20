@@ -50,6 +50,9 @@ again" cannot be put together from it, and no `first_record.json` is written.
 
 With neither of the first two set the run is refused. With both, the recorded replies are used.
 
+    SATEC_SRC=<folder>     where the engine's `src` is, when this file is used outside the
+                           engine's own repository. Unset, it is `src` of this repository.
+
 The engine starts `claude` itself. For a live run this file puts a command of that name first on
 `PATH`: this same file, started with `--as-claude`. It asks whether the call may be made, starts
 the real `claude` with the same arguments, reports what the call cost, and passes the output and
@@ -273,8 +276,9 @@ def run(state_dir: Path, who: str, package: Path = PACKAGE, keep: Path | None = 
     replies, ledger = os.environ.get("CASE3_REPLIES"), os.environ.get("CASE3_LEDGER")
     if not (replies or ledger):
         raise ValueError("neither CASE3_LEDGER nor CASE3_REPLIES is set: no live call outside the ledger")
-    if str(ROOT / "src") not in sys.path:
-        sys.path.insert(0, str(ROOT / "src"))
+    engine = os.environ.get("SATEC_SRC") or str(ROOT / "src")     # the engine: this repository's, or the one named
+    if engine not in sys.path:
+        sys.path.insert(0, engine)
     import build_agentic_system  # noqa: PLC0415 - the engine, as its own command line imports it
 
     meta = json.loads((state_dir / "meta.json").read_text())

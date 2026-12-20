@@ -151,8 +151,9 @@ def own_folder(work: Path) -> Path:
 
 def session(work: Path, model: str, hide: list, ask: str = ASK) -> dict:
     """Run the one session in WORK and return what the command line said of it."""
-    if str(ROOT / "src") not in sys.path:
-        sys.path.insert(0, str(ROOT / "src"))
+    engine = os.environ.get("SATEC_SRC") or str(ROOT / "src")     # the engine: this repository's, or the one named
+    if engine not in sys.path:
+        sys.path.insert(0, engine)
     from hurm import sandbox  # noqa: PLC0415 - only the mechanism that holds the session
     argv = ["claude", "-p", ask, "--model", model,
             "--output-format", "json", "--setting-sources", "", "--permission-mode", "acceptEdits",
