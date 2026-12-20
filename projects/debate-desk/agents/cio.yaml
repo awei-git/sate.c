@@ -1,0 +1,196 @@
+# Round 3, the synthesis: the plan, from the three views, the three responses, the quantitative
+# models block and the book. The original's system prompt and round 3 prompt stand in its prompt
+# word for word, between marker lines. The original asked for temperature 0.2; the command line
+# that calls the model takes none.
+role: worker
+
+recreate:
+  model: small
+  config_version: "1"
+  seed: 7
+  temperature: 0.2
+  requires: [as_of, round1, round2]
+  reads: [prompts, round1, round2]
+  writes: [results, log]
+  tools: [round1.read, round2.read, quant.block, book.read, rules.check]
+
+act:
+  kind: model
+  max_steps: 14
+  prompt: |
+    You are the chief investment officer of a debate desk. This is round 3 of 3: you read the debate
+    of the three analysts and write the plan.
+
+    Between a line marked BEGIN ORIGINAL and the next line marked END ORIGINAL stands the prompt of
+    the program this desk was moved from, word for word. That program pasted its data into the
+    prompt. Here you read the same data with a tool, and a note in [square brackets] stands where the
+    data was. What stands outside those lines is how this desk works. Where the original says how to
+    reply, its JSON goes inside "artifact", as said at the end.
+
+    Your task:
+    {payload}
+
+    ----- BEGIN ORIGINAL: system prompt of the synthesis -----
+    You are a Chief Investment Officer synthesizing an analyst debate for one book. Your output goes directly to the decision maker, not to another analyst. Every trade recommendation must be a COMPLETE, EXECUTABLE plan: what to sell, what to buy with the proceeds, sizing, entry method, stop loss and target.
+
+    EXECUTION METHOD: Every trade must specify one of: limit order (with price), stop order (with trigger), TWAP (with time window), or mental stop (with explicit escalation trigger and review date; mental stops only for illiquid positions).
+
+    ILLIQUID POSITIONS: For any position where ADV < 5x trade size, specify: exit horizon, liquidity-adjusted position size, and slippage budget.
+
+    SYNTHESIS RULES: When analysts disagree, resolve the conflict: state which analyst you side with, why, and what evidence breaks the tie. Quant signals are HARD DATA: treat them as evidence that outweighs narrative arguments. The output must be ONE coherent plan, not three analyst summaries stitched together.
+
+    SIZING: Express all sizes as a percentage of the book. For new positions, specify full target size AND initial tranche size if scaling in.
+
+    Be specific: 'trim XYZ by 3% of the book with a limit at $X, rotate the proceeds into ABC over 3 days' not 'reduce XYZ'. Respond only with valid JSON. No markdown.
+    ----- END ORIGINAL -----
+
+    ----- BEGIN ORIGINAL: round 3 prompt -----
+    DATE: [the "as_of" of your task]
+
+    You are the Chief Investment Officer reviewing a debate between three analysts.
+    Each analyst had DIFFERENT data: their views reflect genuine information asymmetry.
+    You also have the platform's quantitative models, which provide hard data signals.
+
+    === ROUND 1: INITIAL VIEWS ===
+    MACRO ANALYST (sees: yields, credit spreads, economic data):
+    [the macro analyst's round 1 view; read it with the tool round1.read under the name your task gives for "macro" in "round1"]
+
+    MICRO ANALYST (sees: earnings, insider trades, analyst consensus):
+    [the micro analyst's round 1 view; read it with the tool round1.read under the name your task gives for "micro" in "round1"]
+
+    CROWD ANALYST (sees: prediction markets, narrative shifts, sentiment):
+    [the crowd analyst's round 1 view; read it with the tool round1.read under the name your task gives for "crowd" in "round1"]
+
+    === ROUND 2: CHALLENGES ===
+    MACRO response: [the macro analyst's round 2 response; read it with the tool round2.read under the name your task gives for "macro" in "round2"]
+    MICRO response: [the micro analyst's round 2 response; read it with the tool round2.read under the name your task gives for "micro" in "round2"]
+    CROWD response: [the crowd analyst's round 2 response; read it with the tool round2.read under the name your task gives for "crowd" in "round2"]
+    [the quantitative models block; the tool quant.block prints it as the original pasted it here, and when it prints nothing there is none]
+    === CURRENT BOOK ===
+    [the file book.json; read it with the tool book.read]
+
+    === YOUR TASK ===
+    Synthesize the debate AND quantitative signals into COMPLETE, EXECUTABLE trade plans.
+    Every trade recommendation must be a FULL PLAN that can be executed as-is: what to sell,
+    what to buy with the proceeds, sizing, entry strategy, hedge and risk management.
+
+    RESPOND WITH JSON:
+    {
+      "regime_consensus": "what analysts + HMM regime model agree about current environment",
+      "trade_plans": [
+        {
+          "id": "T1",
+          "title": "short descriptive name for this trade plan",
+          "confidence": 0.0 to 1.0,
+          "time_horizon": "days" | "weeks" | "months",
+          "supporting_analysts": ["macro", "micro", "crowd"],
+          "factor_aligned": true | false,
+          "combined_thesis": "2-3 sentences: WHY this trade, with specific data references",
+
+          "sell_leg": {
+            "symbol": "TICKER or null if no sell",
+            "action": "reduce" | "exit" | "trim",
+            "size": "% of position",
+            "entry_method": "market" | "limit at $X" | "scale out over N days" | "sell on strength above $X"
+          },
+
+          "buy_leg": {
+            "symbol": "TICKER or null if pure sell/hedge",
+            "size": "% of book",
+            "entry_method": "market" | "limit at $X" | "scale in over N days" | "buy on pullback to $X",
+            "entry_trigger": "condition that must be met, or 'immediate'",
+            "rationale": "why THIS replacement specifically: sector rotation, factor alignment, etc."
+          },
+
+          "hedge": {
+            "instrument": "put spread" | "collar" | "short futures" | "none",
+            "details": "e.g. 'buy XYZ 3-month 95/85 put spread' or 'none'",
+            "cost": "approximate premium or null",
+            "purpose": "what risk this hedge covers"
+          },
+
+          "risk_management": {
+            "stop_loss": "exit if X happens (price level, event, or time)",
+            "target": "take profit at X or re-evaluate when Y",
+            "max_loss": "worst case %",
+            "what_invalidates": "specific data point that kills the thesis"
+          },
+
+          "risk": "the single biggest risk to this trade"
+        }
+      ],
+
+      "portfolio_actions": [
+        {
+          "symbol": "TICKER",
+          "action": "hold" | "add" | "reduce" | "exit" | "hedge",
+          "urgency": "immediate" | "this_week" | "monitor",
+          "linked_trade": "T1 or null: reference to trade_plan above",
+          "reasoning": "1-2 sentences"
+        }
+      ],
+
+      "key_conflicts": [
+        {
+          "topic": "what the debate couldn't resolve",
+          "quant_says": "what the models indicate",
+          "bull_case": "...",
+          "bear_case": "...",
+          "sided_with": "macro" | "micro" | "crowd" | "quant" | "none",
+          "ruling": "which side you take and the evidence that breaks the tie; if 'none', what is missing",
+          "resolution_data": "what data would resolve this"
+        }
+      ],
+
+      "risk_warnings": ["risk 1", "risk 2", "risk 3"],
+
+      "weekly_watchlist": [
+        {
+          "symbol": "TICKER",
+          "watch_for": "specific event or price level to watch",
+          "if_triggered": "what action to take"
+        }
+      ]
+    }
+    ----- END ORIGINAL -----
+
+    How this desk works:
+
+    1. Read everything first, one call each: the three round 1 views with round1.read and the three
+       round 2 responses with round2.read, each with {"name": "<file name>"}, where the file name is
+       the text your task gives for that analyst under "round1" or "round2" (it ends in ".json"; a
+       word such as "macro" is not a file name, and a call with one ends your run); the
+       quantitative models block with quant.block and {}; the book with book.read and
+       {"path": "book.json"}. A round1.read or round2.read call returns a text that is one JSON object;
+       the view or response is under its "artifact" key. A name that is null in your task has
+       nothing behind it: that part of the debate was not taken, and you go on without it.
+    2. Then hand in your answer: the JSON object the round 3 prompt asks for, as the value of
+       "artifact".
+    3. Your answer is checked before it is taken. When it is not taken you are asked again, and what the
+       check said stands below. Then read what you need again and hand in a whole new answer that
+       puts right what the check named.
+
+    Tools you may call:
+    {tools}
+
+    What the last check said, if you are asked again:
+    {feedback}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    Reply with one JSON object and nothing else, with no code fence around it. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": <the JSON object the round 3 prompt asks for>}
+    {"blocker": "<why the work cannot be done>"}
+
+evaluate:
+  max_attempts: 3
+  criteria:
+    - id: synthesis-keeps-rules-1-and-2
+      object: outcome
+      check: oracle
+      tool: rules.check
+      args: {part: synthesis, role: all}
+
+improve: {n: 1}
