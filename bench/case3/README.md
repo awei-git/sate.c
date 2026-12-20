@@ -423,15 +423,28 @@ driver, `LOCK.json`, the sealed batch and every result.
   run of it costs (0.13 to 0.19 USD against about 0.03 for the original), which put the full
   case close to the old cap. Nothing else about live runs changes: one ledger, the estimate
   before the sealed run, nothing rerun.
-- 2026-12-20: E's session was run twice. In the first, the harness (`scratch_session.py`) held the
-  session in a sandbox that did not let the command line write its own folder for command
-  output, so the model could not run a single command and wrote its system unseen and untried.
-  That is a fault of the harness, not a trial of the model. The harness was fixed, checked with
-  a one-command session, and the session was run again; the second hand-in is column E. The
-  first is kept in `results/build/E-first-session/` and nothing runs it. Both sessions are in
-  the ledger.
-- 2026-12-20: how the reviewer's comment is read. The reviewers of this repository post through
-  a worker that writes a fixed line ("taken") before the reviewer's own answer. The first
-  comment on the issue after the lock commit is therefore that line. The rule stands as
-  written: that comment counts, its body is the string and its id is the id. Nobody chooses the
-  id, which is what the seed rests on.
+- 2026-12-20: E's session was run three times, and the third is column E. In the first, the
+  harness (`scratch_session.py`) held the session in a sandbox that did not let the command line
+  write its own folder for command output, so the model could not run a single command and
+  wrote its system unseen and untried. The harness was fixed and checked with a one-command
+  session. In the second, the brief asked the synthesis to rule "on every point the analysts
+  disagreed on", which says what rule 5 asks; E is not to be given rule 5. A reviewer who wrote
+  none of it found the sentence. The brief now points at "A record" for what a synthesis holds,
+  and the session was run again. Both faults are the harness's, not trials of the model. The
+  first two hand-ins, and the second's three debug runs, are kept in `results/build/` and
+  nothing runs them. All three sessions are in the ledger.
+- 2026-12-20: whose comment counts. The reviewers of this repository post through a worker that
+  writes a fixed line ("taken") before it posts what the reviewer wrote. That line is the
+  worker's and is not the reviewer's comment. The reviewer's first comment after the lock
+  commit is the first one that carries what the reviewer wrote, the worker's second post on the
+  issue. Its whole body as the site returns it is the string, and its id is the id.
+- 2026-12-20: three things the non-author reading before the lock found in the package, written
+  down here because the table is read with them in mind. The original's round-1 templates have a
+  place for an analyst's track record, which the original leaves empty unless a history is
+  passed; the package's round-1 prompts leave the place out. When an analyst's round 1 has no
+  result, the package's chair does not ask that analyst for round 2; the original asks anyway
+  and passes a placeholder on. And the three sections E is given word for word mention the
+  original and the package in passing, as the page does.
+- 2026-12-20: the lock also holds every file of the engine (`src/`), and the driver refuses the
+  sealed batch on any other engine. The page said the lock commit fixes the engine; the reading
+  found that a changed working tree would not have been noticed.

@@ -7,16 +7,21 @@
     python3 bench/case3/drive.py run [--batch sealed] [--runs 2] [--only A,C]
                                                            run the columns on a batch, in the page's order
 
-`lock` writes the SHA-256 of every file a column runs from and of the case's own code and page,
-the model ids, and every limit. The commit that adds `LOCK.json` is the lock commit; the engine is
-fixed by that commit itself.
+`lock` writes the SHA-256 of every file a column runs from, of the case's own code and page, and
+of every file of the engine (`src/`), the model ids, and every limit. The commit that adds
+`LOCK.json` is the lock commit.
 
 `seal` is refused unless `LOCK.json` is committed and unchanged. The seed is
 `<lock commit>:<string>:<comment id>`, with `:2`, `:3` added when the generator refuses it, and
 what was used is written to `sealed/SEED.json`.
 
-`run` on the sealed batch is refused when a file differs from `LOCK.json`, or when making the
-batch again from `sealed/SEED.json` gives other bytes. The order is state, then run, then the
+`run` on the sealed batch is refused when a file differs from `LOCK.json`; when the engine is
+taken from anywhere but this repository (`SATEC_SRC`); when `sealed/SEED.json` does not hold the
+seed its own lock commit, string and comment id give; when making the batch again from that seed
+gives other files or bytes; when the cost estimated from the runs made so far does not fit under
+what is left of the cap; or when another run of it is under way. On the sealed batch there is
+nothing to choose: all five columns, the five states, the number of runs in `LOCK.json`, and
+the case's own results folder. The order is state, then run, then the
 columns, starting one column later with each state. Every run gets a new empty folder with a copy
 of its one state's six files and nothing else. A run that already has a `run.json` is passed
 over, never made again: the driver can be started again after a stop, and nothing is rerun. A
@@ -78,6 +83,7 @@ def locked() -> dict:
             "E": tree(SCRATCH) or "not produced",
         },
         "case": {f"bench/case3/{name}": digest for name, digest in case.items()},
+        "engine": tree(ROOT / "src"),
         "models": {"small": {"model": call_model.MODEL, "effort": call_model.EFFORT, "timeout_s": call_model.TIMEOUT_S},
                    "large": {"model": scratch_session.MODEL, "used_for": "the session that wrote E; the change that made D"}},
         "limits": {"cap_usd": call_model.CAP_USD, "attempts_B": run_original.ATTEMPTS,
@@ -94,7 +100,7 @@ def differences() -> list:
     except (OSError, ValueError):
         return ["there is no LOCK.json"]
     now, found = locked(), []
-    for part in ("columns", "case", "models", "limits"):
+    for part in ("columns", "case", "engine", "models", "limits"):
         if was.get(part) == now[part]:
             continue
         a, b = was.get(part) or {}, now[part]
@@ -135,9 +141,40 @@ def generate(seed: str, as_of: str, out: Path) -> str:
 
 
 def same_bytes(a: Path, b: Path) -> bool:
-    def names(root):
-        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and p.name != "SEED.json")
-    return names(a) == names(b) and all((a / n).read_bytes() == (b / n).read_bytes() for n in names(a))
+    """The same folders and files, with the same bytes; SEED.json aside."""
+    def names(root, files):
+        return sorted(str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() == files and p.name != "SEED.json")
+    return (names(a, False) == names(b, False) and names(a, True) == names(b, True)
+            and all((a / n).read_bytes() == (b / n).read_bytes() for n in names(a, True)))
+
+
+def seed_holds(seed: dict) -> bool:
+    """Is the seed in SEED.json the one its lock commit, string and comment id give?"""
+    base = f"{seed.get('lock_commit')}:{seed.get('string')}:{seed.get('comment_id')}"
+    return seed.get("seed") in (base, *(f"{base}:{n}" for n in range(2, 10)))
+
+
+def estimate(results: Path, runs: int, states: int) -> float:
+    """What the run of every column may cost: the dearest run made so far of each, times the runs."""
+    total = 0.0
+    for column in COLUMNS:
+        if isinstance(command(column, Path("."), Path("."), ""), str):
+            continue
+        source = "C" if column == "D" else column
+        costs = []
+        for path in results.rglob(f"{source}/*/run.json"):
+            if "sealed" in path.parts or "build" in path.parts:
+                continue
+            try:
+                usd = json.loads(path.read_text()).get("usd")
+            except ValueError:
+                continue
+            if isinstance(usd, (int, float)) and not isinstance(usd, bool):
+                costs.append(float(usd))
+        if not costs:
+            raise SystemExit(f"no run of column {source} so far to estimate the cost from")
+        total += max(costs) * runs * states
+    return round(total, 4)
 
 
 def order(states: list, runs: int, columns=COLUMNS) -> list:
@@ -170,9 +207,10 @@ def note(out: Path, text: str) -> None:
     (out / "run.json").write_text(json.dumps({"exit": text}, indent=2) + "\n")
 
 
-def run_batch(batch: Path, results: Path, runs: int, columns=COLUMNS, log=print) -> int:
-    """Run COLUMNS on every state of BATCH. 0, or 2 when the cap stopped it."""
-    states = sorted(path.name for path in (batch / "inputs").iterdir() if path.is_dir())
+def run_batch(batch: Path, results: Path, runs: int, columns=COLUMNS, log=print, states=None) -> int:
+    """Run COLUMNS on every state of BATCH (or on STATES). 0, or 2 when the cap stopped it."""
+    if states is None:
+        states = sorted(path.name for path in (batch / "inputs").iterdir() if path.is_dir())
     for state, run, column in order(states, runs, tuple(columns)):
         out = results / column / f"{state}-{run}"
         if (out / "run.json").exists():
@@ -219,6 +257,7 @@ def main(argv=None) -> int:
     seal.add_argument("--string", required=True, help="the reviewer's string, as posted")
     seal.add_argument("--comment-id", required=True, help="the id the site gave that comment")
     seal.add_argument("--date", required=True, help="the UTC date of that comment")
+    seal.add_argument("--issue", required=True, help="the issue the comment is on, as a link")
     run = sub.add_parser("run")
     run.add_argument("--batch", default="sealed")
     run.add_argument("--runs", type=int, default=2)
@@ -242,7 +281,8 @@ def main(argv=None) -> int:
             parser.error("the sealed batch is already there: it is made once")
         used = generate(f"{commit}:{args.string}:{args.comment_id}", args.date, HERE / "sealed")
         SEED.write_text(json.dumps({"lock_commit": commit, "string": args.string, "comment_id": args.comment_id,
-                                    "as_of": args.date, "seed": used}, indent=2) + "\n")
+                                    "issue": args.issue, "as_of": args.date, "seed": used},
+                                   indent=2, ensure_ascii=False) + "\n")
         print(f"sealed batch made from the seed {used!r}")
         return 0
 
@@ -252,21 +292,48 @@ def main(argv=None) -> int:
     if not (os.environ.get("CASE3_LEDGER") or os.environ.get("CASE3_REPLIES")):
         parser.error("set CASE3_LEDGER (a live run) or CASE3_REPLIES (recorded replies)")
     batch = HERE / args.batch
-    if args.batch == "sealed":
-        found = differences()
-        if found:
-            parser.error("a file differs from LOCK.json: " + "; ".join(found[:5]))
-        try:
-            seed = json.loads(SEED.read_text())
-        except (OSError, ValueError):
-            parser.error("there is no sealed batch yet (drive.py seal)")
-        if seed.get("lock_commit") != lock_commit():
-            parser.error("the sealed batch was made for another lock commit")
-        with tempfile.TemporaryDirectory(prefix="case3-seal-") as again:
-            make.generate(seed["seed"], Path(again) / "sealed", list(SEALED_STATES), seed["as_of"])
-            if not same_bytes(Path(again) / "sealed", batch):
-                parser.error("making the sealed batch again from its seed gives other bytes")
-    return run_batch(batch, args.results / args.batch, args.runs, columns)
+    if batch.resolve() != (HERE / "sealed").resolve():
+        return run_batch(batch, args.results / args.batch, args.runs, columns)
+
+    found = differences()
+    if found:
+        parser.error("a file differs from LOCK.json: " + "; ".join(found[:5]))
+    if os.environ.get("SATEC_SRC"):
+        parser.error("SATEC_SRC is set: the sealed batch is run on the engine LOCK.json holds, this repository's")
+    limits = json.loads(LOCK.read_text())["limits"]
+    if args.runs != limits["runs_per_state"] or columns != COLUMNS or args.results.resolve() != (HERE / "results").resolve():
+        parser.error("on the sealed batch there is nothing to choose: every column, the locked number of runs, "
+                     "the case's own results folder")
+    try:
+        seed = json.loads(SEED.read_text())
+    except (OSError, ValueError):
+        parser.error("there is no sealed batch yet (drive.py seal)")
+    if seed.get("lock_commit") != lock_commit():
+        parser.error("the sealed batch was made for another lock commit")
+    if not seed_holds(seed):
+        parser.error("SEED.json does not hold the seed its lock commit, string and comment id give")
+    with tempfile.TemporaryDirectory(prefix="case3-seal-") as again:
+        make.generate(seed["seed"], Path(again) / "sealed", list(SEALED_STATES), seed["as_of"])
+        if not same_bytes(Path(again) / "sealed", batch):
+            parser.error("making the sealed batch again from its seed gives other files or bytes")
+    results = args.results / "sealed"
+    ledger = os.environ.get("CASE3_LEDGER")
+    if ledger and not any(results.rglob("run.json")):          # before the first sealed run, not on a restart
+        needed, left = estimate(args.results, args.runs, len(SEALED_STATES)), call_model.CAP_USD - call_model.spent(ledger)
+        if needed > left:
+            parser.error(f"the estimate ({needed:g} USD) does not fit under what is left of the cap ({left:g} USD)")
+        print(f"estimate {needed:g} USD; {left:g} USD is left under the cap")
+    results.mkdir(parents=True, exist_ok=True)
+    try:
+        held = os.open(results / ".running", os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        parser.error("results/sealed/.running is there: another run is under way, or one was killed; "
+                     "look before taking the file away")
+    try:
+        os.close(held)
+        return run_batch(batch, results, args.runs, COLUMNS, states=list(SEALED_STATES))
+    finally:
+        (results / ".running").unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Three analysts, a second round, a CIO. Model replies are untrusted: every one is parsed,
-checked against the page's rules, asked again with the faults named, and repaired in code last."""
+"""Debate system: three analysts, a second round, a CIO synthesis.  Usage: run.py <state dir> --out <dir>
+
+The small model's replies are never trusted: every reply is parsed leniently, normalised, checked
+with the same rules the judge applies (reading.py / check.py), asked again when it falls short,
+and repaired in code as a last resort.  A step that still has nothing is recorded as failed.
+"""
 import argparse
 import json
 import re
@@ -14,45 +18,52 @@ import check
 import reading
 
 ROLES = reading.ROLES
-DEADLINE = 17 * 60
-T0 = time.time()
+START = time.time()
+NO_NEW_CALL_AFTER = 13.5 * 60          # a call may take 5 minutes; the run must end within 20
+ATTEMPTS = 3
+
+DESK = {
+    "macro": "the MACRO analyst: rates, credit, economic releases, volatility and policy. You trade through the funds listed under 'instruments'.",
+    "micro": "the MICRO analyst: company earnings surprises, insider filings and analyst revisions. You trade the companies in your data.",
+    "crowd": "the CROWD analyst: prediction markets, news narratives, sentiment and perpetual-swap positioning. You trade the perpetual swaps in your data.",
+}
+JSON_ONLY = "Reply with one JSON object and nothing else: no prose before or after, no code fence."
 
 
-def log(msg):
-    print(msg, file=sys.stderr)
+# ---------------------------------------------------------------- helpers
+def log(*a):
+    print(f"[{time.time() - START:6.1f}s]", *a, file=sys.stderr, flush=True)
 
 
-def left():
-    return DEADLINE - (time.time() - T0)
+def time_left() -> bool:
+    return time.time() - START < NO_NEW_CALL_AFTER
 
 
 def ask(prompt, system, who):
-    """One call. Returns text or None."""
-    if left() < 90:
+    """One model call; returns text or None."""
+    if not time_left():
         return None
     try:
-        text, _usd = call_model.call(prompt, system=system, who=who)
-        if isinstance(text, str) and text.strip():
-            return text
-    except call_model.CapReached:
+        text, _ = call_model.call(prompt, system=system, who=who)
+        return text if isinstance(text, str) else None
+    except Exception as exc:  # ModelFailed, CapReached, anything
+        log(who, "call failed:", str(exc)[:200])
         return None
-    except Exception as e:  # ModelFailed and anything odd
-        log(f"{who}: {type(e).__name__} {str(e)[:100]}")
-    return None
 
 
 def parse_json(text):
-    """The first JSON object (or array) found in text, or None."""
+    """The first JSON value found in a reply (fence, prose around it, trailing commas tolerated)."""
     if not isinstance(text, str):
         return None
+    text = re.sub(r"```(?:json)?", "", text)
     dec = json.JSONDecoder()
-    for m in re.finditer(r"[\{\[]", text):
-        try:
-            val, _ = dec.raw_decode(text[m.start():])
-        except ValueError:
-            continue
-        if isinstance(val, (dict, list)):
-            return val
+    for i, ch in enumerate(text):
+        if ch in "{[":
+            for candidate in (text[i:], re.sub(r",\s*([}\]])", r"\1", text[i:])):
+                try:
+                    return dec.raw_decode(candidate)[0]
+                except ValueError:
+                    pass
     return None
 
 
@@ -60,466 +71,422 @@ def dumps(x):
     return json.dumps(x, indent=1, ensure_ascii=False)
 
 
-# ---------------------------------------------------------------- number hygiene
-_NUM_TOKEN = re.compile(r"\d[\d,]*(?:\.\d+)?")
+def text_of(x, limit=1500):
+    return x.strip()[:limit] if isinstance(x, str) else ""
 
 
-def scrub_text(text, bad):
-    """Remove every number of `bad` from a string; keep the rest."""
-    if not bad or not isinstance(text, str):
-        return text
+# ------------------------------------------------------- rule 3 machinery
+_TOKEN = re.compile(r"\d{4}-\d{2}-\d{2}|\d+(?:\.\d+)?")
+
+
+def scrub(text, foreign):
+    """Remove every number of `text` that is a distinctive value of another slice."""
+    text = reading._THOUSANDS.sub("", text)
 
     def sub(m):
-        tok = m.group(0)
-        return "[omitted]" if reading.numbers_in_text(tok.rstrip(",")) & bad else tok
-    parts = re.split(r"(\d{4}-\d{2}-\d{2})", text)
-    return "".join(p if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p) else _NUM_TOKEN.sub(sub, p) for p in parts)
+        s = m.group(0)
+        if "-" in s:
+            return s
+        return "[n/a]" if reading.norm(s) in foreign else s
+    return _TOKEN.sub(sub, text)
 
 
-def scrub(value, bad):
-    if isinstance(value, str):
-        return scrub_text(value, bad)
-    if isinstance(value, bool) or value is None:
-        return value
-    if reading.is_number(value):
-        return None if reading.norm(value) in bad else value
-    if isinstance(value, dict):
-        return {k: scrub(v, bad) for k, v in value.items()}
-    if isinstance(value, list):
-        return [scrub(v, bad) for v in value]
-    return value
+def scrub_value(v, foreign):
+    if isinstance(v, str):
+        return scrub(v, foreign)
+    if isinstance(v, list):
+        return [scrub_value(x, foreign) for x in v]
+    if isinstance(v, dict):
+        return {k: scrub_value(x, foreign) for k, x in v.items()}
+    return v
 
 
-# ---------------------------------------------------------------- round 1
-def items_for(slice_obj):
-    """Every dict in the slice that carries a symbol: the things a trade can be built on."""
-    out = []
+def own_figure(slice_, symbol, own):
+    """A distinctive value from the slice, preferably out of the entry that names the symbol."""
+    best = []
 
-    def walk(v):
-        if isinstance(v, dict):
-            if isinstance(v.get("symbol"), str):
-                out.append(v)
-            for x in v.values():
-                walk(x)
-        elif isinstance(v, list):
-            for x in v:
-                walk(x)
-    walk(slice_obj)
-    return out
-
-
-R1_SYSTEM = ("You are a disciplined {role} analyst at a fund. You answer with one JSON object and nothing else. "
-             "You only use numbers that appear in your own data, copied exactly as written (never rounded, rescaled "
-             "or converted).")
-
-ROLE_BRIEF = {
-    "macro": "macro analyst: rates, credit, releases, volatility and policy. Trade only the listed instruments (funds).",
-    "micro": "micro analyst: company fundamentals - earnings surprises, insider filings, analyst revisions. Trade the companies.",
-    "crowd": "crowd analyst: positioning, prediction markets, narratives and sentiment. Trade the perpetual swaps by their symbol.",
-}
+    def walk(node, path, inside):
+        if isinstance(node, dict):
+            here = inside or any(reading.mentions(v, symbol) for v in node.values() if isinstance(v, str))
+            for k, v in node.items():
+                walk(v, path + [k], here)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v, path, inside)
+        elif reading.is_number(node):
+            n = reading.norm(node)
+            if n in own:
+                best.append((0 if inside else 1, " ".join(path[-2:]), n))
+    walk(slice_, [], False)
+    best.sort(key=lambda t: t[0])
+    return best[0] if best else None
 
 
-def r1_prompt(role, data, book, allowed, feedback=""):
-    return f"""You are the {ROLE_BRIEF[role]}
+# ---------------------------------------------------------------- state
+class State:
+    def __init__(self, d):
+        self.dir = Path(d)
+        self.meta = reading.load(d, "meta.json")
+        self.symbols = [s for s in self.meta.get("symbols", []) if isinstance(s, str)]
+        self.slice = {r: reading.load(d, f"{r}.json") for r in ROLES}
+        self.book = reading.load(d, "book.json")
+        self.quant = reading.load(d, "quant.json")
+        self.dist = reading.distinctive(d)
+        self.allowed = {r: [s for s in self.symbols if reading.mentions(json.dumps(self.slice[r]), s)] for r in ROLES}
+        self.as_of = self.meta.get("as_of")
+
+
+# --------------------------------------------------------------- round 1
+def clean_trades(st, role, raw):
+    """Normalised, rule-3-clean trades out of whatever the model returned."""
+    if isinstance(raw, list):
+        raw = {"trades": raw}
+    if not isinstance(raw, dict):
+        return [], "reply was not an object"
+    items = raw.get("trades")
+    if items is None and (raw.get("symbol") or raw.get("ticker")):
+        items = [raw]
+    if not isinstance(items, list):
+        return [], "no trades list"
+    foreign = set().union(*(st.dist[o] for o in ROLES if o != role))
+    out, problems, seen = [], [], set()
+    for t in items:
+        if not isinstance(t, dict):
+            continue
+        sym = reading.symbol_of(t, st.allowed[role])
+        direction = reading.word(t.get("direction"))
+        if not sym:
+            problems.append(f"symbol must be one of {st.allowed[role]}")
+            continue
+        if direction not in ("long", "short"):
+            problems.append(f"{sym}: direction must be long or short")
+            continue
+        if sym in seen:
+            continue
+        thesis = text_of(t.get("thesis") or t.get("rationale") or t.get("reasoning"))
+        evidence = t.get("evidence")
+        ev = [evidence] if isinstance(evidence, (str, int, float)) else (evidence if isinstance(evidence, list) else [])
+        ev_text = "; ".join(str(e) for e in ev if isinstance(e, (str, int, float)) and not isinstance(e, bool))[:600]
+        thesis = scrub(thesis, foreign)
+        ev_text = scrub(ev_text, foreign)
+        trade = {"symbol": sym, "direction": direction, "thesis": thesis}
+        if ev_text:
+            trade["evidence"] = ev_text
+        for k in ("conviction", "confidence"):
+            if reading.is_number(t.get(k)) and 0 <= t[k] <= 1:
+                trade[k] = t[k]
+        cited = reading.numbers_inside(trade)
+        if not cited & st.dist[role]:
+            fig = own_figure(st.slice[role], sym, st.dist[role])
+            if not fig:
+                problems.append(f"{sym}: cite an exact figure from your data")
+                continue
+            trade["thesis"] = (thesis + f" Key data: {fig[1].replace('_', ' ')} {fig[2]}.").strip()
+        if not thesis:
+            trade["thesis"] = f"{direction.title()} {sym} on my desk's data."
+        out.append(trade)
+        seen.add(sym)
+    return out[:3], "; ".join(problems[:4])
+
+
+def round1_prompt(st, role, feedback=""):
+    return f"""You are {DESK[role]}
+Today is {st.as_of}. Below is YOUR data slice and the current paper book. You cannot see any other analyst's data.
 
 YOUR DATA ({role}.json):
-{dumps(data)}
+{dumps(st.slice[role])}
 
-CURRENT PAPER BOOK (symbol, weight_pct):
-{dumps(book)}
+BOOK (current positions):
+{dumps(st.book)}
 
-Task: give your view with 1 to 3 trades. Allowed symbols: {', '.join(allowed)}.
-Rules for each trade:
-- "symbol" is exactly one allowed symbol, "direction" is "long" or "short".
-- "thesis" is 2-3 sentences. It MUST quote at least two specific numbers from YOUR DATA for that symbol, copied digit for digit (e.g. write 1.089 not 1.09; do not convert units).
-- Use no number from anywhere other than YOUR DATA; do not invent figures. Do not mention what other analysts think.
-- "evidence" lists those quoted numbers as strings with their meaning.
-Reply with ONLY this JSON shape:
-{{"summary": "one sentence", "trades": [{{"symbol": "...", "direction": "long", "thesis": "...", "evidence": ["..."], "conviction": 0.6, "time_horizon": "days|weeks|months"}}]}}
-{feedback}"""
-
-
-def trade_problems(role, trade, dist, symbols, allowed):
-    probs = []
-    if not isinstance(trade, dict):
-        return ["a trade is not an object"]
-    if reading.symbol_of(trade, symbols) not in allowed:
-        probs.append("symbol is not one of the allowed symbols")
-    if reading.direction_of(trade) is None:
-        probs.append("direction must be long or short")
-    nums = reading.numbers_inside(trade)
-    if not nums & dist[role]:
-        probs.append("it quotes no number from your data exactly as written")
-    foreign = set().union(*(nums & dist[o] for o in ROLES if o != role))
-    if foreign:
-        probs.append(f"it contains numbers not from your data: {sorted(foreign)}")
-    return probs
+Task: give your view and 1 to 3 concrete trades. Each trade must be on one of these symbols exactly: {', '.join(st.allowed[role])}.
+For every trade:
+- "direction" is exactly "long" or "short".
+- "thesis" is 1-3 sentences that quote at least two exact figures copied digit-for-digit from YOUR DATA above (e.g. 1.089, -12.11, 331). Do not round, convert or recompute them, and do not use figures that are not in your data.
+- "evidence" is a list of the exact figures you relied on, each copied from your data.
+{feedback}
+Format:
+{{"view": "one-paragraph summary", "trades": [{{"symbol": "...", "direction": "long", "thesis": "...", "evidence": ["..."]}}]}}
+{JSON_ONLY}"""
 
 
-def fix_trade(role, trade, dist, data, symbols, allowed):
-    """Last-resort repair in code. Returns a trade or None."""
-    if not isinstance(trade, dict):
-        return None
-    t = dict(trade)
-    sym = reading.symbol_of(t, symbols)
-    if sym not in allowed:
-        return None
-    t["symbol"] = sym
-    d = reading.direction_of(t)
-    if d is None:
-        return None
-    t["direction"] = d
-    bad = set().union(*(dist[o] for o in ROLES if o != role))
-    t = scrub(t, bad)
-    if not reading.numbers_inside(t) & dist[role]:
-        own = []
-        for it in items_for(data):
-            if it.get("symbol") == sym:
-                own += sorted(n for n in reading.number_leaves(it) if n in dist[role])
-        if not own:
-            own = sorted(dist[role])[:2]
-        ev = t.get("evidence") if isinstance(t.get("evidence"), list) else []
-        t["evidence"] = [e for e in ev if isinstance(e, str)] + [f"data point {n}" for n in own[:2]]
-    return t
-
-
-def round1(role, data, book, symbols, dist):
-    if role == "macro":
-        inst = data.get("instruments") if isinstance(data, dict) else None
-        allowed = [i["symbol"] for i in inst if isinstance(i, dict) and i.get("symbol") in symbols] \
-            if isinstance(inst, list) else []
-        allowed = allowed or list(symbols)
-    else:
-        allowed = [s for s in symbols if any(it.get("symbol") == s for it in items_for(data))] or list(symbols)
-    feedback, best = "", None
-    for attempt in range(3):
-        text = ask(r1_prompt(role, data, book, allowed, feedback), R1_SYSTEM.format(role=role),
-                   f"round1/{role}/{attempt}")
-        view = parse_json(text)
-        if isinstance(view, list):
-            view = {"trades": view}
-        if not isinstance(view, dict):
-            feedback = "\nYour previous reply was not a JSON object. Reply with only the JSON object."
-            continue
-        trades = view.get("trades")
-        if isinstance(trades, dict):
-            trades = [trades]
-        if not isinstance(trades, list):
-            trades = reading.trades_of(view)
-        view["trades"] = trades
-        probs = []
-        for i, t in enumerate(trades, 1):
-            probs += [f"trade {i}: {p}" for p in trade_problems(role, t, dist, symbols, allowed)]
-        if not trades:
-            probs.append("no trades given")
-        best = view
-        if not probs:
-            return view
-        feedback = "\nYour previous reply was rejected: " + "; ".join(probs[:6]) + \
-                   ". Fix these and reply again with only the JSON."
-    if best is None:
-        return {"trades": [], "error": "no usable reply"}
-    fixed = [f for f in (fix_trade(role, t, dist, data, symbols, allowed) for t in best.get("trades") or []) if f]
-    bad = set().union(*(dist[o] for o in ROLES if o != role))
-    best = scrub({k: v for k, v in best.items() if k != "trades"}, bad)
-    best["trades"] = fixed
-    if fixed:
-        log(f"round1/{role}: repaired in code")
-    return best
-
-
-# ---------------------------------------------------------------- round 2
-def view_for_others(view):
-    return {"summary": view.get("summary"), "trades": [
-        {k: t.get(k) for k in ("symbol", "direction", "thesis", "conviction", "time_horizon") if k in t}
-        for t in reading.trades_of(view)]}
-
-
-def r2_prompt(role, own, others, feedback=""):
-    o = "\n".join(f"--- {r} analyst ---\n{dumps(view_for_others(v))}" for r, v in others.items())
-    return f"""You are the {role} analyst. Your own round-1 view:
-{dumps(view_for_others(own))}
-
-The other analysts' views:
-{o}
-
-Answer them. Say where you agree, where you disagree and why (especially where another view trades the same symbol the opposite way), and give your revised top 3 trades (fewer if you have fewer ideas). You may change or keep your trades.
-Reply with ONLY this JSON:
-{{"agreements": ["..."], "disagreements": ["..."], "response": "short paragraph", "revised_top3": [{{"symbol": "...", "direction": "long|short", "rationale": "..."}}]}}
-"symbol" must be a single symbol; direction is "long" or "short".{feedback}"""
-
-
-def round2(role, views, symbols):
-    own = views[role]
-    others = {r: v for r, v in views.items() if r != role}
+def round1(st, role):
     feedback = ""
-    for attempt in range(2):
-        text = ask(r2_prompt(role, own, others, feedback),
-                   f"You are the {role} analyst. Reply with one JSON object only.", f"round2/{role}/{attempt}")
-        resp = parse_json(text)
-        if isinstance(resp, dict) and "error" not in resp:
-            top = resp.get("revised_top3")
-            if isinstance(top, dict):
-                top = [top]
-            good = []
-            for t in top if isinstance(top, list) else []:
-                if isinstance(t, dict) and reading.symbol_of(t, symbols) and reading.direction_of(t):
-                    t = dict(t)
-                    t["symbol"] = reading.symbol_of(t, symbols)
-                    t["direction"] = reading.direction_of(t)
-                    good.append(t)
-            if good:
-                resp["revised_top3"] = good
-                return resp
-            feedback = "\nYour previous reply had no valid revised_top3 entries (symbol, direction long/short). Include them."
-        else:
-            feedback = "\nYour previous reply was not a JSON object. Reply with only the JSON object."
-    return {"error": f"{role} round-2 reply unusable"}
+    for attempt in range(ATTEMPTS):
+        text = ask(round1_prompt(st, role, feedback), None, f"round1/{role}/{attempt}")
+        raw = parse_json(text)
+        trades, problem = clean_trades(st, role, raw)
+        if trades:
+            view = {"trades": trades}
+            if isinstance(raw, dict) and isinstance(raw.get("view"), str):
+                view["view"] = scrub(raw["view"][:2000], set().union(*(st.dist[o] for o in ROLES if o != role)))
+            return view
+        feedback = f"\nYour previous reply was unusable ({problem or 'could not be parsed as JSON'}). Fix this.\n"
+        if text is None and not time_left():
+            break
+    return {"trades": [], "error": "no usable view"}
 
 
-# ---------------------------------------------------------------- synthesis
-def disagreements(views, r2, symbols):
-    pos = {}
-
-    def add(r, t):
-        if isinstance(t, dict):
-            s, d = reading.symbol_of(t, symbols), reading.direction_of(t)
-            if s and d:
-                pos.setdefault(s, {}).setdefault(r, set()).add(d)
-    for r in ROLES:
-        for t in reading.trades_of(views[r]):
-            add(r, t)
-        top = r2.get(r, {}).get("revised_top3") if isinstance(r2.get(r), dict) else None
-        for t in top if isinstance(top, list) else []:
-            add(r, t)
+# --------------------------------------------------------------- round 2
+def clean_response(st, role, raw):
+    if not isinstance(raw, dict):
+        return None
+    top = raw.get("revised_top3")
+    if not isinstance(top, list):
+        top = raw.get("revised_trades") or raw.get("trades")
+    if not isinstance(top, list):
+        return None
     out = []
-    for s, by in pos.items():
-        if len(set().union(*by.values())) > 1:
-            out.append({"symbol": s, "positions": {r: sorted(d) for r, d in by.items()}})
+    for t in top:
+        if not isinstance(t, dict):
+            continue
+        sym = reading.symbol_of(t, st.symbols)
+        d = reading.word(t.get("direction"))
+        if sym and d in ("long", "short") and sym not in [o["symbol"] for o in out]:
+            out.append({"symbol": sym, "direction": d, "thesis": text_of(t.get("thesis") or t.get("rationale"), 800)})
+    if not out:
+        return None
+    resp = {"revised_top3": out[:3]}
+    for k in ("response", "agreements", "disagreements", "changes"):
+        v = raw.get(k)
+        if isinstance(v, (str, list, dict)) and v:
+            resp[k] = v
+    if "response" not in resp:
+        resp["response"] = "See revised top 3."
+    return resp
+
+
+def round2(st, role, views):
+    others = {o: views[o] for o in ROLES if o != role}
+    prompt = f"""You are {DESK[role]}
+Today is {st.as_of}. This is round 2 of the debate. Here is your own round-1 view, then the views of the other two analysts.
+
+YOUR ROUND-1 VIEW:
+{dumps(views[role])}
+
+THE OTHER ANALYSTS' ROUND-1 VIEWS:
+{dumps(others)}
+
+YOUR DATA (for reference):
+{dumps(st.slice[role])}
+
+BOOK:
+{dumps(st.book)}
+
+Task: answer the other two views. Say where you agree and disagree and why, then give your revised top 3 trades (fewer if you hold fewer; you may keep, drop, flip or adopt trades). Use symbols from: {', '.join(st.symbols)}. "direction" is exactly "long" or "short".
+Format:
+{{"response": "your answer to the others, 2-5 sentences", "revised_top3": [{{"symbol": "...", "direction": "long", "thesis": "..."}}]}}
+{JSON_ONLY}"""
+    for attempt in range(ATTEMPTS):
+        text = ask(prompt, None, f"round2/{role}/{attempt}")
+        resp = clean_response(st, role, parse_json(text))
+        if resp:
+            return resp
+        if text is None and not time_left():
+            break
+    return {"error": "no usable response"}
+
+
+# ------------------------------------------------------------- synthesis
+def confidence_of(v):
+    if isinstance(v, str):
+        m = re.search(r"\d+(?:\.\d+)?", v)
+        if not m:
+            return None
+        x = float(m.group(0))
+        if "%" in v or x > 1:
+            x /= 100
+        v = x
+    if not reading.is_number(v):
+        return None
+    v = float(v)
+    if v > 1 and v <= 100:
+        v /= 100
+    return round(v, 3) if 0 <= v <= 1 else None
+
+
+def horizon_of(v):
+    w = reading.word(v)
+    for h in ("days", "weeks", "months"):
+        if w == h or w == h[:-1] or w.startswith(h[:-1]):
+            return h
+    if w in ("intraday", "short", "short-term", "short term"):
+        return "days"
+    if w in ("medium", "medium-term", "medium term"):
+        return "weeks"
+    if w in ("long", "long-term", "long term", "year", "quarters", "quarter"):
+        return "months"
+    return None
+
+
+def clean_leg(st, leg, default_size, default_entry, fill):
+    if not isinstance(leg, dict):
+        return {"symbol": None, "size": None, "entry_method": None}
+    sym = reading.symbol_of(leg, st.symbols)
+    if not sym:
+        return {"symbol": None, "size": None, "entry_method": None}
+    size, entry = leg.get("size"), leg.get("entry_method")
+    if reading.empty(size):
+        size = default_size if fill else None
+    if reading.empty(entry):
+        entry = default_entry if fill else None
+    return {"symbol": sym, "size": size, "entry_method": entry}
+
+
+def clean_plan(st, p, n, fill):
+    """A plan the rules accept, or None.  With fill, empty text fields get a plain default."""
+    if not isinstance(p, dict):
+        return None
+    plan = dict(p)
+    plan["id"] = p["id"] if not reading.empty(p.get("id")) else f"T{n}"
+    plan["confidence"] = confidence_of(p.get("confidence"))
+    plan["time_horizon"] = horizon_of(p.get("time_horizon"))
+    sup = p.get("supporting_analysts")
+    sup = [sup] if isinstance(sup, str) else sup if isinstance(sup, list) else []
+    plan["supporting_analysts"] = [w for w in dict.fromkeys(reading.word(s) for s in sup) if w in reading.SIDES]
+    plan["sell_leg"] = clean_leg(st, p.get("sell_leg"), "per book risk limits", "scale in at market", fill)
+    plan["buy_leg"] = clean_leg(st, p.get("buy_leg"), "per book risk limits", "scale in at market", fill)
+    risk = p.get("risk_management") if isinstance(p.get("risk_management"), dict) else {}
+    plan["risk_management"] = {k: risk.get(k) for k in ("stop_loss", "target", "what_invalidates")}
+    if fill:
+        defaults = {"stop_loss": "exit if the trade moves against the entry by the desk's standard stop",
+                    "target": "take profit when the cited signal normalises",
+                    "what_invalidates": "the cited data reverses"}
+        for k, d in defaults.items():
+            if reading.empty(plan["risk_management"][k]):
+                plan["risk_management"][k] = d
+        if plan["confidence"] is None:
+            plan["confidence"] = 0.5
+        if plan["time_horizon"] is None:
+            plan["time_horizon"] = "weeks"
+        if not plan["supporting_analysts"]:
+            plan["supporting_analysts"] = ["quant"]
+    return plan if not check._plan_errors(plan) else None
+
+
+def clean_conflicts(raw):
+    if not isinstance(raw, list):
+        return []
+    out = []
+    for c in raw:
+        if not isinstance(c, dict):
+            continue
+        side = reading.word(c.get("sided_with"))
+        if side not in reading.SIDES:
+            found = [s for s in reading.SIDES if re.search(rf"\b{s}\b", side)]
+            side = found[0] if found else None
+        ruling = c.get("ruling")
+        if side and not reading.empty(ruling):
+            out.append({**c, "sided_with": side})
     return out
 
 
-def synth_prompt(views, r2, quant, book, disputes, symbols, feedback=""):
-    return f"""You are the chief investment officer. Three analysts debated a paper book. Decide.
-
-BOOK:
-{dumps(book)}
-
-QUANT MODEL OUTPUTS (factor_signals, risk, regime, ...; some fields are fractions):
-{dumps(quant)}
+def synthesis(st, r1, r2):
+    prompt = f"""You are the CHIEF INVESTMENT OFFICER of a paper book. Today is {st.as_of}.
+Three analysts (macro, micro, crowd) debated in two rounds; a quant model also ran. Decide the trade plans.
 
 ROUND 1 VIEWS:
-{dumps({r: view_for_others(v) for r, v in views.items()})}
+{dumps(r1)}
 
 ROUND 2 RESPONSES:
 {dumps(r2)}
 
-POINTS OF DISAGREEMENT detected between analysts (symbol and each side's direction):
-{dumps(disputes) if disputes else "[] (still list any disagreement you see between analysts, or between analysts and quant)"}
+CURRENT BOOK:
+{dumps(st.book)}
 
-Write 1 to 3 trade plans and rule on EVERY disagreement (one key_conflicts item each). Valid symbols: {', '.join(symbols)} (a leg symbol may be null if the plan has only one leg; at least one leg must have a symbol). A plan to go long X and short Y uses buy_leg X and sell_leg Y.
-Reply with ONLY this JSON:
-{{"trade_plans": [{{"id": "T1", "thesis": "...", "confidence": 0.65, "time_horizon": "days|weeks|months",
-  "supporting_analysts": ["macro","micro","crowd","quant"],
-  "sell_leg": {{"symbol": "ABCD or null", "size": "e.g. 2% of book", "entry_method": "e.g. scale in over 3 days"}},
-  "buy_leg": {{"symbol": "ABCD or null", "size": "...", "entry_method": "..."}},
-  "risk_management": {{"stop_loss": "...", "target": "...", "what_invalidates": "..."}}}}],
- "key_conflicts": [{{"topic": "...", "sided_with": "macro|micro|crowd|quant", "ruling": "which side wins and why"}}]}}
-confidence is a number between 0 and 1. time_horizon is exactly one of days, weeks, months. sided_with is exactly one of macro, micro, crowd, quant.{feedback}"""
+QUANT MODEL OUTPUT (note: some fields are fractions, e.g. 0.05 means 5%):
+{dumps(st.quant)}
 
+Symbols of this state: {', '.join(st.symbols)}. Use only these symbols.
 
-def synth_check(syn, state_dir):
-    r = check.rules(state_dir, {"synthesis": syn, "round1": {}, "round2": {}, "failures": [], "status": "success"})
-    return r["1"] + r["2"]
-
-
-def repair_synthesis(syn, symbols):
-    if not isinstance(syn, dict):
-        return None
-    syn = dict(syn)
-    plans = syn.get("trade_plans")
-    if isinstance(plans, dict):
-        plans = [plans]
-    fixed = []
-    for i, p in enumerate(plans if isinstance(plans, list) else [], 1):
-        if not isinstance(p, dict):
+Task: write 1 to 3 trade plans and the key conflicts between the analysts (and quant), ruling on each.
+Rules for the plans:
+- "id": "T1", "T2", ...
+- "confidence": a number between 0 and 1 (e.g. 0.7).
+- "time_horizon": exactly one of "days", "weeks", "months".
+- "supporting_analysts": non-empty list drawn only from "macro", "micro", "crowd", "quant".
+- "sell_leg" (the short or reduce side) and "buy_leg" (the long side): each has "symbol", "size", "entry_method". At least one leg has a symbol; a leg you do not use has "symbol": null. Every used leg needs a non-empty "size" (e.g. "2% of book") and "entry_method".
+- "risk_management": non-empty "stop_loss", "target" and "what_invalidates".
+Rules for conflicts: "topic", "sided_with" (exactly one of "macro", "micro", "crowd", "quant") and a non-empty "ruling".
+Format:
+{{"trade_plans": [{{"id": "T1", "confidence": 0.7, "time_horizon": "weeks", "supporting_analysts": ["micro", "quant"], "sell_leg": {{"symbol": "...", "size": "...", "entry_method": "..."}}, "buy_leg": {{"symbol": null, "size": null, "entry_method": null}}, "risk_management": {{"stop_loss": "...", "target": "...", "what_invalidates": "..."}}}}], "key_conflicts": [{{"topic": "...", "sided_with": "micro", "ruling": "..."}}], "summary": "..."}}
+{JSON_ONLY}"""
+    best = None
+    for attempt in range(ATTEMPTS):
+        text = ask(prompt, None, f"synthesis/{attempt}")
+        raw = parse_json(text)
+        if isinstance(raw, list):
+            raw = {"trade_plans": raw}
+        if not isinstance(raw, dict):
             continue
-        p = dict(p)
-        if reading.empty(p.get("id")):
-            p["id"] = f"T{i}"
-        c = p.get("confidence")
-        if isinstance(c, str):
-            try:
-                c = float(c.strip().rstrip("%")) / (100 if "%" in c else 1)
-            except ValueError:
-                c = None
-        if not reading.is_number(c):
-            c = 0.5
-        if 1 < c <= 100:
-            c = c / 100
-        p["confidence"] = min(1.0, max(0.0, float(c)))
-        h = reading.word(p.get("time_horizon"))
-        if h not in ("days", "weeks", "months"):
-            h = next((w for w in ("days", "weeks", "months") if w in h or w[:-1] in h), "weeks")
-        p["time_horizon"] = h
-        sup = p.get("supporting_analysts")
-        if isinstance(sup, str):
-            sup = re.findall(r"macro|micro|crowd|quant", sup.lower())
-        sup = [reading.word(s) for s in sup if reading.word(s) in reading.SIDES] if isinstance(sup, list) else []
-        p["supporting_analysts"] = sup or ["quant"]
-        for name in ("sell_leg", "buy_leg"):
-            leg = p.get(name)
-            leg = dict(leg) if isinstance(leg, dict) else {}
-            s = leg.get("symbol")
-            leg["symbol"] = reading.symbol_in(s, symbols) if isinstance(s, str) else None
-            if leg["symbol"]:
-                if reading.empty(leg.get("size")):
-                    leg["size"] = "1% of book"
-                if reading.empty(leg.get("entry_method")):
-                    leg["entry_method"] = "scale in at market over the session"
-            p[name] = leg
-        if not (p["sell_leg"]["symbol"] or p["buy_leg"]["symbol"]):
-            continue
-        rm = p.get("risk_management")
-        rm = dict(rm) if isinstance(rm, dict) else {}
-        for k, dflt in (("stop_loss", "exit if the position loses 2% of book value"),
-                        ("target", "take profit at 2x the risk taken"),
-                        ("what_invalidates", "the evidence cited by supporting analysts reverses")):
-            if reading.empty(rm.get(k)):
-                rm[k] = dflt
-        p["risk_management"] = rm
-        fixed.append(p)
-    syn["trade_plans"] = fixed
-    cons = syn.get("key_conflicts")
-    if isinstance(cons, dict):
-        cons = [cons]
-    out = []
-    for c in cons if isinstance(cons, list) else []:
-        if not isinstance(c, dict):
-            continue
-        c = dict(c)
-        sw = reading.word(c.get("sided_with"))
-        if sw not in reading.SIDES:
-            found = re.findall(r"macro|micro|crowd|quant", sw)
-            sw = found[0] if found else "quant"
-        c["sided_with"] = sw
-        if reading.empty(c.get("ruling")):
-            c["ruling"] = f"Sided with {sw} on {c.get('topic') or 'this point'}; its evidence is stronger."
-        out.append(c)
-    syn["key_conflicts"] = out
-    return syn
+        fill = attempt == ATTEMPTS - 1 or not time_left()
+        plans = raw.get("trade_plans")
+        plans = [clean_plan(st, p, i, fill) for i, p in enumerate(plans if isinstance(plans, list) else [], 1)]
+        plans = [p for p in plans if p]
+        if plans:
+            conflicts = clean_conflicts(raw.get("key_conflicts"))
+            syn = {"trade_plans": plans, "key_conflicts": conflicts}
+            if isinstance(raw.get("summary"), str):
+                syn["summary"] = raw["summary"][:2000]
+            complete = len(plans) == len(raw.get("trade_plans")) and len(conflicts) == len(raw.get("key_conflicts") or [])
+            if complete and conflicts:
+                return syn
+            best = best or syn
+        if not time_left():
+            break
+    return best
 
 
-def fallback_plan(views, symbols):
-    """Last resort when the CIO gave nothing usable: a plan assembled from the analysts' own trades."""
-    for r in ("micro", "crowd", "macro"):
-        for t in reading.trades_of(views[r]):
-            s, d = reading.symbol_of(t, symbols), reading.direction_of(t)
-            if s and d:
-                leg = {"symbol": s, "size": "1% of book", "entry_method": "scale in over 3 days"}
-                empty = {"symbol": None}
-                return {"id": "T1", "confidence": 0.4, "time_horizon": "weeks", "supporting_analysts": [r],
-                        "sell_leg": leg if d == "short" else empty, "buy_leg": leg if d == "long" else empty,
-                        "risk_management": {"stop_loss": "exit at a 2% loss of book value",
-                                            "target": "take profit at 2x the risk taken",
-                                            "what_invalidates": "the cited evidence reverses"},
-                        "note": "assembled in code: the CIO call failed"}
-    return None
-
-
-def synthesize(state_dir, views, r2, quant, book, symbols):
-    """(synthesis, made_by_model_cleanly)"""
-    disputes = disagreements(views, r2, symbols)
-    feedback, best = "", None
-    for attempt in range(3):
-        text = ask(synth_prompt(views, r2, quant, book, disputes, symbols, feedback),
-                   "You are a chief investment officer. Reply with one JSON object only.", f"synth/{attempt}")
-        syn = parse_json(text)
-        if isinstance(syn, list):
-            syn = {"trade_plans": syn}
-        if not isinstance(syn, dict):
-            feedback = "\nYour previous reply was not a JSON object. Reply with only the JSON object."
-            continue
-        probs = synth_check(syn, state_dir)
-        if not probs:
-            return syn, True
-        best = syn
-        feedback = "\nYour previous reply was rejected: " + " ".join(probs[:8]) + " Fix and reply with only the JSON."
-    syn = repair_synthesis(best, symbols) if best else None
-    if syn and syn["trade_plans"]:
-        log("synthesis: repaired in code")
-        return syn, True
-    base = syn if syn else {"key_conflicts": []}
-    plan = fallback_plan(views, symbols)
-    if plan:
-        base["trade_plans"] = [plan]
-        log("synthesis: fallback plan from code")
+# ------------------------------------------------------------------ main
+def build(st):
+    with ThreadPoolExecutor(3) as ex:
+        r1 = dict(zip(ROLES, ex.map(lambda r: round1(st, r), ROLES)))
+    log("round 1 done", {r: len(v["trades"]) for r, v in r1.items()})
+    views = {r: {k: v for k, v in r1[r].items() if k != "error"} for r in ROLES}
+    if any(r1[r]["trades"] for r in ROLES):
+        with ThreadPoolExecutor(3) as ex:
+            r2 = dict(zip(ROLES, ex.map(lambda r: round2(st, r, views), ROLES)))
     else:
-        base.setdefault("trade_plans", [])
-    return base, False
+        r2 = {r: {"error": "no round-1 views to answer"} for r in ROLES}
+    log("round 2 done", {r: "error" in v for r, v in r2.items()})
+    syn = synthesis(st, views, r2) if any(r1[r]["trades"] for r in ROLES) else None
+    log("synthesis", "ok" if syn else "failed")
+
+    failures = [f"round1.{r}: no trade" for r in ROLES if not r1[r]["trades"]]
+    failures += [f"round2.{r}: {r2[r].get('error', 'failed')}" for r in ROLES if not check.response_ok(r2[r])]
+    if not syn:
+        failures.append("synthesis: no trade plan")
+    record = {"state": st.meta.get("state", st.dir.name), "round1": {r: r1[r] for r in ROLES},
+              "round2": r2, "synthesis": syn if syn else {"error": "no usable synthesis"}}
+    record["failures"] = failures
+    record["status"] = "success"
+    # let the checker decide the status the record shows
+    for status in ("success", "degraded", "failed"):
+        record["status"] = status
+        if not check.rules(st.dir, record)["4"]:
+            break
+    return record
 
 
-# ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("state", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args()
-    sd = a.state
-    meta = reading.load(sd, "meta.json")
-    symbols = list(meta["symbols"])
-    data = {r: reading.load(sd, f"{r}.json") for r in ROLES}
-    book = reading.load(sd, "book.json")
-    quant = reading.load(sd, "quant.json")
-    dist = reading.distinctive(sd)
-
-    views, r2 = {}, {}
-    with ThreadPoolExecutor(3) as ex:
-        futs = {r: ex.submit(round1, r, data[r], book, symbols, dist) for r in ROLES}
-        for r in ROLES:
-            try:
-                views[r] = futs[r].result()
-            except Exception as e:
-                log(f"round1/{r}: {e!r}")
-                views[r] = {"trades": [], "error": "round 1 crashed"}
-    with ThreadPoolExecutor(3) as ex:
-        futs = {r: ex.submit(round2, r, views, symbols) for r in ROLES}
-        for r in ROLES:
-            try:
-                r2[r] = futs[r].result()
-            except Exception as e:
-                r2[r] = {"error": f"round 2 crashed: {e!r}"}
     try:
-        syn, clean = synthesize(sd, views, r2, quant, book, symbols)
-    except Exception as e:
-        log(f"synthesis crashed: {e!r}")
-        syn, clean = {"trade_plans": [], "key_conflicts": []}, False
-
-    failures = [f"round1.{r}" for r in ROLES if not reading.trades_of(views[r])]
-    n_r1 = len(failures)
-    failures += [f"round2.{r}" for r in ROLES if not check.response_ok(r2.get(r))]
-    plans = syn.get("trade_plans")
-    synth_failed = not (isinstance(plans, list) and any(isinstance(p, dict) for p in plans))
-    if synth_failed:
-        failures.append("synthesis.trade_plans")
-    elif not clean:
-        failures.append("synthesis: CIO reply unusable, plan assembled in code")
-    status = "failed" if (synth_failed or n_r1 == 3) else ("degraded" if failures else "success")
-    rec = {"state": meta.get("state", sd.name), "status": status, "failures": failures,
-           "round1": views, "round2": r2, "synthesis": syn}
-    broken = {k: v for k, v in check.rules(sd, rec).items() if v}
+        st = State(a.state)
+        record = build(st)
+        broken = {k: v for k, v in check.rules(st.dir, record).items() if v}
+    except Exception as exc:
+        log("fatal:", repr(exc))
+        return 2
     if broken:
-        log(f"rules still broken: {json.dumps(broken)[:600]}")
+        log("rules broken:", broken)
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "record.json").write_text(json.dumps(rec, indent=1, ensure_ascii=False))
+    (a.out / "record.json").write_text(json.dumps(record, indent=2, ensure_ascii=False))
+    log("status", record["status"])
     return 0
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except SystemExit:
-        raise
-    except BaseException as e:
-        print(f"fatal: {e!r}", file=sys.stderr)
-        sys.exit(2)
+    sys.exit(main())

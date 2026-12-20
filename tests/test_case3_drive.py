@@ -104,6 +104,102 @@ def test_the_sealed_batch_is_not_run_when_a_file_differs_from_the_lock(tmp_path,
     assert not (tmp_path / "results").exists()
 
 
+def sealed(tmp_path, monkeypatch, seed="abc:word:123"):
+    """A lock and a sealed batch that agree, in a folder of the test's own."""
+    held = drive.locked()
+    monkeypatch.setattr(drive, "HERE", tmp_path)
+    monkeypatch.setattr(drive, "LOCK", tmp_path / "LOCK.json")
+    monkeypatch.setattr(drive, "SEED", tmp_path / "sealed" / "SEED.json")
+    monkeypatch.setattr(drive, "lock_commit", lambda: "abc")
+    monkeypatch.setattr(drive, "locked", lambda: held)
+    drive.LOCK.write_text(json.dumps(drive.locked()))
+    used = drive.generate(seed, "2026-12-20", tmp_path / "sealed")
+    drive.SEED.write_text(json.dumps({"lock_commit": "abc", "string": "word", "comment_id": "123",
+                                      "as_of": "2026-12-20", "seed": used}))
+    monkeypatch.setenv("CASE3_REPLIES", str(tmp_path / "none.json"))
+    monkeypatch.delenv("CASE3_LEDGER", raising=False)
+    monkeypatch.delenv("SATEC_SRC", raising=False)
+    ran = []
+    monkeypatch.setattr(drive, "run_batch", lambda *a, **k: ran.append((a, k)) or 0)
+    return ran
+
+
+def refused(capsys, *argv):
+    with pytest.raises(SystemExit):
+        drive.main(["run", *argv])
+    return capsys.readouterr().err
+
+
+def test_the_sealed_batch_runs_when_everything_agrees(tmp_path, monkeypatch):
+    ran = sealed(tmp_path, monkeypatch)
+    assert drive.main(["run", "--results", str(tmp_path / "results")]) == 0
+    (batch, results, runs, columns), named = ran[0]
+    assert (runs, columns, named["states"]) == (2, drive.COLUMNS, list(drive.SEALED_STATES))
+    assert not (tmp_path / "results" / "sealed" / ".running").exists()
+
+
+@pytest.mark.parametrize("argv", [["--runs", "1"], ["--only", "A,C"], ["--results", "elsewhere"]])
+def test_on_the_sealed_batch_there_is_nothing_to_choose(tmp_path, monkeypatch, capsys, argv):
+    ran = sealed(tmp_path, monkeypatch)
+    argv = argv if argv[0] == "--results" else [*argv, "--results", str(tmp_path / "results")]
+    assert "nothing to choose" in refused(capsys, *argv) and not ran
+
+
+def test_the_sealed_batch_is_not_run_on_another_engine(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch)
+    monkeypatch.setenv("SATEC_SRC", str(tmp_path))
+    assert "SATEC_SRC is set" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+
+
+def test_the_lock_holds_the_engine(tmp_path, monkeypatch):
+    held = drive.locked()
+    assert "src/system.py" in held["engine"] and "src/hurm/runtime.py" in held["engine"]
+    monkeypatch.setattr(drive, "LOCK", tmp_path / "LOCK.json")
+    held["engine"]["src/system.py"] = "0" * 64
+    drive.LOCK.write_text(json.dumps(held))
+    assert drive.differences() == ["engine.src/system.py"]
+
+
+def test_a_seed_that_is_not_the_comments_is_refused(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch, seed="abc:another word:123")
+    assert "does not hold the seed" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+
+
+@pytest.mark.parametrize("change", ["byte", "folder", "file"])
+def test_a_sealed_batch_that_is_not_what_its_seed_gives_is_refused(tmp_path, monkeypatch, capsys, change):
+    ran = sealed(tmp_path, monkeypatch)
+    inputs = tmp_path / "sealed" / "inputs"
+    if change == "byte":
+        (inputs / "s3" / "book.json").write_text("[]")
+    elif change == "folder":
+        (inputs / "s6").mkdir()
+    else:
+        (inputs / "s1" / "extra.json").write_text("{}")
+    assert "gives other files or bytes" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+
+
+def test_a_second_sealed_run_beside_the_first_is_refused(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch)
+    (tmp_path / "results" / "sealed").mkdir(parents=True)
+    (tmp_path / "results" / "sealed" / ".running").write_text("")
+    assert "another run is under way" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+
+
+def test_a_sealed_run_whose_estimate_does_not_fit_does_not_start(tmp_path, monkeypatch, capsys):
+    ran = sealed(tmp_path, monkeypatch)
+    ledger = tmp_path / "ledger.jsonl"
+    drive.call_model.note(ledger, {"who": "before", "usd": drive.call_model.CAP_USD - 1})
+    monkeypatch.delenv("CASE3_REPLIES")
+    monkeypatch.setenv("CASE3_LEDGER", str(ledger))
+    monkeypatch.setattr(drive, "command", lambda column, *a: [] if column in "ABC" else "nothing")
+    for column, usd in (("A", 0.03), ("B", 0.04), ("C", 0.19)):
+        folder = tmp_path / "results" / "debug" / column / "d1-1"
+        folder.mkdir(parents=True)
+        (folder / "run.json").write_text(json.dumps({"usd": usd}))
+    assert drive.estimate(tmp_path / "results", 2, 5) == 2.6
+    assert "does not fit under what is left" in refused(capsys, "--results", str(tmp_path / "results")) and not ran
+
+
 # --- one run ---
 
 def lister(monkeypatch):

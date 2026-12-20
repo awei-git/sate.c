@@ -63,8 +63,8 @@ For one state your system produces one *record* (`PAGE.md`, "A record"):
   the other two slices.
 - Round 2. Each analyst sees the other two views and answers them.
 - Synthesis. A chief investment officer sees both rounds, the book and the quantitative model
-  outputs (`quant.json`), writes the trade plans, and rules on every point the analysts
-  disagreed on.
+  outputs (`quant.json`), and writes the synthesis: the trade plans and the key conflicts, as
+  "A record" in `PAGE.md` shows them.
 
 The analysis itself, every view, response and synthesis, is written by a small language model
 that you reach through `call_model.call(prompt, system=None)` and through nothing else. It returns
