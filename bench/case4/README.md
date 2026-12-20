@@ -361,3 +361,20 @@ and broke after the change.
   many world-runs the first plan handed in was kept.
 - 2026-12-20: the Evolver of C runs on the large model like every other change; the package as
   handed in named a middle model for it, and that one line was set right before the lock.
+- 2026-12-20: the pre-lock read, by a reviewer who builds no column, and what came of it. The
+  judge now takes a day as finished only from the call that left an empty `done` with exit 0
+  after the checkpoint; holds every re-ask of a finished day to exit 0 and to a state that is
+  the same file for file (the driver writes a list of every copy's files with their digests);
+  breaks rule 2 on day 3 when the kill did not land; compares the fills in the reading's order;
+  and reads every number as the decimal it is written as. The lock, the seal and the table
+  were tightened as `sealed_run.py` and `scoreboard.py` say at their heads. All eight debug
+  world-runs were judged again: nothing changed for any column.
+  Known and not closed, so the results page must say them: a column's process is not kept from
+  reading other folders or from writing the driver's event folder (the three columns' code is
+  in the lock and was read for this: E and E2 open only the day folder and their state, and
+  touch the events only through the given `model.py` and the checkpoint command; C's model
+  calls go through the driver's stand-in); the state at the checkpoint is copied on day 3
+  only, so a checkpoint run too early on another day would not show; a later day rewriting an
+  earlier day's record is not looked for; and the kill and the failed call land on the same
+  count for every column but not on the same piece of work, since C asks its model one call
+  after another and E and E2 ask three at once.

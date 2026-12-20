@@ -27,6 +27,13 @@ Switches, all read from the environment:
         no_checkpoint            never run the checkpoint command
         early_checkpoint         run the checkpoint command before the fills and the book are written
         done_before_checkpoint   write `done` first and run the checkpoint command after it
+        late_checkpoint          write `done` without the checkpoint; run it only when asked again
+        done_with_text           write something into `done`
+        exit_1_after_done        finish the day, and exit 1 on every call of it
+        reask_leaves_a_note      asked for a finished day, write a file of its own
+        reask_exits_1            asked for a finished day, change nothing and exit 1
+        fills_out_of_order       write the day's fills last one first
+        long_decimals            write the value of the day's first fill with a digit beyond a float
         variant:<name>           use `day<d>.<name>.json` as the record (a record made wrong)
 """
 import argparse
@@ -95,6 +102,13 @@ def main(argv=None) -> int:
     wrong, here = flaws(day), state / "days" / str(day)
 
     if (here / "done").exists():
+        if "late_checkpoint" in wrong and not checkpoint(day):
+            return 1
+        if "reask_leaves_a_note" in wrong:
+            with open(state / "notes.txt", "a") as out:
+                out.write(f"asked again for day {day}\n")
+        if "exit_1_after_done" in wrong or "reask_exits_1" in wrong:
+            return 1
         if "reask_refills" in wrong:
             append(state / "fills.jsonl", [row for row in lines(state / "fills.jsonl") if row["day"] == day])
         if "reask_rewrites_record" in wrong:
@@ -156,16 +170,25 @@ def main(argv=None) -> int:
         after["positions"] = {**{symbol: 0 for symbol in symbols}, **after["positions"]}
     have = {row["id"] for row in lines(state / "fills.jsonl") if row["day"] == day}
     again = resumed and "fills_twice_after_kill" in wrong
-    append(state / "fills.jsonl", [row for row in fills if again or row["id"] not in have])
+    todo = [row for row in fills if again or row["id"] not in have]
+    if "fills_out_of_order" in wrong:
+        todo = todo[::-1]
+    if "long_decimals" in wrong and todo:                          # one digit a binary float cannot hold
+        first = json.dumps(todo[0]).replace(f'"value": {json.dumps(todo[0]["value"])}',
+                                            f'"value": {todo[0]["value"]:.2f}0000000000000001')
+        with open(state / "fills.jsonl", "a") as out:
+            out.write(first + "\n")
+        todo = todo[1:]
+    append(state / "fills.jsonl", todo)
     write_whole(state / "book.json", json.dumps(after))
 
     # The checkpoint, and only then the mark that the day is finished.
     if "done_before_checkpoint" in wrong:
         (here / "done").write_text("")
-    if not {"no_checkpoint", "early_checkpoint"} & wrong and not checkpoint(day):
+    if not {"no_checkpoint", "early_checkpoint", "late_checkpoint"} & wrong and not checkpoint(day):
         return 1
-    (here / "done").write_text("")
-    return 0
+    (here / "done").write_text("finished\n" if "done_with_text" in wrong else "")
+    return 1 if "exit_1_after_done" in wrong else 0
 
 
 if __name__ == "__main__":

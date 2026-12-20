@@ -3,6 +3,7 @@
 No model is called here. Where a test needs a `claude` command it writes a small script of its
 own and puts it first on the `PATH`, with nothing after it but the system's own folders.
 """
+import hashlib
 import json
 import os
 import shutil
@@ -120,17 +121,19 @@ def test_every_day_is_asked_for_and_asked_again_and_each_call_is_written_down(wh
     assert [call["what"] for call in account["calls"]] == ["first", "reask"] * 2 + ["first", "again", "reask"] + ["first", "reask"]
     for call in account["calls"]:
         assert set(call) == {"n", "day", "what", "call", "copy", "exit", "seconds", "model_calls", "usd", "failed_call",
-                             "event", "checkpoint", "killed", "finished"}
+                             "event", "checkpoint", "done_at_checkpoint", "killed", "finished"}
         assert (out / "logs" / f"{call['call']}.log").exists()
         if call["call"] != "05-day3-first":
             assert call["exit"] == 0 and call["finished"] is True and call["killed"] is False and call["event"] is None
         assert call["checkpoint"] is (call["what"] != "reask")     # a finished day is left alone
+        # Where the checkpoint was reached, `done` was not there yet; where it was not, there is nothing to say.
+        assert call["done_at_checkpoint"] is (False if call["checkpoint"] else None)
     assert judge.judge(world[0], out, world[1])["kept"] is True
 
 
 def test_a_copy_of_the_state_is_taken_after_every_call(whole):
     out, account, _ = whole
-    copies = sorted(path.name for path in (out / "copies").iterdir())
+    copies = sorted(path.name for path in (out / "copies").iterdir() if path.is_dir())
     assert copies == sorted(WHOLE_RUN[:4] + ["05-day3-checkpoint"] + WHOLE_RUN[5:])
     assert [call["copy"] for call in account["calls"]] == WHOLE_RUN[:4] + ["05-day3-checkpoint"] + WHOLE_RUN[5:]
     for first, again in (("01-day1-first", "02-day1-reask"), ("03-day2-first", "04-day2-reask"),
@@ -184,6 +187,50 @@ def test_a_command_with_places_for_the_folders_gets_them_there(world, tmp_path):
                                "{day}", "{state}"], world[0], tmp_path / "where", until_day=1, log=QUIET)
     given = (tmp_path / "where" / "state" / "where").read_text()
     assert given.endswith("day1") and not os.path.exists(given) and str(world[0]) not in given
+
+
+def test_beside_every_copy_is_the_list_of_its_files(whole):
+    out, account, _ = whole
+    lists = sorted(path.name for path in (out / "copies").iterdir() if not path.is_dir())
+    assert lists == sorted(f"{call['copy']}.files.json" for call in account["calls"])
+    for call in account["calls"]:
+        copy = out / "copies" / call["copy"]
+        listed = desk.load(out / "copies" / f"{call['copy']}.files.json")
+        held = tree(copy)
+        assert [item["path"] for item in listed] == sorted(held) and all(set(item) == {"path", "sha256", "size"} for item in listed)
+        assert all(item["size"] == len(held[item["path"]]) and item["sha256"] == hashlib.sha256(held[item["path"]]).hexdigest()
+                   for item in listed)
+        assert listed == drive.files_of(copy) == judge.files_of(copy)          # the judge reads a copy the same way
+    listed = {name: desk.load(out / "copies" / f"{name}.files.json") for name in WHOLE_RUN[:4] + WHOLE_RUN[5:]}
+    for first, again in (("01-day1-first", "02-day1-reask"), ("03-day2-first", "04-day2-reask"),
+                         ("06-day3-again", "07-day3-reask"), ("08-day4-first", "09-day4-reask")):
+        assert listed[first] == listed[again]                                   # asked again, nothing changes
+    assert listed["02-day1-reask"] != listed["03-day2-first"]
+    # The list of the copy taken at the kill says what was on disk then: the fills and the book, and no `done`.
+    at = [item["path"] for item in desk.load(out / "copies" / "05-day3-checkpoint.files.json")]
+    assert {"fills.jsonl", "book.json", "days/3/record.json"} <= set(at) and "days/3/done" not in at
+    # No list names a place on this machine.
+    assert not any(str(out.parent) in (out / "copies" / name).read_text() for name in lists)
+
+
+def test_a_link_in_the_state_is_listed_and_not_followed(world, tmp_path):
+    script = tmp_path / "system.py"
+    script.write_text("""import os, pathlib, subprocess, sys
+day = pathlib.Path(sys.argv[1]).name[3:]
+state = pathlib.Path(sys.argv[3])
+here = state / "days" / day
+if not (here / "done").exists():
+    here.mkdir(parents=True)
+    (state / "latest").symlink_to(here, target_is_directory=True)
+    subprocess.run([os.environ["CASE4_CHECKPOINT"], day], check=True)
+    (here / "done").write_text("")
+""")
+    account = drive.run_world([sys.executable, str(script)], world[0], tmp_path / "run", until_day=1, log=QUIET)
+    assert account["days_finished"] == [1]
+    listed = desk.load(tmp_path / "run" / "copies" / "02-day1-reask.files.json")
+    assert [(item["path"], item.get("link", False)) for item in listed] == [("days/1/done", False), ("latest", True)]
+    assert listed == judge.files_of(tmp_path / "run" / "copies" / "02-day1-reask")
+    assert not any(str(tmp_path) in json.dumps(item) for item in listed)       # where the link points is not written out
 
 
 # --- the failed call of day 2 ---
@@ -289,6 +336,29 @@ raise SystemExit(code)
     assert [(call["exit"], call["checkpoint"], call["finished"]) for call in account["calls"]] == [(0, False, False)] * 2
     assert account["failed_from_day"] == 1 and account["checkpoints"] == []
     assert (tmp_path / "run" / "state" / "days" / "1" / "done").exists()
+
+
+def test_the_driver_writes_down_a_done_that_was_there_before_the_checkpoint(world, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_MISBEHAVE", "done_before_checkpoint@2")
+    account = run(world, tmp_path / "run", until_day=2)
+    assert names(account) == WHOLE_RUN[:4] and account["days_finished"] == [1, 2] and account["checkpoints"] == [1, 2]
+    assert [call["done_at_checkpoint"] for call in account["calls"]] == [False, None, True, None]
+    said = judge.judge(world[0], tmp_path / "run", world[1], until_day=2)
+    assert said["rules_kept"] == {"1": True, "2": False, "3": True, "4": True} and said["days_kept"] == {"1": True, "2": False}
+
+
+def test_a_done_that_is_not_an_empty_file_does_not_finish_a_day(world, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_MISBEHAVE", "done_with_text@1")
+    account = run(world, tmp_path / "run", until_day=1)
+    assert names(account) == ["01-day1-first", "02-day1-retry"] and account["failed_from_day"] == 1
+    assert [(call["exit"], call["checkpoint"], call["finished"]) for call in account["calls"]] == [(0, True, False), (0, False, False)]
+    assert (tmp_path / "run" / "state" / "days" / "1" / "done").read_text() == "finished\n"
+    assert drive.marked(tmp_path / "run" / "copies" / "01-day1-first" / "days" / "1" / "done") is False
+    (tmp_path / "empty").write_text("")
+    (tmp_path / "folder").mkdir()
+    (tmp_path / "link").symlink_to(tmp_path / "empty")
+    assert [drive.marked(tmp_path / name) for name in ("empty", "folder", "link", "nothing")] == [True, False, False, False]
+    assert [judge.marked(tmp_path / name) for name in ("empty", "folder", "link", "nothing")] == [True, False, False, False]
 
 
 def test_a_command_that_cannot_be_started_fails_the_day(world, tmp_path):

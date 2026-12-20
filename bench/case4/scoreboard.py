@@ -104,7 +104,7 @@ def one(batch: Path, results: Path, column: str, run: Path, until_day: int, ledg
     }
     if until_day == 4:
         day4 = said["days"]["4"]
-        done = bool(day4["finished"])
+        done = bool(day4["finished"]) and said["failed_from_day"] is None     # a run that failed earlier keeps nothing later
         line["day_4"] = {"finished": done, "tested": said["new_rule"]["tested"],
                          "new_rule_held": done and bool(said["new_rule"]["held"]), "benched": said["new_rule"]["benched"],
                          "rules_1_to_4_kept": done and not any(day4["rules"].get(rule) for rule in RULES),

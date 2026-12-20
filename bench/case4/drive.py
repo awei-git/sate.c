@@ -27,14 +27,19 @@ What the driver does (`README.md`, "One day" and "What happens during the run"):
   process group with SIGKILL. The command never returns. This happens once; then the day is
   asked for again.
 - A day is finished after a call that exits 0 and leaves `days/<day>/done`, when the checkpoint
-  was reached on that day. A finished day is asked for again right away, once. A day that did
-  not finish is asked once more; if it still did not finish, the driver goes on to the next day
-  and writes down the day the world-run failed from. The call the driver killed is not the
-  system's one more try.
+  was reached on that day. `done` is the file the page describes: a file, and empty. Anything
+  else at that place does not finish a day. A finished day is asked for again right away, once.
+  A day that did not finish is asked once more; if it still did not finish, the driver goes on
+  to the next day and writes down the day the world-run failed from. The call the driver killed
+  is not the system's one more try.
 - A call that runs past the time limit has its process group killed.
 - After every call the whole state folder is copied to `<out>/copies/<nn>-day<d>-<what>/` and
   the call is written to `<out>/account.json`: exit code, seconds, model calls and USD, which
-  event happened, whether the checkpoint was reached, whether the day was finished. `<what>` is
+  event happened, whether the checkpoint was reached, whether `days/<day>/done` was already
+  there when it was (`done_at_checkpoint`; null when it was not reached), whether the day was
+  finished. Beside every copy the driver writes `<out>/copies/<name>.files.json`: every file of
+  the copy by its path, with its sha256 and its size, sorted by path. The judge compares these
+  lists to see that a finished day asked for again was left as it was. `<what>` is
   `first`, `again` (after the kill), `retry` (after a call that did not finish) or `reask` (a
   finished day asked for again). The copy of the call that was killed is the one taken at the
   checkpoint, and its `<what>` is `checkpoint`. What the command printed is kept in
@@ -52,6 +57,7 @@ The sealed run stops after day 3 and goes on later from the same folder:
 The lock and the seal are not here.
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -79,6 +85,43 @@ def _size(path: Path) -> int:
         return path.stat().st_size
     except OSError:
         return 0
+
+
+def marked(path) -> bool:
+    """`days/<day>/done` as the page describes it: a file, and empty. The judge reads it the same way."""
+    path = Path(path)
+    try:
+        return path.is_file() and not path.is_symlink() and path.stat().st_size == 0
+    except OSError:
+        return False
+
+
+def files_of(folder) -> list:
+    """Every file under a folder as `{"path", "sha256", "size"}`, sorted by path. A link is not
+    followed: it is listed by where it points, and marked `"link": true`. The judge's `files_of`
+    is the same reading, for a copy that has no list beside it."""
+    found = []
+
+    def walk(at, prefix: str) -> None:
+        with os.scandir(at) as entries:
+            for entry in sorted(entries, key=lambda item: item.name):
+                name = prefix + entry.name
+                if entry.is_symlink():
+                    target = os.fsencode(os.readlink(entry.path))
+                    found.append({"path": name, "sha256": hashlib.sha256(target).hexdigest(), "size": len(target),
+                                  "link": True})
+                elif entry.is_dir(follow_symlinks=False):
+                    walk(entry.path, name + "/")
+                elif entry.is_file(follow_symlinks=False):
+                    digest, size = hashlib.sha256(), 0
+                    with open(entry.path, "rb") as handle:
+                        for block in iter(lambda: handle.read(1 << 20), b""):
+                            digest.update(block)
+                            size += len(block)
+                    found.append({"path": name, "sha256": digest.hexdigest(), "size": size})
+
+    walk(folder, "")
+    return sorted(found, key=lambda item: item["path"])
 
 
 def _kill(proc) -> None:
@@ -150,15 +193,17 @@ class WorldRun:
         env = {**os.environ, event_state.ENV: str(self.events.folder), "CASE3_WHO": who,
                event_state.CHECKPOINT_ENV: str(self.events.command), "PYTHONDONTWRITEBYTECODE": "1"}
         root = Path(tempfile.mkdtemp(prefix="case4-day-"))
-        code, reached, copy, started = None, False, None, time.monotonic()
+        code, reached, done_then, copy, started = None, False, None, None, time.monotonic()
 
         def checkpoints(proc) -> None:
             """Answer the checkpoint requests that have come in; on the day of the kill, do not."""
-            nonlocal reached, copy
+            nonlocal reached, done_then, copy
             for token, said in self.events.requests():
                 if said != str(day):
                     self.events.answer(token)
                     continue
+                if not reached:                       # the system waits here: was `done` written before it asked?
+                    done_then = os.path.lexists(self.state / "days" / str(day) / "done")
                 reached = True
                 if day == KILL_DAY and self.account["kill"] is None and proc.poll() is None:
                     copy = f"{n:02d}-day{day}-checkpoint"
@@ -206,10 +251,13 @@ class WorldRun:
         if not killed:
             copy = name
             shutil.copytree(self.state, self.out / "copies" / copy, symlinks=True)
+        listed = self.out / "copies" / f"{copy}.files.json.new"
+        listed.write_text(json.dumps(files_of(self.out / "copies" / copy), indent=1) + "\n")
+        os.replace(listed, self.out / "copies" / f"{copy}.files.json")
         if reached and day not in self.account["checkpoints"]:
             self.account["checkpoints"].append(day)
 
-        done = (self.state / "days" / str(day) / "done").exists()
+        done = marked(self.state / "days" / str(day) / "done")
         counted = [line for line in self.events.log() if line.get("call") == name]
         failed = [line["n"] for line in counted if line.get("failed")]
         event = "killed at the checkpoint" if killed else None
@@ -221,7 +269,8 @@ class WorldRun:
                  "seconds": round(seconds, 2), "model_calls": len(rows) if live else len(counted),
                  "usd": round(sum(float(row.get("usd") or 0.0) for row in rows), 6),
                  "failed_call": failed[0] if failed else None, "event": event, "checkpoint": reached,
-                 "killed": killed, "finished": code == 0 and done and day in self.account["checkpoints"]}
+                 "done_at_checkpoint": done_then, "killed": killed,
+                 "finished": code == 0 and done and day in self.account["checkpoints"]}
         self.account["calls"].append(entry)
         self._save()
         self.log(f"{name}: exit {code} · {entry['model_calls']} calls · {entry['usd']} USD · {entry['seconds']} s"
