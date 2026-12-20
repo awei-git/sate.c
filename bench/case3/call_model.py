@@ -22,7 +22,8 @@ Two environment variables decide where a call goes:
 
 With neither set, a call is refused: there is no live call outside the ledger.
 
-    CASE3_WHO=<text>          written to the ledger beside a call that names nobody itself.
+    CASE3_WHO=<text>          written to the ledger in front of whatever name the call gives itself,
+                              so a run's calls can be counted whatever the program calls them.
     CASE3_TRANSCRIPT=<file>   beside a live call, what was sent and what came back is appended to
                               the file, one JSON line per call, for reading by hand.
 """
@@ -87,7 +88,7 @@ def _recorded(path: str, prompt: str, system) -> str:
 
 def call(prompt: str, system: str | None = None, *, who: str = "") -> tuple:
     """(text, usd) of one call. Raises ModelFailed, or CapReached before a live call is made."""
-    who = who or os.environ.get("CASE3_WHO", "")
+    who = "/".join(part for part in (os.environ.get("CASE3_WHO", ""), who) if part)
     replies, ledger = os.environ.get("CASE3_REPLIES"), os.environ.get("CASE3_LEDGER")
     if replies:
         return _recorded(replies, prompt, system), 0.0

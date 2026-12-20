@@ -204,9 +204,15 @@ def main(argv=None) -> int:
     if call_model.spent(ledger) + SESSION_BUDGET_USD > call_model.CAP_USD:
         parser.error("the session's budget does not fit under what is left of the case's cap")
     account = session(work, args.model, [path.resolve() for path in args.hide])
-    tries = []
-    if (work / "ledger.jsonl").exists():
-        tries = [json.loads(line) for line in (work / "ledger.jsonl").read_text().splitlines() if line.strip()]
+    tries = []                                     # the model may have pointed its tries at a ledger of its own choosing
+    for kept in sorted(work.rglob("*.jsonl")):
+        for line in kept.read_text(errors="replace").splitlines():
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(row, dict) and "usd" in row and "model" in row:
+                tries.append({**row, "who": "E/build/try"})
     call_model.note(ledger, {"who": "E/build/session", "model": args.model, "usd": account["usd"],
                              "seconds": account["seconds"], "ok": account["exit"] == 0,
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})

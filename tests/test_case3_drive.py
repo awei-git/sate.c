@@ -164,6 +164,18 @@ def test_a_system_that_hands_in_an_object_gives_a_record_and_its_calls_are_count
     assert account["model_calls"] == 2 and account["exit"] == "record" and account["attempts"] == 1
 
 
+def test_a_live_runs_calls_are_counted_by_the_runs_name_whatever_the_system_calls_them(tmp_path, monkeypatch):
+    ledger = tmp_path / "ledger.jsonl"
+    for who, usd in (("E/test/round1/macro", 0.01), ("E/test", 0.02), ("E/test-2/round1", 0.5), ("round1/macro", 0.5)):
+        run_scratch.call_model.note(ledger, {"who": who, "usd": usd})
+    assert [row["usd"] for row in run_scratch._lines(ledger, "E/test")] == [0.01, 0.02]
+    monkeypatch.setenv("CASE3_WHO", "E/test")
+    replies(tmp_path, monkeypatch, ["x"])
+    seen = {}
+    monkeypatch.setattr(run_scratch.call_model, "_recorded", lambda path, prompt, system: seen.setdefault("called", "x"))
+    assert run_scratch.call_model.call("p", who="round1/macro") == ("x", 0.0)
+
+
 @pytest.mark.parametrize("body, why", [
     ("raise SystemExit(3)", "exit code 3"),
     ("(out / 'record.json').write_text('[1, 2]')", "not a JSON object"),

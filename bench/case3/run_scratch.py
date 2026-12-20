@@ -39,7 +39,7 @@ def _lines(ledger, who: str) -> list:
         rows = [json.loads(line) for line in Path(ledger).read_text().splitlines() if line.strip()]
     except OSError:
         return []
-    return [row for row in rows if row.get("who") == who]
+    return [row for row in rows if row.get("who") == who or str(row.get("who", "")).startswith(who + "/")]
 
 
 def run(state_dir: Path, who: str, system: Path = SCRATCH) -> tuple:
