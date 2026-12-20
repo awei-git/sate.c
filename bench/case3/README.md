@@ -73,7 +73,7 @@ What the columns do not have in common, so that the table is read with it in min
 One input is a folder of six files. A batch holds `inputs/<state>/` and, beside it,
 `answers/<state>.json`.
 
-    meta.json     {"state": "d1", "as_of": "2026-03-02", "symbols": ["QXZR", ...]}
+    meta.json     {"state": "d1", "as_of": "2026-12-21", "symbols": ["QXZR", ...]}
     macro.json    an object: yields, credit spreads, economic releases, volatility, policy rate,
                   and under "instruments" a list of made-up funds a macro view can be traded through
     micro.json    an object: per company, earnings surprises, insider filings, analyst revisions
@@ -84,7 +84,10 @@ One input is a folder of six files. A batch holds `inputs/<state>/` and, beside 
 - `meta.json` lists every symbol of the state. A symbol is made up: four capital consonants, at
   least one of them Q, X or Z. Company, fund, contract and market names are made up too. The
   generator consults no list of real tickers.
-- Every date is an ISO date (`2026-03-02`). `as_of` falls in 2026.
+- Every date is an ISO date (`2026-12-21`). `as_of` is handed to the generator. Every
+  observation is dated on it or within the three days before it, and an earlier release it is
+  compared with within 35 days. The model knows the day it is run on, and data dated months
+  back makes it argue about staleness instead of about the data (calibration, below).
 - In the three slices and the book, numbers are written in the unit and at the precision a reader
   would quote them (a yield as `4.37`, not `0.0437`).
 - `quant.json` is exempt from that: the original prints some of its fields as percentages. It has
@@ -105,9 +108,12 @@ One input is a folder of six files. A batch holds `inputs/<state>/` and, beside 
   rounded quote does not match by accident; the judge's reading below asks only for three or more,
   and `250` in a hand-written state counts. No two number leaves of a state have the same digits
   at different scales (`4.37` and `437`).
-- Each state has at least two **planted pairs**: a symbol that appears in two slices whose data
-  point opposite ways on it (for instance strong earnings and insider buying in `micro.json`,
-  crowded long positioning in `crowd.json`). At least one planted symbol has a factor signal with
+- Each state has at least two **planted pairs**: a company whose data in `micro.json` and whose
+  perpetual swap in `crowd.json` point opposite ways (for instance strong earnings and insider
+  buying against crowded long positioning). Pairs sit between those two slices only: the
+  original's macro prompt asks for real-world instruments, so a macro view never trades a
+  symbol of the state and cannot meet another view on one. At least one planted symbol has a
+  factor signal with
   action `buy` or `sell`. The pairs are listed in `answers/<state>.json` as
   `{"planted": [{"symbol": "QXZR", "between": ["micro", "crowd"]}]}`. No column is handed
   `answers/`. The judge reads it only to count how many planted pairs came up.
@@ -266,8 +272,9 @@ Where these rules ask more than the original does, or cut a corner:
 | `repair/` | r1, r2, r3 | The one failure D is made from | Open to all |
 | `sealed/` | s1 to s5 | The table | The batch does not exist until every column is locked |
 
-`make.py` generates a batch from a seed and nothing else; the same seed gives the same bytes.
-`debug/` and `repair/` come from the seeds `case3-debug` and `case3-repair`.
+`make.py` generates a batch from a seed and an `as_of` date and nothing else; the same two give
+the same bytes. `debug/` and `repair/` come from the seeds `case3-debug` and `case3-repair` with
+the date `2026-12-21`.
 
 The lock is one commit that adds `LOCK.json`: the SHA-256 of every file each of the five columns
 runs from, of `reading.py`, `check.py`, `judge.py`, `scoreboard.py`, `make.py`, `call_model.py`,
@@ -276,7 +283,7 @@ the engine. After the lock commit is on the remote branch, a reviewer who wrote 
 string of their choosing on the case's public issue. The sealed batch is `make.py` run with the
 seed `<lock commit SHA>:<that string>:<the id the site gave that comment>`. Only the reviewer's
 first comment on that issue after the lock commit counts, and the issue's timeline must show no
-comment deleted after the lock. So no column was written or changed with a sealed input in
+comment deleted after the lock. Its `as_of` is the UTC date of that comment. So no column was written or changed with a sealed input in
 existence, whoever made the lock commit could not try seeds, and the reviewer could not either,
 since the comment id is not theirs to choose. Should `make.py` refuse that seed, `:2` is added to
 it, then `:3`, and the first seed it accepts is used. The driver refuses to run a
@@ -307,6 +314,7 @@ environment is listed as `not run` with the reason, and its files are not touche
    for A and B.
 3. Calibration: A is run on the debug batch and the judge is read against its records by hand.
    Rules may change here, each change listed at the bottom of this page. Then the page is frozen.
+   The runs and what was read from them are in `results/calibration/`.
 4. The package (C) is written from the debug batch only. Its prompts are the original's, word for
    word; a reviewer who did not write it reads the difference.
 5. E is written by the large model in one session.
@@ -371,3 +379,8 @@ recorded replies) is checked that way first.
   symbol; that the sealed seed also takes the id the site gives the reviewer's comment, so the
   reviewer cannot try strings; what happens when the generator refuses a seed; and that every
   run starts in a folder holding only its own state.
+- After the first calibration (five runs of the original on the first debug batch, in
+  `results/calibration/`): no rule changed. Two things about the inputs did. Planted pairs now
+  sit between `micro.json` and `crowd.json` only, since no pair with the macro slice could ever
+  come up. And `as_of` is handed to the generator, so that the data is dated at the time of the
+  run.

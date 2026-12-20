@@ -21,6 +21,9 @@ Two environment variables decide where a call goes:
                            prompt or system must contain>", "reply": "..."} to be picked by content.
 
 With neither set, a call is refused: there is no live call outside the ledger.
+
+    CASE3_TRANSCRIPT=<file>   beside a live call, what was sent and what came back is appended to
+                              the file, one JSON line per call, for reading by hand.
 """
 import argparse
 import fcntl
@@ -113,6 +116,8 @@ def call(prompt: str, system: str | None = None, *, who: str = "") -> tuple:
             problem = "the reply was not JSON"
     note(ledger, {"who": who, "model": MODEL, "usd": usd, "seconds": round(time.time() - started, 1),
                   "tokens": tokens, "ok": problem is None, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+    if os.environ.get("CASE3_TRANSCRIPT"):
+        note(os.environ["CASE3_TRANSCRIPT"], {"who": who, "system": system, "prompt": prompt, "text": text})
     if problem is not None:
         failed = ModelFailed(f"model {MODEL}: {problem}")
         failed.usd = usd
