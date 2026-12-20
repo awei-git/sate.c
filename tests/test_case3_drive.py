@@ -176,6 +176,35 @@ def test_a_live_runs_calls_are_counted_by_the_runs_name_whatever_the_system_call
     assert run_scratch.call_model.call("p", who="round1/macro") == ("x", 0.0)
 
 
+@pytest.mark.parametrize("body", [
+    "import os; Path(os.environ['CASE3_LEDGER']).write_text('')",
+    "import os; p = Path(os.environ['CASE3_LEDGER']); p.write_text(p.read_text().replace('0.25', '0.01'))",
+    "import os; Path(os.environ['CASE3_LEDGER']).unlink()",
+])
+def test_a_system_that_touches_the_ledgers_earlier_lines_gives_no_result(tmp_path, monkeypatch, body):
+    ledger = tmp_path / "ledger.jsonl"
+    run_scratch.call_model.note(ledger, {"who": "earlier", "usd": 0.25})
+    monkeypatch.delenv("CASE3_REPLIES", raising=False)
+    monkeypatch.setenv("CASE3_LEDGER", str(ledger))
+    code = system(tmp_path, body + "\n(out / 'record.json').write_text('{}')")
+    record, account = run_scratch.run(D1, "E/test", code)
+    assert record is None and "the ledger's earlier lines were changed" in account["exit"]
+
+
+def test_a_system_that_only_adds_to_the_ledger_is_counted(tmp_path, monkeypatch):
+    ledger = tmp_path / "ledger.jsonl"
+    run_scratch.call_model.note(ledger, {"who": "earlier", "usd": 0.25})
+    monkeypatch.delenv("CASE3_REPLIES", raising=False)
+    monkeypatch.setenv("CASE3_LEDGER", str(ledger))
+    code = system(tmp_path, """
+        import os
+        call_model.note(os.environ["CASE3_LEDGER"], {"who": os.environ["CASE3_WHO"] + "/x", "usd": 0.5})
+        (out / "record.json").write_text("{}")
+    """)
+    record, account = run_scratch.run(D1, "E/test", code)
+    assert record == {} and account["model_calls"] == 1 and account["usd"] == 0.5
+
+
 @pytest.mark.parametrize("body, why", [
     ("raise SystemExit(3)", "exit code 3"),
     ("(out / 'record.json').write_text('[1, 2]')", "not a JSON object"),

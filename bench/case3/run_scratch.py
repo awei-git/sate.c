@@ -10,7 +10,7 @@ through `call_model.call`, so through the ledger (`CASE3_LEDGER`) or the recorde
 
 `<dir>/record.json` is written when the system handed in one JSON object; `<dir>/run.json` always:
 `model_calls` and `usd` counted from the ledger's lines of this run (not from the system's own
-word), `seconds`, `attempts` (always 1: what the system asks again inside one run is its own
+word; the ledger may only have grown during the run, or the run is not a result), `seconds`, `attempts` (always 1: what the system asks again inside one run is its own
 business and shows in the calls), and `exit`. A system that ran past the time limit, ended with
 another exit code, or left something that is not a JSON object made no record.
 """
@@ -62,6 +62,7 @@ def run(state_dir: Path, who: str, system: Path = SCRATCH) -> tuple:
             shutil.copyfile(HERE / name, lib / name)
         shutil.copytree(system, code, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "BUILD.json", "BRIEF.md"))
         before = len(json.loads(Path(replies).read_text())) if replies else len(_lines(ledger, who))
+        held = b"" if replies or not Path(ledger).exists() else Path(ledger).read_bytes()   # the ledger as it stood
         env = {**os.environ, "PYTHONPATH": str(lib), "CASE3_WHO": who, "PYTHONDONTWRITEBYTECODE": "1"}
         started, problem = time.time(), None
         try:
@@ -75,6 +76,11 @@ def run(state_dir: Path, who: str, system: Path = SCRATCH) -> tuple:
         seconds = round(time.time() - started, 1)
         if replies:
             calls, usd = before - len(json.loads(Path(replies).read_text())), 0.0
+        elif not Path(ledger).exists() or not Path(ledger).read_bytes().startswith(held):
+            # The system runs with this process's rights, so nothing but this check stands between it and
+            # the ledger: a line taken out or changed is a run that cannot be counted, and is not a result.
+            return None, {"model_calls": None, "usd": None, "seconds": seconds, "attempts": 1,
+                          "exit": "no record: the ledger's earlier lines were changed during the run"}
         else:
             mine = _lines(ledger, who)[before:]
             calls, usd = len(mine), round(sum(float(row.get("usd") or 0.0) for row in mine), 6)
