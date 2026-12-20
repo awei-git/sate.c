@@ -1,0 +1,81 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "The micro view cites an earnings miss of -13.29%, four insider sales totaling 801 thousand, and a 7-analyst consensus cut of -7.31%. My data cannot test any of these, but the signal set is internally consistent and does not conflict with macro. Rising unemployment (4.78 vs 3.99, release 2026-11-20) and HY OAS widening 43.7bp to 329.4 (2026-12-18) are consistent with weaker corporate fundamentals, so a downside view here is compatible with the macro regime."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QCCC short",
+    "why": "A second earnings miss in a row (-13.04%, after -9.04%) fits a slowing-growth backdrop. My macro data show ISM Manufacturing falling to 50.09 (2026-12-18) from 52.32 (2026-11-20), which supports the earnings-downside read. The micro analyst correctly flags that QCCC and RWBQ share one catalyst and should be sized together."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "Macro gives no direct view on perpetual-swap crowding. The crowd thesis, however, is consistent with a regime where the VIX sits at 25.03 in contango (2026-12-18), meaning near-term nervousness that can unwind crowded longs. Crowded leverage with liquidation clusters near open interest is a plausible late-cycle stress pattern, so I accept it as a risk overlay, not as a macro call."
+   },
+   {
+    "analyst": "macro",
+    "trade": "LVPZ long",
+    "why": "This is my own trade, listed for completeness. The micro analyst's TTLX long and the crowd analyst's TTLX short are on the same name, so I note that the desk's TTLX exposure is mixed rather than agreed."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "The micro analyst's bullish earnings beat (+8.73%) and insider buying are not contradicted by my data, but my macro read is that the crowd analyst's upside-chase evidence on TTLX (long/short ratio 2.14, funding 0.254, mentions 445) argues against chasing an already-crowded long. A fresh long adds to crowded exposure in a late-cycle regime with HY OAS widening.",
+    "my_data_says": "HY OAS widened 43.7bp over 5 days to 329.4 (2026-12-18), and VIX is 25.03 in contango (2026-12-18). Credit stress and near-term vol argue against adding fresh risk to crowded longs."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "The crowd analyst shorts TTLX on crowding, and I partly agree with the direction of the risk. But my macro view does not support a TTLX-specific call. Shorting a single name on crowding alone conflicts with the micro analyst's two-quarter earnings beat and insider buying, which I cannot test but which the crowd analyst does not address.",
+    "my_data_says": "Unemployment 4.78 (release 2026-11-20) and ISM 50.09 (2026-12-18) show slowing growth, which is a mild negative for the whole book, but the 10Y at 4.16 is down 17.2bp over 5 days (2026-12-18), so the rate backdrop is not a clear reason to short TTLX on macro grounds."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "The crowd analyst rates this low confidence, citing a liquidation cluster of 58.9M close to 67.2M open interest. My macro data says the squeeze risk the crowd analyst flags is real in a leverage-driven market. I disagree with sizing it as a clean short while the crowd analyst's own note says negative funding can reverse quickly.",
+    "my_data_says": "VIX 25.03 in contango (2026-12-18) implies the market is not in acute crisis, so a short squeeze is less likely to be a violent one, but the 58.9M cluster near 67.2M open interest is still a squeeze trigger."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LVPZ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The micro and crowd analysts give no data on LVPZ, so their views do not move my duration call. Hot CPI at 3.81 (2026-12-18) remains the main risk and is unchanged. I keep my medium conviction and do not add a second slot, consistent with the 15% correlated-sizing rule."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether TTLX is a long on earnings and insider buying (micro) or a short on crowded leverage (crowd).",
+   "who_is_right": "Neither fully. The crowd analyst is more likely right on near-term risk, because a long/short ratio of 2.14, funding of 0.254, and a 40.01M liquidation cluster describe a crowd that can unwind, and my data shows HY OAS widening and VIX in contango (2026-12-18). The micro analyst's fundamentals may be right on the medium term, but a fresh long into crowded positioning is the weaker timing. The desk should not take both sides at full size.",
+   "what_to_watch": "TTLX-PERP funding and long/short ratio over the next 8-hour periods, and whether HY OAS (329.4 on 2026-12-18) keeps widening. A funding reset toward zero with the ratio falling below 1.5 would favour the micro long. Continued HY widening above 350 with funding still elevated would favour the crowd short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield at 4.16 fell 17.2bp over 5 days to 2026-12-18, and unemployment rose to 4.78 from 3.99 (release 2026-11-20). Slowing growth and core PCE easing to 2.87 (2026-12-18) support duration. Hot CPI at 3.81 and dots 28.4bp above futures are the main risks to the rally."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two consecutive earnings misses (-13.04% after -9.04%), consensus cut by 3 analysts (-6.67%), and insider selling by four insiders (883 thousand) support a downside call. Macro slowdown (ISM 50.09 on 2026-12-18) fits the same direction. Crowded longs (ratio 2.59, funding 0.239) add squeeze risk, so I keep this at medium and size it together with RWBQ as one catalyst."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings miss of -13.29%, four insider sales (801 thousand), and a 7-analyst consensus cut (-7.31%) describe a consistent negative signal set, and macro slowing growth does not contradict it. The crowd analyst's liquidation cluster (58.9M near 67.2M open interest) is a real squeeze risk, so I hold this at medium rather than high and size it with QCCC as a correlated pair."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

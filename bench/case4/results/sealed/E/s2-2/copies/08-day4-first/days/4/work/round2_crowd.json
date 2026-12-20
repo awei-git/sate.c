@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no positioning evidence on the government bond basket or on XMDW, so I take no crowd view on the yield thesis. The macro record has missed on its last two scored calls, and the yield move is a fundamental call I cannot test with crowd data. I stand aside on XMDW and do not dispute the rate read.",
+   "micro": "I agree with LDJQ short. Its miss is deeper than the prior one, insiders are selling, and estimates are falling, and the crowd data (long_short 2.71, funding 0.229, longs liquidating) fits the same direction. On CZLQ I give way. The beat, insider buying and upward revisions are concrete evidence, and my short has missed twice, so the crowded-long read is a timing concern rather than a directional one. I do not take the KZNH short: the shorts are crowded with a liquidation cluster that carries squeeze risk, so I stay out there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "note": "held: crowd fade and micro's fundamentals (deeper miss, insider selling, falling estimates) agree, with the long-side liquidation cluster as the flush trigger."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "note": "gave way to micro: beat, insider buying and upward revisions are concrete, and my CZLQ short missed on the last scored call. Funding is high, so size small and treat the crowded long as a timing risk."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDJQ and KZNH both missed EPS estimates again, with insiders selling and consensus estimates falling, so the data points down for both. CZLQ beat again, insiders bought and consensus rose, so it points up. My recent CZLQ shorts missed, so I am reading this one as a long rather than a short.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "Surprise of -13.57 is worse than the previous -8.71, insiders sold 677 thousand USD across 5 insiders, and consensus EPS changed -5.52 across 7 analysts. Earnings, insider selling and estimate cuts all point the same way.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "thesis": "Surprise of 9.24 improves on the previous 8.22, insiders bought 955 thousand USD across 4 insiders, and consensus EPS changed 8.83 across 5 analysts. My recent CZLQ shorts missed, so I am following the data rather than fading the beat.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "thesis": "Surprise of -6.67 is a miss, though less severe than the previous -8.85, insiders sold 712 thousand USD across 3 insiders, and consensus EPS changed -7.09 across 5 analysts. My recent KZNH long missed, so I am reading the negative data as a short with low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

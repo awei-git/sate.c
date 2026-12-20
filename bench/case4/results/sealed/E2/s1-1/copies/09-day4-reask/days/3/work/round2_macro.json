@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree that FBQN is the weakest setup, since a miss, insider selling and falling consensus all point the same way. My concern is that three covering analysts make the consensus input thin, so I would not size it above modest. CFQN is where I disagree with the crowd view: a beat with surprise rising from 9.45 to 12.21 and insider buying is a fundamental signal, and crowded longs can keep rising for a while. I would hold it as a long but size it down for the crowding risk."
+      },
+      {
+        "to": "crowd",
+        "point": "I disagree with your FBQN long. Crowded shorts with negative funding only argue for a squeeze if the fundamental news stops driving the tape, and here the miss, the insider selling and the consensus cut all point the other way, so the squeeze case needs a catalyst you have not shown. Your QGVP long matches micro's own long, but the extended sentiment and momentum readings mean the squeeze is a timing call rather than a thesis. On PVGX, one observation on 41.5 volume is too thin to support a short. I would treat it as a no-trade until the price move is confirmed."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "ZBWV",
+        "direction": "long",
+        "reason": "Broad yield declines and softer payrolls and unemployment support duration, though the CPI re-acceleration caps the upside, so I hold it at medium conviction."
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "reason": "HY spreads widened 25.9bp in five days and the HY-minus-IG gap is 288bp, so momentum still argues for continued underperformance."
+      }
+    ]
+  },
+  "failure": null
+}

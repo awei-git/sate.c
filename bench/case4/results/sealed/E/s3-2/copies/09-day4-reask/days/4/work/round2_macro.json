@@ -1,0 +1,16 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your RWBQ short is the strongest case on the table: a deepening miss (-13.29 against -5.75), insider selling and cut consensus all point the same way, and your scored RWBQ shorts have hit three times. Macro cannot verify company-level EPS, so I defer on RWBQ. QCCC is weaker: the surprise is only slightly worse than before, and your own QCCC short missed last time. I would not size it above low. On TTLX I stay out. Your long rests on a beat, insider buying and rising consensus, which are company-specific, while the crowd view flags extreme positioning in the same name. The macro backdrop (rising unemployment, falling ISM, widening high-yield spreads) does not settle which of those matters more.",
+   "crowd": "Your fades on crowded longs are consistent with the risk-off tone I see in spreads, but the records do not show you have a clear edge: QCCC shorts split one hit and one miss, and your FZML long missed. Crowding and funding are real signals, but a 2.14 long-short ratio on TTLX is also what you would see in a name that is simply rising. I cannot tell from macro data whether the liquidation cluster reflects a squeeze or a flush, so I would not add TTLX on macro grounds. On RWBQ, the crowd short and the micro short agree. The large liquidation cluster on the short side is a real squeeze risk, and I would not lean into it from the macro desk."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "note": "held. Yield at 4.16 after a -17.2 move, unemployment up to 4.78 and ISM at 50.09 support duration, but CPI re-accelerating at 3.81 and my last LVPZ short missed keep conviction low."
+   }
+  ]
+ },
+ "failure": null
+}

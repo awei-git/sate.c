@@ -1,0 +1,21 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no positioning or crowd data on LVPZ, ZZPG or BXMN, so I cannot test the duration and credit theses against the tape and I neither back nor oppose them. My only cross-check is that crowd shorts on TTLX and RWBQ have paid, which suggests bearish positioning is not automatically a squeeze. I am not opposed to any of the three macro shorts.",
+   "micro": "I agree with the micro RWBQ short. Its surprise and revision momentum is crowded, and my own crowd signal (long_short_ratio 2.41, funding 0.286, a 19.5 long liquidation cluster) points the same way. On TTLX I was standing aside because I read the short side as squeeze-prone. The scored record persuades me otherwise: my TTLX shorts hit twice and micro's TTLX long missed twice, so I give way on TTLX to a short, at low conviction. I stand aside on QCCC, as micro does, and my earlier QCCC short missed, so I am not adding it back."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held: crowded long at 2.41 long/short with funding 0.286 and a 19.5 long-side liquidation cluster, matching micro's short on crowded positive revisions"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "note": "gave way: I had stood aside on squeeze risk, but my TTLX shorts hit twice in the record and micro's TTLX long missed twice, so I take micro's short at low conviction"
+   }
+  ]
+ },
+ "failure": null
+}

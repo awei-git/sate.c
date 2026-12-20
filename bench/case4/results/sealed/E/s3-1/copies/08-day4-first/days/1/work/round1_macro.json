@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields have risen across the curve over five days, and the policy rate sits at 3.75 with the market pricing a much lower terminal rate. Inflation and labor data firmed, but credit spreads tightened, so the desk favors credit over duration.",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "short",
+    "thesis": "LVPZ has a NAV of 89.83 and a relative return of -2.22 over five days against its government bond basket, so duration is lagging as yields rise across the curve. Stronger inflation and payroll data support further pressure on long-dated government bonds.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZZPG",
+    "direction": "long",
+    "thesis": "ZZPG has a NAV of 71.33 and a relative return of 2.53 over five days against its corporate bond basket, so credit is outperforming duration. High-yield spreads have tightened in the last five days, and ISM readings in expansion support corporate credit.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

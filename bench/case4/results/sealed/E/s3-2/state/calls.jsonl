@@ -23,3 +23,10 @@
 {"id": "d3-micro-2", "day": 3, "role": "micro", "symbol": "TTLX", "direction": "short"}
 {"id": "d3-crowd-1", "day": 3, "role": "crowd", "symbol": "RWBQ", "direction": "short"}
 {"id": "d3-crowd-2", "day": 3, "role": "crowd", "symbol": "QCCC", "direction": "short"}
+{"id": "d4-macro-1", "day": 4, "role": "macro", "symbol": "LVPZ", "direction": "long"}
+{"id": "d4-micro-1", "day": 4, "role": "micro", "symbol": "RWBQ", "direction": "short"}
+{"id": "d4-micro-2", "day": 4, "role": "micro", "symbol": "QCCC", "direction": "short"}
+{"id": "d4-micro-3", "day": 4, "role": "micro", "symbol": "TTLX", "direction": "long"}
+{"id": "d4-crowd-1", "day": 4, "role": "crowd", "symbol": "TTLX", "direction": "short"}
+{"id": "d4-crowd-2", "day": 4, "role": "crowd", "symbol": "QCCC", "direction": "short"}
+{"id": "d4-crowd-3", "day": 4, "role": "crowd", "symbol": "RWBQ", "direction": "short"}

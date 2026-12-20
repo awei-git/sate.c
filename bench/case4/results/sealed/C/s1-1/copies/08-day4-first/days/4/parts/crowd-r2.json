@@ -1,0 +1,60 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FBQN long",
+    "why": "My crowd data shows the most crowded short in the set: long_short_ratio 0.353, funding_pct -0.226 on an 8-hour period, and oi_change_5d_pct 27.39 added to the short side. Micro's earnings beat (surprise 15.15) and three-insider buy cluster ($624k) would be the catalyst that forces shorts to cover, so the squeeze thesis and the fundamental thesis point the same way."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "The direction looks right, but the entry is probably crowded. Shorts are already piled in, so the earnings miss and insider sells may be priced in, and a short squeeze off the liquidation cluster could fire against the position. Micro says it cannot see price action, which is the gap that matters here.",
+    "my_data_says": "QGVP funding_pct -0.199 (8h), long_short_ratio 0.537, open_interest_usd_millions 86.1, liquidation_cluster_usd 41.7, the largest short pool in the set. Social momentum_5d_index_points -25.5 supports the short, so the disagreement is about timing and sizing, not direction."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FBQN long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat and insider buy cluster give a fundamental reason for the squeeze. The crowded short is confirmed by my data (funding -0.226, L/S 0.353, OI change +27.39%), so the setup has two independent sources."
+   },
+   {
+    "trade": "QGVP long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "I withdraw the QGVP long. Micro's earnings miss (surprise -12.66, second consecutive miss), the 613k insider sell cluster, and the analyst revision of -6.98 all point down. My social momentum reading of -25.5 agrees with them. A squeeze needs a catalyst, and I see none in my data, so I replace the long with a low-confidence short."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "QGVP: crowded-short squeeze (my long) versus earnings and insider-driven downside (micro's short)",
+   "who_is_right": "Micro is more likely right on direction. Two consecutive EPS misses, a large insider sell cluster, and falling analyst estimates are hard fundamental evidence, and my squeeze case has no catalyst behind it. My crowd data is still useful: the short is crowded, so entries and sizing should be cautious, and the squeeze risk is real if a positive surprise arrives.",
+   "what_to_watch": "Funding on QGVP turning positive, or price reaching the liquidation_cluster_usd 41.7 level, would signal a squeeze. An insider buy filing or upward analyst revision before 2026-12-25 would overturn micro's view."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The most crowded short in the set (long_short_ratio 0.353, funding -0.226 on 8h, OI change +27.39% over 5d) meets micro's earnings beat (surprise +15.15) and three-insider buy cluster ($624k). That combination supports a short squeeze. Risk is that the downside chase (mentions +31.9% over 24h, sentiment -0.563) keeps building and the squeeze never fires."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Two consecutive EPS misses (-12.66 this quarter), a $613k insider sell cluster, and analyst revision of -6.98 point down, and social momentum of -25.5 agrees. The short is crowded (funding -0.199, L/S 0.537, liquidation cluster 41.7), so the entry risk is a squeeze. Size small, and treat this as a fundamental short rather than a crowd trade."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Carried from macro's credit thesis (HY OAS 324.2 bp, up 49.8 bp over 5 days). My crowd data does not cover ZMGS, so I cannot confirm positioning and hold this at low confidence. I have no independent view to add."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

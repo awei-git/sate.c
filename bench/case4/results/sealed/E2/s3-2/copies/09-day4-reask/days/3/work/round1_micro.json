@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three symbols show the same pattern: earnings beats wider than their previous surprises, insider buying, and upward analyst revisions. I lean long on QCCC and RWBQ, where insider and analyst support is broadest, and hold TTLX long at low conviction because its revision base is thinnest.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "Actual EPS 1.563 beat estimate 1.36 for a surprise_pct of 14.93, up from previous_surprise_pct 9.23. Five insiders filed buys totaling 942 thousand USD, and consensus EPS change was 6.92 across 3 analysts.",
+        "evidence": [
+          "surprise_pct 14.93",
+          "previous_surprise_pct 9.23",
+          "total_usd_thousands 942",
+          "consensus_eps_change_pct 6.92"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "thesis": "Surprise_pct 9.15 is above previous_surprise_pct 6.25, with actual EPS 1.705 against estimate 1.562. Four insiders bought 897 thousand USD, and consensus EPS change of 8.25 is the strongest revision of the three, backed by 7 analysts.",
+        "evidence": [
+          "surprise_pct 9.15",
+          "previous_surprise_pct 6.25",
+          "consensus_eps_change_pct 8.25",
+          "analysts 7"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "Surprise_pct 14.29 is well above previous_surprise_pct 7.13, with actual EPS 1.344 against estimate 1.176. Support is thinner: 3 insiders bought 879 thousand USD and 4 analysts produced a consensus EPS change of 6.09.",
+        "evidence": [
+          "surprise_pct 14.29",
+          "previous_surprise_pct 7.13",
+          "consensus_eps_change_pct 6.09",
+          "total_usd_thousands 879"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

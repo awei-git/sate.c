@@ -1,0 +1,21 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle drift toward contraction. Unemployment rose from 3.99 to 4.78 (observed 2026-12-18, prior 2026-11-20) while CPI YoY rose from 3.36 to 3.81 over the same span. ISM Manufacturing slipped from 52.32 to 50.09 (2026-12-18). HY OAS widened 43.7bp over 5 days to 329.4 (2026-12-18). Growth is softening faster than inflation, which supports duration over credit.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y yield_pct is 4.16 on 2026-12-18 after a change_5d_bp of -17.2, and the 2Y is 3.66 with a change_5d_bp of -18.5. Unemployment at 4.78 (2026-12-18) against core PCE of 2.87 (2026-12-18) leaves room for the front end to keep rallying. LVPZ's relative_return_5d_pct of 3.35 (2026-12-18) shows the duration trade is already working.",
+    "risk": "Hot CPI, which is 3.81 on 2026-12-18, could push the 10Y back above 4.16 and reverse the rally. The market terminal rate of 2.76 versus the FFR of 4.02 also means a dovish repricing could be overdone.",
+    "time_horizon": "weeks",
+    "target_return": "2%"
+   }
+  ],
+  "portfolio_concern": "Credit stress is building. HY OAS of 329.4 (2026-12-18) widened 43.7bp in 5 days, and my last two scored calls were both misses, including the ZZPG and BXMN shorts. I am not adding any short calls, and the book's ZZPG position of 70 shares is exposed to further spread widening.",
+  "blind_spot": "I cannot see issuer-level default trends, earnings revisions, or fund flows that would show whether the HY widening is a broad credit event or a technical move. Answers to those would tell me whether to cut ZZPG or hold it."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

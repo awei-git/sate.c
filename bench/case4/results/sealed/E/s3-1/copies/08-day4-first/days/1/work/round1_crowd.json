@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Positioning and narrative point the same way for QCCC, RWBQ and TTLX. QCCC and RWBQ show crowded shorts with a downside chase, while TTLX shows crowded longs with an upside chase. With liquidations clustered against the crowded side and few mentions of that risk, I lean toward fading the crowd. FZML has a prediction-market move but no positioning data, so I take no trade there.",
+  "trades": [
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "thesis": "Shorts are crowded, with long_short_ratio 0.454 and funding_pct -0.129, and the downside chase has sentiment_polarity -0.795. The liquidation_cluster_usd of 29.96 sits against the crowded shorts, so a squeeze is the risk to the chase.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "thesis": "Longs are crowded, with long_short_ratio 1.75 and funding_pct 0.271, while the upside chase has sentiment_polarity 0.718 and momentum_5d_index_points 29.7. The liquidation_cluster_usd of 38.78 sits against the crowded longs, so a long flush is the risk to the chase.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "long",
+    "thesis": "Shorts are crowded, with long_short_ratio 0.561 and funding_pct -0.254, and the downside chase has mentions_change_24h_pct 27.9. The liquidation_cluster_usd of 32.44 sits against the crowded shorts, so a squeeze is the risk to the chase.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

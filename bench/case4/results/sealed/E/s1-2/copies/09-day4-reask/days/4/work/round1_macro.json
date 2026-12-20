@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Yields fell across the curve, with the 10Y down 24.2 bp, but high-yield spreads widened 49.8 bp to 324.2 while ISM manufacturing dropped to 48.6 from 52.84. That mix points to weakening risk appetite in credit and equities rather than a clean duration rally. My ZBWV long calls have missed twice recently, so I am standing aside on duration and keeping my trades to the credit and sector fund.",
+  "trades": [
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "HY OAS widened 49.8 to 324.2 and ZMGS already trails its corporate bond basket by -3.32 percent, while ISM manufacturing fell to 48.6 from 52.84. Spread widening should keep pressuring the credit fund relative to its benchmark.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "RZQH trails its broad equity basket by -2.85 percent, and ISM manufacturing fell to 48.6 from 52.84 while HY OAS widened 49.8. The risk-off signal in credit supports further relative weakness, though my recent RZQH short calls have been mixed.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

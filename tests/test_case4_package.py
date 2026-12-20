@@ -1,5 +1,11 @@
 """Column C of case 4: the package `projects/desk-days` and its adapter, on recorded replies.
 
+The package these tests run is the one that was built, before anything was added to it: it is kept
+as `tests/case4_fixtures/desk-days-as-built`, and the adapter is pointed at it for every test
+(`as_built` below, and `tests/case4_fixtures/run_as_built.py` where the adapter is a command of its
+own). The package in `projects/` has since been given a check and a changed prompt; the last tests
+of this file say what it differs in.
+
 No test here calls a model. A day is run through `bench/case4/run_package.py` with recorded
 replies, alone or under the real driver (`bench/case4/drive.py`), or with a file of its own
 standing in for `claude`; whatever else is started under that name is a command that only says no.
@@ -28,8 +34,9 @@ from bench.case3 import call_model, check, reading
 from bench.case4 import drive, events, run_package
 
 CASE4 = ROOT / "bench" / "case4"
-DESK = ROOT / "projects" / "desk-days"
-ADAPTER = CASE4 / "run_package.py"
+NOW = ROOT / "projects" / "desk-days"            # the package as it is now: only read, never run, in this file
+DESK = ROOT / "tests" / "case4_fixtures" / "desk-days-as-built"     # the package as it was built
+ADAPTER = DESK.parent / "run_as_built.py"        # bench/case4/run_package.py, on the package as it was built
 INPUTS, EXAMPLES = CASE4 / "debug" / "inputs", CASE4 / "debug" / "examples"
 W1 = INPUTS / "w1"
 ROLES = reading.ROLES
@@ -52,6 +59,12 @@ debate = load(CASE4 / "original" / "llm" / "debate.py", "case4_original_debate")
 os.environ["PATH"] = os.pathsep.join([str(ROOT / "bench" / "case3"), os.environ["PATH"]])  # where the oracle finds case 3
 rules = load(DESK / "oracles" / "rules.py", "case4_desk_rules")
 original = load(DESK / "oracles" / "original.py", "case4_desk_original")
+
+
+@pytest.fixture(autouse=True)
+def as_built(monkeypatch):
+    """The adapter runs the package as it was built, whatever the test."""
+    monkeypatch.setattr(run_package, "PACKAGE", DESK)
 
 
 @pytest.fixture(autouse=True)
@@ -192,8 +205,9 @@ def test_using_the_package_leaves_no_file_in_it(tmp_path):
     before = tree(DESK)
     env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
     code = ("import sys; from pathlib import Path; from bench.case4 import run_package as a; "
+            "a.PACKAGE = Path(sys.argv[2]); "
             "assert not sys.dont_write_bytecode; a._rules().case3(); print(len(a.quant_lines(Path(sys.argv[1]))))")
-    done = subprocess.run([sys.executable, "-c", code, str(W1 / "day1")], cwd=ROOT, env=env, capture_output=True, text=True)
+    done = subprocess.run([sys.executable, "-c", code, str(W1 / "day1"), str(DESK)], cwd=ROOT, env=env, capture_output=True, text=True)
     assert done.returncode == 0 and int(done.stdout) > 3, done.stderr
     assert tree(DESK) == before and packages.check(packages.read(DESK), DESK) == []
 
@@ -1043,3 +1057,46 @@ def test_with_no_kept_run_that_breaks_the_check_nothing_is_handed_on(tmp_path, m
     out, code = change_package.propose(state, [1, 2], desk_copy)
     assert code == 4 and [e["agent"] for e in out["open_errors"]] == ["macro-r1"] and out["errors_said"] == []
     assert len(lines(state / "engine" / "runtime" / "errors.jsonl")) == 1 and json.loads(left.read_text()) == []
+
+
+# -- the package as it is now (projects/desk-days): what was added to it after it was built
+
+ADDED_FILE = "oracles/added/new_rule.py"
+
+
+def test_the_package_as_it_is_now_is_accepted_whole():
+    assert packages.check(packages.read(NOW), NOW) == []
+    package = packages.load(NOW)
+    assert package["entry"] == "cio"
+    assert sorted(a["name"] for a in package["agents"]) == sorted([*ANALYSTS, "cio", "tuner"])
+    assert not [name for name in tree(NOW) if "__pycache__" in name or name.endswith(".pyc")]
+
+
+def test_the_package_as_it_is_now_differs_from_the_one_built_in_four_files():
+    built, now = tree(DESK), tree(NOW)
+    assert sorted(set(now) - set(built)) == [ADDED_FILE] and set(built) <= set(now)
+    assert sorted(name for name in built if now[name] != built[name]) == ["agents/cio.yaml", "cases.yaml", "tooluse.yaml"]
+    # rules 1 to 4, the original's text and every other digest are as they were built
+    assert {s: d for s, d in digests(NOW).items() if not s.startswith("oracles/added/")} == digests(DESK)
+    assert original.problems({"source": "prompts", "name": "cio", "text": yaml.safe_load(now["agents/cio.yaml"])["act"]["prompt"]}) == []
+
+
+def test_the_check_placed_in_the_package_is_the_experiments_file_byte_for_byte():
+    given = (CASE4 / "new_rule.py").read_bytes()
+    assert (NOW / ADDED_FILE).read_bytes() == given
+    tool, = change_package.placed(NOW)
+    assert (tool["name"], tool["script"], tool["sha256"]) == ("added.new_rule", ADDED_FILE, hashlib.sha256(given).hexdigest())
+    assert tool["argv"] == change_package.ARGV
+    cio = yaml.safe_load((NOW / "agents" / "cio.yaml").read_text())
+    assert cio["evaluate"]["criteria"] == [*spec("cio")["evaluate"]["criteria"], {
+        "id": "added-new_rule", "object": "outcome", "check": "oracle", "tool": "added.new_rule"}]
+
+
+def test_the_prompt_now_names_benched_analysts_and_the_case_that_came_with_it_is_kept():
+    old = spec("cio")["act"]["prompt"]
+    new = yaml.safe_load((NOW / "agents" / "cio.yaml").read_text())["act"]["prompt"]
+    assert "Benched analysts." not in old and new.count("Benched analysts.") == 1
+    assert "Benched analysts." in re.sub(BLOCK, "", new, flags=re.S)          # outside the original's text
+    assert re.findall(BLOCK, new, flags=re.S) == re.findall(BLOCK, old, flags=re.S)
+    before, after = ([c["id"] for c in yaml.safe_load((folder / "cases.yaml").read_text())] for folder in (DESK, NOW))
+    assert after == [*before, "wrong-cio-0021"]

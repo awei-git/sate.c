@@ -1,8 +1,9 @@
 {
-  "cash": 287334.32,
+  "cash": 313776.72,
   "positions": {
-    "QGVP": 176,
+    "QGVP": 12,
     "ZBWV": 342,
-    "CFQN": 126
+    "CFQN": 126,
+    "FBQN": 58
   }
 }

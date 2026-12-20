@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Long-end yields fell sharply, with the 30Y down 26.1 basis points over five days, which favors duration. Credit is weakening: high-yield spreads widened by 25.9 basis points, and payrolls slowed to 165 thousand from 233 thousand. Inflation is firming, with CPI at 3.61 percent, so the rate outlook is mixed.",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "thesis": "The long-end yield is at 4.67 after a five-day move of minus 26.1 basis points, and the fund already leads its government bond basket by a relative return of 1.64. Slowing payrolls at 165 support further rallies in duration.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High-yield option-adjusted spread widened to 402.5 with a five-day change of 25.9 basis points, and the high-yield minus investment-grade gap is 288.3. The credit fund already trails its corporate bond basket with a relative return of minus 3.26, so spread widening should keep hurting it.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "High-yield spreads at 402.5 and VIX at 21.89 point to fading risk appetite, and payrolls cooled to 165 from 233. The sector fund still shows a relative return of 2.25, so this short is an early risk-off call.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

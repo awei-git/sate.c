@@ -1,0 +1,14 @@
+{
+ "view": {
+  "view": "The data points to a growth slowdown: unemployment rose to 4.78 from 3.99, ISM manufacturing fell to 50.09, and yields rallied, with the 4.16 yield down -17.2 in the window. Inflation is re-accelerating, with CPI at 3.81 from 3.36, and high-yield spreads widened to 329.4, so credit and equities look vulnerable. My recent short calls on ZZPG and BXMN missed, so I am standing aside on those two.",
+  "trades": [
+   {
+    "symbol": "LVPZ",
+    "direction": "long",
+    "thesis": "The yield sits at 4.16 after a -17.2 move, unemployment rose to 4.78 from 3.99, and ISM manufacturing slipped to 50.09, which supports duration. LVPZ's relative return of 3.35 confirms the bond rally, though CPI at 3.81 against 3.36 argues for only modest conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

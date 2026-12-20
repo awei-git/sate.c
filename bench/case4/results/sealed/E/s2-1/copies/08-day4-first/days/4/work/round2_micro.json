@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your XMDW long does not touch my three names, so we are not opposed here. Your growth-cooling read is consistent with the weaker payroll and ISM data, but it speaks to rates, not to any single company's earnings or insider flows, so I am not adjusting my calls on it. Your last two scored calls missed, so I would keep the sizing low as you have done.",
+   "crowd": "Your KZNH squeeze argument has real force: long_short_ratio of 0.432, funding at -0.214 and a short-side liquidation cluster do show crowded shorts that could be forced to cover. I am still holding the short because your case rests on positioning alone, while the evidence I can see is a further EPS miss at -6.67, 712 thousand USD of insider selling and consensus cut by -7.09. Your own crowd record is 4 hits from 8 with the last two scored calls missing, so I cannot give your signal extra weight here. The surprise also improved from -8.85 to -6.67, which is a real reason for lower conviction, so I am cutting KZNH to low and not adding size."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "note": "held: EPS surprise of -13.57 is worse than the prior -8.71, insiders sold 677 thousand USD and consensus fell -5.52, all pointing down; crowd stands aside here, so this is not opposed."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "note": "held: surprise of 9.24 improves on 8.22, insiders bought 955 thousand USD and consensus rose 8.83; crowd stands aside, so this is not opposed, though my recent CZLQ shorts have missed."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "note": "held: opposed to crowd long; miss of -6.67 with insider selling and estimate cuts, but reduced to low conviction because the squeeze risk from crowded shorts and the improving surprise are real."
+   }
+  ]
+ },
+ "failure": null
+}

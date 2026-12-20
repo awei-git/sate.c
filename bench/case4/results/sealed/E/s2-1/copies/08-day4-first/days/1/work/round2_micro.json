@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Your credit read is a fair risk-off signal: high-yield spreads are 50.3bp wider at 448.8bp and the VIX is 28.87. But that describes the market, not these companies' earnings, and your rates signal is mixed (yields lower, CPI up to 3.52). Your data doesn't show how a stress regime would affect single-name earnings revisions or insider activity, so it doesn't change my calls on KZNH or CZLQ. I accept one point: in a stressed tape, crowded-side trades cost more when wrong, so I'm keeping CZLQ sizing measured. I have no reason to act on your WFSX or XMDW trades, since I hold no position there.",
+   "crowd": "Your squeeze case on KZNH is the strongest counterargument here: short crowding at 0.567, funding at -0.279 and rising open interest. But your conviction is low, and it doesn't address the worsening miss (-11.35 versus -8.42), insider sales of 682k, or the 9.05% consensus cut, all of which point the same way. I hold the short and accept squeeze risk. On CZLQ, your point about crowded longs (1.89) and positive funding (0.159) is a valid warning about long liquidation. But your conviction is also low, and the same data shows an accelerating beat (9.26 versus 6.06), insider buying of 875k and a 4.64% consensus upgrade. I hold the long. On LDJQ we agree: your short-crowding squeeze logic supports the long, which is also backed by the fundamentals."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "note": "Held and aligned with crowd. Fundamentals (EPS surprise 10.23, insider buys 692k, consensus up 6.79%) and short-side squeeze risk both support the long."
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "note": "Held against crowd short. Accelerating beat, insider buys of 875k and consensus upgrade outweigh the low-conviction long-crowding and funding warning. Sizing kept measured."
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "note": "Held against crowd long. Worsening miss, insider sales of 682k and consensus cut are confirmed directional evidence. Squeeze risk from crowded shorts noted and sized accordingly."
+   }
+  ]
+ },
+ "failure": null
+}

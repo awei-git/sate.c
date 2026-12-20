@@ -1,0 +1,71 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "QCCC short",
+    "why": "My data supports this. QCCC-PERP funding is 0.239 per 8-hour period with a long/short ratio of 2.59, and open interest rose 22.4% over 5 days to 20.6M. Micro's earnings miss (-13.04%, a second consecutive miss), insider selling and consensus EPS cuts point the same way. Crowded longs facing a second miss is a shared downside setup, though micro's horizon is weeks and mine is days."
+   },
+   {
+    "analyst": "micro",
+    "trade": "RWBQ short",
+    "why": "My data supports the direction. RWBQ-PERP has a long/short ratio of 0.347, funding of -0.176, and negative sentiment polarity of -0.695 across 339 mentions, so the crowd is already chasing the downside. Micro's earnings miss, insider selling and consensus cut match that. I disagree with sizing it as high confidence, because the liquidation cluster of 58.9M sits close to open interest of 67.2M, so a squeeze can reverse the move quickly."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TTLX long",
+    "why": "My data contradicts the long. Micro's insider buying and beat are bullish fundamentals, but the perpetual market is already crowded on the long side. TTLX-PERP's long/short ratio is 2.14 with funding of 0.254 per 8 hours, so longs pay to hold. Open interest is up 18.98% over 5 days to 26.6M, and a liquidation cluster of 40.01M sits above it. Mentions reached 445 with polarity 0.663, so the upside-chase narrative is extended. Positive earnings news inside a crowded long book can produce a sell-off rather than a rally.",
+    "my_data_says": "Long/short ratio 2.14, funding 0.254 per 8h, OI 26.6M (+18.98% over 5 days), liquidation cluster 40.01M, mentions 445 with polarity 0.663."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QCCC short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's independent fundamental signals (second consecutive earnings miss, insider selling, consensus cuts) line up with my crowding signals (long/short ratio 2.59, funding 0.239, OI up 22.4%, upside-chase narrative at polarity 0.697). Two separate data sets point to the same unwind. My earlier QCCC short miss is the main reason not to go higher."
+   },
+   {
+    "trade": "RWBQ short",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's high-confidence set of earnings miss, insider selling and consensus cut supports a downside view that my crowd data also shows (ratio 0.347, polarity -0.695). The 58.9M liquidation cluster against 67.2M open interest keeps it below high, and I am sizing it down."
+   },
+   {
+    "trade": "TTLX short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's beat and insider buying is a real counterweight, which I had not weighed. It does not change my view: the crowding is the signal and the fundamentals do not remove the funding cost or the liquidation cluster. I keep it at medium and sized small because it is a contrarian position against micro and against the desk's existing 161-share TTLX holding."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "TTLX direction: micro is long on insider buying and an earnings beat, while I am short on crowded perpetual longs (ratio 2.14, funding 0.254, liquidation cluster 40.01M).",
+   "who_is_right": "Both could be right on different horizons. Micro's view is a weeks-long fundamental call, and I have no data on earnings quality or insider intent. My view is a days-long positioning call, and the crowding data is strong enough that a squeeze-out of the longs is the more likely near-term outcome. For a days horizon I am more likely right; for a weeks horizon micro has the stronger case.",
+   "what_to_watch": "TTLX-PERP funding and the long/short ratio over the next 8-hour periods. If funding falls toward zero and open interest drops while price holds, the crowded-long thesis is unwinding and micro's long gains support. If open interest keeps rising with funding above 0.25, the short is right."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Crowded upside-chase longs on QCCC-PERP (long/short 2.59, funding 0.239, OI up 22.4% to 20.6M, liquidation cluster 26.89M above open interest) are exposed to a unwind. Micro's second consecutive earnings miss (-13.04%), insider selling and consensus cuts add an independent fundamental catalyst. Correlated with the RWBQ and TTLX shorts, so size together."
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "RWBQ-PERP shows a downside chase (long/short 0.347, funding -0.176, polarity -0.695, OI 67.2M up 27.25%). Micro's earnings miss and insider selling support the direction. The liquidation cluster of 58.9M sits close to open interest, so squeeze risk is real and the position is sized down."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TTLX-PERP is crowded on the long side (long/short 2.14, funding 0.254, OI 26.6M up 18.98%, liquidation cluster 40.01M, polarity 0.663). This is a contrarian short against micro's insider-buying long, so it is kept small. It partly hedges the desk's existing 161-share TTLX holding, and it shares a squeeze risk with the QCCC short."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

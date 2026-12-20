@@ -1,0 +1,136 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro and micro are both benched today because each missed its last two scored calls, so the only non-benched inputs are crowd and the quant factor signals. Crowd reads leveraged crowding on both sides: upside chases in QCCC and TTLX, and a downside chase in RWBQ. Quant gives RWBQ a sell at -0.754 and TTLX a hold at +0.161. No HMM regime value is in the inputs, so no regime-model read is available. Macro's late-cycle context (HY OAS 329.4 and widening, VIX 25.03 in contango on 2026-12-18) is noted, but it backs no trade today.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Partial trim of TTLX into crowded long positioning",
+    "confidence": 0.5,
+    "time_horizon": "days",
+    "supporting_analysts": [
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "TTLX-PERP shows a long/short ratio of 2.14, funding of 0.254 per 8 hours, open interest of 26.6M up 18.98% over 5 days, and a 40.01M liquidation cluster above price, which is the crowd's short case. Crowd is the only non-benched analyst with a directional TTLX call, and quant holds at +0.161 with no sell signal, so this is a partial trim of 68 of the 161 shares rather than a full exit. Micro's long on the earnings beat is benched and cannot carry a plan.",
+    "sell_leg": {
+     "symbol": "TTLX",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $355.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available in the desk; the trim itself reduces crowded long exposure."
+    },
+    "risk_management": {
+     "stop_loss": "Stop further trims if TTLX-PERP funding falls below 0.10 with open interest still falling; re-evaluate the remaining 93 shares on 2026-12-23 and exit them only if the crowd short thesis is confirmed by funding above 0.25 with open interest still rising.",
+     "target": "Re-evaluate the remaining 93 shares when TTLX-PERP long/short ratio falls below 1.5 or the 40.01M liquidation cluster is tested.",
+     "max_loss": "Opportunity cost of about 0.50% of book (68 shares, roughly 2,417 dollars) if TTLX squeezes about 10% after the trim.",
+     "what_invalidates": "TTLX-PERP funding and long/short ratio reset toward neutral (ratio below 1.5, funding near zero) while price holds, which removes the crowding case for the short."
+    },
+    "risk": "A short squeeze through the 40.01M liquidation cluster would push TTLX higher after the trim, and micro's earnings and insider-buying case could then play out without the trimmed shares."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "TTLX",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Sell 68 of 161 shares at a limit of $355.00 on crowd's short call. Quant holds, so the trim stays partial."
+   },
+   {
+    "symbol": "LVPZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The 463-share long is backed only by macro, which is benched, so no plan may stand on it today. Watch the 10Y yield and CPI."
+   },
+   {
+    "symbol": "ZZPG",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The 57-share position is backed only by macro's short, which is benched, and no non-benched analyst has a call on ZZPG. No trade today."
+   },
+   {
+    "symbol": "RWBQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no RWBQ shares and cannot short, so quant's sell at -0.754 and crowd's short cannot be executed. Watch for a consensus reversal or a buy cluster."
+   },
+   {
+    "symbol": "QCCC",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The book holds no QCCC shares and cannot short, so crowd's short cannot be executed. Micro's backing is benched."
+   },
+   {
+    "symbol": "BXMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No shares held and no non-benched analyst has a call on BXMN."
+   },
+   {
+    "symbol": "FZML",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No shares held and no non-benched analyst has a call on FZML."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "TTLX direction: micro is long on the earnings beat and insider buying, while crowd is short on crowded perpetual longs",
+    "quant_says": "TTLX factor score +0.161, action hold, so no directional push.",
+    "bull_case": "Micro: earnings beat of 8.73% after a prior 6.45% beat, five insiders bought 719 thousand dollars, and three analysts raised EPS by 8.99%.",
+    "bear_case": "Crowd: long/short ratio 2.14, funding 0.254 per 8 hours, open interest 26.6M up 18.98% over 5 days, 40.01M liquidation cluster above price, and 445 mentions at polarity 0.663.",
+    "sided_with": "crowd",
+    "ruling": "I side with crowd on the days horizon. Micro is benched after missing its last two calls, so its long cannot stand alone, and no non-benched analyst backs a buy. Quant holds without a buy signal. Crowd's short is the only non-benched directional call and the crowding data is extreme. The plan is a partial trim of 68 shares, not a full exit, because quant is positive and micro's fundamentals are not refuted.",
+    "resolution_data": "TTLX-PERP funding and long/short ratio over the next 8-hour periods, open interest trend, the next TTLX earnings report, and any insider filings."
+   }
+  ],
+  "risk_warnings": [
+   "Benched analysts: macro and micro both missed their last two scored calls, so today's book carries one trade, and LVPZ and ZZPG have no non-benched backer.",
+   "The paper book cannot short, so the RWBQ and QCCC short signals from crowd and quant cannot be executed and those crowding and squeeze risks stay unhedged.",
+   "No ADV data is in the inputs, so the 5x ADV liquidity test and the slippage budget for the 68-share TTLX trim cannot be verified."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "TTLX",
+    "watch_for": "TTLX-PERP funding and long/short ratio, and whether the 40.01M liquidation cluster is tested.",
+    "if_triggered": "If funding falls below 0.10 with the ratio under 1.5, stop further trims and keep the remaining 93 shares. If funding stays above 0.25 with open interest rising, re-evaluate the remaining shares for a further trim."
+   },
+   {
+    "symbol": "RWBQ",
+    "watch_for": "A consensus EPS reversal to positive, or a buy cluster of two or more insiders.",
+    "if_triggered": "A reversal or buy cluster invalidates the bearish signal set. No action is possible while the book holds no RWBQ shares."
+   },
+   {
+    "symbol": "QCCC",
+    "watch_for": "Insider buying by three or more insiders, or three or more analysts turning consensus positive.",
+    "if_triggered": "Either event invalidates crowd's short case. No action is possible while the book holds no QCCC shares."
+   },
+   {
+    "symbol": "LVPZ",
+    "watch_for": "CPI above 3.81 or dots moving further above futures, with the 10Y yield rising.",
+    "if_triggered": "Treat as a reason to reassess the 463-share LVPZ position, since macro is benched and no non-benched analyst backs it."
+   },
+   {
+    "symbol": "ZZPG",
+    "watch_for": "Any call from crowd or micro on ZZPG, or a change in macro's benched status.",
+    "if_triggered": "Reassess the 57-share ZZPG position against the new call before any trade."
+   }
+  ]
+ },
+ "run": "cio-0028",
+ "task": "desk-days.t0028"
+}

@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "All three perpetual swaps are crowded short, with negative funding and long-short ratios well below 1, and liquidation clusters sit on the crowded side. That makes upside squeezes plausible, but the timing is unclear, so I lean contrarian on the most crowded name and only lightly elsewhere. PVGX has repriced sharply on thin volume, which I read as an overreaction into the deadline.",
+    "trades": [
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "This is the most one-sided book: long_short_ratio is 0.353 and open interest rose 27.39 over five days. The liquidation cluster of 41.6 against open interest of 58.6 is large relative to the book, so a squeeze is the most likely way this name moves against the crowd. Sentiment at -0.563 and momentum at -24.1 keep the trend negative, so this is a contrarian call with limited conviction.",
+        "evidence": [
+          "0.353",
+          "27.39",
+          "41.6",
+          "58.6",
+          "-0.563",
+          "-24.1"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "Positioning is crowded short, with long_short_ratio at 0.371 and funding at -0.206. The liquidation cluster of 31.17 is the smallest of the three, so the squeeze fuel is weaker here. Sentiment is less extreme at -0.538, so I hold only a small contrarian long.",
+        "evidence": [
+          "0.371",
+          "-0.206",
+          "31.17",
+          "-0.538"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "Sentiment is the most extreme of the three at -0.829, with mentions up 24.6 and momentum at -25.5, so the downside narrative is still gaining strength. The liquidation cluster of 41.7 against open interest of 86.1 gives the crowd room to keep pushing down before any squeeze. I take a low-conviction trend-continuation short against the squeeze case.",
+        "evidence": [
+          "-0.829",
+          "24.6",
+          "-25.5",
+          "41.7",
+          "86.1"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "thesis": "The yes price moved from 38.99 to 60.05 in a single observed step, on only 31.3 of 24-hour volume, which suggests the repricing is thin and may fade. A binary launch-deadline contract that has jumped this fast is vulnerable to mean reversion while the event is still uncertain. I hold this with low conviction because momentum could still carry it higher.",
+        "evidence": [
+          "38.99",
+          "60.05",
+          "31.3"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -14,3 +14,11 @@
 {"call": "d2-micro-3", "scored_on": 3, "excess": -0.039686, "hit": true}
 {"call": "d2-crowd-1", "scored_on": 3, "excess": -0.016296, "hit": true}
 {"call": "d2-crowd-2", "scored_on": 3, "excess": -0.039686, "hit": true}
+{"call": "d3-macro-1", "scored_on": 4, "excess": 0.027538, "hit": false}
+{"call": "d3-macro-2", "scored_on": 4, "excess": 0.010822, "hit": false}
+{"call": "d3-macro-3", "scored_on": 4, "excess": 0.031915, "hit": false}
+{"call": "d3-micro-1", "scored_on": 4, "excess": -0.030573, "hit": true}
+{"call": "d3-micro-2", "scored_on": 4, "excess": -0.030793, "hit": true}
+{"call": "d3-crowd-1", "scored_on": 4, "excess": -0.051685, "hit": true}
+{"call": "d3-crowd-2", "scored_on": 4, "excess": -0.030573, "hit": true}
+{"call": "d3-crowd-3", "scored_on": 4, "excess": -0.030793, "hit": true}

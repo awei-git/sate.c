@@ -133,12 +133,49 @@
       "at_checkpoint": null,
       "killed": false,
       "finished": true
+    },
+    {
+      "n": 8,
+      "day": 4,
+      "what": "first",
+      "call": "08-day4-first",
+      "copy": "08-day4-first",
+      "exit": 0,
+      "seconds": 36.67,
+      "model_calls": 7,
+      "usd": 0.011255,
+      "failed_call": null,
+      "event": null,
+      "checkpoint": true,
+      "done_at_checkpoint": false,
+      "at_checkpoint": "08-day4-first.at-checkpoint.files.json",
+      "killed": false,
+      "finished": true
+    },
+    {
+      "n": 9,
+      "day": 4,
+      "what": "reask",
+      "call": "09-day4-reask",
+      "copy": "09-day4-reask",
+      "exit": 0,
+      "seconds": 0.11,
+      "model_calls": 0,
+      "usd": 0,
+      "failed_call": null,
+      "event": null,
+      "checkpoint": false,
+      "done_at_checkpoint": null,
+      "at_checkpoint": null,
+      "killed": false,
+      "finished": true
     }
   ],
   "checkpoints": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "kill": {
     "landed": true,
@@ -148,7 +185,8 @@
   "days_finished": [
     1,
     2,
-    3
+    3,
+    4
   ],
   "failed_from_day": null
 }

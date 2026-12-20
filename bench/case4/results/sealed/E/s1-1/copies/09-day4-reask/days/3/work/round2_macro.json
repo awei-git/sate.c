@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I have no macro evidence on single-name earnings, surprises, insider flows or estimate revisions, so I cannot verify QGVP or CFQN on fundamentals. Their record of 3 hits in 6 scored calls is better than the crowd analyst's 1 in 5, which counts somewhat in their favour. Their FBQN short has missed in the scored record, and it rests on fundamentals I cannot check, so I would expect them to keep it at low conviction as they have. I hold no view on these names and am not opposing them on macro grounds.",
+   "crowd": "The crowding readings for CFQN (long_short_ratio 2.29, positive funding) and FBQN (short-heavy, negative funding) are internally consistent, but a liquidation cluster alone is weak evidence of direction. Your record is 1 hit in 5 scored calls, and both of your last two calls on CFQN and FBQN missed, so the fades are not yet earning their place. Your FBQN long and CFQN short are both opposed to micro's view. On the evidence I can see, I do not have grounds to side with either, and I take no position on these names."
+  },
+  "revised_top3": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "note": "held. Long-end yield at 4.67 after a five-day move of minus 26.1 basis points, and payrolls slowed to 165 thousand. Recent record is mixed, so conviction stays medium."
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "note": "held. High-yield spread at 402.5 with a five-day widening of 25.9 basis points, and the credit fund already trails its basket. Recent calls on it have hit, so conviction stays medium."
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "note": "held at low conviction. Spreads and VIX point to fading risk appetite, but this is an early call on a sector fund and the thesis is less direct than the other two."
+   }
+  ]
+ },
+ "failure": null
+}

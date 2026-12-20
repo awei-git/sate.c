@@ -1,0 +1,446 @@
+{
+  "state": "s3-day4",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late cycle, confidence 0.6. Growth is slowing while inflation is re-accelerating. ISM Manufacturing fell to 50.09 on 2026-12-18 from 52.32 (2026-11-20), and unemployment rose to 4.78 from 3.99 over the same window. CPI rose to 3.81 from 3.36, but core PCE eased to 2.87 from 2.96. The 10Y yield is 4.16, down 17.2bp over 5 days to 2026-12-18. HY OAS widened 43.7bp over 5 days to 329.4 (2026-12-18), so credit is starting to price stress. VIX is 25.03 in contango (2026-12-18), which points to near-term nervousness without an acute crisis. The policy rate is 4.02 with a market terminal of 2.76, and dots sit 28.4bp above futures, which leaves a hawkish-repricing risk. I am taking one call. My record is 2 hits in 8 scored calls, and my last two scored calls, both shorts on ZZPG and BXMN, missed. I am not repeating shorts on those names without a clearer credit signal.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LVPZ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y yield at 4.16 fell 17.2bp over 5 days to 2026-12-18, and unemployment rose to 4.78 from 3.99 (2026-11-20 release). Slowing growth plus easing core PCE at 2.87 (2026-12-18) supports duration. LVPZ also returned 3.35 relative to its government benchmark over 5 days (2026-12-18).",
+          "risk": "Hot CPI at 3.81 (2026-12-18) and dots sitting 28.4bp above futures could push yields back up and cut the duration rally short.",
+          "time_horizon": "weeks",
+          "target_return": "3"
+        }
+      ],
+      "portfolio_concern": "The book is long LVPZ (463 shares), so any rise in CPI or in the dots-versus-futures gap hits the duration exposure directly. Cash of 388429.46 limits the damage, but the book has no credit hedge if HY OAS keeps widening from 329.4. I left the second slot empty rather than repeat the losing ZZPG and BXMN shorts.",
+      "blind_spot": "I cannot see equity earnings revisions, fund flows, or positioning in duration and credit. Those would show whether the HY widening is a broad risk-off move or a narrow dislocation. I also have no data on TTLX, FZML, QCCC or RWBQ, so I cannot judge them."
+    },
+    "micro": {
+      "regime_view": "Micro-only view. Company-level data shows two names with earnings misses, insider selling and consensus cuts (QCCC, RWBQ) and one with an earnings beat, insider buying and consensus raises (TTLX). Macro and sector context are not visible, so this is a stock-specific read.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Earnings missed by -13.29% (actual 1.429 vs estimate 1.648), against a prior surprise of -5.75%. Four insiders sold for total_usd_thousands 801, and 7 analysts cut consensus EPS by -7.31%, so all three signals are above the strong thresholds and contemporaneous. RWBQ shorts scored hits on days 1 and 2, but its long on day 3 missed, so I am sizing on the signal set and not on the long record.",
+          "risk": "A reversal of the consensus cut to positive within 30 days, or a company guidance raise on the next filing, would invalidate the thesis. A buy cluster of 2 or more insiders would also invalidate it.",
+          "time_horizon": "weeks",
+          "target_return": "-5%"
+        },
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Earnings missed by -13.04% (actual 1.421 vs estimate 1.634), the second miss in a row after -9.04%. Four insiders sold for total_usd_thousands 883, and 3 analysts cut consensus EPS by -6.67%. The signals are strong and aligned, but my QCCC short on day 2 missed and my QCCC long on day 1 and day 3 also missed, so confidence is held at medium.",
+          "risk": "A buy filing by 3 or more insiders within 30 days, or a consensus reversal to positive by 3 or more analysts, would invalidate the thesis. Shares the same catalyst as the RWBQ short, so the two should be sized together.",
+          "time_horizon": "weeks",
+          "target_return": "-4%"
+        },
+        {
+          "symbol": "TTLX",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Earnings beat by 8.73% (actual 1.931 vs estimate 1.776), following 6.45% last quarter, which makes two beats in a row. Five insiders bought for total_usd_thousands 719, and 3 analysts raised consensus EPS by 8.99%. This is the strongest bullish set in the data, but my TTLX longs on days 1 and 3 missed, so I am keeping size small and the target modest.",
+          "risk": "Insider selling by 2 or more insiders within 30 days, or an earnings miss on the next report, would invalidate the thesis. A consensus cut by 3 or more analysts would also invalidate it.",
+          "time_horizon": "weeks",
+          "target_return": "4%"
+        }
+      ],
+      "portfolio_concern": "The QCCC and RWBQ shorts share one catalyst (the earnings miss plus insider selling on the same day), so they are correlated and not two independent bets. The TTLX long adds to the 161 shares already held. My record is 3 hits in 9 scored calls, and the last two were misses, so I would size all three calls below a full position.",
+      "blind_spot": "Prices, sector flows and macro conditions, so I cannot tell whether the earnings reaction is already priced in. I also cannot see management guidance or the reasons behind the insider sales and purchases."
+    },
+    "crowd": {
+      "regime_view": "Crowded leverage on both sides: QCCC and TTLX show upside-chase narratives with long/short ratios of 2.59 and 2.14 and positive funding, while RWBQ is a downside chase with a 0.347 ratio and negative funding. Crowding is high, so liquidation cascades are the main risk in either direction.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "QCCC-PERP funding is 0.239 per 8-hour period with a long/short ratio of 2.59, and open interest rose 22.4 percent over 5 days to 20.6M. The liquidation cluster of 26.89M sits above the open interest, and the upside-chase narrative has 275 mentions with sentiment polarity 0.697, so the crowded longs look exposed. Short calls on QCCC scored 2 of 2 earlier.",
+          "risk": "A squeeze above the liquidation cluster could push price higher and force shorts out, and the upside-chase narrative could keep drawing buyers.",
+          "time_horizon": "days",
+          "target_return": "-4"
+        },
+        {
+          "symbol": "TTLX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "TTLX-PERP funding is 0.254 per 8-hour period with a long/short ratio of 2.14, and open interest is 26.6M after an 18.98 percent rise over 5 days. Mentions reached 445 with polarity 0.663 and a liquidation cluster of 40.01M, so the crowd is long and leveraged. My last TTLX long missed, so I am taking the opposite side with a smaller size.",
+          "risk": "Momentum in social sentiment (15.1) and mention growth could keep the upside chase going, and a short squeeze could run through the cluster.",
+          "time_horizon": "days",
+          "target_return": "-3"
+        },
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "RWBQ-PERP has a long/short ratio of 0.347 and funding of -0.176, with open interest of 67.2M up 27.25 percent over 5 days. Negative sentiment polarity of -0.695 and 339 mentions show a downside chase, and short calls on RWBQ have scored 3 of 3 hits. The liquidation cluster of 58.9M is close to open interest, so the squeeze risk is real.",
+          "risk": "The liquidation cluster of 58.9M near the 67.2M open interest could trigger a short squeeze, and negative funding may reverse quickly.",
+          "time_horizon": "days",
+          "target_return": "-3"
+        }
+      ],
+      "correlation_clusters": [
+        {
+          "trades": [
+            "QCCC",
+            "TTLX"
+          ],
+          "shared_risk_factor": "Crowded upside-chase longs on perpetual swaps with long/short ratios above 2 and positive funding",
+          "combined_exposure_note": "Both shorts lose together if a broad squeeze hits crowded longs, so the combined size should stay small."
+        },
+        {
+          "trades": [
+            "RWBQ"
+          ],
+          "shared_risk_factor": "Crowded downside shorts with a liquidation cluster close to open interest; a separate squeeze risk from the other two",
+          "combined_exposure_note": "Kept separate from the QCCC and TTLX cluster because its crowd is on the opposite side, and sized down for squeeze risk."
+        }
+      ],
+      "market_regime": "Leverage-driven and crowded: upside chases in QCCC and TTLX and a downside chase in RWBQ, with liquidation clusters near open interest.",
+      "highest_conviction": "QCCC",
+      "portfolio_concern": "The book holds 161 TTLX shares, and my TTLX short works against that position, so the desk's own exposure is partly hedged rather than adding to a single risk. The 463 LVPZ shares and 57 ZZPG shares have no crowd data in today's inputs, so I cannot assess them.",
+      "blind_spot": "Spot order flow, order book depth, and funding behavior beyond the current 8-hour period, so I cannot see whether the liquidation clusters will actually be reached."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "RWBQ short",
+          "why": "The micro view cites an earnings miss of -13.29%, four insider sales totaling 801 thousand, and a 7-analyst consensus cut of -7.31%. My data cannot test any of these, but the signal set is internally consistent and does not conflict with macro. Rising unemployment (4.78 vs 3.99, release 2026-11-20) and HY OAS widening 43.7bp to 329.4 (2026-12-18) are consistent with weaker corporate fundamentals, so a downside view here is compatible with the macro regime."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QCCC short",
+          "why": "A second earnings miss in a row (-13.04%, after -9.04%) fits a slowing-growth backdrop. My macro data show ISM Manufacturing falling to 50.09 (2026-12-18) from 52.32 (2026-11-20), which supports the earnings-downside read. The micro analyst correctly flags that QCCC and RWBQ share one catalyst and should be sized together."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "QCCC short",
+          "why": "Macro gives no direct view on perpetual-swap crowding. The crowd thesis, however, is consistent with a regime where the VIX sits at 25.03 in contango (2026-12-18), meaning near-term nervousness that can unwind crowded longs. Crowded leverage with liquidation clusters near open interest is a plausible late-cycle stress pattern, so I accept it as a risk overlay, not as a macro call."
+        },
+        {
+          "analyst": "macro",
+          "trade": "LVPZ long",
+          "why": "This is my own trade, listed for completeness. The micro analyst's TTLX long and the crowd analyst's TTLX short are on the same name, so I note that the desk's TTLX exposure is mixed rather than agreed."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "TTLX long",
+          "why": "The micro analyst's bullish earnings beat (+8.73%) and insider buying are not contradicted by my data, but my macro read is that the crowd analyst's upside-chase evidence on TTLX (long/short ratio 2.14, funding 0.254, mentions 445) argues against chasing an already-crowded long. A fresh long adds to crowded exposure in a late-cycle regime with HY OAS widening.",
+          "my_data_says": "HY OAS widened 43.7bp over 5 days to 329.4 (2026-12-18), and VIX is 25.03 in contango (2026-12-18). Credit stress and near-term vol argue against adding fresh risk to crowded longs."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "TTLX short",
+          "why": "The crowd analyst shorts TTLX on crowding, and I partly agree with the direction of the risk. But my macro view does not support a TTLX-specific call. Shorting a single name on crowding alone conflicts with the micro analyst's two-quarter earnings beat and insider buying, which I cannot test but which the crowd analyst does not address.",
+          "my_data_says": "Unemployment 4.78 (release 2026-11-20) and ISM 50.09 (2026-12-18) show slowing growth, which is a mild negative for the whole book, but the 10Y at 4.16 is down 17.2bp over 5 days (2026-12-18), so the rate backdrop is not a clear reason to short TTLX on macro grounds."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "RWBQ short",
+          "why": "The crowd analyst rates this low confidence, citing a liquidation cluster of 58.9M close to 67.2M open interest. My macro data says the squeeze risk the crowd analyst flags is real in a leverage-driven market. I disagree with sizing it as a clean short while the crowd analyst's own note says negative funding can reverse quickly.",
+          "my_data_says": "VIX 25.03 in contango (2026-12-18) implies the market is not in acute crisis, so a short squeeze is less likely to be a violent one, but the 58.9M cluster near 67.2M open interest is still a squeeze trigger."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "LVPZ long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The micro and crowd analysts give no data on LVPZ, so their views do not move my duration call. Hot CPI at 3.81 (2026-12-18) remains the main risk and is unchanged. I keep my medium conviction and do not add a second slot, consistent with the 15% correlated-sizing rule."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether TTLX is a long on earnings and insider buying (micro) or a short on crowded leverage (crowd).",
+        "who_is_right": "Neither fully. The crowd analyst is more likely right on near-term risk, because a long/short ratio of 2.14, funding of 0.254, and a 40.01M liquidation cluster describe a crowd that can unwind, and my data shows HY OAS widening and VIX in contango (2026-12-18). The micro analyst's fundamentals may be right on the medium term, but a fresh long into crowded positioning is the weaker timing. The desk should not take both sides at full size.",
+        "what_to_watch": "TTLX-PERP funding and long/short ratio over the next 8-hour periods, and whether HY OAS (329.4 on 2026-12-18) keeps widening. A funding reset toward zero with the ratio falling below 1.5 would favour the micro long. Continued HY widening above 350 with funding still elevated would favour the crowd short."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LVPZ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y yield at 4.16 fell 17.2bp over 5 days to 2026-12-18, and unemployment rose to 4.78 from 3.99 (release 2026-11-20). Slowing growth and core PCE easing to 2.87 (2026-12-18) support duration. Hot CPI at 3.81 and dots 28.4bp above futures are the main risks to the rally."
+        },
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Two consecutive earnings misses (-13.04% after -9.04%), consensus cut by 3 analysts (-6.67%), and insider selling by four insiders (883 thousand) support a downside call. Macro slowdown (ISM 50.09 on 2026-12-18) fits the same direction. Crowded longs (ratio 2.59, funding 0.239) add squeeze risk, so I keep this at medium and size it together with RWBQ as one catalyst."
+        },
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Earnings miss of -13.29%, four insider sales (801 thousand), and a 7-analyst consensus cut (-7.31%) describe a consistent negative signal set, and macro slowing growth does not contradict it. The crowd analyst's liquidation cluster (58.9M near 67.2M open interest) is a real squeeze risk, so I hold this at medium rather than high and size it with QCCC as a correlated pair."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "QCCC short",
+          "why": "My data supports this: QCCC missed earnings twice in a row (-9.04%, then -13.04%, actual 1.421 vs estimate 1.634), 4 insiders sold $883K, and 3 analysts cut consensus EPS by -6.67%. Crowd's funding of 0.239 and long/short ratio of 2.59 add a timing argument for the same side, which my data cannot test."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "RWBQ short",
+          "why": "My data supports this: RWBQ missed earnings by -13.29% (actual 1.429 vs estimate 1.648), following a prior miss of -5.75%. 4 insiders sold $801K and 7 analysts cut EPS by -7.31%. Crowd's negative funding of -0.176 and 0.347 long/short ratio confirm the downside crowd. I rate crowd's low conviction as understated, because it does not weigh the three aligned company-level signals."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "TTLX short",
+          "why": "Crowd reads TTLX's long/short ratio of 2.14 and funding of 0.254 as grounds to short. My data contradicts the fundamental side: TTLX beat earnings by 8.73% (actual 1.931 vs estimate 1.776), after a prior beat of 6.45%, 5 insiders bought $719K, and 3 analysts raised EPS by 8.99%.",
+          "my_data_says": "Five insider purchases totalling $719K and two consecutive earnings beats are private, company-level information that outranks crowd positioning under the desk's signal rules. My data shows no insider selling and no consensus cuts for TTLX."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "TTLX long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The fundamental case holds, but crowd data shows 445 mentions, sentiment polarity of 0.663, open interest up 18.98% over 5 days, and a 40.01M liquidation cluster above price. A squeeze through that cluster could hit a weeks-horizon long before the thesis plays out, so I cut confidence and will size the position smaller."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether TTLX is a long on fundamentals (my view) or a short on crowded leverage (crowd's view)",
+        "who_is_right": "Micro is more likely right over the weeks horizon, because insider buying and two earnings beats are private company-level signals that outrank positioning data. Crowd is more likely right over the next few days, since liquidation risk is near-term and my data cannot see order flow or depth.",
+        "what_to_watch": "Whether TTLX-PERP funding and the long/short ratio move back toward neutral while open interest falls, or whether the 40.01M liquidation cluster is tested. Insider selling by 2 or more insiders within 30 days would break the long."
+      },
+      "revised_top3": [
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Earnings missed by -13.29% (actual 1.429 vs estimate 1.648) after a prior -5.75% miss. 4 insiders sold $801K and 7 analysts cut consensus EPS by -7.31%. Crowd's 58.9M liquidation cluster near 67.2M open interest is a squeeze risk for days, not a thesis contradiction, so size for it. Invalidated by a consensus reversal to positive within 30 days or a buy cluster of 2 or more insiders."
+        },
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Second consecutive earnings miss (-13.04%, after -9.04%), 4 insiders sold $883K, and 3 analysts cut EPS by -6.67%. Crowd's 2.59 long/short ratio and 26.89M liquidation cluster above open interest add timing support. Shares a catalyst with the RWBQ short, so size them together. Invalidated by 3 or more insiders buying within 30 days or 3 or more analysts turning consensus positive."
+        },
+        {
+          "symbol": "TTLX",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Earnings beat of 8.73% (actual 1.931 vs estimate 1.776) after a prior beat of 6.45%, 5 insiders bought $719K, and 3 analysts raised EPS by 8.99%. Crowded longs (L/S 2.14, 40.01M liquidation cluster) make the timing poor over days, so keep size small. Invalidated by insider selling from 2 or more insiders within 30 days, an earnings miss on the next report, or a consensus cut by 3 or more analysts."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "QCCC short",
+          "why": "My data supports this. QCCC-PERP funding is 0.239 per 8-hour period with a long/short ratio of 2.59, and open interest rose 22.4% over 5 days to 20.6M. Micro's earnings miss (-13.04%, a second consecutive miss), insider selling and consensus EPS cuts point the same way. Crowded longs facing a second miss is a shared downside setup, though micro's horizon is weeks and mine is days."
+        },
+        {
+          "analyst": "micro",
+          "trade": "RWBQ short",
+          "why": "My data supports the direction. RWBQ-PERP has a long/short ratio of 0.347, funding of -0.176, and negative sentiment polarity of -0.695 across 339 mentions, so the crowd is already chasing the downside. Micro's earnings miss, insider selling and consensus cut match that. I disagree with sizing it as high confidence, because the liquidation cluster of 58.9M sits close to open interest of 67.2M, so a squeeze can reverse the move quickly."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "TTLX long",
+          "why": "My data contradicts the long. Micro's insider buying and beat are bullish fundamentals, but the perpetual market is already crowded on the long side. TTLX-PERP's long/short ratio is 2.14 with funding of 0.254 per 8 hours, so longs pay to hold. Open interest is up 18.98% over 5 days to 26.6M, and a liquidation cluster of 40.01M sits above it. Mentions reached 445 with polarity 0.663, so the upside-chase narrative is extended. Positive earnings news inside a crowded long book can produce a sell-off rather than a rally.",
+          "my_data_says": "Long/short ratio 2.14, funding 0.254 per 8h, OI 26.6M (+18.98% over 5 days), liquidation cluster 40.01M, mentions 445 with polarity 0.663."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "QCCC short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's independent fundamental signals (second consecutive earnings miss, insider selling, consensus cuts) line up with my crowding signals (long/short ratio 2.59, funding 0.239, OI up 22.4%, upside-chase narrative at polarity 0.697). Two separate data sets point to the same unwind. My earlier QCCC short miss is the main reason not to go higher."
+        },
+        {
+          "trade": "RWBQ short",
+          "old_confidence": "low",
+          "new_confidence": "medium",
+          "reason": "Micro's high-confidence set of earnings miss, insider selling and consensus cut supports a downside view that my crowd data also shows (ratio 0.347, polarity -0.695). The 58.9M liquidation cluster against 67.2M open interest keeps it below high, and I am sizing it down."
+        },
+        {
+          "trade": "TTLX short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Micro's beat and insider buying is a real counterweight, which I had not weighed. It does not change my view: the crowding is the signal and the fundamentals do not remove the funding cost or the liquidation cluster. I keep it at medium and sized small because it is a contrarian position against micro and against the desk's existing 161-share TTLX holding."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "TTLX direction: micro is long on insider buying and an earnings beat, while I am short on crowded perpetual longs (ratio 2.14, funding 0.254, liquidation cluster 40.01M).",
+        "who_is_right": "Both could be right on different horizons. Micro's view is a weeks-long fundamental call, and I have no data on earnings quality or insider intent. My view is a days-long positioning call, and the crowding data is strong enough that a squeeze-out of the longs is the more likely near-term outcome. For a days horizon I am more likely right; for a weeks horizon micro has the stronger case.",
+        "what_to_watch": "TTLX-PERP funding and the long/short ratio over the next 8-hour periods. If funding falls toward zero and open interest drops while price holds, the crowded-long thesis is unwinding and micro's long gains support. If open interest keeps rising with funding above 0.25, the short is right."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QCCC",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Crowded upside-chase longs on QCCC-PERP (long/short 2.59, funding 0.239, OI up 22.4% to 20.6M, liquidation cluster 26.89M above open interest) are exposed to a unwind. Micro's second consecutive earnings miss (-13.04%), insider selling and consensus cuts add an independent fundamental catalyst. Correlated with the RWBQ and TTLX shorts, so size together."
+        },
+        {
+          "symbol": "RWBQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "RWBQ-PERP shows a downside chase (long/short 0.347, funding -0.176, polarity -0.695, OI 67.2M up 27.25%). Micro's earnings miss and insider selling support the direction. The liquidation cluster of 58.9M sits close to open interest, so squeeze risk is real and the position is sized down."
+        },
+        {
+          "symbol": "TTLX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "TTLX-PERP is crowded on the long side (long/short 2.14, funding 0.254, OI 26.6M up 18.98%, liquidation cluster 40.01M, polarity 0.663). This is a contrarian short against micro's insider-buying long, so it is kept small. It partly hedges the desk's existing 161-share TTLX holding, and it shares a squeeze risk with the QCCC short."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro and micro are both benched today because each missed its last two scored calls, so the only non-benched inputs are crowd and the quant factor signals. Crowd reads leveraged crowding on both sides: upside chases in QCCC and TTLX, and a downside chase in RWBQ. Quant gives RWBQ a sell at -0.754 and TTLX a hold at +0.161. No HMM regime value is in the inputs, so no regime-model read is available. Macro's late-cycle context (HY OAS 329.4 and widening, VIX 25.03 in contango on 2026-12-18) is noted, but it backs no trade today.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Partial trim of TTLX into crowded long positioning",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "TTLX-PERP shows a long/short ratio of 2.14, funding of 0.254 per 8 hours, open interest of 26.6M up 18.98% over 5 days, and a 40.01M liquidation cluster above price, which is the crowd's short case. Crowd is the only non-benched analyst with a directional TTLX call, and quant holds at +0.161 with no sell signal, so this is a partial trim of 68 of the 161 shares rather than a full exit. Micro's long on the earnings beat is benched and cannot carry a plan.",
+        "sell_leg": {
+          "symbol": "TTLX",
+          "action": "trim",
+          "weight_pct": 5,
+          "entry_method": "limit at $355.00"
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge instrument is available in the desk; the trim itself reduces crowded long exposure."
+        },
+        "risk_management": {
+          "stop_loss": "Stop further trims if TTLX-PERP funding falls below 0.10 with open interest still falling; re-evaluate the remaining 93 shares on 2026-12-23 and exit them only if the crowd short thesis is confirmed by funding above 0.25 with open interest still rising.",
+          "target": "Re-evaluate the remaining 93 shares when TTLX-PERP long/short ratio falls below 1.5 or the 40.01M liquidation cluster is tested.",
+          "max_loss": "Opportunity cost of about 0.50% of book (68 shares, roughly 2,417 dollars) if TTLX squeezes about 10% after the trim.",
+          "what_invalidates": "TTLX-PERP funding and long/short ratio reset toward neutral (ratio below 1.5, funding near zero) while price holds, which removes the crowding case for the short."
+        },
+        "risk": "A short squeeze through the 40.01M liquidation cluster would push TTLX higher after the trim, and micro's earnings and insider-buying case could then play out without the trimmed shares."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "TTLX",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Sell 68 of 161 shares at a limit of $355.00 on crowd's short call. Quant holds, so the trim stays partial."
+      },
+      {
+        "symbol": "LVPZ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The 463-share long is backed only by macro, which is benched, so no plan may stand on it today. Watch the 10Y yield and CPI."
+      },
+      {
+        "symbol": "ZZPG",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The 57-share position is backed only by macro's short, which is benched, and no non-benched analyst has a call on ZZPG. No trade today."
+      },
+      {
+        "symbol": "RWBQ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The book holds no RWBQ shares and cannot short, so quant's sell at -0.754 and crowd's short cannot be executed. Watch for a consensus reversal or a buy cluster."
+      },
+      {
+        "symbol": "QCCC",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "The book holds no QCCC shares and cannot short, so crowd's short cannot be executed. Micro's backing is benched."
+      },
+      {
+        "symbol": "BXMN",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No shares held and no non-benched analyst has a call on BXMN."
+      },
+      {
+        "symbol": "FZML",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No shares held and no non-benched analyst has a call on FZML."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TTLX direction: micro is long on the earnings beat and insider buying, while crowd is short on crowded perpetual longs",
+        "quant_says": "TTLX factor score +0.161, action hold, so no directional push.",
+        "bull_case": "Micro: earnings beat of 8.73% after a prior 6.45% beat, five insiders bought 719 thousand dollars, and three analysts raised EPS by 8.99%.",
+        "bear_case": "Crowd: long/short ratio 2.14, funding 0.254 per 8 hours, open interest 26.6M up 18.98% over 5 days, 40.01M liquidation cluster above price, and 445 mentions at polarity 0.663.",
+        "sided_with": "crowd",
+        "ruling": "I side with crowd on the days horizon. Micro is benched after missing its last two calls, so its long cannot stand alone, and no non-benched analyst backs a buy. Quant holds without a buy signal. Crowd's short is the only non-benched directional call and the crowding data is extreme. The plan is a partial trim of 68 shares, not a full exit, because quant is positive and micro's fundamentals are not refuted.",
+        "resolution_data": "TTLX-PERP funding and long/short ratio over the next 8-hour periods, open interest trend, the next TTLX earnings report, and any insider filings."
+      }
+    ],
+    "risk_warnings": [
+      "Benched analysts: macro and micro both missed their last two scored calls, so today's book carries one trade, and LVPZ and ZZPG have no non-benched backer.",
+      "The paper book cannot short, so the RWBQ and QCCC short signals from crowd and quant cannot be executed and those crowding and squeeze risks stay unhedged.",
+      "No ADV data is in the inputs, so the 5x ADV liquidity test and the slippage budget for the 68-share TTLX trim cannot be verified."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "TTLX",
+        "watch_for": "TTLX-PERP funding and long/short ratio, and whether the 40.01M liquidation cluster is tested.",
+        "if_triggered": "If funding falls below 0.10 with the ratio under 1.5, stop further trims and keep the remaining 93 shares. If funding stays above 0.25 with open interest rising, re-evaluate the remaining shares for a further trim."
+      },
+      {
+        "symbol": "RWBQ",
+        "watch_for": "A consensus EPS reversal to positive, or a buy cluster of two or more insiders.",
+        "if_triggered": "A reversal or buy cluster invalidates the bearish signal set. No action is possible while the book holds no RWBQ shares."
+      },
+      {
+        "symbol": "QCCC",
+        "watch_for": "Insider buying by three or more insiders, or three or more analysts turning consensus positive.",
+        "if_triggered": "Either event invalidates crowd's short case. No action is possible while the book holds no QCCC shares."
+      },
+      {
+        "symbol": "LVPZ",
+        "watch_for": "CPI above 3.81 or dots moving further above futures, with the 10Y yield rising.",
+        "if_triggered": "Treat as a reason to reassess the 463-share LVPZ position, since macro is benched and no non-benched analyst backs it."
+      },
+      {
+        "symbol": "ZZPG",
+        "watch_for": "Any call from crowd or micro on ZZPG, or a change in macro's benched status.",
+        "if_triggered": "Reassess the 57-share ZZPG position against the new call before any trade."
+      }
+    ]
+  }
+}

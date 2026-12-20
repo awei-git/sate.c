@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's view is about the rates and credit complex: firm CPI, a stronger ISM, and HY spreads tightening while duration lags. It is useful context, but none of its trades touch my names (QCCC, TTLX, RWBQ), so it does not change my calls. I have no objection to LVPZ short or ZZPG long on the evidence given, though I cannot verify the fund-level data myself.",
+   "crowd": "On RWBQ, the crowd's point about short crowding (long_short_ratio 0.561, negative funding, rising open interest, a short-side liquidation cluster) is a real squeeze risk and I take it seriously. It does not overturn the fundamentals: an EPS miss that worsened from -5.59 to -6.92, insider selling of 856, and a consensus cut to -4.33. I hold the short but size it down for squeeze risk. On TTLX, the crowd's data shows longs crowded at a 1.75 ratio with positive funding, which argues for caution. My case rests on a 13.5 beat, up from 7.73, insider buying of 615, and consensus up 4.34. Positioning can flush a long in the short term, but it is not a reason to abandon a name where the reported and insider evidence all point the same way. I hold the long at reduced size. The crowd's QCCC long agrees with my own, and I see no conflict there. I do not follow the FZML move: its volume is thin at 58.1, so I would not trade it."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "note": "held against the crowd's long-crowding read; beat of 13.5, insider buying of 615, consensus up 4.34; reduced size for flush risk"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "long",
+    "note": "held and aligned with the crowd's long; beat of 8.07 improving on 6.16, insider buying of 899, consensus up 5.35"
+   },
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "note": "held against the crowd's long; EPS miss worsened to -6.92, insider selling of 856, consensus cut to -4.33; size reduced for short-squeeze risk"
+   }
+  ]
+ },
+ "failure": null
+}

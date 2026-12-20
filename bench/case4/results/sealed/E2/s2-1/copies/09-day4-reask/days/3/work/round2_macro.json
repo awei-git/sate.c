@@ -1,0 +1,27 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Your LDJQ long and CZLQ short each rest on one day of earnings surprise and a small insider-trade sum, and the surprise-trend argument is thin when the history is that short. I have no data on these names, so I can't test the insider signal, but I'd want a second period before treating it as more than medium conviction. Your KZNH long is the weakest of the three because only four analysts are behind the revision, and you already flagged that. Your LDJQ long directly conflicts with the crowd analyst's LDJQ short, so the desk should say which signal it trusts for that name."
+      },
+      {
+        "to": "crowd",
+        "point": "Crowded-long readings such as long-short ratios, positive funding and liquidation clusters describe positioning, not timing, and they can stay extreme for a long time before any squeeze. Shorting all three perps plus ZMLQ is one correlated bet on the same story, so the desk is not getting three independent calls. The ZMLQ fade depends on a launch outcome you say is outside your data, which makes it a guess about a jump rather than a read. I agree that CZLQ looks like the most crowded set-up, but I would size it as one position, not as support for the others."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "reason": "High-yield spreads are widening sharply (452.4 bp, up 33.4), the HY-over-IG premium is wide at 365, and DGQJ is already lagging its corporate basket, which fits a weakening labour market and firm inflation."
+      },
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "reason": "Yields are rising across the curve and the fund trails its government basket, but the terminal rate of 3.13 below the policy rate of 4.02 leaves a real chance of a cut repricing, so I keep this only as a low-conviction call."
+      }
+    ]
+  },
+  "failure": null
+}

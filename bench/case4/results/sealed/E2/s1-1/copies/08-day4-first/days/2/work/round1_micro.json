@@ -1,0 +1,51 @@
+{
+  "value": {
+    "view": "All three names reported earnings beats on the same day, with insider buying and upward analyst revisions behind each. The signals are similar in direction, so the differences are in size and breadth, and I hold conviction low on most of these calls given my recent misses. The QGVP call carries the most support in my data, and FBQN is my weakest read.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "thesis": "QGVP has the largest surprise in my data, with actual EPS of 2.142 against an estimate of 1.922, a surprise of 11.45 that improved on the previous surprise of 6.87. Consensus EPS moved up 8.28 across 6 analysts, and 4 insiders filed buys totaling 792 thousand USD. The combination of a strong, improving beat with the broadest analyst revision and insider support makes this my most confident long.",
+        "evidence": [
+          "11.45",
+          "6.87",
+          "8.28",
+          "6",
+          "792",
+          "2.142",
+          "1.922"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "thesis": "CFQN beat with actual EPS of 1.885 against an estimate of 1.702, a surprise of 10.75 up from 6.62. Insider buying of 634 thousand USD is consistent with the beat. The revision is thinner, with a consensus EPS change of 6.76 across only 3 analysts, so I hold this long at low conviction.",
+        "evidence": [
+          "10.75",
+          "6.62",
+          "6.76",
+          "634",
+          "1.885",
+          "1.702"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "thesis": "FBQN has the largest insider buy in my data at 943 thousand USD, but its surprise of 10.41 is the smallest of the three and its consensus EPS change of 5.17 is the weakest revision, so the positive reaction may already be the most extended. Its actual EPS of 2.026 against 1.835 is still a clean beat, so this short is contrarian to the insider signal and held at low conviction.",
+        "evidence": [
+          "10.41",
+          "5.17",
+          "943",
+          "2.026",
+          "1.835",
+          "5.37"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

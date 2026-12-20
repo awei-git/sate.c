@@ -9,3 +9,7 @@
 {"id": "d3-T1-buy", "day": 3, "symbol": "LDJQ", "side": "buy", "shares": 776, "price": 60.7, "value": 47103.2}
 {"id": "d3-T2-sell", "day": 3, "symbol": "CZLQ", "side": "sell", "shares": 229, "price": 205.14, "value": 46977.06}
 {"id": "d3-T3-sell", "day": 3, "symbol": "DGQJ", "side": "sell", "shares": 205, "price": 229.75, "value": 47098.75}
+{"id": "d4-T1-sell", "day": 4, "symbol": "LDJQ", "side": "sell", "shares": 1432, "price": 58.58, "value": 83886.56}
+{"id": "d4-T1-buy", "day": 4, "symbol": "XMDW", "side": "buy", "shares": 282, "price": 297.58, "value": 83917.56}
+{"id": "d4-T2-sell", "day": 4, "symbol": "WFSX", "side": "sell", "shares": 104, "price": 444.21, "value": 46197.84}
+{"id": "d4-T3-buy", "day": 4, "symbol": "CZLQ", "side": "buy", "shares": 110, "price": 210.47, "value": 23151.7}

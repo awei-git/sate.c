@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "Growth data firmed while core inflation edged higher, so yields rose across the curve and the market looks less willing to price the easing the dots imply. Credit is tightening and the equity sector fund is leading, so risk appetite still looks intact.",
+    "trades": [
+      {
+        "symbol": "XMDW",
+        "direction": "short",
+        "thesis": "Yields rose across the curve, with the long-end yield at 4.29, and the fund already lags its government basket by -2.49 over the recent week. Core PCE at 2.87 up from 2.74 argues against a quick rally in government bonds.",
+        "evidence": [
+          4.29,
+          -2.49,
+          2.87
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "DGQJ",
+        "direction": "long",
+        "thesis": "HY OAS tightened by -31.9 over the recent week and the fund leads its corporate benchmark by 3.43. ISM services at 52.57 points to resilient activity that supports corporate credit.",
+        "evidence": [
+          -31.9,
+          3.43,
+          52.57
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "long",
+        "thesis": "ISM manufacturing rose to 50.93 from 48.78 and payrolls printed 144 against 134 before, while VIX at 16.41 shows subdued volatility. The fund leads its equity basket by 3.28, so the growth backdrop favors continued relative strength.",
+        "evidence": [
+          50.93,
+          48.78,
+          144,
+          134,
+          16.41,
+          3.28
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "QCCC and TTLX both show earnings beats, insider buying and upward analyst revisions, so the signals line up on the long side. RWBQ shows an earnings miss, insider selling and downward revisions, so it is the weakest of the three. My conviction is capped because each reading relies on one day of data.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "long",
+        "thesis": "Actual EPS of 1.728 beat the 1.599 estimate by 8.07 percent, following a previous surprise of 6.16. Four insiders bought for 899 thousand USD, and five analysts lifted consensus EPS by 5.35 percent. Every signal in my data points the same way.",
+        "evidence": [
+          "1.728",
+          "1.599",
+          "8.07",
+          "6.16",
+          "899",
+          "5.35"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "long",
+        "thesis": "This is the strongest beat in my set: actual EPS of 1.833 against an estimate of 1.615 gives a 13.5 percent surprise, up from 7.73 previously. Three insiders bought for 615 thousand USD, and six analysts raised consensus by 4.34 percent.",
+        "evidence": [
+          "1.833",
+          "1.615",
+          "13.5",
+          "7.73",
+          "615",
+          "4.34"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "short",
+        "thesis": "Actual EPS of 1.762 missed the 1.893 estimate by 6.92 percent, and the previous surprise was -5.59, so the miss is repeating. Four insiders sold for 856 thousand USD, and seven analysts cut consensus by 4.33 percent.",
+        "evidence": [
+          "1.762",
+          "1.893",
+          "-6.92",
+          "-5.59",
+          "856",
+          "-4.33"
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

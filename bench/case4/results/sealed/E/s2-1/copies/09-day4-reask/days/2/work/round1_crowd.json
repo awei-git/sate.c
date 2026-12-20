@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "Both perpetual swaps show shorts piling in with negative funding, low long/short ratios and large liquidation clusters on the crowded short side, while news is a downside chase with few mentions of the squeeze risk. My recent record is mixed, with one hit and two misses, so I am fading the crowd on the most stretched name and keeping conviction low. ZMLQ has no positioning data, so I stand aside there.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "long",
+    "thesis": "Crowded shorts: long_short_ratio 0.419 with funding_pct -0.172 and open interest up oi_change_5d_pct 24.52. A liquidation_cluster_usd of 33.68 sits against the short side, so a squeeze could force covering. The downside-chase narrative with sentiment_polarity -0.736 suggests the crowd is late to the move.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "Most stretched short book in the set: long_short_ratio 0.355 with liquidation_cluster_usd 50.08 and open interest of 87.7 million. Funding_pct -0.199 means shorts pay to hold, which adds carry pressure on the crowded side. Momentum_5d_index_points -27.8 is extreme, so a snap-back is possible, but my last KZNH long missed, so conviction stays low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

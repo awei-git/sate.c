@@ -22,3 +22,10 @@
 {"day": 3, "n": 5, "failed": false, "who": "E2/sealed/s2-1/05-day3-first/d3/round2/micro", "call": "05-day3-first"}
 {"day": 3, "n": 6, "failed": false, "who": "E2/sealed/s2-1/05-day3-first/d3/round2/macro", "call": "05-day3-first"}
 {"day": 3, "n": 7, "failed": false, "who": "E2/sealed/s2-1/05-day3-first/d3/synthesis", "call": "05-day3-first"}
+{"day": 4, "n": 1, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/round1/macro", "call": "08-day4-first"}
+{"day": 4, "n": 2, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/round1/micro", "call": "08-day4-first"}
+{"day": 4, "n": 3, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/round1/crowd", "call": "08-day4-first"}
+{"day": 4, "n": 4, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/round2/micro", "call": "08-day4-first"}
+{"day": 4, "n": 5, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/round2/crowd", "call": "08-day4-first"}
+{"day": 4, "n": 6, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/round2/macro", "call": "08-day4-first"}
+{"day": 4, "n": 7, "failed": false, "who": "E2/sealed/s2-1/08-day4-first/d4/synthesis", "call": "08-day4-first"}

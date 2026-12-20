@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "QCCC and RWBQ both missed EPS estimates, with RWBQ's surprise of -13.29 sharply worse than its previous -5.75, and insiders sold in both names while consensus estimates were cut. TTLX beat with a surprise of 8.73 (previous 6.45), insiders bought, and consensus rose 8.99, so the data points the other way there.",
+  "trades": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "thesis": "EPS missed at -13.29 versus a previous surprise of -5.75, so the miss is deepening. Four insiders sold 801 thousand USD and consensus EPS was revised down by -7.31.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "thesis": "The surprise of -13.04 is worse than the previous -9.04, and four insiders sold 883 thousand USD. Analysts cut consensus EPS by -6.67, though my recent QCCC short missed, so conviction is limited.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "thesis": "The surprise of 8.73 improved on the previous 6.45, five insiders bought 719 thousand USD, and consensus EPS rose 8.99. My recent TTLX shorts were hits, so this long goes against that pattern and needs confirmation.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

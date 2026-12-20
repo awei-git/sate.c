@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Three of the four names are one-sided, and the crowd looks stretched on QCCC and TTLX, where long-heavy positioning sits above large liquidation clusters. RWBQ shows the mirror image, with a short-heavy crowd exposed to a squeeze. FZML has no positioning data, so that call is low conviction and rests only on the recent price move.",
+    "trades": [
+      {
+        "symbol": "QCCC",
+        "direction": "short",
+        "thesis": "The crowd is heavily long, with long_short_ratio at 2.59 and funding_pct at 0.239, and open interest has grown while the liquidation cluster of 26.89 sits on the crowded long side. Sentiment is euphoric (sentiment_polarity 0.697) and the information_gap notes few mentions of that liquidation risk, so a flush down is the more likely squeeze.",
+        "evidence": [
+          "long_short_ratio: 2.59",
+          "funding_pct: 0.239",
+          "liquidation_cluster_usd: 26.89",
+          "sentiment_polarity: 0.697"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RWBQ",
+        "direction": "long",
+        "thesis": "The crowd is heavily short, with long_short_ratio at 0.347 and funding_pct at -0.176, and the largest liquidation cluster in the set, 58.9, sits on the short side. Downside narrative is extreme (sentiment_polarity -0.695, mentions_change_24h_pct 38.3), which makes a squeeze higher more likely than a further leg down.",
+        "evidence": [
+          "long_short_ratio: 0.347",
+          "funding_pct: -0.176",
+          "liquidation_cluster_usd: 58.9",
+          "sentiment_polarity: -0.695"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TTLX",
+        "direction": "short",
+        "thesis": "The crowd is long, with long_short_ratio at 2.14 and funding_pct at 0.254, and a liquidation cluster of 40.01 against that side. Mention volume is high (mentions_24h 445) and momentum is positive (momentum_5d_index_points 15.1), so the crowded longs are vulnerable to a reversal even though the trend has not broken.",
+        "evidence": [
+          "long_short_ratio: 2.14",
+          "funding_pct: 0.254",
+          "liquidation_cluster_usd: 40.01",
+          "mentions_24h: 445"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "FZML",
+        "direction": "short",
+        "thesis": "The yes price has climbed from 33.92 to 40.91 in one day on a launch-deadline contract, and I have no positioning or liquidity-cluster data to confirm the move is supported. With volume_24h_usd_thousands at 34.6, a thin market can overshoot, so I lean toward fade, but with low conviction.",
+        "evidence": [
+          "yes_price_pct: 40.91",
+          "yes_price_pct (2026-12-17): 33.92",
+          "volume_24h_usd_thousands: 34.6"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

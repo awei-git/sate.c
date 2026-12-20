@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowd positioning is split. LDJQ and CZLQ carry crowded long books with positive funding, rising open interest, and upside-chase narratives. KZNH is crowded short with negative funding and bearish sentiment. The crowded-long names look more vulnerable to a liquidation cascade.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDJQ-PERP funding is 0.229 per 8-hour period with a long_short_ratio of 2.71, so the long side is crowded. Open interest is up 28.31 over 5 days and liquidation_cluster_usd sits at 56.27 against the crowded longs, while the information_gap notes few mentions of that risk. The last LDJQ short call was a hit on day 3.",
+    "risk": "Short squeeze if the upside-chase narrative keeps pulling in buyers, with mentions_change_24h_pct at 41.9 and sentiment_polarity at 0.531.",
+    "time_horizon": "days",
+    "target_return": "-4"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "CZLQ-PERP funding is 0.249 per 8-hour period with a long_short_ratio of 2.27, showing another crowded long book that shares LDJQ's risk. Open interest is up 27.12 over 5 days and liquidation_cluster_usd is 32.59 on the long side. This is a cluster with the LDJQ call, and the earlier CZLQ short on day 1 missed.",
+    "risk": "Upside momentum persists, with social momentum_5d_index_points at 23.5 and sentiment_polarity at 0.733. Mentions could keep rising and push longs higher.",
+    "time_horizon": "days",
+    "target_return": "-3"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "KZNH-PERP has a long_short_ratio of 0.432 and funding of -0.214 per 8-hour period, so shorts are crowded and paying to hold. Liquidation_cluster_usd is 51.45, which creates squeeze risk if price turns up. This is a contrarian call against bearish sentiment of -0.681, and the KZNH long on day 2 was a hit.",
+    "risk": "The downside chase continues, with mentions_change_24h_pct at 40.5 and social momentum_5d_index_points at -20.7. Short-side crowding can persist for longer than expected.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 1896 LDJQ shares, which is the largest position and sits on the crowded long side with a long_short_ratio of 2.71. A sharp reversal in LDJQ could hit it hard, and CZLQ's long exposure is correlated with that risk.",
+  "blind_spot": "Spot flows, order book depth, and the actual liquidation price levels behind liquidation_cluster_usd. I also cannot see fundamentals behind the upside-chase narrative."
+ },
+ "run": "crowd-r1-0024",
+ "task": "desk-days.t0024"
+}

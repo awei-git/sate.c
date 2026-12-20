@@ -6,3 +6,4 @@
 {"id": "d3-T1-sell", "day": 3, "symbol": "KZNH", "side": "sell", "shares": 718, "price": 65.59, "value": 47093.62}
 {"id": "d3-T1-buy", "day": 3, "symbol": "LDJQ", "side": "buy", "shares": 776, "price": 60.7, "value": 47103.2}
 {"id": "d3-T2-sell", "day": 3, "symbol": "CZLQ", "side": "sell", "shares": 229, "price": 205.14, "value": 46977.06}
+{"id": "d4-T1-buy", "day": 4, "symbol": "CZLQ", "side": "buy", "shares": 111, "price": 210.47, "value": 23362.17}

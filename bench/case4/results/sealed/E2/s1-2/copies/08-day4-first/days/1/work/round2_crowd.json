@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "Your ZBWV long leans on falling yields and weakening labor, but you also flag CPI re-accelerating to 3.76 and a 42.2bp dots-versus-futures gap that could reprice hawkishly. Treat the ZBWV long as medium at best, and I'd like to see the price path after the labor print before trusting the rally is still ahead. ZMGS short is sound on widening HY spreads and rising unemployment, though the -1.26 relative return may already reflect much of that. RZQH short is contrarian to +1.47 relative strength with VIX calm at 16.65, so I'd drop it from the top calls."
+      },
+      {
+        "to": "micro",
+        "point": "The one-sided story across all three names is suspicious: every symbol missed, every symbol had insider selling, every symbol had analyst cuts. Insider sales are routine around earnings and don't by themselves show deterioration, so the conviction ratings are overstated, especially FBQN at high. I agree FBQN's surprise stepping from -8.94 to -18.88 is the sharpest signal in the set. But my own FBQN short sits on the opposite side of the crowd-positioning logic: a 1.65 long/short ratio with funding at 0.177 is a crowded long, and an earnings miss is a catalyst that could force those longs out. I'm holding my FBQN short, and the two of us are reinforcing each other on direction, but for different reasons, so the micro thesis is the stronger one to lean on there. The QGVP and CFQN micro shorts run directly against my squeeze longs on both names; I'm not giving way because my crowd-squeeze read is based on shorts being paid to hold, and a fundamental miss does not change that funding signal in the near term."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FBQN",
+        "direction": "short",
+        "reason": "Crowded longs (long/short 1.65, funding 0.177) meet the sharpest EPS deterioration in the set, so an earnings-driven unwind has both a catalyst and a crowded side to hit."
+      },
+      {
+        "symbol": "QGVP",
+        "direction": "long",
+        "reason": "Shorts are paying to hold (funding -0.279, long/short 0.411) and sentiment is extremely negative, so a squeeze is plausible despite the micro miss, though conviction stays low until price confirms."
+      },
+      {
+        "symbol": "ZMGS",
+        "direction": "short",
+        "reason": "HY spreads widened 47.7bp over the week with HY-minus-IG at 282.1 and unemployment rising, which points to continued corporate credit underperformance."
+      }
+    ]
+  },
+  "failure": null
+}

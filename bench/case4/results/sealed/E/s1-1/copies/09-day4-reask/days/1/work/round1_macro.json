@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Growth is softening while inflation rose: unemployment moved from 3.78 to 4.55 and payrolls slowed from 222 to 159, but CPI rose from 3.36 to 3.76. Yields fell across the curve, with the 10Y at 3.96 after a 28.9 bp move, and high-yield spreads widened to 408.5, a 47.7 bp rise, which points to a risk-off tilt in credit.",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "thesis": "Yields are falling across the curve, with the 10Y at 3.96 after a 28.9 bp decline, and the duration fund has already beaten its government bond basket by 3.34. Softer payrolls at 159 and unemployment at 4.55 support further rate relief for duration.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High-yield spreads widened to 408.5, a 47.7 bp rise, and the credit fund already trails its corporate bond basket by 1.26. Rising unemployment and slower payrolls point to further credit underperformance as risk appetite weakens.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "The equity sector fund outperformed its broad equity basket by 1.47, which is hard to square with widening high-yield spreads at 408.5 and a jump in unemployment to 4.55. That mismatch suggests the relative strength may not hold if the growth slowdown spreads to equities.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

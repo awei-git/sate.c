@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "macro",
+        "point": "Your ZBWV long and ZMGS short fit together as one risk-off call, but the firm payrolls (186) and ISM services (51.12) cut against the thesis that the curve keeps rallying. A terminal rate of 2.73 against fed funds at 3.81 prices a lot of cuts, so a firm data print could reverse the duration trade quickly. I can't check the credit and sector figures from here, so I'm not endorsing ZMGS or RZQH on your evidence alone."
+      },
+      {
+        "to": "micro",
+        "point": "Your QGVP short (miss, insider sales, negative revisions) is stronger than my squeeze thesis, which rests on crowd positioning and a 24.6 rise in mentions that could also mean more selling. I'm giving way on QGVP and yielding to your short. Your CFQN short is a real challenge to my CFQN long: the earnings and insider evidence is negative, but I'm holding because the crowd skew there is the most extreme on the desk and a squeeze can start even on weak fundamentals. Your FBQN long matches mine. Note that three analysts is a thin revision count, so treat that signal as moderate."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "reason": "Short crowding (long_short_ratio 0.353, funding -0.226) meets a 15.15 EPS beat and insider buying, so the squeeze and the fundamentals point the same way."
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "long",
+        "reason": "The most extreme short crowd on the desk (long_short_ratio 0.371, funding -0.206) could squeeze even though micro's earnings miss and insider selling argue against it, so this is held at medium conviction."
+      },
+      {
+        "symbol": "PVGX",
+        "direction": "short",
+        "reason": "The yes price jumped from 38.99 to 60.05 on only 31.3 thousand in volume, so the move may not hold, though prediction-market momentum can persist and conviction is low."
+      }
+    ]
+  },
+  "failure": null
+}

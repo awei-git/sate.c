@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Bottom-up data only, so this is a company-level read, not a market view. Two of three names show earnings misses with insider selling and downward analyst revisions. The one beat shows insider buying and upward revisions. Track record is weak: the last three scored calls all missed, so I am keeping conviction at medium and sizing down. Where signals conflict I used the most recent and the larger dollar amount as tiebreakers.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "CZLQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "CZLQ beat EPS by 9.24% (actual 2.317 vs estimate 2.121), the second straight beat above 5% (previous 8.22%). Four insiders bought $955K in thousands on 2026-12-18, a multi-insider cluster that meets the significant threshold, and 5 analysts revised consensus up 8.83%. Earnings, insider and revision signals all point the same way, so this is not a consensus-only call.",
+    "risk": "Invalidation if the next scored session closes below the 2026-12-18 close with no follow-through, or if any of the four buying insiders files a sale on or before 2026-12-31. Our last short on CZLQ missed, so a reversal of the trend is possible.",
+    "time_horizon": "weeks",
+    "target_return": "3"
+   },
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDJQ missed EPS by -13.57% (actual 1.14 vs estimate 1.319), a miss worse than the previous -8.71%, so two consecutive misses. Five insiders sold $677K in thousands on 2026-12-18 and 7 analysts cut consensus EPS by -5.52%. The desk holds 1593 LDJQ shares, so this short would reduce that exposure rather than add to it.",
+    "risk": "Invalidation if LDJQ closes above the 2026-12-18 close on the next scored session, or if a material buyback or guidance raise is announced before 2026-12-31. Our last LDJQ long missed, so the signal may already be priced in.",
+    "time_horizon": "weeks",
+    "target_return": "-3"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "KZNH missed EPS by -6.67% (actual 1.862 vs estimate 1.995), an improvement from the previous -8.85% but still a clear miss. Three insiders sold $712K in thousands on 2026-12-18, and 5 analysts revised consensus by -7.09%. The book holds 906 KZNH shares, so this short reduces existing exposure.",
+    "risk": "Invalidation if KZNH closes above the 2026-12-18 close on the next scored session, or if an insider buy of $500K or more is filed on or before 2026-12-31. Two recent KZNH long calls missed, so the recent direction is uncertain.",
+    "time_horizon": "weeks",
+    "target_return": "-2"
+   }
+  ],
+  "portfolio_concern": "The book is long 1593 LDJQ and 906 KZNH, and both show earnings misses, insider selling and downward revisions on 2026-12-18. The concentration in two names with the same negative signal pattern is the main risk. My own record is also weak, with three straight misses, so the book may be trading on a read that has not been working.",
+  "blind_spot": "I cannot see price action, sector flows or market-wide sentiment. I do not know whether the negative signals are already priced in or whether the close on 2026-12-18 already reflects the earnings and insider news."
+ },
+ "run": "micro-r1-0023",
+ "task": "desk-days.t0023"
+}

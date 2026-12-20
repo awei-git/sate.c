@@ -5,3 +5,4 @@
 {"id": "d2-T2-sell", "day": 2, "symbol": "QCCC", "side": "sell", "shares": 98, "price": 446.16, "value": 43723.68}
 {"id": "d3-T1-sell", "day": 3, "symbol": "QCCC", "side": "sell", "shares": 9, "price": 464.31, "value": 4178.79}
 {"id": "d3-T1-buy", "day": 3, "symbol": "TTLX", "side": "buy", "shares": 67, "price": 365.8, "value": 24508.6}
+{"id": "d4-T1-buy", "day": 4, "symbol": "TTLX", "side": "buy", "shares": 69, "price": 355.44, "value": 24525.36}

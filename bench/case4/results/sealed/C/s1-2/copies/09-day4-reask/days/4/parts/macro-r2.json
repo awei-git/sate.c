@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FBQN long",
+    "why": "My data cannot test FBQN fundamentals, but the easing backdrop supports a squeeze in crowded shorts. The 10Y fell 24.2bp to 4.06% and the 2Y fell 14.7bp to 3.95% over 5 days to 2026-12-18, a bull-steepening move that pricing easing could support risk appetite and short covering in high-beta names."
+   },
+   {
+    "analyst": "micro",
+    "trade": "CFQN short",
+    "why": "The ISM Manufacturing index fell to 48.6 on 2026-12-18 from 52.84 on 2026-11-20, a contraction signal for factory-linked earnings. That is consistent with CFQN's two straight EPS misses, though my data does not reach the single name."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "Directionally consistent with my credit read: HY OAS widened 49.8bp in 5 days to 324.2bp on 2026-12-18, and the HY-IG gap is 227.4bp. Weakening credit conditions support downside pressure on names with negative earnings revisions, though my data does not reach QGVP itself."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "CFQN short",
+    "why": "The crowd's own squeeze logic argues against adding a short in a name it calls already crowded. My rates data points toward easing, which raises the odds of a squeeze in crowded shorts rather than a continued downside chase.",
+    "my_data_says": "The 10Y fell 24.2bp to 4.06% and the FFR of 3.81% sits well above the market terminal of 2.73% (both 2026-12-18), so the curve prices cuts. Cuts that are not delivered could reverse the move, but near-term easing expectations favor short covering."
+   },
+   {
+    "analyst": "micro",
+    "trade": "QGVP short",
+    "why": "The fundamental case may be right on direction, but my data says the timing risk is underpriced. Near-term stress is not priced, so a squeeze would not be hedged by volatility.",
+    "my_data_says": "VIX is 18.32 in contango on 2026-12-18, so the market is not pricing near-term stress. Combined with the 10Y rally of 24.2bp to 4.06% (2026-12-18), a squeeze in crowded shorts would not be signaled in advance by volatility."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "ZBWV long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither micro nor crowd covers ZBWV; the micro analyst has no view on it, and crowd has no data. My 10Y yield at 4.06% (2026-12-18) and the 36.4bp dots-futures gap are unchanged by the debate. Core PCE at 2.45% (2026-12-18) remains the main risk."
+   },
+   {
+    "trade": "ZMGS short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither other analyst addresses credit spreads. The equity shorts in micro's view (QGVP, CFQN) add some evidence of weakness, but HY OAS at 324.2bp and the 227.4bp HY-IG gap (both 2026-12-18) are still my primary evidence. The reversal risk from falling yields is unchanged."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether crowded short positioning in CFQN and QGVP is a fade on weak fundamentals (micro) or a squeeze risk to avoid (crowd).",
+   "who_is_right": "Micro is more likely right on direction: CFQN and QGVP each missed two quarters in a row, and insiders sold $896K and $613K on 2026-12-18. Crowd is more likely right on timing and sizing, because funding is -0.206 and -0.199 per 8h and the crowd is already short. My macro data is neutral on the single names, but a 10Y rally of 24.2bp (2026-12-18) would raise squeeze odds.",
+   "what_to_watch": "Funding on CFQN and QGVP turning positive, the long_short_ratio moving back above 0.5 (currently 0.371 and 0.537), and the HY OAS direction from 324.2bp on 2026-12-18."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FBQN",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Two straight EPS beats (+15.15% and +7.02%) and $624K of insider buying on 2026-12-18 support the fundamental case, while negative funding of -0.226 per 8h and a crowd short position with squeeze potential support the trade on timing. Macro is silent on FBQN, so confidence is medium rather than high."
+   },
+   {
+    "symbol": "QGVP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Two straight misses (-12.66% and -6.68%) and $613K of insider selling on 2026-12-18 support the short on fundamentals. Crowd positioning and the lack of near-term stress priced in VIX (18.32, contango, 2026-12-18) argue for smaller sizing given squeeze risk, so confidence is medium, not high."
+   },
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y fell 24.2bp to 4.06% on 2026-12-18, and the market terminal of 2.73% sits well below the FFR of 3.81%, so the curve prices cuts. The position is unchanged by the other analysts' views, but core PCE at 2.45% (2026-12-18) remains the risk that could reverse yields."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

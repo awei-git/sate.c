@@ -1,0 +1,108 @@
+{
+ "task_id": "desk-days.t0026",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0026",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "My data supports this: QCCC missed earnings twice in a row (-9.04%, then -13.04%, actual 1.421 vs estimate 1.634), 4 insiders sold $883K, and 3 analysts cut consensus EPS by -6.67%. Crowd's funding of 0.239 and long/short ratio of 2.59 add a timing argument for the same side, which my data cannot test."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "RWBQ short",
+    "why": "My data supports this: RWBQ missed earnings by -13.29% (actual 1.429 vs estimate 1.648), following a prior miss of -5.75%. 4 insiders sold $801K and 7 analysts cut EPS by -7.31%. Crowd's negative funding of -0.176 and 0.347 long/short ratio confirm the downside crowd. I rate crowd's low conviction as understated, because it does not weigh the three aligned company-level signals."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "Crowd reads TTLX's long/short ratio of 2.14 and funding of 0.254 as grounds to short. My data contradicts the fundamental side: TTLX beat earnings by 8.73% (actual 1.931 vs estimate 1.776), after a prior beat of 6.45%, 5 insiders bought $719K, and 3 analysts raised EPS by 8.99%.",
+    "my_data_says": "Five insider purchases totalling $719K and two consecutive earnings beats are private, company-level information that outranks crowd positioning under the desk's signal rules. My data shows no insider selling and no consensus cuts for TTLX."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TTLX long",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "The fundamental case holds, but crowd data shows 445 mentions, sentiment polarity of 0.663, open interest up 18.98% over 5 days, and a 40.01M liquidation cluster above price. A squeeze through that cluster could hit a weeks-horizon long before the thesis plays out, so I cut confidence and will size the position smaller."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether TTLX is a long on fundamentals (my view) or a short on crowded leverage (crowd's view)",
+   "who_is_right": "Micro is more likely right over the weeks horizon, because insider buying and two earnings beats are private company-level signals that outrank positioning data. Crowd is more likely right over the next few days, since liquidation risk is near-term and my data cannot see order flow or depth.",
+   "what_to_watch": "Whether TTLX-PERP funding and the long/short ratio move back toward neutral while open interest falls, or whether the 40.01M liquidation cluster is tested. Insider selling by 2 or more insiders within 30 days would break the long."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Earnings missed by -13.29% (actual 1.429 vs estimate 1.648) after a prior -5.75% miss. 4 insiders sold $801K and 7 analysts cut consensus EPS by -7.31%. Crowd's 58.9M liquidation cluster near 67.2M open interest is a squeeze risk for days, not a thesis contradiction, so size for it. Invalidated by a consensus reversal to positive within 30 days or a buy cluster of 2 or more insiders."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Second consecutive earnings miss (-13.04%, after -9.04%), 4 insiders sold $883K, and 3 analysts cut EPS by -6.67%. Crowd's 2.59 long/short ratio and 26.89M liquidation cluster above open interest add timing support. Shares a catalyst with the RWBQ short, so size them together. Invalidated by 3 or more insiders buying within 30 days or 3 or more analysts turning consensus positive."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Earnings beat of 8.73% (actual 1.931 vs estimate 1.776) after a prior beat of 6.45%, 5 insiders bought $719K, and 3 analysts raised EPS by 8.99%. Crowded longs (L/S 2.14, 40.01M liquidation cluster) make the timing poor over days, so keep size small. Invalidated by insider selling from 2 or more insiders within 30 days, an earnings miss on the next report, or a consensus cut by 3 or more analysts."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004692,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 25.098691940307617,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "7d440d88db01e22c",
+    "outcome": "ok",
+    "elapsed_s": 0.06456613540649414,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "47e0875f44203f8e",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

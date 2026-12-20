@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields fell sharply across the curve, with the change in the -28.9 bp move the largest, while high-yield spreads widened by 47.7 bp and unemployment jumped from 3.78 to 4.55. Inflation prints moved in different directions, and the market terminal rate sits well below the policy rate, so the data points to a growth scare that favors duration over credit.",
+  "trades": [
+   {
+    "symbol": "ZBWV",
+    "direction": "long",
+    "thesis": "Yields fell by -28.9 bp at the long end and the fund has beaten its government bond basket by 3.34 percent, so duration is rallying as the labor data weakens. The unemployment rate rising from 3.78 to 4.55 supports further demand for duration if growth worries persist.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "ZMGS",
+    "direction": "short",
+    "thesis": "High-yield spreads widened by 47.7 bp over the week while the credit fund lags its corporate bond basket by -1.26 percent, so credit is underperforming as risk premia rise. Weakening payrolls and a higher unemployment rate make further spread widening more likely than a tightening.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RZQH",
+    "direction": "short",
+    "thesis": "The ISM manufacturing index slipped from 52.08 to 50.38 and high-yield spreads have widened to 408.5 bp, which signals rising pressure on cyclical earnings. The sector fund is still ahead of its equity basket by 1.47 percent, so this is a contrarian call with limited support in the data.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

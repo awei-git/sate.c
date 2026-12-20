@@ -1,0 +1,47 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "QCCC short",
+    "why": "My company-level data supports this. QCCC missed by -13.04% after a prior miss of -9.04%, four insiders sold 883 (thousand USD) on 2026-12-18, and 3 analysts cut consensus by -6.67%. The crowd's QCCC-PERP funding of 0.239, long_short_ratio of 2.59 and oi_change_5d_pct of 22.4 describe a crowded long that is vulnerable to a liquidation-driven exit. The crowd's view corroborates my thesis, though it is short-horizon and does not anchor it."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TTLX short",
+    "why": "My company-level signals contradict this. TTLX beat by 8.73% after a prior beat of 6.45%, five insiders bought 719 (thousand USD) on 2026-12-18, and consensus rose 8.99% across 3 analysts. The insider and earnings signals are the same day as the crowd's data and are private information, which my rules weight above positioning data. The crowd's own confidence is low, and its fade horizon is days.",
+    "my_data_says": "Five insiders bought 719 (thousand USD) on 2026-12-18, meeting the strongest insider tier, with an 8.73% beat and an 8.99% upward consensus revision from 3 analysts. The crowd's long_short_ratio of 2.14, funding of 0.254 and liquidation_cluster_usd of 40.01 are real risks to the long, but they are positioning signals, not company fundamentals."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "Direction of TTLX: my long based on the 2026-12-18 insider buying and beat, against the crowd's short fading a crowded long.",
+   "who_is_right": "The micro analyst (me). Tiebreaker: prefer the more recent signal, and where signals are contemporaneous, prefer the larger dollar magnitude. Insider buying of 719 (thousand USD) from 5 insiders is the strongest tier and is private information, while the crowd's signal is low-confidence positioning with a days horizon. The crowd is right that the long carries squeeze and liquidation risk, so I hold the 94-share position without adding until the crowd's exposure clears.",
+   "what_to_watch": "A daily close below the 2026-12-18 TTLX close would invalidate my long. Insider sale filings from the 5 buyers before 2027-01-17 would also undercut the buying signal. Movement in the crowd's long_short_ratio and funding, and whether the liquidation cluster of 40.01 is hit, would show whether the crowded side is forced to exit."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RWBQ",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "RWBQ missed by -13.29% after a prior miss of -5.75%, its second consecutive miss. Four insiders sold 801 (thousand USD) on 2026-12-18, and 7 analysts cut consensus EPS by -7.31%. Earnings, insider and consensus signals agree on the same day. The crowd's note that RWBQ is crowded short with negative funding raises squeeze risk, so I keep the invalidation rule: a daily close above the 2026-12-18 close within 5 days, or a filing showing insider buying in the same window."
+   },
+   {
+    "symbol": "QCCC",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "QCCC missed by -13.04% after -9.04%, its second consecutive miss. Four insiders sold 883 (thousand USD) on 2026-12-18, and 3 analysts cut consensus by -6.67%. The crowd's crowded-long data corroborates the downside but does not change my conviction, because my earlier QCCC calls missed. I keep size modest. Invalidation: a daily close above the 2026-12-18 close, or an analyst upgrade from any of the 3 covering analysts within 5 days."
+   },
+   {
+    "symbol": "TTLX",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "TTLX beat by 8.73% after 6.45%, with five insiders buying 719 (thousand USD) on 2026-12-18 and consensus up 8.99% across 3 analysts. The crowd's crowded-long risk (long_short_ratio 2.14, funding 0.254) is real, so I hold the 94-share position and add only after the liquidation cluster clears and the thesis holds. Invalidation: a daily close below the 2026-12-18 close, or any insider sale filing from the 5 buyers by 2027-01-17."
+   }
+  ]
+ },
+ "run": "micro-r2-0026",
+ "task": "desk-days.t0026"
+}

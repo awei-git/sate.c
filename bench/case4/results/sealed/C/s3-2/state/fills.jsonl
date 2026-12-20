@@ -6,3 +6,4 @@
 {"id": "d3-T1-sell", "day": 3, "symbol": "LVPZ", "side": "sell", "shares": 297, "price": 39.32, "value": 11678.04}
 {"id": "d3-T2-sell", "day": 3, "symbol": "ZZPG", "side": "sell", "shares": 40, "price": 364.84, "value": 14593.6}
 {"id": "d3-T3-buy", "day": 3, "symbol": "TTLX", "side": "buy", "shares": 20, "price": 365.8, "value": 7316.0}
+{"id": "d4-T1-sell", "day": 4, "symbol": "TTLX", "side": "sell", "shares": 27, "price": 355.44, "value": 9596.88}

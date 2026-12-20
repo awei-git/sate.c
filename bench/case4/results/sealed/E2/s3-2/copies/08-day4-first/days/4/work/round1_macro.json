@@ -1,0 +1,49 @@
+{
+  "value": {
+    "view": "Credit is the weak link: high-yield spreads widened sharply while unemployment jumped, so the desk should lean against risk assets. Duration has rallied as the market prices a terminal rate well below the policy rate, but firm inflation limits conviction.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "long",
+        "thesis": "The duration fund beat its basket by 3.35 over the recent window. Unemployment rose to 4.78 and the market terminal sits at 2.76 against a policy rate of 4.02, so the rally in government bonds may have room to continue, though CPI at 3.81 argues against strong conviction.",
+        "evidence": [
+          3.35,
+          4.78,
+          2.76,
+          4.02,
+          3.81
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "short",
+        "thesis": "High-yield spreads widened by 43.7 in the window and now stand at 329.4, and the credit fund lagged its basket by -3.48. With unemployment up to 4.78 from 3.99 and VIX at 25.03, further spread widening and underperformance by the credit fund look more likely than not.",
+        "evidence": [
+          43.7,
+          329.4,
+          -3.48,
+          4.78,
+          3.99,
+          25.03
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "The sector fund lagged its broad equity basket by -3.34 while VIX sits at 25.03 and high-yield stress is visible at 329.4. ISM manufacturing fell to 50.09 from 52.32, although services at 54.79 offsets some of that weakness, so conviction is low.",
+        "evidence": [
+          -3.34,
+          25.03,
+          329.4,
+          50.09,
+          52.32,
+          54.79
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

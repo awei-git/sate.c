@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "Inflation re-accelerated, with CPI at 3.88 and core PCE at 3.36, while yields rose along the curve and high-yield spreads widened to 349.3. Markets still price the policy rate far below the current 4.15, so the pricing looks exposed to a hawkish repricing. VIX at 17.23 points to repricing rather than panic, which keeps conviction moderate.",
+    "trades": [
+      {
+        "symbol": "LVPZ",
+        "direction": "short",
+        "thesis": "The 10Y yield is 4.01 after a 22.3bp rise, and core PCE is 3.36 against a 3.14 prior reading. Market terminal pricing of 2.88 sits 26.6bp below the dots, so a hawkish surprise would force cut expectations to unwind and push duration further below its government bond benchmark.",
+        "evidence": [
+          4.01,
+          22.3,
+          3.36,
+          2.88,
+          26.6
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "ZZPG",
+        "direction": "short",
+        "thesis": "HY OAS widened by 36.6bp to 349.3, and the HY minus IG gap is 235.3, which signals spread stress spreading into credit. With the 10Y at 4.01 and CPI at 3.88, corporate bond prices are under pressure relative to the basket, but IG OAS at 114.0 is contained, so the call is weaker.",
+        "evidence": [
+          36.6,
+          349.3,
+          235.3,
+          114.0,
+          3.88
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "BXMN",
+        "direction": "short",
+        "thesis": "Rising yields with a 30Y at 4.89 and a 25.5bp move raise the discount rate on equities, and the wider HY OAS of 349.3 signals tighter financial conditions. ISM manufacturing at 49.39 is still below 50 and ISM services is 53.4, so growth is mixed and the earnings support is thin.",
+        "evidence": [
+          4.89,
+          25.5,
+          349.3,
+          49.39,
+          53.4
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

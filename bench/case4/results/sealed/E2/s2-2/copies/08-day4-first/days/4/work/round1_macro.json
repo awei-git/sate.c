@@ -1,0 +1,43 @@
+{
+  "value": {
+    "view": "Yields fell across the curve and high-yield spreads tightened, while the labor data softened and manufacturing moved into contraction. The market is pricing a lower policy path, which favors duration but leaves credit looking stretched. Conviction is low on all three calls.",
+    "trades": [
+      {
+        "symbol": "XMDW",
+        "direction": "long",
+        "thesis": "The 30Y yield fell by 26.2 bp over the window and the duration fund is ahead of its government basket by 2.28%. Market terminal pricing of 2.88 against a policy rate of 4.22 shows the curve still expects cuts, and the 10Y yield at 3.87 is not yet at the lower end of that path, so the rally has room to continue.",
+        "evidence": [
+          -26.2,
+          2.28,
+          2.88,
+          4.22
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "thesis": "The high-yield to investment-grade spread is 331.6 bp and high-yield OAS already tightened by 48.7 bp in the window, leaving little room for further compression. Unemployment rose to 4.46 from 4.13 and payrolls slowed to 154 thousand, which raises the risk that spreads reverse against the credit fund's corporate basket.",
+        "evidence": [
+          331.6,
+          -48.7,
+          4.46,
+          154
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "short",
+        "thesis": "ISM manufacturing fell to 49.27 from 52.85 and is now in contraction, while services at 53.03 is the only offset. A broad sector fund with cyclical exposure is more likely to lag the broad equity basket if the goods slowdown continues, and VIX at 25.93 signals elevated equity risk.",
+        "evidence": [
+          49.27,
+          53.03,
+          25.93
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

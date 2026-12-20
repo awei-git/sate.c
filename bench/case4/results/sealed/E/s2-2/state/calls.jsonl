@@ -22,3 +22,9 @@
 {"id": "d3-crowd-1", "day": 3, "role": "crowd", "symbol": "LDJQ", "direction": "short"}
 {"id": "d3-crowd-2", "day": 3, "role": "crowd", "symbol": "CZLQ", "direction": "short"}
 {"id": "d3-crowd-3", "day": 3, "role": "crowd", "symbol": "KZNH", "direction": "short"}
+{"id": "d4-macro-1", "day": 4, "role": "macro", "symbol": "XMDW", "direction": "long"}
+{"id": "d4-micro-1", "day": 4, "role": "micro", "symbol": "LDJQ", "direction": "short"}
+{"id": "d4-micro-2", "day": 4, "role": "micro", "symbol": "CZLQ", "direction": "long"}
+{"id": "d4-micro-3", "day": 4, "role": "micro", "symbol": "KZNH", "direction": "short"}
+{"id": "d4-crowd-1", "day": 4, "role": "crowd", "symbol": "LDJQ", "direction": "short"}
+{"id": "d4-crowd-2", "day": 4, "role": "crowd", "symbol": "CZLQ", "direction": "short"}

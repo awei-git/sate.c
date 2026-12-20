@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Two names missed EPS estimates and saw insider selling and downward analyst revisions, so the data leans bearish on LDJQ and CZLQ. KZNH beat estimates, saw insider buying and drew upward revisions, so the data leans bullish on it.",
+  "trades": [
+   {
+    "symbol": "LDJQ",
+    "direction": "short",
+    "thesis": "EPS came in at 1.117 against a 1.25 estimate, a surprise of -10.64, and the miss follows a prior surprise of -8.15. Insiders filed a sell totaling 945 thousand USD, and consensus EPS was revised -4.86 percent.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "CZLQ",
+    "direction": "short",
+    "thesis": "EPS came in at 1.979 against a 2.142 estimate, a surprise of -7.61, after a prior surprise of -7.56. Insiders filed a sell totaling 659 thousand USD, and consensus EPS was revised -6.83 percent.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "KZNH",
+    "direction": "long",
+    "thesis": "EPS beat at 1.959 against a 1.777 estimate, a surprise of 10.24, extending a prior surprise of 7.12. Insiders filed a buy totaling 969 thousand USD, and consensus EPS was revised 8.69 percent higher.",
+    "conviction": "high"
+   }
+  ]
+ },
+ "failure": null
+}

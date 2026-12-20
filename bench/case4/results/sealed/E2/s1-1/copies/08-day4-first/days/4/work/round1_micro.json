@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "Two of the three names show earnings misses with insider selling and downward analyst revisions, so I lean short on both. FBQN is the clear beat with insider buying and upward revisions, so I lean long. Conviction is modest given my recent record.",
+    "trades": [
+      {
+        "symbol": "QGVP",
+        "direction": "short",
+        "thesis": "QGVP missed on earnings, with actual EPS of 1.608 against an estimate of 1.841 and a surprise of -12.66, worse than the prior surprise of -6.68. Four insiders filed sales totaling 613 thousand dollars, and consensus EPS was revised by -6.98 across six analysts. The miss is deepening, and the insider and analyst signals point the same way.",
+        "evidence": [
+          1.608,
+          1.841,
+          -12.66,
+          -6.68,
+          613,
+          -6.98
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CFQN",
+        "direction": "short",
+        "thesis": "CFQN posted a miss, with actual EPS of 1.739 against an estimate of 1.929 and a surprise of -9.85, following a prior surprise of -5.24. Three insiders sold 896 thousand dollars in total, the largest insider sale in this group, and consensus EPS moved -6.66 across five analysts. Earnings, insider activity and revisions all lean negative.",
+        "evidence": [
+          1.739,
+          1.929,
+          -9.85,
+          -5.24,
+          896,
+          -6.66
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "FBQN",
+        "direction": "long",
+        "thesis": "FBQN beat, with actual EPS of 1.786 against an estimate of 1.551 and a surprise of 15.15, improving on the prior surprise of 7.02. Three insiders bought 624 thousand dollars in total, and consensus EPS rose 5.05 across three analysts. Insider buying and upward revisions support the beat, though the analyst count is small.",
+        "evidence": [
+          1.786,
+          1.551,
+          15.15,
+          7.02,
+          624,
+          5.05
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

@@ -1,0 +1,46 @@
+{
+  "value": {
+    "view": "Credit is the weak spot: the high-yield spread widened by 50.3 with DGQJ at -2.14 relative, while equities still look firm at 2.57 relative for WFSX. Inflation re-accelerated to 3.52 from 3.08, which limits the rally case for duration, but yields fell and XMDW is ahead at 1.25 relative. My conviction is modest across the desk.",
+    "trades": [
+      {
+        "symbol": "DGQJ",
+        "direction": "short",
+        "thesis": "The high-yield spread widened by 50.3 basis points and the credit fund already lags its corporate bond basket at -2.14 relative. HY OAS sits at 448.8 against IG OAS of 120.6, so the risk-off signal is concentrated in lower-quality credit, and the trend is still pointing down.",
+        "evidence": [
+          50.3,
+          -2.14,
+          448.8,
+          120.6
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XMDW",
+        "direction": "long",
+        "thesis": "Yields fell across the curve, and the duration fund leads its government basket at 1.25 relative. Core PCE eased to 3.01 from 3.09 and unemployment dropped to 4.19 from 4.35, which supports a bid for duration. The offset is that CPI rose to 3.52 from 3.08, so the call is weak.",
+        "evidence": [
+          1.25,
+          3.01,
+          3.09,
+          4.19,
+          4.35
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "WFSX",
+        "direction": "short",
+        "thesis": "Equity sector funds are running ahead at 2.57 relative even though credit is widening and volatility is high at 28.87. The ISM manufacturing index is in contraction at 49.21, and the services index slipped to 52.3 from 53.05, so the growth backdrop does not support the equity strength. I expect this divergence to narrow.",
+        "evidence": [
+          2.57,
+          28.87,
+          49.21,
+          52.3,
+          53.05
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

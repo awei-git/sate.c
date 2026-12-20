@@ -1,0 +1,50 @@
+{
+  "value": {
+    "view": "The desk's data points mostly in one direction. LDJQ and CZLQ both missed EPS estimates, with consensus revisions turning down and insiders selling. KZNH beat, drew a consensus upgrade, and saw insider buying, so it is the one name where the signals agree on the upside.",
+    "trades": [
+      {
+        "symbol": "LDJQ",
+        "direction": "short",
+        "thesis": "EPS came in at 1.117 against an estimate of 1.25, a surprise of -10.64, and the miss follows a prior surprise of -8.15. Consensus EPS was revised by -4.86 and insiders filed sells totaling 945 thousand dollars on the same day. Each of these points to further downside relative to the benchmark.",
+        "evidence": [
+          1.117,
+          1.25,
+          -10.64,
+          -8.15,
+          -4.86,
+          945
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "CZLQ",
+        "direction": "short",
+        "thesis": "EPS of 1.979 missed the 2.142 estimate, a surprise of -7.61, which is close to the prior -7.56, so the miss is persistent. Consensus EPS was revised by -6.83, the steepest downward revision in the group, and insiders sold 659 thousand dollars of stock. The revision and selling both lean negative for the next session.",
+        "evidence": [
+          1.979,
+          2.142,
+          -7.61,
+          -7.56,
+          -6.83,
+          659
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "KZNH",
+        "direction": "long",
+        "thesis": "EPS of 1.959 beat the 1.777 estimate by 10.24, extending a prior surprise of 7.12. Consensus EPS was revised up by 8.69 and insiders bought 969 thousand dollars of stock. The beat, upward revision and insider buying all point the same way.",
+        "evidence": [
+          1.959,
+          1.777,
+          10.24,
+          7.12,
+          8.69,
+          969
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

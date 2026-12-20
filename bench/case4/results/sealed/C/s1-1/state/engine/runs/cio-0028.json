@@ -1,0 +1,230 @@
+{
+ "task_id": "desk-days.t0028",
+ "agent": "cio",
+ "run_id": "cio-0028",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle regime with credit stress building (HY OAS 324.2 bp, up 49.8 bp over 5 days). Crowd sees a one-sided short crowd across the perps. Micro cannot see market conditions and is benched by its record. The task supplies no HMM regime label, so none is assumed. Quant is buy on both CFQN (+0.799) and QGVP (+0.529). The analysts broadly agree the backdrop is weakening but disagree on single names. The paper book cannot short, so the macro shorts on ZMGS and RZQH are not executable today.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Buy FBQN on crowded-short squeeze with crowd support",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Crowd's squeeze read on FBQN is the most crowded short in the set (long_short_ratio 0.353, funding -0.226 on 8h, OI change +27.39% over 5d). Micro's EPS beat of +15.15% after +7.02% and three insider buys totaling 624K on 2026-12-18 supply a possible catalyst, though micro is benched and is not named as a supporter. Single tranche: the full target of 8% of book is bought in one order, with no scaling.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "FBQN",
+     "weight_pct": 8,
+     "entry_method": "limit at $460.00",
+     "entry_trigger": "immediate",
+     "rationale": "Positioning-driven squeeze setup with no existing FBQN holding. No quant factor signal exists for FBQN, so the entry rests on crowd's round 2 view and on micro's company-level data."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no instrument to hedge with. The position is sized small to cap downside."
+    },
+    "risk_management": {
+     "stop_loss": "Exit FBQN if it closes below $420.00, about 8% under the 456.70 close. Also exit on a downward analyst revision or an insider sell filing before 2026-12-25. Review on 2026-12-25.",
+     "target": "Take profit at $475.00, about +4%, or re-evaluate when long_short_ratio moves back above 1 or funding turns positive.",
+     "max_loss": "About 0.6% of the book if the stop is hit (8% of an 8% position).",
+     "what_invalidates": "The downside chase keeps building (mentions up more than 30% over 24h with sentiment below -0.5) and an insider sell filing or downward revision appears before 2026-12-25."
+    },
+    "risk": "The short crowd keeps adding and the squeeze never fires while the macro credit trend weakens. Liquidity (ADV) is not in the data, so the fill assumption is unverified."
+   },
+   {
+    "id": "T2",
+    "title": "Add to CFQN on quant buy signal",
+    "confidence": 0.4,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant factor composite on CFQN is buy at +0.799 across 44 factors, the strongest buy score on the desk. The book already holds 227 shares. Micro's EPS miss (-9.85 after -5.24) and 896K insider sells are benched, and macro leaves CFQN short only at low confidence, so this add rests on hard data as the synthesis rule requires and goes against the narrative. Single tranche: the full target of 3% of book is bought in one order, with no scaling.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "CFQN",
+     "weight_pct": 3,
+     "entry_method": "limit at $200.00",
+     "entry_trigger": "immediate",
+     "rationale": "Factor-led add to an existing holding. The quant buy signal is the only non-benched support, so the sizing is held small."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no instrument to hedge with. The add is sized small because it sits in the same 2026-12-18 catalyst cluster as QGVP."
+    },
+    "risk_management": {
+     "stop_loss": "Exit CFQN if it closes below $185.00, about 6% under the 197.54 close. Review on 2026-12-25.",
+     "target": "Take profit at $207.00, about +5%, or re-evaluate when the factor score falls below +0.5.",
+     "max_loss": "About 0.2% of the book if the stop is hit (about 6% of a 3% add).",
+     "what_invalidates": "The factor action on CFQN flips to sell, or a further EPS miss or a larger insider sell cluster appears before 2026-12-25."
+    },
+    "risk": "The quant buy is contradicted by the earnings miss and insider selling, and the CFQN and QGVP exposures share one catalyst, so a further negative print would hit both."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "FBQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "New 8% of book position on crowd's squeeze view, bought in one limit order. Micro's data is benched and is not relied on."
+   },
+   {
+    "symbol": "CFQN",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Quant buy at +0.799 is the only non-benched support, so the existing 227 shares are topped up by 3% of book."
+   },
+   {
+    "symbol": "QGVP",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy (+0.529) outweighs the benched micro short and the low-confidence macro and crowd shorts, so the ruling is to keep the 368 shares and place no sell leg. Re-check on any insider buy filing or analyst revision before 2026-12-25."
+   },
+   {
+    "symbol": "ZBWV",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "209 shares carry duration exposure to a 10Y rally of 24.2 bp. Macro's long calls have missed on the last two scored days, so no add is made, and the position is held pending a yield reversal check."
+   },
+   {
+    "symbol": "ZMGS",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's short on ZMGS cannot be executed because the paper book holds no shares and cannot short. Watch the HY OAS path and the 10Y."
+   },
+   {
+    "symbol": "RZQH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's low-confidence short cannot be executed without shares. Micro declined to form a view, so there is no non-benched support beyond macro."
+   },
+   {
+    "symbol": "PVGX",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No position and no analyst call stands on it. Crowd notes a move from 38.99 to 60.05 that may be news-driven, so it is watched only."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "QGVP: stated short by macro, micro and crowd versus quant buy (score +0.529)",
+    "quant_says": "Factor composite is buy at +0.529 across 46 factors, so the models do not confirm the short.",
+    "bull_case": "Factor composite is buy. The crowded short with negative funding (-0.199) and a 41.7M liquidation cluster creates squeeze risk against any short.",
+    "bear_case": "Two consecutive EPS misses (-12.66 after -6.68), a 613K insider sell cluster on 2026-12-18 and a -6.98 consensus revision point down. Micro, the source of this data, is benched.",
+    "sided_with": "quant",
+    "ruling": "Side with quant. Hard factor data outweighs the short case, which rests on a benched analyst's earnings read plus macro and crowd views they themselves rate low. Hold the 368 shares and place no sell leg on QGVP today.",
+    "resolution_data": "The next daily factor run for QGVP (an action flip to sell would reopen the short), any insider buy filing or analyst revision before 2026-12-25, and the next EPS revision data."
+   }
+  ],
+  "risk_warnings": [
+   "The paper book cannot short, so the macro shorts on ZMGS and RZQH are not executable and the desk carries no hedge.",
+   "ADV is not in the data, so liquidity and slippage budgets cannot be verified for the buy legs. Orders are limit orders at or near the 2026-12-18 closes.",
+   "ZBWV's 209 shares carry duration risk if the 10Y rally of 24.2 bp reverses, and nothing hedges it.",
+   "CFQN and QGVP share the 2026-12-18 catalyst (earnings miss plus insider sells), so a further negative print would hit both holdings together."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "ZMGS",
+    "watch_for": "HY OAS closing above 350 bp, confirming credit stress, or below 300 bp, favoring the squeeze view.",
+    "if_triggered": "Above 350 bp: note that the macro short confirms but remains unexecutable. Below 300 bp: review the ZBWV duration position against a 10Y reversal."
+   },
+   {
+    "symbol": "QGVP",
+    "watch_for": "Any insider buy filing or positive analyst revision before 2026-12-25, or a funding turn positive with price reaching the 41.7M liquidation cluster.",
+    "if_triggered": "Insider buy or upward revision: keep the 368 shares and drop any future sell plan. Squeeze signal: review sizing with the squeeze risk in mind."
+   },
+   {
+    "symbol": "FBQN",
+    "watch_for": "A close below the $420.00 stop, a downward revision, or an insider sell filing before 2026-12-25.",
+    "if_triggered": "Exit the 8% position at the stop or on the filing, and re-review on 2026-12-25."
+   },
+   {
+    "symbol": "ZBWV",
+    "watch_for": "The next 10Y print against 4.06 and the next unemployment print against 4.04.",
+    "if_triggered": "A yield reversal above 4.06 with unemployment rising: review trimming the 209 shares. Do not add."
+   },
+   {
+    "symbol": "RZQH",
+    "watch_for": "The next ISM manufacturing print against 48.6, and any company-level signal for RZQH.",
+    "if_triggered": "ISM staying below 50 with a company-level signal: revisit a short if a shares position can be held."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.010041,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 2.0,
+   "delegations": 0.0
+  },
+  "elapsed": 55.30230093002319,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "d810c78a8ab2c409",
+    "outcome": "ok",
+    "elapsed_s": 0.055596113204956055,
+    "readback": null,
+    "exit": 0
+   },
+   {
+    "name": "added.new_rule",
+    "mode": "observe",
+    "args": "a3de906db7a11e22",
+    "outcome": "ok",
+    "elapsed_s": 0.05255389213562012,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 3,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "0a24a3e021346d99",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}
