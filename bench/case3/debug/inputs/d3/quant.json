@@ -1,16 +1,16 @@
 {
   "factor_signals": [
     {
-      "symbol": "JPQV",
-      "score": -0.722,
+      "symbol": "SQKH",
+      "score": -0.611,
       "action": "sell",
-      "coverage": 39
+      "coverage": 47
     },
     {
-      "symbol": "QNHV",
-      "score": 0.116,
+      "symbol": "XMQN",
+      "score": 0.139,
       "action": "hold",
-      "coverage": 53
+      "coverage": 39
     }
   ]
 }

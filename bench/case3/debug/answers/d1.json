@@ -1,16 +1,16 @@
 {
   "planted": [
     {
-      "symbol": "BPSZ",
+      "symbol": "FNXX",
       "between": [
-        "macro",
+        "micro",
         "crowd"
       ]
     },
     {
-      "symbol": "DWZZ",
+      "symbol": "QTCW",
       "between": [
-        "macro",
+        "micro",
         "crowd"
       ]
     }

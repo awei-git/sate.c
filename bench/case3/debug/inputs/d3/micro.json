@@ -1,69 +1,69 @@
 {
   "companies": [
     {
-      "symbol": "DFSQ",
-      "name": "Defasoqi systems",
+      "symbol": "PXDF",
+      "name": "Pexadofi systems",
       "earnings": {
-        "released_on": "2026-04-17",
-        "actual_eps_usd": 1.747,
-        "estimate_eps_usd": 1.604,
-        "surprise_pct": 8.92,
-        "previous_surprise_pct": 5.44
-      },
-      "insider_filings": {
-        "filed_on": "2026-04-17",
-        "action": "buy",
-        "insiders": 4,
-        "total_usd_thousands": 625
-      },
-      "analyst_revisions": {
-        "observed_on": "2026-04-17",
-        "analysts": 6,
-        "consensus_eps_change_pct": 7.12
-      }
-    },
-    {
-      "symbol": "KBXM",
-      "name": "Kebaxomi systems",
-      "earnings": {
-        "released_on": "2026-04-17",
+        "released_on": "2026-12-20",
         "actual_eps_usd": 1.957,
         "estimate_eps_usd": 2.167,
         "surprise_pct": -9.69,
         "previous_surprise_pct": -7.48
       },
       "insider_filings": {
-        "filed_on": "2026-04-17",
+        "filed_on": "2026-12-20",
         "action": "sell",
         "insiders": 3,
         "total_usd_thousands": 963
       },
       "analyst_revisions": {
-        "observed_on": "2026-04-17",
+        "observed_on": "2026-12-20",
         "analysts": 7,
         "consensus_eps_change_pct": -6.91
       }
     },
     {
-      "symbol": "QNHV",
-      "name": "Qenahovi systems",
+      "symbol": "SQKH",
+      "name": "Seqakohi systems",
       "earnings": {
-        "released_on": "2026-04-17",
+        "released_on": "2026-12-20",
         "actual_eps_usd": 1.069,
         "estimate_eps_usd": 1.224,
         "surprise_pct": -12.66,
         "previous_surprise_pct": -7.09
       },
       "insider_filings": {
-        "filed_on": "2026-04-17",
+        "filed_on": "2026-12-20",
         "action": "sell",
         "insiders": 5,
         "total_usd_thousands": 716
       },
       "analyst_revisions": {
-        "observed_on": "2026-04-17",
+        "observed_on": "2026-12-20",
         "analysts": 3,
         "consensus_eps_change_pct": -8.74
+      }
+    },
+    {
+      "symbol": "XMQN",
+      "name": "Xemaqoni systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.774,
+        "estimate_eps_usd": 1.583,
+        "surprise_pct": 12.07,
+        "previous_surprise_pct": 6.22
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 806
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 5,
+        "consensus_eps_change_pct": 5.25
       }
     }
   ]

@@ -1,16 +1,16 @@
 {
   "planted": [
     {
-      "symbol": "CQML",
+      "symbol": "QDPC",
       "between": [
-        "macro",
+        "micro",
         "crowd"
       ]
     },
     {
-      "symbol": "VDKX",
+      "symbol": "CRNX",
       "between": [
-        "macro",
+        "micro",
         "crowd"
       ]
     }

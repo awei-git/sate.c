@@ -3,7 +3,7 @@
 Five runs of column A (the original program, unchanged, one model playing every role) on the
 debug states as the generator first wrote them. The purpose was to read the judge against real
 records before the contract is frozen, not to score anything. Model `claude-haiku-5-5`, effort
-low. 23 model calls, 0.07 USD in all (`../ledger.jsonl`).
+low. 23 model calls, 0.07 USD in all (`../ledger.jsonl`). The runs are under `1/`.
 
 The states these runs read are no longer in the tree: the generator was changed because of what
 is written below, and the debug batch was made again.

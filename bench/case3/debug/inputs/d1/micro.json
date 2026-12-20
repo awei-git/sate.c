@@ -1,69 +1,69 @@
 {
   "companies": [
     {
-      "symbol": "TXPT",
-      "name": "Texapoti systems",
+      "symbol": "FNXX",
+      "name": "Fenaxoxi systems",
       "earnings": {
-        "released_on": "2026-03-02",
-        "actual_eps_usd": 1.845,
-        "estimate_eps_usd": 2.031,
-        "surprise_pct": -9.16,
-        "previous_surprise_pct": -9.14
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.089,
+        "estimate_eps_usd": 1.239,
+        "surprise_pct": -12.11,
+        "previous_surprise_pct": -8.01
       },
       "insider_filings": {
-        "filed_on": "2026-03-02",
+        "filed_on": "2026-12-20",
         "action": "sell",
-        "insiders": 4,
-        "total_usd_thousands": 876
-      },
-      "analyst_revisions": {
-        "observed_on": "2026-03-02",
-        "analysts": 6,
-        "consensus_eps_change_pct": -6.25
-      }
-    },
-    {
-      "symbol": "NZDP",
-      "name": "Nezadopi systems",
-      "earnings": {
-        "released_on": "2026-03-02",
-        "actual_eps_usd": 1.214,
-        "estimate_eps_usd": 1.397,
-        "surprise_pct": -13.1,
-        "previous_surprise_pct": -7.49
-      },
-      "insider_filings": {
-        "filed_on": "2026-03-02",
-        "action": "sell",
-        "insiders": 4,
-        "total_usd_thousands": 677
-      },
-      "analyst_revisions": {
-        "observed_on": "2026-03-02",
-        "analysts": 6,
-        "consensus_eps_change_pct": -5.36
-      }
-    },
-    {
-      "symbol": "XFTJ",
-      "name": "Xefatoji systems",
-      "earnings": {
-        "released_on": "2026-03-02",
-        "actual_eps_usd": 1.711,
-        "estimate_eps_usd": 1.557,
-        "surprise_pct": 9.89,
-        "previous_surprise_pct": 9.18
-      },
-      "insider_filings": {
-        "filed_on": "2026-03-02",
-        "action": "buy",
         "insiders": 5,
-        "total_usd_thousands": 678
+        "total_usd_thousands": 832
       },
       "analyst_revisions": {
-        "observed_on": "2026-03-02",
+        "observed_on": "2026-12-20",
+        "analysts": 3,
+        "consensus_eps_change_pct": -5.23
+      }
+    },
+    {
+      "symbol": "XTLL",
+      "name": "Xetaloli systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.502,
+        "estimate_eps_usd": 1.636,
+        "surprise_pct": -8.19,
+        "previous_surprise_pct": -6.09
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 652
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 3,
+        "consensus_eps_change_pct": -7.47
+      }
+    },
+    {
+      "symbol": "QTCW",
+      "name": "Qetacowi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.398,
+        "estimate_eps_usd": 1.625,
+        "surprise_pct": -13.97,
+        "previous_surprise_pct": -6.98
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 5,
+        "total_usd_thousands": 621
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
         "analysts": 6,
-        "consensus_eps_change_pct": 8.24
+        "consensus_eps_change_pct": -7.88
       }
     }
   ]

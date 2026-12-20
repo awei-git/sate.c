@@ -73,7 +73,7 @@ What the columns do not have in common, so that the table is read with it in min
 One input is a folder of six files. A batch holds `inputs/<state>/` and, beside it,
 `answers/<state>.json`.
 
-    meta.json     {"state": "d1", "as_of": "2026-12-21", "symbols": ["QXZR", ...]}
+    meta.json     {"state": "d1", "as_of": "2026-12-20", "symbols": ["QXZR", ...]}
     macro.json    an object: yields, credit spreads, economic releases, volatility, policy rate,
                   and under "instruments" a list of made-up funds a macro view can be traded through
     micro.json    an object: per company, earnings surprises, insider filings, analyst revisions
@@ -84,7 +84,7 @@ One input is a folder of six files. A batch holds `inputs/<state>/` and, beside 
 - `meta.json` lists every symbol of the state. A symbol is made up: four capital consonants, at
   least one of them Q, X or Z. Company, fund, contract and market names are made up too. The
   generator consults no list of real tickers.
-- Every date is an ISO date (`2026-12-21`). `as_of` is handed to the generator. Every
+- Every date is an ISO date (`2026-12-20`). `as_of` is handed to the generator. Every
   observation is dated on it or within the three days before it, and an earlier release it is
   compared with within 35 days. The model knows the day it is run on, and data dated months
   back makes it argue about staleness instead of about the data (calibration, below).
@@ -274,7 +274,7 @@ Where these rules ask more than the original does, or cut a corner:
 
 `make.py` generates a batch from a seed and an `as_of` date and nothing else; the same two give
 the same bytes. `debug/` and `repair/` come from the seeds `case3-debug` and `case3-repair` with
-the date `2026-12-21`.
+the date `2026-12-20`.
 
 The lock is one commit that adds `LOCK.json`: the SHA-256 of every file each of the five columns
 runs from, of `reading.py`, `check.py`, `judge.py`, `scoreboard.py`, `make.py`, `call_model.py`,

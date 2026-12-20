@@ -1,111 +1,111 @@
 {
   "yields": {
     "2Y": {
-      "observed_on": "2026-04-17",
-      "yield_pct": 3.53,
-      "change_5d_bp": -12.6
+      "observed_on": "2026-12-20",
+      "yield_pct": 3.55,
+      "change_5d_bp": 18.8
     },
     "5Y": {
-      "observed_on": "2026-04-17",
-      "yield_pct": 3.68,
-      "change_5d_bp": -18.8
+      "observed_on": "2026-12-20",
+      "yield_pct": 3.85,
+      "change_5d_bp": 26.9
     },
     "10Y": {
-      "observed_on": "2026-04-17",
-      "yield_pct": 4.34,
-      "change_5d_bp": -26.9
+      "observed_on": "2026-12-20",
+      "yield_pct": 4.44,
+      "change_5d_bp": 16.2
     },
     "30Y": {
-      "observed_on": "2026-04-17",
-      "yield_pct": 4.81,
-      "change_5d_bp": -16.2
+      "observed_on": "2026-12-20",
+      "yield_pct": 4.89,
+      "change_5d_bp": 20.1
     }
   },
   "credit_spreads": {
-    "observed_on": "2026-04-17",
-    "ig_oas_bp": 116.3,
-    "hy_oas_bp": 419.1,
-    "hy_minus_ig_bp": 302.8,
-    "hy_oas_change_5d_bp": 51.7
+    "observed_on": "2026-12-20",
+    "ig_oas_bp": 115.7,
+    "hy_oas_bp": 423.8,
+    "hy_minus_ig_bp": 308.1,
+    "hy_oas_change_5d_bp": -38.9
   },
   "economic_releases": {
     "ism_manufacturing_index": {
-      "observed_on": "2026-04-17",
-      "value": 50.23,
-      "previous_observed_on": "2026-03-20",
-      "previous": 48.5
+      "observed_on": "2026-12-20",
+      "value": 49.7,
+      "previous_observed_on": "2026-11-22",
+      "previous": 52.62
     },
     "ism_services_index": {
-      "observed_on": "2026-04-17",
-      "value": 54.34,
-      "previous_observed_on": "2026-03-20",
-      "previous": 50.79
+      "observed_on": "2026-12-20",
+      "value": 53.16,
+      "previous_observed_on": "2026-11-22",
+      "previous": 50.68
     },
     "nonfarm_payroll_change_thousands": {
-      "observed_on": "2026-04-17",
-      "value": 223,
-      "previous_observed_on": "2026-03-20",
-      "previous": 175
+      "observed_on": "2026-12-20",
+      "value": 137,
+      "previous_observed_on": "2026-11-22",
+      "previous": 121
     },
     "cpi_yoy_pct": {
-      "observed_on": "2026-04-17",
-      "value": 2.89,
-      "previous_observed_on": "2026-03-20",
-      "previous": 2.88
+      "observed_on": "2026-12-20",
+      "value": 3.21,
+      "previous_observed_on": "2026-11-22",
+      "previous": 2.91
     },
     "core_pce_yoy_pct": {
-      "observed_on": "2026-04-17",
-      "value": 2.35,
-      "previous_observed_on": "2026-03-20",
-      "previous": 2.19
+      "observed_on": "2026-12-20",
+      "value": 2.66,
+      "previous_observed_on": "2026-11-22",
+      "previous": 2.42
     },
     "unemployment_pct": {
-      "observed_on": "2026-04-17",
-      "value": 3.91,
-      "previous_observed_on": "2026-03-20",
-      "previous": 4.36
+      "observed_on": "2026-12-20",
+      "value": 4.45,
+      "previous_observed_on": "2026-11-22",
+      "previous": 3.79
     }
   },
   "volatility": {
-    "observed_on": "2026-04-17",
-    "vix_index": 16.63,
+    "observed_on": "2026-12-20",
+    "vix_index": 19.84,
     "vix_term_structure": "contango",
-    "vix_3m_minus_spot": 1.79,
-    "move_index": 101.9
+    "vix_3m_minus_spot": 1.76,
+    "move_index": 85.2
   },
   "policy_rate": {
-    "observed_on": "2026-04-17",
-    "ffr_pct": 3.88,
-    "market_terminal_pct": 2.86,
-    "dots_minus_futures_bp": 24.8
+    "observed_on": "2026-12-20",
+    "ffr_pct": 4.24,
+    "market_terminal_pct": 3.25,
+    "dots_minus_futures_bp": 18.5
   },
   "instruments": [
     {
-      "symbol": "QFTS",
-      "name": "Qefatosi duration fund",
+      "symbol": "NXQL",
+      "name": "Nexaqoli duration fund",
       "kind": "duration",
-      "observed_on": "2026-04-17",
-      "nav_usd": 73.95,
-      "benchmark": "government bond basket",
-      "relative_return_5d_pct": 2.01
-    },
-    {
-      "symbol": "JPQV",
-      "name": "Jepaqovi credit fund",
-      "kind": "credit",
-      "observed_on": "2026-04-17",
-      "nav_usd": 82.19,
-      "benchmark": "corporate bond basket",
-      "relative_return_5d_pct": -2.68
-    },
-    {
-      "symbol": "XJPX",
-      "name": "Xejapoxi sector fund",
-      "kind": "sector",
-      "observed_on": "2026-04-17",
+      "observed_on": "2026-12-20",
       "nav_usd": 94.56,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": -2.36
+    },
+    {
+      "symbol": "ZPQF",
+      "name": "Zepaqofi credit fund",
+      "kind": "credit",
+      "observed_on": "2026-12-20",
+      "nav_usd": 84.13,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": 1.45
+    },
+    {
+      "symbol": "QVXJ",
+      "name": "Qevaxoji sector fund",
+      "kind": "sector",
+      "observed_on": "2026-12-20",
+      "nav_usd": 96.12,
       "benchmark": "broad equity basket",
-      "relative_return_5d_pct": 2.36
+      "relative_return_5d_pct": 1.47
     }
   ]
 }

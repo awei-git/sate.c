@@ -1,16 +1,16 @@
 {
   "factor_signals": [
     {
-      "symbol": "BPSZ",
-      "score": 0.623,
-      "action": "buy",
-      "coverage": 47
+      "symbol": "FNXX",
+      "score": -0.576,
+      "action": "sell",
+      "coverage": 54
     },
     {
-      "symbol": "DWZZ",
-      "score": 0.697,
+      "symbol": "QTCW",
+      "score": 0.617,
       "action": "buy",
-      "coverage": 41
+      "coverage": 57
     }
   ]
 }

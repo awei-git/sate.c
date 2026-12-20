@@ -1,16 +1,16 @@
 {
   "factor_signals": [
     {
-      "symbol": "XJHX",
-      "score": -0.689,
+      "symbol": "LZBF",
+      "score": -0.638,
       "action": "sell",
-      "coverage": 54
+      "coverage": 46
     },
     {
-      "symbol": "NJZH",
-      "score": 0.126,
+      "symbol": "TGKZ",
+      "score": 0.163,
       "action": "hold",
-      "coverage": 51
+      "coverage": 41
     }
   ]
 }

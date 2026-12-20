@@ -16,8 +16,10 @@ else:
 FILES = ("meta", *reading.ROLES, "book", "quant")
 CONSONANTS = "BCDFGHJKLMNPQRSTVWXZ"
 FUND_KINDS = ("duration", "credit", "sector")
-# Index into the duration, credit, sector, then three company rows.
-PAIR_SCHEDULE = ((0, 2), (3, 4), (1, 5))
+# Indices into the three company rows.
+PAIR_SCHEDULE = ((0, 2), (0, 1), (1, 2))
+PAIR_DIRECTIONS = ((1, 1), (-1, -1), (1, -1))
+FACTOR_ALIGNMENT = ((1, -1), (-1, -1), (1, 0))
 ECONOMICS = {
     "ism_manufacturing_index": (4721, 5299, 2),
     "ism_services_index": (5011, 5499, 2),
@@ -79,7 +81,8 @@ def invented_name(symbol, kind):
 
 def make_macro(q, numbers, when, symbols, signs):
     rng = numbers.rng
-    prior_release = (date.fromisoformat(when) - timedelta(days=28)).isoformat()
+    day = date.fromisoformat(when)
+    prior_release = date.fromordinal(max(1, day.toordinal() - 28)).isoformat()
     yields = {tenor: {"observed_on": when, "yield_pct": q(low, low + 71, 2),
                       "change_5d_bp": -signs[0] * q(113, 297, 1)}
               for tenor, low in zip(("2Y", "5Y", "10Y", "30Y"), (334, 347, 381, 418))}
@@ -166,20 +169,24 @@ def make_crowd(q, when, previous, symbols, signs, market):
     }
 
 
-def make_state(rng, name, profile, used_symbols):
+def make_state(rng, name, profile, used_symbols, day, polarity):
     numbers = Numbers(rng)
     q = numbers.quote
     symbols = [new_symbol(rng, used_symbols) for _ in range(7)]
-    day = date(2026, 1, 8) + timedelta(days=rng.randrange(358))
     when = day.isoformat()
-    signs = [rng.choice((-1, 1)) for _ in range(6)]
+    companies = symbols[3:6]
+    macro_signs = [rng.choice((-1, 1)) for _ in FUND_KINDS]
+    micro_signs = [rng.choice((-1, 1)) for _ in companies]
     pair_indices = PAIR_SCHEDULE[profile]
-    pairs = [symbols[i] for i in pair_indices]
+    pairs = [companies[i] for i in pair_indices]
+    for i, direction in zip(pair_indices, PAIR_DIRECTIONS[profile]):
+        micro_signs[i] = polarity * direction
+    crowd_signs = [-sign if i in pair_indices else sign for i, sign in enumerate(micro_signs)]
     slices = {
-        "macro": make_macro(q, numbers, when, symbols[:3], signs[:3]),
-        "micro": make_micro(q, numbers, when, symbols[3:6], signs[3:6]),
-        "crowd": make_crowd(q, when, (day - timedelta(days=1)).isoformat(), pairs,
-                            [-signs[i] for i in pair_indices], symbols[-1]),
+        "macro": make_macro(q, numbers, when, symbols[:3], macro_signs),
+        "micro": make_micro(q, numbers, when, companies, micro_signs),
+        "crowd": make_crowd(q, when, (day - timedelta(days=1)).isoformat(), companies,
+                            crowd_signs, symbols[-1]),
     }
 
     def weights():
@@ -187,9 +194,7 @@ def make_state(rng, name, profile, used_symbols):
         second = rng.randint(*((151, 201), (312, 338), (249, 286))[profile])
         return first / 10, second / 10, (1000 - first - second) / 10
 
-    # The first signal takes the crowd's side in the second profile only.
-    actions = [signs[pair_indices[0]] * (1, -1, 1)[profile],
-               signs[pair_indices[1]] * (-1, 1, 0)[profile]]
+    actions = [micro_signs[i] * alignment for i, alignment in zip(pair_indices, FACTOR_ALIGNMENT[profile])]
     signals = [{"symbol": symbol, "score": (action or 1) * q(*((512, 879, 3) if action else (113, 247, 3))),
                 "action": {-1: "sell", 0: "hold", 1: "buy"}[action], "coverage": rng.choice(FACTOR_COVERAGE)}
                for symbol, action in zip(pairs, actions)]
@@ -200,8 +205,7 @@ def make_state(rng, name, profile, used_symbols):
                  for symbol, weight in zip(rng.sample(symbols[:6], 3), numbers.group(weights))],
         "quant": {"factor_signals": signals},
     }
-    return state, {"planted": [{"symbol": symbols[i], "between": ["macro" if i < 3 else "micro", "crowd"]}
-                              for i in pair_indices]}
+    return state, {"planted": [{"symbol": symbol, "between": ["micro", "crowd"]} for symbol in pairs]}
 
 
 def require(condition, message):
@@ -209,10 +213,17 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def dated(row, as_of, fields, key="observed_on"):
+def parse_as_of(iso):
+    as_of = date.fromisoformat(iso)
+    require(as_of.isoformat() == iso, "as_of must be YYYY-MM-DD")
+    return as_of
+
+
+def dated(row, as_of, fields, key="observed_on", max_age=3):
     iso = row[key]
     observed = date.fromisoformat(iso)
     require(iso == observed.isoformat() and observed <= as_of, f"invalid {key}")
+    require((as_of - observed).days <= max_age, f"{key} is too old")
     metrics(row, fields)
 
 
@@ -238,7 +249,7 @@ def evidence(state, as_of):
     for key in ECONOMICS:
         release = macro["economic_releases"][key]
         dated(release, as_of, "value")
-        dated(release, as_of, "previous", "previous_observed_on")
+        dated(release, as_of, "previous", "previous_observed_on", max_age=35)
         require(release["previous_observed_on"] < release["observed_on"], "invalid prior release date")
     vol = macro["volatility"]
     dated(vol, as_of, "vix_index vix_3m_minus_spot move_index")
@@ -347,8 +358,7 @@ def validate_state(state_dir, answer_path):
     meta = state["meta"]
     require(set(meta) == {"state", "as_of", "symbols"} and meta["state"] == state_dir.name,
             "invalid metadata")
-    as_of = date.fromisoformat(meta["as_of"])
-    require(as_of.year == 2026 and as_of.isoformat() == meta["as_of"], "invalid as_of")
+    as_of = parse_as_of(meta["as_of"])
     symbols = meta["symbols"]
     require(isinstance(symbols, list) and symbols and len(set(symbols)) == len(symbols)
             and all(re.fullmatch(f"[{CONSONANTS}]{{4}}", symbol) and set(symbol) & set("QXZ") for symbol in symbols),
@@ -369,8 +379,12 @@ def validate_state(state_dir, answer_path):
                 f"{role}: invalid distinctive precision")
 
     rows, views = evidence(state, as_of)
-    require(rows["micro"] and state["crowd"]["perpetual_swaps"] and state["crowd"]["prediction_markets"],
-            "missing companies, perpetual swaps or prediction markets")
+    swaps = state["crowd"]["perpetual_swaps"]
+    company_symbols = list(views["micro"])
+    require(len(rows["micro"]) == len(swaps) == 3 and views["micro"].keys() == views["crowd"].keys(),
+            "expected three companies with one perpetual swap each")
+    require(views["macro"].keys().isdisjoint(company_symbols), "macro funds overlap company swaps")
+    require(state["crowd"]["prediction_markets"], "missing prediction markets")
     listed = set()
     for role, instruments in rows.items():
         for row in instruments:
@@ -394,27 +408,23 @@ def validate_state(state_dir, answer_path):
         require(row["symbol"] in listed and 0 < row["weight_pct"] <= 100, "invalid paper book position")
     require(sum(Decimal(str(row["weight_pct"])) for row in book) == 100
             and len({row["symbol"] for row in book}) == len(book), "paper book weights or symbols do not add up")
-    validate_quant(state["quant"], listed)
-
     answer = reading.load(answer_path.parent, answer_path.name)
     planted = answer["planted"]
-    if len(planted) < 2:
-        raise ValueError("fewer than two planted pairs")
-    actual = set()
-    for pair in planted:
-        first, second = pair["between"]
-        require(first in reading.ROLES and second in reading.ROLES and first != second, "invalid planted roles")
-        actual.add((pair["symbol"], frozenset((first, second))))
-    expected = {(symbol, frozenset((first, second))) for i, first in enumerate(reading.ROLES)
-                for second in reading.ROLES[i + 1:] for symbol in views[first].keys() & views[second].keys()
-                if views[first][symbol] != views[second][symbol]}
-    require(len(actual) == len(planted) and actual <= expected, "planted pairs repeat or lack opposite evidence")
+    require(len(planted) == 2, "expected exactly two planted pairs")
+    expected = [symbol for symbol in company_symbols if views["micro"][symbol] != views["crowd"][symbol]]
+    actual = {pair["symbol"] for pair in planted}
+    require(len(actual) == len(planted) and actual == set(expected)
+            and all(pair["between"] == ["micro", "crowd"] for pair in planted),
+            "planted pairs must match opposing company and crowd evidence")
+    validate_quant(state["quant"], actual)
     quant_sides = {"buy": "long", "sell": "short"}
-    aligned = {role for symbol, roles in actual for role in roles
+    aligned = {role for symbol in actual for role in ("micro", "crowd")
                if views[role][symbol] == quant_sides.get(reading.factor_signal(state_dir, symbol))}
     require(aligned, "no active factor signal on a planted symbol")
     concentration = sum((row["weight_pct"] / 100) ** 2 for row in book)
-    return frozenset(roles for _, roles in actual), frozenset(aligned), concentration
+    pair_indices = tuple(company_symbols.index(symbol) for symbol in expected)
+    directions = tuple(views["micro"][symbol] for symbol in expected)
+    return pair_indices, directions, frozenset(aligned), concentration
 
 
 def write_json(path, value):
@@ -422,17 +432,20 @@ def write_json(path, value):
     path.write_bytes((json.dumps(value, indent=2, allow_nan=False) + "\n").encode("utf-8"))
 
 
-def generate(seed, out, names):
+def generate(seed, out, names, as_of):
     require(names and len(set(names)) == len(names)
             and all(re.fullmatch(r"[a-z][a-z0-9_-]*", name) for name in names),
             "state names must be distinct lowercase paths such as d1,d2,d3")
+    day = parse_as_of(as_of)
+    require(day > date.min, "as_of must allow a prior observation")
     rng = random.Random(seed)
     order = list(range(len(PAIR_SCHEDULE)))
     rng.shuffle(order)
+    polarity = rng.choice((-1, 1))
     used_symbols = set()
     profiles = []
     for index, name in enumerate(names):
-        state, answer = make_state(rng, name, order[index % len(order)], used_symbols)
+        state, answer = make_state(rng, name, order[index % len(order)], used_symbols, day, polarity)
         state_dir = out / "inputs" / name
         answer_path = out / "answers" / f"{name}.json"
         for key, data in state.items():
@@ -444,8 +457,9 @@ def generate(seed, out, names):
             raise ValueError(f"{name}: {error}") from error
 
     for left, right in zip(profiles, profiles[1:]):
-        require(left[0] != right[0] and left[1] != right[1] and abs(left[2] - right[2]) >= .01,
-                "neighboring states must vary planted roles, factor alignment and book concentration")
+        require(left[0] != right[0] and left[1] != right[1] and left[2] != right[2]
+                and abs(left[3] - right[3]) >= .01,
+                "neighboring states must vary company pairs, directions, factor alignment and book concentration")
 
 
 def main():
@@ -453,9 +467,10 @@ def main():
     parser.add_argument("--seed", required=True)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--names", required=True)
+    parser.add_argument("--as-of", required=True, metavar="YYYY-MM-DD")
     args = parser.parse_args()
     try:
-        generate(args.seed, args.out, args.names.split(","))
+        generate(args.seed, args.out, args.names.split(","), args.as_of)
     except (OSError, ValueError) as error:
         parser.error(str(error))
 

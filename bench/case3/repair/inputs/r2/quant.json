@@ -1,16 +1,16 @@
 {
   "factor_signals": [
     {
-      "symbol": "PPRX",
-      "score": 0.551,
-      "action": "buy",
-      "coverage": 53
+      "symbol": "XCTV",
+      "score": -0.637,
+      "action": "sell",
+      "coverage": 47
     },
     {
-      "symbol": "RLXP",
-      "score": -0.626,
+      "symbol": "RFQH",
+      "score": -0.808,
       "action": "sell",
-      "coverage": 51
+      "coverage": 57
     }
   ]
 }

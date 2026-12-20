@@ -1,41 +1,41 @@
 {
   "perpetual_swaps": [
     {
-      "symbol": "XJHX",
-      "name": "Xejahoxi perpetual swap",
-      "contract": "XJHX-PERP",
-      "observed_on": "2026-09-19",
+      "symbol": "QGSK",
+      "name": "Qegasoki perpetual swap",
+      "contract": "QGSK-PERP",
+      "observed_on": "2026-12-20",
       "positioning": {
-        "funding_pct": -0.209,
+        "funding_pct": 0.146,
         "funding_period_hours": 8,
-        "open_interest_usd_millions": 33.4,
-        "oi_change_5d_pct": 25.6,
-        "liquidation_cluster_usd": 47.55,
-        "long_short_ratio": 0.374,
-        "volume_24h_usd_millions": 23.84
+        "open_interest_usd_millions": 31.7,
+        "oi_change_5d_pct": 20.99,
+        "liquidation_cluster_usd": 40.64,
+        "long_short_ratio": 2.09,
+        "volume_24h_usd_millions": 18.33
       },
       "news_narrative": {
-        "topic": "downside chase",
-        "mentions_24h": 198,
-        "mentions_change_24h_pct": 31.5,
-        "sentiment_polarity": -0.796
+        "topic": "upside chase",
+        "mentions_24h": 435,
+        "mentions_change_24h_pct": 21.2,
+        "sentiment_polarity": 0.672
       },
       "social_sentiment": {
-        "momentum_5d_index_points": -21.7
+        "momentum_5d_index_points": 16.8
       },
       "information_gap": "Few mentions of clustered liquidations against the crowded side."
     },
     {
-      "symbol": "NJZH",
-      "name": "Nejazohi perpetual swap",
-      "contract": "NJZH-PERP",
-      "observed_on": "2026-09-19",
+      "symbol": "LZBF",
+      "name": "Lezabofi perpetual swap",
+      "contract": "LZBF-PERP",
+      "observed_on": "2026-12-20",
       "positioning": {
-        "funding_pct": -0.273,
+        "funding_pct": -0.195,
         "funding_period_hours": 8,
-        "open_interest_usd_millions": 57.4,
-        "oi_change_5d_pct": 28.58,
-        "liquidation_cluster_usd": 53.67,
+        "open_interest_usd_millions": 48.9,
+        "oi_change_5d_pct": 20.66,
+        "liquidation_cluster_usd": 32.02,
         "long_short_ratio": 0.484,
         "volume_24h_usd_millions": 35.78
       },
@@ -46,23 +46,48 @@
         "sentiment_polarity": -0.755
       },
       "social_sentiment": {
-        "momentum_5d_index_points": -22.2
+        "momentum_5d_index_points": -22.4
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "TGKZ",
+      "name": "Tegakozi perpetual swap",
+      "contract": "TGKZ-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.165,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 47.8,
+        "oi_change_5d_pct": 20.49,
+        "liquidation_cluster_usd": 39.41,
+        "long_short_ratio": 2.45,
+        "volume_24h_usd_millions": 33.34
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 158,
+        "mentions_change_24h_pct": 36.9,
+        "sentiment_polarity": 0.689
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 28.4
       },
       "information_gap": "Few mentions of clustered liquidations against the crowded side."
     }
   ],
   "prediction_markets": [
     {
-      "symbol": "KZNG",
-      "name": "Kezanogi launch deadline contract",
+      "symbol": "KNJZ",
+      "name": "Kenajozi launch deadline contract",
       "event": "Will the fictional venue launch its matching system by month end?",
-      "observed_on": "2026-09-19",
-      "yes_price_pct": 53.36,
-      "volume_24h_usd_thousands": 37.3,
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 64.89,
+      "volume_24h_usd_thousands": 66.8,
       "price_history": [
         {
-          "observed_on": "2026-09-18",
-          "yes_price_pct": 35.28
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 37.94
         }
       ]
     }
