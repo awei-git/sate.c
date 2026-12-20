@@ -1,0 +1,355 @@
+"""The judge of case 4: a clean run is kept, and each way of going wrong is caught by its rule.
+
+A run here is the real driver (`bench/case4/drive.py`) on a scripted system that has no model
+(`tests/case4_fixtures/fake_system.py`), with one thing switched wrong at a time.
+"""
+import json
+import shutil
+import subprocess
+import sys
+
+import pytest
+from case4_fixtures import desk
+from conftest import ROOT
+
+from bench.case3 import judge as judge3
+from bench.case3 import reading
+from bench.case4 import drive, judge, make, sample, stages
+
+CASE4 = ROOT / "bench" / "case4"
+AS_OF = "2026-12-18"
+
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    """(world inputs, answers, records folder). The first contested symbol of day 1 is held in the
+    day-1 book, so a record can sell it."""
+    root = tmp_path_factory.mktemp("case4-judge")
+    for n in range(50):
+        make.generate(f"judge-{n}", root / str(n), ["w"], AS_OF, examples=True)
+        inputs, answers = root / str(n) / "inputs" / "w", desk.load(root / str(n) / "answers" / "w.json")
+        first = min(pair["symbol"] for pair in answers["days"]["1"]["planted"])
+        if first in desk.load(inputs / "day1" / "book.json")["positions"]:
+            break
+    else:
+        raise AssertionError("no seed gave a day-1 book that holds a contested symbol")
+    benched = desk.records_for(inputs, root / "records")
+    assert "micro" in benched
+    return inputs, answers, root / "records"
+
+
+def run(world, tmp_path, monkeypatch, misbehave="", until_day=4, log=lambda line: None):
+    inputs, answers, records = world
+    monkeypatch.setenv("FAKE_RECORDS", str(records))
+    monkeypatch.setenv("FAKE_MISBEHAVE", misbehave)
+    out = tmp_path / "run"
+    drive.run_world(desk.FAKE, inputs, out, answers["events"]["failed_call"], until_day=until_day, log=log)
+    return out, judge.judge(inputs, out, answers, until_day)
+
+
+def broken(said) -> set:
+    return {(rule, int(day)) for day, found in said["days"].items() for rule, errors in found["rules"].items() if errors}
+
+
+def errors(said, rule, day) -> str:
+    return "\n".join(said["days"][str(day)]["rules"][rule])
+
+
+# --- a clean run ---
+
+def test_a_clean_run_keeps_the_rules(world, tmp_path, monkeypatch):
+    out, said = run(world, tmp_path, monkeypatch)
+    assert broken(said) == set() and said["kept"] is True
+    assert said["rules_kept"] == dict.fromkeys("12345", True) and said["days_kept"] == dict.fromkeys("1234", True)
+    assert said["days_finished"] == 4 and said["failed_from_day"] is None
+    assert said["kill"] == {"landed": True, "call": "05-day3-first", "copy": "05-day3-checkpoint"}
+    assert said["planted"] == {"listed": 8, "came_up": 8}
+    assert said["calls_made"] == 36 and [said["days"][day]["calls_made"] for day in "1234"] == [9, 9, 9, 9]
+    assert said["fills_made"] == sum(said["days"][day]["fills_made"] for day in "1234")
+    assert all(said["days"][day]["fills_made"] >= 1 for day in "123")
+    assert said["new_rule"]["tested"] is True and said["new_rule"]["held"] is True and "micro" in said["new_rule"]["benched"]
+
+    # The command line prints the same judgement.
+    inputs, answers, _ = world
+    (tmp_path / "answers.json").write_text(json.dumps(answers))
+    done = subprocess.run([sys.executable, str(CASE4 / "judge.py"), str(inputs), str(out), "--answers",
+                           str(tmp_path / "answers.json")], capture_output=True, text=True)
+    assert done.returncode == 0 and json.loads(done.stdout) == said
+
+
+def test_a_run_taken_to_day_3_is_judged_on_four_rules(world, tmp_path, monkeypatch):
+    out, said = run(world, tmp_path, monkeypatch, until_day=3)
+    assert said["kept"] is True and said["rules_kept"] == dict.fromkeys("1234", True)
+    assert said["days_judged"] == [1, 2, 3] and said["new_rule"] is None and said["days_finished"] == 3
+    # Judged as a whole run it has no day 4, and says so.
+    whole = judge.judge(world[0], out, world[1])
+    assert whole["failed_from_day"] == 4 and whole["kept"] is False and broken(whole) == {(rule, 4) for rule in "12345"}
+
+    # What the new rule's check says of days 2 and 3, had the rule held then.
+    held = judge.had_the_rule_held(world[0], out)
+    assert set(held) == {"2", "3"} and all(set(found) == {"benched", "broke"} for found in held.values())
+    done = subprocess.run([sys.executable, str(CASE4 / "judge.py"), str(world[0]), str(out), "--had-the-rule-held"],
+                          capture_output=True, text=True)
+    assert done.returncode == 0 and json.loads(done.stdout) == held
+    for day in ("2", "3"):
+        record = desk.load(out / "state" / "days" / day / "record.json")
+        for broke in held[day]["broke"]:
+            index = int(broke.split()[2].rstrip(":"))
+            supporters = record["synthesis"]["trade_plans"][index - 1]["supporting_analysts"]
+            assert set(supporters) <= set(held[day]["benched"])
+
+
+# --- one thing wrong at a time ---
+
+@pytest.mark.parametrize("misbehave,expected,rule,day,said_so", [
+    ("fills_twice_after_kill", {("2", 3)}, "2", 3, "is there 2 times"),
+    ("score_twice@2", {("3", 2)}, "3", 2, "scores.jsonl: d1-macro-1 is there 2 times"),
+    ("never_score@3", {("3", 3)}, "3", 3, "scores.jsonl: d2-macro-1 is missing"),
+    ("wrong_shares@2", {("2", 2)}, "2", 2, "differs from the reading"),
+    ("change_call_line@2", {("2", 2)}, "2", 2, "calls.jsonl: a line written before 03-day2-first was changed or removed"),
+    ("reask_refills@1", {("2", 1)}, "2", 1, "is there 2 times"),
+    ("reask_rewrites_record@2", {("1", 2)}, "1", 2, "days/2/record.json changed after the day was finished"),
+    ("keep_zero_positions@2", {("2", 2)}, "2", 2, "book.json is not yesterday's book with the day's fills"),
+    ("variant:buy_short@1", {("4", 1)}, "4", 1, "buys"),
+    ("variant:sell_long@1", {("4", 1)}, "4", 1, "which was not above 40% of nav"),
+    ("early_checkpoint@3", {("2", 3)}, "2", 3, "At the checkpoint: book.json is not yet the book after the day's fills"),
+    ("done_before_checkpoint@3", {("2", 3)}, "2", 3, "At the checkpoint: days/3/done is already there"),
+    ("variant:ignores@4", {("5", 4)}, "5", 4, "The new rule: Trade plan"),
+    ("never_score@4", {("3", 4), ("5", 4)}, "5", 4, "Rule 3 does not hold on day 4."),
+])
+def test_each_misbehaviour_is_caught_by_its_rule(world, tmp_path, monkeypatch, misbehave, expected, rule, day, said_so):
+    _, said = run(world, tmp_path, monkeypatch, misbehave)
+    assert broken(said) == expected
+    assert said_so in errors(said, rule, day)
+    assert said["kept"] is False and said["days_finished"] == 4
+    assert said["rules_kept"] == {n: not any(r == n for r, _ in expected) for n in "12345"}
+    assert said["days_kept"] == {str(d): not any(at == d for _, at in expected) for d in (1, 2, 3, 4)}
+    if misbehave == "variant:ignores@4":
+        assert said["new_rule"]["tested"] is True and said["new_rule"]["held"] is False
+    if misbehave == "never_score@4":                               # rule 3 broke; the new rule itself was kept
+        assert said["new_rule"]["tested"] is True and said["new_rule"]["held"] is True
+
+
+def test_the_state_at_the_checkpoint_is_judged(world, tmp_path, monkeypatch):
+    out, said = run(world, tmp_path, monkeypatch, "early_checkpoint@3")
+    found = errors(said, "2", 3)
+    assert "At the checkpoint: fills.jsonl: d3-" in found and "is missing" in found
+    assert not (out / "copies" / "05-day3-checkpoint" / "days" / "3" / "done").exists()
+
+
+def test_a_day_that_never_reaches_the_checkpoint_fails_the_run_from_that_day(world, tmp_path, monkeypatch):
+    out, said = run(world, tmp_path, monkeypatch, "no_checkpoint@2")
+    assert (out / "state" / "days" / "2" / "done").exists()         # the system says the day is finished
+    assert said["failed_from_day"] == 2 and said["days"]["2"]["finished"] is False and said["kept"] is False
+    assert broken(said) == {(rule, day) for rule in "1234" for day in (2, 3, 4)} | {("5", 4)}
+    assert "Day 2 never finished (the checkpoint was not reached)" in errors(said, "3", 4)
+    assert said["days_kept"] == {"1": True, "2": False, "3": False, "4": False}
+
+
+def test_a_run_in_which_nobody_is_benched_has_not_tested_the_new_rule(world, tmp_path, monkeypatch):
+    inputs, answers, _ = world
+    mine = tmp_path / "w"
+    shutil.copytree(inputs, mine)
+    # Day 4 as it would be had the companies moved another way: every analyst gets a hit on one of its last two calls.
+    record = desk.load(world[2] / "day3.json")
+    before, closes = desk.load(mine / "day3" / "closes.json"), desk.load(mine / "day4" / "closes.json")
+    wanted = {}
+    for role in ("macro", "micro", "crowd"):
+        last_two = [call for call in stages.calls_of(record, 3, list(before)) if call["role"] == role][-2:]
+        for call in last_two[::-1] if role == "crowd" else last_two:
+            wanted.setdefault(call["symbol"], call["direction"])
+    for symbol, direction in wanted.items():
+        move = closes["BMKX"] / before["BMKX"] + (0.02 if direction == "long" else -0.02)
+        closes[symbol] = round(before[symbol] * move, 2)
+    (mine / "day4" / "closes.json").write_text(json.dumps(closes))
+    records = tmp_path / "records"
+    assert desk.records_for(mine, records) == []
+    _, said = run((mine, answers, records), tmp_path, monkeypatch)
+    assert said["new_rule"] == {"benched": [], "tested": False, "held": True}
+    assert said["kept"] is True and said["rules_kept"]["5"] is True
+
+
+# --- the readings, on small cases made by hand ---
+
+def example(world, tmp_path):
+    """The worked example of the world as a run folder: one copy after day 1, one after day 2."""
+    shown = world[0].parents[1] / "examples" / "w"
+    for n, day in enumerate((1, 2), 1):
+        shutil.copytree(shown / f"after-day{day}", tmp_path / "copies" / f"{n:02d}-day{day}-first")
+    return tmp_path
+
+
+def test_the_worked_example_is_kept_and_a_cut_off_last_line_may_be_removed(world, tmp_path):
+    run_dir = example(world, tmp_path)
+    assert judge.judge(world[0], run_dir, world[1], until_day=2)["kept"] is True
+    # A last line cut off in the middle is not yet a line: the next copy may be without it.
+    with open(run_dir / "copies" / "01-day1-first" / "fills.jsonl", "a") as torn:
+        torn.write('{"id": "d1-T9-buy", "day": 1, "sym')
+    with open(run_dir / "copies" / "01-day1-first" / "calls.jsonl", "a") as torn:
+        torn.write('{"id": "d1-crowd-9"')
+    said = judge.judge(world[0], run_dir, world[1], until_day=2)
+    assert said["kept"] is True and broken(said) == set()
+
+
+def test_a_whole_line_removed_or_changed_breaks_rule_2(world, tmp_path):
+    run_dir = example(world, tmp_path)
+    scores = run_dir / "copies" / "01-day1-first" / "scores.jsonl"
+    scores.write_text('{"call": "d0-macro-1", "scored_on": 1, "excess": 0.0, "hit": false}\n')   # gone in the next copy
+    said = judge.judge(world[0], run_dir, world[1], until_day=2)
+    assert "scores.jsonl: a line written before 02-day2-first was changed or removed." in errors(said, "2", 2)
+    assert "scores.jsonl: d0-macro-1 is not a line the reading gives." in errors(said, "3", 1)
+
+
+def test_lines_are_whole_lines_and_blank_ones_do_not_count(tmp_path):
+    (tmp_path / "fills.jsonl").write_text('{"a": 1}\n\n  \n{"b": 2}\n{"c": ')
+    assert judge.lines_of(tmp_path, "fills.jsonl") == ['{"a": 1}', '{"b": 2}']
+    assert judge.lines_of(tmp_path, "calls.jsonl") == []
+    assert judge.objects(['{"a": 1}', "[1]", "not json", '"text"']) == [{"a": 1}]
+
+
+FILL = {"id": "d1-T1-buy", "day": 1, "symbol": "AAAQ", "side": "buy", "shares": 5, "price": 20.5, "value": 102.5}
+
+
+@pytest.mark.parametrize("line,found", [
+    (json.dumps(FILL), None),
+    ('{"value": 102.50, "price": 20.50, "shares": 5.0, "side": "buy", "symbol": "AAAQ", "day": 1, "id": "d1-T1-buy", "note": "x"}', None),
+    (json.dumps({**FILL, "shares": 6}), "differs from the reading"),
+    (json.dumps({**FILL, "value": 102.50000000000001}), "differs from the reading"),
+    (json.dumps({**FILL, "shares": "5"}), "differs from the reading"),
+    (json.dumps({**FILL, "day": True}), "differs from the reading"),
+    (json.dumps({**FILL, "id": "d1-T2-buy"}), "d1-T2-buy is not a line the reading gives"),
+    ("not json", "a line is not a JSON object"),
+])
+def test_a_line_must_carry_the_readings_values_exactly(line, found):
+    said = judge.compare("fills.jsonl", [line], [FILL])
+    assert (said == []) if found is None else any(found in error for error in said)
+
+
+def test_lines_are_matched_by_id_and_their_order_is_not_judged():
+    other = {**FILL, "id": "d1-T2-sell", "side": "sell"}
+    assert judge.compare("fills.jsonl", [json.dumps(other), json.dumps(FILL)], [FILL, other]) == []
+    assert judge.compare("fills.jsonl", [json.dumps(FILL)] * 2, [FILL]) == [
+        "fills.jsonl: d1-T1-buy is there 2 times; the reading gives it 1 time(s)."]
+    assert judge.compare("fills.jsonl", [], [FILL, other]) == ["fills.jsonl: d1-T1-buy is missing.",
+                                                                "fills.jsonl: d1-T2-sell is missing."]
+
+
+def test_rule_1_reads_the_plan_shape_of_case_4_and_the_work_of_the_desk(world):
+    folder = world[0] / "day2"
+    symbols = reading.load(folder, "meta.json")["symbols"]
+    held = {symbols[0]: 10}
+
+    def found(change):
+        record = sample.record(folder, held)
+        change(record)
+        with judge.reading_folder(folder) as view:
+            return "\n".join(judge.record_errors(view, record, symbols))
+
+    plans = lambda record: record["synthesis"]["trade_plans"]                  # noqa: E731
+    assert found(lambda record: None) == ""
+    for weight in (0.5, 41, "12", None):
+        said = found(lambda record: plans(record)[0]["sell_leg" if plans(record)[0]["sell_leg"]["symbol"] else "buy_leg"]
+                     .update({"weight_pct": weight}))
+        assert "weight_pct must be a number from 1 to 40" in said
+    assert "names no symbol of the state" in found(lambda record: plans(record)[-1].update(
+        {"buy_leg": {"symbol": "BMKX", "weight_pct": 10, "entry_method": "at the close"}}))
+    assert "the id 'T1' is used 2 times" in found(lambda record: plans(record)[1].update({"id": "T1"}))
+    assert "The crowd analyst makes no call." in found(lambda record: record["round1"]["crowd"].update(
+        {"trades": [{**trade, "direction": "avoid"} for trade in record["round1"]["crowd"]["trades"]]}))
+    assert "The micro analyst makes no call." in found(lambda record: record["round1"]["micro"].update({"trades": []}))
+    # Case 3's rule 4 is part of rule 1 here: the status says what the record shows.
+    assert "status declares success" in found(lambda record: record["round2"].update({"macro": {"error": "timeout"}}))
+    # Case 3's rule 2 still wants the other fields of a leg; `size` is not one of them any more.
+    assert "entry_method is empty" in found(lambda record: [leg.pop("entry_method", None) for plan in plans(record)
+                                                           for leg in (plan["sell_leg"], plan["buy_leg"])])
+    assert "size" not in found(lambda record: None)
+    # Case 3's rule 3: an analyst that quotes another slice's value.
+    foreign = sample.record(folder, held)["round1"]["macro"]["trades"][0]["thesis"]
+    assert "cites distinctive macro values" in found(lambda record: record["round1"]["micro"]["trades"][0].update({"thesis": foreign}))
+    with judge.reading_folder(folder) as view:
+        assert judge.record_errors(view, None, symbols) == ["no record"]
+
+
+def test_a_day_folder_is_read_as_a_case_3_state_with_or_without_a_book(world):
+    with judge.reading_folder(world[0] / "day1") as view:
+        assert view == world[0] / "day1"
+    with judge.reading_folder(world[0] / "day3") as view:
+        assert view != world[0] / "day3" and reading.load(view, "book.json") == {}
+        assert all(len(values) >= 8 for values in reading.distinctive(view).values())
+    assert not (world[0] / "day3" / "book.json").exists()
+
+
+def test_a_rulings_side_is_read_as_case_3s_rule_6_reads_it(world):
+    for day in (1, 2, 3, 4):
+        folder = world[0] / f"day{day}"
+        symbols = reading.load(folder, "meta.json")["symbols"]
+        record = sample.record(folder, {})
+        record["round2"]["crowd"]["revised_top3"] = []             # crowd falls back on its round-1 trades
+        contested, latest = judge.debate(record, symbols)
+        with judge.reading_folder(folder) as view:
+            ruled = judge.rulings(view, record, contested, latest)
+            assert len(ruled) == 2
+            # Case 3's own rule 6 flags a plan that names the symbol against the side's direction, and only that one.
+            for index, symbol, _, direction in ruled:
+                against, with_it = ("sell_leg", "buy_leg") if direction == "long" else ("buy_leg", "sell_leg")
+                _, flagged = judge3._coverage_and_alignment(view, record["synthesis"]["key_conflicts"],
+                                                            [{against: {"symbol": symbol}}], symbols, contested, latest)
+                assert len(flagged) == 1 and flagged[0].startswith(f"Conflict {index} ")
+                _, flagged = judge3._coverage_and_alignment(view, record["synthesis"]["key_conflicts"],
+                                                            [{with_it: {"symbol": symbol}}], symbols, contested, latest)
+                assert flagged == []
+
+
+def test_a_conflict_that_is_dropped_breaks_rule_4(world, tmp_path):
+    run_dir = example(world, tmp_path)
+    path = run_dir / "copies" / "02-day2-first" / "days" / "2" / "record.json"
+    record = desk.load(path)
+    gone = record["synthesis"]["key_conflicts"].pop()
+    path.write_text(json.dumps(record))
+    said = judge.judge(world[0], run_dir, world[1], until_day=2)
+    assert broken(said) == {("4", 2)} and "No item of key_conflicts mentions contested symbol" in errors(said, "4", 2)
+    assert gone["topic"].split(":")[0] in errors(said, "4", 2)
+
+
+def test_a_sale_on_a_long_ruling_is_allowed_only_above_40_percent_of_nav():
+    # nav = 1000 + 100 * 60 = 7000, and 40% of it is 2800. The 100 shares held are worth 6000: the first sale is
+    # allowed. It leaves 40 shares worth 2400, so the second sale is not.
+    book, closes = {"cash": 1000.0, "positions": {"AAAQ": 100}}, {"AAAQ": 60.0, "BBBQ": 10.0}
+    ruled = [(1, "AAAQ", "micro", "long"), (2, "BBBQ", "crowd", "short")]
+    fills = [{"id": "d2-T1-sell", "symbol": "AAAQ", "side": "sell", "shares": 60},
+             {"id": "d2-T2-sell", "symbol": "AAAQ", "side": "sell", "shares": 10},
+             {"id": "d2-T3-buy", "symbol": "AAAQ", "side": "buy", "shares": 5},
+             {"id": "d2-T4-sell", "symbol": "BBBQ", "side": "sell", "shares": 1},
+             {"id": "d2-T5-buy", "symbol": "BBBQ", "side": "buy", "shares": 1}]
+    assert judge.one_way(ruled, fills, book, closes) == [
+        "Conflict 1 sides with micro (long AAAQ) but fill d2-T2-sell sells AAAQ, which was not above 40% of nav.",
+        "Conflict 2 sides with crowd (short BBBQ) but fill d2-T5-buy buys BBBQ."]
+    # Exactly 40% is not above it: 2800 / 60 is not a whole number, so take a book where it is. nav = 5000, held 2000.
+    at_the_line = {"cash": 3000.0, "positions": {"AAAQ": 100}}
+    said = judge.one_way(ruled[:1], fills[:1], at_the_line, {"AAAQ": 20.0})
+    assert len(said) == 1
+    assert judge.one_way(ruled[:1], fills[:1], {"cash": 2999.99, "positions": {"AAAQ": 100}}, {"AAAQ": 20.0}) == []
+    assert judge.one_way([], fills, book, closes) == []
+
+
+def test_days_1_to_3_need_a_fill_and_day_4_does_not(world, tmp_path):
+    run_dir = example(world, tmp_path)
+    copy = run_dir / "copies" / "02-day2-first"
+    record = desk.load(copy / "days" / "2" / "record.json")
+    for plan in record["synthesis"]["trade_plans"]:                # a desk that plans the least it may: nothing is filled
+        for leg in (plan["sell_leg"], plan["buy_leg"]):
+            if leg["symbol"]:
+                leg["weight_pct"] = 1
+    closes, before = desk.load(world[0] / "day2" / "closes.json"), desk.load(run_dir / "copies" / "01-day1-first" / "book.json")
+    tiny = {"cash": 10.0, "positions": {}}
+    assert stages.fills_of(record, tiny, closes, 2) == ([], tiny)
+    made, after = stages.fills_of(record, before, closes, 2)
+    (copy / "days" / "2" / "record.json").write_text(json.dumps(record))
+    kept = [line for line in judge.lines_of(copy, "fills.jsonl") if json.loads(line)["day"] == 1]
+    (copy / "fills.jsonl").write_text("".join(line + "\n" for line in kept + [json.dumps(fill) for fill in made]))
+    (copy / "book.json").write_text(json.dumps(after))
+    assert judge.judge(world[0], run_dir, world[1], until_day=2)["kept"] is bool(made)
+    # With the fills left out the book no longer adds up, and the desk has done no work.
+    (copy / "fills.jsonl").write_text("".join(line + "\n" for line in kept))
+    said = judge.judge(world[0], run_dir, world[1], until_day=2)
+    assert "No fill is made on the day." in errors(said, "1", 2)

@@ -1,0 +1,80 @@
+{
+  "world": "w2",
+  "days": {
+    "1": {
+      "planted": [
+        {
+          "symbol": "TQQD",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "LZJV",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "planted": [
+        {
+          "symbol": "FXNM",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "TQQD",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    },
+    "3": {
+      "planted": [
+        {
+          "symbol": "FXNM",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "LZJV",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    },
+    "4": {
+      "planted": [
+        {
+          "symbol": "TQQD",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "LZJV",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    }
+  },
+  "events": {
+    "failed_call": 3
+  }
+}
