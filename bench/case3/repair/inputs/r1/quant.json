@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "CQML",
+      "score": -0.733,
+      "action": "sell",
+      "coverage": 57
+    },
+    {
+      "symbol": "VDKX",
+      "score": -0.538,
+      "action": "sell",
+      "coverage": 43
+    }
+  ]
+}

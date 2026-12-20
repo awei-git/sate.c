@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "BPSZ",
+      "score": 0.623,
+      "action": "buy",
+      "coverage": 47
+    },
+    {
+      "symbol": "DWZZ",
+      "score": 0.697,
+      "action": "buy",
+      "coverage": 41
+    }
+  ]
+}

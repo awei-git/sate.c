@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-09-19",
+      "yield_pct": 3.37,
+      "change_5d_bp": -24.2
+    },
+    "5Y": {
+      "observed_on": "2026-09-19",
+      "yield_pct": 3.81,
+      "change_5d_bp": -18.9
+    },
+    "10Y": {
+      "observed_on": "2026-09-19",
+      "yield_pct": 4.39,
+      "change_5d_bp": -25.9
+    },
+    "30Y": {
+      "observed_on": "2026-09-19",
+      "yield_pct": 4.85,
+      "change_5d_bp": -24.9
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-09-19",
+    "ig_oas_bp": 113.1,
+    "hy_oas_bp": 299.5,
+    "hy_minus_ig_bp": 186.4,
+    "hy_oas_change_5d_bp": 32.9
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-09-19",
+      "value": 52.16,
+      "previous_observed_on": "2026-08-22",
+      "previous": 47.95
+    },
+    "ism_services_index": {
+      "observed_on": "2026-09-19",
+      "value": 50.72,
+      "previous_observed_on": "2026-08-22",
+      "previous": 52.89
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-09-19",
+      "value": 125,
+      "previous_observed_on": "2026-08-22",
+      "previous": 201
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-09-19",
+      "value": 3.82,
+      "previous_observed_on": "2026-08-22",
+      "previous": 2.85
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-09-19",
+      "value": 3.33,
+      "previous_observed_on": "2026-08-22",
+      "previous": 2.32
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-09-19",
+      "value": 3.64,
+      "previous_observed_on": "2026-08-22",
+      "previous": 4.23
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-09-19",
+    "vix_index": 20.08,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 3.46,
+    "move_index": 91.4
+  },
+  "policy_rate": {
+    "observed_on": "2026-09-19",
+    "ffr_pct": 4.19,
+    "market_terminal_pct": 3.05,
+    "dots_minus_futures_bp": 17.6
+  },
+  "instruments": [
+    {
+      "symbol": "ZTZJ",
+      "name": "Zetazoji duration fund",
+      "kind": "duration",
+      "observed_on": "2026-09-19",
+      "nav_usd": 86.12,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": 1.71
+    },
+    {
+      "symbol": "XJHX",
+      "name": "Xejahoxi credit fund",
+      "kind": "credit",
+      "observed_on": "2026-09-19",
+      "nav_usd": 84.22,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": -2.26
+    },
+    {
+      "symbol": "BPJQ",
+      "name": "Bepajoqi sector fund",
+      "kind": "sector",
+      "observed_on": "2026-09-19",
+      "nav_usd": 55.45,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": 1.28
+    }
+  ]
+}

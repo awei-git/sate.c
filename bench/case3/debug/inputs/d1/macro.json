@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-03-02",
+      "yield_pct": 3.86,
+      "change_5d_bp": -23.6
+    },
+    "5Y": {
+      "observed_on": "2026-03-02",
+      "yield_pct": 3.53,
+      "change_5d_bp": -15.6
+    },
+    "10Y": {
+      "observed_on": "2026-03-02",
+      "yield_pct": 4.35,
+      "change_5d_bp": -28.1
+    },
+    "30Y": {
+      "observed_on": "2026-03-02",
+      "yield_pct": 4.32,
+      "change_5d_bp": -15.9
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-03-02",
+    "ig_oas_bp": 94.7,
+    "hy_oas_bp": 307.6,
+    "hy_minus_ig_bp": 212.9,
+    "hy_oas_change_5d_bp": 29.2
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-03-02",
+      "value": 48.56,
+      "previous_observed_on": "2026-02-02",
+      "previous": 50.92
+    },
+    "ism_services_index": {
+      "observed_on": "2026-03-02",
+      "value": 53.78,
+      "previous_observed_on": "2026-02-02",
+      "previous": 50.19
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-03-02",
+      "value": 199,
+      "previous_observed_on": "2026-02-02",
+      "previous": 186
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-03-02",
+      "value": 3.74,
+      "previous_observed_on": "2026-02-02",
+      "previous": 3.55
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-03-02",
+      "value": 3.11,
+      "previous_observed_on": "2026-02-02",
+      "previous": 3.32
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-03-02",
+      "value": 4.71,
+      "previous_observed_on": "2026-02-02",
+      "previous": 4.22
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-03-02",
+    "vix_index": 26.01,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 2.83,
+    "move_index": 101.9
+  },
+  "policy_rate": {
+    "observed_on": "2026-03-02",
+    "ffr_pct": 4.28,
+    "market_terminal_pct": 3.39,
+    "dots_minus_futures_bp": 21.1
+  },
+  "instruments": [
+    {
+      "symbol": "BPSZ",
+      "name": "Bepasozi duration fund",
+      "kind": "duration",
+      "observed_on": "2026-03-02",
+      "nav_usd": 43.78,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": 3.34
+    },
+    {
+      "symbol": "VVZC",
+      "name": "Vevazoci credit fund",
+      "kind": "credit",
+      "observed_on": "2026-03-02",
+      "nav_usd": 74.09,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": -1.32
+    },
+    {
+      "symbol": "DWZZ",
+      "name": "Dewazozi sector fund",
+      "kind": "sector",
+      "observed_on": "2026-03-02",
+      "nav_usd": 34.09,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": -2.71
+    }
+  ]
+}

@@ -697,6 +697,16 @@ BREAKS = [
     ("I-12", "case 3 prints a table for an empty batch", "bench/case3/scoreboard.py",
      '    if not states:\n        raise ValueError("Batch has no state directories under inputs/.")', "",
      "test_scoreboard_rejects_empty_batch"),
+    ("case3-make", "case 3 accepts fewer than eight distinctive values per slice", "bench/case3/make.py",
+     "        if len(values) < 8:", "        if False:", "test_case3_make_rejects_too_few_distinctive_values"),
+    ("case3-make", "case 3 accepts fewer than two planted pairs", "bench/case3/make.py",
+     "    if len(planted) < 2:", "    if False:", "test_case3_make_rejects_too_few_planted_pairs"),
+    ("case3-make", "case 3 accepts the same digits at different scales", "bench/case3/make.py",
+     "        if pattern in scales and value != scales[pattern]:", "        if False:",
+     "test_case3_make_rejects_digits_at_different_scales"),
+    ("case3-make", "case 3 accepts pairs without opposite evidence", "bench/case3/make.py",
+     '    require(len(actual) == len(planted) and actual <= expected, "planted pairs repeat or lack opposite evidence")',
+     "    pass", "test_case3_make_rejects_pairs_without_opposite_evidence"),
 ]
 
 

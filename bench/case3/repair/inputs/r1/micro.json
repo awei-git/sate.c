@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "TKQQ",
+      "name": "Tekaqoqi systems",
+      "earnings": {
+        "released_on": "2026-09-25",
+        "actual_eps_usd": 1.937,
+        "estimate_eps_usd": 1.808,
+        "surprise_pct": 7.13,
+        "previous_surprise_pct": 9.14
+      },
+      "insider_filings": {
+        "filed_on": "2026-09-25",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 831
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-09-25",
+        "analysts": 3,
+        "consensus_eps_change_pct": 5.03
+      }
+    },
+    {
+      "symbol": "QGCL",
+      "name": "Qegacoli systems",
+      "earnings": {
+        "released_on": "2026-09-25",
+        "actual_eps_usd": 2.372,
+        "estimate_eps_usd": 2.146,
+        "surprise_pct": 10.53,
+        "previous_surprise_pct": 5.74
+      },
+      "insider_filings": {
+        "filed_on": "2026-09-25",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 882
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-09-25",
+        "analysts": 3,
+        "consensus_eps_change_pct": 8.85
+      }
+    },
+    {
+      "symbol": "QCHG",
+      "name": "Qecahogi systems",
+      "earnings": {
+        "released_on": "2026-09-25",
+        "actual_eps_usd": 2.318,
+        "estimate_eps_usd": 2.156,
+        "surprise_pct": 7.51,
+        "previous_surprise_pct": 5.93
+      },
+      "insider_filings": {
+        "filed_on": "2026-09-25",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 907
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-09-25",
+        "analysts": 7,
+        "consensus_eps_change_pct": 8.05
+      }
+    }
+  ]
+}

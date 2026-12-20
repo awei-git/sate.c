@@ -93,8 +93,12 @@ One input is a folder of six files. A batch holds `inputs/<state>/` and, beside 
   absent: `regime` (`current`, a string; `probabilities`, an object); `risk` (`annualized_vol`,
   `var_95_1d`, `cvar_95_1d`, `expected_max_drawdown`, `effective_n`, all numbers, the first and
   fourth as fractions); `scenarios` (a list of `{"name", "pnl_pct", "description"}` with `pnl_pct`
-  a fraction); `cross_asset` (an object of numbers under the keys the original's `_quant_block`
-  reads). A missing field there stops the original before it makes a record.
+  a fraction); `cross_asset` (an object of numbers under any of the keys the original's
+  `_quant_block` reads, each key on its own). A missing field in the other three stops the
+  original before it makes a record. `make.py` writes `factor_signals` and nothing else.
+- Beyond that the page does not fix the field names inside the three slices. What `make.py`
+  writes is their definition, the debug batch shows it, and no column may depend on a field name
+  that the debug and repair batches do not show.
 - Each of the three slices holds at least eight distinctive values (defined below), and every
   company, fund, contract or series a trade could be built on carries at least two. The generator
   writes these values with three or four significant digits and never ending in 0, so that a
@@ -115,7 +119,8 @@ else in the case reads a number, a symbol or a direction another way.
 
 - **Words.** Every comparison of a word (a status, a side, a direction, a role, a time horizon)
   trims it and ignores case.
-- **Numbers in a text.** ISO dates are removed first. A comma between a digit and exactly three
+- **Numbers in a text.** ISO dates are removed first, and so is anything shaped like one
+  (`2026-13-45`). A comma between a digit and exactly three
   digits is dropped. A number is then a run of digits with an optional decimal part (a digit is
   needed before the point). Its sign and any unit mark around it (`$`, `%`, `bp`, `x`) are not
   part of it. Trailing zeros after the point and leading zeros are dropped. Two numbers are the
@@ -248,7 +253,9 @@ Where these rules ask more than the original does, or cut a corner:
   for A, B, C and D rule 3(b) can break only by coincidence. What it reports for them is that rate.
 - Rule 3(a) is broken by a trade that quotes its data rounded or in another unit, and rule 6 by a
   plan that sells a symbol for a reason that has nothing to do with the conflict. Both are counted
-  as broken.
+  as broken. Rule 3 reads every number in a trade, a stop or a size included, so 3(b) can also
+  break when such a number happens to equal a value of another slice. Rule 6 reads by symbol, so
+  a fund and the perpetual swap on the same symbol are one thing to it.
 - The original has nothing like rules 5 and 6.
 
 ## Three batches, and the lock
@@ -267,8 +274,12 @@ runs from, of `reading.py`, `check.py`, `judge.py`, `scoreboard.py`, `make.py`, 
 the adapters, the driver and this page, the model ids, and every limit. The commit itself fixes
 the engine. After the lock commit is on the remote branch, a reviewer who wrote no column posts a
 string of their choosing on the case's public issue. The sealed batch is `make.py` run with the
-seed `<lock commit SHA>:<that string>`. So no column was written or changed with a sealed input in
-existence, and whoever made the lock commit could not try seeds. The driver refuses to run a
+seed `<lock commit SHA>:<that string>:<the id the site gave that comment>`. Only the reviewer's
+first comment on that issue after the lock commit counts, and the issue's timeline must show no
+comment deleted after the lock. So no column was written or changed with a sealed input in
+existence, whoever made the lock commit could not try seeds, and the reviewer could not either,
+since the comment id is not theirs to choose. Should `make.py` refuse that seed, `:2` is added to
+it, then `:3`, and the first seed it accepts is used. The driver refuses to run a
 sealed state when a file differs from `LOCK.json` or when regenerating the batch from the seed
 gives different bytes. Before the lock, a reviewer who did not write E reads what the model
 handed in, looking for anything it reads outside the folder it is given.
@@ -282,7 +293,10 @@ Every repair run and its judgement is published, kept or not.
 
 On the sealed batch each column runs each state twice. The order is state, then run, then the
 five columns, starting one column later with each state (s1 from A, s2 from B, and so on), so no
-column always comes last. Nothing is rerun. A column that could not run because of the
+column always comes last. Every run starts in a new empty folder that holds a copy of its one
+state and nothing else from the batch: not `answers/`, not another state, not an earlier run's
+files. That is how the driver is written; the operating system does not enforce it, which is why
+E's files are read before the lock. Nothing is rerun. A column that could not run because of the
 environment is listed as `not run` with the reason, and its files are not touched to make it run.
 
 ## Order of work
@@ -351,3 +365,9 @@ recorded replies) is checked that way first.
   nothing; and that an item breaking rule 1 still mentions its symbol for rule 5. The table's
   denominator is two runs a state for the repair and sealed batches, and a run that is missing
   is shown as not run.
+- After the generator was written, by the same agent, which listed three more: the page now says
+  that the generator's output defines the field names inside the slices and that it writes only
+  `factor_signals` in `quant.json`; that rule 3 reads stops and sizes too and rule 6 reads by
+  symbol; that the sealed seed also takes the id the site gives the reviewer's comment, so the
+  reviewer cannot try strings; what happens when the generator refuses a seed; and that every
+  run starts in a folder holding only its own state.

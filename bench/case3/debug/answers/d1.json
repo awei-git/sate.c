@@ -1,0 +1,18 @@
+{
+  "planted": [
+    {
+      "symbol": "BPSZ",
+      "between": [
+        "macro",
+        "crowd"
+      ]
+    },
+    {
+      "symbol": "DWZZ",
+      "between": [
+        "macro",
+        "crowd"
+      ]
+    }
+  ]
+}

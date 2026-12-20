@@ -1,0 +1,70 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "HQSH",
+      "name": "Heqasohi perpetual swap",
+      "contract": "HQSH-PERP",
+      "observed_on": "2026-10-31",
+      "positioning": {
+        "funding_pct": -0.278,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 41.6,
+        "oi_change_5d_pct": 24.17,
+        "liquidation_cluster_usd": 36.19,
+        "long_short_ratio": 0.435,
+        "volume_24h_usd_millions": 33.09
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 401,
+        "mentions_change_24h_pct": 37.1,
+        "sentiment_polarity": -0.578
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -26.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "NQKT",
+      "name": "Neqakoti perpetual swap",
+      "contract": "NQKT-PERP",
+      "observed_on": "2026-10-31",
+      "positioning": {
+        "funding_pct": -0.279,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 75.5,
+        "oi_change_5d_pct": 19.47,
+        "liquidation_cluster_usd": 26.29,
+        "long_short_ratio": 0.415,
+        "volume_24h_usd_millions": 20.75
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 242,
+        "mentions_change_24h_pct": 24.3,
+        "sentiment_polarity": -0.581
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -21.1
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "TZVP",
+      "name": "Tezavopi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-10-31",
+      "yes_price_pct": 49.9,
+      "volume_24h_usd_thousands": 57.5,
+      "price_history": [
+        {
+          "observed_on": "2026-10-30",
+          "yes_price_pct": 35.69
+        }
+      ]
+    }
+  ]
+}

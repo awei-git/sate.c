@@ -1,0 +1,70 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "BPSZ",
+      "name": "Bepasozi perpetual swap",
+      "contract": "BPSZ-PERP",
+      "observed_on": "2026-03-02",
+      "positioning": {
+        "funding_pct": 0.245,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 88.2,
+        "oi_change_5d_pct": 29.41,
+        "liquidation_cluster_usd": 53.56,
+        "long_short_ratio": 1.98,
+        "volume_24h_usd_millions": 28.11
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 417,
+        "mentions_change_24h_pct": 17.2,
+        "sentiment_polarity": 0.782
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 20.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "DWZZ",
+      "name": "Dewazozi perpetual swap",
+      "contract": "DWZZ-PERP",
+      "observed_on": "2026-03-02",
+      "positioning": {
+        "funding_pct": -0.233,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 21.8,
+        "oi_change_5d_pct": 16.04,
+        "liquidation_cluster_usd": 35.24,
+        "long_short_ratio": 0.346,
+        "volume_24h_usd_millions": 33.58
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 253,
+        "mentions_change_24h_pct": 38.9,
+        "sentiment_polarity": -0.719
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -21.3
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "PJQS",
+      "name": "Pejaqosi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-03-02",
+      "yes_price_pct": 66.5,
+      "volume_24h_usd_thousands": 64.1,
+      "price_history": [
+        {
+          "observed_on": "2026-03-01",
+          "yes_price_pct": 35.23
+        }
+      ]
+    }
+  ]
+}
