@@ -1,0 +1,120 @@
+{
+ "task_id": "desk-days.t0027",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0027",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Crowd data supports this short. XKNP is crowded long, with long_short_ratio 2.34, funding_pct 0.197 per 8h, oi_change_5d_pct 24.33, and a liquidation_cluster_usd of 36.87 on the long side. Micro's EPS miss (surprise_pct -8.54), three insider sales totalling 649, and five downward revisions (-7.25) add a fundamental catalyst that the crowd is not pricing. This is the one name where my flow read and micro's fundamental read point the same way."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "The direction is supported. Micro's EPS miss (surprise_pct -9.82), insider selling, and analyst cuts (-5.34) are consistent with the negative sentiment in the crowd data, which has sentiment_polarity -0.865 and mentions_change_24h_pct 38.4. I do not agree with the sizing, though (see disagreements)."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "The crowd positioning argues against adding to this short now. JQXT is already crowded short, with long_short_ratio 0.408, funding_pct -0.229, and a liquidation_cluster_usd of 25.09 on the short side. Shorting here adds to the same downside chase, which can be squeezed. Micro's fundamental case, an EPS miss of -11.32 and insider sales of 927, is strong, so I think the direction may still be right over weeks even though my flow data shows near-term squeeze risk.",
+    "my_data_says": "long_short_ratio 0.408, funding_pct -0.229, liquidation_cluster_usd 25.09 (short side), sentiment_polarity -0.819, mentions_24h 415 with mentions_change_24h_pct 31.8, momentum_5d_index_points -14.9 (still falling)."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "High confidence overstates the setup. The short is already crowded: long_short_ratio is 0.413 and funding is negative at -0.282, so most of the easy downside is already in the perp positioning. The position also sells into an existing 8553-share long. A short-squeeze or liquidation cascade against the 20.23 short-side cluster is a real risk, so sizing should be reduced even if the direction is right.",
+    "my_data_says": "long_short_ratio 0.413, funding_pct -0.282, liquidation_cluster_usd 20.23 (short side), mentions_change_24h_pct 38.4, sentiment_polarity -0.865. LDMQ has also missed two of my earlier calls, so my own track record on this name is weak."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's independent fundamental evidence (EPS miss of -8.54, insider sales of 649, five analyst cuts of -7.25) lines up with the crowded-long setup I already see (long_short_ratio 2.34, funding 0.197, oi_change_5d_pct 24.33). Two unrelated data sources agree, which is the strongest support I have on any name. The caveat is that my own XKNP record is mixed, and the upside chase (mentions_change_24h_pct 41.6) can still extend before it reverses."
+   },
+   {
+    "trade": "JQXT long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's EPS miss (-11.32), insider selling (927), and analyst cuts (-5.91) make the weeks-horizon case for downside stronger than my days-horizon squeeze thesis. I am withdrawing the long and moving to a low-confidence short, so the long entry no longer stands. The conviction stays low because the squeeze risk on the short side is still live."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Direction of JQXT over the next few weeks: micro says short on fundamentals, I said long on a crowded-short squeeze.",
+   "who_is_right": "Micro is more likely right on direction. Its signals (surprise_pct -11.32, the largest miss in the set, with insider sales and analyst cuts) are fundamental and recent. My squeeze thesis works on a days horizon, and the crowd data still shows momentum_5d_index_points at -14.9 and mentions still rising. Crowd positioning is useful for timing and sizing, not for overriding a clear earnings signal.",
+   "what_to_watch": "Whether JQXT funding_pct turns positive and long_short_ratio rises back above 0.5 while price holds above the short-side liquidation cluster at 25.09. If both happen, the squeeze is playing out and the short should be cut. If momentum_5d_index_points keeps falling and mentions keep rising, micro's short is confirmed."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "XKNP is crowded long (long_short_ratio 2.34, funding_pct 0.197 per 8h, oi_change_5d_pct 24.33, liquidation_cluster_usd 36.87 on the long side). Micro's EPS miss (surprise_pct -8.54), insider sales of 649, and analyst cuts of -7.25 provide the fundamental catalyst. Sizing is reduced because the crowd has been wrong on XKNP before and the upside chase (mentions_change_24h_pct 41.6) can still extend."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "I have moved from long to short after reading micro's view. The EPS miss of -11.32 (the largest in the set), insider sales of 927, and analyst cuts of -5.91 outweigh the crowded-short squeeze risk on a weeks horizon. Confidence is low because the short side is crowded (long_short_ratio 0.408, funding_pct -0.229, liquidation_cluster_usd 25.09) and momentum_5d_index_points is still falling at -14.9. Size small and cut if funding turns positive."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "I agree with the direction, but the crowd is already short (long_short_ratio 0.413, funding_pct -0.282, sentiment_polarity -0.865, mentions_change_24h_pct 38.4). Micro's fundamental signals are real, but the short adds to a crowded trade with a 20.23 liquidation cluster on the short side. I do not add exposure on top of the 8553-share long. Confidence is low because my LDMQ record is weak and the squeeze risk is high."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003987,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 20.571362018585205,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "0161477494afe9ee",
+    "outcome": "ok",
+    "elapsed_s": 0.06084609031677246,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "9bf803a1cc0b2eb5",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

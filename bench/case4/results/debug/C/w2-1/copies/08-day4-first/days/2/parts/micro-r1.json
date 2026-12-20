@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Micro data only, so no macro or sector read. All three reporting names beat EPS on 2026-12-17 with surprises above the 5% strong threshold, and each has insider buying plus upward consensus revisions. That is a uniform, same-day earnings-led pattern, not a broad regime signal.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 12.89% versus estimate, up from a 9.03% prior surprise, so the beat is strong and repeated. Five insiders filed buys on 2026-12-17 totaling $839K, which meets the strongest insider tier, and five analysts raised consensus EPS by 5.07%. Private (insider) and earnings signals anchor the call, with analyst revisions as corroboration.",
+    "risk": "Invalidation if the next scored session closes below the 2026-12-17 close, or if insiders file net sales before the next earnings event. The book already holds 2588 FXNM shares, so a reversal adds to concentration.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 12.74% versus estimate, improving from a 7.26% prior surprise. Five insiders bought on 2026-12-17 for $691K, the strongest insider tier, and four analysts revised consensus up 5.96%. This is a long despite the prior TQQD short miss, because the thesis rests on a different and stronger signal set.",
+    "risk": "Invalidation if insiders report sales within 30 days of 2026-12-17, or if fewer than 3 analysts keep revising upward in the 30 days after 2026-12-17. The four-analyst count is close to the inconclusive threshold.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "EPS beat of 7.32% versus estimate, up from a 5.35% prior surprise, which clears the 5% strong threshold. Four insiders bought on 2026-12-17 for $836K and six analysts revised consensus up 6.29%. Confidence is medium because the beat margin is smaller than FXNM's and TQQD's.",
+    "risk": "Invalidation if the 7.32% surprise is later revised below 5% or if any insider sale is filed within 30 days of 2026-12-17. The position shares the same earnings catalyst as FXNM and TQQD, so a common miss would hit all three.",
+    "time_horizon": "weeks",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "All three calls share one primary catalyst, the same-day 2026-12-17 earnings releases, so they are correlated and not three independent bets. The book already holds 2588 FXNM shares and 51 LZJV shares, so a sector or earnings-narrative reversal would hit most of the exposure at once. The desk's record is 1 hit in 3 scored calls, so sizing should stay modest.",
+  "blind_spot": "Price action since 2026-12-17, the current market and sector backdrop, and whether the earnings beats were already priced in. I also cannot see the next quarter's guidance or any pending filings after 2026-12-17."
+ },
+ "run": "micro-r1-0009",
+ "task": "desk-days.t0009"
+}

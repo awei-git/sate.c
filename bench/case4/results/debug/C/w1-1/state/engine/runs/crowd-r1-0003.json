@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0003",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0003",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is split. XKNP is a crowded long (long_short_ratio 2.02, funding_pct 0.138, oi_change_5d_pct 25.47) with upside-chase narrative. LDMQ and JQXT are crowded shorts with negative funding (-0.257 and -0.172), downside-chase narratives, and large liquidation clusters on the short side (40.01 and 56.49), so a squeeze is possible even as sentiment stays negative.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP shows a crowded long: long_short_ratio is 2.02, funding_pct is 0.138, and oi_change_5d_pct is 25.47 while sentiment_polarity is 0.716. Positive funding means longs pay to hold, and a large OI build on upside chasing is vulnerable to unwinding if the price stalls. The book already holds 355 XKNP, so this short partly hedges that position.",
+    "risk": "A continued upside chase with rising OI could drive a short squeeze; the liquidation cluster of 22.77 is small, so a move up may not be stopped quickly.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LDMQ is crowded short: long_short_ratio is 0.588 and funding_pct is -0.257, with a liquidation_cluster_usd of 40.01 against that short side. Negative sentiment (sentiment_polarity -0.776) and momentum of -28.6 make a squeeze a contrarian risk worth a small long, but the book already holds 8050 LDMQ, so this adds to concentration.",
+    "risk": "Momentum is strongly negative (-28.6) and mentions are rising (mentions_change_24h_pct 35.3), so the downside trend may continue and the existing 8050-unit position could lose value.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT has the largest short-side liquidation cluster of the three (56.49) with long_short_ratio 0.445 and funding_pct -0.172, so a short squeeze is a plausible path. This is a contrarian call in the same cluster as LDMQ, since both depend on shorts being forced to cover, and sentiment_polarity of -0.762 shows the crowd has not turned.",
+    "risk": "A downside chase (mentions_24h 217) could keep pushing shorts further in the money without forcing a squeeze; this call shares the LDMQ squeeze risk, so the two should be sized together.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book holds 8050 LDMQ, the largest position, while LDMQ's sentiment is strongly negative (sentiment_polarity -0.776, momentum -28.6). Any further downside in LDMQ would hit the largest exposure, and the LDMQ and JQXT long ideas depend on a squeeze that may not come.",
+  "blind_spot": "I cannot see spot flows, order book depth, or where the liquidation clusters sit in price terms, so I cannot tell how far a squeeze would need to move to trigger them."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002836,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 14.67570686340332,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "006e4017c2a5c680",
+    "outcome": "ok",
+    "elapsed_s": 0.06346702575683594,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "3015f6e4f965e29b",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

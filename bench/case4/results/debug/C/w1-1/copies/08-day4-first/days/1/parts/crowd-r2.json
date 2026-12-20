@@ -1,0 +1,69 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "Micro shows two straight EPS misses (surprise -7.83 then -17.1), three insider sales and a six-analyst consensus cut. The fundamental deterioration is real and supports a short, though my crowd read adds a squeeze risk from the 56.49 short-side liquidation cluster."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Second straight miss (-8.16, then -11.67), insider selling and consensus cut (-8.91). Fundamentals argue against the crowded long I flagged, so the short is supported from both sides."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "Macro regime has unemployment rising to 4.56 and a market terminal rate of 2.87 versus FFR 4.04. Crowd data does not cover QHQJ, so I accept this on macro grounds alone and note I have no positioning read on it."
+   }
+  ],
+  " disagreements": [],
+  "conviction_changes": [
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's second consecutive miss and insider selling reinforce a crowded long that is vulnerable to unwinding. Two independent sources point the same way."
+   },
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's LDMQ short (surprise -8.13, following -7.69) argues against a squeeze-driven long. The 8050-share concentration makes adding exposure unattractive, so I keep the low-conviction long but would size it minimal or drop it."
+   },
+   {
+    "trade": "JQXT long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's high-conviction JQXT short with two misses and insider selling weakens the case for a contrarian squeeze long. I hold low conviction only because the 56.49 liquidation cluster is still a real path."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether negative crowd positioning in JQXT and LDMQ signals a squeeze long, or whether fundamentals (micro) mean the shorts are right and the crowd is simply early.",
+   "who_is_right": "Micro is more likely right on direction. Two straight EPS misses, insider selling, and consensus cuts are harder evidence than funding and sentiment. My squeeze thesis needs a catalyst that the company data does not show.",
+   "what_to_watch": "Whether JQXT and LDMQ price holds above recent lows while short-side liquidation clusters remain unfilled, and whether the next earnings print confirms or reverses the trend in surprise_pct."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Crowded long with long_short_ratio 2.02, funding 0.138, OI up 25.47% over 5 days, and sentiment 0.716 on upside chasing. Micro adds a second straight EPS miss and insider selling, so the unwind risk is supported by fundamentals. The 355-share long is partly hedged by this short."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro's two straight misses (-17.1 latest), three insider sales, and six analyst cuts support a short. My crowd data shows negative funding (-0.172) and a 56.49 short-side liquidation cluster that carries squeeze risk, so I size this smaller than the micro view implies and treat the squeeze as the main invalidation."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Crowded short (long_short_ratio 0.588, funding -0.257) with a 40.01 liquidation cluster offers a contrarian squeeze path. Micro's bearish misses and insider selling argue against it, and the 8050-share book position already concentrates risk. I keep this at low conviction and recommend minimal sizing or dropping it."
+   }
+  ]
+ },
+ "run": "crowd-r2-0006",
+ "task": "desk-days.t0006"
+}

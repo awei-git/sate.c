@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle, with mixed signals. Labor is firm: unemployment fell from 4.53 to 3.88 (2026-12-18 vs 2026-11-20) and NFP was 158 thousand. Inflation is re-accelerating on core: core PCE rose from 2.17 to 3.19 YoY (2026-12-18). Headline CPI eased from 3.86 to 3.37. Manufacturing is contracting at 48.88 ISM (2026-12-18), and services slowed from 53.32 to 51.09. Credit is calm, with HY OAS at 385.2 bp (2026-12-18). Rates are repricing higher: 10Y at 4.51 and up 29.6 bp over 5 days (2026-12-18). Confidence is about 0.5.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "HY OAS of 385.2 bp and IG-HY of 280.4 bp (both 2026-12-18) show credit spreads still tight, and HY OAS fell 52.3 bp over 5 days, so spread carry remains supported. RLQM beat its corporate basket by 1.36% over 5 days (2026-12-18). The main risk is that rising 10Y yields at 4.51 keep compressing credit.",
+    "risk": "A sharp rise in core PCE or a 10Y break above 4.51 widens spreads and hurts credit funds.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y at 4.51 and the 2Y at 4.04 (both 2026-12-18) are rising, and core PCE at 3.19 (2026-12-18) argues against near-term rate cuts. The market terminal rate of 2.86 sits well below the FFR of 3.99 (2026-12-18), so duration is exposed to repricing. GTHQ missed its last short call, so I have sized this small and kept confidence low.",
+    "risk": "Weak ISM manufacturing at 48.88 (2026-12-18) or a soft CPI print could pull yields back down and lift duration.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book is long credit (RLQM) and holds equity exposure through WXTH, both of which rely on the tight spread regime continuing. A rise in core PCE at 3.19 (2026-12-18) together with the 10Y at 4.51 could reverse that together.",
+  "blind_spot": "I cannot see the rate-cut path or Fed communication behind the 41.4 bp gap between dots and futures (2026-12-18), nor the forward earnings and sentiment that drive whether equity holdings can absorb a rate shock."
+ },
+ "run": "macro-r1-0015",
+ "task": "desk-days.t0015"
+}

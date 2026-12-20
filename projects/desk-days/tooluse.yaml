@@ -1,0 +1,32 @@
+tools:
+  # The acceptance of a day's parts: rules 1 to 4 of the case as far as one part shows them. It
+  # runs only as the digest below says it is. A person who adds a rule to the file sets the new
+  # digest here.
+  - name: rules.check
+    kind: script
+    script: oracles/rules.py
+    sha256: abf6756fb4f9b3d592e1cae8a3545fc0caf637acd020f1875a4757a4a9d100ee
+    argv: [python3, "{script}", "{part}", "{role}"]
+    args: {part: "^(view|response|synthesis)$", role: "^(macro|micro|crowd|all)$"}
+    timeout_s: 30
+  # The quantitative models block as the original printed it (tools/quant_block.py holds the
+  # original's own function). The adapter runs it and puts what it prints in the synthesizer's
+  # task; the synthesizer may also run it itself.
+  - name: quant.block
+    kind: script
+    script: tools/quant_block.py
+    sha256: 0763b50def369bffe0bf1ea442d5d8936d20079cf62f22c228ad6a3f35056db0
+    argv: [python3, "{script}"]
+    timeout_s: 20
+  # The tuner's: what it reads a prompt with, the check that holds its proposal to the old
+  # program's text, and how an error of the synthesizer's run reaches it. The budget is what a
+  # change may spend: the tuner's own calls and the runs its proposal is tried with. A task that
+  # has less than this left does not send it.
+  - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
+  - name: original.check
+    kind: script
+    script: oracles/original.py
+    sha256: e54fe1076a76250a713d009ba7b485b3262f734fa69f3c030dbe26bc53c73226
+    argv: [python3, "{script}"]
+    timeout_s: 30
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 14400, budget: {money_usd: 3.0, model_calls: 60}}

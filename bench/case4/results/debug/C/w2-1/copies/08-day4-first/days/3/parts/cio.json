@@ -1,0 +1,184 @@
+{
+ "artifact": {
+  "regime_consensus": "Late-cycle with mixed signals. Labor is firm (unemployment 3.88, NFP 158k), core PCE is re-accelerating to 3.19 YoY, ISM manufacturing is contracting at 48.88, and the 10Y is at 4.51 and up 29.6 bp over 5 days. Credit is still calm, with HY OAS at 385.2 bp. Macro and the regime both point to rate and inflation pressure on duration and equity multiples, while spreads remain tight. The HMM regime model is not in the data provided, so this consensus rests on the analysts' and quant block's views.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim FXNM after earnings miss, rotate 2% of book into RLQM credit",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "micro",
+     "macro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "FXNM missed EPS by -7.52% on 2026-12-18 after a -5.71% miss, with four insider sells totaling $631K and a -8.76% consensus revision. The quant factor score of -0.779 (sell) confirms the direction. The crowd is short-crowded with negative funding, so this is a squeeze risk, and that is why the trim is 3% of book rather than a full exit. Proceeds go into RLQM, where macro's credit read (HY OAS 385.2 bp, tightening 52.3 bp over 5 days) supports carry, and RLQM is not a squeeze-exposed equity.",
+    "sell_leg": {
+     "symbol": "FXNM",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $37.50"
+    },
+    "buy_leg": {
+     "symbol": "RLQM",
+     "weight_pct": 2,
+     "entry_method": "limit at $458.50",
+     "entry_trigger": "immediate, after the FXNM sell fills",
+     "rationale": "Macro is the only analyst with credit data and rates 3 of 4 scored calls correctly. RLQM is a credit exposure, not an equity, so it does not add to FXNM's squeeze risk. Size is held to 2% because the book already has equity exposure through WXTH and credit exposure through RLQM, both of which rely on the tight-spread regime."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The FXNM trim reduces exposure to the sell signal and the squeeze risk together."
+    },
+    "risk_management": {
+     "stop_loss": "Re-evaluate the remaining 906 FXNM shares if the price closes below $34.00, a level that signals a broader move against the miss. Cancel the sell limit if it is not filled by the close on 2026-12-20 and re-price next session.",
+     "target": "Re-evaluate the remaining FXNM stake on 2027-01-15 against consensus revisions. Trim the rest if revisions stay negative and insider sells continue.",
+     "max_loss": "On the trimmed 652 shares the loss is locked in at the fill price. On the RLQM buy, a 10% drawdown costs about 0.2% of book.",
+     "what_invalidates": "Three or more analysts revise FXNM consensus up before 2027-01-15, or an insider buy filing appears."
+    },
+    "risk": "A short squeeze from the crowded FXNM-PERP short side, with negative funding and a 25.91 liquidation cluster, pushes FXNM higher while the remaining 906-share stake is still held."
+   },
+   {
+    "id": "T2",
+    "title": "Trim GTHQ 2% of book to cash on rate-repricing risk",
+    "confidence": 0.4,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "GTHQ is the book's largest position at 14.71% of nav (510 shares). Macro sees the 10Y at 4.51 and the 2Y at 4.04 rising, with core PCE at 3.19 arguing against near-term cuts and the market terminal rate at 2.86 well below the FFR of 3.99. Macro's GTHQ short call is low confidence and missed on d1, and micro has no GTHQ data, so the case is single-source. I take a small 2% trim, not a full short, because the book is exposed to rate repricing and no data supports adding or fully exiting.",
+    "sell_leg": {
+     "symbol": "GTHQ",
+     "action": "trim",
+     "weight_pct": 2,
+     "entry_method": "limit at $236.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument. The trim reduces duration exposure directly by lowering the position."
+    },
+    "risk_management": {
+     "stop_loss": "Cancel the limit if it is not filled by the close on 2026-12-20 and re-price next session. Re-evaluate the remaining 441 shares if the price closes below $222.00.",
+     "target": "Review on 2027-01-15 against the CPI and ISM prints. Restore the position if the 10Y falls back below 4.20.",
+     "max_loss": "The trim locks in the fill price. The remaining 441 shares carry the normal rate-driven drawdown, with no further action in this plan.",
+     "what_invalidates": "The 10Y falls back below 4.20 and core PCE eases, which would undercut the rate-repricing thesis."
+    },
+    "risk": "GTHQ is held long and the rate thesis is single-source, low-confidence, and a prior macro GTHQ call missed, so the trim could cost upside if rates reverse."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "FXNM",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Trim 3% of book (652 shares) at $37.50 to cut exposure to a confirmed miss and insider sells. Keep the remaining 906 shares under review against the squeeze risk."
+   },
+   {
+    "symbol": "GTHQ",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T2",
+    "reasoning": "Trim 2% of book (69 shares) to reduce the largest position's exposure to rate repricing. This is a low-confidence call, so keep the trim small."
+   },
+   {
+    "symbol": "RLQM",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Add 2% of book (35 shares) at $458.50 with the FXNM sell proceeds. Macro's credit read supports carry while spreads are tight."
+   },
+   {
+    "symbol": "LZJV",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant buy signal (score +0.554) outweighs micro's short on this symbol, so no sell. No add either, because the -18.88% EPS miss and insider sells argue against adding while the crowd squeeze risk is open."
+   },
+   {
+    "symbol": "WXTH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst has a view on WXTH, and no data supports changing the 300-share position in this round."
+   },
+   {
+    "symbol": "TQQD",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Micro and crowd are both short, but the desk holds zero TQQD and the paper book cannot sell short. No buy is made, so the short view is not expressed in the book."
+   },
+   {
+    "symbol": "XDMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no XDMN and no analyst views it. No trade."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "FXNM: micro short and crowd long on the same symbol, with quant sell",
+    "quant_says": "Factor score -0.779, action sell, across 56 factors.",
+    "bull_case": "Crowd: FXNM-PERP is crowded short, with long_short_ratio 0.482, funding -0.175 per 8h, and a 25.91 liquidation cluster on the short side. A squeeze is possible, and momentum (-14.2) may be exhausted.",
+    "bear_case": "Micro: a second consecutive EPS miss (-7.52% after -5.71%), four insider sells totaling $631K, and a -8.76% consensus revision from 6 analysts.",
+    "sided_with": "quant",
+    "ruling": "I side with the quant sell, which is hard data and matches micro's earnings and insider evidence. The crowd's squeeze point is valid, so the trade is sized at 3% of book, not a full exit. No plan buys FXNM. Micro's record (2 of 6 scored calls hit) is weaker than the crowd's (3 of 5), so I weight the quant signal and the fresh filings above the crowd's record-based timing view.",
+    "resolution_data": "Whether FXNM consensus is revised up by 3+ analysts before 2027-01-15, whether an insider buy filing appears, and whether FXNM-PERP funding turns positive."
+   },
+   {
+    "topic": "LZJV: micro and macro short, crowd long, with quant buy",
+    "quant_says": "Factor score +0.554, action buy, across 48 factors.",
+    "bull_case": "Quant: a positive composite score. Crowd: LZJV-PERP is the most crowded short of the three, with long_short_ratio 0.384, and momentum of -27.9 may be exhausted, so a squeeze is likely.",
+    "bear_case": "Micro: the largest EPS miss in the group (-18.88%, actual 0.984 vs estimate 1.213), a prior miss of -7.61%, four insider sells totaling $623K, and a -7.72% consensus revision. Macro: late-cycle rates pressure on a rate-sensitive name.",
+    "sided_with": "quant",
+    "ruling": "I side with the quant buy, which is hard data and outweighs the narrative arguments, and it covers the crowd's squeeze view. Micro's miss and insider evidence is severe and would normally justify a short, so I do not add to the position. Holding avoids selling into a possible squeeze and avoids adding into a -18.88% miss. No plan sells LZJV. Micro's record (2 of 6) and macro's late-cycle view are the main reasons I do not add.",
+    "resolution_data": "Whether LZJV reports a beat or revises consensus positive by 2027-01-15, whether the insider sells prove to be 10b5-1 plans, and whether LZJV-PERP funding turns positive."
+   }
+  ],
+  "risk_warnings": [
+   "ADV is not in the data, so the illiquidity rule cannot be verified. The FXNM sell (652 shares) and the GTHQ sell (69 shares) are sized by book weight and should be checked against liquidity before any live execution. Treat the limit prices as the only protection.",
+   "The desk cannot short in the paper book. The micro and crowd TQQD short views are not expressed, and any TQQD exposure would need a long-side reversal or a new instrument.",
+   "The book's credit and equity exposures both depend on the tight-spread regime. If core PCE rises further and the 10Y breaks above 4.51, RLQM and WXTH could fall together. The RLQM add is kept at 2% for that reason."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "FXNM",
+    "watch_for": "Consensus revision up by 3+ analysts, an insider buy filing, or FXNM-PERP funding turning positive.",
+    "if_triggered": "If consensus turns up or an insider buy appears, cancel the remaining FXNM sell plan, hold the 906 shares, and re-evaluate the trim."
+   },
+   {
+    "symbol": "LZJV",
+    "watch_for": "A beat on the next report, a positive consensus revision, or LZJV-PERP funding turning positive with the liquidation cluster tested.",
+    "if_triggered": "If a positive revision or beat appears, keep the 116-share long and do not sell. If the insider sells are shown to be 10b5-1, reduce the weight of the miss signal in the next debate."
+   },
+   {
+    "symbol": "GTHQ",
+    "watch_for": "The 10Y falling back below 4.20, or core PCE easing on the next print.",
+    "if_triggered": "Restore the 69-share trim if the 10Y falls back below 4.20 and rate pressure eases, since the thesis is weakened."
+   },
+   {
+    "symbol": "RLQM",
+    "watch_for": "HY OAS widening above 385.2 bp, or the 10Y breaking above 4.51.",
+    "if_triggered": "If spreads widen or the 10Y breaks 4.51, cut RLQM back to the pre-trade 107 shares, since the credit carry thesis is weakened."
+   },
+   {
+    "symbol": "TQQD",
+    "watch_for": "Next quarter's EPS surprise, the 4 covering analysts' revisions, and TQQD-PERP funding and liquidation clusters.",
+    "if_triggered": "Buy TQQD only if the desk gains a long view with a clean data basis. Otherwise no action, since the desk cannot short."
+   }
+  ]
+ },
+ "run": "cio-0021",
+ "task": "desk-days.t0021"
+}

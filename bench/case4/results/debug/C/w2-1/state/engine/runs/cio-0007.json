@@ -1,0 +1,274 @@
+{
+ "task_id": "desk-days.t0007",
+ "agent": "cio",
+ "run_id": "cio-0007",
+ "status": "accepted",
+ "artifact": {
+  "regime_consensus": "Macro and micro agree on a late-cycle backdrop with credit widening: HY OAS is 448.7 bp after a 34.4 bp five-day move, and the 2Y is 3.92 after a 29.3 bp rise. Micro's company signals are mixed by name. Crowd positioning is lopsided, with crowded shorts in FXNM and TQQD and a crowded long in LZJV. No HMM regime field is in the quant block, so the regime cannot be confirmed from the model, and the bearish-regime long limit is not applied. The only hard factor data is TQQD sell (-0.605) and LZJV hold (+0.198).",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim GTHQ duration short and rotate into FXNM",
+    "confidence": 0.55,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro",
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Macro's rates view that futures price cuts core PCE of 2.76 may not deliver, with the 2Y at 3.92 and the terminal rate 32.2 bp below the dots, argues for trimming the 19% GTHQ duration exposure. FXNM has a second straight EPS beat of 15.08%, five insider buys of $824K, and 3 analysts raising consensus by 5.53%, so the proceeds go there at a reduced size because the book already holds 1792 shares.",
+    "sell_leg": {
+     "symbol": "GTHQ",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $224.00"
+    },
+    "buy_leg": {
+     "symbol": "FXNM",
+     "weight_pct": 4,
+     "entry_method": "limit at $41.50",
+     "entry_trigger": "immediate",
+     "rationale": "Micro's high-confidence earnings and insider signal, with crowd's squeeze case from FXNM-PERP (funding -0.163, L/S 0.469). Size is kept at 4% because FXNM already makes up 9% of the book."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; GTHQ rate risk is reduced by the trim itself."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the new FXNM long if FXNM closes below $39.00, or if Form 4 insider sales are filed within 10 days. Rebuy the 182 trimmed GTHQ shares if GTHQ closes above $232.00 on a dovish Fed signal or a weak payroll print.",
+     "target": "Take profit on FXNM at $43.20 (about +5%). Re-evaluate the GTHQ remainder if the 2Y moves 20 bp lower.",
+     "max_loss": "About 0.2% of book on the FXNM leg at the $39.00 stop. The GTHQ trim realizes no loss at the $224.00 limit.",
+     "what_invalidates": "A close below $39.00 on FXNM, insider sales filed within 10 days, or a 2Y close below 3.60 that confirms the front end is pricing cuts after all."
+    },
+    "risk": "A weak payroll print or dovish Fed signal could pull yields lower and reverse the GTHQ short. FXNM could also gap down if the post-earnings move fades."
+   },
+   {
+    "id": "T2",
+    "title": "Trim RLQM credit fund on widening HY spreads",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened 34.4 bp in five days to 448.7 bp and HY-IG is 354.2 bp, so credit is repricing ahead of growth data. The VIX at 16.13 in contango shows equity volatility is not yet pricing it, so the 4% trim of RLQM is the macro short. Micro is silent on credit, and crowd has no evidence against it.",
+    "sell_leg": {
+     "symbol": "RLQM",
+     "action": "trim",
+     "weight_pct": 4,
+     "entry_method": "limit at $458.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument; the trim reduces spread-widening exposure directly."
+    },
+    "risk_management": {
+     "stop_loss": "Rebuy the 71 trimmed RLQM shares if RLQM closes above $480.00 with HY OAS back below 430 bp, which would mean the widening has reversed.",
+     "target": "Re-evaluate the remaining RLQM position at $449.24 (about -2%), per macro's target.",
+     "max_loss": "Not applicable to a sell. The trim realizes proceeds at the $458.00 limit; the remaining position keeps its exposure.",
+     "what_invalidates": "HY OAS closing back below 430 bp, or VIX rising sharply, which would mean the spread move has ended."
+    },
+    "risk": "A low VIX of 16.13 could hold while spreads retrace quickly, which would leave the trim early."
+   },
+   {
+    "id": "T3",
+    "title": "Small LZJV long on micro's earnings beat",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "LZJV beat EPS by 16.63% (second straight beat), four insiders bought $622K on 2026-12-16, and 5 analysts raised consensus by 4.42%, which clears micro's thresholds. Crowd's crowded-long read (L/S 2.65, OI up 20.22%) and the quant hold (+0.198) argue for a small 3% position. No plan sells LZJV.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "LZJV",
+     "weight_pct": 3,
+     "entry_method": "limit at $476.66",
+     "entry_trigger": "immediate",
+     "rationale": "The fundamental beat and revisions are the main signal, and the crowding argues for a smaller size than micro's original high-confidence call. Not held today, so this is a new position."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument for the crowded-long squeeze risk."
+    },
+    "risk_management": {
+     "stop_loss": "Exit if LZJV closes below $452.83 (about -5%), or if 2 or more analysts revise consensus down within 30 days, or if insider sales are filed before the next earnings release.",
+     "target": "Take profit at $495.73 (about +4%), or re-evaluate if LZJV funding stays above 0.1 with OI still climbing.",
+     "max_loss": "About 0.15% of book at the $452.83 stop.",
+     "what_invalidates": "Two or more downward consensus revisions within 30 days, or insider sales filed before the next earnings release."
+    },
+    "risk": "The crowded long could unwind before the weeks-horizon fundamental thesis plays out, which would cause a squeeze-driven drop."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "FXNM",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Buy 796 shares at a $41.50 limit using the proceeds from the GTHQ trim. Size is limited to 4% because the book already holds 9%."
+   },
+   {
+    "symbol": "GTHQ",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Sell 182 shares at a $224.00 limit (about 5% of book) on the macro rates view, leaving 510 shares."
+   },
+   {
+    "symbol": "RLQM",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Sell 71 shares at a $458.00 limit (about 4% of book) on widening HY spreads."
+   },
+   {
+    "symbol": "LZJV",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Buy 51 shares at a $476.66 limit (about 3% of book) on the micro earnings signal, sized down for crowding."
+   },
+   {
+    "symbol": "WXTH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "410 shares, 11% of book, with no analyst view in any round. Macro flags equity valuations and flows as a blind spot, so hold and review once equity data is available."
+   },
+   {
+    "symbol": "TQQD",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held. Micro, macro and the quant sell (-0.605) all point short, so no plan buys TQQD. The crowd squeeze risk is noted."
+   },
+   {
+    "symbol": "XDMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Not held and no analyst view in any round. No plan trades it."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LZJV direction: micro long on the earnings beat versus crowd short on crowded positioning",
+    "quant_says": "Factor action is hold, with score +0.198 over 39 factors. That is neutral and gives no tiebreak.",
+    "bull_case": "EPS beat of 16.63%, the second straight beat, with four insider buys worth $622K on 2026-12-16 and 5 analysts raising consensus by 4.42%. Clears micro's thresholds.",
+    "bear_case": "Crowded long: L/S ratio 2.65, funding 0.121 per 8 hours, OI up 20.22% over 5 days, and a $49.83M long-side liquidation cluster. Macro tightening raises squeeze risk.",
+    "sided_with": "micro",
+    "ruling": "I side with micro on direction and cap size at 3% of book, as in T3. The quant hold is neutral, and micro's dated, multi-signal fundamentals break the tie over crowd's positioning, which is a timing call. Crowding is why size is reduced. No plan sells LZJV.",
+    "resolution_data": "LZJV funding and OI over the next five days, and whether consensus EPS revisions reverse within 30 days. Two or more downward revisions would favor crowd's short."
+   },
+   {
+    "topic": "TQQD direction: micro and macro short on the EPS miss versus crowd long on a squeeze",
+    "quant_says": "Factor action is sell, with score -0.605 over 51 factors. This is hard data pointing short.",
+    "bull_case": "Crowd's squeeze case: short crowding with funding -0.119, L/S 0.407, and OI up 21.31%. Sentiment is -0.809 with mentions up 33.5%, so the squeeze is contrarian.",
+    "bear_case": "Second consecutive EPS miss of -11.02% after -5.15%, five insider sells worth $744K on 2026-12-16, and 4 analysts cutting consensus by -5.38%. Thin volume of $19.39M over 24 hours makes a squeeze fragile.",
+    "sided_with": "quant",
+    "ruling": "I side with the quant sell, which agrees with micro and macro's short. The factor signal is hard data, and the fundamentals reinforce it. Crowd's squeeze risk is real but fragile on thin volume, so no plan buys TQQD and the desk holds no TQQD position.",
+    "resolution_data": "TQQD insider buying filed within 30 days, a consensus upward revision by 3 or more analysts, or a sustained rise in funding and volume that would show the squeeze is real."
+   }
+  ],
+  "risk_warnings": [
+   "No ADV data is in the task, so the illiquid-position rule cannot be checked. TQQD volume is thin at $19.39M over 24 hours, and a short there cannot be executed by this desk.",
+   "Macro's blind spot is equity risk appetite. If HY spreads keep widening into equities, WXTH's 11% weight is exposed with no analyst view.",
+   "FXNM is already 9% of book and T1 adds 4% more, so the combined single-name exposure depends on the FXNM invalidation at $39.00.",
+   "The HMM regime model is absent from the quant block, so the bearish-regime long limit could not be applied and the LZJV and FXNM longs were sized by hand.",
+   "The desk has no hedging instrument. Rate and credit risk are managed only by trimming GTHQ and RLQM."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "GTHQ",
+    "watch_for": "2Y yield and the terminal rate gap against the dots after the 2026-12-20 payroll and Fed signals",
+    "if_triggered": "If GTHQ closes above $232.00 on a dovish Fed signal, rebuy the 182 trimmed shares."
+   },
+   {
+    "symbol": "RLQM",
+    "watch_for": "HY OAS against 430 bp and 448.7 bp, and the VIX against 16.13",
+    "if_triggered": "If HY OAS falls below 430 bp, or RLQM closes above $480.00, rebuy the 71 trimmed shares."
+   },
+   {
+    "symbol": "FXNM",
+    "watch_for": "Close against $39.00 and any Form 4 insider sales filed within 10 days",
+    "if_triggered": "A close below $39.00 or insider sales means exit the new FXNM position."
+   },
+   {
+    "symbol": "LZJV",
+    "watch_for": "Funding and OI above 0.1 per 8 hours, and consensus revisions",
+    "if_triggered": "Two or more downward revisions within 30 days, or a close below $452.83, means exit the position."
+   },
+   {
+    "symbol": "TQQD",
+    "watch_for": "Insider buying within 30 days and any consensus upward revision by 3 or more analysts",
+    "if_triggered": "Either would undercut the short thesis, so re-evaluate, but no buy is planned today."
+   },
+   {
+    "symbol": "WXTH",
+    "watch_for": "Equity valuations, earnings revisions, and flows, which no analyst covers",
+    "if_triggered": "If HY spreads widen further and equities follow, review the 11% position for a trim."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.008679,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 43.5699028968811,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "eeb76413b30103a8",
+    "outcome": "ok",
+    "elapsed_s": 0.06670999526977539,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "05ffb388f39d7a81",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

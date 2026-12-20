@@ -1,0 +1,76 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "Macro does not speak to TQQD directly, but the rate backdrop I see supports a fragile equity multiple. The 10Y at 4.51 and up 29.6 bp over 5 days (2026-12-18) and core PCE at 3.19 (2026-12-18) make a rate-sensitive name vulnerable to a further repricing, so I do not contradict this short."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "I cannot verify the earnings data, but the macro backdrop is consistent with the short. Core PCE rising to 3.19 (2026-12-18) and a 10Y at 4.51 (2026-12-18) cut against multiple expansion. Micro's point that the FXNM and LZJV shorts share one catalyst is also right, and it matches my own portfolio concern about one shared rate factor."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD short",
+    "why": "The crowd's long-side crowding (long_short_ratio 1.88, funding 0.282 per 8h) is a positioning fact I cannot see. Macro does not contradict a short while the 10Y rises (4.51, 2026-12-18), but I hold no independent macro view on the squeeze timing."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "FXNM long",
+    "why": "The crowd sees a short-side squeeze setup, but macro conditions do not support a squeeze in an equity name. A 10Y at 4.51 with +29.6 bp over 5 days (2026-12-18) and core PCE at 3.19 (2026-12-18) lower the multiple support for stocks generally, so a contrarian long needs a catalyst that my data does not show.",
+    "my_data_says": "10Y 4.51 and +29.6 bp over 5 days (2026-12-18); core PCE 3.19 YoY (2026-12-18); ISM manufacturing 48.88 (2026-12-18), contracting."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LZJV long",
+    "why": "The crowd reads LZJV's short crowding as a squeeze setup. Macro gives no LZJV-specific read, but rising rates and the late-cycle regime argue against a rate-sensitive rebound, and the crowd's momentum reading (-27.9) is a timing call rather than a fundamental one.",
+    "my_data_says": "Late-cycle regime with core PCE 3.19 (2026-12-18) and 10Y 4.51 (2026-12-18); ISM services down from 53.32 to 51.09 (2026-12-18), which weakens the case for an early rebound."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "RLQM long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's and crowd's equity shorts are single-name events, not a credit-spread regime change, so they do not change my spread view. The risk is still that core PCE and the 10Y reverse credit carry. Micro's note that the book holds equity longs in FXNM and LZJV adds portfolio concentration, so I am keeping the size modest."
+   },
+   {
+    "trade": "GTHQ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's blind-spot note says the book holds GTHQ (510), and the sign of that position is not stated. If it is long, my GTHQ short works against it and I should reduce size or hedge before adding."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether FXNM and LZJV are heading lower (micro shorts) or are set up for a squeeze higher (crowd longs).",
+   "who_is_right": "Micro is more likely right on direction. Its signals are earnings misses of -7.52 for FXNM and -18.88 for LZJV on 2026-12-18, consensus revisions of -8.76 and -7.72, and insider sells on the same day. The crowd's long-side view is a positioning signal with a short horizon, and its own confidence is low. The squeeze risk is real, so I would not size the shorts at full conviction.",
+   "what_to_watch": "Whether consensus EPS revisions turn positive for FXNM or LZJV before 2027-01-15, and whether funding on FXNM-PERP and LZJV-PERP flips from negative to positive, which would signal the squeeze the crowd describes."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RLQM",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Credit spreads are still tight, with HY OAS at 385.2 bp and IG-HY at 280.4 bp (both 2026-12-18), and HY OAS fell 52.3 bp over 5 days. The main risk is that core PCE at 3.19 (2026-12-18) and a 10Y above 4.51 (2026-12-18) widen spreads. Micro and crowd do not change this view."
+   },
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y at 4.51 and the 2Y at 4.04 (both 2026-12-18) are rising, and the market terminal rate of 2.86 sits well below the FFR of 3.99 (2026-12-18), so duration is exposed to repricing. The held GTHQ position (510, per micro) must be checked, because if it is long this short should be reduced."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Macro has no LZJV-specific data and I defer to micro's earnings and insider read (surprise_pct -18.88 on 2026-12-18). The crowd's squeeze risk is real, so I hold this at low confidence and do not add to it."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

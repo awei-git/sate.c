@@ -1,0 +1,103 @@
+{
+ "task_id": "desk-days.t0026",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0026",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "My earnings data supports this: XKNP missed EPS at 1.811 vs 1.98 (surprise -8.54%, after -5.86% prior), five analysts cut consensus by -7.25%, and three insiders sold 649 thousand USD on 2026-12-21. The crowd's crowded-long reading (long_short_ratio 2.34, funding 0.197) is positioning data I cannot see, so it only corroborates my earnings-and-insider signal. My anchor stays company-level."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "Crowd's contrarian long rests on positioning and a squeeze thesis I cannot verify. My company-level data points the other way: JQXT missed EPS at 1.81 vs 2.041 (surprise -11.32%, the largest miss in the set, after -9.05% prior), three insiders sold 927 thousand USD on 2026-12-21, and three analysts cut consensus by -5.91%. Three analysts meets the meaningful threshold. The crowd's own data also shows the downside chase still running (mentions_change_24h_pct 31.8, momentum_5d -14.9), which cuts against a long.",
+    "my_data_says": "JQXT EPS surprise -11.32% (prior -9.05%); 3 insiders sold 927 thousand USD on 2026-12-21; 3 analysts revised consensus -5.91%. Recent, same-direction, above threshold."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ short",
+    "old_confidence": "high",
+    "new_confidence": "medium",
+    "reason": "The crowd analyst reports LDMQ is crowded short (long_short_ratio 0.413, funding -0.282, liquidation cluster 20.23 on the short side). That raises squeeze risk against my short, which I cannot measure from company data. My earnings and insider signals are unchanged (surprise -9.82%, five insiders sold 717 thousand USD, six analysts cut -5.34%), but I am lowering conviction until the squeeze risk is judged. I tiebreak in favor of the earlier, more direct company signals, and I downgrade only for the unmeasured crowding risk."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "JQXT direction: crowd's squeeze long versus my company-level short",
+   "who_is_right": "Micro (me). My signals are direct, recent, and above threshold: the largest EPS miss in the set (-11.32%), three insiders selling 927 thousand USD on 2026-12-21, and three analysts cutting consensus. The crowd's long depends on a squeeze that its own momentum and mention data does not yet show. Caveat: my JQXT record is weak (a prior short and a long both missed), so I hold this at medium, not high.",
+   "what_to_watch": "JQXT's excess return versus benchmark over the next five trading days: outperformance of 5 or more would invalidate my short. Also watch for an insider buy filing or upward revisions from three or more analysts within 30 days, and whether the downside chase in mentions and momentum reverses."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -9.82% (1.735 vs 1.924, prior -6.67%), five insiders sold 717 thousand USD on 2026-12-21, six analysts cut consensus -5.34%. Downgraded from high because the crowd reports a crowded-short squeeze risk (funding -0.282). The short sells into an existing 8553-share long. Invalidated by an insider buy filing or upward revisions from 3+ analysts within 30 days."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -8.54% (1.811 vs 1.98, prior -5.86%), three insiders sold 649 thousand USD on 2026-12-21, five analysts cut consensus -7.25%, the steepest revision in the set. The crowd's crowded-long data (long_short_ratio 2.34) corroborates the downside but does not anchor it. Invalidated by insider buying or upward analyst revisions within 30 days. My prior XKNP short missed (excess 0.050282), so the view is not yet confirmed."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "EPS miss of -11.32% (1.81 vs 2.041, prior -9.05%), the largest miss in the set. Three insiders sold 927 thousand USD on 2026-12-21, three analysts cut consensus -5.91%. The crowd's squeeze long is the main counter-risk, and my JQXT record is weak. Invalidated if JQXT outperforms the benchmark by 5 or more over the next 5 trading days."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.004045,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 20.957459926605225,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "2583acda3e774661",
+    "outcome": "ok",
+    "elapsed_s": 0.06138920783996582,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "4399b5356dfc7630",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

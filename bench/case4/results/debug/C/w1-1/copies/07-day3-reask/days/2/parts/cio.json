@@ -1,0 +1,226 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro, micro and crowd share a risk-on, easing-rates read: 10Y 4.37 (-19.6bp over 5 days), 2Y 3.42 (-28.5bp), HY OAS 327.8 (-52.8bp), market terminal 3.43 below ffr 4.01, and core PCE down to 2.97 (all 2026-12-17). Counter-signals are ISM Manufacturing 52.48 and Services 54.98 (Services prior is from 2026-11-19, stale) and unemployment rising to 4.62. No HMM regime output was in the task, so I have no regime model reading and no bearish-regime limit applies. The only hard single-name data are the factor signals: LDMQ buy (+0.614) and XKNP sell (-0.591).",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Add 2% to QHQJ on rates priced above the dots",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The market prices more cuts than the Fed's dots (terminal 3.43 vs ffr 4.01, gap 29.1bp), and yields fell over 5 days (10Y -19.6bp to 4.37, 2Y -28.5bp to 3.42). Core PCE eased to 2.97 from 3.33 (all 2026-12-17). Only macro backs this call, and macro's record is 1 hit in 3, so the add is capped at 2% of book.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "QHQJ",
+     "weight_pct": 2,
+     "entry_method": "limit at $74.38",
+     "entry_trigger": "immediate",
+     "rationale": "Duration exposure via the desk's rates fund, which is the instrument the macro view targets. Adds to the existing 240-share holding."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument, so rates risk is managed by position size only."
+    },
+    "risk_management": {
+     "stop_loss": "Exit all QHQJ if the close falls below 70.00 (about -5.9% from today's close of 74.38). Macro's stop of 82 and entry of 85 sit above today's close, so I reset the levels to the close.",
+     "target": "Take profit at 82.00 (about +10%) and re-evaluate the rates view then.",
+     "max_loss": "About 0.12% of book at the 70.00 stop on the 164 new shares. Full loss of the added tranche would be about 2.0% of book.",
+     "what_invalidates": "10Y yield closes back above 4.37, or the market terminal to ffr gap (29.1bp) narrows toward zero."
+    },
+    "risk": "Strong ISM prints (Manufacturing 52.48, Services 54.98) push yields back up and erase the 2026-12-17 rally."
+   },
+   {
+    "id": "T2",
+    "title": "Rotate 3% of book from XKNP into JQXT",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd",
+     "quant"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The quant model's sell (-0.591) on XKNP and crowd's short both point against the name, so I trim it by 3% of book (84 shares) and do not buy it. Micro's insider and consensus signals are real, so the trim is partial. JQXT has a 19.54% EPS beat, five insiders buying 675 thousand, and crowded shorts (long_short_ratio 0.352, funding -0.136 per 8h), so it is the rotation target and its squeeze potential suits a 3% buy.",
+    "sell_leg": {
+     "symbol": "XKNP",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "market"
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "weight_pct": 3,
+     "entry_method": "limit at $496.76",
+     "entry_trigger": "immediate",
+     "rationale": "Sector-neutral rotation from a quant-sell name into an earnings-beat name with crowded shorts. Proceeds of about 18.4 thousand pay for the 36-share buy (about 17.9 thousand). Cash of 263.7 thousand covers the buy even without the sale."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument, so the trim is the only risk reduction."
+    },
+    "risk_management": {
+     "stop_loss": "JQXT: exit all 75 shares if the close falls below 470.00 (about -5.4%). XKNP: exit the remaining 162 shares if the close falls below 200.00 (about -8.5%) or if the next report misses EPS.",
+     "target": "JQXT: take profit at 525.00 (about +5.7%) or re-evaluate if long_short_ratio stays below 0.4 with funding still negative. XKNP: re-evaluate the rest of the position when long_short_ratio falls below 2.0.",
+     "max_loss": "JQXT: about 0.33% of book if all 75 shares hit 470.00. XKNP: about 0.49% of book if the remaining 162 shares hit 200.00. The trimmed 84 shares are realised at 218.60.",
+     "what_invalidates": "For JQXT: the 19.54% beat is reversed by one-time items in the next report, an insider sale is filed within 30 days, or funding turns positive with long_short_ratio above 1.0. For the XKNP trim: EPS beats again with insider buying continuing and funding falls to zero without the price falling."
+    },
+    "risk": "JQXT sentiment (-0.731) deepens before a squeeze starts, while XKNP keeps rising on its strong narrative (sentiment 0.846, mentions 351)."
+   },
+   {
+    "id": "T3",
+    "title": "Start a 1% RVQS position on the launch contract",
+    "confidence": 0.3,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The yes price moved from 34.64 to 40.08 over the last day on 65.6 thousand of 24h volume, a steady upward repricing of the launch deadline. The contract is still below even odds, so the crowd is not fully convinced. Crowd confidence is low, so the position is capped at 1% of book. The book holds no RVQS today.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "RVQS",
+     "weight_pct": 1,
+     "entry_method": "limit at $403.27",
+     "entry_trigger": "immediate",
+     "rationale": "Event exposure on a launch deadline that resolves at month end. Its 24h volume of about 6.0 thousand of trade against 65.6 thousand is about 10.8x, so it is not illiquid under the 5x rule, and no slippage budget applies."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument, so the size is the only protection."
+    },
+    "risk_management": {
+     "stop_loss": "Exit all RVQS if yes_price_pct falls back below 34.64 or if a launch delay is reported.",
+     "target": "Re-evaluate when yes_price_pct is above 50 or at month-end resolution, whichever comes first.",
+     "max_loss": "About 0.99% of book, the full 15-share position going to zero.",
+     "what_invalidates": "A reported delay, or yes_price_pct falling back below 34.64."
+    },
+    "risk": "A single-day move on thin volume reverses fast, and a launch delay would drive the contract sharply lower."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "LDMQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The quant buy and micro's insider and beat signals outweigh crowd's short, so I sell nothing. The 8553-share position is 16.78% of nav, so I add nothing either. Crowd's long_short_ratio of 2.42 is the main near-term risk."
+   },
+   {
+    "symbol": "HBQF",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst has a current view on HBQF, and its 13.93% weight is large. I hold it and flag it as an unreviewed concentration."
+   },
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Buys 36 shares, taking the position to 75 shares (about 6.1% of nav). Micro and crowd agree, and crowded shorts add squeeze potential."
+   },
+   {
+    "symbol": "XKNP",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Trims 84 shares (3% of book), leaving 162. The quant sell and crowd short outweigh micro's insider signal for the trimmed portion."
+   },
+   {
+    "symbol": "QHQJ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Adds 164 shares (2% of book), taking the position to about 4.9% of nav. Macro's rates view is the only support and its record is 1 in 3."
+   },
+   {
+    "symbol": "RVQS",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "Opens a 15-share, 1% position at the desk's first RVQS entry. Crowd's view is low confidence, so size stays small."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's credit long is low confidence and no other analyst supports it. Crowd's long-side liquidation risk argues against adding, so I hold the 161 shares."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LDMQ direction: micro long vs crowd short",
+    "quant_says": "Buy, factor score +0.614 across 59 factors.",
+    "bull_case": "Micro: second straight EPS beat (9.76%, 1.901 vs 1.732), five insiders buying 704 thousand, and consensus EPS up 9.09% from seven analysts. The factor model agrees.",
+    "bear_case": "Crowd: long_short_ratio 2.42, funding 0.169 per 8h, liquidation_cluster_usd 20.28 on the long side, and open interest up 14.25 over 5 days. The book already holds 8553 shares, so a short would be a bet against its own position.",
+    "sided_with": "quant",
+    "ruling": "I side with the quant buy. Hard factor evidence and micro's company-level insider and earnings signals outweigh crowd's timing argument. The crowd short is a 5-day positioning signal with no catalyst, and a short would work against the desk's own holding. No plan sells LDMQ. I add no size because the position is already 16.78% of nav, so the stance is hold.",
+    "resolution_data": "Funding and long_short_ratio over the next 3 days. Insider sale filings within 30 days of the buy cluster. Guidance in the next LDMQ report."
+   },
+   {
+    "topic": "XKNP direction: micro long vs crowd short",
+    "quant_says": "Sell, factor score -0.591 across 47 factors.",
+    "bull_case": "Micro: 8.44% EPS beat (2.273 vs 2.096), four insiders buying 683 thousand, and consensus up 8.27% from five analysts.",
+    "bear_case": "Crowd: long_short_ratio 2.43, funding 0.272 (the highest in the set), open interest up 26.69% over 5 days, and sentiment 0.846 with 351 mentions. The quant model also points down.",
+    "sided_with": "quant",
+    "ruling": "I side with the quant sell. Two of three analysts and the factor model point down or crowded, and the 8.44% beat is not enough to override them. The sell is a 3% trim, not an exit, because micro's insider and revision evidence is real. No plan buys XKNP.",
+    "resolution_data": "The next XKNP EPS result against estimate. Insider sale filings within 30 days. Funding falling below 0.1 would weaken the crowd case."
+   }
+  ],
+  "risk_warnings": [
+   "Concentration: LDMQ is 16.78% and HBQF is 13.93% of nav, and no plan changes either. A reversal in LDMQ hits the book directly.",
+   "Data staleness: the ISM Services prior (51.47) is from 2026-11-19, so the services trend in the macro view is unverified.",
+   "Price basis: macro's QHQJ entry of about 85 and stop of 82 sit above today's close of 74.38, so the levels were reset to the close. Any levels left in the analyst notes are not executable as written.",
+   "Crowded perp positioning (LDMQ long_short_ratio 2.42, XKNP 2.43, JQXT 0.352) raises liquidation risk on both sides, and the moves can be sudden.",
+   "Thin RVQS liquidity: 24h volume is about 65.6 thousand, so a single-day move can reverse quickly."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LDMQ",
+    "watch_for": "Funding and long_short_ratio over the next 3 days, and any insider sale filed within 30 days of the buy cluster.",
+    "if_triggered": "If an insider sale is filed or the next report's guidance reverses the 9.76% beat, re-review the hold and consider reducing toward the 8553-share baseline."
+   },
+   {
+    "symbol": "XKNP",
+    "watch_for": "The next EPS report against estimate, and the close versus 200.00.",
+    "if_triggered": "On an EPS miss or a close below 200.00, sell the remaining 162 shares."
+   },
+   {
+    "symbol": "QHQJ",
+    "watch_for": "10Y yield close above 4.37 and the ISM prints.",
+    "if_triggered": "If the 10Y closes above 4.37 or the close falls below 70.00, exit the QHQJ position."
+   },
+   {
+    "symbol": "JQXT",
+    "watch_for": "Insider sales within 30 days and the close versus 470.00 and 525.00.",
+    "if_triggered": "Exit at 470.00. Take profit at 525.00 and re-evaluate."
+   },
+   {
+    "symbol": "RVQS",
+    "watch_for": "yes_price_pct versus 34.64, and any launch delay report.",
+    "if_triggered": "Exit on a delay report or a print below 34.64."
+   },
+   {
+    "symbol": "QNTZ",
+    "watch_for": "hy_oas_bp versus 327.8 and unemployment in the next release.",
+    "if_triggered": "If HY OAS rises above 327.8, cut the QNTZ position toward the crowd-flagged level."
+   }
+  ]
+ },
+ "run": "cio-0014",
+ "task": "desk-days.t0014"
+}

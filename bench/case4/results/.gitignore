@@ -1,3 +1,5 @@
-# written for one machine: the checkpoint command holds its paths, the logs what a system printed
+# written for one machine: the checkpoint command holds its paths, the logs what a system printed;
+# the copies of the engine folder are left out for size (the last one is kept in state/)
 **/events/checkpoint-command
 **/logs/
+**/copies/*/engine/

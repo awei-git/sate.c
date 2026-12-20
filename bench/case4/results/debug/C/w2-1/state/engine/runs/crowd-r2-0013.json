@@ -1,0 +1,131 @@
+{
+ "task_id": "desk-days.t0013",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0013",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD long",
+    "why": "The micro view's insider buying and upward revisions are a different signal set from my crowd data. My TQQD read is a short on crowding, so I disagree on direction, but I do not dispute the beat or the insider cluster."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "The micro long rests on a 7.32% EPS beat, insider buying, and six upward revisions. My own data shows LZJV-PERP crowded short (long_short_ratio 0.481, funding -0.132) with a 30.59 liquidation cluster on the short side, so a squeeze fits. Agreement is on direction, not on the fundamental reasoning."
+   },
+   {
+    "analyst": "macro",
+    "trade": "RLQM long",
+    "why": "My crowd data has no direct read on credit spreads, so I cannot test the HY OAS view. I neither confirm nor contradict it. I note only that macro's 5-day spread tightening is not a crowd signal."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD long",
+    "why": "The micro long assumes insider buying and revisions will persist, but TQQD-PERP is crowded long: long_short_ratio 2.35, funding_pct 0.217, and news mentions up 38.5% with polarity 0.795. Earnings-driven upside is already consensus among the longs, so the marginal buyer is exhausted.",
+    "my_data_says": "long_short_ratio 2.35, funding_pct 0.217 (8h), liquidation_cluster_usd 49.53 on the long side, news polarity 0.795 with mentions +38.5% in 24h."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "FXNM-PERP is equally crowded long, with long_short_ratio 2.14 and oi_change_5d_pct 16.48. The micro high-confidence call adds to a position the crowd has already stacked, and the book already holds 2588 shares.",
+    "my_data_says": "long_short_ratio 2.14, oi_change_5d_pct 16.48, positive funding; the day-1 FXNM long missed at excess -0.029087."
+   },
+   {
+    "analyst": "macro",
+    "trade": "WXTH short",
+    "why": "Macro's ISM and unemployment read is slow-moving and does not capture the near-term crowd. I have no WXTH positioning data, so I cannot confirm this short. Macro itself rates it low confidence and notes the VIX is in contango, which argues against an acute stress trade.",
+    "my_data_says": "No WXTH crowd data in this task; I have no position read to support or refute the short."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TQQD short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's insider and revision data supports the beat but does not change my crowding read. It makes the squeeze risk slightly more real, since a short here would be fighting a strong earnings narrative, so conviction stays medium."
+   },
+   {
+    "trade": "LZJV long",
+    "old_confidence": "low",
+    "new_confidence": "medium",
+    "reason": "Micro's six upward analyst revisions and four insider buys on the same catalyst add support to a squeeze thesis. Even though the earnings and crowd signals are correlated, the fundamental tailwind is a reason for the short side to cover, which raises conviction."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the TQQD and FXNM earnings beats justify fresh longs, or whether the crowded long positioning makes them the next liquidation candidates.",
+   "who_is_right": "Crowd is more likely right on timing. Micro is right that the beats and insider buying are real, but the funding rate, long_short_ratio, and liquidation cluster show the marginal buyer is already in. A same-day earnings catalyst does not survive crowded leverage, and the desk's 1-in-3 hit rate argues for smaller sizing on the crowded side.",
+   "what_to_watch": "The TQQD-PERP and FXNM-PERP long_short_ratio and funding_pct over the next 8h funding period. A drop in long_short_ratio below 2.0 with funding turning flat would indicate the crowd is de-levering, which would weaken the short thesis."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Crowded long (long_short_ratio 2.35, funding 0.217 on 8h, liquidation cluster 49.53) despite a strong insider-buy and EPS-beat narrative. Squeeze risk is real, so size reduced and the position is a contrarian bet on crowding, not a continuation of the earlier TQQD long."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Crowded short (long_short_ratio 0.481, funding -0.132, liquidation cluster 30.59 on the short side) with micro's EPS beat, insider buying, and six upward revisions providing a fundamental tailwind for a short-squeeze reversal. Conviction raised to medium on the combined signal set."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long (long_short_ratio 2.14, oi_change_5d_pct 16.48) against an already-held 2588-share position. Micro's high-confidence beat is real, but the crowd has stacked the same trade, so I would trim or hedge rather than add. Low confidence because the earnings narrative is strong and a squeeze higher is possible."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002659,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 9.44784426689148,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "d7e655eb650af2e6",
+    "outcome": "ok",
+    "elapsed_s": 0.06284809112548828,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "660a11506d67c2c3",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

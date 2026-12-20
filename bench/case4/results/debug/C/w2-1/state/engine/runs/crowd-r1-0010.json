@@ -1,0 +1,79 @@
+{
+ "task_id": "desk-days.t0010",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0010",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is lopsided. TQQD-PERP and FXNM-PERP show crowded longs (long_short_ratio 2.35 and 2.14, positive funding), while LZJV-PERP shows crowded shorts (long_short_ratio 0.481, negative funding).",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "TQQD-PERP (8h funding period) has funding_pct 0.217, long_short_ratio 2.35, and a liquidation_cluster_usd of 49.53 on the crowded long side. news mentions rose 38.5% in 24h with polarity 0.795, which suggests an upside chase that could reverse into a liquidation cascade. The TQQD long from day 1 was a hit, so this call is a deliberate contrarian bet on crowding, not a continuation of that hit.",
+    "risk": "Momentum can keep squeezing shorts higher while the crowd keeps adding, and the liquidation cluster may be absorbed without a cascade.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LZJV-PERP (8h funding period) has funding_pct -0.132 and long_short_ratio 0.481, with the crowd short and a liquidation_cluster_usd of 30.59. The day-1 LZJV short missed (excess 0.048469), so this reverses that side and bets on a short squeeze, not on continued downside chase.",
+    "risk": "The downside chase (sentiment_polarity -0.862, momentum_5d_index_points -19.1) may continue, and the book already holds 51 LZJV shares.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book holds 2588 FXNM shares against a crowded long (long_short_ratio 2.14, oi_change_5d_pct 16.48) with a day-1 FXNM long that missed (excess -0.029087). A crowd-driven unwind would hit the largest position first.",
+  "blind_spot": "I cannot see order book depth or spot flows, so I cannot tell whether the liquidation clusters of 49.53 and 20.52 would be absorbed or would trigger a cascade."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002494,
+   "model_calls": 2.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.542418956756592,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "61645e7cb38b840e",
+    "outcome": "ok",
+    "elapsed_s": 0.06602311134338379,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "6b9e4e20ac8dabbb",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

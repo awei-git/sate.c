@@ -1,0 +1,82 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "My macro data does not speak to LDMQ directly, but the micro earnings beat (15.99% vs 1.213 estimate), three insider buys, and rising consensus fit a risk-on, falling-yield backdrop: 10Y at 3.82 (2026-12-18), down 28.3 bp over 5 days, and HY OAS down 20.7 bp over 5 days (2026-12-18) show easing financing conditions. I accept the direction; I do not have the basis to rate its size as high confidence, and the 8553-share concentration is a concern I share."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Consecutive miss (13.17% this quarter after 8.08% last quarter) with four insider sales and falling consensus is idiosyncratic weakness. My macro view is neutral to this name, so the micro signal is the operative one. Agreement is on direction only; sizing should be modest given the crowd analyst's squeeze warning."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "This is my own trade, and the crowd analyst does not contest it. I still hold it as the desk's rate-sensitive position, but noting that the crowd view offers no independent support for it."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "XKNP long",
+    "why": "The crowd analyst argues for a short squeeze in XKNP on crowded shorts and extreme negative sentiment. My macro data does not reach this name and cannot confirm or refute squeeze dynamics. Yet the micro data shows a consecutive earnings miss and insider selling, which are fundamental reasons against a squeeze-driven long. A crowded short with fundamental deterioration can stay crowded for longer than the squeeze thesis allows.",
+    "my_data_says": "HY OAS fell 20.7 bp over 5 days and HY minus IG is 245.8 bp (2026-12-18), so credit is calm rather than stressed. Calm credit does not support a violent risk-off that would drive a forced squeeze in a deteriorating name, and it does not indicate a sudden reversal of sentiment."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT short",
+    "why": "The crowd analyst shorts JQXT on crowded longs and a late upside chase, but the micro analyst finds two beats, insider buying, and rising consensus. The macro data is neutral on single names. Crowding alone is weak evidence against a name with two fundamental beats, and easing rate pressure (10Y down 28.3 bp over 5 days, 2026-12-18) supports risk assets broadly.",
+    "my_data_says": "Falling yields and a market terminal rate of 2.76 against FFR of 4.18 (2026-12-18) point to an easing bias that tends to support crowded long positioning rather than unwind it in the short run."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QHQJ long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "No new macro information from the other analysts changes the rate picture. The risk remains that core PCE of 2.98 (2026-12-18) could move yields higher. Conviction holds."
+   },
+   {
+    "trade": "HBQF short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro and crowd analysts provide no data on HBQF, so the relative-weakness call is unverified. Strong ISM Services at 53.28 (2026-12-18) still argues against a broad sell-off. Conviction is unchanged and the trade remains low."
+   },
+   {
+    "trade": "QNTZ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "No other analyst covers QNTZ. Credit calm is consistent with the thesis, but the ISM Manufacturing level of 48.8 (2026-12-18) leaves a downside risk. Conviction holds."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether crowded positioning in XKNP (short squeeze) and JQXT (late upside chase) should dominate the single-name calls, versus the fundamental earnings and insider signals.",
+   "who_is_right": "The micro analyst is more likely right on direction for both names. Earnings misses with insider selling and falling consensus are a more durable signal than positioning metrics, which can reverse quickly. The crowd analyst's squeeze case on XKNP is plausible on timing but weak on direction. My macro data cannot adjudicate single-name crowding; it only shows that the rate and credit backdrop is not a stress regime that would force liquidation.",
+   "what_to_watch": "XKNP and JQXT funding_pct and long_short_ratio over the next 2 sessions, together with the next ISM Manufacturing print (48.8 on 2026-12-18) and the 10Y yield (3.82 on 2026-12-18). A sustained move of the 10Y above 4.0 would argue for reducing risk-on longs such as LDMQ and JQXT."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "The 10Y at 3.82 (2026-12-18), down 28.3 bp over 5 days, and a market terminal rate of 2.76 against FFR of 4.18 (2026-12-18) keep the duration case intact. The main risk is a hot core PCE above 2.98 (2026-12-18) reversing the repricing."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Micro data shows a consecutive earnings miss (13.17% after 8.08%), four insider sales, and a consensus cut of 5.09%. Crowd squeeze risk tempers conviction, so I rate this medium and size modestly. Macro data is neutral on the name; calm credit (HY minus IG at 245.8 bp, 2026-12-18) does not add a stress catalyst either way."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Two straight earnings beats, three insider buys, and rising consensus from micro data, supported by easing financing conditions with 10Y down 28.3 bp over 5 days and HY OAS down 20.7 bp (2026-12-18). I rate this medium rather than high because the 8553-share position is already concentrated and the crowd analyst flags downside-chase narrative risk."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

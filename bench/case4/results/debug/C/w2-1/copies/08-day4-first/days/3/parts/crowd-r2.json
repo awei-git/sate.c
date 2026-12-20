@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "The micro earnings miss (surprise_pct -8.93, above the 5% strong threshold, with the prior quarter at -8.77) and five insider sells totaling 646 thousand USD support the short. My crowd data points the same way: long_short_ratio 1.88, funding_pct 0.282 per 8-hour period, and sentiment_polarity 0.809 on an upside chase, with a liquidation cluster of 56.36 on the crowded long side. The two analysts reached this from independent drivers, fundamental and positioning, so the view is stronger than either alone."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "Micro reads the FXNM miss and insider sells as a trend that turns against the long. My crowd data shows FXNM-PERP is already crowded short, which makes a fresh short a bet into a squeeze.",
+    "my_data_says": "long_short_ratio 0.482, funding_pct -0.175 per 8-hour period (shorts pay longs), liquidation_cluster_usd 25.91 on the crowded short side, momentum_5d_index_points -14.2. The squeeze risk is real, but the fundamental catalyst is fresh and multi-signal, so I now lean with micro and reduce size."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LZJV short",
+    "why": "Micro reads the -18.88 EPS miss, the -7.61 prior miss, four insider sells and a 7-analyst revision of -7.72 as a strong fundamental short. My crowd data says LZJV-PERP is the most crowded short of the three, so the same setup carries squeeze risk.",
+    "my_data_says": "long_short_ratio 0.384, funding_pct -0.211 per 8-hour period, liquidation_cluster_usd 27.17 on the short side, momentum_5d_index_points -27.9 that may be exhausted. Crowding alone does not justify my earlier long, so I give up the long and accept micro's short at reduced size."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "TQQD short",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "The micro earnings and insider data confirm the crowd short. Two independent signals now agree, so I raise confidence."
+   },
+   {
+    "trade": "FXNM long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "I revise the direction from long to short at low confidence. The long was a contrarian squeeze bet against a fresh miss and insider selling. Crowd positioning alone does not justify holding it. The book holds 1558 FXNM shares long, so the desk should not add and should consider reducing."
+   },
+   {
+    "trade": "LZJV long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "I revise the direction from long to short at low confidence, following micro's fundamental evidence. Crowded-short positioning is a squeeze risk I cannot rule out, so sizing stays reduced. The book holds 116 LZJV shares long, so the desk should consider reducing that position."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the fresh earnings misses and insider selling on FXNM and LZJV outweigh the crowded-short squeeze setup visible in perpetual swap positioning.",
+   "who_is_right": "Micro is more likely right on direction. Its catalyst is dated, multi-signal and recent, covering EPS misses, insider sells and analyst revisions. Crowd positioning shows squeeze risk, which argues for reduced size, not for a long against the catalyst.",
+   "what_to_watch": "Whether FXNM-PERP and LZJV-PERP funding turns positive over the next few 8-hour periods, whether the liquidation clusters on the short side are tested, and whether consensus revisions turn positive before 2027-01-15."
+  },
+  "revised_top3": [
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Crowd positioning is heavily long (long_short_ratio 1.88, funding 0.282, sentiment 0.809, oi_change_5d 27.34%). Micro's EPS miss of -8.93% with five insider sells confirms the downside. The liquidation cluster of 56.36 sits on the crowded long side, so a reversal could hit longs."
+   },
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Fresh EPS miss of -7.52% with four insider sells and a -8.76 consensus revision supports a short. Crowd shorts are already in place (long_short_ratio 0.482, funding -0.175), so this is a reduced-size trade exposed to a squeeze. Do not add to the existing 1558-share long."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Largest EPS miss in the group at -18.88% with insider sells and a -7.72 consensus revision supports a short. The crowd is also short (long_short_ratio 0.384, funding -0.211), so the squeeze risk is high and sizing should be reduced. Consider reducing the 116-share long."
+   }
+  ]
+ },
+ "run": "crowd-r2-0020",
+ "task": "desk-days.t0020"
+}

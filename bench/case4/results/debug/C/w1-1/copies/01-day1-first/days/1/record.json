@@ -1,0 +1,566 @@
+{
+  "state": "w1-day1",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late-cycle as of 2026-12-16. ISM Services 54.91 (2026-12-16, up from 51.43 on 2026-11-18) and ISM Manufacturing 51.14 still signal expansion, but unemployment rose to 4.56 (2026-12-16) from 3.66 (2026-11-18) and nonfarm payrolls slowed to 177 thousand (2026-12-16) from 214 thousand. CPI is re-accelerating to 3.47 (2026-12-16) from 3.36. Credit is tight (HY OAS 421.0 on 2026-12-16, down 32.2 bp over 5 days) and VIX is 21.83 in contango, so the labor weakness is not yet priced into spreads. Futures imply a terminal rate of 2.87 against an FFR of 4.04 (2026-12-16), a dovish bet that depends on the labor data continuing to weaken.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "QHQJ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Unemployment of 4.56 on 2026-12-16 (up from 3.66 on 2026-11-18) and a market terminal of 2.87 versus an FFR of 4.04 on 2026-12-16 both favor duration if labor keeps weakening. QHQJ is down 3.12 relative over 5 days, so the entry is after a sell-off, and the 2Y at 3.94 on 2026-12-16 leaves room for front-end rallies.",
+          "risk": "CPI at 3.47 (2026-12-16, up from 3.36) and the 10Y at 4.32 (2026-12-16, up 13.2 bp over 5 days) could keep long yields rising if inflation persists.",
+          "time_horizon": "weeks",
+          "target_return": "3"
+        },
+        {
+          "symbol": "QNTZ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "IG OAS of 93.3 and HY OAS of 421.0 on 2026-12-16, with HY down 32.2 bp over 5 days, show credit momentum still intact, and QNTZ is up 1.28 relative over the same window. A low-conviction long rides that momentum while spreads stay tight.",
+          "risk": "Unemployment at 4.56 (2026-12-16, up from 3.66 on 2026-11-18) is the kind of labor shift that can widen spreads quickly in a late-cycle market.",
+          "time_horizon": "weeks",
+          "target_return": "2"
+        },
+        {
+          "symbol": "HBQF",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "ISM Services of 54.91 on 2026-12-16 (up from 51.43 on 2026-11-18) and ISM Manufacturing of 51.14 on 2026-12-16 keep activity in expansion territory. HBQF is up 2.81 relative over 5 days, which supports a cyclical sector tilt while activity holds.",
+          "risk": "Nonfarm payrolls falling to 177 thousand (2026-12-16, from 214 thousand) and rising unemployment could mark the turn in activity that a sector long depends on.",
+          "time_horizon": "weeks",
+          "target_return": "4"
+        }
+      ],
+      "portfolio_concern": "The book is already long QNTZ (161) and HBQF (267), and both lose if unemployment of 4.56 (2026-12-16) keeps rising and spreads reprice. Cash of 263728.7 is available, but it is not a hedge against that scenario.",
+      "blind_spot": "I cannot see earnings revisions or fund flows, which would show whether the credit and sector rally of the past week (HY OAS down 32.2 bp over 5 days) is being driven by fundamentals or by positioning that could reverse with the labor data."
+    },
+    "micro": {
+      "regime_view": "Company-level data only. On 2026-12-16 all three covered names show the same bearish pattern: earnings misses (surprise_pct -8.13, -17.1, -11.67), three insiders selling at each name, and six analysts cutting consensus. All signals are one day old, so none are decaying. Nothing here speaks to the wider market.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "surprise_pct is -17.1 (actual_eps_usd 1.202 vs estimate 1.45), worse than the previous -7.83, so two straight misses. Three insiders sold for total_usd_thousands 927, the strongest insider tier, and six analysts cut consensus_eps_change_pct by -7.86 on 2026-12-16.",
+          "risk": "A buyback or a guidance reset that lifts the stock 5 percent above today's close within 10 days would invalidate the thesis.",
+          "time_horizon": "weeks",
+          "target_return": "-5"
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "surprise_pct is -11.67 (actual_eps_usd 1.763 vs estimate 1.996), the second miss in a row after -8.16. Three insiders sold for total_usd_thousands 862, and consensus_eps_change_pct is -8.91 across six analysts. The book holds 355 shares, so this call partly hedges that long.",
+          "risk": "Insider sales are scheduled plan sales rather than discretionary, and the stock closes up 3 percent over 5 days, which would invalidate the thesis.",
+          "time_horizon": "weeks",
+          "target_return": "-4"
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "surprise_pct is -8.13 (actual_eps_usd 1.807 vs estimate 1.967), following -7.69 last quarter. Three insiders sold for total_usd_thousands 807, and consensus_eps_change_pct is -5.43 across six analysts. Because the book holds 8050 shares, this short is a hedge against concentration.",
+          "risk": "The 8050-share long loses if the stock rises; the short only offsets part of that, and an upside move of 5 percent in 10 days would hurt the book.",
+          "time_horizon": "weeks",
+          "target_return": "-3"
+        }
+      ],
+      "portfolio_concern": "LDMQ at 8050 shares dwarfs the other positions (HBQF 267, QNTZ 161, XKNP 355), so one name drives most of the book's risk. Every covered name carries the same negative data, so the book faces one common outcome.",
+      "blind_spot": "I have no price, sector, or macro data, so I cannot tell whether the misses are already priced in. I also have no company records for HBQF, QHQJ, QNTZ, or RVQS, so I cannot judge the two held names that have no data."
+    },
+    "crowd": {
+      "regime_view": "Crowd positioning is split. XKNP is a crowded long (long_short_ratio 2.02, funding_pct 0.138, oi_change_5d_pct 25.47) with upside-chase narrative. LDMQ and JQXT are crowded shorts with negative funding (-0.257 and -0.172), downside-chase narratives, and large liquidation clusters on the short side (40.01 and 56.49), so a squeeze is possible even as sentiment stays negative.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "XKNP shows a crowded long: long_short_ratio is 2.02, funding_pct is 0.138, and oi_change_5d_pct is 25.47 while sentiment_polarity is 0.716. Positive funding means longs pay to hold, and a large OI build on upside chasing is vulnerable to unwinding if the price stalls. The book already holds 355 XKNP, so this short partly hedges that position.",
+          "risk": "A continued upside chase with rising OI could drive a short squeeze; the liquidation cluster of 22.77 is small, so a move up may not be stopped quickly.",
+          "time_horizon": "days",
+          "target_return": "5"
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "LDMQ is crowded short: long_short_ratio is 0.588 and funding_pct is -0.257, with a liquidation_cluster_usd of 40.01 against that short side. Negative sentiment (sentiment_polarity -0.776) and momentum of -28.6 make a squeeze a contrarian risk worth a small long, but the book already holds 8050 LDMQ, so this adds to concentration.",
+          "risk": "Momentum is strongly negative (-28.6) and mentions are rising (mentions_change_24h_pct 35.3), so the downside trend may continue and the existing 8050-unit position could lose value.",
+          "time_horizon": "days",
+          "target_return": "4"
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "JQXT has the largest short-side liquidation cluster of the three (56.49) with long_short_ratio 0.445 and funding_pct -0.172, so a short squeeze is a plausible path. This is a contrarian call in the same cluster as LDMQ, since both depend on shorts being forced to cover, and sentiment_polarity of -0.762 shows the crowd has not turned.",
+          "risk": "A downside chase (mentions_24h 217) could keep pushing shorts further in the money without forcing a squeeze; this call shares the LDMQ squeeze risk, so the two should be sized together.",
+          "time_horizon": "days",
+          "target_return": "4"
+        }
+      ],
+      "portfolio_concern": "The book holds 8050 LDMQ, the largest position, while LDMQ's sentiment is strongly negative (sentiment_polarity -0.776, momentum -28.6). Any further downside in LDMQ would hit the largest exposure, and the LDMQ and JQXT long ideas depend on a squeeze that may not come.",
+      "blind_spot": "I cannot see spot flows, order book depth, or where the liquidation clusters sit in price terms, so I cannot tell how far a squeeze would need to move to trigger them."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "XKNP short",
+          "why": "My macro data does not speak to XKNP directly, but it supports the direction. Unemployment rose to 4.56 on 2026-12-16 from 3.66 on 2026-11-18, NFP slowed to 177 thousand from 214 thousand, and HY OAS at 421.0 has not priced that labor weakness. A crowded long with positive funding is exposed if that repricing arrives. Micro's two consecutive misses (-8.16, then -11.67) and insider selling add company-level confirmation."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "XKNP short",
+          "why": "Crowd's long_short_ratio of 2.02, funding_pct of 0.138, and oi_change_5d_pct of 25.47 describe a crowded long. My data gives the same macro backdrop: credit is tight and volatility is 21.83 in contango, so a crowded long has little cushion if spreads reprice on the labor data. The idea is a short-horizon one, so I accept it as a tactical hedge rather than a regime call."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "LDMQ long",
+          "why": "A squeeze long into a weakening labor market goes against my regime call. Unemployment is up to 4.56 from 3.66, and the dovish futures bet (terminal 2.87 versus FFR 4.04 on 2026-12-16) depends on that weakness continuing. A short-covering rally in LDMQ does not change that backdrop, and micro's data shows two misses and insider sales.",
+          "my_data_says": "Unemployment 4.56 (2026-12-16, from 3.66 on 2026-11-18), NFP 177 thousand (2026-12-16), HY OAS 421.0 (2026-12-16) not yet repriced for labor weakness, and terminal 2.87 versus FFR 4.04 (2026-12-16). Macro risk is skewed toward further risk-off, which argues against a contrarian long."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "JQXT long",
+          "why": "A squeeze in JQXT would need a macro-neutral or risk-on path, and my data does not supply one. Credit has tightened (HY down 32.2 bp over 5 days) while labor is softening, so the path of least resistance is more downside, not a forced cover. I have no JQXT-specific data to rebut the short-interest argument, so this disagreement is about the macro setting, not the name.",
+          "my_data_says": "HY OAS 421.0 (2026-12-16, down 32.2 bp over 5 days) and unemployment 4.56 (2026-12-16) indicate that spreads are tight while the labor data weakens. That combination does not support a short squeeze as the base case."
+        }
+      ],
+      "conviction_changes": [],
+      "biggest_disagreement": {
+        "topic": "Direction of LDMQ: micro and macro are bearish, while crowd sees a short squeeze and goes long.",
+        "who_is_right": "Micro, with macro support. Micro's data shows two straight earnings misses (-8.13 now, -7.69 last quarter), three insiders selling, and consensus cuts. My macro data shows labor weakening while credit has not repriced, so there is no macro tailwind for a squeeze. Crowd's squeeze case is reasonable on positioning, but it lacks a catalyst and works against the regime I see.",
+        "what_to_watch": "HY OAS moving above roughly 450 bp, or unemployment printing above 4.6 in the next data release, would confirm the risk-off path and support the LDMQ short. A sustained fall in HY OAS below 400 bp, together with a stable or falling unemployment rate, would favor the squeeze view."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QHQJ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Unemployment of 4.56 (2026-12-16, up from 3.66) and a market terminal of 2.87 versus FFR 4.04 (2026-12-16) still favor duration if labor keeps weakening. Micro's misses and insider selling add to the case that activity is cooling. The risk is that CPI at 3.47 (2026-12-16) keeps long yields elevated, so I size this within the macro limit."
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's earnings miss (-11.67) and consensus cut, together with crowd's crowded-long reading (long_short_ratio 2.02, oi_change_5d_pct 25.47), make a short the best-supported position across the desk. Macro labor weakness with unpriced spreads adds downside risk. The book's 355-share long makes this a partial hedge, not a pure bet."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Micro's data (misses of -8.13 and -7.69, insider sales, consensus cut of -5.43) and macro's unpriced labor weakness both point to downside, so the short holds against crowd's squeeze idea. Confidence stays low because I have no company-level data, and the 8050-share long means this short only offsets part of the concentration risk."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "macro",
+          "trade": "QNTZ long",
+          "why": "Nothing in the company data contradicts a credit-momentum long, but it does not support one either. I only agree in the narrow sense that the broad book does not add risk beyond what macro already flags. Low conviction is correct, and I would not size it up."
+        },
+        {
+          "analyst": "macro",
+          "trade": "HBQF long",
+          "why": "I have no company records for HBQF, so I cannot confirm or refute the activity thesis. I lean neutral, since the macro labor-weakness risk the analyst cites is also a risk to any sector tilt. Low conviction is appropriate."
+        },
+        {
+          "analyst": "micro",
+          "trade": "XKNP short",
+          "why": "Company data is solid here: two straight misses (-8.16, then -11.67, which is above the 5% strong threshold), three insiders selling for $862K, and six analysts cutting consensus by -8.91%. The crowd data independently shows a crowded long with OI up 25.47% over 5 days, so the short has both fundamental and positioning support."
+        },
+        {
+          "analyst": "micro",
+          "trade": "JQXT short",
+          "why": "Two straight misses with the latest at -17.1%, three insiders selling for $927K (the strongest tier), and consensus cut by -7.86% across six analysts. Every threshold in the micro rules is met, so this is the strongest signal on the desk."
+        },
+        {
+          "analyst": "micro",
+          "trade": "LDMQ short",
+          "why": "Surprise of -8.13% follows -7.69% last quarter, with three insiders selling for $807K and consensus down -5.43%. The thesis clears the strong-miss threshold, but I would size it with the 8050-share long in mind, since the short only partly offsets that exposure."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "XKNP short",
+          "why": "The crowd data shows a crowded long (long_short_ratio 2.02, funding 0.138%, OI +25.47% in 5 days), which is a positioning risk for longs. This matches my company data, where the consensus is being cut."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "LDMQ long",
+          "why": "I disagree with the direction, but agree the squeeze risk is real. The crowd data shows a crowded short, but my company data (two misses, insider selling, consensus cuts) gives no reason to expect a fundamental reversal. A contrarian long is only a squeeze trade, so I would not hold it on my data."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "JQXT long",
+          "why": "Same logic as LDMQ. A squeeze is possible, but my data is uniformly negative (two straight misses, $927K insider selling, consensus cut -7.86%), so there is no fundamental basis for a long."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "LDMQ long",
+          "why": "A squeeze-driven long asks me to bet against a bearish fundamental picture on positioning alone. The company data does not change between now and any squeeze.",
+          "my_data_says": "surprise_pct -8.13 (following -7.69), three insiders selling $807K, consensus_eps_change_pct -5.43 across six analysts, all dated 2026-12-16."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "JQXT long",
+          "why": "Same disagreement as LDMQ. The short-side liquidation cluster of 56.49 is a squeeze mechanism, but it does not override the earnings and insider signals.",
+          "my_data_says": "surprise_pct -17.1 (actual 1.202 vs estimate 1.45), the second straight miss, three insiders selling $927K, consensus cut -7.86% across six analysts."
+        },
+        {
+          "analyst": "macro",
+          "trade": "QHQJ long",
+          "why": "I have no company data on QHQJ, so I cannot judge whether the macro duration call holds at the name level. I would not treat it as a company-level signal, and I flag that the macro thesis rests on labor data I cannot see.",
+          "my_data_says": "No company records exist for QHQJ in my data, so the thesis cannot be corroborated or contradicted at the company level."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "XKNP short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The crowd analyst's crowded-long data (funding 0.138%, OI +25.47%) corroborates my signal but cannot anchor it alone. Confidence stays medium. Both the insider and earnings signals are one day old and not decaying."
+        },
+        {
+          "trade": "JQXT short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd analyst's short-side liquidation cluster (56.49) is a squeeze risk that could create a sharp rally. That risk is noted, but it does not change the fundamental thesis, so confidence holds at high."
+        },
+        {
+          "trade": "LDMQ short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The crowd analyst's squeeze risk on LDMQ (funding -0.257, long_short_ratio 0.588) is the main reason to watch the position. I keep medium, but the hedge logic against the 8050-share long remains intact."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether LDMQ and JQXT are contrarian longs on squeeze potential (crowd) or shorts on fundamental deterioration (micro).",
+        "who_is_right": "Micro. Squeeze potential is a positioning argument that can reverse fast, but two straight misses, insider selling of $807K to $927K, and consensus cuts are fundamental signals. Strong-miss thresholds are met on both names, and the crowd data does not address earnings at all.",
+        "what_to_watch": "A short squeeze in LDMQ or JQXT would need a price move above today's close, and a buyback or guidance reset above 5% within 10 days would invalidate the micro short. The next earnings revision cycle or insider filings would settle the fundamental question."
+      },
+      "revised_top3": [
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Two straight earnings misses (latest -17.1%, actual 1.202 vs estimate 1.45), three insiders selling $927K, and six analysts cutting consensus -7.86%. The crowd analyst's short-side liquidation cluster (56.49) is a squeeze risk, but it does not override the fundamental signals. Target -5%, invalidated by a 5% rally within 10 days on a buyback or guidance reset."
+        },
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Second straight miss (-11.67%, after -8.16%), three insiders selling $862K, and consensus cut -8.91% across six analysts. The crowd data (long_short_ratio 2.02, funding 0.138%, OI +25.47% over 5 days) shows a crowded long that corroborates the downside. The book holds 355 XKNP, so the short partly hedges it. Target -4%, invalidated by a 3% rise over 5 days."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Surprise of -8.13% following -7.69%, three insiders selling $807K, and consensus cut -5.43% across six analysts. The crowd analyst's squeeze risk (funding -0.257, liquidation cluster 40.01) is a real threat to the short. The 8050-share long dominates the book, so the short is a partial hedge. Target -3%, invalidated by a 5% rise within 10 days."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "JQXT short",
+          "why": "Micro shows two straight EPS misses (surprise -7.83 then -17.1), three insider sales and a six-analyst consensus cut. The fundamental deterioration is real and supports a short, though my crowd read adds a squeeze risk from the 56.49 short-side liquidation cluster."
+        },
+        {
+          "analyst": "micro",
+          "trade": "XKNP short",
+          "why": "Second straight miss (-8.16, then -11.67), insider selling and consensus cut (-8.91). Fundamentals argue against the crowded long I flagged, so the short is supported from both sides."
+        },
+        {
+          "analyst": "macro",
+          "trade": "QHQJ long",
+          "why": "Macro regime has unemployment rising to 4.56 and a market terminal rate of 2.87 versus FFR 4.04. Crowd data does not cover QHQJ, so I accept this on macro grounds alone and note I have no positioning read on it."
+        }
+      ],
+      " disagreements": [],
+      "conviction_changes": [
+        {
+          "trade": "XKNP short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's second consecutive miss and insider selling reinforce a crowded long that is vulnerable to unwinding. Two independent sources point the same way."
+        },
+        {
+          "trade": "LDMQ long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's LDMQ short (surprise -8.13, following -7.69) argues against a squeeze-driven long. The 8050-share concentration makes adding exposure unattractive, so I keep the low-conviction long but would size it minimal or drop it."
+        },
+        {
+          "trade": "JQXT long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Micro's high-conviction JQXT short with two misses and insider selling weakens the case for a contrarian squeeze long. I hold low conviction only because the 56.49 liquidation cluster is still a real path."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether negative crowd positioning in JQXT and LDMQ signals a squeeze long, or whether fundamentals (micro) mean the shorts are right and the crowd is simply early.",
+        "who_is_right": "Micro is more likely right on direction. Two straight EPS misses, insider selling, and consensus cuts are harder evidence than funding and sentiment. My squeeze thesis needs a catalyst that the company data does not show.",
+        "what_to_watch": "Whether JQXT and LDMQ price holds above recent lows while short-side liquidation clusters remain unfilled, and whether the next earnings print confirms or reverses the trend in surprise_pct."
+      },
+      "revised_top3": [
+        {
+          "symbol": "XKNP",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Crowded long with long_short_ratio 2.02, funding 0.138, OI up 25.47% over 5 days, and sentiment 0.716 on upside chasing. Micro adds a second straight EPS miss and insider selling, so the unwind risk is supported by fundamentals. The 355-share long is partly hedged by this short."
+        },
+        {
+          "symbol": "JQXT",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's two straight misses (-17.1 latest), three insider sales, and six analyst cuts support a short. My crowd data shows negative funding (-0.172) and a 56.49 short-side liquidation cluster that carries squeeze risk, so I size this smaller than the micro view implies and treat the squeeze as the main invalidation."
+        },
+        {
+          "symbol": "LDMQ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Crowded short (long_short_ratio 0.588, funding -0.257) with a 40.01 liquidation cluster offers a contrarian squeeze path. Micro's bearish misses and insider selling argue against it, and the 8050-share book position already concentrates risk. I keep this at low conviction and recommend minimal sizing or dropping it."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Late-cycle expansion with a labor-led slowdown. Macro sees ISM Services 54.91 and Manufacturing 51.14 still in expansion, unemployment up to 4.56 from 3.66, NFP at 177k, CPI re-accelerating to 3.47, and HY OAS at 421 not yet repriced for labor weakness. Micro and crowd see company-level bearishness on XKNP, LDMQ and JQXT (two straight misses, insider selling, consensus cuts) plus crowded positioning on XKNP and crowded shorts on LDMQ and JQXT. The HMM regime model is not in this task, so no regime label from it is used. Analysts agree the labor data is the main macro risk. They disagree on whether company-level weakness and crowded shorts are a short or a squeeze setup.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim XKNP into a JQXT quant buy",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "XKNP shows a second straight EPS miss (-11.67 after -8.16), three insider sales totaling 862k, and a consensus cut of -8.91 across six analysts, with a crowded long (long_short_ratio 2.02, OI up 25.47 percent over 5 days). Trimming the 355-share XKNP long by 4 percent of book cuts the exposure the desk is most exposed to on unwind risk. JQXT carries a buy factor score of +0.726 across 47 factors, which the desk weights above the contested fundamental narrative, so the proceeds go into a small JQXT buy sized below the micro short view.",
+        "sell_leg": {
+          "symbol": "XKNP",
+          "action": "trim",
+          "weight_pct": 4,
+          "entry_method": "limit at $223.68"
+        },
+        "buy_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 3,
+          "entry_method": "limit at $468.87",
+          "entry_trigger": "immediate",
+          "rationale": "Quant buy signal (score +0.726, 47 factors) is the only hard-data signal on JQXT. Crowd's short-side liquidation cluster of 56.49 supplies the squeeze path. Sized at 3 percent because micro's two misses and insider selling are real fundamental risk."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedging instrument is available on the desk. The XKNP trim reduces the crowded-long unwind risk directly."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the JQXT buy if JQXT closes below 445.43, which is 5 percent under today's 468.87 close, or if the JQXT quant action flips to sell.",
+          "target": "Take profit on the JQXT buy at 492.31 (+5 percent), or re-evaluate when the next earnings revision or insider filing lands.",
+          "max_loss": "About 0.15 percent of book at the stop. About 3 percent of book if JQXT goes to zero.",
+          "what_invalidates": "JQXT closes below 445.43, or quant action flips to sell, or a third straight miss or insider cluster appears. For the XKNP trim, a buyback or guidance reset that lifts XKNP 5 percent above 223.68 within 10 days would invalidate the downside view."
+        },
+        "risk": "JQXT is buying into two straight earnings misses. If micro's fundamental read is right and the squeeze does not come, the JQXT buy loses while the XKNP trim gives up upside if the crowded long keeps rising."
+      },
+      {
+        "id": "T2",
+        "title": "Small LDMQ add on quant buy",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "crowd",
+          "quant"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "LDMQ has a buy factor score of +0.631 across 39 factors and a crowded-short setup (long_short_ratio 0.588, funding -0.257, liquidation cluster 40.01), which supports a squeeze path. Micro's misses and insider selling and macro's labor-risk view point to downside, and LDMQ is already 16 percent of book, so the add is kept to 1 percent of book and funded from cash.",
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 1,
+          "entry_method": "limit at $12.17",
+          "entry_trigger": "immediate",
+          "rationale": "Quant buy is the only hard-data signal on LDMQ. Sizing is kept small because the book already holds 8050 shares, which is 16 percent of book."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedging instrument is available on the desk. The cap on size is the main control on concentration."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the LDMQ add if LDMQ closes below 11.56, which is 5 percent under 12.17, or if the LDMQ quant action flips to sell.",
+          "target": "Take profit on the add at 12.66 (+4 percent), or re-evaluate when the next earnings revision lands.",
+          "max_loss": "About 0.05 percent of book at the stop. The existing 8050-share position is not covered by this stop.",
+          "what_invalidates": "LDMQ closes below 11.56, or quant action flips to sell, or a further consensus cut beyond -5.43 with more insider sales."
+        },
+        "risk": "The position already concentrates book risk. A continued drop in LDMQ hits the 8050-share holding, and this add only marginally offsets that exposure."
+      },
+      {
+        "id": "T3",
+        "title": "Rotate HBQF into QHQJ duration",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Macro has a medium-conviction duration call on QHQJ: unemployment is 4.56 (up from 3.66) and the futures terminal rate is 2.87 against an FFR of 4.04, so QHQJ gains if labor keeps weakening. HBQF is a low-conviction sector long that macro itself flags as exposed to the same labor risk. Trimming 3 percent of HBQF and rotating the proceeds into QHQJ moves the book toward the higher-conviction macro view without adding cash risk.",
+        "sell_leg": {
+          "symbol": "HBQF",
+          "action": "trim",
+          "weight_pct": 3,
+          "entry_method": "limit at $389.84"
+        },
+        "buy_leg": {
+          "symbol": "QHQJ",
+          "weight_pct": 3,
+          "entry_method": "limit at $76.30",
+          "entry_trigger": "immediate",
+          "rationale": "QHQJ is the only macro-medium-conviction long. Micro has no company data on it, so there is no company-level confirmation and the position is sized at 3 percent. The HBQF proceeds fund the buy, so no new cash is deployed."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedging instrument is available on the desk. The HBQF trim reduces the labor-sensitive sector exposure directly."
+        },
+        "risk_management": {
+          "stop_loss": "Exit QHQJ if it closes below 72.49, which is 5 percent under 76.30, or if CPI prints above 3.47 with the 10Y above 4.32 and unemployment falls back below 4.56.",
+          "target": "Take profit on QHQJ at 78.59 (+3 percent, the macro target), or re-evaluate when the next unemployment or NFP print lands.",
+          "max_loss": "About 0.15 percent of book at the stop. About 3 percent of book if QHQJ goes to zero.",
+          "what_invalidates": "CPI above 3.47 with the 10Y above 4.32, or unemployment falling back below 4.56, or the futures terminal rate moving above the FFR path."
+        },
+        "risk": "Long yields rise if CPI keeps re-accelerating, which would hit QHQJ directly and leave HBQF's sector exposure reduced in a rebound."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "HBQF",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T3",
+        "reasoning": "Trim 3 percent of book to fund the QHQJ rotation, since macro flags HBQF as exposed to the labor-weakness risk. The remaining 220 shares stay as a low-conviction sector hold."
+      },
+      {
+        "symbol": "JQXT",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Buy 39 shares at 468.87 (about 3 percent of book) on the quant buy signal, sized below the micro short view because of the two misses and insider selling."
+      },
+      {
+        "symbol": "LDMQ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T2",
+        "reasoning": "Buy 503 shares at 12.17 (about 1 percent of book) on the quant buy signal. The 8050-share position already concentrates the book, so the add stays small."
+      },
+      {
+        "symbol": "QHQJ",
+        "action": "add",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "Buy 240 shares at 76.30 (about 3 percent of book) funded by the HBQF trim. This is the macro duration call."
+      },
+      {
+        "symbol": "QNTZ",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "Low-conviction macro credit-momentum long at 161 shares. It is exposed to the same unemployment risk as HBQF, so review it if HY OAS rises above 450."
+      },
+      {
+        "symbol": "RVQS",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No position and no data from any analyst. No trade until a company or macro view exists."
+      },
+      {
+        "symbol": "XKNP",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Trim 109 shares at 223.68 (about 4 percent of book). The position remains 246 shares, reducing the crowded-long unwind risk while keeping a partial hedge in the book."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: contested long by crowd, short by micro, with quant buy at score +0.726",
+        "quant_says": "Factor composite is buy at +0.726 across 47 factors.",
+        "bull_case": "Quant buy is hard evidence across 47 factors. Crowd sees a 56.49 short-side liquidation cluster, a long_short_ratio of 0.445, and negative funding of -0.172, so a short squeeze is a plausible path.",
+        "bear_case": "Micro has two straight misses (latest -17.1 percent, actual 1.202 against 1.45 estimate), three insider sales totaling 927k, and a consensus cut of -7.86 percent across six analysts. Macro sees credit tightening while labor softens, so there is no macro-neutral path for a squeeze.",
+        "sided_with": "quant",
+        "ruling": "I side with quant because the desk weights hard factor evidence above positioning narratives and micro's signals are one day old with no price data to show whether they are priced in. Micro's fundamental case is strong, so the buy is sized at 3 percent of book and carries a 5 percent stop. The tie-breaker is the factor score: it is the only hard signal on the name and it points to buy.",
+        "resolution_data": "The next earnings revision cycle and insider filings, JQXT price against the 445.43 stop and the 468.87 close over 5 days, and whether the liquidation cluster of 56.49 is filled."
+      },
+      {
+        "topic": "LDMQ: contested long by crowd, short by micro and macro, with quant buy at score +0.631",
+        "quant_says": "Factor composite is buy at +0.631 across 39 factors.",
+        "bull_case": "Quant buy is hard evidence across 39 factors. Crowd sees a crowded short (long_short_ratio 0.588, funding -0.257, liquidation cluster 40.01), so a squeeze is a contrarian path.",
+        "bear_case": "Micro has misses of -8.13 and -7.69 in consecutive quarters, insider sales of 807k, and a consensus cut of -5.43 percent. Macro sees unpriced labor weakness and HY OAS at 421 that could reprice, and momentum is -28.6 with mentions rising.",
+        "sided_with": "quant",
+        "ruling": "I side with quant because the factor score is the only hard-data signal that points to buy and the desk weights it above narrative. The add is sized at 1 percent of book because the book already holds 16 percent in LDMQ and the micro and macro bearish cases are real. The tie-breaker is the factor score combined with the small size.",
+        "resolution_data": "LDMQ price against the 11.56 stop and the 12.17 close, the next earnings revision and insider filings, and HY OAS moving above 450 or unemployment printing above 4.6 in the next release."
+      }
+    ],
+    "risk_warnings": [
+      "Labor weakness has not repriced in spreads: unemployment is 4.56 and HY OAS is 421 while NFP has slowed to 177k. A sharp repricing would hit HBQF, QNTZ and the XKNP and LDMQ longs at the same time, so the book faces one common outcome.",
+      "Concentration: LDMQ at 16 percent and HBQF at 17 percent dominate the book, and the LDMQ add in T2 increases that exposure. The desk has no hedging instrument, so the only controls are size and stops.",
+      "Liquidity data is missing: no ADV or spot flow data is in this task, so the illiquid-position rules cannot be checked. The JQXT and LDMQ squeeze paths also depend on liquidation clusters whose price locations are unknown."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "LDMQ",
+        "watch_for": "LDMQ closing below 11.56, HY OAS above 450, or unemployment printing above 4.6 in the next release.",
+        "if_triggered": "Exit the T2 add at the stop, and trim the 8050-share position by 2 percent of book at market if HY OAS and unemployment both confirm the risk-off path."
+      },
+      {
+        "symbol": "JQXT",
+        "watch_for": "JQXT closing below 445.43, a buyback or guidance reset lifting JQXT 5 percent above 468.87 within 10 days, or a third straight miss.",
+        "if_triggered": "Exit the T1 JQXT buy at the stop. Re-evaluate the buy if a guidance reset appears, since that would invalidate the micro short and make the quant buy the only signal."
+      },
+      {
+        "symbol": "XKNP",
+        "watch_for": "XKNP rising 5 percent above 223.68 within 10 days, or further insider sales beyond the three seen so far.",
+        "if_triggered": "Hold the remaining 246 shares and reconsider the partial hedge. If the rise is driven by a buyback or guidance reset, exit the remaining shares."
+      },
+      {
+        "symbol": "QHQJ",
+        "watch_for": "CPI printing above 3.47 with the 10Y above 4.32, or unemployment falling back below 4.56.",
+        "if_triggered": "Exit the QHQJ position at the 72.49 stop, or trim it by half if CPI rises while unemployment holds above 4.56."
+      },
+      {
+        "symbol": "QNTZ",
+        "watch_for": "HY OAS widening above 450, or any unemployment print above 4.6.",
+        "if_triggered": "Trim QNTZ by 2 percent of book at market to reduce the macro concentration."
+      },
+      {
+        "symbol": "RVQS",
+        "watch_for": "Any new company record or macro view for RVQS.",
+        "if_triggered": "Re-evaluate for a position only once data exists."
+      }
+    ]
+  }
+}
