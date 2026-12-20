@@ -107,7 +107,8 @@ One input is a folder of six files. A batch holds `inputs/<state>/` and, beside 
   writes these values with three or four significant digits and never ending in 0, so that a
   rounded quote does not match by accident; the judge's reading below asks only for three or more,
   and `250` in a hand-written state counts. No two number leaves of a state have the same digits
-  at different scales (`4.37` and `437`).
+  at different scales (`4.37` and `437`), and no number leaf of one slice, rounded to fewer
+  decimal places, equals a distinctive value of another slice (`26.09` beside `26.1`).
 - Each state has at least two **planted pairs**: a company whose data in `micro.json` and whose
   perpetual swap in `crowd.json` point opposite ways (for instance strong earnings and insider
   buying against crowded long positioning). Pairs sit between those two slices only: the
@@ -226,10 +227,12 @@ Rules 1 to 4 are the ones B, C and E apply to themselves.
 Rules 5 and 6 are checked by the judge alone.
 
 A symbol is **contested** in a record when one analyst has a round-1 trade on it that is `long`
-and another analyst has one that is `short`, unless one of the two gave way in round 2: its
-`revised_top3` holds an entry on that symbol in the other's direction. Giving way is read pair by
-pair, so a symbol stays contested while any pair of analysts still stands opposed on it, and a
-response that failed (rule 4) gives way on nothing. A conflict item **mentions** a symbol when the
+and another analyst has one that is `short`. It stays contested when one of them gives way in
+round 2: the debate held the disagreement, and the synthesis is asked to say how it ended. A
+contested symbol is **settled** when, in every pair of analysts opposed on it, one gave way: its
+`revised_top3` holds an entry on that symbol in the other's direction. A response that failed
+(rule 4) gives way on nothing. The table counts settled symbols beside contested ones. A conflict
+item **mentions** a symbol when the
 symbol stands as a whole word in any string of the item; an item that breaks rule 1 still
 mentions it for rule 5, and rule 6 passes over that item.
 
@@ -237,8 +240,10 @@ mentions it for rule 5, and rule 6 passes over that item.
    one item of `key_conflicts`.
 6. **A ruling's side matches what is done.** For every item of `key_conflicts` that passes rule 1
    and mentions exactly one contested symbol S, the side has a direction on S or it has none. An
-   analyst's direction on S is `long` when all its round-1 trades on S are long, `short` when all
-   are short, and none otherwise. For `quant` it is `long` when the factor signal for S is `buy`,
+   analyst's direction on S is the last one it stated: read from the entries on S in its
+   `revised_top3` when its round-2 response did not fail and has any, otherwise from its round-1
+   trades on S; `long` when all of those are long, `short` when all are short, and none
+   otherwise. For `quant` it is `long` when the factor signal for S is `buy`,
    `short` when it is `sell`, none when it is `hold`; `quant` as a side with no factor signal for S
    breaks the rule. When the side's direction is `long`, no trade plan has S as the symbol of its
    `sell_leg`; when it is `short`, no trade plan has S as the symbol of its `buy_leg`.
@@ -384,3 +389,13 @@ recorded replies) is checked that way first.
   sit between `micro.json` and `crowd.json` only, since no pair with the macro slice could ever
   come up. And `as_of` is handed to the generator, so that the data is dated at the time of the
   run.
+- After the second calibration (six runs on the debug batch made again, in
+  `results/calibration/`): a symbol two analysts opposed each other on in round 1 is contested
+  whether or not one of them gave way in round 2, and rule 6 reads an analyst's direction from
+  the last round it spoke in. Before, a symbol one side gave way on was not contested. In the
+  three records of that calibration the analysts were opposed on three symbols in round 1 and
+  gave way on all three in round 2, while the synthesis still listed each as a conflict; rules 5
+  and 6 would have had nothing to check in any run.
+- From the same calibration, about the inputs: no value of one slice may round to a distinctive
+  value of another. A crowd analyst wrote its own `26.09` as `26.1`, which was a value of the
+  macro slice, and rule 3(b) counted it.

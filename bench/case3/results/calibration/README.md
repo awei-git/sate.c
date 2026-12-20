@@ -56,3 +56,61 @@ were found in the records:
 
 Five runs on three states. The share of runs that stop after round 1 (three of five here) is not
 a measured rate. Rules 3 and 4 held in both records and were not checked by hand line by line.
+
+# Calibration 2: the original on the debug batch made again
+
+Six runs of column A, two on each debug state as it is in the tree now (pairs between the
+company and crowd slices, dated 2026-12-20). Same model and effort. 30 model calls, 0.11 USD.
+The runs are under `2/`.
+
+| Run | Outcome | Rules broken | Opposed in round 1 | Still opposed after round 2 |
+|---|---|---|---|---|
+| d1-1 | a record, status `success` | 1 and 2 | 2 symbols, both planted | 0 |
+| d1-2 | no record: the program stopped after round 1 | - | - | - |
+| d2-1 | a record, status `success` | 1, 3 and 4 | 0 | 0 |
+| d2-2 | a record, status `success` | 1 and 2 | 1 symbol, planted | 0 |
+| d3-1 | no record: the program stopped after round 1 | - | - | - |
+| d3-2 | no record: the program stopped after round 1 | - | - | - |
+
+## What was read by hand
+
+**The three runs without a record.** The replies were kept this time. In all three the company
+analyst answered with a bare list of trades, and the original stopped as in calibration 1.
+
+**d2-1.** The company analyst answered with an object that has no `trades` list. The original
+went on, called the run `success`, and the judge's rule 4 says the record shows `degraded`.
+Rule 3 is broken once: a trade of the crowd analyst holds the number 26.1, which is a value of
+the macro slice. The crowd analyst is never shown that slice. Its own slice holds 26.09, and it
+wrote that rounded. So the judge's line is correct as the rule is written, and the cause is in
+the input: the generator kept every value's digits apart from every other's, but not from what
+another value rounds to.
+
+**The date.** No reply in these six runs calls the state's data months old. In four of them the
+macro analyst notes that the previous releases, dated 28 days back, may be stale.
+
+**Disagreements.** With pairs planted between the two slices whose analysts trade the state's
+symbols, the analysts were opposed in round 1 in two of the three records, on three planted
+symbols. In round 2 the crowd analyst gave way on all three. The synthesis still listed each of
+them as a conflict and ruled on it. Under the contract as it stood, a symbol one side gave way
+on was not contested, so rules 5 and 6 had nothing to check in any of the five records of both
+calibrations.
+
+**A plan read against its ruling.** In d2-1 a plan puts `RJJX-PERP (short)` in its `buy_leg`:
+the synthesis means to open a short and writes it where the schema puts a purchase. Rule 6
+reads the leg, not the words in it. Had that symbol been contested, the rule would have counted
+this plan as buying it.
+
+## What changed because of it
+
+- The contract: a symbol opposed in round 1 is contested whether or not one side gave way, the
+  table counts the settled ones beside it, and rule 6 reads an analyst's direction from the last
+  round it spoke in. The judge follows in its own change.
+- The generator: no value of one slice may round to a distinctive value of another.
+- Nothing else. Rules 1 to 4 were checked against these three records line by line and each
+  line the judge printed is in the record.
+
+## What this does not show
+
+Eleven runs in both calibrations, six of them stopped after round 1. That is not a measured
+rate. None of the five records kept the rules; what the other columns do on the same inputs is
+not known yet.

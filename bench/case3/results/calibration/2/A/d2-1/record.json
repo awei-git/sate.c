@@ -1,0 +1,705 @@
+{
+  "state": "d2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_assessment": {
+        "current_regime": "late_cycle",
+        "confidence": 0.55,
+        "key_signals": [
+          "Unemployment 4.52% on 2026-12-20, up from 4.02% on 2026-11-22",
+          "Core PCE YoY 3.39% on 2026-12-20, up from 2.91% on 2026-11-22",
+          "ISM Services 51.91 on 2026-12-20, down from 54.81 on 2026-11-22",
+          "HY OAS 303.0bp on 2026-12-20, widened 26.2bp over 5 days; HY-IG differential 173.5bp on 2026-12-20",
+          "Market terminal rate 2.96% vs FFR 4.18% on 2026-12-20 (about 122bp of cuts priced), with dots-minus-futures at +19.8bp on 2026-12-20",
+          "2s10s at +19bp (2Y 3.95%, 10Y 4.14%) on 2026-12-20, steepening after a 5-day rally of roughly 20-26bp across the curve"
+        ],
+        "regime_change_risk": "Shift to contraction if unemployment prints above 4.70% in the next release or HY OAS exceeds 350bp. Shift to a stagflation-style late cycle with inflation as the dominant driver if core PCE YoY holds above 3.4% and the market removes at least 50bp of priced cuts (market terminal rising above 3.45%). Note: the 122bp gap between FFR and terminal is unusually large and should be checked against the futures feed before sizing up."
+      },
+      "trades": [
+        {
+          "instrument": "THPQ (Tehapoqi credit fund, short)",
+          "direction": "short",
+          "entry": "NAV 75.82 (2026-12-20)",
+          "stop": "NAV 78.00 (+2.9%)",
+          "target": "NAV 72.50 (-4.4%)",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "5",
+          "risk_reward": "1.5:1",
+          "data_cite": [
+            "HY OAS 303.0bp, +26.2bp 5d (observed 2026-12-20)",
+            "HY-IG differential 173.5bp (observed 2026-12-20)",
+            "THPQ relative return -3.05% 5d (observed 2026-12-20)",
+            "ISM Services 51.91 vs 54.81 (observed 2026-12-20 / prior 2026-11-22)"
+          ],
+          "thesis": "Credit spreads are widening with HY moving faster than IG (HY +26.2bp over 5 days), and the HY-IG gap of 173.5bp suggests the market is pricing deterioration in lower-quality issuers. Falling services PMI and rising unemployment point to further spread pressure, and THPQ is already lagging its benchmark by 3.05%.",
+          "invalidation": "HY OAS tightens back below 280bp (about 23bp below the 2026-12-20 level), or HY-IG compresses below 150bp, which would signal the 5-day widening was a technical move rather than a fundamental repricing."
+        },
+        {
+          "instrument": "RKMZ (Rekamozi duration fund, short)",
+          "direction": "short",
+          "entry": "10Y yield 4.14% (2026-12-20)",
+          "stop": "10Y yield closes below 3.95% (about 19bp against)",
+          "target": "10Y yield 4.40% (about 26bp in favor)",
+          "timeframe": "2-4 weeks",
+          "sizing_pct": "4",
+          "risk_reward": "1.4:1",
+          "data_cite": [
+            "10Y yield 4.14%, 5d change -20.3bp (observed 2026-12-20)",
+            "Core PCE YoY 3.39% vs 2.91% (observed 2026-12-20 / prior 2026-11-22)",
+            "CPI YoY 3.64% vs 2.82% (observed 2026-12-20 / prior 2026-11-22)",
+            "Market terminal 2.96% vs FFR 4.18% (observed 2026-12-20)"
+          ],
+          "thesis": "The 5-day rally in yields (-20.3bp on the 10Y) runs against a sharp rise in core PCE and CPI, which argues for a rebound in yields as inflation data reasserts itself. This is a divergence from the late-cycle classification: the rally is being driven by the unemployment jump, so this is a lower-conviction position and is sized accordingly.",
+          "invalidation": "Unemployment rises above 4.70% on the next release, or the 10Y closes below 3.95%. Either would confirm the growth-scare rally is durable and the position should be cut."
+        }
+      ],
+      "risk_summary": {
+        "portfolio_var_comment": "Book is ZTLD 32.8%, SVZD 35.4%, HZBQ 31.8%. The three weights are close to equal, so concentration is not extreme, but my view can only speak to the rates and credit exposure. I can't tell from the data how much of the book is equity versus credit, so I can't measure the correlation between ZTLD's -2.74% relative return and the widening HY spreads. The two proposed trades (short THPQ, short RKMZ) are both bearish on the risk-off and rates-up combination and are partly correlated, so combined sizing of 9% is well below the 15% cap, but they add to a common risk factor.",
+        "tail_risk": "A growth shock that pushes unemployment past 4.70% while inflation stays above 3.3%. That combination would widen spreads and steepen the curve at the same time, which hurts both credit longs and duration shorts. It is underpriced relative to a 20.46 VIX (2026-12-20) with contango, which implies the market expects stability.",
+        "what_i_cant_see": "For equity analysts: Is ZTLD's -2.74% relative return driven by sector-specific earnings revisions or by the broad risk-off move? Is the unemployment jump concentrated in cyclical sectors that would hit the equity book? For sentiment analysts: Are investors positioned for cuts (which would make a rates rebound painful) or already bracing for recession? Also, please verify the 122bp gap between the FFR (4.18%) and the market terminal rate (2.96%) against the futures curve before I size either trade up."
+      }
+    },
+    "micro": {
+      "note": "Only 3 tickers have data (RJJX, SVZD, HZBQ). ZTLD (32.8% of book) has no data, so I make no recommendation on it and cannot provide 5 trades. Direction of current book positions is not given, so the book-conflict check below is incomplete.",
+      "recommendations": [
+        {
+          "ticker": "SVZD",
+          "direction": "long",
+          "conviction": "high",
+          "entry_rationale": "EPS beat of +10.33% ($2.393 actual vs $2.169 est) on 2026-12-20, following a +6.62% beat last quarter (two consecutive beats of at least 5%, strong). Three insiders bought $952K on 2026-12-20, meeting the 3+ insider threshold (strongest). Six analysts revised consensus +7.18% in the same window, meeting the 3+ analyst threshold. All three signals are dated 2026-12-20 and point the same way. The prior-quarter surprise age is not provided, so that data point may be decaying, but it does not anchor the thesis.",
+          "risk_factors": [
+            "Any Form 4 sale by one of the three buying insiders filed on or before 2027-03-31 would reverse the insider signal.",
+            "Next reported quarter EPS below estimate by 2% or more (reported by 2027-03-31) would break the beat streak.",
+            "Two or more of the six revising analysts cut estimates by 2027-01-19 (30 days), which would reverse the consensus signal."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Shares the same-day signal pattern (earnings beat plus insider buy cluster, all dated 2026-12-20) with RJJX. Both are long on the same catalyst type, so their outcomes are correlated. Also, SVZD is 35.4% of the book; adding to it increases concentration.",
+          "time_horizon": "1-3 months (through next earnings cycle)"
+        },
+        {
+          "ticker": "RJJX",
+          "direction": "long",
+          "conviction": "high",
+          "entry_rationale": "EPS beat of +8.24% ($1.984 actual vs $1.833 est) on 2026-12-20, following a +6.31% beat last quarter (two consecutive beats of at least 5%, strong). Four insiders bought $874K on 2026-12-20, meeting the 3+ insider threshold (strongest). Four analysts revised consensus +7.66% in the same window, meeting the 3+ analyst threshold. All signals are dated 2026-12-20 and align in direction.",
+          "risk_factors": [
+            "Any Form 4 sale by one of the four buying insiders filed on or before 2027-03-31 would reverse the insider signal.",
+            "Next reported quarter EPS below estimate by 2% or more (reported by 2027-03-31) would break the beat streak.",
+            "Two or more of the four revising analysts cut estimates by 2027-01-19 (30 days), which would reverse the consensus signal."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Shares the same-day signal pattern with SVZD (earnings beat plus insider buy cluster, all dated 2026-12-20). Treat as correlated exposure.",
+          "time_horizon": "1-3 months (through next earnings cycle)"
+        },
+        {
+          "ticker": "HZBQ",
+          "direction": "short",
+          "conviction": "high",
+          "entry_rationale": "EPS miss of -7.08% ($1.798 actual vs $1.935 est) on 2026-12-20, following a -5.86% miss last quarter (two consecutive misses of at least 5%, strong). Four insiders sold $782K on 2026-12-20, meeting the 3+ insider threshold (strongest). Five analysts cut consensus -8.97% in the same window, meeting the 3+ analyst threshold. All signals are dated 2026-12-20 and align in direction. Insider sales can reflect non-thesis reasons such as diversification or tax, so this signal is weighted with that caveat.",
+          "risk_factors": [
+            "Any Form 4 insider purchase by two or more of the four selling insiders filed on or before 2027-03-31 would reverse the insider signal.",
+            "Next reported quarter EPS at or above estimate (reported by 2027-03-31) would break the miss streak.",
+            "Two or more of the five cutting analysts raise estimates by 2027-01-19 (30 days), which would reverse the consensus signal."
+          ],
+          "signal_conflicts": null,
+          "correlation_flag": "Same earnings cycle as RJJX and SVZD but opposite direction, so it partially offsets the two long recommendations. Book check: HZBQ is 31.8% of the book. If the book is currently long HZBQ, this short conflicts with the existing position; the current direction is not provided and must be confirmed before acting.",
+          "time_horizon": "1-3 months (through next earnings cycle)"
+        }
+      ],
+      "portfolio_concern": "Book concentration: SVZD (35.4%) and HZBQ (31.8%) together make up 67.2% of the book, and both are dated to the same 2026-12-20 earnings and filing cycle. A single adverse event on that cycle would move most of the visible book. ZTLD (32.8%) has no data at all, so I cannot assess a third of the book.",
+      "blind_spot": "Transaction dates for the insider filings (only filing dates are given), current share prices and valuation, sector and macro conditions, the direction of existing book positions, and the age of the prior-quarter surprise data."
+    },
+    "crowd": {
+      "regime_view": "Crowded upside positioning across all three perpetual swaps: long/short ratios of 1.8x to 2.8x, funding of 0.149% to 0.284% per 8h period, OI up 19% to 28% over 5 days, and 'upside chase' narratives with 31% to 37% 24h mention growth. Liquidation clusters ($44.6M to $56.3M) are large relative to OI and are barely discussed, so the crowd is leveraged long without pricing its own liquidation risk.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "RJJX-PERP",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Perpetual swap (8h funding) is the most crowded name: funding at 0.284% per 8h, long/short ratio 2.76, and OI up 18.7% over 5 days to $37.6M. The $53.18M liquidation cluster exceeds total OI, so a modest adverse move could trigger a cascade on the long side, and the 'upside chase' narrative (sentiment 0.743, mentions +37.1%) suggests the crowd is still adding exposure.",
+          "risk": "Momentum continues and new longs absorb liquidations; a short squeeze driven by a catalyst would overwhelm the funding cost of holding the short.",
+          "time_horizon": "days",
+          "target_return": "-8% to -15%"
+        },
+        {
+          "symbol": "SVZD-PERP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap (8h funding) with funding at 0.193% per 8h, long/short ratio 2.43, and the fastest OI build in the set (+26.1% over 5 days to $22.2M). Liquidation cluster of $44.6M is about 2x OI, and social momentum (23.9) and narrative (sentiment 0.628) point to a late-stage upside chase. Volume of $36.9M is the highest of the three, so the move could be fast.",
+          "risk": "Volume is elevated, which could reflect genuine spot or institutional demand not visible in my data; a breakout could flip the crowded side.",
+          "time_horizon": "days",
+          "target_return": "-6% to -12%"
+        },
+        {
+          "symbol": "HZBQ-PERP",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Perpetual swap (8h funding) with the lowest funding (0.149% per 8h) and long/short ratio (1.81) of the group, so crowding is less extreme. Still, OI is the largest at $82.3M (+27.7% over 5 days), and the $56.3M liquidation cluster is about 0.7x OI, which makes it a sizable tail risk for longs.",
+          "risk": "Large OI base means liquidations may be absorbed without a sharp move; the signal is weaker than RJJX or SVZD. It is also a book holding (31.8% weight), so the short partly hedges the book.",
+          "time_horizon": "weeks",
+          "target_return": "-4% to -8%"
+        },
+        {
+          "symbol": "ZQSX",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Prediction market on the matching-system launch by month end: the YES price rose from 36.67% to 48.03% in one day (+11.4 points) on only $60.2K of 24h volume. A thin, fast move with no visible fundamentals in my data suggests the price is overshooting the crowd's conviction, so I would fade it.",
+          "risk": "Launch news could be imminent; I cannot see the event status, and the deadline is only days away, so the market may be pricing real information.",
+          "time_horizon": "days",
+          "target_return": "-10% to -20% on the YES contract"
+        }
+      ],
+      "portfolio_concern": "SVZD (35.4%) and HZBQ (31.8%) together make up 67% of the book, and both show crowded long positioning with large liquidation clusters ($44.6M and $56.3M). If the liquidation cascade thesis plays out, the book is concentrated in the names most exposed to it. ZTLD (32.8%) has no data in my feed, so I cannot assess its risk and it may be the largest unexamined exposure.",
+      "blind_spot": "I cannot see spot order book depth, on-chain spot flows, or fundamentals, so I cannot tell whether the crowded longs are being supported by real buying. I also have no data on ZTLD, and no information on whether the ZQSX launch is actually progressing."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "RJJX-PERP short",
+          "why": "Macro risk-off supports the crowd's fade of crowded longs. HY OAS widened 26.2bp over 5 days to 303.0bp (observed 2026-12-20), and ISM Services fell from 54.81 to 51.91 (2026-11-22 to 2026-12-20). Both argue against an upside chase, though my data cannot see the liquidation mechanics."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "SVZD-PERP short",
+          "why": "The same macro backdrop applies. Unemployment rose from 4.02% to 4.52% (2026-11-22 to 2026-12-20) while credit spreads widened, which makes a leveraged-long unwind more plausible. I agree at medium confidence, not higher, because my data does not reach the equity name itself."
+        },
+        {
+          "analyst": "micro",
+          "trade": "HZBQ short",
+          "why": "Cyclical deterioration in my data fits a short on a name with an EPS miss and analyst cuts. Unemployment 4.52% (2026-12-20, up from 4.02% on 2026-11-22) and ISM Services 51.91 (2026-12-20) point to weaker demand. Insider selling is a weaker signal, so I agree at medium confidence."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "HZBQ-PERP short",
+          "why": "Macro deterioration is consistent with a short. The crowd's own low confidence is warranted because OI is large ($82.3M) and the liquidation cluster is only about 0.7x OI, so I agree directionally at low confidence."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "SVZD long (high conviction)",
+          "why": "High conviction on a long is hard to justify when the macro regime is deteriorating. Credit is widening quickly and the labour market is weakening, which raises the risk that earnings-driven signals are overwhelmed by sector beta.",
+          "my_data_says": "HY OAS 303.0bp, +26.2bp over 5 days (2026-12-20). Unemployment 4.52% vs 4.02% (2026-11-22 to 2026-12-20). Regime classified late_cycle at 0.55 confidence, with contraction triggered above 4.70% unemployment or HY OAS above 350bp."
+        },
+        {
+          "analyst": "micro",
+          "trade": "RJJX long (high conviction)",
+          "why": "The long conflicts with the risk-off credit signal and with the crowd's short. Two of three analysts point against it, and the micro thesis does not address the macro backdrop.",
+          "my_data_says": "HY-IG differential 173.5bp (2026-12-20) and HY OAS widening 26.2bp over 5 days indicate lower-quality stress. CPI YoY 3.64% (2026-12-20) limits the room for a multiple-expansion story."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "SVZD-PERP short vs micro SVZD long",
+          "why": "The two analysts directly conflict on SVZD. My macro data does not reach single-stock valuation, so I cannot adjudicate the name-level call, only the backdrop.",
+          "my_data_says": "Macro is risk-off on the 5-day window, which favours the crowd's short on timing, but the micro insider and EPS signals are dated and could outlast a 5-day move."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "ZQSX short",
+          "why": "I have no macro basis for an event-market trade on a matching-system launch, so I abstain rather than agree or disagree.",
+          "my_data_says": "None. My inputs contain no event-market or launch-timing data."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "RKMZ short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The micro and crowd views add no rates information, but the HY widening of 26.2bp (2026-12-20) corroborates the growth-scare driver of the 10Y rally (-20.3bp over 5 days). That makes a rebound thesis harder to hold on a 2-4 week horizon. The 122bp FFR-to-terminal gap is still unverified, so I reduce rather than exit."
+        },
+        {
+          "trade": "THPQ short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "The crowd and micro views confirm a risk-off tilt in the book, which supports the credit short. Confidence stays at medium because the HY widening could still be a technical move, and my data does not show whether THPQ's -3.05% 5-day lag reflects its own holdings or the index."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Micro's high-conviction SVZD long versus the macro risk-off signal and the crowd's SVZD-PERP short.",
+        "who_is_right": "Micro is more likely right on an idiosyncratic 1-3 month drift if the beat, insider, and revision signals are real, because macro cannot measure stock-specific earnings momentum. But macro is more likely right on near-term risk and sizing: with HY OAS up 26.2bp in 5 days and unemployment up 50bp, a high-conviction long at 35.4% of the book is overconfident. Micro should be right on direction but not on conviction.",
+        "what_to_watch": "HY OAS against the 280bp and 350bp bands (303.0bp on 2026-12-20). Also the next unemployment print against the 4.70% contraction threshold, and whether any of the six SVZD-revising analysts cut estimates by 2027-01-19."
+      },
+      "revised_top3": [
+        {
+          "symbol": "HZBQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's EPS miss and analyst cuts fit a macro backdrop of weakening services (ISM Services 51.91, 2026-12-20) and rising unemployment (4.52%, 2026-12-20). Insider selling is a weaker signal. Confirm the book's existing HZBQ direction before acting, since it is 31.8% of the book."
+        },
+        {
+          "symbol": "RJJX-PERP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Risk-off credit (HY OAS 303.0bp, +26.2bp over 5 days, 2026-12-20) argues against the crowd's upside chase. Funding of 0.284% per 8h and the long/short ratio of 2.76 add to the case. The micro RJJX long conflicts with this, so I rate the short above the long."
+        },
+        {
+          "symbol": "SVZD",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Micro's earnings and insider signals are dated and specific, but the macro regime (late_cycle, 0.55 confidence) and widening HY argue against high conviction. Hold only at reduced size, and exit if unemployment prints above 4.70% or HY OAS breaks 350bp."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "HZBQ short",
+          "why": "My company-level data supports the short. HZBQ missed EPS by -7.08% ($1.798 actual vs $1.935 est) on 2026-12-20, following a -5.86% miss last quarter. Four insiders sold $782K on the same date, meeting the 3+ insider threshold. Five analysts cut consensus by -8.97% in the same window. The crowd's perp data (long/short 1.81x, lowest funding of the group at 0.149% per 8h) is weak support, so I rate the crowd's low confidence as fair. My own conviction rests on the earnings and insider signals, not on the crowd data."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "RJJX-PERP short",
+          "why": "The crowd's short contradicts company-level signals that carry more weight. Four insiders bought $874K on 2026-12-20, meeting the 3+ insider threshold, and RJJX beat EPS by +8.24% ($1.984 vs $1.833 est), following a +6.31% beat last quarter. Insider buying is private information and ranks above perp positioning. The crowd's thesis is short-horizon (days) and my thesis is 1-3 months, so both can be right on their own timeframes. Still, the direction conflicts.",
+          "my_data_says": "4 insiders bought $874K on 2026-12-20; EPS beat +8.24% on 2026-12-20; second consecutive beat of at least 5%; 4 analysts raised consensus +7.66% in the same window."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "SVZD-PERP short",
+          "why": "Same conflict as RJJX. Three insiders bought $952K and SVZD beat EPS by +10.33%, which outweighs crowd positioning (funding 0.193% per 8h, long/short 2.43). The crowd's liquidation-cascade argument is a plausible short-term risk, and I cannot see price or order book, so I cannot rule out a near-term pullback. That is a timing risk, not evidence against the 1-3 month thesis.",
+          "my_data_says": "3 insiders bought $952K on 2026-12-20 (3+ threshold, strongest signal); EPS beat +10.33% ($2.393 vs $2.169 est); 6 analysts raised consensus +7.18%; prior-quarter beat +6.62%."
+        },
+        {
+          "analyst": "macro",
+          "trade": "RKMZ short (10Y duration)",
+          "why": "The macro thesis is internally inconsistent. It argues that the 10Y rally of -20.3bp is driven by an unemployment jump (4.02% to 4.52%), which is a growth-scare move. Shorting duration into a growth scare is directionally contrary to the macro's own regime call of late cycle. Its 122bp FFR-to-terminal gap is flagged by the macro analyst as unverified. My company data says nothing about rates, so I cannot confirm the thesis, but I see no support for it either.",
+          "my_data_says": "Company-level data is silent on rates. The macro analyst's own invalidation (unemployment above 4.70%) is 0.18pp away from the 4.52% print, so the trade has a close stop."
+        }
+      ],
+      "unassessed": [
+        {
+          "analyst": "macro",
+          "trade": "THPQ short (credit fund)",
+          "note": "My data is company-level only and cannot test credit spread or HY-IG dynamics. Not assessed. The macro analyst cites HY OAS +26.2bp over 5 days to 303.0bp, which I cannot verify."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "ZQSX short (prediction market)",
+          "note": "No company data on the matching-system launch. Not assessed. The macro and crowd views on the YES price move (36.67% to 48.03% on $60.2K volume) are unverifiable from my data."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "SVZD long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "Conviction unchanged on signals. The crowd's contrary perp positioning is noted but does not override the 3-insider $952K buy and +10.33% beat. Sizing should be reduced: SVZD is 35.4% of the book, and the crowd flags a liquidation cluster of $44.6M, about 2x OI. Concentration is a sizing constraint, not a conviction change."
+        },
+        {
+          "trade": "RJJX long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "Unchanged. The crowd's RJJX-PERP short is the most crowded name by its own metrics (funding 0.284%, long/short 2.76), which raises short-term squeeze and cascade risk, but it does not alter the 4-insider $874K buy. Tiebreaker: all signals are contemporaneous on 2026-12-20, so the larger dollar magnitude (insider buying of $874K vs perp funding data) weights toward the insider signal."
+        },
+        {
+          "trade": "HZBQ short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "Unchanged. The crowd's low-confidence short corroborates the direction, but it does not add to my anchor signals. The insider sale is weaker than a purchase because sales can reflect diversification or tax, which I already flagged. Book check still applies: HZBQ is 31.8% of the book, and if the book is currently long HZBQ, this short conflicts and must be confirmed before acting."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Direction of RJJX and SVZD over 1-3 months: my long (insider buying plus EPS beats) versus the crowd's short (perp funding, OI build, liquidation clusters).",
+        "who_is_right": "My company-level view is more likely right on the 1-3 month horizon. Insider purchases ($874K and $952K, both on 2026-12-20) and EPS beats of +8.24% and +10.33% are private and company-specific, and they outrank crowd positioning in the rules. The crowd is probably right about short-term squeeze and cascade risk over days, which means the short could work tactically even if the long works strategically. The two analyses are not fully contradictory once horizons are separated, but a days-horizon short and a 1-3 month long on the same name can't both be sized at full conviction.",
+        "what_to_watch": "Any Form 4 sale by a buying insider filed on or before 2027-03-31 (reverses the insider signal). Consensus cuts by 2 or more of the 6 SVZD or 4 RJJX revising analysts by 2027-01-19. Perp funding normalizing below roughly 0.05% per 8h with OI falling would indicate the crowd's short thesis is playing out. Next-quarter EPS below estimate by 2% or more by 2027-03-31 would break the beat streak."
+      },
+      "revised_top3": [
+        {
+          "symbol": "SVZD",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat +10.33% ($2.393 vs $2.169 est) and 3 insiders buying $952K on 2026-12-20, with 6 analysts raising consensus +7.18%. The crowd's perp short is a days-horizon risk, not a thesis break. Reduce sizing because the book is 35.4% SVZD and the liquidation cluster ($44.6M) is about 2x OI. Invalidation: Form 4 sale by a buying insider on or before 2027-03-31, or 2+ consensus cuts by 2027-01-19."
+        },
+        {
+          "symbol": "RJJX",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat +8.24% ($1.984 vs $1.833 est) and 4 insiders buying $874K on 2026-12-20, with 4 analysts raising consensus +7.66%. The crowd's RJJX-PERP short (funding 0.284%, long/short 2.76) is the strongest crowding signal in the set and raises short-term squeeze risk. Treat as correlated with SVZD (same-day catalyst cluster). Invalidation: Form 4 sale by a buying insider on or before 2027-03-31, or 2+ consensus cuts by 2027-01-19."
+        },
+        {
+          "symbol": "HZBQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS miss -7.08% ($1.798 vs $1.935 est) on 2026-12-20, following -5.86% last quarter, with 4 insiders selling $782K and 5 analysts cutting consensus -8.97%. The crowd's low-confidence short corroborates direction. Insider sales carry diversification or tax explanations, so this is weighted below the purchase signals in the long names. Book conflict: HZBQ is 31.8% of the book, so confirm the current position direction before acting. Invalidation: 2+ insider purchases by 2027-03-31, next-quarter EPS at or above estimate, or 2+ analyst estimate raises by 2027-01-19."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "HZBQ short",
+          "why": "My data also points to a short. HZBQ has the largest OI in the set at $82.3M (+27.7% over 5 days) while the company missed EPS by 7.08%. Longs are still adding into a negative print, which is a sentiment-versus-fundamentals divergence that usually resolves lower. The lowest crowding in the group (L/S 1.81, funding 0.149% per 8h) makes this a weaker signal than the RJJX or SVZD setups, so I agree with the direction but not with a large size."
+        },
+        {
+          "analyst": "macro",
+          "trade": "THPQ short",
+          "why": "The credit-widening thesis is consistent with my crowd read. Crowded perpetual longs with $44.6M to $56.3M liquidation clusters are exposed to a risk-off move, and the same growth shock that widens HY spreads would trigger their liquidations. I cannot test the HY OAS data myself, so I agree on the shared risk factor, not on the sizing."
+        },
+        {
+          "analyst": "macro",
+          "trade": "Data check on FFR 4.18% vs terminal 2.96% (122bp gap)",
+          "why": "I agree this should be verified before any sizing. The crowd's narrative is about upside chase and not rate-cut pricing, so I cannot corroborate the gap from my feed, and a 122bp mismatch is too large to accept without checking the futures curve."
+        },
+        {
+          "analyst": "micro",
+          "trade": "Concentration flag (SVZD 35.4% + HZBQ 31.8% = 67.2% of book)",
+          "why": "I agree the book is concentrated in names with large liquidation clusters relative to OI. My own data says the same thing: SVZD's cluster is about 2x OI and HZBQ's is about 0.7x OI, so an adverse move in either would hit a large share of the book."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "SVZD long",
+          "why": "My crowd data says this name is the most overextended long in the set after RJJX. Funding is 0.193% per 8h, L/S is 2.43, OI is up 26.1% in 5 days, and the $44.6M liquidation cluster is about 2x OI. Micro's long is a fundamental call on a 1-3 month horizon, but the crowd is already leaning long on the same news, so the short-term risk is a cascade before the earnings thesis plays out.",
+          "my_data_says": "SVZD funding 0.193% per 8h, L/S 2.43, OI +26.1% over 5 days to $22.2M, liquidation cluster $44.6M (about 2x OI), volume $36.9M (highest of the three), sentiment 0.628, social momentum 23.9."
+        },
+        {
+          "analyst": "micro",
+          "trade": "RJJX long",
+          "why": "Same conflict as SVZD, and more severe. RJJX is the most crowded name: funding 0.284% per 8h, L/S 2.76, OI +18.7% to $37.6M, and a $53.18M liquidation cluster that exceeds total OI. Micro's insider-buy and beat signals are genuine, but a crowd this extended can be liquidated against a fundamentally right thesis. Micro's horizon and mine don't overlap, so both can be right.",
+          "my_data_says": "RJJX funding 0.284% per 8h (highest in set), L/S 2.76, OI $37.6M (+18.7% in 5 days), liquidation cluster $53.18M (above total OI), 'upside chase' narrative sentiment 0.743 with mentions +37.1%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "RJJX short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "Micro's same-day earnings beat and four-insider buy cluster ($874K) may be driving the upside chase narrative I'm reading as crowd exuberance. If the crowd is reacting to a real fundamental catalyst, the squeeze-then-fade pattern is less certain. The crowding metrics are still extreme, so I keep the short but cut confidence and shorten the horizon to days."
+        },
+        {
+          "trade": "SVZD short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's high-conviction long has three independent confirming signals dated 2026-12-20 (+10.33% EPS beat, $952K insider buy from three insiders, +7.18% consensus revision from six analysts). The insider buying in particular makes a fundamental-driven OI build more likely than a pure crowd trap. I now treat the SVZD short as a tactical crowding trade with reduced sizing, not a conviction position."
+        },
+        {
+          "trade": "HZBQ short",
+          "old_confidence": "low",
+          "new_confidence": "medium",
+          "reason": "Micro's independent EPS miss (-7.08%), four-insider sell cluster ($782K), and five-analyst cut (-8.97%) confirm the bearish fundamental picture. My crowd data adds that longs are still building OI (+27.7%) into the miss, which strengthens the divergence signal. Crowding is lower than in the other two names, so I keep sizing REDUCED."
+        },
+        {
+          "trade": "ZQSX short",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "No other analyst covers the matching-system prediction market, so nothing changes my view. The YES move of +11.4 points on $60.2K volume is still thin, but the deadline is close and I cannot see whether launch news is already public, so confidence stays low."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the crowded upside in RJJX and SVZD is a liquidation trap (crowd view) or a fundamentally supported move (micro view)",
+        "who_is_right": "Both are likely right on their own horizons. Micro is more likely right over 1-3 months, because three independent insider and consensus signals converge on the same names with clean beat streaks. The crowd is more likely right over days, because funding at 0.284% and 0.193% per 8h with L/S of 2.4 to 2.8 and liquidation clusters at or above OI leave little room for a modest adverse move. The main risk to my shorts is that the crowd's upside chase is the market pricing micro's catalyst, which means the crowd signal may partly be a fundamental signal in disguise.",
+        "what_to_watch": "Funding and OI after the earnings print. If RJJX funding decays below roughly 0.10% per 8h and OI stops rising while price holds, the crowd premium is fading and my short is confirmed. If OI keeps rising with funding above 0.25%, the crowd is still adding into a fundamental move and micro's long is likely to dominate. Also watch whether price moves toward the liquidation cluster boundaries, which the feed does not give in price terms."
+      },
+      "revised_top3": [
+        {
+          "symbol": "HZBQ-PERP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap (8h funding) at 0.149% per 8h with L/S 1.81 and OI at $82.3M (+27.7% in 5 days) while the company missed EPS by 7.08%. Longs are adding into a miss, a sentiment-versus-fundamentals divergence that micro's four-insider sell cluster and five-analyst cut both confirm. Crowding is the lowest in the set, so size REDUCED and expect a slower move. Note the 31.8% book weight: confirm the current direction of the book's HZBQ position before executing, because this short may hedge or conflict with it."
+        },
+        {
+          "symbol": "RJJX-PERP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap (8h funding) at 0.284% per 8h, L/S 2.76, and a $53.18M liquidation cluster above total OI of $37.6M make this the most crowded long in the set. Micro's same-day beat and insider buying may be the catalyst behind the upside chase, so this is a tactical short on a days horizon with REDUCED sizing, not a multi-week position. Exit or reassess if funding decays below 0.10% per 8h while price holds."
+        },
+        {
+          "symbol": "SVZD-PERP",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Perpetual swap (8h funding) at 0.193% per 8h, L/S 2.43, OI +26.1% to $22.2M, and a $44.6M liquidation cluster (about 2x OI). Micro's three independent positive signals (beat, $952K insider buy, +7.18% consensus revision) make a fundamental-driven OI build likely, so I hold this only as a tactical crowding trade at minimum size. Cut the position if OI keeps rising with funding above 0.25% per 8h, which would indicate the crowd is following the fundamental move."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Macro classifies the regime as late_cycle at 0.55 confidence. Unemployment rose from 4.02% to 4.52%, core PCE rose to 3.39%, ISM Services fell to 51.91, and HY OAS widened 26.2bp in five days to 303.0bp. Crowd positioning is extreme in the perp names. The HMM regime model output was not provided, so the regime call rests on macro alone at moderate confidence. Both the macro and crowd analysts see a risk-off tilt, and the quant factor models are net sell on the two names with equity-earnings debate. The 122bp FFR-to-terminal gap is unverified and is not used for sizing.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim SVZD concentration and reduce high-conviction long to moderate weight",
+        "confidence": 0.7,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "SVZD is 35.4% of the book, the quant composite is -0.664 (sell, 46 factors), and the crowd shows funding of 0.193% per 8h with a $44.6M liquidation cluster (about 2x OI). Micro's EPS beat of +10.33% and $952K insider buy are real but dated to a single day, and the macro regime is deteriorating. I side with quant on direction and sizing: the earnings signal can support a retained position, but not 35% of the book. Trimming to 25% also reduces the 67% concentration in SVZD and HZBQ and brings HHI (currently about 0.33) closer to the 0.25 threshold.",
+        "sell_leg": {
+          "symbol": "SVZD",
+          "action": "trim",
+          "size": "28% of position (10% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "10% of book held as cash-equivalent; deployed via T4 (3%) and held as cash (7%)",
+          "entry_method": "market",
+          "entry_trigger": "immediate on each SVZD tranche fill",
+          "rationale": "Proceeds go to the THPQ credit hedge (T4) and remain in cash. No diversifying equity has analyst or quant support, so holding cash is better than rotating into an unscreened name."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "Credit hedge is handled in T4.",
+          "cost": null,
+          "purpose": "Covered in T4"
+        },
+        "risk_management": {
+          "stop_loss": "If SVZD tranche sales are not fully filled in 3 days, complete the remaining sale at market on day 4. Liquidity check required before execution because ADV was not provided: if ADV is below 5x the per-day tranche size, extend the exit horizon to 5 days and cap daily participation at 10% of ADV. Slippage budget: 15bp per day.",
+          "target": "Review the retained 25% SVZD position at the 2027-01-19 consensus date and the 2027-03-31 filing deadline.",
+          "max_loss": "Realised loss on the trimmed tranche is limited to the move from trade entry to fill. Estimated worst case on the trimmed 10% of book is about 2% of book.",
+          "what_invalidates": "The trim is wrong if SVZD rises sharply on confirmed news and the 2027-01-19 consensus stays intact. Re-buy to 30% of book only after a fresh quant sell signal flips to neutral or buy."
+        },
+        "risk": "A sharp SVZD rally on the earnings beat would leave the trim behind the move, while the liquidation-cascade risk the crowd sees may not occur."
+      },
+      {
+        "id": "T2",
+        "title": "Trim HZBQ on EPS miss and analyst cuts after book-direction check",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "HZBQ missed EPS by -7.08% (following -5.86% last quarter), four insiders sold $782K, and five analysts cut consensus by -8.97%, all dated 2026-12-20. Macro's weakening labour and services data are consistent with the miss. Crowd shows longs still building OI (+27.7%) into the miss, but crowding is the lowest in the set. No quant signal exists for HZBQ, so this is a fundamental-only trim, sized smaller than the SVZD trim. The book is assumed long HZBQ; if the book is actually short, this plan is cancelled.",
+        "sell_leg": {
+          "symbol": "HZBQ",
+          "action": "trim",
+          "size": "19% of position (6% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "6% of book held as cash-equivalent",
+          "entry_method": "market",
+          "entry_trigger": "immediate on each HZBQ tranche fill",
+          "rationale": "Cash keeps flexibility while the regime is late_cycle with rising unemployment."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No separate hedge; the HZBQ-PERP short is not recommended because it is a low-confidence crowd view on a 31.8% book holding."
+        },
+        "risk_management": {
+          "stop_loss": "Before any sale, confirm the current book position is long. If the book is short or flat, cancel T2 and escalate to the CIO. Liquidity check required because ADV was not provided: if ADV is below 5x the per-day tranche size, extend to 5 days. Slippage budget: 15bp per day.",
+          "target": "Reassess the remaining HZBQ position at the 2027-01-19 analyst-revision date.",
+          "max_loss": "About 1% of book on the trimmed tranche.",
+          "what_invalidates": "Two or more insider purchases by the four sellers, next-quarter EPS at or above estimate, or two or more analyst estimate raises by 2027-01-19."
+        },
+        "risk": "The book-direction conflict is unresolved. If the book holds HZBQ short, executing this trim doubles the exposure."
+      },
+      {
+        "id": "T3",
+        "title": "Tactical RJJX-PERP short overlay on crowding and funding",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "macro"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "RJJX has a quant sell score of -0.593 (42 factors), funding of 0.284% per 8h, long/short of 2.76, and a $53.18M liquidation cluster above total OI of $37.6M. Macro's risk-off credit signal supports a crowd unwind. Micro's RJJX long is a 1-3 month thesis that does not override the quant sell or the short-term crowding, so this is a tactical short, not a structural bet. The book holds no RJJX, so this is a standalone overlay.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "0% (no existing position)",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "RJJX-PERP (short)",
+          "size": "0.5% of book notional",
+          "entry_method": "scale in over 2 days",
+          "entry_trigger": "Enter 0.25% now and the second 0.25% only if funding stays above 0.20% per 8h on day 2",
+          "rationale": "Strongest crowding signal in the set, aligned with quant sell and macro risk-off."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "Position is small enough that no separate hedge is needed."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if RJJX-PERP price rises 6% against the short, or if OI keeps rising with funding above 0.25% per 8h (crowd is following a fundamental move).",
+          "target": "Take profit at -8% to -10% on the perp, or exit when funding falls below 0.10% per 8h while price holds.",
+          "max_loss": "About 0.03% of book at the 6% stop.",
+          "what_invalidates": "Funding normalises upward with OI expanding, or a confirmed upside catalyst on RJJX (for example, a guidance raise) that moves the quant score toward neutral."
+        },
+        "risk": "Short squeeze driven by a catalyst, with funding cost on the short eroding returns over days."
+      },
+      {
+        "id": "T4",
+        "title": "THPQ credit short as partial book hedge",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "HY OAS widened 26.2bp in five days to 303.0bp and the HY-IG gap is 173.5bp, which argues for credit stress. THPQ lags its benchmark by -3.05% over five days. Macro's own confidence is medium and the HY move could be technical, so this is a reduced-size hedge at 3% rather than macro's proposed 5%. It partly offsets the equity-beta risk from the retained SVZD and HZBQ longs. Micro cannot assess it and no quant signal exists.",
+        "sell_leg": {
+          "symbol": null,
+          "action": "exit",
+          "size": "0% (no existing position)",
+          "entry_method": "market"
+        },
+        "buy_leg": {
+          "symbol": "THPQ (short)",
+          "size": "3% of book",
+          "entry_method": "scale in over 3 days",
+          "entry_trigger": "Enter 1.5% on day 1 at or below NAV 76.50 (limit); enter remaining 1.5% on day 2 or 3 only if HY OAS is above 300bp",
+          "rationale": "Credit short hedges risk-off exposure from the equity book without adding duration risk."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "THPQ short is itself the hedge.",
+          "cost": null,
+          "purpose": "Covers credit-widening risk in the retained equity book."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if THPQ NAV closes at or above 78.00 (+2.9% from 75.82 entry), or HY OAS tightens below 280bp.",
+          "target": "NAV 72.50 (-4.4%), or re-evaluate when HY OAS exceeds 330bp.",
+          "max_loss": "About 0.09% of book at the stop.",
+          "what_invalidates": "HY OAS back below 280bp, or HY-IG compresses below 150bp."
+        },
+        "risk": "The HY widening is a technical move that reverses, and THPQ's lag reflects its own holdings rather than credit."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "SVZD",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant sell at -0.664 and 35.4% concentration outweigh the high-conviction micro long. Trim 10% of book over 3 days."
+      },
+      {
+        "symbol": "HZBQ",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "EPS miss and analyst cuts support a trim, but only after confirming the book holds a long position. Trim 6% of book over 3 days."
+      },
+      {
+        "symbol": "ZTLD",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "32.8% of the book with no micro, crowd, or quant data. Cannot be assessed or traded on current evidence. Request data before any action."
+      },
+      {
+        "symbol": "RJJX",
+        "action": "hedge",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "Not held in the book. Small perp short on quant sell and crowding. Micro's long is not executed."
+      },
+      {
+        "symbol": "THPQ",
+        "action": "hedge",
+        "urgency": "this_week",
+        "linked_trade": "T4",
+        "reasoning": "Credit hedge at reduced 3% size against equity risk-off exposure."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "SVZD direction: micro high-conviction long versus quant sell and crowd short",
+        "quant_says": "Factor score -0.664, action sell, 46 factors.",
+        "bull_case": "Three insiders bought $952K, EPS beat +10.33%, six analysts raised consensus +7.18%, and all signals are dated 2026-12-20.",
+        "bear_case": "Quant is net sell, the crowd shows funding 0.193% and a $44.6M liquidation cluster, and the macro regime is deteriorating.",
+        "sided_with": "quant",
+        "ruling": "Side with quant because hard factor data outweighs narrative, and the rule requires strong qualitative reasons to override a sell with a buy. Micro's signals are real, so the position is reduced to 25% of book rather than exited. Micro's earnings thesis supports keeping that retained exposure.",
+        "resolution_data": "Form 4 filings through 2027-03-31, consensus revisions by 2027-01-19, and the factor score moving to neutral or buy."
+      },
+      {
+        "topic": "RJJX direction: micro long versus quant sell and crowd short",
+        "quant_says": "Factor score -0.593, action sell, 42 factors.",
+        "bull_case": "Four insiders bought $874K, EPS beat +8.24%, and four analysts raised consensus +7.66%.",
+        "bear_case": "Funding of 0.284% per 8h, long/short 2.76, and a liquidation cluster above total OI. HY stress and CPI at 3.64% limit multiple expansion.",
+        "sided_with": "quant",
+        "ruling": "Quant and crowd agree on direction, and the tactical horizon matches the crowd's days timeframe. No long is initiated. Micro's 1-3 month long is not executed because the quant sell and macro stress outweigh it on current data.",
+        "resolution_data": "Funding trend, OI trend, and the 2027-01-19 analyst revision date."
+      },
+      {
+        "topic": "HZBQ: book direction unknown and micro's short versus macro's book holding",
+        "quant_says": "No quant signal provided for HZBQ.",
+        "bull_case": "EPS miss -7.08%, four insider sales, and five analyst cuts argue for reducing or shorting.",
+        "bear_case": "The book may hold HZBQ long. Insider sales have diversification or tax explanations. Crowd shows OI still building.",
+        "sided_with": "micro",
+        "ruling": "Side with micro on direction, but translate it into a trim of the existing position instead of a new short. This avoids the book-conflict problem. Execution is conditional on confirming the book is long.",
+        "resolution_data": "Current position direction and size for HZBQ in the book."
+      },
+      {
+        "topic": "Macro RKMZ short (duration) on a growth-scare rally",
+        "quant_says": "No quant signal.",
+        "bull_case": "Core PCE and CPI are rising, which argues for higher yields.",
+        "bear_case": "The -20.3bp move is driven by the unemployment jump, which is consistent with a growth scare. Shorting duration runs against the late_cycle call. The unemployment invalidation sits 0.18pp from the current print.",
+        "sided_with": "none",
+        "ruling": "No trade. Macro itself cut confidence to low. The 122bp FFR-to-terminal gap is unverified, so sizing cannot be justified.",
+        "resolution_data": "Futures-curve verification of the terminal rate, and the next unemployment print against the 4.70% threshold."
+      },
+      {
+        "topic": "Crowd ZQSX prediction-market short",
+        "quant_says": "No quant signal.",
+        "bull_case": "The YES price moved +11.4 points on $60.2K volume, which looks like an overshoot.",
+        "bear_case": "No fundamental data. The launch may be imminent, and no other analyst covers the event.",
+        "sided_with": "none",
+        "ruling": "No trade. Unverifiable, and outside the book's scope.",
+        "resolution_data": "Official launch status and any public confirmation of the matching-system timeline."
+      }
+    ],
+    "risk_warnings": [
+      "ADV data was not provided for SVZD or HZBQ. Liquidity check is mandatory before any tranche executes. If ADV is below 5x trade size, use the extended exit horizon and cap daily participation at 10% of ADV.",
+      "ZTLD is 32.8% of the book with no analyst, quant, or crowd coverage. It is the largest unexamined exposure and should not be assumed safe.",
+      "Book concentration: HHI is about 0.33 before trades. Trims reduce concentration but leave the remaining book dependent on ZTLD and retained SVZD and HZBQ exposure.",
+      "Late_cycle regime with unemployment at 4.52% against the 4.70% contraction threshold, and HY OAS at 303bp against the 350bp threshold. A single data release could shift the regime and invalidate hedge sizing.",
+      "Cash from trims (16% of book in total) creates opportunity cost and drag if markets rally. Redeployment should follow fresh data on ZTLD and the verified rate curve."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "HZBQ",
+        "watch_for": "Current book position direction, and any Form 4 insider purchase by two or more of the four sellers before 2027-03-31.",
+        "if_triggered": "If the book is short or flat, cancel T2. If two or more insiders buy, pause the remaining trim."
+      },
+      {
+        "symbol": "SVZD",
+        "watch_for": "Form 4 sales by any buying insider, two or more consensus cuts by 2027-01-19, and factor score moving above 0.",
+        "if_triggered": "Sale by a buying insider or two cuts: exit the retained position. Factor score moving to neutral or buy: consider rebuilding toward 30% of book."
+      },
+      {
+        "symbol": "RJJX-PERP",
+        "watch_for": "Funding below 0.10% per 8h with OI falling, or funding above 0.25% with OI rising.",
+        "if_triggered": "Falling funding with OI decline: take profit on T3. Rising funding with OI rise: stop out T3."
+      },
+      {
+        "symbol": "HY OAS",
+        "watch_for": "Level versus the 280bp and 350bp bands (currently 303.0bp).",
+        "if_triggered": "Below 280bp: exit T4. Above 350bp: confirm contraction regime, add to T4 toward 5%, and review all equity exposure."
+      },
+      {
+        "symbol": "Unemployment",
+        "watch_for": "Next release versus the 4.70% contraction threshold (currently 4.52%).",
+        "if_triggered": "Above 4.70%: move regime to contraction, accelerate remaining SVZD and HZBQ reductions, and review ZTLD."
+      },
+      {
+        "symbol": "ZTLD",
+        "watch_for": "Any data feed for ZTLD, including earnings, insider activity, and factor score.",
+        "if_triggered": "Once data is available, run the same analyst debate before any ZTLD trade."
+      }
+    ]
+  }
+}
