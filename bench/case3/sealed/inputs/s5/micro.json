@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "JLZJ",
+      "name": "Jelazoji systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.789,
+        "estimate_eps_usd": 2.002,
+        "surprise_pct": -10.64,
+        "previous_surprise_pct": -8.21
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 953
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 5,
+        "consensus_eps_change_pct": -6.73
+      }
+    },
+    {
+      "symbol": "WZJS",
+      "name": "Wezajosi systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.291,
+        "estimate_eps_usd": 1.441,
+        "surprise_pct": -10.41,
+        "previous_surprise_pct": -9.27
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "sell",
+        "insiders": 3,
+        "total_usd_thousands": 661
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 6,
+        "consensus_eps_change_pct": -6.68
+      }
+    },
+    {
+      "symbol": "DQNT",
+      "name": "Deqanoti systems",
+      "earnings": {
+        "released_on": "2026-12-20",
+        "actual_eps_usd": 1.459,
+        "estimate_eps_usd": 1.318,
+        "surprise_pct": 10.7,
+        "previous_surprise_pct": 7.44
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-20",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 761
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-20",
+        "analysts": 7,
+        "consensus_eps_change_pct": 7.52
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "ZQNX",
+      "score": 0.874,
+      "action": "buy",
+      "coverage": 58
+    },
+    {
+      "symbol": "VRXS",
+      "score": -0.734,
+      "action": "sell",
+      "coverage": 41
+    }
+  ]
+}

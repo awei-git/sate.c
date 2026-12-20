@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "HKTZ",
+      "name": "Hekatozi perpetual swap",
+      "contract": "HKTZ-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.207,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 69.7,
+        "oi_change_5d_pct": 20.96,
+        "liquidation_cluster_usd": 55.8,
+        "long_short_ratio": 2.29,
+        "volume_24h_usd_millions": 15.65
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 214,
+        "mentions_change_24h_pct": 16.5,
+        "sentiment_polarity": 0.721
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 25.2
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "PSZZ",
+      "name": "Pesazozi perpetual swap",
+      "contract": "PSZZ-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": 0.174,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 83.2,
+        "oi_change_5d_pct": 13.73,
+        "liquidation_cluster_usd": 54.76,
+        "long_short_ratio": 2.64,
+        "volume_24h_usd_millions": 18.25
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 304,
+        "mentions_change_24h_pct": 36.8,
+        "sentiment_polarity": 0.746
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 21.3
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "ZLLN",
+      "name": "Zelaloni perpetual swap",
+      "contract": "ZLLN-PERP",
+      "observed_on": "2026-12-20",
+      "positioning": {
+        "funding_pct": -0.273,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 21.6,
+        "oi_change_5d_pct": 23.08,
+        "liquidation_cluster_usd": 43.03,
+        "long_short_ratio": 0.499,
+        "volume_24h_usd_millions": 22.61
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 296,
+        "mentions_change_24h_pct": 36.3,
+        "sentiment_polarity": -0.703
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -18.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "PBCZ",
+      "name": "Pebacozi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-20",
+      "yes_price_pct": 39.71,
+      "volume_24h_usd_thousands": 36.4,
+      "price_history": [
+        {
+          "observed_on": "2026-12-19",
+          "yes_price_pct": 35.85
+        }
+      ]
+    }
+  ]
+}

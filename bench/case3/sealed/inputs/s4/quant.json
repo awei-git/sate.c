@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "NHZW",
+      "score": 0.538,
+      "action": "buy",
+      "coverage": 39
+    },
+    {
+      "symbol": "TDDZ",
+      "score": -0.841,
+      "action": "sell",
+      "coverage": 41
+    }
+  ]
+}

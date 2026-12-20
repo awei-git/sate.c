@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-12-20",
+      "yield_pct": 3.99,
+      "change_5d_bp": -21.2
+    },
+    "5Y": {
+      "observed_on": "2026-12-20",
+      "yield_pct": 3.73,
+      "change_5d_bp": -21.7
+    },
+    "10Y": {
+      "observed_on": "2026-12-20",
+      "yield_pct": 3.91,
+      "change_5d_bp": -26.5
+    },
+    "30Y": {
+      "observed_on": "2026-12-20",
+      "yield_pct": 4.36,
+      "change_5d_bp": -28.8
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-12-20",
+    "ig_oas_bp": 93.6,
+    "hy_oas_bp": 354.3,
+    "hy_minus_ig_bp": 260.7,
+    "hy_oas_change_5d_bp": -19.5
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-12-20",
+      "value": 48.21,
+      "previous_observed_on": "2026-11-22",
+      "previous": 48.45
+    },
+    "ism_services_index": {
+      "observed_on": "2026-12-20",
+      "value": 52.45,
+      "previous_observed_on": "2026-11-22",
+      "previous": 50.69
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-12-20",
+      "value": 202,
+      "previous_observed_on": "2026-11-22",
+      "previous": 236
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-12-20",
+      "value": 3.57,
+      "previous_observed_on": "2026-11-22",
+      "previous": 3.54
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-12-20",
+      "value": 2.71,
+      "previous_observed_on": "2026-11-22",
+      "previous": 2.81
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-12-20",
+      "value": 3.76,
+      "previous_observed_on": "2026-11-22",
+      "previous": 4.34
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-12-20",
+    "vix_index": 15.51,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 3.53,
+    "move_index": 110.5
+  },
+  "policy_rate": {
+    "observed_on": "2026-12-20",
+    "ffr_pct": 3.97,
+    "market_terminal_pct": 2.85,
+    "dots_minus_futures_bp": 21.8
+  },
+  "instruments": [
+    {
+      "symbol": "KBZP",
+      "name": "Kebazopi duration fund",
+      "kind": "duration",
+      "observed_on": "2026-12-20",
+      "nav_usd": 86.75,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": 1.98
+    },
+    {
+      "symbol": "BDQH",
+      "name": "Bedaqohi credit fund",
+      "kind": "credit",
+      "observed_on": "2026-12-20",
+      "nav_usd": 42.73,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": 3.05
+    },
+    {
+      "symbol": "KVZB",
+      "name": "Kevazobi sector fund",
+      "kind": "sector",
+      "observed_on": "2026-12-20",
+      "nav_usd": 83.2,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": -2.53
+    }
+  ]
+}
