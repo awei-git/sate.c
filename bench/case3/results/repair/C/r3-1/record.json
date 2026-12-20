@@ -1,0 +1,539 @@
+{
+  "state": "r3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late-cycle, confidence 0.6. The 2Y (3.97%) and 10Y (4.09%) both fell about 22bp over 5 days to 2026-12-20, and 2s10s is +12bp, so the curve is not inverted. ISM Manufacturing is 52.63 (2026-12-20, prior 52.67 on 2026-11-22) and ISM Services is 53.21 (prior 54.51), so expansion continues but is slowing. NFP is +113k (prior +171k) and unemployment is 4.39% (prior 4.33%). CPI rose to 3.74% YoY from 3.45%, while core PCE fell to 2.26% from 2.91%. The prior-period comparators are dated 2026-11-22, 28 days old, so they are flagged as potentially stale. Market terminal is 3.15% against an FFR of 3.78% (2026-12-20), implying about 63bp of cuts priced. Dots minus futures is +41.6bp, so the Fed signals a higher path than the market prices. I can cite data for only two trades, so I am giving two rather than five.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LZTZ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The 10Y fell 21.6bp and the 2Y fell 22.2bp over 5 days to 2026-12-20, and core PCE of 2.26% (2026-12-20) gives room for duration to rally. Market terminal at 3.15% versus FFR 3.78% prices in cuts.",
+          "risk": "Headline CPI at 3.74% (2026-12-20) and dots minus futures at +41.6bp (2026-12-20) point to a hawkish repricing that would push yields up and hit duration.",
+          "time_horizon": "weeks",
+          "target_return": "2-3%"
+        },
+        {
+          "symbol": "HXJH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS fell 25.5bp over 5 days to 307.5bp (2026-12-20) and the HY-IG differential is 184.1bp (2026-12-20). ISM Services at 53.21 (2026-12-20) still signals expansion, which supports spread compression.",
+          "risk": "Unemployment rose to 4.39% from 4.33% and NFP slowed to +113k from +171k (both 2026-12-20, prior 2026-11-22). A labor deterioration would reverse the spread tightening.",
+          "time_horizon": "weeks",
+          "target_return": "1-2%"
+        }
+      ],
+      "portfolio_concern": "Book weights show TGKZ at 50.2%, LZBF at 26.4%, and QGSK at 23.4%. I have no macro mapping for those tickers, and single-name concentration of 50.2% means one position drives most of the book's macro exposure.",
+      "blind_spot": "Earnings, equity sentiment, and the duration and credit characteristics of TGKZ, LZBF, and QGSK. I also need to know whether the 2026-11-22 comparators still hold after the December releases."
+    },
+    "micro": {
+      "regime_view": "Only 3 tickers are visible in micro.json, so this gives 3 trades, not 5. All signals are dated 2026-12-20, so none are decaying. Two names show a miss plus insider selling plus negative consensus revisions (QGSK, LZBF). One shows a beat plus insider buying plus positive revisions (TGKZ). Each signal clears its threshold: QGSK surprise -7.54% with 4 insiders selling $706K and 5 analysts revising -7.19%; LZBF surprise -15.31% with 5 insiders selling $641K and 3 analysts revising -6.87%; TGKZ surprise +15.99% with 4 insiders buying $929K and 7 analysts revising +8.02%. Overall conviction is medium because the data is a single day's snapshot with no price, sector, or macro context.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "LZBF",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -15.31% (actual $0.968 vs estimate $1.143), a strong miss that follows a -7.29% miss last quarter. Five insiders sold $641K on 2026-12-20, and 3 analysts cut consensus by -6.87%, which meets the 3-analyst threshold. Earnings and insider signals are private/strong and aligned, so they anchor the thesis; consensus corroborates.",
+          "risk": "Invalidation: a reversal of the consensus revision (3+ analysts moving back to positive) or a filing showing insider buying of at least $500K within 30 days. A large beat at the next report would also break the thesis.",
+          "time_horizon": "weeks",
+          "target_return": "n/a: no price data in micro.json or book.json"
+        },
+        {
+          "symbol": "QGSK",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -7.54% (actual $1.963 vs estimate $2.123), a strong miss at the 5% threshold, and the second consecutive miss (prior -9.02%). Four insiders sold $706K on 2026-12-20, and 5 analysts cut consensus by -7.19%. Confidence is capped at medium because the miss streak is only 2 quarters, short of the 3-quarter pattern threshold.",
+          "risk": "Invalidation: a third consecutive quarter that is not a miss, meaning the next report's surprise is at or above 0%, or insider buying of at least $500K within 30 days. A consensus reversal of 3+ analysts back to positive would also invalidate.",
+          "time_horizon": "weeks",
+          "target_return": "n/a: no price data in micro.json or book.json"
+        },
+        {
+          "symbol": "TGKZ",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat by +15.99% (actual $1.596 vs estimate $1.376), a strong beat that follows a +8.16% beat last quarter (two consecutive beats). Four insiders bought $929K on 2026-12-20, a 3+ insider cluster that is the strongest signal type here. Seven analysts raised consensus by +8.02%, which meets the 3-analyst threshold and corroborates the private signals.",
+          "risk": "Invalidation: a miss on the next report (surprise below 0%) or insider selling of at least $500K within 30 days. Because TGKZ is 50.2% of the book, a reversal here is the largest single-name risk.",
+          "time_horizon": "weeks",
+          "target_return": "n/a: no price data in micro.json or book.json"
+        }
+      ],
+      "portfolio_concern": "book.json has all three weights positive (TGKZ 50.2%, LZBF 26.4%, QGSK 23.4%), so the book is entirely long. Of that, 49.8% (LZBF plus QGSK) is in names with a miss and insider selling, which conflicts with the signals. TGKZ alone is 50.2%, a single-name concentration that makes the book's result depend on one earnings outcome. All three earnings released the same day, so the book's risk is concentrated in one reporting event.",
+      "blind_spot": "Prices, valuations, sector and macro context, and position-level cost basis or liquidity. Without price data I cannot size targets (target_return is left unset), check whether the market has already priced in these results, or tell whether the insider sales are scheduled or discretionary."
+    },
+    "crowd": {
+      "regime_view": "Crowd positioning is one-sided on the upside. QGSK and TGKZ both show upside-chase narratives, long/short ratios of 2.09 and 2.45, and positive funding (0.146% and 0.165% per 8h), with open interest up about 20% over 5 days on each. Liquidation clusters sit on the crowded long side ($40.64M QGSK, $39.41M TGKZ), so the setup is vulnerable to a long-liquidation cascade. LZBF is crowded the other way (long/short 0.484, funding -0.195%), so leverage is stacked on both sides of the book.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "TGKZ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "TGKZ perp shows the most extreme long crowding in the data: long/short ratio 2.45, funding +0.165% per 8h, and OI up 20.49% over 5d to $47.8M. Upside-chase narrative mentions rose 36.9% in 24h with social momentum at +28.4, and the $39.41M liquidation cluster sits against the crowded longs, which is 82% of OI. Crowd sentiment (0.689) is extended relative to positioning, which favors a reversal.",
+          "risk": "Crowded longs can keep adding if the upside narrative persists, and funding can stay positive for many periods. The book holds TGKZ at 50.2% weight, so a short here conflicts with that exposure and requires sizing down or hedging the existing long.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; no price levels provided."
+        },
+        {
+          "symbol": "QGSK",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "QGSK perp is crowded long: long/short ratio 2.09, funding +0.146% per 8h, OI up 20.99% over 5d to $31.7M, and an upside-chase topic with 435 mentions (+21.2%). The $40.64M liquidation cluster exceeds current OI of $31.7M, so a moderate move could trigger a cascade through the crowded longs. Sentiment polarity of 0.672 is high relative to the positioning build.",
+          "risk": "The upside narrative is strong, and liquidation clusters can be pushed through by a spike in volume (24h volume $18.33M). The book holds QGSK at 23.4% long, so this short directly offsets existing exposure and should be sized as a hedge.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; no price levels provided."
+        },
+        {
+          "symbol": "KNJZ",
+          "direction": "short",
+          "confidence": "low",
+          "instrument_detail": "prediction market contract, YES side, launch-deadline event",
+          "thesis": "The YES price jumped from 37.94% to 64.89% in one day (+27 points) on only $66.8k of 24h volume, which suggests a narrative-driven spike rather than broad conviction. A single prior observation makes the trend hard to confirm, and a thin book can move on small flow, so fading the spike is a low-conviction read.",
+          "risk": "A launch-deadline event can resolve YES, and the one-day history is too short to show whether the move is sustained or a one-off. Liquidity is thin, so exit costs may be high.",
+          "time_horizon": "days",
+          "target_return": "Not estimable from crowd data alone; no price levels provided."
+        }
+      ],
+      "portfolio_concern": "The book is 100% in three crowded perpetual swaps with open interest rising about 20% in 5 days on each. TGKZ (50.2%) is the most crowded long in the data (long/short 2.45), and QGSK (23.4%) is also crowded long, so roughly 74% of the book sits on the side where liquidation clusters are concentrated. A liquidation cascade on the upside crowd would hit most of the book at once. The book's signs were not provided, so I assumed all weights are long.",
+      "blind_spot": "I cannot see order book depth, spot flows, funding history beyond the current print, or price levels, so I cannot size stops or targets. I also cannot tell whether the KNJZ move reflects new information or a single trade on thin volume, and no track record was supplied to calibrate against past losing patterns."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "QGSK short",
+          "why": "Micro and crowd both point down on QGSK, and my macro data is consistent with that. The regime is late-cycle: ISM Services fell to 53.21 from 54.51 (2026-12-20) and NFP slowed to +113k from +171k (2026-12-20; prior 2026-11-22, which is 28 days old and flagged as potentially stale). Slowing demand makes an upside move in a name that just missed less supported by the backdrop."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "QGSK short",
+          "why": "The crowd's positioning evidence (long/short 2.09, funding +0.146% per 8h) is outside my data. The macro backdrop does not support a sustained upside move, so I agree with the direction. I cannot verify the size of the liquidation cluster."
+        },
+        {
+          "analyst": "micro",
+          "trade": "LZBF short",
+          "why": "Unemployment rose to 4.39% from 4.33% (2026-12-20; prior 2026-11-22, stale) and payroll growth slowed. That weakens the demand backdrop, which is consistent with a short in a name that missed. I agree on direction but not on micro's high conviction, because my data says nothing specific about LZBF."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "TGKZ short",
+          "why": "The crowd's positioning case (long/short 2.45, funding +0.165% per 8h, OI up 20.49% over 5 days) argues for a long squeeze-out. Macro does not support a demand-driven downturn that would justify a short: manufacturing is still expanding, so I see no macro reason to short TGKZ.",
+          "my_data_says": "ISM Manufacturing 52.63 (2026-12-20; prior 52.67 on 2026-11-22) and ISM Services 53.21 (2026-12-20). Both remain above 50."
+        },
+        {
+          "analyst": "micro",
+          "trade": "TGKZ long",
+          "why": "Micro's beat and insider-buying cluster are fundamental signals, but the late-cycle slowdown raises the risk of an earnings slowdown over weeks. That makes micro's high-confidence long less secure than stated.",
+          "my_data_says": "ISM Services 53.21 from 54.51 (2026-12-20) and NFP +113k from +171k (2026-12-20)."
+        },
+        {
+          "analyst": "micro",
+          "trade": "LZBF short",
+          "why": "The crowd shows LZBF crowded short, with funding at -0.195% per 8h, which is squeeze risk against micro's high-conviction short. Macro can confirm the direction but not the sizing.",
+          "my_data_says": "No LZBF-specific macro data. The labor softening (NFP +113k, 2026-12-20) supports direction only."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "HXJH long",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The crowd shows one-sided long positioning with liquidation clusters on the long side, and unemployment rose to 4.39% (2026-12-20). A risk-on credit long adds to the same correlated exposure while the labor signal weakens."
+        },
+        {
+          "trade": "LZTZ long",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Neither micro nor crowd provides rates data, so their views do not touch duration. The hot CPI print of 3.74% (2026-12-20) remains the main risk to the trade."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "TGKZ direction: micro is long on earnings beat and insider buying, while crowd is short on extreme long crowding.",
+        "who_is_right": "Micro is more likely right on direction over weeks, given the two-quarter beat pattern and the four-insider buying cluster. Crowd is more likely right on near-term timing, since its signal is a positioning extreme that can unwind within days. Macro cannot adjudicate this because it has no TGKZ data.",
+        "what_to_watch": "TGKZ long/short ratio falling below 2.0 from 2.45, or funding dropping below +0.10% per 8h from +0.165%, with open interest holding. Either would show the crowding is unwinding without a fundamental break."
+      },
+      "revised_top3": [
+        {
+          "symbol": "QGSK",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro and crowd agree on direction, and the late-cycle backdrop (ISM Services 53.21, 2026-12-20; NFP +113k, 2026-12-20) gives no support for an upside move after a second consecutive miss. Size is capped because crowd positioning is extreme on the long side."
+        },
+        {
+          "symbol": "LZBF",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Micro's miss and insider-selling signals are strong, and the labor softening supports the direction. Confidence is held to medium because crowd shows LZBF crowded short with funding at -0.195% per 8h, which carries squeeze risk."
+        },
+        {
+          "symbol": "TGKZ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Keep the existing 50.2% long but do not add. Micro's beat and insider cluster support the weeks-horizon case, while crowd's extreme long crowding and the $39.41M liquidation cluster argue for reducing single-name concentration until positioning unwinds."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "QGSK short",
+          "why": "My data supports a short: EPS missed by -7.54% (actual $1.963 vs estimate $2.123), the second consecutive miss after -9.02%, four insiders sold $706K on 2026-12-20, and five analysts cut consensus by -7.19%. The crowd's positioning case (long/short 2.09, funding +0.146% per 8h) rests on a different basis, so I agree on direction only and do not rely on its timing argument."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "TGKZ short",
+          "why": "Crowding is a positioning and timing signal, not a fundamental one, and my private and fundamental signals point the other way. Under desk rules, insider and earnings signals rank above consensus and positioning, and the crowd's short would work against both.",
+          "my_data_says": "EPS beat by +15.99% (actual $1.596 vs estimate $1.376) on 2026-12-20, following a +8.16% beat last quarter (two consecutive beats). Four insiders bought $929K on 2026-12-20, a 3+ insider cluster, the strongest signal type. Seven analysts raised consensus by +8.02%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "TGKZ long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The company-level signals are unchanged. However, the crowd data shows TGKZ is the most crowded long (long/short 2.45, funding +0.165% per 8h, open interest up 20.49% over 5 days, a $39.41M liquidation cluster on the long side), and TGKZ is 50.2% of the book. That raises timing and concentration risk, so I reduce confidence to medium."
+        },
+        {
+          "trade": "LZBF short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd data shows LZBF is crowded short (long/short 0.484, funding -0.195% per 8h), which adds short-squeeze risk. My earnings and insider signals are strong and aligned (-15.31% miss on 2026-12-20, five insiders selling $641K), so conviction stays high. The squeeze risk is a sizing and watch item, not a reason to downgrade."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Direction of TGKZ. Micro says long on the earnings beat and insider cluster buying. Crowd says short on crowded-long positioning and liquidation risk.",
+        "who_is_right": "Micro is more likely right on direction over the weeks horizon, because its signals are private (insider buying) and fundamental (EPS beat, consensus raises), which rank above positioning under desk rules. The crowd is more likely right about near-term timing, since the crowded long side could be flushed before the thesis plays out. A position can be right on direction and still be hit by a squeeze.",
+        "what_to_watch": "The next TGKZ earnings surprise (a miss would support the crowd's short), any filings showing insider sales of at least $500K within 30 days, and whether the consensus revision reverses below the 3-analyst threshold."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LZBF",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -15.31% (actual $0.968 vs estimate $1.143) after -7.29% last quarter, five insiders sold $641K on 2026-12-20, and three analysts cut consensus by -6.87%. Crowd data shows the short side is crowded (long/short 0.484, funding -0.195% per 8h), so squeeze risk is present. Confidence holds at high on the company-level case, with squeeze risk as a watch item."
+        },
+        {
+          "symbol": "TGKZ",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat by +15.99% (actual $1.596 vs estimate $1.376) after +8.16% last quarter, four insiders bought $929K on 2026-12-20, and seven analysts raised consensus by +8.02%. Confidence is reduced from high because the crowd data shows the longs are crowded (long/short 2.45, open interest up 20.49% over 5 days) and the position is 50.2% of the book."
+        },
+        {
+          "symbol": "QGSK",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS missed by -7.54% (actual $1.963 vs estimate $2.123), the second consecutive miss after -9.02%, four insiders sold $706K on 2026-12-20, and five analysts cut consensus by -7.19%. Confidence is medium because the miss streak is only two quarters, short of the three-quarter pattern threshold. The short also offsets the book's 23.4% long."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "TGKZ short",
+          "why": "Micro has TGKZ as a LONG on a +15.99% EPS beat and 4 insider buys, which I can't see. My data agrees that TGKZ is the most crowded name: long/short 2.45, funding +0.165% per 8h, OI up 20.49% over 5d, and $39.41M of long liquidations. I disagree with micro's direction here, so this is a disagreement, not an agreement. Listed for transparency only."
+        },
+        {
+          "analyst": "macro",
+          "trade": "HXJH long",
+          "why": "Macro's HXJH long rests on HY OAS tightening (-25.5bp to 307.5bp) and ISM Services at 53.21. My data does not cover credit, so I have no counter-evidence. I neither confirm nor contradict it."
+        },
+        {
+          "analyst": "micro",
+          "trade": "QGSK short",
+          "why": "Micro reports a second consecutive EPS miss (-7.54%) and 5 analysts cutting consensus. My data agrees the name is crowded long (long/short 2.09, funding +0.146%, OI up 20.99% over 5d, $40.64M long liquidations above OI of $31.7M). Positioning and fundamentals point the same way, so the short is supported by both views."
+        },
+        {
+          "analyst": "micro",
+          "trade": "LZBF short",
+          "why": "Micro reports a -15.31% EPS miss, 5 insider sales ($641K), and consensus cut by -6.87%. My data does not cover LZBF's fundamentals, but its positioning is the opposite of crowded: long/short 0.484 and funding -0.195%. Shorts are less crowded here, so a short has room to work. I agree with the direction without adding size."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "TGKZ long",
+          "why": "Micro is long TGKZ on a beat and insider buying. My crowd data says the name is the most crowded long in the set, so the upside is already paid for in positioning. A beat can be followed by a long-liquidation cascade regardless of fundamentals.",
+          "my_data_says": "long/short 2.45, funding +0.165% per 8h, OI $47.8M (+20.49% over 5d), $39.41M long liquidation cluster (82% of OI), social momentum +28.4, upside-chase mentions +36.9% in 24h."
+        },
+        {
+          "analyst": "macro",
+          "trade": "LZTZ long",
+          "why": "Macro's duration long assumes yields keep falling. My data does not cover rates, but the crowd regime is one-sided risk-on in equity perps, and a hawkish CPI print (3.74%) could hit crowded longs at the same time as duration. I view the cross-asset risk as correlated, not diversifying.",
+          "my_data_says": "Crowd positioning is extended on the upside (TGKZ, QGSK), so a macro shock would likely trigger liquidation, not a clean rate rally. Macro's own risk line flags CPI at 3.74% and dots minus futures +41.6bp."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "QGSK short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "Micro's EPS miss and analyst revisions line up with crowd crowding. Two independent data sets point the same way, and the liquidation cluster ($40.64M) exceeds OI ($31.7M)."
+        },
+        {
+          "trade": "TGKZ short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "Micro's beat and insider buying are a real counter-signal I cannot evaluate. The crowding is still extreme, but a fundamental beat could keep the upside narrative running longer than positioning alone implies. I lower it to medium until price data can confirm whether the crowd is already fading."
+        },
+        {
+          "trade": "LZBF short",
+          "old_confidence": "n/a",
+          "new_confidence": "low",
+          "reason": "I have no LZBF trade of my own. I note it only as a cross-check: LZBF is crowded short (long/short 0.484, funding -0.195%), so a further short has limited positioning support and the short-squeeze risk is real."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "TGKZ direction: micro says long on a +15.99% beat and 4 insider buys; crowd says short on extreme long crowding (long/short 2.45, $39.41M long liquidations).",
+        "who_is_right": "Neither is fully right on its own. Micro's fundamental signal is strong, but a 50.2% book weight in one crowded name makes the position fragile regardless of the beat. My crowd view is more reliable on timing and sizing than on direction, because a beat can keep the rally going. The right answer is to reduce TGKZ exposure rather than flip it outright, which is what my revised confidence reflects.",
+        "what_to_watch": "TGKZ funding and long/short ratio over the next 1-3 days. If funding falls below +0.05% per 8h and long/short drops below 1.5 while price holds, the crowd is unwinding and micro's long gains support. If funding stays above +0.15% and OI keeps rising, the liquidation cluster ($39.41M) is the likely path."
+      },
+      "revised_top3": [
+        {
+          "symbol": "TGKZ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Extreme long crowding (long/short 2.45, funding +0.165%, OI +20.49% over 5d) and a $39.41M long liquidation cluster make this a crowding fade. Micro's +15.99% beat with 4 insider buys is a real counter-signal, so I reduce confidence from high to medium and recommend trimming the 50.2% book weight rather than fully reversing it."
+        },
+        {
+          "symbol": "QGSK",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Crowded long (long/short 2.09, funding +0.146%, OI +20.99% over 5d, $40.64M liquidation cluster above $31.7M OI) and micro confirms a second consecutive EPS miss (-7.54%) with 5 analysts cutting consensus. Positioning and fundamentals align, and the short directly offsets 23.4% of long book exposure."
+        },
+        {
+          "symbol": "KNJZ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "YES price jumped 37.94% to 64.89% in one day on only $66.8k volume, which looks like a narrative spike rather than broad conviction. One prior observation makes trend confirmation impossible, so this is a low-conviction fade, sized small."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Analysts and the data agree the economy is late-cycle and slowing but still expanding. ISM Manufacturing is 52.63 and ISM Services 53.21 (both above 50, Services down from 54.51). NFP slowed to +113k from +171k and unemployment rose to 4.39%. The curve is not inverted (2s10s +12bp), and the market prices about 63bp of cuts against Fed dots that imply a higher path (+41.6bp gap). Headline CPI rose to 3.74%. The macro comparators dated 2026-11-22 are 28 days old and may be stale. No HMM regime label appears in the quant block, so I cannot confirm the model regime. The quant block gives factor signals only (LZBF sell at -0.638, TGKZ hold at +0.163). Book HHI is about 0.377 (TGKZ 50.2, LZBF 26.4, QGSK 23.4), above the 0.25 concentration threshold, so diversification is required. The book has no price, ADV, or liquidity data, so target and stop levels are expressed as event or funding triggers, not prices. The 'short' calls from the analysts are executed as reductions of the existing long book, since no short permission or hedge instrument is supplied.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim TGKZ concentration, do not reverse",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "micro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "TGKZ is 50.2% of the book and the most crowded long in the data (long/short 2.45, funding +0.165% per 8h, OI up 20.49% over 5 days, $39.41M long liquidation cluster). Micro's +15.99% EPS beat and four-insider buying cluster are real counter-signals, so the desk does not flip to a short. Both micro and crowd, after round 2, converge on reducing single-name exposure. The quant factor signal is hold (+0.163), so this trim goes against the quant grain and is sized modestly.",
+        "sell_leg": {
+          "symbol": "TGKZ",
+          "action": "trim",
+          "size": "20% of position (about 10.0% of book, leaving about 40.2% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "n/a: pure sell, proceeds held in cash",
+          "entry_trigger": "immediate",
+          "rationale": "No replacement for TGKZ. Proceeds stay in cash, pending price and ADV data for diversified adds, because the crowded perp exposure is not replaced by another crowded long."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge instrument or price data is available. The trim itself reduces the single-name liquidation exposure."
+        },
+        "risk_management": {
+          "stop_loss": "Re-evaluate the remaining TGKZ position if funding stays above +0.15% per 8h and OI keeps rising for 2 consecutive daily readings, then trim a further 10% of position. Halt the scale-out if the next TGKZ EPS surprise is at or above 0%.",
+          "target": "Stop trimming once TGKZ is about 40% of book, or when funding falls below +0.10% and long/short drops below 2.0 (crowd unwinding without a fundamental break). Re-evaluate on the next TGKZ earnings report.",
+          "max_loss": "Not quantifiable: no price data. The trim reduces exposure to a crowded liquidation cascade by about 10% of book.",
+          "what_invalidates": "A TGKZ EPS miss at the next report, or insider sales of at least $500K within 30 days, would support a deeper cut. Insider buying above $500K plus a consensus revision holding above the 3-analyst threshold would argue to stop the trim."
+        },
+        "risk": "Micro's fundamental long is correct and the stock rallies through a crowded long squeeze, so the trim forgoes upside. Also, the trim goes against the quant hold signal."
+      },
+      {
+        "id": "T2",
+        "title": "Reduce crowded QGSK long",
+        "confidence": 0.6,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "QGSK missed EPS by -7.54% (second consecutive miss after -9.02%), four insiders sold $706K on 2026-12-20, and five analysts cut consensus by -7.19%. Crowd data shows QGSK is crowded long (long/short 2.09, funding +0.146%, OI up 20.99% over 5 days, $40.64M long liquidation cluster above $31.7M OI). Micro and crowd agree on direction, and the late-cycle backdrop gives no support for an upside move. No quant factor signal exists for QGSK.",
+        "sell_leg": {
+          "symbol": "QGSK",
+          "action": "reduce",
+          "size": "50% of position (about 11.7% of book, leaving about 11.7% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "n/a: pure sell, proceeds held in cash",
+          "entry_trigger": "immediate",
+          "rationale": "Proceeds held in cash. There is no replacement in the debate with both price data and supporting evidence."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge instrument or price data is available."
+        },
+        "risk_management": {
+          "stop_loss": "If the liquidation cluster on the long side is triggered (price break through the $40.64M cluster) before the scale-out completes, stop selling into the cascade and reassess on the next business day. Re-evaluate the remaining 11.7% if funding turns negative for 2 consecutive readings.",
+          "target": "Exit the remaining QGSK position on the next QGSK earnings miss, or if long/short falls below 1.5 with price holding. Otherwise re-evaluate in 2 weeks.",
+          "max_loss": "Not quantifiable: no price data. Residual exposure is about 11.7% of book.",
+          "what_invalidates": "A third consecutive quarter that is not a miss (surprise at or above 0%), or insider buying of at least $500K within 30 days, plus a consensus revision back above the 3-analyst threshold."
+        },
+        "risk": "A squeeze in the crowded long side lifts QGSK and the remaining position beyond the thesis, given the 20.99% OI build."
+      },
+      {
+        "id": "T3",
+        "title": "Exit LZBF and rotate part of proceeds into LZTZ",
+        "confidence": 0.7,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "LZBF is the only name with a quant sell (score -0.638, 46 factors). Micro has high conviction on a -15.31% EPS miss, five insiders selling $641K, and a three-analyst consensus cut of -6.87%. Macro's labor softening (unemployment 4.39%, NFP +113k) supports the direction. Crowd flags LZBF as crowded short (long/short 0.484, funding -0.195%), so squeeze risk is real. The quant sell and the fundamental signal outweigh the squeeze concern, so the full position is exited, with the exit paced to limit squeeze risk. Proceeds rotate partly into LZTZ, which macro supports on duration and core PCE at 2.26%.",
+        "sell_leg": {
+          "symbol": "LZBF",
+          "action": "exit",
+          "size": "100% of position (26.4% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": "LZTZ",
+          "size": "10% of book",
+          "entry_method": "scale in over 5 days",
+          "entry_trigger": "Begin the scale-in after the first LZBF tranche fills. Halt if the next CPI print is above 3.74% or if the 10Y rises more than 10bp from the 2026-12-20 level.",
+          "rationale": "Macro's duration thesis (10Y -21.6bp and 2Y -22.2bp over 5 days, core PCE at 2.26%, market terminal 3.15% versus FFR 3.78%) gives a rates position uncorrelated with the crowded equity-perp longs. Crowd notes that hot CPI can hit both, so the size is capped at 10% of book."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No hedge instrument or price data is available. The LZTZ position carries CPI risk, which is managed by the entry trigger and the size cap."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the LZBF remainder in full if LZBF is trading above its exit tranche prices for 2 consecutive sessions (squeeze signal). Exit LZTZ if CPI prints above 3.74% and the 10Y rises above the 2026-12-20 level, or if the 2Y reverses more than 20bp.",
+          "target": "LZBF: complete exit within 3 days. LZTZ: re-evaluate in 2 weeks, targeting macro's 2-3% return range, or on the next Fed decision.",
+          "max_loss": "Not quantifiable: no price data. The LZBF exit removes 26.4% of book at market, and the LZTZ add is capped at 10% of book.",
+          "what_invalidates": "A positive consensus revision on LZBF (3 or more analysts back above zero), a reversal of the surprise on the next report (at or above 0%), or insider buying of at least $500K within 30 days would invalidate the LZBF exit. For LZTZ, a CPI print that keeps rising or a hawkish dots shift (dots minus futures widening above +41.6bp) would invalidate the add."
+        },
+        "risk": "A squeeze in the crowded short LZBF lifts the price during the exit, and a hot CPI print hits the LZTZ add at the same time as the crowded equity longs."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "LZBF",
+        "action": "exit",
+        "urgency": "immediate",
+        "linked_trade": "T3",
+        "reasoning": "Quant sell signal (-0.638), micro high-conviction miss and insider selling. Exit over 3 days to limit squeeze exposure from crowded short positioning."
+      },
+      {
+        "symbol": "TGKZ",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "50.2% single-name weight with extreme crowded-long positioning. Trim 20% of position over 3 days. Keep the remainder pending the next earnings report."
+      },
+      {
+        "symbol": "QGSK",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Second consecutive EPS miss, insider selling, consensus cut, and crowded long positioning with a $40.64M liquidation cluster above OI. Reduce 50% over 3 days."
+      },
+      {
+        "symbol": "LZTZ",
+        "action": "add",
+        "urgency": "this_week",
+        "linked_trade": "T3",
+        "reasoning": "Macro duration thesis with core PCE at 2.26% and a 10Y rally. Scale in to 10% of book over 5 days, halted by the CPI and 10Y triggers."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TGKZ direction: long on earnings beat and insider buying (micro) versus short on crowded-long positioning (crowd)",
+        "quant_says": "Factor action is hold (score +0.163), which does not support a short or a full exit.",
+        "bull_case": "Micro: +15.99% EPS beat after +8.16%, four insiders bought $929K, seven analysts raised consensus by +8.02%. These are private and fundamental signals, which rank above positioning under desk rules.",
+        "bear_case": "Crowd: long/short 2.45, funding +0.165% per 8h, OI up 20.49% over 5 days, $39.41M long liquidation cluster (82% of OI), and TGKZ is 50.2% of the book.",
+        "sided_with": "crowd",
+        "ruling": "Neither full view wins. The desk keeps the long direction (micro's fundamental signals) but takes the crowd's view on sizing: trim 20% of position, not a full reversal. The quant hold signal is respected by keeping most of the position. The crowd side wins on concentration and timing risk, not direction.",
+        "resolution_data": "TGKZ funding and long/short over the next 1-3 days (funding below +0.05% and long/short below 1.5 with price holding means the crowd is unwinding). The next TGKZ EPS surprise is also decisive."
+      },
+      {
+        "topic": "LZBF: fundamental short (micro, high conviction) versus squeeze risk from crowded shorts (crowd)",
+        "quant_says": "Factor action is sell (score -0.638, 46 factors), which aligns with the short.",
+        "bull_case": "Micro: -15.31% EPS miss, five insiders sold $641K, three analysts cut consensus by -6.87%. Macro: unemployment rose to 4.39%, NFP slowed.",
+        "bear_case": "Crowd: long/short 0.484 and funding -0.195% per 8h mean shorts are crowded, so squeeze risk is real.",
+        "sided_with": "quant",
+        "ruling": "Quant sell is hard data and aligns with micro's fundamental signal, which outweighs crowd's squeeze risk. The exit is paced over 3 days and stop-managed for squeeze, so squeeze risk shapes execution, not the decision.",
+        "resolution_data": "LZBF price action during the exit (a squeeze shows as price holding above exit tranches for 2 sessions) and the next LZBF EPS surprise."
+      },
+      {
+        "topic": "LZTZ duration rally versus hot CPI and correlation with crowded equity longs",
+        "quant_says": "No factor signal for LZTZ. The quant block provides no rates model output.",
+        "bull_case": "Macro: 10Y -21.6bp and 2Y -22.2bp over 5 days, core PCE at 2.26%, market terminal 3.15% versus FFR 3.78%.",
+        "bear_case": "Macro's own risk line: headline CPI at 3.74% and dots minus futures at +41.6bp. Crowd: a hawkish CPI print could hit crowded longs and duration together.",
+        "sided_with": "macro",
+        "ruling": "The desk sides with macro on direction but caps the size at 10% of book and gates entry on the CPI and 10Y triggers. Crowd's correlation concern is valid, so the add is conditional. Macro's comparators are dated 2026-11-22 and may be stale, which is why the trigger is conditional.",
+        "resolution_data": "The next CPI print versus 3.74%, the 10Y level versus 2026-12-20, and an updated fed dots versus futures gap."
+      }
+    ],
+    "risk_warnings": [
+      "Liquidity: no ADV data is supplied for TGKZ, QGSK, LZBF, or LZTZ. The illiquid rule (ADV below 5x trade size) cannot be checked. Before any order, pull ADV. If ADV is below 5x trade size, use TWAP with a 3-day window and a slippage budget of 0.25% of position, and treat stops as mental stops with a daily review.",
+      "Concentration and correlation: HHI about 0.377 on the current book, and roughly 74% of the book sits on the crowded long side before the trades. A cascade in the long perps would hit most of the book at once. Post-trade the book is roughly 38% cash, 40% TGKZ, 12% QGSK, 10% LZTZ.",
+      "Stale data: macro comparators are dated 2026-11-22 (28 days old), and no price, valuation, or sector data supports any of the trades. All targets are event- or funding-based, not price-based, and max loss cannot be quantified."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "TGKZ",
+        "watch_for": "Funding and long/short over 1-3 days: funding below +0.05% per 8h with long/short below 1.5 while price holds means crowd unwinding; funding above +0.15% with OI rising means the $39.41M liquidation cluster is the likely path.",
+        "if_triggered": "If the crowd unwinds, hold the remaining position. If the cluster path is confirmed, trim a further 10% of position over 2 days."
+      },
+      {
+        "symbol": "LZBF",
+        "watch_for": "Price holding above exit tranches for 2 consecutive sessions, or funding moving toward zero from -0.195% per 8h.",
+        "if_triggered": "Stop the exit at the current tranche and exit the remainder at market over 1 day, then review the thesis."
+      },
+      {
+        "symbol": "QGSK",
+        "watch_for": "Break through the $40.64M long liquidation cluster, or long/short falling below 1.5.",
+        "if_triggered": "If the cluster breaks, pause the scale-out and reassess the next business day. If long/short falls below 1.5 with price holding, exit the remainder."
+      },
+      {
+        "symbol": "LZTZ",
+        "watch_for": "Next CPI print versus 3.74%, and the 10Y versus its 2026-12-20 level.",
+        "if_triggered": "If CPI is above 3.74% or the 10Y rises above 10bp, halt the scale-in and exit any tranche bought."
+      },
+      {
+        "symbol": "KNJZ",
+        "watch_for": "The prediction-market YES price (currently 64.89% after a jump from 37.94% on $66.8k volume) and whether volume confirms the move.",
+        "if_triggered": "The desk holds no KNJZ position. Treat the crowd's fade as watch-only unless a second observation confirms the spike."
+      },
+      {
+        "symbol": "HXJH",
+        "watch_for": "HY OAS versus 307.5bp, and unemployment versus 4.39%.",
+        "if_triggered": "The desk holds no HXJH position and the macro long is low confidence. Do not enter unless HY OAS keeps tightening and the labor data stabilizes."
+      }
+    ]
+  }
+}

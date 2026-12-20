@@ -1,0 +1,519 @@
+{
+  "state": "r2",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Late cycle, confidence 0.55. ISM Manufacturing is in contraction at 47.21 (2026-12-20, down from 48.7 on 2026-11-22; that prior print is 28 days old and potentially stale), while ISM Services is still expanding at 50.48 (2026-12-20, from 52.76). NFP rose to 243k (2026-12-20, from 188k) and unemployment fell to 3.91% (from 3.97%). CPI eased to 2.83% (from 3.13%) while Core PCE edged up to 2.49% (from 2.47%). Credit is rallying: HY OAS is 394.6bp (2026-12-20) after tightening 48.3bp over 5 days. The Fed funds rate is 4.17% against a market-implied terminal of 2.94% (2026-12-20), so about 123bp of cuts are priced while dots sit 30.2bp above futures. That gap is the central tension. Yields rose 12 to 15bp over 5 days across the curve (2Y 3.84%, 10Y 4.43%, 2s10s about +59bp). Only 3 ideas are supported by the data.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "ZT",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "Market terminal is 2.94% against FFR 4.17% (2026-12-20), so the front end prices roughly 123bp of cuts. ISM Manufacturing fell to 47.21 (2026-12-20). Entry 2Y yield 3.84% (2026-12-20). Stop at 2Y yield 4.05% (about 21bp of risk). Target 2Y yield 3.45% (about 39bp of gain). Risk-reward about 1.9:1. Sizing 5%, which adds to the existing duration exposure in NBZD (31.9% book weight).",
+          "risk": "Strong payrolls (243k on 2026-12-20) and Core PCE rising to 2.49% keep the Fed on hold, and dots 30.2bp above futures would reprice the front end higher. Stop at 2Y yield 4.05%. Invalidated if 2Y yield closes above 4.05% or ISM Services stays above 50 with NFP above 250k.",
+          "time_horizon": "weeks",
+          "target_return": "about +0.7% price (2Y yield 3.84% to 3.45%, roughly 1.9 duration)"
+        },
+        {
+          "symbol": "HYG",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "HY OAS is 394.6bp and HY-IG is 293.7bp (both 2026-12-20), after a 48.3bp tightening in 5 days. IG OAS is 100.9bp (2026-12-20). ISM Manufacturing is in contraction at 47.21 (2026-12-20). Entry at HY OAS 394.6bp. Stop at HY OAS 420bp (about 25bp of risk). Target at HY OAS 360bp (about 35bp of gain). Risk-reward about 1.4:1. Sizing 4%.",
+          "risk": "Spreads can keep compressing on carry and strong NFP (243k, 2026-12-20). Stop at HY OAS 420bp. Invalidated if HY OAS closes below 375bp, or if ISM Manufacturing rebounds above 50 with ISM Services above 52.",
+          "time_horizon": "weeks",
+          "target_return": "about +1.2% price (OAS 394.6bp to 360bp, roughly 3.5 spread duration)"
+        },
+        {
+          "symbol": "VIXY",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "VIX is 16.22 with contango, and the 3-month minus spot spread is 1.48 points (both 2026-12-20). MOVE is 84.8 (2026-12-20). Protection is cheap while HY is tight and the rate path is contested. Entry VIX 16.22 (2026-12-20). Stop at VIX 14.0 (about 2.2 points of risk). Target at VIX 22.0 (about 5.8 points of gain). Risk-reward about 2.6:1. Sizing 3%.",
+          "risk": "Contango and decay erode a long VIXY position, so the hedge can bleed if spot VIX stays below 16. Stop at VIX 14.0. Invalidated if VIX closes below 14.0 or the VIX term structure turns to backwardation with spot above 18.",
+          "time_horizon": "weeks",
+          "target_return": "about +30% if VIX reaches 21 (from 16.22), net of roll decay"
+        }
+      ],
+      "portfolio_concern": "The book has a 31.9% weight in NBZD, a duration fund that lagged its government bond basket by -1.51% over 5 days (2026-12-20). The ZT trade adds duration on top of it. Roughly 12% of combined sizing across the three ideas sits in correlated risk-off and duration trades (ZT 5%, HYG 4%, VIXY 3%), inside the 15% cap. BLGX at 36.9% and XCTV at 31.2% are not covered by macro data, and I cannot assess their rate or spread sensitivity.",
+      "blind_spot": "I have no prices for ZT, HYG, or VIXY, so every entry and stop above is a yield, spread, or VIX level, not a tradeable quote. I also lack an ISM Manufacturing print after 2026-11-22, forward rate expectations beyond the terminal rate, and the Fed reaction function behind the 30.2bp dots-versus-futures gap."
+    },
+    "micro": {
+      "regime_view": "Company-level data only, covering three names (XCTV, RFQH, BLGX) with every field dated 2026-12-20, so nothing is decaying. XCTV and RFQH beat EPS by 11.88% and 9.64%, each following a beat of 7.18% and 9.17%, and both have insider buying and upward analyst revisions. BLGX missed by -9.28% after a -6.55% miss, with insider selling and downward revisions. No macro, sector, or price data is visible, so this view is limited to fundamentals and flow for these three names.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "XCTV",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat by 11.88% ($2.185 actual vs $1.953 estimate), the second straight beat of 5% or more after 7.18%. Five insiders filed buys totaling $767K on 2026-12-20, which meets the 3+ insider strongest-signal threshold. Seven analysts raised consensus EPS by 5.32%, also above the 3-analyst threshold. No signal is decaying and none conflicts.",
+          "risk": "Invalidated if a filing dated before 2027-01-31 shows net insider selling of at least $500K, or if the consensus EPS change turns negative in the next revision cycle, which would remove the analyst leg of the thesis. Existing book weight is 31.2%, so an adverse move would be material.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: no price data is visible to derive a return %."
+        },
+        {
+          "symbol": "RFQH",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat by 9.64% ($2.150 actual vs $1.961 estimate), following a 9.17% beat last quarter, which is two consecutive quarters of 5% or more. Four insiders bought $662K on 2026-12-20, meeting the 3+ insider strongest-signal threshold. Six analysts raised consensus EPS by 4.95%, meeting the 3-analyst threshold.",
+          "risk": "Invalidated if insider sales of at least $500K are filed before 2027-01-31 or if the next consensus revision is negative. Only two quarters of surprise history are visible, so a third-quarter miss would weaken the persistence argument.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: no price data is visible to derive a return %."
+        },
+        {
+          "symbol": "BLGX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -9.28% ($1.858 actual vs $2.048 estimate), the second consecutive miss of 5% or more after -6.55%. Four insiders sold $658K on 2026-12-20, meeting the 3+ insider strongest-signal threshold. Four analysts cut consensus EPS by -7.08%, meeting the 3-analyst threshold. The book currently holds BLGX long at 36.9%, which is the largest position, so this short runs directly against existing exposure.",
+          "risk": "Invalidated if insider buying of at least $500K is filed before 2027-01-31, or if a consensus revision turns positive. Because the book is long 36.9%, the position needs a trim or hedge decision before any short is put on, and a reversal would hurt the existing long.",
+          "time_horizon": "weeks",
+          "target_return": "Not estimable: no price data is visible to derive a return %."
+        }
+      ],
+      "portfolio_concern": "The book is concentrated in three names (BLGX 36.9%, NBZD 31.9%, XCTV 31.2%), and our data gives a short signal on BLGX, the largest long. NBZD, which is 31.9% of the book, has no data in micro.json, so its risk cannot be assessed. All three names reported on the same day, so the book's near-term P&L is exposed to one shared earnings-cycle outcome.",
+      "blind_spot": "Price levels, volume, and returns, which are needed to set target returns and check whether the surprises are already priced in. Macro and sector flows, which would show whether the BLGX miss and the XCTV and RFQH beats are idiosyncratic. Any data on NBZD, a third of the book. Beyond the two quarters of surprise history shown, the earnings history needed to confirm the persistence pattern."
+    },
+    "crowd": {
+      "regime_view": "Crowded long leverage across all three observed perps: funding 0.226-0.277% per 8h (about 250-300% annualised), long/short ratios 1.76-2.71, OI up 16-25% over 5 days, and liquidation clusters equal to 48-110% of OI. The crowd narrative is one-sided 'upside chase' with few mentions of liquidation risk.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "BLGX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "BLGX-PERP (perpetual swap, 8h funding): highest long/short ratio in the set at 2.71, funding 0.261% per 8h, OI +21.72% over 5d, and a $29.01M liquidation cluster equal to about 110% of $26.4M OI. 24h volume of $27.49M (about 1.04x OI) shows active turnover. Size REDUCED given crowding; a squeeze could cascade through the cluster.",
+          "risk": "Short squeeze if the upside-chase narrative (mentions +26.6% in 24h, polarity 0.567) draws in fresh longs and pushes price through the cluster before it liquidates the crowd.",
+          "time_horizon": "days",
+          "target_return": "-6% to -12%"
+        },
+        {
+          "symbol": "RFQH",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "RFQH-PERP (perpetual swap, 8h funding): long/short ratio 2.29, funding 0.226% per 8h, OI +16.46% over 5d, and a $56.35M liquidation cluster equal to about 95% of $59.3M OI. Volume of $11.75M is only about 0.20x OI, so thin liquidity could make any cascade sharper. Size REDUCED.",
+          "risk": "Thin 24h volume can let upside moves run without absorbing longs, and the upside-chase narrative (mentions +17.1% in 24h) may keep funding positive longer than expected.",
+          "time_horizon": "days",
+          "target_return": "-8% to -15%"
+        },
+        {
+          "symbol": "XCTV",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "XCTV-PERP (perpetual swap, 8h funding): highest funding in the set at 0.277% per 8h, highest 5d OI growth at +24.76% on $66.4M OI, and highest sentiment polarity at 0.724 with mentions +29.2% in 24h. Liquidation cluster of $31.7M is about 48% of OI, and the long/short ratio of 1.76 is the least lopsided of the three, so the crowding signal is somewhat weaker. Size REDUCED.",
+          "risk": "Lowest long/short ratio of the three means the long side is less dominant, so a squeeze may stall before triggering a cascade. Continued positive sentiment could also sustain funding.",
+          "time_horizon": "days",
+          "target_return": "-5% to -10%"
+        },
+        {
+          "symbol": "XGMJ",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "XGMJ prediction market (yes contract, 'matching system launched by month end'): yes price jumped from 33.41% to 64.09% in one day (+30.7 points) on only $66.3k of 24h volume. A spike this large on thin volume with a single prior data point looks more like noise than information, so fading the move is a low-confidence contrarian view. Size REDUCED.",
+          "risk": "Confirmed launch news would push yes toward 100%, and the one-day history is too short to show whether the move is sustained or a one-off.",
+          "time_horizon": "days",
+          "target_return": "-10% to -25%"
+        }
+      ],
+      "portfolio_concern": "BLGX (36.9%) and XCTV (31.2%) make up 68.1% of the book, and both show crowded-long positioning in the crowd data (BLGX L/S 2.71; XCTV funding 0.277%, OI +24.76%). The three perps share one long-crowding factor, so a long-liquidation cascade would hit them together. NBZD (31.9%) has no crowd data, so its risk is unobserved. Book direction is not stated; if the book is net long, this is concentrated exposure to the same crowded side.",
+      "blind_spot": "Spot flows, order book depth at the liquidation levels, confirmation that liquidation clusters sit on the long side, crowd data for NBZD, the direction of the book's positions, and any data for the other 2 instruments beyond the 4 provided."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "XCTV long",
+          "why": "The macro backdrop does not argue against an earnings-led long. Payrolls rose to 243k (2026-12-20, from 188k), unemployment fell to 3.91% (2026-12-20, from 3.97%), and ISM Services is still expanding at 50.48 (2026-12-20). Demand is holding up, so I see no macro reason to fade a company-level beat. I cannot verify the EPS figures or the insider and revision data, so this agreement covers only the macro context."
+        },
+        {
+          "analyst": "micro",
+          "trade": "RFQH long",
+          "why": "Same macro logic as XCTV. Services demand (ISM Services 50.48, 2026-12-20) and payroll growth (243k, 2026-12-20) do not signal a demand shock that would hit a company after a beat. I cannot test the EPS or flow data behind the thesis."
+        },
+        {
+          "analyst": "micro",
+          "trade": "BLGX short",
+          "why": "ISM Manufacturing is in contraction at 47.21 (2026-12-20, down from 48.7 on 2026-11-22; the prior print is 28 days old and potentially stale). Weak factory activity is a headwind for manufacturing-exposed names. I do not know BLGX's sector exposure, so this agreement holds only if BLGX is cyclical."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "XCTV short",
+          "why": "The crowd short rests on positioning unwinding, which my macro data does not show as a trigger. Credit is in a strong risk-on phase, and the short-squeeze risk the crowd notes is a positioning story, not a macro shock.",
+          "my_data_says": "HY OAS tightened 48.3bp in 5 days to 394.6bp (2026-12-20). IG OAS is 100.9bp (2026-12-20). HY-IG is 293.7bp (2026-12-20). NFP is 243k (2026-12-20). Credit and labour data point to continued risk appetite, not a macro-driven liquidation."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "RFQH short",
+          "why": "The crowd short depends on a liquidation cascade. My macro data gives no sign of a shock that would start one, and credit spreads are tightening rather than widening, which argues against a sharp downside move in leveraged names over the coming weeks.",
+          "my_data_says": "HY OAS 394.6bp, down 48.3bp over 5 days (2026-12-20). Yields rose 12 to 15bp over 5 days across the curve (2Y 3.84%, 10Y 4.43%, 2026-12-20), which is a rates move, not a credit stress signal."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "VIXY long",
+          "old_confidence": "low",
+          "new_confidence": "medium",
+          "reason": "The crowd data shows liquidation clusters at 48% to 110% of open interest across the three perps, plus funding near 0.23% to 0.28% per 8h (crowd, 2026-12-20). A cascade in crypto perps would be a volatility event, which makes a VIX hedge more valuable. This is a cross-asset link, not direct evidence about VIX. My own VIX data is unchanged at 16.22 with contango (2026-12-20)."
+        },
+        {
+          "trade": "HYG short",
+          "old_confidence": "medium",
+          "new_confidence": "medium",
+          "reason": "Unchanged. The crowd's leverage data is consistent with spreads being stretched, but the macro trend is still tightening, so I keep the sizing at medium."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the macro risk-on backdrop (credit tightening, strong payrolls) holds, or whether leveraged crowding in the single names and perps unwinds in the near term.",
+        "who_is_right": "Both are partly right, on different horizons. The crowd is more likely right about short-horizon liquidation risk, because the positioning is measurably stretched, though its data does not show when a cascade would start. I am more likely right about the weeks-to-months credit trend, because HY OAS and payrolls point to intact risk appetite. Macro has no visible trigger for a cascade, so the crowd's short thesis lacks a catalyst from my side.",
+        "what_to_watch": "HY OAS closing above 420bp would confirm a credit turn and support the crowd's short thesis. A close below 375bp would confirm that the credit rally is intact and weaken it. On the crowd side, funding falling below 0.1% per 8h would indicate the leverage is unwinding without a macro trigger. ISM Services falling below 50 on the next print would confirm a macro slowdown."
+      },
+      "revised_top3": [
+        {
+          "symbol": "VIXY",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "VIX is 16.22 with contango, and the 3-month minus spot spread is 1.48 points (both 2026-12-20). Crowded leverage in crypto perps, with liquidation clusters at 48% to 110% of open interest (crowd data), raises the odds of a volatility spike. The hedge is cheap relative to that tail risk. Stop at VIX 14.0. Target VIX 22.0."
+        },
+        {
+          "symbol": "HYG",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "HY OAS is 394.6bp after tightening 48.3bp in 5 days (both 2026-12-20). The crowd's leverage data suggests spreads may be stretched. Macro momentum still favours tightening, and ISM Manufacturing at 47.21 (2026-12-20) gives no sign of a credit turn yet. Entry 394.6bp, stop 420bp, target 360bp."
+        },
+        {
+          "symbol": "ZT",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "The market terminal is 2.94% against the fed funds rate of 4.17% (2026-12-20), so about 123bp of cuts are priced. Dots sit 30.2bp above futures, which limits how far the front end can rally. Neither the micro nor the crowd data touches rates, so the thesis is unchanged. Entry 2Y yield 3.84%, stop 4.05%, target 3.45%. Note that NBZD is 31.9% of the book with its own duration exposure, which I cannot assess."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "BLGX short",
+          "why": "My data also points to a short: EPS missed by -9.28% ($1.858 vs $2.048), the second straight miss of 5% or more after -6.55%, four insiders sold $658K on 2026-12-20, and four analysts cut consensus EPS by -7.08%. The crowd analyst reaches the same direction from positioning (L/S 2.71, funding 0.261% per 8h, a $29.01M liquidation cluster), a different basis that corroborates the trade."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "XCTV short",
+          "why": "Crowd's short rests on positioning: funding of 0.277% per 8h, OI +24.76% over 5 days, and a long-crowding read. My data shows the opposite fundamental signal: EPS beat by 11.88% ($2.185 vs $1.953), the second straight beat of 5% or more after 7.18%, five insiders bought $767K on 2026-12-20 (meeting the 3+ insider threshold), and seven analysts raised consensus EPS by 5.32%. Insider and earnings data rank above crowd positioning under my rules, and the crowd's time horizon is days while mine is weeks.",
+          "my_data_says": "Five insider buys totaling $767K on 2026-12-20; EPS beat of 11.88% following a 7.18% beat; seven analysts raising consensus EPS by 5.32%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "RFQH short",
+          "why": "Crowd's short rests on positioning (L/S 2.29, funding 0.226%, OI +16.46% over 5 days, a $56.35M liquidation cluster, thin volume at 0.20x OI). My data shows two consecutive EPS beats of 5% or more (9.64% after 9.17%), four insiders bought $662K on 2026-12-20, and six analysts raised consensus EPS by 4.95%. The fundamental and insider evidence is stronger and more recent than the crowd's positioning read.",
+          "my_data_says": "Four insider buys totaling $662K on 2026-12-20; EPS beat of 9.64% ($2.150 vs $1.961) after a 9.17% beat; six analysts raising consensus EPS by 4.95%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "XCTV long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "The crowd data shows XCTV is one of three perps with crowded-long positioning, sharing one long-crowding factor. A long-liquidation cascade would hit XCTV with BLGX, and the two make up 68.1% of the book. The fundamental signal is unchanged, but the sizing and timing risk is higher, so I lower conviction to medium."
+        },
+        {
+          "trade": "RFQH long",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "Crowd data shows RFQH with a $56.35M liquidation cluster (about 95% of OI) and thin 24h volume (0.20x OI), which raises cascade risk on the long side. The insider and earnings evidence is intact, but a shared crowding factor across the book and thin liquidity justify medium conviction."
+        },
+        {
+          "trade": "BLGX short",
+          "old_confidence": "high",
+          "new_confidence": "medium",
+          "reason": "Crowd data shows a short-squeeze risk: L/S 2.71 and a $29.01M liquidation cluster at about 110% of OI, with upside-chase narrative. The direction is corroborated, but squeeze risk and a conflict with the 36.9% long position in the book reduce conviction to medium until a hedge decision is made."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether XCTV and RFQH should be long on fundamentals and insider flow (my view) or short on crowded-long positioning and liquidation risk (crowd view).",
+        "who_is_right": "On a weeks horizon, my analysis is more likely right: insider buying of $767K (XCTV) and $662K (RFQH) on 2026-12-20, with two straight EPS beats, outranks crowd positioning under my rules. The crowd is more likely right on short-term timing, since funding, OI, and liquidation clusters can trigger a days-scale flush before fundamentals reprice. I hold the long direction but lower conviction to medium because the crowd's cascade risk is real.",
+        "what_to_watch": "Insider filings dated before 2027-01-31 (a single filing of at least $500K in net selling would invalidate the long), the next consensus EPS revision for XCTV and RFQH, and whether funding and OI on XCTV-PERP and RFQH-PERP unwind while the liquidation clusters ($31.7M and $56.35M) are approached or cleared."
+      },
+      "revised_top3": [
+        {
+          "symbol": "XCTV",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat of 11.88% ($2.185 vs $1.953), the second straight beat of 5% or more after 7.18%. Five insiders bought $767K on 2026-12-20 and seven analysts raised consensus EPS by 5.32%. Confidence lowered from high because the crowd data shows crowded-long positioning (funding 0.277% per 8h, OI +24.76%) that shares a factor with BLGX, so a cascade could hit both."
+        },
+        {
+          "symbol": "RFQH",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "EPS beat of 9.64% ($2.150 vs $1.961) after a 9.17% beat. Four insiders bought $662K on 2026-12-20 and six analysts raised consensus EPS by 4.95%. Confidence lowered from high because a $56.35M liquidation cluster (about 95% of OI) and thin volume (0.20x OI) raise cascade risk on the long side."
+        },
+        {
+          "symbol": "BLGX",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "EPS miss of -9.28% ($1.858 vs $2.048), the second straight miss of 5% or more after -6.55%. Four insiders sold $658K on 2026-12-20 and four analysts cut consensus EPS by -7.08%. Confidence lowered from high because of squeeze risk (L/S 2.71, liquidation cluster about 110% of OI) and because this short runs against the 36.9% long, so a hedge or trim decision is needed before adding exposure."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "BLGX short",
+          "why": "Micro's BLGX miss (-9.28% after -6.55%), four insiders selling $658K, and four analysts cutting EPS by -7.08% all point the same way as my crowd data. BLGX-PERP shows the most crowded long in the set: long/short ratio 2.71, funding 0.261% per 8h, OI +21.72% over 5 days, and a $29.01M liquidation cluster about 110% of $26.4M OI. Two independent sources agree on direction. I still size REDUCED, because the book holds BLGX long at 36.9% and a short here is a hedge decision, not a clean new position."
+        },
+        {
+          "analyst": "macro",
+          "trade": "VIXY long",
+          "why": "I can't check VIX or term structure, but my data supports the hedge's purpose. Perp funding of 0.226-0.277% per 8h (about 250-300% annualised) and liquidation clusters at 48-110% of OI mean a long-liquidation cascade could spill into broad risk-off. A VIX hedge pays in that case. I keep my view that the hedge is valid but low-confidence, because macro's own VIXY data is the only support for it."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "XCTV long",
+          "why": "Fundamentals favour the long (EPS beat 11.88%, five insiders buying $767K, consensus up 5.32%), but the crowd data shows the trade is already crowded. Funding is the highest in the set at 0.277% per 8h, OI rose 24.76% over 5 days, long/short is 1.76, and sentiment polarity is 0.724 with mentions up 29.2% in 24h. Entering long into that positioning risks a liquidation-driven pullback before the fundamental thesis plays out.",
+          "my_data_says": "XCTV-PERP funding 0.277% per 8h, OI +24.76% over 5d, polarity 0.724, mentions +29.2% in 24h, and a $31.7M liquidation cluster about 48% of $66.4M OI."
+        },
+        {
+          "analyst": "micro",
+          "trade": "RFQH long",
+          "why": "Micro's two-quarter beat streak (9.17%, then 9.64%) and insider buying are real signals. The crowd data, though, shows long-side crowding as severe as BLGX's: long/short 2.29, funding 0.226% per 8h, OI +16.46% over 5 days, and a liquidation cluster equal to about 95% of OI. Volume is only about 0.20x OI, so a squeeze or cascade would move price sharply. Thin liquidity makes an entry at crowded levels hard to manage.",
+          "my_data_says": "RFQH-PERP long/short 2.29, funding 0.226% per 8h, OI +16.46% over 5d, liquidation cluster $56.35M about 95% of $59.3M OI, and 24h volume $11.75M (0.20x OI)."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "XCTV short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's data (beat of 11.88%, a second straight beat, five insiders buying, upward revisions) is a strong fundamental case for the long. That case weakens my short, which rests on crowding alone. My view is still valid as a timing and sizing warning, but I am less confident the price falls."
+        },
+        {
+          "trade": "RFQH short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "Micro's data shows two consecutive beats of 5% or more, four insiders buying $662K, and six analysts raising EPS 4.95%. These are the signals that could keep RFQH's price up despite crowding, so my short is weaker than I first had it."
+        },
+        {
+          "trade": "BLGX short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "Micro's insider selling and downward revisions corroborate the crowd signal. Two independent data sets agree on direction, so high confidence holds. Sizing stays REDUCED because of the book's 36.9% long."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether the XCTV and RFQH longs (micro, high confidence) are viable when the crowd data shows severe long crowding in the perps (crowd, short).",
+        "who_is_right": "Micro is more likely right on direction, because the fundamental signals (consecutive beats, insider buying, upward revisions) are more durable than crowd sentiment. The crowd is right on timing and sizing: entering long into 0.23-0.28% per 8h funding and cluster exposure near 50-95% of OI carries liquidation risk that the fundamental view does not price. The two views also share a data-integrity problem: the same tickers appear as perps in my data and as earnings-driven equities in micro's data, so the instrument being analysed must be confirmed before either view is traded.",
+        "what_to_watch": "XCTV and RFQH perp funding and OI delta over the next 3 days. If funding falls below about 0.10% per 8h and OI declines while price holds, the long becomes cleaner and the crowd short fades. If funding stays above 0.20% and OI keeps rising, the crowding warning stands and entries should wait for a flush into the liquidation cluster."
+      },
+      "revised_top3": [
+        {
+          "symbol": "BLGX",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Crowded long-perp positioning (long/short 2.71, funding 0.261% per 8h, OI +21.72% over 5d, $29.01M liquidation cluster about 110% of OI) is confirmed by micro's insider selling of $658K and downward EPS revisions. Sizing REDUCED, and the short should be treated as a hedge against the 36.9% long, not a standalone position."
+        },
+        {
+          "symbol": "XCTV",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Crowding is real (funding 0.277% per 8h, OI +24.76% over 5d, polarity 0.724), but micro's fundamentals (11.88% beat, five insiders buying, upward revisions) argue for the long, so this is a timing warning rather than a directional short. Sizing REDUCED."
+        },
+        {
+          "symbol": "RFQH",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Liquidation cluster about 95% of OI and long/short 2.29 mark a crowded long with thin liquidity (0.20x OI volume). Two consecutive beats and insider buying from micro argue against the short, so this is a low-conviction timing warning. Sizing REDUCED."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Analysts and data agree the environment is late cycle with mixed signals. ISM Manufacturing is in contraction at 47.21 (2026-12-20), ISM Services is expanding at 50.48, payrolls are 243k, and HY OAS is tight at 394.6bp after a 48.3bp tightening in 5 days. Crowd data shows stretched long leverage in the perps: funding 0.226-0.277% per 8h and liquidation clusters at 48-110% of open interest. The quant block gives factor signals only for XCTV (-0.637, sell) and RFQH (-0.808, sell). It contains no HMM regime output, so the regime read rests on macro and crowd data, not on a model. VIX is 16.22 in contango, which makes tail protection cheap.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim crowded XCTV long and buy VIX hedge",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "The quant factor score on XCTV is -0.637 (sell, 47 factors), which outweighs micro's earnings-beat case. Crowd data shows funding of 0.277% per 8h, OI up 24.76% over 5 days, and the highest sentiment polarity in the set. Macro shows crowded leverage with cheap VIX (16.22, contango), so a VIXY hedge pays if the crowd unwinds.",
+        "sell_leg": {
+          "symbol": "XCTV",
+          "action": "trim",
+          "size": "25% of position (about 7.8% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": "VIXY",
+          "size": "3% of book",
+          "entry_method": "scale in over 3 days",
+          "entry_trigger": "immediate",
+          "rationale": "Full target is 3% of book. Initial tranche is 1% of book on 2026-12-20, then 1% on each of the next two sessions. VIXY is the cheapest cross-asset hedge for a long-leverage crowd unwind: VIX 16.22 with contango, MOVE 84.8, and liquidation clusters on perps. ADV is not in the data. If ADV is under 5x the trade size, switch to a mental stop with a 3-week exit horizon and a 0.5% slippage budget."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none; VIXY is the buy leg and the hedge",
+          "cost": null,
+          "purpose": "Residual crowd-unwind risk on the remaining XCTV position and the other perp-linked exposure"
+        },
+        "risk_management": {
+          "stop_loss": "Pause the XCTV TWAP if the quant score rises above -0.3 before the trim completes. Exit the VIXY position if VIX closes below 14.0 (about 2.2 points of risk).",
+          "target": "Complete the XCTV trim by 2026-12-23. Take VIXY profit or re-evaluate at VIX 22.0 (about 5.8 points of gain).",
+          "max_loss": "VIXY premium at risk is up to 3% of book. The XCTV trim has no incremental loss, but about 23.4% of book stays in XCTV.",
+          "what_invalidates": "XCTV quant score turns positive, or the next consensus EPS revision turns negative and crowd funding falls below 0.1% per 8h, which would signal the leverage has unwound without a macro trigger."
+        },
+        "risk": "Crowd leverage keeps building, so VIXY bleeds from contango decay while the expected unwind is delayed. Also, ADV is unknown, so execution slippage on both legs cannot yet be verified."
+      },
+      {
+        "id": "T2",
+        "title": "Trim BLGX long, the largest position, into cash",
+        "confidence": 0.65,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Micro shows an EPS miss of -9.28% after -6.55%, with $658K of insider selling and consensus EPS cut by -7.08%. Crowd shows BLGX long/short ratio of 2.71, funding of 0.261% per 8h, and a $29.01M liquidation cluster equal to about 110% of open interest. Both analysts are short, and no quant score exists for BLGX, so the trim relies on fundamentals and crowding rather than on factor evidence.",
+        "sell_leg": {
+          "symbol": "BLGX",
+          "action": "trim",
+          "size": "20% of position (about 7.4% of book)",
+          "entry_method": "scale out over 4 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "Pure sell. Proceeds stay in cash, which is not redeployed until the T1 VIXY tranche and the ZT and HYG conditions in the watchlist are met. Cash is the better default than a replacement, since no other name passes the quant and analyst tests."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "none"
+        },
+        "risk_management": {
+          "stop_loss": "Pause the trim if BLGX rises 5% above the first day's average sale price, because a short squeeze through the liquidation cluster would be a reason to slow the sell. Resume on a close back below that level.",
+          "target": "Complete the trim over 4 days. Re-evaluate the remaining BLGX position on the next earnings revision or on the next micro update.",
+          "max_loss": "No incremental loss from selling. The residual BLGX position of about 29.5% of book stays exposed to a squeeze.",
+          "what_invalidates": "Insider buying of at least $500K filed before 2027-01-31, or a consensus EPS revision turning positive, which would remove the micro leg of the short case."
+        },
+        "risk": "A squeeze in the crowded long side, which micro and crowd both flag. The trim sells into strength only if the price rises, so the pause rule protects the exit."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "XCTV",
+        "action": "reduce",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Quant sell signal of -0.637, plus crowd leverage data. The micro earnings beat does not override hard quant data. Trim 25% of position."
+      },
+      {
+        "symbol": "BLGX",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Micro and crowd both short, with an EPS miss, insider selling, and crowded longs. Trim 20% of position over 4 days."
+      },
+      {
+        "symbol": "NBZD",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No micro, crowd, or quant data exists for NBZD, which is 31.9% of book and carries duration exposure. Its risk cannot be assessed, so no trade until its rate sensitivity is known. Macro shows it lagged its government bond basket by -1.51% over 5 days."
+      },
+      {
+        "symbol": "VIXY",
+        "action": "hedge",
+        "urgency": "immediate",
+        "linked_trade": "T1",
+        "reasoning": "Buy 3% of book in 3 tranches as a cheap hedge against crowd-driven volatility. VIX 16.22 with contango."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Direction of XCTV: micro earnings beat versus crowd short and the quant sell signal",
+        "quant_says": "Factor score -0.637 with action sell, across 47 factors.",
+        "bull_case": "Micro: EPS beat of 11.88% ($2.185 vs $1.953), the second straight beat of 5% or more, five insiders bought $767K, and seven analysts raised EPS estimates by 5.32%.",
+        "bear_case": "Crowd: funding 0.277% per 8h, the highest in the set, OI up 24.76% over 5 days, and polarity of 0.724. The long/short ratio of 1.76 is the least lopsided of the three, but the crowding is still stretched.",
+        "sided_with": "quant",
+        "ruling": "Quant is hard data and outweighs the narrative. The factor score of -0.637 with 47 factors is a stronger signal than one earnings beat, and the crowd leverage data supports it. Trim 25% of the XCTV position (T1). The micro bull case is not dismissed: keep the remaining 23.4% of book in XCTV and reassess if the quant score improves.",
+        "resolution_data": "XCTV quant score crossing above -0.3 or below -0.8, plus the next consensus EPS revision and the crowd funding rate."
+      },
+      {
+        "topic": "Direction of BLGX: micro and crowd both short, against a 36.9% long position",
+        "quant_says": "No factor score for BLGX in the quant block, so quant is silent.",
+        "bull_case": "Crowd: crowded long positioning with a squeeze risk. A cascade could be sharp if price pushes through the liquidation cluster and draws in fresh longs.",
+        "bear_case": "Micro: the book holds the stock long and crowd's squeeze risk means a short could lose money quickly. Macro notes the manufacturing contraction is a headwind only if BLGX is cyclical, which is unverified.",
+        "sided_with": "micro",
+        "ruling": "Micro's fundamentals are the most factual evidence here: EPS miss of -9.28%, insider selling of $658K, and downward revisions of -7.08%. Micro's short thesis is weakened, so the fix is a trim, not a new short. Crowd's squeeze risk is covered by the pause rule in T2. Trim 20% of the BLGX position.",
+        "resolution_data": "BLGX quant score, BLGX sector exposure to the manufacturing cycle, and the next insider filing before 2027-01-31."
+      },
+      {
+        "topic": "ZT long: macro duration trade versus NBZD's 31.9% duration exposure",
+        "quant_says": "No rates signal in the quant block.",
+        "bull_case": "Macro: the market terminal is 2.94% against the fed funds rate of 4.17%, so about 123bp of cuts are priced. ISM Manufacturing at 47.21 supports a rally in the front end. Entry 2Y yield 3.84%, stop 4.05%, target 3.45%.",
+        "bear_case": "Macro itself flags that NBZD already carries 31.9% of the book in duration, and ZT adds to it. Strong payrolls (243k) and Core PCE at 2.49% argue the Fed stays on hold, and dots sit 30.2bp above futures.",
+        "sided_with": "macro",
+        "ruling": "I side with macro's rate thesis but do not execute it now. The book already holds 31.9% in NBZD duration, and NBZD's rate sensitivity is unknown, so adding ZT would stack unmeasured duration risk. ZT is on the watchlist and will be executed only if NBZD's duration exposure is assessed and the 2Y yield stop is still clean.",
+        "resolution_data": "NBZD duration and its rate sensitivity, the 2Y yield relative to the 4.05% stop, and the next ISM Services and NFP prints."
+      },
+      {
+        "topic": "RFQH: micro long on earnings versus crowd short and a strong quant sell",
+        "quant_says": "Factor score -0.808 with action sell, across 57 factors. This is the strongest sell signal in the block.",
+        "bull_case": "Micro: EPS beat of 9.64% after 9.17% the quarter before, four insiders bought $662K, and six analysts raised EPS estimates by 4.95%.",
+        "bear_case": "Crowd: long/short ratio 2.29, funding 0.226% per 8h, and a liquidation cluster equal to 95% of open interest. Volume of only 0.20x open interest means thin liquidity could make a cascade sharper.",
+        "sided_with": "quant",
+        "ruling": "Quant is the strongest signal in the block, at -0.808 across 57 factors, and it outweighs the earnings narrative. RFQH is not in the book, so no buy is placed, and the micro long is not acted on.",
+        "resolution_data": "RFQH quant score moving above -0.3, and the next consensus EPS revision."
+      }
+    ],
+    "risk_warnings": [
+      "ADV is not provided for any instrument. Every buy and sell in this plan needs an ADV check before execution. If ADV is under 5x trade size, switch to mental stops with explicit escalation triggers, a liquidity-adjusted size, and a slippage budget.",
+      "Quant coverage is limited to XCTV and RFQH. BLGX has no factor score, and NBZD (31.9% of book) has no data from any source, so the two largest positions are not fully covered by the models.",
+      "Crowd squeeze risk on BLGX and XCTV is the main threat to the trims. A squeeze through the liquidation clusters at 110% and 48% of open interest could lift both names before the sells complete, so the pause rules matter.",
+      "The book's three names are concentrated (68.1% in BLGX and XCTV, plus 31.9% in NBZD), so a single crowd unwind or earnings shock hits most of the book at once.",
+      "The 2Y and HY OAS trades in the macro view rest on rate and spread levels with no price data for ZT, HYG, or VIXY. Their entries and targets are yields and spreads, not executable quotes until prices are supplied."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "ZT",
+        "watch_for": "NBZD duration assessed, and 2Y yield near 3.84% with the 4.05% stop intact",
+        "if_triggered": "If NBZD rate sensitivity is acceptable, buy ZT 2% of book, scaled in over 3 days, with stop at 2Y yield 4.05%."
+      },
+      {
+        "symbol": "HYG",
+        "watch_for": "HY OAS closing above 420bp, or ISM Manufacturing rebounding above 50",
+        "if_triggered": "If HY OAS closes above 420bp, consider a short HYG hedge sized at 2% of book with the 360bp target. Otherwise keep it unopened."
+      },
+      {
+        "symbol": "RFQH",
+        "watch_for": "Quant score for RFQH moving above -0.3, or funding staying above 0.2% per 8h",
+        "if_triggered": "Do not buy RFQH while its quant score stays at -0.808 or lower. Revisit only if the score improves and liquidity volume rises."
+      },
+      {
+        "symbol": "NBZD",
+        "watch_for": "Any micro, crowd, or quant data for NBZD, and any change in its duration exposure",
+        "if_triggered": "If NBZD's rate sensitivity is high, review the ZT decision and consider trimming the duration exposure."
+      },
+      {
+        "symbol": "XCTV",
+        "watch_for": "Quant score moving above -0.3, or next consensus EPS revision turning negative",
+        "if_triggered": "Pause the XCTV trim if the score improves. Otherwise complete the trim and reassess the remaining 23.4% of book."
+      }
+    ]
+  }
+}
