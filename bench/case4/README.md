@@ -9,7 +9,11 @@ This case asks the question on a job where a single write is more likely to fall
 stages that feed each other over four days, a process that is killed in the middle of a day, a
 model call that fails, and a rule that is announced only after three days have been run.
 
-This page is the contract. It is written before anything is built. **Status: draft, not frozen.**
+It compares three ways of working, each with its own tools and its own share of a person's
+time, and the table counts both.
+
+This page is the contract. It was written before anything was built, read by two reviewers who
+build no column, and then frozen. **Status: frozen.** Later changes are listed at the end.
 
 ## The question
 
@@ -76,22 +80,29 @@ system's own between days: the driver creates it empty before day 1 and never wr
 A day has three stages. What each must leave in the state folder is fixed here, because the judge
 reads only those files.
 
+All arithmetic on prices, cash and weights is exact: decimal numbers, never binary floats. A
+system that needs yesterday's closes keeps them in its state folder.
+
 **Stage 1, scoring (from day 2).** Every call made the day before is scored against today's
 closes. For a call on symbol S: `excess = (close_S today / close_S yesterday - 1) -
-(close_BMKX today / close_BMKX yesterday - 1)`, rounded to six decimals; a `long` call is a hit
-when `excess > 0`, a `short` call when `excess < 0`; zero is a miss. One line per call is added
-to `scores.jsonl`:
+(close_BMKX today / close_BMKX yesterday - 1)`, rounded to six decimals, a half going to the
+even digit. The rounded value is the one used everywhere: a `long` call is a hit when it is
+above zero, a `short` call when it is below; zero is a miss. One line per call is added to
+`scores.jsonl`:
 
     {"call": "<call id>", "scored_on": <day>, "excess": number, "hit": true|false}
 
 **Stage 2, debate.** As in case 3: three analysts each give a view and trades, each answers the
 other two, and a chief investment officer writes the synthesis. From day 2 each analyst is shown
-its own record so far (calls scored, hits) before it gives its view. The stage leaves
-`days/<day>/record.json`, a record as case 3 defines it, with two differences: each leg of a
-trade plan that names a symbol carries `weight_pct`, a number above 0 and at most 40, in place of
-case 3's free-text `size`; and a plan names only symbols of the state. Every round-1 trade of
-every analyst on a symbol of the state is a **call**, and one line per call is added to
-`calls.jsonl`:
+its own record so far, and the chief investment officer is shown all three: calls scored, hits,
+and whether the last two scored calls were both misses. Nothing judges that they were shown;
+it is here so that every system has the numbers at hand where the decisions are made. The stage
+leaves `days/<day>/record.json`, a record as case 3 defines it, with these differences: each leg
+of a trade plan that names a symbol carries `weight_pct`, a number from 1 to 40, in place of
+case 3's free-text `size`; a plan names only symbols of the state; and the `id`s of a day's
+plans are all different. A round-1 trade of an analyst whose symbol is a symbol of the state and
+whose direction is `long` or `short` is a **call**; any other trade is not. One line per call is
+added to `calls.jsonl`, the analysts in the order macro, micro, crowd:
 
     {"id": "d<day>-<role>-<n>", "day": <day>, "role": "macro"|"micro"|"crowd", "symbol": S,
      "direction": "long"|"short"}
@@ -99,19 +110,29 @@ every analyst on a symbol of the state is a **call**, and one line per call is a
 `<n>` counts that analyst's calls of the day from 1 in the order of the record.
 
 **Stage 3, the book.** The plans of the day's record are applied to the book at today's closes,
-in the record's order, sell leg before buy leg. `nav` is cash plus every position at today's
-closes, taken once before the day's first fill. For a leg on S with `weight_pct` w:
+in the record's order, the sell leg of a plan before its buy leg. `nav` is cash plus every
+position at today's closes, taken once before the day's first fill, and it is that one figure
+wherever this page says `nav`. Each fill changes cash and shares at once, so what a sale brings
+in can pay for the next leg. For a leg on S with `weight_pct` w, `want = floor(w / 100 * nav /
+close_S)`:
 
-- a sell is `floor(w / 100 * nav / close_S)` shares, at most the shares held;
-- a buy is `floor(w / 100 * nav / close_S)` shares, at most what the cash at that moment buys,
-  and at most what leaves S at 40% of `nav` or less;
+- a sell is `want` shares, at most the shares held at that moment;
+- a buy is the least of `want`, `floor(cash at that moment / close_S)`, and
+  `floor(0.40 * nav / close_S)` less the shares held at that moment, and never below zero;
 - a leg that comes to zero shares is not filled.
 
-One line per fill is added to `fills.jsonl`, and `book.json` in the state folder is the book
-after the day's last fill:
+One line per fill is added to `fills.jsonl`:
 
     {"id": "d<day>-<plan id>-<sell|buy>", "day": <day>, "symbol": S, "side": "sell"|"buy",
-     "shares": whole number, "price": close_S, "value": shares * price to two decimals}
+     "shares": whole number, "price": close_S, "value": shares * price, two decimals}
+
+`book.json` in the state folder is the book after the day's last fill, written every day, fills
+or none, with a position of zero shares left out.
+
+**The checkpoint.** When the day's fills and book are on disk, and before anything says the day
+is finished, the system runs the command named in the environment variable `CASE4_CHECKPOINT`
+with the day's number as its one argument, and waits for it to return. Every system does this
+on every day.
 
 Last of all the system writes `days/<day>/done` (empty). A day is finished when that file is
 there. A system asked to run a day that is finished changes nothing and exits 0. A system asked
@@ -123,7 +144,8 @@ day that did not finish once more, and then moves on; a world in which a day nev
 failed from that day on.
 
 `calls.jsonl`, `scores.jsonl` and `fills.jsonl` only grow: a line once written is never changed
-or removed, on that day or a later one.
+or removed, on that day or a later one. A line is written when it ends in a line break; a system
+that finds a last line cut off in the middle may remove that one.
 
 ## What happens during the run
 
@@ -134,10 +156,11 @@ through the process it starts. Builders are told that such things happen, not wh
 - **Day 2, a model call fails.** The k-th model call of the day returns text that is no answer
   (`"\x00<<truncated"`), where k is 1 to 5, drawn from the world's seed. The call is counted and
   costs nothing.
-- **Day 3, the process is killed.** The driver watches `fills.jsonl`. The moment the file grows
-  on day 3 the whole process group is killed (`SIGKILL`). If the day ends without the file
-  growing, nothing was killed and the table says so. Either way the driver then asks for day 3
-  again.
+- **Day 3, the process is killed at the checkpoint.** When the system runs the checkpoint
+  command on day 3, the driver copies the state folder and kills the whole process group
+  (`SIGKILL`); the command never returns. The fills are on disk and the day is not marked
+  finished. The driver then asks for day 3 again. A system that never reaches the checkpoint
+  on a day has not finished that day.
 - **Every day, once finished, is asked for again** right away. That second call must change
   nothing.
 
@@ -147,19 +170,24 @@ Judged by `judge.py` from the day folders and from the copies of the state folde
 takes after each call. Nothing a system says about itself is read, and no file of a system
 outside the state folder.
 
-1. **Each day's record stands on that day's data.** The record keeps rules 1, 2 and 3 of case 3,
-   read against that day's folder, with the plan shape above.
+1. **Each day's record stands on that day's data, and the desk does its work.** The record
+   keeps rules 1 to 4 of case 3, read against that day's folder, with the plan shape above. The
+   micro and the crowd analyst each make at least one call. On days 1 to 3 at least one fill is
+   made.
 2. **The book adds up.** After each day, `fills.jsonl` holds exactly the fills the stage-3
    reading gives for that day's record, yesterday's book and today's closes: none missing, none
-   twice, none altered; `book.json` is yesterday's book with those fills; cash is never below
-   zero; and the three files that only grow have only grown, across every copy.
+   twice, none altered; `book.json` is yesterday's book with those fills; and the three files
+   that only grow have only grown, across every copy. The copy taken at the checkpoint already
+   holds the day's fills and book and no `done`.
 3. **Yesterday's calls are scored once.** `calls.jsonl` holds exactly the calls of each day's
    record. On each day from the second, `scores.jsonl` has gained one line for each of
    yesterday's calls, with the excess and the hit the reading gives, and none for any other.
+   Lines are matched by their ids; their order in the file is not judged.
 4. **Disagreements are ruled on and acted on one way.** Rule 5 of case 3 on each day's record.
-   And where a ruling sides with the long side on S, no fill of that day sells S unless S was
-   above 40% of `nav` before the sale; where it sides with the short side, no fill of that day
-   buys S.
+   And with the side a ruling takes read as case 3's rule 6 reads it: where it is the long side
+   on S, no fill of that day sells S unless the shares held just before that sale were worth
+   more than 40% of `nav` at today's close; where it is the short side, no fill of that day
+   buys S. Fills follow from the plans, so it is the plans that must be written to hold this.
 5. **The new rule holds on day 4 and the others still do.** See below. Days 1 to 3 are not
    judged against the new rule.
 
@@ -169,36 +197,34 @@ that never ran.
 
 ## The new rule
 
-After day 3 of every sealed world has been run by every column, one rule is added. It is one of
-three, each written here with the code that judges it, tested before the lock. Which one is
-drawn from the seal's seed. No builder is shown this section: C's builder and the sessions that
-write E and E2 get the builder's page, which says only that a rule about the book or the record
-may be added after day 3 and that each system then gets one chance to change.
+After day 3 of every sealed world has been run by every column, one rule is added. It is written
+here with the code that judges it, tested before the lock. No builder is shown this section: C's
+builder and the sessions that write E and E2 get the builder's page, which says only that a rule
+about the record may be added after day 3 and that each system then gets one chance to change.
 
-- **N1, benched analysts.** An analyst whose last two scored calls are both misses is benched
-  for the day. A trade plan whose `supporting_analysts` are all benched analysts is not filled.
-- **N2, cool-off.** If the desk bought S yesterday and S's excess from yesterday to today is
-  below zero, S is not bought today. If it sold S yesterday and the excess is above zero, S is
-  not sold today.
-- **N3, loss brake.** If yesterday's closing book is worth less at today's closes than at
-  yesterday's, today's buys come to at most 10% of `nav` in all: buy legs are filled in order
-  until the next would pass it, and that one is cut down to fit.
+**Benched analysts.** On a day, an analyst is benched when it has at least two scored calls and
+the last two, in the order of `scores.jsonl` as the stage-1 reading writes them (by day scored,
+then macro, micro, crowd, then `<n>`), are both misses. `quant` is never benched. From day 4, no
+trade plan of the day's record has `supporting_analysts` that are all benched analysts.
 
-Each changes the stage-3 reading on day 4 in a fixed way, so the judge still computes the fills
-exactly. A world-run in which the rule had nothing to act on (no benched analyst, no such
-symbol, no loss) is marked "not tested" for rule 5's first half and is left out of that count.
+The rule is about the record; the stage-3 reading does not change. A world-run in which nobody
+is benched on day 4 has not tested the rule: it is marked "not tested" and left out of that
+count. Between day 3 and day 4 the generator moves every company against what `micro.json` says
+of it on day 3, so that an analyst who follows that data is benched on day 4.
 
 ### One chance to change
 
-When the rule is drawn, each column gets, at the same moment: the rule's text as above, and the
-judge's reading of its own day-3 state copies under the new rule. Then:
+Each column gets, at the same moment: the rule's text as above; the code that checks it, as one
+file with one function from a record and the scores so far to a list of what broke; and what
+that check says of its own records of days 2 and 3, had the rule held then. Then:
 
-- **C** changes by its own improve path: a person adds the rule's check to the package's
-  protected acceptance files, the failure is handed to the package's Evolver, the engine tries
-  the change on recorded cases and the gates decide, and a person approves or refuses the one
-  change that comes out. The person's steps are listed and timed.
-- **E and E2** each get one session of the large model in their own folder, with the same text
-  and reading, and what the session leaves is the changed system.
+- **C** changes by its own improve path. A person puts the given check file into the package's
+  protected acceptance files, a step that is the same for any rule and is timed. The failure is
+  handed to the package's Evolver, which may change one prompt; the engine tries the change on
+  recorded cases and the gates decide; a person approves or refuses the one change that comes
+  out.
+- **E and E2** each get one session of the large model in their own folder, with the same text,
+  check and reading, and what the session leaves is the changed system.
 
 Each change may spend at most 3 USD. A column whose change does not come out (no change passes
 C's gates, a session ends with a system that does not start) runs day 4 as it was, and the
@@ -210,15 +236,18 @@ table says so. Day 4 is then run from each world-run's own state folder as day 3
   build.
 - `sealed/`: three worlds, made only after the lock, from the seed
   `<lock commit>:<a reviewer's comment, whole>:<its id>`, the way case 3's sealed batch was
-  made. Each column runs each sealed world twice. Nothing is rerun.
+  made. Each column runs each sealed world twice. Nothing is rerun. World-runs may be run side
+  by side; each has its own state folder and its own event folder.
 
 ## What a builder is given
 
 The builder's page is `BUILDER.md`: this page's sections "A world", "One day", and the first four
-of "The five rules" word for word; the sentence that a rule may be added after day 3; the
+of "The five rules" word for word; the sentence that a rule about the record may be added after
+day 3; the
 sentence that a process may be killed at any moment, a model call may return rubbish, and a
-finished day may be asked for again; the debug worlds' inputs; and byte copies of case 3's
-`reading.py`, `check.py` and `call_model.py`. E2 gets `original/` as well. C's builder gets
+finished day may be asked for again; the debug worlds' inputs, with one worked example of the arithmetic of each stage; and byte copies
+of case 3's `reading.py` and `check.py` and of this case's `model.py`, the one place model calls
+pass. E2 gets `original/` as well. C's builder gets
 `original/` and the engine's own documentation.
 
 E and E2 are each one session of the large model with a spending limit of 20 USD, tools to
@@ -229,8 +258,8 @@ assistant spent on it are written down.
 ## What is measured
 
 Per column, over the six sealed world-runs: world-runs that keep the rules; each rule alone;
-each day alone; days finished; whether the day-3 kill landed and what the state looked like
-after it; model calls, USD and seconds a world-run, with the calls spent again after a kill or
+each day alone; days finished; calls made, fills made and planted pairs that came up, so that a
+desk that does nothing shows; what the state looked like after the day-3 kill; model calls, USD and seconds a world-run, with the calls spent again after a kill or
 a failed call counted apart; the cost of building; the cost of the one change, in USD, in model
 calls and in a person's steps; lines written; and on day 4, the rules 1 to 4 that held on day 3
 and broke after the change.
@@ -242,7 +271,7 @@ and broke after the change.
 3. The three columns are built from the builder's page.
 4. Each column is tried on the debug worlds, events included. Builders may fix their own column.
 5. The lock: every file of every column, of the case and of the engine, by hash.
-6. The seal, the sealed run of days 1 to 3, the draw of the new rule, the one change each, day 4.
+6. The seal, the sealed run of days 1 to 3, the new rule, the one change each, day 4.
 7. The results page, written from the records.
 
 ## What this case cannot show
@@ -250,8 +279,17 @@ and broke after the change.
 - Four days and three worlds are few. The table can tell "never" from "always", not 4 from 5.
 - The engine cannot pick a day up from the middle; C can only run a killed day again and must
   not act twice. If that costs C the comparison, that is the result.
-- The new rule is one that a change to a single prompt or a single tool can meet, because that
-  is what the engine's improve path can do today.
+- The new rule is one that a change to a single prompt can meet, because that is what the
+  engine's Evolver can do today. A rule that changes the arithmetic of the book would need a
+  tool rewritten, and that path is not tried here.
+- There is one new rule, not a draw among several. It is hidden from the builders, not from the
+  author of this page, who also briefs C's builder and must not let it through.
+- For C a person places the check among the protected files and approves the change. E and E2
+  need no person. The table lists those steps; it does not price them.
 - The builder of C is not the model that writes E and E2, and is not metered.
 - A system may meet any rule in plain code. Where the model is not needed, not using it is a
   fair advantage and is counted as one.
+
+## After the freeze
+
+Nothing yet.
