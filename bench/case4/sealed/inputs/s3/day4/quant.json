@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "RWBQ",
+      "score": -0.754,
+      "action": "sell",
+      "coverage": 55
+    },
+    {
+      "symbol": "TTLX",
+      "score": 0.161,
+      "action": "hold",
+      "coverage": 42
+    }
+  ]
+}

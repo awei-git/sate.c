@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "QGVP",
+      "score": 0.868,
+      "action": "buy",
+      "coverage": 52
+    },
+    {
+      "symbol": "CFQN",
+      "score": 0.523,
+      "action": "buy",
+      "coverage": 53
+    }
+  ]
+}
