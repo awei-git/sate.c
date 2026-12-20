@@ -418,4 +418,20 @@ driver, `LOCK.json`, the sealed batch and every result.
 
 ### After the freeze
 
-Nothing yet.
+- 2026-12-20: the cap for the whole case is 100 USD, not the 8 USD written under "Live runs".
+  The maintainer raised it after the package's first runs on the debug batch showed what one
+  run of it costs (0.13 to 0.19 USD against about 0.03 for the original), which put the full
+  case close to the old cap. Nothing else about live runs changes: one ledger, the estimate
+  before the sealed run, nothing rerun.
+- 2026-12-20: E's session was run twice. In the first, the harness (`scratch_session.py`) held the
+  session in a sandbox that did not let the command line write its own folder for command
+  output, so the model could not run a single command and wrote its system unseen and untried.
+  That is a fault of the harness, not a trial of the model. The harness was fixed, checked with
+  a one-command session, and the session was run again; the second hand-in is column E. The
+  first is kept in `results/build/E-first-session/` and nothing runs it. Both sessions are in
+  the ledger.
+- 2026-12-20: how the reviewer's comment is read. The reviewers of this repository post through
+  a worker that writes a fixed line ("taken") before the reviewer's own answer. The first
+  comment on the issue after the lock commit is therefore that line. The rule stands as
+  written: that comment counts, its body is the string and its id is the id. Nobody chooses the
+  id, which is what the seed rests on.

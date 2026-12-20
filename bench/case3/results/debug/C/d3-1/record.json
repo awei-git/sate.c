@@ -1,0 +1,453 @@
+{
+  "state": "d3",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "regime_view": "Expansion with late-cycle inflation pressure. ISM Manufacturing is 52.84 and ISM Services is 53.35 (both observed 2026-12-20, above 50). Unemployment fell to 3.75% from 4.71% (2026-12-20 vs 2026-11-22). Core PCE rose to 3.09% from 2.62% (2026-12-20 vs 2026-11-22) while headline CPI eased to 2.72% from 3.13%, so inflation is re-accelerating underneath. Yields rose over 5 days: 10Y 4.08% (+14.4bp) and 30Y 4.46% (+28.1bp), as of 2026-12-20. The market terminal rate of 3.16% sits below the 3.99% FFR (2026-12-20), and dots minus futures is +26.7bp, so the market prices cuts that the dots do not. Economic releases carry a 2026-11-22 prior, about four weeks old, so treat trend readings as potentially stale. Only three instruments have data in my inputs, so I give three trades rather than five.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "NBHQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Core PCE at 3.09% (2026-12-20, prior 2.62% on 2026-11-22) and 30Y up 28.1bp over 5 days to 4.46% (2026-12-20) point to long-end pressure. The 3.16% market terminal against a 3.99% FFR (2026-12-20) prices cuts that sticky core inflation argues against. NBHQ already trails its benchmark by -1.28% (5d, 2026-12-20) and is 26.5% of the book, so this also hedges the book.",
+          "risk": "A dovish repricing: a weak payroll print or core PCE rolling over would pull the market terminal lower and rally the long end.",
+          "time_horizon": "weeks",
+          "target_return": "+3% to +5% (relative to benchmark)"
+        },
+        {
+          "symbol": "JCXT",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS fell 38.2bp over 5 days to 346.4bp (2026-12-20), with IG OAS at 89.6bp and HY-minus-IG at 256.8bp (2026-12-20). Spreads are tightening during an expansion that ISM Services at 53.35 (2026-12-20) supports. JCXT is already +2.21% vs its corporate basket over 5 days (2026-12-20).",
+          "risk": "Spreads are already tight. If core PCE keeps rising and yields push higher, credit could widen from 346.4bp, and the upside from here is limited.",
+          "time_horizon": "weeks",
+          "target_return": "+1% to +3%"
+        },
+        {
+          "symbol": "NBHQ / JCXT pair",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "A relative-value expression of the two views above: long credit and short duration. Credit is supported by HY OAS compression (-38.2bp, 5d, 2026-12-20) and ISM Services at 53.35 (2026-12-20), while duration faces core PCE at 3.09% (2026-12-20). The pair is less exposed to a parallel rate move than either leg alone.",
+          "risk": "A broad risk-off move would hit both legs. Credit falls with duration if spreads widen and yields drop together, so the pair does not hedge that case.",
+          "time_horizon": "weeks",
+          "target_return": "+2% to +4% on the spread"
+        }
+      ],
+      "portfolio_concern": "The book is 26.5% NBHQ (duration) and 24.9% PCZC (broad equity sector). Both depend on the rate and growth path, so a core PCE rebound with 30Y up 28.1bp over 5 days (2026-12-20) would hit both at once. RPVQ is 48.6% of the book with no macro data in my inputs, so I cannot assess the largest position at all.",
+      "blind_spot": "I have no data for RPVQ (48.6% of the book). I lack breakeven inflation and real yields to separate inflation from growth, and I have only the MOVE index at 123.0 (2026-12-20) for rate volatility. PCZC's equity basket is outside my scope, so I give no view on it. I could not fill five trades without inventing instruments, so I offer three."
+    },
+    "micro": {
+      "regime_view": "Company-level data only, so this is not a market regime call. Three names are in the data and they diverge. GBXN (-17.21% EPS surprise, prior -9.01%) and RPVQ (-12.37%, prior -6.26%) both missed for two consecutive quarters, with 5-insider sell filings on 2026-12-20 ($866K and $913K) and 5 analysts cutting consensus (-5.98% and -6.58%). QVFP beat by +11.04% (prior +6.61%), with 4 insiders buying $961K and 7 analysts raising consensus +6.59%. Only 3 tickers are visible, so the top-5 request cannot be fully met.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "GBXN",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -17.21% on 2026-12-20 (estimate $1.261, actual $1.044), a strong miss beyond the 5% threshold and worse than the prior -9.01%. Five insiders filed sells on 2026-12-20 totaling $866K, meeting the 3+ insider strongest-signal tier. Five analysts cut consensus -5.98%, which clears the 3+ analyst meaningful threshold. Earnings and insider signals are contemporaneous and not decaying, so they anchor the thesis.",
+          "risk": "Invalidated if the next reported EPS beats estimates by 2% or more, or if insider filings reverse to net buys with 3+ insiders by 2027-01-19 (30 days). Consensus turning positive with 3+ analysts before that date would also invalidate. Only 2 consecutive misses, short of the 3-quarter persistence rule, so the pattern could still break.",
+          "time_horizon": "weeks",
+          "target_return": "-5% to -10% (heuristic; no price data was provided)"
+        },
+        {
+          "symbol": "RPVQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -12.37% on 2026-12-20 (estimate $1.488, actual $1.304), a strong miss worse than the prior -6.26%. Five insiders sold $913K on 2026-12-20, the 3+ insider strongest tier. Five analysts cut consensus -6.58%. Signals are contemporaneous and strong. The book holds RPVQ at 48.6% weight, so this short conflicts with the existing position and is flagged in portfolio_concern.",
+          "risk": "The book's 48.6% RPVQ weight means a short signal would require reducing a large existing exposure, and the book's direction for RPVQ is not stated in the data. Invalidated if the next reported EPS beats estimates by 2% or more, if insider selling stops, or if 3+ analysts raise consensus by 2027-01-19 (30 days).",
+          "time_horizon": "weeks",
+          "target_return": "-5% to -10% (heuristic; no price data was provided)"
+        },
+        {
+          "symbol": "QVFP",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat by +11.04% on 2026-12-20 (estimate $1.63, actual $1.81), a strong beat above the 5% threshold and an improvement on the prior +6.61%. Four insiders bought $961K on 2026-12-20, meeting the 3+ insider strongest tier. Seven analysts raised consensus +6.59%, clearing the 3+ analyst threshold. Insider buying and earnings beats both point long and are not decaying.",
+          "risk": "Invalidated if the next reported EPS misses by 2% or more, if 3+ insiders sell by 2027-01-19 (30 days), or if consensus falls by 3% or more before then. A single beat quarter is not yet 3 consecutive beats, so persistence is unproven.",
+          "time_horizon": "weeks",
+          "target_return": "+5% to +10% (heuristic; no price data was provided)"
+        }
+      ],
+      "portfolio_concern": "The book is concentrated: RPVQ alone is 48.6% of weight (weights sum to 100%), and the company-level data shows a strong negative earnings and insider signal on RPVQ. The GBXN and RPVQ short signals share a primary catalyst (the 2026-12-20 earnings misses with same-day insider selling and analyst cuts), so they are correlated and should not be treated as independent bets. The book also has no visible exposure to QVFP, the only positive name in the data.",
+      "blind_spot": "Macro conditions, sector flows, price and technical data, transaction-level insider detail (individual filer sizes and roles), the book's position direction and cost basis, past track record of these signals, and any guidance or event calendar that would show whether the misses are one-time items."
+    },
+    "crowd": {
+      "regime_view": "Leveraged crowding is one-sided and building: GBXN and QVFP show crowded longs (funding +0.231% and +0.225% per 8h, long/short 1.65 and 2.16, OI up 28.3% and 21.3% over 5 days), while RPVQ shows a crowded short (funding -0.237%, long/short 0.331, OI up 29.4%). Liquidation clusters of $31M to $36M sit against each crowded side.",
+      "conviction_level": "medium",
+      "trades": [
+        {
+          "symbol": "GBXN",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap (GBXN-PERP, 8h funding) shows a crowded long: funding +0.231% per 8h, long/short 1.65, OI up 28.32% over 5 days, and a $36.13M liquidation cluster against OI of $29.9M. Sentiment is 0.682 with mentions up 30.7% in 24h, and the information gap notes few mentions of the liquidation risk. Sizing reduced because the crowd is already long.",
+          "risk": "Upside chase continues and the long-side squeeze extends; a sentiment-driven rally could pull the liquidation cluster up rather than trigger a cascade.",
+          "time_horizon": "days",
+          "target_return": "not derivable from crowd data"
+        },
+        {
+          "symbol": "QVFP",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Perpetual swap (QVFP-PERP, 8h funding) is the most crowded long in the set: long/short 2.16, funding +0.225% per 8h, OI up 21.25% over 5 days, and a $31.11M liquidation cluster. Sentiment is 0.752 with mentions up 30.5%. This is the same upside-chase cluster as GBXN, so the two positions share one risk factor and should be sized together.",
+          "risk": "Momentum in the upside-chase narrative persists; the positive funding carry paid to shorts is small relative to a squeeze.",
+          "time_horizon": "days",
+          "target_return": "not derivable from crowd data"
+        },
+        {
+          "symbol": "RPVQ",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Perpetual swap (RPVQ-PERP, 8h funding) is a crowded short: funding -0.237% per 8h, long/short 0.331, OI up 29.42% over 5 days, and a $32.27M liquidation cluster on the short side. Sentiment is -0.759 and social momentum -27.9, so the downside chase is extreme and a short squeeze is a contrarian risk. This is the book's largest holding (48.6%), so the concentration matters more than the trade itself.",
+          "risk": "The downside-chase narrative keeps driving price lower and the crowded short is not squeezed; a long add would deepen concentration in the book's largest position.",
+          "time_horizon": "days",
+          "target_return": "not derivable from crowd data"
+        },
+        {
+          "symbol": "JQMH",
+          "direction": "short",
+          "confidence": "low",
+          "thesis": "Prediction market (JQMH launch-deadline contract, YES side) moved from 32.82% to 44.77% in one day (+11.95 points) on 24h volume of only $28.8K. The jump looks like thin-market momentum rather than broad conviction, so the YES price may be overshooting. Only one price point of history exists, so this is a fade of a single-day move.",
+          "risk": "Launch news arrives before month end and resolves the contract; the thin volume means the price can move on small flows.",
+          "time_horizon": "days",
+          "target_return": "not derivable from crowd data"
+        }
+      ],
+      "portfolio_concern": "RPVQ is 48.6% of the book and sits in a crowded short with -0.237% funding, -0.759 sentiment, and a $32.27M short-side liquidation cluster, so the largest position is exposed to a squeeze in either direction. NBHQ (26.5%) and PCZC (24.9%) together make up 51.4% of the book, and the crowd data has no coverage of either.",
+      "blind_spot": "Crowd data covers only GBXN, RPVQ, QVFP and the JQMH contract; NBHQ and PCZC have no positioning, sentiment, or liquidation data. I also cannot see spot flows, order book depth, or fundamentals, and the book does not state whether each weight is long or short. Only four instruments carry supported theses, so the requested five trades are not all backed by data."
+    }
+  },
+  "round2": {
+    "macro": {
+      "agreements": [],
+      "disagreements": [],
+      "conviction_changes": [],
+      "biggest_disagreement": {
+        "topic": "No disagreement can be assessed: the micro and crowd round 1 views are null, so only my own macro view exists.",
+        "who_is_right": "Cannot be determined from this round. My view rests on macro data only (2026-12-20 levels; economic releases with a 2026-11-22 prior, about four weeks old and potentially stale).",
+        "what_to_watch": "The next core PCE and NFP releases, to confirm or refute the 2026-11-22 to 2026-12-20 re-acceleration in core inflation. Also any micro or crowd round 1 view that is later supplied for NBHQ or JCXT."
+      },
+      "revised_top3": [
+        {
+          "symbol": "NBHQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Core PCE rose to 3.09% (2026-12-20, from 2.62% on 2026-11-22) and 30Y rose 28.1bp over 5 days to 4.46% (2026-12-20). The 3.16% market terminal rate against a 3.99% FFR (2026-12-20) prices cuts that sticky core inflation argues against. Unchanged from round 1; no other analyst views were available to revise it. Stale-data caveat applies to the 2026-11-22 prior."
+        },
+        {
+          "symbol": "JCXT",
+          "direction": "long",
+          "confidence": "medium",
+          "thesis": "HY OAS fell 38.2bp over 5 days to 346.4bp (2026-12-20), with HY-minus-IG at 256.8bp (2026-12-20) and ISM Services at 53.35 (2026-12-20, above 50). Spreads are tight, so the upside is limited and a core PCE-driven rate rise could reverse it. Unchanged from round 1."
+        },
+        {
+          "symbol": "NBHQ / JCXT pair",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "Relative-value expression: long credit (JCXT) against short duration (NBHQ). The pair is less exposed to a parallel rate move than either leg alone, but a broad risk-off move would hit both legs. Unchanged from round 1."
+        }
+      ]
+    },
+    "micro": {
+      "agreements": [
+        {
+          "analyst": "crowd",
+          "trade": "GBXN short",
+          "why": "The earnings and insider data support the short. EPS missed by -17.21% on 2026-12-20 (estimate $1.261, actual $1.044), worse than the prior -9.01%. Five insiders sold $866K on 2026-12-20, which meets the 3+ insider tier, and five analysts cut consensus by -5.98%. The crowd's crowded-long reading (long/short 1.65, funding +0.231% per 8h, OI up 28.32% over 5 days) fits fading the long side. The crowd rates this medium and I rate it high, because my tier rests on the insider and earnings-miss signals, not on positioning."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "crowd",
+          "trade": "RPVQ long",
+          "why": "The crowd reads a crowded short (funding -0.237% per 8h, long/short 0.331) and proposes a squeeze-driven long. The earnings and insider signals on RPVQ are stronger and fresher than that positioning read, and they point the other way.",
+          "my_data_says": "EPS missed by -12.37% on 2026-12-20 (estimate $1.488, actual $1.304), worse than the prior -6.26%. Five insiders sold $913K on 2026-12-20, the 3+ insider tier. Five analysts cut consensus by -6.58%."
+        },
+        {
+          "analyst": "crowd",
+          "trade": "QVFP short",
+          "why": "The crowd sees the most crowded long in its set (long/short 2.16, funding +0.225% per 8h, OI up 21.25% over 5 days) and proposes a fade. Crowding can unwind a long, but it does not undo a beat above 5% that insiders are buying into. My earnings and insider data points long.",
+          "my_data_says": "EPS beat by +11.04% on 2026-12-20 (estimate $1.63, actual $1.81), above the prior +6.61%. Four insiders bought $961K on 2026-12-20, the 3+ insider tier. Seven analysts raised consensus by +6.59%."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "GBXN short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's crowded-long data supports the short direction and does not weaken the 3+ insider and -17.21% miss signals."
+        },
+        {
+          "trade": "RPVQ short",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd flags squeeze risk (funding -0.237%, a $32.27M short-side liquidation cluster). That is a real risk to name, but it is positioning data, not a change to the signal tier. The round 1 claim that this short conflicts with the existing position is unverified, because the book's direction for RPVQ is not stated."
+        },
+        {
+          "trade": "QVFP long",
+          "old_confidence": "high",
+          "new_confidence": "high",
+          "reason": "The crowd's crowded-long reading is a reversal risk for the long, but it does not change the earnings or insider signals. I hold high and monitor the crowded funding (+0.225% per 8h)."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "Whether crowd positioning should override the earnings and insider direction on RPVQ (crowd: crowded short, favors long) and QVFP (crowd: crowded long, favors short).",
+        "who_is_right": "Micro (me) on direction. The earnings and insider signals are contemporaneous, clear the 5% and 3+ insider thresholds, and are private information, which the desk weights highest. The crowd's funding and long/short readings are a days-horizon view with no fundamental anchor. The crowd is right that crowding creates squeeze and reversal risk, so sizing should reflect it.",
+        "what_to_watch": "The next RPVQ and QVFP funding and long/short readings against price. Also whether insider filings reverse to net buys on RPVQ or net sells on QVFP with 3+ insiders by 2027-01-19, and the next reported EPS print for each name."
+      },
+      "revised_top3": [
+        {
+          "symbol": "GBXN",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -17.21% on 2026-12-20 (prior -9.01%) and five insiders sold $866K on the same day, which is the 3+ insider tier. Five analysts cut consensus by -5.98%. The crowd's crowded long (funding +0.231% per 8h) is consistent with this short. GBXN and RPVQ share the same 2026-12-20 miss catalyst, so they are correlated and should not be sized as independent bets."
+        },
+        {
+          "symbol": "RPVQ",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "EPS missed by -12.37% on 2026-12-20 (prior -6.26%) and five insiders sold $913K, with five analysts cutting consensus by -6.58%. The crowd's crowded short (funding -0.237% per 8h, $32.27M short-side liquidation cluster) is a squeeze risk for this short and is a monitored risk, not a signal change. Correction to round 1: I wrote that this short conflicts with the existing position, but the book's direction for RPVQ is not stated, so that conflict is unverified. RPVQ is 48.6% of the book, so the sizing decision matters more than the signal."
+        },
+        {
+          "symbol": "QVFP",
+          "direction": "long",
+          "confidence": "high",
+          "thesis": "EPS beat by +11.04% on 2026-12-20 (prior +6.61%), with four insiders buying $961K on the same day and seven analysts raising consensus by +6.59%. The crowd's crowded long (long/short 2.16, funding +0.225% per 8h) is a reversal risk for this long and is a monitored risk, not a signal change. Invalidated if the next EPS misses by 2% or more, if three or more insiders sell by 2027-01-19, or if consensus falls by 3% or more before then."
+        }
+      ]
+    },
+    "crowd": {
+      "agreements": [
+        {
+          "analyst": "micro",
+          "trade": "GBXN short",
+          "why": "My crowd data shows a crowded long: funding +0.231% per 8h, long/short 1.65, OI up 28.32% over 5 days, and a $36.13M liquidation cluster. The micro view adds an independent fundamental cause: a -17.21% EPS miss, five insider sells totaling $866K, and a 5.98% consensus cut. Crowding and fundamentals point the same way, so the direction is corroborated. The squeeze risk I flagged still applies, so sizing stays REDUCED."
+        }
+      ],
+      "disagreements": [
+        {
+          "analyst": "micro",
+          "trade": "QVFP long",
+          "why": "The micro view reads the +11.04% EPS beat, four insiders buying $961K, and seven analysts raising consensus as bullish. My data shows QVFP is the most crowded long in the set: long/short 2.16, funding +0.225% per 8h, OI up 21.25% over 5 days, and a $31.11M liquidation cluster. Entering long into that crowd means buying the position most exposed to a long unwind, even if the fundamentals are good.",
+          "my_data_says": "QVFP-PERP long/short 2.16, funding +0.225% per 8h, OI +21.25% (5d), $31.11M liquidation cluster, sentiment 0.752, mentions +30.5%."
+        },
+        {
+          "analyst": "micro",
+          "trade": "RPVQ short",
+          "why": "The micro view is right that the fundamentals are negative: a -12.37% EPS miss, five insider sells of $913K, and a 6.58% consensus cut. My data shows the short side is already crowded. Funding is -0.237% per 8h, long/short is 0.331, OI is up 29.42% over 5 days, and there is a $32.27M short-side liquidation cluster with sentiment at -0.759. Adding a short into that crowd, on a position that is already 48.6% of the book, exposes the book to a squeeze.",
+          "my_data_says": "RPVQ-PERP funding -0.237% per 8h, long/short 0.331, OI +29.42% (5d), $32.27M short-side liquidation cluster, sentiment -0.759, social momentum -27.9. The short is crowded and carries squeeze risk."
+        }
+      ],
+      "conviction_changes": [
+        {
+          "trade": "GBXN short",
+          "old_confidence": "medium",
+          "new_confidence": "high",
+          "reason": "The micro view independently confirms the direction through earnings and insider selling. The crowd positioning still argues for reduced size, so the conviction applies to direction, not to size."
+        },
+        {
+          "trade": "QVFP short",
+          "old_confidence": "medium",
+          "new_confidence": "low",
+          "reason": "The micro beat, insider buying, and analyst upgrades contradict the short. Crowding still argues against being long, so I drop this to low. The short is no longer my lead idea on QVFP."
+        },
+        {
+          "trade": "RPVQ long",
+          "old_confidence": "low",
+          "new_confidence": "low",
+          "reason": "Confidence stays low, but the micro fundamental miss weakens the long case further. I would not add to it, and the position should be read as a squeeze trade only."
+        }
+      ],
+      "biggest_disagreement": {
+        "topic": "RPVQ direction: fundamental downgrade (micro short) against a crowded short that carries squeeze risk (crowd long)",
+        "who_is_right": "The micro analyst is more likely right on direction over the next weeks. The EPS miss, insider selling, and consensus cuts are contemporaneous and strong, and they are the drivers that move a stock over weeks. My crowd signal is a timing and sizing warning, not a directional call, so the squeeze risk limits how hard to lean into the short but does not reverse it. I hold my long only as a low-confidence contrarian view.",
+        "what_to_watch": "RPVQ funding moving back toward neutral or positive, OI falling while price holds, and a $32.27M short-side liquidation cluster getting tested. A squeeze on those levels would support my view. A continued fall with funding staying negative would support the micro short. The next reported EPS and insider filings by 2027-01-19 also resolve it."
+      },
+      "revised_top3": [
+        {
+          "symbol": "GBXN",
+          "direction": "short",
+          "confidence": "high",
+          "thesis": "Earnings miss of -17.21% with five insider sells totaling $866K and a 5.98% consensus cut, confirmed by a crowded long (funding +0.231% per 8h, long/short 1.65, OI +28.32% over 5 days). Crowd squeeze risk against a $36.13M liquidation cluster means sizing is REDUCED, but the direction is now corroborated by two independent data sets."
+        },
+        {
+          "symbol": "RPVQ",
+          "direction": "short",
+          "confidence": "medium",
+          "thesis": "Earnings miss of -12.37% with five insider sells of $913K and a 6.58% consensus cut, a second-quarter decline. The short is crowded (funding -0.237% per 8h, long/short 0.331, OI +29.42% over 5 days), so the squeeze risk is real and the position should be REDUCED. It is 48.6% of the book, so the concentration must be addressed before any short is added."
+        },
+        {
+          "symbol": "QVFP",
+          "direction": "long",
+          "confidence": "low",
+          "thesis": "EPS beat of +11.04%, four insiders buying $961K, and seven analysts raising consensus 6.59%. The stock is the most crowded long in the set (long/short 2.16, funding +0.225% per 8h, OI +21.25% over 5 days), so a long is only worth taking after funding or OI resets. Until then I would hold no position, or hold only a small one."
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "regime_consensus": "Analysts and quant data agree only partly. Macro reads late-cycle expansion: ISM Manufacturing 52.84 and Services 53.35 (2026-12-20), unemployment down to 3.75%, core PCE up to 3.09% from 2.62% (2026-11-22 prior, about four weeks stale), and 30Y up 28.1bp over 5 days. Macro sees the market's 3.16% terminal rate as too dovish against a 3.99% FFR. The quant pipeline gives no regime label. Its only inputs are factor signals (RPVQ score -0.558, action sell across 58 factors; QVFP +0.171, hold). Micro and crowd cover company-level and positioning data, not the macro regime. Both the macro and company-level data point to caution on the book's largest exposure, RPVQ. There is no HMM regime output in the inputs, so the regime call is not confirmed by a model.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "title": "Trim RPVQ concentration by 20% of position",
+        "confidence": 0.7,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "factor_aligned": true,
+        "combined_thesis": "RPVQ is 48.6% of the book and carries the strongest negative signals in the data: an EPS miss of -12.37% on 2026-12-20 (worse than the prior -6.26%), five insider sells totaling $913K, five analyst consensus cuts of -6.58%, and a quant factor sell at -0.558. Crowd data shows a crowded short (funding -0.237%, long/short 0.331, $32.27M short-side liquidation cluster), which adds squeeze risk, so the trade should be a partial trim, not a full exit. Quant sell signal outweighs the squeeze narrative, so the book reduces the single-name concentration.",
+        "sell_leg": {
+          "symbol": "RPVQ",
+          "action": "trim",
+          "size": "20% of position (about 9.7% of book)",
+          "entry_method": "scale out over 5 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book (proceeds held in cash; no replacement is supported by the data)",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "No replacement is named. QVFP is the only positive name, but it is not in the book and crowd data flags it as a crowded long, so buying it now would add to the same upside-chase risk. Cash keeps the proceeds available for re-deployment after the 2027-01-19 review."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No options or futures data is provided, so no hedge can be specified or priced."
+        },
+        "risk_management": {
+          "stop_loss": "Halt the remaining scale-out and re-evaluate if RPVQ trades up 10% from the average fill of the first tranche (price level to be confirmed; no price data was provided), or if the next reported EPS beats estimates by 2% or more.",
+          "target": "Complete the 20% trim in 5 days. Re-evaluate the remaining 80% position on 2027-01-19 (30 days).",
+          "max_loss": "Not computable: no price data was provided.",
+          "what_invalidates": "Next reported EPS beat by 2% or more, insider selling stops, or 3 or more analysts raise consensus before 2027-01-19."
+        },
+        "risk": "A short squeeze on the crowded RPVQ short (funding -0.237%, $32.27M short-side liquidation cluster) lifts the price while the trim is still in progress, leaving the remaining position exposed to a sharp rally."
+      },
+      {
+        "id": "T2",
+        "title": "Trim NBHQ duration exposure into rising long-end yields",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro"
+        ],
+        "factor_aligned": false,
+        "combined_thesis": "Core PCE re-accelerated to 3.09% (2026-11-22 prior 2.62%) and the 30Y rose 28.1bp over 5 days to 4.46% (2026-12-20). The market terminal rate of 3.16% sits well below the 3.99% FFR, so the market prices cuts that sticky inflation argues against. NBHQ is 26.5% of the book and has already trailed its benchmark by -1.28% over 5 days, so a small trim reduces rate sensitivity without a full exit. No quant or crowd coverage exists for NBHQ, so the trade rests on macro alone.",
+        "sell_leg": {
+          "symbol": "NBHQ",
+          "action": "trim",
+          "size": "10% of position (about 2.65% of book)",
+          "entry_method": "scale out over 3 days"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": "0% of book (proceeds held in cash)",
+          "entry_method": "market",
+          "entry_trigger": "immediate",
+          "rationale": "Macro's long-credit idea (JCXT) is not in the book and has no quant coverage, so the proceeds stay in cash until the next core PCE and NFP releases confirm the inflation trend."
+        },
+        "hedge": {
+          "instrument": "none",
+          "details": "none",
+          "cost": null,
+          "purpose": "No rates or options data is provided, so no duration hedge can be priced."
+        },
+        "risk_management": {
+          "stop_loss": "Halt the scale-out if the 10Y falls 15bp or more from 4.08% (2026-12-20), which would signal a dovish repricing against the trade.",
+          "target": "Re-evaluate on the next core PCE and NFP releases, or on 2027-01-19, whichever comes first.",
+          "max_loss": "Not computable: no price data was provided.",
+          "what_invalidates": "A weak payroll print or core PCE rolling back toward 2.62%, which would pull the market terminal lower and rally the long end."
+        },
+        "risk": "A dovish repricing (weak payroll or core PCE rolling over) rallies the long end and erodes the duration trim, while the NBHQ trim itself is small enough that the gain is limited."
+      }
+    ],
+    "portfolio_actions": [
+      {
+        "symbol": "RPVQ",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T1",
+        "reasoning": "Largest position at 48.6% of the book, with the strongest negative earnings, insider, and analyst signals plus a quant sell at -0.558. A 20% trim over 5 days reduces concentration while the crowded short leaves squeeze risk, so the trim is partial."
+      },
+      {
+        "symbol": "NBHQ",
+        "action": "reduce",
+        "urgency": "this_week",
+        "linked_trade": "T2",
+        "reasoning": "Macro sees long-end pressure from sticky core PCE and a market terminal rate below the FFR. A 10% trim of the 26.5% position reduces duration without an exit, since macro is the only analyst with a view."
+      },
+      {
+        "symbol": "PCZC",
+        "action": "hold",
+        "urgency": "monitor",
+        "linked_trade": null,
+        "reasoning": "No macro, micro, or crowd coverage exists for PCZC, and no quant signal is provided. Its 24.9% weight is held until data supports a change, though it shares rate and growth exposure with NBHQ."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Whether to keep the full RPVQ short thesis given the crowded short and squeeze risk",
+        "quant_says": "RPVQ factor score -0.558, action sell across 58 factors",
+        "bull_case": "Micro's EPS miss (-12.37%), five insider sells ($913K), and five analyst cuts support a sell. Quant sell signal reinforces this.",
+        "bear_case": "Crowd data shows a crowded short (funding -0.237%, long/short 0.331, $32.27M short-side liquidation cluster), so a squeeze could rally the price against the trade.",
+        "sided_with": "quant",
+        "ruling": "Quant sell signal is hard data and outweighs the narrative squeeze risk, so the book sells. Sizing is capped at 20% of the position to limit squeeze exposure, and the remaining position is reviewed on 2027-01-19.",
+        "resolution_data": "Next reported RPVQ EPS result, insider filing direction, and short-side funding and liquidation data over the next 30 days."
+      },
+      {
+        "topic": "Whether core PCE re-acceleration justifies a duration trim in NBHQ",
+        "quant_says": "No quant signal for NBHQ; no model output on rates",
+        "bull_case": "Macro: core PCE rose to 3.09% and the 30Y rose 28.1bp to 4.46%, with the market terminal rate (3.16%) below the FFR (3.99%).",
+        "bear_case": "Core PCE data is about four weeks stale (2026-11-22 prior), and headline CPI eased to 2.72%, so the inflation trend may not hold.",
+        "sided_with": "macro",
+        "ruling": "Macro is the only analyst with a view on NBHQ, and the quant pipeline has no signal either way. The trim is kept small (10% of position) because the inflation data is stale and the position's direction in the book is not stated.",
+        "resolution_data": "Next core PCE and NFP releases, and the 10Y yield path against 4.08%."
+      },
+      {
+        "topic": "Whether to add to the positive QVFP name given crowd squeeze risk",
+        "quant_says": "QVFP factor score +0.171, action hold across 41 factors",
+        "bull_case": "Micro: EPS beat of +11.04%, four insider buys ($961K), and seven analyst upgrades. Quant hold signal is neutral-to-positive.",
+        "bear_case": "Crowd data shows a crowded long (funding +0.225%, long/short 2.16, $31.11M liquidation cluster), so an upside chase could reverse sharply.",
+        "sided_with": "quant",
+        "ruling": "Quant's hold signal does not support a buy, so no QVFP position is taken. QVFP is not in the book, so there is no sell leg to fund it. It is placed on the watchlist for re-evaluation.",
+        "resolution_data": "Next reported QVFP EPS result, funding rate and long/short ratio trend, and whether the quant action moves from hold to buy."
+      }
+    ],
+    "risk_warnings": [
+      "Sizing is percent-based and no price data was provided, so no limit or stop prices can be set. Stops and targets use event and time triggers, and max loss is not computable.",
+      "ADV data is not provided, so the ADV < 5x trade size test cannot be verified. The trim sizes are small relative to the book, but liquidity should be confirmed before execution.",
+      "The book does not state whether each weight is long or short, so trim direction for RPVQ and NBHQ is taken as stated in the analyst views and should be confirmed against the position records."
+    ],
+    "weekly_watchlist": [
+      {
+        "symbol": "RPVQ",
+        "watch_for": "Insider filing direction, short-side funding (currently -0.237%), and the next reported EPS result",
+        "if_triggered": "If an EPS beat of 2% or more or insider buying appears, halt the remaining RPVQ trim and re-evaluate on 2027-01-19"
+      },
+      {
+        "symbol": "NBHQ",
+        "watch_for": "Next core PCE and NFP releases, and the 10Y yield against 4.08%",
+        "if_triggered": "If core PCE falls back toward 2.62% or the 10Y drops 15bp or more, halt the NBHQ trim and re-evaluate the duration view"
+      },
+      {
+        "symbol": "QVFP",
+        "watch_for": "Quant action moving from hold to buy, and crowd funding and long/short ratio trend",
+        "if_triggered": "If quant turns to buy and funding cools below +0.1%, consider a small position funded from the RPVQ trim proceeds"
+      },
+      {
+        "symbol": "GBXN",
+        "watch_for": "Crowded long unwinding (funding +0.231%, long/short 1.65) and a further EPS miss",
+        "if_triggered": "GBXN is not in the book. A confirmed unwind would reinforce the RPVQ thesis via shared earnings catalyst; no trade is taken"
+      },
+      {
+        "symbol": "JQMH",
+        "watch_for": "Launch-deadline contract YES price (44.77% after a one-day +11.95 point move on thin $28.8K volume)",
+        "if_triggered": "If the YES price falls back toward 33% without news, the thin-market momentum thesis is confirmed; no trade is taken because JQMH is not in the book"
+      }
+    ]
+  }
+}

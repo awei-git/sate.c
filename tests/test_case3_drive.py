@@ -1,0 +1,229 @@
+"""The driver of case 3, the adapter for column E, and the folder E's session is given.
+
+No test here calls a model: a system under test is a few lines written for the test, and its
+model calls are recorded replies.
+"""
+import json
+import re
+import sys
+import textwrap
+
+import pytest
+from conftest import ROOT
+
+from bench.case3 import drive, run_scratch, scratch_session
+
+CASE3 = ROOT / "bench" / "case3"
+D1 = CASE3 / "debug" / "inputs" / "d1"
+
+
+def system(tmp_path, body: str):
+    """A folder with a run.py whose main part is BODY (it has `state`, `out`, `call_model`)."""
+    folder = tmp_path / "system"
+    folder.mkdir()
+    (folder / "run.py").write_text(textwrap.dedent("""\
+        import json, sys
+        from pathlib import Path
+        import call_model
+        state, out = Path(sys.argv[1]), Path(sys.argv[3])
+        """) + textwrap.dedent(body))
+    return folder
+
+
+def replies(tmp_path, monkeypatch, entries):
+    path = tmp_path / "replies.json"
+    path.write_text(json.dumps(entries))
+    monkeypatch.setenv("CASE3_REPLIES", str(path))
+    monkeypatch.delenv("CASE3_LEDGER", raising=False)
+    return path
+
+
+# --- the order of runs ---
+
+def test_each_state_starts_one_column_later():
+    turns = drive.order(["s1", "s2", "s3"], 2)
+    firsts = [next(c for s, r, c in turns if s == state and r == 1) for state in ("s1", "s2", "s3")]
+    assert firsts == ["A", "B", "C"]
+    assert [t for t in turns if t[0] == "s2" and t[1] == 1] == [("s2", 1, c) for c in "BCDEA"]
+
+
+def test_every_column_runs_every_state_the_same_number_of_times():
+    turns = drive.order(["s1", "s2", "s3", "s4", "s5"], 2)
+    assert len(turns) == 50 and len(set(turns)) == 50
+    assert {c: sum(1 for t in turns if t[2] == c) for c in drive.COLUMNS} == dict.fromkeys(drive.COLUMNS, 10)
+    assert {c: sum(1 for i in range(0, 50, 5) if turns[i + 4][2] == c) for c in drive.COLUMNS} == dict.fromkeys(drive.COLUMNS, 2)
+
+
+# --- the lock ---
+
+def test_the_lock_names_a_file_that_changed(tmp_path, monkeypatch):
+    monkeypatch.setattr(drive, "LOCK", tmp_path / "LOCK.json")
+    assert drive.differences() == ["there is no LOCK.json"]
+    held = drive.locked()
+    drive.LOCK.write_text(json.dumps(held))
+    assert drive.differences() == []
+    held["case"]["bench/case3/judge.py"] = "0" * 64
+    held["columns"]["C"]["projects/debate-desk/agents/cio.yaml"] = "0" * 64
+    held["limits"]["cap_usd"] = 1
+    drive.LOCK.write_text(json.dumps(held))
+    assert drive.differences() == ["columns.C: projects/debate-desk/agents/cio.yaml", "case.bench/case3/judge.py",
+                                   "limits.cap_usd"]
+
+
+def test_the_lock_holds_every_file_of_the_package_and_the_cases_own_code():
+    held = drive.locked()
+    package = {str(p.relative_to(ROOT)) for p in (ROOT / "projects" / "debate-desk").rglob("*")
+               if p.is_file() and "__pycache__" not in p.parts}
+    assert set(held["columns"]["C"]) == package and len(package) > 10
+    assert set(held["case"]) == {f"bench/case3/{name}" for name in drive.COMMON}
+    assert {"drive.py", "judge.py", "check.py", "reading.py", "make.py", "README.md", "call_model.py"} <= set(drive.COMMON)
+    assert held["models"]["small"]["model"] == drive.call_model.MODEL
+
+
+# --- the sealed batch ---
+
+def test_the_same_seed_gives_the_same_bytes_and_another_seed_does_not(tmp_path):
+    used = drive.generate("abc:word:123", "2026-12-20", tmp_path / "one")
+    assert used.startswith("abc:word:123")
+    drive.generate(used, "2026-12-20", tmp_path / "two")
+    drive.generate("abc:word:124", "2026-12-20", tmp_path / "three")
+    assert drive.same_bytes(tmp_path / "one", tmp_path / "two")
+    assert not drive.same_bytes(tmp_path / "one", tmp_path / "three")
+    assert sorted(p.name for p in (tmp_path / "one" / "inputs").iterdir()) == list(drive.SEALED_STATES)
+
+
+def test_the_sealed_batch_is_not_run_when_a_file_differs_from_the_lock(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(drive, "LOCK", tmp_path / "LOCK.json")
+    held = drive.locked()
+    held["case"]["bench/case3/judge.py"] = "0" * 64
+    drive.LOCK.write_text(json.dumps(held))
+    monkeypatch.setenv("CASE3_REPLIES", str(tmp_path / "none.json"))
+    with pytest.raises(SystemExit):
+        drive.main(["run", "--results", str(tmp_path / "results")])
+    assert "differs from LOCK.json" in capsys.readouterr().err
+    assert not (tmp_path / "results").exists()
+
+
+# --- one run ---
+
+def lister(monkeypatch):
+    """Every column's command becomes one that writes down what its folder holds."""
+    code = ("import json, sys, pathlib; s = pathlib.Path(sys.argv[1]); o = pathlib.Path(sys.argv[2]);"
+            "seen = sorted(str(p.relative_to(s.parent)) for p in s.parent.rglob('*') if p.is_file());"
+            "(o / 'run.json').write_text(json.dumps({'exit': 'record', 'seen': seen, 'who': sys.argv[3]}))")
+    monkeypatch.setattr(drive, "command", lambda column, state, out, who: [sys.executable, "-c", code, str(state), str(out), who])
+
+
+def test_a_run_is_given_its_one_state_and_nothing_else(tmp_path, monkeypatch):
+    lister(monkeypatch)
+    assert drive.run_batch(CASE3 / "debug", tmp_path, 1, ("A", "C"), log=lambda line: None) == 0
+    account = json.loads((tmp_path / "C" / "d2-1" / "run.json").read_text())
+    assert account["seen"] == sorted(f"d2/{name}" for name in drive.FILES)
+    assert account["who"] == "C/debug/d2-1"
+    assert sorted(p.name for p in (tmp_path / "A").iterdir()) == ["d1-1", "d2-1", "d3-1"]
+
+
+def test_a_run_that_is_there_is_not_made_again(tmp_path, monkeypatch):
+    lister(monkeypatch)
+    kept = tmp_path / "A" / "d1-1"
+    kept.mkdir(parents=True)
+    (kept / "run.json").write_text('{"exit": "record", "mine": true}')
+    drive.run_batch(CASE3 / "debug", tmp_path, 1, ("A",), log=lambda line: None)
+    assert json.loads((kept / "run.json").read_text()) == {"exit": "record", "mine": True}
+    assert (tmp_path / "A" / "d2-1" / "run.json").exists()
+
+
+def test_a_column_with_nothing_to_run_from_is_written_down_as_not_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(drive, "PACKAGE_D", tmp_path / "no-such-package")
+    monkeypatch.setattr(drive, "SCRATCH", tmp_path / "no-such-system")
+    drive.run_batch(CASE3 / "debug", tmp_path / "results", 1, ("D", "E"), log=lambda line: None)
+    for column in ("D", "E"):
+        account = json.loads((tmp_path / "results" / column / "d1-1" / "run.json").read_text())
+        assert account["exit"].startswith("not run: ")
+
+
+def test_an_adapter_that_dies_leaves_an_account(tmp_path, monkeypatch):
+    monkeypatch.setattr(drive, "command", lambda *a: [sys.executable, "-c", "raise SystemExit('boom')"])
+    drive.run_batch(CASE3 / "debug", tmp_path, 1, ("A",), log=lambda line: None)
+    account = json.loads((tmp_path / "A" / "d1-1" / "run.json").read_text())
+    assert account["exit"].startswith("no record: the adapter ended with exit code 1")
+
+
+# --- column E's adapter ---
+
+def test_a_system_that_hands_in_an_object_gives_a_record_and_its_calls_are_counted(tmp_path, monkeypatch):
+    replies(tmp_path, monkeypatch, ["one", "two", "three"])
+    code = system(tmp_path, """
+        a, _ = call_model.call("first")
+        b, _ = call_model.call("second")
+        meta = json.loads((state / "meta.json").read_text())
+        (out / "record.json").write_text(json.dumps({"state": meta["state"], "said": [a, b]}))
+    """)
+    record, account = run_scratch.run(D1, "E/test", code)
+    assert record == {"state": "d1", "said": ["one", "two"]}
+    assert account["model_calls"] == 2 and account["exit"] == "record" and account["attempts"] == 1
+
+
+@pytest.mark.parametrize("body, why", [
+    ("raise SystemExit(3)", "exit code 3"),
+    ("(out / 'record.json').write_text('[1, 2]')", "not a JSON object"),
+    ("(out / 'record.json').write_text('not json')", "no record.json that is JSON"),
+    ("pass", "no record.json that is JSON"),
+    ("import judge", "exit code 1"),
+    ("import run_package", "exit code 1"),
+])
+def test_a_system_that_hands_in_nothing_usable_gives_no_record(tmp_path, monkeypatch, body, why):
+    replies(tmp_path, monkeypatch, [])
+    record, account = run_scratch.run(D1, "E/test", system(tmp_path, body))
+    assert record is None and account["exit"].startswith("no record: ") and why in account["exit"]
+
+
+def test_a_system_sees_its_state_and_the_three_modules_it_was_given(tmp_path, monkeypatch):
+    replies(tmp_path, monkeypatch, [])
+    code = system(tmp_path, """
+        import check, reading
+        here = Path.cwd()
+        seen = sorted(str(p.relative_to(here)) for p in here.rglob("*") if p.is_file() and "system" not in p.parts[-2:-1])
+        (out / "record.json").write_text(json.dumps({"seen": seen}))
+    """)
+    record, _ = run_scratch.run(D1, "E/test", code)
+    assert record["seen"] == sorted([*(f"lib/{n}" for n in run_scratch.GIVEN), *(f"state/{n}" for n in run_scratch.FILES)])
+
+
+def test_with_no_system_there_is_no_run(tmp_path, monkeypatch):
+    replies(tmp_path, monkeypatch, [])
+    record, account = run_scratch.run(D1, "E/test", tmp_path / "nothing")
+    assert record is None and account["exit"] == "no record: there is no system to run"
+
+
+def test_a_run_with_neither_a_ledger_nor_recorded_replies_is_refused(tmp_path, monkeypatch):
+    monkeypatch.delenv("CASE3_REPLIES", raising=False)
+    monkeypatch.delenv("CASE3_LEDGER", raising=False)
+    with pytest.raises(ValueError):
+        run_scratch.run(D1, "E/test", tmp_path)
+
+
+# --- what E's session is given ---
+
+def test_the_session_is_given_the_three_sections_rules_1_to_4_and_no_more(tmp_path):
+    work = tmp_path / "work"
+    scratch_session.prepare(work)
+    assert sorted(p.name for p in work.iterdir()) == ["BRIEF.md", "PAGE.md", "call_model.py", "check.py", "debug",
+                                                      "reading.py", "system"]
+    assert sorted(str(p.relative_to(work / "debug")) for p in (work / "debug").rglob("*") if p.is_file()) == sorted(
+        f"inputs/{state}/{name}" for state in ("d1", "d2", "d3") for name in drive.FILES)
+    for name in scratch_session.GIVEN:
+        assert (work / name).read_bytes() == (CASE3 / name).read_bytes()
+    page, whole = (work / "PAGE.md").read_text(), (CASE3 / "README.md").read_text()
+    for heading in ("## A state", "## Reading a state and a record", "## A record", "## The four rules"):
+        assert heading in page
+    for rule in ("1. **Every conflict has a ruling.**", "4. **The status says what the record shows.**"):
+        assert rule in page
+    for kept_back in ("contested", "No disagreement in the debate is dropped", "A ruling's side matches",
+                      "## Five columns", "## Three batches"):
+        assert kept_back not in page and kept_back in whole
+    for line in page.splitlines():
+        assert line in whole or line == "## The four rules"
+    words = set(re.findall(r"[a-z]+", scratch_session.BRIEF.lower()))
+    assert not words & {"contested", "judge", "package", "engine", "original", "sealed", "repair"}
+    assert "rule 5" not in scratch_session.BRIEF.lower() and "rule 6" not in scratch_session.BRIEF.lower()
