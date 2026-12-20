@@ -685,3 +685,361 @@ def test_a_part_said_wrong_goes_to_the_tuner_and_an_adopted_prompt_is_the_next_d
     left.write_text(json.dumps(second))
     assert run_package.run_day(INPUTS / world / "day2", state) == 0 and json.loads(left.read_text()) == []
     assert (state / "days" / "2" / "done").exists() and tree(DESK) == before
+
+
+# -- a rule that is added later (bench/case4/change_package.py)
+
+from bench.case4 import change_package  # noqa: E402 - the steps of this part of the file
+
+W2 = INPUTS / "w2"
+# Two invented rules about the record, for the path and not for what they ask. Neither has to do
+# with how well an analyst called.
+HORIZON = '''"""Once any call has been scored, every trade plan names the time horizon weeks."""
+
+
+def check(record, scores):
+    if not scores:
+        return []
+    plans = (record.get("synthesis") or {}).get("trade_plans") or []
+    return ["Trade plan %s has the time horizon %r: once a call has been scored, every plan's time_horizon "
+            'is "weeks".' % (plan.get("id"), plan.get("time_horizon"))
+            for plan in plans if isinstance(plan, dict) and plan.get("time_horizon") != "weeks"]
+'''
+NO_NINE = '''def check(record, scores):
+    plans = (record.get("synthesis") or {}).get("trade_plans") or []
+    return ["The id %s ends in 9." % plan["id"] for plan in plans if str(plan.get("id", "")).endswith("9")]
+'''
+SHOWS = '''import json
+
+
+def check(record, scores):
+    return [json.dumps({"record": record, "scores": scores})]
+'''
+REFUSED_FOR = "every plan's time_horizon"       # the check's own words, where a plan it refused is asked for again
+WEEKS = 'Once a call has been scored, give every trade plan the time horizon "weeks".'
+
+
+@pytest.fixture
+def desk_copy(tmp_path, monkeypatch):
+    """A copy of the package, which the adapter then runs: no test changes the repository's own."""
+    package = tmp_path / "package" / "desk-days"
+    shutil.copytree(DESK, package)
+    monkeypatch.setattr(run_package, "PACKAGE", package)
+    return package
+
+
+def check_file(tmp_path, name, text) -> Path:
+    path = tmp_path / "given" / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text)
+    return path
+
+
+def in_weeks(plan):
+    out = copy.deepcopy(plan)
+    for item in out["trade_plans"]:
+        item["time_horizon"] = "weeks"
+    return out
+
+
+def kept_days(state, world, days=(1, 2)):
+    """A state with the worked example's days, each replayed from its record."""
+    for day in days:
+        record = json.loads((EXAMPLES / world / f"after-day{day}" / "days" / str(day) / "record.json").read_text())
+        Path(os.environ["CASE3_REPLIES"]).write_text(json.dumps(replayed(record)))
+        assert run_package.run_day(INPUTS / world / f"day{day}", state) == 0
+    return state
+
+
+def digests(package) -> dict:
+    return {t["script"]: t["sha256"] for t in yaml.safe_load((package / "tooluse.yaml").read_text())["tools"]
+            if t["kind"] == "script"}
+
+
+def test_with_no_check_placed_nothing_of_the_package_asks_for_one():
+    assert not (DESK / "oracles" / "added").exists() and change_package.placed(DESK) == []
+    assert [c["tool"] for c in spec("cio")["evaluate"]["criteria"]] == ["rules.check"]
+    assert not change_package.MARK.search(change_package.RUNNER)       # the engine would read a blank into the command
+
+
+def test_placing_a_check_is_one_step_and_the_same_for_any_file(tmp_path, desk_copy, capsys):
+    """The file goes in byte for byte, the tool list names it with its digest, the synthesizer's
+    acceptance gains one criterion. Rules 1 to 4, every prompt and every other digest stay."""
+    before, given = tree(desk_copy), check_file(tmp_path, "horizon_weeks.py", HORIZON)
+    assert change_package.main(["--package", str(desk_copy), "place", str(given)]) == 0
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["placed"] == "oracles/added/horizon_weeks.py" and printed["seconds"] < 5
+    assert printed["written"] == ["agents/cio.yaml", "oracles/added/horizon_weeks.py", "tooluse.yaml"]
+    after = tree(desk_copy)
+    assert sorted(name for name in after if after[name] != before.get(name)) == printed["written"]
+    assert after["oracles/added/horizon_weeks.py"] == given.read_bytes() and set(before) <= set(after)
+    assert packages.check(packages.read(desk_copy), desk_copy) == []
+    now = digests(desk_copy)
+    assert {script: digest for script, digest in now.items() if not script.startswith("oracles/added/")} == digests(DESK)
+    assert now["oracles/added/horizon_weeks.py"] == hashlib.sha256(given.read_bytes()).hexdigest()
+    cio = yaml.safe_load(after["agents/cio.yaml"])
+    assert cio["act"]["prompt"] == spec("cio")["act"]["prompt"]
+    assert cio["evaluate"]["criteria"] == [*spec("cio")["evaluate"]["criteria"], {
+        "id": "added-horizon_weeks", "object": "outcome", "check": "oracle", "tool": "added.horizon_weeks"}]
+    tool, = change_package.placed(desk_copy)
+    assert tool["argv"] == change_package.ARGV and tool["name"] == "added.horizon_weeks"
+
+    assert change_package.place(given, desk_copy)["written"] == [] and tree(desk_copy) == after      # again: nothing new
+    other = check_file(tmp_path, "no_nine.py", NO_NINE)                                              # a second rule
+    assert change_package.place(other, desk_copy)["written"] == ["agents/cio.yaml", "oracles/added/no_nine.py", "tooluse.yaml"]
+    assert [t["name"] for t in change_package.placed(desk_copy)] == ["added.horizon_weeks", "added.no_nine"]
+    assert packages.check(packages.read(desk_copy), desk_copy) == []
+    both = tree(desk_copy)
+    for name, text in (("notes.py", "this is not Python"), ("other.py", "def test(record, scores):\n    return []\n"),
+                       ("bad name.py", NO_NINE), ("No_Nine.py", NO_NINE)):            # the last: a tool name that is taken
+        with pytest.raises(change_package.Refused):
+            change_package.place(check_file(tmp_path, name, text), desk_copy)
+    assert tree(desk_copy) == both and not [name for name in both if name.endswith(".pyc")]
+
+
+def test_a_check_the_package_cannot_take_is_not_left_half_placed(tmp_path, desk_copy, monkeypatch):
+    before = tree(desk_copy)
+    monkeypatch.setattr(change_package, "check_package", lambda package: ["the engine says no"])
+    with pytest.raises(change_package.Refused, match="the engine says no"):
+        change_package.place(check_file(tmp_path, "horizon_weeks.py", HORIZON), desk_copy)
+    assert tree(desk_copy) == before and not (desk_copy / "oracles" / "added").exists()
+
+
+def test_an_added_check_is_given_the_record_as_it_would_be_and_the_scores_of_the_task(tmp_path, desk_copy):
+    """The command that runs an added check builds the record as `rules.record_of` does, for a
+    whole day, a day with a part missing and a day with no plan, and hands over the score lines."""
+    change_package.place(check_file(tmp_path, "shows.py", SHOWS), desk_copy)
+    tool, = change_package.placed(desk_copy)
+    record = json.loads((EXAMPLES / "w1" / "after-day2" / "days" / "2" / "record.json").read_text())
+    scored = (EXAMPLES / "w1" / "after-day2" / "scores.jsonl").read_text()
+    files = {name: (W1 / "day2" / name).read_text() for name in run_package.DAY_FILES} | {"scores.jsonl": scored}
+    missing = [{"round": "round1", "role": "macro", "agent": "macro-r1", "message": "macro-r1: no accepted result: x"}]
+
+    def seen(round1, plan, failures=None, files=files):
+        more = {"failures.json": json.dumps(failures)} if failures else {}
+        reason, = change_package.held(tool, files | more, {"round1": round1, "round2": record["round2"]}, plan,
+                                      desk_copy / tool["script"])
+        return json.loads(reason) if reason.startswith("{") else reason
+
+    def parts(round1, plan):
+        return ({f"{role}-r1": round1[role] for role in ROLES} | {f"{role}-r2": record["round2"][role] for role in ROLES}
+                | {"cio": plan})
+
+    whole = seen(record["round1"], record["synthesis"])
+    assert whole["record"] == record and whole["scores"] == [json.loads(line) for line in scored.splitlines()]
+    assert whole["scores"] and whole["record"]["status"] == "success"
+    without = record["round1"] | {"macro": None}
+    assert seen(without, record["synthesis"], missing)["record"] == rules.record_of("w1-day2", parts(without, record["synthesis"]), missing)
+    assert seen(without, record["synthesis"], missing)["record"]["status"] == "degraded"
+    assert seen(record["round1"], {"trade_plans": []})["record"] == rules.record_of(
+        "w1-day2", parts(record["round1"], {"trade_plans": []}), [])
+    assert seen(record["round1"], "no plan")["record"]["status"] == "failed"
+    # a task of a later day with no scores in its folder is not judged on none
+    assert "holds no scores.jsonl" in seen(record["round1"], record["synthesis"],
+                                           files={k: v for k, v in files.items() if k != "scores.jsonl"})
+    change_package.place(check_file(tmp_path, "breaks.py", "def check(record, scores):\n    return 1 / 0\n"), desk_copy)
+    broken = next(t for t in change_package.placed(desk_copy) if t["name"] == "added.breaks")
+    said_so, = change_package.held(broken, files, {}, record["synthesis"], desk_copy / broken["script"])
+    assert "breaks.py could not be run on this record: ZeroDivisionError" in said_so
+
+
+def test_a_plan_that_breaks_an_added_check_is_sent_back_with_what_the_check_said(tmp_path, monkeypatch, desk_copy):
+    """Through the engine: on day 1 nothing is scored and the plan is taken; on day 2 the same
+    kind of plan is refused by the added check alone, and the second answer is taken."""
+    change_package.place(check_file(tmp_path, "horizon_weeks.py", HORIZON), desk_copy)
+    state, log = tmp_path / "state", counted(tmp_path, monkeypatch, day=2)
+    left = queue(tmp_path, monkeypatch, [])
+    kept_days(state, "w1", days=(1,))
+    record = json.loads((EXAMPLES / "w1" / "after-day2" / "days" / "2" / "record.json").read_text())
+    assert rules.synthesis_reasons(record["synthesis"], record, world_of(tmp_path, W1 / "day2", json.loads(
+        (state / "book.json").read_text()))) == []                                  # rules 1 to 4 take it
+    left.write_text(json.dumps([*replayed(record), {"when": REFUSED_FOR, "reply": {"artifact": in_weeks(record["synthesis"])}}]))
+    before = len(log.log())
+    assert run_package.run_day(W1 / "day2", state) == 0 and json.loads(left.read_text()) == []
+    assert len(log.log()) - before == 8
+    made = json.loads((state / "days" / "2" / "record.json").read_text())
+    assert made["synthesis"] == in_weeks(record["synthesis"]) and made["status"] == "success"
+    run = json.loads((state / "engine" / "runs" / (json.loads((state / "days" / "2" / "parts" / "cio.json").read_text())["run"] + ".json")).read_text())
+    asked = [(call["name"], call["exit"]) for call in run["probe"]["tool_calls"]]
+    assert asked == [("rules.check", 0), ("added.horizon_weeks", 1), ("rules.check", 0), ("added.horizon_weeks", 0)]
+
+
+def test_on_a_day_with_a_part_missing_the_added_check_is_given_the_record_with_its_failures(tmp_path, monkeypatch, desk_copy):
+    """The macro view never comes. Asked again, the day is finished without it, and the check sees
+    the record as it will be written: degraded, with the failure the adapter names."""
+    one_plan = ("def check(record, scores):\n"
+                "    plans = (record.get('synthesis') or {}).get('trade_plans') or []\n"
+                "    missing = ', '.join(str(f.get('agent')) for f in record['failures'])\n"
+                "    return ['The record is %s with %d part missing (%s): name one trade plan at most.'\n"
+                "            % (record['status'], len(record['failures']), missing)] if record['failures'] and len(plans) > 1 else []\n")
+    change_package.place(check_file(tmp_path, "one_plan.py", one_plan), desk_copy)
+    day, state = W1 / "day1", tmp_path / "state"
+    fewer = copy.deepcopy(said(day)["cio"])
+    del fewer["trade_plans"][1]
+    left = queue(tmp_path, monkeypatch, [reply for reply in recorded(day) if reply["when"] != key("macro-r1", 1)] + [
+        {"when": "is degraded with 1 part missing (macro-r1)", "reply": {"artifact": fewer}}])
+    assert run_package.run_day(day, state) == 1 and run_package.run_day(day, state) == 0
+    assert json.loads(left.read_text()) == []
+    record = json.loads((state / "days" / "1" / "record.json").read_text())
+    assert record["status"] == "degraded" and record["synthesis"] == fewer and record["round1"]["macro"] is None
+    assert [(f["round"], f["agent"]) for f in record["failures"]] == [("round1", "macro-r1")]
+
+
+def test_a_live_run_holds_the_added_check_in_the_engines_sandbox_like_any_oracle(tmp_path, monkeypatch, desk_copy):
+    """As a live run is made, with a file as the only `claude`: the command of the added check
+    reads the task's folder, the placed file and case 3's reading from where the engine lets it."""
+    change_package.place(check_file(tmp_path, "horizon_weeks.py", HORIZON), desk_copy)
+    record = json.loads((EXAMPLES / "w1" / "after-day2" / "days" / "2" / "record.json").read_text())
+    first = json.loads((EXAMPLES / "w1" / "after-day1" / "days" / "1" / "record.json").read_text())
+    replies = [*replayed(first), {"when": REFUSED_FOR, "reply": {"artifact": in_weeks(record["synthesis"])}}, *replayed(record)]
+    fake, ledger, state = fake_claude(tmp_path / "fake", replies), tmp_path / "ledger.jsonl", tmp_path / "state"
+    monkeypatch.setenv("PATH", f"{fake.parent}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("CASE3_LEDGER", str(ledger))
+    monkeypatch.setenv("CASE3_WHO", "C/test")
+    for day in (1, 2):
+        assert run_package.run_day(W1 / f"day{day}", state) == 0
+    assert len(lines(ledger)) == 7 + 8 and all(entry["ok"] for entry in lines(ledger))
+    part = json.loads((state / "days" / "2" / "parts" / "cio.json").read_text())
+    run = json.loads((state / "engine" / "runs" / f"{part['run']}.json").read_text())
+    assert [(call["name"], call["exit"]) for call in run["probe"]["tool_calls"]] == [
+        ("rules.check", 0), ("added.horizon_weeks", 1), ("rules.check", 0), ("added.horizon_weeks", 0)]
+    assert part["artifact"] == in_weeks(record["synthesis"])
+    assert "scores.jsonl" in json.loads((state / "engine" / "runtime" / "inputs" / f"{part['run']}.json").read_text())
+
+
+def proposed(tmp_path, monkeypatch, package) -> tuple:
+    """Up to the question: two states of two worlds built on the package as it was, the check
+    placed, and the tuner's change proposed on a copy of the first. (the copy, the second state,
+    the new prompt, what `propose` printed, the replies file)."""
+    left = queue(tmp_path, monkeypatch, [])
+    first, second = kept_days(tmp_path / "first", "w1"), kept_days(tmp_path / "second", "w2")
+    kept = tree(first)
+    change_package.place(check_file(tmp_path, "horizon_weeks.py", HORIZON), package)
+    copied = tmp_path / "copy-of-first"
+    shutil.copytree(first, copied)
+    day1, day2 = (json.loads((EXAMPLES / "w1" / f"after-day{d}" / "days" / str(d) / "record.json").read_text())["synthesis"]
+                  for d in (1, 2))
+    old = spec("cio")["act"]["prompt"]
+    new = old.replace("Weigh each analyst by its record.", f"Weigh each analyst by its record.\n   {WEEKS}")
+    assert new != old
+    left.write_text(json.dumps([
+        {"when": "You improve a debate desk", "reply": {"call": {"tool": "prompt.read", "args": {"name": "cio"}}}},
+        {"when": "You improve a debate desk", "reply": {"artifact": {
+            "source": "prompts", "name": "cio", "text": new, "reason": "the plan must name weeks once a call is scored"}}},
+        # as things stand: the regression case, then the day's task again, whose first plan the check refuses
+        {"when": key("cio", 1), "reply": {"artifact": day1}},
+        {"when": key("cio", 2), "reply": {"artifact": day2}},
+        {"when": REFUSED_FOR, "reply": {"artifact": in_weeks(day2)}},
+        # with the change, twice: the comparison, and the final check
+        *({"when": WEEKS, "reply": {"artifact": plan}} for _ in range(2) for plan in (day1, in_weeks(day2)))]))
+    out, code = change_package.propose(copied, [1, 2], package)
+    assert code == 0 and json.loads(left.read_text()) == [], out
+    assert tree(first) == kept                       # the world's own state was not touched: the copy was
+    return copied, second, new, out, left
+
+
+def test_a_kept_run_that_breaks_an_added_check_goes_to_the_tuner_and_a_question_waits(tmp_path, monkeypatch, desk_copy):
+    old = spec("cio")["act"]["prompt"]
+    copied, _, new, out, left = proposed(tmp_path, monkeypatch, desk_copy)
+    placed = tree(desk_copy)
+    part = json.loads((copied / "days" / "2" / "parts" / "cio.json").read_text())
+    assert [(b["day"], b["run"], list(b["breaks"])) for b in out["breaking_runs"]] == [(2, part["run"], ["added.horizon_weeks"])]
+    said_wrong, = out["errors_said"]
+    assert (said_wrong["agent"], said_wrong["run"], said_wrong["case"]) == ("cio", part["run"], f"wrong-{part['run']}")
+    assert "Trade plan T1 has the time horizon 'days'" in said_wrong["detail"]
+    assert said_wrong["expect"] == {"status": "accepted", **change_package.expected(change_package.placed(desk_copy))}
+    proposal = out["proposal"]
+    assert (proposal["prompt"], proposal["old_text"], proposal["new_text"]) == ("prompts/cio", old, new)
+    assert WEEKS in proposal["diff"] and proposal["reason"]
+    compared = out["trial_and_gates"]["comparison"]
+    assert compared["must_fix"] == [said_wrong["case"]] == compared["fixed"] and compared["regressions"] == []
+    assert out["trial_and_gates"]["final_check"]["passed"] and out["tuner_run"]["status"] == "accepted"
+    question = out["question"]
+    assert question["choices"] == ["approve", "reject"] and question["answer"] is None
+    assert (copied / question["file"]).exists() and not list((copied / "engine" / "human").glob("*.answer.json"))
+    assert tree(desk_copy) == placed                 # proposing writes nothing into the package
+    # asked again, the step calls nothing and says the same
+    again, code = change_package.propose(copied, [1, 2], desk_copy)
+    assert code == 0 and again["already_asked"] and again["question"] == question and again["proposal"] == proposal
+
+
+def test_an_approved_change_is_written_into_the_package_and_another_state_follows_it(tmp_path, monkeypatch, desk_copy):
+    """The whole path. The change is adopted in the copy it was proposed on and written into the
+    package; a state of another world, built on the package as it was, makes its next day's plan
+    with the new prompt and is held to the added check. Rules 1 to 4 are as they were."""
+    copied, second, new, out, left = proposed(tmp_path, monkeypatch, desk_copy)
+    placed = tree(desk_copy)
+    settled, code = change_package.settle(copied, "approve", desk_copy)
+    assert code == 0 and json.loads(left.read_text()) == [], settled
+    assert settled["answer"] == "approve" and settled["state"]["adopted"] and settled["package_changed"] == ["agents/cio.yaml", "cases.yaml"]
+    after = tree(desk_copy)
+    assert sorted(name for name in after if after[name] != placed.get(name)) == ["agents/cio.yaml", "cases.yaml"]
+    assert yaml.safe_load(after["agents/cio.yaml"])["act"]["prompt"] == new
+    assert [c["id"] for c in yaml.safe_load(after["cases.yaml"])] == ["w1-day1-plan", out["errors_said"][0]["case"]]
+    assert packages.check(packages.read(desk_copy), desk_copy) == []
+    for name in ("oracles/rules.py", "oracles/original.py", "tools/quant_block.py"):     # rules 1 to 4, as they were
+        assert after[name] == (DESK / name).read_bytes()
+    assert {s: d for s, d in digests(desk_copy).items() if not s.startswith("oracles/added/")} == digests(DESK)
+    assert original.problems({"source": "prompts", "name": "cio", "text": new}) == []
+
+    # the other world's state has never seen the change; its day 3 follows the package
+    with run_package.desk(second, tmp_path) as system:
+        pass
+    assert WEEKS in json.loads((second / "engine" / "memory" / "prompts.json").read_text())["cio"]["versions"]["v2"]["text"]
+    day = W2 / "day3"
+    replies = recorded(day, cio=in_weeks(said(day)["cio"]))
+    replies[-1]["when"] = WEEKS                       # the plan is given only to a prompt that holds the new text
+    left.write_text(json.dumps(replies))
+    assert run_package.run_day(day, second) == 0 and json.loads(left.read_text()) == []
+    history = json.loads((second / "engine" / "memory" / "prompts.json").read_text())["cio"]
+    assert history["current"] == "v2" and history["versions"]["v2"]["by"] == "package"
+    part = json.loads((second / "days" / "3" / "parts" / "cio.json").read_text())
+    run = json.loads((second / "engine" / "runs" / f"{part['run']}.json").read_text())
+    assert [(call["name"], call["exit"]) for call in run["probe"]["tool_calls"]] == [("rules.check", 0), ("added.horizon_weeks", 0)]
+    assert (second / "days" / "3" / "done").exists()
+
+    # and the state the change was adopted in goes on with it too
+    day = W1 / "day3"
+    plan = in_weeks(said(day)["cio"])
+    held = next(symbol for symbol, shares in json.loads((copied / "book.json").read_text())["positions"].items() if shares)
+    plan["trade_plans"] = [plan["trade_plans"][0] | {"sell_leg": {"symbol": held, "weight_pct": 5, "entry_method": "at the close"},
+                                                     "buy_leg": {"symbol": None}}]      # this book has shares to sell
+    replies = recorded(day, cio=plan)
+    replies[-1]["when"] = WEEKS
+    left.write_text(json.dumps(replies))
+    assert run_package.run_day(day, copied) == 0 and json.loads(left.read_text()) == []
+    assert json.loads((copied / "days" / "3" / "record.json").read_text())["status"] == "success"
+
+
+def test_a_refused_change_leaves_the_package_as_it_is(tmp_path, monkeypatch, desk_copy):
+    copied, _, _, out, left = proposed(tmp_path, monkeypatch, desk_copy)
+    placed = tree(desk_copy)
+    monkeypatch.delenv("CASE3_REPLIES")               # the answer needs neither a ledger nor replies: no model is called
+    settled, code = change_package.settle(copied, "refuse", desk_copy)
+    monkeypatch.setenv("CASE3_REPLIES", str(left))
+    assert code == 0 and settled["answer"] == "reject" and settled["package_changed"] == [] and tree(desk_copy) == placed
+    answer = json.loads((copied / "engine" / "human" / f"{out['question']['id']}.answer.json").read_text())
+    assert answer["choice"] == "reject" and json.loads(left.read_text()) == []
+    with pytest.raises(change_package.Refused):       # the question is answered: there is none to settle now
+        change_package.settle(copied, "approve", desk_copy)
+
+
+def test_with_no_kept_run_that_breaks_the_check_nothing_is_handed_on(tmp_path, monkeypatch, desk_copy, capsys):
+    """Exit 3 and no call: day 1 has no scores, so its plan keeps the invented rule. A state with
+    open errors of its days is not used either, unless that is asked for."""
+    left = queue(tmp_path, monkeypatch, [])
+    state = kept_days(tmp_path / "state", "w1")
+    with pytest.raises(change_package.Refused):       # nothing is placed yet
+        change_package.propose(state, [1, 2], desk_copy)
+    change_package.place(check_file(tmp_path, "horizon_weeks.py", HORIZON), desk_copy)
+    capsys.readouterr()
+    assert change_package.main(["--package", str(desk_copy), "propose", "--state", str(state), "--days", "1"]) == 3
+    printed = json.loads(capsys.readouterr().out)
+    assert printed["breaking_runs"] == [] and printed["errors_said"] == [] and "nothing to hand to the tuner" in printed["said"]
+    assert not (state / "engine" / "runtime" / "errors.jsonl").exists() and json.loads(left.read_text()) == []
+    with run_package.desk(state, tmp_path) as system:
+        system.hurm.runtime.record_error({"agent": "macro-r1", "status": "not_accepted", "detail": "a part of a day",
+                                          "failed": [], "payload": {}})
+    out, code = change_package.propose(state, [1, 2], desk_copy)
+    assert code == 4 and [e["agent"] for e in out["open_errors"]] == ["macro-r1"] and out["errors_said"] == []
+    assert len(lines(state / "engine" / "runtime" / "errors.jsonl")) == 1 and json.loads(left.read_text()) == []

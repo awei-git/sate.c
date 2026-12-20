@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Late cycle, medium confidence. ISM Services rose to 54.91 (2026-12-16, previous 51.43 on 2026-11-18) while unemployment jumped to 4.56 (2026-12-16, previous 3.66 on 2026-11-18). Core PCE is 2.35 (2026-12-16) and the market terminal rate is 2.87 against FFR 4.04 (2026-12-16), so the market prices cuts. HY OAS tightened to 421.0 (2026-12-16, -32.2 over 5 days), which looks rich against the labor deterioration. Only three funds are in the data, so I am giving three calls rather than five.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Unemployment rose to 4.56 (2026-12-16) from 3.66 (2026-11-18) and the market terminal rate of 2.87 (2026-12-16) sits well below FFR 4.04 (2026-12-16), so the market already prices cuts. The 10Y at 4.32 (2026-12-16) with 13.2 bp rise over 5 days gives room for a bond rally if payrolls keep slowing (177 on 2026-12-16).",
+    "risk": "CPI rose to 3.47 (2026-12-16) from 3.36 (2026-11-18); a hot print would push yields higher and cut the cut pricing. The fund already trails its benchmark by -3.12 (2026-12-16).",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "HY OAS fell 32.2 bp over 5 days to 421.0 (2026-12-16) while unemployment rose to 4.56 (2026-12-16), a divergence that tends to reverse in late cycle. The IG-HY gap of 327.7 (2026-12-16) leaves limited spread cushion if labor data keep weakening.",
+    "risk": "Spreads can keep tightening on strong ISM Services at 54.91 (2026-12-16) and supply-driven demand for yield. The fund is already up 1.28 (2026-12-16) against its benchmark.",
+    "time_horizon": "weeks",
+    "target_return": "-1"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "A late-cycle labor slowdown with unemployment at 4.56 (2026-12-16) and payrolls at 177 (2026-12-16) argues against adding equity beta. VIX at 21.83 (2026-12-16) in contango signals calm near-term pricing that may not reflect the labor trend.",
+    "risk": "ISM Services at 54.91 (2026-12-16) is strong and the fund is up 2.81 (2026-12-16) against its benchmark, so momentum could continue.",
+    "time_horizon": "weeks",
+    "target_return": "-2"
+   }
+  ],
+  "portfolio_concern": "The book holds a long QNTZ position of 161 shares, which runs against my short credit call, and a large LDMQ position of 8050 shares that this macro data cannot evaluate. Cash is 263728.7, so the book has room to rebalance if the labor data keep weakening.",
+  "blind_spot": "I cannot see the fundamental or earnings picture of the equity names behind HBQF and LDMQ, or whether issuer-level credit quality is deteriorating beneath the 421.0 (2026-12-16) HY index level."
+ },
+ "run": "macro-r1-0001",
+ "task": "desk-days.t0001"
+}

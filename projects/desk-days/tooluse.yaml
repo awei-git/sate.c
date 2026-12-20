@@ -1,7 +1,8 @@
 tools:
   # The acceptance of a day's parts: rules 1 to 4 of the case as far as one part shows them. It
-  # runs only as the digest below says it is. A person who adds a rule to the file sets the new
-  # digest here.
+  # runs only as the digest below says it is. A rule about the record that is added later does
+  # not go into this file: a person puts its check file under oracles/added/ with
+  # `bench/case4/change_package.py place`, which writes the tool for it at the end of this list.
   - name: rules.check
     kind: script
     script: oracles/rules.py
@@ -29,4 +30,4 @@ tools:
     sha256: e54fe1076a76250a713d009ba7b485b3262f734fa69f3c030dbe26bc53c73226
     argv: [python3, "{script}"]
     timeout_s: 30
-  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 14400, budget: {money_usd: 3.0, model_calls: 60}}
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 14400, budget: {money_usd: 2.5, model_calls: 60}}

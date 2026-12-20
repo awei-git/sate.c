@@ -1,0 +1,97 @@
+{
+ "task_id": "desk-days.t0017",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0017",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is split. JQXT is crowded long (long_short_ratio 2.22, funding 0.272 per 8-hour period), while LDMQ and XKNP are crowded short with negative funding (-0.223 and -0.157). Squeezes can run in either direction, and the record is only 2 hits in 7 scored calls, so conviction is low.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "JQXT-PERP (perpetual swap, 8-hour funding period) shows funding 0.272 and long_short_ratio 2.22, with oi_change_5d_pct 29.55 and liquidation_cluster_usd 44.68 on the crowded long side. Mentions rose 42.2 with sentiment_polarity 0.778, which looks like a late upside chase that can unwind.",
+    "risk": "Upside chase continues and funding stays positive, so the short bleeds. The last JQXT long call was a hit, so the fade may be early.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "XKNP-PERP (perpetual swap, 8-hour funding period) is crowded short, with funding -0.157 and long_short_ratio 0.433 and oi_change_5d_pct 21.38. Sentiment_polarity -0.791 and social momentum_5d_index_points -17.9 point to a downside chase that may squeeze. Past XKNP calls split one hit and one miss.",
+    "risk": "The downside chase keeps going and liquidation_cluster_usd 26.07 is hit on the short side, so the long gets stopped out.",
+    "time_horizon": "days",
+    "target_return": "4"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LDMQ-PERP (perpetual swap, 8-hour funding period) shows sentiment_polarity -0.648, mentions_change_24h_pct 32.4 and oi_change_5d_pct 20.84, which is building open interest into a downside chase. liquidation_cluster_usd 37.59 is listed with few mentions, so the crowd is not pricing the risk. Both prior LDMQ calls missed.",
+    "risk": "Crowded shorts at funding -0.223 can squeeze hard, and the book already holds 9559 LDMQ, so this short partly offsets an existing long.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The RVQS launch-deadline contract moved from 33.27 on 2026-12-17 to yes_price_pct 47.94 on 2026-12-18, a sharp repricing on volume_24h_usd_thousands 51.4. The price history has only one prior point, so the trend is unconfirmed.",
+    "risk": "Thin volume and a single-day jump may reverse, and the month-end launch deadline may not be met.",
+    "time_horizon": "days",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds 9559 LDMQ, the largest position, and LDMQ is the name where my calls have missed twice. Only four of the seven symbols have data in my view (HBQF, QNTZ and the rest of the book have none), so I cannot assess those holdings.",
+  "blind_spot": "Order book depth, spot flows, fundamentals and the direction of liquidation cascades, which would show whether the clustered liquidations on JQXT, LDMQ and XKNP will hit the crowded side or the opposite side."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003473,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 18.36944818496704,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "359e693262b97014",
+    "outcome": "ok",
+    "elapsed_s": 0.06590509414672852,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "eb8f17b3bc2602c1",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

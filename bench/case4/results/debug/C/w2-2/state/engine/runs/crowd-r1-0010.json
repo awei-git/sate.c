@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0010",
+ "agent": "crowd-r1",
+ "run_id": "crowd-r1-0010",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Crowd positioning is lopsided: FXNM is crowded long with funding_pct 0.278 and long_short_ratio 2.14, while LZJV is crowded short with funding_pct -0.132 and long_short_ratio 0.481. Liquidation clusters on both sides make the regime fragile.",
+  "conviction_level": "low",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "FXNM-PERP funding_pct is 0.278 per 8 hour period with long_short_ratio 2.14, and liquidation_cluster_usd 20.52 sits on the crowded long side. The last FXNM long call missed, so this is a small, reduced-size fade rather than a high-conviction reversal.",
+    "risk": "Upside chase keeps running: mentions_change_24h_pct is 21.8 and momentum_5d_index_points is 28.9, so the squeeze can extend before liquidations hit.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "LZJV-PERP is crowded short: long_short_ratio 0.481 and funding_pct -0.132 mean shorts pay funding, and liquidation_cluster_usd 30.59 is on the short side. sentiment_polarity -0.862 is extreme, so a squeeze is possible. The last LZJV short call missed, which is why this is a contrarian long at low confidence.",
+    "risk": "The downside chase continues: mentions_24h is 147 with sentiment_polarity -0.862, and momentum_5d_index_points is -19.1.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "XDMN",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The XDMN launch-deadline contract YES price rose from 37.26 on 2026-12-16 to yes_price_pct 45.8 on 2026-12-17, on volume_24h_usd_thousands 68.3. The crowd is buying into the launch, but the market is thin and the price is still under 50.",
+    "risk": "The price move is a single-day jump on thin volume, and the venue may miss the month-end deadline.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   }
+  ],
+  "portfolio_concern": "The book holds FXNM 3385 shares, the largest position, against the most crowded long here (long_short_ratio 2.14, liquidation_cluster_usd 20.52). A cascade would hit that position first.",
+  "blind_spot": "Spot order book depth and spot flows behind the FXNM-PERP liquidation cluster, which would show whether those liquidations are reachable."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003085,
+   "model_calls": 2.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 15.710404872894287,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "05f8b62e0e5aa812",
+    "outcome": "ok",
+    "elapsed_s": 0.05423736572265625,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "de9e87b1ae041a5e",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

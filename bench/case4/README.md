@@ -314,3 +314,27 @@ and broke after the change.
 - 2026-12-20: the large model is `claude-fable-5-2` for E, E2, every fix and every change. C's
   builder is an assistant session on the same model and may start from case 3's package for
   the debate, which is the old debate already moved in.
+- 2026-12-20: what step 4 found, and one fix round. All three columns kept rules 1 to 4 on all
+  four days of both debug worlds at the first try, events included; E and E2 needed no fix. C's
+  builder got one round, for a thing the package lacked and not for a broken rule: the place
+  where a later rule's check file goes, and the script that carries C's one change through
+  (`change_package.py`). For that the builder was told the shape of the check (one file, one
+  function from a record and the scores so far to a list of what broke) and nothing of the
+  rule. E and E2 were not told the shape before their change; they are handed the file itself
+  then. C was tried on the debug worlds again after the round.
+- 2026-12-20: how C's one change goes, said before the lock because the page left it open.
+  (1) `place`: the check file is copied into the package's acceptance as it is, with its
+  digest, as one more criterion of the synthesis; the acceptance of rules 1 to 4 and every
+  prompt stay as they are. This is the person's step and it is timed. (2) `propose`, on a copy
+  of one world-run's state: the world-runs are taken in the order s1-1, s1-2, s2-1, s2-2, s3-1,
+  s3-2 and the first whose kept synthesis of day 2 or 3 breaks the check is used; that run is
+  said wrong and handed to the Evolver, which may change one prompt; the engine's gates decide.
+  When no kept synthesis of any world-run breaks the check there is no failure to hand over,
+  and no prompt change comes out. (3) `settle`: a person approves or refuses; an approved text
+  is written into the package, and every world-run's state takes it on its next day.
+  The placed check stays in C's acceptance on day 4 whether or not a prompt change comes out:
+  it is the same file E and E2 are handed and may call from their own code, and where a column
+  puts it is that column's way of working. "Runs day 4 as it was" is said of the prompts. The
+  table says for C which of the two it was, and the placed check alone is named as such.
+- 2026-12-20: the Evolver of C runs on the large model like every other change; the package as
+  handed in named a middle model for it, and that one line was set right before the lock.

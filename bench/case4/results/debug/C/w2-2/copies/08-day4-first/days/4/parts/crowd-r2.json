@@ -1,0 +1,72 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "My crowd data shows FXNM-PERP as a crowded long: long_short_ratio 1.97, funding_pct 0.155 over 8 hours, and oi_change_5d_pct 23.21. Longs are chasing into an earnings miss (-13.45%) with consensus cut 6.54% and insider selling, so the crowd is positioned against the fundamental signal. Liquidation_cluster_usd of 30.04 against open_interest_usd_millions of 32.5 means a sizable share of open interest sits at risk if the price turns."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "The crowd data shows LZJV-PERP as a crowded long, so buying it at high confidence adds to the crowd at its most exposed point. The earnings beat and insider buying are real signals I cannot see, but on a days-level horizon the crowd's extreme positioning matters more than a weeks-level fundamental read.",
+    "my_data_says": "long_short_ratio 2.18, funding_pct 0.206, oi_change_5d_pct 22.83, liquidation_cluster_usd 35.38. Positive funding at this level means longs are paying to hold, which is what a flush reverses."
+   },
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "The earnings miss, insider selling, and consensus cut may be correct over weeks, but TQQD is already a crowded short on my data. A short added on top of that crowding runs into squeeze risk, and the micro view does not address positioning.",
+    "my_data_says": "long_short_ratio 0.396, funding_pct -0.175 (shorts paying), liquidation_cluster_usd 42.59 on the short side, sentiment_polarity -0.602 (extreme). Shorts are crowded and vulnerable to a squeeze."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "FXNM short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings miss, insider selling, and consensus cut support the short, and my crowded-long read is an independent confirmation. I keep medium because the book holds 1276 long FXNM shares and a post-earnings recovery would invalidate it. I would size this REDUCED against the existing long rather than add a new position."
+   },
+   {
+    "trade": "LZJV short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's insider buying and 18.08% EPS beat weaken the short thesis on a weeks horizon. My crowding and liquidation-cluster data still support a days-level flush, so I keep the call at low and flag it as a timing trade only."
+   },
+   {
+    "trade": "TQQD long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's second consecutive miss and consensus cut argue against a long on fundamentals, but the crowded-short squeeze setup on my data remains the stronger days-level case. Confidence stays low because the fundamental trend is against it."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "LZJV direction: micro high-confidence long on an earnings beat and insider buying versus my low-confidence short on crowded-long positioning.",
+   "who_is_right": "Both are partly right on different horizons. Micro has the better read on weeks, since the beat and insider buying are fundamental evidence I lack. I have the better read on days, since funding of 0.206 and a long_short_ratio of 2.18 point to a flush risk that a fundamental beat does not rule out. Micro's high confidence overstates the case, because the trade sits inside a crowded cluster.",
+   "what_to_watch": "Whether LZJV-PERP funding and oi_change_5d_pct start to fall while the price holds, which would mean longs are unwinding. Also watch whether the 35.38 liquidation cluster is tested, and whether the insider buy filing is confirmed by later filings."
+  },
+  "revised_top3": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "Earnings miss of -13.45%, insider selling, and a -6.54% consensus cut meet a crowded long: L/S 1.97, funding 0.155, OI +23.21% over 5 days, with a 30.04 liquidation cluster against 32.5 OI. Size against the existing 1276-share long, since a recovery above the day-1 close would invalidate the short."
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "Crowded short on L/S 0.396 and funding -0.175, with a 42.59 liquidation cluster on the short side and sentiment -0.602. Micro's second consecutive miss and consensus cut argue against this, so it is a days-level squeeze trade only and should be sized small."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Crowded long on L/S 2.18, funding 0.206, OI +22.83%, with a 35.38 liquidation cluster that a flush would hit. The 18.08% beat and insider buying argue against this on a weeks horizon, so it is a timing trade only and should be dropped if funding falls while price holds."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}

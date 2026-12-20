@@ -1,0 +1,58 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "TQQD short",
+    "why": "My macro data gives no support for a market-wide rebound. VIX is 16.13 in contango (2026-12-16) and ISM Manufacturing is 51.62 (2026-12-16, up from 48.96 on 2026-11-18), so a decline in TQQD would have to come from stock-specific causes, which is the read micro gives. I cannot see the earnings miss, but nothing in the macro tape argues against the short."
+   },
+   {
+    "analyst": "micro",
+    "trade": "FXNM long",
+    "why": "Macro data is neutral on FXNM. The supportive tape (ISM 51.62 on 2026-12-16, VIX 16.13 in contango on 2026-12-16) does not conflict with a stock-specific earnings beat, so I do not oppose it, but I give no macro support either."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "TQQD long",
+    "why": "The crowd's squeeze case needs a catalyst to unwind the crowded short, and my macro data supplies none. The broad backdrop is calm rather than sold off (VIX 16.13 in contango, 2026-12-16), so there is no market-level rebound to lean on. Any squeeze would need a single-name trigger that the crowd does not name.",
+    "my_data_says": "VIX 16.13 in contango and ISM Manufacturing 51.62 (both 2026-12-16): no systemic driver for a rebound."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LZJV short",
+    "why": "A crowded long can unwind, but the crowd's short needs a shock to drive the unwind, and my macro data shows none. With the 2Y yield up 29.3bp over 5 days and HY OAS at 448.7 (both 2026-12-16), the front end and credit are moving, but VIX remains in contango at 16.13 (2026-12-16), which does not signal broad stress that would force a long cascade.",
+    "my_data_says": "VIX 16.13 in contango (2026-12-16) and ISM Manufacturing 51.62 (2026-12-16): no macro shock to trigger a cascade in crowded longs."
+   }
+  ],
+  "conviction_changes": [],
+  "biggest_disagreement": {
+   "topic": "LZJV direction: micro's long on an earnings beat and insider buying versus crowd's short on crowded longs with funding of 0.121 and long_short_ratio of 2.65",
+   "who_is_right": "The crowd is more likely right on a days-horizon trade, because a positioning extreme can be measured and tends to mean-revert in the short run. Micro's fundamental case is well corroborated but does not address timing. My macro data does not decide the question: it shows no systemic catalyst in either direction, so the outcome depends on stock-level flows.",
+   "what_to_watch": "LZJV-PERP funding_pct and long_short_ratio (last 2.65 and 0.121 as of the crowd data) and the next-day excess return on 2026-12-17. If funding keeps rising while excess return turns negative, the crowd short is right. If revisions and insider buying hold and funding cools, the micro long is right."
+  },
+  "revised_top3": [
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "The 2Y yield rose 29.3bp over 5 days (2026-12-16), and the dots sit 32.2bp above futures (2026-12-16), so front-end repricing still pressures duration. This is a macro hedge against the book's long GTHQ (692), which the desk should size with that conflict in mind."
+   },
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened 34.4bp over 5 days to 448.7 (2026-12-16), with HY minus IG at 354.2 (2026-12-16). Credit stress is still building, but it conflicts with the book's long RLQM (178), so the short should be treated as a hedge, not a new position."
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "ISM Manufacturing at 51.62 (2026-12-16, up from 48.96 on 2026-11-18) and VIX of 16.13 in contango (2026-12-16) argue against a broad risk-off, which offsets part of the credit short. Low conviction: the thesis is a hedge against the credit view, and the book's long WXTH (410) already carries this exposure."
+   }
+  ]
+ },
+ "run": "macro-r2-0004",
+ "task": "desk-days.t0004"
+}

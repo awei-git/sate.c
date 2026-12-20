@@ -1,0 +1,71 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "FXNM short",
+    "why": "My data cannot test FXNM's earnings miss or insider selling, so I do not contradict it. The portfolio point holds on my side too: the book is already long FXNM (1276 shares), so a new short should be sized against that long rather than added on top of it."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "FXNM short",
+    "why": "My data has no FXNM positioning, so I do not confirm the crowded-long read. I agree that the FXNM and LZJV longs form one cluster that a risk-off move would hit together, and my own concern about book concentration points the same way."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LZJV long",
+    "why": "A high-confidence long into a macro tape that is turning risk-off is a bet I would not size up. The 2026-12-21 observations show HY OAS up 51.4bp over 5 days to 399.0 and NFP slowing to 161 from 207, which weakens the case for paying up for upside.",
+    "my_data_says": "HY OAS 399.0 (2026-12-21, +51.4bp over 5 days) and NFP 161 (2026-12-21, from 207). These are the credit and growth signals that argue against an aggressive upside-chase long."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "TQQD long",
+    "why": "The crowd's squeeze case depends on positioning data I do not have. My macro data gives a mild risk-off tilt that does not support adding a long into a crowded short without a clear reversal in growth or credit.",
+    "my_data_says": "ISM Services eased to 50.88 (2026-12-21, from 51.37), and HY OAS widened 51.4bp over 5 days to 399.0 (2026-12-21). Softer services and wider credit argue against adding a long at this point."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "RLQM short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Neither the micro nor crowd views touch credit spreads or RLQM's basket, so the view is unchanged. The as_of date (2026-12-21) is one day after today (2026-12-20), so the HY observation should be confirmed as final before sizing."
+   },
+   {
+    "trade": "GTHQ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "The other views do not bear on duration, so confidence stays low. The 10Y rise (4.03, +16.4bp over 5 days, 2026-12-21) still conflicts with a slowing NFP (161) and a 3.92 unemployment rate, which could pull yields lower."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether TQQD should be short (micro) or long (crowd), i.e. a fundamental miss against a crowded-short squeeze.",
+   "who_is_right": "Micro is more likely right on direction. The earnings miss (-9.77%), second consecutive miss, and consensus cut (-8.24%) are fundamental and are not offset by anything in my macro data. The crowd's squeeze risk is real but not confirmed, and my data shows credit and growth softening, which favours the short. I have no TQQD-specific data, so this is a lean, not a call.",
+   "what_to_watch": "A consensus revision reversing the -8.24% cut, or a new insider buy filing for TQQD, would favour the crowd's squeeze case. Watch also whether HY OAS (399.0 on 2026-12-21) keeps widening, since continued widening supports the short."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened to 399.0 on 2026-12-21 (+51.4bp over 5 days), and RLQM's relative return was -2.54 on the same date. Core PCE at 3.12 limits the rate-cut relief that would otherwise stop the widening. Confirm the 2026-12-21 observation as final before sizing."
+   },
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y rose to 4.03 on 2026-12-21 (+16.4bp over 5 days), and core PCE at 3.12 supports continued pressure on duration. Confidence stays low because slowing NFP (161) and unemployment at 3.92 could reverse the move."
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "No LZJV-specific macro data. The macro tilt is a mild risk-off signal: HY OAS up 51.4bp to 399.0 and NFP slowing to 161 (both 2026-12-21). This argues against paying up for an upside-chase long, but the evidence is weak and I defer to the earnings and insider data on the stock."
+   }
+  ]
+ },
+ "run": "macro-r2-0025",
+ "task": "desk-days.t0025"
+}

@@ -1,0 +1,179 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro reads a late-cycle tape: core PCE rose to 3.12, the 10Y is at 4.03 (+16.4bp over 5 days), and HY OAS widened to 399.0 (+51.4bp over 5 days). Growth is softening (NFP 161, unemployment 3.92). Micro and crowd are stock-level and positioning reads with no macro data, so they do not contest the regime. No HMM regime output was supplied, so no regime-model gate applies. The 2026-12-21 observations are one day after today's date (2026-12-20) and must be confirmed as final before the plans are relied on.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim FXNM long into earnings miss and insider selling",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "FXNM missed EPS by -13.45% (1.564 vs 1.807), three insiders sold 898 (thousand USD) filed 2026-12-21, and three analysts cut consensus by -6.54%. Micro's short and crowd's crowded-long read (L/S 1.97, funding 0.155, 30.04 liquidation cluster against 32.5 OI) agree on direction. The book holds 1276 long FXNM shares, so the short is expressed by reducing the long rather than adding a short the desk cannot take.",
+    "sell_leg": {
+     "symbol": "FXNM",
+     "action": "trim",
+     "weight_pct": 3.0,
+     "entry_method": "limit at $38.90"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "none; the desk has no hedge instrument"
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 642 FXNM shares if FXNM closes above 39.01 (today's close) on any of the next 5 sessions, or if an insider buy filing appears for FXNM.",
+     "target": "Take profit on the remaining 642 shares at a close of 35.00, or re-evaluate after 5 sessions.",
+     "max_loss": "The sold 634 shares carry no direct loss but forgo upside if FXNM rallies. Worst case on the remaining 642 shares is a full loss of about 25,000, about 3.0% of nav.",
+     "what_invalidates": "A close above 39.01 within 5 sessions, a buyback announcement, or an insider buy filing dated after 2026-12-21."
+    },
+    "risk": "A post-earnings recovery or short squeeze in the crowded long could push FXNM back above today's close and strand the remaining long."
+   },
+   {
+    "id": "T2",
+    "title": "Trim RLQM long into widening high-yield spreads",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HY OAS widened to 399.0 on 2026-12-21 (+51.4bp over 5 days), and RLQM's relative return was -2.54 on the same date. Core PCE at 3.12 limits the rate-cut relief that would otherwise stop the widening. Macro's RLQM short is medium confidence, and macro's record is 5 hits from 8 scored calls. No quant signal covers RLQM.",
+    "sell_leg": {
+     "symbol": "RLQM",
+     "action": "trim",
+     "weight_pct": 4.0,
+     "entry_method": "limit at $455.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "none; the desk has no hedge instrument"
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 124 RLQM shares if HY OAS closes back below 380 bp (reversing about half the 51.4bp move) within 5 sessions.",
+     "target": "Take profit on the remaining 124 shares if HY OAS closes above 420 bp, or re-evaluate after 5 sessions.",
+     "max_loss": "The sold 72 shares carry no direct loss. Worst case on the remaining 124 shares is a full loss of about 56,700, about 6.9% of nav.",
+     "what_invalidates": "HY OAS closing back below 380 bp within 5 sessions, or a dovish Fed signal that compresses spreads."
+    },
+    "risk": "A sharp risk-on reversal or a dovish Fed signal could compress HY spreads quickly, and RLQM could mean-revert against its corporate basket."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "FXNM",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Micro and crowd both point to a short on the -13.45% miss and crowded long, and the book's 1276 long shares carry the largest near-term risk. Trim 634 shares today and keep 642."
+   },
+   {
+    "symbol": "GTHQ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Macro's GTHQ short is low confidence, and GTHQ shorts missed on d1 and d3. Duration is the largest position at 12.09% of nav, so keep it and watch the 10Y against NFP and unemployment."
+   },
+   {
+    "symbol": "LZJV",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Quant is hold and micro and crowd conflict, so no plan trades LZJV today. Keep 114 shares and reassess against the day-1 close and liquidation cluster of 35.38."
+   },
+   {
+    "symbol": "RLQM",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Macro's credit-widening short is medium confidence and HY OAS is still widening. Trim 72 shares today and keep 124."
+   },
+   {
+    "symbol": "TQQD",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no TQQD shares. Quant sell and micro short both point down, so no plan buys TQQD despite the crowd's squeeze case. A short cannot be executed on this desk."
+   },
+   {
+    "symbol": "WXTH",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No analyst or quant call covers WXTH in this round. Macro's WXTH long calls have hit twice, but no current view supports adding, so keep 263 shares."
+   },
+   {
+    "symbol": "XDMN",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no XDMN shares and no analyst gave a view on it in this round. No action."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LZJV direction: micro long on fundamentals versus crowd short on crowded-long flush risk",
+    "quant_says": "hold (score +0.165, 43 factors)",
+    "bull_case": "Micro: EPS beat +18.08% (1.404 vs 1.189), three insider buys totaling 807 (thousand USD) filed 2026-12-21, and a five-analyst consensus raise of +5.61%. Micro's LZJV long hit on d1 and d2.",
+    "bear_case": "Crowd: L/S 2.18, funding 0.206, OI +22.83% over 5 days, and a 35.38 liquidation cluster. Micro's last two scored calls both missed, and micro's overall record is 2 hits from 9. Crowd's record is 5 hits from 9.",
+    "sided_with": "quant",
+    "ruling": "Hold, no trade in LZJV today. Quant is hold and neither micro nor crowd has a record strong enough to override it: micro's last two scored calls missed, and crowd's short is a low-confidence timing trade it describes as such. Micro's fundamental signals are real but unverified until the 2026-12-21 filings are confirmed, so the book keeps the 114 shares.",
+    "resolution_data": "LZJV close against the day-1 close over the next 5 sessions, whether the 35.38 liquidation cluster is tested, LZJV funding and oi_change_5d_pct, and whether the insider buy filing is confirmed by later filings."
+   },
+   {
+    "topic": "TQQD direction: micro short on the second consecutive miss versus crowd long on the crowded-short squeeze",
+    "quant_says": "sell (score -0.559, 49 factors)",
+    "bull_case": "Crowd: L/S 0.396, funding -0.175, a 42.59 liquidation cluster on the short side, and sentiment -0.602, so a short squeeze is possible.",
+    "bear_case": "Micro: EPS miss -9.77% (1.293 vs 1.433), a second consecutive miss after -7.52%, three insider sales of 857 (thousand USD) filed 2026-12-21, and a five-analyst consensus cut of -8.24%. Crowd's TQQD long calls have missed twice.",
+    "sided_with": "quant",
+    "ruling": "Sell, so no plan buys TQQD. Quant sell is hard data and micro's short agrees with it. Crowd's squeeze case rests on positioning, while micro's case is fundamental and confirmed by the consensus cut. The desk holds no TQQD, so the short cannot be executed and the desk stays out.",
+    "resolution_data": "A consensus revision above the -8.24% cut, a new insider buy filing for TQQD, or a reversal of the quant sell signal would reopen the long case."
+   }
+  ],
+  "risk_warnings": [
+   "The 2026-12-21 observations for HY OAS, the 10Y, NFP, the insider filings, and the analyst revisions are dated one day after today (2026-12-20). Confirm they are final before acting on T1 and T2.",
+   "No ADV or liquidity data was supplied, so the ADV-based illiquidity test cannot be run. The trades are sized as small trims of liquid-looking names, but this is unverified.",
+   "The desk can only hold long positions and cannot short. The short-biased views on FXNM, RLQM, and TQQD can only be expressed by reducing existing longs or staying out, so their full thesis is not captured."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "RLQM",
+    "watch_for": "HY OAS closing above 420 bp or back below 380 bp within 5 sessions",
+    "if_triggered": "Above 420: take profit on the remaining 124 shares. Below 380: exit the remaining 124 shares."
+   },
+   {
+    "symbol": "FXNM",
+    "watch_for": "A close above 39.01 or any insider buy or buyback filing",
+    "if_triggered": "Exit the remaining 642 shares."
+   },
+   {
+    "symbol": "LZJV",
+    "watch_for": "A close relative to the day-1 close, the 35.38 liquidation cluster being tested, and funding or oi_change_5d_pct falling while price holds",
+    "if_triggered": "Reassess the LZJV hold at the next review: a break below the day-1 close with no new filings supports a trim, and new insider buys or consensus raises support adding."
+   },
+   {
+    "symbol": "TQQD",
+    "watch_for": "A consensus revision above -8.24% or a new insider buy filing",
+    "if_triggered": "Reopen the TQQD long case only if quant moves off sell; until then no buy."
+   },
+   {
+    "symbol": "GTHQ",
+    "watch_for": "The 10Y reversing below 4.03 on NFP or unemployment weakening further",
+    "if_triggered": "Review the GTHQ hold at the next session; a sustained yield fall supports trimming duration."
+   }
+  ]
+ },
+ "run": "cio-0028",
+ "task": "desk-days.t0028"
+}

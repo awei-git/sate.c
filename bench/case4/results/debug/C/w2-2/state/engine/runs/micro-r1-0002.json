@@ -1,0 +1,88 @@
+{
+ "task_id": "desk-days.t0002",
+ "agent": "micro-r1",
+ "run_id": "micro-r1-0002",
+ "status": "accepted",
+ "artifact": {
+  "regime_view": "Single-day snapshot with three names carrying earnings, insider, and revision data. Two beats with insider buying and upward revisions (FXNM, LZJV) contrast with one miss, insider selling, and downward revisions (TQQD). No macro, sector, or price data is visible, so this is a stock-specific read, not a market call.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 15.08% (actual 1.305 vs estimate 1.134) follows a prior beat of 8.37%, two consecutive quarters in the same direction. Five insiders filed buys totaling $824K on 2026-12-16, which clears the 3+ insider threshold, and three analysts revised consensus up 5.53%.",
+    "risk": "Invalidation: a close below the 2026-12-16 close on 2026-12-18 while the next-day excess return is negative, which would suggest the earnings and insider signals are priced in. Also exit if insider buying is reported as reversed.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "EPS beat of 16.63% (actual 1.697 vs estimate 1.455) is the largest surprise in the set and follows a prior beat of 6.21%. Four insiders bought $622K on 2026-12-16, and five analysts lifted consensus 4.42%, meaning both insider and revision signals corroborate the earnings beat.",
+    "risk": "Invalidation: next-day excess return below 0 on 2026-12-17 with no follow-through in revisions, or any insider sale filing before 2026-12-18 that offsets the $622K buy total.",
+    "time_horizon": "days",
+    "target_return": "3"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "EPS miss of -11.02% (actual 1.591 vs estimate 1.788) follows a prior miss of -5.15%, two consecutive quarters of underperformance. Five insiders sold $744K on 2026-12-16 and four analysts cut consensus -5.38%, so private and public signals all point the same way.",
+    "risk": "Invalidation: next-day excess return above 0 on 2026-12-17, or an insider buy filing that offsets the $744K sale total before 2026-12-18.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 1792 FXNM and 410 WXTH and 692 GTHQ with cash of 418245.98, but this data has no prices to size them against cash. Any new long in FXNM or LZJV would stack on the same earnings-day catalyst and would correlate with existing exposure if the sector moves together.",
+  "blind_spot": "Current prices, position P&L, and sector or market context to judge whether the earnings and insider signals are already priced in. Also the GTHQ, RLQM, and WXTH data, which the desk holds but I cannot see."
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002321,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.1754469871521,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "c7d57cb1902dc89c",
+    "outcome": "ok",
+    "elapsed_s": 0.07232379913330078,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "51842fabc92ff2c3",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

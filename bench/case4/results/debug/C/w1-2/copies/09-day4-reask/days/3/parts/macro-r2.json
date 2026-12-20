@@ -1,0 +1,77 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "Macro data gives only weak support. ISM Manufacturing is 48.8 (2026-12-18, prior 49.01 on 2026-11-20), below 50, which points to softer industrial demand. That is consistent with a name showing a -13.17% EPS miss and downward revisions, but macro cannot confirm anything company-specific. I agree on direction only, at low weight."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "Macro does not contradict this. The 10Y fell to 3.82 (2026-12-18, change_5d_bp -28.3) and the market terminal rate is 2.76 (2026-12-18) against an FFR of 4.18 (2026-12-18), so the easing backdrop is mildly supportive of equities. Macro has no single-name evidence on LDMQ, so I take no view on the size of the beat or the insider buying."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "XKNP long",
+    "why": "The crowd's squeeze thesis assumes a downside chase will reverse, but macro offers no sign of a reversal. ISM Services is 53.28 (2026-12-18) and NFP is 225 thousand (2026-12-18), so the broad economy is not deteriorating sharply enough to force a squeeze. The crowd also has a record of 2 hits in 7 scored calls, which weakens its case.",
+    "my_data_says": "ISM Services 53.28 (2026-12-18), NFP 225k (2026-12-18), ISM Manufacturing 48.8 (2026-12-18). Macro does not support a squeeze-driven reversal, and the crowd's own track record is 2 hits in 7 (as stated in its view)."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT short",
+    "why": "The crowd's fade depends on a late upside chase unwinding. Macro is not hostile to that: ISM Services at 53.28 (2026-12-18) and NFP at 225k (2026-12-18) show resilient services demand that can keep momentum going. Macro is therefore neutral to mildly against the fade, and I do not have the single-name data to adjudicate it.",
+    "my_data_says": "ISM Services 53.28 (2026-12-18) and NFP 225k (2026-12-18) show demand that is not rolling over. VIX 27.21 (2026-12-18) in contango shows near-term stress is not extreme, which does not clearly favour a crowded-long unwind."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "QHQJ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "The micro and crowd views do not bear on rates. Core PCE at 2.98 (2026-12-18), up from 2.92 (2026-11-20), is still the main risk to the duration trade. Conviction stays low and sizing stays small."
+   },
+   {
+    "trade": "QNTZ long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Credit is calm: HY OAS 368.2 (2026-12-18), IG OAS 122.4 (2026-12-18), HY minus IG 245.8 (2026-12-18). But VIX 27.21 (2026-12-18) and MOVE 122.9 (2026-12-18) are elevated, which is a live risk to spreads. Conviction stays low. QHQJ and QNTZ share a rate and credit factor, so their combined sizing stays under 15%."
+   },
+   {
+    "trade": "HBQF short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "My round 1 cited the 5-day relative return of -2.73 (2026-12-18) as support. That is equity data outside macro's scope, so I drop it. The thesis now rests only on ISM Manufacturing 48.8 (2026-12-18) and VIX 27.21 (2026-12-18). It is weaker than I first stated, and conviction stays low."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether XKNP is a real downside miss (micro short) or a crowded short about to squeeze (crowd long).",
+   "who_is_right": "Micro is more likely right. Its signals are fundamental and current: a -13.17% EPS miss (1.583 vs 1.823), four insiders selling $942 thousand on 2026-12-18, and three analysts cutting consensus by -5.09%. The crowd's squeeze call is short-horizon and has a 2-of-7 record. Macro cannot verify either side, but the broad backdrop is not stressed enough to suggest a squeeze driven by macro.",
+   "what_to_watch": "A buyback or guidance reset for XKNP, any upward revision from the three covering analysts, or a reversal of insider selling over the next few sessions. On the macro side, a break in ISM Manufacturing back above 50 or a sharp rise in VIX above 27.21 would change the picture."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The 10Y is 3.82 (2026-12-18) after a 5-day change of -28.3bp, and the market terminal rate of 2.76 (2026-12-18) sits well below the FFR of 4.18 (2026-12-18), so the duration position gains if easing expectations hold. Core PCE at 2.98 (2026-12-18) is the main risk to that. Size stays small because QHQJ and QNTZ share a rate and credit factor, and their combined sizing stays under 15%."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "HY OAS is 368.2 (2026-12-18) and IG OAS is 122.4 (2026-12-18), so the HY minus IG spread of 245.8 (2026-12-18) is tightening in a calm credit backdrop. VIX 27.21 (2026-12-18) and MOVE 122.9 (2026-12-18) are elevated, so a volatility spike would widen spreads and hit the position. Low conviction."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "ISM Manufacturing is 48.8 (2026-12-18), below 50, and VIX is 27.21 (2026-12-18), so growth softness and risk-off pressure are a headwind for the broad equity basket. I no longer rely on the equity relative return cited in round 1, which is outside macro's scope. A rebound in ISM Services of 53.28 (2026-12-18) or a rate-cut rally could lift the sector fund against this short. Low conviction."
+   }
+  ]
+ },
+ "run": "macro-r2-0018",
+ "task": "desk-days.t0018"
+}

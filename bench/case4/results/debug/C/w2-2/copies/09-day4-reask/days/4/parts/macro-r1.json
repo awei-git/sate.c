@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Late-cycle with re-accelerating inflation and softening growth. Core PCE rose to 3.12 (2026-12-21, from 2.51 on 2026-11-23) while NFP slowed to 161 thousand (from 207) and unemployment is 3.92 (from 4.05). ISM Manufacturing at 52.39 (from 49.38) is the one growth input improving, and ISM Services eased to 50.88 (from 51.37). Yields are rising across the curve (10Y at 4.03, up 16.4bp over 5 days; 30Y at 4.34, up 11.3bp) and high yield is widening (HY OAS 399.0, up 51.4bp over 5 days). Credit is the stress signal, and rates are the inflation signal. Confidence is moderate because the data supports only two clear calls.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "HY OAS widened to 399.0 on 2026-12-21, up 51.4bp over 5 days, and RLQM's relative return was -2.54 on the same date, so credit is already underperforming its corporate basket. Core PCE at 3.12 limits the rate-cut relief that would otherwise stop spread widening. The position is short because the widening trend is still running, and the earlier RLQM long missed.",
+    "risk": "A sharp risk-on reversal or a dovish Fed signal could compress HY spreads quickly, and RLQM could mean-revert against its corporate basket.",
+    "time_horizon": "weeks",
+    "target_return": "2"
+   },
+   {
+    "symbol": "GTHQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "The 10Y yield rose to 4.03 on 2026-12-21, up 16.4bp over 5 days, and core PCE at 3.12 supports continued upward pressure on duration. GTHQ's relative return was -2.29 on the same date, so the duration fund is already lagging its government basket. Confidence is low because GTHQ shorts have missed twice in this record.",
+    "risk": "Slower NFP (161 on 2026-12-21) and a 3.92 unemployment rate could pull the front end lower and rally duration, reversing the yield move.",
+    "time_horizon": "weeks",
+    "target_return": "1"
+   }
+  ],
+  "portfolio_concern": "The book is long GTHQ (407 shares) and RLQM (196 shares), so it carries both duration and credit exposure. The 16.4bp 5-day rise in the 10Y and the 51.4bp widening in HY OAS both move against those positions. Relative returns on 2026-12-21 were -2.29 for GTHQ and -2.54 for RLQM.",
+  "blind_spot": "I cannot see whether the HY widening reflects default risk or a liquidity squeeze, which would change how long the credit short should run. I also cannot judge whether the core PCE jump is a one-off. The as_of date (2026-12-21) is one day ahead of today's date (2026-12-20), so the observations should be confirmed as final."
+ },
+ "run": "macro-r1-0022",
+ "task": "desk-days.t0022"
+}

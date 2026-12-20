@@ -54,7 +54,8 @@ RUNS = 2
 SIDE_BY_SIDE = 6
 LARGE_MODEL = "claude-fable-5-2"
 COMMON = ("README.md", "stages.py", "new_rule.py", "make.py", "judge.py", "scoreboard.py", "drive.py", "events.py",
-          "model.py", "checkpoint.py", "run_written.py", "build_session.py", "sealed_run.py")
+          "model.py", "checkpoint.py", "run_written.py", "build_session.py", "sealed_run.py", "change_brief.py",
+          "change_package.py")
 FROM_CASE3 = ("reading.py", "check.py", "call_model.py", "judge.py", "make.py", "run_package.py")
 
 

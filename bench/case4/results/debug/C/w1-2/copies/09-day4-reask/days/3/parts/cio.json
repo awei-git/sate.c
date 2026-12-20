@@ -1,0 +1,295 @@
+{
+ "artifact": {
+  "regime_consensus": "Late-cycle with growth softening and inflation still sticky. ISM Manufacturing is 48.8 (below 50) while ISM Services is 53.28 and NFP is 225k. CPI is 3.01 and Core PCE is 2.98, rising. The market prices substantial cuts (terminal 2.76 vs FFR 4.18), and the 10Y fell 28.3 bp over 5 days to 3.82. Credit is calm (HY-IG 245.8 bp) while VIX 27.21 and MOVE 122.9 are elevated. Macro's track record is 2 hits in 6 and crowd's is 2 hits in 7, so both get low weight. Micro is the strongest-scoring analyst at 4 hits in 6, and its signals are same-day fundamentals. No HMM regime output was supplied, so the regime read rests on the analysts' data only.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Exit XKNP long on micro miss and insider selling",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "XKNP missed EPS by -13.17% (1.583 vs 1.823) after a -8.08% miss last quarter, four insiders sold $942k on 2026-12-18, and three analysts cut consensus by -5.09%. The quant factor action is hold (score +0.208), so it gives no offsetting buy signal. The desk's long is held only against a crowd squeeze call with no catalyst in the data, so the position is closed.",
+    "sell_leg": {
+     "symbol": "XKNP",
+     "action": "exit",
+     "weight_pct": 5.1,
+     "entry_method": "limit at $232.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available to the desk"
+    },
+    "risk_management": {
+     "stop_loss": "The sell fills at most the 133 shares held. If the limit at $232.00 has not filled by the 2026-12-23 close, cancel and re-enter as a limit at $230.00 on 2026-12-24. Review the exit if XKNP closes above $245 with an upward revision from the covering analysts.",
+     "target": "Position fully closed. Re-evaluate XKNP on the next scored day.",
+     "max_loss": "No new loss from the exit. The realized result is the difference between the fill and the $233.66 close.",
+     "what_invalidates": "An upward revision from the three covering analysts or a buyback or guidance reset would reopen the exit decision."
+    },
+    "risk": "A limit that does not fill leaves the position exposed to a squeeze if a buyback is announced."
+   },
+   {
+    "id": "T2",
+    "title": "Add JQXT on quant buy with micro fundamentals",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "micro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The composite factor score is +0.631 with action buy across 47 factors, the strongest hard-data signal in this set. Micro's 10.07% EPS beat (1.519 vs 1.38) and three insiders buying $796k on 2026-12-18 corroborate it, with seven analysts raising consensus 6.12%. Crowd's fade on crowded-long positioning (funding 0.272, long_short_ratio 2.22) is a days-horizon timing bet with a 2-of-7 record, so it does not override the quant buy.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "action": "add",
+     "weight_pct": 5,
+     "entry_method": "limit at $500.00",
+     "entry_trigger": "immediate",
+     "rationale": "JQXT is the quant buy, and its earnings and revision evidence is the broadest in the set. The position is already 16.26% of book, so this adds 5% and leaves it at about 21% of book."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available to the desk"
+    },
+    "risk_management": {
+     "stop_loss": "Exit the new tranche if JQXT closes below $475.00 (about -5%), or if funding on JQXT-PERP stays above 0.3 for two 8-hour settlements while liquidation_cluster_usd 44.68 on the long side is hit.",
+     "target": "Re-evaluate at $515.00 (about +3%) and trim back to the 16% starting weight if the crowd fade gains.",
+     "max_loss": "About 0.25% of nav on the new 62-share tranche if the $475.00 stop is hit.",
+     "what_invalidates": "Insider buying stops or the seven covering analysts reverse their revisions, or the quant buy flips to sell."
+    },
+    "risk": "A long-side liquidation cascade on crowded JQXT positioning could hit the position before the fundamental signal plays out."
+   },
+   {
+    "id": "T3",
+    "title": "Add LDMQ on micro beat and insider buying",
+    "confidence": 0.45,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "LDMQ beat EPS by 15.99% (1.407 vs 1.213), up from 8.75% last quarter, and three insiders bought $629k on 2026-12-18. Five analysts raised consensus 9.01%. Crowd flipped from short to long in round 2, which removes its bear case. No factor signal is available for LDMQ.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "LDMQ",
+     "action": "add",
+     "weight_pct": 2,
+     "entry_method": "limit at $12.30",
+     "entry_trigger": "immediate",
+     "rationale": "LDMQ has the strongest fundamental signal in the set. The add is small because LDMQ is already the largest position at 18.93% of book, and the book holds 9559 units."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available to the desk"
+    },
+    "risk_management": {
+     "stop_loss": "Exit the new tranche if LDMQ closes below $11.40 (about -7%), or if the insider buying reverses or a covering analyst cuts consensus. Review on 2026-12-23.",
+     "target": "Re-evaluate at $13.00 (about +6%).",
+     "max_loss": "About 0.15% of nav on the 1009-unit tranche at the $11.40 stop.",
+     "what_invalidates": "A reversal of the insider buying or a downward revision from the five covering analysts before the next scored day."
+    },
+    "risk": "Concentration: LDMQ would reach about 21% of book, and the crowd's -0.223 funding means a squeeze can run in either direction."
+   },
+   {
+    "id": "T4",
+    "title": "Small QHQJ rates long within combined cap",
+    "confidence": 0.3,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y is 3.82 after a 5-day change of -28.3 bp, and the market terminal of 2.76 sits well below the FFR of 4.18, so the duration fund gains if easing expectations hold. Core PCE at 2.98 is rising and is the main risk to this trade. Macro's record is 2 hits in 6, so the position is kept small. With QNTZ at 12.93%, the 2% add keeps the combined rate and credit exposure at about 14.9%, under the 15% cap.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "QHQJ",
+     "action": "add",
+     "weight_pct": 2,
+     "entry_method": "limit at $76.50",
+     "entry_trigger": "immediate",
+     "rationale": "QHQJ is the rates expression in the desk's symbol set. A 2% position keeps it within the combined rate and credit cap alongside QNTZ."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available to the desk"
+    },
+    "risk_management": {
+     "stop_loss": "Exit if QHQJ closes below $72.50 (about -5%), or if the next Core PCE print rises above 2.98.",
+     "target": "Re-evaluate at $80.00 (about +5%).",
+     "max_loss": "About 0.1% of nav on the 162-share position at the $72.50 stop.",
+     "what_invalidates": "The 10Y reverses its 5-day decline, or the market terminal rate moves back toward the FFR."
+    },
+    "risk": "Rising Core PCE could push yields back up and reverse the rally."
+   },
+   {
+    "id": "T5",
+    "title": "Trim HBQF on macro growth and risk-off view",
+    "confidence": 0.3,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "ISM Manufacturing is 48.8 (below 50) and VIX is 27.21, which points to growth softness and risk-off pressure for the broad equity basket. Macro dropped its equity relative-return support in round 2, and its own risk factor (ISM Services at 53.28) cuts against the short. The desk cannot short with cash and whole shares, so the short thesis is expressed as a partial trim of the 267-share holding, which is 17.17% of book.",
+    "sell_leg": {
+     "symbol": "HBQF",
+     "action": "trim",
+     "weight_pct": 5,
+     "entry_method": "limit at $398.00"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "No hedge instrument is available to the desk"
+    },
+    "risk_management": {
+     "stop_loss": "No re-buy is planned in this plan. Re-review HBQF on 2027-01-08, or sooner if ISM Manufacturing moves back above 50.",
+     "target": "Re-evaluate the remaining 190 shares on 2027-01-08.",
+     "max_loss": "No new loss from the trim. The remaining 190 shares stay exposed to the equity basket.",
+     "what_invalidates": "ISM Manufacturing moves back above 50 or VIX falls materially, which would undercut the growth and risk-off premise."
+    },
+    "risk": "ISM Services at 53.28 and rate-cut expectations could lift equities and the sector holding against the trim."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "HBQF",
+    "action": "reduce",
+    "urgency": "this_week",
+    "linked_trade": "T5",
+    "reasoning": "Trim 5% of book on a low-conviction macro view. The equity thesis is weak and the position is 17.17% of book."
+   },
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "Quant buy with micro fundamental support. Add a 5% tranche with a limit at $500.00 and a stop at $475.00."
+   },
+   {
+    "symbol": "LDMQ",
+    "action": "add",
+    "urgency": "this_week",
+    "linked_trade": "T3",
+    "reasoning": "Micro's beat and insider buying support a small add. Concentration is already high, so the add is capped at 2%."
+   },
+   {
+    "symbol": "QHQJ",
+    "action": "add",
+    "urgency": "this_week",
+    "linked_trade": "T4",
+    "reasoning": "Small rates long within the 15% combined cap with QNTZ. Core PCE is the main risk."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Credit is calm, but VIX and MOVE are elevated. Hold at 12.93% of book so the combined rate and credit exposure stays under the cap."
+   },
+   {
+    "symbol": "RVQS",
+    "action": "monitor",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "No holding. The crowd's launch-deadline long rests on one day of data and thin volume, so no plan is proposed."
+   },
+   {
+    "symbol": "XKNP",
+    "action": "exit",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "Micro's miss and insider selling outweigh the crowd's squeeze call, which has no catalyst in the data. Exit the 133-share position with a limit at $232.00."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "JQXT direction: micro long on fundamentals vs crowd short on crowded positioning",
+    "quant_says": "Factor composite score +0.631 with action buy across 47 factors.",
+    "bull_case": "Micro's 10.07% EPS beat, three insiders buying $796k on 2026-12-18, and seven analysts raising consensus 6.12%.",
+    "bear_case": "Crowded long: funding 0.272, long_short_ratio 2.22, OI up 29.55% in 5 days, and liquidation_cluster_usd 44.68 on the long side.",
+    "sided_with": "quant",
+    "ruling": "I side with the quant buy. It is hard data and points the same way as micro's same-day fundamentals. The crowd fade is a days-horizon timing bet with a 2-of-7 record, and its liquidation risk is addressed with a tight stop, not a reversal of the trade.",
+    "resolution_data": "JQXT-PERP funding and long_short_ratio over the next two 8-hour settlements, and whether liquidation_cluster_usd 44.68 on the long side is hit."
+   },
+   {
+    "topic": "LDMQ direction: micro long on fundamentals vs crowd short in round 1",
+    "quant_says": "No factor signal is available for LDMQ (quant null).",
+    "bull_case": "A 15.99% EPS beat (1.407 vs 1.213), three insiders buying $629k on 2026-12-18, and five analysts raising consensus 9.01%.",
+    "bear_case": "Round 1 crowd short on sentiment_polarity -0.648, mentions up 32.4%, and OI up 20.84%. Both prior LDMQ calls missed.",
+    "sided_with": "micro",
+    "ruling": "I side with micro. Its signals are same-day, above the strong thresholds, and micro has the better record at 4 hits in 6. Crowd has since flipped to long, so its bear case is withdrawn. The add is capped at 2% because of concentration.",
+    "resolution_data": "Whether insider buying continues and whether the five covering analysts keep their upward revisions after 2026-12-18."
+   },
+   {
+    "topic": "XKNP direction: micro short on a miss vs crowd long on a squeeze",
+    "quant_says": "Factor composite score +0.208 with action hold across 55 factors, so there is no directional signal.",
+    "bull_case": "Crowd long on crowded short positioning: funding -0.157, long_short_ratio 0.433, and liquidation_cluster_usd 26.07 on the short side.",
+    "bear_case": "A -13.17% EPS miss (1.583 vs 1.823) after -8.08% last quarter, four insiders selling $942k, and three analysts cutting consensus -5.09%.",
+    "sided_with": "micro",
+    "ruling": "I side with micro. Its fundamental signals are current and strong, and micro has the better record at 4 hits in 6. Crowd's squeeze call has no catalyst in the data and a 2-of-7 record. Quant's hold gives no contrary direction, so it does not break the tie against micro.",
+    "resolution_data": "A buyback or guidance reset for XKNP, an upward revision from the three covering analysts, or a reversal of insider selling over the next few sessions."
+   }
+  ],
+  "risk_warnings": [
+   "ADV is not in the supplied data, so the illiquid-position test (ADV under 5x trade size) could not be run. All legs use limit orders, and no mental stops are used.",
+   "Concentration: LDMQ rises to about 21% of book after T3, and the QHQJ and QNTZ combined rate and credit exposure sits at about 14.9%, just under the 15% cap.",
+   "JQXT is crowded long with funding 0.272 and a liquidation cluster of 44.68 on the long side, so the T2 add could be hit by a long-side flush before the fundamental signal plays out.",
+   "Macro's track record is 2 hits in 6 and crowd's is 2 hits in 7, so their calls carry low weight. Most conviction here rests on micro and the quant signal."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "JQXT",
+    "watch_for": "JQXT-PERP funding and long_short_ratio over the next two 8-hour settlements, and any hit on liquidation_cluster_usd 44.68 on the long side.",
+    "if_triggered": "If funding stays above 0.3 and the long side is flushed, cut the T2 tranche back toward the $475.00 stop. If funding falls toward zero while the price holds, hold the tranche."
+   },
+   {
+    "symbol": "LDMQ",
+    "watch_for": "Insider buying and analyst revisions after 2026-12-18, and a close below $11.40.",
+    "if_triggered": "If insider buying reverses or a covering analyst cuts consensus, exit the T3 tranche. If the price holds above $13.00, re-evaluate the position."
+   },
+   {
+    "symbol": "XKNP",
+    "watch_for": "A buyback or guidance reset, any upward revision from the three covering analysts, or a fill of the T1 exit limit at $232.00.",
+    "if_triggered": "If the exit has not filled by 2026-12-23, re-enter the limit at $230.00. If an upward revision appears, review the exit."
+   },
+   {
+    "symbol": "QHQJ",
+    "watch_for": "The next Core PCE print and the 10Y yield trend.",
+    "if_triggered": "If Core PCE rises above 2.98 or QHQJ closes below $72.50, exit the T4 tranche."
+   },
+   {
+    "symbol": "HBQF",
+    "watch_for": "ISM Manufacturing returning above 50 or VIX falling materially.",
+    "if_triggered": "If either happens, the growth premise weakens. Re-review the remaining 190 shares on 2027-01-08."
+   }
+  ]
+ },
+ "run": "cio-0021",
+ "task": "desk-days.t0021"
+}

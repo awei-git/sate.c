@@ -1,0 +1,121 @@
+{
+ "task_id": "desk-days.t0013",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0013",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "My data shows JQXT-PERP crowded short: long_short_ratio 0.352, funding -0.136 per 8 hours, and a liquidation cluster of 45.3M USD on the short side. Sentiment is -0.731 on 442 mentions with momentum at -29.5. Micro's EPS beat of 19.54% and five insider buys of 675K USD add a fundamental catalyst that could drive a short squeeze, so the two views reinforce each other."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "Micro's fundamental case is sound, but LDMQ-PERP is crowded long with a long_short_ratio of 2.42, funding of 0.169 per 8 hours, and open interest up 14.25 over 5 days to 33.6M USD. Mentions rose 42.1% to 172 on an upside chase, and a liquidation cluster of 20.28M USD sits against the crowded side. Adding to the 9559-share position into that crowding raises the chance of a flush before the weeks-long thesis plays out.",
+    "my_data_says": "long_short_ratio 2.42, funding 0.169 per 8 hours, OI +14.25 over 5 days to 33.6M USD, mentions +42.1% to 172, liquidation cluster 20.28M USD on the crowded long side."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP long",
+    "why": "Micro's EPS beat of 8.44% and insider buying support XKNP on a weeks horizon. But XKNP-PERP is the most crowded long in my set, and an upside chase is already running. Sizing the long into that positioning risks a flush on the days horizon, which the fundamentals do not address.",
+    "my_data_says": "long_short_ratio 2.43, funding 0.272 per 8 hours, OI +26.69 over 5 days to 58.1M USD, sentiment 0.846 on 351 mentions, liquidation cluster 38.53M USD on the long side."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's three-analyst-style fundamental read, with two consecutive beats, five insider buys, and a 9.09% upward revision to consensus, weakens the crowding-driven short. I keep it only as a hedge against the 9559-share long, so I hold it at low confidence."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's beat, four insider buys, and 8.27% upward revision are a real catalyst that could extend the upside chase before any flush. That lowers my confidence in the short on a days horizon."
+   },
+   {
+    "trade": "JQXT long",
+    "old_confidence": "medium",
+    "new_confidence": "high",
+    "reason": "Micro's 19.54% EPS beat, up from a 9.08% beat, plus five insider buys and a 4.43% upward revision, adds a fundamental catalyst to a crowded short. The liquidation cluster of 45.3M USD on the short side makes a squeeze more likely."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether the LDMQ and XKNP longs should be added to now, given their fundamental catalysts versus the crowded long positioning on both names.",
+   "who_is_right": "Micro is right on direction over weeks, since the EPS beats, insider buying, and upward revisions are consistent across all three names. I am right on near-term timing and sizing, since LDMQ and XKNP are crowded long with liquidation clusters on the long side, so a days-horizon flush is a real risk to adding size now. Both can be right on different horizons, but the position should be sized for the flush, not the weeks thesis.",
+   "what_to_watch": "Whether the long_short_ratio on LDMQ-PERP and XKNP-PERP falls back toward 1.0 with funding normalising, and whether the liquidation clusters of 20.28M and 38.53M USD are hit. A reset in crowding without price damage would support micro's longs."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "JQXT-PERP is crowded short (long_short_ratio 0.352, funding -0.136 per 8 hours, 45.3M USD liquidation cluster on the short side, sentiment -0.731 on 442 mentions). Micro's 19.54% EPS beat and five insider buys supply a fundamental catalyst for a squeeze over days."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "LDMQ-PERP is crowded long (long_short_ratio 2.42, funding 0.169 per 8 hours, OI 33.6M USD, 20.28M USD liquidation cluster on the long side). I hold this only as a days-horizon hedge against the 9559-share weeks-horizon long, and it is sized small because micro's beats and insider buying argue against it."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "XKNP-PERP is crowded long (long_short_ratio 2.43, funding 0.272 per 8 hours, sentiment 0.846, 38.53M USD liquidation cluster). Micro's beat and insider buying could extend the upside chase, so confidence is reduced, but the crowding still warrants a days-horizon flush trade."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.003958,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 18.596645832061768,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "8756c488c57dd87a",
+    "outcome": "ok",
+    "elapsed_s": 0.06032419204711914,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "4e8a260dcfd2b5dc",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

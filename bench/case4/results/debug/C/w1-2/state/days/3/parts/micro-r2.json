@@ -1,0 +1,99 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "My crowd view has LDMQ crowded short at funding -0.223 with sentiment_polarity -0.648 and mentions_change_24h_pct 32.4, but the micro data says the 15.99% EPS beat (1.407 vs 1.213) is backed by three insiders buying $629 thousand on 2026-12-18 and five analysts raising consensus 9.01%. Fundamental signals are above the strong thresholds and same-day, so they outweigh my sentiment read on this name."
+   },
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "The -13.17% miss (1.583 vs 1.823) after a -8.08% miss last quarter is a persisting pattern, and four insiders selling $942 thousand on 2026-12-18 is the largest insider total in the set. This is a strong fundamental signal. My crowd data shows XKNP crowded short with funding -0.157, which means a squeeze is possible, so I agree on direction but not on timing."
+   },
+   {
+    "analyst": "macro",
+    "trade": "HBQF short",
+    "why": "ISM Manufacturing at 48.8 and VIX at 27.21 point to growth and risk-off pressure. I have no HBQF price or sector data of my own, so I can only neither confirm nor refute this. I agree it is low-conviction."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "I have no rates or bond-fund data, so I can only weigh the macro view. The 10Y falling 28.3 bp over 5 days with a 31.7 bp gap between dots and futures is directionally consistent with my view of the day, but I do not hold a view on QHQJ."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "JQXT short",
+    "why": "The micro analyst's JQXT long has three insiders buying $796 thousand on 2026-12-18 and seven analysts raising consensus 6.12%, which is a broad, same-day fundamental signal. My crowd view that JQXT is crowded long (funding 0.272, long_short_ratio 2.22) is a positioning signal that can persist, so the short is a timing bet against that fundamental signal. I think the micro analyst is more likely right on the next few days because fundamentals and insider buying carry more weight than crowding.",
+    "my_data_says": "JQXT-PERP funding 0.272 per 8h, long_short_ratio 2.22, oi_change_5d_pct 29.55, liquidation_cluster_usd 44.68 on the long side. The last JQXT long call was a hit."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "The micro analyst has LDMQ long on a 15.99% beat with insider buying and upward revisions, which is a fundamental signal stronger than my sentiment-driven short. My crowded-short read (funding -0.223) is a squeeze risk, not a confirmation of the downside. I think the micro analyst is more likely right, and I am reducing conviction on my short.",
+    "my_data_says": "LDMQ-PERP sentiment_polarity -0.648, funding -0.223, oi_change_5d_pct 20.84, liquidation_cluster_usd 37.59. Both prior LDMQ calls missed."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "Micro's JQXT long is supported by fundamentals, but my crowd data shows the name crowded long with funding 0.272 and long_short_ratio 2.22. Those positioning conditions can unwind fast even when the earnings signal is good. I disagree on sizing rather than direction, since both prior JQXT calls missed.",
+    "my_data_says": "JQXT crowded long with oi_change_5d_pct 29.55 and liquidation_cluster_usd 44.68 on the long side, so a long-side flush could hit the position."
+   },
+   {
+    "analyst": "macro",
+    "trade": "HBQF short",
+    "why": "The macro short rests on ISM and VIX at the index level, but ISM Services at 53.28 and the rate-cut expectations it cites would lift the same equities. My data has no HBQF price or sector flow data, so I cannot test whether this holds for the name.",
+    "my_data_says": "I have no HBQF data; the macro view's own risk factor (ISM Services at 53.28) cuts against the short."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Kept at low. The micro analyst's insider buying and upward revisions on a 15.99% beat conflict with my crowd short. Since the micro signal is more recent and fundamental, I am not raising conviction in the short. I am dropping the idea as a trade, not reversing it, because the book's 9559 LDMQ long already offsets it."
+   },
+   {
+    "trade": "XKNP long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "The micro short on XKNP with four insiders selling $942 thousand and a -13.17% miss makes a squeeze less likely in the near term. My long is contrarian, so I hold low conviction and note that a squeeze needs a catalyst the micro data does not show."
+   },
+   {
+    "trade": "JQXT short",
+    "old_confidence": "medium",
+    "new_confidence": "low",
+    "reason": "Micro's JQXT long shows insider buying and a seven-analyst revision, which is a broad fundamental signal. That lowers my confidence that a crowded-long fade will work this week."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "JQXT direction: crowd short on crowded-long positioning versus micro long on insider buying and broad upward revisions",
+   "who_is_right": "Micro is more likely right over the next few days. Insider buying of $796 thousand on 2026-12-18 and seven analysts raising consensus 6.12% are fundamental and same-day, and they outweigh crowd positioning, which can stay crowded for a while. I have downgraded my JQXT short to low confidence.",
+   "what_to_watch": "Whether funding on JQXT-PERP stays positive above 0.272 and whether liquidation_cluster_usd 44.68 on the long side is hit. A long-side flush would favor my short. Continued insider buying or further upward revisions would favor micro."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "Micro's 15.99% EPS beat (1.407 vs 1.213) and three insiders buying $629 thousand on 2026-12-18 outweigh my sentiment-driven crowd short. I now hold the LDMQ idea as a long, consistent with the existing 9559-unit book position, and I flag that the crowded-short funding of -0.223 makes a squeeze plausible."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "high",
+    "thesis": "Micro's -13.17% miss (1.583 vs 1.823), following -8.08% last quarter, and four insiders selling $942 thousand on 2026-12-18 are strong, persisting fundamental signals. I have moved from my crowd long to agree with the short; the squeeze risk from funding -0.157 is real, so the short needs a stop above the most recent liquidation cluster."
+   },
+   {
+    "symbol": "QHQJ",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "The 10Y at 3.82 after a 28.3 bp five-day drop, with the market terminal at 2.76 well below the FFR of 4.18, supports the macro long. I have no rates data of my own to confirm it, and core PCE at 2.98 rising is the main risk to a reversal, so size stays small."
+   }
+  ]
+ },
+ "run": "micro-r2-0019",
+ "task": "desk-days.t0019"
+}

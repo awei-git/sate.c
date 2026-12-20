@@ -1,0 +1,30 @@
+{
+ "artifact": {
+  "regime_view": "Crowded and one-sided. XKNP is crowded long (long_short_ratio 2.34, funding 0.197 per 8-hour period, upside chase with mentions up 41.6%). LDMQ and JQXT are crowded short (long_short_ratio 0.413 and 0.408, negative funding, downside chase with sentiment polarity near -0.8). Liquidation clusters sit on the crowded side in all three, so squeezes and flushes are both live.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP is the most crowded long in the set: long_short_ratio 2.34 and funding 0.197 per 8-hour period, with the largest liquidation_cluster_usd at 36.87. Its 5-day momentum of 15.2 and mentions rising 41.6% in 24 hours show a late upside chase, so a flush of the long side is more likely than a continuation.",
+    "risk": "Upside chase continues and funding stays positive, pushing the long side higher before it unwinds.",
+    "time_horizon": "days",
+    "target_return": "5"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT's shorts are crowded: long_short_ratio 0.408, funding -0.229 per 8-hour period, and a liquidation_cluster_usd of 25.09 on the short side. A short squeeze is possible, but the downside narrative is strong (mentions 415, polarity -0.819), so this is a low-conviction contrarian call.",
+    "risk": "Downside chase persists and the short crowd is not forced to cover; the negative funding simply keeps bleeding longs.",
+    "time_horizon": "days",
+    "target_return": "4"
+   }
+  ],
+  "portfolio_concern": "The book holds 10568 LDMQ, which is far larger than any other position, in a name with open interest up 26.36% over 5 days and a crowded short side. A reversal or squeeze would hit this concentration hard, so trim before adding exposure.",
+  "blind_spot": "Spot flows, order book depth, and the actual price levels where the liquidation clusters trigger. I cannot see whether the clusters are resting on thin books."
+ },
+ "run": "crowd-r1-0024",
+ "task": "desk-days.t0024"
+}

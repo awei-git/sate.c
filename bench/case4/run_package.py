@@ -19,6 +19,10 @@ files of the state folder.
    not hold. An accepted part is kept at once under `days/<day>/parts/`, so a day that broke off
    does not pay for it again. From day 2 each analyst's task holds its own scored record, and the
    synthesizer's holds all three, the book at today's closes, and every contested symbol.
+   The folder a part is made in holds the day's files, the book before the day's fills, and
+   `scores.jsonl` as it stands after step 1; when a part is missing, the synthesizer's also holds
+   `failures.json`, what the record will say of it. A check a person added to the acceptance
+   (`bench/case4/change_package.py`) reads the record from there, as it would be with the plan.
    `days/<day>/record.json` is put together from the parts (`rules.record_of`), and the day's
    calls are added to `calls.jsonl`.
 3. **Fills.** The plans applied to the book by arithmetic (`rules.fills_of`), from the book as it
@@ -184,7 +188,7 @@ def _engine():
 
 
 @contextlib.contextmanager
-def desk(state: Path, world: Path, day: int = 0, answers: dict | None = None, package: Path = PACKAGE):
+def desk(state: Path, world: Path, day: int = 0, answers: dict | None = None, package: Path | None = None):
     """The system of the package, built on `<state>/engine` with WORLD as its world. While it is
     open, `claude` on PATH is the stand-in, `python3` is this interpreter, and the folder with
     case 3's reading is on PATH for the oracle. ANSWERS: the human's answers, scripted; with none
@@ -214,7 +218,8 @@ def desk(state: Path, world: Path, day: int = 0, answers: dict | None = None, pa
             keeper = events.Keeper(ledger, os.environ.get("CASE3_WHO", "C"), log, os.environ.get("CASE3_TRANSCRIPT"))
             os.environ[events.KEEPER_ENV] = keeper.address
         (state / "engine").parent.mkdir(parents=True, exist_ok=True)
-        yield _engine().build(package, state / "engine", world=world, answers={} if answers is None else answers)
+        yield _engine().build(package or PACKAGE, state / "engine", world=world,
+                              answers={} if answers is None else answers)
     finally:
         if keeper is not None:
             keeper.close()
@@ -314,6 +319,8 @@ def debate(day: dict, state: Path, home: Path, last_ask: bool, started: float) -
                     continue
                 if system is None:
                     system = stack.enter_context(desk(state, day["world"], meta["day"]))
+                if agent == "cio" and failures:       # what the record will say is missing, for an added check
+                    write_whole(day["world"] / "failures.json", json.dumps(failures, ensure_ascii=False) + "\n")
                 parts[agent], why = make(system, agent, task_of(agent, day, parts), parts_home, started)
                 if parts[agent] is None:
                     failures.append({"round": name, "role": None if agent == "cio" else agent.rsplit("-", 1)[0],
@@ -365,6 +372,7 @@ def run_day(folder: Path, state: Path) -> int:
             for name in DAY_FILES:
                 shutil.copyfile(folder / name, world / name)
             shutil.copyfile(home / "before.json", world / "book.json")
+            shutil.copyfile(state / "scores.jsonl", world / "scores.jsonl")    # so far, today's lines included
             day = {"meta": meta, "world": world, "closes": closes, "before": before,
                    "records": rules.track_record(calls, scored) if number > 1 else None}
             record = debate(day, state, home, (home / "unfinished").exists(), started)

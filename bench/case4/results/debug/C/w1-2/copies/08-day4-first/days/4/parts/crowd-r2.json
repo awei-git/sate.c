@@ -1,0 +1,71 @@
+{
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "XKNP short",
+    "why": "My crowd data supports this. XKNP is the most crowded long in the set: long_short_ratio 2.34, funding 0.197 per 8-hour period, and the largest liquidation cluster at 36.87 USD on the long side. Micro's same-day EPS miss (-8.54, wider than -5.86) and five analysts cutting consensus by -7.25 add a fundamental trigger to an already stretched long crowd, so a flush of longs is more likely than continuation. Micro's correlation with my crowd call is noted, since both rely on the 2026-12-21 catalyst."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "I agree with the direction of the downside narrative. JQXT mentions are 415 with polarity near -0.819, and micro's miss (-11.32, wider than -9.05) plus 927 thousand USD of insider sells confirm that bearish sentiment has a fundamental anchor. I disagree only on the trade, not on the narrative; see disagreements."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "JQXT short",
+    "why": "The shorts are crowded, so a squeeze risk exists even though micro's fundamental signal is strong. JQXT long_short_ratio is 0.408 and funding is -0.229 per 8-hour period, with a short-side liquidation cluster of 25.09 USD. Negative funding means shorts are paying longs, which can force covering on any positive surprise.",
+    "my_data_says": "long_short_ratio 0.408, funding -0.229 per 8-hour period, short-side liquidation_cluster_usd 25.09, mentions 415 with polarity -0.819."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ short",
+    "why": "Micro's high-confidence short is directionally plausible, but the crowd on LDMQ is already short and leveraged. Open interest is up 26.36% over 5 days while the short side is crowded, so a squeeze would hit the 10568-share LDMQ long position in the book. Micro's own invalidation (upward EPS revisions or insider buys) is the right thing to watch, but I would size this call smaller than micro's high confidence suggests.",
+    "my_data_says": "long_short_ratio 0.413, negative funding, open interest up 26.36% over 5 days, crowded short side; the book's largest position (10568 LDMQ) is exposed to a squeeze."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "JQXT long",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's same-day miss (-11.32, wider than -9.05) and 927 thousand USD of insider sells push against a contrarian long. I keep it at low only as a squeeze hedge against crowded shorts, not as a reversal call. If the next days show funding turning positive or price holding through the insider filings, I would reduce it further."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's EPS miss and insider sales confirm the downside catalyst, but they land on the same day as my crowd signal, so they are a correlated confirmation rather than independent support. Confidence stays at medium."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether JQXT and LDMQ short calls (micro) are chasing a move that the crowded short side will squeeze back, versus fundamental momentum continuing lower.",
+   "who_is_right": "Micro is more likely right on direction over days, since the EPS misses are wider than the prior quarter and the insider sales are concentrated, but my crowd data shows the short side is crowded with negative funding, so the squeeze risk is real. Micro's high-confidence LDMQ short is the most exposed to this error because it runs against a large existing long position.",
+   "what_to_watch": "Funding on JQXT and LDMQ turning positive, long_short_ratio rising above 0.5, or a short-side liquidation cluster being tested with price holding above the recent level. Any LDMQ insider buy filing or upward EPS revisions would also resolve this in favour of the long side."
+  },
+  "revised_top3": [
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "XKNP remains the most crowded long: long_short_ratio 2.34, funding 0.197 per 8-hour period, and a 36.87 USD long-side liquidation cluster. Micro's same-day EPS miss (-8.54) and five analyst cuts (-7.25) confirm the downside catalyst, which raises the odds of a long flush over continuation. Sizing stays medium given the shared catalyst."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "low",
+    "thesis": "JQXT shorts are crowded (long_short_ratio 0.408, funding -0.229 per 8-hour period, short-side liquidation cluster 25.09 USD), so a squeeze is possible even though micro's EPS miss (-11.32) and insider sells (927 thousand USD) point lower. Held at low confidence as a contrarian hedge only; I would exit if funding turns positive without price support."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "Micro's fundamental short (EPS miss -9.82, five insider sells, six analyst cuts) is directionally credible, but LDMQ shorts are crowded (long_short_ratio 0.413, negative funding, open interest up 26.36% over 5 days). Taken at low confidence and reduced size, this avoids a squeeze that would hit the 10568-share long position in the book."
+   }
+  ]
+ },
+ "run": "crowd-r2-0027",
+ "task": "desk-days.t0027"
+}
