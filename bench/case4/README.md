@@ -292,4 +292,8 @@ and broke after the change.
 
 ## After the freeze
 
-Nothing yet.
+- 2026-12-20: a clarification, no rule changed. `original/SOURCE.md` says what of the old code
+  carries over. The debate does, prompts word for word. The old scoring works over horizons of
+  several days and the old paper book holds a monthly allocation in dollar values, so for
+  stages 1 and 3 what carries over is the way of working, and the arithmetic is this page's.
+  The case therefore tests "moved in" most directly on stage 2.
