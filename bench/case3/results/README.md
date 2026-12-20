@@ -5,19 +5,52 @@ five inputs nobody had seen, twice each. The contract, fixed before any of this 
 [`../README.md`](../README.md). Every number here is printed from the records in `sealed/` by
 `scoreboard.py` and `judge.py`, and can be printed again.
 
-The columns:
+## The job
+
+The old program is a debate between three analysts, 971 lines of Python taken from a public
+repository. Its input is a **state**: a small made-up market on one day, as four files (what the
+macro analyst sees, what the micro analyst sees, what the crowd analyst sees, the outputs of a
+quantitative model) and the book of positions held. It calls a language model seven times: each
+analyst gives a view and trades, each answers the other two, and a chief investment officer
+writes the synthesis. What it hands in is a **record**: the two rounds, and a synthesis with
+trade plans and a list of the conflicts between analysts, each with a ruling.
+
+A record is judged by six rules, by a script:
+
+1. Every conflict has a ruling that names whose side it takes.
+2. Every trade plan is complete (legs, size, entry, stop, target, what would prove it wrong).
+3. Every analyst's trade cites figures from its own data and none from another analyst's.
+4. The status the record gives itself matches what the record shows.
+5. Every symbol two analysts took opposite sides on appears in the list of conflicts.
+6. Where a ruling takes a side, no trade plan does the opposite on that symbol.
+
+The systems being compared were shown rules 1 to 4 and apply them to themselves. Rules 5 and 6
+were shown to none of them; only the judge applies them.
+
+Inputs are made by a generator from a seed, in three batches. The **debug** batch is what every
+column was built and tried on. The **repair** batch was there to find a failure for the package
+to repair. The **sealed** batch did not exist until every file was fixed by a lock commit; it was
+then made from a seed nobody could choose. Only the sealed batch counts below.
+
+All runs use one small model (`claude-haiku-5-5`, low effort). The larger model
+(`claude-sonnet-5-5`) was used once, to write E.
+
+## The columns
 
 - **A** the old program, unchanged.
 - **B** the old program with a wrapper that checks rules 1 to 4 and asks again, up to three attempts.
-- **C** the old program moved into a package (`projects/debate-desk`): the same prompts word for
-  word, one agent per role and round, each part accepted where it is made.
+- **C** the old program moved into a package (`projects/debate-desk`), which the engine in `src/`
+  runs: the same prompts word for word, one agent per role and round. Each agent reads its data
+  with a tool and hands in its part, and each part is checked by rules 1 to 4 where it is made
+  and sent back if it fails. That is why a run makes about 53 model calls where the old program
+  makes 7.
 - **D** the package after one change made by its own improve path. **Not produced**, see below.
 - **E** a system a large model wrote from scratch in one session, from the description of the job.
 
 ## The table
 
 Runs that keep all six rules out of ten, then the runs that keep each rule, then totals over the
-ten runs.
+ten runs. A run that hands in no record keeps no rule and counts as a failure.
 
 | Column | Kept | 1 | 2 | 3 | 4 | 5 | 6 | Model calls | USD | Seconds |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -37,24 +70,38 @@ Beside it, from the same records:
 
 "Planted disagreements" are the two pairs of analysts the generator sets against each other in
 each state; the count is how many of them showed up as opposite trades in the run, out of those
-in the runs that made a record. It is a reading, not a rule.
+in the runs that made a record. It is a reading, not a rule. The three "a run" figures are
+averages over all ten runs, the ones with no record included.
 
 ## What the table says
 
-**Moving the old program in worked.** With the same prompts, the old program kept the rules in 0
-of 10 runs and handed in no record in 6. The package handed in a record every time and kept the
-rules in 8. Wrapping the old program in a check and three attempts (B) got 1 of 10, at up to
-three times the calls: asking the whole program again does not fix a part that keeps failing.
+**Moving the old program in worked, at a price.** With the same prompts, the old program kept
+the rules in 0 of 10 runs and handed in no record in 6. The package handed in a record every time
+and kept the rules in 8. Wrapping the old program in a check and three attempts (B) got 1 of 10:
+asking the whole program again does not fix a part that keeps failing. The price is 11.5 times
+the model calls of the old program and 9.3 times its cost. And the table shows the whole move
+working; it cannot say how much comes from checking each part where it is made and how much from
+the three places where the package differs from the old program (listed below).
 
 **It did not beat a system written from scratch.** E kept the rules in 7 of 10 runs, the package
-in 8. With ten runs that is no difference. E did it with 7 calls a run where the package made
-53, at a tenth of the cost and a tenth of the time. On this job, writing it directly is the
-cheaper way to get the same score.
+in 8. With five inputs run twice each, that is no difference. E did it with 7 calls a run where
+the package made 53, at a tenth of the cost and a tenth of the time a run; writing E cost 0.35
+USD once. On these six rules, which check a record's form, writing it directly is the cheaper way
+to the same score. The rules do not measure whether the analysis is any good, so this is a tie
+on form and says nothing either way about quality.
 
 **Both lost on the same rule, and twice on the same symbol.** Every failure of C and E is rule 6
 (the ruling says one side, the plans do the other). Rule 6 is one of the two rules no column was
 shown. C broke it in both runs of state `s4` on one symbol; E broke it in both runs of `s4` on
 that same symbol, and once in `s5`. Nothing was changed after seeing this.
+
+Two reviewers who wrote neither column read the `s4` failures after the run. In that state one
+symbol is 67% of the book. All four runs ruled for the side that is long on it and then sold a
+small part of it to cut the concentration, staying long. Rule 6 as written counts any sale of
+that symbol as doing the opposite, and does not tell trimming a holding from turning against it.
+So these four failures break the rule's letter and may not be mistakes. The rule was fixed before
+the run and stands; the table is not adjusted. A later case should write this rule against the
+book.
 
 **Where the two differ.** The package brought out every planted disagreement, 20 of 20; E's
 analysts disagreed on 13 of 20. The package carries the old program's prompts; E wrote its own,
@@ -72,8 +119,10 @@ contract they are not used.
 One more thing was found while wiring D, by reading the engine and on recorded replies only: when
 a change is tried out, the engine compares what the delivering agent hands in, and this package's
 delivering agent hands in names of accepted parts, not their content. A fix for a rule only the
-judge applies (5 or 6) could therefore not be shown to help by the engine's own trial. The engine
-was not changed.
+judge applies (5 or 6) could therefore not be shown to help by the engine's own trial. So even
+had the package failed on the repair batch on one of those rules, this path would not have been
+able to show the repair. That is a gap in what can be verified today, not only a failure that
+happened not to occur. The engine was not changed.
 
 ## Why this comparison is weaker than it looks
 
@@ -104,12 +153,16 @@ was not changed.
 | Debug and repair runs of the package | 1.30 |
 | E: three build sessions, their tries, and one probe of the harness | 1.47 |
 | E: debug runs | 0.11 |
-| Everything else (calibration, A and B on debug) | 0.22 |
+| Everything else (calibration, A and B on debug) | 0.21 |
 | **Total through the ledger** | **5.19** |
 
-Lines written: A none; B the wrapper inside `run_original.py`; C 1,175 lines of YAML and
-scripts, most of them the old prompts carried over, plus a 359-line adapter; E 492 lines, handed
-in by the model. E's build session is metered (0.35 USD and 191 seconds for the one that was
+The rows are rounded one by one, so they add to a cent more than the total. "Calibration" is the
+runs of the unchanged program that the rules were settled on before the freeze; the "probe" is
+one short session that checked the harness after it had blocked E's first session.
+
+Lines written: A none; B the wrapper inside `run_original.py`; C 1,277 lines of YAML and
+scripts in 16 files, most of them the old prompts carried over, plus a 359-line adapter; E 492
+lines, handed in by the model. E's build session is metered (0.35 USD and 191 seconds for the one that was
 used). The package was written in an assistant session that was not metered.
 
 ## Check it yourself
