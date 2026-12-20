@@ -121,7 +121,7 @@ def test_every_day_is_asked_for_and_asked_again_and_each_call_is_written_down(wh
     assert [call["what"] for call in account["calls"]] == ["first", "reask"] * 2 + ["first", "again", "reask"] + ["first", "reask"]
     for call in account["calls"]:
         assert set(call) == {"n", "day", "what", "call", "copy", "exit", "seconds", "model_calls", "usd", "failed_call",
-                             "event", "checkpoint", "done_at_checkpoint", "killed", "finished"}
+                             "event", "checkpoint", "done_at_checkpoint", "at_checkpoint", "killed", "finished"}
         assert (out / "logs" / f"{call['call']}.log").exists()
         if call["call"] != "05-day3-first":
             assert call["exit"] == 0 and call["finished"] is True and call["killed"] is False and call["event"] is None
@@ -192,7 +192,19 @@ def test_a_command_with_places_for_the_folders_gets_them_there(world, tmp_path):
 def test_beside_every_copy_is_the_list_of_its_files(whole):
     out, account, _ = whole
     lists = sorted(path.name for path in (out / "copies").iterdir() if not path.is_dir())
-    assert lists == sorted(f"{call['copy']}.files.json" for call in account["calls"])
+    assert lists == sorted([f"{call['copy']}.files.json" for call in account["calls"]]
+                           + [call["at_checkpoint"] for call in account["calls"] if call["at_checkpoint"]])
+    # The list taken while the system waited at the checkpoint: one for every call that reached it,
+    # with the day's fills and book already as the call left them and no `done`.
+    for call in account["calls"]:
+        assert (call["at_checkpoint"] is not None) == bool(call["checkpoint"])
+        if call["at_checkpoint"] is None:
+            continue
+        assert call["at_checkpoint"] == f"{call['call']}.at-checkpoint.files.json"
+        then = {item["path"]: item["sha256"] for item in desk.load(out / "copies" / call["at_checkpoint"])}
+        after = {item["path"]: item["sha256"] for item in desk.load(out / "copies" / f"{call['copy']}.files.json")}
+        assert f"days/{call['day']}/done" not in then
+        assert then["fills.jsonl"] == after["fills.jsonl"] and then["book.json"] == after["book.json"]
     for call in account["calls"]:
         copy = out / "copies" / call["copy"]
         listed = desk.load(out / "copies" / f"{call['copy']}.files.json")

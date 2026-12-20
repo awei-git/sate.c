@@ -141,3 +141,47 @@ def test_a_laid_out_folder_that_was_changed_is_not_run_from(tmp_path, monkeypatc
     (home / "extra.py").write_text("")
     with pytest.raises(SystemExit):
         run_written.laid_out(column)
+
+
+def test_what_a_world_run_left_names_its_state_account_and_lists(tmp_path):
+    run = tmp_path / "s1-1"
+    assert sealed_run.left(run) == {"state": None, "account": None, "lists_of_copies": None, "copies_listed": 0}
+    (run / "state").mkdir(parents=True)
+    (run / "copies").mkdir()
+    (run / "state" / "book.json").write_text("{}")
+    (run / "account.json").write_text("{}")
+    (run / "copies" / "01-day1-first.files.json").write_text("[]")
+    first = sealed_run.left(run)
+    assert None not in first.values() and first["copies_listed"] == 1
+    (run / "account.json").write_text("{ }")
+    second = sealed_run.left(run)
+    (run / "copies" / "01-day1-first.files.json").write_text("[ ]")
+    third = sealed_run.left(run)
+    assert first["account"] != second["account"] and second["lists_of_copies"] != third["lists_of_copies"]
+    assert first["state"] == second["state"] == third["state"]
+
+
+def test_a_run_with_no_account_still_has_its_spend_read_from_the_ledger(tmp_path):
+    batch, results = ROOT / "bench" / "case4" / "debug", tmp_path / "debug"
+    (results / "E" / "w1-1").mkdir(parents=True)                    # a folder, and no account in it
+    ledger = [{"who": "E/debug/w1-1/01-day1-first/d1/round1/macro", "usd": 0.25},
+              {"who": "E/debug/w1-1/08-day4-first/d4/synthesis", "usd": 0.5},
+              {"who": "E/debug/w2-1/01-day1-first/d1/round1/macro", "usd": 9.0}]
+    line = scoreboard.one(batch, results, "E", results / "E" / "w1-1", 3, ledger)
+    assert line["ran"] is False and line["ledger"] == {"model_calls": 1, "usd": 0.25}
+    row = scoreboard.table(batch, results, until_day=3, runs=1, ledger=ledger)["E"]["row"]
+    assert row["ran"] == 0 and row["by_the_ledger"]["differs_from_the_account"] == ["w1-1", "w2-1"]
+
+
+def test_a_failed_call_inside_a_call_made_again_is_counted_once(monkeypatch, tmp_path):
+    batch, results = ROOT / "bench" / "case4" / "debug", ROOT / "bench" / "case4" / "results" / "debug"
+    run = tmp_path / "debug" / "E" / "w1-1"
+    run.parent.mkdir(parents=True)
+    import shutil
+    shutil.copytree(results / "E" / "w1-1", run)
+    account = json.loads((run / "account.json").read_text())
+    plain = scoreboard.one(batch, tmp_path / "debug", "E", run, 3)["spent_again"]
+    first = next(call for call in account["calls"] if call["failed_call"])
+    first["what"] = "retry"                                          # the failed call fell into a call made again
+    (run / "account.json").write_text(json.dumps(account))
+    assert scoreboard.one(batch, tmp_path / "debug", "E", run, 3)["spent_again"] == plain - 1 + first["model_calls"]

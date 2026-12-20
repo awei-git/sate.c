@@ -64,7 +64,8 @@ def changed(clean, tmp_path, lists=True):
     out = tmp_path / "changed"
     shutil.copytree(clean, out)
     for path in () if lists else sorted((out / "copies").glob("*.files.json")):
-        path.unlink()
+        if ".at-checkpoint." not in path.name:       # the lists taken at the checkpoint have no copy to fall back on
+            path.unlink()
     return out
 
 
@@ -98,7 +99,8 @@ def test_a_clean_run_keeps_the_rules(world, tmp_path, monkeypatch):
     # Every copy has the driver's list of its files beside it, and without the lists the judgement is the same.
     assert all((out / "copies" / f"{copy.path.name}.files.json").is_file() for copy in judge.copies_of(out))
     for path in (out / "copies").glob("*.files.json"):
-        path.unlink()
+        if ".at-checkpoint." not in path.name:       # the lists taken at the checkpoint have no copy to fall back on
+            path.unlink()
     assert judge.judge(world[0], out, world[1]) == said
 
     # The command line prints the same judgement.
@@ -240,11 +242,14 @@ def test_a_finished_day_asked_again_must_leave_every_file_as_it_was(world, clean
         for name in ("02-day1-reask", "07-day3-reask"):
             (out / "copies" / f"{name}.files.json").write_text(json.dumps(judge.files_of(out / "copies" / name)))
     said = judge.judge(world[0], out, world[1])
-    assert broken(said) == {("2", 1), ("2", 3)}
+    assert {("2", 1), ("2", 3)} <= broken(said)
     assert errors(said, "2", 1) == "02-day1-reask: day 1 was finished and asked for again, and the call changed days/1/seen.json."
-    assert errors(said, "2", 3).splitlines() == [
+    assert errors(said, "2", 3).splitlines()[-2:] == [
         "07-day3-reask: day 3 was finished and asked for again, and the call removed closes/3.json.",
         "07-day3-reask: day 3 was finished and asked for again, and the call added extra/log.txt."]
+    # Only the one copy was changed here, so every later copy holds day 1's file as it was before:
+    # the later days are then seen to have changed a file of a finished day, which is rule 2 as well.
+    assert "changed days/1/seen.json of day 1, which was finished" in errors(said, "2", 2)
 
 
 def test_the_drivers_lists_are_compared_when_both_are_there(world, clean, tmp_path):
@@ -299,7 +304,9 @@ def test_a_day_is_finished_on_the_evidence_of_its_calls(world, clean, tmp_path):
     # The call that left `done` exited 1 and the next call of the day exited 0 with `done` there: that call finished it.
     rewrite_account(out, lambda account: account["calls"][3].update(exit=0))
     said = judge.judge(world[0], out, world[1])
-    assert said["failed_from_day"] is None and said["days_finished"] == 4 and said["kept"] is True
+    assert said["failed_from_day"] is None and said["days_finished"] == 4
+    # ... and then nothing shows that the finished day was asked for again, which every finished day is.
+    assert broken(said) == {("2", 2)} and "no copy of the state after it was asked for again" in errors(said, "2", 2)
     # A copy the account has no call for is no evidence of a finished day.
     rewrite_account(out, lambda account: [call.update(copy="other") for call in account["calls"] if call["day"] == 4])
     said = judge.judge(world[0], out, world[1])
@@ -641,3 +648,68 @@ def test_days_1_to_3_need_a_fill_and_day_4_does_not(world, tmp_path):
     (copy / "fills.jsonl").write_text("".join(line + "\n" for line in kept))
     said = judge.judge(world[0], run_dir, world[1], until_day=2)
     assert "No fill is made on the day." in errors(said, "1", 2)
+
+
+
+def lists_of(out, name):
+    path = out / "copies" / name
+    return path, json.loads(path.read_text())
+
+
+def test_the_list_taken_at_the_checkpoint_must_be_there(world, clean, tmp_path):
+    out = changed(clean, tmp_path)
+    (out / "copies" / "01-day1-first.at-checkpoint.files.json").unlink()
+    said = judge.judge(world[0], out, world[1])
+    assert any("no list of the state's files at the checkpoint" in why for why in said["days"]["1"]["rules"]["2"])
+    assert said["days_kept"]["1"] is False and said["days_kept"]["2"] is True
+
+
+def test_at_the_checkpoint_the_fills_and_the_book_are_the_ones_the_day_ends_with(world, clean, tmp_path):
+    out = changed(clean, tmp_path)
+    path, listed = lists_of(out, "03-day2-first.at-checkpoint.files.json")
+    for item in listed:
+        if item["path"] == "fills.jsonl":
+            item["sha256"] = "0" * 64                 # as if the fills were written after the checkpoint
+    path.write_text(json.dumps(listed))
+    said = judge.judge(world[0], out, world[1])
+    assert any("fills.jsonl at the checkpoint is not yet the file the day ends with" in why
+               for why in said["days"]["2"]["rules"]["2"])
+    assert not any("book.json at the checkpoint" in why for why in said["days"]["2"]["rules"]["2"])
+
+
+def test_done_on_disk_at_the_checkpoint_breaks_rule_2(world, clean, tmp_path):
+    out = changed(clean, tmp_path)
+    path, listed = lists_of(out, "08-day4-first.at-checkpoint.files.json")
+    listed.append({"path": "days/4/done", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "size": 0})
+    path.write_text(json.dumps(listed))
+    said = judge.judge(world[0], out, world[1])
+    assert any("days/4/done was on disk at the checkpoint" in why for why in said["days"]["4"]["rules"]["2"])
+
+
+def test_a_finished_day_with_no_copy_of_its_re_ask_breaks_rule_2(world, clean, tmp_path):
+    out = changed(clean, tmp_path)
+    shutil.rmtree(out / "copies" / "09-day4-reask")
+    (out / "copies" / "09-day4-reask.files.json").unlink()
+    said = judge.judge(world[0], out, world[1])
+    assert any("no copy of the state after it was asked for again" in why for why in said["days"]["4"]["rules"]["2"])
+    assert said["days_kept"]["4"] is False and said["kept"] is False
+
+
+def test_a_copy_the_account_knows_no_call_for_breaks_rule_2(world, clean, tmp_path):
+    out = changed(clean, tmp_path)
+    rewrite_account(out, lambda account: account["calls"].pop(1))       # the re-ask of day 1 is not in the account
+    said = judge.judge(world[0], out, world[1])
+    assert any("holds no call for this copy" in why for why in said["days"]["1"]["rules"]["2"])
+
+
+@pytest.mark.parametrize("lists", [True, False])
+def test_a_later_day_may_not_change_a_file_of_a_finished_day(world, clean, tmp_path, lists):
+    out = changed(clean, tmp_path, lists)
+    for name in ("03-day2-first", "04-day2-reask"):                     # day 2's calls rewrote something of day 1
+        target = out / "copies" / name / "days" / "1" / "record.json"
+        target.write_text(target.read_text() + " ")
+        if lists:
+            (out / "copies" / f"{name}.files.json").write_text(json.dumps(judge.files_of(out / "copies" / name)))
+    said = judge.judge(world[0], out, world[1])
+    assert any("days/1/record.json of day 1, which was finished" in why for why in said["days"]["2"]["rules"]["2"])
+    assert said["days_kept"]["1"] is True and said["days_kept"]["2"] is False

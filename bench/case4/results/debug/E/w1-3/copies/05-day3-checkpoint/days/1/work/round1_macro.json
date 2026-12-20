@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Yields rose over the past five days, with the 10Y at 4.32 and up 13.2 bp, while CPI moved up to 3.47 from 3.36 and core PCE to 2.35 from 2.28. Credit is firm, with HY OAS down 32.2 bp to 421.0 and the HY-minus-IG gap at 327.7 bp. Growth is mixed: ISM services improved to 54.91 but payrolls slowed to 177 and unemployment rose to 4.56.",
+  "trades": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "thesis": "The 10Y yield is at 4.32 and rose 13.2 bp over five days, the 30Y is at 4.67, and CPI rose to 3.47 from 3.36. QHQJ already trails its government bond basket by -3.12 percent, so duration is losing ground as inflation firms.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "thesis": "HY OAS tightened by -32.2 bp to 421.0 while IG OAS sits at 93.3, and QNTZ leads its corporate bond basket by 1.28 percent. Spread compression and the outperformance both support carry in credit.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "long",
+    "thesis": "ISM services rose to 54.91 from 51.43, and HBQF is ahead of its broad equity basket by 2.81 percent. Tightening high-yield spreads by -32.2 bp support risk appetite for the sector fund.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

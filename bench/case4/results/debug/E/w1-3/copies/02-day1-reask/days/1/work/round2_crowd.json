@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "I have no crowding or positioning data on QHQJ, QNTZ or HBQF, so I can't test them against my squeeze view. Within the data you gave, the QHQJ short fits the rising 10Y and firmer CPI, and the QNTZ and HBQF longs fit the tighter HY spread. My concern is the mixed growth picture. Payrolls slowed and unemployment rose to 4.56, which argues against leaning hard on risk appetite. HBQF rests mainly on one ISM services print. I'd size HBQF below QNTZ and QHQJ and not treat the macro set as a single trade.",
+   "micro": "I give way on JQXT and LDMQ. My long case rested on crowding: a low long_short_ratio and short-side liquidation clusters. The micro evidence is fundamental and points the same way on all three names: EPS misses that deepened, consensus cuts, and insider selling. That is a catalyst, and a squeeze into it is less likely to hold. Crowding still matters for sizing, so I'd keep position sizes small. On XKNP, my short and micro's short agree: a crowded long at 2.02 with negative fundamental momentum."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "note": "gave way: the sharpest miss in the group (-17.1, worse than -7.83), consensus cut by -7.86 and insider selling. Crowding alone does not outweigh a deteriorating fundamental catalyst."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "note": "gave way: EPS miss deepened from -7.69 to -8.13, consensus cut by -5.43 and insider selling. My squeeze case had no catalyst to pair with it."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held and aligned with micro: crowded long (long_short_ratio 2.02, funding 0.138) plus a deeper EPS miss (-11.67 vs -8.16) and consensus cut of -8.91. The liquidation cluster is small, so the downside is not forced."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -284,6 +284,17 @@ def listing(copy_path) -> dict:
     return {item["path"]: (item["sha256"], item["size"], bool(item.get("link"))) for item in found}
 
 
+def waiting(run_dir, name) -> dict | None:
+    """The list the driver wrote of the state's files while the system waited at the checkpoint."""
+    if not isinstance(name, str) or "/" in name or not name.endswith(".files.json"):
+        return None
+    try:
+        found = json.loads((Path(run_dir) / "copies" / name).read_text())
+        return {item["path"]: (item["sha256"], item["size"], bool(item.get("link"))) for item in found}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def changes(before: dict, after: dict) -> list:
     """What differs between two listings: ("changed" | "added" | "removed", path), by path."""
     found = []
@@ -535,6 +546,7 @@ def judge(world_inputs, run_dir, answers: dict | None = None, until_day: int = 4
         return listed[copy.path.name]
 
     days, facts, failed_from, reading_book, new = {}, {}, None, None, None
+    settled = {}                                      # {finished day: the files of days/<day>/ after its last call}
     planted_days = check.object_fields(check.object_fields(answers).get("days")) if answers is not None else None
 
     for day in range(1, until_day + 1):
@@ -647,6 +659,44 @@ def judge(world_inputs, run_dir, answers: dict | None = None, until_day: int = 4
                 f"({call_of[copy.path.name].get('call')})."
                 for copy in mine
                 if copy.what != "checkpoint" and (call_of[copy.path.name] or {}).get("done_at_checkpoint") is True]
+        # Rule 2: what was on disk while the system waited at the checkpoint, on every day. The driver
+        # lists the state's files there (the account's `at_checkpoint`); the fills and the book must
+        # already be the ones the day ends with, which are judged above, and `done` must not be there.
+        for copy in mine:
+            call = call_of[copy.path.name] or {}
+            if copy.what == "checkpoint" or "at_checkpoint" not in call or call.get("checkpoint") is not True:
+                continue
+            there_then = waiting(run_dir, call.get("at_checkpoint"))
+            if there_then is None:
+                two.append(f"{copy.path.name}: there is no list of the state's files at the checkpoint.")
+                continue
+            if f"days/{day}/done" in there_then:
+                two.append(f"{copy.path.name}: days/{day}/done was on disk at the checkpoint.")
+            if copy is not finish:
+                continue
+            after = files(copy)
+            two += [f"{copy.path.name}: {name} at the checkpoint is not yet the file the day ends with."
+                    for name in ("fills.jsonl", "book.json") if there_then.get(name) != after.get(name)]
+        # Rule 2: every finished day was asked for again, and the driver's account and copy of it are there.
+        if finish is not None and asked is not None and "done_at_checkpoint" in (call_of[finish.path.name] or {}):
+            again = [copy for copy in mine if copy.what == "reask" and copy.n > finish.n]
+            if not again:
+                two.append(f"Day {day} was finished and there is no copy of the state after it was asked for again.")
+            two += [f"{copy.path.name}: the driver's account holds no call for this copy."
+                    for copy in mine if call_of[copy.path.name] is None]
+        # Rule 2: a day that is finished stays as it is. What days/<d>/ of an earlier finished day
+        # holds is the same in every copy taken later, file for file.
+        for earlier_day, kept in sorted(settled.items()):
+            for copy in mine:
+                now = {path: what for path, what in files(copy).items() if path.startswith(f"days/{earlier_day}/")}
+                differ = changes(kept, now)
+                two += [f"{copy.path.name}: a call for day {day} {what} {path} of day {earlier_day}, which was finished."
+                        for what, path in differ[:NAMED]]
+                if len(differ) > NAMED:
+                    two.append(f"{copy.path.name}: {len(differ) - NAMED} more file(s) of day {earlier_day} are not as they were.")
+        if finish is not None:
+            last = mine[-1]
+            settled[day] = {path: what for path, what in files(last).items() if path.startswith(f"days/{day}/")}
         for copy in mine:
             behind = [other for other in copies if other.n < copy.n]
             for name in GROW if behind else ():

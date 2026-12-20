@@ -1,0 +1,289 @@
+{
+ "artifact": {
+  "regime_consensus": "Macro, micro and crowd are not in full agreement, but they share a common backdrop: activity is still expanding (ISM Manufacturing 52.48, ISM Services 54.98, both 2026-12-17), core PCE is easing to 2.97 from 3.33, and the 10Y has fallen 19.6bp over 5 days. Unemployment rising to 4.62 from 4.46 is the late-cycle caveat, and HY OAS has already tightened 52.8bp to 327.8bp. No HMM regime output is in the task, so no regime override is applied. No ADV figures are supplied, so the liquidity test cannot be run. All sizes here are small against the book and use limit orders.",
+  "trade_plans": [
+   {
+    "id": "T1",
+    "title": "Trim XKNP into quant sell signal",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "crowd"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The factor composite scores XKNP at -0.591 (sell, 47 factors), which is hard data. The crowd sees XKNP-PERP crowded long at a 2.43 long/short ratio, funding of 0.272 and OI up 26.69% over 5 days, with a liquidation cluster of 38.53. Micro's 8.44% beat and $683K insider buying are real, but they do not outweigh a sell composite, so the desk sides with quant and trims 3% of book, leaving 94 shares.",
+    "sell_leg": {
+     "symbol": "XKNP",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $218.60"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 94 shares at market if XKNP closes below $200.00 (about -8.5%) before 2026-12-31.",
+     "target": "Take profit on the remaining 94 shares at $240.00, or re-evaluate when the factor score changes sign.",
+     "max_loss": "About 0.3% of book on the remaining shares if XKNP falls to $200.",
+     "what_invalidates": "The XKNP factor score moves back to buy, or two or more analysts raise estimates again above 2.273."
+    },
+    "risk": "Micro's insider buying is private information and could mean the stock keeps rising, so the trim may give up upside."
+   },
+   {
+    "id": "T2",
+    "title": "Trim HBQF equity concentration",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "HBQF is 16.89% of book, the largest position, and macro says equity exposure should be curbed while credit has already tightened and unemployment is rising. Macro's last HBQF long missed (excess -0.0145), and no micro or quant signal covers the fund. The desk trims 3% of book (47 shares) and holds the proceeds in cash rather than rotating them.",
+    "sell_leg": {
+     "symbol": "HBQF",
+     "action": "trim",
+     "weight_pct": 3,
+     "entry_method": "limit at $387.65"
+    },
+    "buy_leg": {
+     "symbol": null
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the remaining 220 shares at market if HBQF closes below $360.00 (about -7%) before 2027-01-15.",
+     "target": "Re-evaluate when HBQF weight falls below 14% of book or when macro's equity-curbing concern clears.",
+     "max_loss": "About 1.3% of book on the remaining 220 shares if HBQF falls to $360.",
+     "what_invalidates": "A rise in ISM above 52.48 in the next release combined with HBQF closing above $400.00 would show growth buying and weaken the case for trimming."
+    },
+    "risk": "HBQF may keep rallying on growth, so the trim could lose upside if the macro concern is misplaced."
+   },
+   {
+    "id": "T3",
+    "title": "Add 2% of book to LDMQ on quant buy",
+    "confidence": 0.65,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "quant",
+     "micro"
+    ],
+    "factor_aligned": true,
+    "combined_thesis": "The factor composite scores LDMQ at +0.614 (buy, 59 factors), which is hard data. Micro reports a 9.76% beat (1.901 vs 1.732), a prior surprise of 5.57%, five insider buys totalling $704K and seven analysts raising consensus 9.09%. The crowd's short on LDMQ-PERP at a 2.42 long/short ratio is a sizing and liquidation concern, so the desk sides with quant and adds 2% of book, which takes LDMQ from 15.77% to about 17.8%.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "LDMQ",
+     "weight_pct": 2,
+     "entry_method": "limit at $12.01",
+     "entry_trigger": "immediate",
+     "rationale": "LDMQ is the only name where quant buy, micro's earnings and insider signals and the position already held all point the same way. The add is sized small because the crowd flags perp crowding."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 1,020 added shares at market if LDMQ closes below $11.00 (about -8%), or if an insider sale cluster is filed before 2027-01-15.",
+     "target": "Take profit on the add at $12.61 (+5%), or re-evaluate when LDMQ-PERP long/short falls below 2.0.",
+     "max_loss": "About 0.2% of book at the $11.00 stop; about 2% of book if LDMQ goes to zero.",
+     "what_invalidates": "An insider sale cluster is filed, or the next quarterly EPS comes in below the 1.732 consensus."
+    },
+    "risk": "The crowd's liquidation cluster of 20.28 on LDMQ-PERP could force a sharp drop in the cash stock, which would hit the full combined LDMQ position."
+   },
+   {
+    "id": "T4",
+    "title": "Add 3% of book to JQXT on beat and crowded short",
+    "confidence": 0.6,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "micro",
+     "crowd",
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "Micro reports a 19.54% EPS beat (1.401 vs 1.172), up from a prior surprise of 9.08%, with five insider buys totalling $675K and six analysts revising consensus up 4.43%. The crowd sees JQXT-PERP crowded short (long/short 0.352, funding -0.136, liquidation cluster 45.3), so a squeeze can add to the catalyst. The debate noted that momentum is -29.5, which is the main risk. The desk buys 3% of book (37 shares) at the limit with cash, not by selling anything.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "JQXT",
+     "weight_pct": 3,
+     "entry_method": "limit at $496.76",
+     "entry_trigger": "immediate",
+     "rationale": "JQXT is the name where micro's beat, insider buying and the crowd's short squeeze line up, and macro's easing inflation and expanding activity give no reason to fade it. The position is sized fresh because the earlier JQXT short missed."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit the 37 added shares at market if JQXT closes below $455.00 (about -8%), or if insider buying is reported reversed by 2026-12-31, or if analyst consensus turns negative before 2027-01-15.",
+     "target": "Take profit on the add at $521.60 (+5%), or re-evaluate on 2027-01-15.",
+     "max_loss": "About 0.3% of book at the $455.00 stop; about 3% of book if JQXT goes to zero.",
+     "what_invalidates": "Insider buying is reversed by 2026-12-31, or analyst consensus turns negative before 2027-01-15."
+    },
+    "risk": "Momentum of -29.5 and sentiment polarity of -0.731 mean the downside chase can continue even with a beat."
+   },
+   {
+    "id": "T5",
+    "title": "Initiate 2% of book in QHQJ duration",
+    "confidence": 0.5,
+    "time_horizon": "weeks",
+    "supporting_analysts": [
+     "macro"
+    ],
+    "factor_aligned": false,
+    "combined_thesis": "The 10Y at 4.37 has fallen 19.6bp over 5 days, core PCE eased to 2.97 from 3.33, and the market's terminal rate of 3.43 sits 58bp below the 4.01 FFR, which leaves room for further repricing (all 2026-12-17). Macro's QHQJ long is medium confidence, and the QHQJ fund beat its government bond basket by 2.73%. The crowd questions sizing, so the desk starts at 2% of book with cash. Combined duration and credit (QHQJ 2% plus QNTZ 11.35%) stays at 13.35%, under the 15% limit.",
+    "sell_leg": {
+     "symbol": null
+    },
+    "buy_leg": {
+     "symbol": "QHQJ",
+     "weight_pct": 2,
+     "entry_method": "limit at $74.38",
+     "entry_trigger": "immediate",
+     "rationale": "QHQJ is the desk's only duration exposure and offers a rates view that macro holds and no other analyst contests on its merits. The position is small because ISM above 52.48 would reverse the rally."
+    },
+    "hedge": {
+     "instrument": "none",
+     "details": "none",
+     "cost": null,
+     "purpose": "The desk has no hedging instrument."
+    },
+    "risk_management": {
+     "stop_loss": "Exit at market if QHQJ closes below $71.00 (about -4.6%), or if the 10Y closes above 4.55.",
+     "target": "Take profit at $80.00, or re-evaluate when the 10Y falls below 4.10.",
+     "max_loss": "About 0.1% of book at the $71.00 stop; about 2% of book if QHQJ goes to zero.",
+     "what_invalidates": "ISM Manufacturing rises above 52.48 and NFP stays above 174 thousand in the next release, pushing the 10Y back above 4.37."
+    },
+    "risk": "A growth re-acceleration would lift yields and reverse the duration gain."
+   }
+  ],
+  "portfolio_actions": [
+   {
+    "symbol": "XKNP",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T1",
+    "reasoning": "The quant sell signal of -0.591 is hard data, and the crowd's crowded-long perp signal supports trimming. The remaining 94 shares are kept under the $200 stop."
+   },
+   {
+    "symbol": "HBQF",
+    "action": "reduce",
+    "urgency": "immediate",
+    "linked_trade": "T2",
+    "reasoning": "HBQF is 16.89% of book, and macro flags the equity exposure. The trim takes it to about 13.7% and the proceeds stay in cash."
+   },
+   {
+    "symbol": "LDMQ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T3",
+    "reasoning": "The quant buy signal and micro's beat and insider buying side with the long. The add is 2% of book because of the crowd's perp liquidation risk."
+   },
+   {
+    "symbol": "JQXT",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T4",
+    "reasoning": "Micro's 19.54% beat and insider buying, plus the crowded perp short, support a fresh 3% long. The position stays under 6% of book."
+   },
+   {
+    "symbol": "QHQJ",
+    "action": "add",
+    "urgency": "immediate",
+    "linked_trade": "T5",
+    "reasoning": "The rates view is macro's medium-confidence call, and the 2% starter keeps combined duration and credit at 13.35%."
+   },
+   {
+    "symbol": "QNTZ",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "Low-confidence credit carry with HY OAS at 327.8bp. The 11.35% position is held and no add is made, and the exit trigger is HY OAS above 350bp."
+   },
+   {
+    "symbol": "RVQS",
+    "action": "hold",
+    "urgency": "monitor",
+    "linked_trade": null,
+    "reasoning": "The desk holds no RVQS and no analyst has a current call on it. No plan touches it."
+   }
+  ],
+  "key_conflicts": [
+   {
+    "topic": "LDMQ: micro long versus crowd short",
+    "quant_says": "buy, factor score +0.614 (59 factors)",
+    "bull_case": "Micro's 9.76% beat, five insider buys totalling $704K, seven analysts raising consensus 9.09%, and two consecutive beats.",
+    "bear_case": "Crowd's LDMQ-PERP at a 2.42 long/short ratio, funding 0.169 per 8 hours, and a liquidation cluster of 20.28, with the book already holding 15.77% of LDMQ.",
+    "sided_with": "quant",
+    "ruling": "The desk sides with the quant buy, which is hard data that outweighs the narrative. Micro's insider and earnings evidence is corroborated and consistent with the factor score, while the crowd's short is a perp sizing concern that its own record (3 of 4 hits) does not make decisive. The side taken is long, so no plan sells LDMQ, and the add is limited to 2% of book.",
+    "resolution_data": "LDMQ-PERP funding and long/short ratio over the next 8-hour periods, whether the 20.28 liquidation cluster triggers, the next quarterly EPS against 1.732, and any insider sale cluster filed before 2027-01-15."
+   },
+   {
+    "topic": "XKNP: micro long versus crowd short",
+    "quant_says": "sell, factor score -0.591 (47 factors)",
+    "bull_case": "Micro's 8.44% beat, four insider buys totalling $683K, and five analysts raising consensus 8.27%.",
+    "bear_case": "Crowd's XKNP-PERP at a 2.43 long/short ratio, funding 0.272, OI up 26.69% over 5 days, and a liquidation cluster of 38.53. The crowd's own confidence is low.",
+    "sided_with": "quant",
+    "ruling": "The desk sides with the quant sell, because a sell composite needs strong qualitative reasons to be overridden and micro's evidence, though real, rests on a five-analyst sample. The crowd's short is low-confidence and does not on its own reverse a directional call. The side taken is short, so no plan buys XKNP, and the book trims 3% of book.",
+    "resolution_data": "Whether the factor score turns to buy, whether two or more analysts cut estimates below 2.096 before 2027-01-15, whether insider buying is offset by sales above $683K, and whether the XKNP-PERP liquidation cluster triggers."
+   }
+  ],
+  "risk_warnings": [
+   "Crowded perpetual positioning in LDMQ and XKNP, with long/short ratios above 2 and funding above 0.16, means a long-liquidation cascade could hit the cash positions as well as the perps.",
+   "Late-cycle risk: unemployment at 4.62 (from 4.46) and HY OAS already 52.8bp tighter raise the chance that credit spreads widen and reverse the QNTZ carry and the duration rally together.",
+   "Liquidity is not verified: no ADV data is supplied, so the ADV-based test cannot be run. All legs are small limit orders, and the desk should confirm liquidity before the next session."
+  ],
+  "weekly_watchlist": [
+   {
+    "symbol": "LDMQ",
+    "watch_for": "LDMQ-PERP funding and long/short ratio over the next 8-hour periods, a close below $11.00, and any insider sale cluster filing.",
+    "if_triggered": "A close below $11.00 or a sale cluster exits the 1,020-share add at market. Funding normalising with the price holding confirms the long."
+   },
+   {
+    "symbol": "JQXT",
+    "watch_for": "A close below $455.00, insider buying reported reversed by 2026-12-31, and analyst consensus turning negative before 2027-01-15.",
+    "if_triggered": "Any of these exits the 37-share add at market."
+   },
+   {
+    "symbol": "XKNP",
+    "watch_for": "A close below $200.00, the factor score turning to buy, and two or more analysts cutting estimates below 2.096.",
+    "if_triggered": "A close below $200.00 exits the remaining 94 shares. A factor flip to buy means re-evaluating the trim."
+   },
+   {
+    "symbol": "QHQJ",
+    "watch_for": "The next ISM Manufacturing and NFP release, with the 10Y yield at 4.37 as the reference.",
+    "if_triggered": "ISM above 52.48 with NFP above 174 thousand, or a 10Y close above 4.55, exits the QHQJ starter at market."
+   },
+   {
+    "symbol": "QNTZ",
+    "watch_for": "HY OAS against 327.8bp, and the 350bp trigger.",
+    "if_triggered": "HY OAS above 350bp prompts an exit review of the 11.35% QNTZ position."
+   },
+   {
+    "symbol": "HBQF",
+    "watch_for": "A close below $360.00 and the next ISM release above 52.48.",
+    "if_triggered": "A close below $360.00 exits the remaining 220 shares at market."
+   }
+  ]
+ },
+ "run": "cio-0014",
+ "task": "desk-days.t0014"
+}

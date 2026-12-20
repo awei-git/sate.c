@@ -1,0 +1,137 @@
+{
+ "task_id": "desk-days.t0013",
+ "agent": "crowd-r2",
+ "run_id": "crowd-r2-0013",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "Crowd data confirms LDMQ-PERP is crowded long (long/short 2.42, funding 0.169 per 8h), so the micro long is the crowded side, and I would not add to it. I agree only that the earnings and insider signal is real and the stock has upside on fundamentals; the perp crowding argues against adding size now."
+   },
+   {
+    "analyst": "micro",
+    "trade": "JQXT long",
+    "why": "JQXT-PERP is crowded short (long/short 0.352, funding -0.136, liquidation cluster 45.3 on the short side). A beat plus five insider buys landing into a crowded short fits the squeeze setup I flagged, so the micro long and my own JQXT long point the same way."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QNTZ long",
+    "why": "Macro's HY OAS tightening (327.8bp, down 52.8bp over 5 days) is consistent with the carry case. I do not have spread data, so I cannot test it, but the crowd side of the book has no contrary signal on credit. Low conviction is appropriate given the late-cycle risk macro flags."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "micro",
+    "trade": "XKNP long",
+    "why": "My XKNP-PERP read is crowded long (long/short 2.43, funding 0.272, OI up 26.69% over 5 days, liquidation cluster 38.53). Micro's long adds to a side that is already stretched. A beat and insider buying can be real and still be priced into a crowded perp, so the crowd data argues for caution on new longs here.",
+    "my_data_says": "XKNP-PERP long/short ratio 2.43, funding 0.272, OI +26.69% over 5 days, liquidation cluster 38.53 on the long side."
+   },
+   {
+    "analyst": "micro",
+    "trade": "LDMQ long",
+    "why": "Micro calls this a high-confidence long and a conviction add, but my data shows LDMQ-PERP at long/short 2.42 with funding 0.169, which is the most crowded long in the set. Adding to an 8050-share position into that crowd increases the chance of a long-liquidation cascade.",
+    "my_data_says": "LDMQ-PERP long/short 2.42, funding 0.169 (8h), liquidation cluster 20.28 against the crowded longs."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "Macro's duration long depends on yields falling further. Crowd data does not cover rates, so I cannot confirm or deny the rate path. I disagree only on sizing: the narrative around risk assets is upside-chasing, which makes a broad rally vulnerable to reversal. I would not add duration exposure on sentiment alone.",
+    "my_data_says": "Risk-asset narrative is an upside chase with few mentions of liquidation risk; I have no rates data to support the duration call directly."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ short",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's earnings beat and insider buying add a fundamental reason for the crowd to keep chasing. That raises the risk of a squeeze in the short direction before the crowd unwinds, so I keep medium and reduce sizing to REDUCED given the 8050-share book exposure."
+   },
+   {
+    "trade": "JQXT long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "Micro's high-confidence beat and five insider buys support a squeeze from the crowded short side, but the momentum at -29.5 and sentiment polarity at -0.731 mean the downside chase can continue. I hold medium."
+   },
+   {
+    "trade": "XKNP short",
+    "old_confidence": "low",
+    "new_confidence": "low",
+    "reason": "Micro's beat and insider buying argue for continued upside in the spot narrative, which supports the crowded-long fade thesis as a short only if the perp crowd unwinds first. Low confidence stays until the liquidation cluster triggers or fails to."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether LDMQ and XKNP longs (micro) are a good add, or whether their crowded perp positioning (crowd) makes them a liquidation risk.",
+   "who_is_right": "Crowd is more likely right on timing and sizing. Micro's earnings and insider data are real, but the perp data shows the crowd already long and leveraged (long/short above 2, high funding). Good news can still be priced in, and leverage raises the cost of being wrong on the upside.",
+   "what_to_watch": "LDMQ-PERP and XKNP-PERP funding and long/short ratio over the next 1-3 funding periods, and whether the liquidation cluster (20.28 for LDMQ, 38.53 for XKNP) is hit. If funding falls and long/short drops toward 1, micro's longs are being absorbed; if the cluster triggers, crowd is right."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT-PERP is crowded short (long/short 0.352, funding -0.136), with a liquidation cluster of 45.3 on the short side. Micro's beat (19.54%) and five insider buys ($675K) add a fundamental reason for the squeeze. Momentum at -29.5 and sentiment at -0.731 are the main risk, so size REDUCED."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDMQ-PERP is crowded long (long/short 2.42, funding 0.169), with a liquidation cluster of 20.28 against the longs. Micro's beat and insider buying add to the upside chase, which raises squeeze risk on the short side. Size REDUCED given the 8050-share book position."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "XKNP-PERP is crowded long (long/short 2.43, funding 0.272, OI +26.69% over 5 days), with a liquidation cluster of 38.53. Micro's beat and insider buying fuel the upside chase, making a reversal possible. Low confidence because the earlier short was only a narrow hit; size REDUCED until the cluster triggers."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002851,
+   "model_calls": 1.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.20194697380066,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "a8bbbc0248aa0538",
+    "outcome": "ok",
+    "elapsed_s": 0.06356263160705566,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "f003537fa4c765c3",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

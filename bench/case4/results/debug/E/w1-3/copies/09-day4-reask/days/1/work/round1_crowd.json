@@ -1,0 +1,32 @@
+{
+ "view": {
+  "view": "JQXT and LDMQ are crowded short, with long_short_ratio at 0.445 and 0.588 and large liquidation clusters on the short side, so squeeze risk is the main thing I see. XKNP is crowded long at 2.02 with positive funding, which makes it a candidate to fade. RVQS yes price rose from 38.67 to 53.88, and I follow that momentum with low conviction.",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "I fade the crowded short. long_short_ratio is 0.445 and liquidation_cluster_usd is 56.49, the largest cluster in the set, so forced buying can pull price up. The downside chase narrative with sentiment_polarity -0.762 is already priced in.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "I fade the crowded short. funding_pct is -0.257 and long_short_ratio is 0.588, with liquidation_cluster_usd at 40.01 on the short side. The downside chase narrative at sentiment_polarity -0.776 has few mentions of the liquidation risk, so a squeeze is plausible.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "I fade the crowded long. long_short_ratio is 2.02, funding_pct is 0.138, and open_interest_usd_millions is 43.5 after a rise of 25.47. The upside chase narrative with sentiment_polarity 0.716 may be overheated, and the liquidation cluster is only 22.77, so the downside is not forced.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "RVQS",
+    "direction": "long",
+    "thesis": "I follow the momentum. yes_price_pct moved from 38.67 to 53.88 on volume_24h_usd_thousands of 36.4. The price is still moving up on a deadline contract, and I see no clear reason in the data to stop it.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

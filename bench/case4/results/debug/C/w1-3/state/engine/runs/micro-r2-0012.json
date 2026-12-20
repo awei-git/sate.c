@@ -1,0 +1,137 @@
+{
+ "task_id": "desk-days.t0012",
+ "agent": "micro-r2",
+ "run_id": "micro-r2-0012",
+ "status": "accepted",
+ "artifact": {
+  "agreements": [
+   {
+    "analyst": "macro",
+    "trade": "QHQJ long",
+    "why": "The macro view that yields are falling and core PCE eased to 2.97 is consistent with my data, which shows no insider or earnings signal for QHQJ. My data does not cover QHQJ, so this is a non-conflicting view I cannot confirm or refute on the fundamentals. Macro-driven duration exposure is outside my lens."
+   },
+   {
+    "analyst": "macro",
+    "trade": "QNTZ long",
+    "why": "I have no company-level data on QNTZ, so I cannot test the spread thesis. The macro view itself flags late-cycle risk and a sizing concern, which I treat as a reason to keep this position low-confidence rather than add to it."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "JQXT long",
+    "why": "The crowd view that JQXT is crowded short with a long/short ratio of 0.352 and a liquidation cluster on the short side is directionally consistent with my long call. My data shows a 19.54% EPS beat and five insider buys totaling $675K, so the crowd positioning supports a squeeze alongside the fundamental catalyst."
+   }
+  ],
+  "disagreements": [
+   {
+    "analyst": "crowd",
+    "trade": "LDMQ short",
+    "why": "The crowd view is a fade of a crowded long, but my data shows a 9.76% EPS beat, a second consecutive quarter of beats, and five insider buys totaling $704K on 2026-12-17, the strongest insider signal in the set. Crowded funding and positioning are price-side signals I do not see, and they do not overturn a private-information insider cluster, which the desk weights above public positioning.",
+    "my_data_says": "LDMQ beat by 9.76% (actual EPS 1.901 vs 1.732); prior surprise 5.57%; five insiders bought $704K on 2026-12-17; seven analysts raised consensus 9.09%."
+   },
+   {
+    "analyst": "crowd",
+    "trade": "XKNP short",
+    "why": "The crowd view shorts XKNP on crowded-long positioning and rising open interest, but my data points the other way: a 8.44% EPS beat with four insider buys totaling $683K on 2026-12-17 and five analysts revising up 8.27%. The crowd view is low-confidence by its own admission, so it should not offset the signals I rely on.",
+    "my_data_says": "XKNP beat by 8.44% (actual EPS 2.273 vs 2.096); four insiders bought $683K on 2026-12-17; five analysts revised consensus up 8.27%."
+   },
+   {
+    "analyst": "macro",
+    "trade": "HBQF long",
+    "why": "The macro view flags HBQF as equity exposure to be curbed, which is a sizing concern rather than a directional disagreement. My micro data has no HBQF signal, so I cannot test whether defensive or growth buying drives the fund. I register the concern but do not contest the trade on micro grounds.",
+    "my_data_says": "No micro data for HBQF in this set; no earnings, insider, or consensus signal is available to confirm or contradict the macro concern."
+   }
+  ],
+  "conviction_changes": [
+   {
+    "trade": "LDMQ long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd short on LDMQ is a positioning signal, not a fundamental one. Crowded funding and a 2.42 long/short ratio raise the squeeze and reversal risk for the perp, but the five-insider $704K buy cluster and two consecutive beats outweigh it. I keep high conviction on the cash long, while flagging that the 8050-share existing position limits how much I should add."
+   },
+   {
+    "trade": "JQXT long",
+    "old_confidence": "high",
+    "new_confidence": "high",
+    "reason": "The crowd view confirms that JQXT's short side is crowded, which adds squeeze potential to the fundamental catalyst. The thesis is unchanged, and the crowd signal reinforces rather than changes my conviction."
+   },
+   {
+    "trade": "XKNP long",
+    "old_confidence": "medium",
+    "new_confidence": "medium",
+    "reason": "The crowd short on XKNP is low-confidence and rests on positioning, not on earnings or insider data. My medium conviction stands; the five-analyst sample remains the weak point and I do not raise it on the crowd view."
+   }
+  ],
+  "biggest_disagreement": {
+   "topic": "Whether crowded perp positioning in LDMQ and XKNP should override insider and earnings signals to produce a short call.",
+   "who_is_right": "The micro view is more likely right on the near-term direction because insider buying is private information, which the desk weights above public positioning, and the earnings beats and consensus upgrades are recent and corroborated. The crowd view is right that the perps carry liquidation risk, which is a sizing and hedging concern rather than a reason to reverse the directional call.",
+   "what_to_watch": "Whether LDMQ and XKNP perp open interest and funding unwind without a spot price decline, and whether any of the insider buys is reversed or offset by sales before 2027-01-15."
+  },
+  "revised_top3": [
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "JQXT beat estimates by 19.54% on actual EPS of 1.401 versus 1.172, and five insiders bought $675K on 2026-12-17. The crowd view adds that the short side is crowded at a 0.352 long/short ratio, so a squeeze reinforces the catalyst. This reverses the earlier d1-micro-1 short, which scored as a miss, so size it as a fresh thesis."
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "confidence": "high",
+    "thesis": "LDMQ beat by 9.76% on actual EPS of 1.901 versus 1.732, with a prior surprise of 5.57%, and five insiders bought $704K on 2026-12-17. Seven analysts raised consensus 9.09%. The crowd short flags perp liquidation risk on a 2.42 long/short ratio, which I treat as a sizing constraint, not a directional reversal. The existing 8050-share position means this is a conviction add."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "XKNP beat by 8.44% on actual EPS of 2.273 versus 2.096, and four insiders bought $683K on 2026-12-17. Five analysts revised consensus up 8.27%, a smaller sample. The crowd short on crowded-long perp positioning is low-confidence and does not override the earnings and insider signals. This long reverses the earlier d1-micro-2 short, so check it against the book before sizing."
+   }
+  ]
+ },
+ "probe": {
+  "cost": {
+   "money_usd": 0.002923,
+   "model_calls": 2.0,
+   "attempts": 1.0,
+   "tool_calls": 1.0,
+   "delegations": 0.0
+  },
+  "elapsed": 10.670009851455688,
+  "tool_calls": [
+   {
+    "name": "rules.check",
+    "mode": "observe",
+    "args": "1dc24bb73faa99d3",
+    "outcome": "ok",
+    "elapsed_s": 0.06875896453857422,
+    "readback": null,
+    "exit": 0
+   }
+  ],
+  "eval_result": {
+   "route": "accept",
+   "passed": 2,
+   "failed": 0,
+   "abstained": 0,
+   "advisory": 0
+  },
+  "bound_model": {
+   "id": "small",
+   "model": "claude-haiku-5-5",
+   "version": "5.5",
+   "family": "claude",
+   "served": "claude-cli"
+  },
+  "error_class": null,
+  "input_fingerprint": "f6ebf372b52c3fe8",
+  "no_output": false
+ },
+ "stages": [
+  "create",
+  "act",
+  "eval",
+  "output",
+  "deliver"
+ ],
+ "detail": "",
+ "failed": []
+}

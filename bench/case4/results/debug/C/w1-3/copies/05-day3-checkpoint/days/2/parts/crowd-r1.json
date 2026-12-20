@@ -1,0 +1,39 @@
+{
+ "artifact": {
+  "regime_view": "Crowded perpetual positioning is skewed to longs in LDMQ and XKNP, with high funding and long/short ratios above 2, while JQXT is crowded short with a larger liquidation cluster. The regime favors fading the crowded side in the perps.",
+  "conviction_level": "medium",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "confidence": "medium",
+    "thesis": "LDMQ-PERP shows a long/short ratio of 2.42 and funding of 0.169 on an 8-hour period, a crowded long. The liquidation cluster of 20.28 sits against that crowded side, and the news narrative is an upside chase with few mentions of the liquidation risk. Our earlier LDMQ long missed, so this fades the same crowd.",
+    "risk": "Momentum continues as the upside chase pulls in more longs, and the crowd squeezes shorts higher.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "confidence": "medium",
+    "thesis": "JQXT-PERP has a long/short ratio of 0.352 and funding of -0.136, which marks a crowded short. Its liquidation cluster of 45.3 sits against the shorts, so a squeeze is possible. Our earlier JQXT long was a hit.",
+    "risk": "The downside chase keeps going, with momentum_5d_index_points at -29.5 and the sentiment polarity at -0.731.",
+    "time_horizon": "weeks",
+    "target_return": "5"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "confidence": "low",
+    "thesis": "XKNP-PERP is crowded long, with a long/short ratio of 2.43, funding of 0.272, and open interest up 26.69 percent over 5 days. The liquidation cluster of 38.53 and the upside chase narrative make it vulnerable to a reversal. Confidence is low because our earlier XKNP short was a hit only narrowly.",
+    "risk": "Upside chase continues as mentions rise and the open interest build keeps adding longs.",
+    "time_horizon": "days",
+    "target_return": "3"
+   }
+  ],
+  "portfolio_concern": "The book holds 8050 LDMQ, a large position in a perpetual whose long/short ratio of 2.42 and funding of 0.169 show a crowded long. A liquidation cascade could hit it hard.",
+  "blind_spot": "I cannot see order book depth or spot flows, so I cannot tell whether the liquidation clusters will actually trigger or how much the spot market absorbs."
+ },
+ "run": "crowd-r1-0010",
+ "task": "desk-days.t0010"
+}

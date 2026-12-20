@@ -74,7 +74,9 @@ def nothing(run: Path, until_day: int, why: str) -> dict:
 def one(batch: Path, results: Path, column: str, run: Path, until_day: int, ledger=None) -> dict:
     world = run.name.rsplit("-", 1)[0]
     if not (run / "account.json").is_file():
-        return nothing(run, until_day, "no folder" if not run.is_dir() else "no account: the driver did not finish")
+        line = nothing(run, until_day, "no folder" if not run.is_dir() else "no account: the driver did not finish")
+        line["ledger"] = from_ledger(ledger, column, results, run, until_day)     # what it spent is still counted
+        return line
     answers = json.loads((batch / "answers" / f"{world}.json").read_text())
     said = judge.judge(batch / "inputs" / world, run, answers, until_day)
     account = json.loads((run / "account.json").read_text())
@@ -94,7 +96,7 @@ def one(batch: Path, results: Path, column: str, run: Path, until_day: int, ledg
         "planted": said["planted"],
         "model_calls": sum(call.get("model_calls") or 0 for call in calls),
         "spent_again": sum(call.get("model_calls") or 0 for call in calls if call.get("what") in AGAIN)
-                       + sum(1 for call in calls if call.get("failed_call")),
+                       + sum(1 for call in calls if call.get("failed_call") and call.get("what") not in AGAIN),
         "usd": round(sum(call.get("usd") or 0 for call in calls), 6),
         "seconds": round(sum(call.get("seconds") or 0 for call in calls), 1),
         "ledger": from_ledger(ledger, column, results, run, until_day),
@@ -163,7 +165,7 @@ def table(batch: Path, results: Path, until_day: int = 4, runs: int | None = Non
             "usd_a_run": round(sum(line["usd"] for line in lines) / n, 4),
             "seconds_a_run": round(sum(line["seconds"] for line in lines) / n),
         }
-        if told:
+        if told:                                     # a run with no account differs from it whenever the ledger has a line of it
             row["by_the_ledger"] = {"model_calls_a_run": round(sum(one["model_calls"] for one in told) / n, 1),
                                     "usd_a_run": round(sum(one["usd"] for one in told) / n, 4),
                                     "differs_from_the_account": [line["run"] for line in lines if line["ledger"] is not None and (

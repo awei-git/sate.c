@@ -30,8 +30,10 @@ of the three columns may differ from `LOCK.json` then; `relock` checks that and 
 hashes to `LOCK-day4.json`. It is refused before `DAYS123.json` is there, and it is written
 once. `day4` is refused when a file differs from the two locks, when the results folder was
 started for another lock or seed, when a world-run is missing from `DAYS123.json`, or when a
-state folder is not what day 3 left: day 4 starts from the state the first three days made and
-from nothing else.
+world-run's state folder, its account or the driver's lists of its copies are not what day 3
+left: day 4 starts from what the first three days made and from nothing else. A world-run that
+left no state or no account by day 3 is named when day 4 starts; it has failed and stays in
+every count.
 
 What this file does not do: it does not keep a column's process from reading other folders of
 this repository (the columns' code is in the lock and can be read for that), and the case's cap
@@ -129,7 +131,8 @@ def lock_commit() -> str | None:
     rel = str(LOCK.relative_to(ROOT))
     if drive3.git("status", "--porcelain", "--", rel):
         return None
-    return drive3.git("log", "--diff-filter=A", "--format=%H", "-1", "--", rel) or None
+    touched = drive3.git("log", "--format=%H", "--", rel).split()
+    return touched[0] if len(touched) == 1 else None      # a lock that was committed again is no lock
 
 
 def comment(repo: str, comment_id: str) -> dict:
@@ -152,8 +155,20 @@ def state_digest(run: Path) -> str | None:
     return whole.hexdigest()
 
 
+def left(run: Path) -> dict:
+    """What a world-run left for day 4 to start from and for the judge to read: digests of its state
+    folder, of the driver's account, and of the driver's lists of every copy. None where one is missing."""
+    lists = sorted((run / "copies").glob("*.files.json")) if (run / "copies").is_dir() else []
+    whole = hashlib.sha256()
+    for path in lists:
+        whole.update(path.name.encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    account = run / "account.json"
+    return {"state": state_digest(run), "account": drive3.sha(account) if account.is_file() else None,
+            "lists_of_copies": whole.hexdigest() if lists else None, "copies_listed": len(lists)}
+
+
 def states() -> dict:
-    return {f"{column}/{world}-{run}": state_digest(RESULTS / column / f"{world}-{run}") for column, world, run in world_runs()}
+    return {f"{column}/{world}-{run}": left(RESULTS / column / f"{world}-{run}") for column, world, run in world_runs()}
 
 
 def generate(seed: str, as_of: str, out: Path) -> str:
@@ -263,6 +278,11 @@ def main(argv=None) -> int:
         now = comment(seed["repo"], seed["comment_id"])
         if (now["body"], now["created_at"], now["updated_at"]) != (seed["string"], seed["comment_made"], seed["comment_made"]):
             parser.error("the comment the seed was made from is no longer what SEED.json holds")
+        made = datetime.fromisoformat(now["created_at"].replace("Z", "+00:00"))
+        if made.astimezone(timezone.utc).date().isoformat() != seed.get("as_of"):
+            parser.error("the as_of of SEED.json is not the UTC date the comment was made")
+        if made <= datetime.fromisoformat(drive3.git("log", "-1", "--format=%cI", seed["lock_commit"])):
+            parser.error("the comment was not made after the lock commit")
         RESULTS.mkdir(parents=True)
         (RESULTS / "STARTED.json").write_text(json.dumps(started) + "\n")
         run_all(1, 3)
@@ -291,9 +311,13 @@ def main(argv=None) -> int:
         parser.error("the columns differ from LOCK-day4.json")
     if (RESULTS / "DAY4.json").exists():
         parser.error("day 4 was started already: nothing is rerun")
-    moved = sorted(name for name, digest in states().items() if digest != through["states_after_day_3"][name])
+    now = states()
+    moved = sorted(name for name, digest in now.items() if digest != through["states_after_day_3"][name])
     if moved:
-        parser.error("a state folder is not what day 3 left: " + ", ".join(moved[:6]))
+        parser.error("a world-run is not what day 3 left (state, account or lists of copies): " + ", ".join(moved[:6]))
+    bare = sorted(name for name, digest in now.items() if None in digest.values())
+    if bare:                                         # said, not refused: such a world-run has failed, and its day 4 will say so
+        print("left no state, no account or no lists by day 3: " + ", ".join(bare), flush=True)
     (RESULTS / "DAY4.json").write_text(json.dumps({"lock_day4": drive3.sha(LOCK4)}) + "\n")
     run_all(4, 4)
     return 0

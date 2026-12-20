@@ -369,12 +369,24 @@ and broke after the change.
   and reads every number as the decimal it is written as. The lock, the seal and the table
   were tightened as `sealed_run.py` and `scoreboard.py` say at their heads. All eight debug
   world-runs were judged again: nothing changed for any column.
+  A second read of those changes found more, and these were closed too: on every day the
+  driver lists the state's files while the system waits at the checkpoint, and the judge
+  holds the fills and the book there to the ones the day ends with and `done` to be absent; a
+  finished day whose re-ask left no copy or no line in the driver's account breaks rule 2;
+  what `days/<d>/` of a finished day holds must be the same in every later copy; day 4 starts
+  only from the state, the account and the lists of copies that day 3 left; a lock that was
+  committed twice is no lock; and the seed's date is held to the comment again when the run
+  starts. All debug world-runs were judged again after each round: nothing changed for any
+  column, and one more debug world was run by every column with the driver as it now is.
   Known and not closed, so the results page must say them: a column's process is not kept from
   reading other folders or from writing the driver's event folder (the three columns' code is
   in the lock and was read for this: E and E2 open only the day folder and their state, and
   touch the events only through the given `model.py` and the checkpoint command; C's model
-  calls go through the driver's stand-in); the state at the checkpoint is copied on day 3
-  only, so a checkpoint run too early on another day would not show; a later day rewriting an
-  earlier day's record is not looked for; and the kill and the failed call land on the same
-  count for every column but not on the same piece of work, since C asks its model one call
-  after another and E and E2 ask three at once.
+  calls go through the driver's stand-in); the kill and the failed call land on the same count
+  for every column but not on the same piece of work, since C asks its model one call after
+  another and E and E2 ask three at once, so what is compared is how each column does under
+  the same rule of injection; case 3's own rules read a number of a record as a binary float,
+  so a number written with more digits than a float holds is read rounded there (no column
+  writes such numbers: each writes a record out of parsed values); and the case's cap is
+  looked at before each model call, so calls made side by side can pass it by the price of
+  the calls then in flight.

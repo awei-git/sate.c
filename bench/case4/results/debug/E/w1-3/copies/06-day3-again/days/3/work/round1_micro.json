@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDMQ and JQXT both beat their EPS estimates, with insiders buying and analysts raising consensus, while XKNP missed, insiders sold, and analysts cut consensus. The data gives a direction on all three symbols. JQXT's last long was a miss, so I'm holding that call at low conviction.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "Surprise_pct 15.99 beat the estimate, improving on previous_surprise_pct 8.75. Three insiders filed buys totaling 629 thousand USD, and analyst consensus_eps_change_pct rose 9.01 across five analysts.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "Surprise_pct 10.07 beat the estimate, following previous_surprise_pct 8.15. Three insiders filed buys totaling 796 thousand USD, and consensus_eps_change_pct rose 6.12 across seven analysts. My recent JQXT long missed, so conviction is low.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "Surprise_pct -13.17 missed the estimate and worsened from previous_surprise_pct -8.08. Four insiders filed sells totaling 942 thousand USD, and consensus_eps_change_pct fell -5.09 across three analysts.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

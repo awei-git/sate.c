@@ -1,0 +1,72 @@
+{
+  "value": {
+    "summary": "JQXT is the only disputed symbol, and I side with micro on a short: its widest-on-desk miss, insider selling and downward revisions are concrete, while crowd's squeeze case is low-conviction and micro's own recent record is weak. Quant's buy signal on JQXT is outweighed by the fundamental evidence. I exit JQXT, redeploy part of the proceeds into LDMQ on quant's strong score and crowded-short positioning, and trim HBQF for the macro slowdown, adding a small amount to QNTZ.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 23,
+          "size": "23% of nav",
+          "entry_method": "Sell the full JQXT position of 295 shares at today's close (about 23% of NAV, 142k), which is within the shares held."
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 3,
+          "size": "3% of nav",
+          "entry_method": "Buy about 3% of NAV of LDMQ at today's close (roughly 1,500 shares at 12.08), keeping the position below the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the LDMQ add if it closes below 10.87 (about -10% from 12.08).",
+          "target": "Trim the LDMQ add at about 13.50 (about +12%).",
+          "what_invalidates": "Negative funding flips positive while LDMQ keeps falling, or further consensus cuts show the miss is still deteriorating."
+        },
+        "rationale": "The JQXT exit reflects the fundamental deterioration micro flagged, and the small LDMQ add uses quant's strong buy score and crowded-short funding (-0.282) for a squeeze, sized small given the miss."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "HBQF",
+          "weight_pct": 17,
+          "size": "17% of nav",
+          "entry_method": "Sell about 17% of NAV of HBQF at today's close (about 262 of 267 shares), leaving a small residual."
+        },
+        "buy_leg": {
+          "symbol": "QNTZ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy about 5% of NAV of QNTZ at today's close (roughly 70 shares at 439.19)."
+        },
+        "risk_management": {
+          "stop_loss": "Exit the QNTZ add if it closes below 417 (about -5%).",
+          "target": "Trim the QNTZ add at about 460 (about +5%).",
+          "what_invalidates": "HY OAS widens back above 426.6bp, or the ISM slowdown turns into a sharp fall in credit-sensitive data."
+        },
+        "rationale": "Slowing activity (ISM 48.36, payrolls 159k, unemployment 4.66%) argues for trimming the sector fund, and tightening high-yield spreads (-19.2bp over 5 days) support a small add to QNTZ, though growth risk keeps conviction low."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: crowd long against micro short",
+        "symbol": "JQXT",
+        "sided_with": "micro",
+        "ruling": "Short. Micro's evidence is the most concrete on the desk: the widest surprise (-11.32, worse than -9.05), $927K of insider sales and a -5.91 consensus cut, all of which are independent of positioning. Crowd conceded that its squeeze case is low conviction. Quant's buy score of 0.525 does not outweigh a worsening miss and revisions, though micro's recent scored misses argue for exiting the whole position rather than holding a large residual.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

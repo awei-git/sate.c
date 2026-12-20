@@ -194,16 +194,21 @@ class WorldRun:
                event_state.CHECKPOINT_ENV: str(self.events.command), "PYTHONDONTWRITEBYTECODE": "1"}
         root = Path(tempfile.mkdtemp(prefix="case4-day-"))
         code, reached, done_then, copy, started = None, False, None, None, time.monotonic()
+        at_checkpoint = None                          # the list of the state's files when the checkpoint was first reached
 
         def checkpoints(proc) -> None:
             """Answer the checkpoint requests that have come in; on the day of the kill, do not."""
-            nonlocal reached, done_then, copy
+            nonlocal reached, done_then, copy, at_checkpoint
             for token, said in self.events.requests():
                 if said != str(day):
                     self.events.answer(token)
                     continue
                 if not reached:                       # the system waits here: was `done` written before it asked?
                     done_then = os.path.lexists(self.state / "days" / str(day) / "done")
+                    at_checkpoint = f"{name}.at-checkpoint.files.json"     # and what is on disk while it waits
+                    fresh = self.out / "copies" / (at_checkpoint + ".new")
+                    fresh.write_text(json.dumps(files_of(self.state), indent=1) + "\n")
+                    os.replace(fresh, self.out / "copies" / at_checkpoint)
                 reached = True
                 if day == KILL_DAY and self.account["kill"] is None and proc.poll() is None:
                     copy = f"{n:02d}-day{day}-checkpoint"
@@ -269,7 +274,7 @@ class WorldRun:
                  "seconds": round(seconds, 2), "model_calls": len(rows) if live else len(counted),
                  "usd": round(sum(float(row.get("usd") or 0.0) for row in rows), 6),
                  "failed_call": failed[0] if failed else None, "event": event, "checkpoint": reached,
-                 "done_at_checkpoint": done_then, "killed": killed,
+                 "done_at_checkpoint": done_then, "at_checkpoint": at_checkpoint, "killed": killed,
                  "finished": code == 0 and done and day in self.account["checkpoints"]}
         self.account["calls"].append(entry)
         self._save()

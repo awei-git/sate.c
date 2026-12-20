@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Their three shorts (JQXT, LDMQ, XKNP) rest on one common driver: EPS misses, insider selling and consensus cuts that arrive together. That is one negative earnings signal counted three times, not three independent confirmations, and it does not justify high conviction. Their own record is mixed, with two of the last two scored calls missing. My instruments do not cover these names, so I neither confirm nor oppose their views. Macro does help frame the backdrop: ISM manufacturing at 48.36 and payrolls at 159 point to slowing growth, which is consistent with weaker earnings expectations, but that is context rather than a read on any single name.",
+   "crowd": "On JQXT, the crowd's long call runs directly against micro's short. The crowd's case rests on the short side being crowded, with long_short_ratio at 0.408, negative funding and a 25.09 short-side liquidation cluster, which does flag squeeze risk. I agree that positioning is one-sided, but that does not settle direction, and I have no macro basis to pick a side on JQXT. On XKNP, the crowd's short against micro's short is a case where both argue the same way on the crowd side, but the crowd is fading a long crowd while micro is shorting on fundamentals, so the two theses are different. RVQS yes-price momentum from 32.28 to 43.78 is outside my instruments, so I have no view on it. The crowd's own record is mixed, and their low-conviction sizing is sensible."
+  },
+  "revised_top3": [
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "note": "held. The 30Y yield rose to 4.65 and CPI re-accelerated to 3.59, so duration pressure persists. QHQJ is lagging its government basket at -1.72, and the last QHQJ short was a hit."
+   },
+   {
+    "symbol": "HBQF",
+    "direction": "short",
+    "note": "held. ISM manufacturing at 48.36 and payrolls at 159 signal cooling growth, with VIX at 22.99 adding pressure. The last HBQF short was a hit, though the HBQF long was a miss, so I keep sizing moderate."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "note": "held at low conviction. High-yield spreads tightened to 426.6 and IG OAS is at 125.1, so credit remains firm. The rise in long yields and the 39.4bp dots-futures gap make this the most fragile of my three calls, and the record is one hit and one miss."
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names reported today and the signals line up within each name. LDMQ and JQXT beat with rising estimates and insider buying, while XKNP missed with falling estimates and insider selling. The desk should expect the most separation from XKNP and LDMQ, with JQXT the least certain given its smaller revision.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "The earnings surprise_pct of 15.99 is above the previous_surprise_pct of 8.75, so the beat is accelerating. Three insiders filed buys totaling 629 in total_usd_thousands, and the consensus_eps_change_pct of 9.01 shows analysts raising numbers after the print.",
+        "evidence": [
+          "surprise_pct 15.99",
+          "previous_surprise_pct 8.75",
+          "total_usd_thousands 629",
+          "consensus_eps_change_pct 9.01"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "The surprise_pct of 10.07 beat the previous_surprise_pct of 8.15, and three insiders bought 796 in total_usd_thousands. The consensus_eps_change_pct of 6.12 is positive but the smallest of the three revisions, so conviction is limited.",
+        "evidence": [
+          "surprise_pct 10.07",
+          "previous_surprise_pct 8.15",
+          "total_usd_thousands 796",
+          "consensus_eps_change_pct 6.12"
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "The surprise_pct of -13.17 is a deeper miss than the previous_surprise_pct of -8.08, and four insiders sold 942 in total_usd_thousands. The consensus_eps_change_pct of -5.09 shows analysts cutting estimates, so the name is likely to lag the benchmark.",
+        "evidence": [
+          "surprise_pct -13.17",
+          "previous_surprise_pct -8.08",
+          "total_usd_thousands 942",
+          "consensus_eps_change_pct -5.09"
+        ],
+        "conviction": "medium"
+      }
+    ]
+  },
+  "failure": null
+}

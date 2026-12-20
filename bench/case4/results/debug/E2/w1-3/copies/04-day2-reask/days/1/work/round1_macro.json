@@ -1,0 +1,47 @@
+{
+  "value": {
+    "view": "Yields are rising while the labour market softens: unemployment_pct is 4.56 against a previous 3.66, and cpi_yoy_pct is 3.47. Credit is still tightening (hy_oas_change_5d_bp -32.2), so risk appetite holds. I lean toward duration weakness and credit and equity strength, with low conviction on the equity call.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "short",
+        "thesis": "The duration fund has lagged its government bond basket by relative_return_5d_pct -3.12 while the 10Y yield_pct is 4.32 and rose change_5d_bp 13.2. Rising inflation (cpi_yoy_pct 3.47) and a firm core_pce_yoy_pct of 2.35 give no reason for yields to fall back, so the lag is more likely to continue than reverse.",
+        "evidence": [
+          "relative_return_5d_pct -3.12",
+          "yield_pct 4.32",
+          "change_5d_bp 13.2",
+          "cpi_yoy_pct 3.47",
+          "core_pce_yoy_pct 2.35"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "The credit fund has beaten its corporate bond basket by relative_return_5d_pct 1.28, and the high-yield spread has tightened by hy_oas_change_5d_bp -32.2 to hy_oas_bp 421.0. Investment-grade spreads are contained at ig_oas_bp 93.3, and vix_index 21.83 with contango points to no stress in the near term.",
+        "evidence": [
+          "relative_return_5d_pct 1.28",
+          "hy_oas_change_5d_bp -32.2",
+          "hy_oas_bp 421.0",
+          "ig_oas_bp 93.3",
+          "vix_index 21.83"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "long",
+        "thesis": "The sector fund has outperformed the broad equity basket by relative_return_5d_pct 2.81, and tightening credit supports that. ISM services at value 54.91 is stronger than its previous 51.43. The weak payroll value of 177 and the unemployment_pct rise to 4.56 are a real downside risk, so conviction is low.",
+        "evidence": [
+          "relative_return_5d_pct 2.81",
+          "hy_oas_change_5d_bp -32.2",
+          "ism_services_index value 54.91",
+          "previous 51.43",
+          "unemployment_pct 4.56"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}
