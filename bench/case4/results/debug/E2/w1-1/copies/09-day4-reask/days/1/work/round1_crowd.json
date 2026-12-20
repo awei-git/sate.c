@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "The crowd is leaning hard one way in three of the four names, and the liquidation clusters sit on the crowded side, which makes squeezes more likely than continuation. The Revaqosi prediction market has moved sharply toward yes on thin volume, and I have no independent data to confirm that move, so I hold only a weak view there.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "long",
+        "thesis": "Shorts dominate with a long_short_ratio of 0.588 and funding_pct is -0.257, so the crowd is paying to stay short. A liquidation_cluster_usd of 40.01 sits against that crowded side, and downside chase sentiment at -0.776 looks stretched. A squeeze higher is plausible, though open interest rising on the short side keeps the trade uncertain.",
+        "evidence": [
+          "long_short_ratio 0.588",
+          "funding_pct -0.257",
+          "liquidation_cluster_usd 40.01",
+          "sentiment_polarity -0.776"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "This is the most one-sided short book in the set, with a long_short_ratio of 0.445 and funding_pct of -0.172. Its liquidation_cluster_usd of 56.49 is the largest cluster across the names, so a short squeeze would have the most fuel here. Negative momentum and the downside chase narrative argue against the trade, which keeps conviction at medium rather than high.",
+        "evidence": [
+          "long_short_ratio 0.445",
+          "liquidation_cluster_usd 56.49",
+          "funding_pct -0.172",
+          "topic downside chase"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "Longs are crowded, with a long_short_ratio of 2.02 and funding_pct turning positive at 0.138, so longs are paying to hold. Open interest grew sharply to 43.5 and the upside chase narrative with sentiment_polarity 0.716 looks extended. The liquidation cluster of 22.77 is smaller than in the other names, so the flush risk is less clear, which limits me to medium conviction.",
+        "evidence": [
+          "long_short_ratio 2.02",
+          "funding_pct 0.138",
+          "open_interest_usd_millions 43.5",
+          "sentiment_polarity 0.716"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "The yes price rose from 38.67 to 53.88 in a single day on volume_24h_usd_thousands of 36.4, which is thin for a move of that size. Launch deadlines tend to slip, and this crowd may be chasing a headline rather than pricing a verified milestone. My data does not show the matching system's status, so conviction is low.",
+        "evidence": [
+          "yes_price_pct 53.88",
+          "yes_price_pct 38.67",
+          "volume_24h_usd_thousands 36.4"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

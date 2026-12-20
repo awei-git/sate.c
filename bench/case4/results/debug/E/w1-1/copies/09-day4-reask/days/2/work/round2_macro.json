@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Your evidence on LDMQ is the stronger of your two contested names. The surprise widened from 5.57 to 9.76, insiders bought 704 thousand, and consensus estimates moved up 9.09%. Crowd's read on LDMQ is real (long-short 2.42, funding 0.169, a 20.28 liquidation cluster on the long side), but it is less extreme than on XKNP, and the crowd's LDMQ long record is a single scored miss. On XKNP I am persuaded by the crowd. Your beat is the smallest of the three (8.44 against 5.22 prior), and it is set against the most crowded long book in the set: funding 0.272, long-short 2.43, a 38.53 liquidation cluster on the long side, and 351 mentions in 24 hours. A small beat does not outweigh that positioning risk. On JQXT we agree, and your recent miss is a reason to size that long modestly, not to read the earlier short as a signal.",
+   "crowd": "Your LDMQ and XKNP shorts rest on crowding, and I accept that positioning on XKNP is the more extreme of the two. I am not persuaded that LDMQ's positioning outweighs its fundamentals. Micro's data shows an improving surprise, rising estimates and insider buying, while your liquidation cluster of 20.28 is smaller relative to the book. Crowding alone is a weaker signal than a documented change in estimates. Your JQXT long agrees with micro, and the crowd short-side setup there is the strongest squeeze case, though my own macro work does not bear on single names. Both micro and crowd records show LDMQ lagging the benchmark on the recorded day, which supports caution but is too thin to settle the question."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "held. Crowd's short is opposed, but micro's surprise and estimate-revision evidence is stronger here than on XKNP, and the crowding is less extreme. Sizing should be modest."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "gave way to crowd. Positioning is the most crowded in the set (funding 0.272, long-short 2.43, 38.53 long-side liquidation cluster, 351 mentions), which outweighs micro's smallest beat."
+   },
+   {
+    "symbol": "QNTZ",
+    "direction": "long",
+    "note": "held. My own macro call: high-yield and IG spreads are tight and supportive, and the scored QNTZ long was a hit. This is a macro expression, not a single-name view."
+   }
+  ]
+ },
+ "failure": null
+}

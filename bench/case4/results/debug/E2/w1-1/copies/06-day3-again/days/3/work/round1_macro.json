@@ -1,0 +1,45 @@
+{
+  "value": {
+    "view": "Yields have fallen sharply along the curve and high yield spreads have tightened, which favors duration and credit over lagging equities. Labor and inflation data are mixed, so conviction is low on every call.",
+    "trades": [
+      {
+        "symbol": "QHQJ",
+        "direction": "long",
+        "thesis": "The ten-year yield has fallen by -28.3 basis points and the thirty-year by -28.6, and QHQJ has beaten its government bond basket by 3.25 percent. Core PCE at 2.98 and payrolls at 225 argue against a further rally, so the call is weak.",
+        "evidence": [
+          -28.3,
+          -28.6,
+          3.25,
+          2.98,
+          225
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "thesis": "High yield spreads moved by -20.7 basis points over the period, with investment grade OAS at 122.4, so the credit basket is being bid. VIX at 27.21 is a caution, but the 2.21 VIX term structure spread shows contango, which argues against a stress unwind.",
+        "evidence": [
+          -20.7,
+          122.4,
+          27.21,
+          2.21
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "short",
+        "thesis": "HBQF has lagged its equity basket by -2.73 percent, and ISM manufacturing at 48.8 remains below 50 while VIX sits at 27.21. ISM services at 53.28 offers some support, so the call is weak.",
+        "evidence": [
+          -2.73,
+          48.8,
+          27.21,
+          53.28
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

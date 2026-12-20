@@ -1,0 +1,71 @@
+{
+  "value": {
+    "summary": "The desk sides with the micro analyst on both disputed names: short TQQD, which the book cannot hold, so the desk simply stays out of it, and a modest long in LZJV. The crowd's flush and squeeze risks are real, so LZJV is sized small. RLQM is trimmed because the macro credit short is the least confirmed call on the desk.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Buy at today's close with cash, about 137 shares at 476.66 (roughly 8% of nav)."
+        },
+        "risk_management": {
+          "stop_loss": "Exit if LZJV closes more than 10% below the entry close.",
+          "target": "Trim into a 15% gain over entry, or reassess after the next earnings cycle.",
+          "what_invalidates": "Insider buying reverses to net selling, or a flush in perpetual funding and open interest pushes price below the entry range."
+        },
+        "rationale": "The strongest earnings beat and insider buying justify a small long, sized down for the crowded-long flush risk."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "RLQM",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Sell about 160 of the 178 shares at today's close, roughly 9% of nav, leaving a residual holding."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Rebuy the trimmed shares if HY spreads reverse and close back below their prior range.",
+          "target": "Exit the residual holding if HY spreads widen further and the fund lags its corporate basket again.",
+          "what_invalidates": "HY spreads narrow back toward recent lows, or the fund's basket lag proves to be fund-specific rather than credit-wide."
+        },
+        "rationale": "High-yield spreads are widening while equity volatility stays calm, but the micro challenge that the fund-specific lag is unconfirmed justifies trimming rather than exiting."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "TQQD: crowd long against micro short",
+        "symbol": "TQQD",
+        "sided_with": "micro",
+        "ruling": "The earnings miss worsened from -5.15 to -11.02, with 744k of insider selling and a 5.38 downward EPS revision. The crowd analyst conceded, and the quant sell signal agrees. The squeeze risk is real but rests on thin volume, so the desk does not buy TQQD, since the book is long-only and cannot take the short.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LZJV: micro long against crowd short",
+        "symbol": "LZJV",
+        "sided_with": "micro",
+        "ruling": "The beat is the strongest on the desk (16.63, up from 6.21), backed by 622k of insider buying and upward revisions. The crowd's flush risk (long/short 2.65, positive funding) argues for a smaller position, and the quant hold signal is weak, so the desk takes a small long rather than a full one.",
+        "desk_direction": "long"
+      }
+    ]
+  },
+  "failure": null
+}

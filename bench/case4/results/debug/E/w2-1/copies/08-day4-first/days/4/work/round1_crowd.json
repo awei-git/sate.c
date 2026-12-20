@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "Crowd positioning is stretched on both sides: FXNM and LZJV are crowded long with liquidation clusters on that side, while TQQD is crowded short with its cluster there. I fade all three, since the clusters on the crowded side are the main information gap, and I stand aside on XDMN because the prediction market gives no perp direction.",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "short",
+    "thesis": "Longs are crowded, with long_short_ratio at 1.97 and funding_pct at 0.155, and liquidation_cluster_usd of 30.04 sits on that side. I fade the upside chase because a flush of those longs is the likelier path.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "thesis": "Shorts are crowded, with long_short_ratio at 0.396 and funding_pct at -0.175, and liquidation_cluster_usd of 42.59 sits on the short side. I fade the downside chase because a squeeze of those shorts is the likelier path.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "short",
+    "thesis": "Longs are crowded, with long_short_ratio at 2.18 and funding_pct at 0.206, and liquidation_cluster_usd of 35.38 sits on that side. I fade the upside chase, but my long-side record here is good, so conviction is low.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}

@@ -1,0 +1,106 @@
+{
+  "value": {
+    "summary": "Crowding and quant signals both point against XKNP, so I exit most of that position, while the earnings signals on LDMQ and JQXT outweigh the crowding risk for longs. Positions are sized modestly because the records of micro, crowd and macro are weak over their last two scored calls. Cash remains above 35% of nav after the trades.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "XKNP",
+          "weight_pct": 12,
+          "size": "12% of nav",
+          "entry_method": "Sell 335 shares at the 218.60 close, which is 12% of nav and within the 355 shares held."
+        },
+        "buy_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Buy at the 496.76 close with proceeds from the XKNP sale, about 10% of nav (roughly 122 shares)."
+        },
+        "risk_management": {
+          "stop_loss": "Close JQXT if it closes 6% below 496.76, about 467.",
+          "target": "Take profit on JQXT near 530, roughly 7% above entry, or exit within 3 trading days.",
+          "what_invalidates": "Funding turns sharply negative and open interest falls, or insider buying reverses and analysts cut estimates."
+        },
+        "rationale": "The short side of JQXT is crowded and a squeeze is the main near-term risk, while XKNP's crowding and rising funding argue for trimming it."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy at the 12.01 close, about 5% of nav (roughly 2,540 shares), as a modest add to the existing 20.8% position."
+        },
+        "risk_management": {
+          "stop_loss": "Cut the add if LDMQ closes 8% below 12.01, about 11.05.",
+          "target": "Reassess near a 15% gain on the full position, where the crowding and late-chase risks have grown.",
+          "what_invalidates": "Estimate revisions reverse, long_short_ratio rises further with a large liquidation cluster forming below price, or insider selling appears."
+        },
+        "rationale": "The widened surprise, rising estimates, five insider buys and the quant buy signal support the earnings thesis, while the add stays small because of crowding."
+      },
+      {
+        "id": "T3",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "QNTZ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Buy at the 432.22 close, about 5% of nav (roughly 70 shares), as a modest add to the existing 11.4% position."
+        },
+        "risk_management": {
+          "stop_loss": "Cut if the high-yield spread widens back above about 250 or QNTZ closes 5% below 432.22.",
+          "target": "Reassess near a 4% gain as spreads tighten further.",
+          "what_invalidates": "Credit spreads reverse higher or core PCE re-accelerates, pushing the policy path back up."
+        },
+        "rationale": "Falling high-yield spreads (224.3, down 52.8) and easing core PCE support credit carry, which is the best-supported macro call on the desk."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "LDMQ: micro long against crowd short",
+        "symbol": "LDMQ",
+        "sided_with": "quant",
+        "ruling": "Micro and crowd are both long after round 2, and the quant buy signal (0.614, coverage 59) independently confirms the earnings-driven long. Crowding (long_short_ratio 2.42) and late-chase risk argue for a small add rather than a full position, and micro's last two calls were misses.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "JQXT: crowd long against micro short",
+        "symbol": "JQXT",
+        "sided_with": "crowd",
+        "ruling": "Both remaining analysts are now long, and the crowd data shows a crowded short side (long_short_ratio 0.352, funding -0.136, largest liquidation cluster 45.3). Micro's fade relied on a weak estimate-revision signal that insider buying (675) undercuts, so the squeeze risk favors a long.",
+        "desk_direction": "long"
+      },
+      {
+        "topic": "XKNP: micro long against crowd short",
+        "symbol": "XKNP",
+        "sided_with": "crowd",
+        "ruling": "Crowd is short and the quant sell signal (-0.591) agrees, citing funding of 0.272 and open interest up 26.69% in five days. Micro has dropped XKNP from its top calls, so the evidence supports reducing the position. I sell 12% of nav, not the full holding, because the insider buying and steady beat still leave some upside.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

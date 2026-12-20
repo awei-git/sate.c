@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "Your TQQD short and LZJV long rest on single-day earnings surprises and insider flow, but the macro backdrop is widening credit spreads and rising yields, which can compress multiples across the board. Size the LZJV long down or wait for confirmation, since you said its gain may already be priced in at the open. I also see the crowd analyst's squeeze case on TQQD, so your short needs a stop above the recent range."
+      },
+      {
+        "to": "crowd",
+        "point": "Your FXNM and TQQD longs are contrarian squeeze trades that depend on funding and long/short ratios, which can flip within a day, and TQQD's 19.39 volume is too thin to support even a low-conviction call against a confirmed miss with downward revisions. I agree with fading XDMN on thin volume and with shorting LZJV's crowded long, since its 2.65 long/short ratio and positive funding show a one-sided crowd."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "RLQM",
+        "direction": "short",
+        "reason": "High-yield spreads are widening sharply (up 34.4) while equity volatility stays calm at 16.13, which signals credit repricing the fund has not yet absorbed."
+      },
+      {
+        "symbol": "GTHQ",
+        "direction": "short",
+        "reason": "The 10Y at 3.94 sits well above a market terminal of 2.99 and below the 3.75 policy rate, so the curve may be pricing easing that firm core PCE at 2.76 does not support."
+      },
+      {
+        "symbol": "WXTH",
+        "direction": "long",
+        "reason": "Its lag looks relative to the equity basket rather than a regime break, since VIX contango and ISM manufacturing at 51.62 show no stress, though low conviction given softer services at 53.39."
+      }
+    ]
+  },
+  "failure": null
+}

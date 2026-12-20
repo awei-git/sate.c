@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "I am not opposed to the micro analyst on any symbol where I hold a call, since my calls are RLQM short, WXTH short and GTHQ long. On TQQD I can see the EPS beat, insider buying and revisions, and I take those as real fundamental support. My macro read still argues against paying up for it: VIX is at 26.48, ISM manufacturing is at 49.89, and unemployment rose to 3.97. That backdrop argues for caution on crowded risk longs, so I would not go long TQQD on the macro side. The micro analyst's own record shows a LZJV long hit and a FXNM long miss, so the fundamental signals have been mixed in practice. I do not think the pattern on LZJV carries over to a macro call, and I have no macro view on LZJV.",
+   "crowd": "The crowd analyst's TQQD short runs against the micro long, but I have no TQQD call, so I am not directly opposed. Macro context supports the crowd's caution: a 2.35 long-short ratio and 0.217 funding paid by longs look stretched when VIX is elevated and growth data is soft. I would not short the symbol outright on that alone, because the crowd record is 1 hit in 3 and the micro EPS beat is a real counterweight. On FXNM, the crowd's short is consistent with my general risk-off read, though I have no FXNM call. On LZJV, the crowd's long rests on crowded shorts and negative funding. That is a positioning argument, not a macro one, and I take no macro view there."
+  },
+  "revised_top3": [
+   {
+    "symbol": "RLQM",
+    "direction": "short",
+    "note": "held. Credit has tightened to HY OAS 428.1, leaving less room for further gains, and unemployment at 3.97 is a risk to spreads. Last scored RLQM short was a hit."
+   },
+   {
+    "symbol": "WXTH",
+    "direction": "short",
+    "note": "held. The sector fund trails its equity basket by 1.45 percent, VIX is 26.48, and ISM manufacturing is below 50, so growth momentum does not support equities. Low conviction."
+   },
+   {
+    "symbol": "GTHQ",
+    "direction": "long",
+    "note": "held. Duration has beaten its basket and core PCE eased to 2.52, but headline CPI at 3.79 is a risk. Low conviction. The records show a scored GTHQ short that missed, which conflicts with my round-1 long, so I flag that for reconciliation."
+   }
+  ]
+ },
+ "failure": null
+}

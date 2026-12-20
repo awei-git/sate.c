@@ -1,0 +1,82 @@
+{
+  "value": {
+    "summary": "LZJV is the one name where the fundamental deterioration is strong enough to act on: both micro and crowd now favor a short, so I trim the position rather than exit it. TQQD goes to the crowd short, and since the book is long-only and holds none, the ruling only blocks a buy. FXNM takes the quant sell, but the holding is too small for a whole-percent sell leg, so no FXNM trade is placed.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.45,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 8,
+          "size": "8% of nav",
+          "entry_method": "Market sell at today's close of 506.9 for about 8% of nav, roughly 130 of the 302 shares held, leaving a residual position of about 10% of nav."
+        },
+        "buy_leg": {
+          "symbol": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-add or reassess if LZJV closes above 546 (about +7.7%) on a short-squeeze move, which would signal the squeeze risk is overwhelming the fundamental signal.",
+          "target": "Reduce the residual position further toward 5% of nav if the next earnings revision cycle adds more consensus cuts.",
+          "what_invalidates": "A rise in consensus EPS estimates or a surprise improvement that reverses the -18.88 deterioration would invalidate the short thesis."
+        },
+        "rationale": "The surprise deterioration to -18.88 and seven consensus cuts justify reducing the 18.4% LZJV position, but the -27.9 five-day momentum and crowded short side argue against a full exit."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": "GTHQ",
+          "weight_pct": 5,
+          "size": "5% of nav",
+          "entry_method": "Market sell at today's close of 236.73 for about 5% of nav, roughly 105 of the 692 shares held, to trim duration exposure."
+        },
+        "buy_leg": {
+          "symbol": "RLQM",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Market buy at today's close of 457.96 for about 4% of nav, roughly 35 shares, using cash from the GTHQ sale and existing cash."
+        },
+        "risk_management": {
+          "stop_loss": "Revisit GTHQ if the 10Y closes below 4.40 (a reversal of more than half the recent rise), and cut RLQM if HY OAS widens back above 420 bp.",
+          "target": "Reduce GTHQ toward 10% of nav and lift RLQM toward 6% of nav if the credit tightening continues.",
+          "what_invalidates": "A reversal in yields that drops the 10Y well below 4.4, or HY OAS widening back above its prior level, would invalidate the trades."
+        },
+        "rationale": "A 29.6 bp rise in the 10Y with the 30Y at 4.62 keeps long-duration pressure on GTHQ, while HY OAS tightening 52.3 bp to 385.2 supports RLQM and its lead over its corporate basket."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "FXNM: crowd long against micro short",
+        "symbol": "FXNM",
+        "sided_with": "quant",
+        "ruling": "The quant sell signal (-0.779, coverage 56) is the only independent signal on the name, while micro's short rests on low-conviction insider selling and crowd's long rests only on a squeeze setup that micro has already conceded. The book holds just 0.6% of nav, below the 1% minimum leg weight, so the ruling is recorded without a trade.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "TQQD: micro long against crowd short",
+        "symbol": "TQQD",
+        "sided_with": "crowd",
+        "ruling": "Crowd's positioning evidence (long_short_ratio 1.88, funding 0.282, long-side liquidation cluster 56.36, mentions up 42.3%) is concrete and micro has conceded it, while micro's long relied only on a stable miss and a small estimate cut. The book holds no TQQD, so the ruling means no buy.",
+        "desk_direction": "short"
+      },
+      {
+        "topic": "LZJV: crowd long against micro short",
+        "symbol": "LZJV",
+        "sided_with": "micro",
+        "ruling": "The surprise deepened from -7.61 to -18.88 with seven consensus cuts, which is fundamental evidence that outweighs crowd's squeeze read, and crowd has now conceded to it. Micro's record is weak, so the position is cut to 8% of nav rather than exited, which respects the squeeze risk the quant buy signal and crowd's long point to.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

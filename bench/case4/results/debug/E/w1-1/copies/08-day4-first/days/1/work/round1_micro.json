@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "All three names missed EPS estimates again, with surprises of -8.13, -17.1 and -11.67, each worse than the prior period, and analyst consensus EPS was cut across the board. Insiders filed sells totaling 807, 927 and 862 thousand USD. The data points consistently to downside.",
+  "trades": [
+   {
+    "symbol": "JQXT",
+    "direction": "short",
+    "thesis": "Surprise of -17.1 is the weakest in the group and widened from -7.83 in the prior period. Consensus EPS was revised by -7.86 and insiders sold 927 thousand USD on the same day, so the earnings trend, estimate cuts and insider selling all point the same way.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "EPS came in at a surprise of -11.67 versus -8.16 previously, and consensus EPS fell -8.91. Insiders sold 862 thousand USD, so estimate revisions and insider behavior both support a short.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LDMQ",
+    "direction": "short",
+    "thesis": "The surprise of -8.13 is slightly worse than the prior -7.69, and consensus EPS was revised by -5.43. Insiders sold 807 thousand USD, a consistent but smaller negative signal than the other two names.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

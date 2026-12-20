@@ -1,0 +1,68 @@
+{
+  "value": {
+    "summary": "JQXT is the only disputed symbol. The crowd and micro analysts both end short, and the crowd's long-side extremes (long/short 2.22, funding 0.272, mentions up 42%) outweigh the quant buy signal, so I trim the position. Proceeds go to QNTZ, the macro analyst's strongest pick, and a modest LDMQ add reflects the micro and crowd agreement on that name.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.4,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "JQXT",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Market sell at today's close of about 9% of NAV (roughly 111 shares of the 122 held)."
+        },
+        "buy_leg": {
+          "symbol": "QNTZ",
+          "weight_pct": 10,
+          "size": "10% of nav",
+          "entry_method": "Market buy at today's close of 10% of NAV, funded by cash and the JQXT proceeds."
+        },
+        "risk_management": {
+          "stop_loss": "Re-buy the trimmed JQXT shares if the stock closes above 540 (about 8% above 499.79), and cut QNTZ if its high-yield spread reverses by more than 10 basis points.",
+          "target": "JQXT flush toward 460 (about 8% below), and QNTZ gains as credit spreads tighten further.",
+          "what_invalidates": "JQXT long/short ratio falls below 1.5 with insider buying and upward revisions continuing, or VIX moves above 30 with credit spreads widening."
+        },
+        "rationale": "Trimming crowded JQXT longs while adding to credit, where spreads are tightening and VIX term structure is in contango, takes advantage of the macro analyst's strongest call."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.35,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LDMQ",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Market buy at today's close of 4% of NAV, taking the position from about 26% to about 30% of NAV, below the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Close the add if LDMQ closes below 11.30 (about 8% under the 12.30 close).",
+          "target": "LDMQ reaches 13.50 (about 10% higher) on a short squeeze.",
+          "what_invalidates": "Negative funding turns positive with short covering stalling, or the sentiment polarity worsens and consensus EPS revisions reverse."
+        },
+        "rationale": "The earnings surprise, insider buying and crowd short-heavy squeeze setup support a small add, but the bearish sentiment and same-day release risk keep the size modest."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "JQXT: micro long against crowd short",
+        "symbol": "JQXT",
+        "sided_with": "micro",
+        "ruling": "Short. Micro has the strongest record (5 hits in 6 scored calls) and, after weighing the crowd data, moved to short on its own. The crowd's long/short 2.22, funding 0.272 and 42% mention spike show a crowded long side, and a flush would hit late buyers. Quant's buy at 0.631 is a single factor score that does not address positioning. Caveat: both micro and crowd have missed their last two scored calls, so size stays modest.",
+        "desk_direction": "short"
+      }
+    ]
+  },
+  "failure": null
+}

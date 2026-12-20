@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "macro": "Macro's hawkish-repricing risk is a fair caution for the desk, but it works mainly on duration and rate-sensitive names, and my three calls are single-name earnings and positioning reads. A broader risk-off tone (VIX 27.21, ISM in contraction) argues for sizing down rather than changing direction. I can't verify the macro inputs from my side. Macro's record of 4 hits in 5 scored calls is good, and I have no evidence against QHQJ short, QNTZ long or HBQF short, though the last QNTZ long missed and that name deserves small size.",
+   "crowd": "On JQXT, crowd's point is real: long_short_ratio 2.22, longs paying funding and a liquidation cluster against them. But the desk's JQXT record is noisy in both directions, and crowd's own last two calls missed, including the JQXT long. Crowding tells me when a move may reverse, not that the fundamentals have changed. My EPS beat, insider buying and upward revisions still point up, so I hold the long at low conviction. On XKNP, crowd's squeeze risk is valid: shorts are crowded with a negative funding rate. But the EPS miss widened, insiders are selling, revisions are down, and momentum is still negative at -17.9. I hold the short at medium conviction and accept that a squeeze could cost me next-day."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "Why it is here: the strongest setup on the desk, with a widened EPS beat, insider buying and upward revisions. Crowd agrees on direction (long, low conviction) and the short side is crowded."
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "Held against crowd. Deteriorating EPS, insider selling and downward revisions outweigh crowd's squeeze risk. Squeeze risk noted."
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "note": "Held against crowd at low conviction. Fundamentals are positive, but the crowded long book and the desk's mixed JQXT record leave the call thin."
+   }
+  ]
+ },
+ "failure": null
+}

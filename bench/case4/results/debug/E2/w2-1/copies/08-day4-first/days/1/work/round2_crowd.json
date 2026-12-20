@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree on FXNM: the beat, the insider buying and the upward revisions line up with my crowded-short squeeze setup. On TQQD I give way. The miss, the worsening surprise, the insider selling and the downward revisions outweigh my squeeze thesis, which rests on thin 19.39 volume. On LZJV I disagree: the long_short_ratio of 2.65 means the beat is probably already crowded into, so I keep the short despite your insider-buying evidence."
+      },
+      {
+        "to": "macro",
+        "point": "The GTHQ short is weak because a terminal rate of 2.99 below the 3.75 policy rate is what the market already prices as easing, so you need to show why core PCE at 2.76 is firmer than the curve assumes. RLQM is the stronger of your two shorts because high-yield spreads widened with the VIX at 16, a credit-specific move. I agree that WXTH is low conviction and that the sector lag is relative, not a broad selloff."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "FXNM",
+        "direction": "long",
+        "reason": "The crowd is heavily short (long_short_ratio 0.469, funding -0.163) and the earnings beat with insider buying and upward revisions gives the squeeze a fundamental catalyst."
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "reason": "I give way to the micro analyst because the earnings miss, worsening surprise, insider selling and downward EPS revisions outweigh my thin-volume squeeze thesis."
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "short",
+        "reason": "The crowd is extremely long (long_short_ratio 2.65, funding 0.121) so a flush is likely even though the beat and insider buying favor the long side, which is a conflict I am holding with medium conviction."
+      }
+    ]
+  },
+  "failure": null
+}

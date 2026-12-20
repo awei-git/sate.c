@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "FXNM and LZJV both beat estimates by more than their previous surprises (15.08 vs 8.37 and 16.63 vs 6.21), with insider buying and rising consensus EPS. TQQD missed by a wider margin than its prior miss (-11.02 vs -5.15), with insider selling and falling consensus EPS.",
+  "trades": [
+   {
+    "symbol": "FXNM",
+    "direction": "long",
+    "thesis": "Earnings surprise of 15.08 improved on the previous surprise of 8.37, and consensus EPS moved up 5.53 after the release. Insiders filed a buy worth 824 in thousands USD, which supports the upward bias.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "short",
+    "thesis": "Earnings surprise of -11.02 is a deeper miss than the previous -5.15, and consensus EPS fell 5.38. Insiders filed a sell worth 744 in thousands USD, all pointing to a negative near-term bias.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "thesis": "Earnings surprise of 16.63 accelerated from the previous 6.21, and consensus EPS rose 4.42. Insiders filed a buy worth 622 in thousands USD, consistent with a positive setup.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

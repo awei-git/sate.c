@@ -1,0 +1,58 @@
+{
+  "value": {
+    "view": "Positioning in the two perpetual swaps is heavily one-sided on the long side, with positive funding and large liquidation clusters, so the crowd looks vulnerable to a squeeze lower. The Lezajovi short crowd is the mirror image and looks vulnerable to a squeeze higher. The launch contract has rallied on chasing, and I have less conviction there.",
+    "trades": [
+      {
+        "symbol": "FXNM",
+        "direction": "short",
+        "thesis": "The long_short_ratio of 2.14 and funding_pct of 0.278 show a crowded long side paying up to hold. The liquidation_cluster_usd of 20.52 sits against that crowded side, and the news_narrative topic is 'upside chase' with sentiment_polarity 0.789, so a reversal could trigger forced selling.",
+        "evidence": [
+          2.14,
+          0.278,
+          20.52,
+          "upside chase",
+          0.789
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "TQQD",
+        "direction": "short",
+        "thesis": "The long_short_ratio of 2.35 and funding_pct of 0.217 indicate a crowded long book. The liquidation_cluster_usd of 49.53 is large against open_interest_usd_millions of 45.2, and oi_change_5d_pct of 27.69 means fresh longs were added into the chase. A long-liquidation cascade is the likely failure mode.",
+        "evidence": [
+          2.35,
+          0.217,
+          49.53,
+          45.2,
+          27.69
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "LZJV",
+        "direction": "long",
+        "thesis": "The long_short_ratio of 0.481 and funding_pct of -0.132 show shorts crowded and paying to hold. The liquidation_cluster_usd of 30.59 sits on the short side, and the downside chase with sentiment_polarity -0.862 and momentum_5d_index_points of -19.1 looks stretched, so a short squeeze is the risk to the crowd.",
+        "evidence": [
+          0.481,
+          -0.132,
+          30.59,
+          -0.862,
+          -19.1
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XDMN",
+        "direction": "short",
+        "thesis": "The yes_price_pct rose from 37.26 to 45.8 on a 68.3 thousand dollar 24h volume, which reads as a chase on a deadline that may slip. The crowd is pricing in a launch by month end with little information gap closed, so I lean against it at low conviction.",
+        "evidence": [
+          45.8,
+          37.26,
+          68.3
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

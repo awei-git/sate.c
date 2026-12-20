@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Inflation is re-accelerating while long yields and credit spreads have rallied, so the market is pricing a softer path than the data supports. I lean toward duration being the most exposed to a reversal, I like credit momentum with reasonable conviction, and I am cautious on equities.",
+    "trades": [
+      {
+        "symbol": "GTHQ",
+        "direction": "short",
+        "thesis": "CPI yoy rose to 3.79 from 3.25, while the 30Y yield fell sharply to 4.76 and the 10Y to 4.14, leaving duration priced for easing. The policy rate is 4.27 against a market terminal of 3.45, and the dots-minus-futures gap of 43.5 means the market is more dovish than the Fed's own projections. Payrolls at 226 and unemployment at 3.97 do not support a rally in duration, so the rally may be overextended. GTHQ's relative return of 1.48 over the past week reflects that rally.",
+        "evidence": [
+          3.79,
+          3.25,
+          4.76,
+          4.14,
+          4.27,
+          3.45,
+          43.5,
+          226,
+          3.97,
+          1.48
+        ],
+        "conviction": "low"
+      },
+      {
+        "symbol": "RLQM",
+        "direction": "long",
+        "thesis": "Credit is still tightening: the IG OAS is 92.4, the HY OAS is 428.1, and HY OAS fell 21.3 over the past week. RLQM has a relative return of 2.77 against its corporate bond basket, showing the momentum is real. Core PCE eased to 2.52 from 2.62, so the inflation backdrop is not forcing a spread widening. The VIX of 26.48 with contango suggests the stress is not acute, so spreads can keep grinding tighter.",
+        "evidence": [
+          92.4,
+          428.1,
+          21.3,
+          2.77,
+          2.52,
+          26.48
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "WXTH",
+        "direction": "short",
+        "thesis": "Growth data is soft: ISM manufacturing is 49.89, still below the expansion line, and ISM services eased to 54.61 from 54.76. WXTH has lagged its equity basket by 1.45 over the past week. A VIX of 26.48 and a MOVE of 118.7 mean the risk backdrop is still jittery, and rising CPI at 3.79 limits multiple expansion. Against those headwinds, the case for equities outperforming is weak.",
+        "evidence": [
+          49.89,
+          54.61,
+          54.76,
+          1.45,
+          26.48,
+          118.7,
+          3.79
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

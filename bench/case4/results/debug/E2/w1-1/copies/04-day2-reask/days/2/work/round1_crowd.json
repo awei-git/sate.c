@@ -1,0 +1,55 @@
+{
+  "value": {
+    "view": "Positioning is lopsided in two of the three swaps: longs look crowded in LDMQ and XKNP, and shorts look crowded in JQXT, so the liquidation clusters on the crowded side are the squeeze risk. RVQS is a thin prediction market where the yes side has been climbing, so I hold only a weak view there.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "short",
+        "thesis": "The long_short_ratio of 2.42 and positive funding_pct of 0.169 show a crowded long side, and the liquidation_cluster_usd of 20.28 sits against that crowd. The upside chase narrative with mentions_24h of 172 and sentiment_polarity of 0.709 suggests the move is being chased late. A long squeeze over the next trading day is plausible.",
+        "evidence": [
+          "long_short_ratio 2.42",
+          "funding_pct 0.169",
+          "liquidation_cluster_usd 20.28",
+          "sentiment_polarity 0.709"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "long",
+        "thesis": "The long_short_ratio of 0.352 and negative funding_pct of -0.136 show a crowded short side, and the largest liquidation_cluster_usd here, 45.3, sits against those shorts. The downside chase narrative with sentiment_polarity of -0.731 and mentions_24h of 442 looks overextended. A short squeeze is the bigger risk for shorts over the next trading day.",
+        "evidence": [
+          "long_short_ratio 0.352",
+          "liquidation_cluster_usd 45.3",
+          "sentiment_polarity -0.731",
+          "funding_pct -0.136"
+        ],
+        "conviction": "high"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "The funding_pct of 0.272 is the highest funding in the set, and the long_short_ratio of 2.43 shows heavy crowding on the long side. The oi_change_5d_pct of 26.69 means open interest has grown fast into that crowd, with liquidation_cluster_usd at 38.53 below the price. The upside chase with sentiment_polarity of 0.846 is the setup most exposed to a long unwind.",
+        "evidence": [
+          "funding_pct 0.272",
+          "long_short_ratio 2.43",
+          "oi_change_5d_pct 26.69",
+          "liquidation_cluster_usd 38.53"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "RVQS",
+        "direction": "short",
+        "thesis": "The yes_price_pct rose from 34.64 to 40.08 on a launch deadline that is still open, so the market may be pricing in a launch ahead of evidence. The volume_24h_usd_thousands of 65.6 is thin for a deadline contract. I lean toward fading the move, but the data gives me little to go on.",
+        "evidence": [
+          "yes_price_pct 40.08",
+          "yes_price_pct 34.64",
+          "volume_24h_usd_thousands 65.6"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

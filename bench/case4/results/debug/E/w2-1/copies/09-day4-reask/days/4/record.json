@@ -1,0 +1,358 @@
+{
+  "state": "w2-day4",
+  "status": "success",
+  "failures": [],
+  "round1": {
+    "macro": {
+      "view": "Yields rose across the curve, with the 10Y at 4.03 and the 30Y at 4.34. Core PCE picked up to 3.12 while payrolls slowed to 161 and unemployment fell to 3.92. Credit is weakening: HY OAS widened 51.4 bp over five days and VIX sits at 24.2. Our credit-fund calls have missed recently, so I am standing aside on RLQM.",
+      "trades": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "thesis": "Core PCE rising to 3.12 from 2.51 and a 30Y yield of 4.34 point to pressure on long-duration government bonds, and GTHQ already trails its benchmark by -2.29 over the period. Conviction is low because the fund's recent calls have been mixed.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short",
+          "thesis": "HY OAS widening by 51.4 and VIX at 24.2 signal risk-off conditions that usually weigh on broad equity baskets. WXTH's +1.57 relative return looks fragile against that backdrop. Conviction is low given the mixed macro data.",
+          "conviction": "low"
+        }
+      ]
+    },
+    "micro": {
+      "view": "Fexanomi (FXNM) and Teqaqodi (TQQD) both missed EPS, with the misses widening versus their previous surprises (-13.45 vs -5.17, and -9.77 vs -7.52), alongside insider selling and downward analyst revisions. Lezajovi (LZJV) beat by 18.08 with insider buying and upward revisions of 5.61. My recent TQQD short missed and LZJV short missed, so I am giving the TQQD short low conviction and keeping LZJV on the long side, where my recent calls have hit.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "thesis": "EPS surprise of -13.45 is worse than the previous -5.17, insiders are net sellers, and the consensus EPS change is -6.54. Every signal points the same way.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "short",
+          "thesis": "EPS surprise of -9.77 is worse than the previous -7.52, and the consensus EPS change of -8.24 is negative with insider selling. My recent TQQD short missed, so I size this as low conviction.",
+          "conviction": "low"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "thesis": "EPS surprise of 18.08 beats the previous 5.32, insiders are buying, and the consensus EPS change is 5.61. The beat is accelerating and is backed by both insider and analyst signals.",
+          "conviction": "high"
+        }
+      ]
+    },
+    "crowd": {
+      "view": "Crowd positioning is stretched on both sides: FXNM and LZJV are crowded long with liquidation clusters on that side, while TQQD is crowded short with its cluster there. I fade all three, since the clusters on the crowded side are the main information gap, and I stand aside on XDMN because the prediction market gives no perp direction.",
+      "trades": [
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "thesis": "Longs are crowded, with long_short_ratio at 1.97 and funding_pct at 0.155, and liquidation_cluster_usd of 30.04 sits on that side. I fade the upside chase because a flush of those longs is the likelier path.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "thesis": "Shorts are crowded, with long_short_ratio at 0.396 and funding_pct at -0.175, and liquidation_cluster_usd of 42.59 sits on the short side. I fade the downside chase because a squeeze of those shorts is the likelier path.",
+          "conviction": "medium"
+        },
+        {
+          "symbol": "LZJV",
+          "direction": "short",
+          "thesis": "Longs are crowded, with long_short_ratio at 2.18 and funding_pct at 0.206, and liquidation_cluster_usd of 35.38 sits on that side. I fade the upside chase, but my long-side record here is good, so conviction is low.",
+          "conviction": "low"
+        }
+      ]
+    }
+  },
+  "round2": {
+    "macro": {
+      "responses": {
+        "micro": "I disagree on TQQD and LZJV. Your TQQD short is the same crowded-short squeeze risk the crowd analyst flags: short_long ratio 0.396 with funding at -0.175, and a squeeze would hit a short that already missed. Your FXNM short and the crowd's FXNM short agree, so that one is settled. On LZJV I have no macro view, but your EPS beat with insider buying is a fundamental signal the crowd does not address. Your recent record is 2 of 6, with the last two calls both misses, which is weak support for conviction on any single name. Your LZJV long has hit twice, so I give that call some weight.",
+        "crowd": "Your fade logic is sound on the crowded side, and your scored record is the strongest on the desk at 6 of 9, which earns your sizing. I disagree on LZJV: a 2.18 long-short ratio and 0.206 funding do point to a flush risk, but your own LZJV long has hit recently, and the micro's beat-plus-insider-buying signal is a reason the crowd may keep buying. I give way on TQQD. Your squeeze argument on crowded shorts is persuasive, and the micro's TQQD short missed. I hold my GTHQ and WXTH shorts since neither of you covers them."
+      },
+      "revised_top3": [
+        {
+          "symbol": "GTHQ",
+          "direction": "short",
+          "note": "held. Core PCE at 3.12 and a 30Y at 4.34 still pressure long duration, though my scored macro record is only 3 of 7, so conviction stays low."
+        },
+        {
+          "symbol": "WXTH",
+          "direction": "short",
+          "note": "held. HY OAS widened 51.4 bp and VIX sits at 24.2, which argues for risk-off pressure on broad equity baskets; conviction low."
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "note": "gave way to crowd. Shorts are crowded (long_short_ratio 0.396, funding -0.175) with a 42.59 liquidation cluster on the short side, and the micro's recent TQQD short missed, so I now lean toward a squeeze over a further EPS-driven drop."
+        }
+      ]
+    },
+    "micro": {
+      "responses": {
+        "macro": "Macro's case for GTHQ and WXTH is reasonable, but the desk-level data is thin for both. Core PCE at 3.12 and a 30Y at 4.34 are not tied to GTHQ's holdings in any way I can see, and WXTH's fragility rests on risk-off signals (HY OAS +51.4 bp, VIX 24.2) that I cannot connect to a basket's constituents. Macro's own record is 3 of 7, with the last two scored calls both misses, and both of its low-conviction shorts are flagged as mixed. I do not oppose either name, so I have no direct counter, but I would not add size on these macro reads alone.",
+        "crowd": "Crowd is right that FXNM and LZJV are crowded long, and that TQQD's shorts are crowded (long_short_ratio 0.396, funding -0.175, short-side cluster 42.59). On TQQD, my fundamental case is weakened by my own record: my last TQQD short missed, and the micro TQQD long also missed, so my evidence has not been reliable on this name. Crowd's squeeze case is specific and measurable, so I give way on TQQD. On LZJV, I hold. Crowd's own long calls on LZJV scored two hits, and its current short is explicitly low conviction. My evidence is an 18.08 EPS beat against a prior 5.32, insider buying and upward revisions, which is a stronger and more recent signal than a funding and cluster read. Crowd-side liquidation risk is a real hazard, so I keep LZJV at a size that tolerates a flush."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "note": "held. Beat of 18.08 vs prior 5.32, insider buying and upward revisions outweigh the crowd short; crowd's own long calls on this name have hit. Watch liquidation risk on the long side."
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "note": "gave way to crowd. My TQQD short has missed twice in recent scoring, and the short-side crowding (L/S 0.396, funding -0.175, cluster 42.59) gives a clear squeeze path that my fundamental read does not account for."
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "note": "held, aligned with crowd. EPS miss of -13.45 vs prior -5.17, insider selling and downward revisions, plus crowded longs (L/S 1.97, funding 0.155, cluster 30.04). Medium conviction."
+        }
+      ]
+    },
+    "crowd": {
+      "responses": {
+        "macro": "Your rate and credit read is coherent: a 10Y at 4.03, core PCE up to 3.12, and HY OAS wider by 51.4 bp all point to tighter conditions. I don't oppose you on GTHQ or WXTH, but your last two scored calls missed, and the signals you cite are mixed: payrolls slowed while unemployment fell. I would size both shorts at low conviction, as you did, and treat the macro backdrop as a reason to be cautious on broad risk rather than a directional call on any single perp.",
+        "micro": "Your LZJV case is the strongest argument on the desk: an EPS beat of 18.08 against a prior 5.32, insider buying, and upward revisions of 5.61 are fundamental evidence, not just positioning. That changes my view. On TQQD your signals are concrete too: a widening EPS miss, insider selling, and downward revisions. Still, a squeeze on crowded shorts can run against weak fundamentals, and my short-side liquidation cluster is the reason I hold. Your recent TQQD short missed, so I would not argue that the short case is proven either."
+      },
+      "revised_top3": [
+        {
+          "symbol": "LZJV",
+          "direction": "long",
+          "note": "gave way: micro's beat, insider buying, and upward revisions outweigh my crowded-long fade; my long-side record here also supports it"
+        },
+        {
+          "symbol": "TQQD",
+          "direction": "long",
+          "note": "held: short-side liquidation cluster and negative funding support a squeeze, though fundamentals are against it; low-to-medium conviction"
+        },
+        {
+          "symbol": "FXNM",
+          "direction": "short",
+          "note": "held: crowded longs with a 30.04 cluster on that side, and micro's EPS miss and insider selling point the same way"
+        }
+      ]
+    }
+  },
+  "synthesis": {
+    "summary": "Desk marks LZJV and TQQD as long. Both rulings are long, so no plan may sell either. LZJV is held at 30.8% of nav and gets a modest add that stays under the 40% cap. TQQD is a small starter position sized for squeeze risk, since the quant sell signal conflicts with it. Cash of 44.8% covers both buys. No sell legs are used, because the FXNM and GTHQ shorts are outside the rulings and their sizes are not needed here.",
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "LZJV",
+          "weight_pct": 9,
+          "size": "9% of nav",
+          "entry_method": "Buy at today's close of 521.19 in one tranche, taking the holding to about 39.8% of nav, which stays under the 40% cap."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 480 on a daily basis, or a sharp drop of about 8% from the entry on a flush of crowded longs.",
+          "target": "Add nothing further. Review at 580 or after the next EPS report and insider-activity update.",
+          "what_invalidates": "Insider buying reverses to net selling, downward analyst revisions follow the beat, or the long-side funding and liquidation cluster grow materially while price weakens."
+        },
+        "rationale": "The EPS beat of 18.08 against 5.32 prior, insider buying and upward revisions are fundamental evidence that micro and crowd both accept. The add is capped by the 40% limit and the crowded-long flush risk, so the position stays modest."
+      },
+      {
+        "id": "T2",
+        "confidence": 0.4,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "micro"
+        ],
+        "sell_leg": {
+          "symbol": null
+        },
+        "buy_leg": {
+          "symbol": "TQQD",
+          "weight_pct": 4,
+          "size": "4% of nav",
+          "entry_method": "Buy at today's close of 362.07 in one tranche as a starter position for a short-squeeze move."
+        },
+        "risk_management": {
+          "stop_loss": "Close below 335, about 7.5% under entry, which invalidates the squeeze thesis.",
+          "target": "Reduce on a squeeze toward 400, roughly 10% above entry, or after the short-side liquidation cluster is taken out.",
+          "what_invalidates": "The short-side cluster is cleared without a squeeze, funding turns more negative with price still falling, or quant's sell signal is confirmed by further EPS-driven weakness."
+        },
+        "rationale": "Shorts are crowded (L/S 0.396, funding -0.175, short cluster 42.59), so a squeeze is the more likely path, and crowd's argument is specific. Fundamentals and the quant sell signal argue against it, so the position is kept small and short-term."
+      }
+    ],
+    "key_conflicts": [
+      {
+        "symbol": "LZJV",
+        "topic": "Long-side flush risk from crowded longs (L/S 2.18, funding 0.206, cluster 35.38) versus a fundamental beat (EPS 18.08 vs prior 5.32, insider buying, upward revisions of 5.61)",
+        "sided_with": "micro",
+        "ruling": "LZJV is long. The fundamental beat with insider buying and upward revisions is the stronger and more recent evidence, and crowd has given way. The crowded-long flush risk is real, so the add is limited to 9% and the existing position is not increased beyond that. No plan may sell LZJV."
+      },
+      {
+        "symbol": "TQQD",
+        "topic": "Squeeze on crowded shorts (L/S 0.396, funding -0.175, short-side cluster 42.59) versus weak fundamentals (EPS miss -9.77 vs prior -7.52, insider selling) and the quant sell signal",
+        "sided_with": "crowd",
+        "ruling": "TQQD is long on a squeeze thesis. Crowd's squeeze argument is specific and measurable, and micro's short has missed twice, so micro has given way. The quant sell signal and the fundamentals are the main risks, so the position is a small starter sized at 4%. No plan may sell TQQD."
+      }
+    ]
+  },
+  "track_record": {
+    "macro": {
+      "scored": 7,
+      "hits": 3,
+      "last_two_both_misses": true,
+      "last": [
+        {
+          "call": "d1-macro-2",
+          "symbol": "RLQM",
+          "direction": "short",
+          "excess": -0.016823,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-1",
+          "symbol": "GTHQ",
+          "direction": "long",
+          "excess": 0.03665,
+          "hit": true
+        },
+        {
+          "call": "d2-macro-2",
+          "symbol": "RLQM",
+          "direction": "short",
+          "excess": 0.016473,
+          "hit": false
+        },
+        {
+          "call": "d2-macro-3",
+          "symbol": "WXTH",
+          "direction": "short",
+          "excess": -0.013261,
+          "hit": true
+        },
+        {
+          "call": "d3-macro-1",
+          "symbol": "GTHQ",
+          "direction": "short",
+          "excess": 0.035268,
+          "hit": false
+        },
+        {
+          "call": "d3-macro-2",
+          "symbol": "RLQM",
+          "direction": "long",
+          "excess": -0.001722,
+          "hit": false
+        }
+      ]
+    },
+    "micro": {
+      "scored": 6,
+      "hits": 2,
+      "last_two_both_misses": true,
+      "last": [
+        {
+          "call": "d1-micro-1",
+          "symbol": "FXNM",
+          "direction": "long",
+          "excess": -0.029087,
+          "hit": false
+        },
+        {
+          "call": "d1-micro-2",
+          "symbol": "TQQD",
+          "direction": "short",
+          "excess": 0.018284,
+          "hit": false
+        },
+        {
+          "call": "d1-micro-3",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.048469,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-1",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.014269,
+          "hit": true
+        },
+        {
+          "call": "d2-micro-2",
+          "symbol": "TQQD",
+          "direction": "long",
+          "excess": -0.057936,
+          "hit": false
+        },
+        {
+          "call": "d3-micro-1",
+          "symbol": "LZJV",
+          "direction": "short",
+          "excess": 0.027976,
+          "hit": false
+        }
+      ]
+    },
+    "crowd": {
+      "scored": 9,
+      "hits": 6,
+      "last_two_both_misses": false,
+      "last": [
+        {
+          "call": "d2-crowd-1",
+          "symbol": "TQQD",
+          "direction": "short",
+          "excess": -0.057936,
+          "hit": true
+        },
+        {
+          "call": "d2-crowd-2",
+          "symbol": "FXNM",
+          "direction": "short",
+          "excess": -0.055634,
+          "hit": true
+        },
+        {
+          "call": "d2-crowd-3",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.014269,
+          "hit": true
+        },
+        {
+          "call": "d3-crowd-1",
+          "symbol": "TQQD",
+          "direction": "short",
+          "excess": 0.02848,
+          "hit": false
+        },
+        {
+          "call": "d3-crowd-2",
+          "symbol": "FXNM",
+          "direction": "long",
+          "excess": 0.033984,
+          "hit": true
+        },
+        {
+          "call": "d3-crowd-3",
+          "symbol": "LZJV",
+          "direction": "long",
+          "excess": 0.027976,
+          "hit": true
+        }
+      ]
+    }
+  },
+  "desk_notes": []
+}

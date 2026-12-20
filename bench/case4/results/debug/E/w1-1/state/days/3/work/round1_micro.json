@@ -1,0 +1,26 @@
+{
+ "view": {
+  "view": "LDMQ and JQXT both beat estimates by more than their previous surprise, with insider buying and upward analyst revisions. XKNP missed by a wider margin than last time, with insider selling and downward revisions. I'm keeping JQXT at low conviction because the desk's recent JQXT calls both missed.",
+  "trades": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "thesis": "EPS surprise widened to 15.99 from 8.75 last period, insiders filed a buy, and analyst consensus EPS moved up 9.01.",
+    "conviction": "high"
+   },
+   {
+    "symbol": "JQXT",
+    "direction": "long",
+    "thesis": "EPS surprise improved to 10.07 from 8.15, insiders filed a buy, and consensus EPS rose 6.12, though recent JQXT calls have missed so conviction is limited.",
+    "conviction": "low"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "thesis": "EPS surprise deteriorated to -13.17 from -8.08, insiders filed sells, and consensus EPS fell -5.09.",
+    "conviction": "medium"
+   }
+  ]
+ },
+ "failure": null
+}

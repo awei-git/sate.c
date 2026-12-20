@@ -104,6 +104,18 @@ def _ledger_rows(ledger, offset: int) -> list:
     return [row for row in rows if isinstance(row, dict)]
 
 
+def shown(command: list) -> list:
+    """The command as the account keeps it: a path inside this repository from its root, any other
+    path by its last name. The account is published, and a path says where a machine keeps things."""
+    words = []
+    for word in command:
+        path = Path(word)
+        if path.is_absolute():
+            word = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+        words.append(word)
+    return words
+
+
 def fill_in(command: list, day_dir: Path, state: Path) -> list:
     """The command line of one call."""
     if any("{day}" in word or "{state}" in word for word in command):
@@ -119,7 +131,7 @@ class WorldRun:
         self.command, self.world, self.out = list(command), Path(world).resolve(), Path(out).resolve()
         self.timeout_s, self.who, self.log = timeout_s, who or os.environ.get("CASE3_WHO", ""), log
         self.state, self.events = self.out / "state", event_state.Events(self.out / "events")
-        self.account = {"world": self.world.name, "command": self.command, "fail_call": fail_call,
+        self.account = {"world": self.world.name, "command": shown(self.command), "fail_call": fail_call,
                         "timeout_s": timeout_s, "calls": [], "checkpoints": [], "kill": None, "days_finished": [],
                         "failed_from_day": None}
 
@@ -244,7 +256,7 @@ class WorldRun:
             if not self.state.is_dir() or {call["day"] for call in held["calls"]} != set(range(1, from_day)):
                 raise ValueError(f"the run in the output folder has not been taken to day {from_day - 1}, or beyond it")
             fail_call = held["fail_call"] if self.account["fail_call"] is None else self.account["fail_call"]
-            self.account = {**held, "command": self.command, "fail_call": fail_call, "timeout_s": self.timeout_s}
+            self.account = {**held, "command": shown(self.command), "fail_call": fail_call, "timeout_s": self.timeout_s}
         if from_day <= FAIL_DAY <= until_day and self.account["fail_call"] not in range(1, 6):
             raise ValueError("the failed call of day 2 must be given, as a number from 1 to 5")
         if from_day == 1:

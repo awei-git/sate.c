@@ -1,0 +1,32 @@
+{
+  "value": {
+    "challenges": [
+      {
+        "to": "micro",
+        "point": "I agree XKNP is the weakest name, since a widening miss, insider selling and downward revisions line up. I challenge the LDMQ long. Its insider buying and upward revisions are real, but the crowd data shows a short-heavy book with a liquidation cluster on the short side, which could fuel a squeeze, and I can't see the timing or whether the same-day release is already priced in. I'd want that resolved before giving it medium conviction. I also have no view on it, since it isn't in my instruments."
+      },
+      {
+        "to": "crowd",
+        "point": "The JQXT short depends on a crowded long side, a 2.22 long/short ratio and a 42% mention spike, but crowded positioning can persist for a long time while momentum holds, so I'd treat the timing as uncertain. I'd also downgrade RVQS: the 33-to-48 jump on only $51.4k of 24h volume could be noise, and the thin book makes a short prone to whipsaw. Where I agree is that XKNP's momentum of -17.9 and cooling mention growth support a continued downtrend, so I'd keep that short at low conviction."
+      }
+    ],
+    "revised_top3": [
+      {
+        "symbol": "QNTZ",
+        "direction": "long",
+        "reason": "Tightening high yield spreads and a 122.4 investment grade OAS point to credit being bid, and the VIX contango argues against an immediate stress unwind, though conviction stays low."
+      },
+      {
+        "symbol": "QHQJ",
+        "direction": "long",
+        "reason": "Long-end yields have fallen about 28 basis points and QHQJ has outperformed its government bond basket, but core PCE at 2.98 argues against a further rally, so this is a weak call."
+      },
+      {
+        "symbol": "HBQF",
+        "direction": "short",
+        "reason": "ISM manufacturing at 48.8 and HBQF's 2.73% lag against its equity basket point down, but ISM services at 53.28 and VIX at 27.21 cut both ways, so this is the weakest of my three."
+      }
+    ]
+  },
+  "failure": null
+}

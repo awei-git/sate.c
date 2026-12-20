@@ -1,0 +1,26 @@
+{
+ "response": {
+  "responses": {
+   "micro": "Agree on LDMQ. Its long has the strongest evidence in the set: EPS surprise widened from 8.75 to 15.99, an insider buy, and consensus up 9.01. Crowd's data (crowded shorts, negative funding) adds a squeeze argument that supports the same side, so this is where the two views converge. On JQXT I give some ground to crowd. Your long has a record miss, and the crowd data shows longs overcrowded with funding paid by longs, which limits upside even though the fundamentals improved. I am not carrying a JQXT view forward. On XKNP I hold the short. The fundamentals are the clearest negative signal here: surprise deteriorated to -13.17, insiders are selling, and consensus is falling. Crowd's squeeze risk from crowded shorts is real, and the -17.9 five-day momentum still points down, so I would size it modestly.",
+   "crowd": "Your fade of the crowd on LDMQ is consistent with the fundamentals, and I agree on that long. The fade logic on XKNP is weaker than your fundamentals-free framing suggests. Your last two crowd calls missed, and a crowded-short squeeze call needs a catalyst. Momentum is still -17.9 and the EPS and insider data point down, so I keep the XKNP short, though at lower conviction. On JQXT I agree that a crowded, funded long book is a real risk, but the positive surprise and insider buying argue against a clean short. Given the crowd record and the lack of a catalyst, I am not taking JQXT in either direction. I am not adding RVQS, as the data gives no clear edge."
+  },
+  "revised_top3": [
+   {
+    "symbol": "LDMQ",
+    "direction": "long",
+    "note": "held, consensus with micro and crowd; strongest evidence set (surprise widening, insider buy, upward revisions, crowded shorts)"
+   },
+   {
+    "symbol": "XKNP",
+    "direction": "short",
+    "note": "held, gave way partly on sizing; fundamentals (surprise -13.17, insider sells, downward revisions, momentum -17.9) outweigh crowd's squeeze case, which is modest without a catalyst"
+   },
+   {
+    "symbol": "QHQJ",
+    "direction": "short",
+    "note": "held, macro call; core PCE 2.98 and market pricing cuts below the dots leave a hawkish repricing risk; macro record 4 of 5 hits"
+   }
+  ]
+ },
+ "failure": null
+}

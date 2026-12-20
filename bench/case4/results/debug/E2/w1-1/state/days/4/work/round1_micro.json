@@ -1,0 +1,44 @@
+{
+  "value": {
+    "view": "All three names missed EPS estimates on the same day, with surprises worse than their prior quarters, insiders selling, and consensus cut. The pattern is consistent across the desk's micro data, but a one-day benchmark-relative call is a narrow read on it, so I lean short with varying conviction.",
+    "trades": [
+      {
+        "symbol": "LDMQ",
+        "direction": "short",
+        "thesis": "The surprise worsened from -6.67 to -9.82, consensus EPS was revised by -5.34 across 6 analysts, and 5 insiders filed sells totaling 717 thousand USD. Every signal points the same way.",
+        "evidence": [
+          "-6.67",
+          "-9.82",
+          "-5.34",
+          "717"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "JQXT",
+        "direction": "short",
+        "thesis": "This is the weakest print of the three: the surprise fell from -9.05 to -11.32, with 3 insiders selling 927 thousand USD and consensus cut by -5.91. The analyst count of 3 limits how much the revision tells us.",
+        "evidence": [
+          "-9.05",
+          "-11.32",
+          "-5.91",
+          "927"
+        ],
+        "conviction": "medium"
+      },
+      {
+        "symbol": "XKNP",
+        "direction": "short",
+        "thesis": "The surprise deteriorated from -5.86 to -8.54 and consensus was cut by -7.25, the steepest revision of the three. Insider selling of 649 thousand USD is the smallest of the group, so conviction is lower.",
+        "evidence": [
+          "-5.86",
+          "-8.54",
+          "-7.25",
+          "649"
+        ],
+        "conviction": "low"
+      }
+    ]
+  },
+  "failure": null
+}

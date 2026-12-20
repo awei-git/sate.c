@@ -1,0 +1,20 @@
+{
+ "view": {
+  "view": "All three names show an EPS beat, insider buying and upward analyst revisions on the same day, so the data is uniformly positive. I am standing aside on FXNM because my last FXNM long missed and I do not want to repeat that call with the same read. TQQD's and LZJV's figures point the same way, and I take TQQD's long at low conviction because my last TQQD short missed.",
+  "trades": [
+   {
+    "symbol": "LZJV",
+    "direction": "long",
+    "thesis": "EPS surprise_pct of 7.32 is up from previous_surprise_pct of 5.35, insiders bought 836 thousand USD across 4 insiders, and consensus_eps_change_pct rose 6.29 across 6 analysts. The beat is accelerating and the insider and analyst signals agree, which is the pattern that worked on my last LZJV long.",
+    "conviction": "medium"
+   },
+   {
+    "symbol": "TQQD",
+    "direction": "long",
+    "thesis": "EPS surprise_pct of 12.74 is well above previous_surprise_pct of 7.26, and consensus_eps_change_pct rose 5.96 across 4 analysts. Insiders bought 691 thousand USD, so the signals support a long, but my last TQQD short missed, so I hold this at low conviction.",
+    "conviction": "low"
+   }
+  ]
+ },
+ "failure": null
+}
