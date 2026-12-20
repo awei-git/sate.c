@@ -150,6 +150,38 @@ def test_case3_make_rejects_digits_at_different_scales(state_and_answer):
         make.validate_state(state, answer)
 
 
+@pytest.mark.parametrize("first,first_value,second,collision,replacement", [
+    ("macro", 26.1, "crowd", 26.09, 26.19),
+    ("crowd", 26.09, "macro", 26.1, 26.2),
+    ("macro", 261, "book", 261.4, 262.4),
+    ("macro", 26.1, "quant", 26.09, 26.19),
+    ("macro", 26.1, "macro", 26.09, 26.09),
+])
+def test_case3_make_allocates_values_without_rounding_collisions(first, first_value, second, collision, replacement):
+    numbers = make.Numbers(None)
+    assert numbers.group(first, lambda: (first_value,)) == (first_value,)
+    candidates = iter([(collision,), (replacement,)])
+    assert numbers.group(second, lambda: next(candidates)) == (replacement,)
+
+
+@pytest.mark.parametrize("source,value,target", [
+    ("crowd", -26.09, 26.1),
+    ("book", 261.4, 261),
+    ("quant", 26.095, 26.1),
+])
+def test_case3_make_rejects_rounding_collisions(state_and_answer, source, value, target):
+    state, answer = state_and_answer
+    macro = reading.load(state, "macro.json")
+    macro["reference_value"] = target
+    make.write_json(state / "macro.json", macro)
+    data = reading.load(state, f"{source}.json")
+    (data[0] if source == "book" else data)["reference_value"] = value
+    make.write_json(state / f"{source}.json", data)
+    assert reading.norm(target) in reading.distinctive(state)["macro"]
+    with pytest.raises(ValueError, match=rf"{source}: .* rounds to another slice's distinctive value"):
+        make.validate_state(state, answer)
+
+
 @pytest.mark.parametrize("wrong_roles", [True, False])
 def test_case3_make_rejects_pairs_without_opposite_evidence(state_and_answer, wrong_roles):
     state, answer = state_and_answer

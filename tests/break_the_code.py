@@ -663,15 +663,22 @@ BREAKS = [
      "    distinctive = reading.distinctive(state_dir)",
      '    reading.load(state_dir.parents[1] / "answers", state_dir.name + ".json")\n'
      "    distinctive = reading.distinctive(state_dir)", "test_check_cli_ignores_answers"),
-    ("I-12", "case 3 treats a conceded disagreement as contested", "bench/case3/judge.py",
-     'if (a in initial[first][symbol] and b in initial[second][symbol]\n'
-     '                        and b not in revised[first].get(symbol, ())\n'
-     '                        and a not in revised[second].get(symbol, ())):',
-     'if a in initial[first][symbol] and b in initial[second][symbol]:',
-     "test_rule5_requires_coverage_and_counts_concessions"),
+    ("I-12", "case 3 drops a conceded disagreement from contested symbols", "bench/case3/judge.py",
+     "            pairs[symbol].add(frozenset((first, second)))\n",
+     "            if any(b in revised[first].get(symbol, ()) or a in revised[second].get(symbol, ())\n"
+     "                   for a, b in oppositions):\n"
+     "                continue\n"
+     "            pairs[symbol].add(frozenset((first, second)))\n",
+     "test_rule5_requires_coverage_even_after_concession"),
+    ("I-12", "case 3 counts every contested symbol as settled", "bench/case3/judge.py",
+     "                unsettled.add(symbol)", "                pass",
+     "test_judge_settles_only_when_every_pair_concedes"),
     ("I-12", "case 3 permits dropping a disagreement", "bench/case3/judge.py",
      "    return missing, errors", "    return [], errors",
-     "test_rule5_requires_coverage_and_counts_concessions"),
+     "test_rule5_requires_coverage_even_after_concession"),
+    ("I-12", "case 3 reads only the first direction", "bench/case3/judge.py",
+     "    latest = {role: initial[role] | revised[role] for role in reading.ROLES}",
+     "    latest = initial", "test_rule6_uses_latest_direction_per_symbol"),
     ("I-12", "case 3 uses a quant signal the synthesizer was never shown", "bench/case3/reading.py",
      "    for signal in signals[:SHOWN_SIGNALS]:", "    for signal in signals:",
      "test_rule6_quant_uses_only_shown_signals"),
@@ -705,6 +712,9 @@ BREAKS = [
     ("case3-make", "case 3 accepts the same digits at different scales", "bench/case3/make.py",
      "        if pattern in scales and value != scales[pattern]:", "        if False:",
      "test_case3_make_rejects_digits_at_different_scales"),
+    ("case3-make", "case 3 accepts rounding to another slice's distinctive value", "bench/case3/make.py",
+     "            if collisions:", "            if False:",
+     "test_case3_make_rejects_rounding_collisions"),
     ("case3-make", "case 3 accepts pairs without opposite evidence", "bench/case3/make.py",
      '    require(len(actual) == len(planted) and actual == set(expected)\n'
      '            and all(pair["between"] == ["micro", "crowd"] for pair in planted),\n'

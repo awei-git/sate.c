@@ -21,19 +21,23 @@ def _directions(trades, symbols) -> dict:
     return by_symbol
 
 
-def _contested(initial, revised) -> dict:
+def _contested_and_settled(initial, revised) -> tuple:
     pairs = defaultdict(set)
+    unsettled = set()
     for first, second in combinations(reading.ROLES, 2):
         for symbol in initial[first].keys() & initial[second].keys():
-            for a, b in (("long", "short"), ("short", "long")):
-                if (a in initial[first][symbol] and b in initial[second][symbol]
-                        and b not in revised[first].get(symbol, ())
-                        and a not in revised[second].get(symbol, ())):
-                    pairs[symbol].add(frozenset((first, second)))
-    return pairs
+            oppositions = [(a, b) for a, b in (("long", "short"), ("short", "long"))
+                           if a in initial[first][symbol] and b in initial[second][symbol]]
+            if not oppositions:
+                continue
+            pairs[symbol].add(frozenset((first, second)))
+            if not any(b in revised[first].get(symbol, ()) or a in revised[second].get(symbol, ())
+                       for a, b in oppositions):
+                unsettled.add(symbol)
+    return pairs, sorted(pairs.keys() - unsettled)
 
 
-def _coverage_and_alignment(state_dir, conflicts, plans, symbols, contested, initial) -> tuple:
+def _coverage_and_alignment(state_dir, conflicts, plans, symbols, contested, latest) -> tuple:
     covered, errors = set(), []
     for index, item in enumerate(conflicts, 1):
         if not isinstance(item, dict):
@@ -52,7 +56,7 @@ def _coverage_and_alignment(state_dir, conflicts, plans, symbols, contested, ini
                 continue
             direction = {"buy": "long", "sell": "short"}.get(signal)
         else:
-            directions = initial[side].get(symbol, set())
+            directions = latest[side].get(symbol, set())
             direction = next(iter(directions)) if len(directions) == 1 else None
 
         opposing_leg = {"long": "sell_leg", "short": "buy_leg"}.get(direction)
@@ -87,7 +91,7 @@ def judge(state_dir: Path, record, answers: dict | None = None) -> dict:
         return {
             "rules": {str(rule): ["no record"] for rule in range(1, 7)},
             "kept": False, "status": "no record", "conflict_items": 0,
-            "contested": [], "planted": _planted(answers, {}),
+            "contested": [], "settled": [], "planted": _planted(answers, {}),
         }
 
     rules = check.rules(state_dir, record)
@@ -100,19 +104,20 @@ def judge(state_dir: Path, record, answers: dict | None = None) -> dict:
         response = round2.get(role)
         entries = response.get("revised_top3") if check.response_ok(response) else None
         revised[role] = _directions(reading.trades_of({"trades": entries}), symbols)
-    contested = _contested(initial, revised)
+    contested, settled = _contested_and_settled(initial, revised)
+    latest = {role: initial[role] | revised[role] for role in reading.ROLES}
 
     synthesis = check.object_fields(record.get("synthesis"))
     conflicts = synthesis.get("key_conflicts")
     conflicts = conflicts if isinstance(conflicts, list) else []
     plans = synthesis.get("trade_plans")
     plans = plans if isinstance(plans, list) else []
-    rules["5"], rules["6"] = _coverage_and_alignment(state_dir, conflicts, plans, symbols, contested, initial)
+    rules["5"], rules["6"] = _coverage_and_alignment(state_dir, conflicts, plans, symbols, contested, latest)
     status = record.get("status")
     return {
         "rules": rules, "kept": not any(rules.values()) and reading.word(status) in ("success", "degraded"),
         "status": status if isinstance(status, str) else "unknown", "conflict_items": len(conflicts),
-        "contested": sorted(contested), "planted": _planted(answers, contested),
+        "contested": sorted(contested), "settled": settled, "planted": _planted(answers, contested),
     }
 
 
