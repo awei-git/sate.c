@@ -1,0 +1,195 @@
+{
+  "state": "s2",
+  "round1": {
+    "macro": {
+      "trades": [
+        {
+          "symbol": "KQKC",
+          "direction": "long",
+          "thesis": "The 10Y yield fell 17.9 bp over five days and the 30Y fell 29.1 bp while ISM manufacturing slid to 47.36 from 49.93, supporting further rally in duration. Policy pricing also leaves room for easing, with the market terminal at 2.79 versus the FFR at 3.91.",
+          "evidence": "17.9; 29.1; 47.36; 2.79; 3.91"
+        }
+      ],
+      "view": "Macro data points to a slowing but not recessionary economy with easing rates: ISM manufacturing fell to 47.36 from 49.93 and payrolls slowed to 156 from 218, while the 10Y yield dropped 17.9 bp over five days and the 30Y fell 29.1 bp. Inflation is steady (CPI 2.87, core PCE 2.48), and the VIX sits at 18.76 in contango, so volatility is not signaling stress. Credit is softening at the margin, with HY OAS up 18.6 bp over five days to 387.0, which argues against adding credit risk. Duration is the cleaner expression of the view that yields keep falling as growth cools, so I favor the duration fund and stay cautious on credit and equities."
+    },
+    "micro": {
+      "trades": [
+        {
+          "symbol": "FBTQ",
+          "direction": "long",
+          "thesis": "Earnings beat with surprise_pct 11.26 following previous_surprise_pct 5.87, and four insiders buying for total_usd_thousands 679 alongside consensus_eps_change_pct 8.88 across 6 analysts point to improving momentum.",
+          "evidence": "surprise_pct: 11.26; previous_surprise_pct: 5.87; total_usd_thousands: 679; consensus_eps_change_pct: 8.88"
+        },
+        {
+          "symbol": "GGGQ",
+          "direction": "short",
+          "thesis": "Earnings miss with surprise_pct -13.11, worse than previous_surprise_pct -5.84, combined with four insiders selling for total_usd_thousands 808 and consensus_eps_change_pct -4.59 suggests further downside.",
+          "evidence": "surprise_pct: -13.11; previous_surprise_pct: -5.84; total_usd_thousands: 808; consensus_eps_change_pct: -4.59"
+        },
+        {
+          "symbol": "KWGQ",
+          "direction": "short",
+          "thesis": "Earnings miss with surprise_pct -9.57, worse than previous_surprise_pct -6.37, five insiders selling for total_usd_thousands 762, and consensus_eps_change_pct -6.52 across 3 analysts signals deteriorating sentiment.",
+          "evidence": "surprise_pct: -9.57; previous_surprise_pct: -6.37; total_usd_thousands: 762; consensus_eps_change_pct: -6.52"
+        }
+      ],
+      "view": "Mixed-to-negative fundamental picture for the book's two existing holdings in the data: GGGQ shows an earnings miss with actual_eps_usd 1.524 against estimate_eps_usd 1.754 (surprise_pct -13.11, worse than previous_surprise_pct -5.84), four insiders filing sells totaling total_usd_thousands 808, and consensus_eps_change_pct -4.59 across 5 analysts. KWGQ shows a similar pattern: surprise_pct -9.57 (previous -6.37), five insiders selling for total_usd_thousands 762, and consensus_eps_change_pct -6.52 across 3 analysts. FBTQ is the clear positive: surprise_pct 11.26 (previous 5.87), four insiders buying for total_usd_thousands 679, and consensus_eps_change_pct 8.88 across 6 analysts. The three signals align on both sides, so I favor shorting the deteriorating names and buying the improving one. KWGQ is already at 33.1% weight and GGGQ at 32.4%, so the short ideas partly reduce existing exposure rather than adding new risk."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "symbol": "GGGQ",
+          "direction": "long",
+          "thesis": "Funding of -0.209 and a long_short_ratio of 0.346 show shorts are heavily crowded and paying to hold. A liquidation_cluster_usd of 35.26 sits against that crowded side, so a squeeze higher is a plausible catalyst.",
+          "evidence": "-0.209; 0.346; 35.26"
+        },
+        {
+          "symbol": "KWGQ",
+          "direction": "long",
+          "thesis": "KWGQ has the largest liquidation_cluster_usd of 44.79 among the three swaps, with funding_pct at -0.131 and long_short_ratio at 0.359. Shorts are crowded while sentiment_polarity is -0.594, which raises squeeze risk despite heavy negative narrative.",
+          "evidence": "44.79; -0.131; 0.359"
+        }
+      ],
+      "view": "All three perpetual swaps show a crowded short: long_short_ratio sits well below 1 (0.346 GGGQ, 0.359 KWGQ, 0.561 FBTQ), funding is negative (-0.209, -0.131, -0.197), and news is one-sided on a downside chase (sentiment_polarity -0.598, -0.594, -0.636). Liquidation clusters sit against the crowded shorts (35.26, 44.79, 38.88), so a squeeze higher could force covering. The information_gap notes few mentions of these clusters, so the risk is under-discussed. I favor long exposure to the two most stretched names, GGGQ and KWGQ, and leave FBTQ out because its long_short_ratio of 0.561 is less extreme. ZMWV is not traded here because its YES price has moved from 34.02 to 60.57 in one day, and I cannot judge whether that move is durable from this slice alone."
+    }
+  },
+  "round2": {
+    "macro": {
+      "revised_top3": [
+        {
+          "symbol": "KQKC",
+          "direction": "long",
+          "thesis": "The 10Y fell 17.9 bp and the 30Y fell 29.1 bp over five days while ISM manufacturing dropped to 47.36 and payrolls slowed to 156k. A steady CPI of 2.87 and a market terminal of 2.79 against an FFR of 3.91 leave room for further duration gains."
+        },
+        {
+          "symbol": "LQVH",
+          "direction": "short",
+          "thesis": "HY OAS widened 18.6 bp over five days to 387 bp and the credit fund is 1.73% behind its corporate bond basket. Growth is cooling, so spreads have further room to widen and credit exposure is the weakest part of the rates book."
+        },
+        {
+          "symbol": "NZKH",
+          "direction": "short",
+          "thesis": "The sector fund trails its broad equity basket by 2.42% over five days. ISM manufacturing at 47.36 and slowing payrolls point to weaker cyclical earnings, though the crowded-short risk argues for a modest size."
+        }
+      ],
+      "response": "I agree with the micro view that the earnings and insider signals are weak for GGGQ and KWGQ, but those are single-name equity signals outside the rates, credit and volatility evidence I can judge, so I won't trade them. I agree with the crowd view that the shorts are crowded, but that squeeze risk is a reason for me to size the NZKH short cautiously, not a reason to go long the names. I keep the duration long on KQKC because yields fell across the curve and ISM and payrolls are slowing with CPI steady. I add a short on LQVH because HY OAS widened 18.6 bp to 387 and the credit fund trails its benchmark by 1.73%. I flip the sector view to a short on NZKH because it trails its equity basket by 2.42% while the growth data weakens."
+    },
+    "micro": {
+      "revised_top3": [
+        {
+          "symbol": "GGGQ",
+          "direction": "short",
+          "thesis": "Second consecutive earnings miss with surprise_pct -13.11, worse than the prior -5.84; four insiders selling for $808k; consensus EPS revised down 4.59% across 5 analysts. The crowd analyst's squeeze argument is a real risk, but the fundamental trend is still deteriorating."
+        },
+        {
+          "symbol": "KWGQ",
+          "direction": "short",
+          "thesis": "Miss of -9.57 versus a prior -6.37, five insiders selling for $762k, and consensus EPS revised down 6.52% across 3 analysts. The deteriorating trend and insider selling outweigh the crowded-short argument, though the position is already 33.1% of the book, so sizing should be modest."
+        },
+        {
+          "symbol": "FBTQ",
+          "direction": "long",
+          "thesis": "Beat of 11.26% after a prior 5.87% beat, four insiders buying $679k, and consensus EPS revised up 8.88% across 6 analysts. Earnings, insider and revision signals all point the same way, and the crowd analyst's view that FBTQ's short ratio is less extreme does not contradict the micro thesis."
+        }
+      ],
+      "response": "I agree with the macro view that the market is in a slowing but non-recessionary regime, and with the crowd analyst's observation that the short side on GGGQ and KWGQ looks crowded, but I disagree with reading that as a reason to go long. Negative funding and a low long_short_ratio are consistent with persistent bearish positioning, and the liquidation-cluster figures are not enough on their own to call a squeeze; both names also show a second consecutive earnings miss, larger than the prior one, with insider selling and downward analyst revisions, so the fundamental direction is still negative. My own view is unchanged in direction: short GGGQ and KWGQ, and long FBTQ, where the beat, insider buying and upward revisions all align. I would not add KQKC or the crowd longs, since the macro duration call is a separate bet from my micro signals, and I am only reducing existing short exposure where the data is clearest."
+    },
+    "crowd": {
+      "revised_top3": [
+        {
+          "symbol": "FBTQ",
+          "direction": "long",
+          "thesis": "Earnings beat (surprise_pct 11.26 after 5.87), four insiders buying for 679k, and consensus EPS revisions up 8.88% make the fundamentals improving. The swap is also the most crowded short by sentiment (-0.636) with funding -0.197 and a long_short_ratio of 0.561, so a squeeze higher is a plausible catalyst against a 38.88M liquidation cluster."
+        },
+        {
+          "symbol": "GGGQ",
+          "direction": "short",
+          "thesis": "Earnings miss of -13.11% (worse than -5.84% previously), four insiders selling 808k, and consensus EPS down 4.59% line up with a downside chase narrative (-0.598 polarity) and momentum of -23.1. Open interest is up 27.25% over five days, so the trend is building rather than exhausting, though the crowded short and negative funding mean this is a higher-risk position that should be sized small."
+        },
+        {
+          "symbol": "KWGQ",
+          "direction": "short",
+          "thesis": "Earnings miss of -9.57% (worse than -6.37% previously), five insiders selling 762k, and consensus EPS down 6.52% across 3 analysts confirm deterioration, with momentum at -20.3 and mentions up 34.3% in 24h. This replaces my round-1 squeeze long because the fundamental and momentum evidence is more concrete than the liquidation-cluster argument, though the 44.79M cluster is a real squeeze risk to size against."
+        }
+      ],
+      "response": "I agree with the micro analyst that GGGQ and KWGQ look deteriorating: both show earnings misses that are worse than the prior quarter, insider selling, and falling consensus EPS, and my own 5-day momentum readings (-23.1 and -20.3) point the same way. That makes my squeeze-long thesis on them the weakest part of my round-1 view, so I drop those longs and flip to shorts, while acknowledging that shorting a crowded side with a 27-28% OI build carries squeeze risk. I also agree with the micro analyst on FBTQ, but I'd go long for a different reason: its earnings beat and insider buying sit on top of the most negative news sentiment (-0.636) and a crowded short (long_short_ratio 0.561, funding -0.197), which is a squeeze setup. I do not trade KQKC because it is outside my swap universe, and I still leave ZMWV alone because the move from 34.02 to 60.57 in one day is not yet judged durable."
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "GGGQ",
+          "size": "reduce 10% of book (from 32.4% to about 22.4%)",
+          "entry_method": "Work limit sells near the current mid across three sessions, no more than a third of the reduction per session"
+        },
+        "buy_leg": {
+          "symbol": "FBTQ",
+          "size": "5% of book, funded from the GGGQ proceeds",
+          "entry_method": "Limit buys on pullbacks toward the current mid over three sessions, staged in equal thirds"
+        },
+        "risk_management": {
+          "stop_loss": "Re-add to GGGQ if it closes 8% above the reduction reference price, since the crowded-short squeeze is the main risk to the short side; stop out FBTQ if it closes 7% below its entry average",
+          "target": "Finish the GGGQ reduction within 2 to 4 weeks; take FBTQ to a 10% gain or exit on the next earnings-revision reversal",
+          "what_invalidates": "A positive GGGQ earnings revision, insider buying, or a sustained rise in open interest with price holding up (a squeeze confirming the crowd's read); a negative FBTQ revision or insider selling"
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.55,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "micro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "KWGQ",
+          "size": "reduce 10% of book (from 33.1% to about 23.1%)",
+          "entry_method": "Work limit sells near the current mid across three sessions, no more than a third of the reduction per session"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Re-add to KWGQ if it closes 8% above the reduction reference price, given the 44.79M liquidation cluster that sits against the short",
+          "target": "Finish the reduction within 2 to 4 weeks, then reassess the remaining weight against the next earnings print",
+          "what_invalidates": "A reversal in consensus EPS revisions from -6.52%, a fall in insider selling, or a liquidation-driven squeeze that pushes price back above the reduction reference"
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "Direction on GGGQ and KWGQ: quant says buy (scores 0.823 and 0.878), micro and crowd round 2 say short",
+        "sided_with": "micro",
+        "ruling": "Quant is a single factor score with no fundamental or insider context, and both micro and crowd's round-2 momentum readings (-23.1 and -20.3) point down. The fundamental trend (second consecutive miss, insider selling, falling revisions) outweighs the score, so I reduce rather than add. The quant buy signals are logged as a conflict to recheck, not traded."
+      },
+      {
+        "topic": "Size of short-side reductions given squeeze risk on crowded shorts",
+        "sided_with": "crowd",
+        "ruling": "I accept crowd's point that the short side is crowded (negative funding, long_short_ratio near 0.35 to 0.36, 27 to 28% OI build) and size the reductions at 10% of book each with staged entries, rather than a full exit, with a re-add trigger at 8% above reference."
+      },
+      {
+        "topic": "FBTQ long: whether it should be traded at all, since macro did not address it and no quant signal exists",
+        "sided_with": "micro",
+        "ruling": "Micro and crowd both support FBTQ on separate grounds (earnings beat and insider buying; crowded short with a squeeze setup). I take a modest 5% of book, funded from the GGGQ reduction, and accept that the thesis rests on two analysts rather than three."
+      },
+      {
+        "topic": "Macro's KQKC duration long (already 34.5% of book) and macro's new LQVH and NZKH shorts",
+        "sided_with": "macro",
+        "ruling": "I agree the rates direction is supported (yields fell across the curve, ISM and payrolls slowing, CPI steady) and hold KQKC at its current weight without adding, since concentration is already high. I do not open LQVH or NZKH: neither is in the book, and the evidence (HY OAS widening, fund tracking gaps) is macro's alone and not shared by micro or crowd, and crowd does not cover them."
+      }
+    ],
+    "summary": "Two reduction trades on the crowded, deteriorating names GGGQ and KWGQ (each 10% of book, staged, with re-add stops), plus a modest 5% FBTQ long funded from the GGGQ proceeds where micro and crowd agree. KQKC is held without adding and LQVH and NZKH are not opened. The quant buy scores on GGGQ and KWGQ are overruled by the fundamental and momentum evidence and flagged for recheck."
+  },
+  "failures": [],
+  "status": "success"
+}

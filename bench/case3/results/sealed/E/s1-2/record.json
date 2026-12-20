@@ -1,0 +1,218 @@
+{
+  "state": "s1",
+  "round1": {
+    "macro": {
+      "trades": [
+        {
+          "symbol": "TMJQ",
+          "direction": "short",
+          "thesis": "The 10Y yield rose to 4.22 with a 5-day change of 28.9bp, and core PCE re-accelerated to 3.05 from 2.46, which pressures duration. TMJQ has already lagged its benchmark by -1.73% over five days.",
+          "evidence": "4.22; 28.9; 3.05; 2.46; -1.73"
+        },
+        {
+          "symbol": "BKHX",
+          "direction": "long",
+          "thesis": "High-yield OAS fell 51.5bp over five days to 390.7bp, and IG OAS is at 84.3bp, a sign of benign credit conditions. BKHX has already outperformed its corporate bond benchmark by 3.31% over five days.",
+          "evidence": "-51.5; 390.7; 84.3; 3.31"
+        },
+        {
+          "symbol": "NQNV",
+          "direction": "short",
+          "thesis": "The ISM manufacturing index slipped to 49.97 from 50.31, and nonfarm payrolls fell to 124 thousand from 218 thousand. Unemployment rising to 4.35 from 4.01 makes broad equity downside more likely as growth cools.",
+          "evidence": "49.97; 50.31; 124; 218; 4.35; 4.01"
+        }
+      ],
+      "view": "The macro data points to a bear-steepening, stagflation-tinged regime. The 2Y yield rose 28.8bp over five days and the 10Y rose 28.9bp, while core PCE re-accelerated to 3.05 from 2.46 and CPI eased to 2.72 from 3.14. Growth is cooling: nonfarm payrolls slowed to 124 from 218, unemployment rose to 4.35 from 4.01, and the ISM manufacturing index dipped below 50 at 49.97. The market terminal rate of 3.16 sits well below the policy rate of 3.81, so cut pricing looks vulnerable to hawkish repricing. That argues against duration, favors short exposure to cyclical equity, and supports credit, since high-yield spreads tightened 51.5bp over five days."
+    },
+    "micro": {
+      "trades": [
+        {
+          "symbol": "ZQNX",
+          "direction": "long",
+          "thesis": "The 13.47 EPS surprise improved on the prior 6.18, and 4 insiders bought 627 thousand USD on the same day. The 8.14 consensus EPS revision confirms the beat is being carried into estimates.",
+          "evidence": "13.47; 6.18; 4; 627; 8.14"
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "thesis": "The 10.32 surprise beat the prior 9.01, and 5 insiders bought 628 thousand USD. The 7.04 consensus EPS revision points to upward estimate momentum.",
+          "evidence": "10.32; 9.01; 5; 628; 7.04"
+        },
+        {
+          "symbol": "VRXS",
+          "direction": "long",
+          "thesis": "The 13.93 surprise improved on the prior 8.71, and 3 insiders bought 788 thousand USD, the largest insider buy in the set. The 4.53 consensus revision is the weakest, so this is a smaller add to the existing 18.3 percent position.",
+          "evidence": "13.93; 8.71; 3; 788; 4.53; 18.3"
+        }
+      ],
+      "view": "All three names beat on EPS and show insider buying and upward analyst revisions on the same day. ZQNX has the strongest combined signal: a 13.47 surprise that accelerated from 6.18, a 627 insider buy by 4 insiders, and an 8.14 consensus EPS revision. KMZH is also constructive, with a 10.32 surprise after 9.01 and a 7.04 revision, but its gap to the prior quarter is smaller. VRXS has the largest surprise (13.93) and insider buy (788), but its 4.53 revision is the weakest and it is already 18.3% of the book, so I size it modestly."
+    },
+    "crowd": {
+      "trades": [
+        {
+          "symbol": "ZQNX",
+          "direction": "short",
+          "thesis": "The crowd is leaning long, with long_short_ratio at 1.69 and funding_pct at 0.136 on an upside-chase narrative. A liquidation cluster of 20.22 sits on the crowded side, so a flush is the likely path if sentiment turns.",
+          "evidence": "long_short_ratio: 1.69; funding_pct: 0.136; liquidation_cluster_usd: 20.22"
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "thesis": "Shorts are crowded, with long_short_ratio at 0.332 and funding_pct at -0.287 on a downside-chase narrative. A liquidation cluster of 24.8 on the short side creates squeeze risk if the price bounces.",
+          "evidence": "long_short_ratio: 0.332; funding_pct: -0.287; liquidation_cluster_usd: 24.8"
+        },
+        {
+          "symbol": "VRXS",
+          "direction": "short",
+          "thesis": "Longs are the most crowded in the set, with long_short_ratio at 2.78 and a liquidation cluster of 58.8 on the long side. Funding_pct is 0.181, and open interest rose 28.24 percent over 5 days, so the position is stretched.",
+          "evidence": "long_short_ratio: 2.78; liquidation_cluster_usd: 58.8; funding_pct: 0.181; oi_change_5d_pct: 28.24"
+        }
+      ],
+      "view": "Positioning is lopsided in two of the three perpetual swaps. ZQNX and VRXS show crowded longs, with long_short_ratio of 1.69 and 2.78, positive funding, and large liquidation clusters on the long side (20.22 and 58.8), which makes them vulnerable to long squeezes. KMZH shows a crowded short, with long_short_ratio of 0.332 and funding_pct of -0.287, so a short squeeze is the risk there. The NXWF prediction market moved from 32.29 to 39.47 with no clear mispricing signal, so I am not trading it. The VRXS short runs against the existing 18.3 weight in the book and would reduce that exposure."
+    }
+  },
+  "round2": {
+    "macro": {
+      "revised_top3": [
+        {
+          "symbol": "TMJQ",
+          "direction": "short",
+          "thesis": "Core PCE re-accelerated to 3.05 from 2.46 and the 10Y rose 28.9bp over five days, with the market terminal rate at 3.16 versus the 3.81 policy rate. A hawkish repricing of cut expectations pressures duration, and TMJQ already lags its benchmark by -1.73% over five days."
+        },
+        {
+          "symbol": "NQNV",
+          "direction": "short",
+          "thesis": "Nonfarm payrolls slowed to 124k from 218k, unemployment rose to 4.35 from 4.01, and ISM manufacturing slipped below 50 at 49.97. That growth cooling argues for downside in cyclical equity exposure, which is the largest position in the book at 65.5%."
+        }
+      ],
+      "response": "I agree with the micro view that ZQNX and KMZH have constructive earnings signals, but I'm not adopting their trades since they sit outside my macro mandate and I have no read on single-name fundamentals. I disagree with the crowd view on ZQNX and VRXS being shorts on crowding alone: a 1.69 and 2.78 long/short ratio with positive funding is a sentiment signal, not a macro one, and it does not change the rates or growth picture. Where I do agree is that the crowd's VRXS short would reduce the existing 18.3% position, which is a useful consideration for sizing. From the macro side, I'm keeping the TMJQ short and the NQNV short given cooling payrolls and ISM below 50, but I'm dropping the BKHX long: the 51.5bp tightening in HY OAS is real, yet with core PCE re-accelerating and the market terminal rate well below policy, spreads are exposed to a hawkish repricing that would widen them."
+    },
+    "micro": {
+      "revised_top3": [
+        {
+          "symbol": "ZQNX",
+          "direction": "long",
+          "thesis": "Beat of 13.47% (up from 6.18%), 4 insiders bought $627K, and consensus EPS revised up 8.14%. Crowded long positioning (long_short_ratio 1.69) is a risk, so I size it smaller than round 1."
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "thesis": "Beat of 10.32% (up from 9.01%), 5 insiders bought $628K, and consensus revised up 7.04%. Shorts are crowded (long_short_ratio 0.332, funding -0.287), so a squeeze supports the long."
+        },
+        {
+          "symbol": "TMJQ",
+          "direction": "short",
+          "thesis": "Bear-steepening with 10Y at 4.22 and core PCE re-accelerating to 3.05 pressures duration. I accept macro's view here; this is outside my earnings/insider/revision data, so I hold it on the macro analyst's read only."
+        }
+      ],
+      "response": "I agree with macro that the 10Y and rates backdrop argues against duration, and that TMJQ short is consistent with that, though I hold no view on credit beyond noting benign HY spreads. I agree with crowd that VRXS shows the most stretched long positioning (long_short_ratio 2.78, OI up 28% over 5 days), so the earnings-and-insider signal there is already priced into a crowded trade; I now downgrade VRXS and would not add to the 18.3% position. I disagree with crowd on ZQNX: crowding is real, but a short against a 13.47 surprise, 8.14 revision and 4-insider buy is fighting the fundamental tape on a positioning signal alone, so I keep ZQNX long with smaller size. I keep KMZH long, since its signal is the cleanest and the short-side crowding that crowd flagged supports the trade rather than opposing it."
+    },
+    "crowd": {
+      "revised_top3": [
+        {
+          "symbol": "VRXS",
+          "direction": "short",
+          "thesis": "Longs are the most crowded in the set at a 2.78 long/short ratio, with a 58.8 long-side liquidation cluster and 28.24% OI growth over five days. A flush of that cluster is the likely path, and the short partly hedges the 18.3% existing book weight."
+        },
+        {
+          "symbol": "KMZH",
+          "direction": "long",
+          "thesis": "Shorts are crowded at a 0.332 long/short ratio and funding of -0.287, with a 24.8 short-side liquidation cluster that creates squeeze risk on any bounce. Sentiment is negative, so conviction is moderate."
+        },
+        {
+          "symbol": "ZQNX",
+          "direction": "short",
+          "thesis": "Longs are crowded at a 1.69 long/short ratio with positive funding of 0.136 on an upside-chase narrative, and a 20.22 long-side liquidation cluster makes a long flush the risk if sentiment turns. The micro analyst's EPS and insider evidence is real but is a fundamental signal that does not offset the crowding."
+        }
+      ],
+      "response": "I agree with the micro analyst that the crowded-positioning signals in ZQNX and VRXS are real, but I disagree that ZQNX is a long: its 13.47 EPS beat and insider buying can coexist with a 1.69 long/short ratio, yet the liquidation cluster of 20.22 on the long side and an 8.14 revision that may already be priced into a 41% jump in mentions make a flush the more likely path. The macro view's bear-steepening case and its short on NQNV are consistent with my crowd read that the broad risk appetite behind the upside-chase narratives is fragile, but I don't have data to judge the macro thesis itself. I keep the VRXS short despite the micro analyst's insider-buy argument, because a 2.78 long/short ratio, 58.8 long-side liquidation cluster, and 28% OI build over five days make it the most stretched position in the set, and it reduces the 18.3% existing weight. I keep the KMZH long for squeeze risk from a crowded short at 0.332, though I'm less confident given the downside-chase narrative and negative sentiment momentum. I'm not trading NXWF because a 7-point move on a 54k volume contract with no clear mispricing signal does not clear my bar."
+    }
+  },
+  "synthesis": {
+    "trade_plans": [
+      {
+        "id": "T1",
+        "confidence": 0.6,
+        "time_horizon": "weeks",
+        "supporting_analysts": [
+          "macro",
+          "crowd"
+        ],
+        "sell_leg": {
+          "symbol": "TMJQ",
+          "size": "reduce existing 16.2% TMJQ weight to ~8% of book, or short-equivalent hedge sized at ~4% of book",
+          "entry_method": "Scale out of the existing 16.2% position over 2-3 sessions on limit orders near the prevailing price; add short exposure only if the 10Y continues to trade above 4.20 on a closing basis"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Close the short/reduction if the 10Y closes back below 4.00 or core PCE expectations retrace toward 2.5, roughly a 5% adverse move in TMJQ from the entry reference",
+          "target": "Realize the reduction once TMJQ has lagged its benchmark by about 4% from the entry reference, or the 10Y reaches roughly 4.45",
+          "what_invalidates": "A dovish turn in the terminal-rate pricing (market terminal moving toward or above the 3.81 policy rate), a softer-than-expected core PCE print, or evidence that TMJQ's underperformance is idiosyncratic rather than rate-driven"
+        }
+      },
+      {
+        "id": "T2",
+        "confidence": 0.5,
+        "time_horizon": "days",
+        "supporting_analysts": [
+          "crowd",
+          "quant"
+        ],
+        "sell_leg": {
+          "symbol": "VRXS",
+          "size": "2% of book (reduces the 18.3% VRXS weight to ~16.3%)",
+          "entry_method": "Limit sell in two tranches across the session, avoiding the open; sizing is deliberately modest because the quant sell score (-0.734) rests on only 41% coverage"
+        },
+        "buy_leg": {
+          "symbol": null,
+          "size": null,
+          "entry_method": null
+        },
+        "risk_management": {
+          "stop_loss": "Exit the reduction if VRXS closes more than 6% above the entry reference, which would signal the long-side flush is not happening",
+          "target": "Reduce toward ~12% of book, or take profit on the reduction if VRXS sells off roughly 8% from entry as the long liquidation cluster (58.8) is hit",
+          "what_invalidates": "A fall in long_short_ratio back toward 1.5 or below without a price drop, a further rise in open interest that signals fresh long conviction, or evidence that the insider buying (788k) reflects a new fundamental catalyst"
+        }
+      }
+    ],
+    "key_conflicts": [
+      {
+        "topic": "ZQNX direction: long on earnings and insider signals (micro, quant) versus short on crowded longs (crowd)",
+        "sided_with": "quant",
+        "ruling": "No ZQNX trade. The micro earnings beat, insider buying and estimate revisions are fundamental evidence, and the quant buy score (0.874, 58% coverage) independently confirms them. Crowd's short rests on positioning alone (1.69 ratio, positive funding), which is a timing risk rather than a directional thesis. Because ZQNX is not in the book and the conflict is unresolved, we stay flat and reassess once positioning normalizes."
+      },
+      {
+        "topic": "VRXS: add versus reduce, and long versus short",
+        "sided_with": "crowd",
+        "ruling": "Trim VRXS modestly rather than add or short fully. Micro's insider-buy case is real, but the 2.78 long/short ratio, 58.8 long-side liquidation cluster and 28% OI build make the position the most stretched in the set. The quant sell score is directionally consistent, though its 41% coverage argues against sizing up. The 2% reduction is a compromise that respects the crowd signal without a full exit."
+      },
+      {
+        "topic": "TMJQ short on rates: macro thesis versus micro's hold-on-macro-read",
+        "sided_with": "macro",
+        "ruling": "Keep the TMJQ reduction. Micro explicitly holds it only on macro's read, and macro's rates evidence (10Y at 4.22, core PCE re-accelerating to 3.05, market terminal rate 3.16 below the 3.81 policy rate) is the primary source. Sizing is reduced from full conviction to a scaled-out position because the 2026-12 data is a single print and the thesis depends on pricing that could reverse."
+      },
+      {
+        "topic": "KMZH long: micro's earnings-and-insider signal versus crowd's squeeze case",
+        "sided_with": "micro",
+        "ruling": "Not traded as a separate plan, because the book has no buy leg funded for it and the quant model does not score KMZH. Micro's signal is the cleanest of the set (10.32 beat after 9.01, 628k insider buy, 7.04 revision), and crowd's short-squeeze risk supports it rather than opposing it. Recorded as a watchlist long pending sizing capital."
+      },
+      {
+        "topic": "BKHX long on benign credit spreads (macro) versus rate-driven widening risk",
+        "sided_with": "macro",
+        "ruling": "Drop the BKHX long. Macro itself withdrew it in round 2: a hawkish repricing with core PCE re-accelerating would widen HY spreads, and no other analyst supports BKHX."
+      },
+      {
+        "topic": "NQNV short: macro growth-cooling thesis versus the 65.5% concentration",
+        "sided_with": "macro",
+        "ruling": "No new NQNV trade, but flag the concentration. Macro's growth-cooling evidence (payrolls 124k, unemployment 4.35, ISM 49.97) is credible, yet the 65.5% weight is an existing concentration risk that a new short would compound. Recommend a separate sizing review of NQNV rather than an incremental short from this committee."
+      }
+    ],
+    "summary": "Two modest trades. T1 scales out of part of the TMJQ rate-sensitive position, supported by macro and crowd's weaker rates view. T2 trims VRXS by 2% against crowded longs, supported by crowd and the quant sell score. ZQNX stays flat despite constructive micro and quant signals because crowd's positioning risk is unresolved, and KMZH and BKHX are not traded. The largest book risk is the 65.5% NQNV concentration, which should be reviewed separately. Confidence is moderate because the quant coverage is thin and the macro thesis rests on a single data set."
+  },
+  "failures": [],
+  "status": "success"
+}
