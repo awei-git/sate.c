@@ -399,3 +399,23 @@ recorded replies) is checked that way first.
 - From the same calibration, about the inputs: no value of one slice may round to a distinctive
   value of another. A crowd analyst wrote its own `26.09` as `26.1`, which was a value of the
   macro slice, and rule 3(b) counted it.
+
+## The freeze
+
+This page is frozen with the commit that added this section, on 2026-12-20. From here on the
+columns, the readings, the six rules, the seeds and dates of the two open batches, the lock and
+the order of work do not change. `reading.py`, `check.py`, `judge.py`, `scoreboard.py` and
+`make.py` change only to fix a fault, each fix listed below with what it was and who read it.
+
+Before the freeze the page was read by a reviewer who had written none of it, and by the agent
+that then wrote the judge and the generator, which listed where it could be read two ways (ten
+places over two readings) and was asked for objections to the changes of the second calibration
+and had none. A second outside reviewer was asked and did not deliver. The original was run
+eleven times on the debug batch in two calibrations (0.17 USD of the 8).
+
+What is not frozen, because it does not exist yet: the package, the adapter for C and D, E, the
+driver, `LOCK.json`, the sealed batch and every result.
+
+### After the freeze
+
+Nothing yet.

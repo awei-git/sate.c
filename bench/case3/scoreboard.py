@@ -91,7 +91,8 @@ def render(results: Path, batch: Path) -> str:
             planted = report["planted"]
             pairs = "-" if planted is None else f"{planted['came_up']}/{planted['listed']}"
             table.append(f"- {col} · {kept} · status {status} · {report['conflict_items']} conflict items · "
-                         f"{len(report['contested'])} contested symbols · planted pairs {pairs}")
+                         f"{len(report['contested'])} contested symbols ({len(report['settled'])} settled) · "
+                         f"planted pairs {pairs}")
     return "\n".join(table)
 
 

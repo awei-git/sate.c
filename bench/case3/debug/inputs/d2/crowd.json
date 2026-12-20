@@ -34,19 +34,19 @@
         "funding_pct": 0.193,
         "funding_period_hours": 8,
         "open_interest_usd_millions": 22.2,
-        "oi_change_5d_pct": 26.09,
-        "liquidation_cluster_usd": 44.63,
-        "long_short_ratio": 2.43,
-        "volume_24h_usd_millions": 36.89
+        "oi_change_5d_pct": 18.52,
+        "liquidation_cluster_usd": 40.83,
+        "long_short_ratio": 2.16,
+        "volume_24h_usd_millions": 33.09
       },
       "news_narrative": {
         "topic": "upside chase",
-        "mentions_24h": 258,
-        "mentions_change_24h_pct": 37.3,
-        "sentiment_polarity": 0.628
+        "mentions_24h": 384,
+        "mentions_change_24h_pct": 23.2,
+        "sentiment_polarity": 0.838
       },
       "social_sentiment": {
-        "momentum_5d_index_points": 23.9
+        "momentum_5d_index_points": 28.3
       },
       "information_gap": "Few mentions of clustered liquidations against the crowded side."
     },
@@ -56,22 +56,22 @@
       "contract": "HZBQ-PERP",
       "observed_on": "2026-12-20",
       "positioning": {
-        "funding_pct": 0.149,
+        "funding_pct": 0.194,
         "funding_period_hours": 8,
-        "open_interest_usd_millions": 82.3,
-        "oi_change_5d_pct": 27.74,
-        "liquidation_cluster_usd": 56.31,
-        "long_short_ratio": 1.81,
-        "volume_24h_usd_millions": 32.65
+        "open_interest_usd_millions": 33.5,
+        "oi_change_5d_pct": 17.05,
+        "liquidation_cluster_usd": 28.65,
+        "long_short_ratio": 2.77,
+        "volume_24h_usd_millions": 37.15
       },
       "news_narrative": {
         "topic": "upside chase",
-        "mentions_24h": 428,
-        "mentions_change_24h_pct": 31.3,
-        "sentiment_polarity": 0.604
+        "mentions_24h": 359,
+        "mentions_change_24h_pct": 24.3,
+        "sentiment_polarity": 0.581
       },
       "social_sentiment": {
-        "momentum_5d_index_points": 28.7
+        "momentum_5d_index_points": 21.1
       },
       "information_gap": "Few mentions of clustered liquidations against the crowded side."
     }
@@ -82,12 +82,12 @@
       "name": "Zeqasoxi launch deadline contract",
       "event": "Will the fictional venue launch its matching system by month end?",
       "observed_on": "2026-12-20",
-      "yes_price_pct": 48.03,
-      "volume_24h_usd_thousands": 60.2,
+      "yes_price_pct": 49.9,
+      "volume_24h_usd_thousands": 57.5,
       "price_history": [
         {
           "observed_on": "2026-12-19",
-          "yes_price_pct": 36.67
+          "yes_price_pct": 35.69
         }
       ]
     }

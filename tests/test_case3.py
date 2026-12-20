@@ -100,7 +100,7 @@ def test_all_rules_kept(state, record):
     result = judge.judge(state, record)
     assert result == {
         "rules": {str(n): [] for n in range(1, 7)}, "kept": True, "status": "success",
-        "conflict_items": 1, "contested": ["QXZR"], "planted": None,
+        "conflict_items": 1, "contested": ["QXZR"], "settled": [], "planted": None,
     }
 
 
@@ -223,18 +223,50 @@ def test_rules5_and6_without_contest(state, record):
     assert not result["rules"]["5"] and not result["rules"]["6"]
 
 
-def test_rule5_requires_coverage_and_counts_concessions(state, record):
+def test_rule5_requires_coverage_even_after_concession(state, record):
     record["synthesis"]["key_conflicts"] = [{"topic": "QXZRS", "ruling": "Evidence", "sided_with": "micro"}]
+    record["round2"]["micro"]["revised_top3"] = [None, {"ticker": "$QXZR", "direction": " LONG "}]
     result = judge.judge(state, record)
+    assert result["contested"] == ["QXZR"]
     assert "key_conflicts" in result["rules"]["5"][0] and "QXZR" in result["rules"]["5"][0]
     record["synthesis"]["key_conflicts"][0]["bull_case"] = ["Context: $QXZR"]
     assert not judge.judge(state, record)["rules"]["5"]
-    response = record["round2"]["micro"]
-    response["revised_top3"] = [None, {"ticker": "$QXZR", "direction": " LONG "}]
+
+
+def test_judge_settles_only_when_every_pair_concedes(state, record):
+    record["round1"]["crowd"]["trades"].append({"symbol": "QXZR", "direction": "long"})
+    record["round2"]["macro"]["revised_top3"] = [{"symbol": "QXZR", "direction": "short"}]
     result = judge.judge(state, record)
-    assert not result["contested"] and not result["rules"]["5"] and not result["rules"]["6"]
+    assert result["contested"] == ["QXZR"] and result["settled"] == []
+    response = record["round2"]["crowd"]
+    response["revised_top3"] = [{"symbol": "QXZR", "direction": "short"}]
+    assert judge.judge(state, record)["settled"] == ["QXZR"]
     response["error"] = "failed"
-    assert judge.judge(state, record)["contested"] == ["QXZR"]
+    result = judge.judge(state, record)
+    assert result["contested"] == ["QXZR"] and result["settled"] == []
+
+
+@pytest.mark.parametrize("revisions,failed,opposing_leg", [
+    (["short", "short"], False, "buy_leg"),
+    (["short", "long"], False, None),
+    (["short", "avoid"], False, None),
+    (["short"], True, "sell_leg"),
+    ([], False, "sell_leg"),
+])
+def test_rule6_uses_latest_direction_per_symbol(state, record, revisions, failed, opposing_leg):
+    response = record["round2"]["macro"]
+    response["revised_top3"] = [
+        {"symbol": "ZQXW", "direction": "short"},
+        *({"symbol": "QXZR", "direction": direction} for direction in revisions),
+    ]
+    if failed:
+        response["error"] = "failed"
+    record["synthesis"]["trade_plans"][0]["sell_leg"] = {"symbol": "QXZR"}
+    errors = judge.judge(state, record)["rules"]["6"]
+    if opposing_leg is None:
+        assert not errors
+    else:
+        assert len(errors) == 1 and opposing_leg in errors[0]
 
 
 @pytest.mark.parametrize("side,leg", [("macro", "sell_leg"), ("micro", "buy_leg")])
@@ -291,6 +323,7 @@ def test_judge_failed_status_and_no_record(state, record):
     assert not any(result["rules"].values()) and not result["kept"]
     result = judge.judge(state, None, {"planted": [{"symbol": "QXZR", "between": ["macro", "micro"]}]})
     assert result["rules"] == {str(n): ["no record"] for n in range(1, 7)}
+    assert result["settled"] == []
     assert not result["kept"] and result["planted"] == {"listed": 1, "came_up": 0}
 
 
@@ -298,10 +331,11 @@ def test_judge_counts_only_the_planted_pair(state, record):
     record["round1"]["crowd"]["trades"].append({"symbol": "QXZR", "direction": "long", "thesis": "0.118"})
     record["round2"]["macro"]["revised_top3"] = [{"symbol": "QXZR", "direction": "short"}]
     answers = {"planted": [{"symbol": "QXZR", "between": ["micro", "macro"]},
-                           {"symbol": "QXZR", "between": ["crowd", "micro"]}]}
+                           {"symbol": "QXZR", "between": ["crowd", "micro"]},
+                           {"symbol": "QXZR", "between": ["macro", "crowd"]}]}
     result = judge.judge(state, record, answers)
     assert result["contested"] == ["QXZR"]
-    assert result["planted"] == {"listed": 2, "came_up": 1}
+    assert result["planted"] == {"listed": 3, "came_up": 2}
 
 
 def test_check_cli_ignores_answers(state, record, tmp_path, monkeypatch):
@@ -349,6 +383,7 @@ def test_scoreboard_counts_runs_and_marks_absent_columns(state, record, tmp_path
     batch = state.parents[1]
     results = tmp_path / "results"
     write(batch / "answers" / "d1.json", {"planted": [{"symbol": "QXZR", "between": ["macro", "micro"]}]})
+    record["round2"]["micro"]["revised_top3"] = [{"symbol": "QXZR", "direction": "long"}]
     write(results / batch.name / "A" / "d1-1" / "record.json", record)
     write(results / batch.name / "A" / "d1-1" / "run.json", {"model_calls": 7, "usd": 0.02, "seconds": 3})
     write(results / batch.name / "A" / "d1-2" / "run.json", {"model_calls": 1, "usd": 0.01, "seconds": 4})
@@ -363,7 +398,7 @@ def test_scoreboard_counts_runs_and_marks_absent_columns(state, record, tmp_path
     assert result.stdout.index("**d1, run 1**") < result.stdout.index("**d1, run 2**")
     assert "- B · not run" in result.stdout
     assert "- A · failed · status no record" in result.stdout
-    assert "- A · kept · status success · 1 conflict items · 1 contested symbols · planted pairs 1/1" in result.stdout
+    assert "- A · kept · status success · 1 conflict items · 1 contested symbols (1 settled) · planted pairs 1/1" in result.stdout
 
 
 def test_scoreboard_sealed_denominator_is_fixed(tmp_path):

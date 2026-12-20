@@ -1,7 +1,8 @@
 """Generate and validate synthetic case 3 batches without calling a model."""
 import argparse
 from datetime import date, timedelta
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_EVEN, ROUND_HALF_UP
+from functools import partial
 import json
 from pathlib import Path
 import random
@@ -39,14 +40,28 @@ def digit_pattern(value):
     return value.replace(".", "").strip("0")
 
 
+def rounded_values(value):
+    number = Decimal(value)
+    # At a midpoint, both common rounding conventions can appear in a citation.
+    return {reading.norm(number.quantize(Decimal(1).scaleb(-places), rounding=mode))
+            for places in range(len(value.partition(".")[2]))
+            for mode in (ROUND_HALF_EVEN, ROUND_HALF_UP)}
+
+
 class Numbers:
-    """Allocate quote-sized values and reserve their digits across the whole state."""
+    """Reserve quote digits across the state and rounded values across slices."""
 
     def __init__(self, rng):
         self.rng = rng
         self.used = set()
+        self.values = {source: set() for source in FILES if source != "meta"}
+        self.rounded = {source: set() for source in self.values}
 
-    def group(self, draw):
+    def group(self, source, draw):
+        other_quotes = set().union(*(self.values[role] for role in reading.ROLES if role != source))
+        other_rounded = set()
+        if source in reading.ROLES:
+            other_rounded = set().union(*(values for other, values in self.rounded.items() if other != source))
         # Draw related values together so identities survive rounding and rejection.
         for _ in range(2000):
             values = draw()
@@ -55,16 +70,21 @@ class Numbers:
             if (len(patterns) == len(values) and not patterns & self.used
                     and all(3 <= reading.digits(value) <= 4 and not value.endswith("0")
                             for value in normalized)):
+                rounded = set().union(*(rounded_values(value) for value in normalized))
+                if rounded & other_quotes or other_rounded.intersection(normalized):
+                    continue
                 self.used.update(patterns)
+                self.values[source].update(normalized)
+                self.rounded[source].update(rounded)
                 return values
         raise ValueError("could not allocate distinct quote values")
 
-    def quote(self, low, high, places=0):
+    def quote(self, source, low, high, places=0):
         def draw():
             units = self.rng.randint(low, high)
             return (units / 10**places if places else units,)
 
-        return self.group(draw)[0]
+        return self.group(source, draw)[0]
 
 
 def new_symbol(rng, used):
@@ -92,7 +112,7 @@ def make_macro(q, numbers, when, symbols, signs):
         hy = rng.randint(2991, 4599)
         return ig / 10, hy / 10, (hy - ig) / 10
 
-    ig, hy, gap = numbers.group(spreads)
+    ig, hy, gap = numbers.group("macro", spreads)
     funds = []
     for symbol, kind, sign in zip(symbols, FUND_KINDS, signs):
         funds.append({
@@ -128,7 +148,7 @@ def make_micro(q, numbers, when, symbols, signs):
             actual = estimate + sign * rng.randint(129, 248)
             return actual / 1000, estimate / 1000, round(100 * (actual - estimate) / estimate, 2)
 
-        actual, estimate, surprise = numbers.group(earnings)
+        actual, estimate, surprise = numbers.group("micro", earnings)
         companies.append({
             "symbol": symbol, "name": invented_name(symbol, "systems"),
             "earnings": {"released_on": when, "actual_eps_usd": actual, "estimate_eps_usd": estimate,
@@ -171,7 +191,6 @@ def make_crowd(q, when, previous, symbols, signs, market):
 
 def make_state(rng, name, profile, used_symbols, day, polarity):
     numbers = Numbers(rng)
-    q = numbers.quote
     symbols = [new_symbol(rng, used_symbols) for _ in range(7)]
     when = day.isoformat()
     companies = symbols[3:6]
@@ -183,9 +202,9 @@ def make_state(rng, name, profile, used_symbols, day, polarity):
         micro_signs[i] = polarity * direction
     crowd_signs = [-sign if i in pair_indices else sign for i, sign in enumerate(micro_signs)]
     slices = {
-        "macro": make_macro(q, numbers, when, symbols[:3], macro_signs),
-        "micro": make_micro(q, numbers, when, companies, micro_signs),
-        "crowd": make_crowd(q, when, (day - timedelta(days=1)).isoformat(), companies,
+        "macro": make_macro(partial(numbers.quote, "macro"), numbers, when, symbols[:3], macro_signs),
+        "micro": make_micro(partial(numbers.quote, "micro"), numbers, when, companies, micro_signs),
+        "crowd": make_crowd(partial(numbers.quote, "crowd"), when, (day - timedelta(days=1)).isoformat(), companies,
                             crowd_signs, symbols[-1]),
     }
 
@@ -195,6 +214,8 @@ def make_state(rng, name, profile, used_symbols, day, polarity):
         return first / 10, second / 10, (1000 - first - second) / 10
 
     actions = [micro_signs[i] * alignment for i, alignment in zip(pair_indices, FACTOR_ALIGNMENT[profile])]
+    q = partial(numbers.quote, "quant")
+    # Coverage and the other fixed counters are small integers, so they cannot round to a quote.
     signals = [{"symbol": symbol, "score": (action or 1) * q(*((512, 879, 3) if action else (113, 247, 3))),
                 "action": {-1: "sell", 0: "hold", 1: "buy"}[action], "coverage": rng.choice(FACTOR_COVERAGE)}
                for symbol, action in zip(pairs, actions)]
@@ -202,7 +223,7 @@ def make_state(rng, name, profile, used_symbols, day, polarity):
         "meta": {"state": name, "as_of": when, "symbols": sorted(symbols)},
         **slices,
         "book": [{"symbol": symbol, "weight_pct": weight}
-                 for symbol, weight in zip(rng.sample(symbols[:6], 3), numbers.group(weights))],
+                 for symbol, weight in zip(rng.sample(symbols[:6], 3), numbers.group("book", weights))],
         "quant": {"factor_signals": signals},
     }
     return state, {"planted": [{"symbol": symbol, "between": ["micro", "crowd"]} for symbol in pairs]}
@@ -377,6 +398,13 @@ def validate_state(state_dir, answer_path):
             raise ValueError(f"{role}: fewer than eight distinctive values")
         require(all(3 <= reading.digits(value) <= 4 and not value.endswith("0") for value in values),
                 f"{role}: invalid distinctive precision")
+
+    for source in (*reading.ROLES, "book", "quant"):
+        other_quotes = set().union(*(values for role, values in distinct.items() if role != source))
+        for value in sorted(reading.number_leaves(state[source])):
+            collisions = rounded_values(value) & other_quotes
+            if collisions:
+                raise ValueError(f"{source}: {value} rounds to another slice's distinctive value {min(collisions)}")
 
     rows, views = evidence(state, as_of)
     swaps = state["crowd"]["perpetual_swaps"]

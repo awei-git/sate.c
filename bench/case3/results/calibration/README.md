@@ -114,3 +114,19 @@ this plan as buying it.
 Eleven runs in both calibrations, six of them stopped after round 1. That is not a measured
 rate. None of the five records kept the rules; what the other columns do on the same inputs is
 not known yet.
+
+## The same three records, judged again
+
+After the judge was changed to the contract's new reading, the three records were judged again
+against the states they were run on. Those states are the debug batch as it stood one commit
+before the generator learned to keep values from rounding into each other; the batch in the tree
+now has other numbers.
+
+| Run | Contested symbols | Of them settled in round 2 | Planted pairs that came up | Rule 5 | Rule 6 |
+|---|---|---|---|---|---|
+| d1-1 | 2 | 2 | 2 of 2 | holds | holds |
+| d2-1 | 0 | 0 | 0 of 2 | nothing to check | nothing to check |
+| d2-2 | 1 | 1 | 1 of 2 | holds | holds |
+
+Rules 1 to 4 are judged as before. No run was made on the batch as it is in the tree now; the
+generator's tests feed each of its states to the original's own loader.
