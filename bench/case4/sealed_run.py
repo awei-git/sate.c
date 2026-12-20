@@ -16,19 +16,34 @@ from the site (`gh api`): its whole body is the string, the UTC date it was made
 of day 4, and it must be later than the lock commit. The seed is `<lock commit>:<string>:
 <comment id>`, with `:2`, `:3` added when the generator refuses it.
 
+The comment must stand as it was made: one that was edited is refused, and so is one whose
+text or time is no longer what `SEED.json` holds when the run starts.
+
 `days123` is refused when a file differs from `LOCK.json`, when making the sealed batch again
 from its seed gives another seed or other bytes, when it is not a live run through the ledger,
 or when the results folder is already there: nothing is rerun. World-runs are run side by side,
-each with its own state and event folders.
+each with its own state and event folders. When all are through, `DAYS123.json` in the results
+folder holds for every world-run a digest of its state folder as day 3 left it.
 
 After day 3 each column gets its one change (the page, "One chance to change"). Only the files
 of the three columns may differ from `LOCK.json` then; `relock` checks that and writes their new
-hashes to `LOCK-day4.json`, and `day4` is refused when a file differs from the two.
+hashes to `LOCK-day4.json`. It is refused before `DAYS123.json` is there, and it is written
+once. `day4` is refused when a file differs from the two locks, when the results folder was
+started for another lock or seed, when a world-run is missing from `DAYS123.json`, or when a
+state folder is not what day 3 left: day 4 starts from the state the first three days made and
+from nothing else.
+
+What this file does not do: it does not keep a column's process from reading other folders of
+this repository (the columns' code is in the lock and can be read for that), and the case's cap
+is looked at before each model call, so calls made side by side can pass it by the price of the
+calls then in flight.
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -55,13 +70,14 @@ SIDE_BY_SIDE = 6
 LARGE_MODEL = "claude-fable-5-2"
 COMMON = ("README.md", "stages.py", "new_rule.py", "make.py", "judge.py", "scoreboard.py", "drive.py", "events.py",
           "model.py", "checkpoint.py", "run_written.py", "build_session.py", "sealed_run.py", "change_brief.py",
-          "change_package.py")
-FROM_CASE3 = ("reading.py", "check.py", "call_model.py", "judge.py", "make.py", "run_package.py")
+          "change_package.py", "sample.py")
+FROM_CASE3 = ("README.md", "reading.py", "check.py", "call_model.py", "judge.py", "make.py", "run_package.py", "drive.py")
+DAYS123 = RESULTS / "DAYS123.json"
 
 
 def written(column: str) -> dict:
-    return {path: digest for path, digest in drive3.tree(HERE / "columns" / column).items()
-            if not path.endswith("BUILD.json")}
+    """A written column: its code, and BUILD.json, the account of the sessions that wrote it."""
+    return dict(drive3.tree(HERE / "columns" / column))
 
 
 def column_files() -> dict:
@@ -114,6 +130,30 @@ def lock_commit() -> str | None:
     if drive3.git("status", "--porcelain", "--", rel):
         return None
     return drive3.git("log", "--diff-filter=A", "--format=%H", "-1", "--", rel) or None
+
+
+def comment(repo: str, comment_id: str) -> dict:
+    """The comment as the site has it now: text, when it was made, when it was last changed."""
+    done = subprocess.run(["gh", "api", f"repos/{repo}/issues/comments/{comment_id}"], capture_output=True, text=True)
+    if done.returncode != 0:
+        raise SystemExit(f"the comment could not be read from the site: {done.stderr.strip()[:200]}")
+    got = json.loads(done.stdout)
+    return {"body": got["body"], "created_at": got["created_at"], "updated_at": got["updated_at"], "link": got["html_url"]}
+
+
+def state_digest(run: Path) -> str | None:
+    """One digest of every file of a world-run's state folder, by path and bytes."""
+    state = run / "state"
+    if not state.is_dir():
+        return None
+    whole = hashlib.sha256()
+    for path in sorted(p for p in state.rglob("*") if p.is_file()):
+        whole.update(str(path.relative_to(state)).encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return whole.hexdigest()
+
+
+def states() -> dict:
+    return {f"{column}/{world}-{run}": state_digest(RESULTS / column / f"{world}-{run}") for column, world, run in world_runs()}
 
 
 def generate(seed: str, as_of: str, out: Path) -> str:
@@ -187,11 +227,13 @@ def main(argv=None) -> int:
             parser.error("LOCK.json must be committed and every file must match it")
         if SEED.exists():
             parser.error("the sealed batch is made once")
-        said = drive3.comment(args.repo, args.comment_id)
+        said = comment(args.repo, args.comment_id)
+        if said["updated_at"] != said["created_at"]:
+            parser.error("the comment was edited after it was made")
         made = datetime.fromisoformat(said["created_at"].replace("Z", "+00:00"))
         if made <= datetime.fromisoformat(drive3.git("log", "-1", "--format=%cI", commit)):
             parser.error("the comment was not made after the lock commit")
-        held = {"lock_commit": commit, "string": said["body"], "comment_id": str(args.comment_id),
+        held = {"lock_commit": commit, "string": said["body"], "repo": args.repo, "comment_id": str(args.comment_id),
                 "comment": said["link"], "comment_made": said["created_at"],
                 "as_of": made.astimezone(timezone.utc).date().isoformat()}
         used = generate(drive3.base_seed(held), held["as_of"], SEALED)
@@ -212,20 +254,35 @@ def main(argv=None) -> int:
     if not os.environ.get("CASE3_LEDGER") or os.environ.get("CASE3_REPLIES"):
         parser.error("the sealed batch is run live, through the ledger (CASE3_LEDGER, and no CASE3_REPLIES)")
 
+    started = {"lock_commit": seed["lock_commit"], "seed": seed["seed"]}
     if args.what == "days123":
         if differences(kept, locked()):
             parser.error("a file differs from LOCK.json")
         if RESULTS.exists():
             parser.error("results/sealed is already there: nothing is rerun")
+        now = comment(seed["repo"], seed["comment_id"])
+        if (now["body"], now["created_at"], now["updated_at"]) != (seed["string"], seed["comment_made"], seed["comment_made"]):
+            parser.error("the comment the seed was made from is no longer what SEED.json holds")
         RESULTS.mkdir(parents=True)
-        (RESULTS / "STARTED.json").write_text(json.dumps({"lock_commit": seed["lock_commit"], "seed": seed["seed"]}) + "\n")
+        (RESULTS / "STARTED.json").write_text(json.dumps(started) + "\n")
         run_all(1, 3)
+        DAYS123.write_text(json.dumps({**started, "states_after_day_3": states()}, indent=2, sort_keys=True) + "\n")
         return 0
+
+    if not (RESULTS / "STARTED.json").is_file() or json.loads((RESULTS / "STARTED.json").read_text()) != started:
+        parser.error("results/sealed was not started for this lock and seed")
+    if not DAYS123.is_file():
+        parser.error("days 1 to 3 are not through: there is no DAYS123.json")
+    through = json.loads(DAYS123.read_text())
+    if {key: through.get(key) for key in started} != started or set(through["states_after_day_3"]) != set(states()):
+        parser.error("DAYS123.json is not of this lock and seed, or does not name every world-run")
 
     said = differences(kept, locked(), columns_too=False)
     if said:
         parser.error("only the columns may change after day 3: " + "; ".join(said[:5]))
     if args.what == "relock":
+        if LOCK4.exists():
+            parser.error("LOCK-day4.json is written once")
         LOCK4.write_text(json.dumps({"columns": column_files(), "changed": differences(kept, locked())},
                                     indent=2, sort_keys=True) + "\n")
         print("wrote bench/case4/LOCK-day4.json")
@@ -234,6 +291,9 @@ def main(argv=None) -> int:
         parser.error("the columns differ from LOCK-day4.json")
     if (RESULTS / "DAY4.json").exists():
         parser.error("day 4 was started already: nothing is rerun")
+    moved = sorted(name for name, digest in states().items() if digest != through["states_after_day_3"][name])
+    if moved:
+        parser.error("a state folder is not what day 3 left: " + ", ".join(moved[:6]))
     (RESULTS / "DAY4.json").write_text(json.dumps({"lock_day4": drive3.sha(LOCK4)}) + "\n")
     run_all(4, 4)
     return 0

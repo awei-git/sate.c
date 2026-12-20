@@ -35,7 +35,14 @@ def laid_out(column: Path) -> Path:
     for path in [*files_of(column), *GIVEN]:
         digest.update(path.name.encode() + b"\0" + path.read_bytes())
     home = Path(tempfile.gettempdir()) / f"case4-{column.name}-{digest.hexdigest()[:16]}"
-    if not home.exists():
+    if home.exists():                                # left by an earlier call: held to the bytes it should have
+        expected = {str(Path("system") / path.relative_to(column)): path.read_bytes() for path in files_of(column)}
+        expected.update({path.name: path.read_bytes() for path in GIVEN})
+        found = {str(path.relative_to(home)): path.read_bytes() for path in sorted(home.rglob("*"))
+                 if path.is_file() and "__pycache__" not in path.parts}
+        if found != expected:
+            sys.exit(f"{home.name} in the temporary folder does not hold the column's files as they are: remove it")
+    else:
         fresh = Path(tempfile.mkdtemp(prefix=f"case4-{column.name}-"))
         for path in files_of(column):
             target = fresh / "system" / path.relative_to(column)

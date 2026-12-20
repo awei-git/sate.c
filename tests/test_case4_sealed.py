@@ -53,10 +53,67 @@ def test_every_column_runs_every_world_twice():
 def test_the_lock_names_every_file_of_the_case_that_decides_a_result():
     held = sealed_run.locked()
     for name in ("judge.py", "stages.py", "new_rule.py", "drive.py", "events.py", "make.py", "scoreboard.py",
-                 "sealed_run.py", "README.md", "model.py", "checkpoint.py", "run_written.py"):
+                 "sealed_run.py", "README.md", "model.py", "checkpoint.py", "run_written.py", "sample.py",
+                 "change_brief.py", "change_package.py", "build_session.py"):
         assert f"bench/case4/{name}" in held["case"], name
+    for name in ("README.md", "drive.py", "reading.py", "check.py", "judge.py", "call_model.py"):
+        assert f"bench/case3/{name}" in held["case3"], name
     assert held["engine"] and held["original"] and held["debug"]
-    assert not any(path.endswith("BUILD.json") for column in held["columns"].values() for path in column)
+    for column in ("E", "E2"):                      # the account of the sessions that wrote it is locked with the code
+        assert f"bench/case4/columns/{column}/BUILD.json" in held["columns"][column]
+
+
+def test_every_python_file_the_case_imports_from_its_own_folder_is_in_the_lock():
+    held = sealed_run.locked()["case"]
+    here = ROOT / "bench" / "case4"
+    for path in sorted(here.glob("*.py")):
+        if path.name in ("__init__.py", "run_package.py"):        # run_package.py is locked with column C
+            continue
+        assert f"bench/case4/{path.name}" in held, path.name
+
+
+def test_a_state_folder_has_one_digest_that_moves_with_any_byte_or_name(tmp_path):
+    run = tmp_path / "s1-1"
+    (run / "state" / "days" / "1").mkdir(parents=True)
+    (run / "state" / "book.json").write_text("{}")
+    (run / "state" / "days" / "1" / "done").write_text("")
+    first = sealed_run.state_digest(run)
+    assert first == sealed_run.state_digest(run) and sealed_run.state_digest(tmp_path / "none") is None
+    (run / "state" / "book.json").write_text("{ }")
+    second = sealed_run.state_digest(run)
+    (run / "state" / "days" / "1" / "done").rename(run / "state" / "days" / "1" / "doen")
+    assert len({first, second, sealed_run.state_digest(run)}) == 3
+
+
+def test_a_world_run_that_left_nothing_is_counted_as_one_that_kept_nothing():
+    batch, results = ROOT / "bench" / "case4" / "debug", ROOT / "bench" / "case4" / "results" / "debug"
+    found = scoreboard.table(batch, results, until_day=3)["E"]["row"]
+    planned = scoreboard.table(batch, results, until_day=3, runs=3)["E"]["row"]
+    assert (found["world_runs"], found["ran"], found["days_1_to_3_all_kept"]) == (2, 2, 2)
+    assert (planned["world_runs"], planned["ran"], planned["days_1_to_3_all_kept"]) == (6, 2, 2)
+    assert planned["days_kept_of"] == [6, 18] and planned["each_rule_kept"]["2"] == 2
+
+
+def test_the_ledger_and_the_drivers_account_say_the_same_of_a_recorded_run():
+    batch, results = ROOT / "bench" / "case4" / "debug", ROOT / "bench" / "case4" / "results" / "debug"
+    ledger = scoreboard.read_ledger(ROOT / "bench" / "case4" / "results" / "ledger.jsonl")
+    row = scoreboard.table(batch, results, ledger=ledger)["E"]["row"]
+    assert row["by_the_ledger"]["differs_from_the_account"] == []
+    assert row["by_the_ledger"]["model_calls_a_run"] == row["model_calls_a_run"]
+    assert scoreboard.spent(ledger)["E"]["build"] > 1
+
+
+def test_a_day_4_that_did_not_finish_keeps_no_rule(monkeypatch):
+    batch, results = ROOT / "bench" / "case4" / "debug", ROOT / "bench" / "case4" / "results" / "debug"
+    real = scoreboard.judge.judge
+
+    def unfinished(*args, **more):
+        said = real(*args, **more)
+        said["days"]["4"]["finished"] = False
+        return said
+    monkeypatch.setattr(scoreboard.judge, "judge", unfinished)
+    day4 = scoreboard.one(batch, results, "E", results / "E" / "w1-1", 4)["day_4"]
+    assert (day4["new_rule_held"], day4["rule_5_kept"], day4["rules_1_to_4_kept"]) == (False, False, False)
 
 
 def test_the_table_reads_the_debug_tries_of_a_written_column():
@@ -67,3 +124,20 @@ def test_the_table_reads_the_debug_tries_of_a_written_column():
     assert row["day_4"]["tested"] == 2
     days123 = scoreboard.table(ROOT / "bench" / "case4" / "debug", results, until_day=3)["E"]
     assert "day_4" not in days123["row"] and json.dumps(days123)
+
+
+def test_a_laid_out_folder_that_was_changed_is_not_run_from(tmp_path, monkeypatch):
+    import pytest
+    import tempfile
+    from bench.case4 import run_written
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    column = ROOT / "bench" / "case4" / "columns" / "E"
+    home = run_written.laid_out(column)
+    assert home == run_written.laid_out(column) and (home / "system" / "run.py").read_bytes() == (column / "run.py").read_bytes()
+    (home / "system" / "run.py").write_text("print('something else')\n")
+    with pytest.raises(SystemExit):
+        run_written.laid_out(column)
+    (home / "system" / "run.py").write_bytes((column / "run.py").read_bytes())
+    (home / "extra.py").write_text("")
+    with pytest.raises(SystemExit):
+        run_written.laid_out(column)
