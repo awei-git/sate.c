@@ -322,19 +322,42 @@ and broke after the change.
   function from a record and the scores so far to a list of what broke) and nothing of the
   rule. E and E2 were not told the shape before their change; they are handed the file itself
   then. C was tried on the debug worlds again after the round.
-- 2026-12-20: how C's one change goes, said before the lock because the page left it open.
+- 2026-12-20: how C's one change goes, and one sentence of the page amended before the lock.
   (1) `place`: the check file is copied into the package's acceptance as it is, with its
   digest, as one more criterion of the synthesis; the acceptance of rules 1 to 4 and every
   prompt stay as they are. This is the person's step and it is timed. (2) `propose`, on a copy
   of one world-run's state: the world-runs are taken in the order s1-1, s1-2, s2-1, s2-2, s3-1,
   s3-2 and the first whose kept synthesis of day 2 or 3 breaks the check is used; that run is
   said wrong and handed to the Evolver, which may change one prompt; the engine's gates decide.
-  When no kept synthesis of any world-run breaks the check there is no failure to hand over,
-  and no prompt change comes out. (3) `settle`: a person approves or refuses; an approved text
-  is written into the package, and every world-run's state takes it on its next day.
-  The placed check stays in C's acceptance on day 4 whether or not a prompt change comes out:
-  it is the same file E and E2 are handed and may call from their own code, and where a column
-  puts it is that column's way of working. "Runs day 4 as it was" is said of the prompts. The
-  table says for C which of the two it was, and the placed check alone is named as such.
+  A state the step cannot use (it holds other open errors) is passed over for the next in the
+  order; other errors are never handed over with it. (3) `settle`: a person approves or
+  refuses; an approved text is written into the package, and every world-run's state takes it
+  on its next day.
+  **The amendment.** The page says a column whose change does not come out "runs day 4 as it
+  was". For C that sentence now reads: the prompts are as they were, and the placed check
+  stays in the acceptance. A reviewer who builds no column read this as a change of the
+  sentence and not a reading of it, and it is entered as one. The reason: the engine holds
+  every plan to whatever the acceptance holds from the next day on, and sends a plan back with
+  the check's words up to three times, so "as it was" cannot be had without taking the file
+  out again by hand. The table names for C one of four: the placed check alone, because no
+  kept synthesis of days 2 and 3 broke it; the placed check alone, because no change passed
+  the gates; the placed check alone, because the person refused the change; or the placed
+  check with a changed prompt.
+- 2026-12-20: what is not the same for the columns at the change, said before the lock.
+  C's change has two parts, and the first cannot fail: if the second gives nothing, C still
+  has the check in its acceptance. E and E2 change in one session, and a session that leaves a
+  system that does not start leaves the column as it was before, with no check. C's place for
+  a check file was built before the lock and costs no model call at the change; E and E2 see
+  the file for the first time inside their session and fit it in on that budget. A plan the
+  placed check sends back is handed to C's model again with the check's words, so the rule
+  reaches the model at run time. Against that, E and E2 may change code and prompts together
+  and need no failure of days 2 and 3 to work from: C's path works from a failure that
+  happened, theirs from the rule's text. The generator makes sure someone is benched on day 4;
+  it does not make sure the rule was broken on days 2 and 3.
+- 2026-12-20: three numbers added to what is measured, for day 4, so that a rule kept at the
+  first answer shows apart from a rule kept after a plan was sent back: model calls on day 4
+  a world-run (seven when nothing is asked again, for every column); and for C, from the
+  engine's own account of each run, how often the placed check sent a plan back and in how
+  many world-runs the first plan handed in was kept.
 - 2026-12-20: the Evolver of C runs on the large model like every other change; the package as
   handed in named a middle model for it, and that one line was set right before the lock.

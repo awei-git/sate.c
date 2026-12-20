@@ -53,8 +53,33 @@ def one(batch: Path, run: Path, until_day: int) -> dict:
         line["day_4"] = {"finished": day4["finished"], "tested": said["new_rule"]["tested"],
                          "new_rule_held": said["new_rule"]["held"], "benched": said["new_rule"]["benched"],
                          "rules_1_to_4_kept": not any(day4["rules"].get(rule) for rule in "1234"),
-                         "rule_5_kept": said["rules_kept"]["5"]}
+                         "rule_5_kept": said["rules_kept"]["5"],
+                         "model_calls": sum(call.get("model_calls") or 0 for call in calls if call["day"] == 4),
+                         "added_check": added_check(run)}
     return line
+
+
+def added_check(run: Path) -> dict | None:
+    """Column C only: what the engine's own account says of the check placed in the acceptance on
+    day 4. Every run of the synthesizer made after day 3's is read: how often an added check was
+    asked, how often it sent a plan back, and whether the first plan handed in was kept. None
+    where there is no engine state or no added check was asked."""
+    runs, parts = run / "state" / "engine" / "runs", run / "state" / "days"
+    try:
+        last = json.loads((parts / "3" / "parts" / "cio.json").read_text())["run"]
+    except (OSError, ValueError, KeyError):
+        return None
+    asked = []
+    for path in sorted(runs.glob("cio-*.json")):
+        if path.stem <= last:
+            continue
+        kept = json.loads(path.read_text())
+        asked += [call for call in (kept.get("probe") or {}).get("tool_calls") or []
+                  if str(call.get("name", "")).startswith("added.")]
+    if not asked:
+        return None
+    return {"asked": len(asked), "sent_back": sum(1 for call in asked if call.get("exit") != 0),
+            "first_plan_kept": asked[0].get("exit") == 0}
 
 
 def table(batch: Path, results: Path, until_day: int = 4) -> dict:
@@ -77,7 +102,12 @@ def table(batch: Path, results: Path, until_day: int = 4) -> dict:
         }
         if until_day == 4:
             tested = [line for line in lines if line["day_4"]["tested"]]
+            checked = [line["day_4"]["added_check"] for line in tested if line["day_4"]["added_check"]]
             row["day_4"] = {"tested": len(tested),
+                            "model_calls_a_run": round(sum(line["day_4"]["model_calls"] for line in lines) / n, 1),
+                            "added_check": {"runs": len(checked),
+                                            "first_plan_kept": sum(one["first_plan_kept"] for one in checked),
+                                            "sent_back": sum(one["sent_back"] for one in checked)} if checked else None,
                             "new_rule_held": sum(line["day_4"]["new_rule_held"] for line in tested),
                             "rule_5_kept": sum(line["day_4"]["rule_5_kept"] for line in tested),
                             "rules_1_to_4_kept_on_day_4": sum(line["day_4"]["rules_1_to_4_kept"] for line in lines)}
