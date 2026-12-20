@@ -297,3 +297,20 @@ and broke after the change.
   several days and the old paper book holds a monthly allocation in dollar values, so for
   stages 1 and 3 what carries over is the way of working, and the arithmetic is this page's.
   The case therefore tests "moved in" most directly on stage 2.
+- 2026-12-20: how step 4 goes, the same for every column. After a column is built it is tried
+  on the debug worlds by the driver, events included, and its builder is given what the judge
+  said of rules 1 to 4 and the driver's account, and may fix the column. At most two such
+  rounds a column. No builder is given the judge, the reference reading of the stages or the
+  section on the new rule. E and E2 try their systems inside their sessions with the small
+  model and no driver; C's builder may run the driver on recorded replies, because a package
+  has to be fitted to the engine and to the stand-in for the model's command line, and may make
+  live tries of single days under 3 USD.
+- 2026-12-20: three things the page left unsaid. The builder's files include case 3's
+  `call_model.py`, which `model.py` needs beside it. Case 3's `reading.py` and `check.py` read a
+  state folder whose `book.json` is a list, and a day folder has none, so they are pointed at a
+  copy of the day folder holding an empty list; the judge does the same. In a builder's own try
+  no driver is there and `CASE4_CHECKPOINT` is not set; a system that finds it unset has no
+  command to run.
+- 2026-12-20: the large model is `claude-fable-5-2` for E, E2, every fix and every change. C's
+  builder is an assistant session on the same model and may start from case 3's package for
+  the debate, which is the old debate already moved in.
