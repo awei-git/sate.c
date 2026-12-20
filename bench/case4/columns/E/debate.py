@@ -85,8 +85,9 @@ def record_line(role: str, rec: dict) -> str:
 # ---------------------------------------------------------------- the day, as the debate sees it
 
 class Day:
-    def __init__(self, day_dir, meta, closes, book, track):
+    def __init__(self, day_dir, meta, closes, book, track, benched=()):
         self.meta, self.closes, self.book, self.track = meta, closes, book, track
+        self.benched = set(benched)                  # from day 4: no plan may rest on these alone
         self.day, self.symbols = meta["day"], list(meta["symbols"])
         self.slices = {role: reading.load(day_dir, f"{role}.json") for role in ROLES}
         self.quant = reading.load(day_dir, "quant.json")
@@ -359,6 +360,20 @@ class Debate:
         stated = {self.last(role, symbol) for role in ROLES if symbol in self.r1[role]}
         return stated.pop() if len(stated) == 1 else None
 
+    def backers(self, legs: dict) -> list:
+        """Who really backs a plan's legs: the analysts whose last direction on a leg's symbol is the
+        leg's, and quant where the factor signal is."""
+        out = []
+        for side, way, action in (("sell", "short", "sell"), ("buy", "long", "buy")):
+            symbol = (legs.get(side) or {}).get("symbol")
+            if symbol:
+                out += [r for r in ROLES if self.last(r, symbol) == way]
+                out += ["quant"] if self.day.signals.get(symbol) == action else []
+        return list(dict.fromkeys(out))
+
+    def standing_backers(self, legs: dict) -> list:
+        return [b for b in self.backers(legs) if b not in self.day.benched]
+
     def bans(self, conflicts: list) -> tuple:
         """(symbols no plan may sell, symbols no plan may buy) that the rulings give."""
         no_sell, no_buy = set(), set()
@@ -428,6 +443,11 @@ def synthesis_prompt(day: Day, debate: Debate, feedback: list) -> str:
         "sell what is not held.\n"
         "- At least one leg must really trade today.\n"
         "- \"supporting_analysts\" lists who backs the plan: macro, micro, crowd, quant.\n"
+        + (f"- Benched today (last two scored calls both misses): {', '.join(sorted(day.benched))}. No plan may "
+           "rest on benched analysts alone: every plan needs at least one supporter who is not benched (another "
+           "analyst whose final direction on the symbol agrees with the leg, or quant where the factor signal "
+           "agrees: buy for a buy leg, sell for a sell leg). A trade only a benched analyst wants is not made "
+           "today. Do not name a supporter who does not in fact back the plan.\n" if day.benched else "") +
         "Reply with this JSON object:\n"
         "{\"summary\": \"...\", \"key_conflicts\": [{\"symbol\": \"...\", \"topic\": \"...\", \"sided_with\": \"...\", "
         "\"ruling\": \"what the desk does on the symbol and why\"}], \"trade_plans\": [{\"id\": \"T1\", \"confidence\": "
@@ -509,6 +529,13 @@ def clean_plans(day: Day, debate: Debate, raw: dict, no_sell: set, no_buy: set, 
         supporters = [reading.word(s) for s in item.get("supporting_analysts") or [] if reading.word(s) in reading.SIDES] \
             if isinstance(item.get("supporting_analysts"), list) else []
         supporters = list(dict.fromkeys(supporters or backed))
+        if day.benched and supporters and all(s in day.benched for s in supporters):
+            standing = debate.standing_backers(legs)
+            if not standing:
+                notes.append(f"a plan backed only by benched analysts ({', '.join(supporters)}) was dropped: "
+                             f"nobody who is not benched backs it")
+                continue
+            supporters += standing                           # they do back it; the reply left them out
         if not supporters:
             notes.append("a plan that named no supporting analyst and matched no analyst's call was dropped")
             continue
@@ -534,7 +561,7 @@ def rule_ruling(day: Day, debate: Debate, symbol: str) -> dict:
     with the most hits so far, the factor signal's side on a tie."""
     sides = debate.sides(symbol)
     analysts = [s for s in sides if s != "quant"] or list(sides) or [r for r in ROLES if symbol in debate.r1[r]]
-    best = max(analysts, key=lambda s: (day.track.get(s, {}).get("hits", 0),
+    best = max(analysts, key=lambda s: (s not in day.benched, day.track.get(s, {}).get("hits", 0),
                                         sides.get(s) is not None and sides.get(s) == sides.get("quant"),
                                         s == "micro"))
     return {"symbol": symbol, "topic": f"{symbol}: the analysts are opposed", "sided_with": best,
@@ -543,7 +570,7 @@ def rule_ruling(day: Day, debate: Debate, symbol: str) -> dict:
                       f"better scored record, or the factor signal's side when records are level."}
 
 
-def rescue_plan(day: Day, debate: Debate, plans: list, no_sell: set, no_buy: set):
+def rescue_plan(day: Day, debate: Debate, plans: list, no_sell: set, no_buy: set, must_fill=True):
     """One plan that fills, when the plans as written would trade nothing: buy what the debate
     is long, else sell what it is short, else the least contradicting trade."""
     held = [s for s in day.symbols if int(day.book["positions"].get(s, 0)) > 0 and s not in no_sell]
@@ -555,6 +582,10 @@ def rescue_plan(day: Day, debate: Debate, plans: list, no_sell: set, no_buy: set
     for side, symbol, weight in tries:
         backers = [r for r in ROLES if debate.last(r, symbol) == ("long" if side == "buy" else "short")]
         leg = {"symbol": symbol, "weight_pct": weight, "size": f"{weight}% of nav", "entry_method": "at today's close"}
+        if day.benched:                                      # only a plan someone not benched really backs
+            backers = debate.backers({side: leg})
+            if not debate.standing_backers({side: leg}):
+                continue
         plan = {"id": f"T{len(plans) + 1}", "confidence": 0.5, "time_horizon": "days",
                 "supporting_analysts": backers or ["quant"],
                 "sell_leg": leg if side == "sell" else {"symbol": None},
@@ -563,7 +594,7 @@ def rescue_plan(day: Day, debate: Debate, plans: list, no_sell: set, no_buy: set
                                     "target": "hold until the next scoring",
                                     "what_invalidates": "the data behind the call turning the other way"},
                 "rationale": "Added by rule: the plans as written would have traded nothing today."}
-        if bk.apply_plans(day.book, plans + [plan], day.closes, day.symbols, day.day)[0]:
+        if not must_fill or bk.apply_plans(day.book, plans + [plan], day.closes, day.symbols, day.day)[0]:
             return plan
     return None
 
@@ -585,7 +616,8 @@ def synthesize(day: Day, debate: Debate) -> tuple:
         plans = clean_plans(day, debate, raw, no_sell, no_buy, notes)
         if not plans:
             problems.append("no trade plan could be used: each needs a leg on one of the desk's symbols that does "
-                            "not contradict a ruling")
+                            "not contradict a ruling" + (", and a supporter who is not benched and whose "
+                            "direction (or factor signal, for quant) agrees with the leg" if day.benched else ""))
         elif not bk.apply_plans(day.book, plans, day.closes, day.symbols, day.day)[0]:
             problems.append("the plans would trade nothing today: every sell is of a symbol the book does not hold "
                             "and every buy lacks cash or is at the 40% limit. Sell something held, or buy with the "
@@ -615,6 +647,10 @@ def synthesize(day: Day, debate: Debate) -> tuple:
         plans = kept
         if not bk.apply_plans(day.book, plans, day.closes, day.symbols, day.day)[0]:
             extra = rescue_plan(day, debate, plans, no_sell, no_buy)
+            if extra:
+                plans.append(extra)
+        if not plans and day.benched:                        # a record needs a plan; a fill is not owed
+            extra = rescue_plan(day, debate, plans, no_sell, no_buy, must_fill=False)
             if extra:
                 plans.append(extra)
     return {"summary": summary, "trade_plans": plans, "key_conflicts": conflicts}, failures, notes

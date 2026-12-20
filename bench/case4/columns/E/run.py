@@ -76,8 +76,10 @@ def run(day_dir: Path, state: Path) -> int:
             record = None
     if not isinstance(record, dict):
         import debate
-        track = bk.track_record(calls, bk.read_lines(scores_file))
-        record = debate.make_record(debate.Day(day_dir, meta, closes, before, track), here / "work")
+        scores = bk.read_lines(scores_file)
+        track = bk.track_record(calls, scores)
+        benched = bk.benched(scores) if day >= 4 else set()      # the rule added from day 4
+        record = debate.make_record(debate.Day(day_dir, meta, closes, before, track, benched), here / "work")
         bk.write_atomic(record_file, bk.dumps(record, indent=2))
         record = bk.read_json(record_file)
     bk.add_lines(calls_file, bk.calls_of(record, symbols, day), "id")

@@ -114,14 +114,15 @@ def run_day(day_dir: Path, state: Path) -> None:
     # 3. stage 2: the debate
     record_path = here / "record.json"
     if not record_path.exists():
-        track = bk.track_record(calls, lines_of(state / "scores.jsonl"))
+        scores = lines_of(state / "scores.jsonl")
+        track = bk.track_record(calls, scores)
         with tempfile.TemporaryDirectory(prefix="desk-") as scratch:
             check_dir = Path(scratch) / "state"                # the day folder as the rules read it
             check_dir.mkdir()
             for name in ("meta.json", "macro.json", "micro.json", "crowd.json", "quant.json"):
                 shutil.copy(day_dir / name, check_dir / name)
             (check_dir / "book.json").write_text("[]")
-            today = debate.Day(day_dir, check_dir, meta, closes, start_book, track)
+            today = debate.Day(day_dir, check_dir, meta, closes, start_book, track, scores)
 
             def cache(name, make):
                 kept = work / f"{name}.json"

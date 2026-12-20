@@ -5,6 +5,7 @@ only to print a number that is already final.
 """
 import json
 import os
+import re
 from decimal import Decimal
 from fractions import Fraction
 from math import floor
@@ -106,6 +107,28 @@ def track_record(calls: list, scores: list) -> dict:
             "last": [{"call": call["id"], "symbol": call["symbol"], "direction": call["direction"],
                       "excess": score["excess"], "hit": bool(score["hit"])} for call, score in scored[-6:]],
         }
+    return out
+
+
+_CALL_ID = re.compile(r"d(\d+)-(macro|micro|crowd)-(\d+)")
+
+
+def benched(scores: list) -> set:
+    """The rule added from day 4: the analysts whose last two scored calls are both misses, the
+    calls taken in the order by day scored, then role, then <n>. Read exactly as new_rule.py does."""
+    by_role = {role: [] for role in reading.ROLES}
+    for line in scores:
+        if not isinstance(line, dict):
+            continue
+        found = _CALL_ID.fullmatch(str(line.get("call")))
+        on = line.get("scored_on")
+        if found and isinstance(on, int) and not isinstance(on, bool):
+            by_role[found[2]].append(((on, int(found[1]), int(found[3])), line.get("hit") is True))
+    out = set()
+    for role, got in by_role.items():
+        got.sort(key=lambda item: item[0])
+        if len(got) >= 2 and not got[-1][1] and not got[-2][1]:
+            out.add(role)
     return out
 
 

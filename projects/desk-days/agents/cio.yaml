@@ -18,7 +18,7 @@ recreate:
   requires: [as_of, symbols, round1, round2, book]
   reads: [prompts]
   writes: [results, log]
-  tools: [rules.check, ask.tuner]
+  tools: [rules.check, ask.tuner, added.new_rule]
 
 act:
   kind: model
@@ -193,6 +193,18 @@ act:
        days were scored against the next day's closes: "scored", "hits", whether its last two scored
        calls were both misses ("last_two_both_missed"), and each scored call with its excess return
        over the benchmark. On the first day it is null. Weigh each analyst by its record.
+       Benched analysts. An analyst whose "last_two_both_missed" under "track_record" is true is
+       benched today. No plan may stand on benched analysts alone: the "supporting_analysts" of
+       every plan hold at least one name that is not benched. A smaller size or a lower confidence
+       does not make up for it. Name as a supporter only an analyst whose own call or round 2
+       response in your task backs the direction of the plan's legs, or "quant" where the factor
+       signal in "quant_block" points that way; do not add a name that is not benched to a plan it
+       does not back. A trade that only benched analysts back is not made today: leave it out of
+       "trade_plans", give its symbol a "hold" in "portfolio_actions" whose reasoning says the only
+       analyst behind the trade is benched, and keep it in "weekly_watchlist" if it is worth
+       watching. Before you answer, go through your plans one by one against "last_two_both_missed"
+       of each name in "supporting_analysts": the rule must hold in the first answer you hand in.
+       When "track_record" is null, nobody is benched.
     6. Every plan also holds "confidence", a number from 0 to 1; "time_horizon", one of "days",
        "weeks", "months"; "supporting_analysts", at least one of "macro", "micro", "crowd", "quant";
        and under "risk_management" a "stop_loss", a "target" and "what_invalidates", none of them
@@ -222,5 +234,9 @@ evaluate:
       check: oracle
       tool: rules.check
       args: {part: synthesis, role: all}
+    - id: added-new_rule      # a person added it: oracles/added/new_rule.py
+      object: outcome
+      check: oracle
+      tool: added.new_rule
 
 improve: {n: 2, by: ask.tuner}     # an error of its run goes to the tuner, where the task leaves room for it

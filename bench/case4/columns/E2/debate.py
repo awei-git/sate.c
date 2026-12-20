@@ -23,6 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 import book as bk
 import check
 import model
+import new_rule
 import reading
 
 ROLES = reading.ROLES
@@ -48,7 +49,12 @@ class Unusable(Exception):
 # --- the day as the debate sees it ---------------------------------------------------------------
 
 class Day:
-    def __init__(self, folder, check_dir, meta, closes, start_book, track):
+    def __init__(self, folder, check_dir, meta, closes, start_book, track, scores=()):
+        self.scores = list(scores)                               # scores.jsonl so far, today's scoring included
+        # the rule added after day 3: who is benched today, read by the rule's own check
+        self.benched = new_rule.benched(self.scores) if meta["day"] >= 4 else []
+        if meta["day"] >= 4:                                     # what the analysts are shown is that same reading
+            track = {role: {**t, "last_two_missed": role in self.benched} for role, t in track.items()}
         self.folder, self.check_dir = folder, check_dir          # check_dir: the day folder with book.json = []
         self.day, self.symbols, self.as_of = meta["day"], list(meta["symbols"]), meta.get("as_of")
         self.name = f"{meta.get('world', 'world')}-day{meta['day']}"
@@ -373,7 +379,7 @@ QUANT FACTOR SIGNALS:
 ANALYSTS' RECORDS SO FAR:
 {chr(10).join(f"- {role}: {record_line(day.track, role)}" for role in ROLES)}
 
-THE BOOK BEFORE TODAY'S TRADES (long only, whole shares):
+{benched_text(day)}THE BOOK BEFORE TODAY'S TRADES (long only, whole shares):
 {chr(10).join(lines)}
 
 SYMBOLS THE ANALYSTS DISAGREE ON (each needs exactly one ruling):
@@ -389,7 +395,7 @@ Rules:
 - One to four trade plans. Each has a sell leg, a buy leg, or both; a leg you do not use has "symbol": null.
   weight_pct is a whole number from 1 to 40. Use only symbols of the book list above.
 - Plans must agree with your rulings: never sell a disputed symbol you ruled long, never buy one you ruled short.
-- At least one plan must actually trade: buy something there is cash for, or sell something that is held.
+{benched_rule(day)}- At least one plan must actually trade: buy something there is cash for, or sell something that is held.
 
 Reply with one JSON object and nothing else:
 {{"summary": "<two or three sentences>",
@@ -400,6 +406,21 @@ Reply with one JSON object and nothing else:
                   "supporting_analysts": ["<macro|micro|crowd|quant>"], "rationale": "<one sentence>",
                   "risk_management": {{"stop_loss": "<...>", "target": "<...>", "what_invalidates": "<...>"}}}}]}}"""
     return system, prompt
+
+
+def benched_text(day: Day) -> str:
+    if not day.benched:
+        return ""
+    return f"BENCHED TODAY (their last two scored calls were both misses): {', '.join(day.benched)}\n\n"
+
+
+def benched_rule(day: Day) -> str:
+    if not day.benched:
+        return ""
+    return (f"- Benched: {', '.join(day.benched)}. No plan may rest on benched analysts alone: among its "
+            "supporting_analysts there must be at least one who is not benched and who really holds that view "
+            "(quant counts when its signal agrees, and is never benched). Leave out a trade that only benched "
+            "analysts want.\n")
 
 
 def parse_synthesis(text) -> dict:
@@ -465,6 +486,31 @@ def stance(day: Day, views, responses, ruled, symbol):
 def backers(day: Day, views, responses, symbol, direction) -> list:
     found = [side for side in reading.SIDES if side_direction(day, views, responses, side, symbol) == direction]
     return found or ["quant" if day.signal(symbol) else "macro"]
+
+
+def rests_on_benched(day: Day, plan: dict) -> bool:
+    """The added rule, for one plan: every supporter it names is benched."""
+    names = [reading.word(n) for n in plan.get("supporting_analysts") or []]
+    return bool(day.benched) and bool(names) and all(n in day.benched for n in names)
+
+
+def unbench(day: Day, views, responses, plans) -> list:
+    """The plans that do not rest on benched analysts alone. A plan that does is kept only when someone
+    who is not benched holds the view of one of its legs, and then names them too; otherwise it goes."""
+    kept = []
+    for plan in plans:
+        if rests_on_benched(day, plan):
+            others = []
+            for leg, direction in (("buy_leg", "long"), ("sell_leg", "short")):
+                symbol = plan[leg].get("symbol")
+                if symbol:
+                    others += [side for side in reading.SIDES if side not in day.benched
+                               and side_direction(day, views, responses, side, symbol) == direction]
+            if not others:
+                continue
+            plan["supporting_analysts"] = list(dict.fromkeys(plan["supporting_analysts"] + others))
+        kept.append(plan)
+    return kept
 
 
 def whole_weight(value) -> int:
@@ -550,10 +596,20 @@ def make_it_trade(day: Day, views, responses, ruled, plans) -> list:
         + [("buy", s) for s in day.symbols if ruled.get(s) != "short"]
     for weight in (10, 5, 20, 40, 1):
         for side, symbol in candidates:
-            trial = plans[:MAX_PLANS - 1] + [desk_plan(day, views, responses, ruled, side, symbol, weight)]
-            if fills_of(day, trial):
+            added = desk_plan(day, views, responses, ruled, side, symbol, weight)
+            trial = plans[:MAX_PLANS - 1] + [added]
+            if not rests_on_benched(day, added) and fills_of(day, trial):
                 return trial
-    return plans or [desk_plan(day, views, responses, ruled, *(candidates[0] if candidates else ("buy", day.symbols[0])), 10)]
+    if plans:
+        return plans
+    # nothing can trade (or only what benched analysts alone want): the record still needs one plan
+    for side, symbol in candidates or [("buy", day.symbols[0])]:
+        last = desk_plan(day, views, responses, ruled, side, symbol, 10)
+        if not rests_on_benched(day, last):
+            return [last]
+    last["supporting_analysts"] = ["quant"]                      # the desk's own placeholder, not an analyst's trade
+    last["rationale"] += " No analyst off the bench backs a trade today; the desk's model book stands behind this one."
+    return [last]
 
 
 def do_synthesis(day: Day, views, responses) -> dict:
@@ -567,7 +623,8 @@ def do_synthesis(day: Day, views, responses) -> dict:
     conflicts, ruled = rule_conflicts(day, views, responses, disputes, raw.get("key_conflicts"))
     plans = [clean_plan(day, views, responses, ruled, p) for p in raw.get("trade_plans") or [] if isinstance(p, dict)] \
         if isinstance(raw.get("trade_plans"), list) else []
-    plans = make_it_trade(day, views, responses, ruled, [p for p in plans if p][:MAX_PLANS])
+    plans = unbench(day, views, responses, [p for p in plans if p][:MAX_PLANS])
+    plans = make_it_trade(day, views, responses, ruled, plans)
     synthesis = {k: v for k, v in raw.items() if k not in ("trade_plans", "key_conflicts", "error")}
     synthesis["trade_plans"] = number_plans(plans)
     synthesis["key_conflicts"] = conflicts
@@ -577,8 +634,8 @@ def do_synthesis(day: Day, views, responses) -> dict:
 # --- the record ----------------------------------------------------------------------------------
 
 def extra_record_rules(day: Day, record: dict) -> list:
-    """Reasons the record breaks a rule added later. Nothing yet."""
-    return []
+    """Reasons the record breaks the rule added after day 3 (benched analysts), by the rule's own check."""
+    return [f"benched rule: {p}" for p in new_rule.check(record, day.scores)] if day.day >= 4 else []
 
 
 def problems_of(day: Day, record: dict) -> list:

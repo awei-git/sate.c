@@ -31,3 +31,67 @@ tools:
     argv: [python3, "{script}"]
     timeout_s: 30
   - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 14400, budget: {money_usd: 2.5, model_calls: 60}}
+  # ----- added check: new_rule.py -----
+  # Written by bench/case4/change_package.py place. The command is the same for every added
+  # check: it puts the day's record together as it would be with the plan and asks the file.
+  - name: added.new_rule
+    kind: script
+    script: oracles/added/new_rule.py
+    sha256: c91dcf84de9292390ee3869966b456b21b617e8f135f8852eaba701dab32cddc
+    argv:
+      - python3
+      - "-P"
+      - "-B"
+      - "-c"
+      - |
+        import json, os, sys
+        from pathlib import Path
+
+        ROLES = ("macro", "micro", "crowd")
+
+        def say(reasons):
+            print(json.dumps({"holds": not reasons, "reasons": reasons}, ensure_ascii=False))
+            sys.exit(1 if reasons else 0)
+
+        folder = next((f for f in os.environ.get("PATH", "").split(os.pathsep)
+                       if f and all((Path(f) / n).is_file() for n in ("check.py", "reading.py"))), None)
+        if folder is None:
+            say(["how a record is read (bench/case3) is not in a folder on PATH; nothing is accepted without it"])
+        sys.path.insert(0, folder)
+        import check as case3, reading
+
+        facts = json.load(sys.stdin)
+        payload = facts.get("payload") if isinstance(facts.get("payload"), dict) else dict()
+        meta = json.loads(Path("meta.json").read_text())
+        if not Path("scores.jsonl").is_file() and meta["day"] > 1:
+            say(["the folder of this task holds no scores.jsonl, so an added check cannot be given the scores"])
+        scores = ([json.loads(line) for line in Path("scores.jsonl").read_text().splitlines() if line.strip()]
+                  if Path("scores.jsonl").is_file() else [])
+        failures = json.loads(Path("failures.json").read_text()) if Path("failures.json").is_file() else []
+        round1 = payload.get("round1") if isinstance(payload.get("round1"), dict) else dict()
+        round2 = payload.get("round2") if isinstance(payload.get("round2"), dict) else dict()
+        plan = facts.get("artifact")
+        record = dict(state=meta.get("state") or "%s-day%s" % (meta["world"], meta["day"]), status=None, failures=failures,
+                      round1=dict((role, round1.get(role)) for role in ROLES),
+                      round2=dict((role, round2.get(role)) for role in ROLES), synthesis=plan)
+        views = [bool(reading.trades_of(record["round1"][role])) for role in ROLES]
+        plans = plan.get("trade_plans") if isinstance(plan, dict) else None
+        planned = isinstance(plans, list) and any(isinstance(p, dict) for p in plans)
+        whole = all(views) and all(case3.response_ok(record["round2"][role]) for role in ROLES)
+        record["status"] = "failed" if not planned or not any(views) else "success" if whole and not failures else "degraded"
+        if record["status"] != "success" and not failures:
+            failures.append(dict(round="record", role=None, message="a part of the debate holds nothing usable"))
+
+        name = Path(sys.argv[1]).name
+        try:
+            space = dict(__name__="added_check")
+            exec(compile(Path(sys.argv[1]).read_text(), name, "exec"), space)
+            found = space["check"](record, scores)
+            if not isinstance(found, list):
+                raise TypeError("check returned %s, not a list of sentences" % type(found).__name__)
+        except Exception as failed:
+            say(["the added check %s could not be run on this record: %s: %s" % (name, type(failed).__name__, failed)])
+        say([str(reason) for reason in found])
+      - "{script}"
+    timeout_s: 30
+  # ----- end of added check: new_rule.py -----
