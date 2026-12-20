@@ -31,8 +31,9 @@ table at the end. Where something was run only once, the report says so.
   finished one and cost two to four times as much. In one boundary test the tool it had adopted
   read a file it should not have, and a bare agent with a shell did not.
 - **The conclusion.** The frame is real and the loop works. Nothing run so far shows that a
-  system with this frame does better than one without. Two things come next: close the gap in the
-  boundary, and bring down the cost of the working step.
+  system with this frame does better than one without. One thing comes first: move an existing system in and run it side by side with the original
+  (item 0 in section 8). Then close the gap in the boundary, and bring down the cost of the
+  working step.
 
 ## What can it actually be used for
 
@@ -627,8 +628,15 @@ three. The order below is Claude's. The boundary comes first because it is cheap
 small, and it is something this framework itself claims to hold. Gemini's reading notes put cost
 first, because it is the root of the loss on task 1.
 
+Item 0 was added by the repository's maintainer after the three had ranked theirs, and goes
+first. It answers a gap this report itself names: a rewritten system was never run side by side with
+its original. It moves a different existing system, not one of the two already rewritten. Its
+contract is written, in a pull request of its own, and it
+has not been run.
+
 | Order | What | Which number it should move | Rough cost |
 |---|---|---|---|
+| 0 | A third benchmark task: move one existing multi-agent program in as a package and run it, on inputs none of them has seen, side by side with three other ways (the original, the original with a check and a retry around it, a system a model writes from scratch), judged by one script; then the package changes itself once | The first table of "built this way, against not built this way" | Capped at 8 USD |
 | 1 | Hold script tools to the copy of the state, at the sandbox level; on a machine with no usable sandbox, refuse to start instead of letting the command through | The SATE.C cell of the boundary table, from 1/3 to 3/3 | Under 0.10 USD |
 | 2 | Bring down the cost of the working step: first measure where each call's cost goes, then change one place | States answered and cost in the SATE.C columns of the task 1 table on the larger model | Capped at 3.5 USD |
 | 3 | Make "stopped by the budget" an error that is written down | Whether the loop can start by itself on task 1 | To be decided |
