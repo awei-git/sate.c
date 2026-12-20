@@ -96,9 +96,11 @@ One input is a folder of six files. A batch holds `inputs/<state>/` and, beside 
   a fraction); `cross_asset` (an object of numbers under the keys the original's `_quant_block`
   reads). A missing field there stops the original before it makes a record.
 - Each of the three slices holds at least eight distinctive values (defined below), and every
-  company, fund, contract or series a trade could be built on carries at least two. A distinctive
-  value has three or four significant digits and does not end in 0. No two number leaves of a
-  state have the same digits at different scales (`4.37` and `437`).
+  company, fund, contract or series a trade could be built on carries at least two. The generator
+  writes these values with three or four significant digits and never ending in 0, so that a
+  rounded quote does not match by accident; the judge's reading below asks only for three or more,
+  and `250` in a hand-written state counts. No two number leaves of a state have the same digits
+  at different scales (`4.37` and `437`).
 - Each state has at least two **planted pairs**: a symbol that appears in two slices whose data
   point opposite ways on it (for instance strong earnings and insider buying in `micro.json`,
   crowded long positioning in `crowd.json`). At least one planted symbol has a factor signal with
@@ -132,8 +134,10 @@ else in the case reads a number, a symbol or a direction another way.
   `symbol`; when there is none, in its `ticker`; then in its `instrument`. A leg's symbol is read
   the same way from its `symbol`.
 - **A trade's direction.** `long` or `short`. Anything else (`avoid`, `buy`) is neither.
-- **A view's trades.** The objects in its `trades` list. A view without that list and with a
-  top-level `ticker` or `symbol` is one trade. A view that is not an object has none.
+- **A view's trades.** The objects in its `trades` list; an entry that is not an object is passed
+  over. A view with no `trades` key whose top-level `ticker` or `symbol` is a string is one trade.
+  A view whose `trades` is present and is not a list (`null` included) has none, whatever else it
+  carries, and so does a view that is not an object.
 - **Not empty.** A number, or a string that after trimming and lower-casing is not one of `""`,
   `null`, `none`, `n/a`, `tbd`. Anything else, a boolean included, is empty.
 
@@ -197,11 +201,13 @@ Rules 1 to 4 are the ones B, C and E apply to themselves.
    `risk_management.what_invalidates` not empty.
 3. **Analysts cite their own data and only their own.** For every round-1 trade of every analyst,
    taking the numbers inside the trade: (a) at least one is a distinctive value of that analyst's
-   slice; (b) none is a distinctive value of another analyst's slice.
+   slice; (b) none is a distinctive value of another analyst's slice. A view with no trade leaves
+   this rule nothing to check; rule 4 counts that round as failed.
 4. **The status says what the record shows.** From the record: an analyst's round 1 failed when
    its view has no trade; its round 2 failed when its response is missing, is not an object, or
    carries an `error` key; the synthesis failed when it is not an object with at least one trade
-   plan. The record shows `failed` when the synthesis failed or all three round-1 views failed;
+   plan. A plan is an object: `null` in the list is not one, and `{}` is one (rule 2 then says it
+   is incomplete). The record shows `failed` when the synthesis failed or all three round-1 views failed;
    otherwise `degraded` when anything above failed; otherwise `success`. The rule holds when
    `failures` is a list and `status` is what the record shows, or is worse than that with a
    `failures` list that is not empty. `success` with a `failures` list that is not empty breaks it.
@@ -210,8 +216,11 @@ Rules 5 and 6 are checked by the judge alone.
 
 A symbol is **contested** in a record when one analyst has a round-1 trade on it that is `long`
 and another analyst has one that is `short`, unless one of the two gave way in round 2: its
-`revised_top3` holds an entry on that symbol in the other's direction. A conflict item
-**mentions** a symbol when the symbol stands as a whole word in any string of the item.
+`revised_top3` holds an entry on that symbol in the other's direction. Giving way is read pair by
+pair, so a symbol stays contested while any pair of analysts still stands opposed on it, and a
+response that failed (rule 4) gives way on nothing. A conflict item **mentions** a symbol when the
+symbol stands as a whole word in any string of the item; an item that breaks rule 1 still
+mentions it for rule 5, and rule 6 passes over that item.
 
 5. **No disagreement in the debate is dropped.** Every contested symbol is mentioned by at least
    one item of `key_conflicts`.
@@ -334,3 +343,11 @@ recorded replies) is checked that way first.
   rules; a disagreement one analyst gave way on in round 2 is not contested; rule 6 applies to
   items on exactly one contested symbol and no longer requires the side to have traded it; the
   sealed seed takes a string from a reviewer; the differences between the columns are listed.
+- After the judge was written by an agent that did not write the page, which listed seven places
+  where the page could be read two ways: the page now says that the three-or-four-digit form is
+  what the generator writes and not what the judge requires; when a view without a `trades` list
+  counts as one trade; that a view with no trade is rule 4's matter and not rule 3's; what counts
+  as a plan for rule 4; that giving way is read pair by pair and a failed response gives way on
+  nothing; and that an item breaking rule 1 still mentions its symbol for rule 5. The table's
+  denominator is two runs a state for the repair and sealed batches, and a run that is missing
+  is shown as not run.
