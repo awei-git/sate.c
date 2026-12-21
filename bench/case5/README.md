@@ -139,8 +139,9 @@ Reproduce:
 ## The gate, second reading: after the owner's rulings
 
 The owner ruled on the six places; the rulings are in the package's protected rules. A Claude
-reader and Codex labelled the thirty tickets again, blind and fresh. Gemini's reading is still
-to come: its quota had run out. Then the package ran once on each ticket with the small model.
+reader and Codex labelled the thirty tickets again, blind and fresh; Gemini's reading came
+later the same day, when its quota was back, and is in the second table. Then the package ran
+once on each ticket with the small model.
 
 | | before the rulings | after |
 |---|---|---|
@@ -163,6 +164,15 @@ of quotes and ids, 0.23 USD and 12 minutes in all:
 | small model and Codex | 23 |
 | the two readers with each other | 22 |
 | small model, on the 22 tickets where the readers agree | 20 |
+
+With the third reader in:
+
+| | same verdict, of 30 |
+|---|---|
+| Claude and Codex, Claude and Gemini, Codex and Gemini | 22, 23, 21 |
+| all three readers | 18 |
+| small model, on the 18 tickets where all three agree | 16 |
+| small model and the answer at least two readers give | 26 |
 
 On this sample the small model stands as near to each strong reader as they stand to each
 other. Its two departures from both: on one ticket it reported nothing left where both readers
