@@ -35,6 +35,8 @@ memory source `rules`). Whether an answer is right is judged outside the package
       history.py         what the status script tells about the queue's past, and an hourly patrol replayed over it
       sample.py          draws the fixed sample of the gate
       gate/tickets/      the 30 tickets of the gate, as text, for readers who label them without seeing any answer
+      gate/labels/       what each reader said, one file per reader
+      gate.py            where the readers agree and where they do not
       patrol.py          runs the package ticket by ticket and keeps a ledger
 
 ## The two numbers that carry weight, and the claim each one tests
@@ -95,6 +97,40 @@ the digest of its ticket, and `check` says which:
     python bench/case5/snapshot.py fetch RAW
     python bench/case5/snapshot.py check RAW bench/case5/RECORD.lock.json
     python bench/case5/history.py RAW bench/case5/RECORD.lock.json --replay
+
+## The gate, first reading: the rules as written do not settle the tickets
+
+Three readers labelled the thirty tickets blind, each alone, from the record and the two rules
+in the package: a Claude reader, Codex and Gemini. Gemini's run on the second half of the sample
+failed and was sent again; its fifteen labels so far are the first half.
+
+| | same verdict |
+|---|---|
+| Claude and Codex, 30 tickets | 23 |
+| Claude and Gemini, 15 tickets | 9 |
+| Codex and Gemini, 15 tickets | 10 |
+| all three, 15 tickets | 7 |
+
+Where two readers gave the same verdict they still often counted differently: on one ticket
+both said open, one with 1 of 12 things untaken and the other with 7 of 11.
+
+The readers said where the rules ran out, and they named the same places:
+
+- a thing the reply itself parks for later, or that the answer to it puts off into a later plan;
+- a closing line that says everything was adopted or filed, and names no item;
+- a tracking ticket opened, or the work sent out again, with no result yet;
+- a check the worker says it did not run, when the ticket did not ask for it;
+- suggestions made in answer to "what next", or on a plan that was still a draft;
+- a first reply that was blocked, followed by a full reply on the same ticket.
+
+None of these is a misreading. They are questions about what the owner of the queue counts as
+left and as taken, and the package keeps that standard in a protected source for this reason:
+it is the owner's to write. No model has patrolled a ticket yet. The next move is the owner's
+rulings on the six, then the same readers once more.
+
+Reproduce:
+
+    python bench/case5/gate.py bench/case5/gate/labels
 
 ## What this does not show
 

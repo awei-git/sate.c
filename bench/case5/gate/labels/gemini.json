@@ -1,0 +1,325 @@
+[
+ {
+  "ticket": 136,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "因仓库不含 #32 实验日志且环境无网，三项核查均无法完成，需改派或补贴 #32 原文",
+    "from": "c7741901887",
+    "taken": true,
+    "by": "c7742107364"
+   }
+  ],
+  "unsure": "同一张单上先前因缺材料受阻的回复（c7741901887）在补贴原文后已由本单重做（c7744238519），规则未明说早先回复是否仍应记为 left+taken；最终回复按题目选项给出 evidence insufficient 不算未完成核查。"
+ },
+ {
+  "ticket": 208,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "tests/test_gate.py 的提问计数辅助函数留待另行调整",
+    "from": "c7817606274",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "原单已把 tests/test_gate.py 划出修改范围并要求注明供另行修改，规则未明说这种单外尾项交接是否算 left；另回复提到 16 个依赖 Git 的用例未运行及一条旧 I-2 变异仍按旧源码定位，均属原单未明示要求的验证/遗留项。"
+ },
+ {
+  "ticket": 241,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "必须修：回归集里的同名用例（retry-e0001）会替代原失败任务进入审批",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "应该修：构建器未对工具做实质修改、只改提示词也能进入审批",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "必须修：tree.materialize 先复制后算基线，中间的人工编辑会被写回旧文件覆盖",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b259"
+   },
+   {
+    "what": "必须修：PR 审批回调只核对目标包，遗漏兄弟子包的基线变化",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "应该修：文件审批展示的 diff 少于实际写回的整棵目标树（漏列已采纳定义）",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "应该修：契约检查按完整标准输出判定，会放行运行时超 4000 字符被截断的工具",
+    "from": "c7829290749",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "应该修：test_a_tool_that_is_rewritten_is_one_the_change_brings 仅手填摘要，未走修改脚本并验拒绝的流程",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "应该修：test_a_case_adopted_earlier_is_in_the_tree_and_counted_once 未测同状态第二轮建候选树的重复 ID 问题",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "应该修：test_once_adopted_the_desk_has_the_tool_and_uses_it 未断言工具返回内容且后续回复不依赖它",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   },
+   {
+    "what": "应该修：test_the_task_is_done_again_with_what_the_tool_said 缺少调用成功但返回错误冲突区域的反例",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b264"
+   }
+  ],
+  "unsure": "规则未明说“应该修”是否算 must be changed（按非可选计入 left，“可以以后”按可选不计）；也未明说仅开跟踪 issue（b249，且 b264 称 PR 未出）或仅合并到待批汇总 PR（b259/b264）是否算 taken。"
+ },
+ {
+  "ticket": 267,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "要在实际运行中实现交接，引擎缺少将构建器交付前拒绝仅改提示词识别为 no_tool 的路径",
+    "from": "c7842723099",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "c7847577353 仅泛称“按 #284 的定稿关闭：本帖的结论已经修掉、落成单独的 issue，或已写进 #284”，本单记录未说明该引擎缺口是被改掉还是被拒及原因，规则未明说这种笼统指向外部帖的关单算不算 taken。"
+ },
+ {
+  "ticket": 277,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "必须修：--expect 完整期望答案经 error[\"failed\"] 泄漏给 builder，绕开隔离边界",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "必须修：wrong-<run> 用例未保存 world，采纳进 cases.yaml 后会破坏后续回归与修复",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "必须修：tests/test_tool_builder.py 的 said_wrong() 未真正验证基线被接受但被 --expect 判错",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "必须修：bench/case1/README.md、README.md、docs/project-package.md 和 CHANGELOG.md 存在多处与代码或自身陈述的直接矛盾",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "应该修：README.md 中 Trying the tool-building loop 一节对 --expect 结构、比较口径及使用边界说明不足，读者无法照做",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "应该修：README.md:188-192 中 answered a development state right with no tool 待核对原始记录，并补一句 --wrong -> --fix 尚未真跑",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "应该修：无 --expect 时仍调用 builder，与 docs/project-package.md:373-375 描述不一致",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "b284"
+   },
+   {
+    "what": "应该修：--expect \"\" 静默按未传处理、重复调 wrong 忽略补传 --expect、evolver.given 未校验 from_outside/same_task、abstained/stopped 报错文案与实现不符",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "应该修：tests/test_said_wrong.py 与 tests/break_the_code.py 漏掉 evolver.given、--wrong --fix 串联、非法 JSON、非 accepted 期望状态等 5 处关键机制",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "必须修第 2 条已排入 #284 定稿分工 B2（c7847580867 / c7847537368），但在本单记录截止时尚未派单修复（b293），规则未明说“已排期分工但未实际修改”算不算 taken；另“应该修”是否算 must be changed 规则未明说。"
+ },
+ {
+  "ticket": 282,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": "回复声明“未运行依赖 Git 的端到端测试或全量测试”，但原单未要求跑全量或 Git 端到端测试（只要求新增定向测试并确认两种跑法都能收集），规则未明说这种超出原单要求的未验证声明算不算 left。"
+ },
+ {
+  "ticket": 286,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "因缺少 #284 原文无法完成 Q1–Q5 逐条表态，请求补贴 #284 全文",
+    "from": "c7846996874",
+    "taken": true,
+    "by": "c7847095473"
+   }
+  ],
+  "unsure": "c7847095473 以“已重新派单并附全文”接手了缺材料问题但未写明新单号，规则未明说重派新单是否等同于 taken。"
+ },
+ {
+  "ticket": 288,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "不同意 #270 搁置，要求改成明确关闭",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "claude/case1-real-run 开 PR 时须标明 src/sate/act.py 行数变化并补对应的格式回归单测",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "不接 P1-2、P1-3（为保留第二批独立评测身份），要求改派给 Codex 或 Claude",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "第③步报告须把 desk 自身推理与格式故障成本和造工具单元成本与工具质量拆开记账",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "Q6 方案须满足联网冻结方与独立核对标注方均未碰过答题系统，否则须在抽样前先修订 SEALING.md",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   }
+  ],
+  "unsure": "本单是方案讨论表态帖，规则未明说工人应邀对未定稿草案提出的反对与修改条件是否算 left（若算，均已被 #284 定稿 c7847537368 采纳或定出处置）。"
+ },
+ {
+  "ticket": 289,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 290,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "受执行环境限制未修改 .github/workflows/ 文件、未校验新 YAML 合法性也未开 PR，需改派落地所给方案",
+    "from": "c7847919130",
+    "taken": true,
+    "by": "c7848029572"
+   }
+  ],
+  "unsure": "c7848029572 与 b293 确认已照方案将工作流改动落在 PR #293，但未明说是否已单独验证新 YAML 合法性及在 Actions 上实际触发，规则未明说这类随落地隐含接手的验证细节算不算已接。"
+ },
+ {
+  "ticket": 296,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 306,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "src/sate/improve.py 中单条定义落内存、用例未写时被打断且随后包变动，_adopt_promoted 误判 stale 导致用例丢失且不冻结，需要立刻修",
+    "from": "c7851477728",
+    "taken": true,
+    "by": "c7853352277"
+   }
+  ],
+  "unsure": "规则未明说被归入“其余（停车场）”的五条是否等同于 optional（暂按可选不计入 left；其中 sonnet/README.md 缺支撑项已由 #310 修复，其余四条在 c7851721169 仅记入停车场而未逐条说明暂不修原因）。"
+ },
+ {
+  "ticket": 309,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "全量测试有 1 处失败（tests/test_said_wrong.py:116 仍期待旧格式），更新该断言超出指定文件范围、尚待确认",
+    "from": "c7852212257",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 317,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": "回复在“其余（进停车场）”中提了两条改进项（input 非 saved 字符串校验、记账前被打断的假阳性冻结），规则未明说“停车场”建议是否等同于 optional（暂按可选标为 nothing_left；c7853352588 与 c7853352277 仅将两者转记进停车场）。"
+ },
+ {
+  "ticket": 319,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "不用回复格式错的现成失败，须先取得可复现的合并冲突漏报或误报再造工具",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "现有三态区分度偏低，找不到冲突错判时须构造有多处冲突区间和近邻无冲突改动的合成开发样本",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "缩成单次开发批闭环，每格三次留到闭环通过后再跑",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "wire --money 0.75 会把共享总账的整轮修复也卡住，须单列闭环总预算并给够上限",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "若要求人只做批准，报错和启动两次 --fix 须由运行器调用公开命令完成",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "第 0 步应验证 #298 的检查脚本能在实际沙箱解释器下运行并先修依赖",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   }
+  ],
+  "unsure": "本单是实验方案评审，规则未明说对未批准方案提出的修改建议是否算 left；另对第 0 步 #304 提出的“只复审选定用例会经过的修复、若选区间错判先验 expect”未在 c7856000842 点名回应（因属缩减范围及条件提醒，未单列为未接）。"
+ }
+]
