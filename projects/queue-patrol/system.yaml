@@ -1,0 +1,22 @@
+# A patrol for a dispatch queue: tickets sent to workers, who answer on the ticket. For one
+# ticket, as its public record stood at one moment, it says what the worker's replies leave for
+# someone else and whether the record shows anyone taking each thing. It reads and changes nothing.
+#
+# The record of a ticket is a folder (bench/case5/snapshot.py writes one from a repository's
+# public issues). Point the patrol at one:
+#
+#   python src/build_agent.py projects/queue-patrol --world <folder of ticket 305> --run '{"ticket": 305}'
+#
+# What a script can tell (a failed run nobody answered, a ticket blocked for hours, a ticket
+# marked completed and never closed) is told by tools/status.py with no model. What needs a
+# reader (does this reply leave something for someone, and did anyone take it) goes to the agent.
+#
+# An answer is accepted when the package's oracle, which the agent cannot read, finds that every
+# quote stands in the reply it names and every entry said to take a thing is on the record and
+# later. The oracle does not read for meaning: whether the answer is right is judged outside the
+# package (bench/case5). What counts as left and as taken is the owner's (memory source `rules`).
+
+name: queue-patrol
+goal: For one ticket of a dispatch queue, say what the worker's replies leave for someone else, and whether the record shows it was taken.
+entry: patrol
+systems: {}

@@ -1,0 +1,24 @@
+# Replies for projects/queue-patrol, by case id. They are written by hand, not recorded. The
+# first case opens with a mistake the package's oracle turns down, words that do not stand in
+# the reply, and ends with the answer that reads back.
+a-question-nobody-answered:
+  patrol:
+  - call: {tool: ticket.status, args: {}}
+  - call: {tool: record.read, args: {path: thread.md, start: 1, end: 60}}
+  - artifact:
+      ticket: 7
+      left:
+      - {what: "the job must check free space before it writes", from: c102, quote: "the job must check the disk first", taken: true, by: c103}
+      - {what: "whether to keep the last good file on failure", from: c102, quote: "should the job keep the last good file when a run fails?", taken: false, by: null}
+      verdict: open
+  - artifact: &seven
+      ticket: 7
+      left:
+      - {what: "the job must check free space before it writes", from: c102, quote: "the job writes the file before it checks that the disk has room", taken: true, by: c103}
+      - {what: "whether to keep the last good file on failure", from: c102, quote: "should the job keep the last good file when a run fails?", taken: false, by: null}
+      verdict: open
+a-reply-that-leaves-nothing:
+  patrol:
+  - call: {tool: ticket.status, args: {}}
+  - call: {tool: record.read, args: {path: thread.md, start: 1, end: 40}}
+  - artifact: {ticket: 9, left: [], verdict: nothing_left}

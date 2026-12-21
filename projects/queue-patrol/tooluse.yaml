@@ -1,0 +1,26 @@
+# Read-only: the patrol looks at the record and changes nothing. There is no tool here that writes.
+tools:
+  - {name: record.read, kind: read_file, paths: ["*.md"], max_lines: 400, timeout_s: 10}
+  - {name: record.search, kind: search, paths: ["*.md"], max_hits: 40, timeout_s: 20}
+  # What a script can tell about the ticket: the worker's replies, what came after them, and
+  # what the labels and the clock show. It judges nothing.
+  - name: ticket.status
+    kind: script
+    script: tools/status.py
+    sha256: d306e0f03b461a3f1f9b6cea353ab39d5101c8264c688cee028c95619d2574aa
+    argv: [python3, "{script}"]
+    max_chars: 6000
+    timeout_s: 20
+  # The oracle: whether every quote and every entry named reads back from the record. It runs
+  # only as the digest below says it is. The patrol is not offered it.
+  - name: answer.reads-back
+    kind: script
+    script: oracles/reads_back.py
+    sha256: 0715a252f3762c3870e8edcc4aa927671b7fc4de7ff351ad973b263a708479fb
+    argv: [python3, "{script}"]
+    max_chars: 4000
+    timeout_s: 20
+  # The tuner's: how it reads a prompt, and how an error of the patrol reaches it. The budget is
+  # what one change may spend: the tuner's own calls and the runs its proposal is tried with.
+  - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 7200, budget: {money_usd: 3.0, model_calls: 200}}

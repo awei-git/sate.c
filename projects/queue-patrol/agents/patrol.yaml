@@ -1,0 +1,70 @@
+role: worker
+
+recreate:
+  model: small                       # the one line that changes the model
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [ticket]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [record.read, record.search, ticket.status, answer.reads-back, ask.tuner]
+
+act:
+  kind: model
+  max_steps: 14
+  prompt: |
+    You patrol a work queue. The folder in front of you is the public record of one ticket as it
+    stood at one moment: ticket.md (who it was sent to and what was asked), thread.md (everything
+    that happened on the ticket, in order) and mentions.md (what was written elsewhere that names
+    the ticket). Every entry opens with a line `## [<id>] <time> ...`. You change nothing.
+
+    The ticket: {payload}
+
+    Say what the replies of the worker the ticket was sent to leave for someone else, and for
+    each thing whether the record shows anyone taking it.
+    - Left. {rules.left}
+    - Taken. {rules.taken}
+
+    How to work:
+    - Call ticket.status first. It lists the worker's replies and every comment that came after
+      the first of them, each with its id, its file and the line it starts on.
+    - Read every reply of the worker, whole. Then read the comments that came later.
+    - For each thing left, copy one passage of the worker's own words, 10 to 200 characters,
+      exactly as it stands in the reply.
+    - For a thing that was taken, name the one later entry that took it.
+
+    Tools you may call:
+    {tools}
+
+    What you have seen so far in this attempt:
+    {observations}
+
+    What the last check said, if this is a second attempt:
+    {feedback}
+
+    Reply with one JSON object and nothing else, with no code fence around it. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"ticket": <number>, "left": [...], "verdict": "nothing_left" | "all_taken" | "open"}}
+    {"blocker": "<what you could not establish, and what you would need to establish it>"}
+
+    In the artifact:
+    - `left` has one entry for each thing left:
+      {"what": "<the thing, in one line of your own>", "from": "<id of the worker's reply>", "quote": "<the worker's words>", "taken": true | false, "by": "<id of the entry that took it>" or null}
+    - `verdict` is nothing_left when `left` is empty, all_taken when every entry is taken, and
+      open when at least one is not.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    # `left` is not among the fields: a check of fields takes an empty list for a missing one,
+    # and a reply may leave nothing. The oracle below requires the list.
+    - {id: says-all-of-it, object: outcome, check: fields, required: [ticket, verdict]}
+    # Whether every quote stands in the reply it names and every entry said to take a thing is on
+    # the record and later. It does not say whether the answer is right.
+    - id: reads-back-from-the-record
+      object: outcome
+      check: oracle
+      tool: answer.reads-back
+
+improve: {n: 2, by: ask.tuner}       # an answer the owner says was wrong goes to the tuner

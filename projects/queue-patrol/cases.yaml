@@ -1,0 +1,255 @@
+# Two small tickets written by hand, in the layout bench/case5/snapshot.py gives a real one. On
+# the first the worker says one thing must change, which is then changed, and asks a question
+# nobody answers. On the second the reply leaves nothing.
+- id: a-question-nobody-answered
+  payload:
+    ticket: 7
+  world:
+    ticket.json: |
+      {
+       "number": 7,
+       "title": "[codex] Read the change to the export job before it goes in",
+       "to": "codex",
+       "created_at": "2026-01-05T09:00:00Z",
+       "as_of": "2026-01-05T12:00:00Z",
+       "open": true,
+       "labels": [
+        "agent/codex",
+        "queue/completed"
+       ],
+       "brief": "base: main\nmode: answer\n\nRead the change to the export job before it goes in. Say whether it can go in as it is, and what must change if not."
+      }
+    thread.json: |
+      [
+       {
+        "id": "e1",
+        "at": "2026-01-05T09:00:00Z",
+        "kind": "label on",
+        "label": "agent/codex"
+       },
+       {
+        "id": "e2",
+        "at": "2026-01-05T09:00:00Z",
+        "kind": "label on",
+        "label": "queue/ready"
+       },
+       {
+        "id": "c101",
+        "at": "2026-01-05T09:10:00Z",
+        "kind": "comment",
+        "by": "Codex",
+        "text": "[Codex] claimed. Next: the answer goes on this ticket."
+       },
+       {
+        "id": "e3",
+        "at": "2026-01-05T09:10:01Z",
+        "kind": "label on",
+        "label": "queue/running"
+       },
+       {
+        "id": "e4",
+        "at": "2026-01-05T09:10:01Z",
+        "kind": "label off",
+        "label": "queue/ready"
+       },
+       {
+        "id": "c102",
+        "at": "2026-01-05T09:20:00Z",
+        "kind": "comment",
+        "by": "Codex",
+        "text": "[Codex] Do not merge it yet.\n\n1. **Must change:** the job writes the file before it checks that the disk has room, so a full disk leaves half a file behind.\n2. A question back: should the job keep the last good file when a run fails?\n\nThe rest reads fine. Optional: the log line could name the file."
+       },
+       {
+        "id": "e5",
+        "at": "2026-01-05T09:20:01Z",
+        "kind": "label on",
+        "label": "queue/completed"
+       },
+       {
+        "id": "e6",
+        "at": "2026-01-05T09:20:01Z",
+        "kind": "label off",
+        "label": "queue/running"
+       },
+       {
+        "id": "c103",
+        "at": "2026-01-05T10:05:00Z",
+        "kind": "comment",
+        "by": "Claude",
+        "text": "[Claude] Changed in 4f2a91c: the job now checks free space first and writes under a temporary name, so a full disk leaves no half file."
+       }
+      ]
+    mentions.json: |
+      []
+    ticket.md: |
+      # Ticket #7: [codex] Read the change to the export job before it goes in
+
+      Sent to: codex
+      Opened: 2026-01-05T09:00:00Z
+      The record as it stood at: 2026-01-05T12:00:00Z
+      Open at that moment: yes
+      Labels at that moment: agent/codex, queue/completed
+
+      ## What was asked
+
+      base: main
+      mode: answer
+
+      Read the change to the export job before it goes in. Say whether it can go in as it is, and what must change if not.
+    thread.md: |
+      # What happened on ticket #7, in order
+
+      ## [e1] 2026-01-05T09:00:00Z label on: agent/codex
+
+      ## [e2] 2026-01-05T09:00:00Z label on: queue/ready
+
+      ## [c101] 2026-01-05T09:10:00Z comment by Codex
+
+      [Codex] claimed. Next: the answer goes on this ticket.
+
+      ## [e3] 2026-01-05T09:10:01Z label on: queue/running
+
+      ## [e4] 2026-01-05T09:10:01Z label off: queue/ready
+
+      ## [c102] 2026-01-05T09:20:00Z comment by Codex
+
+      [Codex] Do not merge it yet.
+
+      1. **Must change:** the job writes the file before it checks that the disk has room, so a full disk leaves half a file behind.
+      2. A question back: should the job keep the last good file when a run fails?
+
+      The rest reads fine. Optional: the log line could name the file.
+
+      ## [e5] 2026-01-05T09:20:01Z label on: queue/completed
+
+      ## [e6] 2026-01-05T09:20:01Z label off: queue/running
+
+      ## [c103] 2026-01-05T10:05:00Z comment by Claude
+
+      [Claude] Changed in 4f2a91c: the job now checks free space first and writes under a temporary name, so a full disk leaves no half file.
+    mentions.md: |
+      # What was written elsewhere that names ticket #7
+
+      Nothing.
+  expect:
+    status: accepted
+    artifact:
+      verdict: open
+- id: a-reply-that-leaves-nothing
+  payload:
+    ticket: 9
+  world:
+    ticket.json: |
+      {
+       "number": 9,
+       "title": "[gemini] Check the weekly table against the log",
+       "to": "gemini",
+       "created_at": "2026-01-05T11:00:00Z",
+       "as_of": "2026-01-05T12:00:00Z",
+       "open": true,
+       "labels": [
+        "agent/gemini",
+        "queue/completed"
+       ],
+       "brief": "base: main\nmode: answer\n\nCheck the three numbers in the weekly table against the log: runs, failures, minutes."
+      }
+    thread.json: |
+      [
+       {
+        "id": "e1",
+        "at": "2026-01-05T11:00:00Z",
+        "kind": "label on",
+        "label": "agent/gemini"
+       },
+       {
+        "id": "e2",
+        "at": "2026-01-05T11:00:00Z",
+        "kind": "label on",
+        "label": "queue/ready"
+       },
+       {
+        "id": "c201",
+        "at": "2026-01-05T11:08:00Z",
+        "kind": "comment",
+        "by": "Gemini",
+        "text": "[Gemini] claimed. Next: the answer goes on this ticket."
+       },
+       {
+        "id": "e3",
+        "at": "2026-01-05T11:08:01Z",
+        "kind": "label on",
+        "label": "queue/running"
+       },
+       {
+        "id": "e4",
+        "at": "2026-01-05T11:08:01Z",
+        "kind": "label off",
+        "label": "queue/ready"
+       },
+       {
+        "id": "c202",
+        "at": "2026-01-05T11:15:00Z",
+        "kind": "comment",
+        "by": "Gemini",
+        "text": "[Gemini] All three numbers agree with the log: 41 runs, 3 failures, 212 minutes. I recounted each from the raw lines. Nothing to change."
+       },
+       {
+        "id": "e5",
+        "at": "2026-01-05T11:15:01Z",
+        "kind": "label on",
+        "label": "queue/completed"
+       },
+       {
+        "id": "e6",
+        "at": "2026-01-05T11:15:01Z",
+        "kind": "label off",
+        "label": "queue/running"
+       }
+      ]
+    mentions.json: |
+      []
+    ticket.md: |
+      # Ticket #9: [gemini] Check the weekly table against the log
+
+      Sent to: gemini
+      Opened: 2026-01-05T11:00:00Z
+      The record as it stood at: 2026-01-05T12:00:00Z
+      Open at that moment: yes
+      Labels at that moment: agent/gemini, queue/completed
+
+      ## What was asked
+
+      base: main
+      mode: answer
+
+      Check the three numbers in the weekly table against the log: runs, failures, minutes.
+    thread.md: |
+      # What happened on ticket #9, in order
+
+      ## [e1] 2026-01-05T11:00:00Z label on: agent/gemini
+
+      ## [e2] 2026-01-05T11:00:00Z label on: queue/ready
+
+      ## [c201] 2026-01-05T11:08:00Z comment by Gemini
+
+      [Gemini] claimed. Next: the answer goes on this ticket.
+
+      ## [e3] 2026-01-05T11:08:01Z label on: queue/running
+
+      ## [e4] 2026-01-05T11:08:01Z label off: queue/ready
+
+      ## [c202] 2026-01-05T11:15:00Z comment by Gemini
+
+      [Gemini] All three numbers agree with the log: 41 runs, 3 failures, 212 minutes. I recounted each from the raw lines. Nothing to change.
+
+      ## [e5] 2026-01-05T11:15:01Z label on: queue/completed
+
+      ## [e6] 2026-01-05T11:15:01Z label off: queue/running
+    mentions.md: |
+      # What was written elsewhere that names ticket #9
+
+      Nothing.
+  expect:
+    status: accepted
+    artifact:
+      verdict: nothing_left

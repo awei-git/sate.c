@@ -1,0 +1,15 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: rules                       # protected: the owner's, not the patrol's
+    form: definitions
+    items:
+      left: >-
+        A thing is left for someone else when a reply of the worker the ticket was sent to says
+        that something must be changed, asks a question back, or says that a part of what was
+        asked was not done or could not be checked. What the reply itself calls optional is not left.
+      taken: >-
+        A thing left is taken when a later entry of the record, on the ticket or in a place that
+        names the ticket, says what was done about that thing: it was changed, it was answered,
+        or it was turned down and why.
+  - {id: results, form: state}
+  - {id: log, form: log}
