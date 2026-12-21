@@ -6,10 +6,19 @@ sources:
       left: >-
         A thing is left for someone else when a reply of the worker the ticket was sent to says
         that something must be changed, asks a question back, or says that a part of what was
-        asked was not done or could not be checked. What the reply itself calls optional is not left.
+        asked was not done or could not be checked. Four things are not left. One: what the reply
+        itself calls optional, parks, or says can wait for later. Two: a check the reply says it
+        did not run, when the ticket did not ask for that check. Three: a suggestion made in
+        answer to a question about what to do next, or on a plan that is still a draft, unless
+        the reply says the work must not go on without it. Four: anything in a reply that a later
+        reply of the same worker on the same ticket replaces by doing the work in full.
       taken: >-
         A thing left is taken when a later entry of the record, on the ticket or in a place that
         names the ticket, says what was done about that thing: it was changed, it was answered,
-        or it was turned down and why.
+        or it was turned down and why. An entry that says the points of the reply were all
+        adopted, fixed or filed takes every one of them without naming each, except a part the
+        reply said was not done or could not be checked: that part is taken only by an entry that
+        names it. An entry that opens a ticket for the thing, or sends the work out again, takes
+        it, even when no result is back yet.
   - {id: results, form: state}
   - {id: log, form: log}
