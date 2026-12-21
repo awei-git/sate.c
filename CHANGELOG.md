@@ -31,7 +31,9 @@ version may change the project-package format or the command line, and says so h
   line stays the package's. Not covered: a client whose tool servers are fixed by an
   administrator, which may refuse to start with these arguments. In one probe with a one-line
   prompt on the small model, a call cost about 0.0010 USD before and 0.0002 USD after, since the
-  list of those tools is no longer sent; what a real task saves was not measured.
+  list of those tools is no longer sent; what a real task saves was not measured. The 118 tasks
+  were not run again. On the branch of that case, 42 later runs of the same package through the
+  changed call all ended with an answer.
 
 ## [0.2.0] - 2026-12-19
 

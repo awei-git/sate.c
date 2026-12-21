@@ -22,7 +22,8 @@ take it, and read back; an agent with no write_file tool hands its changes in as
 A file it deleted, or changed into something that is not text, is not carried out: the artifact
 lists it under `not_taken`. A run that changed a file outside its write scope fails Evaluate's
 `within-scope` check, whatever else it did. The command sees only the environment variables `env` names, besides
-PATH, HOME, LANG, TMPDIR and USER. What a run spent is charged also when it fails.
+PATH, HOME, LANG, TMPDIR and USER, and one the engine sets: a Claude client is told not to load what
+the signed-in account is connected to. What a run spent is charged also when it fails.
 
     act:
       kind: agent_run
