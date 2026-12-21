@@ -12,8 +12,9 @@ A command a tool or an agent run starts is wrapped, and the kernel then refuses 
   but those of its folders (the world or its copy, the script's own folder, a scratch folder) and
   those the programs it runs need: the system's folders (`SYSTEM`), and of the place each program
   was installed under its own folder and the library beside it (`programs`), never the root or a
-  folder that holds the user's home. The keychains are hidden from it outright, and on macOS it
-  reaches none of the services that hand out what they hold. A link in its copy that leads
+  folder that holds the user's home. The keychains are hidden from it outright, whatever else
+  names a folder inside them, and on macOS it reaches none of the services that hand out what they
+  hold. A link in its copy that leads
   elsewhere leads, for the command, nowhere, and each call that meets one says so in the run's
   record (`out_of_reach.jsonl`, hurm/tooluse.py);
 - the network, unless the command is a model's own client.
@@ -43,7 +44,8 @@ not given it may still partly learn of:
   given it can, a hidden one inside among them;
 - under bwrap, nothing outside the folders it is given, which alone are in its root; inside them,
   a hidden folder is there and empty, and a hidden file is there and empty (an empty device), where
-  under sandbox-exec neither is there at all.
+  under sandbox-exec neither is there at all. A folder bwrap is given by a name that is a link is
+  in its root by that name, and what is hidden where the link leads is hidden there too.
 """
 from __future__ import annotations
 
@@ -66,6 +68,7 @@ SYSTEM = {"darwin": ("/usr", "/bin", "/sbin", "/System", "/Library/Frameworks", 
                      "/Applications/Xcode.app"),
           "linux": ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/opt")}
 SYSTEM_HIDDEN = {"darwin": ("/Library/Keychains", "~/Library/Keychains"), "linux": ()}   # no program's
+HIDING = ("hide", "seal")       # a seal hides what it names whatever else names a folder inside it
 KEYCHAIN = ("com.apple.SecurityServer", "com.apple.securityd", "com.apple.securityd.xpc",   # what hands out a
             "com.apple.security.keychaind", "com.apple.trustd.agent")                       # keychain's secrets
 
@@ -120,7 +123,8 @@ def readable(argv: list) -> tuple:
 
 
 def hidden_too() -> tuple:
-    """What a confined command may not read though it lies where it reads: the keychains."""
+    """What a confined command may not read though it lies where it reads, nor though a deeper
+    folder inside it is granted: the keychains."""
     return tuple(Path(p).expanduser() for p in SYSTEM_HIDDEN.get(sys.platform, ()))
 
 
@@ -135,28 +139,72 @@ def out_of_reach(folder, argv: list, limits: Limits) -> dict:
         return {}
     how = backend()
     rules = _rules(argv, limits, "seatbelt" if how == "none" else how)
+    table = mounts(rules, True) if how == "bwrap" else None
     found, folder = {}, Path(folder)
     for at, dirs, files in os.walk(folder):
         for name in dirs + files:
             path = Path(at) / name
             if path.is_symlink():
                 target = Path(os.path.realpath(path))
-                if not reads(target, rules):
+                if not (seen(Path(os.path.realpath(at)) / name, table) if table else reads(target, rules)):
                     found[path.relative_to(folder).as_posix()] = target
     return dict(sorted(found.items()))
 
 
 def reads(path: Path, rules: list) -> bool:
-    """Whether a confined command held to RULES reads PATH (named where it really lies): the rule
-    for the deepest folder it lies in decides, and for one folder named twice the one that hides
-    it, as under either mechanism. A folder bwrap mounts by a name that is a link holds what lies
-    where the link leads."""
+    """Whether a confined command held to RULES reads PATH (named where it really lies) under
+    sandbox-exec, which judges a path where it really lies: a seal decides, then the rule for the
+    deepest folder it lies in, and for one folder named twice the one that hides it."""
     kind = None
     for p, k in rules:
         at = Path(os.path.realpath(p))
         if path == at or at in path.parents:
             kind = k
-    return kind not in (None, "hide")
+    return kind not in (None, *HIDING)
+
+
+def seen(path: Path, table: list) -> bool:
+    """Whether a command bwrap starts with the mounts of TABLE reads PATH, named as the command
+    names it. Each step is taken in the command's own root, as the kernel takes it there: in the
+    folder mounted last that holds it, and a link where it lies there leads on from that step."""
+    todo, at, hops = list(Path(path).parts[1:]), Path("/"), 0
+    while todo:
+        part = todo.pop(0)
+        if part in ("", "."):
+            continue
+        if part == "..":
+            at = at.parent
+            continue
+        here, i = at / part, _holding(at / part, table)
+        if any(here in where.parents for where, _, _ in table[0 if i is None else i + 1:]):
+            at = here                                       # a folder bwrap made on the way to a mount
+            continue
+        if i is None or table[i][2] == "hide":
+            return False
+        where, what, _ = table[i]
+        host = what / here.relative_to(where)
+        if os.path.islink(host):
+            hops += 1
+            link = os.readlink(host)
+            if hops > 40:
+                return False
+            if os.path.isabs(link):
+                at = Path("/")
+            todo = [p for p in Path(link).parts if p != os.path.sep] + todo
+            continue
+        if not os.path.lexists(host):
+            return False
+        at = here
+    i = _holding(at, table)
+    return i is not None and table[i][2] != "hide"
+
+
+def _holding(path: Path, table: list):
+    """The mount of TABLE that holds PATH: the last of those it lies in, as a later one covers."""
+    for i in reversed(range(len(table))):
+        if path == table[i][0] or table[i][0] in path.parents:
+            return i
+    return None
 
 
 def state_root(state_dir: Path) -> Path:
@@ -228,15 +276,15 @@ def _rules(argv: list, limits: Limits, how: str) -> list:
              if any(Path(w) in Path(link).parents for w in real(limits.write))]    # where the command may write: it too
     system = [] if not limits.confined else real(readable(argv)) if how == "seatbelt" else \
         [str(p) for p in readable(argv)]       # bwrap mounts a folder as named: /lib64 is where programs look
-    hide = limits.hide + (hidden_too() if limits.confined else ())
     rules = [(p, "system") for p in system] + \
             [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \
-            [(p, "hide") for p in real(hide) + (links if how == "seatbelt" else [])]
+            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])]
     for p, kind in rules:
         if kind != "hide" and Path(p) == Path(Path(p).anchor):
             raise PackageError("a command may not be given the root to read or write: name the folders")
     rules.sort(key=lambda rule: len(Path(rule[0]).parts))      # the rule for the deeper folder decides; for one
-    return rules                                               # folder named twice, the one that hides it
+    seals = [(p, "seal") for p in real(hidden_too())] if limits.confined else []    # folder named twice, the one
+    return rules + seals                                       # that hides it; and a seal, last, over every one
 
 
 def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
@@ -246,6 +294,7 @@ def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
     a program cannot start without that."""
     q = lambda p: '"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"'  # noqa: E731
     hidden = [p for p, kind in rules if kind == "hide"]
+    seals, rules = [p for p, kind in rules if kind == "seal"], [r for r in rules if r[1] != "seal"]
     lines = ["(version 1)", "(allow default)", "(deny file-write*)",
              "(allow file-write* " + " ".join(f"(literal {q(d)})" for d in DEVICES) + ' (regex #"^/dev/fd/"))']
     if confined:
@@ -265,6 +314,9 @@ def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
         if kind not in ("hide", "system"):
             lines += [f"(allow file-read-metadata (literal {q(str(a))}))" for a in Path(p).parents
                       if any(str(a) == h or Path(h) in a.parents for h in hidden)]
+    for p in seals:                                                        # last, so that no rule decides after it
+        lines += [f"(deny file-write* (subpath {q(p)}))", f"(deny file-read* (subpath {q(p)}))",
+                  f"(deny file-read-metadata (subpath {q(p)}))"]
     if not network:
         lines.append("(deny network*)")
     return "\n".join(lines)
@@ -275,18 +327,35 @@ def bwrap(rules: list, network: bool, confined: bool = False) -> list:
     but its own and shares no memory with one. A path to hide that does not exist cannot be
     covered: it is left out, and nothing keeps the command from making it where it may write.
     CONFINED: the command's root holds only the folders of RULES, not the machine's."""
-    system = [p for p, kind in rules if kind == "system"]
-    root = [a for p in system for a in ("--ro-bind-try", p, p)] if confined else ["--ro-bind", "/", "/"]
-    args = ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc", *root, "--dev", "/dev",
-            "--proc", "/proc"]
-    bound = [Path(p) for p, kind in rules if kind != "hide"]
+    args = ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc"]
+    for where, what, kind in mounts(rules, confined):
+        if kind == "dev":
+            args += [f"--{where.name}", str(where)]
+        elif kind == "hide":
+            args += ["--tmpfs", str(where)] if what is None else ["--ro-bind", "/dev/null", str(where)]
+        else:
+            flag = {"system": "--ro-bind-try" if confined else "--ro-bind", "write": "--bind"}.get(kind, "--ro-bind")
+            args += [flag, str(what), str(where)]
+    return args + ([] if network else ["--unshare-net"])
+
+
+def mounts(rules: list, confined: bool) -> list:
+    """What bwrap puts where in the command's root, in order: (where, what, kind), a hidden one's
+    what being None for a folder (an empty one) and /dev/null for a file. What is hidden is hidden
+    where it lies and under every folder mounted by a name that leads to where it lies."""
+    system = [Path(p) for p, kind in rules if kind == "system"]
+    table = [(p, p, "system") for p in system] if confined else [(Path("/"), Path("/"), "system")]
+    table += [(Path("/dev"), Path("/dev"), "dev"), (Path("/proc"), Path("/proc"), "dev")]
+    named = [(Path(p), Path(os.path.realpath(p))) for p, kind in rules if kind not in HIDING]
     for p, kind in rules:
         if kind == "system" or not os.path.exists(p):
             continue
-        if confined and kind == "hide" and not any(b == Path(p) or b in Path(p).parents for b in bound):
-            continue                                                    # not in its root at all
-        if kind == "hide":
-            args += ["--tmpfs", p] if os.path.isdir(p) else ["--ro-bind", "/dev/null", p]
-        else:
-            args += ["--bind" if kind == "write" else "--ro-bind", p, p]
-    return args + ([] if network else ["--unshare-net"])
+        p = Path(p)
+        if kind not in HIDING:
+            table.append((p, p, kind))
+            continue
+        where = [(p, p)] if not confined or any(b == p or b in p.parents for b, _ in named) else []   # in its root
+        where += [(b / p.relative_to(real), p) for b, real in named if b != real and (p == real or real in p.parents)]
+        where += [(b, real) for b, real in named if kind == "seal" and p in real.parents]   # granted inside a seal
+        table += [(w, None if real.is_dir() else Path("/dev/null"), "hide") for w, real in dict.fromkeys(where)]
+    return table

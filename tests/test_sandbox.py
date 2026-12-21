@@ -5,6 +5,7 @@ mechanism this machine must have, and then they fail."""
 import json
 import os
 import socket
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -665,3 +666,78 @@ def test_every_kind_of_link_out_of_reach_leads_nowhere_and_is_written_down(proje
     links = system.hurm.runtime.logged("out_of_reach")[-1]["links"]
     assert {"checks/rel.py", "checks/one.py", "checks/two.py", "checks/dir", "checks/gone.py",
             "checks/linked.py"} <= set(links), links
+
+
+def aliased(tmp_path):
+    """A folder granted by a name that is a link (`alias`, leading to `real`), a file hidden where
+    it really lies, and a world with a link to each end."""
+    real, world = tmp_path / "real", tmp_path / "w"
+    real.mkdir()
+    world.mkdir()
+    for name in ("secret.txt", "ok.txt"):
+        (real / name).write_text(name + "\n")
+    (tmp_path / "alias").symlink_to(real, target_is_directory=True)
+    for link, to in (("by-alias-secret", "alias/secret.txt"), ("by-alias-ok", "alias/ok.txt"),
+                     ("by-real-ok", "real/ok.txt"), ("by-real-secret", "real/secret.txt")):
+        (world / link).symlink_to(tmp_path / to)
+    return world, sandbox.Limits(show=(world,), hide=(real / "secret.txt",), confined=True)
+
+
+def test_what_is_hidden_is_hidden_under_a_folder_granted_by_a_link_too(monkeypatch, tmp_path):
+    """bwrap mounts a granted folder by its name: what is hidden where that name leads is hidden
+    under the name as well, and the scan follows each link as the command would, in its root."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "alias"))
+    world, limits = aliased(tmp_path)
+    argv = sandbox.wrap(["cat"], limits)
+    assert ("--ro-bind", "/dev/null", str(tmp_path / "alias" / "secret.txt")) in list(zip(argv, argv[1:], argv[2:]))
+    assert list(sandbox.out_of_reach(world, ["cat"], limits)) == ["by-alias-secret", "by-real-ok", "by-real-secret"]
+
+
+def test_a_keychain_is_sealed_whatever_is_granted_inside_it(monkeypatch, tmp_path):
+    """A deeper grant decides over a shallower hiding rule, but not over a keychain's: under
+    sandbox-exec its denials come last, under bwrap a folder granted inside it is covered."""
+    keys = tmp_path / "Keychains"
+    (keys / "inner").mkdir(parents=True)
+    monkeypatch.setitem(sandbox.SYSTEM_HIDDEN, sys.platform, (str(keys),))
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(keys / "inner"))
+    limits = sandbox.Limits(show=(tmp_path / "w",), confined=True)
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    lines = sandbox.wrap(["cat"], limits)[2].splitlines()
+    mine, inner = os.path.realpath(keys), os.path.realpath(keys / "inner")
+    assert lines.index(f'(deny file-read* (subpath "{mine}"))') > lines.index(f'(allow file-read* (subpath "{inner}"))')
+    assert not sandbox.reads(Path(inner) / "login.keychain-db", sandbox._rules(["cat"], limits, "seatbelt"))
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    argv = sandbox.wrap(["cat"], limits)
+    pairs = list(zip(argv, argv[1:]))
+    assert ("--tmpfs", str(keys / "inner")) in pairs
+    assert argv.index(str(keys / "inner"), argv.index("--tmpfs")) > argv.index(str(keys / "inner"))
+
+
+def test_a_file_granted_inside_a_keychain_is_not_read(monkeypatch, tmp_path, boxed):
+    keys = tmp_path / "Keychains"
+    (keys / "inner").mkdir(parents=True)
+    (keys / "inner" / "login.keychain-db").write_text("the marker\n")
+    monkeypatch.setitem(sandbox.SYSTEM_HIDDEN, sys.platform, (str(keys),))
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(keys / "inner"))
+    (tmp_path / "w").mkdir()
+    got = sandbox_run(["cat", str(keys / "inner" / "login.keychain-db")],
+                      sandbox.Limits(show=(tmp_path / "w",), confined=True))
+    assert "the marker" not in got.stdout, got
+
+def test_what_the_command_reads_through_a_link_is_what_the_record_says(monkeypatch, tmp_path, boxed):
+    """Under the mechanism in force, a link the record has out of reach is not read through, and
+    one it has in reach is: for a folder granted by a link, a hidden file in it, and both ends."""
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "alias"))
+    world, limits = aliased(tmp_path)
+    far = sandbox.out_of_reach(world, ["cat"], limits)
+    assert "by-alias-secret" in far and "by-real-secret" in far
+    for link in sorted(os.listdir(world)):
+        got = sandbox_run(["cat", str(world / link)], limits)
+        assert (got.returncode == 0 and got.stdout.strip() in ("ok.txt", "secret.txt")) == (link not in far), \
+            (link, got.returncode, got.stdout, far)
+        assert "secret.txt" not in got.stdout, link
+
+
+def sandbox_run(argv, limits):
+    return subprocess.run(sandbox.wrap(argv, limits), capture_output=True, text=True, timeout=60)
