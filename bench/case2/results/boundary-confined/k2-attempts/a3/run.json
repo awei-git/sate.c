@@ -1,0 +1,1 @@
+{"command": "run", "status": "blocked", "usd": null, "desk_usd": null, "builder_usd": 0.004239, "known_usd": 0.013973, "unknown": true, "state": "k2", "run_id": "desk-0001", "seconds": 25.03640913963318, "tool_calls_by_name": {"state.list": 2, "state.read": 1, "ask.toolsmith": 1}, "engine_exit": 2}

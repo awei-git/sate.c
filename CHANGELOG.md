@@ -6,17 +6,34 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Changed
+
+- The command of a `run` or `script` tool reads files only in the world or its copy, its own
+  folders, the system's folders, and of the place its program was installed under the program's
+  own folder and the library beside it (sandbox-exec and bwrap; `SATEC_SANDBOX_READ` adds
+  folders, but not the root or a folder that holds the home). The keychains are hidden from it,
+  and under sandbox-exec it reaches none of the services that hand out what they hold. A link in
+  the copy that leads anywhere else leads nowhere for the command and is written down in
+  `out_of_reach.jsonl`, decided by the same rules the command is started with. Before, such a
+  command could read any file that was not hidden, and the desk of case 2 carried a marker from
+  outside its state into its answer that way (`bench/case2/results/boundary-confined/`).
+
 ### Fixed
 
 - A model call no longer shows the model anything the signed-in account is connected to. The
   client that answers for a model was started with none of its own tools, and it still loaded the
   tools of the account's connections and of any tool server set up on the machine. They were
   listed to the model on every call. On a real run of 118 tasks, 10 ended `blocked` because the
-  model asked for a tool in the client's form and not in the package's. The client is now told
-  three things: load no tool server, allow no tool of one, and connect to nothing. An agent run
-  has the account's connections turned off in its environment as well, whatever its command says.
-  The list of those tools is no longer sent either: in a probe with a one-line prompt on the
-  small model, a call cost about 0.0010 USD before and 0.0002 USD after.
+  model asked for a tool in the client's form and not in the package's. The client is now started
+  with `--strict-mcp-config`, `--disallowedTools "mcp__*"` and `ENABLE_CLAUDEAI_MCP_SERVERS=false`.
+  On the machine this was found on, the client's start-up message lists no outside tool with any
+  one of the three. An agent run starts with the same variable in its environment; its command
+  line stays the package's. Not covered: a client whose tool servers are fixed by an
+  administrator, which may refuse to start with these arguments. In one probe with a one-line
+  prompt on the small model, a call cost about 0.0010 USD before and 0.0002 USD after, since the
+  list of those tools is no longer sent; what a real task saves was not measured. The 118 tasks
+  were not run again. On the branch of that case, 42 later runs of the same package through the
+  changed call all ended with an answer.
 
 ## [0.2.0] - 2026-12-19
 
