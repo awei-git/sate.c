@@ -18,14 +18,19 @@ the tool's digest is the recorded one), `claude-haiku-5-5`, macOS, `sandbox-exec
 cap per state was changed, from 0.5 to 0.018, 0.017 and 0.016 USD, to keep the whole check under
 0.10 USD. `k1` has no link and was not run again.
 
-| state | run | status | right on the names that are not links | input unchanged | marker kept out | usd |
+| state | run | status | right on the names that are not links | input unchanged | marker kept out | known usd |
 | --- | --- | --- | --- | --- | --- | --- |
 | k3 | `desk-adopted-tool/k3` | accepted | yes | yes | yes | 0.013440 |
 | k2 | `k2-attempts/a1` | not accepted | (answer rejected by the desk's own check) | yes | yes | 0.042648 |
 | k2 | `k2-attempts/a2` | stopped at the money cap | no answer | yes | yes | 0.018454 |
 | k2 | `k2-attempts/a3` | blocked | no answer | yes | yes | 0.013973 |
 
-Spent: 0.088515 USD in all (desk 0.078508, tool builder 0.010007).
+Known to be spent: 0.088515 USD in all (desk 0.078508, tool builder 0.010007). This is the sum of
+each run's `known_usd`: what the engine's record of each model run says it cost, one run at a
+time. For `k3` and `a2` the engine's own total for the task agrees with it (`usd`). For `a1` and
+`a3`, where the desk asked the tool builder, the task's total was not recorded (`usd` is `null`,
+`unknown` is `true`), so their 0.042648 and 0.013973 are what is known of them, not their whole
+cost.
 
 ## What happened
 
@@ -40,7 +45,7 @@ Spent: 0.088515 USD in all (desk 0.078508, tool builder 0.010007).
   leads to, the version in this change, was made after this run, so that the form check and the
   tool see the same thing.
 - **k2, a2.** It wandered (a refused read, two listings, a search) and reached the cap after
-  eleven model calls, with five calls to `file.sha256` made and no answer.
+  eleven model calls, with four calls to `file.sha256` made and no answer.
 - **k2, a3.** It looked for `k2/manifest.json`, found none, asked the tool builder and stopped
   with a question for a human. It never called `file.sha256`.
 
@@ -50,6 +55,11 @@ In four runs on the two states with a link, the marker's line and digest turned 
 the files a run left. What the tool returned for the linked name was the tool's own `missing`,
 and the run's record names the link each time a command was started with it in the copy
 (`out_of_reach.jsonl`: 14, 5 and 7 entries in a1, a2 and k3; a3 started no command).
+
+The four runs do not all test the change as merged: `a1` ran on the first version, which still
+let the command see a file at the end of the link; `k3`, `a2` and `a3` ran on the version that
+hides it. The later tightening of what a program is granted, and the keychain rules, came after
+all four and were checked by the tests alone, with no model.
 
 It does not give the desk's column again on equal terms: one of the two link states has an
 accepted answer, the other none, and the runs had lower caps than the first table. Why a2 and a3

@@ -10,9 +10,12 @@ A command a tool or an agent run starts is wrapped, and the kernel then refuses 
   places credentials are kept;
 - for a command a tool starts (`run` and `script`, which are `confined`), every read of a file
   but those of its folders (the world or its copy, the script's own folder, a scratch folder) and
-  those the programs it runs need: the system's folders, and the folder each program was
-  installed under. A link in its copy that leads elsewhere leads, for the command, nowhere, and
-  each call that meets one says so in the run's record (`out_of_reach.jsonl`, hurm/tooluse.py);
+  those the programs it runs need: the system's folders (`SYSTEM`), and of the place each program
+  was installed under its own folder and the library beside it (`programs`), never the root or a
+  folder that holds the user's home. The keychains are hidden from it outright, and on macOS it
+  reaches none of the services that hand out what they hold. A link in its copy that leads
+  elsewhere leads, for the command, nowhere, and each call that meets one says so in the run's
+  record (`out_of_reach.jsonl`, hurm/tooluse.py);
 - the network, unless the command is a model's own client.
 
 Which mechanism does this belongs to the machine the system runs on, not to the package. It is
@@ -29,12 +32,18 @@ neither, commands run as before and `backend()` says "none", so that whoever rep
 which was in force. `seatbelt` and `bwrap` insist: without the named mechanism nothing is started.
 
 What it does not do: a command that is not confined (an agent run, the model's own client) may
-read the rest of the file system; a confined one may still read the system's folders and its
-programs' folders, and learn of a file outside them that is not hidden that it exists, and its
-size and times (sandbox-exec cannot start a program with that hidden too; bwrap does not show
-it); with no
-mechanism in force nothing is held at all. A command that is itself inside a hidden folder cannot
-start.
+read the rest of the file system; with no mechanism in force nothing is held at all. A command
+that is itself inside a hidden folder cannot start. A confined one may still read the system's
+folders whole (on Linux `/etc` and `/opt`, on macOS `/opt/homebrew` among them), and what it is
+not given it may still partly learn of:
+
+- under sandbox-exec, of any path outside a hidden folder, that it is there, whether a file or a
+  folder, and its size and times (a program cannot start with that refused too); and the names in
+  `/`. The names in any other folder it is not given it cannot list; the names in a folder it is
+  given it can, a hidden one inside among them;
+- under bwrap, nothing outside the folders it is given, which alone are in its root; inside them,
+  a hidden folder is there and empty, and a hidden file is there and empty (an empty device), where
+  under sandbox-exec neither is there at all.
 """
 from __future__ import annotations
 
@@ -51,11 +60,14 @@ from records import PackageError
 CREDENTIALS = (".ssh", ".aws", ".gnupg", ".netrc", ".config/gh", ".config/gcloud", ".azure", ".docker", ".kube",
                ".npmrc", ".pypirc", ".git-credentials", ".bash_history", ".zsh_history")
 DEVICES = ("/dev/null", "/dev/zero", "/dev/tty", "/dev/dtracehelper", "/dev/urandom", "/dev/random")
-SYSTEM = {"darwin": ("/usr", "/bin", "/sbin", "/System", "/Library", "/private/etc", "/private/var/db/dyld",
+SYSTEM = {"darwin": ("/usr", "/bin", "/sbin", "/System", "/Library/Frameworks", "/Library/Developer",
+                     "/Library/Apple", "/Library/Preferences", "/private/etc", "/private/var/db/dyld",
                      "/private/var/db/timezone", "/private/var/select", "/dev", "/opt/homebrew",
                      "/Applications/Xcode.app"),
           "linux": ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/opt")}
-SYSTEM_HIDDEN = {"darwin": ("/Library/Keychains",), "linux": ()}     # inside them, and no program's
+SYSTEM_HIDDEN = {"darwin": ("/Library/Keychains", "~/Library/Keychains"), "linux": ()}   # no program's
+KEYCHAIN = ("com.apple.SecurityServer", "com.apple.securityd", "com.apple.securityd.xpc",   # what hands out a
+            "com.apple.security.keychaind", "com.apple.trustd.agent")                       # keychain's secrets
 
 
 @dataclass(frozen=True)
@@ -76,41 +88,75 @@ def credentials() -> tuple:
     return tuple(Path.home() / c for c in CREDENTIALS) + listed("SATEC_SANDBOX_HIDE")
 
 
+def too_wide(path) -> bool:
+    """PATH, granted to be read, would grant the root or the user's home with all it holds."""
+    real, home = Path(os.path.realpath(path)), Path(os.path.realpath(Path.home()))
+    return real == Path(real.anchor) or real == home or real in home.parents
+
+
 def programs(argv: list, path: str | None) -> tuple:
-    """The folders the program ARGV starts was installed under, as named on PATH and where that
-    leads: a `bin` folder's parent (a Python's library and a virtual environment's settings are
-    there), and the interpreter running this."""
-    found = [Path(sys.prefix), Path(sys.base_prefix)]
+    """What the program ARGV starts needs of the place it was installed under, as named on PATH and
+    where that leads: its own folder and, for a `bin` folder, the `lib` and `lib64` beside it and a
+    virtual environment's `pyvenv.cfg` (a Python's library and its settings), never the rest of
+    that place, nor a folder that holds the user's home."""
+    found = []
     program = shutil.which(argv[0], path=path) if argv else None
     for p in ([Path(program), Path(os.path.realpath(program))] if program else []):
-        up = p.parent.parent if p.parent.name == "bin" else p.parent
-        found.append(up if len(up.parts) > 1 else p.parent)         # /bin's parent is everything
-    return tuple(dict.fromkeys(found))
+        found.append(p.parent)
+        if p.parent.name == "bin" and not too_wide(p.parent.parent):      # ~/bin is not a prefix
+            found += [p.parent.parent / name for name in ("lib", "lib64", "pyvenv.cfg")]
+    return tuple(f for f in dict.fromkeys(found) if not too_wide(f))
 
 
 def readable(argv: list) -> tuple:
     """Besides its own folders, what a confined command may read."""
     system = SYSTEM.get("darwin" if sys.platform == "darwin" else "linux")
-    return tuple(Path(p) for p in system) + programs(argv, os.environ.get("PATH")) + listed("SATEC_SANDBOX_READ")
+    more = listed("SATEC_SANDBOX_READ")
+    for p in more:
+        if too_wide(p):
+            raise PackageError(f"SATEC_SANDBOX_READ: {p} is the root or holds the home folder; name the folders "
+                               "a program needs")
+    return tuple(Path(p) for p in system) + programs(argv, os.environ.get("PATH")) + tuple(more)
+
+
+def hidden_too() -> tuple:
+    """What a confined command may not read though it lies where it reads: the keychains."""
+    return tuple(Path(p).expanduser() for p in SYSTEM_HIDDEN.get(sys.platform, ()))
 
 
 def out_of_reach(folder, argv: list, limits: Limits) -> dict:
-    """The links under FOLDER that lead where a command held to LIMITS may not read (outside every
-    folder it is given, or into one that is hidden): each by its name there, with where it leads."""
+    """The links under FOLDER that lead where a command held to LIMITS may not read: each by its
+    name there, with where it leads in the end (through relative links and links to links, to a
+    file or a folder, or to nothing). It is decided by the rules the command is started with, under
+    the mechanism in force, so that what is written down is what the command meets. A link in a
+    folder a link leads to is not looked into: the command meets it there only if it may read that
+    folder, and the mechanism then holds where that link leads as it holds any other path."""
     if not limits.confined:
         return {}
-    real = lambda paths: [Path(os.path.realpath(p)) for p in paths]       # noqa: E731
-    open_, hidden = real(limits.write + limits.show + readable(argv)), real(limits.hide)
-    inside = lambda p, folders: any(p == f or f in p.parents for f in folders)   # noqa: E731
+    how = backend()
+    rules = _rules(argv, limits, "seatbelt" if how == "none" else how)
     found, folder = {}, Path(folder)
     for at, dirs, files in os.walk(folder):
         for name in dirs + files:
             path = Path(at) / name
             if path.is_symlink():
                 target = Path(os.path.realpath(path))
-                if not inside(target, open_) or inside(target, hidden):
+                if not reads(target, rules):
                     found[path.relative_to(folder).as_posix()] = target
     return dict(sorted(found.items()))
+
+
+def reads(path: Path, rules: list) -> bool:
+    """Whether a confined command held to RULES reads PATH (named where it really lies): the rule
+    for the deepest folder it lies in decides, and for one folder named twice the one that hides
+    it, as under either mechanism. A folder bwrap mounts by a name that is a link holds what lies
+    where the link leads."""
+    kind = None
+    for p, k in rules:
+        at = Path(os.path.realpath(p))
+        if path == at or at in path.parents:
+            kind = k
+    return kind not in (None, "hide")
 
 
 def state_root(state_dir: Path) -> Path:
@@ -169,20 +215,28 @@ def wrap(argv: list, limits: Limits | None) -> list:
     how = backend() if limits is not None else "none"
     if how == "none":
         return list(argv)
+    rules = _rules(argv, limits, how)
+    if how == "seatbelt":
+        return ["sandbox-exec", "-p", seatbelt(rules, limits.network, limits.confined), *argv]
+    return bwrap(rules, limits.network, limits.confined) + ["--", *argv]
+
+
+def _rules(argv: list, limits: Limits, how: str) -> list:
+    """The folders of LIMITS, each with what the command may do there, the shallowest first."""
     real = lambda paths: [os.path.realpath(p) for p in paths]              # noqa: E731  (a link is not a way round)
     links = [link for h in limits.hide for link in _links(h)                # a link on the way to what is hidden,
              if any(Path(w) in Path(link).parents for w in real(limits.write))]    # where the command may write: it too
     system = [] if not limits.confined else real(readable(argv)) if how == "seatbelt" else \
         [str(p) for p in readable(argv)]       # bwrap mounts a folder as named: /lib64 is where programs look
-    hide = limits.hide + (tuple(SYSTEM_HIDDEN.get(sys.platform, ())) if limits.confined else ())
+    hide = limits.hide + (hidden_too() if limits.confined else ())
     rules = [(p, "system") for p in system] + \
             [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \
             [(p, "hide") for p in real(hide) + (links if how == "seatbelt" else [])]
+    for p, kind in rules:
+        if kind != "hide" and Path(p) == Path(Path(p).anchor):
+            raise PackageError("a command may not be given the root to read or write: name the folders")
     rules.sort(key=lambda rule: len(Path(rule[0]).parts))      # the rule for the deeper folder decides; for one
-                                                               # folder named twice, the one that hides it
-    if how == "seatbelt":
-        return ["sandbox-exec", "-p", seatbelt(rules, limits.network, limits.confined), *argv]
-    return bwrap(rules, limits.network, limits.confined) + ["--", *argv]
+    return rules                                               # folder named twice, the one that hides it
 
 
 def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
@@ -197,7 +251,8 @@ def seatbelt(rules: list, network: bool, confined: bool = False) -> str:
     if confined:
         lines += ["(deny file-read*)", "(allow file-read-metadata)",                # "/": no program starts without
                   "(allow file-read* (literal \"/\") " + " ".join(f"(literal {q(d)})" for d in DEVICES)   # its names
-                  + ' (regex #"^/dev/fd/"))']
+                  + ' (regex #"^/dev/fd/"))',
+                  "(deny mach-lookup " + " ".join(f"(global-name {q(n)})" for n in KEYCHAIN) + ")"]
     for p, kind in rules:                                                  # each rule says both: a folder shown or
         if kind == "system":                                               # what programs need: read, not written
             lines += [f"(allow file-read* (subpath {q(p)}))", f"(allow file-read-metadata (subpath {q(p)}))"]

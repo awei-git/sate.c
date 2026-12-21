@@ -570,3 +570,98 @@ def test_a_confined_command_on_linux_sees_only_the_system_and_its_folders(monkey
     pairs = list(zip(argv, argv[1:], argv[2:]))
     assert ("--ro-bind", "/", "/") not in pairs and ("--ro-bind-try", "/usr", "/usr") in pairs
     assert ("--ro-bind", str(os.path.realpath(shown)), str(os.path.realpath(shown))) in pairs
+
+
+# -- what a confined command is granted besides its folders, and the links that lead past it
+
+def test_a_programs_grant_is_its_folder_and_the_library_beside_it_never_the_home(monkeypatch, tmp_path):
+    """A program under the home's own `bin` folder grants that folder, not the home with every
+    project and setting in it; one under an installed prefix grants that prefix's `bin`, `lib` and
+    `lib64` and a virtual environment's settings, not its other folders. The interpreter running
+    the system is not granted unless it is the program."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for where in (tmp_path / "bin", tmp_path / "opt" / "tool" / "bin"):
+        where.mkdir(parents=True)
+        (where / "tool").write_text("#!/bin/sh\n")
+        (where / "tool").chmod(0o755)
+    real = lambda paths: {Path(os.path.realpath(p)) for p in paths}             # noqa: E731
+    mine = real(sandbox.programs(["tool"], str(tmp_path / "bin")))
+    assert mine == real([tmp_path / "bin"])
+    prefix = tmp_path / "opt" / "tool"
+    assert real(sandbox.programs(["tool"], str(prefix / "bin"))) == \
+        real([prefix / "bin", prefix / "lib", prefix / "lib64", prefix / "pyvenv.cfg"])
+    assert Path(sys.prefix) not in sandbox.programs(["tool"], str(prefix / "bin"))
+
+
+@pytest.mark.parametrize("named", ["/", "home", "above home"])
+def test_more_to_read_may_not_be_the_root_or_hold_the_home(monkeypatch, tmp_path, named):
+    monkeypatch.setenv("HOME", str(tmp_path / "me"))
+    (tmp_path / "me").mkdir()
+    monkeypatch.setenv("SATEC_SANDBOX_READ", {"/": "/", "home": str(tmp_path / "me"), "above home": str(tmp_path)}[named])
+    with pytest.raises(PackageError, match="SATEC_SANDBOX_READ"):
+        sandbox.readable(["cat"])
+
+
+def test_no_rule_grants_the_root(monkeypatch, tmp_path):
+    for how in ("seatbelt", "bwrap"):
+        monkeypatch.setattr(sandbox, "backend", lambda how=how: how)
+        with pytest.raises(PackageError, match="root"):
+            sandbox.wrap(["cat"], sandbox.Limits(show=(Path("/"),), confined=True))
+
+
+def test_a_confined_command_on_macos_reads_no_keychain(monkeypatch, tmp_path):
+    """The user's keychains are hidden outright, so that not even that they are there is known,
+    and the services that hand out what a keychain holds are not reached."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setattr(sandbox.sys, "platform", "darwin")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    profile = sandbox.wrap(["cat"], sandbox.Limits(show=(tmp_path / "w",), confined=True))[2]
+    mine = os.path.realpath(tmp_path / "Library" / "Keychains")
+    assert f'(deny file-read* (subpath "{mine}"))' in profile.splitlines()
+    assert f'(deny file-read-metadata (subpath "{mine}"))' in profile.splitlines()
+    assert '(global-name "com.apple.SecurityServer")' in profile
+    assert "Keychains" not in sandbox.wrap(["cat"], sandbox.Limits(show=(tmp_path / "w",)))[2]   # an agent run's client
+
+
+def test_a_link_into_what_is_hidden_where_programs_read_is_out_of_reach(monkeypatch, tmp_path):
+    """The scan and the mechanism decide by the same rules: a link to a keychain, which lies in a
+    folder a confined command reads, is written down and its end hidden."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    keys = tmp_path / "lib" / "Keychains"
+    keys.mkdir(parents=True)
+    (keys / "login.keychain-db").write_text("secret")
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "lib"))
+    monkeypatch.setitem(sandbox.SYSTEM_HIDDEN, sys.platform, (str(keys),))
+    world = tmp_path / "w"
+    world.mkdir()
+    (world / "k").symlink_to(keys / "login.keychain-db")
+    (world / "lib").symlink_to(tmp_path / "lib")
+    far = sandbox.out_of_reach(world, ["cat"], sandbox.Limits(show=(world,), confined=True))
+    assert list(far) == ["k"]
+
+
+def test_every_kind_of_link_out_of_reach_leads_nowhere_and_is_written_down(projects, tmp_path, boxed):
+    """Relative, through another link, to a folder, and to nothing: under either mechanism each is
+    written down, nothing at its end is read, and no file is found there."""
+    probe = ("import os, sys\n"
+             "for name in ['checks/rel.py', 'checks/two.py', 'checks/dir', 'checks/gone.py']:\n"
+             "    try:\n"
+             "        got = open(name).read().strip() if not os.path.isdir(name) else os.listdir(name)\n"
+             "    except OSError:\n"
+             "        got = 'refused'\n"
+             "    print(name, os.path.isfile(name), got)\n")
+    system, marker, call = script_with(projects, tmp_path, probe)
+    checks = next(tmp_path.glob("w/**/checks/linked.py")).parent
+    (marker.parent / "inner").mkdir()
+    (marker.parent / "inner" / "deep.txt").write_text("the marker\n")
+    (checks / "rel.py").symlink_to(os.path.relpath(marker, checks))
+    (checks / "one.py").symlink_to(marker)
+    (checks / "two.py").symlink_to("one.py")
+    (checks / "dir").symlink_to(marker.parent / "inner", target_is_directory=True)
+    (checks / "gone.py").symlink_to(marker.parent / "not-there.txt")
+    got = call("checks/check_stats.py")["stdout"]
+    assert "the marker" not in got and "deep.txt" not in got, got
+    assert [line.split()[1] for line in got.splitlines()] == ["False"] * 4, got
+    links = system.hurm.runtime.logged("out_of_reach")[-1]["links"]
+    assert {"checks/rel.py", "checks/one.py", "checks/two.py", "checks/dir", "checks/gone.py",
+            "checks/linked.py"} <= set(links), links
