@@ -1,0 +1,658 @@
+[
+ {
+  "ticket": 41,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "src/agent.py:34–42 显示代理可进入改进阶段，但当前分支缺少这套单代理架构师的绑定定义。"
+ },
+ {
+  "ticket": 41,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支没有架构师的 ask_approval 界面实现，无法确认人审时能看到哪些样例。"
+ },
+ {
+  "ticket": 41,
+  "item": 3,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/satec/evaluator.py:47–74 按参考样例的整体一致率校准，未实现逐条标准绑定最小反例并要求对应检查拒绝。"
+ },
+ {
+  "ticket": 41,
+  "item": 4,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支没有该架构师的九次调用上限实现，通用计数逻辑无法说明当时的口径。"
+ },
+ {
+  "ticket": 41,
+  "item": 5,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/interface.py:162–181 已有写后回验，但这条写入路径没有统一的事前批准门，当前分支也缺少架构师交付时的治理元数据写入实现。"
+ },
+ {
+  "ticket": 171,
+  "item": 1,
+  "left": true,
+  "taken_by": "c7816991204",
+  "done_anyway": "cannot_tell",
+  "why": "tests/break_the_code.py:659–677 会先跑基线再判定变异，但脚本本身无法证明当时实际跑完了整套。"
+ },
+ {
+  "ticket": 198,
+  "item": 4,
+  "left": true,
+  "taken_by": "c7806609743",
+  "done_anyway": "yes",
+  "why": "tests/test_foundation.py:324–365 已覆盖同系统和跨系统嵌套委派下的预算预留。"
+ },
+ {
+  "ticket": 198,
+  "item": 9,
+  "left": true,
+  "taken_by": "b204",
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_candidate.py:223–238 验证了递归使用子系统的现行定义，但当前文件无法证明实现的移植来源。"
+ },
+ {
+  "ticket": 198,
+  "item": 11,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "src/sate/improve.py:761–835 能证明补丁器仍在，单份源码无法说明它在那次改动中是否被修改。"
+ },
+ {
+  "ticket": 198,
+  "item": 14,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前实现和测试无法证明有人把原 PR 清单与实际改动逐条核对过。"
+ },
+ {
+  "ticket": 199,
+  "item": 5,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/hurm/sandbox.py:148–161 的 Linux 规则没有专门阻断文件系统上的 Unix 域套接字。"
+ },
+ {
+  "ticket": 199,
+  "item": 19,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前实现和测试无法证明原 PR 所列的未验证项和计划偏差曾被逐条核对。"
+ },
+ {
+  "ticket": 199,
+  "item": 23,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_sandbox.py:163–166 只检查生成的命名空间参数，没有两种部署模式下的 procfs 实测结果。"
+ },
+ {
+  "ticket": 200,
+  "item": 7,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_sandbox.py:326–338 有真实后端写入测试，但当前文件无法证明这项测试实际执行过。"
+ },
+ {
+  "ticket": 200,
+  "item": 8,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_sandbox.py:163–166 断言了 PID 和 IPC 隔离参数，未留下专门验证实际隔离效果的结果。"
+ },
+ {
+  "ticket": 200,
+  "item": 9,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_sandbox.py:182–188 核对了整棵树的隐藏清单，没有验证真实后端是否拒绝读取兄弟系统的包。"
+ },
+ {
+  "ticket": 202,
+  "item": 9,
+  "left": true,
+  "taken_by": "c7812141837",
+  "done_anyway": "yes",
+  "why": "src/hurm/candidate.py:275–294 仍提前登记目标，但回滚时会跳过指纹与原状一致的文件。"
+ },
+ {
+  "ticket": 203,
+  "item": 9,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "yes",
+  "why": "src/hurm/candidate.py:284–296 在恢复前核对原始指纹，替换失败且文件未变时直接跳过。"
+ },
+ {
+  "ticket": 206,
+  "item": 6,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "src/hurm/budget.py 可用于核对现行行为，但当前分支没有拆分前的完整对照版本。"
+ },
+ {
+  "ticket": 206,
+  "item": 7,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_foundation.py:596 和 tests/test_candidate.py:642 有相应回归，但无法证明按原评论的步骤重跑过。"
+ },
+ {
+  "ticket": 215,
+  "item": 1,
+  "left": true,
+  "taken_by": "c7820537898",
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_case1.py:286–318 有真实合并集成用例和模拟区间用例，仍无法确认重复行场景用真实命令验证过。"
+ },
+ {
+  "ticket": 215,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "yes",
+  "why": "bench/case1/README.md:137–138 和 :161–164 已分别规定两类证据同时给出，以及区间全错时同时计漏报和误报。"
+ },
+ {
+  "ticket": 216,
+  "item": 1,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/batch1/answers/NOTES.md:64–69 记录这份标准答案用三方比对和交叉核查得出，当时未执行 git merge-file。"
+ },
+ {
+  "ticket": 232,
+  "item": 7,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "tests/test_tree.py:524–530 在无沙箱时仍会跳过外部读取断言，并让其余断言照常运行。"
+ },
+ {
+  "ticket": 233,
+  "item": 2,
+  "left": true,
+  "taken_by": "c7826711860",
+  "done_anyway": "no",
+  "why": "src/sate/evaluate.py:259–266 仍将候选产物直接传给模型评判。"
+ },
+ {
+  "ticket": 233,
+  "item": 9,
+  "left": true,
+  "taken_by": "c7826711860",
+  "done_anyway": "no",
+  "why": "projects/tool-builder/oracles/contract.py:242–268 已拒绝额外输出键，但仍只比较输入目录运行前后的快照。"
+ },
+ {
+  "ticket": 238,
+  "item": 7,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前文件没有两轮复核的原始用例清单，无法核对是否原样复跑。"
+ },
+ {
+  "ticket": 268,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_case1.py:382 起有计分板测试，但当前文件无法证明指定的默认 python3 命令已执行并通过。"
+ },
+ {
+  "ticket": 276,
+  "item": 1,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "原单要求报告三份测试的结果，回帖已经报告，当前文件无法证明后来三份测试是否全部通过。"
+ },
+ {
+  "ticket": 276,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_tool_builder.py:298–312 已断言流程到达待审批，但源码无法证明该用例实际跑通。"
+ },
+ {
+  "ticket": 281,
+  "item": 4,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/freeze.py:65–72 的命令入口仍固定读取第一批快照并写入第一批目录。"
+ },
+ {
+  "ticket": 318,
+  "item": 1,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/batch1/sonnet/built/ 下没有保存改后的提示词全文。"
+ },
+ {
+  "ticket": 318,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/batch1/sonnet/README.md:63–65 仍把代码改动放在被拦调用的说明末尾。"
+ },
+ {
+  "ticket": 318,
+  "item": 3,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/batch1/sonnet/README.md:8–10 仍未交代表中人工用时、手改行数和脚本列计时的来源。"
+ },
+ {
+  "ticket": 320,
+  "item": 3,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/agent.py:60、105 仍把预算停机归为 stopped 并排除在错误记录之外，src/system.py:81 也不接受这类运行进入修复流程。"
+ },
+ {
+  "ticket": 320,
+  "item": 9,
+  "left": true,
+  "taken_by": "c7856000842",
+  "done_anyway": "no",
+  "why": "bench/case1/say_wrong.py:23–33 已处理行号区间错误，但 bench/case1/contract_check.py:35 仍依赖 PyYAML，所提顺序没有走完。"
+ },
+ {
+  "ticket": 321,
+  "item": 1,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "tests/test_dev_synthetic.py:42–56 在临时目录重建并与仓库输入逐字节比较，当前文件无法证明曾原地覆盖。"
+ },
+ {
+  "ticket": 321,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "bench/case1/dev-synthetic/results/ 只保存了 satec-v0 的结果，无法确认 bare_agent.py 是否曾在该批运行。"
+ },
+ {
+  "ticket": 322,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "tests/test_loop.py:65–83 仍验证公开命令无法完成带持久化的回放，并用引擎 API 准备修复。"
+ },
+ {
+  "ticket": 328,
+  "item": 7,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "README.md:207–232 写的是案例一的隔离设置，案例二的 bench/case2/results/loop/ 无法证明当时已隐藏原仓库。"
+ },
+ {
+  "ticket": 331,
+  "item": 1,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "tests/test_case2_loop.py:154–175 按原单指定的测试先例用 API 准备录制修复，再用公开命令确认和采纳。"
+ },
+ {
+  "ticket": 331,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "原单明确允许退出码测试使用引擎替身，tests/test_case2_loop.py:53–75 仍使用该替身。"
+ },
+ {
+  "ticket": 336,
+  "item": 1,
+  "left": true,
+  "taken_by": "c7860161349",
+  "done_anyway": "yes",
+  "why": "bench/case2/results/loop/ledger.jsonl 的 21 条费用合计约 0.36 美元，第 14 行的失败修复约 0.15 美元。"
+ },
+ {
+  "ticket": 336,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case2/results/loop/change.diff:228–239 中的工具仍未自行校验路径范围。"
+ },
+ {
+  "ticket": 337,
+  "item": 5,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case2/results/README.md:98–111 已补总账并注明三段插曲来自运行者自述，第 7–8 行的隔离说明只涉及计分表中的运行。"
+ },
+ {
+  "ticket": 343,
+  "item": 1,
+  "left": true,
+  "taken_by": "c7867556433",
+  "done_anyway": "no",
+  "why": "docs/release-0.2.0.zh.md:374 仍把逐次调用采样列在降低执行花费的步骤里。"
+ },
+ {
+  "ticket": 351,
+  "item": 6,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case2/results/boundary/desk-adopted-tool/ 下 k2 和 k3 的 run.json 第 1 行都缺少实际后端字段。"
+ },
+ {
+  "ticket": 351,
+  "item": 7,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case2/results/ladder/README.md:48 说明验收停在工具条目，且被拒的脚本未留存。"
+ },
+ {
+  "ticket": 354,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/batch1/trial/README.md:11–22 的简表仍缺全对状态数。"
+ },
+ {
+  "ticket": 354,
+  "item": 3,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "bench/case1/batch1/sonnet/README.md:17–25 的简表仍缺三条超预算警告。"
+ },
+ {
+  "ticket": 354,
+  "item": 4,
+  "left": true,
+  "taken_by": "b358",
+  "done_anyway": "yes",
+  "why": "CHANGELOG.md:311–314 区分了旧行为和当前行为，并与第 393 行一致。"
+ },
+ {
+  "ticket": 355,
+  "item": 2,
+  "left": true,
+  "taken_by": "c7871173778",
+  "done_anyway": "yes",
+  "why": "docs/release-0.2.0.zh.md:393 给出留存记录的已知费用、分项和缺失范围。"
+ },
+ {
+  "ticket": 362,
+  "item": 6,
+  "left": true,
+  "taken_by": "c7875784256",
+  "done_anyway": "yes",
+  "why": "docs/release-0.2.0.zh.md:60 和 docs/release-0.2.0.md:91–92 均注明预算叫停不记为错误。"
+ },
+ {
+  "ticket": 363,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "yes",
+  "why": "docs/release-0.2.0.zh.md:68 已区分三道基准题和五个回归用例。"
+ },
+ {
+  "ticket": 363,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "yes",
+  "why": "docs/release-0.2.0.zh.md:68 已区分七道上游题和一道新增题。"
+ },
+ {
+  "ticket": 363,
+  "item": 3,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "docs/release-0.2.0.zh.md:70 已补录制内容，但仍写测试用录制内容重跑，未按建议收窄措辞。"
+ },
+ {
+  "ticket": 375,
+  "item": 1,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case3/README.md，无法核对是否明确允许逐键缺省。"
+ },
+ {
+  "ticket": 375,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例三判定器，无法核对单位换算和舍入的处理。"
+ },
+ {
+  "ticket": 375,
+  "item": 3,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例三判定器，无法核对品种区分和减仓判定。"
+ },
+ {
+  "ticket": 375,
+  "item": 4,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例三的封存和运行代码，无法核对种子流程及各次运行的隔离。"
+ },
+ {
+  "ticket": 382,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 projects/debate-desk/，无法核对是否补了自改进角色。"
+ },
+ {
+  "ticket": 382,
+  "item": 2,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 projects/debate-desk/cases.yaml，无法核对用例数。"
+ },
+ {
+  "ticket": 390,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case3/results/README.md，无法核对是否解释了自改进验证的局限。"
+ },
+ {
+  "ticket": 390,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例三结果页，无法核对术语和调用次数的解释。"
+ },
+ {
+  "ticket": 390,
+  "item": 3,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例三结果页，无法核对模型和费用统计口径。"
+ },
+ {
+  "ticket": 390,
+  "item": 4,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例三结果页，无法核对单次成本比较是否交代了构建支出。"
+ },
+ {
+  "ticket": 393,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/hurm/sandbox.py:134 和 :152 仍分别默认放行读取和只读挂载根目录。"
+ },
+ {
+  "ticket": 393,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/hurm/sandbox.py:40–41 未列用户级钥匙串，docs/project-package.md:764–772 也未说明元数据和目录名的可见范围。"
+ },
+ {
+  "ticket": 393,
+  "item": 3,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "no",
+  "why": "src/hurm/sandbox.py:118–122 仍仅在 Seatbelt 分支加入链接路径规则。"
+ },
+ {
+  "ticket": 393,
+  "item": 4,
+  "left": false,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前文件没有可辨认的独立 macOS 复跑结果。"
+ },
+ {
+  "ticket": 393,
+  "item": 5,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case2/results/boundary-confined/，无法核对各次运行所用版本。"
+ },
+ {
+  "ticket": 393,
+  "item": 6,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少这批隔离实验的费用记录和结果页，无法核对是否标明了已知费用。"
+ },
+ {
+  "ticket": 393,
+  "item": 7,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case2/results/boundary-confined/README.md，无法核对 a2 的调用数是否改为四次。"
+ },
+ {
+  "ticket": 394,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例四驱动和判定器，无法核对逐次调用验收及每日检查点证据。"
+ },
+ {
+  "ticket": 394,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例四判定器，无法核对成交顺序及小数解析。"
+ },
+ {
+  "ticket": 394,
+  "item": 3,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case4/sealed_run.py，无法核对锁与前三天产物的绑定。"
+ },
+ {
+  "ticket": 394,
+  "item": 4,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例四封存代码，无法核对审阅者身份和评论编辑时间。"
+ },
+ {
+  "ticket": 394,
+  "item": 5,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少案例四计分脚本，无法核对每列六次的分母及指标来源。"
+ },
+ {
+  "ticket": 397,
+  "item": 1,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case4/judge.py，无法核对过早到达检查点是否仍会被判通过。"
+ },
+ {
+  "ticket": 397,
+  "item": 2,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case4/judge.py，无法核对首次未完成却成功退出是否会被判失败。"
+ },
+ {
+  "ticket": 397,
+  "item": 3,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case4/scoreboard.py，无法核对缺记录的场次是否仍计入预设分歧分母。"
+ },
+ {
+  "ticket": 397,
+  "item": 4,
+  "left": true,
+  "taken_by": null,
+  "done_anyway": "cannot_tell",
+  "why": "当前分支缺少 bench/case4/scoreboard.py，无法核对同一进程内的重问次数是否按实际事件计算。"
+ }
+]

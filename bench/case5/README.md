@@ -40,6 +40,8 @@ memory source `rules`). Whether an answer is right is judged outside the package
       gate/patrol/       the small model's 30 runs as the package handed them in, with what each cost
       gate.py            where the readers agree and where they do not
       patrol.py          runs the package ticket by ticket and keeps a ledger
+      scan.py            counts what one patrol of the whole queue said
+      scan/              that patrol: the answers, the things reported, the records and the check of them
 
 ## The two numbers that carry weight, and the claim each one tests
 
@@ -176,6 +178,50 @@ footing. The second step does not depend on it and is running.
 Reproduce the comparison:
 
     python bench/case5/gate.py bench/case5/gate/labels-ruled
+
+## One patrol of the whole queue
+
+The package as it stood after the rulings, with the small model, read each of the 118 tickets
+that had a reply at the lock: one run a ticket, 1.39 USD and 64 minutes of runs in all.
+
+| | tickets |
+|---|---|
+| an answer the scripted check accepted | 106 |
+| an answer the scripted check refused twice (a quote that does not read back, or too long) | 2 |
+| the run said it could not do the work | 10 |
+
+In the ten, the client the engine calls the model through had shown the model tools that are
+not the package's, and the model asked for the package's tools in that client's own call
+format. The run reported that it could not read the record and handed in no answer. The driver
+now turns that off with the client's documented switch; the engine is not changed here.
+
+Of the 106 answers, 48 call the ticket open and report 106 things left that nobody took; 30
+say nothing was left and 28 that all of it was taken.
+
+**The check.** Codex, a model of another family, read the 82 reported things on the 36 open
+tickets outside the gate sample, one by one, against the record and the rules, and then against
+the files of the repository:
+
+| what the checker found | things |
+|---|---|
+| left, and taken by no entry of the record | 47 |
+| not a thing left under the rules | 22 |
+| taken by a later entry the patrol missed | 13 |
+
+So 57 in 100 of what the patrol reported held. Of the 47 that held, the files show 11 still not
+done and 3 done with no word on the ticket; for 33 the files do not say. The 47 sit on 21
+tickets, and 12 of those tickets were closed.
+
+**What the patrol missed.** The same checker read 13 of the tickets the patrol passed, blind,
+drawn by `scan.py --sample`: it called none of them open. In the gate sample the patrol passed
+18 tickets and both readers call one of them open.
+
+This is one checker, and the gate shows two strong readers apart on one ticket in four. The
+numbers above are that checker's reading, not the owner's.
+
+Reproduce the counts:
+
+    python bench/case5/scan.py bench/case5/scan/answers --sample 14
 
 ## What this does not show
 
