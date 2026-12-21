@@ -1,0 +1,32 @@
+{
+ "ticket": 290,
+ "status": "accepted",
+ "run": "patrol-0013",
+ "artifact": {
+  "ticket": 290,
+  "left": [
+   {
+    "what": "The workflow files were not written and no PR was opened, although the ticket asked for a PR",
+    "from": "c7847919130",
+    "quote": "因此未改动任何文件，也未提交 PR。",
+    "taken": true,
+    "by": "c7848029572"
+   },
+   {
+    "what": "The new YAML was not parsed with pyyaml, a check the ticket asked for (the workflow files must be valid YAML)",
+    "from": "c7847919130",
+    "quote": "未在本地用 `pyyaml` 解析新 YAML（当前环境未装 `pyyaml`）",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 25.3,
+ "usd": 0.00933,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

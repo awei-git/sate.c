@@ -1,0 +1,60 @@
+{
+ "ticket": 207,
+ "status": "accepted",
+ "run": "patrol-0043",
+ "artifact": {
+  "ticket": 207,
+  "left": [
+   {
+    "what": "M1: the script tool's shared HOME lets candidate code hijack the checker across attempts",
+    "from": "c7816449433",
+    "quote": "被测代码可通过 `usercustomize.py` 跨尝试劫持检查脚本",
+    "taken": true,
+    "by": "b209"
+   },
+   {
+    "what": "M2: write_file's package-write guard can be bypassed via symlinks and Unicode normalization",
+    "from": "c7816449433",
+    "quote": "`write_file` 的包写保护 `protected()` 可被世界内软链接及 Unicode NFC/NFD 绕过",
+    "taken": true,
+    "by": "b208"
+   },
+   {
+    "what": "M3: under Linux bwrap, the copied package directory is not masked, so tests fail and the sandbox alone does not stop writes to copy/pkg",
+    "from": "c7816449433",
+    "quote": "Linux `bwrap` 下 `agent_run` 无法屏蔽 `copy/` 中不存在的包目录，导致测试失败",
+    "taken": true,
+    "by": "c7816640027"
+   },
+   {
+    "what": "M4: Act.reserved() does not hide the oracle/script check tools from the worker's Act phase",
+    "from": "c7816449433",
+    "quote": "`Act.reserved()` 未保留 `oracle` / `script` 检查工具，模型代理在 `Act` 阶段可直接看到并调用评判它的脚本",
+    "taken": true,
+    "by": "b208"
+   },
+   {
+    "what": "M5: forwarded.py uses setdefault and so binds the first return, wrongly rejecting a valid second retry",
+    "from": "c7816449433",
+    "quote": "`projects/release-desk/oracles/forwarded.py` 用 `setdefault` 绑定首次回执，合法的第 2 次重试会被误拦",
+    "taken": true,
+    "by": "b209"
+   },
+   {
+    "what": "M6: packages.load() does not reject an oracles/ directory that is itself a symlink",
+    "from": "c7816449433",
+    "quote": "`oracles/` 目录本身为软链接时 `packages.load()` 不会拒绝",
+    "taken": true,
+    "by": "b209"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 38.8,
+ "usd": 0.021431,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

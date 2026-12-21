@@ -1,0 +1,67 @@
+{
+ "ticket": 393,
+ "status": "accepted",
+ "run": "patrol-0115",
+ "artifact": {
+  "ticket": 393,
+  "left": [
+   {
+    "what": "Narrow the automatic sandbox grants for SYSTEM and programs(), validate explicit grants on canonical paths, and reject the root directory",
+    "from": "c7892903565",
+    "quote": "应限制自动授权的范围，统一校验显式授权的规范路径，并拒绝根目录。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Add a user-level keychain rule to Seatbelt and document what metadata and directory names are visible",
+    "from": "c7892903565",
+    "quote": "应补上用户级规则，并在文档中写清元数据和目录名的可见范围。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Make the scan and backend path checks agree, and cover directory, relative, multi-level and dangling links on both backends",
+    "from": "c7892903565",
+    "quote": "应统一扫描与后端的路径判定，并在两种后端覆盖目录、相对、多级和悬空链接。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The macOS 432/433 mutation result was not rerun, so the author's count is unverified",
+    "from": "c7892903565",
+    "quote": "macOS 的 `432/433` 是报告的变异测试结果，本次未复跑。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The records cannot jointly verify the final implementation because a1 used an earlier version",
+    "from": "c7892903565",
+    "quote": "a1 用的是早期实现，四份记录支持各自的运行结果，无法共同验证最终实现。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The 0.088515 USD total is only the sum of known costs, since a1 and a3 totals are unknown",
+    "from": "c7892903565",
+    "quote": "`0.088515 USD` 是 `known_usd` 之和，a1、a3 的总费用未知。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The README should change the a2 file.sha256 call count from 5 to 4",
+    "from": "c7892903565",
+    "quote": "README 还应把 a2 的 `file.sha256` 调用数从 5 改为记录中的 4。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.4,
+ "usd": 0.009313,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

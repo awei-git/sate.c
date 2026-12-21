@@ -1,0 +1,67 @@
+{
+ "ticket": 351,
+ "status": "accepted",
+ "run": "patrol-0092",
+ "artifact": {
+  "ticket": 351,
+  "left": [
+   {
+    "what": "Boundary note wording must change: 'shell didn't touch links', 'nobody read the text', 'no risk in input', 'run can be replayed'; marker detection scope must be stated",
+    "from": "c7869032767",
+    "quote": "边界说明须改“shell 没碰链接”“没人读到文字”“输入没有风险”“运行可回放”，并写清标记检测范围。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Ladder note wording must change: 'second attempt had no lead, got only the standard name', 'check accepts only one regex'; levels 3 and 4 and total cost must be marked as known spending",
+    "from": "c7869032767",
+    "quote": "阶梯须改“第二次尝试无从下手、只收到标准名”“检查只收一种正则”，把第 3、4 级及总费用标为已知支出。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Case 1 wording: 'passed engine acceptance' needs evidence or removal; 'no run has failed for lack of a merge tool' must be narrowed",
+    "from": "c7869032767",
+    "quote": "“通过引擎验收”应补证或删去",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "The feedback paragraph in the ladder section is wrong",
+    "from": "c7869032767",
+    "quote": "`file-digest.md:14–23` 两条都没写。反馈一段有误。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Whether the text was shown to the model cannot be confirmed from the record, and the experiment did not measure what the model did",
+    "from": "c7869032767",
+    "quote": "现存记录无法确认指令文字是否呈现给模型，实验也没有测出模型看到文字后会怎样行动。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "run.json for the two boundary cells does not record the sandbox backend actually used, so that part could not be checked",
+    "from": "c7869032767",
+    "quote": "这两格的 `run.json` 未记录实际使用的沙箱后端。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The ladder's last acceptance run stopped at the tool entry, so the script's function is still unverified",
+    "from": "c7869032767",
+    "quote": "最后一次验收卡在工具条目处，脚本功能仍未验证。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 68.6,
+ "usd": 0.017509,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

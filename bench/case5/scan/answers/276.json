@@ -1,0 +1,32 @@
+{
+ "ticket": 276,
+ "status": "accepted",
+ "run": "patrol-0062",
+ "artifact": {
+  "ticket": 276,
+  "left": [
+   {
+    "what": "Three named test files show 10 failing tests (49 passed, 10 failed, 4 skipped), not a clean run",
+    "from": "c7844078774",
+    "quote": "指定的三个测试文件在不调用 Git 的环境中运行，结果为 **49 通过、10 失败、4 跳过**。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The new integration test stopped at the judging stage, so the manual approval flow is unverified",
+    "from": "c7844078774",
+    "quote": "新增集成测试因缺少 `git merge-file` 停在评判阶段，人工批准流程尚未验证。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 34.0,
+ "usd": 0.011493,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

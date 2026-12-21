@@ -1,0 +1,32 @@
+{
+ "ticket": 331,
+ "status": "accepted",
+ "run": "patrol-0083",
+ "artifact": {
+  "ticket": 331,
+  "left": [
+   {
+    "what": "The loop was not driven end to end through public commands; the test prepared the pending fix through the engine API because the public CLI cannot replay persisted runs or a first build.",
+    "from": "c7858985853",
+    "quote": "公开 CLI 无法重放持久化运行或首次构建，因此测试先用引擎 API 准备待审批修复，再通过公开命令确认并采纳",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The `run` test uses an engine stand-in to cover exit code 2, not the real engine.",
+    "from": "c7858985853",
+    "quote": "`run` 测试使用引擎替身覆盖退出码 2。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 24.4,
+ "usd": 0.009466,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,25 @@
+{
+ "ticket": 377,
+ "status": "accepted",
+ "run": "patrol-0026",
+ "artifact": {
+  "ticket": 377,
+  "left": [
+   {
+    "what": "The requested check `python3 -m pytest` could not run as asked, so the tests were run with `python3.14` instead",
+    "from": "c7887135397",
+    "quote": "默认 `python3` 缺少 pytest，改用 `python3.14 -m pytest tests/test_case3.py tests/test_case3_make.py`，87 项通过",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.9,
+ "usd": 0.00849,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,32 @@
+{
+ "ticket": 343,
+ "status": "accepted",
+ "run": "patrol-0087",
+ "artifact": {
+  "ticket": 343,
+  "left": [
+   {
+    "what": "Step 0 must be changed to allow an external sampling run of up to $0.5 that does not touch src/",
+    "from": "c7867544989",
+    "quote": "需将第 0 步改为允许 `≤$0.5` 做一次不改 `src/` 的外部采样",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The silent-read check cannot be judged under the stated conditions, so the C column must be rewritten",
+    "from": "c7867544989",
+    "quote": "在不动 `src/`、外层只看运行前后文件与输出的条件下，**判定不了静默读取**",
+    "taken": true,
+    "by": "c7867556433"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 32.9,
+ "usd": 0.012017,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

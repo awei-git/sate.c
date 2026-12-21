@@ -1,0 +1,81 @@
+{
+ "ticket": 203,
+ "status": "accepted",
+ "run": "patrol-0041",
+ "artifact": {
+  "ticket": 203,
+  "left": [
+   {
+    "what": "Budget.check does not check assignment limits or the parent ledger, so live regression runs can overspend",
+    "from": "c7811104681",
+    "quote": "**`Budget.check` 漏查 assignment 预算限额与上层账本，live 回归可成倍花超预算**（`src/hurm/runtime.py:193-200, 611-614`）",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "Candidate._put rollback crashes with an uncaught ValueError when rmdir fails, so accepted records are not corrected",
+    "from": "c7811104681",
+    "quote": "**`Candidate._put` 回滚删目录失败时因 `folder.relative_to(self.real.resolve())` 抛未捕获 `ValueError`",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "On macOS, case-differing symlinks and NFD spelling bypass the exclude rules in tooluse",
+    "from": "c7811104681",
+    "quote": "**`tooluse._as_named` 与 `Scope` 在 macOS 不区分大小写文件系统上存在两处直接绕过 `exclude` 的路径**",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "Budget.allot checks the parent system's attempts when dispatching to a subsystem, blocking legitimate delegation",
+    "from": "c7811104681",
+    "quote": "**`Budget.allot` 对子系统派活也检查父系统 `attempts < 1`，导致合法的父调子配置被误挡**",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "_file_has can be bypassed with whitespace-only fields and embedded newlines",
+    "from": "c7811104681",
+    "quote": "**`_file_has` 存在两处直接绕过，使本轮宣称的“按行匹配”和“空字段不匹配”失效**",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "_listed_by wrongly rejects legitimate exact ids when one listed id is a prefix of another",
+    "from": "c7811104681",
+    "quote": "**`_listed_by` 在 `listed` 含互为前缀（长度 ≥ 7）的条目时误拒合法精确输入**",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "case_world does not validate the case world path and can write outside the copy through symlinks",
+    "from": "c7811104681",
+    "quote": "**`case_world` 未校验 `case[\"world\"]` 路径，且在 `symlinks=True` 拷贝后直接 `write_text`，允许越界写宿主机文件**",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "Documentation claims that do not match the code (for example _listed_by, _file_has, symlink, rollback, unheld wording)",
+    "from": "c7811104681",
+    "quote": "宣称 `_listed_by` 精确匹配命令列出的 id，但前缀碰撞时合法精确输入会失败。",
+    "taken": true,
+    "by": "c7812142623"
+   },
+   {
+    "what": "Rollback reports a file as not restorable when os.replace itself fails; the reply calls this an edge case but says it still misreports",
+    "from": "c7811104681",
+    "quote": "`src/hurm/candidate.py:142,151` 已避开 `mkstemp` 和 `copy2` 失败时的误报，但 `was[rel] = back` 仍在 `os.replace` 之前，若 `os.replace` 本身失败仍会误报（属边角）",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 51.9,
+ "usd": 0.024712,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

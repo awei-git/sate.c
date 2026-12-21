@@ -1,0 +1,39 @@
+{
+ "ticket": 318,
+ "status": "accepted",
+ "run": "patrol-0073",
+ "artifact": {
+  "ticket": 318,
+  "left": [
+   {
+    "what": "The README says the desk prompt lines written by the builder were changed, but the saved build files do not keep the changed prompt text, so that change cannot be checked from the record",
+    "from": "c7853330092",
+    "quote": "未保留改后的提示词文本。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The README's placement of the sentence about the two src/sate/act.py changes may be read as caused by the blocked call, which needs rewording",
+    "from": "c7853330092",
+    "quote": "易被读成由该次拦截引发，实际这两处改动及 `tests/test_run.py` 的对应测试针对的是前一句的协议偏离。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The README's scope sentence for the table does not cover the human_minutes, hand_changed_lines and script columns, which needs to be fixed",
+    "from": "c7853330092",
+    "quote": "未顺带涵盖同表的 `human_minutes, hand_changed_lines` 及无 `run.json` 的 `script` 列",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 28.3,
+ "usd": 0.008077,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

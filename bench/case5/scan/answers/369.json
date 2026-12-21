@@ -1,0 +1,25 @@
+{
+ "ticket": 369,
+ "status": "accepted",
+ "run": "patrol-0101",
+ "artifact": {
+  "ticket": 369,
+  "left": [
+   {
+    "what": "The contract readings that need finalizing (the readings table the worker lists as needing the contract to be settled), left for the maintainer",
+    "from": "c7878545126",
+    "quote": "状态章节要求独有值为三到四位且末位非零，读法章节只要求至少三位",
+    "taken": true,
+    "by": "c7886154882"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 32.3,
+ "usd": 0.010311,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

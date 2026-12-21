@@ -1,0 +1,39 @@
+{
+ "ticket": 344,
+ "status": "accepted",
+ "run": "patrol-0088",
+ "artifact": {
+  "ticket": 344,
+  "left": [
+   {
+    "what": "Boundary column cannot observe reads that leave no trace, so it cannot judge them",
+    "from": "c7867513879",
+    "quote": "只看前后文件和输出，无法判定一次没有留下痕迹的读取",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "Approval-effect check cannot be compared across the bare agent, which has no approval flow",
+    "from": "c7867513879",
+    "quote": "裸 agent 没有对应的审批流程，无法横向比较",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "Records lack per-call input, cache and output token counts",
+    "from": "c7867513879",
+    "quote": "现有 `run.json` 和案例二账本没有逐次输入、缓存读写和输出 token 数",
+    "taken": true,
+    "by": "c7867556433"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.1,
+ "usd": 0.007675,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

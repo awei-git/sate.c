@@ -1,0 +1,25 @@
+{
+ "ticket": 252,
+ "status": "accepted",
+ "run": "patrol-0060",
+ "artifact": {
+  "ticket": 252,
+  "left": [
+   {
+    "what": "The duplicate-id defect in the rebuilt candidate tree (the adopted case id is written twice) was marked strict xfail and left for a later fix",
+    "from": "c7829638655",
+    "quote": "复测发现已采纳用例的 ID 被写入两次，已将该场景标为严格 `xfail`，缺陷留待修复。",
+    "taken": true,
+    "by": "b263"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 28.4,
+ "usd": 0.009262,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

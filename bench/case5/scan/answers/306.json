@@ -1,0 +1,25 @@
+{
+ "ticket": 306,
+ "status": "accepted",
+ "run": "patrol-0015",
+ "artifact": {
+  "ticket": 306,
+  "left": [
+   {
+    "what": "The src/sate/improve.py adoption bug, where a half-finished adoption followed by a package edit drops the case without freezing, must be fixed now",
+    "from": "c7851477728",
+    "quote": "发现 1 处让 `main` 现在就是坏的（需要立刻修）",
+    "taken": true,
+    "by": "c7851721169"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 15.8,
+ "usd": 0.007514,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

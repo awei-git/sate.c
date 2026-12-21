@@ -1,0 +1,53 @@
+{
+ "ticket": 368,
+ "status": "accepted",
+ "run": "patrol-0025",
+ "artifact": {
+  "ticket": 368,
+  "left": [
+   {
+    "what": "The 2,156-line parenthetical in the zh and en reports says 'the questions' and 'the questions, the judging, the baselines' are included, but the source README says the count excludes the question and state files.",
+    "from": "c7875965237",
+    "quote": "题目 / the questions”改为出题与运行脚本（不含题目和隐藏用例）",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "The zh report's line 77 says '按当时合并请求里的说明', which does not match the English version's 'by the notes in the pull requests of that day'.",
+    "from": "c7875965237",
+    "quote": "`docs/release-0.2.0.zh.md:77` 写`按当时合并请求里的说明`",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "The airline-desk row in the example tables of the zh and en reports does not mention the self-improvement run, so it must be added.",
+    "from": "c7875965237",
+    "quote": "补上 `airline-desk` 走通过一次改进",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "The airline-desk improvement details (2026-12-16, the 7/8 to 8/8 counts, merge commit 9be300f, and the earlier failed attempts) could not be checked because the repo has no git history or PR body.",
+    "from": "c7875965237",
+    "quote": "缺材料无法核实**：`2026-12-16`、改前 7/8 与改后 8/8、PR 合并提交 `9be300f`",
+    "taken": true,
+    "by": "c7881012873"
+   },
+   {
+    "what": "The scope of commit 70097b2 could not be checked against the real diff, because the copy has no .git history.",
+    "from": "c7875965237",
+    "quote": "无法核对 `70097b2` 的精确改动范围",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 35.4,
+ "usd": 0.012364,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

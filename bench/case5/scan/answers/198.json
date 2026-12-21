@@ -1,0 +1,151 @@
+{
+ "ticket": 198,
+ "status": "accepted",
+ "run": "patrol-0036",
+ "artifact": {
+  "ticket": 198,
+  "left": [
+   {
+    "what": "T1: the agent can still be rerun after a successful improvement",
+    "from": "c7806150516",
+    "quote": "但 `src/agent.py:30–41` 仍可在改进成功后重新运行。",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "T8: files are returned without a write tool, and rejected writes are not recorded",
+    "from": "c7806150516",
+    "quote": "没有写工具时，代码直接返回未写入的 `files`，也不记录这批文件被拒写",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "T2: list-type case ids raise TypeError in package validation",
+    "from": "c7806150516",
+    "quote": "包校验对列表型 ID 先查集合，抛出 `TypeError`",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "T3: tests do not cover nested overspend against the parent hard cap",
+    "from": "c7806150516",
+    "quote": "只在一笔刚好用完预留的场景断言父级上限，未覆盖嵌套超支",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "T4: a late thread can still affect the new task's run records",
+    "from": "c7806150516",
+    "quote": "迟到线程仍可能影响新任务的运行记录",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "T20: model CLI and system-own commands are not launched under the constraint",
+    "from": "c7806150516",
+    "quote": "普通模型 CLI 和系统自用命令也未传入约束",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "T20: the default is allowed to fall back to no constraint",
+    "from": "c7806150516",
+    "quote": "部署方选择后端，但默认可降级为无约束",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "Counterexample 9: the original script's 5/5 result was not independently verified",
+    "from": "c7806150516",
+    "quote": "第 9 条要求的原脚本 5/5 未独立验证",
+    "taken": true,
+    "by": "b204"
+   },
+   {
+    "what": "Plan item 10: the port from #167 could not be verified from the working copy",
+    "from": "c7806150516",
+    "quote": "工作副本无法核实移植来源",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "TDD rule: coverage missing for nested reservation and dispatch-time exceptions",
+    "from": "c7806150516",
+    "quote": "缺少嵌套预留和派发前异常的覆盖",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "YAML rule: whether the regex YAML patch logic was changed cannot be confirmed from the snapshot",
+    "from": "c7806150516",
+    "quote": "无法从快照确认本次是否改过该逻辑",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Demo gate: full pytest, mutation suite, check_sate.py and the three-model script were not run",
+    "from": "c7806150516",
+    "quote": "全量 `pytest`、变异套件、`check_sate.py` 和三模型脚本未验证",
+    "taken": true,
+    "by": "c7806978868"
+   },
+   {
+    "what": "Sandbox tests were skipped for lack of a usable backend",
+    "from": "c7806150516",
+    "quote": "真实沙箱测试因当前无可用后端而跳过",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "The PR body for #197 was not available, so the PR's own checklist could not be checked for completeness",
+    "from": "c7806150516",
+    "quote": "工作副本未提供 #197 的 PR 正文，无法核对原清单是否齐全。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Correctness issue 1: nested timeout releases the reservation early",
+    "from": "c7806150516",
+    "quote": "嵌套超时提前释放预留，已复现。",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "Correctness issue 2: a failed delivery can leave a half-written file",
+    "from": "c7806150516",
+    "quote": "交付失败可留下半成品，已复现。",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "Correctness issue 3: a failed model call can be left uncharged",
+    "from": "c7806150516",
+    "quote": "模型失败可漏记金额，已复现。",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "Correctness issue 4: a dispatch failure can hold a reservation forever",
+    "from": "c7806150516",
+    "quote": "派发失败可永久挂住预留，已复现。",
+    "taken": true,
+    "by": "c7806609743"
+   },
+   {
+    "what": "Correctness issue 5: ownership of late results still has a race",
+    "from": "c7806150516",
+    "quote": "迟到结果的归属仍有竞态，静态判断。",
+    "taken": true,
+    "by": "c7806609743"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 83.8,
+ "usd": 0.033348,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

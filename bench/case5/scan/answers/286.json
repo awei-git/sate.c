@@ -1,0 +1,32 @@
+{
+ "ticket": 286,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 286,
+  "left": [
+   {
+    "what": "Q1–Q5 were not answered because the #284 full text was missing, and the worker asked for it to be pasted into the ticket",
+    "from": "c7846996874",
+    "quote": "当前环境缺少 #284 原文，Q1–Q5 暂无法逐条表态",
+    "taken": true,
+    "by": "c7847095473"
+   },
+   {
+    "what": "The proposed approach does not fully satisfy SEALING.md §2.1 and §2.3, so the rule needs to be met or amended before it proceeds",
+    "from": "c7846996874",
+    "quote": "不完全满足现有 `SEALING.md`（§2.1、§2.3）；需满足角色隔离前提，或先对规则做以下最小改法",
+    "taken": true,
+    "by": "c7847095473"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 14.5,
+ "usd": 0.004367,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

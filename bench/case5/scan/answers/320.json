@@ -1,0 +1,81 @@
+{
+ "ticket": 320,
+ "status": "accepted",
+ "run": "patrol-0074",
+ "artifact": {
+  "ticket": 320,
+  "left": [
+   {
+    "what": "The builder is fixed to the weak model and wire.py has no option to switch it",
+    "from": "c7855670225",
+    "quote": "`bench/case1/wire.py` 没有切 builder 模型的选项",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "The retry check only accepts a status, so a run that errors can only be fixed with a specific wrong-answer expectation",
+    "from": "c7855670225",
+    "quote": "只能走 `--wrong` 带具体冲突 `expect`",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "Runs stopped by the budget (HardCap) fall out of the closed loop",
+    "from": "c7855670225",
+    "quote": "被预算掐停的运行（`HardCap`）完全不入闭环",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The single-state 0.75 USD run limit must be separated from the fix ledger limit",
+    "from": "c7855670225",
+    "quote": "必须把单状态运行的 0.75 USD 上限与 `--fix` 账本上限分开",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "The fix run would hit the model_calls hard cap of 90 in the shared ledger",
+    "from": "c7855670225",
+    "quote": "撞穿 `queue-desk/runtime.yaml` 的 `model_calls` `hard_cap: 90`",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "Repeating each cell 3 times should wait until a single full run has succeeded",
+    "from": "c7855670225",
+    "quote": "应改为单次走通闭环后再决定是否补跑 3 次",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "A synthetic development state with a guaranteed wrong answer without tools should be added",
+    "from": "c7855670225",
+    "quote": "补一个无工具必错的开发态样本",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "The #298 second item (oracles/contract.py back to the standard library) should be done after merging #304 and updating sha256",
+    "from": "c7855670225",
+    "quote": "应先合 #304 再改纯标准库并同步更新 `sha256`",
+    "taken": true,
+    "by": "c7856000842"
+   },
+   {
+    "what": "#304 should be merged first, before the other steps",
+    "from": "c7855670225",
+    "quote": "应先合 #304 再改纯标准库",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 27.4,
+ "usd": 0.007954,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

@@ -1,0 +1,53 @@
+{
+ "ticket": 41,
+ "status": "accepted",
+ "run": "patrol-0031",
+ "artifact": {
+  "ticket": 41,
+  "left": [
+   {
+    "what": "Q1: could not verify whether a single Worker may carry the Evolution stage without an Evolver binding (framework/bindings.md not seen)",
+    "from": "c7704433665",
+    "quote": "我没看到 `framework/bindings.md` 原文，没有把握框架是否允许单个 Worker 实例直接自带 Evolution 阶段而不绑定 Evolver 角色",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Q2: could not verify whether the approval UI shows the concrete example files to the human (architect_tools.py not seen)",
+    "from": "c7704433665",
+    "quote": "我没看到 `architect_tools.py`，没有把握 `ask_approval` 界面是否把 `examples` 的具体文件内容也一并展示给人审阅",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Q2: calibration rule should be changed so each criterion is bound to its own minimal counterexample and the matching check must refuse it",
+    "from": "c7704433665",
+    "quote": "校准规则改为**按条精准对应**：每条 criterion 至少绑 1 个“只破坏该条、其余全合法”的最小反例",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Q4: could not verify whether the architect's 9-call cap counts only model calls or also tool calls (code not seen)",
+    "from": "c7704433665",
+    "quote": "我没看到代码，没有把握 9 次上限是只算模型调用还是含工具调用",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Q5: must be enforced by the engine, not written by the LLM: governance metadata injection and gating before act tools",
+    "from": "c7704433665",
+    "quote": "必须强制接通 act tool 前的审批门与写后回验（I-13）",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.1,
+ "usd": 0.016588,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

@@ -1,0 +1,74 @@
+{
+ "ticket": 277,
+ "status": "accepted",
+ "run": "patrol-0008",
+ "artifact": {
+  "ticket": 277,
+  "left": [
+   {
+    "what": "--expect 的期望原文经 failed 泄漏给 builder，需脱敏或剥离（必须修 1）",
+    "from": "c7844469261",
+    "quote": "需在传给 builder 的 `failed` 中脱敏或剥离 `problems` 里的期望值原文",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "wrong-<run> 用例未保存 world，采纳后回归会必败（必须修 2）",
+    "from": "c7844469261",
+    "quote": "一旦批准合入，`wrong-desk-0001` 会无 `world` 地写入 `cases.yaml`",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "tests/test_tool_builder.py 的核心测试未真正验证基线判错，需改写（必须修 3）",
+    "from": "c7844469261",
+    "quote": "并在采纳测试中验证脱离原 `--world` 跑回归的行为",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "多处文档与代码或自身陈述矛盾，需统一（必须修 4）",
+    "from": "c7844469261",
+    "quote": "需统一改为区分“端到端闭环尚未在模型上造出工具”与“单跑 builder 跑过一次”",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "README 的 “Trying the tool-building loop” 段无法照做 --expect，使用边界说明不足（应该修 1）",
+    "from": "c7844469261",
+    "quote": "只读 `README.md` 的 “Trying the tool-building loop” 无法照做 `--expect`，且使用边界说明不足",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "README 189 行的事实需核对，并建议补充 --wrong -> --fix 未在真实模型上跑过的边界（应该修 2）",
+    "from": "c7844469261",
+    "quote": "同时建议补一句 `--wrong -> --fix` 这条新路径目前尚未在真实模型上跑过",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "文档与实现的边界行为不一致，如 --expect \"\" 的判断应改为 is not None（应该修 3）",
+    "from": "c7844469261",
+    "quote": "应改为 `is not None`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "tests/test_said_wrong.py 与 break_the_code.py 漏掉若干关键机制的覆盖（应该修 4）",
+    "from": "c7844469261",
+    "quote": "`tests/test_said_wrong.py` 与 `tests/break_the_code.py:576-589` 均未覆盖",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 41.4,
+ "usd": 0.014532,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,39 @@
+{
+ "ticket": 136,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 136,
+  "left": [
+   {
+    "what": "Iteration deltas (25 → 47 → 65) cannot be isolated to single-change effects",
+    "from": "c7744238519",
+    "quote": "to isolate single-change effects",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The 68/72 claim cannot be verified per case; no per-case record is in #32",
+    "from": "c7744238519",
+    "quote": "provides only an aggregate summary and points to external files",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The scoring rubric and exact pass criteria cannot be independently checked",
+    "from": "c7744238519",
+    "quote": "so exact pass criteria cannot be independently checked",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.4,
+ "usd": 0.007956,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

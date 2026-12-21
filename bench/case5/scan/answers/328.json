@@ -1,0 +1,81 @@
+{
+ "ticket": 328,
+ "status": "accepted",
+ "run": "patrol-0080",
+ "artifact": {
+  "ticket": 328,
+  "left": [
+   {
+    "what": "Only the external-wrong path (--wrong to --fix) should be used",
+    "from": "c7857659436",
+    "quote": "建议只走“外部说错（`--wrong` → `--fix`）”这一条路",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The builder must be a separate package",
+    "from": "c7857659436",
+    "quote": "为造工具者另起独立包",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The 3/3 scoreboard must not count the fix state; the dev and scoring states must be separate",
+    "from": "c7857659436",
+    "quote": "修复状态混进 3/3 计分板",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The stop rule must stop at the first correct answer from the toolless desk, not wait for all three",
+    "from": "c7857659436",
+    "quote": "不应等到“三个都答对”才停",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "wire.py must raise --model-calls to at least 160-200, since the 90 cap is exceeded",
+    "from": "c7857659436",
+    "quote": "`wire.py` 必须把 `--model-calls` 调到至少 160–200",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "loop.py run exits on engine exit 2 without writing run.json, so the spend is lost",
+    "from": "c7857659436",
+    "quote": "会导致 `loop.py run` 直接失败退出且不写 `run.json`",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The original repo must be hidden (SATEC_SANDBOX_HIDE) so the builder cannot read hidden cases and answers; the reply says to fix this before running",
+    "from": "c7857659436",
+    "quote": "没把原仓库加入 `SATEC_SANDBOX_HIDE` 时，造工具者可直接读到原仓库里的隐藏用例与答案",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "say_wrong.py must never put the correct hash into why",
+    "from": "c7857659436",
+    "quote": "`say_wrong.py` 绝不能把正确哈希写进 `why`",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "The scoreboard should check the file.sha256 call count from the run records",
+    "from": "c7857659436",
+    "quote": "但计分板应顺手核对 `runs/<id>.json` 中 `file.sha256` 成功调用次数",
+    "taken": true,
+    "by": "b329"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 60.5,
+ "usd": 0.023378,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

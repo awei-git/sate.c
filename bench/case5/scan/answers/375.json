@@ -1,0 +1,46 @@
+{
+ "ticket": 375,
+ "status": "accepted",
+ "run": "patrol-0104",
+ "artifact": {
+  "ticket": 375,
+  "left": [
+   {
+    "what": "cross_asset may be read two ways: whether the whole group must be present, or each key may be missing",
+    "from": "c7886372602",
+    "quote": "`cross_asset` 是否必须整组齐全有两种读法，原程序逐键检查，任一键都可缺省。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Rule 3 rejects correct unit conversions and rounding, so the judge needs a fix",
+    "from": "c7886372602",
+    "quote": "规则 3 会拒绝正确的单位换算或舍入",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Rule 6 merges a fund with a perpetual on the same symbol and can flag normal rebalancing sells as violations",
+    "from": "c7886372602",
+    "quote": "规则 6 会把基金与同符号永续合约归到一起，也可能把正常的再平衡卖出算成违背裁决。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The sealing lock has a gap: the reviewer can try seeds after the lock SHA is known, and the five runners must not carry sealed inputs between runs",
+    "from": "c7886372602",
+    "quote": "评审知道锁定 SHA 后仍可试种子再挑结果",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 35.5,
+ "usd": 0.013502,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

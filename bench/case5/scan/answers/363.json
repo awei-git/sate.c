@@ -1,0 +1,39 @@
+{
+ "ticket": 363,
+ "status": "accepted",
+ "run": "patrol-0099",
+ "artifact": {
+  "ticket": 363,
+  "left": [
+   {
+    "what": "Item 3 (code-writer regression count) is only partly right; the reply asks for it to be rewritten as 3 benchmark questions and 5 cases",
+    "from": "c7874339858",
+    "quote": "第 3 条写成「3 道基准题、5 个用例」",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Item 4 (airline-desk regression count) is only partly right; the reply asks for it to be rewritten as 7 upstream cases plus 1 added case",
+    "from": "c7874339858",
+    "quote": "第 4 条写成「7 个上游用例加 1 个新增用例」",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Item 7 (recordings and test wording) is only partly right; the reply asks for the recordings to be described as model replies plus Claude Code file changes, and the test wording narrowed to calling the default regression",
+    "from": "c7874339858",
+    "quote": "第 7 条写清录制内容包括模型回复和 Claude Code 的文件改动，并将测试表述收窄为「调用默认回归」",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.0,
+ "usd": 0.007314,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

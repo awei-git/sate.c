@@ -1,0 +1,25 @@
+{
+ "ticket": 305,
+ "status": "accepted",
+ "run": "patrol-0069",
+ "artifact": {
+  "ticket": 305,
+  "left": [
+   {
+    "what": "Old adopted/promoted wrong-<run> cases and hand-written retry-e<n> overlay cases lose --world on regression and are wrongly marked original_input: true (must fix before merge)",
+    "from": "c7851649472",
+    "quote": "合了会让 main 变坏的（必须先改）",
+    "taken": true,
+    "by": "c7851721169"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.1,
+ "usd": 0.010305,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

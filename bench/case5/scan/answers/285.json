@@ -1,0 +1,32 @@
+{
+ "ticket": 285,
+ "status": "accepted",
+ "run": "patrol-0064",
+ "artifact": {
+  "ticket": 285,
+  "left": [
+   {
+    "what": "Q1–Q6 could not be answered and Q2's disposition table and Q3's split, criteria and files could not be checked, because #284's full text was missing",
+    "from": "c7847056099",
+    "quote": "暂无法对 Q1–Q6 表态、逐行核对 Q2 的处置表，或确认 Q3 的分工、验收标准和涉及文件。",
+    "taken": true,
+    "by": "c7847094733"
+   },
+   {
+    "what": "Asks that the full text of #284 be attached to the next dispatch",
+    "from": "c7847056099",
+    "quote": "请把 #284 全文附到下一次派单中，以便完成第一轮回复。",
+    "taken": true,
+    "by": "c7847094733"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 23.5,
+ "usd": 0.008464,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

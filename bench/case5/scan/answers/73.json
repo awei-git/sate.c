@@ -1,0 +1,17 @@
+{
+ "ticket": 73,
+ "status": "accepted",
+ "run": "patrol-0032",
+ "artifact": {
+  "ticket": 73,
+  "left": [],
+  "verdict": "nothing_left"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 6.8,
+ "usd": 0.003144,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

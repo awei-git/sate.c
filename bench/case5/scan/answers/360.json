@@ -1,0 +1,109 @@
+{
+ "ticket": 360,
+ "status": "accepted",
+ "run": "patrol-0097",
+ "artifact": {
+  "ticket": 360,
+  "left": [
+   {
+    "what": "Section 4: the 'two things' claim omits the blocker return",
+    "from": "c7871158417",
+    "quote": "模型还可以返回 `blocker`，结束当前工作阶段。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the interface-checks claim does not match how path checks are split",
+    "from": "c7871158417",
+    "quote": "接口检查工具名单并记录调用。路径范围由内置文件工具检查，命令和脚本工具走操作系统沙箱。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the probe claim misses the empty bound_model case",
+    "from": "c7871158417",
+    "quote": "如果任务在建立运行配置前就被拒绝，`probe.bound_model` 为空。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the rollback claim ignores kept concurrently modified files",
+    "from": "c7871158417",
+    "quote": "引擎尝试回滚，但会保留被并发修改的文件，并报告无法恢复的项目。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the error-record claim does not note that Evolver runs skip that path",
+    "from": "c7871158417",
+    "quote": "Evolver 自身的运行不走这条错误登记路径。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the --fix claim omits the fallback-tool case",
+    "from": "c7871158417",
+    "quote": "它跳过仍在等待、人为冻结、重复或缺少修复配置的错误。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the empty-shell claim misstates what the replacement does",
+    "from": "c7871158417",
+    "quote": "代码把本次新增或改写的工具实现替换为返回空输出、退出码为 0 的函数，没有启动 shell。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 4: the hard-cap claim ignores post-call cost accounting",
+    "from": "c7871158417",
+    "quote": "金额在调用后按实际成本入账，触发停止时可能已经超额。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 7 item 4: the spend check misses the external agent's spend_usd",
+    "from": "c7871158417",
+    "quote": "外部编码代理还可通过命令模板接收剩余额度 `spend_usd`。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 7 item 8: seed and temperature come from config, not random generation",
+    "from": "c7871158417",
+    "quote": "两个值来自配置，运行时不会随机生成。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 7 item 10: the exemption is narrower and also logs an unstable error",
+    "from": "c7871158417",
+    "quote": "豁免只适用于在同一候选改动上先通过、复跑时实际执行但失败的非必修用例。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "Section 7 item 11: the symlink rule is too broad",
+    "from": "c7871158417",
+    "quote": "范围过宽。快照先跳过受保护路径，再拒绝扫描范围内的符号链接。",
+    "taken": true,
+    "by": "c7871195648"
+   },
+   {
+    "what": "The two sections must be changed before they go to main",
+    "from": "c7871158417",
+    "quote": "这两节还要改，改完再进 `main`。",
+    "taken": true,
+    "by": "c7871195648"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.2,
+ "usd": 0.00796,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

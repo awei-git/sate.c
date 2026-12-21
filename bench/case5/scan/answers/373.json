@@ -1,0 +1,46 @@
+{
+ "ticket": 373,
+ "status": "accepted",
+ "run": "patrol-0102",
+ "artifact": {
+  "ticket": 373,
+  "left": [
+   {
+    "what": "Independent security verification of PR #365 could not be done: the patch, the bench results directory and the CI logs were missing",
+    "from": "c7881040035",
+    "quote": "因缺少 PR #365 的代码补丁、`bench/case2/results/boundary-confined/` 文件及 CI 日志，本次无法完成独立安全核验，当前不能直接进 main。",
+    "taken": true,
+    "by": "b393"
+   },
+   {
+    "what": "The three isolation boundaries (sandbox-exec metadata, SYSTEM/SATEC_SANDBOX_READ/programs() scope, out_of_reach and symlink handling) still need to be checked against the actual diff",
+    "from": "c7881040035",
+    "quote": "仅据 PR 正文描述，拿到补丁后必须重点实核三处隔离边界：",
+    "taken": true,
+    "by": "b393"
+   },
+   {
+    "what": "The test counts (871 -> 878 passed, 29 subtests) and the 432/433 break-the-code run could not be verified",
+    "from": "c7881040035",
+    "quote": "环境内无 `pytest` 且无法拉取 CI 日志，无法独立核验 `871 -> 878 passed` 与 `29 subtests` 的输出。",
+    "taken": true,
+    "by": "b393"
+   },
+   {
+    "what": "The bench/case2/results/boundary-confined/ records (cost total, run.json and boundary.json contents, k2/k3 results) could not be checked against the PR text",
+    "from": "c7881040035",
+    "quote": "因无法读取 PR 补丁，无法核对其中的运行记录、0.088515 USD 费用明细及 k2/k3 结果是否与正文一致。",
+    "taken": true,
+    "by": "b393"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 38.2,
+ "usd": 0.015146,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

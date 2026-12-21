@@ -1,0 +1,32 @@
+{
+ "ticket": 216,
+ "status": "accepted",
+ "run": "patrol-0046",
+ "artifact": {
+  "ticket": 216,
+  "left": [
+   {
+    "what": "git merge-file was not run, so the conflict conclusions rest on reading the diffs instead",
+    "from": "c7819338496",
+    "quote": "按运行规则未调用 `git`，全部冲突结论均经还原 PR 版本后的 base-anchored 三方合并",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "the contract bench/case1/README.md has 8 ambiguous, missing, or conflicting points that were listed but not fixed",
+    "from": "c7819338496",
+    "quote": "契约 `bench/case1/README.md` 中的 8 处含糊/遗漏/潜在矛盾",
+    "taken": true,
+    "by": "b219"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 34.1,
+ "usd": 0.011577,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

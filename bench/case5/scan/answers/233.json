@@ -1,0 +1,81 @@
+{
+ "ticket": 233,
+ "status": "accepted",
+ "run": "patrol-0051",
+ "artifact": {
+  "ticket": 233,
+  "left": [
+   {
+    "what": "Fence blind spot: `_tools` still lets the failing agent's own tool script be rewritten even when that script is part of its own judging",
+    "from": "c7825215228",
+    "quote": "`_tools` 仍允许重写出错代理独用的脚本，即使该脚本参与它自己的评判",
+    "taken": true,
+    "by": "c7825385726"
+   },
+   {
+    "what": "Fence indirect path: the failing agent's prompt can influence the model judge through the candidate artifact in `_judge` (should fix)",
+    "from": "c7825215228",
+    "quote": "的是提示词这条间接路径，`src/sate/evaluate.py` 的 `_judge` 会把候选产物交给模型评判",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Contract/binding: a tooluse entry's argv can start a program that never runs the script",
+    "from": "c7825215228",
+    "quote": "条目可以让启动程序只接收脚本路径而从不执行该脚本",
+    "taken": true,
+    "by": "b234"
+   },
+   {
+    "what": "bind write-back: a YAML `<<` merge key can make one write change the effective value of a second tool entry",
+    "from": "c7825215228",
+    "quote": "一个条目的摘要可经 `<<` 被另一条继承，写入即使发生在第一个条目内，也会改变第二个条目的有效值",
+    "taken": true,
+    "by": "b234"
+   },
+   {
+    "what": "New path: Contact.assign is called directly, skipping the parent system's stop check in Interface.call",
+    "from": "c7825215228",
+    "quote": "直接调用 `Contact.assign` 时跳过了 `Interface.call` 的父系统停机检查",
+    "taken": true,
+    "by": "b234"
+   },
+   {
+    "what": "Approval baseline: tree.baseline records only root case IDs, missing same-ID state case content changes and subsystem state cases",
+    "from": "c7825215228",
+    "quote": "`src/sate/tree.py` 的 `baseline` 只记录根系统用例 ID，漏掉同 ID 的状态用例内容变化和子系统状态用例",
+    "taken": true,
+    "by": "b234"
+   },
+   {
+    "what": "Retry attribution: an extra tool call whose result is discarded can still pass the retry check",
+    "from": "c7825215228",
+    "quote": "若新提示词已足以答对，额外调用一次工具并丢弃结果仍可通过",
+    "taken": true,
+    "by": "b234"
+   },
+   {
+    "what": "run_cases: unit.run failing before a call returns an empty list, and build/rebuild failures still propagate (should fix)",
+    "from": "c7825215228",
+    "quote": "`unit.run` 抛错前没有调用时会得到空列表",
+    "taken": true,
+    "by": "c7826711860"
+   },
+   {
+    "what": "wrong(): compares only input directory state before and after, misses changes reverted mid-run, and still accepts extra output keys (should fix; reply says it was not done)",
+    "from": "c7825215228",
+    "quote": "`wrong` 只比较运行前后的输入目录状态，发现不了运行中改动后恢复的情况",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 61.2,
+ "usd": 0.016346,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

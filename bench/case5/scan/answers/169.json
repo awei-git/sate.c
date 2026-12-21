@@ -1,0 +1,74 @@
+{
+ "ticket": 169,
+ "status": "accepted",
+ "run": "patrol-0033",
+ "artifact": {
+  "ticket": 169,
+  "left": [
+   {
+    "what": "P0-1: model binding should record requested, served and executed parameters per call",
+    "from": "c7791218194",
+    "quote": "应逐次记录请求模型、实际模型和已执行参数，缺失值标为未知。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "P0-2: the retry loop should stop before the judge and other checks run",
+    "from": "c7791218194",
+    "quote": "应在调用裁判和其他检查前终止此次循环。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "P0-3: case.id needs one shared validation and rejection of invalid or duplicate IDs before the definition is committed",
+    "from": "c7791218194",
+    "quote": "三处应共用校验，并在提交定义变更前拒绝非法或重复 ID。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "P0-4: business settlement and retry_of should be separated by delegation purpose",
+    "from": "c7791218194",
+    "quote": "业务结算和 `retry_of` 都应按委派用途区分。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "P0-5: the symlink acceptance test must cover a directory link in the middle of the path",
+    "from": "c7791218194",
+    "quote": "验收要覆盖路径中间的目录链接。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "Cross-family error correlation is still unmeasured",
+    "from": "c7791218194",
+    "quote": "跨家族错误相关性仍待实测。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "Final re-run must require that this fix's test cases pass in the final check",
+    "from": "c7791218194",
+    "quote": "应明确要求本次修复用例在最终复跑通过。",
+    "taken": true,
+    "by": "c7791562367"
+   },
+   {
+    "what": "Full test run, mutation suite and live experiments were not re-run in the current interpreter",
+    "from": "c7791218194",
+    "quote": "当前解释器缺 pytest，未复跑完整测试、变异套件或在线实验。",
+    "taken": true,
+    "by": "c7795164686"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 97.8,
+ "usd": 0.03811,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

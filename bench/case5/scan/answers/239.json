@@ -1,0 +1,53 @@
+{
+ "ticket": 239,
+ "status": "accepted",
+ "run": "patrol-0057",
+ "artifact": {
+  "ticket": 239,
+  "left": [
+   {
+    "what": "Child process can deadlock on an inherited RLock when another thread holds the cases lock during fork()",
+    "from": "c7828980158",
+    "quote": "子进程仍卡在继承的 `RLock`，到不了进程号检查。",
+    "taken": true,
+    "by": "b240"
+   },
+   {
+    "what": "Final check records unrun regression cases as unstable and still passes the report; an expected-error case that never ran also passes",
+    "from": "c7828980158",
+    "quote": "最终检查把 `began=False` 的回归记为 `unstable`，整份报告仍通过。",
+    "taken": true,
+    "by": "b240"
+   },
+   {
+    "what": "A control run that never started is treated as proof the tool is required",
+    "from": "c7828980158",
+    "quote": "`src/sate/improve.py:344` 把对照试跑没启动当成工具必不可少。",
+    "taken": true,
+    "by": "b240"
+   },
+   {
+    "what": "Rollback is skipped when the pre-restore comparison fails (including the new rollback check possibly preventing restore), so the candidate content can stay in the package",
+    "from": "c7828980158",
+    "quote": "`src/sate/tree.py:516` 的回滚比较失败会跳过恢复。",
+    "taken": true,
+    "by": "b240"
+   },
+   {
+    "what": "_put cleanup failure can leave temp files and mask the first exception; a file already deleted in the forward write can still be missing after a failed restore (should-fix)",
+    "from": "c7828980158",
+    "quote": "清理本身失败可能留下临时文件并掩盖首个异常，属应该修。",
+    "taken": true,
+    "by": "c7847574712"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 70.9,
+ "usd": 0.018867,
+ "model_calls": 6,
+ "tool_calls": 5,
+ "attempts": 1
+}

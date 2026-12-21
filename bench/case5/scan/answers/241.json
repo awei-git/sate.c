@@ -1,0 +1,88 @@
+{
+ "ticket": 241,
+ "status": "accepted",
+ "run": "patrol-0006",
+ "artifact": {
+  "ticket": 241,
+  "left": [
+   {
+    "what": "Same-named regression case can displace the failed task (retry ID collision)",
+    "from": "c7829290749",
+    "quote": "**必须修｜同名用例替代了原失败任务。** `src/sate/improve.py` 的 `_build` 为运行错误生成 `retry-e0001` 这类 ID。",
+    "taken": true,
+    "by": "b243"
+   },
+   {
+    "what": "Tool-free changes can reach approval without a tool-use check",
+    "from": "c7829290749",
+    "quote": "**应该修｜工具没有实质变化也能进入审批。**",
+    "taken": true,
+    "by": "b246"
+   },
+   {
+    "what": "Human edits made between copy and baseline can be written back over",
+    "from": "c7829290749",
+    "quote": "**必须修｜复制之后的人工编辑可能被覆盖。** `src/sate/tree.py` 的 `materialize` 先复制文件，随后从源目录计算基线。",
+    "taken": true,
+    "by": "b244"
+   },
+   {
+    "what": "PR approval checks only the target package, not its sibling subpackages",
+    "from": "c7829290749",
+    "quote": "**必须修｜PR 审批遗漏了子系统基线。** `src/sate/improve.py` 的 `adopt_tree` 给 `src/hurm/human.py` 的 `submit` 提供的写入回调只核对目标包。",
+    "taken": true,
+    "by": "b245"
+   },
+   {
+    "what": "File-approval diff shows fewer changes than are actually written back",
+    "from": "c7829290749",
+    "quote": "**应该修｜文件审批展示的差异少于实际写回的差异。**",
+    "taken": true,
+    "by": "b247"
+   },
+   {
+    "what": "Contract check accepts output that the runtime truncates",
+    "from": "c7829290749",
+    "quote": "**应该修｜契约检查接受运行时会截断的输出。** `bench/case1/contract_check.py` 的 `wrong` 解析完整标准输出，",
+    "taken": true,
+    "by": "b249"
+   },
+   {
+    "what": "Test gap: test_a_tool_that_is_rewritten_is_one_the_change_brings asserts too little",
+    "from": "c7829290749",
+    "quote": "**应该修｜`tests/test_tree.py` 的 `test_a_tool_that_is_rewritten_is_one_the_change_brings`。**",
+    "taken": true,
+    "by": "b252"
+   },
+   {
+    "what": "Test gap: test_a_case_adopted_earlier_is_in_the_tree_and_counted_once never reaches the second round",
+    "from": "c7829290749",
+    "quote": "**应该修｜`tests/test_tree.py` 的 `test_a_case_adopted_earlier_is_in_the_tree_and_counted_once`。**",
+    "taken": true,
+    "by": "b252"
+   },
+   {
+    "what": "Test gap: test_once_adopted_the_desk_has_the_tool_and_uses_it does not check the tool's returned output",
+    "from": "c7829290749",
+    "quote": "**应该修｜`tests/test_tool_builder.py` 的 `test_once_adopted_the_desk_has_the_tool_and_uses_it`。**",
+    "taken": true,
+    "by": "b252"
+   },
+   {
+    "what": "Test gap: test_the_task_is_done_again_with_what_the_tool_said has a narrowed negative case",
+    "from": "c7829290749",
+    "quote": "**应该修｜`tests/test_tool_builder.py` 的 `test_the_task_is_done_again_with_what_the_tool_said`。**",
+    "taken": true,
+    "by": "b252"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.0,
+ "usd": 0.008785,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

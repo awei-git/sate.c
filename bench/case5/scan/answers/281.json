@@ -1,0 +1,46 @@
+{
+ "ticket": 281,
+ "status": "accepted",
+ "run": "patrol-0063",
+ "artifact": {
+  "ticket": 281,
+  "left": [
+   {
+    "what": "No live queue access: the run had no network, so the open issues, PRs, dependency edges and checks added after the rules were locked could not be read",
+    "from": "c7845337419",
+    "quote": "当前运行环境无网络，无法查询本仓库在 `bench/case1/batch2/SEALING.md` 锁定之后新增的 open issue、PR",
+    "taken": true,
+    "by": "c7847660608"
+   },
+   {
+    "what": "No git metadata and no git commands, so the exact commit SHAs, PR heads, merge-bases and diffs needed to freeze the state could not be obtained",
+    "from": "c7845337419",
+    "quote": "当前工作副本没有 git 元数据且不能执行 git 命令，既无法读取 `SEALING.md`、`bench/case1/README.md`",
+    "taken": true,
+    "by": "c7847660608"
+   },
+   {
+    "what": "No evaluator-only persistent storage for the plaintext archive, which must be handled in the private repo",
+    "from": "c7845337419",
+    "quote": "当前无状态运行无法保留明文，这部分需要在私有仓里处理",
+    "taken": true,
+    "by": "c7847660608"
+   },
+   {
+    "what": "bench/case1/freeze.py is hardcoded to the batch1 snapshot and state, so freezing batch2 needs support for a new snapshot or a separate script",
+    "from": "c7845337419",
+    "quote": "现有 `bench/case1/freeze.py` 写死了 `batch1` 的快照与状态，冻结 `batch2` 需支持传入新快照或单独脚本。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 45.5,
+ "usd": 0.01768,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

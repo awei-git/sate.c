@@ -1,0 +1,13 @@
+{
+ "ticket": 366,
+ "status": "blocked",
+ "run": "patrol-0100",
+ "artifact": null,
+ "failed": [],
+ "detail": "the model asked for the tools in its own call format, which the engine does not serve; no answer",
+ "seconds": 9.9,
+ "usd": 0.015494,
+ "model_calls": 2,
+ "tool_calls": 1,
+ "attempts": 1
+}

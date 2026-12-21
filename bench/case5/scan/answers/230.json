@@ -1,0 +1,60 @@
+{
+ "ticket": 230,
+ "status": "accepted",
+ "run": "patrol-0049",
+ "artifact": {
+  "ticket": 230,
+  "left": [
+   {
+    "what": "Fence lets the builder change the evaluator's behavior and agent permissions; freeze evaluator prompt/tools and limit new grants",
+    "from": "c7823557871",
+    "quote": "应冻结评判代理的提示词和工具权限，并把新授权限制在本次失败的代理和通过契约检查的入口。",
+    "taken": true,
+    "by": "c7824088081"
+   },
+   {
+    "what": "Contract check and bind check different objects; verify fence, script and actual entry on one immutable snapshot and run contract tests through that entry",
+    "from": "c7823557871",
+    "quote": "应对同一份不可变快照校验围栏、脚本和实际入口，并用该入口跑隔离的契约测试。",
+    "taken": true,
+    "by": "c7824088081"
+   },
+   {
+    "what": "bind rewrite goes beyond the digest characters; reject duplicate keys, constrain digest-field forms, re-verify fence after binding",
+    "from": "c7823557871",
+    "quote": "应拒绝重复键、约束摘要字段的写法，并在绑定后对实际加载的配置重验围栏。",
+    "taken": true,
+    "by": "c7824088081"
+   },
+   {
+    "what": "Gap between approval and write-back; unify the adopt path, use the baseline from materialization, and re-check approval digest, consume approval and write back in one critical section",
+    "from": "c7823557871",
+    "quote": "应统一采纳入口，使用物化时的基线，在同一临界区复核批准摘要、消费批准并完成写回。",
+    "taken": true,
+    "by": "c7824088081"
+   },
+   {
+    "what": "Retry proves the task was accepted, not that the tool worked; keep call evidence and re-run with the tool disabled on the same candidate",
+    "from": "c7823557871",
+    "quote": "建议保留调用证据，并用同一候选禁用该工具再跑一次。",
+    "taken": true,
+    "by": "c7824088081"
+   },
+   {
+    "what": "wrong() only checks limited output and a final directory snapshot; make inputs read-only, restrict the execution environment, add independently generated variants",
+    "from": "c7823557871",
+    "quote": "应将输入挂为只读，限制执行环境，并加入独立生成的变体。",
+    "taken": true,
+    "by": "c7824088081"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 44.1,
+ "usd": 0.012917,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

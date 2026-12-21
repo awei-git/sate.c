@@ -1,0 +1,81 @@
+{
+ "ticket": 200,
+ "status": "accepted",
+ "run": "patrol-0038",
+ "artifact": {
+  "ticket": 200,
+  "left": [
+   {
+    "what": "Thread survives timeout and its reservation is released too early (log write failure)",
+    "from": "c7808829033",
+    "quote": "实测线程仍活着，预留 4、上限 5 的账本已经恢复为可用 5。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery rollback leaves changes and can overwrite concurrent edits",
+    "from": "c7808829033",
+    "quote": "在新目录里交付两个文件，让第二次复制失败，实测空目录留下且未标记为部分恢复。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Superior acceptance still passes bad output (cross-line, empty body, commit-number ambiguity)",
+    "from": "c7808829033",
+    "quote": "上表的跨行、空正文、提交号歧义均已复现。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Probe misattributes spend within the same ledger",
+    "from": "c7808829033",
+    "quote": "同账本、同一代次，两项分别花 `0.10` 和 `0.20`。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Zero-budget and rounding cause wrongful refusals; non-zero exit counted as success",
+    "from": "c7808829033",
+    "quote": "实测余额 `0` 时拒绝 `{money_usd: 0}`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery status correction stops at the first failure, leaving a record at accepted",
+    "from": "c7808829033",
+    "quote": "给两条记忆记录注入第一次提交失败，第二条仍是已接受。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Sandbox hidden-subdirectory test on the real backend was skipped, so write blocking is unverified",
+    "from": "c7808829033",
+    "quote": "两种后端的规则生成测试通过。真实后端的写入测试跳过。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Linux process and IPC isolation was not run on Linux",
+    "from": "c7808829033",
+    "quote": "已生成独立 PID、IPC 命名空间参数，未在 Linux 实跑。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Real access control for sibling package directories was not run",
+    "from": "c7808829033",
+    "quote": "整棵树的隐藏清单测试通过，真实访问控制未实跑。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 93.1,
+ "usd": 0.031689,
+ "model_calls": 9,
+ "tool_calls": 9,
+ "attempts": 2
+}

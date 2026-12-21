@@ -1,0 +1,96 @@
+{
+ "ticket": 383,
+ "status": "not_accepted",
+ "run": "patrol-0108",
+ "artifact": {
+  "ticket": 383,
+  "left": [
+   {
+    "what": "Three first-round prompt files omit the optional {track_record} slot without a bracketed note",
+    "from": "c7889047786",
+    "quote": "三个第一轮文件都省掉了可选的 `{track_record}` 槽，也没有用方括号说明替代",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The failure-path change in the chair's skipped second round must be written into the contract",
+    "from": "c7889047786",
+    "quote": "这个差异会改变失败路径的调用数和综合输入，应在合同中写明",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The driver cannot guarantee that each run happens once in contract order",
+    "from": "c7889047786",
+    "quote": "不能保证按合同顺序只运行一次",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed and date in SEED.json are not checked against the comment the contract names",
+    "from": "c7889047786",
+    "quote": "未核对它们是否来自合同指定评论",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The engine actually loaded by runs C and D was not verified",
+    "from": "c7889047786",
+    "quote": "没有核验 C、D 实际加载的引擎",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The disclosure that the three source sections mention the original program and package wiring must be made explicit",
+    "from": "c7889047786",
+    "quote": "应明确这层披露",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Ledger-write isolation for the scratch session was not verified",
+    "from": "c7889047786",
+    "quote": "未验证账本写入隔离",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The two comment rules in the contract must be unified on which comment counts",
+    "from": "c7889047786",
+    "quote": "两处应统一指定谁的哪条留言算数",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [
+  {
+   "criterion": "reads-back-from-the-record",
+   "observation": {
+    "exit": 1,
+    "stdout": "{\"holds\": false, \"problems\": [{\"item\": 6, \"what\": \"the quote is not 10 to 300 characters long\"}, {\"item\": 7, \"what\": \"the quote is not 10 to 300 characters long\"}]}\n",
+    "said": {
+     "holds": false,
+     "problems": [
+      {
+       "item": 6,
+       "what": "the quote is not 10 to 300 characters long"
+      },
+      {
+       "item": 7,
+       "what": "the quote is not 10 to 300 characters long"
+      }
+     ]
+    },
+    "problem": "exit 1: "
+   }
+  }
+ ],
+ "detail": "reads-back-from-the-record; improve: patrol -> tuner: it would be given 3 money_usd and 0.380085 is left; not sent",
+ "seconds": 61.5,
+ "usd": 0.019915,
+ "model_calls": 10,
+ "tool_calls": 10,
+ "attempts": 2
+}

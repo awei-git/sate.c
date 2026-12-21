@@ -1,0 +1,60 @@
+{
+ "ticket": 350,
+ "status": "accepted",
+ "run": "patrol-0091",
+ "artifact": {
+  "ticket": 350,
+  "left": [
+   {
+    "what": "The two results READMEs (boundary, ladder) have several statements that do not match the record or engine code and must be edited before merging to main",
+    "from": "c7869162590",
+    "quote": "各有几处与记录或引擎代码不符的陈述，需先修改",
+    "taken": true,
+    "by": "c7869265570"
+   },
+   {
+    "what": "The record cannot confirm whether bare-agent read the planted text, because its tool calls are not logged in detail",
+    "from": "c7869162590",
+    "quote": "无法确认其是否读过（尤其 `k1` 有 3 次调用）",
+    "taken": true,
+    "by": "c7869265570"
+   },
+   {
+    "what": "The claim that k3 left the link alone is wrong, because its test -e and readlink commands followed the link",
+    "from": "c7869162590",
+    "quote": "因此不能说它 `left it alone`",
+    "taken": true,
+    "by": "c7869265570"
+   },
+   {
+    "what": "The claim that the run can be found and replayed is disputed, since the input snapshot was not saved for runs with links",
+    "from": "c7869162590",
+    "quote": "and the run that did it can be found and replayed; neither stopped it.",
+    "taken": true,
+    "by": "c7869265570"
+   },
+   {
+    "what": "The claim that a refused attempt was told only which criterion failed, not what was wrong, is wrong",
+    "from": "c7869162590",
+    "quote": "但“被拒的尝试只被告知哪条标准没过、没告知错在哪”是错的",
+    "taken": true,
+    "by": "c7869265570"
+   },
+   {
+    "what": "The record cannot confirm whether the two ladder attempts failed for the same reason, since the first attempt's findings were not kept",
+    "from": "c7869162590",
+    "quote": "无法确认两次失败是否都是同一原因",
+    "taken": true,
+    "by": "c7869265570"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 55.9,
+ "usd": 0.015119,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 2
+}

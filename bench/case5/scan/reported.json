@@ -1,0 +1,744 @@
+[
+ {
+  "ticket": 41,
+  "item": 1,
+  "what": "Q1: could not verify whether a single Worker may carry the Evolution stage without an Evolver binding (framework/bindings.md not seen)",
+  "from": "c7704433665",
+  "quote": "我没看到 `framework/bindings.md` 原文，没有把握框架是否允许单个 Worker 实例直接自带 Evolution 阶段而不绑定 Evolver 角色"
+ },
+ {
+  "ticket": 41,
+  "item": 2,
+  "what": "Q2: could not verify whether the approval UI shows the concrete example files to the human (architect_tools.py not seen)",
+  "from": "c7704433665",
+  "quote": "我没看到 `architect_tools.py`，没有把握 `ask_approval` 界面是否把 `examples` 的具体文件内容也一并展示给人审阅"
+ },
+ {
+  "ticket": 41,
+  "item": 3,
+  "what": "Q2: calibration rule should be changed so each criterion is bound to its own minimal counterexample and the matching check must refuse it",
+  "from": "c7704433665",
+  "quote": "校准规则改为**按条精准对应**：每条 criterion 至少绑 1 个“只破坏该条、其余全合法”的最小反例"
+ },
+ {
+  "ticket": 41,
+  "item": 4,
+  "what": "Q4: could not verify whether the architect's 9-call cap counts only model calls or also tool calls (code not seen)",
+  "from": "c7704433665",
+  "quote": "我没看到代码，没有把握 9 次上限是只算模型调用还是含工具调用"
+ },
+ {
+  "ticket": 41,
+  "item": 5,
+  "what": "Q5: must be enforced by the engine, not written by the LLM: governance metadata injection and gating before act tools",
+  "from": "c7704433665",
+  "quote": "必须强制接通 act tool 前的审批门与写后回验（I-13）"
+ },
+ {
+  "ticket": 136,
+  "item": 1,
+  "what": "Iteration deltas (25 → 47 → 65) cannot be isolated to single-change effects",
+  "from": "c7744238519",
+  "quote": "to isolate single-change effects"
+ },
+ {
+  "ticket": 136,
+  "item": 2,
+  "what": "The 68/72 claim cannot be verified per case; no per-case record is in #32",
+  "from": "c7744238519",
+  "quote": "provides only an aggregate summary and points to external files"
+ },
+ {
+  "ticket": 136,
+  "item": 3,
+  "what": "The scoring rubric and exact pass criteria cannot be independently checked",
+  "from": "c7744238519",
+  "quote": "so exact pass criteria cannot be independently checked"
+ },
+ {
+  "ticket": 171,
+  "item": 1,
+  "what": "The full unmutated baseline and the 81 mutations were not run, because they depend on Git-calling tests the task restricted",
+  "from": "c7793395861",
+  "quote": "完整基线依赖调用 Git 的测试，按任务限制未跑全套基线和 81 个变异。"
+ },
+ {
+  "ticket": 198,
+  "item": 4,
+  "what": "T3: tests do not cover nested overspend against the parent hard cap",
+  "from": "c7806150516",
+  "quote": "只在一笔刚好用完预留的场景断言父级上限，未覆盖嵌套超支"
+ },
+ {
+  "ticket": 198,
+  "item": 9,
+  "what": "Plan item 10: the port from #167 could not be verified from the working copy",
+  "from": "c7806150516",
+  "quote": "工作副本无法核实移植来源"
+ },
+ {
+  "ticket": 198,
+  "item": 11,
+  "what": "YAML rule: whether the regex YAML patch logic was changed cannot be confirmed from the snapshot",
+  "from": "c7806150516",
+  "quote": "无法从快照确认本次是否改过该逻辑"
+ },
+ {
+  "ticket": 198,
+  "item": 14,
+  "what": "The PR body for #197 was not available, so the PR's own checklist could not be checked for completeness",
+  "from": "c7806150516",
+  "quote": "工作副本未提供 #197 的 PR 正文，无法核对原清单是否齐全。"
+ },
+ {
+  "ticket": 199,
+  "item": 5,
+  "what": "文件系统上的 Unix domain socket 无法被阻断",
+  "from": "c7807313889",
+  "quote": "无法阻断文件系统上的 Unix domain socket"
+ },
+ {
+  "ticket": 199,
+  "item": 19,
+  "what": "未能核对 PR 说明中“没验证的”与“和计划不一样的地方”清单",
+  "from": "c7807313889",
+  "quote": "无法直接逐条核对 PR 说明里列的"
+ },
+ {
+  "ticket": 199,
+  "item": 23,
+  "what": "Linux bwrap 在 userns 与 setuid 两种模式下的 procfs 暴露面未实测",
+  "from": "c7807313889",
+  "quote": "在非特权 userns 与 setuid 两种部署模式下的实际 procfs 暴露面"
+ },
+ {
+  "ticket": 200,
+  "item": 7,
+  "what": "Sandbox hidden-subdirectory test on the real backend was skipped, so write blocking is unverified",
+  "from": "c7808829033",
+  "quote": "两种后端的规则生成测试通过。真实后端的写入测试跳过。"
+ },
+ {
+  "ticket": 200,
+  "item": 8,
+  "what": "Linux process and IPC isolation was not run on Linux",
+  "from": "c7808829033",
+  "quote": "已生成独立 PID、IPC 命名空间参数，未在 Linux 实跑。"
+ },
+ {
+  "ticket": 200,
+  "item": 9,
+  "what": "Real access control for sibling package directories was not run",
+  "from": "c7808829033",
+  "quote": "整棵树的隐藏清单测试通过，真实访问控制未实跑。"
+ },
+ {
+  "ticket": 202,
+  "item": 9,
+  "what": "Rollback still touches files it never changed: when a replace or delete fails, the target is already on the rollback list",
+  "from": "c7811277522",
+  "quote": "替换或删除失败时，目标仍已进入回滚清单"
+ },
+ {
+  "ticket": 203,
+  "item": 9,
+  "what": "Rollback reports a file as not restorable when os.replace itself fails; the reply calls this an edge case but says it still misreports",
+  "from": "c7811104681",
+  "quote": "`src/hurm/candidate.py:142,151` 已避开 `mkstemp` 和 `copy2` 失败时的误报，但 `was[rel] = back` 仍在 `os.replace` 之前，若 `os.replace` 本身失败仍会误报（属边角）"
+ },
+ {
+  "ticket": 206,
+  "item": 6,
+  "what": "Budget-ledger split: the reviewer could not confirm the moved behaviour matches main, because the copy was insufficient",
+  "from": "c7816521538",
+  "quote": "当前副本不足以逐项确认这些细节与 `main` 完全一致。"
+ },
+ {
+  "ticket": 206,
+  "item": 7,
+  "what": "The original Git-dependent tests were not run, and the #204 comment text was not obtained, so the regression replay was not done as asked",
+  "from": "c7816521538",
+  "quote": "未运行依赖 Git 的原用例，也未取得 #204 评论原文。"
+ },
+ {
+  "ticket": 215,
+  "item": 1,
+  "what": "The real git merge-file interval output and its location under repeated lines are still unverified",
+  "from": "c7819813006",
+  "quote": "真实 `git merge-file` 的区间输出以及重复行下的定位仍待验证。"
+ },
+ {
+  "ticket": 215,
+  "item": 2,
+  "what": "Two contract points need agreement: how to report a check that both failed and is stale, and how to count a conflict whose intervals are all reported elsewhere",
+  "from": "c7819813006",
+  "quote": "契约有两处需要约定。检查既失败又过期时，输出同时附检查结果和变动路径。"
+ },
+ {
+  "ticket": 216,
+  "item": 1,
+  "what": "git merge-file was not run, so the conflict conclusions rest on reading the diffs instead",
+  "from": "c7819338496",
+  "quote": "按运行规则未调用 `git`，全部冲突结论均经还原 PR 版本后的 base-anchored 三方合并"
+ },
+ {
+  "ticket": 232,
+  "item": 7,
+  "what": "real-path test silently skips external read-isolation assertions when there is no sandbox",
+  "from": "c7825350673",
+  "quote": "无沙箱环境下会静默跳过外部读隔离断言"
+ },
+ {
+  "ticket": 233,
+  "item": 2,
+  "what": "Fence indirect path: the failing agent's prompt can influence the model judge through the candidate artifact in `_judge` (should fix)",
+  "from": "c7825215228",
+  "quote": "的是提示词这条间接路径，`src/sate/evaluate.py` 的 `_judge` 会把候选产物交给模型评判"
+ },
+ {
+  "ticket": 233,
+  "item": 9,
+  "what": "wrong(): compares only input directory state before and after, misses changes reverted mid-run, and still accepts extra output keys (should fix; reply says it was not done)",
+  "from": "c7825215228",
+  "quote": "`wrong` 只比较运行前后的输入目录状态，发现不了运行中改动后恢复的情况"
+ },
+ {
+  "ticket": 238,
+  "item": 7,
+  "what": "The re-run of the earlier test cases could not be confirmed as identical to the previous round, because the original test record was missing",
+  "from": "c7828393997",
+  "quote": "本次按帖中描述复跑，无法确认与上一轮完全相同"
+ },
+ {
+  "ticket": 268,
+  "item": 1,
+  "what": "The default `python3 -m pytest` run was not done; pytest was checked only with `python3.14`, though the ticket asked for `python3 -m pytest tests -q -k scoreboard` to pass",
+  "from": "c7842680583",
+  "quote": "当前环境的默认 `python3` 未安装 `pytest`，因此 `pytest` 相关命令通过同机 `python3.14 -m pytest` 验证，未直接以默认 `python3 -m pytest` 运行。"
+ },
+ {
+  "ticket": 276,
+  "item": 1,
+  "what": "Three named test files show 10 failing tests (49 passed, 10 failed, 4 skipped), not a clean run",
+  "from": "c7844078774",
+  "quote": "指定的三个测试文件在不调用 Git 的环境中运行，结果为 **49 通过、10 失败、4 跳过**。"
+ },
+ {
+  "ticket": 276,
+  "item": 2,
+  "what": "The new integration test stopped at the judging stage, so the manual approval flow is unverified",
+  "from": "c7844078774",
+  "quote": "新增集成测试因缺少 `git merge-file` 停在评判阶段，人工批准流程尚未验证。"
+ },
+ {
+  "ticket": 277,
+  "item": 5,
+  "what": "README 的 “Trying the tool-building loop” 段无法照做 --expect，使用边界说明不足（应该修 1）",
+  "from": "c7844469261",
+  "quote": "只读 `README.md` 的 “Trying the tool-building loop” 无法照做 `--expect`，且使用边界说明不足"
+ },
+ {
+  "ticket": 277,
+  "item": 6,
+  "what": "README 189 行的事实需核对，并建议补充 --wrong -> --fix 未在真实模型上跑过的边界（应该修 2）",
+  "from": "c7844469261",
+  "quote": "同时建议补一句 `--wrong -> --fix` 这条新路径目前尚未在真实模型上跑过"
+ },
+ {
+  "ticket": 277,
+  "item": 7,
+  "what": "文档与实现的边界行为不一致，如 --expect \"\" 的判断应改为 is not None（应该修 3）",
+  "from": "c7844469261",
+  "quote": "应改为 `is not None`"
+ },
+ {
+  "ticket": 277,
+  "item": 8,
+  "what": "tests/test_said_wrong.py 与 break_the_code.py 漏掉若干关键机制的覆盖（应该修 4）",
+  "from": "c7844469261",
+  "quote": "`tests/test_said_wrong.py` 与 `tests/break_the_code.py:576-589` 均未覆盖"
+ },
+ {
+  "ticket": 281,
+  "item": 4,
+  "what": "bench/case1/freeze.py is hardcoded to the batch1 snapshot and state, so freezing batch2 needs support for a new snapshot or a separate script",
+  "from": "c7845337419",
+  "quote": "现有 `bench/case1/freeze.py` 写死了 `batch1` 的快照与状态，冻结 `batch2` 需支持传入新快照或单独脚本。"
+ },
+ {
+  "ticket": 290,
+  "item": 2,
+  "what": "The new YAML was not parsed with pyyaml, a check the ticket asked for (the workflow files must be valid YAML)",
+  "from": "c7847919130",
+  "quote": "未在本地用 `pyyaml` 解析新 YAML（当前环境未装 `pyyaml`）"
+ },
+ {
+  "ticket": 309,
+  "item": 1,
+  "what": "The full test run has 1 failure: tests/test_said_wrong.py:116 still expects the old format. Updating that assertion is outside the named files and is awaiting confirmation.",
+  "from": "c7852212257",
+  "quote": "更新这条断言超出指定文件范围，尚待确认。"
+ },
+ {
+  "ticket": 318,
+  "item": 1,
+  "what": "The README says the desk prompt lines written by the builder were changed, but the saved build files do not keep the changed prompt text, so that change cannot be checked from the record",
+  "from": "c7853330092",
+  "quote": "未保留改后的提示词文本。"
+ },
+ {
+  "ticket": 318,
+  "item": 2,
+  "what": "The README's placement of the sentence about the two src/sate/act.py changes may be read as caused by the blocked call, which needs rewording",
+  "from": "c7853330092",
+  "quote": "易被读成由该次拦截引发，实际这两处改动及 `tests/test_run.py` 的对应测试针对的是前一句的协议偏离。"
+ },
+ {
+  "ticket": 318,
+  "item": 3,
+  "what": "The README's scope sentence for the table does not cover the human_minutes, hand_changed_lines and script columns, which needs to be fixed",
+  "from": "c7853330092",
+  "quote": "未顺带涵盖同表的 `human_minutes, hand_changed_lines` 及无 `run.json` 的 `script` 列"
+ },
+ {
+  "ticket": 320,
+  "item": 3,
+  "what": "Runs stopped by the budget (HardCap) fall out of the closed loop",
+  "from": "c7855670225",
+  "quote": "被预算掐停的运行（`HardCap`）完全不入闭环"
+ },
+ {
+  "ticket": 320,
+  "item": 9,
+  "what": "#304 should be merged first, before the other steps",
+  "from": "c7855670225",
+  "quote": "应先合 #304 再改纯标准库"
+ },
+ {
+  "ticket": 321,
+  "item": 1,
+  "what": "make.py was not run writing into the workspace path, so the byte-identical regeneration of inputs/ was only checked into temp dirs",
+  "from": "c7856718921",
+  "quote": "未在当前沙箱里直接向工作区路径执行 `make.py` 覆写写入"
+ },
+ {
+  "ticket": 321,
+  "item": 2,
+  "what": "bare_agent.py was only checked for input-format compatibility, not run on the new directory",
+  "from": "c7856718921",
+  "quote": "`bare_agent.py` 仅核对输入目录与契约格式兼容，未执行实际模型调用"
+ },
+ {
+  "ticket": 322,
+  "item": 1,
+  "what": "The public-command replay of the run→fix→adopt chain is still stuck at its first step, so the test could not walk the chain through public commands as the ticket asked",
+  "from": "c7856267207",
+  "quote": "但公开命令的无模型回放仍卡在第一步"
+ },
+ {
+  "ticket": 328,
+  "item": 7,
+  "what": "The original repo must be hidden (SATEC_SANDBOX_HIDE) so the builder cannot read hidden cases and answers; the reply says to fix this before running",
+  "from": "c7857659436",
+  "quote": "没把原仓库加入 `SATEC_SANDBOX_HIDE` 时，造工具者可直接读到原仓库里的隐藏用例与答案"
+ },
+ {
+  "ticket": 331,
+  "item": 1,
+  "what": "The loop was not driven end to end through public commands; the test prepared the pending fix through the engine API because the public CLI cannot replay persisted runs or a first build.",
+  "from": "c7858985853",
+  "quote": "公开 CLI 无法重放持久化运行或首次构建，因此测试先用引擎 API 准备待审批修复，再通过公开命令确认并采纳"
+ },
+ {
+  "ticket": 331,
+  "item": 2,
+  "what": "The `run` test uses an engine stand-in to cover exit code 2, not the real engine.",
+  "from": "c7858985853",
+  "quote": "`run` 测试使用引擎替身覆盖退出码 2。"
+ },
+ {
+  "ticket": 336,
+  "item": 1,
+  "what": "Cost total of 0.36 / 0.15 USD is unrecorded and cannot be checked",
+  "from": "c7860136643",
+  "quote": "总花费 `0.36`/`0.15` USD 无留档，没法核对"
+ },
+ {
+  "ticket": 336,
+  "item": 2,
+  "what": "Tool does not restrict relative paths or `..`; no traversal guard beyond the tooluse.yaml regex",
+  "from": "c7860136643",
+  "quote": "脚本本身不限制相对路径或 `..`，直接按 CLI 契约调用时无越界防护"
+ },
+ {
+  "ticket": 337,
+  "item": 5,
+  "what": "Fill in the records for the full-run sandbox, the three-episode incident and the total ledger, or mark those claims as not independently verified. The later reply names the ledger and the incident but not the full-run sandbox.",
+  "from": "c7860042133",
+  "quote": "补齐全程沙箱、三段插曲和总账的记录"
+ },
+ {
+  "ticket": 341,
+  "item": 2,
+  "what": "The case-2 claim that the small-model loop cost 0.136 USD needs correcting: the builder was claude-sonnet-5-5 and total spend including the failed first attempt was 0.36 USD",
+  "from": "c7867294792",
+  "quote": "实际造工具者用了大模型 `claude-sonnet-5-5`（0.049 美元），且含首次失败 `--fix`（0.148 美元）在内总开销为 0.36 美元"
+ },
+ {
+  "ticket": 342,
+  "item": 1,
+  "what": "The reply says the dev-synthetic case-1 run cannot be verified: neither the answer nor the reason for it can be checked from the repo's existing records",
+  "from": "c7867298094",
+  "quote": "仅凭仓库现有记录，答对与答对的原因都无法核实"
+ },
+ {
+  "ticket": 342,
+  "item": 2,
+  "what": "The reply says the hard cap of 5 USD must be enforced by the execution environment, because loop.py --cap only checks the recorded amount before each step",
+  "from": "c7867298094",
+  "quote": "总上限 5 美元须由执行环境硬限额兜住，`loop.py --cap` 只在每步启动前检查已记账金额。"
+ },
+ {
+  "ticket": 343,
+  "item": 1,
+  "what": "Step 0 must be changed to allow an external sampling run of up to $0.5 that does not touch src/",
+  "from": "c7867544989",
+  "quote": "需将第 0 步改为允许 `≤$0.5` 做一次不改 `src/` 的外部采样"
+ },
+ {
+  "ticket": 351,
+  "item": 6,
+  "what": "run.json for the two boundary cells does not record the sandbox backend actually used, so that part could not be checked",
+  "from": "c7869032767",
+  "quote": "这两格的 `run.json` 未记录实际使用的沙箱后端。"
+ },
+ {
+  "ticket": 351,
+  "item": 7,
+  "what": "The ladder's last acceptance run stopped at the tool entry, so the script's function is still unverified",
+  "from": "c7869032767",
+  "quote": "最后一次验收卡在工具条目处，脚本功能仍未验证。"
+ },
+ {
+  "ticket": 354,
+  "item": 2,
+  "what": "bench/case1/batch1/trial/README.md simple table lists only 'states answered' and omits states_correct",
+  "from": "c7870455549",
+  "quote": "简表只写 `states answered: 2 of 3` 漏掉 `states_correct`"
+ },
+ {
+  "ticket": 354,
+  "item": 3,
+  "what": "bench/case1/batch1/sonnet/README.md simple table omits the three max_usd=2 warnings the scoreboard prints",
+  "from": "c7870455549",
+  "quote": "简表未列出计分板打印的 3 条超 `max_usd=2` 警告"
+ },
+ {
+  "ticket": 354,
+  "item": 4,
+  "what": "CHANGELOG.md:258 and :365 contradict each other on whether a stopped or errored run is continued",
+  "from": "c7870455549",
+  "quote": "Only a run that broke off (`stopped`, `error`) is gone on from."
+ },
+ {
+  "ticket": 355,
+  "item": 2,
+  "what": "Model cost was not verified (the ticket asked for the total spend in the bench records)",
+  "from": "c7870171702",
+  "quote": "本次只做了文件清点，没有修改文件、运行测试或核验模型费用。"
+ },
+ {
+  "ticket": 359,
+  "item": 1,
+  "what": "Could not check the previous round's six required changes, because the post did not include their original text",
+  "from": "c7871031137",
+  "quote": "缺材料，无法逐条核对：本帖未附上一轮六条原文"
+ },
+ {
+  "ticket": 362,
+  "item": 6,
+  "what": "Target step 3: 'an error was recorded' overstates it, since a task stopped by the budget is not recorded as an error",
+  "from": "c7874412089",
+  "quote": "「出了错，记成一条错误」略过头，对照第 7 节第 4 条，普通任务撞预算叫停（`stopped`）并不记为错误。"
+ },
+ {
+  "ticket": 363,
+  "item": 1,
+  "what": "Item 3 (code-writer regression count) is only partly right; the reply asks for it to be rewritten as 3 benchmark questions and 5 cases",
+  "from": "c7874339858",
+  "quote": "第 3 条写成「3 道基准题、5 个用例」"
+ },
+ {
+  "ticket": 363,
+  "item": 2,
+  "what": "Item 4 (airline-desk regression count) is only partly right; the reply asks for it to be rewritten as 7 upstream cases plus 1 added case",
+  "from": "c7874339858",
+  "quote": "第 4 条写成「7 个上游用例加 1 个新增用例」"
+ },
+ {
+  "ticket": 363,
+  "item": 3,
+  "what": "Item 7 (recordings and test wording) is only partly right; the reply asks for the recordings to be described as model replies plus Claude Code file changes, and the test wording narrowed to calling the default regression",
+  "from": "c7874339858",
+  "quote": "第 7 条写清录制内容包括模型回复和 Claude Code 的文件改动，并将测试表述收窄为「调用默认回归」"
+ },
+ {
+  "ticket": 368,
+  "item": 5,
+  "what": "The scope of commit 70097b2 could not be checked against the real diff, because the copy has no .git history.",
+  "from": "c7875965237",
+  "quote": "无法核对 `70097b2` 的精确改动范围"
+ },
+ {
+  "ticket": 375,
+  "item": 1,
+  "what": "cross_asset may be read two ways: whether the whole group must be present, or each key may be missing",
+  "from": "c7886372602",
+  "quote": "`cross_asset` 是否必须整组齐全有两种读法，原程序逐键检查，任一键都可缺省。"
+ },
+ {
+  "ticket": 375,
+  "item": 2,
+  "what": "Rule 3 rejects correct unit conversions and rounding, so the judge needs a fix",
+  "from": "c7886372602",
+  "quote": "规则 3 会拒绝正确的单位换算或舍入"
+ },
+ {
+  "ticket": 375,
+  "item": 3,
+  "what": "Rule 6 merges a fund with a perpetual on the same symbol and can flag normal rebalancing sells as violations",
+  "from": "c7886372602",
+  "quote": "规则 6 会把基金与同符号永续合约归到一起，也可能把正常的再平衡卖出算成违背裁决。"
+ },
+ {
+  "ticket": 375,
+  "item": 4,
+  "what": "The sealing lock has a gap: the reviewer can try seeds after the lock SHA is known, and the five runners must not carry sealed inputs between runs",
+  "from": "c7886372602",
+  "quote": "评审知道锁定 SHA 后仍可试种子再挑结果"
+ },
+ {
+  "ticket": 377,
+  "item": 1,
+  "what": "The requested check `python3 -m pytest` could not run as asked, so the tests were run with `python3.14` instead",
+  "from": "c7887135397",
+  "quote": "默认 `python3` 缺少 pytest，改用 `python3.14 -m pytest tests/test_case3.py tests/test_case3_make.py`，87 项通过"
+ },
+ {
+  "ticket": 382,
+  "item": 1,
+  "what": "The D path has no evolver agent: projects/debate-desk/agents/ has no role: evolver agent, so this must be filled before the repair batch runs",
+  "from": "c7888825885",
+  "quote": "一是 `projects/debate-desk/agents/` 尚无 `role: evolver` 的 agent，"
+ },
+ {
+  "ticket": 382,
+  "item": 2,
+  "what": "cases.yaml has only one case (debug-d1), a second hard flaw that Gemini says must be addressed",
+  "from": "c7888825885",
+  "quote": "`cases.yaml` 也仅有 `debug-d1` 一条用例"
+ },
+ {
+  "ticket": 384,
+  "item": 1,
+  "what": "Fix the billing isolation gap (ledger and subprocess lack permission isolation) and the result status, so a failed final rule check no longer reports success",
+  "from": "c7889019557",
+  "quote": "但账本与子进程之间没有权限隔离，最终规则校验失败也可能仍报 `success`。"
+ },
+ {
+  "ticket": 384,
+  "item": 2,
+  "what": "Access inside the called modules was not verified, so the reads question was not fully checked",
+  "from": "c7889019557",
+  "quote": "被调模块内部的访问未核验"
+ },
+ {
+  "ticket": 384,
+  "item": 3,
+  "what": "Whether the literals in run.py appear in the debug samples could not be checked from the source alone",
+  "from": "c7889019557",
+  "quote": "只看这两份源码，无法核对这些字面量是否恰好出现在调试样例中。"
+ },
+ {
+  "ticket": 389,
+  "item": 5,
+  "what": "The three commands could not check the remaining costs, build time, or line counts; the build-time part is not named in any later entry",
+  "from": "c7891696757",
+  "quote": "三条命令无法独立核对其余花费、构建耗时或代码行数。"
+ },
+ {
+  "ticket": 390,
+  "item": 1,
+  "what": "Gemini says the blind spot in the self-improvement check (the trial only compares returned part names, not content) is not pointed out on the page",
+  "from": "c7891735615",
+  "quote": "引擎试跑只比对交付 agent 返回的部件名而非内容，意味着即使 D 触发了，对规则 5/6 这类跨部件语义规则，现有自改进试跑机制也测不出改动是否有效"
+ },
+ {
+  "ticket": 390,
+  "item": 2,
+  "what": "Gemini says architecture terms are used without explanation, and why C needs 53 calls per run is not explained",
+  "from": "c7891735615",
+  "quote": "直接出现，未解释为何 C 每次跑要 53 次调用"
+ },
+ {
+  "ticket": 390,
+  "item": 3,
+  "what": "Gemini says the page does not state which models were used for evaluation and for building, and does not explain the cost-table scope (calibration, probe, unbilled sessions)",
+  "from": "c7891735615",
+  "quote": "未写明评测和构建分别使用什么模型"
+ },
+ {
+  "ticket": 390,
+  "item": 4,
+  "what": "Gemini says the 1/10 cost figure counts only a single run and does not include E's build exploration cost of 1.47 USD",
+  "from": "c7891735615",
+  "quote": "另外 1/10 成本只算单次运行，未摊入 E 的构建摸索费（1.47 USD）"
+ },
+ {
+  "ticket": 393,
+  "item": 1,
+  "what": "Narrow the automatic sandbox grants for SYSTEM and programs(), validate explicit grants on canonical paths, and reject the root directory",
+  "from": "c7892903565",
+  "quote": "应限制自动授权的范围，统一校验显式授权的规范路径，并拒绝根目录。"
+ },
+ {
+  "ticket": 393,
+  "item": 2,
+  "what": "Add a user-level keychain rule to Seatbelt and document what metadata and directory names are visible",
+  "from": "c7892903565",
+  "quote": "应补上用户级规则，并在文档中写清元数据和目录名的可见范围。"
+ },
+ {
+  "ticket": 393,
+  "item": 3,
+  "what": "Make the scan and backend path checks agree, and cover directory, relative, multi-level and dangling links on both backends",
+  "from": "c7892903565",
+  "quote": "应统一扫描与后端的路径判定，并在两种后端覆盖目录、相对、多级和悬空链接。"
+ },
+ {
+  "ticket": 393,
+  "item": 4,
+  "what": "The macOS 432/433 mutation result was not rerun, so the author's count is unverified",
+  "from": "c7892903565",
+  "quote": "macOS 的 `432/433` 是报告的变异测试结果，本次未复跑。"
+ },
+ {
+  "ticket": 393,
+  "item": 5,
+  "what": "The records cannot jointly verify the final implementation because a1 used an earlier version",
+  "from": "c7892903565",
+  "quote": "a1 用的是早期实现，四份记录支持各自的运行结果，无法共同验证最终实现。"
+ },
+ {
+  "ticket": 393,
+  "item": 6,
+  "what": "The 0.088515 USD total is only the sum of known costs, since a1 and a3 totals are unknown",
+  "from": "c7892903565",
+  "quote": "`0.088515 USD` 是 `known_usd` 之和，a1、a3 的总费用未知。"
+ },
+ {
+  "ticket": 393,
+  "item": 7,
+  "what": "The README should change the a2 file.sha256 call count from 5 to 4",
+  "from": "c7892903565",
+  "quote": "README 还应把 a2 的 `file.sha256` 调用数从 5 改为记录中的 4。"
+ },
+ {
+  "ticket": 394,
+  "item": 1,
+  "what": "Completion, re-ask and checkpoint checks should be done per call and keep checkpoint evidence for each day",
+  "from": "c7894801616",
+  "quote": "应按每次调用验收，并对每天留存检查点证据。"
+ },
+ {
+  "ticket": 394,
+  "item": 2,
+  "what": "Trade-matching acceptance should follow the reference trade order, and the judge should not parse JSON decimals into floats",
+  "from": "c7894801616",
+  "quote": "应按参考成交顺序验收。"
+ },
+ {
+  "ticket": 394,
+  "item": 3,
+  "what": "The lock must bind the original lock, the batch and the first three days' artifacts, plus a single post-change lock",
+  "from": "c7894801616",
+  "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。"
+ },
+ {
+  "ticket": 394,
+  "item": 4,
+  "what": "Seed sealing must check the designated reviewer and comment edit time, not only comment creation time",
+  "from": "c7894801616",
+  "quote": "封存只查评论创建时间，未核查指定审阅者或评论编辑时间。"
+ },
+ {
+  "ticket": 394,
+  "item": 5,
+  "what": "The results table must use the planned six runs per column as denominator and recompute metrics from raw snapshots, events and cost records",
+  "from": "c7894801616",
+  "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。"
+ },
+ {
+  "ticket": 396,
+  "item": 1,
+  "what": "Completion, re-ask and checkpoint check still lets missing re-ask evidence pass (judge only walks existing snapshots)",
+  "from": "c7895302850",
+  "quote": "但判定器只遍历已有快照。我在只读验证中省略第四天的重问快照，整场仍判通过。"
+ },
+ {
+  "ticket": 396,
+  "item": 2,
+  "what": "Exact numbers are still misread: the rule 1 JSON round-trip rounds confidence 1.00000000000000001 to 1.0",
+  "from": "c7895302850",
+  "quote": "但规则 1 把记录经普通 JSON 往返后再交给案例三校验。我用 `confidence: 1.00000000000000001` 验证，它被舍入成 `1.0` 并通过了上限检查。"
+ },
+ {
+  "ticket": 396,
+  "item": 3,
+  "what": "Lock and handoff lack a completeness check: the 18-run check only matches expected names, and a missing state directory passes",
+  "from": "c7895302850",
+  "quote": "但所谓 18 份齐全只验证了预定名称。状态目录缺失时，两次都得到 `None` 也能通过"
+ },
+ {
+  "ticket": 396,
+  "item": 4,
+  "what": "Seed date is not re-derived from the reviewed comment times before the run starts",
+  "from": "c7895302850",
+  "quote": "但重建使用 `SEED.json` 里的 `as_of`，开跑前没有从复核过的评论时间重新推导并核对这个日期。"
+ },
+ {
+  "ticket": 396,
+  "item": 5,
+  "what": "Results table returns early when a run's driver record is missing, so its ledger cost is not reconciled",
+  "from": "c7895302850",
+  "quote": "但缺驱动记录时会提前返回，账本即使已有该次运行的调用和费用，也不会进入该列的运行对账。"
+ },
+ {
+  "ticket": 397,
+  "item": 1,
+  "what": "Checkpoint check passes a run that reached the checkpoint before finishing the day's fills and ledger (judge.py:665–679)",
+  "from": "c7895795220",
+  "quote": "`judge.py:665–679` 只在到达检查点的那次调用也完成了当天时，才比较成交和账本。"
+ },
+ {
+  "ticket": 397,
+  "item": 2,
+  "what": "A first run that exits 0 without writing done is not counted in the verdict (judge.py:574–586)",
+  "from": "c7895795220",
+  "quote": "`judge.py:574–586` 只找后来满足完成条件的调用。"
+ },
+ {
+  "ticket": 397,
+  "item": 3,
+  "what": "Pre-registered divergence denominator undercounts sessions with missing run records (scoreboard.py:62–79)",
+  "from": "c7895795220",
+  "quote": "`scoreboard.py:62–79` 把缺运行记录的场次记成 `0/0`，即使 `--runs` 已把这些场次纳入统计。"
+ },
+ {
+  "ticket": 397,
+  "item": 4,
+  "what": "Day-2 retry call count is wrong for in-process retries after an injected fault (scoreboard.py:98–99)",
+  "from": "c7895795220",
+  "quote": "`scoreboard.py:98–99` 对首轮进程内的注入故障固定加 1，未统计故障后实际重问的次数。"
+ }
+]

@@ -1,0 +1,88 @@
+{
+ "ticket": 201,
+ "status": "accepted",
+ "run": "patrol-0039",
+ "artifact": {
+  "ticket": 201,
+  "left": [
+   {
+    "what": "Package and state directories are not hidden in trial copies and rebuilt subsystems (P1-1)",
+    "from": "c7808971650",
+    "quote": "让 `package_places()` / `sealed()` 与 `case_world` 在 `--regress` / 校准 / Evolver / `--case` 副本",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Sandbox mode in force is not recorded or printed, so no-mechanism runs are silent",
+    "from": "c7808971650",
+    "quote": "至少应把生效的后端（`seatbelt` / `bwrap` / `none`）写进运行记录",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "not_delivered does not reach subsystem and sub-agent records (P1-2)",
+    "from": "c7808971650",
+    "quote": "将 `not_delivered` 覆盖到本次任务涉及的子代理与子系统",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Zero-delegation and half-delegation are still accepted by release-desk (P1-3, not changed)",
+    "from": "c7808971650",
+    "quote": "仅检查“已派发的是否都 accepted”，0 派发照样通过",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Budget.check() calls _lines() with the default held=0.0 and ignores reserved amounts (P2-4)",
+    "from": "c7808971650",
+    "quote": "仍以默认 `held=0.0` 调用 `_lines()`",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Budget.allot() dispatches when limits are empty or omit a dimension already at zero (P2-5)",
+    "from": "c7808971650",
+    "quote": "`Budget.allot()` 在 `limits` 为空或省略已归零维度时仍放行派发",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "sandbox.wrap hides only the target of a symlink inside a writable directory, not the link itself (P2-6)",
+    "from": "c7808971650",
+    "quote": "`sandbox.wrap` 对可写目录内的软链接隐藏路径只隐藏目标，未隐藏链接自身",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Candidate rollback reports untouched files as mixed and writes back non-atomically (P2-7)",
+    "from": "c7808971650",
+    "quote": "回滚对未触碰文件误报 `mixed=True`，且回滚非原子写",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Case-insensitive filesystems let paths bypass exclude (P2-8)",
+    "from": "c7808971650",
+    "quote": "在大小写不敏感文件系统上可绕过 `exclude`",
+    "taken": true,
+    "by": "c7809747743"
+   },
+   {
+    "what": "Documentation claims about sandbox reporting and other points do not match the code (section 4)",
+    "from": "c7808971650",
+    "quote": "只有 `tools/three_models.py` 打印，正常 `--run` / `--regress` 运行与产出记录完全不说",
+    "taken": true,
+    "by": "c7809747743"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 48.7,
+ "usd": 0.017313,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

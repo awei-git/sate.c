@@ -1,0 +1,25 @@
+{
+ "ticket": 171,
+ "status": "accepted",
+ "run": "patrol-0034",
+ "artifact": {
+  "ticket": 171,
+  "left": [
+   {
+    "what": "The full unmutated baseline and the 81 mutations were not run, because they depend on Git-calling tests the task restricted",
+    "from": "c7793395861",
+    "quote": "完整基线依赖调用 Git 的测试，按任务限制未跑全套基线和 81 个变异。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 21.6,
+ "usd": 0.008552,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

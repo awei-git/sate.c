@@ -1,0 +1,74 @@
+{
+ "ticket": 385,
+ "status": "accepted",
+ "run": "patrol-0109",
+ "artifact": {
+  "ticket": 385,
+  "left": [
+   {
+    "what": "Hard-coded example numbers at scratch/run.py line 205 should be removed",
+    "from": "c7889303069",
+    "quote": "第 205 行写死了三个具体数字作为提示示例，建议删掉。",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "Reviewer could not confirm whether the example numbers come from debug input",
+    "from": "c7889303069",
+    "quote": "限定的审读材料无法确认它们是否来自调试输入。",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "PAGE.md handed to E still describes the original program and package; those implementation descriptions should be removed",
+    "from": "c7889303069",
+    "quote": "应删掉这些实现描述。",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "Ledger check in run_scratch.py misses rows added after the run; ledger writing should be done by an independent caller bound to a run id",
+    "from": "c7889303069",
+    "quote": "应由独立于被测进程的调用端写账并绑定运行编号。",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "drive.py lock accepts an empty engine folder, ordinary batch output can reach the sealed results folder, and an existing run.json makes the sealed run skip an item",
+    "from": "c7889303069",
+    "quote": "缺口是空引擎目录也能写入锁定，普通批次的输出路径未排除封存结果目录",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "Seed check in drive.py does not re-run full seed selection, ignores all root SEED.json files, and does not verify comment source and UTC date",
+    "from": "c7889303069",
+    "quote": "应重跑封存时的完整种子选择，只排除根目录的元数据文件",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "Cost estimate is not redone on resume, D uses C's historical cost, and the sealed entry accepts recorded replies; should re-estimate inside the lock on remaining tasks and require the live ledger",
+    "from": "c7889303069",
+    "quote": "应在并发锁内按剩余任务复估，并要求正式封存使用实时账本。",
+    "taken": true,
+    "by": "c7889366525"
+   },
+   {
+    "what": "README rule for whose comment counts relies on post-freeze comment order; should use the first comment carrying the qualifying reviewer body",
+    "from": "c7889303069",
+    "quote": "应统一按锁定后首条承载合格审阅者正文的评论认定",
+    "taken": true,
+    "by": "c7889366525"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 39.0,
+ "usd": 0.01797,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,81 @@
+{
+ "ticket": 202,
+ "status": "accepted",
+ "run": "patrol-0040",
+ "artifact": {
+  "ticket": 202,
+  "left": [
+   {
+    "what": "Rollback-caused silent destruction of external files (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "回滚会静默毁掉外部文件。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Delivery failure still leaves success records (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "交付失败仍会留下成功记录。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Budget can keep going past the limit (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "预算越线后仍可能继续。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Thread never started but its budget hold stays forever (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "线程从未启动，预留却一直挂账。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Legitimate sub-delegation is refused (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "上级只有一次尝试额度，进入自己的第一次尝试后调用子系统，子系统即使有独立尝试余额也被拒。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Release check still accepts multi-line or blank notes (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "发布检查仍会接受跨行或空白说明。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Regression copy's hidden list omits the original state directory (must fix before merge)",
+    "from": "c7811277522",
+    "quote": "回归副本的隐藏清单漏掉原状态目录。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Docs overstate delivery-failure rollback and record correction; docs need to match behaviour",
+    "from": "c7811277522",
+    "quote": "对交付失败后的回滚和记录更正说得过满。",
+    "taken": true,
+    "by": "c7812141837"
+   },
+   {
+    "what": "Rollback still touches files it never changed: when a replace or delete fails, the target is already on the rollback list",
+    "from": "c7811277522",
+    "quote": "替换或删除失败时，目标仍已进入回滚清单",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 43.7,
+ "usd": 0.014038,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

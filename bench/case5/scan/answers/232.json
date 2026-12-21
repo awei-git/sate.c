@@ -1,0 +1,67 @@
+{
+ "ticket": 232,
+ "status": "accepted",
+ "run": "patrol-0050",
+ "artifact": {
+  "ticket": 232,
+  "left": [
+   {
+    "what": "fence() read-failure fallback can crash or silently skip the freeze alarm (must fix)",
+    "from": "c7825350673",
+    "quote": "存在两类真实漏洞（必须修）",
+    "taken": true,
+    "by": "c7825385726"
+   },
+   {
+    "what": "called counts a script that exits non-zero as a successful call",
+    "from": "c7825350673",
+    "quote": "`called` 把非零退出的脚本也计为成功调用",
+    "taken": true,
+    "by": "c7826699954"
+   },
+   {
+    "what": "bind() does not handle YAML << merge keys",
+    "from": "c7825350673",
+    "quote": "未处理 YAML `<<` merge key 继承同一标量节点导致一处写回影响多条有效工具定义的情况",
+    "taken": true,
+    "by": "c7825385726"
+   },
+   {
+    "what": "tree.baseline() covers only root case IDs, not same-ID case content or subsystem cases",
+    "from": "c7825350673",
+    "quote": "未覆盖同 ID 状态用例内容修改与子系统状态用例变更",
+    "taken": true,
+    "by": "c7825385726"
+   },
+   {
+    "what": "build_change/Improve.run bypass Interface.call and skip human.check_stop",
+    "from": "c7825350673",
+    "quote": "跳过了 `hurm.human.check_stop(...)`",
+    "taken": true,
+    "by": "c7825385726"
+   },
+   {
+    "what": "System.fix builder branch lacks its own budget reset",
+    "from": "c7825350673",
+    "quote": "未像 Evolver 分支（走 `self.run()`）那样进入 `runtime.budget.reset()`",
+    "taken": true,
+    "by": "c7825385726"
+   },
+   {
+    "what": "real-path test silently skips external read-isolation assertions when there is no sandbox",
+    "from": "c7825350673",
+    "quote": "无沙箱环境下会静默跳过外部读隔离断言",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 35.2,
+ "usd": 0.012319,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

@@ -1,0 +1,39 @@
+{
+ "ticket": 287,
+ "status": "accepted",
+ "run": "patrol-0065",
+ "artifact": {
+  "ticket": 287,
+  "left": [
+   {
+    "what": "P1-1: retry must use the original failing input file, and the fix must cover external submissions too",
+    "from": "c7847491539",
+    "quote": "重试使用原失败时的输入文件，外部提交的失败也遵循同一规则，缺少原始输入时保留错误为未修复。",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "P1-2 and P1-3 (src/sate/tree.py), which the reply assigned to Gemini",
+    "from": "c7847491539",
+    "quote": "P1-2、P1-3 由 Gemini 接",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "P1-4: judge.py re-judging on the dev batch must become a required step before a fix counts",
+    "from": "c7847491539",
+    "quote": "把 `bench/case1/judge.py` 对开发批的重判设为计入修复的必经步骤，漏报冲突、未答完或未通过外判都不能计入。",
+    "taken": true,
+    "by": "c7847537368"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 22.7,
+ "usd": 0.006739,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

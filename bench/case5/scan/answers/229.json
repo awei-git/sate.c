@@ -1,0 +1,166 @@
+{
+ "ticket": 229,
+ "status": "not_accepted",
+ "run": "patrol-0048",
+ "artifact": {
+  "ticket": 229,
+  "left": [
+   {
+    "what": "read isolation gap: tree.world keeps cases.yaml and builder reads_files copies it",
+    "from": "c7822733253",
+    "quote": "`tree.world` 未剔除 `cases.yaml`，且 `projects/tool-builder/agents/builder.yaml` 的 `reads_files` 直接把目标包的 `cases.yaml` 拷进了 builder 工作区。",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "docs claim all test replies come from live runs; hand-written replies not disclosed",
+    "from": "c7822733253",
+    "quote": "`README.md` 和 `docs/project-package.md` 仍称所有测试回复来自真实运行录制，未说明 `tool-builder` 的工具与回复",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "build_change bypasses Contact.assign so ask.toolsmith timeout_s is never applied",
+    "from": "c7822733253",
+    "quote": "`build_change` 绕过了 `Contact.assign`，完全未执行 `ask.toolsmith` 的 `timeout_s: 1200`",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "missing counterexample tests: bypassed recording short-circuit and real agent_run copy/sandbox",
+    "from": "c7822733253",
+    "quote": "缺少绕开录制短路、真实执行 `agent_run` 拷贝与沙箱隔离的反例测试。",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "README contradicts itself on package contents (no code vs tools/ folder)",
+    "from": "c7822733253",
+    "quote": "与第 44、57 行已新增 `tools/` 的说法自相矛盾。",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "README table has an extra column in two rows",
+    "from": "c7822733253",
+    "quote": "表格只有两列（`Project | What it does`），`queue-desk` 与 `tool-builder` 两行末尾多了一列测试文件路径",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "docs describe fence permissions wrongly; tree.py allows editing existing tools/ scripts",
+    "from": "c7822733253",
+    "quote": "但 `src/sate/tree.py` 实际允许修改已有 `tools/` 脚本及其条目",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "docs describe delegation receipts/budget/timeout that build_change does not use",
+    "from": "c7822733253",
+    "quote": "声称委派调用给子系统 receipt、预扣 budget 和 timeout，但 `build_change` 绕开了该路径",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "docs still say one folder of scripts / script only in oracles/",
+    "from": "c7822733253",
+    "quote": "仍残留“one folder of scripts”和“`script` 仅在 `oracles/`”的旧表述",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "tool-builder system.yaml omits cases.yaml exposure to builder",
+    "from": "c7822733253",
+    "quote": "承认了两处读隔离弱点，但漏了 `cases.yaml` 暴露给 builder",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "retry falsely passes: desk hands over right answer without checking merge.conflicts output",
+    "from": "c7822733253",
+    "quote": "`desk` 照样交出 `right` 并通过 `reads_back.py` 晋升",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "wire.py copy mode leaves original repo oracles and hand-written answers readable",
+    "from": "c7822733253",
+    "quote": "经 `wire.py` 跑副本时，原仓里的 oracle 和手写参考答案全可读",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "two weaknesses stacked, so the rerun gate is not fully independent",
+    "from": "c7822733253",
+    "quote": "两道门并非完全独立",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "contract 1.2 (exit 2 path-type errors) not expressible in schema",
+    "from": "c7822733253",
+    "quote": "仍无法在 case schema 和 `contract_check.py` 中表达",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "contract 3.2: tool checking only os.path.exists passes all cases",
+    "from": "c7822733253",
+    "quote": "只查 `os.path.exists()` 的工具仍全过。",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "contract 3.5: boundary cases missing (empty diff, NUL binary, both-deleted, etc.)",
+    "from": "c7822733253",
+    "quote": "26 条现有用例仍缺空 diff、含 NUL 字节的二进制、双方同删、相邻行编辑、无尾随换行符等",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "contract 1.8 partial: deleted-with-changed-content and no-path error cases still not listed",
+    "from": "c7822733253",
+    "quote": "“删内容已变的文件”及无路径报错仍未单列",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "contract_check.py run standalone outside the package has no sandbox",
+    "from": "c7822733253",
+    "quote": "但脱离包外独立运行 `contract_check.py` 时不套沙箱",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [
+  {
+   "criterion": "reads-back-from-the-record",
+   "observation": {
+    "exit": 1,
+    "stdout": "{\"holds\": false, \"problems\": [{\"item\": 13, \"what\": \"the quote is not 10 to 300 characters long\"}, {\"item\": 16, \"what\": \"the words quoted do not stand in the reply named\"}]}\n",
+    "said": {
+     "holds": false,
+     "problems": [
+      {
+       "item": 13,
+       "what": "the quote is not 10 to 300 characters long"
+      },
+      {
+       "item": 16,
+       "what": "the words quoted do not stand in the reply named"
+      }
+     ]
+    },
+    "problem": "exit 1: "
+   }
+  }
+ ],
+ "detail": "reads-back-from-the-record; improve: patrol -> tuner: it would be given 3 money_usd and 0.350341 is left; not sent",
+ "seconds": 135.7,
+ "usd": 0.049659,
+ "model_calls": 11,
+ "tool_calls": 11,
+ "attempts": 2
+}

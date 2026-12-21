@@ -1,0 +1,53 @@
+{
+ "ticket": 394,
+ "status": "accepted",
+ "run": "patrol-0116",
+ "artifact": {
+  "ticket": 394,
+  "left": [
+   {
+    "what": "Completion, re-ask and checkpoint checks should be done per call and keep checkpoint evidence for each day",
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Trade-matching acceptance should follow the reference trade order, and the judge should not parse JSON decimals into floats",
+    "from": "c7894801616",
+    "quote": "应按参考成交顺序验收。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The lock must bind the original lock, the batch and the first three days' artifacts, plus a single post-change lock",
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed sealing must check the designated reviewer and comment edit time, not only comment creation time",
+    "from": "c7894801616",
+    "quote": "封存只查评论创建时间，未核查指定审阅者或评论编辑时间。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The results table must use the planned six runs per column as denominator and recompute metrics from raw snapshots, events and cost records",
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.0,
+ "usd": 0.008612,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

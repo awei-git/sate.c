@@ -1,0 +1,60 @@
+{
+ "ticket": 362,
+ "status": "accepted",
+ "run": "patrol-0098",
+ "artifact": {
+  "ticket": 362,
+  "left": [
+   {
+    "what": "Row 1 of the nine-row table: the lead-in says eleven examples and every one was run on a real model, but the table lists only 10 systems",
+    "from": "c7874412089",
+    "quote": "前说「十一个搭好的例子」，下说「每一个都在真实模型上跑过」，但表里只列 10 个系统",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Row 4 (bug-fix): omits the 1/9 pass result for the large model under the limit test, and does not mention the recorded fixture",
+    "from": "c7874412089",
+    "quote": "只写「小模型、大模型各 9 次全过（原始记录没留在仓库里）」，漏了同次测量中「大模型被要求试遍限制」仅 1/9 通过的结果",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Row 8 (manifest-desk): the phrase 'two of three read outside files' understates the result for the linked cases",
+    "from": "c7874412089",
+    "quote": "「三次有两次读了外面的文件」偏轻；",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Row 9 (tool-builder): the claim that the engine trigger and adoption were never run is wrong, since the engine did trigger once",
+    "from": "c7874412089",
+    "quote": "「后一个只单独跑过一次……引擎的触发和采纳没有跑过」不符。",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Code-writer and airline-desk test-count cells in the replaced-systems table do not match the source case files",
+    "from": "c7874412089",
+    "quote": "`code-writer`：「5 题」实为 5 条回归题，但只来自 gpt-engineer 小基准的 **3** 题",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Target step 3: 'an error was recorded' overstates it, since a task stopped by the budget is not recorded as an error",
+    "from": "c7874412089",
+    "quote": "「出了错，记成一条错误」略过头，对照第 7 节第 4 条，普通任务撞预算叫停（`stopped`）并不记为错误。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 134.4,
+ "usd": 0.033902,
+ "model_calls": 10,
+ "tool_calls": 10,
+ "attempts": 2
+}

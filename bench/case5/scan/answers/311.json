@@ -1,0 +1,53 @@
+{
+ "ticket": 311,
+ "status": "accepted",
+ "run": "patrol-0071",
+ "artifact": {
+  "ticket": 311,
+  "left": [
+   {
+    "what": "The tool_calls_by_name sums do not match tool_calls in the two run.json files; the 1 extra call in satec-v0 is unexplained",
+    "from": "c7852427456",
+    "quote": "需统一口径，或在文件/README 中明确区分“已记录调用（含 blocked/refused）”与“计入预算的调用”并补齐该 1 次的说明。",
+    "taken": true,
+    "by": "c7852784275"
+   },
+   {
+    "what": "built/builder.json's text description (handed) contradicts its run.json",
+    "from": "c7852427456",
+    "quote": "`built/builder.json` 的文字描述与对应 `run.json` 冲突",
+    "taken": true,
+    "by": "c7852784275"
+   },
+   {
+    "what": "README.md line 8 wrongly says every table number comes from the judge (bench/case1/judge.py)",
+    "from": "c7852427456",
+    "quote": "`README.md` 第 8 行“Every number in the table is the judge's (`bench/case1/judge.py`)”不准确",
+    "taken": true,
+    "by": "c7852784275"
+   },
+   {
+    "what": "README.md line 51: the 80 in 'all eighty cases of the contract' is not recorded in built/builder.json",
+    "from": "c7852427456",
+    "quote": "`README.md` 第 51 行“all eighty cases of the contract”的 `80` 未记录在 `built/builder.json`",
+    "taken": true,
+    "by": "c7852784275"
+   },
+   {
+    "what": "README.md lines 58-59 state as fact that the blocked run was caused by the model using its built-in tool-call format, which is an inference, not a record",
+    "from": "c7852427456",
+    "quote": "只记了未在白名单的工具名 `mcp__placeholder`，未存原始回复文本，属结合 `src/sate/act.py` 的推断。",
+    "taken": true,
+    "by": "c7852784275"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 37.9,
+ "usd": 0.016398,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,53 @@
+{
+ "ticket": 336,
+ "status": "accepted",
+ "run": "patrol-0084",
+ "artifact": {
+  "ticket": 336,
+  "left": [
+   {
+    "what": "Cost total of 0.36 / 0.15 USD is unrecorded and cannot be checked",
+    "from": "c7860136643",
+    "quote": "总花费 `0.36`/`0.15` USD 无留档，没法核对",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Tool does not restrict relative paths or `..`; no traversal guard beyond the tooluse.yaml regex",
+    "from": "c7860136643",
+    "quote": "脚本本身不限制相对路径或 `..`，直接按 CLI 契约调用时无越界防护",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Cost line 0.133 USD omitted the first step's 0.003 USD",
+    "from": "c7860136643",
+    "quote": "漏算第 1 步 `before.usd`（`0.003092`，合计 `0.136390`）",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "First step's five unverified files have no basis in loop.json or change.diff",
+    "from": "c7860136643",
+    "quote": "在 `loop.json`/`change.diff` 里找不到依据",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The claim that no line was changed by hand cannot be verified from the record",
+    "from": "c7860136643",
+    "quote": "“没有手改一行”无法仅凭留档核实",
+    "taken": true,
+    "by": "c7860161349"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 21.1,
+ "usd": 0.005796,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

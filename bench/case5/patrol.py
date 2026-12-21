@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -30,6 +31,12 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import build_multi_agents                              # noqa: E402
 from records import PackageError, Stop                 # noqa: E402
+
+# The engine calls the model through a command-line client. In about one call in ten of the first
+# scan that client also showed the model the connectors of the account it was signed in with, and
+# the model then asked for the package's tools in the client's own call format, which the engine
+# does not serve: ten runs ended blocked. The client's documented switch turns the connectors off.
+os.environ["ENABLE_CLAUDEAI_MCP_SERVERS"] = "false"
 
 ONE = {"money_usd": 0.40, "model_calls": 25, "tool_calls": 25}        # what the patrol of one ticket may spend
 

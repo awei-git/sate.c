@@ -1,0 +1,53 @@
+{
+ "ticket": 337,
+ "status": "accepted",
+ "run": "patrol-0085",
+ "artifact": {
+  "ticket": 337,
+  "left": [
+   {
+    "what": "The five closed-loop 'unverified' items cannot be checked because the raw output was not attached.",
+    "from": "c7860042133",
+    "quote": "原始输出未附，无法核对五项 `unverified`",
+    "taken": true,
+    "by": "c7860161562"
+   },
+   {
+    "what": "The three-episode incident and the $0.36 total ledger lack original records and cannot be verified.",
+    "from": "c7860042133",
+    "quote": "三段插曲和 `$0.36` 总账缺原始记录，无法核实",
+    "taken": true,
+    "by": "c7860161562"
+   },
+   {
+    "what": "The 'zero hand edits' claim has only summary fields and cannot be independently verified.",
+    "from": "c7860042133",
+    "quote": "“零手改”只有汇总字段，无法独立验证",
+    "taken": true,
+    "by": "c7860161562"
+   },
+   {
+    "what": "Change the `$0.133` figure to be labelled as the `--fix` cost.",
+    "from": "c7860042133",
+    "quote": "把 `$0.133` 改称 `--fix` 费用",
+    "taken": true,
+    "by": "c7860161562"
+   },
+   {
+    "what": "Fill in the records for the full-run sandbox, the three-episode incident and the total ledger, or mark those claims as not independently verified. The later reply names the ledger and the incident but not the full-run sandbox.",
+    "from": "c7860042133",
+    "quote": "补齐全程沙箱、三段插曲和总账的记录",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 49.0,
+ "usd": 0.012971,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

@@ -1,0 +1,53 @@
+{
+ "ticket": 389,
+ "status": "accepted",
+ "run": "patrol-0028",
+ "artifact": {
+  "ticket": 389,
+  "left": [
+   {
+    "what": "B's preset divergence count should be 12/18, not the 13/18 on the page",
+    "from": "c7891696757",
+    "quote": "B 的预设分歧应为 **12/18**，页面写成了 13/18。",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The claim that the migration is effective should be narrowed, since the package's own contribution cannot be separated out",
+    "from": "c7891696757",
+    "quote": "这支持整套迁移方案在本批有效，单独搬入包的作用无法从中分辨。",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The C-vs-E comparison is not enough evidence to say which passes more often, so the conclusion needs narrowing",
+    "from": "c7891696757",
+    "quote": "C 比 E 多通过一次，同一批五份输入各跑两次，证据不足以判定谁的通过率更高。",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The results page's opening should explain the input, what the program delivers, and what the six rules check",
+    "from": "c7891696757",
+    "quote": "开头应先交代输入是什么、程序交付什么，以及六条规则各检查什么。",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The three commands could not check the remaining costs, build time, or line counts; the build-time part is not named in any later entry",
+    "from": "c7891696757",
+    "quote": "三条命令无法独立核对其余花费、构建耗时或代码行数。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 33.7,
+ "usd": 0.009261,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

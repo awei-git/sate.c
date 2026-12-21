@@ -1,0 +1,88 @@
+{
+ "ticket": 235,
+ "status": "accepted",
+ "run": "patrol-0053",
+ "artifact": {
+  "ticket": 235,
+  "left": [
+   {
+    "what": "listed() in the contract checker wrongly rejects a tooluse.yaml written honestly to the page and prompt",
+    "from": "c7826699954",
+    "quote": "契约执行器 `listed()` 会错判按页面和提示词老实写出的 `tooluse.yaml`",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "system.yaml misstates what the second gate catches (over-broad patterns), and its weakness list is incomplete",
+    "from": "c7826699954",
+    "quote": "第二道关只在失败任务和回归集上重跑，**只能**发现正则过窄",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "CHANGELOG says an approval puts three files into the package; the code writes four",
+    "from": "c7826699954",
+    "quote": "and an approval puts three files into the desk's package.",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "Tree.brought counts only newly added tools, not existing tool scripts that were rewritten",
+    "from": "c7826699954",
+    "quote": "但 `tree.brought` 只统计新增工具名",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "Contract-case gaps were not added and are not recorded in the weakness list",
+    "from": "c7826699954",
+    "quote": "用例未补符合本帖说明，但该缺口**并不在**",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "system.yaml header says the builder's write scope is limited to the failed agent, which is wrong",
+    "from": "c7826699954",
+    "quote": "并不能限定到“失败的那一个 agent”",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "CHANGELOG calls the oracles folder the only non-YAML folder, though tools/ is also non-YAML",
+    "from": "c7826699954",
+    "quote": "同区块第 67、100–101 行已新增第二个脚本目录 `tools/`，此处未同步更新。",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "docs/project-package.md --fix passages omit that System.fix can dispatch to the builder and handle file-question approvals",
+    "from": "c7826699954",
+    "quote": "`src/system.py` 的 `System.fix` 同样支持派发给 builder，且会处理文件问答的审批结果",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "PR and issue bodies in improve.py still call the builder's work the Evolver's",
+    "from": "c7826699954",
+    "quote": "`pull_request_body` 第 518 行与 `issue_body` 第 147 行硬编码了 `proposed by the Evolver`",
+    "taken": true,
+    "by": "c7827321321"
+   },
+   {
+    "what": "conflicts inner objects' extra keys are not checked",
+    "from": "c7826699954",
+    "quote": "`conflicts` 内层对象的额外键未检查 — 应该修",
+    "taken": true,
+    "by": "c7827321321"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 54.9,
+ "usd": 0.017373,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

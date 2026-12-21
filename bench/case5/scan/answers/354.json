@@ -1,0 +1,46 @@
+{
+ "ticket": 354,
+ "status": "accepted",
+ "run": "patrol-0093",
+ "artifact": {
+  "ticket": 354,
+  "left": [
+   {
+    "what": "README.md:171-172 and 188-189 say no model has built a tool inside the loop yet, which the reply says is out of date",
+    "from": "c7870455549",
+    "quote": "no model has built a tool inside the loop yet",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "bench/case1/batch1/trial/README.md simple table lists only 'states answered' and omits states_correct",
+    "from": "c7870455549",
+    "quote": "简表只写 `states answered: 2 of 3` 漏掉 `states_correct`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "bench/case1/batch1/sonnet/README.md simple table omits the three max_usd=2 warnings the scoreboard prints",
+    "from": "c7870455549",
+    "quote": "简表未列出计分板打印的 3 条超 `max_usd=2` 警告",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "CHANGELOG.md:258 and :365 contradict each other on whether a stopped or errored run is continued",
+    "from": "c7870455549",
+    "quote": "Only a run that broke off (`stopped`, `error`) is gone on from.",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 48.3,
+ "usd": 0.020081,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

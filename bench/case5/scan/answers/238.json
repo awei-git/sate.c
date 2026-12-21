@@ -1,0 +1,67 @@
+{
+ "ticket": 238,
+ "status": "accepted",
+ "run": "patrol-0056",
+ "artifact": {
+  "ticket": 238,
+  "left": [
+   {
+    "what": "Regression case using add_case with a pre-existing memo.txt raises an unhandled FileExistsError (must fix)",
+    "from": "c7828393997",
+    "quote": "`System.regress()` 会抛出未处理的 `FileExistsError`",
+    "taken": true,
+    "by": "c7828753535"
+   },
+   {
+    "what": "Baseline rebuild OSError is counted as a candidate's fix gain (must fix)",
+    "from": "c7828393997",
+    "quote": "让原本通过的目标用例仅在基线重建时抛一次 `OSError`，`_build` 就把这次失败算作候选的修复收益",
+    "taken": true,
+    "by": "c7828753535"
+   },
+   {
+    "what": "Lock fails after fork(): child inherits _HELD and enters the critical section (must fix)",
+    "from": "c7828393997",
+    "quote": "父进程持锁时调用 `fork()`，子进程继承 `_HELD`，父进程释放前子进程已进入临界区",
+    "taken": true,
+    "by": "c7828753535"
+   },
+   {
+    "what": "Rollback deletes the original file first, so the file is lost if the rebuild fails (must fix)",
+    "from": "c7828393997",
+    "quote": "`_take_back` 会先删除该原文件，回滚后文件丢失",
+    "taken": true,
+    "by": "c7828753535"
+   },
+   {
+    "what": "Approval write-back: the baseline read sits outside exception handling, so an injected read failure makes System.fix() raise (should fix)",
+    "from": "c7828393997",
+    "quote": "延后批准时，写回前的基线读取仍在异常处理之外，注入读取失败会让 `System.fix()` 直接抛异常",
+    "taken": true,
+    "by": "c7828753535"
+   },
+   {
+    "what": "A sibling subpackage that is declared but unused is skipped by _named when its folder is copied (should fix)",
+    "from": "c7828393997",
+    "quote": "若子包已随父目录复制，而它又声明了位于目标包旁边的子包，`_named` 会跳过递归",
+    "taken": true,
+    "by": "c7828753535"
+   },
+   {
+    "what": "The re-run of the earlier test cases could not be confirmed as identical to the previous round, because the original test record was missing",
+    "from": "c7828393997",
+    "quote": "本次按帖中描述复跑，无法确认与上一轮完全相同",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 53.7,
+ "usd": 0.020372,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

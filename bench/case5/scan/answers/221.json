@@ -1,0 +1,25 @@
+{
+ "ticket": 221,
+ "status": "accepted",
+ "run": "patrol-0047",
+ "artifact": {
+  "ticket": 221,
+  "left": [
+   {
+    "what": "The evaluation script must accept both a string and a list as `drop`, because the two double-missing cases use an array.",
+    "from": "c7821694775",
+    "quote": "因契约中 `drop` 字段仅定义单字符串，双缺参数的 2 条用例（`missing-base-and-ours`、`missing-ours-and-theirs`）使用了数组形式的 `drop`，评测脚本需兼容字符串和列表两种取值。",
+    "taken": true,
+    "by": "c7822326515"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 28.5,
+ "usd": 0.01018,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

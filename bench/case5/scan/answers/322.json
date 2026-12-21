@@ -1,0 +1,25 @@
+{
+ "ticket": 322,
+ "status": "accepted",
+ "run": "patrol-0076",
+ "artifact": {
+  "ticket": 322,
+  "left": [
+   {
+    "what": "The public-command replay of the run→fix→adopt chain is still stuck at its first step, so the test could not walk the chain through public commands as the ticket asked",
+    "from": "c7856267207",
+    "quote": "但公开命令的无模型回放仍卡在第一步",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.0,
+ "usd": 0.012612,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

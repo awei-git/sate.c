@@ -1,0 +1,25 @@
+{
+ "ticket": 268,
+ "status": "accepted",
+ "run": "patrol-0061",
+ "artifact": {
+  "ticket": 268,
+  "left": [
+   {
+    "what": "The default `python3 -m pytest` run was not done; pytest was checked only with `python3.14`, though the ticket asked for `python3 -m pytest tests -q -k scoreboard` to pass",
+    "from": "c7842680583",
+    "quote": "当前环境的默认 `python3` 未安装 `pytest`，因此 `pytest` 相关命令通过同机 `python3.14 -m pytest` 验证，未直接以默认 `python3 -m pytest` 运行。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 29.3,
+ "usd": 0.022565,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,179 @@
+{
+ "ticket": 199,
+ "status": "accepted",
+ "run": "patrol-0037",
+ "artifact": {
+  "ticket": 199,
+  "left": [
+   {
+    "what": "director.yaml 新增的两条检查可被绕过",
+    "from": "c7807313889",
+    "quote": "`projects/release-desk/agents/director.yaml` 新增的两条检查可被轻易绕过",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "seatbelt 对 write 目录内的 hide 未禁止写入",
+    "from": "c7807313889",
+    "quote": "Seatbelt 对 `write` 目录内部的 `hide`（和 `show`）未禁止写入",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "同深度的 show/write 覆盖 hide",
+    "from": "c7807313889",
+    "quote": "同深度路径 `show`/`write` 覆盖 `hide`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "bwrap 缺 PID/IPC 隔离，且跳过不存在的隐藏路径",
+    "from": "c7807313889",
+    "quote": "bwrap 缺少 PID 与 IPC 隔离，且跳过不存在的隐藏路径",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "文件系统上的 Unix domain socket 无法被阻断",
+    "from": "c7807313889",
+    "quote": "无法阻断文件系统上的 Unix domain socket",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "默认放开全局读取、黑名单过窄",
+    "from": "c7807313889",
+    "quote": "默认放开全局读取 + 黑名单过窄",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "候选副本把包目录一起拷进可展示目录",
+    "from": "c7807313889",
+    "quote": "候选副本会把包目录一起拷进可展示目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "多系统 sealed() 漏隐藏上下级与兄弟包",
+    "from": "c7807313889",
+    "quote": "多系统 `sealed()` 漏隐藏上下级与兄弟包",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "trial == 2 时 package_dir 为 None",
+    "from": "c7807313889",
+    "quote": "`trial == DEPTH`（2）时 `package_dir` 为 `None`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "world 内软链接可绕过 Scope 的 exclude 与 paths",
+    "from": "c7807313889",
+    "quote": "world 内部软链接可绕过 `Scope` 的 `exclude` 与 `paths`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "交付失败时受管记忆已提前写入 accepted",
+    "from": "c7807313889",
+    "quote": "受管记忆已提前写入 `accepted` 导致状态分裂",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "纯越权修改时绕过 left_scope 并仍触发重跑",
+    "from": "c7807313889",
+    "quote": "纯越权修改时绕过 `left_scope`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "余额恰好为 0 的维度未声明时仍放行委派",
+    "from": "c7807313889",
+    "quote": "委派仍被放行并突破父级硬上限",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "_claude_cli 与 agent_run 的沙箱和环境约束不一致",
+    "from": "c7807313889",
+    "quote": "`_claude_cli` 与 `agent_run` 的沙箱与环境约束不一致",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "listed_by 对短哈希做双向前缀匹配",
+    "from": "c7807313889",
+    "quote": "对短哈希做双向前缀匹配可能放行带垃圾后缀的伪造提交 id",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "账本读取侧缺少 BUDGET_LOCK",
+    "from": "c7807313889",
+    "quote": "账本读取侧缺少 `BUDGET_LOCK`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "check_sate 前两条只断言未被接受，未断言失败原因",
+    "from": "c7807313889",
+    "quote": "未断言失败原因是对应检查",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "docs/project-package.md 等文档自相矛盾或过时",
+    "from": "c7807313889",
+    "quote": "`docs/project-package.md` 存在明显自相矛盾与过时描述",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "未能核对 PR 说明中“没验证的”与“和计划不一样的地方”清单",
+    "from": "c7807313889",
+    "quote": "无法直接逐条核对 PR 说明里列的",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "未能比对 #167 源码与提交顺序，以验证先写红测试",
+    "from": "c7807313889",
+    "quote": "无法直接比对 #167 源码与提交顺序",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "未在真沙箱下运行 three_models.py 与全量 break_the_code.py",
+    "from": "c7807313889",
+    "quote": "未执行真沙箱下的 `tools/three_models.py` 与全量 `tests/break_the_code.py`",
+    "taken": true,
+    "by": "c7808420457"
+   },
+   {
+    "what": "真实 claude CLI 在当前沙箱配置下能否跑通未验证",
+    "from": "c7807313889",
+    "quote": "真实 `claude` CLI 在当前 `seatbelt`/`bwrap` 配置下能否跑通",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Linux bwrap 在 userns 与 setuid 两种模式下的 procfs 暴露面未实测",
+    "from": "c7807313889",
+    "quote": "在非特权 userns 与 setuid 两种部署模式下的实际 procfs 暴露面",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 106.9,
+ "usd": 0.033653,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

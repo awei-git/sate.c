@@ -1,0 +1,25 @@
+{
+ "ticket": 388,
+ "status": "accepted",
+ "run": "patrol-0111",
+ "artifact": {
+  "ticket": 388,
+  "left": [
+   {
+    "what": "Four conditions the draft still needs beyond the pre-locked rules, equal inputs and honest logging (maintenance parity, black-box checks and fault injection, allowing legitimate code and counting labor, hidden set unsealed after freeze)",
+    "from": "c7890759048",
+    "quote": "除预锁规则、同等输入与照实登出外，还需四条",
+    "taken": true,
+    "by": "c7890768831"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 19.4,
+ "usd": 0.005707,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

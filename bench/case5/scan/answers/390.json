@@ -1,0 +1,46 @@
+{
+ "ticket": 390,
+ "status": "accepted",
+ "run": "patrol-0112",
+ "artifact": {
+  "ticket": 390,
+  "left": [
+   {
+    "what": "Gemini says the blind spot in the self-improvement check (the trial only compares returned part names, not content) is not pointed out on the page",
+    "from": "c7891735615",
+    "quote": "引擎试跑只比对交付 agent 返回的部件名而非内容，意味着即使 D 触发了，对规则 5/6 这类跨部件语义规则，现有自改进试跑机制也测不出改动是否有效",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Gemini says architecture terms are used without explanation, and why C needs 53 calls per run is not explained",
+    "from": "c7891735615",
+    "quote": "直接出现，未解释为何 C 每次跑要 53 次调用",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Gemini says the page does not state which models were used for evaluation and for building, and does not explain the cost-table scope (calibration, probe, unbilled sessions)",
+    "from": "c7891735615",
+    "quote": "未写明评测和构建分别使用什么模型",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Gemini says the 1/10 cost figure counts only a single run and does not include E's build exploration cost of 1.47 USD",
+    "from": "c7891735615",
+    "quote": "另外 1/10 成本只算单次运行，未摊入 E 的构建摸索费（1.47 USD）",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 22.5,
+ "usd": 0.005155,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

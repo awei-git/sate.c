@@ -1,0 +1,32 @@
+{
+ "ticket": 382,
+ "status": "accepted",
+ "run": "patrol-0107",
+ "artifact": {
+  "ticket": 382,
+  "left": [
+   {
+    "what": "The D path has no evolver agent: projects/debate-desk/agents/ has no role: evolver agent, so this must be filled before the repair batch runs",
+    "from": "c7888825885",
+    "quote": "一是 `projects/debate-desk/agents/` 尚无 `role: evolver` 的 agent，",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "cases.yaml has only one case (debug-d1), a second hard flaw that Gemini says must be addressed",
+    "from": "c7888825885",
+    "quote": "`cases.yaml` 也仅有 `debug-d1` 一条用例",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 28.3,
+ "usd": 0.009124,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}
