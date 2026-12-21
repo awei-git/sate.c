@@ -3,6 +3,8 @@
 
     python bench/case5/snapshot.py fetch RAW                   read the queue's public record into RAW (uses `gh`, reads only)
     python bench/case5/snapshot.py build RAW OUT [--as-of T]   write OUT/<number>/ for every ticket, as the record stood at T
+    python bench/case5/snapshot.py lock RAW FILE --as-of T     write the digest of every ticket's folder at T to FILE
+    python bench/case5/snapshot.py check RAW FILE              build again from RAW and say which folders differ from FILE
 
 A ticket is an issue that carries an `agent/<name>` label. Its folder holds what anyone could
 read on the repository at T and nothing else:
@@ -20,6 +22,7 @@ the comment opens with ([Codex], [Gemini], [Claude], [Muse]); a comment with no 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -155,9 +158,18 @@ def build(raw: Path, out: Path, as_of: str | None = None, only=None):
     return made
 
 
+def digests(raw: Path, as_of: str) -> dict:
+    """The digest of every ticket's folder as the record stood at AS_OF, by number."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        made = build(raw, Path(tmp), as_of)
+        return {str(n): hashlib.sha256(b"".join((Path(tmp) / str(n) / name).read_bytes() for name in
+                                                ("ticket.json", "thread.json", "mentions.json"))).hexdigest() for n in made}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("do", choices=("fetch", "build"))
+    parser.add_argument("do", choices=("fetch", "build", "lock", "check"))
     parser.add_argument("raw", type=Path)
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("--as-of", help="an ISO time in UTC, as GitHub writes it; default: the last comment fetched")
@@ -165,5 +177,13 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.do == "fetch":
         fetch(args.raw)
+    elif args.do == "lock":
+        args.out.write_text(json.dumps({"repository": REPO, "as_of": args.as_of, "tickets": digests(args.raw, args.as_of)}, indent=1) + "\n")
+    elif args.do == "check":
+        lock = json.loads(args.out.read_text())
+        now = digests(args.raw, lock["as_of"])
+        differ = sorted(int(n) for n in lock["tickets"] if now.get(n) != lock["tickets"][n])
+        print(f"{len(lock['tickets']) - len(differ)} of {len(lock['tickets'])} tickets as locked" + (f"; differ: {differ}" if differ else ""))
+        raise SystemExit(1 if differ else 0)
     else:
         print(len(build(args.raw, args.out, args.as_of, set(args.only or []) or None)), "tickets")

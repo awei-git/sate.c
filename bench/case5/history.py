@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """What the script of the patrol tells about a queue's past, with no model.
 
-    python bench/case5/history.py RAW            the queue as it stands at the end of the record
-    python bench/case5/history.py RAW --replay   and an hourly patrol replayed over the whole record
+    python bench/case5/history.py RAW LOCK            the queue as it stood at the moment LOCK names
+    python bench/case5/history.py RAW LOCK --replay   and an hourly patrol replayed over the record up to then
 
 RAW is what `snapshot.py fetch` wrote. Every number comes from projects/queue-patrol/tools/status.py,
 run on each ticket's folder: labels and timestamps, nothing read for meaning.
@@ -62,9 +62,9 @@ def summary(said: dict) -> dict:
             "closed_not_completed": sorted({n for n, _ in of("closed_not_completed")})}
 
 
-def replay(raw: Path) -> list:
+def replay(raw: Path, as_of=None) -> list:
     """An hourly patrol over the record. One row for each failed run it would have reported."""
-    final = now(raw)
+    final = now(raw, as_of)
     watched = sorted(n for n, s in final.items() if any(f["flag"] == "failed_run" for f in s["flags"]))
     acted = {(n, f["at"]): f["minutes"] for n in watched for f in final[n]["flags"] if f["flag"] == "failed_run"}
     start = when(min(at for _, at in acted)).replace(minute=0, second=0) + timedelta(hours=1)
@@ -84,9 +84,11 @@ def replay(raw: Path) -> list:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("raw", type=Path)
+    parser.add_argument("lock", type=Path, help="RECORD.lock.json: the moment the record is read at")
     parser.add_argument("--replay", action="store_true")
     args = parser.parse_args()
-    out = {"now": summary(now(args.raw))}
+    as_of = json.loads(args.lock.read_text())["as_of"]
+    out = {"as_of": as_of, "now": summary(now(args.raw, as_of))}
     if args.replay:
-        out["replay"] = {"wait_minutes": WAIT, "failed_runs": replay(args.raw)}
+        out["replay"] = {"wait_minutes": WAIT, "failed_runs": replay(args.raw, as_of)}
     print(json.dumps(out, indent=1))

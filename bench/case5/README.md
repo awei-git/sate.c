@@ -29,28 +29,55 @@ memory source `rules`). Whether an answer is right is judged outside the package
 ## Layout
 
     bench/case5/
-      README.md       this page
-      snapshot.py     the public record of a queue, as one folder per ticket at a given moment
-      history.py      what the status script tells about the queue's past, and an hourly patrol replayed over it
+      README.md          this page
+      snapshot.py        the public record of a queue, as one folder per ticket at a given moment
+      RECORD.lock.json   the moment the record is read at, and the digest of every ticket's folder at that moment
+      history.py         what the status script tells about the queue's past, and an hourly patrol replayed over it
+      sample.py          draws the fixed sample of the gate
+      gate/tickets/      the 30 tickets of the gate, as text, for readers who label them without seeing any answer
+      patrol.py          runs the package ticket by ticket and keeps a ledger
 
-## The numbers, and the claim each one tests
+## The two numbers that carry weight, and the claim each one tests
 
 | Number | Claim it tests | State |
 |---|---|---|
-| What adding the system took: lines of the package, lines of `src/` changed (0), the existing tests still pass | Part 2: after the core, a new system is a project file away | measured, below |
-| Failed runs on the real queue: how long each waited before anyone acted, and when an hourly patrol would have reported it | Part 3: alive is not working; handoffs and status words | measured, below |
-| Things left on completed tickets that the record shows nobody took; share of them a person confirms | Part 3: a claim is not an artifact | not run yet |
-| Wrong answers per round, for the package that changes and for a frozen copy of it; whether each adopted change holds on later tickets; cases lost to a change | Part 2, step 4: improvement is a matter of several runs, checked by a later run | not run yet |
-| What the structure refuses: writes (no tool), quotes that do not read back | Part 4: structural mechanisms | tests, below |
+| Things left on completed tickets that the record shows nobody took: how many the patrol reports, the share a person confirms, and how many it misses on a blind sample of the tickets it passed | Part 3: a claim is not an artifact; handoffs and status words | not run yet |
+| Wrong answers on a held-out set, for the package after each adopted change and for a frozen copy; proposals made, refused and adopted; cases lost to a change | Part 2, step 4: improvement is a matter of several runs, checked by a later run | not run yet, and run only if the gate below is passed |
+
+Three further facts are stated and are not offered as findings: no line of `src/` changes (the
+repository already holds a dozen packages, so one more is the price of entry); the patrol has no
+tool that writes (a line of configuration); and what the labels and the clock alone show about
+the queue's past (a script).
+
+## The steps
+
+The plan was read by two agents that wrote none of it before any model was called, and changed
+on what they found: the first plan had ten rounds on one stream of tickets, labels from one
+strong model checked only where it disagreed with the patrol, and several fixes to a round.
+
+1. **The gate, before any run.** Thirty tickets, drawn by `sample.py`, are labelled blind by
+   three readers from three model families, each on its own. Where the readers disagree the
+   rules do not settle the ticket, and the owner rules. The gate is passed when the rules as
+   ruled give the readers one answer on nearly every ticket, there are enough tickets of each
+   verdict, and the small model's mistakes on these tickets are mostly misreadings: not facts
+   missing from the record, and not rules left unclear.
+2. **One patrol of the whole queue, with one fixed version of the package.** Every reported
+   thing is checked by a person; a blind sample of the tickets it passed is read for misses.
+   What holds is posted on the repository as one real patrol ticket.
+3. **Improvement, only if the gate is passed.** Three or four batches of tickets and one
+   held-out set that no fix ever sees. In each batch, one or two answers the owner says were
+   wrong go through `--wrong`, `--fix` and the owner's decision, one at a time. Every adopted
+   version and a frozen copy are scored on the same held-out set.
 
 ## What is measured so far (no model was called)
 
-The record: every ticket of this repository's queue from 2026-12-12 to 2026-12-21, 135 tickets,
-122 of them with a reply from the worker.
+The record: every ticket of this repository's queue from 2026-12-12 up to the lock,
+2026-12-21T00:00:00Z: 133 tickets, 118 of them with a reply from the worker.
 
-**Adding the system.** `projects/queue-patrol` is eight YAML files and two scripts, 638 lines with its two cases.
+**The package.** `projects/queue-patrol` is eight YAML files and two scripts.
 `git diff --stat main -- src` is empty. `tests/test_queue_patrol.py` runs the package on replies
-written by hand.
+written by hand, and shows the oracle turning down a quote the worker did not write, an entry
+that is not on the record, and an entry that is not later than the reply.
 
 **Failed runs.** Sixteen times a worker said on the ticket that its run had failed. Fourteen of
 those were sent again or taken away within 30 minutes. Two, both on one ticket, waited 194 and
@@ -58,20 +85,25 @@ those were sent again or taken away within 30 minutes. Two, both on one ticket, 
 over the whole record, reports exactly those two: 68 and 33 minutes after the failure. It
 reports none of the other fourteen.
 
-**Status words.** 66 tickets are marked completed and still open, half of them for more than 35
+**Status words.** 63 tickets are marked completed and still open, half of them for more than 34
 hours. Whether what their replies asked for was taken is not something the labels show; that is
 the reader's part, and it has not been run yet.
 
-Reproduce (needs `gh` signed in; reads only):
+Reproduce (needs `gh` signed in; reads only). A comment edited or deleted after the lock changes
+the digest of its ticket, and `check` says which:
 
     python bench/case5/snapshot.py fetch RAW
-    python bench/case5/history.py RAW --replay
+    python bench/case5/snapshot.py check RAW bench/case5/RECORD.lock.json
+    python bench/case5/history.py RAW bench/case5/RECORD.lock.json --replay
 
 ## What this does not show
 
 - One repository, nine days: a small sample. Two failed runs waited long, on one ticket.
 - The patrol was replayed over the past; it was not running at the time, and nobody was woken.
 - There is no scheduler apart from the queue's own, so a missed patrol is not itself reported.
-- The reader's part and the improvement over rounds have not been run. Until they are, this
-  case shows a script and a package that builds, and nothing about improvement.
+- The reader's part and the improvement have not been run. Until they are, this case shows a
+  script and a package that builds, and nothing about improvement.
+- Everyone on this queue posts through one account, and the fix for a thing is often made
+  without a word on the ticket that asked for it. The patrol reads the record: a thing fixed
+  and never said so is, to it, a thing nobody took.
 - A change the engine adopts is a new text for one prompt. It does not write code.

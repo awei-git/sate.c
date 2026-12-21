@@ -3,11 +3,15 @@ models:
      effort: low, timeout_s: 300}
   - {id: careful, provider: claude-cli, model: claude-sonnet-5-5, version: "5.5", family: claude,
      effort: medium, timeout_s: 600}
-budget:                              # one ticket
-  - {dimension: money_usd, warning: 0.3, hard_cap: 0.5}
-  - {dimension: model_calls, warning: 20, hard_cap: 30}
+# These caps are what one task may spend at most, and a fix is one task: the tuner's own calls
+# and every run its proposal is tried with are charged to it. A patrol of one ticket is given far
+# less by whoever sends it (bench/case5/patrol.py gives 0.40 USD and 25 model calls), which is
+# also less than `ask.tuner` needs, so a run that falls short does not send the tuner on its own.
+budget:
+  - {dimension: money_usd, warning: 3.0, hard_cap: 4.0}
+  - {dimension: model_calls, warning: 300, hard_cap: 400}
   - {dimension: attempts, warning: 2, hard_cap: 3}
-  - {dimension: tool_calls, warning: 20, hard_cap: 30}
+  - {dimension: tool_calls, warning: 300, hard_cap: 400}
   - {dimension: delegations, warning: 1, hard_cap: 2}
 regression: {select: 12}
 claim_window_s: 300
