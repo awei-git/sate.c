@@ -267,9 +267,9 @@ BREAKS = [
     ('I-10', 'a linked folder lists the files the tool leaves out', 'src/hurm/tooluse.py', ' and home in real.parents \\\n                    and self.allows(real.relative_to(home).as_posix()):', ' and home in real.parents:', 'test_a_link_inside_the_world'),
     ('I-10', 'what is hidden inside a folder that is written can be written', 'src/hurm/sandbox.py', '''        lines += [f"({'allow' if kind == 'write' else 'deny'} file-write* (subpath {q(p)}))",''', '''        lines += [f"(allow file-write* (subpath {q(p)}))" if kind == "write" else "",''', 'test_a_folder_hidden_or_shown_inside_one or test_a_command_cannot_write_what_is_hidden'),
     ('I-10', 'a folder named to be hidden and to be written is written', 'src/hurm/sandbox.py', '''            [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \\
-            [(p, "hide") for p in real(hide) + (links if how == "seatbelt" else [])]''', '''            [(p, "hide") for p in real(hide) + (links if how == "seatbelt" else [])] + [(p, "show") for p in real(limits.show)] + \\
+            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])]''', '''            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])] + [(p, "show") for p in real(limits.show)] + \\
             [(p, "write") for p in real(limits.write)]''', 'test_a_folder_named_to_be_hidden_and_to_be_written'),
-    ('I-10', 'a command on Linux sees every process of the machine', 'src/hurm/sandbox.py', '"--unshare-pid", "--unshare-ipc", ', '', 'test_a_command_on_linux_sees_no_process or test_the_rule_for_the_deeper'),
+    ('I-10', 'a command on Linux sees every process of the machine', 'src/hurm/sandbox.py', '"--unshare-pid", "--unshare-ipc"', '', 'test_a_command_on_linux_sees_no_process or test_the_rule_for_the_deeper'),
     ('I-10', 'a package inside the world is shown in a task\'s copy of it', 'src/hurm/runtime.py', '            hidden += [Path(shown) / place for place in self.package_places()]', '            pass', 'test_a_package_inside_the_world_is_hidden'),
     ('I-10', 'a run tool does not say which copy of the world it shows', 'src/hurm/tooluse.py', 'hide=runtime().sealed(ctx.world), show=(ctx.world,),', 'hide=runtime().sealed(), show=(ctx.world,),', 'test_a_command_tool_hides_the_package_in_the_copy'),
     ('I-10', 'a child system\'s commands may read the package of the system above it', 'src/build_agentic_system.py', '    _tell(system, tuple(sorted(tree)))', '    system.hurm.runtime.package_dirs = (package_dir,)', 'test_no_system_of_a_tree_shows'),
@@ -640,7 +640,7 @@ BREAKS = [
      '        lines += ["(deny file-read*)", "(allow file-read-metadata)",', '        lines += ["(allow file-read-metadata)",',
      "test_a_script_reads_no_file_outside_its_world or test_a_confined_command_reads_only"),
     ("I-10", "bwrap shows a confined command the whole machine", "src/hurm/sandbox.py",
-     'for a in ("--ro-bind-try", p, p)] if confined else', 'for a in ("--ro-bind-try", p, p)] if False else',
+     'table = [(p, p, "system") for p in system] if confined else', 'table = [(p, p, "system") for p in system] if False else',
      "test_a_confined_command_on_linux_sees_only"),
     ("I-10", "a confined command learns that a link out of reach leads to a file", "src/hurm/tooluse.py",
      "    return dataclasses.replace(limits, hide=limits.hide + tuple(far.values()))", "    return limits",
@@ -666,8 +666,20 @@ BREAKS = [
      '                  "(deny mach-lookup " + " ".join(f"(global-name {q(n)})" for n in KEYCHAIN) + ")"]',
      '                  ]', "test_a_confined_command_on_macos_reads_no_keychain"),
     ("I-10", "the scan of links leaves out what is hidden where programs read", "src/hurm/sandbox.py",
-     '    hide = limits.hide + (hidden_too() if limits.confined else ())',
-     '    hide = limits.hide', "test_a_link_into_what_is_hidden_where_programs_read"),
+     '    seals = [(p, "seal") for p in real(hidden_too())] if limits.confined else []',
+     '    seals = []', "test_a_link_into_what_is_hidden_where_programs_read"),
+    ("I-10", "a folder granted inside a keychain decides over it", "src/hurm/sandbox.py",
+     '    return rules + seals', '    return sorted(rules + seals, key=lambda rule: len(Path(rule[0]).parts))',
+     "test_a_keychain_is_sealed_whatever"),
+    ("I-10", "bwrap shows a folder granted inside a keychain", "src/hurm/sandbox.py",
+     '        where += [(b, real) for b, real in named if kind == "seal" and p in real.parents]', '',
+     "test_a_keychain_is_sealed_whatever"),
+    ("I-10", "bwrap shows what is hidden under a folder granted by a link", "src/hurm/sandbox.py",
+     '        where += [(b / p.relative_to(real), p) for b, real in named if b != real and (p == real or real in p.parents)]',
+     '', "test_what_is_hidden_is_hidden_under_a_folder_granted_by_a_link"),
+    ("I-10", "under bwrap the scan judges a link by where it really lies", "src/hurm/sandbox.py",
+     '    table = mounts(rules, True) if how == "bwrap" else None', '    table = None',
+     "test_what_is_hidden_is_hidden_under_a_folder_granted_by_a_link"),
 ]
 
 
