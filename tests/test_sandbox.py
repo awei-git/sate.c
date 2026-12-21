@@ -152,13 +152,16 @@ def test_the_models_own_client_is_started_without_what_the_account_is_connected_
     assert argv[argv.index("--tools") + 1] == "" and "--strict-mcp-config" in argv
     denied = argv.index("--disallowedTools")
     assert argv[denied + 1] == "mcp__*" and argv[denied + 2].startswith("--")     # the list ends at the next flag
+    assert argv[argv.index("--output-format") + 1] == "json"                      # and the reply is still read as JSON
     assert env["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false" and env["TMPDIR"]
 
 
 def test_an_agent_run_is_started_without_what_the_account_is_connected_to(editor, tmp_path, monkeypatch):
-    """The command of an agent run is the package's. What the account is connected to is turned
-    off in its environment all the same, whatever that command says."""
+    """The command of an agent run is the package's; the environment it starts in is the engine's.
+    What the account is connected to is turned off there, also for a package that lists the
+    variable among those its command is to see, and with the caller's shell saying otherwise."""
     monkeypatch.setenv("ENABLE_CLAUDEAI_MCP_SERVERS", "true")
+    edit(editor, lambda p: p["agents"][0]["act"]["env"].append("ENABLE_CLAUDEAI_MCP_SERVERS"))
     system = live(editor, tmp_path / "s", monkeypatch, "sign")
     asked = {}
 

@@ -12,11 +12,14 @@ version may change the project-package format or the command line, and says so h
   client that answers for a model was started with none of its own tools, and it still loaded the
   tools of the account's connections and of any tool server set up on the machine. They were
   listed to the model on every call. On a real run of 118 tasks, 10 ended `blocked` because the
-  model asked for a tool in the client's form and not in the package's. The client is now told
-  three things: load no tool server, allow no tool of one, and connect to nothing. An agent run
-  has the account's connections turned off in its environment as well, whatever its command says.
-  The list of those tools is no longer sent either: in a probe with a one-line prompt on the
-  small model, a call cost about 0.0010 USD before and 0.0002 USD after.
+  model asked for a tool in the client's form and not in the package's. The client is now started
+  with `--strict-mcp-config`, `--disallowedTools "mcp__*"` and `ENABLE_CLAUDEAI_MCP_SERVERS=false`.
+  On the machine this was found on, the client's start-up message lists no outside tool with any
+  one of the three. An agent run starts with the same variable in its environment; its command
+  line stays the package's. Not covered: a client whose tool servers are fixed by an
+  administrator, which may refuse to start with these arguments. In one probe with a one-line
+  prompt on the small model, a call cost about 0.0010 USD before and 0.0002 USD after, since the
+  list of those tools is no longer sent; what a real task saves was not measured.
 
 ## [0.2.0] - 2026-12-19
 

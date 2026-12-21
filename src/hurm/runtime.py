@@ -47,7 +47,7 @@ MAX_INPUT_BYTES = 1024 * 1024
 # The client that answers for a model is signed in as the person who runs this. Left to itself it
 # also loads what that account is connected to (mail, documents, any tool server set up on the
 # machine) and shows those tools to the model, whatever `--tools` says. None of them is on a
-# package's whitelist, so none is loaded, and none could be called if it were.
+# package's whitelist: the client is told to load none, to allow none, and not to connect.
 NO_OUTSIDE_TOOLS = ("--strict-mcp-config", "--disallowedTools", "mcp__*")
 NO_CONNECTORS = {"ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
 
