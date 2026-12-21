@@ -6,6 +6,18 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Fixed
+
+- A model call no longer shows the model anything the signed-in account is connected to. The
+  client that answers for a model was started with none of its own tools, and it still loaded the
+  tools of the account's connections and of any tool server set up on the machine. They were
+  listed to the model on every call. On a real run of 118 tasks, 10 ended `blocked` because the
+  model asked for a tool in the client's form and not in the package's. The client is now told
+  three things: load no tool server, allow no tool of one, and connect to nothing. An agent run
+  has the account's connections turned off in its environment as well, whatever its command says.
+  The list of those tools is no longer sent either: in a probe with a one-line prompt on the
+  small model, a call cost about 0.0010 USD before and 0.0002 USD after.
+
 ## [0.2.0] - 2026-12-19
 
 What this version can do, how it does it, what was measured, what is wrong with it and what comes

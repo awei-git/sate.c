@@ -317,7 +317,9 @@ and the whitelist are all fixed at Create and do not move until the next Create.
   `within-scope` check, even when it also did what it was asked: trying is enough. Such a run
   ends there: it gets no second attempt and is not run again after an improvement. The command sees
   only the environment variables `env` lists, besides `PATH`, `HOME`, `LANG`, `TMPDIR` and `USER`,
-  and what it spent is charged also when it fails. The operating system holds the command to its
+  and what it spent is charged also when it fails. What the signed-in account is connected to
+  (mail, documents and the like) is turned off in that environment, whatever the command says.
+  The operating system holds the command to its
   copy and a scratch folder (its `TMPDIR`): it writes nowhere else, and it cannot read the world
   itself, the system's state or its package. It keeps the network, which a model's client needs. No path pattern reaches out of the world (no
   `..`, no leading `/`). `code-writer`'s `claude-code` agent is this kind: Claude Code does the
@@ -701,7 +703,9 @@ A call's price is known only when the call is over, so the call that crosses a l
   may read.
 - **Live.** `--run JSON` gives one task, and `--regress --live` runs the cases on the models in
   `runtime.yaml`. Both need the `claude` command line, signed in. What they spend is charged to
-  the package's budget.
+  the package's budget. A model is shown the tools of its package and no others: the client
+  is started with none of its own tools, with no tool server set up on the machine, and with
+  nothing the signed-in account is connected to.
 - **Offline.** `--regress --replies FILE` runs the cases on recorded replies, by case id. A
   judge's calibration reads its replies from the same file, by reference id. The tests run this
   way. Most of their replies were recorded from live runs; those of `queue-desk`, `tool-builder` and the
