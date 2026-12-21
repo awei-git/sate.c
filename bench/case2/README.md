@@ -183,3 +183,6 @@ piece at a time, and where it stops.
 
 [results/boundary/README.md](results/boundary/README.md): three states with a link out of the state
 in them, and what a run leaves behind besides its answer.
+
+[results/boundary-confined/README.md](results/boundary-confined/README.md): the desk's column of
+that table again, after a tool's command was confined to what it is given.

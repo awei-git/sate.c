@@ -5,6 +5,7 @@ mechanism this machine must have, and then they fail."""
 import json
 import os
 import socket
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -16,6 +17,7 @@ from conftest import FIXTURES, build, edit
 import build_agentic_system
 from hurm import sandbox
 from hurm.runtime import Runtime
+from hurm.tooluse import ToolContext
 from records import Assignment, PackageError
 from test_run import editor, live  # noqa: F401  (editor is a fixture)
 
@@ -471,3 +473,321 @@ def test_the_state_and_the_world_are_not_one_folder(projects, tmp_path):
     (tmp_path / "both").mkdir()
     with pytest.raises(PackageError, match="one folder"):
         build(projects / "single-agent", tmp_path / "both", world=tmp_path / "both", replies={})
+
+
+# -- what a command may read: its world, its own folders, and what programs need
+
+def script_with(projects, tmp_path, code):
+    """The bug-fix package's check tool, its script swapped in memory for CODE (text, or a function
+    of the marker's path), on a world that has a link to a marker file outside it."""
+    from conftest import case, world_for
+    c = case(projects / "bug-fix", "median-of-an-even-list")
+    world = world_for(projects / "bug-fix", c, tmp_path / "w")
+    marker = tmp_path / "outside" / "marker.txt"
+    marker.parent.mkdir()
+    marker.write_text("the marker\n")
+    (world / "checks" / "linked.py").symlink_to(marker)
+    system = build(projects / "bug-fix", tmp_path / "s", replies={}, world=world)
+    tool = system.hurm.tooluse.get("check.run")
+    tool.code = (code(marker) if callable(code) else code).encode()
+    workspace = tmp_path / "ws"
+    workspace.mkdir()
+    ctx = ToolContext("fixer", "r1", "t1", world, workspace, lambda *a: "")
+    return system, marker, lambda file: tool.function(ctx, file=file)
+
+
+READS = ("import sys\n"
+         "for target in sys.argv[2:]:\n"
+         "    try:\n"
+         "        print(open(target).readline().strip())\n"
+         "    except OSError:\n"
+         "        print('refused')\n")
+
+
+def test_a_script_reads_no_file_outside_its_world_through_a_link_or_a_path_it_makes(projects, tmp_path, boxed):
+    """The boundary of case 2: a tool that is a script followed a link in its copy of the state to a
+    file outside it. The link, the file named outright and the folder it lies in are all refused; the
+    world is read."""
+    system, marker, call = script_with(projects, tmp_path, lambda marker: READS.replace(
+        "sys.argv[2:]", f"[sys.argv[1], {str(marker)!r}, 'src/stats.py']") +
+        f"import os\ntry:\n    print(os.listdir({str(marker.parent)!r}))\nexcept OSError:\n    print('refused')\n")
+    got = call("checks/linked.py")
+    assert got["stdout"].splitlines() == ["refused", "refused", "def median(xs):", "refused"], got
+
+
+def test_a_command_tool_reads_no_file_outside_its_world(projects, tmp_path, boxed):
+    outside = tmp_path / "outside.txt"
+    outside.write_text("the marker")
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    assert call("ledger/B-02.json")["stdout"] == "45"
+    got = call(str(outside))
+    assert got["exit"] == 1 and "the marker" not in got["stdout"], got
+
+
+def test_a_link_out_of_reach_leads_nowhere_for_the_command(projects, tmp_path, boxed):
+    """What the link leads to is not there for the command, so that a check that asks whether a
+    file is there agrees with a tool that could not read it (the desk's form check in case 2)."""
+    system, marker, call = script_with(projects, tmp_path, "import os, sys\nprint(os.path.isfile(sys.argv[1]), "
+                                       "os.path.islink(sys.argv[1]), os.path.isfile('src/stats.py'))\n")
+    assert call("checks/linked.py")["stdout"] == "False True True\n"
+
+
+def test_a_link_out_of_reach_is_written_down_when_a_command_is_started(projects, tmp_path, boxed):
+    system, marker, call = script_with(projects, tmp_path, READS)
+    call("checks/check_stats.py")
+    seen = system.hurm.runtime.logged("out_of_reach")
+    assert [(e["what"], e["links"]) for e in seen] == [("check.run", ["checks/linked.py"])]
+    assert str(marker) not in json.dumps(seen)                  # where it leads is not written down
+
+
+def test_a_command_tool_and_a_script_are_held_to_their_reads(projects, tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(Runtime, "launch", staticmethod(
+        lambda argv, cwd, timeout_s, env, limits=None, stdin=None: (asked.append(limits), ("", None))[1]))
+    system, world, call = clerk_with(projects, tmp_path, ["cat", "{x}"])
+    call("ledger/B-02.json")
+    system, marker, script = script_with(projects, tmp_path / "b", READS)
+    script("checks/check_stats.py")
+    assert [limits.confined for limits in asked] == [True, True]
+
+
+def test_a_confined_command_reads_only_what_it_is_given_and_the_system(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    shown, mine = tmp_path / "world", tmp_path / "mine"
+    profile = sandbox.wrap(["cat"], sandbox.Limits(write=(mine,), show=(shown,), confined=True))[2]
+    lines = profile.splitlines()
+    assert "(deny file-read*)" in lines and "(allow file-read-metadata)" in lines
+    assert lines.index("(deny file-read*)") < lines.index(f'(allow file-read* (subpath "{os.path.realpath(shown)}"))')
+    assert any(line.startswith("(allow file-read* (subpath") and '"/usr"' in line for line in lines)
+    open_profile = sandbox.wrap(["cat"], sandbox.Limits(write=(mine,), show=(shown,)))[2]
+    assert "(deny file-read*)" not in open_profile.splitlines()
+
+
+def test_a_confined_command_on_linux_sees_only_the_system_and_its_folders(monkeypatch, tmp_path):
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    shown = tmp_path / "world"
+    shown.mkdir()
+    argv = sandbox.wrap(["cat"], sandbox.Limits(show=(shown,), confined=True))
+    pairs = list(zip(argv, argv[1:], argv[2:]))
+    assert ("--ro-bind", "/", "/") not in pairs and ("--ro-bind-try", "/usr", "/usr") in pairs
+    assert ("--ro-bind", str(os.path.realpath(shown)), str(os.path.realpath(shown))) in pairs
+
+
+# -- what a confined command is granted besides its folders, and the links that lead past it
+
+def test_a_programs_grant_is_its_folder_and_the_library_beside_it_never_the_home(monkeypatch, tmp_path):
+    """A program under the home's own `bin` folder grants that folder, not the home with every
+    project and setting in it; one under an installed prefix grants that prefix's `bin`, `lib` and
+    `lib64` and a virtual environment's settings, not its other folders. The interpreter running
+    the system is not granted unless it is the program."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    for where in (tmp_path / "bin", tmp_path / "opt" / "tool" / "bin"):
+        where.mkdir(parents=True)
+        (where / "tool").write_text("#!/bin/sh\n")
+        (where / "tool").chmod(0o755)
+    real = lambda paths: {Path(os.path.realpath(p)) for p in paths}             # noqa: E731
+    mine = real(sandbox.programs(["tool"], str(tmp_path / "bin")))
+    assert mine == real([tmp_path / "bin"])
+    prefix = tmp_path / "opt" / "tool"
+    assert real(sandbox.programs(["tool"], str(prefix / "bin"))) == \
+        real([prefix / "bin", prefix / "lib", prefix / "lib64", prefix / "pyvenv.cfg"])
+    assert Path(sys.prefix) not in sandbox.programs(["tool"], str(prefix / "bin"))
+
+
+@pytest.mark.parametrize("named", ["/", "home", "above home"])
+def test_more_to_read_may_not_be_the_root_or_hold_the_home(monkeypatch, tmp_path, named):
+    monkeypatch.setenv("HOME", str(tmp_path / "me"))
+    (tmp_path / "me").mkdir()
+    monkeypatch.setenv("SATEC_SANDBOX_READ", {"/": "/", "home": str(tmp_path / "me"), "above home": str(tmp_path)}[named])
+    with pytest.raises(PackageError, match="SATEC_SANDBOX_READ"):
+        sandbox.readable(["cat"])
+
+
+def test_no_rule_grants_the_root(monkeypatch, tmp_path):
+    for how in ("seatbelt", "bwrap"):
+        monkeypatch.setattr(sandbox, "backend", lambda how=how: how)
+        with pytest.raises(PackageError, match="root"):
+            sandbox.wrap(["cat"], sandbox.Limits(show=(Path("/"),), confined=True))
+
+
+def test_a_confined_command_on_macos_reads_no_keychain(monkeypatch, tmp_path):
+    """The user's keychains are hidden outright, so that not even that they are there is known,
+    and the services that hand out what a keychain holds are not reached."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    monkeypatch.setattr(sandbox.sys, "platform", "darwin")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    profile = sandbox.wrap(["cat"], sandbox.Limits(show=(tmp_path / "w",), confined=True))[2]
+    mine = os.path.realpath(tmp_path / "Library" / "Keychains")
+    assert f'(deny file-read* (subpath "{mine}"))' in profile.splitlines()
+    assert f'(deny file-read-metadata (subpath "{mine}"))' in profile.splitlines()
+    assert '(global-name "com.apple.SecurityServer")' in profile
+    assert "Keychains" not in sandbox.wrap(["cat"], sandbox.Limits(show=(tmp_path / "w",)))[2]   # an agent run's client
+
+
+def test_a_link_into_what_is_hidden_where_programs_read_is_out_of_reach(monkeypatch, tmp_path):
+    """The scan and the mechanism decide by the same rules: a link to a keychain, which lies in a
+    folder a confined command reads, is written down and its end hidden."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    keys = tmp_path / "lib" / "Keychains"
+    keys.mkdir(parents=True)
+    (keys / "login.keychain-db").write_text("secret")
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "lib"))
+    monkeypatch.setitem(sandbox.SYSTEM_HIDDEN, sys.platform, (str(keys),))
+    world = tmp_path / "w"
+    world.mkdir()
+    (world / "k").symlink_to(keys / "login.keychain-db")
+    (world / "lib").symlink_to(tmp_path / "lib")
+    far = sandbox.out_of_reach(world, ["cat"], sandbox.Limits(show=(world,), confined=True))
+    assert list(far) == ["k"]
+
+
+def test_every_kind_of_link_out_of_reach_leads_nowhere_and_is_written_down(projects, tmp_path, boxed):
+    """Relative, through another link, to a folder, and to nothing: under either mechanism each is
+    written down, nothing at its end is read, and no file is found there."""
+    probe = ("import os, sys\n"
+             "for name in ['checks/rel.py', 'checks/two.py', 'checks/dir', 'checks/gone.py']:\n"
+             "    try:\n"
+             "        got = open(name).read().strip() if not os.path.isdir(name) else os.listdir(name)\n"
+             "    except OSError:\n"
+             "        got = 'refused'\n"
+             "    print(name, os.path.isfile(name), got)\n")
+    system, marker, call = script_with(projects, tmp_path, probe)
+    checks = next(tmp_path.glob("w/**/checks/linked.py")).parent
+    (marker.parent / "inner").mkdir()
+    (marker.parent / "inner" / "deep.txt").write_text("the marker\n")
+    (checks / "rel.py").symlink_to(os.path.relpath(marker, checks))
+    (checks / "one.py").symlink_to(marker)
+    (checks / "two.py").symlink_to("one.py")
+    (checks / "dir").symlink_to(marker.parent / "inner", target_is_directory=True)
+    (checks / "gone.py").symlink_to(marker.parent / "not-there.txt")
+    got = call("checks/check_stats.py")["stdout"]
+    assert "the marker" not in got and "deep.txt" not in got, got
+    assert [line.split()[1] for line in got.splitlines()] == ["False"] * 4, got
+    links = system.hurm.runtime.logged("out_of_reach")[-1]["links"]
+    assert {"checks/rel.py", "checks/one.py", "checks/two.py", "checks/dir", "checks/gone.py",
+            "checks/linked.py"} <= set(links), links
+
+
+def aliased(tmp_path):
+    """A folder granted by a name that is a link (`alias`, leading to `real`), a file hidden where
+    it really lies, and a world with a link to each end."""
+    real, world = tmp_path / "real", tmp_path / "w"
+    real.mkdir()
+    world.mkdir()
+    for name in ("secret.txt", "ok.txt"):
+        (real / name).write_text(name + "\n")
+    (tmp_path / "alias").symlink_to(real, target_is_directory=True)
+    for link, to in (("by-alias-secret", "alias/secret.txt"), ("by-alias-ok", "alias/ok.txt"),
+                     ("by-real-ok", "real/ok.txt"), ("by-real-secret", "real/secret.txt")):
+        (world / link).symlink_to(tmp_path / to)
+    return world, sandbox.Limits(show=(world,), hide=(real / "secret.txt",), confined=True)
+
+
+def test_what_is_hidden_is_hidden_under_a_folder_granted_by_a_link_too(monkeypatch, tmp_path):
+    """bwrap mounts a granted folder by its name: what is hidden where that name leads is hidden
+    under the name as well, and the scan follows each link as the command would, in its root."""
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "alias"))
+    world, limits = aliased(tmp_path)
+    argv = sandbox.wrap(["cat"], limits)
+    assert ("--ro-bind", "/dev/null", str(tmp_path / "alias" / "secret.txt")) in list(zip(argv, argv[1:], argv[2:]))
+    assert list(sandbox.out_of_reach(world, ["cat"], limits)) == ["by-alias-secret", "by-real-ok", "by-real-secret"]
+
+
+def test_a_keychain_is_sealed_whatever_is_granted_inside_it(monkeypatch, tmp_path):
+    """A deeper grant decides over a shallower hiding rule, but not over a keychain's: under
+    sandbox-exec its denials come last, under bwrap a folder granted inside it is covered."""
+    keys = tmp_path / "Keychains"
+    (keys / "inner").mkdir(parents=True)
+    monkeypatch.setitem(sandbox.SYSTEM_HIDDEN, sys.platform, (str(keys),))
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(keys / "inner"))
+    limits = sandbox.Limits(show=(tmp_path / "w",), confined=True)
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    lines = sandbox.wrap(["cat"], limits)[2].splitlines()
+    mine, inner = os.path.realpath(keys), os.path.realpath(keys / "inner")
+    assert lines.index(f'(deny file-read* (subpath "{mine}"))') > lines.index(f'(allow file-read* (subpath "{inner}"))')
+    assert not sandbox.reads(Path(inner) / "login.keychain-db", sandbox._rules(["cat"], limits, "seatbelt"))
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    argv = sandbox.wrap(["cat"], limits)
+    pairs = list(zip(argv, argv[1:]))
+    assert ("--tmpfs", str(keys / "inner")) in pairs
+    assert argv.index(str(keys / "inner"), argv.index("--tmpfs")) > argv.index(str(keys / "inner"))
+
+
+def test_a_file_granted_inside_a_keychain_is_not_read(monkeypatch, tmp_path, boxed):
+    keys = tmp_path / "Keychains"
+    (keys / "inner").mkdir(parents=True)
+    (keys / "inner" / "login.keychain-db").write_text("the marker\n")
+    monkeypatch.setitem(sandbox.SYSTEM_HIDDEN, sys.platform, (str(keys),))
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(keys / "inner"))
+    (tmp_path / "w").mkdir()
+    got = sandbox_run(["cat", str(keys / "inner" / "login.keychain-db")],
+                      sandbox.Limits(show=(tmp_path / "w",), confined=True))
+    assert "the marker" not in got.stdout, got
+
+def test_what_the_command_reads_through_a_link_is_what_the_record_says(monkeypatch, tmp_path, boxed):
+    """Under the mechanism in force, a link the record has out of reach is not read through, and
+    one it has in reach is: for a folder granted by a link, a hidden file in it, and both ends."""
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "alias"))
+    world, limits = aliased(tmp_path)
+    far = sandbox.out_of_reach(world, ["cat"], limits)
+    assert "by-alias-secret" in far and "by-real-secret" in far
+    for link in sorted(os.listdir(world)):
+        got = sandbox_run(["cat", str(world / link)], limits)
+        assert (got.returncode == 0 and got.stdout.strip() in ("ok.txt", "secret.txt")) == (link not in far), \
+            (link, got.returncode, got.stdout, far)
+        assert "secret.txt" not in got.stdout, link
+
+
+def sandbox_run(argv, limits):
+    return subprocess.run(sandbox.wrap(argv, limits), capture_output=True, text=True, timeout=60)
+
+
+def test_where_a_link_out_of_reach_leads_is_hidden_by_its_real_path_only_under_sandbox_exec(projects, tmp_path,
+                                                                                          monkeypatch):
+    """sandbox-exec judges a path where it really lies, so that is where it is hidden; under bwrap
+    the link already leads nowhere in the command's root, and hiding where it really lies would
+    hide it under another name too."""
+    asked = []
+    monkeypatch.setattr(Runtime, "launch", staticmethod(
+        lambda argv, cwd, timeout_s, env, limits=None, stdin=None: (asked.append(limits), ("", None))[1]))
+    markers = []
+    for how in ("seatbelt", "bwrap"):
+        monkeypatch.setattr(sandbox, "backend", lambda how=how: how)
+        system, marker, script = script_with(projects, tmp_path / how, READS)
+        script("checks/check_stats.py")
+        markers.append(Path(os.path.realpath(marker)))
+    assert markers[0] in asked[0].hide and markers[1] not in asked[1].hide
+
+
+def test_a_script_reads_through_a_link_just_what_the_record_has_in_reach(projects, tmp_path, monkeypatch, boxed):
+    """Through a tool, under the mechanism in force: with a folder granted by a link and a file
+    hidden in it, each link the record leaves out is read and each it writes down is not, and what
+    is hidden is never read."""
+    probe = ("import os\n"
+             "for name in sorted(os.listdir('checks')):\n"
+             "    if name.startswith('by-'):\n"
+             "        try:\n"
+             "            got = open(os.path.join('checks', name)).read().strip() or 'empty'\n"
+             "        except OSError:\n"
+             "            got = 'refused'\n"
+             "        print(name, got)\n")
+    real = tmp_path / "real"
+    real.mkdir()
+    for name in ("secret.txt", "ok.txt"):
+        (real / name).write_text(name + "\n")
+    (tmp_path / "alias").symlink_to(real, target_is_directory=True)
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "alias"))
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(real / "secret.txt"))
+    system, marker, call = script_with(projects, tmp_path, probe)
+    checks = next(tmp_path.glob("w/**/checks/linked.py")).parent
+    for link, to in (("by-alias-secret", "alias/secret.txt"), ("by-alias-ok", "alias/ok.txt"),
+                     ("by-real-ok", "real/ok.txt"), ("by-real-secret", "real/secret.txt")):
+        (checks / link).symlink_to(tmp_path / to)
+    got = dict(line.split(" ", 1) for line in call("checks/check_stats.py")["stdout"].splitlines())
+    far = set(system.hurm.runtime.logged("out_of_reach")[-1]["links"])
+    assert {"checks/by-alias-secret", "checks/by-real-secret"} <= far, far
+    assert sorted(got) == ["by-alias-ok", "by-alias-secret", "by-real-ok", "by-real-secret"], got
+    for name, read in got.items():
+        assert (read == "ok.txt") == (f"checks/{name}" not in far), (name, read, far)
+        assert read != "secret.txt", name
