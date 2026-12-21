@@ -1,0 +1,46 @@
+{
+ "ticket": 359,
+ "status": "accepted",
+ "run": "patrol-0022",
+ "artifact": {
+  "ticket": 359,
+  "left": [
+   {
+    "what": "Could not check the previous round's six required changes, because the post did not include their original text",
+    "from": "c7871031137",
+    "quote": "缺材料，无法逐条核对：本帖未附上一轮六条原文",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Must fix the Section 8 ordering sentence about Codex ranking the staircase item second",
+    "from": "c7871031137",
+    "quote": "需先修改第 8 节“Codex 把阶梯那一项排在第二”",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Must fix the Section 5 boundary-table cell reading \"谎报 25（补洞前）\"",
+    "from": "c7871031137",
+    "quote": "第 5 节边界表“谎报 25（补洞前）”",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Must fix the Section 7 item 10 wording about \"先过后败只记为不稳定\"",
+    "from": "c7871031137",
+    "quote": "第 7 节第 10 条“先过后败只记为不稳定”",
+    "taken": true,
+    "by": "c7871195459"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 22.2,
+ "usd": 0.006998,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

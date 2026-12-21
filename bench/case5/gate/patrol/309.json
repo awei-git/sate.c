@@ -1,0 +1,25 @@
+{
+ "ticket": 309,
+ "status": "accepted",
+ "run": "patrol-0003",
+ "artifact": {
+  "ticket": 309,
+  "left": [
+   {
+    "what": "The full test run has 1 failure: tests/test_said_wrong.py:116 still expects the old format. Updating that assertion is outside the named files and is awaiting confirmation.",
+    "from": "c7852212257",
+    "quote": "更新这条断言超出指定文件范围，尚待确认。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 14.4,
+ "usd": 0.00518,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

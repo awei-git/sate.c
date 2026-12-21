@@ -1,0 +1,32 @@
+{
+ "ticket": 288,
+ "status": "accepted",
+ "run": "patrol-0011",
+ "artifact": {
+  "ticket": 288,
+  "left": [
+   {
+    "what": "Adding the src/sate/act.py line-count change to the PR and a format regression unit test for the claude/case1-real-run PR",
+    "from": "c7847487428",
+    "quote": "但须按 Q4 标明 `src/sate/act.py` 的行数变化，并补上对应的格式回归单测",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "If the premise for the second-batch sealing is not met, revise SEALING.md before drawing any samples",
+    "from": "c7847487428",
+    "quote": "若不满足该前提，须在抽取任何样本前先修订 `SEALING.md`",
+    "taken": true,
+    "by": "c7847537368"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 24.8,
+ "usd": 0.0074,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

@@ -1,0 +1,95 @@
+{
+ "ticket": 361,
+ "status": "accepted",
+ "run": "patrol-0023",
+ "artifact": {
+  "ticket": 361,
+  "left": [
+   {
+    "what": "Section 1 row 1 (repo-qa) overstates that every sentence cites a line",
+    "from": "c7874115194",
+    "quote": "每句话都指出依据的是哪一行",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 row 4 (bug-fix) omits the date and the fact that the data was not re-run and the raw records are not in the repo",
+    "from": "c7874115194",
+    "quote": "该数据测于 2026-12-16 补洞前、未重跑且原始记录未入仓",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 rows 5 and 6 (code-writer, airline-desk) omit that the tests replay every run",
+    "from": "c7874115194",
+    "quote": "`tests/test_run.py` 每次都重放两者的全部回归题",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 row 7 (queue-desk) omits its core task of finding conflicting PRs",
+    "from": "c7874115194",
+    "quote": "（`projects/queue-desk/system.yaml`、`agents/desk.yaml`）",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 row 8 (manifest-desk) does not limit the 3/3 score to the ordinary scoreboard and omits the boundary failures",
+    "from": "c7874115194",
+    "quote": "未限定是普通计分板 3 题",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 preamble and row 9 treat the two tool-building systems as one; the tool-builder fixture is hand-written and the loop was never run end to end on a real model",
+    "from": "c7874115194",
+    "quote": "`projects/tool-builder` 的 `tests/fixtures/replies/tool-builder.yaml` 是手写而非模型生成",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 says the second tool crossed the boundary once, but it crossed it twice",
+    "from": "c7874115194",
+    "quote": "它在 3 个边界状态里越界了**两次**",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 says the sandbox is a system built-in on Linux, which is false; bwrap must be installed separately",
+    "from": "c7874115194",
+    "quote": "Linux 的 `bwrap` 并非系统自带、需另装",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 says YAML is a prerequisite for a system to change itself, which overstates a design preference",
+    "from": "c7874115194",
+    "quote": "这一条是系统改自己的**前提**",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 closing claim that the system runs and changes itself without the human; this contradicts approval-gated changes and is stated as an absolute",
+    "from": "c7874115194",
+    "quote": "（后者更绝对，且与人批准生效矛盾）",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 4 readability item 6: the repair-path sentence needs to be rewritten for readers who have not read the code",
+    "from": "c7874115194",
+    "quote": "有一条固定的路：候选包、几道关、人批准、可撤回",
+    "taken": true,
+    "by": "c7874138833"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 44.9,
+ "usd": 0.01147,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

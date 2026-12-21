@@ -1,0 +1,25 @@
+{
+ "ticket": 319,
+ "status": "accepted",
+ "run": "patrol-0017",
+ "artifact": {
+  "ticket": 319,
+  "left": [
+   {
+    "what": "Before the loop starts, verify that the #298 check script runs under the real sandbox interpreter and fix that dependency first",
+    "from": "c7855482672",
+    "quote": "第 0 步应验证 #298 的检查脚本能在实际沙箱解释器下运行，并先修这个依赖",
+    "taken": true,
+    "by": "c7856000842"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 51.1,
+ "usd": 0.010618,
+ "model_calls": 5,
+ "tool_calls": 4,
+ "attempts": 1
+}

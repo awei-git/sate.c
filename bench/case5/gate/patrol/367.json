@@ -1,0 +1,32 @@
+{
+ "ticket": 367,
+ "status": "accepted",
+ "run": "patrol-0024",
+ "artifact": {
+  "ticket": 367,
+  "left": [
+   {
+    "what": "Prompt improvement after an ordinary rejection does not automatically reuse the original snapshot (item 7)",
+    "from": "c7875840623",
+    "quote": "普通 `not_accepted` 的提示词改进须由改进者提供用例，引擎不会自动把已有快照挂进去",
+    "taken": true,
+    "by": "c7876048320"
+   },
+   {
+    "what": "Budget-stopped ordinary runs are not registered as errors for --fix (item 9)",
+    "from": "c7875840623",
+    "quote": "普通运行的预算 `stopped` 会保存运行结果，但不登记为可供 `--fix` 处理的错误",
+    "taken": true,
+    "by": "c7876048320"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 16.9,
+ "usd": 0.005732,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

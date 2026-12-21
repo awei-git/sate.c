@@ -1,0 +1,25 @@
+{
+ "ticket": 267,
+ "status": "accepted",
+ "run": "patrol-0007",
+ "artifact": {
+  "ticket": 267,
+  "left": [
+   {
+    "what": "The engine lacks a path that recognizes the builder's rejection as `no_tool`, so the Evolver handoff can't happen in a real run",
+    "from": "c7842723099",
+    "quote": "要在实际运行中交接，引擎还缺少将这类拒绝识别为 `no_tool` 的路径。",
+    "taken": true,
+    "by": "c7847577353"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 64.4,
+ "usd": 0.013339,
+ "model_calls": 6,
+ "tool_calls": 5,
+ "attempts": 1
+}

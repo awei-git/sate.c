@@ -1,0 +1,717 @@
+[
+ {
+  "ticket": 136,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Check 3: no per-case record for the 68/72 three-layer run, so whether the 4 lost points were non-deliveries could not be verified",
+    "from": "c7744238519",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Check 1: the scoring rubric is not quoted in #32, so exact pass criteria could not be independently checked",
+    "from": "c7744238519",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "The closing entry c7773715590 turns the whole ticket down (old layout left main) without naming the unchecked parts, and the rules require a not-checked part to be named to count as taken."
+ },
+ {
+  "ticket": 208,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": "The reply says the tests/test_gate.py counting helper is left to be adjusted separately; I read that as parked (and out of the worker's scope), but the rules do not say whether deferring a change to another party counts as parking."
+ },
+ {
+  "ticket": 241,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Must fix: same-name retry-e<n> case in the regression set replaces the failed task",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b243"
+   },
+   {
+    "what": "Should fix: a change with no real tool change (prompt only) still reaches approval",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b246"
+   },
+   {
+    "what": "Must fix: materialize copies before taking the baseline, so a human edit in between is overwritten",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b244"
+   },
+   {
+    "what": "Must fix: PR approval checks only the target package, not sub-package baselines",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b245"
+   },
+   {
+    "what": "Should fix: the diff shown for file approval is smaller than what is written back",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b247"
+   },
+   {
+    "what": "Should fix: contract check accepts output the runtime truncates at max_chars",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b249"
+   },
+   {
+    "what": "Should fix: four tests (test_tree x2, test_tool_builder x2) assert less than their names claim",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b252"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 267,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Engine lacks the path that classifies the real contract's refusal of a prompt-only change as no_tool, so the handoff cannot happen in a real run",
+    "from": "c7842723099",
+    "taken": true,
+    "by": "c7847577353"
+   }
+  ],
+  "unsure": "I treated the engine gap as a 'must be changed' point covered by the blanket close, not as a part not done; if it counts as not done, the blanket close does not take it."
+ },
+ {
+  "ticket": 277,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Must fix 1: --expect full expected answer leaks to the builder via error.failed",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "Must fix 2: wrong-<run> case does not save world, breaking later regressions",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "Must fix 3: said_wrong() test does not really check 'accepted but judged wrong by --expect'",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "Must fix 4: docs contradict code or themselves (judge regions, builder reads cases, 'no model has built a tool yet')",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "Should fix 1: README 'Trying the tool-building loop' does not tell a reader how to write --expect, where run_id comes from, or when not to use it",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Should fix 2: README line 189 'answered right with no tool' needs checking against #272 (not checked); add that --wrong -> --fix has not run on a real model",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Should fix 3: code/doc boundary mismatches (--expect empty string, repeated wrong ignoring new --expect, no-expect refusal claim, given() checks, abstained/stopped message)",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Should fix 4: tests and break_the_code miss several mechanisms (given() known_case, --wrong --fix chaining, bad JSON, explicit status, non-dict expect, internal agent run)",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 282,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 286,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Q1-Q5 not answered because #284 text was missing; asks for #284 full text to be pasted",
+    "from": "c7846996874",
+    "taken": true,
+    "by": "c7847095473"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 288,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Q3: refuses P1-2/P1-3 (would break batch-2 independence), asks that they be reassigned to Codex or Claude",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "Q2: claude/case1-real-run PR must state src/sate/act.py line change and add format regression tests",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "Q6: if the freezer or Gemini has touched an answering system, SEALING.md must be revised before any sample is drawn",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   }
+  ],
+  "unsure": "These are comments on a draft plan (#284); I kept the three that are phrased as conditions ('须') rather than plain suggestions, and the rules do not say clearly whether a condition on a draft plan counts as 'must not go on without it'."
+ },
+ {
+  "ticket": 289,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 290,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Workflow files were not changed and no PR opened (environment cannot write .github/); asks for reassignment or maintainer to apply the plan",
+    "from": "c7847919130",
+    "taken": true,
+    "by": "c7848029572"
+   },
+   {
+    "what": "New workflow YAML was not parsed/validated (pyyaml missing), though valid YAML was asked for",
+    "from": "c7847919130",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "The plan was landed by another party in #293, and no entry names the YAML check; the rules do not say whether landing and running the files elsewhere counts as taking an unverified check."
+ },
+ {
+  "ticket": 296,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 306,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Must fix now: interrupted single-definition adoption plus a package change is settled as stale, case lost, nothing frozen",
+    "from": "c7851477728",
+    "taken": true,
+    "by": "c7851721169"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 309,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Full pytest not all green: tests/test_said_wrong.py:116 still expects the old format; updating it was out of scope and awaits confirmation",
+    "from": "c7852212257",
+    "taken": true,
+    "by": "c7853352588"
+   }
+  ],
+  "unsure": "The taking entry is a comment in PR #315 (which refs #309) and appears in ticket 317's mentions, not 309's; I counted #315 as a place that names the ticket."
+ },
+ {
+  "ticket": 317,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 319,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": "All points are suggestions on a plan the ticket calls not yet approved; one says step 0 should first fix the #298 dependency, and the rules do not say whether 'should first' means the work must not go on without it."
+ },
+ {
+  "ticket": 341,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Fact on bench/case1/dev-synthetic cannot be checked: no run record on main",
+    "from": "c7867294792",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "Case-2 fact needs correcting: builder used the large model, and total spend incl. failed --fix was 0.36 USD, not 0.136",
+    "from": "c7867294792",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "Whether corrections to the ticket's own stated facts (answer 5) count as things that must be changed, or as part of the next-step discussion that rule three excludes."
+ },
+ {
+  "ticket": 342,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Fact on dev-synthetic cannot be verified: no record of that model run or external judging",
+    "from": "c7867298094",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "The 5 USD cap must be backed by a hard limit in the environment; loop.py --cap only checks before each step",
+    "from": "c7867298094",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "The rules do not say whether a 'must' attached to the experiment the reply would approve (answer 6) is a next-step suggestion excluded by rule three or a condition without which the work must not go on."
+ },
+ {
+  "ticket": 352,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 353,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 359,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Item 1 not done: the six must-fix items of the previous round could not be checked (no text, command refused)",
+    "from": "c7871031137",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "EN/ZH: HURM row lacks the acronym words in Chinese",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "EN/ZH: section 7 item 8 'nothing else changes' narrowed in Chinese",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "EN/ZH: section 8 cost 'tens of USD' vs '十几到几十美元'",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 8: 'Codex 把阶梯那一项排在第二' contradicts the first paragraph",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 5 boundary table cell '谎报 25（补洞前）' inconsistent and unexplained",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 7 item 10 '先过后败只记为不稳定' unclear and seemingly contradicts section 4",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 1 table: acronyms lack the English words",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 4: '摘要' should be 'SHA-256 校验码' throughout",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "'链接' should say symbolic link; replay sentence reworded",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 4: '一整次外部编码 agent 的运行' too internal",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "'状态', '值班台' and ladder levels 3-4 too vague",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 3 table row 7: '系统套系统' not matched by the command given",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Section 7 item 9: '裁判没校准' uses an undefined term",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 361,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Table preamble and row 9 (two tool-building systems, 'walked through three times') overstate",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Row 1 repo-qa: 'every sentence' should be 'every claim'",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Row 4 bug-fix: missing date / not re-run / record not in repo",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Rows 5-6 code-writer, airline-desk: missing 'replayed every test run'",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Row 7 queue-desk: misses finding conflicting changes",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Row 8 manifest-desk: 3/3 not limited to the board; boundary 1/3",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 claims about SATE.C (crossed the line once, permissions, judge, money, errors, narrow tools, 'SATE.C lacks' paragraph, Linux sandbox, revocable) overstate or do not match",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 sentences unfair to single agent / LangGraph or stating unmeasured conclusions",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "EN/ZH mismatches in section 2 ('右边有数字', '前提', '放手'/'without you')",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "EN/ZH mismatch in section 1 table row 7: '3 题' vs '1 state of 3'",
+    "from": "c7874115194",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Readability 1: '回归题跑过并录了下来，测试每次重放' should be reworded",
+    "from": "c7874115194",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Readability 2-6: section 2 table cells (权限, 裁判, 记录, 流程, 修复路) too vague",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   }
+  ],
+  "unsure": "The rules do not say whether replacing a whole section takes every point made on it, nor whether 'code-writer、airline-desk 写明每次重放' takes the separate rewording asked for the same phrase."
+ },
+ {
+  "ticket": 367,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Item 7 cannot be done without changing src/: prompt fix after a plain rejection does not reuse the failing run's snapshot",
+    "from": "c7875840623",
+    "taken": true,
+    "by": "c7876048320"
+   },
+   {
+    "what": "Item 9 cannot be done without changing src/: a budget-stopped run cannot enter --fix",
+    "from": "c7875840623",
+    "taken": true,
+    "by": "c7876048320"
+   },
+   {
+    "what": "With a separate improver the package needs five agents, not four",
+    "from": "c7875840623",
+    "taken": true,
+    "by": "c7876048320"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 368,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Could not verify airline-desk details: 2026-12-16, 7/8 before and 8/8 after, merge commit 9be300f, PR notes",
+    "from": "c7875965237",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Could not verify the exact range of commit 70097b2 (no git history)",
+    "from": "c7875965237",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "2,156-line breakdown wrongly says it includes the questions",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "ZH line 77 '按当时合并请求里的说明' differs from English",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "airline-desk row in the examples table omits its one improvement",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7876048473"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 377,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": "The 'remaining risk' (model may pick the agreeing third company or skip a disputed one) was asked for by the ticket and says nothing must change; the rules do not say whether a requested risk statement counts as left."
+ },
+ {
+  "ticket": 384,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Billing must be isolated before lock: ledger has no permission isolation from the child; OSError on reading the ledger counts as empty",
+    "from": "c7889019557",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Result status must be fixed: patched synthesis not re-checked, final rule failure still reports success with exit 0",
+    "from": "c7889019557",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Could not check whether fixed literals in prompts/fallbacks appear in debug inputs d1-d3",
+    "from": "c7889019557",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "Item 5 facts (citation check per trade, three-trade cap, same-role reversal counted as disagreement) were asked as facts only, and I did not count them as must-change except where the conclusion names them."
+ },
+ {
+  "ticket": 387,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": "The engine limits in answer 4 were answers to a question on a draft plan; if counted as left they would be taken by c7890768468."
+ },
+ {
+  "ticket": 389,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "B's planted disagreements should be 12/18, not 13/18",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "Conclusion 'moving it in works' must be narrowed (package's own effect not separable)",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "Conclusion 'no better than writing directly' must be narrowed (evidence too thin)",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "Page should first explain inputs, deliverable, six rules, scoring of no-record runs, denominators, batch purposes",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "Could not check the other costs and line counts with the three commands",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "Could not check build times with the three commands",
+    "from": "c7891696757",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": "The rules do not say whether an entry that changes line counts and a cost row, without saying it checked them, takes the part the reply could not check; build time is not named at all."
+ },
+ {
+  "ticket": 395,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Interpretation conflicts with 'runs day 4 as it was'; must be written in After the freeze as a revision, not a clarification",
+    "from": "c7894599090",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Asymmetries between C and E/E2 (failure cliff, prior interface, runtime feedback) should be stated",
+    "from": "c7894599090",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results table should add day-4 first-pass count, new-check rejections/rescues, and extra calls/cost from rejections",
+    "from": "c7894599090",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Before lock: split 'only acceptance backstop' into four labels",
+    "from": "c7894599090",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Before lock: state the rule when propose returns exit 4 (open_errors)",
+    "from": "c7894599090",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Before lock: state that zero violations on days 2-3 means Evolver does not run",
+    "from": "c7894599090",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 396,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Group 1: judge passes when re-ask snapshots or matching call records are missing",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Group 2: rule 1 round-trips through plain JSON and case-3 parsing, misreading numbers",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Group 3: day-4 handover does not truly check 18 records (None passes, records/snapshots not fingerprinted); lock_commit picks the first commit",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Group 4: as_of not re-derived from the re-checked comment time",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Group 5: missing driver record skips ledger reconciliation; fault extra calls double-counted",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Known limit to fix before lock: check each day's trades and state landed at the checkpoint",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Known limit to fix before lock: later snapshots must re-check completed days' records",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 399,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ }
+]

@@ -1,0 +1,53 @@
+{
+ "ticket": 396,
+ "status": "accepted",
+ "run": "patrol-0030",
+ "artifact": {
+  "ticket": 396,
+  "left": [
+   {
+    "what": "Completion, re-ask and checkpoint check still lets missing re-ask evidence pass (judge only walks existing snapshots)",
+    "from": "c7895302850",
+    "quote": "但判定器只遍历已有快照。我在只读验证中省略第四天的重问快照，整场仍判通过。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Exact numbers are still misread: the rule 1 JSON round-trip rounds confidence 1.00000000000000001 to 1.0",
+    "from": "c7895302850",
+    "quote": "但规则 1 把记录经普通 JSON 往返后再交给案例三校验。我用 `confidence: 1.00000000000000001` 验证，它被舍入成 `1.0` 并通过了上限检查。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Lock and handoff lack a completeness check: the 18-run check only matches expected names, and a missing state directory passes",
+    "from": "c7895302850",
+    "quote": "但所谓 18 份齐全只验证了预定名称。状态目录缺失时，两次都得到 `None` 也能通过",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed date is not re-derived from the reviewed comment times before the run starts",
+    "from": "c7895302850",
+    "quote": "但重建使用 `SEED.json` 里的 `as_of`，开跑前没有从复核过的评论时间重新推导并核对这个日期。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results table returns early when a run's driver record is missing, so its ledger cost is not reconciled",
+    "from": "c7895302850",
+    "quote": "但缺驱动记录时会提前返回，账本即使已有该次运行的调用和费用，也不会进入该列的运行对账。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 29.9,
+ "usd": 0.008958,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

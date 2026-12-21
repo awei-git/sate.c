@@ -1,0 +1,32 @@
+{
+ "ticket": 342,
+ "status": "accepted",
+ "run": "patrol-0019",
+ "artifact": {
+  "ticket": 342,
+  "left": [
+   {
+    "what": "The reply says the dev-synthetic case-1 run cannot be verified: neither the answer nor the reason for it can be checked from the repo's existing records",
+    "from": "c7867298094",
+    "quote": "仅凭仓库现有记录，答对与答对的原因都无法核实",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The reply says the hard cap of 5 USD must be enforced by the execution environment, because loop.py --cap only checks the recorded amount before each step",
+    "from": "c7867298094",
+    "quote": "总上限 5 美元须由执行环境硬限额兜住，`loop.py --cap` 只在每步启动前检查已记账金额。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 23.9,
+ "usd": 0.008373,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

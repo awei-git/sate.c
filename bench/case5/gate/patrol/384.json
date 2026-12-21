@@ -1,0 +1,39 @@
+{
+ "ticket": 384,
+ "status": "accepted",
+ "run": "patrol-0002",
+ "artifact": {
+  "ticket": 384,
+  "left": [
+   {
+    "what": "Fix the billing isolation gap (ledger and subprocess lack permission isolation) and the result status, so a failed final rule check no longer reports success",
+    "from": "c7889019557",
+    "quote": "但账本与子进程之间没有权限隔离，最终规则校验失败也可能仍报 `success`。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Access inside the called modules was not verified, so the reads question was not fully checked",
+    "from": "c7889019557",
+    "quote": "被调模块内部的访问未核验",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Whether the literals in run.py appear in the debug samples could not be checked from the source alone",
+    "from": "c7889019557",
+    "quote": "只看这两份源码，无法核对这些字面量是否恰好出现在调试样例中。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 19.5,
+ "usd": 0.006111,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

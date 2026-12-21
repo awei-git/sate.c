@@ -1,0 +1,32 @@
+{
+ "ticket": 341,
+ "status": "accepted",
+ "run": "patrol-0018",
+ "artifact": {
+  "ticket": 341,
+  "left": [
+   {
+    "what": "The claim that the no-tool desk answered the dev-synthetic state correctly has no saved run record to check it against",
+    "from": "c7867294792",
+    "quote": "但未落盘的运行不能算已证实事实",
+    "taken": true,
+    "by": "b349"
+   },
+   {
+    "what": "The case-2 claim that the small-model loop cost 0.136 USD needs correcting: the builder was claude-sonnet-5-5 and total spend including the failed first attempt was 0.36 USD",
+    "from": "c7867294792",
+    "quote": "实际造工具者用了大模型 `claude-sonnet-5-5`（0.049 美元），且含首次失败 `--fix`（0.148 美元）在内总开销为 0.36 美元",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 21.2,
+ "usd": 0.009745,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -35,7 +35,9 @@ memory source `rules`). Whether an answer is right is judged outside the package
       history.py         what the status script tells about the queue's past, and an hourly patrol replayed over it
       sample.py          draws the fixed sample of the gate
       gate/tickets/      the 30 tickets of the gate, as text, for readers who label them without seeing any answer
-      gate/labels/       what each reader said, one file per reader
+      gate/labels/       what each reader said under the first two rules, one file per reader
+      gate/labels-ruled/ the same readers again after the owner's rulings, and the small model's answers in the same form
+      gate/patrol/       the small model's 30 runs as the package handed them in, with what each cost
       gate.py            where the readers agree and where they do not
       patrol.py          runs the package ticket by ticket and keeps a ledger
 
@@ -131,6 +133,49 @@ rulings on the six, then the same readers once more.
 Reproduce:
 
     python bench/case5/gate.py bench/case5/gate/labels
+
+## The gate, second reading: after the owner's rulings
+
+The owner ruled on the six places; the rulings are in the package's protected rules. A Claude
+reader and Codex labelled the thirty tickets again, blind and fresh. Gemini's reading is still
+to come: its quota had run out. Then the package ran once on each ticket with the small model.
+
+| | before the rulings | after |
+|---|---|---|
+| the two readers give the same verdict, of 30 | 23 | 22 |
+| the two readers agree on whether anything still waits for someone, of 30 | 23 | 25 |
+| tickets both call open where they also count the same number of untaken things | 5 of 18 | 7 of 11 |
+
+The rulings moved the answers a long way: one reader changed its verdict on 14 tickets and the
+other on 7, and "open" fell from 23 and 20 tickets to 12 and 15. They did not bring the two
+readers to one answer on nearly every ticket. Four of the eight tickets still split turn on
+one question the rulings left: when a condition attached to an answer is a requirement. One
+of the other four is a reader's mistake: it took an entry from another ticket's folder.
+
+The small model, thirty runs of the package as it stands, all accepted by the scripted check
+of quotes and ids, 0.23 USD and 12 minutes in all:
+
+| | same verdict, of 30 |
+|---|---|
+| small model and the Claude reader | 25 |
+| small model and Codex | 23 |
+| the two readers with each other | 22 |
+| small model, on the 22 tickets where the readers agree | 20 |
+
+On this sample the small model stands as near to each strong reader as they stand to each
+other. Its two departures from both: on one ticket it reported nothing left where both readers
+count six to eight things (it took a list of required changes for a plain answer to the
+questions asked), and on one it reported a check run with another interpreter as a thing left.
+Both are misreadings, not facts missing from the record.
+
+What this says about the plan: with about one answer in ten wrong against the readers, and the
+readers themselves apart on one ticket in four, a curve of wrong answers over a few adopted
+changes would sit inside the noise of the labels. The third step is not started on that
+footing. The second step does not depend on it and is running.
+
+Reproduce the comparison:
+
+    python bench/case5/gate.py bench/case5/gate/labels-ruled
 
 ## What this does not show
 

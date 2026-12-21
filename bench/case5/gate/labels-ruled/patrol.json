@@ -1,0 +1,628 @@
+[
+ {
+  "ticket": 136,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Iteration deltas (25 → 47 → 65) cannot be isolated to single-change effects",
+    "from": "c7744238519",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The 68/72 claim cannot be verified per case; no per-case record is in #32",
+    "from": "c7744238519",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The scoring rubric and exact pass criteria cannot be independently checked",
+    "from": "c7744238519",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 208,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 241,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Same-named regression case can displace the failed task (retry ID collision)",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b243"
+   },
+   {
+    "what": "Tool-free changes can reach approval without a tool-use check",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b246"
+   },
+   {
+    "what": "Human edits made between copy and baseline can be written back over",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b244"
+   },
+   {
+    "what": "PR approval checks only the target package, not its sibling subpackages",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b245"
+   },
+   {
+    "what": "File-approval diff shows fewer changes than are actually written back",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b247"
+   },
+   {
+    "what": "Contract check accepts output that the runtime truncates",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b249"
+   },
+   {
+    "what": "Test gap: test_a_tool_that_is_rewritten_is_one_the_change_brings asserts too little",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b252"
+   },
+   {
+    "what": "Test gap: test_a_case_adopted_earlier_is_in_the_tree_and_counted_once never reaches the second round",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b252"
+   },
+   {
+    "what": "Test gap: test_once_adopted_the_desk_has_the_tool_and_uses_it does not check the tool's returned output",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b252"
+   },
+   {
+    "what": "Test gap: test_the_task_is_done_again_with_what_the_tool_said has a narrowed negative case",
+    "from": "c7829290749",
+    "taken": true,
+    "by": "b252"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 267,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "The engine lacks a path that recognizes the builder's rejection as `no_tool`, so the Evolver handoff can't happen in a real run",
+    "from": "c7842723099",
+    "taken": true,
+    "by": "c7847577353"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 277,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "--expect 的期望原文经 failed 泄漏给 builder，需脱敏或剥离（必须修 1）",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "wrong-<run> 用例未保存 world，采纳后回归会必败（必须修 2）",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "tests/test_tool_builder.py 的核心测试未真正验证基线判错，需改写（必须修 3）",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "多处文档与代码或自身陈述矛盾，需统一（必须修 4）",
+    "from": "c7844469261",
+    "taken": true,
+    "by": "c7847580867"
+   },
+   {
+    "what": "README 的 “Trying the tool-building loop” 段无法照做 --expect，使用边界说明不足（应该修 1）",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "README 189 行的事实需核对，并建议补充 --wrong -> --fix 未在真实模型上跑过的边界（应该修 2）",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "文档与实现的边界行为不一致，如 --expect \"\" 的判断应改为 is not None（应该修 3）",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "tests/test_said_wrong.py 与 break_the_code.py 漏掉若干关键机制的覆盖（应该修 4）",
+    "from": "c7844469261",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 282,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 286,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Q1–Q5 were not answered because the #284 full text was missing, and the worker asked for it to be pasted into the ticket",
+    "from": "c7846996874",
+    "taken": true,
+    "by": "c7847095473"
+   },
+   {
+    "what": "The proposed approach does not fully satisfy SEALING.md §2.1 and §2.3, so the rule needs to be met or amended before it proceeds",
+    "from": "c7846996874",
+    "taken": true,
+    "by": "c7847095473"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 288,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Adding the src/sate/act.py line-count change to the PR and a format regression unit test for the claude/case1-real-run PR",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   },
+   {
+    "what": "If the premise for the second-batch sealing is not met, revise SEALING.md before drawing any samples",
+    "from": "c7847487428",
+    "taken": true,
+    "by": "c7847537368"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 289,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 290,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "The workflow files were not written and no PR was opened, although the ticket asked for a PR",
+    "from": "c7847919130",
+    "taken": true,
+    "by": "c7848029572"
+   },
+   {
+    "what": "The new YAML was not parsed with pyyaml, a check the ticket asked for (the workflow files must be valid YAML)",
+    "from": "c7847919130",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 296,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 306,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "The src/sate/improve.py adoption bug, where a half-finished adoption followed by a package edit drops the case without freezing, must be fixed now",
+    "from": "c7851477728",
+    "taken": true,
+    "by": "c7851721169"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 309,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "The full test run has 1 failure: tests/test_said_wrong.py:116 still expects the old format. Updating that assertion is outside the named files and is awaiting confirmation.",
+    "from": "c7852212257",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 317,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 319,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Before the loop starts, verify that the #298 check script runs under the real sandbox interpreter and fix that dependency first",
+    "from": "c7855482672",
+    "taken": true,
+    "by": "c7856000842"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 341,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "The claim that the no-tool desk answered the dev-synthetic state correctly has no saved run record to check it against",
+    "from": "c7867294792",
+    "taken": true,
+    "by": "b349"
+   },
+   {
+    "what": "The case-2 claim that the small-model loop cost 0.136 USD needs correcting: the builder was claude-sonnet-5-5 and total spend including the failed first attempt was 0.36 USD",
+    "from": "c7867294792",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 342,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "The reply says the dev-synthetic case-1 run cannot be verified: neither the answer nor the reason for it can be checked from the repo's existing records",
+    "from": "c7867298094",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The reply says the hard cap of 5 USD must be enforced by the execution environment, because loop.py --cap only checks the recorded amount before each step",
+    "from": "c7867298094",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 352,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 353,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 359,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Could not check the previous round's six required changes, because the post did not include their original text",
+    "from": "c7871031137",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Must fix the Section 8 ordering sentence about Codex ranking the staircase item second",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Must fix the Section 5 boundary-table cell reading \"谎报 25（补洞前）\"",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   },
+   {
+    "what": "Must fix the Section 7 item 10 wording about \"先过后败只记为不稳定\"",
+    "from": "c7871031137",
+    "taken": true,
+    "by": "c7871195459"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 361,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Section 1 row 1 (repo-qa) overstates that every sentence cites a line",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 row 4 (bug-fix) omits the date and the fact that the data was not re-run and the raw records are not in the repo",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 rows 5 and 6 (code-writer, airline-desk) omit that the tests replay every run",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 row 7 (queue-desk) omits its core task of finding conflicting PRs",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 row 8 (manifest-desk) does not limit the 3/3 score to the ordinary scoreboard and omits the boundary failures",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 1 preamble and row 9 treat the two tool-building systems as one; the tool-builder fixture is hand-written and the loop was never run end to end on a real model",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 says the second tool crossed the boundary once, but it crossed it twice",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 says the sandbox is a system built-in on Linux, which is false; bwrap must be installed separately",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 says YAML is a prerequisite for a system to change itself, which overstates a design preference",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 2 closing claim that the system runs and changes itself without the human; this contradicts approval-gated changes and is stated as an absolute",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   },
+   {
+    "what": "Section 4 readability item 6: the repair-path sentence needs to be rewritten for readers who have not read the code",
+    "from": "c7874115194",
+    "taken": true,
+    "by": "c7874138833"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 367,
+  "verdict": "all_taken",
+  "left": [
+   {
+    "what": "Prompt improvement after an ordinary rejection does not automatically reuse the original snapshot (item 7)",
+    "from": "c7875840623",
+    "taken": true,
+    "by": "c7876048320"
+   },
+   {
+    "what": "Budget-stopped ordinary runs are not registered as errors for --fix (item 9)",
+    "from": "c7875840623",
+    "taken": true,
+    "by": "c7876048320"
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 368,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "The 2,156-line parenthetical in the zh and en reports says 'the questions' and 'the questions, the judging, the baselines' are included, but the source README says the count excludes the question and state files.",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "The zh report's line 77 says '按当时合并请求里的说明', which does not match the English version's 'by the notes in the pull requests of that day'.",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "The airline-desk row in the example tables of the zh and en reports does not mention the self-improvement run, so it must be added.",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7876048473"
+   },
+   {
+    "what": "The airline-desk improvement details (2026-12-16, the 7/8 to 8/8 counts, merge commit 9be300f, and the earlier failed attempts) could not be checked because the repo has no git history or PR body.",
+    "from": "c7875965237",
+    "taken": true,
+    "by": "c7881012873"
+   },
+   {
+    "what": "The scope of commit 70097b2 could not be checked against the real diff, because the copy has no .git history.",
+    "from": "c7875965237",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 377,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "The requested check `python3 -m pytest` could not run as asked, so the tests were run with `python3.14` instead",
+    "from": "c7887135397",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 384,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Fix the billing isolation gap (ledger and subprocess lack permission isolation) and the result status, so a failed final rule check no longer reports success",
+    "from": "c7889019557",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Access inside the called modules was not verified, so the reads question was not fully checked",
+    "from": "c7889019557",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Whether the literals in run.py appear in the debug samples could not be checked from the source alone",
+    "from": "c7889019557",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 387,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 389,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "B's preset divergence count should be 12/18, not the 13/18 on the page",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The claim that the migration is effective should be narrowed, since the package's own contribution cannot be separated out",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The C-vs-E comparison is not enough evidence to say which passes more often, so the conclusion needs narrowing",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The results page's opening should explain the input, what the program delivers, and what the six rules check",
+    "from": "c7891696757",
+    "taken": true,
+    "by": "c7891755217"
+   },
+   {
+    "what": "The three commands could not check the remaining costs, build time, or line counts; the build-time part is not named in any later entry",
+    "from": "c7891696757",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 395,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ },
+ {
+  "ticket": 396,
+  "verdict": "open",
+  "left": [
+   {
+    "what": "Completion, re-ask and checkpoint check still lets missing re-ask evidence pass (judge only walks existing snapshots)",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Exact numbers are still misread: the rule 1 JSON round-trip rounds confidence 1.00000000000000001 to 1.0",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Lock and handoff lack a completeness check: the 18-run check only matches expected names, and a missing state directory passes",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed date is not re-derived from the reviewed comment times before the run starts",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results table returns early when a run's driver record is missing, so its ledger cost is not reconciled",
+    "from": "c7895302850",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "unsure": ""
+ },
+ {
+  "ticket": 399,
+  "verdict": "nothing_left",
+  "left": [],
+  "unsure": ""
+ }
+]
