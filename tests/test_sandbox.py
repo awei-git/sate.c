@@ -134,6 +134,47 @@ def test_the_models_own_client_is_started_with_its_limits(projects, tmp_path, mo
     assert asked["there"] and not asked["cwd"].exists()          # a folder of its own, gone afterwards
 
 
+def test_the_models_own_client_is_started_without_what_the_account_is_connected_to(projects, tmp_path, monkeypatch):
+    """Found on real runs: the client is signed in as the person who runs it, and beside no tool
+    of its own it showed the model the tools of everything that account is connected to. About
+    one call in ten then asked for a tool in the client's form, and the run ended blocked. The
+    client is told three things: load no tool server, allow no tool of one, connect to nothing."""
+    monkeypatch.setenv("ENABLE_CLAUDEAI_MCP_SERVERS", "true")    # what the caller's shell says does not decide it
+    system = build(projects / "template", tmp_path / "s", replies={})
+    runtime, asked = system.hurm.runtime, {}
+    runtime.replies = None
+
+    def launch(argv, cwd, timeout_s, env, limits=None):
+        asked.update(argv=argv, env=env)
+        return json.dumps({"result": "ok", "total_cost_usd": 0.01}), None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    binding = type("Binding", (), {"agent": "agent", "model": {"id": next(iter(runtime.models))}})()
+    assert runtime.infer(binding, "anything") == "ok"
+    argv, env = asked["argv"], asked["env"]
+    assert argv[argv.index("--tools") + 1] == "" and "--strict-mcp-config" in argv
+    denied = argv.index("--disallowedTools")
+    assert argv[denied + 1] == "mcp__*" and argv[denied + 2].startswith("--")     # the list ends at the next flag
+    assert argv[argv.index("--output-format") + 1] == "json"                      # and the reply is still read as JSON
+    assert env["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false" and env["TMPDIR"]
+
+
+def test_an_agent_run_is_started_without_what_the_account_is_connected_to(editor, tmp_path, monkeypatch):
+    """The command of an agent run is the package's; the environment it starts in is the engine's.
+    What the account is connected to is turned off there, also for a package that lists the
+    variable among those its command is to see, and with the caller's shell saying otherwise."""
+    monkeypatch.setenv("ENABLE_CLAUDEAI_MCP_SERVERS", "true")
+    edit(editor, lambda p: p["agents"][0]["act"]["env"].append("ENABLE_CLAUDEAI_MCP_SERVERS"))
+    system = live(editor, tmp_path / "s", monkeypatch, "sign")
+    asked = {}
+
+    def launch(argv, cwd, timeout_s, env, limits=None):
+        asked.update(env=env)
+        return json.dumps({"total_cost_usd": 0}), None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(launch))
+    system.run({"sign": "-- ed"})
+    assert asked["env"]["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"
+
+
 def test_a_folder_hidden_or_shown_inside_one_that_is_written_is_not_written(monkeypatch, tmp_path):
     """Found by review: the deployer lets a command write a folder; what is hidden inside it could
     not be read and could still be overwritten."""
