@@ -53,6 +53,7 @@ from pathlib import Path
 
 from hurm import sandbox
 from hurm.candidate import world_of
+from hurm.runtime import NO_CONNECTORS
 from hurm.tooluse import SCOPED, Scope
 from interface import protected
 from records import BadCall, Blocked, Candidate, ModelFailed
@@ -206,6 +207,7 @@ class Act:
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.room('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
+                env.update(NO_CONNECTORS)            # the account's own connections are no part of any package
                 limits = None
                 if runtime.held(f"{agent.name}.agent_run") != "none":    # held to its copy and a scratch folder; the world is not shown
                     scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))

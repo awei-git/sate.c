@@ -44,6 +44,12 @@ DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations
 REQUIRED = ("money_usd", "model_calls", "attempts")
 PROVIDERS = ("claude-cli",)
 MAX_INPUT_BYTES = 1024 * 1024
+# The client that answers for a model is signed in as the person who runs this. Left to itself it
+# also loads what that account is connected to (mail, documents, any tool server set up on the
+# machine) and shows those tools to the model, whatever `--tools` says. None of them is on a
+# package's whitelist, so none is loaded, and none could be called if it were.
+NO_OUTSIDE_TOOLS = ("--strict-mcp-config", "--disallowedTools", "mcp__*")
+NO_CONNECTORS = {"ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
 
 
 UNHELD = []                                   # whether this process has said that nothing holds its commands
@@ -298,7 +304,7 @@ class Runtime:
 
     def _claude_cli(self, model: dict, prompt: str, system: str | None) -> tuple:
         argv = ["claude", "-p", prompt, "--model", model["model"], "--tools", "", "--setting-sources", "",
-                "--output-format", "json"]
+                *NO_OUTSIDE_TOOLS, "--output-format", "json"]
         if model.get("effort"):
             argv += ["--effort", model["effort"]]
         if system:
@@ -307,7 +313,7 @@ class Runtime:
             limits = sandbox.Limits(write=(scratch,), network=True,                        # and it is held all the same
                                     hide=(*self.sealed(), *([self.world] if self.world else [])))
             self.held(f"model {model['id']}")
-            out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch}, limits)
+            out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
         try:
             reply = json.loads(out)
             cost = float(reply.get("total_cost_usd") or 0.0)
