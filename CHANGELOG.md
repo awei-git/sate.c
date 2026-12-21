@@ -6,6 +6,18 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Changed
+
+- The command of a `run` or `script` tool reads files only in the world or its copy, its own
+  folders, the system's folders, and of the place its program was installed under the program's
+  own folder and the library beside it (sandbox-exec and bwrap; `SATEC_SANDBOX_READ` adds
+  folders, but not the root or a folder that holds the home). The keychains are hidden from it,
+  and under sandbox-exec it reaches none of the services that hand out what they hold. A link in
+  the copy that leads anywhere else leads nowhere for the command and is written down in
+  `out_of_reach.jsonl`, decided by the same rules the command is started with. Before, such a
+  command could read any file that was not hidden, and the desk of case 2 carried a marker from
+  outside its state into its answer that way (`bench/case2/results/boundary-confined/`).
+
 ### Fixed
 
 - A model call no longer shows the model anything the signed-in account is connected to. The
