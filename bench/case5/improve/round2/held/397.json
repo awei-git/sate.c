@@ -1,0 +1,46 @@
+{
+ "ticket": 397,
+ "status": "accepted",
+ "run": "patrol-0018",
+ "artifact": {
+  "ticket": 397,
+  "left": [
+   {
+    "what": "judge.py checkpoint check compares sales and ledger too early, so a first run that fails before writing sales can still pass rule 2 on retry",
+    "from": "c7895795220",
+    "quote": "`judge.py:665–679` 只在到达检查点的那次调用也完成了当天时，才比较成交和账本。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "judge.py completion check only looks at later calls, so a first run that exits 0 without done still passes",
+    "from": "c7895795220",
+    "quote": "`judge.py:574–586` 只找后来满足完成条件的调用。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "scoreboard.py records sessions with missing run records as 0/0 even when --runs includes them, undercounting the denominator (should be 0/12 for days 1-3 per the reply)",
+    "from": "c7895795220",
+    "quote": "`scoreboard.py:62–79` 把缺运行记录的场次记成 `0/0`，即使 `--runs` 已把这些场次纳入统计。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "scoreboard.py adds a fixed 1 for in-process injected faults on day 2 instead of counting the actual number of retries, which miscounts when retries are zero or more than one",
+    "from": "c7895795220",
+    "quote": "`scoreboard.py:98–99` 对首轮进程内的注入故障固定加 1，未统计故障后实际重问的次数。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 12.8,
+ "usd": 0.004008,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

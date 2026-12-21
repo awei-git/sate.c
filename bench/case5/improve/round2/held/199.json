@@ -1,0 +1,130 @@
+{
+ "ticket": 199,
+ "status": "accepted",
+ "run": "patrol-0003",
+ "artifact": {
+  "ticket": 199,
+  "left": [
+   {
+    "what": "director.yaml 新增两条检查可被绕过（0 委派或篡改条目仍被 accepted）",
+    "from": "c7807313889",
+    "quote": "新增两条检查可被彻底绕过（0 委派或篡改条目均可 `accepted`）",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "seatbelt 对 write 目录内的 hide/show 未禁止写入",
+    "from": "c7807313889",
+    "quote": "Seatbelt 对 `write` 目录内部的 `hide`（和 `show`）未禁止写入",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "同深度路径上 show/write 覆盖 hide",
+    "from": "c7807313889",
+    "quote": "同深度路径 `show`/`write` 覆盖 `hide`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "bwrap 缺少 PID/IPC 隔离，且跳过不存在的隐藏路径",
+    "from": "c7807313889",
+    "quote": "bwrap 缺少 PID 与 IPC 隔离，且跳过不存在的隐藏路径",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "默认放开全局读取加黑名单过窄，联网时可外传敏感文件",
+    "from": "c7807313889",
+    "quote": "默认放开全局读取 + 黑名单过窄，在 `agent_run` 联网时可直接外传敏感文件",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "候选副本把包目录一起拷进可展示目录",
+    "from": "c7807313889",
+    "quote": "候选副本会把包目录一起拷进可展示目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "多系统 sealed() 漏隐藏上下级与兄弟包",
+    "from": "c7807313889",
+    "quote": "多系统 `sealed()` 漏隐藏上下级与兄弟包",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "二层试验副本的 package_dir 为 None，不隐藏包",
+    "from": "c7807313889",
+    "quote": "`trial == DEPTH`（2）时 `package_dir` 为 `None`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "world 内软链接绕过 Scope 的 exclude 与 paths",
+    "from": "c7807313889",
+    "quote": "world 内部软链接可绕过 `Scope` 的 `exclude` 与 `paths`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "交付失败后受管记忆仍记为 accepted",
+    "from": "c7807313889",
+    "quote": "`candidate.settle` 交付失败时，受管记忆已提前写入 `accepted` 导致状态分裂",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "纯越权修改时绕过 left_scope，improve.n>1 时仍重跑",
+    "from": "c7807313889",
+    "quote": "纯越权修改时绕过 `left_scope`，在 `improve.n > 1` 下仍触发改进重跑",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "派发方余额为 0 且未声明维度时委派仍被放行，突破父级硬上限",
+    "from": "c7807313889",
+    "quote": "派发方某 `CARRIED` 维度余额恰好为 0 且委派工具未显式声明该维度时，委派仍被放行并突破父级硬上限",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "_claude_cli 与 agent_run 的沙箱与环境约束不一致",
+    "from": "c7807313889",
+    "quote": "`_claude_cli` 与 `agent_run` 的沙箱与环境约束不一致",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "listed_by 短哈希双向前缀匹配可放行带垃圾后缀的伪造提交 id",
+    "from": "c7807313889",
+    "quote": "`listed_by` 对短哈希做双向前缀匹配可能放行带垃圾后缀的伪造提交 id",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "账本读取侧缺少 BUDGET_LOCK",
+    "from": "c7807313889",
+    "quote": "账本读取侧缺少 `BUDGET_LOCK`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "docs/project-package.md 等文档说法与代码自相矛盾或说过头",
+    "from": "c7807313889",
+    "quote": "`docs/project-package.md` 存在明显自相矛盾与过时描述",
+    "taken": true,
+    "by": "c7808039922"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 47.0,
+ "usd": 0.017797,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

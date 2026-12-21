@@ -1,0 +1,37 @@
+{
+ "outcome": "refused by the engine: the change did not fix the task it was for",
+ "status": "not_accepted",
+ "detail": "gain-over-baseline",
+ "reason_given_by_the_tuner": "The patrol listed as left a check the reply said it did not run (writing generated files over the working folder), although the ticket never asked for it; the ask was to regenerate and compare, which the reply says was done. The new rule makes the patrol compare each not-done statement with what the ticket asked, and count it as left only when the ask called for it, so such a reply yields nothing_left.",
+ "failed": [
+  {
+   "criterion": "gain-over-baseline",
+   "observation": {
+    "baseline": "v1",
+    "cases": [
+     "a-question-nobody-answered",
+     "a-reply-that-leaves-nothing",
+     "wrong-patrol-0001"
+    ],
+    "baseline_passed": 2,
+    "candidate_passed": 2,
+    "fixed": [],
+    "regressions": [],
+    "passed_with": [
+     "a-question-nobody-answered",
+     "a-reply-that-leaves-nothing"
+    ],
+    "must_fix": [
+     "wrong-patrol-0001"
+    ]
+   }
+  }
+ ],
+ "cost": {
+  "money_usd": 0.459668,
+  "model_calls": 55.0,
+  "attempts": 2.0,
+  "tool_calls": 2.0,
+  "delegations": 0.0
+ }
+}

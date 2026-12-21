@@ -1,0 +1,95 @@
+{
+ "ticket": 354,
+ "status": "accepted",
+ "run": "patrol-0013",
+ "artifact": {
+  "ticket": 354,
+  "left": [
+   {
+    "what": "README.md:33-41 repository table omits the bench/ directory",
+    "from": "c7870455549",
+    "quote": "漏掉整个 `bench/` 目录",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "README.md:125-134 example package table lists 9 of 11 packages",
+    "from": "c7870455549",
+    "quote": "漏掉 `projects/manifest-desk` 和 `projects/digest-tool-builder`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "README.md:171-172, 188-189 and docs/project-package.md:708 say no model has built a tool in the loop, which is out of date",
+    "from": "c7870455549",
+    "quote": "已过时：`bench/case2/results/README.md` 与 `ladder/README.md` 已有 3 次真实模型端到端跑通造工具闭环的留存记录",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "CHANGELOG.md:9 says the repository has four content folders and the changelog does not record bench/case2 or the two new packages",
+    "from": "c7870455549",
+    "quote": "完全没记 `bench/case2/`、`manifest-desk`、`digest-tool-builder`",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "CHANGELOG.md:118 says queue-desk has not been run on a model, which is out of date",
+    "from": "c7870455549",
+    "quote": "the current package has not been run on a model.",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "CHANGELOG.md:258 and CHANGELOG.md:365 contradict each other on whether a stopped or errored run continues from its copy",
+    "from": "c7870455549",
+    "quote": "Only a run that broke off (`stopped`, `error`) is gone on from.",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "CONTRIBUTING.md:38 says the test replies are recorded from live runs, but queue-desk, tool-builder and the test fixture replies are hand-written",
+    "from": "c7870455549",
+    "quote": "`queue-desk`/`tool-builder`/测试夹具包的回复为手写",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "bench/case1/README.md Layout omits holds.py, say_wrong.py, batch1/trial/ and batch1/sonnet/",
+    "from": "c7870455549",
+    "quote": "漏列 `holds.py`、`say_wrong.py`、`batch1/trial/`、`batch1/sonnet/`",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "Summary tables in bench/case1/batch1/trial/README.md and batch1/sonnet/README.md have fewer rows than the scoreboard prints",
+    "from": "c7870455549",
+    "quote": "简表未列出计分板打印的 3 条超 `max_usd=2` 警告",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "bench/case2/README.md still says the four states, and its Layout omits results/",
+    "from": "c7870455549",
+    "quote": "漏列 `results/`",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "docs/project-package.md:724-731 says exit code 1 means a case failed, but --fix also returns 1 with unresolved errors",
+    "from": "c7870455549",
+    "quote": "`--fix` 在仍有未结/待批错误时也返回 `1`",
+    "taken": true,
+    "by": "b358"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 45.2,
+ "usd": 0.01404,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

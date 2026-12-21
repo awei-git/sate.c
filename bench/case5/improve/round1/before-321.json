@@ -1,0 +1,25 @@
+{
+ "ticket": 321,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 321,
+  "left": [
+   {
+    "what": "make.py was never run to write the inputs into the workspace path, so the repo's inputs/ are not shown to be what it generates",
+    "from": "c7856718921",
+    "quote": "未在当前沙箱里直接向工作区路径执行 `make.py` 覆写写入。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 29.2,
+ "usd": 0.011461,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

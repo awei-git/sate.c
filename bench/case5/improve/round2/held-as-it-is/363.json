@@ -1,0 +1,39 @@
+{
+ "ticket": 363,
+ "status": "accepted",
+ "run": "patrol-0016",
+ "artifact": {
+  "ticket": 363,
+  "left": [
+   {
+    "what": "Item 3: rewrite the claim as '3 benchmark problems, 5 cases' (code-writer case count)",
+    "from": "c7874339858",
+    "quote": "第 3 条写成「3 道基准题、5 个用例」",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Item 4: rewrite the claim as '7 upstream cases plus 1 new case' (airline-desk case count)",
+    "from": "c7874339858",
+    "quote": "第 4 条写成「7 个上游用例加 1 个新增用例」",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Item 7: state that the recordings include model replies and Claude Code file changes, and narrow the test wording to 'calls the default regression'",
+    "from": "c7874339858",
+    "quote": "第 7 条写清录制内容包括模型回复和 Claude Code 的文件改动，并将测试表述收窄为「调用默认回归」",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 48.1,
+ "usd": 0.009776,
+ "model_calls": 5,
+ "tool_calls": 4,
+ "attempts": 1
+}

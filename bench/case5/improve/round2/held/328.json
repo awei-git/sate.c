@@ -1,0 +1,95 @@
+{
+ "ticket": 328,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 328,
+  "left": [
+   {
+    "what": "wire.py must raise --model-calls to at least 160-200, or the 10 desk reruns hit the 90 cap",
+    "from": "c7857659436",
+    "quote": "`wire.py` 必须把 `--model-calls` 调到至少 160–200，否则会在中途撞限作废",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The original repo must be hidden with SATEC_SANDBOX_HIDE, or the builder can read the hidden cases and answers",
+    "from": "c7857659436",
+    "quote": "builder 可直接读 `bench/case2/` 的隐藏用例与答案",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The stop condition for the no-tool desk is too loose; it should not wait for all three cases to pass",
+    "from": "c7857659436",
+    "quote": "不应等到“三个都答对”才停",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The not-provable list is missing three items",
+    "from": "c7857659436",
+    "quote": "“不证明”清单漏了三条",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The blocked/unaccepted --run route is expected to end at no_gain before approval",
+    "from": "c7857659436",
+    "quote": "被拦/未接受路线（`--run` 自动叫造工具者）极易断在 `no_gain`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "say_wrong.py must constrain both misses and false alarms under the mismatches has/has_no rules",
+    "from": "c7857659436",
+    "quote": "`say_wrong.py` 须按 `src/hurm/runtime.py:mismatches` 的 `has`/`has_no` 规则同时约束漏报与误报",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "The no-tool desk needs three degenerations closed: a changed file per state, random multi-line content, and semantically plausible single-character changes",
+    "from": "c7857659436",
+    "quote": "无法心算 SHA-256，但须堵三处退化",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "Input files must be non-executable, UTF-8, and at most 1MB in total",
+    "from": "c7857659436",
+    "quote": "输入文件必须无执行权限、UTF-8 编码、总量 ≤ 1MB",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "Budget totals must be accumulated by an external script with a hard stop",
+    "from": "c7857659436",
+    "quote": "但须靠外部脚本跨步骤累加并硬停",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The loop.py run path exits on engine exit 2 without writing run.json, losing the cost record",
+    "from": "c7857659436",
+    "quote": "会导致 `loop.py run` 直接失败退出且不写 `run.json`（丢失花费记录）",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "Human review of the diff must check whether the tooluse.yaml regex is too wide",
+    "from": "c7857659436",
+    "quote": "人审 diff 时须检查 `tooluse.yaml` 正则是否过宽（如 `.*`）",
+    "taken": true,
+    "by": "b330"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 119.8,
+ "usd": 0.036945,
+ "model_calls": 11,
+ "tool_calls": 11,
+ "attempts": 2
+}

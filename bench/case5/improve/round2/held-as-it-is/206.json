@@ -1,0 +1,67 @@
+{
+ "ticket": 206,
+ "status": "accepted",
+ "run": "patrol-0005",
+ "artifact": {
+  "ticket": 206,
+  "left": [
+   {
+    "what": "Approval can adopt content that did not pass final verification (the proposal text can be edited after promotion and before approval)",
+    "from": "c7816521538",
+    "quote": "晋级后修改 `proposal.json` 中的 prompt，再向原问题提交 `approve`，即使答复写的是另一候选，`fix()` 仍会采纳修改后的文本。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Protected changes have no answerable gate, and some paths keep running",
+    "from": "c7816521538",
+    "quote": "受保护修改没有可答的门禁，部分路径还继续运行。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "A hard-cap stop may leave no pending question",
+    "from": "c7816521538",
+    "quote": "硬顶停止可能没有待答问题。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The zero-question guarantee before promotion does not cover trial and final runs",
+    "from": "c7816521538",
+    "quote": "零提问保证覆盖不到试跑和终验。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Docs promise zero questions before promotion, which does not match the code",
+    "from": "c7816521538",
+    "quote": "`docs/project-package.md:468` 承诺晋级前零提问、随后采纳该候选。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Could not confirm that the ledger split matches main exactly (behavior-change check was not completed)",
+    "from": "c7816521538",
+    "quote": "当前副本不足以逐项确认这些细节与 `main` 完全一致。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The original #204 comment text was not obtained, so the regression steps could not be run as written",
+    "from": "c7816521538",
+    "quote": "未运行依赖 Git 的原用例，也未取得 #204 评论原文。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 36.0,
+ "usd": 0.013704,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

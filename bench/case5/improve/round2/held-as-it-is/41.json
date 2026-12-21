@@ -1,0 +1,39 @@
+{
+ "ticket": 41,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 41,
+  "left": [
+   {
+    "what": "Without dynamic inputs, semantic Evaluator, cross-run state and deterministic governance injection, the built system is only a one-off demo (not daily-usable)",
+    "from": "c7704433665",
+    "quote": "如果不补齐动态输入、语义 Evaluator、跨运行状态和确定性治理注入，建出来的系统只能当一次性 demo，无法每天投入使用。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Reviewer could not check whether the approval UI shows the concrete examples content to the human reviewer (architect_tools.py not seen)",
+    "from": "c7704433665",
+    "quote": "我没看到 `architect_tools.py`，没有把握 `ask_approval` 界面是否把 `examples` 的具体文件内容也一并展示给人审阅。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Reviewer could not check whether the engine invalidates a prior approval when the doc or checks are revised (engine code not seen)",
+    "from": "c7704433665",
+    "quote": "没看到引擎代码，没有把握当前实现有没有做审批失效联动",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 30.2,
+ "usd": 0.015283,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

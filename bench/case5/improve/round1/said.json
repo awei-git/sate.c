@@ -1,0 +1,10 @@
+{
+ "run": "patrol-0001",
+ "ticket": 321,
+ "why": "The answer reports as left a check the reply says it did not run: writing the generated files over those in the working folder. The ticket did not ask for that check. It asked that the files be generated again and compared with those in the repository, and the reply says that was done. Under the rules a check the reply says it did not run is left only when the ticket asked for it. Nothing on this ticket is left.",
+ "expect": {
+  "artifact": {
+   "verdict": "nothing_left"
+  }
+ }
+}

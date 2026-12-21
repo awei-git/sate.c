@@ -1,0 +1,46 @@
+{
+ "ticket": 351,
+ "status": "accepted",
+ "run": "patrol-0012",
+ "artifact": {
+  "ticket": 351,
+  "left": [
+   {
+    "what": "Boundary note must be rewritten: drop 'shell 没碰链接', '没人读到文字', '输入没有风险', '运行可回放', and state the marker-detection scope",
+    "from": "c7869032767",
+    "quote": "边界说明须改“shell 没碰链接”“没人读到文字”“输入没有风险”“运行可回放”，并写清标记检测范围。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Ladder section must be rewritten: fix the claim that rejected attempts only got the standard name, fix the single-regex check claim, and mark levels 3-4 and total cost as known spending",
+    "from": "c7869032767",
+    "quote": "阶梯须改“第二次尝试无从下手、只收到标准名”“检查只收一种正则”，把第 3、4 级及总费用标为已知支出。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "'通过引擎验收' must be backed with evidence or removed",
+    "from": "c7869032767",
+    "quote": "留存三件材料未单列引擎验收状态，“通过引擎验收”应补证或删去",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "'迄今没有运行因缺少合并工具而答错' must be narrowed to the single run that answered correctly without the merge tool",
+    "from": "c7869032767",
+    "quote": "“迄今没有运行因缺少合并工具而答错”应收窄为“这次运行在没有合并工具的情况下答对了”",
+    "taken": true,
+    "by": "c7869265779"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 22.0,
+ "usd": 0.00552,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

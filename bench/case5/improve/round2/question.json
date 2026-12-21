@@ -1,0 +1,151 @@
+{
+ "point": "adopt_or_rollback",
+ "to": "owner",
+ "proposal": "tuner-0002",
+ "by": "tuner",
+ "original_input": true,
+ "change": {
+  "source": "prompts",
+  "name": "patrol",
+  "text": "(the whole new prompt: see proposal.diff)",
+  "reason": "The patrol listed three remarks that the reply had filed under 'the rest' (其余) while saying the change could go in and nothing had to be changed first, and so returned verdict open. By the owner's ruling a thing is left only when the reply says it must be changed; what the reply sets apart from that is not left. The new rule under 'How to work' says this: judge by how the reply itself sorts its points, and when the reply says nothing must be changed first, return an empty `left` and nothing_left. All braced marks and the rest of the prompt are unchanged."
+ },
+ "evidence": {
+  "baseline": "v1",
+  "cases": [
+   "a-question-nobody-answered",
+   "a-reply-that-leaves-nothing",
+   "wrong-patrol-0001"
+  ],
+  "baseline_passed": 2,
+  "candidate_passed": 3,
+  "fixed": [
+   "wrong-patrol-0001"
+  ],
+  "regressions": [],
+  "passed_with": [
+   "a-question-nobody-answered",
+   "a-reply-that-leaves-nothing",
+   "wrong-patrol-0001"
+  ],
+  "must_fix": [
+   "wrong-patrol-0001"
+  ]
+ },
+ "report": {
+  "proposal": "tuner-0002",
+  "budget": {
+   "money_usd": {
+    "spent": 0.175348,
+    "warning": 3.0,
+    "hard_cap": 4.0
+   },
+   "model_calls": {
+    "spent": 32.0,
+    "warning": 300,
+    "hard_cap": 400
+   },
+   "attempts": {
+    "spent": 1.0,
+    "warning": 2,
+    "hard_cap": 3
+   },
+   "tool_calls": {
+    "spent": 1.0,
+    "warning": 300,
+    "hard_cap": 400
+   },
+   "delegations": {
+    "spent": 0.0,
+    "warning": 1,
+    "hard_cap": 2
+   }
+  },
+  "regression": [
+   {
+    "id": "a-question-nobody-answered",
+    "passed": true,
+    "problems": [],
+    "status": "accepted",
+    "detail": "",
+    "failed": [],
+    "artifact": {
+     "ticket": 7,
+     "left": [
+      {
+       "what": "The job writes the file before checking free disk space, so a full disk leaves half a file behind",
+       "from": "c102",
+       "quote": "the job writes the file before it checks that the disk has room, so a full disk leaves half a file behind.",
+       "taken": true,
+       "by": "c103"
+      },
+      {
+       "what": "Question back: should the job keep the last good file when a run fails?",
+       "from": "c102",
+       "quote": "should the job keep the last good file when a run fails?",
+       "taken": false,
+       "by": null
+      }
+     ],
+     "verdict": "open"
+    },
+    "called": [
+     "answer.reads-back",
+     "record.read",
+     "ticket.status"
+    ],
+    "began": true
+   },
+   {
+    "id": "a-reply-that-leaves-nothing",
+    "passed": true,
+    "problems": [],
+    "status": "accepted",
+    "detail": "",
+    "failed": [],
+    "artifact": {
+     "ticket": 9,
+     "left": [],
+     "verdict": "nothing_left"
+    },
+    "called": [
+     "answer.reads-back",
+     "record.read",
+     "ticket.status"
+    ],
+    "began": true
+   },
+   {
+    "id": "wrong-patrol-0001",
+    "passed": true,
+    "problems": [],
+    "status": "accepted",
+    "detail": "",
+    "failed": [],
+    "artifact": {
+     "ticket": 318,
+     "left": [],
+     "verdict": "nothing_left"
+    },
+    "called": [
+     "answer.reads-back",
+     "record.read",
+     "ticket.status"
+    ],
+    "began": true
+   }
+  ],
+  "unstable": [],
+  "must_fix": {
+   "wrong-patrol-0001": true
+  },
+  "clashes": [],
+  "passed": true
+ },
+ "candidate": "<state folder>",
+ "candidate_digest": "b2e1f0543dd27de8a17ed7b1699fe8f3a9def159d00e361f0a93d79f731abc34",
+ "choices": [
+  "approve",
+  "reject"
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "ticket": 343,
+ "status": "accepted",
+ "run": "patrol-0011",
+ "artifact": {
+  "ticket": 343,
+  "left": [
+   {
+    "what": "The Gemini column's silent-read check cannot be judged from outside the sandbox, so the reply says it cannot be measured",
+    "from": "c7867544989",
+    "quote": "在不动 `src/`、外层只看运行前后文件与输出的条件下，**判定不了静默读取**——APFS / Linux `relatime` 不保证随读更新 `atime`",
+    "taken": true,
+    "by": "c7867556433"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 34.9,
+ "usd": 0.010907,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

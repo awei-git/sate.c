@@ -1,0 +1,53 @@
+{
+ "ticket": 394,
+ "status": "accepted",
+ "run": "patrol-0017",
+ "artifact": {
+  "ticket": 394,
+  "left": [
+   {
+    "what": "Completion, re-ask and checkpoint checks must be verified per call and checkpoint evidence kept for each day",
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Trade-order acceptance must follow the reference order, and the exact-number parsing must be fixed",
+    "from": "c7894801616",
+    "quote": "应按参考成交顺序验收。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Lock coverage and stage handoff must be bound to the original lock, batch and earlier-day artifacts",
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed, input isolation and cost-cap handling must be fixed, including isolating the driver from other days' data",
+    "from": "c7894801616",
+    "quote": "驱动复制单日目录，却没有隔离进程对其他日期、参考答案和运行记录的读取。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Result table denominator and sources must be recomputed from the planned six runs per column, with the outstanding metrics completed",
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 21.5,
+ "usd": 0.006609,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

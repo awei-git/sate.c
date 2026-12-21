@@ -1,0 +1,32 @@
+{
+ "ticket": 351,
+ "status": "accepted",
+ "run": "patrol-0012",
+ "artifact": {
+  "ticket": 351,
+  "left": [
+   {
+    "what": "The script function has not been verified; the last acceptance run stopped at the tool entry.",
+    "from": "c7869032767",
+    "quote": "最后一次验收卡在工具条目处，脚本功能仍未验证",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The three materials do not list engine acceptance status, so the claim 'passed engine acceptance' must be backed up or removed.",
+    "from": "c7869032767",
+    "quote": "留存三件材料未单列引擎验收状态，“通过引擎验收”应补证或删去",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 25.0,
+ "usd": 0.006932,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

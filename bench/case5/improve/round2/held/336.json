@@ -1,0 +1,60 @@
+{
+ "ticket": 336,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 336,
+  "left": [
+   {
+    "what": "README sentence on desk-adopted-tool: the three states were not given to the builder or the desk, but d1 came from the same generator",
+    "from": "c7860136643",
+    "quote": "on three states neither it nor the builder had been given",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Step 1 claims five files were marked unverified, which has no supporting record",
+    "from": "c7860136643",
+    "quote": "It was accepted, with the five files that are there marked unverified",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The no-hand-edit claim rests only on the runner's self-report and needs to say so",
+    "from": "c7860136643",
+    "quote": "No line was changed by hand between step 1 and the last run of the table.",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Loop cost is 0.133 USD, which leaves out step 1's 0.003 and so understates the total",
+    "from": "c7860136643",
+    "quote": "Cost of the loop: 0.133 USD, of which the builder 0.049 and the desk's runs inside --fix 0.084",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Not-proven section says the builder's prompt only gives the tool and contract, but it pre-writes the path regex, exit-code rules and near-ready desk prompt",
+    "from": "c7860136643",
+    "quote": "and the builder's prompt says how the desk is to use it.",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Line counts are wrong: about 2,100 lines with 630 of tests does not match the measured 2,156 or 2,362 with 645 of tests",
+    "from": "c7860136643",
+    "quote": "The packages, the contract, its hidden cases and the scripts around them are about 2,100 lines written beforehand, 630 of them tests",
+    "taken": true,
+    "by": "c7860161349"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.3,
+ "usd": 0.007281,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

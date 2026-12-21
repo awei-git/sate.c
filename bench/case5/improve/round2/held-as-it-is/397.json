@@ -1,0 +1,46 @@
+{
+ "ticket": 397,
+ "status": "accepted",
+ "run": "patrol-0018",
+ "artifact": {
+  "ticket": 397,
+  "left": [
+   {
+    "what": "Early-checkpoint path still passes rule 2: judge compares trades and ledger only if the checkpoint call also completed the day",
+    "from": "c7895795220",
+    "quote": "**检查点过早仍能通过。** `judge.py:665–679` 只在到达检查点的那次调用也完成了当天时，才比较成交和账本。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Run with no done marker but exit 0 still passes: judge only looks at calls that later meet the completion condition",
+    "from": "c7895795220",
+    "quote": "**未完成却退出 0 仍能通过。** `judge.py:574–586` 只找后来满足完成条件的调用。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Scoreboard denominator undercounts: sessions with missing run records are counted as 0/0 even when --runs includes them",
+    "from": "c7895795220",
+    "quote": "**预设分歧的分母会少算。** `scoreboard.py:62–79` 把缺运行记录的场次记成 `0/0`，即使 `--runs` 已把这些场次纳入统计。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Day-2 retry call count is wrong: a fixed +1 is added for the in-process injected fault instead of counting actual re-asks",
+    "from": "c7895795220",
+    "quote": "**第 2 天的重试调用数会错。** `scoreboard.py:98–99` 对首轮进程内的注入故障固定加 1，未统计故障后实际重问的次数。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 23.7,
+ "usd": 0.00721,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

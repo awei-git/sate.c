@@ -1,0 +1,25 @@
+{
+ "ticket": 355,
+ "status": "accepted",
+ "run": "patrol-0014",
+ "artifact": {
+  "ticket": 355,
+  "left": [
+   {
+    "what": "The full delivery was not done: only a file inventory was made, with no file changes, no test runs, and no check of model costs",
+    "from": "c7870171702",
+    "quote": "本次只做了文件清点，没有修改文件、运行测试或核验模型费用。",
+    "taken": true,
+    "by": "c7871173778"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 11.1,
+ "usd": 0.003791,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

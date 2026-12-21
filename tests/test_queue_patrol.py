@@ -123,3 +123,70 @@ def test_the_cases_are_tickets_as_the_snapshot_writes_them(projects):
     for c in yaml.safe_load((projects / "queue-patrol" / "cases.yaml").read_text()):
         ticket, thread, mentions = (json.loads(c["world"][f"{n}.json"]) for n in ("ticket", "thread", "mentions"))
         assert snapshot.render(ticket, thread, mentions) == c["world"]
+
+
+# -- bench/case5: the scripts that count, for the improvement step
+
+def answers(folder, **by_ticket):
+    """A folder of answers as patrol.py writes them: ticket -> list of (reply, quote, taken) or None for a run with no answer."""
+    folder.mkdir()
+    for name, things in by_ticket.items():
+        n = int(name[1:])
+        row = ({"ticket": n, "status": "blocked", "artifact": None} if things is None else
+               {"ticket": n, "status": "accepted", "artifact": {"ticket": n, "verdict": "open", "left": [
+                   {"what": "w", "from": f, "quote": q, "taken": t, "by": None} for f, q, t in things]}})
+        (folder / f"{n}.json").write_text(json.dumps(row))
+    return folder
+
+
+def test_the_split_is_fixed_by_the_ticket_numbers_and_leaves_the_gate_out():
+    split = loaded("case5_split", ROOT / "bench" / "case5" / "split.py").split
+    halves = split(list(range(1, 21)), [3, 4])
+    assert halves == split(list(range(20, 0, -1)), [4, 3])           # the order they come in changes nothing
+    assert len(halves["improve"]) == len(halves["test"]) == 9 and not set(halves["improve"]) & set(halves["test"])
+    assert not {3, 4} & (set(halves["improve"]) | set(halves["test"]))
+
+
+def test_a_change_that_reports_less_of_everything_shows_as_things_that_hold_lost(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "bench" / "case5"))
+    held = loaded("held", ROOT / "bench" / "case5" / "held.py")
+    reported = [{"ticket": 5, "item": 1, "from": "c1", "quote": "the totals were not checked against the ledger", "what": "w"},
+                {"ticket": 5, "item": 2, "from": "c1", "quote": "the optional rename can wait for a later change", "what": "w"},
+                {"ticket": 6, "item": 1, "from": "c9", "quote": "the second half of the file was never read here", "what": "w"}]
+    checked = [{"ticket": 5, "item": 1, "left": True, "taken_by": None}, {"ticket": 5, "item": 2, "left": False, "taken_by": None},
+               {"ticket": 6, "item": 1, "left": True, "taken_by": "c12"}]
+    quiet = answers(tmp_path / "quiet", t5=[], t6=None)
+    said = held.count(quiet, reported, checked, [5, 6])
+    assert (said["holds"], said["holds_reported"], said["does_not_hold"], said["does_not_hold_reported"]) == (1, 0, 2, 0)
+    assert said["lost"] == ["5.1"] and said["no_answer"] == [6]
+    better = answers(tmp_path / "better", t5=[("c1", "totals were not checked against the ledger, as", False),
+                                              ("c1", "something nobody has judged yet at all", False)],
+                     t6=[("c9", "the second half of the file was never read here", True)])      # said taken: not reported
+    said = held.count(better, reported, checked, [5, 6])
+    assert (said["holds_reported"], said["does_not_hold_reported"], said["not_judged"], said["lost"]) == (1, 0, 1, [])
+    same_reply_only = answers(tmp_path / "other", t5=[("c2", "the totals were not checked against the ledger", False)], t6=[])
+    assert held.count(same_reply_only, reported, checked, [5, 6])["holds_reported"] == 0       # another reply: another thing
+
+
+def test_the_sheet_of_differences_does_not_say_which_version_said_what(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "bench" / "case5"))
+    differ = loaded("differ", ROOT / "bench" / "case5" / "differ.py")
+    a = ("c1", "the totals were not checked against the ledger", False)
+    b = ("c1", "the optional rename can wait for a later change", False)
+    c = ("c4", "nobody answered whether the old export is still read", False)
+    d = ("c4", "the timing column has no source named anywhere", False)
+    first = answers(tmp_path / "first", t5=[a, b, d], t6=[a], t7=[a])
+    again = answers(tmp_path / "again", t5=[a, b], t6=[a], t7=None)
+    after = answers(tmp_path / "after", t5=[a, c], t6=[], t7=[a])
+    found = differ.compare([first, again], after, [5, 6, 7])
+    assert found["not_compared"] == [7] and found["same"] == 1 and found["unsteady"] == 1        # d: one run of two
+    assert [(t["ticket"], t["quote"]) for t in found["dropped"]] == [(5, b[1]), (6, a[1])]
+    assert [(t["ticket"], t["quote"]) for t in found["added"]] == [(5, c[1])]
+    import subprocess
+    done = subprocess.run([sys.executable, str(ROOT / "bench" / "case5" / "differ.py"), "--before", str(first), str(again),
+                           "--after", str(after), "--tickets", "5", "6", "7", "--sheet", str(tmp_path / "sheet.json"),
+                           "--key", str(tmp_path / "key.json")], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    sheet, key = json.loads((tmp_path / "sheet.json").read_text()), json.loads((tmp_path / "key.json").read_text())
+    assert len(sheet) == 3 and all(set(row) == {"n", "ticket", "from", "quote", "what", "holds"} for row in sheet)
+    assert sorted(key.values()) == ["added", "dropped", "dropped"] and "dropped" not in json.dumps(sheet)

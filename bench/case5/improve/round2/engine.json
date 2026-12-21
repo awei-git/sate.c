@@ -1,0 +1,11 @@
+{
+ "outcome": "passed the engine's check; put to the owner as a question; not adopted",
+ "status": "accepted",
+ "cost": {
+  "money_usd": 0.175348,
+  "model_calls": 32.0,
+  "attempts": 1.0,
+  "tool_calls": 1.0,
+  "delegations": 0.0
+ }
+}

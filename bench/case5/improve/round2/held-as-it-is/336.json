@@ -1,0 +1,67 @@
+{
+ "ticket": 336,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 336,
+  "left": [
+   {
+    "what": "Spend figures 0.36 and 0.15 USD have no record and cannot be checked",
+    "from": "c7860136643",
+    "quote": "及总花费 `0.36`/`0.15` USD 无留档，没法核对。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Add the three-state and d1 generation note to the desk-adopted-tool description",
+    "from": "c7860136643",
+    "quote": "补充三态与 `d1` 同由 `make.py` 同分布生成",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Record the before output and counts for step 1, or drop the unverified claim",
+    "from": "c7860136643",
+    "quote": "补存 `before` 的输出/计数到留档",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "State that the no-hand-edit claim is the runner's own record and cannot be verified from the files alone",
+    "from": "c7860136643",
+    "quote": "说明这是运行者自述记录（`hand_changed_lines: 0`），不能仅由留档独立验证。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Correct the loop cost to 0.136 USD including step 1",
+    "from": "c7860136643",
+    "quote": "改为 `0.136 USD`（计入第 1 步 `0.003`）",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Say in the not-proven section that builder.yaml pre-wrote the path regex, exit-code rules and near-ready desk prompt",
+    "from": "c7860136643",
+    "quote": "补明 `builder.yaml` 已预写路径正则、退出码退化规则和近乎现成的 desk 提示词",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "Correct the line counts to about 2,360 with hidden cases (about 2,160 without) and 645 test lines",
+    "from": "c7860136643",
+    "quote": "按是否含隐藏用例改准为约 2,360 行（不含约 2,160 行）、测试 645 行（含 fixture 667 行）",
+    "taken": true,
+    "by": "c7860161349"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 24.4,
+ "usd": 0.005865,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

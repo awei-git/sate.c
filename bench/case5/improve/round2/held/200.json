@@ -1,0 +1,88 @@
+{
+ "ticket": 200,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 200,
+  "left": [
+   {
+    "what": "Reservation released for work already running after a dispatch error (high)",
+    "from": "c7808829033",
+    "quote": "错误发生在启动后，清理路径却将它当作派发未成功",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery rollback leaves changes and can overwrite an external edit made during replacement (high)",
+    "from": "c7808829033",
+    "quote": "实测编辑被覆盖、任务仍返回 `accepted`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "release-desk acceptance still passes wrong output: split lines, empty body, ambiguous commit id (high)",
+    "from": "c7808829033",
+    "quote": "上表的跨行、空正文、提交号歧义均已复现",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Per-run spend is attributed to the wrong run (medium)",
+    "from": "c7808829033",
+    "quote": "第一项在第二项扣费后生成探针，实报 `0.30`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Wrong refusals at zero budget and rounding, and a non-zero model exit still reported as success",
+    "from": "c7808829033",
+    "quote": "注入非零退出和价格为 `0.02` 的有效结果，推理返回成功",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery-failure correction of memory records stops at the first failure, leaving the second marked accepted",
+    "from": "c7808829033",
+    "quote": "给两条记忆记录注入第一次提交失败，第二条仍是已接受",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Report of running without a sandbox backend must be fixed now, not deferred",
+    "from": "c7808829033",
+    "quote": "普通运行结果没有沙箱状态，打印后端的是示例脚本",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Package root hiding and sandbox-downgrade reporting must be resolved before merge, with docs corrected",
+    "from": "c7808829033",
+    "quote": "以及包根目录隐藏与沙箱降级报告，并同步修正文档",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Documentation listed in section 4 must be corrected to match the behaviour",
+    "from": "c7808829033",
+    "quote": "应限定为正常等待路径，超时后工作可以重叠",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Real sandbox behaviour still needs verification on a backend-capable environment",
+    "from": "c7808829033",
+    "quote": "沙箱实际效果仍需在有后端的环境验证",
+    "taken": true,
+    "by": "c7810412216"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 58.5,
+ "usd": 0.015843,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

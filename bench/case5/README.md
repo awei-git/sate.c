@@ -42,13 +42,17 @@ memory source `rules`). Whether an answer is right is judged outside the package
       patrol.py          runs the package ticket by ticket and keeps a ledger
       scan.py            counts what one patrol of the whole queue said
       scan/              that patrol: the answers, the things reported, the records and the check of them
+      split.py           the two halves for the improvement step
+      held.py            what a set of answers does with things a reader has judged
+      differ.py          where two versions differ, as a sheet to judge blind
+      improve/           the split, and the record of each change tried
 
 ## The two numbers that carry weight, and the claim each one tests
 
 | Number | Claim it tests | State |
 |---|---|---|
-| Things left on completed tickets that the record shows nobody took: how many the patrol reports, the share a person confirms, and how many it misses on a blind sample of the tickets it passed | Part 3: a claim is not an artifact; handoffs and status words | not run yet |
-| Wrong answers on a held-out set, for the package after each adopted change and for a frozen copy; proposals made, refused and adopted; cases lost to a change | Part 2, step 4: improvement is a matter of several runs, checked by a later run | not run yet, and run only if the gate below is passed |
+| Things left on completed tickets that the record shows nobody took: how many the patrol reports, the share a person confirms, and how many it misses on a blind sample of the tickets it passed | Part 3: a claim is not an artifact; handoffs and status words | run once, checked by one reader: see "One patrol of the whole queue" |
+| Wrong answers on a held-out set, for the package after each adopted change and for a frozen copy; proposals made, refused and adopted; cases lost to a change | Part 2, step 4: improvement is a matter of several runs, checked by a later run | two changes tried, none adopted, no held-out comparison yet: see "The third step" |
 
 Three further facts are stated and are not offered as findings: no line of `src/` changes (the
 repository already holds a dozen packages, so one more is the price of entry); the patrol has no
@@ -233,13 +237,111 @@ Reproduce the counts:
 
     python bench/case5/scan.py bench/case5/scan/answers --sample 14
 
+## The third step: improvement, as changed after two reviews
+
+The second reading of the gate said a curve of wrong answers would sit inside the noise of the
+labels. The step was drawn again and read by the same two agents before any of it was run. Both
+said the same four things: the share of reported things that hold is a real measure, and one
+that reporting less can raise, so the things that hold and are lost are counted beside it; the
+run-to-run difference of one version is no line to pass; about forty tickets can show a large
+change and nothing smaller; and the owner, not one model, judges what counts.
+
+What is done, and in what order:
+
+1. **Two halves that never mix.** The 88 tickets outside the gate are split by a hash of the
+   ticket number (`split.py`, `improve/split.json`): 44 to improve on, 44 held out. The gate's
+   thirty are in neither: they helped write the rules.
+2. **Three or four changes, one at a time.** An answer on the first half that a second reader
+   found wrong under the owner's rulings is said wrong (`--wrong`, with what was wrong and what
+   the answer should have held), and the engine's own `--fix` hands it to the package's tuner.
+   The engine runs the task and the kept cases with the change and without it. A change that
+   passes is put to the owner as a question, with one more thing beside it: what the changed
+   patrol does with the things on the first half that a reader has already judged (`held.py`),
+   so a change that only reports less is seen before anyone adopts it. The owner decides; no
+   agent answers that question.
+3. **One comparison at the end.** The patrol as it was (two runs) and as it is after the last
+   adopted change (one run) are run on the held-out half. `differ.py` lists what one version
+   reports and the other does not, with no word of which is which, and the owner judges those
+   things. Things the same version reports in one run and not in the other are counted as
+   unsteady and say nothing about the change.
+
+What is reported: tickets where the changed patrol is better and where it is worse, reported
+things that do not hold and are gone, things that hold and are lost, runs with no answer, and
+proposals made, refused and adopted. Said beforehand: with 44 tickets, only a large change can
+be told from none. If the better tickets do not clearly outnumber the worse, the result is "no
+improvement seen".
+
+Two things differ from what the reviews asked. The things that guard against reporting less
+are not cases in the package's regression set: a case there needs recorded replies, and the
+record of a real run does not keep them, so they would have had to be written by hand. They are
+counted outside the engine and shown to the owner. And who says an answer is wrong is a second
+reader's check, read through against the ticket before it is said; the owner sees the reason
+with the question and can refuse it.
+
+### The first two changes tried
+
+The engine's model call was changed first, on a branch of its own, so that the model is shown
+no tool from outside the package (the ten runs that ended `blocked` in the patrol above). The
+runs below are through the engine with that change.
+
+| | Round 1 | Round 2 |
+|---|---|---|
+| Ticket and what was wrong | #321: a check the ticket did not ask for, reported as left | #318: three remarks the reply lists apart from what must change, reported as left |
+| What the tuner proposed | a rule: read what the ticket asked, and count a check not run as left only if the ticket asked for it | a rule: a thing is left only when the reply says it must be changed or done; remarks set apart are not left |
+| The engine's check | the task still failed with the change, in both of the tuner's tries: **refused**, nothing is put to the owner | the task passed and both kept cases still passed: **put to the owner as a question** |
+| Cost | 0.46 USD, 55 model calls | 0.18 USD, 32 model calls |
+| Adopted | no | waits for the owner |
+
+Round 1, looked at again: the refused change was run three more times on the ticket it was for.
+It gave the expected answer once and the old answer twice. The check that refused it ran it once
+for each try.
+
+Round 2, beside the question. The 18 tickets of the first half on which a reader judged the
+first patrol's reports hold 44 judged things: 27 hold (left, and nobody took them) and 17 do
+not. Each version below was run once on those tickets, and `held.py` counted what it reports:
+
+| Version, one run | Things that hold, reported (of 27) | Things that do not hold, reported (of 17) | Untaken things nobody has judged | All untaken things reported |
+|---|---|---|---|---|
+| The first patrol (the run that was judged) | 27 | 17 | 0 | 44 |
+| The same patrol, run again | 17 | 10 | 12 | 39 |
+| The change proposed in round 2 | 13 | 4 | 6 | 23 |
+
+Two things show.
+
+The same patrol run twice does not report the same things. Of 27 things that hold, the second
+run reports 17; on one ticket it found three things untaken the first time and none the second.
+The first row is high by construction (only what that run reported was judged), so the fair
+comparison is the second row with the third: the change reports fewer of the things that do not
+hold (10 to 4) and fewer of the things that hold (17 to 13), in one run each, on a patrol whose
+own two runs differ by more than that.
+
+The proposed rule is narrower than the owner's. The owner's rule counts as left a question
+asked back and a part the reply says was not done or could not be checked; the proposed text
+says a thing is left "only when the reply itself says it must be changed or done". On one ticket
+(#41) the changed patrol reports nothing left where the reader holds four of five things, all
+of them things the worker said it could not check. The engine's check did not see this: its
+kept cases are two small tickets written by hand, and neither holds such a thing.
+
+Not done: rounds three and four, and the comparison on the held-out half. With one version
+this unsteady from run to run, that comparison would mostly count unsteady things. Whether to
+go on as planned or to deal with the unsteadiness first is the owner's decision.
+
+Spent on this step so far: 1.11 USD. The records are in `improve/`.
+
+Reproduce the counts (no model is called):
+
+    python bench/case5/held.py bench/case5/improve/round2/held --reported bench/case5/scan/reported.json --checked bench/case5/scan/check/codex-items.json --tickets 41 171 199 200 206 215 318 321 328 336 343 351 354 355 362 363 394 397
+    python bench/case5/held.py bench/case5/improve/round2/held-as-it-is --reported bench/case5/scan/reported.json --checked bench/case5/scan/check/codex-items.json --tickets 41 171 199 200 206 215 318 321 328 336 343 351 354 355 362 363 394 397
+
 ## What this does not show
 
 - One repository, nine days: a small sample. Two failed runs waited long, on one ticket.
 - The patrol was replayed over the past; it was not running at the time, and nobody was woken.
 - There is no scheduler apart from the queue's own, so a missed patrol is not itself reported.
-- The reader's part and the improvement have not been run. Until they are, this case shows a
-  script and a package that builds, and nothing about improvement.
+- Improvement is not shown. Two changes were tried: the engine refused one, and the other waits
+  for the owner with a count beside it that says it reports less of everything. No comparison
+  on held-out tickets has been run.
+- The things that hold and do not hold were judged by one checker, not by the owner.
 - Everyone on this queue posts through one account, and the fix for a thing is often made
   without a word on the ticket that asked for it. The patrol reads the record: a thing fixed
   and never said so is, to it, a thing nobody took.

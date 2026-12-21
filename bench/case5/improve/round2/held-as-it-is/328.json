@@ -1,0 +1,81 @@
+{
+ "ticket": 328,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 328,
+  "left": [
+   {
+    "what": "The blocked route (engine auto-calls the tool builder after --run) breaks at no_gain, so it cannot reach approval",
+    "from": "c7857659436",
+    "quote": "被拦/未接受路线（`--run` 自动叫造工具者）极易断在 `no_gain`",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The stop condition is too loose: stop on the first correct no-tool desk answer, not only when all three are right",
+    "from": "c7857659436",
+    "quote": "不应等到“三个都答对”才停",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "Total spend must be added up across steps by an external script and hard-stopped",
+    "from": "c7857659436",
+    "quote": "须靠外部脚本跨步骤累加并硬停",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The wire model-call cap must be raised to 160–200 or runs hit the limit mid-way",
+    "from": "c7857659436",
+    "quote": "`wire.py` 必须把 `--model-calls` 调到至少 160–200，否则会在中途撞限作废",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "loop.py run exits on engine exit 2 without writing run.json, losing the spend record",
+    "from": "c7857659436",
+    "quote": "会导致 `loop.py run` 直接失败退出且不写 `run.json`",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "say_wrong.py must constrain both false negatives and false positives under the runtime mismatches rules",
+    "from": "c7857659436",
+    "quote": "须按 `src/hurm/runtime.py:mismatches` 的 `has`/`has_no` 规则同时约束漏报与误报",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "No-tool desk leak defences: the reply's three required guards, of which only the first two (changed-file count, random multi-line content) are covered; the third (semantically plausible changed character) is not",
+    "from": "c7857659436",
+    "quote": "无法心算 SHA-256，但须堵三处退化：(1) 每个状态至少 1 个改字符文件",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The builder can read the hidden cases and answers in the original repo unless the whole repo is hidden under SATEC_SANDBOX_HIDE; this is not addressed",
+    "from": "c7857659436",
+    "quote": "若运行环境未用 `SATEC_SANDBOX_HIDE` 隐藏整个原仓库",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "A failed desk run from the unwired first step cannot be passed as-is to the wired desk for --fix; an extra unwired no-tool desk run is needed",
+    "from": "c7857659436",
+    "quote": "但第 1 步未接线 desk 的失败记录不能直接拿给第 2 步接线 desk 跑 `--fix`",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 82.8,
+ "usd": 0.026623,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

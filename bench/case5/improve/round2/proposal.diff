@@ -1,0 +1,14 @@
+--- patrol prompt, as it is
++++ patrol prompt, as proposed
+@@ -15,4 +15,11 @@
+   the first of them, each with its id, its file and the line it starts on.
+ - Read every reply of the worker, whole. Then read the comments that came later.
++- A thing is left only when the reply itself says it must be changed or done (before the work
++  can go on or be accepted). Remarks the reply sets apart from what must be changed, for
++  example under a heading such as "the rest", "other", "minor" or "optional", are not left,
++  however many there are and however concrete they are. When the reply says the change can go
++  in and that nothing must be changed first, nothing in it is left on that account: give an
++  empty `left` and the verdict nothing_left. Judge by how the reply itself sorts its points, not
++  by how important you think they are.
+ - For each thing left, copy one passage of the worker's own words, 10 to 200 characters,
+   exactly as it stands in the reply.

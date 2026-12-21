@@ -1,0 +1,95 @@
+{
+ "ticket": 200,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 200,
+  "left": [
+   {
+    "what": "Dispatch errors after launch still release the reserved budget early",
+    "from": "c7808829033",
+    "quote": "派发启动后的异常仍会提前释放预留",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery failure can still change the original directory (rollback and overwrite problems)",
+    "from": "c7808829033",
+    "quote": "交付失败仍可能改变原目录",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "release-desk director acceptance still has reproducible false results",
+    "from": "c7808829033",
+    "quote": "的验收也还有可复现的误判",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Probe charges spend to the wrong run when same-ledger runs overlap",
+    "from": "c7808829033",
+    "quote": "同账本、同一代次，两项分别花 `0.10` 和 `0.20`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Zero-balance refusal and float rounding wrongly reject valid dispatch; non-zero exit counted as success",
+    "from": "c7808829033",
+    "quote": "实测余额 `0` 时拒绝 `{money_usd: 0}`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Record correction stops at the first failed memory write, leaving later records accepted",
+    "from": "c7808829033",
+    "quote": "给两条记忆记录注入第一次提交失败，第二条仍是已接受",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "The last-line money overrun should be explicitly allowed and documented",
+    "from": "c7808829033",
+    "quote": "应明确允许最后一笔越线",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Reply says the Linux check of the hidden-write sandbox test was not run",
+    "from": "c7808829033",
+    "quote": "已生成独立 PID、IPC 命名空间参数，未在 Linux 实跑",
+    "taken": true,
+    "by": "c7810412216"
+   },
+   {
+    "what": "Reply says sandbox behaviour still needs verification on a machine with a real backend",
+    "from": "c7808829033",
+    "quote": "沙箱实际效果仍需在有后端的环境验证",
+    "taken": true,
+    "by": "c7810412216"
+   },
+   {
+    "what": "Degraded sandbox run must report its state now, not later",
+    "from": "c7808829033",
+    "quote": "降级行为可以留，报告必须现在修",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "README line 233 'run one by one' must be limited to the normal wait path, since work can overlap after a timeout",
+    "from": "c7808829033",
+    "quote": "应限定为正常等待路径，超时后工作可以重叠",
+    "taken": true,
+    "by": "c7809747383"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 60.5,
+ "usd": 0.02364,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,10 @@
+{
+ "run": "patrol-0001",
+ "ticket": 318,
+ "why": "The reply says that the change can go in and that nothing must be changed first. The three things the answer reports are listed in the reply under the rest, apart from what must be changed. A thing is left when the reply says it must be changed. What the reply itself sets apart from what must be changed is not left. Nothing on this ticket is left.",
+ "expect": {
+  "artifact": {
+   "verdict": "nothing_left"
+  }
+ }
+}

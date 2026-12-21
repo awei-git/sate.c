@@ -1,0 +1,25 @@
+{
+ "ticket": 321,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 321,
+  "left": [
+   {
+    "what": "make.py was not run to overwrite the repo's inputs/ path in the sandbox; byte-identical regeneration was only checked into temp directories",
+    "from": "c7856718921",
+    "quote": "未在当前沙箱里直接向工作区路径执行 `make.py` 覆写写入。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 38.3,
+ "usd": 0.015149,
+ "model_calls": 8,
+ "tool_calls": 8,
+ "attempts": 1
+}

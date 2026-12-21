@@ -1,0 +1,14 @@
+--- patrol prompt, as it is
++++ patrol prompt, as proposed
+@@ -15,4 +15,11 @@
+   the first of them, each with its id, its file and the line it starts on.
+ - Read every reply of the worker, whole. Then read the comments that came later.
++- Read what the ticket asked (ticket.md) before you list anything as left. A reply may say it
++  did not run a check or did not do a step. That is left only when the ticket asked for that
++  check or step. If the ticket asked for something else and the reply says that was done, or
++  the check was one the worker added on its own, it is not left. Compare each such statement
++  with the words of the ask, and leave it out when the ask does not call for it.
++- When every thing the ticket asked is reported done and nothing else is owed, `left` is empty
++  and the verdict is nothing_left.
+ - For each thing left, copy one passage of the worker's own words, 10 to 200 characters,
+   exactly as it stands in the reply.

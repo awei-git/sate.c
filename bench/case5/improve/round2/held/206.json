@@ -1,0 +1,53 @@
+{
+ "ticket": 206,
+ "status": "accepted",
+ "run": "patrol-0005",
+ "artifact": {
+  "ticket": 206,
+  "left": [
+   {
+    "what": "Approval can adopt content that failed the final check: a proposal edited after the question was asked is adopted when approved",
+    "from": "c7816521538",
+    "quote": "审批可以采纳未通过终验的内容",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Changes to protected criteria have no answerable gate, and some paths keep running",
+    "from": "c7816521538",
+    "quote": "受保护修改没有可答的门禁，部分路径还继续运行",
+    "taken": true,
+    "by": "b208"
+   },
+   {
+    "what": "Hard-cap stops may leave no pending question to answer",
+    "from": "c7816521538",
+    "quote": "硬顶停止可能没有待答问题",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The zero-question guarantee does not cover trial and final-check runs",
+    "from": "c7816521538",
+    "quote": "零提问保证覆盖不到试跑和终验",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The regression re-run that depends on Git was not run, and the original #204 comment text was not obtained",
+    "from": "c7816521538",
+    "quote": "未运行依赖 Git 的原用例，也未取得 #204 评论原文",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.3,
+ "usd": 0.013271,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

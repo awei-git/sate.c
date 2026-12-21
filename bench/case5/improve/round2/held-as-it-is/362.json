@@ -1,0 +1,32 @@
+{
+ "ticket": 362,
+ "status": "accepted",
+ "run": "patrol-0015",
+ "artifact": {
+  "ticket": 362,
+  "left": [
+   {
+    "what": "Goal step 3 says a failed run is recorded as an error; the reply says this overstates it, since a task that hits its budget is stopped and not recorded as an error",
+    "from": "c7874412089",
+    "quote": "出了错，记成一条错误」略过头",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The reusable-section claim about the 17 rules and their tests omits the gaps in section 7 items 8, 9 and 12",
+    "from": "c7874412089",
+    "quote": "未提第 7 节第 8、9、12 条的缺口",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 30.2,
+ "usd": 0.008729,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}
