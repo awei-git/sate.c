@@ -741,3 +741,53 @@ def test_what_the_command_reads_through_a_link_is_what_the_record_says(monkeypat
 
 def sandbox_run(argv, limits):
     return subprocess.run(sandbox.wrap(argv, limits), capture_output=True, text=True, timeout=60)
+
+
+def test_where_a_link_out_of_reach_leads_is_hidden_by_its_real_path_only_under_sandbox_exec(projects, tmp_path,
+                                                                                          monkeypatch):
+    """sandbox-exec judges a path where it really lies, so that is where it is hidden; under bwrap
+    the link already leads nowhere in the command's root, and hiding where it really lies would
+    hide it under another name too."""
+    asked = []
+    monkeypatch.setattr(Runtime, "launch", staticmethod(
+        lambda argv, cwd, timeout_s, env, limits=None, stdin=None: (asked.append(limits), ("", None))[1]))
+    markers = []
+    for how in ("seatbelt", "bwrap"):
+        monkeypatch.setattr(sandbox, "backend", lambda how=how: how)
+        system, marker, script = script_with(projects, tmp_path / how, READS)
+        script("checks/check_stats.py")
+        markers.append(Path(os.path.realpath(marker)))
+    assert markers[0] in asked[0].hide and markers[1] not in asked[1].hide
+
+
+def test_a_script_reads_through_a_link_just_what_the_record_has_in_reach(projects, tmp_path, monkeypatch, boxed):
+    """Through a tool, under the mechanism in force: with a folder granted by a link and a file
+    hidden in it, each link the record leaves out is read and each it writes down is not, and what
+    is hidden is never read."""
+    probe = ("import os\n"
+             "for name in sorted(os.listdir('checks')):\n"
+             "    if name.startswith('by-'):\n"
+             "        try:\n"
+             "            got = open(os.path.join('checks', name)).read().strip() or 'empty'\n"
+             "        except OSError:\n"
+             "            got = 'refused'\n"
+             "        print(name, got)\n")
+    real = tmp_path / "real"
+    real.mkdir()
+    for name in ("secret.txt", "ok.txt"):
+        (real / name).write_text(name + "\n")
+    (tmp_path / "alias").symlink_to(real, target_is_directory=True)
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(tmp_path / "alias"))
+    monkeypatch.setenv("SATEC_SANDBOX_HIDE", str(real / "secret.txt"))
+    system, marker, call = script_with(projects, tmp_path, probe)
+    checks = next(tmp_path.glob("w/**/checks/linked.py")).parent
+    for link, to in (("by-alias-secret", "alias/secret.txt"), ("by-alias-ok", "alias/ok.txt"),
+                     ("by-real-ok", "real/ok.txt"), ("by-real-secret", "real/secret.txt")):
+        (checks / link).symlink_to(tmp_path / to)
+    got = dict(line.split(" ", 1) for line in call("checks/check_stats.py")["stdout"].splitlines())
+    far = set(system.hurm.runtime.logged("out_of_reach")[-1]["links"])
+    assert {"checks/by-alias-secret", "checks/by-real-secret"} <= far, far
+    assert sorted(got) == ["by-alias-ok", "by-alias-secret", "by-real-ok", "by-real-secret"], got
+    for name, read in got.items():
+        assert (read == "ok.txt") == (f"checks/{name}" not in far), (name, read, far)
+        assert read != "secret.txt", name

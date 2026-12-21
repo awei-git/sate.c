@@ -292,15 +292,18 @@ def _run(tool, runtime):
 
 def _held(tool, runtime, ctx, line, limits):
     """LIMITS as the command about to start is held to. Each link in its world that leads where it
-    may not read is written down, by its name in the world and not by where it leads, and where it
-    leads is hidden as well: the command finds a link that leads nowhere, under either mechanism,
-    and does not learn whether a file is there."""
-    if runtime.held(tool.name) == "none":
+    may not read is written down, by its name in the world and not by where it leads. Under
+    sandbox-exec, which judges a path where it really lies, where it leads is hidden as well: the
+    command finds a link that leads nowhere and does not learn whether a file is there. Under bwrap
+    such a link already leads, in the command's root, to nothing or to what is hidden; hiding where
+    it really lies would hide it too under a name another link reaches, which the record has in reach."""
+    how = runtime.held(tool.name)
+    if how == "none":
         return limits
     far = sandbox.out_of_reach(ctx.world, line, limits)
     if far:
         runtime.log("out_of_reach", {"what": tool.name, "run": ctx.run_id, "task": ctx.task_id, "links": list(far)})
-    return dataclasses.replace(limits, hide=limits.hide + tuple(far.values()))
+    return limits if how == "bwrap" else dataclasses.replace(limits, hide=limits.hide + tuple(far.values()))
 
 
 def sha256(data: bytes) -> str:
