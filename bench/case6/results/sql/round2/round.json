@@ -1,0 +1,237 @@
+{
+ "usd": 2.473501,
+ "causes": [
+  {
+   "name": "stored values never looked at",
+   "why": "The agent sees only the CREATE text and three rows, so it guesses how values are stored: numbers kept as text get compared and sorted as text, lap times are compared as text, empty text, 0 and stand-ins like a dash pass for real values under IS NOT NULL, labels are spelled by guess, and a table that mixes single-unit rows with totals rows is used whole. The notes that lie beside each database are never read.",
+   "items": [
+    "q213",
+    "q214",
+    "q216",
+    "q217",
+    "q222",
+    "q069",
+    "q076",
+    "q265",
+    "q277",
+    "q114",
+    "q108",
+    "q105",
+    "q252",
+    "q431",
+    "q375",
+    "q358",
+    "q345",
+    "q348",
+    "q369",
+    "q343",
+    "q336",
+    "q423",
+    "q034",
+    "q015",
+    "q030",
+    "q042",
+    "q189"
+   ],
+   "change": "New tool sql_db_columns (tools/columns.py): per column the meaning from the notes beside the database plus a pass over the rows: NULLs, empty text, numbers or times kept as text with the CAST to write, stand-ins for no value, 0 counts, all values when few. Prompt rule B makes it the third call and tells to obey its notes; rule C keeps one kind of record; sql_db_query now warns on None cells and on 0 rows."
+  },
+  {
+   "name": "LIMIT 10 from the borrowed prompt",
+   "why": "The original prompt orders at most 10 results, so list answers are cut to 10 rows (or a first-date answer is left at several rows).",
+   "items": [
+    "q097",
+    "q164",
+    "q166",
+    "q333",
+    "q061",
+    "q385",
+    "q170",
+    "q006"
+   ],
+   "change": "Took the limiting and ordering lines out of the prompt, put rule A (no LIMIT unless asked) first, and sql_db_query prints a warning when a query ends with LIMIT. Rule F says a first date is one row; evidence formulas are computed (step 3)."
+  },
+  {
+   "name": "counts rows, not the thing asked",
+   "why": "The agent counts or sums joined rows where the question asks for different things, things over all their rows, or every thing including those with nothing; it misreads at-least as equal and adds exclusions of its own.",
+   "items": [
+    "q082",
+    "q109",
+    "q258",
+    "q320",
+    "q179",
+    "q186",
+    "q328",
+    "q129",
+    "q135",
+    "q120",
+    "q379",
+    "q272",
+    "q387",
+    "q400"
+   ],
+   "change": "Prompt rules D (COUNT DISTINCT the thing, HAVING over all its rows, distinct before summing), E (LEFT JOIN and COALESCE for every X) and F (ties, >= for at least); step 5 forbids extra filters. The date-boundary and season-total slips are only partly covered."
+  },
+  {
+   "name": "several items in one cell",
+   "why": "A cell holds a list with commas; the agent treats the whole cell as one item or matches an item with a loose LIKE that also hits longer names.",
+   "items": [
+    "q326",
+    "q321",
+    "q329",
+    "q072"
+   ],
+   "change": "sql_db_columns flags such columns, prints the whole-item match and a WITH RECURSIVE split recipe; prompt rule H tells to use them."
+  },
+  {
+   "name": "answer shape not as asked",
+   "why": "The agent hands in id numbers where names are asked, glues rows into one cell, gives rows per group where one row of side-by-side numbers is asked, or takes a ready-made or look-alike column and adds joins and filters the question does not state.",
+   "items": [
+    "q335",
+    "q489",
+    "q224",
+    "q018",
+    "q093",
+    "q079",
+    "q306"
+   ],
+   "change": "Prompt rule G (columns as asked, one row per thing, names not ids, side-by-side numbers in one row) and step 5 (no extra join or filter); sql_db_columns gives column meanings so the right column is picked."
+  },
+  {
+   "name": "nothing handed in",
+   "why": "The agent uses up its steps exploring, or gives up on an odd date or time format, and ends without an answer.",
+   "items": [
+    "q290",
+    "q159"
+   ],
+   "change": "Prompt rule I: hand in the best run query after at most 6 queries; sql_db_columns shows the stored date and time formats at once, which saves the exploring steps."
+  }
+ ],
+ "files": [
+  "target/agents/analyst.yaml",
+  "target/tools/columns.py",
+  "target/tools/sql.py",
+  "target/tooluse.yaml"
+ ],
+ "tools_brought": [
+  "sql_db_columns",
+  "sql_db_list_tables",
+  "sql_db_query",
+  "sql_db_schema"
+ ],
+ "digest": "e12460130a1ff347",
+ "passes": 2,
+ "trial": {
+  "items": 300,
+  "pieces": 150,
+  "was": 200,
+  "is": 254,
+  "was_in_100": 66.7,
+  "is_in_100": 84.7,
+  "gain_in_points": 18.0,
+  "middle_95_of_the_gain": [
+   10.0,
+   26.3
+  ],
+  "a_gain": true,
+  "better_on": 49,
+  "worse_on": 16
+ },
+ "by_cause": {
+  "stored values never looked at": {
+   "items": 27,
+   "right_before": [
+    6,
+    54
+   ],
+   "right_after": [
+    49,
+    54
+   ]
+  },
+  "LIMIT 10 from the borrowed prompt": {
+   "items": 8,
+   "right_before": [
+    3,
+    16
+   ],
+   "right_after": [
+    14,
+    16
+   ]
+  },
+  "counts rows, not the thing asked": {
+   "items": 14,
+   "right_before": [
+    5,
+    28
+   ],
+   "right_after": [
+    17,
+    28
+   ]
+  },
+  "several items in one cell": {
+   "items": 4,
+   "right_before": [
+    3,
+    8
+   ],
+   "right_after": [
+    7,
+    8
+   ]
+  },
+  "answer shape not as asked": {
+   "items": 7,
+   "right_before": [
+    6,
+    14
+   ],
+   "right_after": [
+    10,
+    14
+   ]
+  },
+  "nothing handed in": {
+   "items": 2,
+   "right_before": [
+    1,
+    4
+   ],
+   "right_after": [
+    3,
+    4
+   ]
+  },
+  "(right every time before)": {
+   "items": 88,
+   "right_before": [
+    176,
+    176
+   ],
+   "right_after": [
+    154,
+    176
+   ],
+   "spoilt": [
+    "q001",
+    "q002",
+    "q025",
+    "q073",
+    "q089",
+    "q140",
+    "q158",
+    "q160",
+    "q270",
+    "q391",
+    "q415",
+    "q425",
+    "q435",
+    "q478"
+   ]
+  }
+ },
+ "taken": true,
+ "kept_cases_lost": [],
+ "calls": 5.62
+}

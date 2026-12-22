@@ -97,3 +97,23 @@ together, and a round could spend what was kept for the exam; the judge no longe
 change; a new tool has a script of its own, and a change that changes nothing is refused, both said to the improver
 while it can still mend it; and what the exam can and cannot show with 99 questions. The exam asks twice and
 not three times, since three packages sit it for the same money.
+
+## The three packages of the exam, written before the closed questions were opened
+
+One round was made. Its change was taken ([the change](results/sql/round2/proposal.diff),
+[what it won and lost](results/sql/round2/round.json)): of 300 practice answers 200 were right before it and 254 with it,
+18.0 points more, middle 95 in 100 from 10.0 to 26.3, no kept case lost. No second round was made. A round had cost 6.4 USD,
+more than the 5.56 left before the line of 13. The owner was given the whole difference and said yes to it, and to the exam.
+
+| package | digest |
+|---|---|
+| as it was moved in (`projects/sql-agent`) | `e8902644273a3ef4` |
+| after round one | `30e757735fa07f38` |
+| the last one taken | `e12460130a1ff347` |
+
+Known of the last one before the exam, and left in it:
+
+- Eight practice questions that were right both times are now wrong both times. Most are too careful: a real zero
+  or a real dash is left out as if it meant "not known".
+- Two of its rules give examples in words of the practice questions ("printings", "which district, which school"). They
+  are not names of a table, a column or a value, so the check let them pass.
