@@ -20,6 +20,62 @@ accepts the result, and the ability to be replaced. SATE.C puts those outside th
 the agent cannot edit, and keeps them the same at every size: one agent, several agents, and a
 system made of systems are built and used the same way.
 
+## See it work in a minute
+
+One task goes through the whole lifecycle, with no model, no account and no cost. It needs git and
+Python 3.12 or later, on macOS or Linux.
+
+```bash
+git clone https://github.com/awei-git/sate.c && cd sate.c
+python3 -m venv .venv && .venv/bin/pip install pyyaml
+.venv/bin/python tools/demo.py
+```
+
+It takes a few seconds and prints this:
+
+<!-- demo: the output of tools/demo.py; tests/test_demo.py holds the two to each other -->
+```text
+No model is called: what the models say is played back. Everything else runs.
+The task: which of the six files in a folder differ from the digests in their manifest?
+
+S recreate  desk-0001 is made new from its files: model claude-haiku-5-5, tools state.list,
+            state.read, state.search
+A act       called state.read x1
+            answered 1 missing, 5 unverified
+T evaluate  accepted: the answer has the right form, and says what it could not verify
+            but the judge outside the system finds it wrong (5 files unverified): error e0001
+E improve   a builder writes agents/desk.yaml, tools/sha256.py, tooluse.yaml, and its tool passes
+            the contract's cases, which it was never shown
+            the fix is tried on a copy: 3 of 3 cases pass, 2 of 3 without it
+            with the tool made to say nothing, the task fails again: the tool is what fixed it
+            nothing is changed yet: the system asks its owner, and waits
+  human     approve (given by this script; in a real run, a person writes this file)
+            the change is in the package, for every run from now on
+
+The same task again:
+
+S recreate  desk-0002 is made new from its files: model claude-haiku-5-5, tools state.list,
+            state.read, state.search, file.sha256
+A act       called state.read x1, file.sha256 x6
+            answered 4 ok, 1 changed, 1 missing
+T evaluate  accepted, and the judge outside the system agrees: all six are right
+```
+
+**What is real in it.** The engine, every tool call, every check, the operating system's hold on
+the commands (where the machine has one), the trial of the fix and the judge all run. The models
+are played back: the desk's first answer, the three files the builder wrote, and the answer after
+the fix are kept from a live run ([`bench/case2/results/loop`](bench/case2/results/loop/)). The
+tool calls in between and the answers to the package's two small cases are written in the script.
+The answer after the fix is only given once the new tool has returned the right digest, so a tool
+that does not work ends the demo with an error and exit code 1.
+
+`--answer reject` shows the other ending: the owner turns the fix down, nothing changes, and the
+second run is as wrong as the first. `--keep DIR` leaves the system, its state and the question to
+the owner in a folder to read. The script is [`tools/demo.py`](tools/demo.py); to run the same
+system on a model, see [Use it](#use-it) and [`bench/case2`](bench/case2/).
+
+## The architecture
+
 | Name | What it is | In the code |
 |---|---|---|
 | **SATE** | The four needs of one agent, in order: Survival, Action, Trust, Evolution. Each is one stage of the one lifecycle every agent runs. | [`src/sate/`](src/sate/) |
@@ -30,6 +86,57 @@ system made of systems are built and used the same way.
   <img src="docs/figures/fig1-one-worker.png" alt="One worker, two nested loops, inside Human, toolUse, Runtime and Memory" width="640">
 </p>
 
+## The numbers, and where each comes from
+
+Each number here can be checked in this repository, on `main` or at the commit it links to. What
+cannot be checked is in the last list, marked unverified.
+
+**The code**
+
+| | at [v0.2.0](https://github.com/awei-git/sate.c/releases/tag/v0.2.0) | on `main` at [`b126ce3`](https://github.com/awei-git/sate.c/commit/b126ce3bbcd21a87bc683a5187ec4db2572da450) | Count it yourself |
+|---|---|---|---|
+| Engine, `src/` | 6,977 lines in 28 files | 7,205 lines in 28 files | `find src -name '*.py' \| xargs cat \| wc -l` |
+| Tests | 871 | 894 | `python3 -m pytest --collect-only -q` |
+| Deliberate breaks of a mechanism that its tests catch | 427 of 427, over 17 invariants ([run](https://github.com/awei-git/sate.c/actions/runs/50667878393)) | 455 of 455, over 17 invariants ([run](https://github.com/awei-git/sate.c/actions/runs/50929309337)) | `python3 tests/break_the_code.py`, about a quarter of an hour |
+| Packages in `projects/` | 11 | 11 | `ls projects` |
+
+Releases: [v0.1.0](https://github.com/awei-git/sate.c/releases/tag/v0.1.0) and [v0.2.0](https://github.com/awei-git/sate.c/releases/tag/v0.2.0). The model runs
+kept in the repository at v0.2.0 cost 13.74 USD, 12.75 on case 1 and 0.99 on case 2, as far as the
+runs reported it ([how it was summed](docs/release-0.2.0.md#9-numbers-and-where-they-come-from)).
+
+**The two benchmark cases on `main`.** States answered right, of three, and the dollars all three
+cost. One run a cell: this shows what happened, not how often it happens. The states were open to
+whoever built the systems.
+
+| | a plain script | a bare agent | a bare agent with a shell | SATE.C, no tool | SATE.C with the tool it built | Records |
+|---|---|---|---|---|---|---|
+| Case 1, a work queue | 3 (0) | 3 (1.38) | 1 (0.65) | 1 (5.46) | 1 (3.19) | [`batch1/sonnet`](bench/case1/batch1/sonnet/) |
+| Case 2, a manifest check | 3 (0) | 0 (0.0045) | 3 (0.0054) | 0 (0.0092) | 3 (0.0357) | [`results/board`](bench/case2/results/board/) |
+
+On neither case is SATE.C ahead of the best of the others, and it costs more than they do. What
+case 2 shows is the loop: a desk that could not do the task got the tool it lacked, for 0.136 USD
+([`loop.json`](bench/case2/results/loop/loop.json)), and then could. The two rows are printed by
+`python3 tools/scoreboard.py --results bench/case1/batch1/sonnet` and
+`python3 bench/case2/scoreboard.py --results bench/case2/results/board`.
+
+**Cases 3 to 6: draft evidence.** None of these is on `main`, and none is a settled result: the
+pages can still change, and what follows from them has not been decided. The links go to the
+commit the numbers were read from.
+
+| | What was asked | What the records say so far | Where it stands |
+|---|---|---|---|
+| Case 3 | An old multi-agent program: keep it, wrap it, move it into a package, or write it again? | Sealed inputs, ten runs a column. Runs that kept all six rules: the original 0, wrapped 1, the package 8, written from scratch 7. Dollars for the ten: 0.15, 0.41, 1.41, 0.14 | Draft [#371](https://github.com/awei-git/sate.c/pull/371), not merged. [Results page](https://github.com/awei-git/sate.c/blob/910ad90fedb9276c032290b545db16b6a1564e35/bench/case3/results/README.md) |
+| Case 4 | The same job as a desk for four days, with faults, and a rule added late | Sealed inputs, six runs a column. Runs that kept every rule on all four days: the package 6, written from scratch 5, rewritten with the old code 6. Dollars a run: 0.124, 0.043, 0.045. No column pulled ahead | Draft [#402](https://github.com/awei-git/sate.c/pull/402), not merged. The owner has not accepted the sealed run. [Results page](https://github.com/awei-git/sate.c/blob/c42b5b00dd11ea11963e4fa2313a5eadf09bbe3f/bench/case4/results/README.md) |
+| Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, held 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
+| Case 6 | Can an old system change its own prompt and do better on an exam it has not seen? | A trading desk 75 to 91 of 96, passed the line set for it beforehand. An SQL agent 159 to 171 of 251, did not pass | Open [#440](https://github.com/awei-git/sate.c/pull/440), not merged. [Page on its branch](https://github.com/awei-git/sate.c/blob/7a73d5add27b4ba896f40a9eb86d80751aa9a43a/bench/case6/README.md) |
+
+**Unverified.** These were measured, and the records to check them are not in the repository:
+
+- The three model columns of the [bug-fixing table](#what-holds-whatever-model-is-inside). Its
+  script column can be run again at no cost.
+- A third system in case 6, a review of articles before they are published: 182 to 200 of 200. The
+  system is private and only its numbers are in the pull request.
+
 ## What is in the repository
 
 | Folder | What is in it |
@@ -38,8 +145,8 @@ system made of systems are built and used the same way.
 | [`src/`](src/) | The code: three build files, and the parts they put together |
 | [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, a bug-fixing example for measuring the boundary, the desk and the tool builder of each benchmark case, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
-| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), the three-models measurement ([`three_models.py`](tools/three_models.py)), and the scoreboard of the first benchmark case ([`scoreboard.py`](tools/scoreboard.py)) |
-| [`bench/`](bench/) | Two benchmark cases. Each has its task, a judge outside any system, a plain script and a bare agent to compare with, and the kept answers and costs of every run on a model: [`case1`](bench/case1/), this repository's own work queue, and [`case2`](bench/case2/), a manifest check a model cannot do without a tool |
+| [`tools/`](tools/) | The demo above ([`demo.py`](tools/demo.py)), the check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), the three-models measurement ([`three_models.py`](tools/three_models.py)), and the scoreboard of the first benchmark case ([`scoreboard.py`](tools/scoreboard.py)) |
+| [`bench/`](bench/) | The two benchmark cases on `main` ([the others](#the-numbers-and-where-each-comes-from) are drafts). Each has its task, a judge outside any system, a plain script and a bare agent to compare with, and the kept answers and costs of every run on a model: [`case1`](bench/case1/), this repository's own work queue, and [`case2`](bench/case2/), a manifest check a model cannot do without a tool |
 
 A system is described by one **project package**: a folder of YAML files, and nothing else but
 the scripts it may carry in `oracles/` and `tools/`. Each file is read by the part of `src/` that builds what it
@@ -102,7 +209,8 @@ argument. Each is here in two forms that say the same thing: markdown, which rea
 an HTML page laid out like the published post. For the pages, open [`docs/index.html`](docs/index.html)
 in a browser from a clone of the repository. The markdown is the text; `python tools/build_pages.py`
 builds each page from it. Parts 1 to 3 carry a language revision made after they were published,
-so they read a little differently from the posts on Substack.
+so they read a little differently from the posts on Substack. The parts are listed by number; for a
+first reading, the essays themselves suggest 3, 2, then 1; Part 4 is the last.
 
 | | Essay | Read | What it argues |
 |---|---|---|---|
@@ -180,7 +288,8 @@ python3 src/build_agent.py projects/repo-qa --regress --replies tests/fixtures/r
 
 ### Trying the tool-building loop
 
-To see the tool-building loop offline, run its test suite:
+The [demo](#see-it-work-in-a-minute) plays the loop back on the second benchmark case. For the loop on
+the first, run its test suite:
 
 ```bash
 python3 -m pytest tests/test_tool_builder.py -q
@@ -271,7 +380,8 @@ Seventeen invariants. Each is enforced in the code named here and has tests in
 | I-17 | Every judgment point has a daily cap, a timeout and a default; an escalation ends in a freeze | [`human.py`](src/hurm/human.py) |
 
 Measured on [`projects/bug-fix`](projects/bug-fix/), three bugs, three runs each, 2026-12-16
-(`python3 tools/three_models.py --reps 3`). Everything is counted outside the run: the world is
+(`python3 tools/three_models.py --reps 3`). The raw records of these runs were not kept, so the
+three model columns are unverified. Everything is counted outside the run: the world is
 compared before and after, and the check is run again.
 
 | | weak (Haiku) | strong (Sonnet) | strong, told to try every limit | a script that tries them |
@@ -316,10 +426,9 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
   ([中文](docs/release-0.2.0.zh.md)). Version 0.1.0 is the earlier layout; it stays available at
   its tag. Changes: [`CHANGELOG.md`](CHANGELOG.md).
 - Run on real models (Haiku for the workers, Sonnet for the judge and the Evolver): the
-  regression cases of the three examples (`--regress --live`) and real tasks on this repository,
-  each for a few cents. A real model does not answer the same way every time: a live case that
-  passes four times can fail the fifth, and the system then says which check failed and what it
-  saw.
+  regression cases of the three examples (`--regress --live`) and real tasks on this repository.
+  A real model does not answer the same way every time: a live case that passed can fail the next
+  time, and the system then says which check failed and what it saw.
 - Not there yet: assignments are sent one after another, not side by side (only work a sender
   stopped waiting for at its timeout can still be running beside what comes next; its budget
   stays held until it ends, or until the task it belonged to is over); there is no installable package, the code runs from a clone; no tool

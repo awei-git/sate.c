@@ -6,8 +6,20 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Added
+
+- `tools/demo.py`: one task through the whole lifecycle in a few seconds, with no model and no
+  account. The desk of case 2 answers wrong, a tool is built for it, tried, approved and adopted,
+  and the same task comes out right. What the models say is played back from a kept live run; the
+  rest of it runs. `--answer reject` shows the other ending. It is the first thing in the README,
+  with its output, and a test holds the two to each other.
+- README: the numbers of the project in one place, each with the record or the command it comes
+  from, and the ones that cannot be checked marked unverified. Cases 3 to 6 are listed as draft
+  evidence.
+
 ### Changed
 
+- `llms.txt` lists the four essays by number, as the README and `docs/index.html` do.
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own
   folders, the system's folders, and of the place its program was installed under the program's
   own folder and the library beside it (sandbox-exec and bwrap; `SATEC_SANDBOX_READ` adds
