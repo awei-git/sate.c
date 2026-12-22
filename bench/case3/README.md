@@ -4,11 +4,13 @@ A trading desk in which three analysts debate, moved out of an older program int
 case this folder keeps what [case 6](../case6/) runs on: the generator of the made-up markets (`make.py`), the
 one reading of a state and a record that generator and judge share (`reading.py`), the rules a record must
 keep (`check.py`, `judge.py`), and the call of the small model with its ledger (`call_model.py`). `original/` is
-the old program's debate, byte for byte; `run_package.py` holds functions case 4's adapter uses.
+the old program's debate, byte for byte; of
+`run_package.py` only the keeper of the ledger is used, by case 4's adapter: the package it ran is on the branch.
 
 The comparison the case was first made for, and its runs, are not on `main`: they are on the branch
 `claude/case3-migration`. The rest of this page is that case's contract as it was frozen, the sections the scripts refer to.
-Where it says *column*, it means a system under test.
+Where it says *column*, it means a system under test. What it points to and is not here (the calibration, the repair
+batch, the tables of results, the letters of the systems compared) is on that branch.
 
 ## A state
 

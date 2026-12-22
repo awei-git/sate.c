@@ -10,7 +10,8 @@ two small batches of worlds the tests use; `original/` is the old program, byte 
 
 The comparison the case was first made for, and its runs, are not on `main`: they are on the branch
 `claude/case4-days`. The rest of this page is that case's contract as it was frozen, the sections the scripts refer to.
-Where it says *column*, it means a system under test.
+Where it says *column*, it means a system under test. What it points to and is not here (the table of results, the
+page the builders were given, the letters of the systems compared) is on that branch.
 
 ## A world
 

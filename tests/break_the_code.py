@@ -745,6 +745,13 @@ BREAKS = [
     ("case3-make", "case 3 accepts a repeated company pair in neighboring states", "bench/case3/make.py",
      "left[0] != right[0] and left[1] != right[1]", "left[1] != right[1]",
      "test_case3_make_rejects_neighboring_states_with_same_company_pair"),
+    ("case3-package", "case 3 makes a live call of the package past the cap of the ledger", "bench/case3/run_package.py",
+     "                if call_model.spent(self.ledger) >= call_model.CAP_USD:", "                if False:",
+     "test_at_the_cap_the_command_in_place_of_claude_calls_nothing"),
+    ("case3-package", "case 3 changes what the model's command printed on its way to the engine",
+     "bench/case3/run_package.py", "    sys.stdout.buffer.write(done.stdout)",
+     "    sys.stdout.buffer.write(done.stdout.strip())",
+     "test_the_command_in_place_of_claude_writes_the_ledger_and_passes_the_reply_on"),
     # the boundary of case 2: a script tool read a file outside its copy of the state through a link
     ("I-10", "a script tool reads outside the world it is handed", "src/hurm/tooluse.py",
      "show=(ctx.world, Path(home)),\n                                    confined=True)",
