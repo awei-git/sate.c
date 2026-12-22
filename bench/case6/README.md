@@ -34,7 +34,8 @@ What the three say together:
   a test before and 16 after (a search for `<> ''`, `> 0`, `TRIM`, `NULLIF` or `COALESCE` in the query), and 5 of
   the 13 answers the change lost there were lost that way.
 - The engine let that change through because it tries a change on little: the item it was told of and the kept
-  cases, once each. The same once-each trial refused two good changes to the review. The practice batch
+  cases, once each. The same once-each trial refused two changes to the review because the old
+  version happened to answer right that once. The practice batch
   beside it did show 13 answers lost, and only as a number for the owner to read. A trial on many items, more
   than once, counted by kind, is what the engine lacks. That is a change to `src/` and is not made here.
 - Practice flatters: 10.7 points there, 4.8 in the exam.
