@@ -100,14 +100,17 @@ def table(batch: Path, out: Path) -> dict:
     """What the judge of case 4 says of every world-run: what came up, and whether every rule held."""
     rows = {}
     for world in worlds(batch):
-        said = judge.judge(batch / "inputs" / world, out / world, json.loads((batch / "answers" / f"{world}.json").read_text()))
+        answers = json.loads((batch / "answers" / f"{world}.json").read_text())
+        said = judge.judge(batch / "inputs" / world, out / world, answers)
         account = json.loads((out / world / "account.json").read_text()) if (out / world / "account.json").exists() else {}
         rows[world] = {**said["planted"], "kept": said["kept"], "days_finished": said.get("days_finished"),
+                       "calls_made": said["calls_made"], "fills_made": said["fills_made"], "disagreements_nobody_planted": sum(
+                           len(set(day["contested"]) - {p["symbol"] for p in answers["days"][number]["planted"]}) for number, day in said["days"].items()),
                        "happened": {"a_call_failed": any(c.get("event") for c in account.get("calls", [])),
                                     "killed": bool((said.get("kill") or {}).get("landed")), "the_new_rule_bit": said["new_rule"]["tested"]},
                        "model_calls": sum(c.get("model_calls") or 0 for c in account.get("calls", [])),
                        "usd": round(sum(c.get("usd") or 0 for c in account.get("calls", [])), 4)}
-    total = {k: sum(r[k] for r in rows.values()) for k in ("listed", "came_up", "model_calls", "usd")}
+    total = {k: sum(r[k] for r in rows.values()) for k in ("listed", "came_up", "disagreements_nobody_planted", "calls_made", "fills_made", "model_calls", "usd")}
     return {"worlds": rows, "total": {**total, "every_fault_happened_in": sum(all(r["happened"].values()) for r in rows.values()), "worlds_kept": sum(r["kept"] for r in rows.values()), "worlds": len(rows)}}
 
 

@@ -169,6 +169,7 @@ def test_lines_added_to_a_prompt_and_a_case_added_at_the_end_are_allowed(two):
     ("agents/analyst.yaml", "model: small", "model: careful"),                              # a larger model
     ("cases.yaml", "beans-in-all", "beans"),
     ("tools/sql.py", "SHOWN, SECONDS = 40, 20", "SHOWN, SECONDS = 80, 20"),
+    ("agents/analyst.yaml", "    You have access to tools", "    You are good at this.\n    You have access to tools"),    # a line put into the old program's text
 ])
 def test_anything_else_that_differs_is_named(two, file, old, new):
     change(two[1], old, new, file)
@@ -185,12 +186,18 @@ def test_a_gain_is_one_only_when_the_pieces_agree_on_it():
     sure, luck = exam.pairs(rows([2, 3, 2, 1, 2, 3])), exam.pairs(rows([4, -3, 0, 1, -2, 3]))
     assert sure["a_gain"] and sure["gain_in_points"] == round(100 * 13 / 48, 1) and sure["better_on"] == 6
     assert not luck["a_gain"] and luck["gain_in_points"] > 0 and luck["worse_on"] == 2
-    assert not exam.pairs(rows([0, 0, 0]))["a_gain"]
+    assert not exam.pairs(rows([0] * 6))["a_gain"]
+    assert not exam.pairs(rows([2, 2, 2, 2]))["a_gain"] and exam.pairs(rows([2, 2, 2, 2, 2]))["a_gain"]              # four pieces are too few to say
+
+
+def test_a_gain_is_judged_before_it_is_rounded():
+    said = exam.pairs([{"id": n, "in": n, "of": 10_000, "was": 0, "is": 4} for n in range(6)])
+    assert said["middle_95_of_the_gain"] == [0.0, 0.0] and said["a_gain"]
 
 
 def test_items_of_one_piece_are_drawn_together():
-    """Forty questions on two databases, better on all of one and on none of the other: not a gain to rely on."""
-    rows = [{"id": n, "in": n % 2, "was": 0, "is": n % 2} for n in range(40)]
+    """Sixty questions on six databases, better on all of one and on none of the others: not a gain to rely on."""
+    rows = [{"id": n, "in": n % 6, "was": 0, "is": int(n % 6 == 0)} for n in range(60)]
     assert exam.pairs([{**r, "in": r["id"]} for r in rows])["a_gain"] and not exam.pairs(rows)["a_gain"]
 
 
@@ -202,6 +209,7 @@ def test_the_desk_is_put_side_by_side_world_by_world(tmp_path):
     said = exam.desk(SEALED, tmp_path / "1", tmp_path / "2")
     assert (said["items"], said["pieces"], said["was"], said["is"]) == (48 // 2, 3, 15, 19)
     assert said["worlds_where_every_fault_happened"] == {"was": 3, "is": 3}
+    assert said["disagreements_nobody_planted"] == {"was": 1, "is": 0} and said["calls_made"]["was"] > 0 < said["fills_made"]["is"]
 
 
 def test_the_questions_with_long_results_are_counted_apart(dbs, tmp_path):
@@ -210,7 +218,16 @@ def test_the_questions_with_long_results_are_counted_apart(dbs, tmp_path):
         (tmp_path / name).mkdir()
         for i in items:
             n = int(i["id"][1:])
-            (tmp_path / name / f"{i['id']}.json").write_text(json.dumps({"artifact": {"sql": f"SELECT {n if 0 < n <= right else 99}", "result_mark": ""} if n else None}))
+            (tmp_path / name / f"{i['id']}.json").write_text(json.dumps({"usd": .5, "artifact": {"sql": f"SELECT {n if 0 < n <= right else 99}", "result_mark": ""} if n else None}))
     said = sql.side_by_side(items, tmp_path / "was", tmp_path / "is", dbs)
     assert (said["by_question"]["was"], said["by_question"]["is"]) == (1, 2) and said["longer"]["items"] == 1
-    assert said["right_result_of_at_most_ten_rows"]["is"] == 2 and said["no_answer"] == {"was": 1, "is": 1}
+    assert said["right_result_of_at_most_ten_rows"]["is"] == 2
+    assert said["wrong_by_kind"] == {"no answer": {"was": 1, "is": 1}, "the right shape and other values": {"was": 1, "is": 0}}
+    assert said["right_by_database"] == {"shop": {"of": 3, "was": 1, "is": 2}} and said["usd"] == {"was": 1.5, "is": 1.5}
+
+
+@pytest.mark.parametrize("query", ["VACUUM INTO 'copy.db'", "ATTACH 'other.db' AS o", "PRAGMA journal_mode=wal", "DELETE FROM sale"])
+def test_the_judge_runs_nothing_but_a_query_that_reads(dbs, query, monkeypatch):
+    monkeypatch.setattr(sql, "rows", lambda *_: pytest.fail("it was run"))
+    item = {"id": "q1", "mark": "", "rows": 1, "columns": 1, "input": {"db": "shop", "question": "?"}}
+    assert sql.judge_on(dbs)(item, {"sql": query, "result_mark": ""})["group"] == "not a query that reads"

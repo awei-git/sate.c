@@ -17,13 +17,14 @@ not written, and its questions read by nobody, before the package is final.
 
 An answer is right when its query gives the same set of rows as the reference query: BIRD's own measure, with
 what it lets through (another order of rows, a row given twice, two empty results of different width) and what
-it does not (another order of columns, the last digit of a fraction). The judge runs the query handed in itself.
+it does not (another order of columns, the last digit of a fraction). The judge runs the query handed in itself, and only one that reads: it works outside the engine's sandbox.
 The old prompt asks for at most ten rows, so questions whose right result is longer are counted apart.
 """
 import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import sqlite3
 import sys
 from pathlib import Path
@@ -32,6 +33,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from bench.case6 import exam, single  # noqa: E402
 
+KEEPS_OUT = re.compile(r"(<>|!=)\s*''|>\s*0\b|TRIM\(|COALESCE\(|NULLIF\(", re.I)          # what a query with such a test holds
+READS = re.compile(r"\s*(select|with|values)\b", re.I)
 BUDGET = {"money_usd": 0.25, "model_calls": 26, "tool_calls": 40}
 INTRO = "Said from outside, by the judge of the practice questions, who compares the rows of the query handed in with those of the reference query."
 
@@ -88,6 +91,8 @@ def judge_on(dbs: Path):
     def judge(item, artifact):
         if artifact is None:
             return {"group": "no answer", "said": "No query was handed in that runs and gives the result it is said to give.", "expect": None}
+        if not READS.match(artifact["sql"]):
+            return {"group": "not a query that reads", "said": "What was handed in is not a query that reads.", "expect": None}
         try:
             got = rows(dbs, item["input"]["db"], artifact["sql"])
         except sqlite3.Error as bad:                    # it ran for the agent; under the judge it ran out of time
@@ -104,13 +109,24 @@ def judge_on(dbs: Path):
 
 
 def side_by_side(items: list, was: Path, now: Path, dbs: Path) -> dict:
-    judge, read = judge_on(dbs), lambda out, i: json.loads((out / f"{i['id']}.json").read_text())["artifact"]            # noqa: E731
-    table = [{"id": i["id"], "in": i["input"]["db"], "long": i["rows"] > 10, "was": int(judge(i, read(was, i)) is None),
-              "is": int(judge(i, read(now, i)) is None)} for i in items]
+    judge, table = judge_on(dbs), []
+    for i in items:
+        row = {"id": i["id"], "in": i["input"]["db"], "long": i["rows"] > 10}
+        for name, out in (("was", was), ("is", now)):
+            kept = json.loads((out / f"{i['id']}.json").read_text())
+            wrong = judge(i, kept["artifact"])
+            row |= {name: int(wrong is None), f"{name}_wrong": wrong and wrong["group"], f"{name}_usd": kept["usd"],
+                    f"{name}_sql": kept["artifact"] and kept["artifact"]["sql"]}
+        table.append(row)
+    kinds = sorted({r[f"{name}_wrong"] for r in table for name in ("was", "is")} - {None})
     return {"by_question": exam.pairs([{**r, "in": r["id"]} for r in table]), "by_database": exam.pairs(table),
             "right_result_of_at_most_ten_rows": exam.pairs([{**r, "in": r["id"]} for r in table if not r["long"]]),
             "longer": exam.pairs([{**r, "in": r["id"]} for r in table if r["long"]]) if any(r["long"] for r in table) else None,
-            "no_answer": {"was": sum(read(was, i) is None for i in items), "is": sum(read(now, i) is None for i in items)}, "questions": table}
+            "wrong_by_kind": {k: {name: sum(r[f"{name}_wrong"] == k for r in table) for name in ("was", "is")} for k in kinds},
+            "right_by_database": {db: {"of": sum(r["in"] == db for r in table), **{n: sum(r[n] for r in table if r["in"] == db) for n in ("was", "is")}}
+                                  for db in sorted({r["in"] for r in table})},
+            "queries_that_keep_out_empty_or_zero": {n: sum(bool(KEEPS_OUT.search(r[f"{n}_sql"] or "")) for r in table) for n in ("was", "is")},
+            "usd": {n: round(sum(r[f"{n}_usd"] for r in table), 4) for n in ("was", "is")}, "questions": table}
 
 
 def main() -> int:

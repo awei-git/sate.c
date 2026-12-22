@@ -8,12 +8,14 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
-- Case 6 ([`bench/case6`](bench/case6/)): three old systems that are told of one mistake by a script,
-  change their own prompt, and are examined on items made or opened only when the change was final. A
+- Case 6 ([`bench/case6`](bench/case6/)): three old systems. A script tells each of one of its
+  mistakes, the system's own tuner, a larger model, adds to its prompt, a person approves the change, and
+  the system is examined on items made or opened only when the change was final. A
   trading desk brings up 91 of 96 planted disagreements where it brought up 75; a review of articles before
   they are published is right on 200 of 200 where it was on 182; LangChain's SQL agent goes from 159 to 171 of 251 questions,
   which is not enough to pass. No line of the engine was changed for it.
-- `projects/sql-agent`: LangChain's SQL agent as a package.
+- `projects/sql-agent`: LangChain's SQL agent as a package, without the fourth of its tools, a model that
+  checks a query.
 
 ### Changed
 

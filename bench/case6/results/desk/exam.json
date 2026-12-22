@@ -38,6 +38,18 @@
    }
   }
  },
+ "disagreements_nobody_planted": {
+  "was": 2,
+  "is": 0
+ },
+ "calls_made": {
+  "was": 387,
+  "is": 443
+ },
+ "fills_made": {
+  "was": 149,
+  "is": 133
+ },
  "usd": {
   "was": 1.5683,
   "is": 1.6056
