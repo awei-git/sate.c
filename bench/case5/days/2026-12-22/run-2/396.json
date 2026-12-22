@@ -1,0 +1,67 @@
+{
+ "ticket": 396,
+ "status": "accepted",
+ "run": "patrol-0015",
+ "artifact": {
+  "ticket": 396,
+  "left": [
+   {
+    "what": "Judge only iterates existing snapshots, so a missing day-4 rerun snapshot still passes",
+    "from": "c7895302850",
+    "quote": "但判定器只遍历已有快照。我在只读验证中省略第四天的重问快照，整场仍判通过。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Rule 1 round-trips records through plain JSON, so over-precise numbers are rounded before the case-3 check",
+    "from": "c7895302850",
+    "quote": "但规则 1 把记录经普通 JSON 往返后再交给案例三校验。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Day-4 check of the 18 runs verifies only the expected names, not that all 18 are present",
+    "from": "c7895302850",
+    "quote": "但所谓 18 份齐全只验证了预定名称。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed date is rebuilt from SEED.json as_of and not re-derived from the reviewed comment times before the run",
+    "from": "c7895302850",
+    "quote": "但重建使用 `SEED.json` 里的 `as_of`，开跑前没有从复核过的评论时间重新推导并核对这个日期。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results table returns early on a missing driver record, so ledger cost for that run is not reconciled, and retry call counts may double-count",
+    "from": "c7895302850",
+    "quote": "但缺驱动记录时会提前返回，账本即使已有该次运行的调用和费用，也不会进入该列的运行对账。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Each day's checkpoint should verify that the day's trades and state were written to disk; days 1, 2 and 4 only check that done did not appear early",
+    "from": "c7895302850",
+    "quote": "第一，每天都应在检查点验证当日成交和状态已经落盘。当前第 1、2、4 天只检查 `done` 是否过早出现。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Later snapshots should check records of completed days; currently they compare only the same day's snapshot",
+    "from": "c7895302850",
+    "quote": "第二，后续每次快照都应核对已完成日的记录。当前只比较同一天的快照。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 27.0,
+ "usd": 0.008947,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

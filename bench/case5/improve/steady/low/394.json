@@ -1,0 +1,53 @@
+{
+ "ticket": 394,
+ "status": "accepted",
+ "run": "patrol-0017",
+ "artifact": {
+  "ticket": 394,
+  "left": [
+   {
+    "what": "Before locking, the completion, re-ask and checkpoint checks must be per call and must keep evidence for each day",
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Settlement checks must use the reference trade order, not an unordered comparison",
+    "from": "c7894801616",
+    "quote": "应按参考成交顺序验收。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The lock must cover all inputs and be bound to the original lock, batch, and earlier-day artifacts",
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The shared cost cap must account for concurrent spending, and seed and input isolation must be enforced",
+    "from": "c7894801616",
+    "quote": "共享费用上限也只在各次调用前查看已结算金额，并发支出可以越线。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The results table must use the planned six runs per column as its denominator and recompute metrics from raw records",
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 12.8,
+ "usd": 0.004451,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

@@ -1,0 +1,242 @@
+{
+ "ticket": 199,
+ "status": "accepted",
+ "run": "patrol-0003",
+ "artifact": {
+  "ticket": 199,
+  "left": [
+   {
+    "what": "Sandbox and independent acceptance have reproducible bypasses and isolation holes",
+    "from": "c7807313889",
+    "quote": "均存在可复现的绕过与隔离漏洞",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "docs/project-package.md has stale text that contradicts the code",
+    "from": "c7807313889",
+    "quote": "留有与代码直接矛盾的旧内容",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 1: a pure out-of-scope edit bypasses left_scope",
+    "from": "c7807313889",
+    "quote": "纯越权修改绕过 `left_scope`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 5: a zero balance on an undeclared dimension lets a delegation through",
+    "from": "c7807313889",
+    "quote": "未声明维度的 `0.0` 余额放行",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 6: the late-run log has no dedicated assertion or mutation entry",
+    "from": "c7807313889",
+    "quote": "缺少专门断言与 `break_the_code.py` 变异条目",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 7: seatbelt, bwrap and sealed() have reproducible read and write holes",
+    "from": "c7807313889",
+    "quote": "存在多处可复现读写漏洞",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 7: the three real model columns were not re-run under the sandbox",
+    "from": "c7807313889",
+    "quote": "且三个真实模型列未在沙箱下重跑验证",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 8: a symlink inside the world to an excluded directory bypasses the scope",
+    "from": "c7807313889",
+    "quote": "world 内部软链接指向被 `exclude` 的目录仍可绕过",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Plan item 9: the two director.yaml checks only hold for the fixed script inputs",
+    "from": "c7807313889",
+    "quote": "但第 1、2 条只针对脚本里的固定输入有效",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "The mutation script lacks entries for bwrap arguments, seatbelt deny rules, the director checks and the late-run log",
+    "from": "c7807313889",
+    "quote": "缺少对 `bwrap()` 内部参数、`seatbelt()` 具体拒绝规则",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "The full break_the_code run and the real-sandbox three_models run were not executed",
+    "from": "c7807313889",
+    "quote": "未执行真沙箱下的 `tools/three_models.py` 与全量 `tests/break_the_code.py`",
+    "taken": true,
+    "by": "c7808420457"
+   },
+   {
+    "what": "Seatbelt does not forbid writes to a hide or show folder inside a write folder",
+    "from": "c7807313889",
+    "quote": "对 `write` 目录内部的 `hide`（和 `show`）未禁止写入",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Same-depth show or write overrides hide on the same path",
+    "from": "c7807313889",
+    "quote": "同深度路径 `show`/`write` 覆盖 `hide`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "bwrap has no PID or IPC isolation and skips hide paths that do not yet exist",
+    "from": "c7807313889",
+    "quote": "bwrap 缺少 PID 与 IPC 隔离，且跳过不存在的隐藏路径",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Default read is open and the credential list is too narrow, so network-enabled runs can leak files",
+    "from": "c7807313889",
+    "quote": "在 `agent_run` 联网时可直接外传敏感文件",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "The candidate copy includes the package directory in the displayed copy of the world",
+    "from": "c7807313889",
+    "quote": "候选副本会把包目录一起拷进可展示目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Multi-system sealed() misses the parent, child and sibling packages",
+    "from": "c7807313889",
+    "quote": "多系统 `sealed()` 漏隐藏上下级与兄弟包",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "A trial copy at depth 2 has package_dir set to None and hides nothing",
+    "from": "c7807313889",
+    "quote": "`trial == DEPTH`（2）时 `package_dir` 为 `None`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Symlinks inside the world can bypass the Scope exclude and paths",
+    "from": "c7807313889",
+    "quote": "world 内部软链接可绕过 `Scope` 的 `exclude` 与 `paths`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "On a failed delivery, the managed memory has already been written as accepted",
+    "from": "c7807313889",
+    "quote": "受管记忆已提前写入 `accepted` 导致状态分裂",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "A run that only changed files out of scope is re-run after an improvement",
+    "from": "c7807313889",
+    "quote": "在 `improve.n > 1` 下仍触发改进重跑",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "A sender with a zero balance on a dimension still delegates and exceeds the parent hard cap",
+    "from": "c7807313889",
+    "quote": "委派仍被放行并突破父级硬上限",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "The client's sandbox and environment limits do not match those of agent_run",
+    "from": "c7807313889",
+    "quote": "`_claude_cli` 与 `agent_run` 的沙箱与环境约束不一致",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "listed_by's two-way prefix match on short hashes can accept a forged commit id",
+    "from": "c7807313889",
+    "quote": "对短哈希做双向前缀匹配可能放行带垃圾后缀的伪造提交 id",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Reads of the budget ledger are not under BUDGET_LOCK",
+    "from": "c7807313889",
+    "quote": "账本读取侧缺少 `BUDGET_LOCK`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "Whether the real claude CLI runs under the current seatbelt and bwrap setup is unverified",
+    "from": "c7807313889",
+    "quote": "真实 `claude` CLI 在当前 `seatbelt`/`bwrap` 配置下能否跑通",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "The real procfs exposure of bwrap on Linux is unverified",
+    "from": "c7807313889",
+    "quote": "Linux `bwrap` 在非特权 userns 与 setuid 两种部署模式下的实际 procfs 暴露面",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "The README overstates sandbox coverage: it says nothing outside the world is read or written",
+    "from": "c7807313889",
+    "quote": "实际沙箱默认放开文件系统其余部分的读权限",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "docs/project-package.md body contradicts the newer sections on the operating-system sandbox",
+    "from": "c7807313889",
+    "quote": "与同文件 `148-150`、`269-271`、`458-462` 行声称的操作系统沙箱直接矛盾",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "CHANGELOG claims the model client is held to the same limits as other commands, which the code does not do",
+    "from": "c7807313889",
+    "quote": "与代码不符（`_claude_cli` 既不传 `SATEC_SANDBOX_WRITE`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "CHANGELOG claims the release-desk director checks hold, but both checks can be bypassed",
+    "from": "c7807313889",
+    "quote": "称 `release-desk` 的 director 独立检查提交和磁盘上的公告文件",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "README tools/ section omits check_sate.py and three_models.py",
+    "from": "c7807313889",
+    "quote": "说明漏列了 `check_sate.py` 与 `three_models.py`",
+    "taken": true,
+    "by": "c7808039922"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 482.1,
+ "usd": 0.120693,
+ "model_calls": 14,
+ "tool_calls": 13,
+ "attempts": 2
+}

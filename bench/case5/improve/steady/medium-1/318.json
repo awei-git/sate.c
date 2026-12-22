@@ -1,0 +1,39 @@
+{
+ "ticket": 318,
+ "status": "accepted",
+ "run": "patrol-0007",
+ "artifact": {
+  "ticket": 318,
+  "left": [
+   {
+    "what": "README says the builder wrote desk prompt lines into satec-v1, but built/ keeps no changed prompt text, so that claim has no record behind it",
+    "from": "c7853330092",
+    "quote": "未保留改后的提示词文本",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The sentence about the 'two small changes to src/sate/act.py' sits at the end of the mcp__placeholder sentence and can be read as caused by that blocked call; the reply says it was not",
+    "from": "c7853330092",
+    "quote": "易被读成由该次拦截引发，实际这两处改动及",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The caption before the table says only seconds and cost come from run.json, and does not cover the other columns or the script column's source",
+    "from": "c7853330092",
+    "quote": "表前口径句只写 `seconds and cost` 来自 `run.json`，未顺带涵盖同表的",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.2,
+ "usd": 0.009637,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,53 @@
+{
+ "ticket": 394,
+ "status": "accepted",
+ "run": "patrol-0017",
+ "artifact": {
+  "ticket": 394,
+  "left": [
+   {
+    "what": "Fix the completion, re-ask and checkpoint checks so each call's exit code and state are verified, and checkpoint evidence is kept for each day",
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Check trade-fill acceptance in reference order and fix the exact-number parsing in the judge",
+    "from": "c7894801616",
+    "quote": "应按参考成交顺序验收。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Bind the lock to the original lock, batch, and first-three-day artifacts, and to a single post-change lock; expand the file list to cover the missed files",
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Check the reviewer and comment-edit time in sealing, and isolate the driver from other dates, reference answers and run records; fix the shared cost cap",
+    "from": "c7894801616",
+    "quote": "封存只查评论创建时间，未核查指定审阅者或评论编辑时间。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Recompute the results table from the predefined six runs per column, not from the existing denominator that skips missing account files",
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 14.2,
+ "usd": 0.004463,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

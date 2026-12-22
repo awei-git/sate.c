@@ -1,0 +1,67 @@
+{
+ "ticket": 236,
+ "status": "accepted",
+ "run": "patrol-0003",
+ "artifact": {
+  "ticket": 236,
+  "left": [
+   {
+    "what": "Candidate validation: an OSError from reading the tool file back can escape build_change",
+    "from": "c7827478912",
+    "quote": "让造工具单元正常交回文件，再在 `tree.changes` 扫描时注入读盘 `OSError`",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Empty-shell attribution: rewritten existing tools need an old-implementation control",
+    "from": "c7827478912",
+    "quote": "对改写的已有工具用旧实现做对照，区分任务依赖工具输出与任务依赖本次改写",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Case lock: same-thread second acquisition of the adoption lock hangs",
+    "from": "c7827478912",
+    "quote": "`adopted_tree` 在同一线程第二次获取同一把锁时卡住",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Write-back and rollback: file mode is lost after a failed replace",
+    "from": "c7827478912",
+    "quote": "实测退回后原内容恢复，权限却变成 `0600`",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Subsystem with no delegation tool pointing at it was wrongly excluded from the baseline",
+    "from": "c7827478912",
+    "quote": "漏掉无委派入口的子系统，理由站不住",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Lock file inside a package directory would enter the package file digest",
+    "from": "c7827478912",
+    "quote": "状态目录若放进包目录则会进入包文件摘要",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Immediate adoption path: a plain OSError can still escape",
+    "from": "c7827478912",
+    "quote": "但普通 `OSError` 仍可逃出",
+    "taken": true,
+    "by": "c7827949220"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.3,
+ "usd": 0.008077,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

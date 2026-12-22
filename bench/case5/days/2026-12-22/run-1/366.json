@@ -1,0 +1,60 @@
+{
+ "ticket": 366,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 366,
+  "left": [
+   {
+    "what": "Step 3 reuses failures from the sealed input to fix, then reruns on the sealed input (test-set leakage)",
+    "from": "c7876009632",
+    "quote": "第 3 步拿封存输入的失败去修再回封存输入重跑（测试集泄漏）",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "The judge only checks the 4 rules that the second column bakes into its own evaluation, so the setup teaches to the test",
+    "from": "c7876009632",
+    "quote": "裁判只判 4 条规矩，而第二列把这 4 条直接写进 `evaluate` 且带打回重试",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "The 4-dollar cap will likely be exceeded under multi-role regression runs",
+    "from": "c7876009632",
+    "quote": "4 美元上限在多角色回归下大概率打穿",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Going from column 1 to column 2 changes four variables at once, so the result cannot be attributed to any one of them",
+    "from": "c7876009632",
+    "quote": "第一列到第二列同时变了四个变量",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Rebuild the object on a neutral third-party system (openai/swarm or gpt-engineer original) instead of the in-house tetra-architecture as the main proof",
+    "from": "c7876009632",
+    "quote": "将 `tetra-architecture` 降级为内部复杂度验证，不作为 README 首页主证明",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "The regression check in gain() has no exemption for unstable questions, so a small-model flake can fail the run",
+    "from": "c7876009632",
+    "quote": "`evolver.py` 的 `gain()` 没豁免——小模型任一旧题在 `after` 偶发失败即判 `regressions` 失败",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 59.1,
+ "usd": 0.014996,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 2
+}

@@ -1,0 +1,32 @@
+{
+ "ticket": 215,
+ "status": "accepted",
+ "run": "patrol-0006",
+ "artifact": {
+  "ticket": 215,
+  "left": [
+   {
+    "what": "The real git merge-file interval output and the locating under duplicate lines are still unverified",
+    "from": "c7819813006",
+    "quote": "真实 `git merge-file` 的区间输出以及重复行下的定位仍待验证。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Two contract points need to be agreed on: output when a check both fails and is stale, and conflict intervals reported elsewhere",
+    "from": "c7819813006",
+    "quote": "契约有两处需要约定。检查既失败又过期时，输出同时附检查结果和变动路径。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 40.8,
+ "usd": 0.012582,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

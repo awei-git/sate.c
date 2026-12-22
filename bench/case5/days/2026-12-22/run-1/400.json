@@ -1,0 +1,81 @@
+{
+ "ticket": 400,
+ "status": "accepted",
+ "run": "patrol-0018",
+ "artifact": {
+  "ticket": 400,
+  "left": [
+   {
+    "what": "The reported cost of the written-from-old-code column is wrong: the page says 1.92 USD, but the total should be 1.93 USD",
+    "from": "c7897195859",
+    "quote": "参考旧代码的版本报 **1.92 美元**，这是大模型那一轮的费用",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The build table's 935/944 lines are the pre-change figures, while the current BUILD.json files show 996/1086",
+    "from": "c7897195859",
+    "quote": "建造表的 **935 / 944 行**是改动前的口径",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "Three numbers on the page were not checked: the 0.054 s placement check, the 12-minute comment delay, and the per-version added and removed line counts",
+    "from": "c7897195859",
+    "quote": "未独立核实放置检查的 **0.054 秒**、封存后发出评论的 **12 分钟**",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The summary omits that the rewritten-with-old-code version identified the most preset disagreements",
+    "from": "c7897195859",
+    "quote": "摘要漏掉了一个重要差异：参考旧代码的版本识别出的预设分歧最多",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The claim that every plan checks all old rules is not supported by the in-package plan check",
+    "from": "c7897195859",
+    "quote": "包内的计划检查也不足以支持「每份计划都检查全部旧规则」的说法",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The opening verdict lacks a comparison metric, so a reader cannot see the gap in preset disagreements",
+    "from": "c7897195859",
+    "quote": "开头的胜负判断缺少比较指标",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The first paragraph mixes cross-day state, failed model calls and killed processes into the list of rules",
+    "from": "c7897195859",
+    "quote": "第一段把跨日状态、失败的模型调用和进程被杀混在规则清单里",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "Acceptance and tuning terms in the third paragraph are not explained",
+    "from": "c7897195859",
+    "quote": "验收和调优术语没有解释",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The word 'first' in the last paragraph should be made explicit as the first delivery passing its test",
+    "from": "c7897195859",
+    "quote": "最后一段的「第一次」也应明确指首次交付后的测试通过",
+    "taken": true,
+    "by": "b402"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 38.1,
+ "usd": 0.012254,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

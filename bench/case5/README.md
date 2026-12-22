@@ -45,14 +45,17 @@ memory source `rules`). Whether an answer is right is judged outside the package
       split.py           the two halves for the improvement step
       held.py            what a set of answers does with things a reader has judged
       differ.py          where two versions differ, as a sheet to judge blind
-      improve/           the split, and the record of each change tried
+      steady.py          how far two runs of one version say the same
+      duty.py            the reader on duty: which tickets are due, the day's report, the owner's ticks
+      improve/           the split, the record of each change tried, and the runs that measure how steady the reader is
+      days/              what the reader said on each day it was run, and the patrol's own tickets, which it is never shown
 
 ## The two numbers that carry weight, and the claim each one tests
 
 | Number | Claim it tests | State |
 |---|---|---|
 | Things left on completed tickets that the record shows nobody took: how many the patrol reports, the share a person confirms, and how many it misses on a blind sample of the tickets it passed | Part 3: a claim is not an artifact; handoffs and status words | run once, checked by one reader: see "One patrol of the whole queue" |
-| Wrong answers on a held-out set, for the package after each adopted change and for a frozen copy; proposals made, refused and adopted; cases lost to a change | Part 2, step 4: improvement is a matter of several runs, checked by a later run | two changes tried, none adopted, no held-out comparison yet: see "The third step" |
+| Wrong answers on a held-out set, for the package after each adopted change and for a frozen copy; proposals made, refused and adopted; cases lost to a change | Part 2, step 4: improvement is a matter of several runs, checked by a later run | two changes tried and none adopted: see "The third step". The held-out comparison was given up, for the reason given there |
 
 Three further facts are stated and are not offered as findings: no line of `src/` changes (the
 repository already holds a dozen packages, so one more is the price of entry); the patrol has no
@@ -290,7 +293,7 @@ runs below are through the engine with that change.
 | What the tuner proposed | a rule: read what the ticket asked, and count a check not run as left only if the ticket asked for it | a rule: a thing is left only when the reply says it must be changed or done; remarks set apart are not left |
 | The engine's check | the task still failed with the change, in both of the tuner's tries: **refused**, nothing is put to the owner | the task passed and both kept cases still passed: **put to the owner as a question** |
 | Cost | 0.46 USD, 55 model calls | 0.18 USD, 32 model calls |
-| Adopted | no | waits for the owner |
+| Adopted | no | no: the owner refused it |
 
 Round 1, looked at again: the refused change was run three more times on the ticket it was for.
 It gave the expected answer once and the old answer twice. The check that refused it ran it once
@@ -322,25 +325,91 @@ says a thing is left "only when the reply itself says it must be changed or done
 of them things the worker said it could not check. The engine's check did not see this: its
 kept cases are two small tickets written by hand, and neither holds such a thing.
 
-Not done: rounds three and four, and the comparison on the held-out half. With one version
-this unsteady from run to run, that comparison would mostly count unsteady things. Whether to
-go on as planned or to deal with the unsteadiness first is the owner's decision.
+The owner refused the change, on those two grounds. Rounds three and four and the comparison on
+the held-out half are not going to be run: with one version this unsteady from run to run, they
+would mostly count unsteady things.
 
-Spent on this step so far: 1.11 USD. The records are in `improve/`.
+### Is a higher effort steadier?
+
+No, not enough to see. The small model's effort was the one setting in reach that might make two
+runs agree. The package was copied, the copy set from `low` to `medium`, and each was run twice on
+the 18 tickets above; the second run at medium was stopped by its cap after 11. The run that the 18
+were chosen from is left out, since it would count against the version it came from.
+
+| Two runs of the same version, on the 11 tickets all four runs read | low | medium |
+|---|---|---|
+| Untaken things both runs report, out of all that either reports | 10 of 27 | 16 of 39 |
+| Tickets on which both say, or neither says, that something is untaken | 8 of 11 | 9 of 11 |
+| Cost of a ticket, over all the tickets read | 0.012 USD, 35 s | 0.021 USD, 74 s |
+
+On all 18 tickets the two runs at low share 21 of 49 things and agree on 13 tickets. What a reply
+leaves is cut into things differently each time, so a list of things is a poor unit to count or to
+ask anybody about. Whether anything on the ticket still waits is steadier, and the report on duty
+goes by ticket for that reason. The package itself was not changed.
+
+Spent on this step: 1.91 USD. The records are in `improve/`.
 
 Reproduce the counts (no model is called):
 
     python bench/case5/held.py bench/case5/improve/round2/held --reported bench/case5/scan/reported.json --checked bench/case5/scan/check/codex-items.json --tickets 41 171 199 200 206 215 318 321 328 336 343 351 354 355 362 363 394 397
     python bench/case5/held.py bench/case5/improve/round2/held-as-it-is --reported bench/case5/scan/reported.json --checked bench/case5/scan/check/codex-items.json --tickets 41 171 199 200 206 215 318 321 328 336 343 351 354 355 362 363 394 397
 
+## On duty: the first day, off the record
+
+The next step was to put the patrol on duty, and the plan for it was read by the same two agents
+first. Both said the same: what a script can tell goes on duty alone, and the reader runs beside
+it, posting nothing, until its answers are worth somebody's time. The script is
+`tools/queue_watch.py`, on a branch of its own.
+
+The reader's first day: of the 139 tickets of the queue without the patrol's own, 22 had
+something new said on or about them since they were last read, and had been quiet for six hours.
+Each was read twice by the package as it is, at low effort. 0.42 USD.
+
+| | |
+|---|---|
+| Tickets both runs call open | 8 |
+| Tickets one run of the two calls open | 3 |
+| Tickets neither calls open | 11 |
+| Things both runs report, out of all that either reports | 21 of 58 |
+
+The two runs agree on 19 of 22 tickets, more than on the 18 above, which were chosen for being
+hard: each had something reported on it before.
+
+**None of the 11 tickets was one where something had been missed and still had to be done.** That is
+the word of the agent that had handled most of them, read against the record, and not the owner's.
+On one, an entry elsewhere says the changes are in, and one run of the two overlooked it. On one,
+the reply reports a check run with another interpreter, which is not a thing left. On one, a later
+reply confirms that all four points are closed, but names the ticket in words and not by `#`, so
+it was not in the folder the reader was given. On two, the worker could not make a check and nobody
+has made it since; the work went on without it. On most of the others the points had been dealt with
+in the files and nobody had written so on the ticket. The reader reads the record; the record is
+where the gap is.
+
+So the reader is not on duty. A report of eleven tickets a day with nothing to do in it would
+soon not be read, and the two numbers above it, 57 in 100 things held against the record and none
+of the first day's tickets worth an errand, are not the same number: the first asks whether the
+record shows it, the second whether anybody has to move.
+
+A script that needs no reader does not replace it. "Nobody but the worker wrote a word after the
+reply" is true of 9 of the 36 tickets that were checked, and of 6 of the 21 that the checker
+found open.
+
+Reproduce (no model is called; RAW is what `snapshot.py fetch` wrote):
+
+    python bench/case5/steady.py bench/case5/improve/round2/held-as-it-is bench/case5/improve/steady/low --tickets 41 171 199 200 206 215 318 321 328 336 343 351 354 355 362 363 394 397
+    python bench/case5/steady.py bench/case5/improve/steady/medium-1 bench/case5/improve/steady/medium-2 --tickets 41 171 199 200 206 215 318 321 328 336 343
+    python bench/case5/steady.py bench/case5/days/2026-12-22/run-1 bench/case5/days/2026-12-22/run-2 --tickets 229 234 236 242 251 295 308 357 366 374 379 383 393 394 396 397 398 400 401 411 423 424
+
 ## What this does not show
 
 - One repository, nine days: a small sample. Two failed runs waited long, on one ticket.
 - The patrol was replayed over the past; it was not running at the time, and nobody was woken.
 - There is no scheduler apart from the queue's own, so a missed patrol is not itself reported.
-- Improvement is not shown. Two changes were tried: the engine refused one, and the other waits
-  for the owner with a count beside it that says it reports less of everything. No comparison
-  on held-out tickets has been run.
+- Improvement is not shown. Two changes were tried: the engine refused one, and the owner the
+  other, with a count beside it that said it reports less of everything. No comparison on
+  held-out tickets has been run.
+- The reader has not been shown to be of use on a working day. It was run on one, and what it
+  listed had been dealt with.
 - The things that hold and do not hold were judged by one checker, not by the owner.
 - Everyone on this queue posts through one account, and the fix for a thing is often made
   without a word on the ticket that asked for it. The patrol reads the record: a thing fixed

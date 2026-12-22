@@ -1,0 +1,39 @@
+{
+ "ticket": 318,
+ "status": "accepted",
+ "run": "patrol-0007",
+ "artifact": {
+  "ticket": 318,
+  "left": [
+   {
+    "what": "The builder-written desk prompt lines for satec-v1 are not kept in built/, so the changed prompt text cannot be checked",
+    "from": "c7853330092",
+    "quote": "`built/` 下仅保存了 `conflicts.py`、`tooluse-entry.yaml` 和 `builder.json`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The sentence about the two act.py changes sits at the end of the mcp__placeholder sentence and can be misread as caused by that block",
+    "from": "c7853330092",
+    "quote": "易被读成由该次拦截引发，实际这两处改动及",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The sentence before the table says only seconds and cost come from run.json, and does not cover the other table columns or the script column",
+    "from": "c7853330092",
+    "quote": "表前口径句只写 `seconds and cost` 来自 `run.json`",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 22.0,
+ "usd": 0.006224,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

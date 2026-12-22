@@ -1,0 +1,88 @@
+{
+ "ticket": 206,
+ "status": "accepted",
+ "run": "patrol-0005",
+ "artifact": {
+  "ticket": 206,
+  "left": [
+   {
+    "what": "Approval can adopt content that failed the final check: after a promotion, editing the proposal and approving still adopts the edited text",
+    "from": "c7816521538",
+    "quote": "审批可以采纳未通过终验的内容。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "After a write to the package is refused, the task keeps running",
+    "from": "c7816521538",
+    "quote": "普通文件写入路径抛出的 `BadCall` 会被 Act 捕获，模型可以继续调用。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "freeze() only writes a log line and leaves no question that can be answered",
+    "from": "c7816521538",
+    "quote": "`freeze()` 只记日志。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "A test helper counts the held log as a question, so a passing test may leave no question file",
+    "from": "c7816521538",
+    "quote": "`tests/test_gate.py:15` 将 `held` 日志计作提问，所以测试通过时也可能没有问题文件。",
+    "taken": true,
+    "by": "b208"
+   },
+   {
+    "what": "Past the hard cap, the run stops with no pending question",
+    "from": "c7816521538",
+    "quote": "委派额度为 0.10、结算 0.20 而系统仍有余额时，停下但没有提问",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The zero-question guarantee does not cover the trial runs and the final check; the existing test only counts questions in the main system directory",
+    "from": "c7816521538",
+    "quote": "现有测试只数主系统目录中的问题。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "docs/project-package.md:468 promises zero questions before promotion, which does not hold",
+    "from": "c7816521538",
+    "quote": "`docs/project-package.md:468` 承诺晋级前零提问、随后采纳该候选。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Docs at project-package.md:476 and CHANGELOG.md:90 say the paths stop and leave a pending question, which the code does not do",
+    "from": "c7816521538",
+    "quote": "上述路径会只记日志、继续 Act，或没有待答问题。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The reply could not confirm that the moved budget ledger matches main in every detail",
+    "from": "c7816521538",
+    "quote": "当前副本不足以逐项确认这些细节与 `main` 完全一致。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The Git-dependent original tests were not run, and the original #204 comment text was not obtained",
+    "from": "c7816521538",
+    "quote": "未运行依赖 Git 的原用例，也未取得 #204 评论原文。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 54.7,
+ "usd": 0.015683,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

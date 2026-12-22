@@ -1,0 +1,116 @@
+{
+ "ticket": 401,
+ "status": "accepted",
+ "run": "patrol-0019",
+ "artifact": {
+  "ticket": 401,
+  "left": [
+   {
+    "what": "E2 rule-change cost is written as 1.92 but the records give 1.928, so the figure is undercounted and inconsistent with C",
+    "from": "c7897197926",
+    "quote": "页里写 `1.92`，记录（`E2/BUILD.json`、`ledger.jsonl`）是大模型会话",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "Ledger breakdown total of 18.6 USD does not match its listed items, which sum to 18.5 (C/build/try line missing)",
+    "from": "c7897197926",
+    "quote": "但列出的五项之和为 `12.8 + 1.7 + 1.8 + 1.3 + 0.9 = 18.5`",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "E and E2 lines-handed-in figures are pre-lock values not labelled as such",
+    "from": "c7897197926",
+    "quote": "页里写 `935` / `944`（锁前初版行数）",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "C's 520-line change_package.py and its 29 build trials are left out of the build figures",
+    "from": "c7897197926",
+    "quote": "但未计入 C 在修补轮写来承接改规则的",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The description of which model name the ledger records is wrong; four lines record the large model",
+    "from": "c7897197926",
+    "quote": "页里写 `The ledger writes the small model's name on every line`",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "C's place time of 0.054 s has no saved source in the record, so it cannot be checked",
+    "from": "c7897197926",
+    "quote": "C 的 `place` 耗时 `0.054 s` 未保存在 `bench/case4/results/change/` 下任何文件里",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "E and E2 exact added/removed line counts are not recorded in BUILD.json, so they cannot be checked",
+    "from": "c7897197926",
+    "quote": "E/E2 改规则的精确增删行数（`+68 −7`、`+153 −11`）也未记入 `BUILD.json`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The claim that the first plan was kept in six of six is inaccurate; the day-4 first plan was rejected by the rule check",
+    "from": "c7897197926",
+    "quote": "不准确。`C/s2-2` 第 4 天（`cio-0028.json`）首版方案被旧规则检查",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "Calling the three ways of making the change 'about the same price' overstates it, since C took 367 s and extra work",
+    "from": "c7897197926",
+    "quote": "只看改规则当次美元相近，但 C 耗时 `367 s`",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "The 'one break' explanation for E is wrong; only macro was banned and desk_notes was empty",
+    "from": "c7897197926",
+    "quote": "实际 `E/s3-2` 第 4 天仅 `macro` 被禁赛且 `desk_notes` 为空",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "C's debug run cost (0.66 USD) and the rehearsal cost are left out of the page's cost comparison",
+    "from": "c7897197926",
+    "quote": "C 调试跑花 `0.66 USD`",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "C's build labour in person-hours and assistant hours is required by the contract but the page only says 'not measured'",
+    "from": "c7897197926",
+    "quote": "合同要求写明 C 构建的人与助手工时，页里只写 `not measured`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The contract's metric for calls made again after a kill or failed call is omitted from the main table",
+    "from": "c7897197926",
+    "quote": "合同要求单列因被杀或调用失败重花的调用数",
+    "taken": true,
+    "by": "b402"
+   },
+   {
+    "what": "Undefined terms (desk, column, the package) appear before they are explained, so an outside reader cannot follow the opening",
+    "from": "c7897197926",
+    "quote": "开头和第一段直接用 `desk`、`column`、`the package`",
+    "taken": true,
+    "by": "b402"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 33.2,
+ "usd": 0.0085,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

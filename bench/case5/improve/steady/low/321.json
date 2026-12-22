@@ -1,0 +1,25 @@
+{
+ "ticket": 321,
+ "status": "accepted",
+ "run": "patrol-0008",
+ "artifact": {
+  "ticket": 321,
+  "left": [
+   {
+    "what": "make.py was not run directly against the workspace path to regenerate inputs/ and compare them byte-for-byte; only the --out/--work temp-directory run was verified",
+    "from": "c7856718921",
+    "quote": "未在当前沙箱里直接向工作区路径执行 make.py 覆写写入",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 27.0,
+ "usd": 0.00997,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

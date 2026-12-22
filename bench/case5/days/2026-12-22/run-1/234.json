@@ -1,0 +1,74 @@
+{
+ "ticket": 234,
+ "status": "accepted",
+ "run": "patrol-0002",
+ "artifact": {
+  "ticket": 234,
+  "left": [
+   {
+    "what": "fence 的 _lay 在捕获范围外，文件改成同名目录会抛 FileExistsError；tooluse 未知键排序会抛 TypeError",
+    "from": "c7826754419",
+    "quote": "但 `fence` 的 `_lay` 在捕获范围外，文件改成同名目录会抛 `FileExistsError`。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "代理名与文件名未校验，重复代理名未拒绝",
+    "from": "c7826754419",
+    "quote": "应校验文件名和代理名一致，并拒绝重复代理名。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "_tool_nodes 漏掉通过根映射合并得到的 tools",
+    "from": "c7826754419",
+    "quote": "`_tool_nodes` 会漏掉通过根映射合并得到的 `tools`。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "tree.emptied 可被绕开：argv 可能不执行 {script}，未登记的辅助文件和共用脚本未覆盖",
+    "from": "c7826754419",
+    "quote": "`argv` 必须包含独立的 `{script}`，却可能只把它当普通参数。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "units 只沿委派工具遍历，没有委派工具指向的子系统不进基线",
+    "from": "c7826754419",
+    "quote": "`units` 只沿委派工具遍历，配置中存在但没有委派工具指向的子系统，其状态用例不进基线",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "PR 副本的 Moved 被 submit 当成普通 PackageError，回退到文件审批，应保留过期语义",
+    "from": "c7826754419",
+    "quote": "但 PR 副本的 `Moved` 会被 `src/hurm/human.py::submit` 当成普通 `PackageError`，回退到文件审批。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "listed 只做文本比对，末尾条目内的改启动命令、别名、同名键等写法可绕过",
+    "from": "c7826754419",
+    "quote": "末尾条目内改启动命令、加别名、同名键、行内注释或文档分隔符都会破坏字面匹配",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "实跑时一次空壳失败可能只是模型波动，未解决",
+    "from": "c7826754419",
+    "quote": "一次空壳失败也可能来自模型波动",
+    "taken": true,
+    "by": "c7827320958"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.9,
+ "usd": 0.009301,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

@@ -1,0 +1,46 @@
+{
+ "ticket": 397,
+ "status": "accepted",
+ "run": "patrol-0018",
+ "artifact": {
+  "ticket": 397,
+  "left": [
+   {
+    "what": "Checkpoint check lets a bad run pass: rule-2 comparison only happens if the checkpoint call also finishes the day, so a retry can pass after a failed first run.",
+    "from": "c7895795220",
+    "quote": "只在到达检查点的那次调用也完成了当天时，才比较成交和账本",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Exit-code check misses a first run that exits 0 without reaching done, because only the later completing call is examined.",
+    "from": "c7895795220",
+    "quote": "只找后来满足完成条件的调用",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Denominator of the preset-divergence scoreboard undercounts: sessions with missing run records are counted as 0/0 even when --runs includes them.",
+    "from": "c7895795220",
+    "quote": "把缺运行记录的场次记成",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Retry-call count on day 2 is wrong: a fixed +1 is added for in-process injected faults instead of counting the actual re-asks.",
+    "from": "c7895795220",
+    "quote": "对首轮进程内的注入故障固定加 1",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 11.1,
+ "usd": 0.003821,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

@@ -1,0 +1,46 @@
+{
+ "ticket": 236,
+ "status": "accepted",
+ "run": "patrol-0003",
+ "artifact": {
+  "ticket": 236,
+  "left": [
+   {
+    "what": "Candidate validation crash: reading a broken tool file or injected read OSError escapes build_change and the ordinary task entry point; run_cases rebuild outside its own catch",
+    "from": "c7827478912",
+    "quote": "**必须修**：让造工具单元正常交回文件，再在 `tree.changes` 扫描时注入读盘 `OSError`，异常会穿过 `build_change` 和普通任务入口。",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Empty-shell attribution: a shell tool and a real script return the same fields, so the check must compare old and new implementations for rewritten existing tools",
+    "from": "c7827478912",
+    "quote": "**应该修**：对改写的已有工具用旧实现做对照，区分任务依赖工具输出与任务依赖本次改写。",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Case/adoption mutual exclusion: two delegation tools pointing at one subsystem make adopted_tree hang on the second lock acquire",
+    "from": "c7827478912",
+    "quote": "**必须修**：给同一个子系统登记两个不同名称的委派工具，照常生成并批准候选。",
+    "taken": true,
+    "by": "c7827949220"
+   },
+   {
+    "what": "Write-back and take-back: take-back loses file permissions (0755 becomes 0600) after a failed second os.replace; PackageError and OSError escape the deferred-approval path",
+    "from": "c7827478912",
+    "quote": "**必须修**：写回一个权限为 `0755` 的文件，再让第二次 `os.replace` 抛出 `OSError`，实测退回后原内容恢复，权限却变成 `0600`。",
+    "taken": true,
+    "by": "c7827949220"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 23.4,
+ "usd": 0.008604,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

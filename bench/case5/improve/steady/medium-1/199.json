@@ -1,0 +1,228 @@
+{
+ "ticket": 199,
+ "status": "accepted",
+ "run": "patrol-0003",
+ "artifact": {
+  "ticket": 199,
+  "left": [
+   {
+    "what": "director.yaml 两条检查可被绕过（公告文件名、提交号与正文同行、空串）",
+    "from": "c7807313889",
+    "quote": "`projects/release-desk/agents/director.yaml` 新增的两条检查可被轻易绕过",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "0 次委派仍可被 accepted（orchestrator.accounted 在零派发时通过）",
+    "from": "c7807313889",
+    "quote": "将 `director` 的回复改为单条 `artifact`",
+    "taken": true,
+    "by": "b201"
+   },
+   {
+    "what": "seatbelt 对 write 目录内更深层的 hide/show 未生成写禁止规则",
+    "from": "c7807313889",
+    "quote": "只为 `kind == \"write\"` 生成 `(allow file-write* ...)`，从未为更深层的",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "同深度路径上 show/write 覆盖 hide，隐藏失效",
+    "from": "c7807313889",
+    "quote": "同深度路径上 `show`/`write` 排在后面并在 seatbelt 和 bwrap 中胜出",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "bwrap 挂载 procfs 却未加 --unshare-pid 与 --unshare-ipc",
+    "from": "c7807313889",
+    "quote": "`src/hurm/sandbox.py:135` 挂载了 procfs 却未传 `--unshare-pid` 与 `--unshare-ipc`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "文件系统上的 Unix domain socket 与 SysV IPC 仍可穿透沙箱",
+    "from": "c7807313889",
+    "quote": "且无法阻断文件系统上的 Unix domain socket（即便传了 `--unshare-net`）及 SysV IPC",
+    "taken": true,
+    "by": "b201"
+   },
+   {
+    "what": "尚未存在的 hide 路径被跳过，子进程可在可写父目录里创建它",
+    "from": "c7807313889",
+    "quote": "遇到尚未存在的 `hide` 路径直接跳过",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "默认放开全局读取，CREDENTIALS 清单过窄，网络开启时可外传敏感文件",
+    "from": "c7807313889",
+    "quote": "采用 `(allow default)` 黑名单，`CREDENTIALS` 仅含 10 项",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "候选副本把包目录一起拷入可展示目录，命令可读到 cases.yaml",
+    "from": "c7807313889",
+    "quote": "`src/hurm/candidate.py:82-83` 复制 `world` 时只排除了状态目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "多系统 sealed() 只隐藏自身包目录，父/兄弟/子系统包目录仍可读",
+    "from": "c7807313889",
+    "quote": "子系统的命令仍可读父系统与兄弟系统的包目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "trial == 2 时 package_dir 为 None，二层试验副本不隐藏包",
+    "from": "c7807313889",
+    "quote": "导致二层试验副本的 `sealed()` 不隐藏任何包目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "world 内软链接绕过 Scope 的 exclude 与 paths",
+    "from": "c7807313889",
+    "quote": "只检查了解析软链接后的路径是否仍在 `world` 之内",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "交付失败时受管记忆已提前写入 accepted，状态分裂",
+    "from": "c7807313889",
+    "quote": "受管记忆中仍永久记录为 `accepted`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "纯越权修改时绕过 left_scope，improve.n > 1 下仍重跑",
+    "from": "c7807313889",
+    "quote": "纯越权修改时绕过 `left_scope`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "余额恰为 0 且委派未声明该维度时仍放行委派，突破父级硬上限",
+    "from": "c7807313889",
+    "quote": "委派仍被放行并突破父级硬上限",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "_claude_cli 未加 SATEC_SANDBOX_WRITE、未隐藏 world、透传完整环境变量",
+    "from": "c7807313889",
+    "quote": "未将 `SATEC_SANDBOX_WRITE` 加入 `limits.write`、未隐藏 `world`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "none 模式下代理运行沿用宿主机 TMPDIR，未切到隔离临时目录",
+    "from": "c7807313889",
+    "quote": "在 `none` 模式下直接沿用宿主机 `TMPDIR`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "listed_by 对短哈希双向前缀匹配，可放行带后缀的伪造提交 id",
+    "from": "c7807313889",
+    "quote": "`listed_by` 对短哈希做双向前缀匹配可能放行带垃圾后缀的伪造提交 id",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "账本读取侧缺少 BUDGET_LOCK",
+    "from": "c7807313889",
+    "quote": "账本读取侧缺少 `BUDGET_LOCK`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "T3 项声称做到，但未比对 #167 的 diff，移植是否只做了最小改动未核实",
+    "from": "c7807313889",
+    "quote": "未比对 #167 diff",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Runtime.call 的 late 日志缺少专门断言与变异条目",
+    "from": "c7807313889",
+    "quote": "缺少专门断言与 `break_the_code.py` 变异条目",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "break_the_code.py 缺少 bwrap 参数、seatbelt 规则、director 检查等变异条目",
+    "from": "c7807313889",
+    "quote": "`tests/break_the_code.py` 缺少对 `bwrap()` 内部参数",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "三个真实模型列未在沙箱下重跑，三模型外部写入数未在真沙箱下验证",
+    "from": "c7807313889",
+    "quote": "三个真实模型列未在沙箱下重跑验证",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "未在真沙箱下执行 three_models.py 与全量 break_the_code.py，5 个真沙箱测试未跑",
+    "from": "c7807313889",
+    "quote": "未执行真沙箱下的 `tools/three_models.py` 与全量 `tests/break_the_code.py`",
+    "taken": true,
+    "by": "c7808420457"
+   },
+   {
+    "what": "真实 claude CLI 与 Linux bwrap 的 procfs 暴露面未在目标 Linux 环境实测",
+    "from": "c7807313889",
+    "quote": "需在目标 Linux 环境实测确认",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "docs/project-package.md 存在自相矛盾与过时描述",
+    "from": "c7807313889",
+    "quote": "`docs/project-package.md` 存在明显自相矛盾与过时描述",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "README.md 128-133 的“nothing outside it”与“held by the operating system”说法过强",
+    "from": "c7807313889",
+    "quote": "`README.md:128-133` 写“nothing outside it is read or written”和“Every command ... is held by the operating system”，过强",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "CHANGELOG.md 69-71 声称命令不读状态、包与凭证目录，说过头",
+    "from": "c7807313889",
+    "quote": "`CHANGELOG.md:69-71` 声称命令只写指定目录且不读状态、包与凭证目录",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "README.md:41 的 tools/ 说明漏列 check_sate.py 与 three_models.py",
+    "from": "c7807313889",
+    "quote": "`README.md:41` 的 `tools/` 说明漏列了 `check_sate.py` 与 `three_models.py`",
+    "taken": true,
+    "by": "c7808039922"
+   },
+   {
+    "what": "check_sate.py 前两条只断言未被接受，未断言失败原因",
+    "from": "c7807313889",
+    "quote": "未断言失败原因是对应检查",
+    "taken": true,
+    "by": "c7808039922"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 140.9,
+ "usd": 0.041888,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

@@ -1,0 +1,60 @@
+{
+ "ticket": 357,
+ "status": "accepted",
+ "run": "patrol-0008",
+ "artifact": {
+  "ticket": 357,
+  "left": [
+   {
+    "what": "Fix the 'money cannot run over' heading in section 6 #7 of the Chinese report so it matches the English",
+    "from": "c7870760421",
+    "quote": "写坏了退得回去，钱花不超。",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "In section 5 task two, split the 72-call --fix cost from the 0.136 total and reword the 0.36 figure",
+    "from": "c7870760421",
+    "quote": "算上途中两次白跑，一共 0.36 美元",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "Update the 2,156-line pre-task count in section 7 #12 to the recounted figure",
+    "from": "c7870760421",
+    "quote": "把 **2,156 行** 更新为 **2,969 行**",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "Correct section 7 #6 so it says 'for every present file' rather than 'every file' was marked unverified",
+    "from": "c7870760421",
+    "quote": "for every present file",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "Note in the boundary table that the scripted column's '谎报 25' is a pre-fix value and the rerun cost is 0.010 dollars",
+    "from": "c7870760421",
+    "quote": "注明脚本列 **\"谎报 25\"** 是 2026-12-16 补洞前的值",
+    "taken": true,
+    "by": "b358"
+   },
+   {
+    "what": "Make the break_the_code.py timing and the other section 3, 4, 7 #14 and closing fixes agree with the repository, and fix README.md:179, CHANGELOG.md:318 and bench/case1/README.md:218",
+    "from": "c7870760421",
+    "quote": "统一 `break_the_code.py` 耗时口径（与 `CONTRIBUTING.md` 一致）",
+    "taken": true,
+    "by": "b358"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 29.2,
+ "usd": 0.009675,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

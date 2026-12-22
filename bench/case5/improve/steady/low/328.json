@@ -1,0 +1,67 @@
+{
+ "ticket": 328,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 328,
+  "left": [
+   {
+    "what": "Leak: without SATEC_SANDBOX_HIDE the builder can read the original repo's hidden cases and answers",
+    "from": "c7857659436",
+    "quote": "若运行环境未用 `SATEC_SANDBOX_HIDE` 隐藏整个原仓库",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "No-tool desk needs three leak fixes (filled-in files, random content, meaningful changed character)",
+    "from": "c7857659436",
+    "quote": "无法心算 SHA-256，但须堵三处退化",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "wire.py must raise --model-calls to 160-200, or the 10 reruns hit the default cap of 90",
+    "from": "c7857659436",
+    "quote": "`wire.py` 必须把 `--model-calls` 调到至少 160–200，否则会在中途撞限作废。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Stop condition for the no-tool desk should be 1 correct answer, not all three",
+    "from": "c7857659436",
+    "quote": "无工具 desk 哪怕 **1/3** 答对就已经是确定性泄漏（猜中概率 $2^{-256}$），不应等到“三个都答对”才停。",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "Repair state must not count toward the 3/3 scoreboard; use a separate dev state for repair and three unseen states for the board",
+    "from": "c7857659436",
+    "quote": "建议用 1 个独立开发状态走修复，另用 3 个未见状态进计分板。",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "Ledger: the engine has no cross-command total, so an external script must add up spend and stop at the cap",
+    "from": "c7857659436",
+    "quote": "但须靠外部脚本跨步骤累加并硬停",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The non-proof list is missing three items",
+    "from": "c7857659436",
+    "quote": "“不证明”清单漏了三条",
+    "taken": true,
+    "by": "c7858121804"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 79.7,
+ "usd": 0.026198,
+ "model_calls": 7,
+ "tool_calls": 6,
+ "attempts": 1
+}

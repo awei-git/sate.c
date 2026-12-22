@@ -1,0 +1,102 @@
+{
+ "ticket": 229,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 229,
+  "left": [
+   {
+    "what": "Read-isolation gap: tree.world keeps cases.yaml and builder.yaml copies the target package's cases.yaml into the builder workspace",
+    "from": "c7822733253",
+    "quote": "`tree.world` 未剔除 `cases.yaml`，且 `projects/tool-builder/agents/builder.yaml` 的 `reads_files` 直接把目标包的 `cases.yaml` 拷进了 builder 工作区。",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "README.md and docs/project-package.md say all test replies come from live recorded runs, but tool-builder and queue-desk replies are hand-written",
+    "from": "c7822733253",
+    "quote": "`README.md` 和 `docs/project-package.md` 仍称所有测试回复来自真实运行录制",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "build_change bypasses Contact.assign, so ask.toolsmith timeout_s 1200, receipt check and budget pre-deduction never run",
+    "from": "c7822733253",
+    "quote": "`build_change` 绕过了 `Contact.assign`，完全未执行 `ask.toolsmith` 的 `timeout_s: 1200`",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Missing tests that bypass the recorded-reply shortcut and really run agent_run copy and sandbox isolation",
+    "from": "c7822733253",
+    "quote": "缺少绕开录制短路、真实执行 `agent_run` 拷贝与沙箱隔离的反例测试",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Contract 1.2 (exit 2 path-type errors) not expressible in the case schema or contract_check.py",
+    "from": "c7822733253",
+    "quote": "exit 2 路径类型错误**（如文件当 `<base>`、目录当 `<ours>`）仍无法在 case schema 和 `contract_check.py` 中表达",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Contract 3.2 (exit 2 path types not tested): tools that only check os.path.exists() still pass everything",
+    "from": "c7822733253",
+    "quote": "只查 `os.path.exists()` 的工具仍全过",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Contract 3.5 boundary cases missing (empty diff, NUL binary, both-sides delete, adjacent edits, no trailing newline)",
+    "from": "c7822733253",
+    "quote": "26 条用例仍缺空 diff、含 NUL 字节的二进制、双方同删、相邻行编辑、无尾随换行符等",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Replies go through wire.py copies, but the original repo's oracles and hand-written answers stay readable",
+    "from": "c7822733253",
+    "quote": "经 `wire.py` 跑副本时，原仓里的 oracle 和手写参考答案全可读",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "README says 'A package holds no code but its oracles.', contradicting the newer tools/ wording",
+    "from": "c7822733253",
+    "quote": "A package holds no code but its oracles.",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "The 'retry-e0001 passes because the new tool works' claim is unverified: the retry reply is hard-coded and never checks what merge.conflicts returned",
+    "from": "c7822733253",
+    "quote": "`retry-e0001` 通过是因为新工具真的起作用",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Suggested test: a timeout counterexample for build_change with a short ask.toolsmith timeout",
+    "from": "c7822733253",
+    "quote": "给 `ask.toolsmith` 设短超时（如 0.2s）并让 builder 休眠",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Suggested test: make the retry reply conditional on the actual merge.conflicts output, plus a narrow-args counterexample that must not promote",
+    "from": "c7822733253",
+    "quote": "把 `retry-e0001` 的 `right` 改成带 `when` 条件的回复",
+    "taken": true,
+    "by": "c7823360060"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 38.3,
+ "usd": 0.011008,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

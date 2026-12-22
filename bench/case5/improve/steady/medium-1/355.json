@@ -1,0 +1,32 @@
+{
+ "ticket": 355,
+ "status": "accepted",
+ "run": "patrol-0014",
+ "artifact": {
+  "ticket": 355,
+  "left": [
+   {
+    "what": "The full repository reading and the five-section reading notes were not done; the reply says the work should go to Claude or a long-running agent",
+    "from": "c7870171702",
+    "quote": "建议改派 Claude 或可长时间运行的 agent，保留原帖的只读范围和八项交付要求。",
+    "taken": true,
+    "by": "c7871173778"
+   },
+   {
+    "what": "The verification of model costs from the retained bench runs (ticket item 7) was not done",
+    "from": "c7870171702",
+    "quote": "本次只做了文件清点，没有修改文件、运行测试或核验模型费用。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 37.6,
+ "usd": 0.009296,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

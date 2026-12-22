@@ -1,0 +1,46 @@
+{
+ "ticket": 343,
+ "status": "accepted",
+ "run": "patrol-0011",
+ "artifact": {
+  "ticket": 343,
+  "left": [
+   {
+    "what": "Step 0 must be changed to allow a capped external sampling run (≤$0.5) that does not change src/",
+    "from": "c7867544989",
+    "quote": "需将第 0 步改为允许 `≤$0.5` 做一次不改 `src/` 的外部采样",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "C's silent-read measure must be rewritten, since the record cannot show whether a silent read happened",
+    "from": "c7867544989",
+    "quote": "在不动 `src/`、外层只看运行前后文件与输出的条件下，**判定不了静默读取**",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "The Codex 'approval takes effect' column should be a closed-loop check, not a separate experiment column",
+    "from": "c7867544989",
+    "quote": "只宜作为闭环留档核对项而非独立实验列",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "Per-step token and cache counts are not in the existing record, so they must be captured outside the code",
+    "from": "c7867544989",
+    "quote": "现有记录里没有单步 token/缓存数",
+    "taken": true,
+    "by": "c7867556433"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 29.1,
+ "usd": 0.008001,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

@@ -1,0 +1,32 @@
+{
+ "ticket": 423,
+ "status": "accepted",
+ "run": "patrol-0021",
+ "artifact": {
+  "ticket": 423,
+  "left": [
+   {
+    "what": "bwrap: the hide step masks a file through a reachable alias that the audit omits",
+    "from": "c7920670337",
+    "quote": "If an unreachable link and a reachable alias point to the same file, that step masks the file through the reachable alias too, even though the audit omits that alias.",
+    "taken": true,
+    "by": "b424"
+   },
+   {
+    "what": "coverage: the test must go through a tool entry point, checking output and the audit record",
+    "from": "c7920670337",
+    "quote": "Fix that mismatch and test through a tool entry point, checking both command output and the emitted audit record.",
+    "taken": true,
+    "by": "b424"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 25.7,
+ "usd": 0.011701,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

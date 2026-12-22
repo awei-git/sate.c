@@ -1,0 +1,74 @@
+{
+ "ticket": 336,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 336,
+  "left": [
+   {
+    "what": "README 中“没见过”的表述是否成立，需修改该句（能用的是 desk 列三态与 d1 同分布）",
+    "from": "c7860136643",
+    "quote": "on three states neither it nor the builder had been given",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "第 1 步“五个现存文件标为 unverified”在留档中找不到依据，需补存 before 的输出或删去该句",
+    "from": "c7860136643",
+    "quote": "It was accepted, with the five files that are there marked unverified",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "“没有手改一行”只是运行者自述，不能仅凭留档独立验证，需标明",
+    "from": "c7860136643",
+    "quote": "No line was changed by hand between step 1 and the last run of the table.",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "费用写 0.133 USD 实为仅 --fix 的花费，需改为合计 0.136 或注明",
+    "from": "c7860136643",
+    "quote": "Cost of the loop: 0.133 USD, of which the builder 0.049 and the desk's runs inside --fix 0.084",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "“不证明”第 1 条需补明 builder.yaml 已预写路径正则、退出码规则和近似现成的 desk 提示词",
+    "from": "c7860136643",
+    "quote": "and the builder's prompt says how the desk is to use it.",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "行数“约 2,100 行、其中测试 630 行”与实际不符，需按是否含隐藏用例改准",
+    "from": "c7860136643",
+    "quote": "The packages, the contract, its hidden cases and the scripts around them are about 2,100 lines written beforehand, 630 of them tests",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "“路上出过的三处问题”及总花费无留档，无法核对",
+    "from": "c7860136643",
+    "quote": "“路上出过的三处问题”及总花费 `0.36`/`0.15` USD 无留档，没法核对",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "第 2 步 judge/say_wrong 原输出和第 3 步契约用例运行日志不在 loop.json 内，只能间接推得",
+    "from": "c7860136643",
+    "quote": "第 2 步 `judge`/`say_wrong` 原输出和第 3 步“过 16 个契约用例”的运行日志不在 `loop.json` 内",
+    "taken": true,
+    "by": "c7860161349"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 53.1,
+ "usd": 0.011576,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

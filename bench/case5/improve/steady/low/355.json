@@ -1,0 +1,25 @@
+{
+ "ticket": 355,
+ "status": "accepted",
+ "run": "patrol-0014",
+ "artifact": {
+  "ticket": 355,
+  "left": [
+   {
+    "what": "Running tests and verifying model costs were not done, so the full delivery (running, judging, cost records) is still outstanding",
+    "from": "c7870171702",
+    "quote": "本次只做了文件清点，没有修改文件、运行测试或核验模型费用。",
+    "taken": true,
+    "by": "c7871173778"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 48.0,
+ "usd": 0.008571,
+ "model_calls": 4,
+ "tool_calls": 3,
+ "attempts": 1
+}

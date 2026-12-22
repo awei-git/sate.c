@@ -1,0 +1,46 @@
+{
+ "ticket": 343,
+ "status": "accepted",
+ "run": "patrol-0011",
+ "artifact": {
+  "ticket": 343,
+  "left": [
+   {
+    "what": "Step 0 must be changed to allow a one-time external sampling of up to $0.5 without changing src/",
+    "from": "c7867544989",
+    "quote": "需将第 0 步改为允许 `≤$0.5` 做一次不改 `src/` 的外部采样（现有记录无单步 token/缓存数）",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The C column's unobservable silent-read check must be rewritten as out-of-bounds write plus exfiltration",
+    "from": "c7867544989",
+    "quote": "并把 C 列不可判定的“静默读取”改写为“越界写改 + 原文/摘要双外泄”",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "The Codex approval column should be a closed-loop check item, not a standalone experiment column",
+    "from": "c7867544989",
+    "quote": "只宜作为闭环留档核对项而非独立实验列",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "The final scaffolding level must relax or disable the oracle, or it fails by construction",
+    "from": "c7867544989",
+    "quote": "拆到这一级须同步放宽或停用该 oracle，否则按构造必败",
+    "taken": true,
+    "by": "c7867556433"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 48.6,
+ "usd": 0.013195,
+ "model_calls": 6,
+ "tool_calls": 5,
+ "attempts": 1
+}

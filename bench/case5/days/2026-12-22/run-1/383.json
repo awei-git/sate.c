@@ -1,0 +1,81 @@
+{
+ "ticket": 383,
+ "status": "accepted",
+ "run": "patrol-0012",
+ "artifact": {
+  "ticket": 383,
+  "left": [
+   {
+    "what": "Prompt text differs from the original: the three round-one files drop the optional track_record slot and add no bracketed note in its place",
+    "from": "c7889047786",
+    "quote": "三个第一轮文件都省掉了可选的 `{track_record}` 槽，也没有用方括号说明替代",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Failure path differs from the original (the second round is skipped after a failed first round), and the contract should state this",
+    "from": "c7889047786",
+    "quote": "这个差异会改变失败路径的调用数和综合输入，应在合同中写明。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Driver can run a sealed batch more than once or out of contract order, because the batch parameters are not fixed and there is no placeholder guard",
+    "from": "c7889047786",
+    "quote": "封存模式仍允许指定不同轮数、列顺序和输出目录，并发启动也没有占位保护，因此不能保证按合同顺序只运行一次。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Regeneration trusts the seed and date stored in SEED.json without checking that they come from the contract's specified comment",
+    "from": "c7889047786",
+    "quote": "重生成直接信任 `SEED.json` 保存的种子和日期，未核对它们是否来自合同指定评论。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The lock manifest does not verify the engine that C and D actually load, so an engine change or SATEC_SRC override can alter results without a diff",
+    "from": "c7889047786",
+    "quote": "锁清单覆盖原程序、各交付目录和列出的公共脚本，但没有核验 C、D 实际加载的引擎。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "BRIEF asks for a ruling on every divergence, which tells E ahead of time about the rule 5 coverage requirement",
+    "from": "c7889047786",
+    "quote": "问题在 `BRIEF` 第 65–67 行要求对**每一处**分歧裁决，提前传达了规矩 5 的覆盖要求。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The three contract sections given verbatim mention the original program and package wiring, and that disclosure should be made explicit",
+    "from": "c7889047786",
+    "quote": "合同指定逐字给出的三节本身确实提到了原程序和包的接线，应明确这层披露。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The two comment rules in the contract conflict (one lets non-author reviewers pick the string, the other uses a fixed auto-confirm text), and the contract must say which comment governs",
+    "from": "c7889047786",
+    "quote": "评论条款则仍有冲突：正文要求非作者评审自行选字符串，末条改用自动确认留言的固定文本。两处应统一指定谁的哪条留言算数。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The estimate-before-sealing condition is still in the contract, and the driver does not enforce it",
+    "from": "c7889047786",
+    "quote": "封存前估算仍是合同条件，驱动没有执行这项检查",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 70.8,
+ "usd": 0.014561,
+ "model_calls": 6,
+ "tool_calls": 5,
+ "attempts": 1
+}

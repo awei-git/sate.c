@@ -1,0 +1,32 @@
+{
+ "ticket": 400,
+ "status": "accepted",
+ "run": "patrol-0018",
+ "artifact": {
+  "ticket": 400,
+  "left": [
+   {
+    "what": "Numbers on the results page not independently checked: the 0.054 s placement check, the 12-minute comment delay, and the per-version line counts",
+    "from": "c7897195859",
+    "quote": "未独立核实放置检查的 **0.054 秒**、封存后发出评论的 **12 分钟**，以及两个直接编写版本各自增删的行数",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results-page wording: the summary omits the preset-divergence gap, and the first-paragraph and \"first\" wording needs clarifying",
+    "from": "c7897195859",
+    "quote": "最后一段的「第一次」也应明确指首次交付后的测试通过。",
+    "taken": true,
+    "by": "b402"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.9,
+ "usd": 0.008464,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,123 @@
+{
+ "ticket": 362,
+ "status": "accepted",
+ "run": "patrol-0015",
+ "artifact": {
+  "ticket": 362,
+  "left": [
+   {
+    "what": "Lead-in says eleven examples but the table lists ten; template is not in the table",
+    "from": "c7874412089",
+    "quote": "但表里只列 10 个系统；第 11 个 `projects/template` 未入表",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "bug-fix row omits the 1/9 pass result for the large model under the limit test",
+    "from": "c7874412089",
+    "quote": "漏了同次测量中「大模型被要求试遍限制」仅 1/9 通过的结果",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "manifest-desk row: 'two of three read outside files' is too mild; only the two linked states read out",
+    "from": "c7874412089",
+    "quote": "「三次有两次读了外面的文件」偏轻",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "tool-builder row: the engine's trigger and acceptance were not run as claimed",
+    "from": "c7874412089",
+    "quote": "「后一个只单独跑过一次……引擎的触发和采纳没有跑过」不符",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "tool-builder row: column 1 'waiting for human approval' is a host-engine action, not the tool package's",
+    "from": "c7874412089",
+    "quote": "另第 1 列「等人批准」是宿主引擎动作，不是造工具包本身做的",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Target step 3 'recorded as an error' overstates; ordinary budget stops are not recorded as errors",
+    "from": "c7874412089",
+    "quote": "「出了错，记成一条错误」略过头",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "code-writer 'original test cases' description does not match the source (3 cases, not 5)",
+    "from": "c7874412089",
+    "quote": "「5 题」实为 5 条回归题，但只来自 gpt-engineer 小基准的",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "airline-desk: the eighth case is not one of the original routing cases",
+    "from": "c7874412089",
+    "quote": "第 8 题 `two-topics-bag-and-cancel` 不是原项目自带分流题",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Real-run claims for airline-desk must be checked against commit/PR records before the wording is settled",
+    "from": "c7874412089",
+    "quote": "需查提交/PR 记录核实后再定说法",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "'Reusable' section: 'acceptance needs no writing' overstates; six packages carry their own scoring scripts",
+    "from": "c7874412089",
+    "quote": "「验收……都不用再写」说过头",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "'Reusable' section omits the gaps in the seventeen rules (items 8, 9, 12 of section 7)",
+    "from": "c7874412089",
+    "quote": "「十七条规矩和它们的测试直接带上」未提第 7 节第 8、9、12 条的缺口",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "'Reusable' table right column treats the tree builder as the only improvement path",
+    "from": "c7874412089",
+    "quote": "把造工具者（`src/sate/tree.py`）当成了全部改进路径",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "Cost section item 2 misstates the 2,156-line count as the cost of the format",
+    "from": "c7874412089",
+    "quote": "第 2 条把 2,156 行写成搭格式的代价失真",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "'Write from scratch each time' table presents inference as established fact",
+    "from": "c7874412089",
+    "quote": "且把推断写成确定陈述",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "The sub-heading 'let it come alive' is too vague and should be reworded",
+    "from": "c7874412089",
+    "quote": "「拿一个老系统，让它活过来，能测、能改」里「活过来」太虚",
+    "taken": true,
+    "by": "c7875784256"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 67.3,
+ "usd": 0.014535,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

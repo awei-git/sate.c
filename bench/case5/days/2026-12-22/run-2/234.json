@@ -1,0 +1,102 @@
+{
+ "ticket": 234,
+ "status": "accepted",
+ "run": "patrol-0002",
+ "artifact": {
+  "ticket": 234,
+  "left": [
+   {
+    "what": "_lay raises FileExistsError outside the catch, and tooluse check raises TypeError on mixed keys",
+    "from": "c7826754419",
+    "quote": "但 `fence` 的 `_lay` 在捕获范围外，文件改成同名目录会抛 `FileExistsError`。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "package should check that file names match agent names and reject duplicate agent names",
+    "from": "c7826754419",
+    "quote": "应校验文件名和代理名一致，并拒绝重复代理名。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "_tool_nodes misses tools merged through a root mapping, so the rebuilt shell digest fails",
+    "from": "c7826754419",
+    "quote": "`_tool_nodes` 会漏掉通过根映射合并得到的 `tools`。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "tree.emptied can be bypassed (shared scripts, argv not using {script}, comment syntax breaking JavaScript tools)",
+    "from": "c7826754419",
+    "quote": "`tree.emptied` 会清空所有新增工具登记的入口文件，两个新增工具共用一个脚本也会清空。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "a single shell failure in a live run may come from model variation and is not handled",
+    "from": "c7826754419",
+    "quote": "一次空壳失败也可能来自模型波动。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "units only traverses delegating tools, so subsystems with no delegating tool stay out of the baseline",
+    "from": "c7826754419",
+    "quote": "但 `units` 只沿委派工具遍历，配置中存在但没有委派工具指向的子系统，其状态用例不进基线。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "a PR copy's Moved error falls back to file approval instead of being treated as stale",
+    "from": "c7826754419",
+    "quote": "但 PR 副本的 `Moved` 会被 `src/hurm/human.py::submit` 当成普通 `PackageError`，回退到文件审批。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "listed check compares text only; anchors, duplicate keys and indentation still depend on parsing",
+    "from": "c7826754419",
+    "quote": "前部锚点、重复键和缩进仍得靠解析判断。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "must-fix: candidate validation crashes must end the attempt with a clear refusal reason",
+    "from": "c7826754419",
+    "quote": "三种输入都应结束本次尝试并返回明确的拒绝原因。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "must-fix: empty-shell attribution can mark a candidate as fixed by tool output when the reply never used it",
+    "from": "c7826754419",
+    "quote": "候选可能被当成靠工具输出修好了任务，即使回复从未使用输出。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "must-fix: a case updated under the same id during adoption can still be adopted against the old baseline",
+    "from": "c7826754419",
+    "quote": "用例写入不获取该锁，审批仍会按旧基线落盘。",
+    "taken": true,
+    "by": "c7827320958"
+   },
+   {
+    "what": "must-fix: a fixed temp file name can overwrite and move the original package file, and rollback cannot restore it",
+    "from": "c7826754419",
+    "quote": "固定临时文件名会覆盖并移走原文件，回读虽能报错，回滚却恢复不了原文件。",
+    "taken": true,
+    "by": "c7827320958"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 51.5,
+ "usd": 0.015409,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

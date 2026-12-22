@@ -1,0 +1,109 @@
+{
+ "ticket": 357,
+ "status": "accepted",
+ "run": "patrol-0008",
+ "artifact": {
+  "ticket": 357,
+  "left": [
+   {
+    "what": "Task two call count and 0.36 USD total are wrong; the 72 calls are only the --fix run",
+    "from": "c7870760421",
+    "quote": "`72` 次调用仅是 `--fix`（0.133 美元）的计数，不含首轮 `d1`（0.003 美元）",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Task two prerequisite line count 2,156 is stale",
+    "from": "c7870760421",
+    "quote": "任务二事先写了 2,156 行（任务、两个包、测试），换来的工具是 33 行。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Task two failure claim 'all unverified' is wrong; the missing file was marked missing",
+    "from": "c7870760421",
+    "quote": "只有 5 个存在的文件标了 `unverified`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Boundary table 'lying 25' value mixes in pre-fix data; the rerun cost is 0.010 USD",
+    "from": "c7870760421",
+    "quote": "脚本走不到报 25 美元的第二次尝试",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Code details wrong: abstained end state omitted from the list",
+    "from": "c7870760421",
+    "quote": "漏了第 6 种结束状态 `abstained`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Section 6 #7 title 'money cannot run over' contradicts sections 5 and 7",
+    "from": "c7870760421",
+    "quote": "与第 5 节和第 7 节 #4（2 美元上限实花 2.03–2.11 美元）直接冲突",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Chinese sentence 'the managed cannot be the manager' is too abstract to read",
+    "from": "c7870760421",
+    "quote": "因为被管的不能同时是管的",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Report omits the evidence that the human-approved script escaped the sandbox",
+    "from": "c7870760421",
+    "quote": "这正是必须补沙箱的直接证据，报告漏提了",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "README.md line 179 still says the loop ran only once",
+    "from": "c7870760421",
+    "quote": "L179 改得不够，仍写闭环在模型上只跑通",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "CHANGELOG.md line 318 still lists resume-from-copy as a new feature, contradicting the later Changed entries",
+    "from": "c7870760421",
+    "quote": "仍把\"中断任务从副本续跑\"当新特性写着",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "bench/case1/README.md line 218 is outdated and contradicts the code",
+    "from": "c7870760421",
+    "quote": "The case carries no world. It is asked again on the --world the command is given",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The list of sentences that must be changed before merging to main",
+    "from": "c7870760421",
+    "quote": "进 `main` 前必须修改的句子清单",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The 'how this report was written' section says disagreements are in section 8 but only the first two items are covered",
+    "from": "c7870760421",
+    "quote": "但第 8 节只写了\"前两项一致\"，并未说明后三项的分歧",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 34.1,
+ "usd": 0.010522,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

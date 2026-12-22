@@ -1,0 +1,53 @@
+{
+ "ticket": 242,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 242,
+  "left": [
+   {
+    "what": "CHANGELOG.md 对 queue-desk 的表述容易误导（发现 1）",
+    "from": "c7829222313",
+    "quote": "`CHANGELOG.md` 对 `queue-desk` 试跑所测版本的表述容易误导",
+    "taken": true,
+    "by": "b251"
+   },
+   {
+    "what": "docs/project-package.md 与 src/sate/improve.py adopt_tree 对候选树被动过的处理不一致（发现 2）",
+    "from": "c7829222313",
+    "quote": "既不调用 `hurm.human.freeze()` 通知人，也不冻结该错误。",
+    "taken": true,
+    "by": "b248"
+   },
+   {
+    "what": "contract_check.py 的 listed() 不与列表其他条目对齐缩进（发现 4）",
+    "from": "c7829222313",
+    "quote": "构建器若写错缩进，`tool-builder` 的 oracle 会先放行",
+    "taken": true,
+    "by": "b249"
+   },
+   {
+    "what": "contract_check.py 的 args 正则未编译校验（发现 5）",
+    "from": "c7829222313",
+    "quote": "模型若写出非法正则（如未闭合 `[`），`tool-builder` 的 oracle 会判通过",
+    "taken": true,
+    "by": "b249"
+   },
+   {
+    "what": "README.md 未给出造工具闭环的上手路径（发现 7）",
+    "from": "c7829222313",
+    "quote": "项目表仅写 `Tested in tests/test_tool_builder.py, on a recorded change set: no model has built a tool yet`",
+    "taken": true,
+    "by": "b251"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 58.8,
+ "usd": 0.030009,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

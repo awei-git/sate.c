@@ -1,0 +1,39 @@
+{
+ "ticket": 215,
+ "status": "accepted",
+ "run": "patrol-0006",
+ "artifact": {
+  "ticket": 215,
+  "left": [
+   {
+    "what": "Real `git merge-file` interval output and duplicate-line localization were not verified",
+    "from": "c7819813006",
+    "quote": "真实 `git merge-file` 的区间输出以及重复行下的定位仍待验证。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The 4 skipped `git merge-file` integration tests (one temp state and the three frozen states) were not run",
+    "from": "c7819813006",
+    "quote": "跳过项是一个临时状态和三个冻结状态的 `git merge-file` 集成测试",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Two contract points the reply says need agreement, which it did not settle",
+    "from": "c7819813006",
+    "quote": "契约有两处需要约定。检查既失败又过期时，输出同时附检查结果和变动路径。同一冲突的区间若全部报在别处，同时计漏报和误报。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 32.6,
+ "usd": 0.01074,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

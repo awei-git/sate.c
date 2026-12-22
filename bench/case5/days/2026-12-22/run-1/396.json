@@ -1,0 +1,67 @@
+{
+ "ticket": 396,
+ "status": "accepted",
+ "run": "patrol-0015",
+ "artifact": {
+  "ticket": 396,
+  "left": [
+   {
+    "what": "Judge accepts missing re-ask evidence: it only walks existing snapshots, so a missing day-4 re-ask snapshot still passes",
+    "from": "c7895302850",
+    "quote": "但判定器只遍历已有快照。我在只读验证中省略第四天的重问快照，整场仍判通过。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Numeric bounds are read wrong: JSON round-trip rounds the confidence value and it passes the upper-bound check; the case-3 reader also uses ordinary float parsing",
+    "from": "c7895302850",
+    "quote": "我用 `confidence: 1.00000000000000001` 验证，它被舍入成 `1.0` 并通过了上限检查。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Day-4 handoff completeness is only checked against expected names, not actual content",
+    "from": "c7895302850",
+    "quote": "但所谓 18 份齐全只验证了预定名称。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed date is taken from SEED.json as_of and not re-derived and checked against the reviewed comment times before the run",
+    "from": "c7895302850",
+    "quote": "但重建使用 `SEED.json` 里的 `as_of`，开跑前没有从复核过的评论时间重新推导并核对这个日期。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Result table: a missing driver record returns early, so ledger cost for that run is not reconciled, and retry model-call counts may be double-counted",
+    "from": "c7895302850",
+    "quote": "但缺驱动记录时会提前返回，账本即使已有该次运行的调用和费用，也不会进入该列的运行对账。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Checkpoint should verify each day's trades and state were persisted before the lock (only done-timing is checked for days 1, 2, 4)",
+    "from": "c7895302850",
+    "quote": "第一，每天都应在检查点验证当日成交和状态已经落盘。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Each later snapshot should re-verify records of already-completed days; currently only same-day snapshots are compared",
+    "from": "c7895302850",
+    "quote": "第二，后续每次快照都应核对已完成日的记录。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.0,
+ "usd": 0.007278,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

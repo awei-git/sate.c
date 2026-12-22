@@ -1,0 +1,25 @@
+{
+ "ticket": 398,
+ "status": "accepted",
+ "run": "patrol-0017",
+ "artifact": {
+  "ticket": 398,
+  "left": [
+   {
+    "what": "The day-2 call total includes in-process re-asks, but their count cannot be determined separately",
+    "from": "c7896037196",
+    "quote": "结果页限制：第 2 天的调用总数包含进程内重问，但无法单独确定其次数。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.6,
+ "usd": 0.008455,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

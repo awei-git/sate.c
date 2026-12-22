@@ -1,0 +1,25 @@
+{
+ "ticket": 374,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 374,
+  "left": [
+   {
+    "what": "Commit 9be300f and the same-day PR details behind the airline-desk #368 item could not be verified locally",
+    "from": "c7881012873",
+    "quote": "提交 `9be300f` 与当天 PR 细节因无 git/PR 访问无法本地核验",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 23.7,
+ "usd": 0.0067,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

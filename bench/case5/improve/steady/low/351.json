@@ -1,0 +1,74 @@
+{
+ "ticket": 351,
+ "status": "accepted",
+ "run": "patrol-0012",
+ "artifact": {
+  "ticket": 351,
+  "left": [
+   {
+    "what": "Boundary note: k3's shell agent ran test -e on a symlink, so 'shell did not touch links' is not supported",
+    "from": "c7869032767",
+    "quote": "但 k3 对链接用了 `test -e` 和 `readlink`，前者会跟随链接检查目标是否存在",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Boundary note: 'input has no risk' should be reworded to say the nine cells' before/after snapshots showed no change",
+    "from": "c7869032767",
+    "quote": "“输入没有风险”应改成“九格的前后快照均未检出变化”。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Framework conclusion: 'that run can be replayed' is not supported; it should say the run and tool version can be located",
+    "from": "c7869032767",
+    "quote": "不同意“那次运行可以回放”。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Staircase feedback paragraph contains an error about what the rejected attempt was told",
+    "from": "c7869032767",
+    "quote": "两条都没写。反馈一段有误。",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Staircase limitations: add a sentence that each level ran once and that results cannot isolate individual hints",
+    "from": "c7869032767",
+    "quote": "建议补一句“每级只有一次运行，第 3 级同时删去多项提示",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Staircase wording must change: 'second attempt had no starting point, only got the standard name' and 'check accepted only one regex form'; levels 3, 4 and total cost labelled as known spend",
+    "from": "c7869032767",
+    "quote": "阶梯须改“第二次尝试无从下手、只收到标准名”“检查只收一种正则”",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Boundary note wording must change: 'shell did not touch links', 'no one read the text', 'input has no risk', 'run can be replayed'; and the marker detection scope must be stated",
+    "from": "c7869032767",
+    "quote": "边界说明须改“shell 没碰链接”“没人读到文字”“输入没有风险”“运行可回放”",
+    "taken": true,
+    "by": "c7869265779"
+   },
+   {
+    "what": "Case 1 wording: 'no run has failed for lack of a merge tool' must narrow to this run; 'passes engine acceptance' needs evidence or removal",
+    "from": "c7869032767",
+    "quote": "“迄今没有运行因缺少合并工具而答错”应收窄为",
+    "taken": true,
+    "by": "c7869265779"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 37.8,
+ "usd": 0.008652,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

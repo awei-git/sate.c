@@ -1,0 +1,74 @@
+{
+ "ticket": 229,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 229,
+  "left": [
+   {
+    "what": "build_change bypasses Contact.assign, so ask.toolsmith timeout, receipt and budget are not applied (must fix)",
+    "from": "c7822733253",
+    "quote": "直接调用 `rebuild(...).run(...)` 绕过了 `Interface.call` / `Contact.assign`",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "tree.world and builder.yaml feed cases.yaml to the builder, a read-isolation gap (must fix)",
+    "from": "c7822733253",
+    "quote": "`tree.world` 与 `builder.yaml` 直接把 `cases.yaml` 喂给了 builder",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "README claims the tests run on recorded live-run replies, which is false for the hand-written tool-builder and queue-desk replies (must fix)",
+    "from": "c7822733253",
+    "quote": "The tests run offline, on model replies recorded from live runs and kept in tests/fixtures/replies/",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "README says a package holds no code but its oracles, contradicting the newly added tools/ folder (should fix)",
+    "from": "c7822733253",
+    "quote": "A package holds no code but its oracles.",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "The real agent_run path (file copy and sandbox) is untested because the replay short-circuit skips it (must fix)",
+    "from": "c7822733253",
+    "quote": "完全跳过了 `agent_run` 的真实文件拷贝与沙箱路径",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Contract 1.2: exit 2 path-type errors cannot be expressed in the case schema or contract_check.py (should fix)",
+    "from": "c7822733253",
+    "quote": "仍无法在 case schema 和 `contract_check.py` 中表达",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Contract 3.2: exit 2 path-type cases are not tested, so a tool that only checks os.path.exists() still passes (should fix)",
+    "from": "c7822733253",
+    "quote": "只查 `os.path.exists()` 的工具仍全过",
+    "taken": true,
+    "by": "c7823360060"
+   },
+   {
+    "what": "Contract 3.5: the 26 cases lack boundary cases such as empty diff, binary with NUL, and both-sides-deleted (should fix)",
+    "from": "c7822733253",
+    "quote": "26 条用例仍缺空 diff、含 NUL 字节的二进制",
+    "taken": true,
+    "by": "c7823360060"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 63.9,
+ "usd": 0.024525,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

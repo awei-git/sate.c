@@ -1,0 +1,46 @@
+{
+ "ticket": 393,
+ "status": "accepted",
+ "run": "patrol-0013",
+ "artifact": {
+  "ticket": 393,
+  "left": [
+   {
+    "what": "Narrow the automatic program and SYSTEM read grants, validate explicit grants by canonical path, and refuse the root",
+    "from": "c7892903565",
+    "quote": "应限制自动授权的范围，统一校验显式授权的规范路径，并拒绝根目录。",
+    "taken": true,
+    "by": "b411"
+   },
+   {
+    "what": "Add a user-level keychain rule and document what metadata and folder names stay visible",
+    "from": "c7892903565",
+    "quote": "应补上用户级规则，并在文档中写清元数据和目录名的可见范围。",
+    "taken": true,
+    "by": "b411"
+   },
+   {
+    "what": "Make the link scan use the same path decision as the backends, with tests for directory, relative, chained and dangling links",
+    "from": "c7892903565",
+    "quote": "应统一扫描与后端的路径判定，并在两种后端覆盖目录、相对、多级和悬空链接。",
+    "taken": true,
+    "by": "b411"
+   },
+   {
+    "what": "Correct the README's a2 file.sha256 call count from 5 to 4",
+    "from": "c7892903565",
+    "quote": "README 还应把 a2 的 `file.sha256` 调用数从 5 改为记录中的 4。",
+    "taken": true,
+    "by": "b411"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 22.6,
+ "usd": 0.009307,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

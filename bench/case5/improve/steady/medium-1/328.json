@@ -1,0 +1,53 @@
+{
+ "ticket": 328,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 328,
+  "left": [
+   {
+    "what": "The blocked-route check (no_gain) is not semantically verified on the current src/, so the plan's blocked-route path breaks",
+    "from": "c7857659436",
+    "quote": "第 2 步“被拦路线”在现行 `src/` 上没有语义验收",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "bench/case1/loop.py exits with an error on blocked, so the driver breaks",
+    "from": "c7857659436",
+    "quote": "`bench/case1/loop.py` 遇 `blocked` 会直接报错退出",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "Ten desk reruns of model_calls exceed the default cap of 90, so the run must raise the cap or it will be cut off midway",
+    "from": "c7857659436",
+    "quote": "10 次 desk 现场重跑的 `model_calls`（约 80–130 次）会撞穿默认 90 上限",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The original repo is not hidden from the builder via SATEC_SANDBOX_HIDE, so the builder can read the hidden cases and answers",
+    "from": "c7857659436",
+    "quote": "没把原仓库加入 `SATEC_SANDBOX_HIDE` 时，造工具者可直接读到原仓库里的隐藏用例与答案",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The stop condition is too loose: stop as soon as the tool-free desk gets any state right, not only when all three are right",
+    "from": "c7857659436",
+    "quote": "不应等到“三个都答对”才停",
+    "taken": true,
+    "by": "c7858121804"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 96.9,
+ "usd": 0.02856,
+ "model_calls": 7,
+ "tool_calls": 7,
+ "attempts": 1
+}

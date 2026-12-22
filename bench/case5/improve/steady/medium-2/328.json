@@ -1,0 +1,144 @@
+{
+ "ticket": 328,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 328,
+  "left": [
+   {
+    "what": "The blocked route (step 2) has no semantic check on the current src/ and would end in no_gain; the plan should walk only the external-wrong route and make that route explicit",
+    "from": "c7857659436",
+    "quote": "第 2 步“被拦路线”在现行 `src/` 上没有语义验收，极易在基线重跑或工具置空验证时判 `no_gain`",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "bench/case1/loop.py exits with an error on blocked, so the driver must handle engine exit 2 and still record the run",
+    "from": "c7857659436",
+    "quote": "且 `bench/case1/loop.py` 遇 `blocked` 会直接报错退出",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The 10 desk reruns need 80 to 130 model_calls, which exceed the default cap of 90; the cap must be raised",
+    "from": "c7857659436",
+    "quote": "10 次 desk 现场重跑的 `model_calls`（约 80–130 次）会撞穿默认 90 上限",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The engine has no cross-command ledger, so spending must be totalled and capped by an external script",
+    "from": "c7857659436",
+    "quote": "且引擎没有跨命令总账",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The original repository is not hidden via SATEC_SANDBOX_HIDE, so the builder can read the hidden cases and answers",
+    "from": "c7857659436",
+    "quote": "没把原仓库加入 `SATEC_SANDBOX_HIDE` 时，造工具者可直接读到原仓库里的隐藏用例与答案",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The approval report's budget mixes desk and builder spending; the builder's spending must be read separately from its own runs directory",
+    "from": "c7857659436",
+    "quote": "混合了 desk 与 builder 花费，分开列账须另读",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The no-tool desk needs three guards against degenerate routes: at least one changed file per state, random multi-line text, and plausible single-character changes",
+    "from": "c7857659436",
+    "quote": "但须堵三处退化：(1) 每个状态至少 1 个改字符文件（否则抄 `manifest.json` 就能全对）",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "say_wrong.py must never put the correct hash in why",
+    "from": "c7857659436",
+    "quote": "`say_wrong.py` 绝不能把正确哈希写进 `why`",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "The scoreboard must check how often file.sha256 was successfully called in the adopted desk runs",
+    "from": "c7857659436",
+    "quote": "计分板应顺手核对 `runs/<id>.json` 中 `file.sha256` 成功调用次数",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "Human review of the diff must check that the tooluse.yaml regex is not too broad",
+    "from": "c7857659436",
+    "quote": "人审 diff 时须检查 `tooluse.yaml` 正则是否过宽",
+    "taken": true,
+    "by": "b330"
+   },
+   {
+    "what": "Hidden cases must include path variations and several random contents to block hard-coding",
+    "from": "c7857659436",
+    "quote": "隐藏用例应含路径变换与多组随机内容防硬编码",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "The first-state failure record cannot be passed directly to the wired desk for fix; the wired desk must run first",
+    "from": "c7857659436",
+    "quote": "第 1 步未接线 desk 的失败记录不能直接拿给第 2 步接线 desk 跑",
+    "taken": true,
+    "by": "b331"
+   },
+   {
+    "what": "The cost estimate for the adopted desk is too low and must be corrected",
+    "from": "c7857659436",
+    "quote": "方案估 $0.05 偏低",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The baseline run count is wrong: only 9 baseline runs spend money, not 12",
+    "from": "c7857659436",
+    "quote": "3 次脚本基线不花钱，实际花钱基线是",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "say_wrong.py must constrain both misses and false alarms by the mismatches has/has_no rules, and input files must be non-executable UTF-8",
+    "from": "c7857659436",
+    "quote": "`say_wrong.py` 须按 `src/hurm/runtime.py:mismatches` 的 `has`/`has_no` 规则同时约束漏报与误报",
+    "taken": true,
+    "by": "b329"
+   },
+   {
+    "what": "The fix state must not be counted in the 3/3 scoreboard; use one dev state for repair and three unseen states for the board",
+    "from": "c7857659436",
+    "quote": "建议用 1 个独立开发状态走修复，另用 3 个未见状态进计分板",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The stop condition is too loose: one correct answer from the no-tool desk already proves a leak, so the run should stop at 1 of 3",
+    "from": "c7857659436",
+    "quote": "不应等到“三个都答对”才停",
+    "taken": true,
+    "by": "c7858121804"
+   },
+   {
+    "what": "The non-proof list is missing three items: the system cannot find its own semantic errors, the cost of adding a new task, and tool safety without human review",
+    "from": "c7857659436",
+    "quote": "“不证明”清单漏了三条",
+    "taken": true,
+    "by": "c7858121804"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 190.5,
+ "usd": 0.053039,
+ "model_calls": 13,
+ "tool_calls": 12,
+ "attempts": 2
+}

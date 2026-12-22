@@ -1,0 +1,53 @@
+{
+ "ticket": 383,
+ "status": "accepted",
+ "run": "patrol-0012",
+ "artifact": {
+  "ticket": 383,
+  "left": [
+   {
+    "what": "Template difference: the three first-round prompt files omit the optional {track_record} slot and have no bracket note in its place",
+    "from": "c7889047786",
+    "quote": "三个第一轮文件都省掉了可选的 `{track_record}` 槽，也没有用方括号说明替代",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Failure-path difference: the chair skips a role's second round when its first round has no result, which changes call count and synthesis input and should be written into the contract",
+    "from": "c7889047786",
+    "quote": "这个差异会改变失败路径的调用数和综合输入，应在合同中写明。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Driver can run a batch more than once or out of contract order, because concurrent starts have no placeholder guard and serial restarts skip existing run.json",
+    "from": "c7889047786",
+    "quote": "并发启动也没有占位保护，因此不能保证按合同顺序只运行一次",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Scratch session disclosure: the contract's verbatim three sections mention the original program and package wiring, and that disclosure should be made explicit",
+    "from": "c7889047786",
+    "quote": "合同指定逐字给出的三节本身确实提到了原程序和包的接线，应明确这层披露",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Comment rule conflict: the contract's body and its final clause name different sources for the review-comment string, so it should specify which comment governs",
+    "from": "c7889047786",
+    "quote": "两处应统一指定谁的哪条留言算数",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 24.4,
+ "usd": 0.008359,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

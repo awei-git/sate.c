@@ -1,0 +1,81 @@
+{
+ "ticket": 206,
+ "status": "accepted",
+ "run": "patrol-0005",
+ "artifact": {
+  "ticket": 206,
+  "left": [
+   {
+    "what": "Approval can adopt content that failed final verification (merge blocker 1)",
+    "from": "c7816521538",
+    "quote": "审批可以采纳未通过终验的内容。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "A reply to the wrong candidate is accepted when the question number is correct (table row 3)",
+    "from": "c7816521538",
+    "quote": "错问题编号的答复不生效，但正确编号下的错候选答复会被接受。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Changing a protected criterion or check script does not stop and ask; freeze() only logs (table row 4)",
+    "from": "c7816521538",
+    "quote": "最终写入有拦截，但 `freeze()` 只记日志。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Protected writes leave no answerable question, and the run continues after a refused write (merge blocker 2)",
+    "from": "c7816521538",
+    "quote": "普通文件写入路径抛出的 `BadCall` 会被 Act 捕获，模型可以继续调用。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Hard-cap stops can occur with no pending question (merge blocker 3)",
+    "from": "c7816521538",
+    "quote": "我复现了三种情形：委派额度为 0.10、结算 0.20 而系统仍有余额时，停下但没有提问；",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The zero-question guarantee before promotion does not cover trial and final runs (merge blocker 4, table row 1)",
+    "from": "c7816521538",
+    "quote": "零提问保证覆盖不到试跑和终验。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Docs promise zero questions before promotion and stop-and-ask on protected changes and cap crossings, which the code does not do",
+    "from": "c7816521538",
+    "quote": "`docs/project-package.md:468` 承诺晋级前零提问、随后采纳该候选。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Ledger split not confirmed identical to main; the reply says the copy was insufficient to check this",
+    "from": "c7816521538",
+    "quote": "当前副本不足以逐项确认这些细节与 `main` 完全一致。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The original #204 comment steps were not run because the comment text was not obtained",
+    "from": "c7816521538",
+    "quote": "未运行依赖 Git 的原用例，也未取得 #204 评论原文。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 59.9,
+ "usd": 0.016204,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

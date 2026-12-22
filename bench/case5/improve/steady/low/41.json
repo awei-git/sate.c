@@ -1,0 +1,39 @@
+{
+ "ticket": 41,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 41,
+  "left": [
+   {
+    "what": "Whether a revision after human approval invalidates the earlier A2 approval is unverified, and would be a serious gap if not",
+    "from": "c7704433665",
+    "quote": "之前的 A2 批准是否会被引擎强制作废并重新送审？",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Writing the checks as unittest modules rules out the Evaluator role, which the reply says the design needs",
+    "from": "c7704433665",
+    "quote": "直接把框架里的 **Evaluator** 角色判了死刑",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Calibration must bind each criterion to its own minimal counterexample, with that check refusing it",
+    "from": "c7704433665",
+    "quote": "每条 criterion 至少绑 1 个“只破坏该条、其余全合法”的最小反例",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 82.7,
+ "usd": 0.02232,
+ "model_calls": 6,
+ "tool_calls": 5,
+ "attempts": 1
+}

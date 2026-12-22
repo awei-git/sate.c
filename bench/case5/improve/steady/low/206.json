@@ -1,0 +1,46 @@
+{
+ "ticket": 206,
+ "status": "accepted",
+ "run": "patrol-0005",
+ "artifact": {
+  "ticket": 206,
+  "left": [
+   {
+    "what": "Approval can adopt content that never passed final verification: after promotion, editing the proposal prompt and then approving the original question adopts the edited text",
+    "from": "c7816521538",
+    "quote": "**审批可以采纳未通过终验的内容。** 晋级后修改 `proposal.json` 中的 prompt，再向原问题提交 `approve`，即使答复写的是另一候选，`fix()` 仍会采纳修改后的文本。",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "Protected modifications get no answerable question and some paths keep running after the write is refused",
+    "from": "c7816521538",
+    "quote": "**受保护修改没有可答的门禁，部分路径还继续运行。** `tests/test_gate.py:15` 将 `held` 日志计作提问，所以测试通过时也可能没有问题文件。",
+    "taken": true,
+    "by": "b208"
+   },
+   {
+    "what": "Hard-cap stops can occur without a pending question, including when the widen answer is stale or the daily question limit is reached",
+    "from": "c7816521538",
+    "quote": "**硬顶停止可能没有待答问题。** 我复现了三种情形：委派额度为 0.10、结算 0.20 而系统仍有余额时，停下但没有提问；",
+    "taken": true,
+    "by": "c7818123388"
+   },
+   {
+    "what": "The zero-question-before-promotion guarantee does not cover the trial and final-verification copies, which can ask budget questions",
+    "from": "c7816521538",
+    "quote": "**零提问保证覆盖不到试跑和终验。** 将 `improve-writer` 的 `attempts` 警告线设为 0，记录所有副本的 `Human.ask()`，可看到候选晋级前已有预算提问。",
+    "taken": true,
+    "by": "c7818123388"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 30.9,
+ "usd": 0.012789,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

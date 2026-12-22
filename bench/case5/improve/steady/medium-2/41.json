@@ -1,0 +1,60 @@
+{
+ "ticket": 41,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 41,
+  "left": [
+   {
+    "what": "Whether the framework lets a single Worker carry the Evolution stage without an Evolver binding is unverified, since bindings.md was not seen",
+    "from": "c7704433665",
+    "quote": "我没看到 `framework/bindings.md` 原文，没有把握框架是否允许单个 Worker 实例直接自带 Evolution 阶段而不绑定 Evolver 角色。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Whether the ask_approval screen shows the concrete example files to the human is unverified, since architect_tools.py was not seen",
+    "from": "c7704433665",
+    "quote": "我没看到 `architect_tools.py`，没有把握 `ask_approval` 界面是否把 `examples` 的具体文件内容也一并展示给人审阅。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Whether an earlier approval is voided when criteria or code change after A2 is unverified, since the engine code was not seen",
+    "from": "c7704433665",
+    "quote": "没看到引擎代码，没有把握当前实现有没有做审批失效联动；",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Whether the 9-call cap counts only model calls or also tool calls is unverified, since the code was not seen",
+    "from": "c7704433665",
+    "quote": "我没看到代码，没有把握 9 次上限是只算模型调用还是含工具调用",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The doc contradicts itself on whether flow branch is Runtime scheduling or an Orchestrator plan step",
+    "from": "c7704433665",
+    "quote": "这里到底是 Runtime 调度还是 Orchestrator 的计划，文档自己没对齐。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Eval in §4.2 item 5 requires running the built system as a system tool, but §4.3 has no such tool",
+    "from": "c7704433665",
+    "quote": "§4.2 第 5 条写了 Eval 包含“把建出的系统当成 system tool 真跑一次”，但 §4.3 列出的架构师工具和检查器里只有",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 60.8,
+ "usd": 0.021786,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

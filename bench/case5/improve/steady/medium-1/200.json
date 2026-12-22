@@ -1,0 +1,235 @@
+{
+ "ticket": 200,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 200,
+  "left": [
+   {
+    "what": "Dispatch failure after launch can release the reserve of work still running",
+    "from": "c7808829033",
+    "quote": "启动后等待日志写入失败，也会释放仍在运行的工作的预留",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Rollback of a failed delivery leaves directory and file permissions unrestored",
+    "from": "c7808829033",
+    "quote": "但目录和文件权限未完整恢复",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "A model call that exits non-zero but returns a valid result is counted as success",
+    "from": "c7808829033",
+    "quote": "非零退出附带有效结果时却会返回成功",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "A late run's spending can be counted against another task in the same ledger generation",
+    "from": "c7808829033",
+    "quote": "同一代次内，运行探针仍可能把别人的花费算进去",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "release-desk accepts any notes_file value, not only the fixed notes file name",
+    "from": "c7808829033",
+    "quote": "`notes_file` 只检查是否有值，仍可指向别处",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Commit id and note text can match across two lines because newlines are flattened",
+    "from": "c7808829033",
+    "quote": "`_file_has` 把换行压成空格，实测跨两行仍匹配",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "An entry with only a commit id passes when the note text is empty",
+    "from": "c7808829033",
+    "quote": "用只有提交号的条目，实测空正文仍通过",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Short and long commit ids are counted as two items, and an ambiguous short id covers two items",
+    "from": "c7808829033",
+    "quote": "实测同一提交的长短号可被当成两项，一个有歧义的短号也能覆盖两项",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Write test for hidden subdirectories under a writable directory was skipped on the real backend",
+    "from": "c7808829033",
+    "quote": "真实后端的写入测试跳过",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Rules for a path both writable and hidden are only checked as generated, not as executed",
+    "from": "c7808829033",
+    "quote": "两种后端生成的规则都把隐藏放在最后，未验证实际执行",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Linux process and IPC isolation was generated but not run on Linux",
+    "from": "c7808829033",
+    "quote": "已生成独立 PID、IPC 命名空间参数，未在 Linux 实跑",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Access control for the sibling system's package directories was not run for real",
+    "from": "c7808829033",
+    "quote": "整棵树的隐藏清单测试通过，真实访问控制未实跑",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Path mapping in task copies misses the case where the package root coincides with the working directory",
+    "from": "c7808829033",
+    "quote": "但路径映射漏掉包根与工作目录重合的情形",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "When the first memory write fails, later records are not corrected to delivery-failed",
+    "from": "c7808829033",
+    "quote": "注入首个记忆写入失败，后续记录不再纠正",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Zero-money offline delegation is refused when the money balance is zero",
+    "from": "c7808829033",
+    "quote": "但金额余额为零时也拒绝零费用的离线委派",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Model client's visible working directory: the test only checks the parameter passed in",
+    "from": "c7808829033",
+    "quote": "工作目录已列入隐藏规则，测试只验证传入参数",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Sandbox effect has not been verified on a real backend",
+    "from": "c7808829033",
+    "quote": "沙箱实际效果仍需在有后端的环境验证",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Ledger-and-reserve case: the reserve is released while the thread still runs; must be fixed",
+    "from": "c7808829033",
+    "quote": "实测线程仍活着，预留 4、上限 5 的账本已经恢复为可用 5",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery rollback leaves changes and can overwrite an edit made during the replacement window; must be fixed",
+    "from": "c7808829033",
+    "quote": "另在冲突检查结束、替换开始前写入外部编辑，实测编辑被覆盖",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "release-desk director must verify each line, resolve commit ids uniquely, and check the output file name",
+    "from": "c7808829033",
+    "quote": "应逐行校验正文，将提交号唯一解析后再核对条目，并校验输出文件名",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Probe attributes spending to the wrong run (reports 0.30 for the first run)",
+    "from": "c7808829033",
+    "quote": "第一项在第二项扣费后生成探针，实报 `0.30`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "A zero balance rejects a {money_usd: 0} dispatch, and a model call with a valid price is reported as success",
+    "from": "c7808829033",
+    "quote": "实测余额 `0` 时拒绝 `{money_usd: 0}`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery status correction stops after the first failed write; the second record stays accepted",
+    "from": "c7808829033",
+    "quote": "给两条记忆记录注入第一次提交失败，第二条仍是已接受",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "The auto fallback must report the missing sandbox mechanism now, in the ordinary run",
+    "from": "c7808829033",
+    "quote": "降级行为可以留，报告必须现在修。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "README: the 'run one by one' wording must be limited to the normal wait path",
+    "from": "c7808829033",
+    "quote": "应限定为正常等待路径，超时后工作可以重叠",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "README: the sample script's backend report is written as ordinary run behaviour",
+    "from": "c7808829033",
+    "quote": "把示例脚本的后端报告写成了普通运行行为",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "project-package: say that only money and model calls cross systems",
+    "from": "c7808829033",
+    "quote": "应注明跨系统只向上传递金额和模型调用数",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "project-package: the all-or-nothing claim conflicts with the rollback failures admitted in the same section",
+    "from": "c7808829033",
+    "quote": "“全有或全无”与同段承认的回滚失败相冲突",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "project-package: PATH is wrongly described; the code inherits the caller's PATH",
+    "from": "c7808829033",
+    "quote": "也误写了 `PATH`，代码继承调用方的 `PATH`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "CHANGELOG: the delivery guarantee is too strong",
+    "from": "c7808829033",
+    "quote": "`CHANGELOG.md:66` 的交付保证过强",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "CHANGELOG: the zero-allowance delegation refusal is missing",
+    "from": "c7808829033",
+    "quote": "还漏了零额度委派也会被拒绝的情况",
+    "taken": true,
+    "by": "c7809747383"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 128.8,
+ "usd": 0.027992,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

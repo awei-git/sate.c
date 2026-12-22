@@ -1,0 +1,53 @@
+{
+ "ticket": 394,
+ "status": "accepted",
+ "run": "patrol-0014",
+ "artifact": {
+  "ticket": 394,
+  "left": [
+   {
+    "what": "Completion, retry and checkpoint checks must be per call and cover each day's checkpoint evidence (drive.py, judge.py, E/E2 run.py)",
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Deal-order check: rule 2 must verify trades in reference order, since rule 4 depends on order; the judge also parses JSON decimals as floats",
+    "from": "c7894801616",
+    "quote": "规则 4 又按实际日志顺序更新持仓。同一批成交换序后，规则 2 仍通过，规则 4 的超限减仓判断却可能改变。应按参考成交顺序验收。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Lock coverage and stage handoff: the lock must bind the original lock, batch, and prior-day artifacts, and the file list omits several imported and cost-relevant files",
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed, input isolation and budget: sealing must check comment edit time and reviewer, the driver must isolate other days' files, and the shared cost cap must account for concurrent spend",
+    "from": "c7894801616",
+    "quote": "共享费用上限也只在各次调用前查看已结算金额，并发支出可以越线。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results table denominator and sources: the denominator must be the preregistered six runs per column, with metrics recomputed from raw snapshots, events and cost records",
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 19.1,
+ "usd": 0.006673,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

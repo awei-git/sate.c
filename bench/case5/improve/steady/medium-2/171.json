@@ -1,0 +1,25 @@
+{
+ "ticket": 171,
+ "status": "accepted",
+ "run": "patrol-0002",
+ "artifact": {
+  "ticket": 171,
+  "left": [
+   {
+    "what": "The full unmutated baseline and the full 81-mutation run were not done, because the baseline depends on Git-using tests, so the ticket's baseline acceptance is not fully met",
+    "from": "c7793395861",
+    "quote": "完整基线依赖调用 Git 的测试，按任务限制未跑全套基线和 81 个变异。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 58.2,
+ "usd": 0.015204,
+ "model_calls": 6,
+ "tool_calls": 5,
+ "attempts": 1
+}

@@ -1,0 +1,383 @@
+[
+ {
+  "id": "2026-12-22-1",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 357,
+  "mark": "ce65ba4e05ca41240d5fb02a7197a9a4bfa9f4daafc1faa22cef43f829f2dd94",
+  "read": 2,
+  "open_in": 1,
+  "left": [
+   {
+    "from": "c7870760421",
+    "quote": "`72` 次调用仅是 `--fix`（0.133 美元）的计数，不含首轮 `d1`（0.003 美元）",
+    "what": "Task two call count and 0.36 USD total are wrong; the 72 calls are only the --fix run"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "任务二事先写了 2,156 行（任务、两个包、测试），换来的工具是 33 行。",
+    "what": "Task two prerequisite line count 2,156 is stale"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "只有 5 个存在的文件标了 `unverified`",
+    "what": "Task two failure claim 'all unverified' is wrong; the missing file was marked missing"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "脚本走不到报 25 美元的第二次尝试",
+    "what": "Boundary table 'lying 25' value mixes in pre-fix data; the rerun cost is 0.010 USD"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "漏了第 6 种结束状态 `abstained`",
+    "what": "Code details wrong: abstained end state omitted from the list"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "与第 5 节和第 7 节 #4（2 美元上限实花 2.03–2.11 美元）直接冲突",
+    "what": "Section 6 #7 title 'money cannot run over' contradicts sections 5 and 7"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "因为被管的不能同时是管的",
+    "what": "Chinese sentence 'the managed cannot be the manager' is too abstract to read"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "这正是必须补沙箱的直接证据，报告漏提了",
+    "what": "Report omits the evidence that the human-approved script escaped the sandbox"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "L179 改得不够，仍写闭环在模型上只跑通",
+    "what": "README.md line 179 still says the loop ran only once"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "仍把\"中断任务从副本续跑\"当新特性写着",
+    "what": "CHANGELOG.md line 318 still lists resume-from-copy as a new feature, contradicting the later Changed entries"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "The case carries no world. It is asked again on the --world the command is given",
+    "what": "bench/case1/README.md line 218 is outdated and contradicts the code"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "进 `main` 前必须修改的句子清单",
+    "what": "The list of sentences that must be changed before merging to main"
+   },
+   {
+    "from": "c7870760421",
+    "quote": "但第 8 节只写了\"前两项一致\"，并未说明后三项的分歧",
+    "what": "The 'how this report was written' section says disagreements are in section 8 but only the first two items are covered"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-2",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 366,
+  "mark": "9882ac7c5559e54515a66c39d20e0a90ab8d7f4e14b5a0cde175c209b0a8dd0a",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7876009632",
+    "quote": "第 2 步先用独立 state 或明确隔离内联触发开销后再进第 3 步",
+    "what": "Step 2 inline improvement trigger (improve n=2) burns budget mid-run; step 2 needs isolation before step 3"
+   },
+   {
+    "from": "c7876009632",
+    "quote": "第 1 步硬性要求原提示词逐字搬入、只改工具/JSON 协议层",
+    "what": "Development inputs over-tuned: step 1 must keep the original prompt verbatim and have a non-writer review the diff"
+   },
+   {
+    "from": "c7876009632",
+    "quote": "每片合成输入控在 2KB 内、先离线验通协议",
+    "what": "Synthetic inputs capped at 2KB per slice and protocol verified offline before paid runs"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-3",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 374,
+  "mark": "130ff6c110922a9b09acf1b079a0b587b646973e54c3bf7de2a15093c1153c0e",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7881012873",
+    "quote": "提交 `9be300f` 与当天 PR 细节因无 git/PR 访问无法本地核验",
+    "what": "Commit 9be300f and the same-day PR details could not be checked locally (item 1, spot-checks of #362/#368 items)"
+   },
+   {
+    "from": "c7881012873",
+    "quote": "无法本地核验该 PR 存在性及合同内容",
+    "what": "Existence and contract content of the separate PR for the first-item next-step (e.g. the $8 cap) could not be checked (item 2)"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-4",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 379,
+  "mark": "e3acb22171c909c0995dd18a1341455e57b996c61c32153dac6debe28599f664",
+  "read": 2,
+  "open_in": 1,
+  "left": [
+   {
+    "from": "c7887408212",
+    "quote": "默认 Python 缺少 pytest，改用 `python3.14 -m pytest tests/test_case3.py tests/test_case3_make.py`，101 项通过。",
+    "what": "The requested `python3 -m pytest` check could not run on the default Python (no pytest), so the result was taken from `python3.14` instead"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-5",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 383,
+  "mark": "2ef9fb4d6d02a95e622affdc87de38c2ff6211d6ee220e62c416ac21228ef362",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7889047786",
+    "quote": "三个第一轮文件都省掉了可选的 `{track_record}` 槽，也没有用方括号说明替代",
+    "what": "Prompt text differs from the original: the three round-one files drop the optional track_record slot and add no bracketed note in its place"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "这个差异会改变失败路径的调用数和综合输入，应在合同中写明。",
+    "what": "Failure path differs from the original (the second round is skipped after a failed first round), and the contract should state this"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "封存模式仍允许指定不同轮数、列顺序和输出目录，并发启动也没有占位保护，因此不能保证按合同顺序只运行一次。",
+    "what": "Driver can run a sealed batch more than once or out of contract order, because the batch parameters are not fixed and there is no placeholder guard"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "重生成直接信任 `SEED.json` 保存的种子和日期，未核对它们是否来自合同指定评论。",
+    "what": "Regeneration trusts the seed and date stored in SEED.json without checking that they come from the contract's specified comment"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "锁清单覆盖原程序、各交付目录和列出的公共脚本，但没有核验 C、D 实际加载的引擎。",
+    "what": "The lock manifest does not verify the engine that C and D actually load, so an engine change or SATEC_SRC override can alter results without a diff"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "问题在 `BRIEF` 第 65–67 行要求对**每一处**分歧裁决，提前传达了规矩 5 的覆盖要求。",
+    "what": "BRIEF asks for a ruling on every divergence, which tells E ahead of time about the rule 5 coverage requirement"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "合同指定逐字给出的三节本身确实提到了原程序和包的接线，应明确这层披露。",
+    "what": "The three contract sections given verbatim mention the original program and package wiring, and that disclosure should be made explicit"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "评论条款则仍有冲突：正文要求非作者评审自行选字符串，末条改用自动确认留言的固定文本。两处应统一指定谁的哪条留言算数。",
+    "what": "The two comment rules in the contract conflict (one lets non-author reviewers pick the string, the other uses a fixed auto-confirm text), and the contract must say which comment governs"
+   },
+   {
+    "from": "c7889047786",
+    "quote": "封存前估算仍是合同条件，驱动没有执行这项检查",
+    "what": "The estimate-before-sealing condition is still in the contract, and the driver does not enforce it"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-6",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 394,
+  "mark": "8f3ad8dc96eee4b1af649fb7437508f36594d8d540f4376bbe21058622ab668d",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "what": "Completion, re-ask and checkpoint checks must be per-call and must keep checkpoint evidence for each day, before the lock"
+   },
+   {
+    "from": "c7894801616",
+    "quote": "同一批成交换序后，规则 2 仍通过，规则 4 的超限减仓判断却可能改变。应按参考成交顺序验收。",
+    "what": "Settlement order and exact-number checks: rule 2 must verify trades in reference order, and parsed decimals must stay exact"
+   },
+   {
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "what": "Lock coverage and stage handoff: the lock must bind the original lock, the batch, and day 1 to 3 artifacts, and the single post-change lock"
+   },
+   {
+    "from": "c7894801616",
+    "quote": "封存只查评论创建时间，未核查指定审阅者或评论编辑时间。",
+    "what": "Seed, input isolation and cost checks: sealing must check the designated reviewer and comment edit time, not only creation time"
+   },
+   {
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "what": "Results table denominator and sources: the table must use six runs per column as the denominator and recompute metrics from raw records"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-7",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 396,
+  "mark": "fc817e5cbb818158be650a3777539bef17ffa0f1bf1be0cfc395a382c47657d1",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7895302850",
+    "quote": "但判定器只遍历已有快照。我在只读验证中省略第四天的重问快照，整场仍判通过。",
+    "what": "Judge accepts missing re-ask evidence: it only walks existing snapshots, so a missing day-4 re-ask snapshot still passes"
+   },
+   {
+    "from": "c7895302850",
+    "quote": "我用 `confidence: 1.00000000000000001` 验证，它被舍入成 `1.0` 并通过了上限检查。",
+    "what": "Numeric bounds are read wrong: JSON round-trip rounds the confidence value and it passes the upper-bound check; the case-3 reader also uses ordinary float parsing"
+   },
+   {
+    "from": "c7895302850",
+    "quote": "但所谓 18 份齐全只验证了预定名称。",
+    "what": "Day-4 handoff completeness is only checked against expected names, not actual content"
+   },
+   {
+    "from": "c7895302850",
+    "quote": "但重建使用 `SEED.json` 里的 `as_of`，开跑前没有从复核过的评论时间重新推导并核对这个日期。",
+    "what": "Seed date is taken from SEED.json as_of and not re-derived and checked against the reviewed comment times before the run"
+   },
+   {
+    "from": "c7895302850",
+    "quote": "但缺驱动记录时会提前返回，账本即使已有该次运行的调用和费用，也不会进入该列的运行对账。",
+    "what": "Result table: a missing driver record returns early, so ledger cost for that run is not reconciled, and retry model-call counts may be double-counted"
+   },
+   {
+    "from": "c7895302850",
+    "quote": "第一，每天都应在检查点验证当日成交和状态已经落盘。",
+    "what": "Checkpoint should verify each day's trades and state were persisted before the lock (only done-timing is checked for days 1, 2, 4)"
+   },
+   {
+    "from": "c7895302850",
+    "quote": "第二，后续每次快照都应核对已完成日的记录。",
+    "what": "Each later snapshot should re-verify records of already-completed days; currently only same-day snapshots are compared"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-8",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 397,
+  "mark": "c213ca9caa014fe0a3ee3d2e175424baa1efdabb962e1944c0c9d033a366d6dc",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7895795220",
+    "quote": "**检查点过早仍能通过。** `judge.py:665–679` 只在到达检查点的那次调用也完成了当天时，才比较成交和账本。",
+    "what": "Early checkpoint lets a run pass rule 2 (judge.py:665–679)"
+   },
+   {
+    "from": "c7895795220",
+    "quote": "**未完成却退出 0 仍能通过。** `judge.py:574–586` 只找后来满足完成条件的调用。",
+    "what": "A run that exits 0 without done still passes (judge.py:574–586)"
+   },
+   {
+    "from": "c7895795220",
+    "quote": "**预设分歧的分母会少算。** `scoreboard.py:62–79` 把缺运行记录的场次记成 `0/0`，即使 `--runs` 已把这些场次纳入统计。",
+    "what": "Denominator undercounts sessions with missing run records (scoreboard.py:62–79)"
+   },
+   {
+    "from": "c7895795220",
+    "quote": "**第 2 天的重试调用数会错。** `scoreboard.py:98–99` 对首轮进程内的注入故障固定加 1，未统计故障后实际重问的次数。",
+    "what": "Day-2 retry call count is wrong for in-process injected faults (scoreboard.py:98–99)"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-9",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 398,
+  "mark": "eb4cc3595c9dcacc640d1015571c494dd7eee9ba88ed12f1845627695257cb82",
+  "read": 2,
+  "open_in": 1,
+  "left": [
+   {
+    "from": "c7896037196",
+    "quote": "结果页限制：第 2 天的调用总数包含进程内重问，但无法单独确定其次数。",
+    "what": "The day-2 call total includes in-process re-asks, but their count cannot be determined separately"
+   }
+  ]
+ },
+ {
+  "id": "2026-12-22-10",
+  "day": "2026-12-22",
+  "owner": null,
+  "ticket": 400,
+  "mark": "973da2c7c67b983d839578db0ef3ee92560fceadf5d6659c02a79ce053c1f890",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7897195859",
+    "quote": "未独立核实放置检查的 **0.054 秒**、封存后发出评论的 **12 分钟**",
+    "what": "Three numbers on the page were not checked: the 0.054 s placement check, the 12-minute comment delay, and the per-version added and removed line counts"
+   }
+  ]
+ },
+ {
+  "id": null,
+  "day": null,
+  "owner": null,
+  "ticket": 401,
+  "mark": "c04bbce9f704f148ad78de51e0e70e0a532224cab6d0e6834c8fe4e1777d5f9d",
+  "read": 2,
+  "open_in": 2,
+  "left": [
+   {
+    "from": "c7897197926",
+    "quote": "页里写 `1.92`，记录（`E2/BUILD.json`、`ledger.jsonl`）是大模型会话 `1.916` + 7 次小模型试跑 `0.012`",
+    "what": "E2 USD-a-rule figure on the results page (1.92) is wrong; the records give 1.928"
+   },
+   {
+    "from": "c7897197926",
+    "quote": "页里写总计 `18.6 USD`，但列出的五项之和为 `12.8 + 1.7 + 1.8 + 1.3 + 0.9 = 18.5`",
+    "what": "The ledger breakdown total (18.6 USD) does not match its listed items, which sum to 18.5; the C/build/try line is missing"
+   },
+   {
+    "from": "c7897197926",
+    "quote": "页里写 `935` / `944`（锁前初版行数），而当前",
+    "what": "E and E2 lines-handed-in figures are pre-lock numbers and are not labeled as such"
+   },
+   {
+    "from": "c7897197926",
+    "quote": "时间范围矛盾（1–3 天 vs 四天）",
+    "what": "The 'All three kept every rule on days 1 to 3' sentence has a contradictory time range and mixes rules with faults"
+   },
+   {
+    "from": "c7897197926",
+    "quote": "合同要求单列因被杀或调用失败重花的调用数",
+    "what": "The contract's requested metric for calls redone after a kill or failed call is missing from the main table and not explained"
+   },
+   {
+    "from": "c7897197926",
+    "quote": "开头和第一段直接用 `desk`、`column`、`the package`、`the column written from scratch`",
+    "what": "Several internal terms and phrases are used before they are defined, which would confuse an outside reader"
+   }
+  ]
+ }
+]

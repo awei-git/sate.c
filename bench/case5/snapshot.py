@@ -2,7 +2,8 @@
 """Turn the public record of a dispatch queue into one folder per ticket.
 
     python bench/case5/snapshot.py fetch RAW                   read the queue's public record into RAW (uses `gh`, reads only)
-    python bench/case5/snapshot.py build RAW OUT [--as-of T]   write OUT/<number>/ for every ticket, as the record stood at T
+    python bench/case5/snapshot.py build RAW OUT [--as-of T] [--without N ...]
+                                                               write OUT/<number>/ for every ticket, as the record stood at T
     python bench/case5/snapshot.py lock RAW FILE --as-of T     write the digest of every ticket's folder at T to FILE
     python bench/case5/snapshot.py check RAW FILE              build again from RAW and say which folders differ from FILE
 
@@ -51,16 +52,19 @@ def gh(path: str) -> list:
 
 
 def fetch(raw: Path, repo: str = REPO):
+    """The whole record. A ticket's timeline is read again only when the ticket changed since RAW was last written."""
     raw.mkdir(parents=True, exist_ok=True)
+    kept = raw / "issues.json"
+    before = {i["number"]: i["updated_at"] for i in json.loads(kept.read_text())} if kept.exists() else {}
     issues = gh(f"repos/{repo}/issues?state=all&per_page=100")
-    (raw / "issues.json").write_text(json.dumps(issues, ensure_ascii=False))
     (raw / "comments.json").write_text(json.dumps(gh(f"repos/{repo}/issues/comments?per_page=100"), ensure_ascii=False))
     (raw / "timelines").mkdir(exist_ok=True)
     for issue in issues:
         if "pull_request" not in issue and sent_to(issue["labels"]):
-            n = issue["number"]
-            (raw / "timelines" / f"{n}.json").write_text(
-                json.dumps(gh(f"repos/{repo}/issues/{n}/timeline?per_page=100"), ensure_ascii=False))
+            n, line = issue["number"], raw / "timelines" / f"{issue['number']}.json"
+            if not line.exists() or before.get(n) != issue["updated_at"]:
+                line.write_text(json.dumps(gh(f"repos/{repo}/issues/{n}/timeline?per_page=100"), ensure_ascii=False))
+    kept.write_text(json.dumps(issues, ensure_ascii=False))          # last: a fetch cut short is done again
 
 
 def sent_to(labels) -> str | None:
@@ -118,9 +122,12 @@ def names(number: int, text: str) -> bool:
     return re.search(rf"(?<![\w/])#{number}(?!\d)|/(?:issues|pull)/{number}(?!\d)", text or "") is not None
 
 
-def build(raw: Path, out: Path, as_of: str | None = None, only=None):
-    issues = json.loads((raw / "issues.json").read_text())
-    comments = json.loads((raw / "comments.json").read_text())
+def build(raw: Path, out: Path, as_of: str | None = None, only=None, without=()):
+    """WITHOUT names issues that are left out whole, their comments with them: what the patrol
+    itself wrote would otherwise read as somebody taking the thing it names."""
+    issues = [i for i in json.loads((raw / "issues.json").read_text()) if i["number"] not in without]
+    comments = [c for c in json.loads((raw / "comments.json").read_text())
+                if int(c["issue_url"].rsplit("/", 1)[1]) not in without]
     as_of = as_of or max(c["created_at"] for c in comments)          # the last thing anyone wrote
     title = {i["number"]: i["title"] for i in issues}
     made = []
@@ -174,6 +181,7 @@ if __name__ == "__main__":
     parser.add_argument("out", type=Path, nargs="?")
     parser.add_argument("--as-of", help="an ISO time in UTC, as GitHub writes it; default: the last comment fetched")
     parser.add_argument("--only", type=int, nargs="*")
+    parser.add_argument("--without", type=int, nargs="*", default=[], help="issues left out whole: the patrol's own")
     args = parser.parse_args()
     if args.do == "fetch":
         fetch(args.raw)
@@ -186,4 +194,4 @@ if __name__ == "__main__":
         print(f"{len(lock['tickets']) - len(differ)} of {len(lock['tickets'])} tickets as locked" + (f"; differ: {differ}" if differ else ""))
         raise SystemExit(1 if differ else 0)
     else:
-        print(len(build(args.raw, args.out, args.as_of, set(args.only or []) or None)), "tickets")
+        print(len(build(args.raw, args.out, args.as_of, set(args.only or []) or None, set(args.without))), "tickets")

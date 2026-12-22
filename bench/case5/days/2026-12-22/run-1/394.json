@@ -1,0 +1,53 @@
+{
+ "ticket": 394,
+ "status": "accepted",
+ "run": "patrol-0014",
+ "artifact": {
+  "ticket": 394,
+  "left": [
+   {
+    "what": "Completion, re-ask and checkpoint checks must be per-call and must keep checkpoint evidence for each day, before the lock",
+    "from": "c7894801616",
+    "quote": "应按每次调用验收，并对每天留存检查点证据。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Settlement order and exact-number checks: rule 2 must verify trades in reference order, and parsed decimals must stay exact",
+    "from": "c7894801616",
+    "quote": "同一批成交换序后，规则 2 仍通过，规则 4 的超限减仓判断却可能改变。应按参考成交顺序验收。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Lock coverage and stage handoff: the lock must bind the original lock, the batch, and day 1 to 3 artifacts, and the single post-change lock",
+    "from": "c7894801616",
+    "quote": "应绑定原锁、批次、前三天的产物，以及唯一一次变更后的锁。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Seed, input isolation and cost checks: sealing must check the designated reviewer and comment edit time, not only creation time",
+    "from": "c7894801616",
+    "quote": "封存只查评论创建时间，未核查指定审阅者或评论编辑时间。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Results table denominator and sources: the table must use six runs per column as the denominator and recompute metrics from raw records",
+    "from": "c7894801616",
+    "quote": "应以预定的每列六次为分母，从快照、事件和费用原始记录复算可复算的指标。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 20.5,
+ "usd": 0.006807,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

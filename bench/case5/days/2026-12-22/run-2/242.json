@@ -1,0 +1,53 @@
+{
+ "ticket": 242,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 242,
+  "left": [
+   {
+    "what": "CHANGELOG 对 queue-desk 真模型试跑的表述容易误导，未说明 trial 跑在旧 oracle 版本上（发现 1）",
+    "from": "c7829222313",
+    "quote": "未说明该次 trial 实际跑在拆出 `holds.py` 之前的旧包上",
+    "taken": true,
+    "by": "c7847576492"
+   },
+   {
+    "what": "src/sate/improve.py 的当场批准路径 adopt_tree 对候选项被篡改不通知人、不冻结（发现 2）",
+    "from": "c7829222313",
+    "quote": "既不调用 `hurm.human.freeze()` 通知人，也不冻结该错误",
+    "taken": true,
+    "by": "c7847576492"
+   },
+   {
+    "what": "contract_check.py 未校验列表缩进对齐，错误缩进会漏过 oracle（发现 4）",
+    "from": "c7829222313",
+    "quote": "构建器若写错缩进，`tool-builder` 的 oracle 会先放行",
+    "taken": true,
+    "by": "c7847576492"
+   },
+   {
+    "what": "contract_check.py 未编译校验 args 正则，非法正则会漏过 oracle（发现 5）",
+    "from": "c7829222313",
+    "quote": "模型若写出非法正则（如未闭合 `[`），`tool-builder` 的 oracle 会判通过",
+    "taken": true,
+    "by": "c7847576492"
+   },
+   {
+    "what": "README 缺少造工具闭环的离线与真模型跑法指引，首次读者无法上手（发现 7）",
+    "from": "c7829222313",
+    "quote": "第一次来的读者按 `README.md` 既找不到单跑造工具闭环的离线命令",
+    "taken": true,
+    "by": "c7847576492"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 33.2,
+ "usd": 0.012865,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

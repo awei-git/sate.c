@@ -1,0 +1,74 @@
+{
+ "ticket": 200,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 200,
+  "left": [
+   {
+    "what": "Live timeout path: a worker still running keeps its budget, but writing the timeout log can raise OSError and release it",
+    "from": "c7808829033",
+    "quote": "让接收线程等一个事件，等待超时后让 `unfinished` 日志写入抛出 `OSError`。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery rollback leaves changes, can drop exec bits, and can overwrite a concurrent external edit",
+    "from": "c7808829033",
+    "quote": "在新目录里交付两个文件，让第二次复制失败，实测空目录留下且未标记为部分恢复。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "release-desk director accepts wrong output: cross-line text, empty body, ambiguous commit short id",
+    "from": "c7808829033",
+    "quote": "上表的跨行、空正文、提交号歧义均已复现。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Probe attributes spend to the wrong run within one ledger generation",
+    "from": "c7808829033",
+    "quote": "同账本、同一代次，两项分别花 `0.10` 和 `0.20`。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Zero-budget dispatch refused wrongly, and non-zero model-client exit counted as success",
+    "from": "c7808829033",
+    "quote": "实测余额 `0` 时拒绝 `{money_usd: 0}`",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Delivery-status correction stops at the first failing write; second memory stays accepted",
+    "from": "c7808829033",
+    "quote": "给两条记忆记录注入第一次提交失败，第二条仍是已接受。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Auto sandbox fallback must report the degraded backend in ordinary runs",
+    "from": "c7808829033",
+    "quote": "降级行为可以留，报告必须现在修。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Real-backend sandbox behaviour was not run on Linux; the write and access tests were skipped",
+    "from": "c7808829033",
+    "quote": "已生成独立 PID、IPC 命名空间参数，未在 Linux 实跑。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 39.3,
+ "usd": 0.013309,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

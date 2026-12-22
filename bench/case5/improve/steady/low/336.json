@@ -1,0 +1,74 @@
+{
+ "ticket": 336,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 336,
+  "left": [
+   {
+    "what": "The hand-edit claim (no lines changed by hand) cannot be verified from the records alone",
+    "from": "c7860136643",
+    "quote": "“没有手改一行”无法仅凭留档核实",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The 0.133 USD loop cost covers only --fix and leaves out step 1's 0.003 USD",
+    "from": "c7860136643",
+    "quote": "“Cost of the loop: 0.133 USD”实为仅 `--fix` 的费用",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The claim that five existing files were marked unverified in step 1 has no supporting record",
+    "from": "c7860136643",
+    "quote": "第 1 步“五个现存文件标为 `unverified`”在 `loop.json`/`change.diff` 里找不到依据",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The three problems on the way and the total spend (0.36/0.15 USD) have no record and cannot be checked",
+    "from": "c7860136643",
+    "quote": "“路上出过的三处问题”及总花费 `0.36`/`0.15` USD 无留档",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The README's line counts (about 2,100 lines, 630 of them tests) do not agree with the actual counts",
+    "from": "c7860136643",
+    "quote": "说“含隐藏用例约 2,100 行、其中测试 630 行”与实际不自洽",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The README understates how much builder.yaml pre-writes the answer",
+    "from": "c7860136643",
+    "quote": "严重低估了 `projects/digest-tool-builder/agents/builder.yaml` 事先写好答案的程度",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The 'never seen before' claim fails as generalization evidence because the inputs come from the same generator",
+    "from": "c7860136643",
+    "quote": "若当成跨分布泛化证据则站不住",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "The contract check could not be run directly because PyYAML is missing, so its output is not in the record",
+    "from": "c7860136643",
+    "quote": "当前环境缺 PyYAML 无法直接执行 `contract_check.py`",
+    "taken": true,
+    "by": "c7860161349"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 27.4,
+ "usd": 0.006487,
+ "model_calls": 3,
+ "tool_calls": 3,
+ "attempts": 1
+}

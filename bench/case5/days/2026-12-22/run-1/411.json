@@ -1,0 +1,39 @@
+{
+ "ticket": 411,
+ "status": "accepted",
+ "run": "patrol-0020",
+ "artifact": {
+  "ticket": 411,
+  "left": [
+   {
+    "what": "Read grants: bwrap checks hide rules by mount destination names while the scan compares host real paths",
+    "from": "c7918234231",
+    "quote": "bwrap still checks hide rules against mount destination names, while the scan compares host real paths.",
+    "taken": true,
+    "by": "b423"
+   },
+   {
+    "what": "Keychain file deny must take precedence over overlapping grants",
+    "from": "c7918234231",
+    "quote": "Make the keychain file deny take precedence over overlapping grants.",
+    "taken": true,
+    "by": "b423"
+   },
+   {
+    "what": "Add coverage for a hidden target inside an aliased bwrap mount, and check runtime access against the audit record",
+    "from": "c7918234231",
+    "quote": "Add coverage for a hidden target inside an aliased bwrap mount and check that runtime access agrees with the audit record.",
+    "taken": true,
+    "by": "b423"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 25.3,
+ "usd": 0.013962,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

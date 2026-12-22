@@ -1,0 +1,32 @@
+{
+ "ticket": 343,
+ "status": "accepted",
+ "run": "patrol-0011",
+ "artifact": {
+  "ticket": 343,
+  "left": [
+   {
+    "what": "The silent-read check for the C column cannot be judged under the stated conditions (no edits to src/, only outer before/after observation)",
+    "from": "c7867544989",
+    "quote": "在不动 `src/`、外层只看运行前后文件与输出的条件下，**判定不了静默读取**",
+    "taken": true,
+    "by": "c7867556433"
+   },
+   {
+    "what": "The record has no per-step token or cache numbers, so per-step cost in step A cannot be checked from existing data",
+    "from": "c7867544989",
+    "quote": "**现有记录里没有单步 token/缓存数**",
+    "taken": true,
+    "by": "c7867556433"
+   }
+  ],
+  "verdict": "all_taken"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 26.2,
+ "usd": 0.008475,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

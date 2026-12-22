@@ -1,0 +1,67 @@
+{
+ "ticket": 41,
+ "status": "accepted",
+ "run": "patrol-0001",
+ "artifact": {
+  "ticket": 41,
+  "left": [
+   {
+    "what": "§1 and §3 of the design contradict each other on whether flow branch is Runtime scheduling or an Orchestrator plan step",
+    "from": "c7704433665",
+    "quote": "这里到底是 Runtime 调度还是 Orchestrator 的计划，文档自己没对齐。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Human approval gates implemented as builtin tools blur the boundary between Human and toolUse",
+    "from": "c7704433665",
+    "quote": "模糊了 H 与 U 的边界。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The approval page must show the readable example contents to the human, not only the criteria summary",
+    "from": "c7704433665",
+    "quote": "审批页必须向人展示**可读的具体样例内容**",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The approval listing must mark each criterion's check method and must not present mechanical rules as full semantic guarantees",
+    "from": "c7704433665",
+    "quote": "不允许把降级后的机械规则包装成完整语义保障。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "write.md asks for both exact form and feedback fixes without saying what to do when they conflict",
+    "from": "c7704433665",
+    "quote": "但没说**两者冲突时怎么办**。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The unittest-only instruction in write.md removes the Evaluator role",
+    "from": "c7704433665",
+    "quote": "直接把框架里的 **Evaluator** 角色判了死刑",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Question back: whether a revision after human approval invalidates the earlier A2 approval",
+    "from": "c7704433665",
+    "quote": "之前的 A2 批准是否会被引擎强制作废并重新送审？",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 54.8,
+ "usd": 0.016466,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

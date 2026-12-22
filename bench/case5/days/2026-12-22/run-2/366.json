@@ -1,0 +1,81 @@
+{
+ "ticket": 366,
+ "status": "accepted",
+ "run": "patrol-0009",
+ "artifact": {
+  "ticket": 366,
+  "left": [
+   {
+    "what": "Step 2 inline improvement trigger (improve n=2) burns budget mid-run; step 2 needs isolation before step 3",
+    "from": "c7876009632",
+    "quote": "第 2 步先用独立 state 或明确隔离内联触发开销后再进第 3 步",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Development inputs over-tuned: step 1 must keep the original prompt verbatim and have a non-writer review the diff",
+    "from": "c7876009632",
+    "quote": "第 1 步硬性要求原提示词逐字搬入、只改工具/JSON 协议层",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Synthetic inputs capped at 2KB per slice and protocol verified offline before paid runs",
+    "from": "c7876009632",
+    "quote": "每片合成输入控在 2KB 内、先离线验通协议",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Drop tetra-architecture to an internal complexity check and add third-party side-by-side comparisons",
+    "from": "c7876009632",
+    "quote": "将 `tetra-architecture` 降级为内部复杂度验证",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Split the judge into in-package rules and independent external rules",
+    "from": "c7876009632",
+    "quote": "裁判拆成“进包的内规矩 + 不进包的独立外规矩",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Add two comparison columns: original plus external checks and retries, and model written from scratch",
+    "from": "c7876009632",
+    "quote": "增设“原系统+外置校验重试”与“模型从头写”两列",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Expand sealed inputs to 5 to 6 cases and report per case without statistical claims",
+    "from": "c7876009632",
+    "quote": "封存输入扩到至少 5–6 份",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Keep accepted and not_accepted failure paths separate in step 3, with local file approval and 3 to 4 stable regression cases",
+    "from": "c7876009632",
+    "quote": "明确区分 `accepted` 走 `--wrong --expect` 与 `not_accepted` 靠独立 `case` 走 `--fix`",
+    "taken": true,
+    "by": "c7876048184"
+   },
+   {
+    "what": "Lock the execution order and raise the cost cap to $6 to $8",
+    "from": "c7876009632",
+    "quote": "锁死顺序为 `契约定稿 → Codex 写确定性裁判+单测",
+    "taken": true,
+    "by": "c7876048184"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 34.9,
+ "usd": 0.008832,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

@@ -1,0 +1,32 @@
+{
+ "ticket": 321,
+ "status": "accepted",
+ "run": "patrol-0008",
+ "artifact": {
+  "ticket": 321,
+  "left": [
+   {
+    "what": "bare_agent.py was only checked for input-format compatibility, not run, though the ticket asked that it run on the new directory",
+    "from": "c7856718921",
+    "quote": "`bare_agent.py` 仅核对输入目录与契约格式兼容，未执行实际模型调用。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "make.py was not run writing into the workspace path, so the direct write to inputs/ was not verified",
+    "from": "c7856718921",
+    "quote": "未在当前沙箱里直接向工作区路径执行 `make.py` 覆写写入。",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 31.1,
+ "usd": 0.011925,
+ "model_calls": 6,
+ "tool_calls": 6,
+ "attempts": 1
+}

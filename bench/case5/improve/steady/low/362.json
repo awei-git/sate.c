@@ -1,0 +1,32 @@
+{
+ "ticket": 362,
+ "status": "accepted",
+ "run": "patrol-0015",
+ "artifact": {
+  "ticket": 362,
+  "left": [
+   {
+    "what": "The sub-heading 'let it come alive' (活过来) is too vague and should be reworded.",
+    "from": "c7874412089",
+    "quote": "小标题「拿一个老系统，让它活过来，能测、能改」里「活过来」太虚",
+    "taken": true,
+    "by": "c7875784256"
+   },
+   {
+    "what": "The phrase 围栏 in the '在副本里改，过围栏' row is unclear to readers who have not read the code and should be reworded.",
+    "from": "c7874412089",
+    "quote": "「在副本里改，过围栏」里「围栏」没看过代码不懂",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 30.3,
+ "usd": 0.008089,
+ "model_calls": 4,
+ "tool_calls": 4,
+ "attempts": 1
+}

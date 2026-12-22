@@ -1,0 +1,109 @@
+{
+ "ticket": 336,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 336,
+  "left": [
+   {
+    "what": "五个现存文件标为 unverified 的依据在留档中找不到，需补存修复前的输出或删去该句",
+    "from": "c7860136643",
+    "quote": "补存 `before` 的输出/计数到留档，或删去留档无据的“五个标为 `unverified`”",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "没有手改一行无法仅凭留档核实，需说明这是运行者自述",
+    "from": "c7860136643",
+    "quote": "说明这是运行者自述记录（`hand_changed_lines: 0`），不能仅由留档独立验证。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "花费 0.133 USD 漏算第 1 步的 0.003，需改为 0.136 或注明仅是 --fix 花费",
+    "from": "c7860136643",
+    "quote": "改为 `0.136 USD`（计入第 1 步 `0.003`），或明确 `0.133 USD` 仅是 `--fix` 花费。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "“路上出过的三处问题”无留档、没法核对",
+    "from": "c7860136643",
+    "quote": "④“路上出过的三处问题”及总花费 `0.36`/`0.15` USD 无留档，没法核对。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "总花费 0.36 和 0.15 USD 无留档、没法核对，未被任何后续条目点名",
+    "from": "c7860136643",
+    "quote": "及总花费 `0.36`/`0.15` USD 无留档，没法核对",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "“不证明”第一条低估了 builder.yaml 事先写好答案的程度，需补明",
+    "from": "c7860136643",
+    "quote": "补明 `builder.yaml` 已预写路径正则、退出码退化规则和近乎现成的 desk 提示词。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "desk-adopted-tool 三态与 d1 同由 make.py 生成，“没见过”一句需补充",
+    "from": "c7860136643",
+    "quote": "补充三态与 `d1` 同由 `make.py` 同分布生成。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "行数口径不自洽，需按是否含隐藏用例改准",
+    "from": "c7860136643",
+    "quote": "按是否含隐藏用例改准为约 2,360 行（不含约 2,160 行）、测试 645 行（含 fixture 667 行）。",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "软链读取偏离契约“regular file”，隐藏用例未测软链",
+    "from": "c7860136643",
+    "quote": "偏离契约“regular file”，且隐藏用例未测软链",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "except OSError 把无读权限的普通文件误报为 missing 并退出 2，偏离契约",
+    "from": "c7860136643",
+    "quote": "会把无读权限的普通文件也误报为",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "脚本不限制相对路径或 ..，按 CLI 契约调用时无越界防护",
+    "from": "c7860136643",
+    "quote": "脚本本身不限制相对路径或 `..`，直接按 CLI 契约调用时无越界防护",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "16 个隐藏用例未测 usage（0 或 2 个参数）",
+    "from": "c7860136643",
+    "quote": "16 个隐藏用例未测 `usage`（0 或 2 参数）",
+    "taken": true,
+    "by": "c7860161349"
+   },
+   {
+    "what": "第 3 步漏提造工具者还改了 recreate.tools，README 说法不完整",
+    "from": "c7860136643",
+    "quote": "但第 3 步漏提它还改了 `recreate.tools`",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 63.4,
+ "usd": 0.014695,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

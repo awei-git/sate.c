@@ -1,0 +1,5 @@
+{
+ "choice": "reject",
+ "by": "owner",
+ "note": "The rule it proposes is narrower than the owner's: it drops questions asked back and parts not done or not checked. On the judged tickets it reported less of everything, things that hold included."
+}

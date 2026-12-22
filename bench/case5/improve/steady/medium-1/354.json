@@ -1,0 +1,25 @@
+{
+ "ticket": 354,
+ "status": "accepted",
+ "run": "patrol-0013",
+ "artifact": {
+  "ticket": 354,
+  "left": [
+   {
+    "what": "The bench cost total could not be fully added: some ladder fix rows have null cost and some runs are not archived",
+    "from": "c7870455549",
+    "quote": "`ladder/less-3` 与 `less-4` 的失败 `fix` 行 `usd`/`desk_usd` 为 `null`（`unknown: true`），只记了 `builder_usd`",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 44.5,
+ "usd": 0.016459,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

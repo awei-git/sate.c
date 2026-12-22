@@ -1,0 +1,200 @@
+{
+ "ticket": 200,
+ "status": "accepted",
+ "run": "patrol-0004",
+ "artifact": {
+  "ticket": 200,
+  "left": [
+   {
+    "what": "Partial: direct spending can still use reserved budget, and the check runs only after the spend",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 嵌套测试中恰好用完未预留额度可以通过，再多一笔会停止。但金额是在执行后才检查，越过预留的那笔已经发生。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: a failed dispatch releases reservation for work that is still running",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 取任务编号失败会释放。启动后等待日志写入失败，也会释放仍在运行的工作的预留。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: a rollback that fails on one item leaves directory and file permissions not fully restored",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 注入单项恢复失败，其余文件仍恢复，失败项会被点名。但目录和文件权限未完整恢复。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: a model call that exits non-zero but returns a valid result is still reported as success",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 带价格的错误 JSON 正确入账。非零退出附带有效结果时却会返回成功。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: a late run in the same ledger generation can still charge another run's spend to it",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 换账本代次的原复现通过。同一代次内，运行探针仍可能把别人的花费算进去。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: release-desk accepts any notes_file value, so it can point at a file other than the draft",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 验收固定读取草稿，但产物的 `notes_file` 只检查是否有值，仍可指向别处。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: the commit-and-body check accepts a body split across two lines",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 对调两条正文会失败，但 `_file_has` 把换行压成空格，实测跨两行仍匹配。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: an item with only a commit id and empty body still passes",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 常规草稿的回归通过，但用只有提交号的条目，实测空正文仍通过。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: a long and a short form of the same commit can be counted as two items, and an ambiguous short id can cover two items",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 给已列短号加尾巴会被拒绝。实测同一提交的长短号可被当成两项，一个有歧义的短号也能覆盖两项。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: hidden subdirectory still writable on the real backend, whose write test was skipped",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 两种后端的规则生成测试通过。真实后端的写入测试跳过。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Partial: where one path is both writable and hidden, the hidden rule is placed last in both backends, and actual execution was not checked",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 两种后端生成的规则都把隐藏放在最后，未验证实际执行。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Partial: Linux process and IPC isolation was generated but not run on Linux",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 已生成独立 PID、IPC 命名空间参数，未在 Linux 实跑。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Partial: sibling system package directories visible; real access control not run",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 整棵树的隐藏清单测试通过，真实访问控制未实跑。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Partial: the path mapping in task copies misses the case where the package root and the working directory coincide",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 普通子目录和多层副本的测试通过，但路径映射漏掉包根与工作目录重合的情形。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: after the first memory write fails, later records are not corrected",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 正常纠正路径通过。注入首个记忆写入失败，后续记录不再纠正。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: a zero money balance still blocks dispatch of a zero-cost offline delegation",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 模型调用额度耗尽会拒派，但金额余额为零时也拒绝零费用的离线委派。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Partial: the model client's view of the working directory is only checked by parameter passing, not by behaviour",
+    "from": "c7808829033",
+    "quote": "**部分关上。** 工作目录已列入隐藏规则，测试只验证传入参数。",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Must resolve before merge: reservation release on dispatch failure after start",
+    "from": "c7808829033",
+    "quote": "**高，活着的工作丢掉预留。** 让接收线程等一个事件，等待超时后让 `unfinished` 日志写入抛出 `OSError`。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must resolve before merge: delivery rollback leaves changes, can lose executable bit, and can overwrite concurrent edits",
+    "from": "c7808829033",
+    "quote": "**高，交付回滚会留下变化，也可能覆盖并发编辑。** 在新目录里交付两个文件，让第二次复制失败，实测空目录留下且未标记为部分恢复。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must resolve before merge: superior acceptance lets wrong products through (cross-line, empty body, commit id ambiguity)",
+    "from": "c7808829033",
+    "quote": "**高，上级验收仍能放过错误产物。** 上表的跨行、空正文、提交号歧义均已复现。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must resolve before merge: probe attributes spend to the wrong run",
+    "from": "c7808829033",
+    "quote": "**中，探针错算花费。** 同账本、同一代次，两项分别花 `0.10` 和 `0.20`。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must resolve before merge: zero-budget dispatch and float-error rejections, and non-zero model exit reported as success",
+    "from": "c7808829033",
+    "quote": "**中，拒派误判和客户端失败误报。** 实测余额 `0` 时拒绝 `{money_usd: 0}`，",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must resolve before merge: delivery status correction stops midway after the first failed commit",
+    "from": "c7808829033",
+    "quote": "**中，交付状态纠正可中途终止。** 给两条记忆记录注入第一次提交失败，第二条仍是已接受。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must resolve before merge: package root hiding and the sandbox-degradation report",
+    "from": "c7808829033",
+    "quote": "以及包根目录隐藏与沙箱降级报告，并同步修正文档。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Must be reported now: auto mode without a sandbox mechanism runs silently, and the run report must say so",
+    "from": "c7808829033",
+    "quote": "**降级行为可以留，报告必须现在修。** 普通运行结果没有沙箱状态，打印后端的是示例脚本。",
+    "taken": true,
+    "by": "c7809747383"
+   },
+   {
+    "what": "Documents to correct to match the code (README, docs/project-package.md, CHANGELOG)",
+    "from": "c7808829033",
+    "quote": "`CHANGELOG.md:66` 的交付保证过强。",
+    "taken": true,
+    "by": "c7809747383"
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 176.6,
+ "usd": 0.052391,
+ "model_calls": 10,
+ "tool_calls": 10,
+ "attempts": 2
+}

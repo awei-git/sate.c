@@ -3,6 +3,7 @@ every entry named reads back from the ticket's record; it does not read for mean
 answer is right is judged outside the package (bench/case5)."""
 import importlib.util
 import json
+import subprocess
 import sys
 
 import pytest
@@ -190,3 +191,162 @@ def test_the_sheet_of_differences_does_not_say_which_version_said_what(tmp_path,
     sheet, key = json.loads((tmp_path / "sheet.json").read_text()), json.loads((tmp_path / "key.json").read_text())
     assert len(sheet) == 3 and all(set(row) == {"n", "ticket", "from", "quote", "what", "holds"} for row in sheet)
     assert sorted(key.values()) == ["added", "dropped", "dropped"] and "dropped" not in json.dumps(sheet)
+
+
+# -- the patrol on duty: bench/case5/duty.py
+
+@pytest.fixture(scope="module")
+def duty():
+    return loaded("patrol_duty", ROOT / "bench" / "case5" / "duty.py")
+
+
+def ticket_folder(tmp_path, n, thread, now, mentions=(), is_open=True):
+    """One ticket's folder as snapshot.py writes it, the parts duty.py reads."""
+    folder = tmp_path / str(n)
+    folder.mkdir(parents=True)
+    ticket = {"number": n, "title": f"ticket {n}", "to": "codex", "created_at": "2026-01-01T00:00:00Z", "as_of": now, "open": is_open}
+    for name, what in (("ticket", ticket), ("thread", list(thread)), ("mentions", list(mentions))):
+        (folder / f"{name}.json").write_text(json.dumps(what))
+        (folder / f"{name}.md").write_text("")
+    return folder
+
+
+def says(at, who, text, n=2):
+    return {"id": f"c{n}", "at": f"2026-01-01T{at}:00Z", "kind": "comment", "by": who, "text": text}
+
+
+def test_a_ticket_is_due_once_it_is_quiet_and_again_when_something_is_said(duty, tmp_path):
+    reply = says("01:00", "Codex", "x" * 500)
+    early = tmp_path / "early"
+    ticket_folder(early, 7, [reply], "2026-01-01T06:59:00Z")
+    ticket_folder(early, 8, [], "2026-01-01T23:00:00Z")                       # no reply yet: nothing to read
+    assert duty.due(early, {}) == []
+    late = tmp_path / "late"
+    folder = ticket_folder(late, 7, [reply], "2026-01-01T07:00:00Z")
+    assert duty.due(late, {}) == [7]
+    read = {"7": duty.mark(folder)}
+    assert duty.due(late, read) == []
+    more = tmp_path / "more"
+    ticket_folder(more, 7, [reply], "2026-01-01T23:00:00Z", mentions=[{**says("03:00", "owner", "done", 9), "in": 9}])
+    assert duty.due(more, read) == [7]
+
+
+def answered(folder, n, *quotes, status="accepted"):
+    folder.mkdir(exist_ok=True)
+    left = [{"what": q, "from": "c1", "quote": q * 3, "taken": False, "by": None} for q in quotes]
+    (folder / f"{n}.json").write_text(json.dumps({"ticket": n, "status": status, "run": f"patrol-{n}", "usd": 0.01,
+                                                  "artifact": {"ticket": n, "left": left}}))
+
+
+def read_tickets(snap, *numbers, said="x"):
+    for n in numbers:
+        ticket_folder(snap, n, [says("01:00", "Codex", said * 500, n)], "2026-01-01T09:00:00Z")
+    return snap
+
+
+def test_what_does_not_fit_today_is_listed_tomorrow(duty, tmp_path):
+    snap, run = read_tickets(tmp_path / "snap", *range(1, 13)), tmp_path / "run"
+    for n in range(1, 13):
+        answered(run, n, "a-thing-nobody-took")
+    book = duty.take_in([], snap, [run])
+    one = duty.list_today(book, "day-1")
+    assert [e["ticket"] for e in one] == list(range(1, 11))
+    assert duty.list_today(book, "day-1") == one                              # printed again, not listed again
+    assert duty.take_in(book, snap, [run]) == book                           # the same record brings nothing new
+    assert [e["ticket"] for e in duty.list_today(book, "day-2")] == [11, 12]
+    assert duty.list_today(book, "day-3") == []
+
+
+def test_a_ticket_comes_back_only_when_something_was_said_on_it(duty, tmp_path):
+    answered(tmp_path / "run", 1, "a-thing-nobody-took")
+    book = duty.take_in([], read_tickets(tmp_path / "one", 1), [tmp_path / "run"])
+    answered(tmp_path / "again", 1, "the-same-in-other-words")
+    assert duty.take_in(book, read_tickets(tmp_path / "same", 1), [tmp_path / "again"]) == book
+    assert len(duty.take_in(book, read_tickets(tmp_path / "more", 1, said="y"), [tmp_path / "again"])) == 2
+
+
+def test_a_ticket_one_run_of_two_calls_open_is_listed_and_says_so(duty, tmp_path):
+    snap = read_tickets(tmp_path / "snap", 1, 2, 3, 4)
+    one, two = tmp_path / "one", tmp_path / "two"
+    answered(one, 1, "in-the-first-run")
+    answered(two, 1, "in-the-second-run", "and-one-more")
+    answered(one, 2)
+    answered(two, 2, "only-in-the-second")
+    answered(one, 3)
+    answered(two, 3)
+    answered(one, 4, "a-run-that-failed", status="not_accepted")
+    book = duty.take_in([], snap, [one, two])
+    assert [(e["ticket"], e["open_in"], e["read"], len(e["left"])) for e in book] == [(1, 2, 2, 2), (2, 1, 2, 1)]
+    text = duty.report("day-1", duty.list_today(book, "day-1"), 0, 3, [], 0.01, {})
+    assert text.count("读了 2 遍，1 遍这样说") == 1
+
+
+def test_what_the_owner_ticks_is_read_back_from_the_report(duty, tmp_path):
+    snap = read_tickets(tmp_path / "snap", 1, 2, 3)
+    for n in (1, 2, 3):
+        answered(tmp_path / "run", n, "a-thing-nobody-took")
+    text = duty.report("day-1", duty.list_today(duty.take_in([], snap, [tmp_path / "run"]), "day-1"), 0, 3, [], 0.01, {3: "a ticket"})
+    assert duty.ticks(text) == {}
+    tick = lambda t, name, word: t.replace(f"- [ ] {duty.BOXES[word]} <!-- {name} ", f"- [x] {duty.BOXES[word]} <!-- {name} ")      # noqa: E731
+    said = tick(tick(text, "day-1-1", "known"), "day-1-2", "wrong").replace("[x] 不属实", "[X] 不属实")
+    assert said.count("[x]") == said.count("[X]") == 1
+    assert duty.ticks(said) == {"day-1-1": "known", "day-1-2": "wrong"}
+    assert duty.ticks(tick(tick(said, "day-1-3", "missed"), "day-1-3", "wrong")) == duty.ticks(said)      # two boxes: no answer yet
+
+
+def test_a_day_with_nothing_to_list_still_has_a_report(duty):
+    text = duty.report("day-1", [], 0, 4, [5], 0.02, {})
+    assert "day-1" in text and "读了 4 张单" in text and "5" in text
+
+
+def test_the_patrols_own_words_do_not_count_as_somebody_taking_the_thing(tmp_path):
+    snapshot = loaded("patrol_snapshot", ROOT / "bench" / "case5" / "snapshot.py")
+    raw = tmp_path / "raw"
+    (raw / "timelines").mkdir(parents=True)
+    issue = lambda n, body, labels=(): {"number": n, "title": str(n), "body": body, "created_at": f"2026-01-0{n}T00:00:00Z",      # noqa: E731
+                                        "labels": [{"name": l} for l in labels]}
+    (raw / "issues.json").write_text(json.dumps([issue(1, "do it", ["agent/codex"]), issue(2, "left on #1"), issue(3, "took #1")]))
+    (raw / "comments.json").write_text(json.dumps([
+        {"id": k, "issue_url": f"x/issues/{n}", "created_at": "2026-01-04T00:00:00Z", "body": "about #1"} for k, n in ((5, 2), (6, 3))]))
+    (raw / "timelines" / "1.json").write_text("[]")
+    seen = {}
+    for name, without in (("all", ()), ("less", (2,))):
+        snapshot.build(raw, tmp_path / name, without=without)
+        seen[name] = [m["id"] for m in json.loads((tmp_path / name / "1" / "mentions.json").read_text())]
+    assert seen == {"all": ["b2", "b3", "c5", "c6"], "less": ["b3", "c6"]}
+
+
+def test_steady_counts_what_two_runs_share_out_of_what_either_says(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "bench" / "case5"))
+    steady = loaded("patrol_steady", ROOT / "bench" / "case5" / "steady.py")
+    one, other = tmp_path / "one", tmp_path / "other"
+    answered(one, 1, "in-both-of-them-", "only-in-the-one-")
+    answered(other, 1, "in-both-of-them-", "just-the-other--", "and-a-third-item")
+    answered(one, 2, "never-compared--")
+    answered(other, 2, status="blocked")
+    for folder, words in ((one, ("open", "open")), (other, ("open", "open"))):
+        for n, word in enumerate(words, 1):
+            row = json.loads((folder / f"{n}.json").read_text())
+            row["artifact"]["verdict"] = word
+            (folder / f"{n}.json").write_text(json.dumps(row))
+    assert steady.agree(one, other, [1, 2]) == {"tickets": 2, "not_compared": [2], "same_verdict": 1, "both": 1,
+                                                "only_first": 1, "only_second": 2, "share": 0.25}
+
+
+def test_a_day_on_duty_by_its_commands(tmp_path):
+    """due, report, ticks, as they are typed; the day after, only what is new is due."""
+    snap, book, read = read_tickets(tmp_path / "snap", 3, 4), tmp_path / "book.json", tmp_path / "read.json"
+
+    def duty(*argv):
+        done = subprocess.run([sys.executable, str(ROOT / "bench" / "case5" / "duty.py"), *map(str, argv)], capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        return done.stdout
+    assert duty("due", snap, "--read", read).split() == ["3", "4"]
+    answered(tmp_path / "said", 3, "a-thing-nobody-took")
+    answered(tmp_path / "said", 4, status="blocked")
+    text = duty("report", snap, tmp_path / "said", "--book", book, "--read", read, "--day", "day-1")
+    assert "ticket 3" in text and "今天列 1 张" in text
+    assert duty("due", snap, "--read", read).split() == ["4"]                  # it gave no answer: read again
+    (tmp_path / "report.md").write_text(text.replace("- [ ] 不属实", "- [x] 不属实"))
+    assert duty("ticks", tmp_path / "report.md", "--book", book) == "1 answered, 0 waiting\n"
+    assert [(e["ticket"], e["owner"]) for e in json.loads(book.read_text())] == [(3, "wrong")]

@@ -1,0 +1,32 @@
+{
+ "ticket": 374,
+ "status": "accepted",
+ "run": "patrol-0010",
+ "artifact": {
+  "ticket": 374,
+  "left": [
+   {
+    "what": "Commit 9be300f and the same-day PR details could not be checked locally (item 1, spot-checks of #362/#368 items)",
+    "from": "c7881012873",
+    "quote": "提交 `9be300f` 与当天 PR 细节因无 git/PR 访问无法本地核验",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Existence and contract content of the separate PR for the first-item next-step (e.g. the $8 cap) could not be checked (item 2)",
+    "from": "c7881012873",
+    "quote": "无法本地核验该 PR 存在性及合同内容",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 24.8,
+ "usd": 0.00842,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}

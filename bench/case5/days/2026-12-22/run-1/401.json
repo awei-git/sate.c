@@ -1,0 +1,60 @@
+{
+ "ticket": 401,
+ "status": "accepted",
+ "run": "patrol-0019",
+ "artifact": {
+  "ticket": 401,
+  "left": [
+   {
+    "what": "E2 USD-a-rule figure on the results page (1.92) is wrong; the records give 1.928",
+    "from": "c7897197926",
+    "quote": "页里写 `1.92`，记录（`E2/BUILD.json`、`ledger.jsonl`）是大模型会话 `1.916` + 7 次小模型试跑 `0.012`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The ledger breakdown total (18.6 USD) does not match its listed items, which sum to 18.5; the C/build/try line is missing",
+    "from": "c7897197926",
+    "quote": "页里写总计 `18.6 USD`，但列出的五项之和为 `12.8 + 1.7 + 1.8 + 1.3 + 0.9 = 18.5`",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "E and E2 lines-handed-in figures are pre-lock numbers and are not labeled as such",
+    "from": "c7897197926",
+    "quote": "页里写 `935` / `944`（锁前初版行数），而当前",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The 'All three kept every rule on days 1 to 3' sentence has a contradictory time range and mixes rules with faults",
+    "from": "c7897197926",
+    "quote": "时间范围矛盾（1–3 天 vs 四天）",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "The contract's requested metric for calls redone after a kill or failed call is missing from the main table and not explained",
+    "from": "c7897197926",
+    "quote": "合同要求单列因被杀或调用失败重花的调用数",
+    "taken": false,
+    "by": null
+   },
+   {
+    "what": "Several internal terms and phrases are used before they are defined, which would confuse an outside reader",
+    "from": "c7897197926",
+    "quote": "开头和第一段直接用 `desk`、`column`、`the package`、`the column written from scratch`",
+    "taken": false,
+    "by": null
+   }
+  ],
+  "verdict": "open"
+ },
+ "failed": [],
+ "detail": "",
+ "seconds": 24.5,
+ "usd": 0.00842,
+ "model_calls": 5,
+ "tool_calls": 5,
+ "attempts": 1
+}
