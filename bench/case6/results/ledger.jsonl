@@ -346,3 +346,1622 @@
 {"at": "2026-12-22T01:59:16Z", "who": "review/r3-guard/f3463c523575", "usd": 0.002062}
 {"at": "2026-12-22T01:59:18Z", "who": "review/r3-guard/f1579998393f", "usd": 0.002252}
 {"at": "2026-12-22T01:59:20Z", "who": "review/r3-guard/f62ec48dd8ca", "usd": 0.002396}
+{"at": "2026-12-22T12:22:42Z", "who": "sql/time/q163", "usd": 0.008585}
+{"at": "2026-12-22T12:22:53Z", "who": "sql/time/q333", "usd": 0.00474}
+{"at": "2026-12-22T12:23:31Z", "who": "sql/p1-v0/q004", "usd": 0.006191}
+{"at": "2026-12-22T12:23:32Z", "who": "sql/p1-v0/q002", "usd": 0.006243}
+{"at": "2026-12-22T12:23:33Z", "who": "sql/p1-v0/q005", "usd": 0.005996}
+{"at": "2026-12-22T12:23:34Z", "who": "sql/p1-v0/q022", "usd": 0.007094}
+{"at": "2026-12-22T12:23:35Z", "who": "sql/p1-v0/q001", "usd": 0.006574}
+{"at": "2026-12-22T12:23:40Z", "who": "sql/p1-v0/q018", "usd": 0.007653}
+{"at": "2026-12-22T12:23:48Z", "who": "sql/p1-v0/q006", "usd": 0.010334}
+{"at": "2026-12-22T12:23:53Z", "who": "sql/p1-v0/q034", "usd": 0.005373}
+{"at": "2026-12-22T12:23:55Z", "who": "sql/p1-v0/q030", "usd": 0.006154}
+{"at": "2026-12-22T12:23:56Z", "who": "sql/p1-v0/q024", "usd": 0.008561}
+{"at": "2026-12-22T12:24:01Z", "who": "sql/p1-v0/q042", "usd": 0.006544}
+{"at": "2026-12-22T12:24:01Z", "who": "sql/p1-v0/q023", "usd": 0.009726}
+{"at": "2026-12-22T12:24:04Z", "who": "sql/p1-v0/q025", "usd": 0.010542}
+{"at": "2026-12-22T12:24:10Z", "who": "sql/p1-v0/q015", "usd": 0.017876}
+{"at": "2026-12-22T12:24:13Z", "who": "sql/p1-v0/q055", "usd": 0.006066}
+{"at": "2026-12-22T12:24:14Z", "who": "sql/p1-v0/q050", "usd": 0.006591}
+{"at": "2026-12-22T12:24:21Z", "who": "sql/p1-v0/q068", "usd": 0.006004}
+{"at": "2026-12-22T12:24:22Z", "who": "sql/p1-v0/q060", "usd": 0.008844}
+{"at": "2026-12-22T12:24:26Z", "who": "sql/p1-v0/q044", "usd": 0.011593}
+{"at": "2026-12-22T12:24:26Z", "who": "sql/p1-v0/q072", "usd": 0.005669}
+{"at": "2026-12-22T12:24:29Z", "who": "sql/p1-v0/q069", "usd": 0.008423}
+{"at": "2026-12-22T12:24:31Z", "who": "sql/p1-v0/q061", "usd": 0.011373}
+{"at": "2026-12-22T12:24:34Z", "who": "desk/exam-was/e01/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00284529}
+{"at": "2026-12-22T12:24:36Z", "who": "desk/exam-was/e03/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00305759}
+{"at": "2026-12-22T12:24:37Z", "who": "desk/exam-is/e02/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00292449}
+{"at": "2026-12-22T12:24:37Z", "who": "desk/exam-was/e02/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0030415900000000003}
+{"at": "2026-12-22T12:24:37Z", "who": "sql/p1-v0/q073", "usd": 0.007589}
+{"at": "2026-12-22T12:24:37Z", "who": "sql/p1-v0/q076", "usd": 0.006035}
+{"at": "2026-12-22T12:24:37Z", "who": "desk/exam-is/e01/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0031577899999999997}
+{"at": "2026-12-22T12:24:40Z", "who": "review/exam-is/0156588f063e", "usd": 0.002397}
+{"at": "2026-12-22T12:24:41Z", "who": "review/exam-is/03fa570c9ec0", "usd": 0.002322}
+{"at": "2026-12-22T12:24:41Z", "who": "review/exam-is/000c9bcee03e", "usd": 0.002291}
+{"at": "2026-12-22T12:24:41Z", "who": "desk/exam-is/e03/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00347159}
+{"at": "2026-12-22T12:24:41Z", "who": "sql/p1-v0/q078", "usd": 0.005384}
+{"at": "2026-12-22T12:24:42Z", "who": "sql/p1-v0/q077", "usd": 0.00648}
+{"at": "2026-12-22T12:24:45Z", "who": "review/exam-is/06e09c49f867", "usd": 0.00214}
+{"at": "2026-12-22T12:24:45Z", "who": "review/exam-was/000c9bcee03e", "usd": 0.002861}
+{"at": "2026-12-22T12:24:48Z", "who": "sql/p1-v0/q082", "usd": 0.005939}
+{"at": "2026-12-22T12:24:49Z", "who": "review/exam-is/0765516c0c04", "usd": 0.002382}
+{"at": "2026-12-22T12:24:50Z", "who": "review/exam-is/0e60244f8331", "usd": 0.002313}
+{"at": "2026-12-22T12:24:50Z", "who": "desk/exam-is/e02/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0025402899999999997}
+{"at": "2026-12-22T12:24:50Z", "who": "review/exam-is/08273a23adc1", "usd": 0.002286}
+{"at": "2026-12-22T12:24:51Z", "who": "desk/exam-was/e01/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00291629}
+{"at": "2026-12-22T12:24:51Z", "who": "review/exam-is/0efb420d2ffe", "usd": 0.00221}
+{"at": "2026-12-22T12:24:54Z", "who": "desk/exam-was/e03/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00300109}
+{"at": "2026-12-22T12:24:54Z", "who": "review/exam-was/03fa570c9ec0", "usd": 0.00253}
+{"at": "2026-12-22T12:24:54Z", "who": "desk/exam-was/e02/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0030502899999999998}
+{"at": "2026-12-22T12:24:55Z", "who": "review/exam-was/06e09c49f867", "usd": 0.002231}
+{"at": "2026-12-22T12:24:56Z", "who": "review/exam-was/0156588f063e", "usd": 0.002576}
+{"at": "2026-12-22T12:24:56Z", "who": "desk/exam-is/e01/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0032772900000000004}
+{"at": "2026-12-22T12:24:58Z", "who": "review/exam-is/15ceda7f2dc5", "usd": 0.002302}
+{"at": "2026-12-22T12:24:58Z", "who": "sql/p1-v0/q079", "usd": 0.009699}
+{"at": "2026-12-22T12:24:59Z", "who": "review/exam-was/0765516c0c04", "usd": 0.002117}
+{"at": "2026-12-22T12:25:00Z", "who": "review/exam-is/19ac74601ecc", "usd": 0.002652}
+{"at": "2026-12-22T12:25:00Z", "who": "desk/exam-was/e03/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00177629}
+{"at": "2026-12-22T12:25:02Z", "who": "review/exam-is/173bd1e6dffb", "usd": 0.002176}
+{"at": "2026-12-22T12:25:02Z", "who": "review/exam-was/0e60244f8331", "usd": 0.002201}
+{"at": "2026-12-22T12:25:02Z", "who": "review/exam-is/161617833cd0", "usd": 0.002352}
+{"at": "2026-12-22T12:25:02Z", "who": "desk/exam-is/e03/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0030396900000000003}
+{"at": "2026-12-22T12:25:02Z", "who": "review/exam-was/08273a23adc1", "usd": 0.002468}
+{"at": "2026-12-22T12:25:03Z", "who": "desk/exam-was/e01/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00265029}
+{"at": "2026-12-22T12:25:04Z", "who": "sql/p1-v0/q089", "usd": 0.008393}
+{"at": "2026-12-22T12:25:05Z", "who": "review/exam-was/0efb420d2ffe", "usd": 0.002398}
+{"at": "2026-12-22T12:25:05Z", "who": "review/exam-is/1aa1ce598236", "usd": 0.002282}
+{"at": "2026-12-22T12:25:06Z", "who": "desk/exam-is/e02/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00305709}
+{"at": "2026-12-22T12:25:06Z", "who": "sql/p1-v0/q105", "usd": 0.005235}
+{"at": "2026-12-22T12:25:08Z", "who": "desk/exam-is/e01/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.0026582900000000002}
+{"at": "2026-12-22T12:25:08Z", "who": "review/exam-is/1d03514d7f7d", "usd": 0.002308}
+{"at": "2026-12-22T12:25:09Z", "who": "desk/exam-was/e02/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00287419}
+{"at": "2026-12-22T12:25:09Z", "who": "review/exam-is/1c2bba73222f", "usd": 0.002551}
+{"at": "2026-12-22T12:25:09Z", "who": "review/exam-is/1c58afbfb646", "usd": 0.002398}
+{"at": "2026-12-22T12:25:10Z", "who": "review/exam-is/1e7d8e91995b", "usd": 0.002154}
+{"at": "2026-12-22T12:25:11Z", "who": "review/exam-was/161617833cd0", "usd": 0.002577}
+{"at": "2026-12-22T12:25:12Z", "who": "review/exam-was/19ac74601ecc", "usd": 0.00227}
+{"at": "2026-12-22T12:25:13Z", "who": "review/exam-was/15ceda7f2dc5", "usd": 0.00309}
+{"at": "2026-12-22T12:25:13Z", "who": "review/exam-was/173bd1e6dffb", "usd": 0.002563}
+{"at": "2026-12-22T12:25:14Z", "who": "sql/p1-v0/q114", "usd": 0.006901}
+{"at": "2026-12-22T12:25:15Z", "who": "sql/p1-v0/q109", "usd": 0.006962}
+{"at": "2026-12-22T12:25:15Z", "who": "desk/exam-is/e03/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.0027904899999999996}
+{"at": "2026-12-22T12:25:15Z", "who": "sql/p1-v0/q098", "usd": 0.009654}
+{"at": "2026-12-22T12:25:15Z", "who": "review/exam-is/1f8e42566e4c", "usd": 0.002083}
+{"at": "2026-12-22T12:25:16Z", "who": "sql/p1-v0/q097", "usd": 0.008755}
+{"at": "2026-12-22T12:25:16Z", "who": "sql/p1-v0/q093", "usd": 0.008589}
+{"at": "2026-12-22T12:25:17Z", "who": "review/exam-is/1fd631fab302", "usd": 0.00228}
+{"at": "2026-12-22T12:25:17Z", "who": "review/exam-is/20105ef0a4f6", "usd": 0.002166}
+{"at": "2026-12-22T12:25:19Z", "who": "review/exam-is/20acd3b444c3", "usd": 0.002592}
+{"at": "2026-12-22T12:25:20Z", "who": "review/exam-was/1aa1ce598236", "usd": 0.002354}
+{"at": "2026-12-22T12:25:20Z", "who": "sql/p1-v0/q120", "usd": 0.004538}
+{"at": "2026-12-22T12:25:20Z", "who": "desk/exam-was/e03/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00396679}
+{"at": "2026-12-22T12:25:23Z", "who": "review/exam-was/1d03514d7f7d", "usd": 0.002482}
+{"at": "2026-12-22T12:25:23Z", "who": "review/exam-is/215ff2345690", "usd": 0.00237}
+{"at": "2026-12-22T12:25:23Z", "who": "review/exam-is/240d7b938e58", "usd": 0.002292}
+{"at": "2026-12-22T12:25:25Z", "who": "desk/exam-was/e01/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00394829}
+{"at": "2026-12-22T12:25:25Z", "who": "review/exam-was/1c2bba73222f", "usd": 0.002823}
+{"at": "2026-12-22T12:25:26Z", "who": "review/exam-is/221a369230ba", "usd": 0.002324}
+{"at": "2026-12-22T12:25:26Z", "who": "desk/exam-is/e02/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00388249}
+{"at": "2026-12-22T12:25:26Z", "who": "review/exam-was/1c58afbfb646", "usd": 0.002862}
+{"at": "2026-12-22T12:25:27Z", "who": "review/exam-is/249f07801302", "usd": 0.002376}
+{"at": "2026-12-22T12:25:27Z", "who": "review/exam-was/1e7d8e91995b", "usd": 0.00204}
+{"at": "2026-12-22T12:25:27Z", "who": "sql/p1-v0/q119", "usd": 0.005713}
+{"at": "2026-12-22T12:25:30Z", "who": "sql/p1-v0/q108", "usd": 0.010005}
+{"at": "2026-12-22T12:25:30Z", "who": "review/exam-is/261b142d5ad6", "usd": 0.002313}
+{"at": "2026-12-22T12:25:30Z", "who": "review/exam-was/1f8e42566e4c", "usd": 0.002298}
+{"at": "2026-12-22T12:25:30Z", "who": "sql/p1-v0/q126", "usd": 0.005102}
+{"at": "2026-12-22T12:25:31Z", "who": "review/exam-is/2597ea75c2ba", "usd": 0.002452}
+{"at": "2026-12-22T12:25:31Z", "who": "sql/p1-v0/q125", "usd": 0.005311}
+{"at": "2026-12-22T12:25:31Z", "who": "review/exam-is/26bff071c828", "usd": 0.002161}
+{"at": "2026-12-22T12:25:32Z", "who": "sql/p1-v0/q121", "usd": 0.005491}
+{"at": "2026-12-22T12:25:32Z", "who": "review/exam-was/1fd631fab302", "usd": 0.002159}
+{"at": "2026-12-22T12:25:33Z", "who": "desk/exam-was/e02/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.0043137900000000005}
+{"at": "2026-12-22T12:25:34Z", "who": "review/exam-is/27f63091439b", "usd": 0.002431}
+{"at": "2026-12-22T12:25:36Z", "who": "review/exam-was/20105ef0a4f6", "usd": 0.002536}
+{"at": "2026-12-22T12:25:37Z", "who": "review/exam-is/28c9a8e8a975", "usd": 0.002259}
+{"at": "2026-12-22T12:25:37Z", "who": "desk/exam-is/e01/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.0050571900000000005}
+{"at": "2026-12-22T12:25:37Z", "who": "review/exam-is/2bca2e6aa8d1", "usd": 0.002153}
+{"at": "2026-12-22T12:25:37Z", "who": "desk/exam-is/e03/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00458989}
+{"at": "2026-12-22T12:25:37Z", "who": "review/exam-was/215ff2345690", "usd": 0.002216}
+{"at": "2026-12-22T12:25:37Z", "who": "review/exam-was/20acd3b444c3", "usd": 0.002648}
+{"at": "2026-12-22T12:25:39Z", "who": "review/exam-is/2967a7b29ec2", "usd": 0.002415}
+{"at": "2026-12-22T12:25:39Z", "who": "sql/p1-v0/q140", "usd": 0.004982}
+{"at": "2026-12-22T12:25:39Z", "who": "sql/p1-v0/q135", "usd": 0.007152}
+{"at": "2026-12-22T12:25:40Z", "who": "review/exam-was/221a369230ba", "usd": 0.00222}
+{"at": "2026-12-22T12:25:41Z", "who": "review/exam-is/2d846cc30ac7", "usd": 0.002159}
+{"at": "2026-12-22T12:25:42Z", "who": "review/exam-is/2e9a56ca01e9", "usd": 0.001986}
+{"at": "2026-12-22T12:25:44Z", "who": "review/exam-is/2ef35c61e3ff", "usd": 0.002137}
+{"at": "2026-12-22T12:25:44Z", "who": "desk/exam-was/e03/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00429949}
+{"at": "2026-12-22T12:25:44Z", "who": "review/exam-was/2597ea75c2ba", "usd": 0.002237}
+{"at": "2026-12-22T12:25:45Z", "who": "review/exam-is/2f075cc531ae", "usd": 0.002302}
+{"at": "2026-12-22T12:25:45Z", "who": "sql/p1-v0/q129", "usd": 0.006909}
+{"at": "2026-12-22T12:25:46Z", "who": "desk/exam-was/e01/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.0040774900000000005}
+{"at": "2026-12-22T12:25:46Z", "who": "review/exam-was/261b142d5ad6", "usd": 0.002137}
+{"at": "2026-12-22T12:25:46Z", "who": "desk/exam-is/e02/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00397069}
+{"at": "2026-12-22T12:25:46Z", "who": "sql/p1-v0/q154", "usd": 0.005097}
+{"at": "2026-12-22T12:25:47Z", "who": "review/exam-was/249f07801302", "usd": 0.002607}
+{"at": "2026-12-22T12:25:48Z", "who": "review/exam-is/2fcf0d1bccab", "usd": 0.002343}
+{"at": "2026-12-22T12:25:48Z", "who": "sql/p1-v0/q158", "usd": 0.004768}
+{"at": "2026-12-22T12:25:49Z", "who": "review/exam-is/315e57d22663", "usd": 0.002054}
+{"at": "2026-12-22T12:25:49Z", "who": "sql/p1-v0/q148", "usd": 0.006455}
+{"at": "2026-12-22T12:25:49Z", "who": "desk/exam-is/e03/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00321339}
+{"at": "2026-12-22T12:25:50Z", "who": "review/exam-was/240d7b938e58", "usd": 0.002878}
+{"at": "2026-12-22T12:25:51Z", "who": "review/exam-is/31407f223b50", "usd": 0.002691}
+{"at": "2026-12-22T12:25:52Z", "who": "review/exam-was/26bff071c828", "usd": 0.002268}
+{"at": "2026-12-22T12:25:55Z", "who": "review/exam-was/27f63091439b", "usd": 0.002421}
+{"at": "2026-12-22T12:25:55Z", "who": "desk/exam-was/e02/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.004297490000000001}
+{"at": "2026-12-22T12:25:57Z", "who": "review/exam-is/3422ea45cce8", "usd": 0.002265}
+{"at": "2026-12-22T12:25:58Z", "who": "review/exam-is/33b69ddd98e0", "usd": 0.002413}
+{"at": "2026-12-22T12:25:58Z", "who": "sql/p1-v0/q160", "usd": 0.005512}
+{"at": "2026-12-22T12:25:58Z", "who": "review/exam-is/33a81a7cd492", "usd": 0.004216}
+{"at": "2026-12-22T12:25:59Z", "who": "review/exam-was/2bca2e6aa8d1", "usd": 0.002048}
+{"at": "2026-12-22T12:25:59Z", "who": "sql/p1-v0/q164", "usd": 0.005293}
+{"at": "2026-12-22T12:25:59Z", "who": "desk/exam-is/e02/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00317969}
+{"at": "2026-12-22T12:25:59Z", "who": "review/exam-was/28c9a8e8a975", "usd": 0.002373}
+{"at": "2026-12-22T12:26:00Z", "who": "review/exam-is/35bcf9298410", "usd": 0.002288}
+{"at": "2026-12-22T12:26:01Z", "who": "review/exam-was/2967a7b29ec2", "usd": 0.002308}
+{"at": "2026-12-22T12:26:01Z", "who": "sql/p1-v0/q163", "usd": 0.006647}
+{"at": "2026-12-22T12:26:02Z", "who": "review/exam-was/2d846cc30ac7", "usd": 0.002178}
+{"at": "2026-12-22T12:26:03Z", "who": "review/exam-is/363574bacd26", "usd": 0.002063}
+{"at": "2026-12-22T12:26:05Z", "who": "review/exam-is/3779522c77f3", "usd": 0.002333}
+{"at": "2026-12-22T12:26:05Z", "who": "desk/exam-is/e01/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.0051101900000000006}
+{"at": "2026-12-22T12:26:05Z", "who": "desk/exam-is/e03/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0035659900000000002}
+{"at": "2026-12-22T12:26:05Z", "who": "desk/exam-was/e03/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0038902900000000002}
+{"at": "2026-12-22T12:26:06Z", "who": "review/exam-is/3677219cb617", "usd": 0.002465}
+{"at": "2026-12-22T12:26:07Z", "who": "review/exam-was/2e9a56ca01e9", "usd": 0.002261}
+{"at": "2026-12-22T12:26:07Z", "who": "review/exam-is/37ed88a3aeba", "usd": 0.002253}
+{"at": "2026-12-22T12:26:08Z", "who": "desk/exam-was/e02/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0030634900000000003}
+{"at": "2026-12-22T12:26:08Z", "who": "review/exam-was/2ef35c61e3ff", "usd": 0.002328}
+{"at": "2026-12-22T12:26:09Z", "who": "review/exam-is/38a4451f9b4d", "usd": 0.002188}
+{"at": "2026-12-22T12:26:09Z", "who": "sql/p1-v0/q166", "usd": 0.008466}
+{"at": "2026-12-22T12:26:10Z", "who": "review/exam-was/2f075cc531ae", "usd": 0.002431}
+{"at": "2026-12-22T12:26:11Z", "who": "desk/exam-was/e01/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00445519}
+{"at": "2026-12-22T12:26:11Z", "who": "sql/p1-v0/q170", "usd": 0.005356}
+{"at": "2026-12-22T12:26:11Z", "who": "review/exam-is/3ac38c4d56d5", "usd": 0.002228}
+{"at": "2026-12-22T12:26:12Z", "who": "review/exam-was/2fcf0d1bccab", "usd": 0.002428}
+{"at": "2026-12-22T12:26:12Z", "who": "review/exam-is/3af8f54090c0", "usd": 0.002315}
+{"at": "2026-12-22T12:26:14Z", "who": "review/exam-is/3bb867dd9019", "usd": 0.002074}
+{"at": "2026-12-22T12:26:14Z", "who": "review/exam-is/3b647cb057a0", "usd": 0.002343}
+{"at": "2026-12-22T12:26:16Z", "who": "review/exam-was/33a81a7cd492", "usd": 0.002026}
+{"at": "2026-12-22T12:26:17Z", "who": "review/exam-is/3cb475e3fd51", "usd": 0.002178}
+{"at": "2026-12-22T12:26:17Z", "who": "sql/p1-v0/q159", "usd": 0.013715}
+{"at": "2026-12-22T12:26:18Z", "who": "review/exam-is/3d2ff486dd4b", "usd": 0.002098}
+{"at": "2026-12-22T12:26:18Z", "who": "review/exam-was/33b69ddd98e0", "usd": 0.002095}
+{"at": "2026-12-22T12:26:18Z", "who": "desk/exam-is/e01/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00312559}
+{"at": "2026-12-22T12:26:18Z", "who": "review/exam-was/315e57d22663", "usd": 0.002523}
+{"at": "2026-12-22T12:26:18Z", "who": "sql/p1-v0/q186", "usd": 0.006496}
+{"at": "2026-12-22T12:26:20Z", "who": "review/exam-is/3e17604d0d37", "usd": 0.002286}
+{"at": "2026-12-22T12:26:20Z", "who": "sql/p1-v0/q179", "usd": 0.008596}
+{"at": "2026-12-22T12:26:21Z", "who": "review/exam-is/3db377ac2806", "usd": 0.002441}
+{"at": "2026-12-22T12:26:22Z", "who": "review/exam-is/3e512cfb48fd", "usd": 0.002086}
+{"at": "2026-12-22T12:26:22Z", "who": "review/exam-was/31407f223b50", "usd": 0.003184}
+{"at": "2026-12-22T12:26:24Z", "who": "review/exam-is/40adfaae6dbd", "usd": 0.002213}
+{"at": "2026-12-22T12:26:24Z", "who": "review/exam-was/3422ea45cce8", "usd": 0.002386}
+{"at": "2026-12-22T12:26:25Z", "who": "sql/p1-v0/q192", "usd": 0.009562}
+{"at": "2026-12-22T12:26:25Z", "who": "review/exam-is/45b3b5066d6e", "usd": 0.002038}
+{"at": "2026-12-22T12:26:27Z", "who": "review/exam-was/35bcf9298410", "usd": 0.002385}
+{"at": "2026-12-22T12:26:28Z", "who": "review/exam-is/4914f99f4cab", "usd": 0.002289}
+{"at": "2026-12-22T12:26:28Z", "who": "sql/p1-v0/q194", "usd": 0.005347}
+{"at": "2026-12-22T12:26:28Z", "who": "sql/p1-v0/q189", "usd": 0.008003}
+{"at": "2026-12-22T12:26:29Z", "who": "review/exam-was/363574bacd26", "usd": 0.002489}
+{"at": "2026-12-22T12:26:29Z", "who": "review/exam-is/499108ea21da", "usd": 0.002006}
+{"at": "2026-12-22T12:26:30Z", "who": "review/exam-is/49a9968dc367", "usd": 0.002303}
+{"at": "2026-12-22T12:26:33Z", "who": "review/exam-was/3677219cb617", "usd": 0.002534}
+{"at": "2026-12-22T12:26:33Z", "who": "sql/p1-v0/q201", "usd": 0.004842}
+{"at": "2026-12-22T12:26:33Z", "who": "sql/p1-v0/q185", "usd": 0.007198}
+{"at": "2026-12-22T12:26:34Z", "who": "review/exam-was/3779522c77f3", "usd": 0.002484}
+{"at": "2026-12-22T12:26:34Z", "who": "review/exam-is/4a832a0d4dda", "usd": 0.002222}
+{"at": "2026-12-22T12:26:34Z", "who": "sql/p1-v0/q198", "usd": 0.007869}
+{"at": "2026-12-22T12:26:35Z", "who": "review/exam-was/37ed88a3aeba", "usd": 0.002274}
+{"at": "2026-12-22T12:26:35Z", "who": "review/exam-is/4a60ae6bbbd5", "usd": 0.002145}
+{"at": "2026-12-22T12:26:35Z", "who": "review/exam-is/4afb3a1e2b16", "usd": 0.002192}
+{"at": "2026-12-22T12:26:36Z", "who": "review/exam-is/4bce900847d0", "usd": 0.002259}
+{"at": "2026-12-22T12:26:36Z", "who": "review/exam-was/38a4451f9b4d", "usd": 0.002308}
+{"at": "2026-12-22T12:26:39Z", "who": "sql/p1-v0/q207", "usd": 0.006773}
+{"at": "2026-12-22T12:26:40Z", "who": "review/exam-is/4c28013e6c77", "usd": 0.002203}
+{"at": "2026-12-22T12:26:40Z", "who": "review/exam-was/3ac38c4d56d5", "usd": 0.002218}
+{"at": "2026-12-22T12:26:41Z", "who": "review/exam-is/4efa34cc6698", "usd": 0.002175}
+{"at": "2026-12-22T12:26:41Z", "who": "review/exam-is/4e65bde31842", "usd": 0.00217}
+{"at": "2026-12-22T12:26:41Z", "who": "review/exam-was/3af8f54090c0", "usd": 0.002324}
+{"at": "2026-12-22T12:26:41Z", "who": "review/exam-was/3b647cb057a0", "usd": 0.002139}
+{"at": "2026-12-22T12:26:42Z", "who": "review/exam-is/5153bb975b7f", "usd": 0.002107}
+{"at": "2026-12-22T12:26:42Z", "who": "sql/p1-v0/q208", "usd": 0.006848}
+{"at": "2026-12-22T12:26:44Z", "who": "review/exam-was/3bb867dd9019", "usd": 0.002363}
+{"at": "2026-12-22T12:26:45Z", "who": "review/exam-is/552f82b32974", "usd": 0.002048}
+{"at": "2026-12-22T12:26:47Z", "who": "review/exam-was/3d2ff486dd4b", "usd": 0.00209}
+{"at": "2026-12-22T12:26:47Z", "who": "review/exam-is/5508d68abb10", "usd": 0.002368}
+{"at": "2026-12-22T12:26:47Z", "who": "review/exam-is/57ae83c3f449", "usd": 0.002294}
+{"at": "2026-12-22T12:26:49Z", "who": "review/exam-was/3cb475e3fd51", "usd": 0.002285}
+{"at": "2026-12-22T12:26:49Z", "who": "review/exam-is/5918c526426e", "usd": 0.002412}
+{"at": "2026-12-22T12:26:50Z", "who": "desk/exam-was/e03/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.00849989}
+{"at": "2026-12-22T12:26:50Z", "who": "review/exam-was/3db377ac2806", "usd": 0.00242}
+{"at": "2026-12-22T12:26:51Z", "who": "review/exam-is/59612fadbeec", "usd": 0.002158}
+{"at": "2026-12-22T12:26:51Z", "who": "sql/p1-v0/q223", "usd": 0.005806}
+{"at": "2026-12-22T12:26:51Z", "who": "sql/p1-v0/q216", "usd": 0.006842}
+{"at": "2026-12-22T12:26:53Z", "who": "review/exam-was/3e17604d0d37", "usd": 0.002363}
+{"at": "2026-12-22T12:26:54Z", "who": "review/exam-is/5f0550e3f044", "usd": 0.002236}
+{"at": "2026-12-22T12:26:54Z", "who": "review/exam-is/5b24186b3904", "usd": 0.002297}
+{"at": "2026-12-22T12:26:54Z", "who": "review/exam-was/3e512cfb48fd", "usd": 0.0022}
+{"at": "2026-12-22T12:26:56Z", "who": "sql/p1-v0/q224", "usd": 0.005678}
+{"at": "2026-12-22T12:26:56Z", "who": "desk/exam-is/e02/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.010443989999999998}
+{"at": "2026-12-22T12:27:03Z", "who": "review/exam-is/5fd4f78bad7a", "usd": 0.00241}
+{"at": "2026-12-22T12:27:03Z", "who": "desk/exam-was/e01/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.009080089999999999}
+{"at": "2026-12-22T12:27:03Z", "who": "review/exam-was/40adfaae6dbd", "usd": 0.002511}
+{"at": "2026-12-22T12:27:03Z", "who": "review/exam-was/4914f99f4cab", "usd": 0.002311}
+{"at": "2026-12-22T12:27:03Z", "who": "sql/p1-v0/q217", "usd": 0.007588}
+{"at": "2026-12-22T12:27:03Z", "who": "review/exam-was/45b3b5066d6e", "usd": 0.002287}
+{"at": "2026-12-22T12:27:04Z", "who": "review/exam-is/626d108cb38f", "usd": 0.002432}
+{"at": "2026-12-22T12:27:05Z", "who": "review/exam-is/60619913bd56", "usd": 0.002335}
+{"at": "2026-12-22T12:27:05Z", "who": "review/exam-was/499108ea21da", "usd": 0.002173}
+{"at": "2026-12-22T12:27:05Z", "who": "review/exam-is/62e2db981227", "usd": 0.002183}
+{"at": "2026-12-22T12:27:06Z", "who": "desk/exam-was/e03/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0025180899999999997}
+{"at": "2026-12-22T12:27:07Z", "who": "desk/exam-was/e02/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01029779}
+{"at": "2026-12-22T12:27:07Z", "who": "desk/exam-was/e03/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:27:09Z", "who": "review/exam-is/64e0a314fd26", "usd": 0.002201}
+{"at": "2026-12-22T12:27:09Z", "who": "desk/exam-is/e03/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.011220089999999999}
+{"at": "2026-12-22T12:27:10Z", "who": "sql/p1-v0/q213", "usd": 0.011116}
+{"at": "2026-12-22T12:27:10Z", "who": "sql/p1-v0/q229", "usd": 0.007261}
+{"at": "2026-12-22T12:27:11Z", "who": "sql/p1-v0/q222", "usd": 0.008332}
+{"at": "2026-12-22T12:27:12Z", "who": "desk/exam-is/e02/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00271109}
+{"at": "2026-12-22T12:27:12Z", "who": "desk/exam-is/e02/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:27:13Z", "who": "review/exam-is/6914b7373c64", "usd": 0.002455}
+{"at": "2026-12-22T12:27:13Z", "who": "review/exam-was/4afb3a1e2b16", "usd": 0.002359}
+{"at": "2026-12-22T12:27:14Z", "who": "review/exam-was/49a9968dc367", "usd": 0.002344}
+{"at": "2026-12-22T12:27:14Z", "who": "review/exam-is/67aa26f9eb0d", "usd": 0.002304}
+{"at": "2026-12-22T12:27:15Z", "who": "review/exam-is/6a7408495eae", "usd": 0.002226}
+{"at": "2026-12-22T12:27:15Z", "who": "review/exam-was/4a60ae6bbbd5", "usd": 0.002686}
+{"at": "2026-12-22T12:27:15Z", "who": "review/exam-is/664c55a89877", "usd": 0.002157}
+{"at": "2026-12-22T12:27:17Z", "who": "sql/p1-v0/q214", "usd": 0.008659}
+{"at": "2026-12-22T12:27:17Z", "who": "review/exam-was/4a832a0d4dda", "usd": 0.002517}
+{"at": "2026-12-22T12:27:18Z", "who": "desk/exam-was/e03/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00253139}
+{"at": "2026-12-22T12:27:20Z", "who": "desk/exam-was/e01/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0030764900000000003}
+{"at": "2026-12-22T12:27:20Z", "who": "desk/exam-was/e01/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:27:21Z", "who": "desk/exam-is/e01/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01113279}
+{"at": "2026-12-22T12:27:21Z", "who": "review/exam-was/4bce900847d0", "usd": 0.002261}
+{"at": "2026-12-22T12:27:22Z", "who": "review/exam-is/71edd9385852", "usd": 0.002076}
+{"at": "2026-12-22T12:27:22Z", "who": "review/exam-was/4e65bde31842", "usd": 0.002048}
+{"at": "2026-12-22T12:27:23Z", "who": "sql/p1-v0/q237", "usd": 0.004987}
+{"at": "2026-12-22T12:27:23Z", "who": "review/exam-is/6dd1ca2591f0", "usd": 0.002093}
+{"at": "2026-12-22T12:27:23Z", "who": "review/exam-is/6b74af367e32", "usd": 0.002664}
+{"at": "2026-12-22T12:27:23Z", "who": "review/exam-is/6c49cce11bf2", "usd": 0.002204}
+{"at": "2026-12-22T12:27:24Z", "who": "review/exam-was/4c28013e6c77", "usd": 0.002535}
+{"at": "2026-12-22T12:27:26Z", "who": "desk/exam-is/e02/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00269769}
+{"at": "2026-12-22T12:27:27Z", "who": "sql/p1-v0/q247", "usd": 0.004966}
+{"at": "2026-12-22T12:27:27Z", "who": "desk/exam-is/e03/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00321969}
+{"at": "2026-12-22T12:27:27Z", "who": "review/exam-was/4efa34cc6698", "usd": 0.002613}
+{"at": "2026-12-22T12:27:27Z", "who": "desk/exam-is/e03/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:27:30Z", "who": "review/exam-was/5153bb975b7f", "usd": 0.002124}
+{"at": "2026-12-22T12:27:30Z", "who": "sql/p1-v0/q251", "usd": 0.005373}
+{"at": "2026-12-22T12:27:31Z", "who": "sql/p1-v0/q258", "usd": 0.005629}
+{"at": "2026-12-22T12:27:31Z", "who": "sql/p1-v0/q248", "usd": 0.005376}
+{"at": "2026-12-22T12:27:31Z", "who": "desk/exam-was/e02/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00337389}
+{"at": "2026-12-22T12:27:32Z", "who": "desk/exam-was/e02/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:27:33Z", "who": "review/exam-was/57ae83c3f449", "usd": 0.001712}
+{"at": "2026-12-22T12:27:33Z", "who": "review/exam-was/552f82b32974", "usd": 0.002401}
+{"at": "2026-12-22T12:27:33Z", "who": "desk/exam-was/e01/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00260539}
+{"at": "2026-12-22T12:27:34Z", "who": "review/exam-was/5508d68abb10", "usd": 0.002285}
+{"at": "2026-12-22T12:27:34Z", "who": "review/exam-is/7255c8118cbc", "usd": 0.002549}
+{"at": "2026-12-22T12:27:34Z", "who": "desk/exam-is/e01/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0026220899999999997}
+{"at": "2026-12-22T12:27:35Z", "who": "desk/exam-is/e01/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:27:36Z", "who": "review/exam-is/7659b31353b5", "usd": 0.002138}
+{"at": "2026-12-22T12:27:36Z", "who": "review/exam-is/73f517012845", "usd": 0.002149}
+{"at": "2026-12-22T12:27:37Z", "who": "review/exam-was/5918c526426e", "usd": 0.002261}
+{"at": "2026-12-22T12:27:40Z", "who": "desk/exam-is/e03/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0026064900000000004}
+{"at": "2026-12-22T12:27:41Z", "who": "sql/p1-v0/q265", "usd": 0.005134}
+{"at": "2026-12-22T12:27:41Z", "who": "sql/p1-v0/q252", "usd": 0.005401}
+{"at": "2026-12-22T12:27:42Z", "who": "desk/exam-was/e03/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00291469}
+{"at": "2026-12-22T12:27:42Z", "who": "review/exam-is/7a5164fd730c", "usd": 0.002061}
+{"at": "2026-12-22T12:27:43Z", "who": "review/exam-is/78c23e91373c", "usd": 0.00232}
+{"at": "2026-12-22T12:27:43Z", "who": "review/exam-was/5f0550e3f044", "usd": 0.002474}
+{"at": "2026-12-22T12:27:47Z", "who": "desk/exam-was/e02/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00289819}
+{"at": "2026-12-22T12:27:47Z", "who": "review/exam-is/7852975388e7", "usd": 0.002274}
+{"at": "2026-12-22T12:27:47Z", "who": "desk/exam-is/e02/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00274729}
+{"at": "2026-12-22T12:27:48Z", "who": "review/exam-is/73a0dfcdfad3", "usd": 0.002284}
+{"at": "2026-12-22T12:27:49Z", "who": "review/exam-was/5b24186b3904", "usd": 0.002366}
+{"at": "2026-12-22T12:27:49Z", "who": "review/exam-was/59612fadbeec", "usd": 0.002433}
+{"at": "2026-12-22T12:27:50Z", "who": "desk/exam-is/e01/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0028631900000000003}
+{"at": "2026-12-22T12:27:50Z", "who": "review/exam-is/7d583bb11639", "usd": 0.002186}
+{"at": "2026-12-22T12:27:50Z", "who": "desk/exam-was/e01/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00250959}
+{"at": "2026-12-22T12:27:50Z", "who": "review/exam-was/60619913bd56", "usd": 0.002145}
+{"at": "2026-12-22T12:27:53Z", "who": "desk/exam-was/e03/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00290389}
+{"at": "2026-12-22T12:27:53Z", "who": "review/exam-is/7f9f56f05b2f", "usd": 0.002167}
+{"at": "2026-12-22T12:27:53Z", "who": "sql/p1-v0/q270", "usd": 0.005994}
+{"at": "2026-12-22T12:27:54Z", "who": "review/exam-was/5fd4f78bad7a", "usd": 0.002581}
+{"at": "2026-12-22T12:27:55Z", "who": "desk/exam-is/e03/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00320719}
+{"at": "2026-12-22T12:27:55Z", "who": "review/exam-is/8092e98098f9", "usd": 0.002386}
+{"at": "2026-12-22T12:27:56Z", "who": "sql/p1-v0/q274", "usd": 0.005411}
+{"at": "2026-12-22T12:27:57Z", "who": "desk/exam-was/e02/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00235109}
+{"at": "2026-12-22T12:27:58Z", "who": "review/exam-was/62e2db981227", "usd": 0.002286}
+{"at": "2026-12-22T12:27:58Z", "who": "review/exam-is/82db5c08c29b", "usd": 0.002357}
+{"at": "2026-12-22T12:28:01Z", "who": "sql/p1-v0/q277", "usd": 0.007365}
+{"at": "2026-12-22T12:28:01Z", "who": "review/exam-is/82825fe9677b", "usd": 0.00232}
+{"at": "2026-12-22T12:28:01Z", "who": "review/exam-was/626d108cb38f", "usd": 0.002589}
+{"at": "2026-12-22T12:28:01Z", "who": "sql/p1-v0/q272", "usd": 0.007964}
+{"at": "2026-12-22T12:28:01Z", "who": "sql/p1-v0/q283", "usd": 0.007863}
+{"at": "2026-12-22T12:28:02Z", "who": "review/exam-was/64e0a314fd26", "usd": 0.002362}
+{"at": "2026-12-22T12:28:02Z", "who": "review/exam-is/851712d4b3ff", "usd": 0.002116}
+{"at": "2026-12-22T12:28:02Z", "who": "review/exam-was/664c55a89877", "usd": 0.00229}
+{"at": "2026-12-22T12:28:04Z", "who": "review/exam-is/85c692d52a2a", "usd": 0.002569}
+{"at": "2026-12-22T12:28:05Z", "who": "review/exam-is/87a7859c716e", "usd": 0.00228}
+{"at": "2026-12-22T12:28:06Z", "who": "desk/exam-is/e01/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.0031834899999999998}
+{"at": "2026-12-22T12:28:06Z", "who": "review/exam-was/67aa26f9eb0d", "usd": 0.002271}
+{"at": "2026-12-22T12:28:06Z", "who": "desk/exam-is/e03/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00300869}
+{"at": "2026-12-22T12:28:07Z", "who": "sql/p1-v0/q262", "usd": 0.008905}
+{"at": "2026-12-22T12:28:08Z", "who": "review/exam-is/87fc2edc0a1a", "usd": 0.002158}
+{"at": "2026-12-22T12:28:08Z", "who": "review/exam-is/87dbddcfd4b5", "usd": 0.002349}
+{"at": "2026-12-22T12:28:09Z", "who": "sql/p1-v0/q285", "usd": 0.005943}
+{"at": "2026-12-22T12:28:09Z", "who": "review/exam-was/6b74af367e32", "usd": 0.002269}
+{"at": "2026-12-22T12:28:10Z", "who": "review/exam-is/893a8ececcb6", "usd": 0.002011}
+{"at": "2026-12-22T12:28:10Z", "who": "desk/exam-was/e01/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0037594900000000003}
+{"at": "2026-12-22T12:28:10Z", "who": "review/exam-is/884202df4eb1", "usd": 0.002253}
+{"at": "2026-12-22T12:28:10Z", "who": "review/exam-was/6a7408495eae", "usd": 0.002385}
+{"at": "2026-12-22T12:28:11Z", "who": "desk/exam-is/e02/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00445439}
+{"at": "2026-12-22T12:28:11Z", "who": "review/exam-was/6914b7373c64", "usd": 0.002575}
+{"at": "2026-12-22T12:28:12Z", "who": "desk/exam-was/e03/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00368549}
+{"at": "2026-12-22T12:28:12Z", "who": "sql/p1-v0/q289", "usd": 0.005533}
+{"at": "2026-12-22T12:28:13Z", "who": "review/exam-is/8bb797c8a52a", "usd": 0.002106}
+{"at": "2026-12-22T12:28:14Z", "who": "sql/p1-v0/q290", "usd": 0.00508}
+{"at": "2026-12-22T12:28:14Z", "who": "review/exam-was/6c49cce11bf2", "usd": 0.002277}
+{"at": "2026-12-22T12:28:14Z", "who": "review/exam-was/71edd9385852", "usd": 0.001873}
+{"at": "2026-12-22T12:28:15Z", "who": "review/exam-is/8c9339dfc893", "usd": 0.002307}
+{"at": "2026-12-22T12:28:15Z", "who": "review/exam-is/8d787aa3198f", "usd": 0.002141}
+{"at": "2026-12-22T12:28:15Z", "who": "review/exam-was/6dd1ca2591f0", "usd": 0.002072}
+{"at": "2026-12-22T12:28:17Z", "who": "review/exam-is/8e117f8380a2", "usd": 0.002247}
+{"at": "2026-12-22T12:28:17Z", "who": "sql/p1-v0/q319", "usd": 0.004949}
+{"at": "2026-12-22T12:28:17Z", "who": "desk/exam-is/e03/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00294759}
+{"at": "2026-12-22T12:28:17Z", "who": "sql/p1-v0/q286", "usd": 0.00796}
+{"at": "2026-12-22T12:28:18Z", "who": "review/exam-was/7255c8118cbc", "usd": 0.002262}
+{"at": "2026-12-22T12:28:19Z", "who": "review/exam-is/8e33d6f429df", "usd": 0.002199}
+{"at": "2026-12-22T12:28:21Z", "who": "review/exam-is/91eb011915b5", "usd": 0.002146}
+{"at": "2026-12-22T12:28:21Z", "who": "desk/exam-was/e03/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00268499}
+{"at": "2026-12-22T12:28:21Z", "who": "review/exam-was/73a0dfcdfad3", "usd": 0.002198}
+{"at": "2026-12-22T12:28:21Z", "who": "sql/p1-v0/q320", "usd": 0.005176}
+{"at": "2026-12-22T12:28:22Z", "who": "review/exam-is/8f7035995a82", "usd": 0.002413}
+{"at": "2026-12-22T12:28:22Z", "who": "review/exam-was/7659b31353b5", "usd": 0.002152}
+{"at": "2026-12-22T12:28:22Z", "who": "desk/exam-is/e01/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0035075899999999997}
+{"at": "2026-12-22T12:28:22Z", "who": "desk/exam-was/e02/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.004513990000000001}
+{"at": "2026-12-22T12:28:23Z", "who": "sql/p1-v0/q307", "usd": 0.00825}
+{"at": "2026-12-22T12:28:23Z", "who": "desk/exam-is/e02/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00310169}
+{"at": "2026-12-22T12:28:23Z", "who": "review/exam-was/73f517012845", "usd": 0.002423}
+{"at": "2026-12-22T12:28:23Z", "who": "review/exam-is/923407fd94ec", "usd": 0.002275}
+{"at": "2026-12-22T12:28:25Z", "who": "review/exam-was/7852975388e7", "usd": 0.002143}
+{"at": "2026-12-22T12:28:25Z", "who": "sql/p1-v0/q322", "usd": 0.005145}
+{"at": "2026-12-22T12:28:25Z", "who": "sql/p1-v0/q306", "usd": 0.007483}
+{"at": "2026-12-22T12:28:25Z", "who": "review/exam-is/94dede3ea0cf", "usd": 0.002277}
+{"at": "2026-12-22T12:28:27Z", "who": "sql/p1-v0/q321", "usd": 0.006865}
+{"at": "2026-12-22T12:28:28Z", "who": "review/exam-is/9604a87b55dc", "usd": 0.002179}
+{"at": "2026-12-22T12:28:28Z", "who": "review/exam-is/959422a252e4", "usd": 0.002241}
+{"at": "2026-12-22T12:28:28Z", "who": "sql/p1-v0/q328", "usd": 0.005035}
+{"at": "2026-12-22T12:28:28Z", "who": "desk/exam-was/e01/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0036571900000000003}
+{"at": "2026-12-22T12:28:29Z", "who": "review/exam-was/7d583bb11639", "usd": 0.002062}
+{"at": "2026-12-22T12:28:29Z", "who": "review/exam-was/7a5164fd730c", "usd": 0.002234}
+{"at": "2026-12-22T12:28:30Z", "who": "review/exam-was/78c23e91373c", "usd": 0.002467}
+{"at": "2026-12-22T12:28:30Z", "who": "sql/p1-v0/q329", "usd": 0.005027}
+{"at": "2026-12-22T12:28:30Z", "who": "review/exam-is/968ee32ddb02", "usd": 0.002339}
+{"at": "2026-12-22T12:28:31Z", "who": "review/exam-was/7f9f56f05b2f", "usd": 0.002137}
+{"at": "2026-12-22T12:28:32Z", "who": "review/exam-is/97cc04735791", "usd": 0.002403}
+{"at": "2026-12-22T12:28:34Z", "who": "review/exam-is/9875c0746c3a", "usd": 0.002233}
+{"at": "2026-12-22T12:28:34Z", "who": "review/exam-is/99df109e36f8", "usd": 0.002212}
+{"at": "2026-12-22T12:28:36Z", "who": "review/exam-is/9ac068a8d139", "usd": 0.001977}
+{"at": "2026-12-22T12:28:37Z", "who": "review/exam-was/8092e98098f9", "usd": 0.002398}
+{"at": "2026-12-22T12:28:38Z", "who": "sql/p1-v0/q335", "usd": 0.004657}
+{"at": "2026-12-22T12:28:38Z", "who": "desk/exam-was/e01/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00257759}
+{"at": "2026-12-22T12:28:39Z", "who": "desk/exam-is/e03/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00404159}
+{"at": "2026-12-22T12:28:39Z", "who": "review/exam-was/851712d4b3ff", "usd": 0.00226}
+{"at": "2026-12-22T12:28:39Z", "who": "review/exam-was/82825fe9677b", "usd": 0.002507}
+{"at": "2026-12-22T12:28:41Z", "who": "review/exam-is/9b3ea745bcb3", "usd": 0.00227}
+{"at": "2026-12-22T12:28:41Z", "who": "review/exam-was/82db5c08c29b", "usd": 0.002673}
+{"at": "2026-12-22T12:28:41Z", "who": "sql/p1-v0/q333", "usd": 0.004985}
+{"at": "2026-12-22T12:28:41Z", "who": "sql/p1-v0/q331", "usd": 0.006027}
+{"at": "2026-12-22T12:28:42Z", "who": "review/exam-is/9ca5815137e9", "usd": 0.002324}
+{"at": "2026-12-22T12:28:43Z", "who": "review/exam-is/a0e5167474df", "usd": 0.002445}
+{"at": "2026-12-22T12:28:43Z", "who": "review/exam-is/a17b04f25990", "usd": 0.002196}
+{"at": "2026-12-22T12:28:43Z", "who": "sql/p1-v0/q340", "usd": 0.004907}
+{"at": "2026-12-22T12:28:45Z", "who": "desk/exam-is/e01/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0042927899999999995}
+{"at": "2026-12-22T12:28:46Z", "who": "desk/exam-is/e02/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.004306590000000001}
+{"at": "2026-12-22T12:28:47Z", "who": "review/exam-is/a3182494966a", "usd": 0.002078}
+{"at": "2026-12-22T12:28:47Z", "who": "sql/p1-v0/q341", "usd": 0.004965}
+{"at": "2026-12-22T12:28:48Z", "who": "review/exam-is/a25fd1b4b414", "usd": 0.002385}
+{"at": "2026-12-22T12:28:48Z", "who": "sql/p1-v0/q326", "usd": 0.010064}
+{"at": "2026-12-22T12:28:48Z", "who": "review/exam-was/87dbddcfd4b5", "usd": 0.002471}
+{"at": "2026-12-22T12:28:48Z", "who": "review/exam-was/87a7859c716e", "usd": 0.002511}
+{"at": "2026-12-22T12:28:50Z", "who": "review/exam-is/a71037bc08d9", "usd": 0.00229}
+{"at": "2026-12-22T12:28:50Z", "who": "review/exam-is/a33eb443e736", "usd": 0.002439}
+{"at": "2026-12-22T12:28:51Z", "who": "review/exam-was/87fc2edc0a1a", "usd": 0.002628}
+{"at": "2026-12-22T12:28:51Z", "who": "review/exam-was/85c692d52a2a", "usd": 0.002976}
+{"at": "2026-12-22T12:28:53Z", "who": "sql/p1-v0/q330", "usd": 0.009216}
+{"at": "2026-12-22T12:28:53Z", "who": "desk/exam-was/e02/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00505969}
+{"at": "2026-12-22T12:28:54Z", "who": "review/exam-is/a75f2294225b", "usd": 0.002283}
+{"at": "2026-12-22T12:28:54Z", "who": "review/exam-is/a7742cdb30ac", "usd": 0.002203}
+{"at": "2026-12-22T12:28:55Z", "who": "review/exam-was/884202df4eb1", "usd": 0.002183}
+{"at": "2026-12-22T12:28:56Z", "who": "review/exam-was/893a8ececcb6", "usd": 0.002266}
+{"at": "2026-12-22T12:28:57Z", "who": "review/exam-is/ac420a182442", "usd": 0.002357}
+{"at": "2026-12-22T12:28:58Z", "who": "review/exam-is/ad67b57bfd31", "usd": 0.00245}
+{"at": "2026-12-22T12:29:00Z", "who": "review/exam-is/b08782def8e8", "usd": 0.002255}
+{"at": "2026-12-22T12:29:01Z", "who": "review/exam-was/8c9339dfc893", "usd": 0.002494}
+{"at": "2026-12-22T12:29:01Z", "who": "review/exam-was/8bb797c8a52a", "usd": 0.002606}
+{"at": "2026-12-22T12:29:02Z", "who": "desk/exam-is/e01/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00366839}
+{"at": "2026-12-22T12:29:02Z", "who": "review/exam-was/8d787aa3198f", "usd": 0.002152}
+{"at": "2026-12-22T12:29:03Z", "who": "sql/p1-v0/q358", "usd": 0.004951}
+{"at": "2026-12-22T12:29:05Z", "who": "sql/p1-v0/q345", "usd": 0.006665}
+{"at": "2026-12-22T12:29:06Z", "who": "desk/exam-is/e02/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00373509}
+{"at": "2026-12-22T12:29:07Z", "who": "sql/p1-v0/q364", "usd": 0.005201}
+{"at": "2026-12-22T12:29:08Z", "who": "review/exam-is/b41e3df1be80", "usd": 0.002218}
+{"at": "2026-12-22T12:29:08Z", "who": "review/exam-is/b1a1ee126ae7", "usd": 0.001956}
+{"at": "2026-12-22T12:29:09Z", "who": "review/exam-is/b0c606ab248a", "usd": 0.002528}
+{"at": "2026-12-22T12:29:09Z", "who": "review/exam-was/8e117f8380a2", "usd": 0.002655}
+{"at": "2026-12-22T12:29:12Z", "who": "sql/p1-v0/q343", "usd": 0.007428}
+{"at": "2026-12-22T12:29:12Z", "who": "desk/exam-was/e03/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00934229}
+{"at": "2026-12-22T12:29:13Z", "who": "review/exam-is/b02102989b2a", "usd": 0.002422}
+{"at": "2026-12-22T12:29:13Z", "who": "sql/p1-v0/q354", "usd": 0.005715}
+{"at": "2026-12-22T12:29:13Z", "who": "sql/p1-v0/q336", "usd": 0.009548}
+{"at": "2026-12-22T12:29:14Z", "who": "review/exam-is/b6beb26c9675", "usd": 0.002092}
+{"at": "2026-12-22T12:29:14Z", "who": "sql/p1-v0/q348", "usd": 0.008724}
+{"at": "2026-12-22T12:29:14Z", "who": "review/exam-was/91eb011915b5", "usd": 0.002647}
+{"at": "2026-12-22T12:29:15Z", "who": "desk/exam-was/e02/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00418459}
+{"at": "2026-12-22T12:29:15Z", "who": "desk/exam-was/e01/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.007634289999999999}
+{"at": "2026-12-22T12:29:16Z", "who": "review/exam-is/b93167873327", "usd": 0.002497}
+{"at": "2026-12-22T12:29:16Z", "who": "review/exam-is/b93407d00a83", "usd": 0.002047}
+{"at": "2026-12-22T12:29:17Z", "who": "review/exam-was/8e33d6f429df", "usd": 0.002826}
+{"at": "2026-12-22T12:29:18Z", "who": "review/exam-is/b9fdf100f89d", "usd": 0.002206}
+{"at": "2026-12-22T12:29:23Z", "who": "review/exam-is/bbeb6800a11a", "usd": 0.002077}
+{"at": "2026-12-22T12:29:23Z", "who": "review/exam-was/923407fd94ec", "usd": 0.003049}
+{"at": "2026-12-22T12:29:24Z", "who": "desk/exam-was/e03/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00248319}
+{"at": "2026-12-22T12:29:25Z", "who": "review/exam-is/bbf5cc9b7cfb", "usd": 0.002102}
+{"at": "2026-12-22T12:29:26Z", "who": "review/exam-is/baad15a66262", "usd": 0.002312}
+{"at": "2026-12-22T12:29:26Z", "who": "desk/exam-is/e03/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00921189}
+{"at": "2026-12-22T12:29:27Z", "who": "sql/p1-v0/q369", "usd": 0.005635}
+{"at": "2026-12-22T12:29:27Z", "who": "review/exam-was/959422a252e4", "usd": 0.002193}
+{"at": "2026-12-22T12:29:27Z", "who": "review/exam-was/94dede3ea0cf", "usd": 0.002419}
+{"at": "2026-12-22T12:29:28Z", "who": "review/exam-is/bbacb3f86e53", "usd": 0.002525}
+{"at": "2026-12-22T12:29:29Z", "who": "sql/p1-v0/q375", "usd": 0.004615}
+{"at": "2026-12-22T12:29:29Z", "who": "review/exam-was/8f7035995a82", "usd": 0.002517}
+{"at": "2026-12-22T12:29:29Z", "who": "review/exam-is/bd7486aa88b0", "usd": 0.002214}
+{"at": "2026-12-22T12:29:31Z", "who": "review/exam-was/9604a87b55dc", "usd": 0.002147}
+{"at": "2026-12-22T12:29:32Z", "who": "desk/exam-was/e01/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00292959}
+{"at": "2026-12-22T12:29:32Z", "who": "review/exam-is/bdc5cf8b1576", "usd": 0.002254}
+{"at": "2026-12-22T12:29:33Z", "who": "review/exam-is/c096b80739e7", "usd": 0.002381}
+{"at": "2026-12-22T12:29:35Z", "who": "sql/p1-v0/q379", "usd": 0.005129}
+{"at": "2026-12-22T12:29:35Z", "who": "sql/p1-v0/q376", "usd": 0.007796}
+{"at": "2026-12-22T12:29:36Z", "who": "review/exam-is/c1ef425ef2bd", "usd": 0.002303}
+{"at": "2026-12-22T12:29:37Z", "who": "review/exam-was/97cc04735791", "usd": 0.002417}
+{"at": "2026-12-22T12:29:37Z", "who": "sql/p1-v0/q385", "usd": 0.005494}
+{"at": "2026-12-22T12:29:38Z", "who": "review/exam-was/968ee32ddb02", "usd": 0.002758}
+{"at": "2026-12-22T12:29:38Z", "who": "review/exam-is/c1cedd0f6e59", "usd": 0.002312}
+{"at": "2026-12-22T12:29:39Z", "who": "sql/p1-v0/q387", "usd": 0.005617}
+{"at": "2026-12-22T12:29:39Z", "who": "review/exam-is/c2728032978c", "usd": 0.002081}
+{"at": "2026-12-22T12:29:39Z", "who": "sql/p1-v0/q386", "usd": 0.005542}
+{"at": "2026-12-22T12:29:39Z", "who": "review/exam-was/99df109e36f8", "usd": 0.002197}
+{"at": "2026-12-22T12:29:40Z", "who": "review/exam-is/c285e7b95da7", "usd": 0.002225}
+{"at": "2026-12-22T12:29:40Z", "who": "desk/exam-was/e03/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0029803900000000003}
+{"at": "2026-12-22T12:29:40Z", "who": "review/exam-was/9875c0746c3a", "usd": 0.002263}
+{"at": "2026-12-22T12:29:41Z", "who": "desk/exam-is/e03/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00292819}
+{"at": "2026-12-22T12:29:43Z", "who": "desk/exam-is/e01/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00841029}
+{"at": "2026-12-22T12:29:43Z", "who": "review/exam-was/9ac068a8d139", "usd": 0.00207}
+{"at": "2026-12-22T12:29:44Z", "who": "review/exam-is/c7b292d65b78", "usd": 0.002119}
+{"at": "2026-12-22T12:29:45Z", "who": "review/exam-is/c339bcba99f9", "usd": 0.002578}
+{"at": "2026-12-22T12:29:46Z", "who": "review/exam-is/c917aebbb38f", "usd": 0.002114}
+{"at": "2026-12-22T12:29:46Z", "who": "review/exam-is/c84f2cc6c527", "usd": 0.002369}
+{"at": "2026-12-22T12:29:48Z", "who": "sql/p1-v0/q391", "usd": 0.007693}
+{"at": "2026-12-22T12:29:48Z", "who": "desk/exam-was/e01/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00302499}
+{"at": "2026-12-22T12:29:49Z", "who": "review/exam-was/9b3ea745bcb3", "usd": 0.002622}
+{"at": "2026-12-22T12:29:49Z", "who": "review/exam-was/9ca5815137e9", "usd": 0.002434}
+{"at": "2026-12-22T12:29:50Z", "who": "review/exam-was/a0e5167474df", "usd": 0.002355}
+{"at": "2026-12-22T12:29:50Z", "who": "review/exam-was/a17b04f25990", "usd": 0.00211}
+{"at": "2026-12-22T12:29:50Z", "who": "review/exam-is/c9fdff67de42", "usd": 0.002271}
+{"at": "2026-12-22T12:29:51Z", "who": "sql/p1-v0/q400", "usd": 0.007697}
+{"at": "2026-12-22T12:29:51Z", "who": "review/exam-is/cb16579dce7b", "usd": 0.002124}
+{"at": "2026-12-22T12:29:52Z", "who": "review/exam-is/cb6026f89a85", "usd": 0.002187}
+{"at": "2026-12-22T12:29:52Z", "who": "sql/p1-v0/q413", "usd": 0.004934}
+{"at": "2026-12-22T12:29:52Z", "who": "review/exam-is/cadc25fa1483", "usd": 0.002323}
+{"at": "2026-12-22T12:29:53Z", "who": "sql/p1-v0/q401", "usd": 0.007305}
+{"at": "2026-12-22T12:29:53Z", "who": "sql/p1-v0/q415", "usd": 0.005262}
+{"at": "2026-12-22T12:29:54Z", "who": "desk/exam-is/e02/03-day2-first/call9", "model": "claude-haiku-5-5", "usd": 0.009553289999999999}
+{"at": "2026-12-22T12:29:54Z", "who": "sql/p1-v0/q416", "usd": 0.005554}
+{"at": "2026-12-22T12:29:56Z", "who": "review/exam-was/a3182494966a", "usd": 0.002301}
+{"at": "2026-12-22T12:29:56Z", "who": "sql/p1-v0/q417", "usd": 0.005962}
+{"at": "2026-12-22T12:29:57Z", "who": "review/exam-was/a25fd1b4b414", "usd": 0.002368}
+{"at": "2026-12-22T12:29:58Z", "who": "desk/exam-was/e02/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00867719}
+{"at": "2026-12-22T12:29:58Z", "who": "review/exam-is/cfd1dbb5aabe", "usd": 0.002275}
+{"at": "2026-12-22T12:29:58Z", "who": "desk/exam-was/e03/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00329749}
+{"at": "2026-12-22T12:29:58Z", "who": "review/exam-is/cb96c20ae881", "usd": 0.002387}
+{"at": "2026-12-22T12:29:58Z", "who": "review/exam-was/a71037bc08d9", "usd": 0.002308}
+{"at": "2026-12-22T12:29:59Z", "who": "desk/exam-is/e03/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00311799}
+{"at": "2026-12-22T12:30:00Z", "who": "review/exam-is/d00b68dbdd93", "usd": 0.002297}
+{"at": "2026-12-22T12:30:00Z", "who": "review/exam-was/a33eb443e736", "usd": 0.00242}
+{"at": "2026-12-22T12:30:00Z", "who": "review/exam-is/d05ea5f49b55", "usd": 0.00225}
+{"at": "2026-12-22T12:30:01Z", "who": "desk/exam-was/e01/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00245089}
+{"at": "2026-12-22T12:30:01Z", "who": "sql/p1-v0/q408", "usd": 0.007263}
+{"at": "2026-12-22T12:30:06Z", "who": "sql/p1-v0/q425", "usd": 0.0053}
+{"at": "2026-12-22T12:30:07Z", "who": "review/exam-was/a7742cdb30ac", "usd": 0.002114}
+{"at": "2026-12-22T12:30:07Z", "who": "review/exam-is/daef12382bf9", "usd": 0.002186}
+{"at": "2026-12-22T12:30:08Z", "who": "review/exam-is/da0357c9a7d1", "usd": 0.002483}
+{"at": "2026-12-22T12:30:08Z", "who": "review/exam-was/a75f2294225b", "usd": 0.002138}
+{"at": "2026-12-22T12:30:10Z", "who": "review/exam-was/ac420a182442", "usd": 0.0025}
+{"at": "2026-12-22T12:30:11Z", "who": "review/exam-was/ad67b57bfd31", "usd": 0.002082}
+{"at": "2026-12-22T12:30:11Z", "who": "review/exam-is/d1e9481a86d2", "usd": 0.002224}
+{"at": "2026-12-22T12:30:12Z", "who": "review/exam-is/d9a318aa222a", "usd": 0.002175}
+{"at": "2026-12-22T12:30:14Z", "who": "review/exam-is/db47798c368d", "usd": 0.002345}
+{"at": "2026-12-22T12:30:15Z", "who": "sql/p1-v0/q435", "usd": 0.005804}
+{"at": "2026-12-22T12:30:15Z", "who": "desk/exam-is/e03/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0033742900000000003}
+{"at": "2026-12-22T12:30:16Z", "who": "desk/exam-was/e02/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00329799}
+{"at": "2026-12-22T12:30:18Z", "who": "review/exam-was/b02102989b2a", "usd": 0.00231}
+{"at": "2026-12-22T12:30:19Z", "who": "review/exam-is/dd70ce729a01", "usd": 0.002182}
+{"at": "2026-12-22T12:30:19Z", "who": "sql/p1-v0/q423", "usd": 0.008017}
+{"at": "2026-12-22T12:30:19Z", "who": "desk/exam-is/e01/03-day2-first/call9", "model": "claude-haiku-5-5", "usd": 0.00787069}
+{"at": "2026-12-22T12:30:20Z", "who": "review/exam-is/dced970f7291", "usd": 0.002449}
+{"at": "2026-12-22T12:30:20Z", "who": "sql/p1-v0/q433", "usd": 0.007753}
+{"at": "2026-12-22T12:30:21Z", "who": "review/exam-is/e1b45d4a52b8", "usd": 0.002205}
+{"at": "2026-12-22T12:30:21Z", "who": "sql/p1-v0/q428", "usd": 0.007345}
+{"at": "2026-12-22T12:30:21Z", "who": "review/exam-was/b0c606ab248a", "usd": 0.002435}
+{"at": "2026-12-22T12:30:22Z", "who": "review/exam-is/e09f9fa9cc66", "usd": 0.002288}
+{"at": "2026-12-22T12:30:22Z", "who": "review/exam-was/b1a1ee126ae7", "usd": 0.002124}
+{"at": "2026-12-22T12:30:26Z", "who": "review/exam-was/b08782def8e8", "usd": 0.002472}
+{"at": "2026-12-22T12:30:26Z", "who": "sql/p1-v0/q439", "usd": 0.005804}
+{"at": "2026-12-22T12:30:27Z", "who": "review/exam-is/e7f2a33a1cea", "usd": 0.0023}
+{"at": "2026-12-22T12:30:27Z", "who": "sql/p1-v0/q431", "usd": 0.009887}
+{"at": "2026-12-22T12:30:27Z", "who": "review/exam-is/e9bead46ec77", "usd": 0.002152}
+{"at": "2026-12-22T12:30:28Z", "who": "desk/exam-was/e01/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.004490590000000001}
+{"at": "2026-12-22T12:30:28Z", "who": "review/exam-was/b41e3df1be80", "usd": 0.002297}
+{"at": "2026-12-22T12:30:29Z", "who": "review/exam-is/e6f746b30b68", "usd": 0.002174}
+{"at": "2026-12-22T12:30:29Z", "who": "review/exam-was/b6beb26c9675", "usd": 0.002293}
+{"at": "2026-12-22T12:30:29Z", "who": "review/exam-is/eba950ae5db7", "usd": 0.002319}
+{"at": "2026-12-22T12:30:30Z", "who": "review/exam-was/b93167873327", "usd": 0.002333}
+{"at": "2026-12-22T12:30:31Z", "who": "desk/exam-is/e01/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00249049}
+{"at": "2026-12-22T12:30:31Z", "who": "desk/exam-was/e02/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0028986899999999998}
+{"at": "2026-12-22T12:30:32Z", "who": "sql/p1-v0/q450", "usd": 0.003586}
+{"at": "2026-12-22T12:30:33Z", "who": "desk/exam-is/e02/03-day2-first/call10", "model": "claude-haiku-5-5", "usd": 0.00847269}
+{"at": "2026-12-22T12:30:33Z", "who": "sql/p1-v0/q436", "usd": 0.009819}
+{"at": "2026-12-22T12:30:33Z", "who": "review/exam-is/ed3eed5fc0ae", "usd": 0.002247}
+{"at": "2026-12-22T12:30:34Z", "who": "review/exam-was/b93407d00a83", "usd": 0.002327}
+{"at": "2026-12-22T12:30:36Z", "who": "review/exam-is/ebf6e381cd0a", "usd": 0.002311}
+{"at": "2026-12-22T12:30:36Z", "who": "review/exam-is/f1fe08dc034a", "usd": 0.002363}
+{"at": "2026-12-22T12:30:36Z", "who": "review/exam-is/ee7f17c6f32b", "usd": 0.002222}
+{"at": "2026-12-22T12:30:36Z", "who": "review/exam-was/bbacb3f86e53", "usd": 0.002177}
+{"at": "2026-12-22T12:30:38Z", "who": "review/exam-was/b9fdf100f89d", "usd": 0.002503}
+{"at": "2026-12-22T12:30:38Z", "who": "review/exam-was/baad15a66262", "usd": 0.002585}
+{"at": "2026-12-22T12:30:39Z", "who": "sql/p1-v0/q441", "usd": 0.006605}
+{"at": "2026-12-22T12:30:41Z", "who": "desk/exam-was/e01/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00300909}
+{"at": "2026-12-22T12:30:41Z", "who": "desk/exam-is/e03/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00463239}
+{"at": "2026-12-22T12:30:41Z", "who": "review/exam-is/f22e2611891c", "usd": 0.002391}
+{"at": "2026-12-22T12:30:41Z", "who": "review/exam-was/bbeb6800a11a", "usd": 0.00228}
+{"at": "2026-12-22T12:30:42Z", "who": "review/exam-was/bdc5cf8b1576", "usd": 0.00175}
+{"at": "2026-12-22T12:30:42Z", "who": "review/exam-is/f3f5fcca87d4", "usd": 0.002302}
+{"at": "2026-12-22T12:30:42Z", "who": "review/exam-is/f2d0d3aee212", "usd": 0.002365}
+{"at": "2026-12-22T12:30:43Z", "who": "review/exam-is/f42bca0c8eb9", "usd": 0.00236}
+{"at": "2026-12-22T12:30:44Z", "who": "desk/exam-was/e03/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.0070209899999999995}
+{"at": "2026-12-22T12:30:45Z", "who": "sql/p1-v0/q447", "usd": 0.00767}
+{"at": "2026-12-22T12:30:45Z", "who": "sql/p1-v0/q455", "usd": 0.006145}
+{"at": "2026-12-22T12:30:45Z", "who": "desk/exam-was/e02/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00294749}
+{"at": "2026-12-22T12:30:46Z", "who": "review/exam-was/bbf5cc9b7cfb", "usd": 0.002481}
+{"at": "2026-12-22T12:30:46Z", "who": "review/exam-was/bd7486aa88b0", "usd": 0.002368}
+{"at": "2026-12-22T12:30:48Z", "who": "review/exam-is/f4be3d9473b2", "usd": 0.002342}
+{"at": "2026-12-22T12:30:48Z", "who": "review/exam-is/f5142a874086", "usd": 0.002259}
+{"at": "2026-12-22T12:30:49Z", "who": "review/exam-is/f5272086d02d", "usd": 0.002354}
+{"at": "2026-12-22T12:30:49Z", "who": "review/exam-was/c096b80739e7", "usd": 0.002291}
+{"at": "2026-12-22T12:30:50Z", "who": "review/exam-was/c1cedd0f6e59", "usd": 0.002277}
+{"at": "2026-12-22T12:30:50Z", "who": "desk/exam-is/e02/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00321079}
+{"at": "2026-12-22T12:30:51Z", "who": "sql/p1-v0/q440", "usd": 0.012344}
+{"at": "2026-12-22T12:30:52Z", "who": "sql/p1-v0/q472", "usd": 0.004831}
+{"at": "2026-12-22T12:30:52Z", "who": "sql/p1-v0/q465", "usd": 0.007415}
+{"at": "2026-12-22T12:30:52Z", "who": "sql/p1-v0/q468", "usd": 0.004937}
+{"at": "2026-12-22T12:30:52Z", "who": "sql/p1-v0/q460", "usd": 0.006624}
+{"at": "2026-12-22T12:30:52Z", "who": "review/exam-was/c1ef425ef2bd", "usd": 0.002081}
+{"at": "2026-12-22T12:30:52Z", "who": "review/exam-is/f5f03f359cea", "usd": 0.002693}
+{"at": "2026-12-22T12:30:54Z", "who": "review/exam-is/f663fa1da3ac", "usd": 0.002367}
+{"at": "2026-12-22T12:30:54Z", "who": "review/exam-is/f6a0fd351508", "usd": 0.002284}
+{"at": "2026-12-22T12:30:55Z", "who": "sql/p1-v0/q474", "usd": 0.004887}
+{"at": "2026-12-22T12:30:56Z", "who": "review/exam-was/c2728032978c", "usd": 0.002551}
+{"at": "2026-12-22T12:30:57Z", "who": "desk/exam-is/e01/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00418369}
+{"at": "2026-12-22T12:30:57Z", "who": "review/exam-is/f6a8bebf7d47", "usd": 0.002269}
+{"at": "2026-12-22T12:30:58Z", "who": "review/exam-was/c285e7b95da7", "usd": 0.002325}
+{"at": "2026-12-22T12:30:59Z", "who": "review/exam-is/f9969e2bee96", "usd": 0.002321}
+{"at": "2026-12-22T12:30:59Z", "who": "sql/p1-v0/q476", "usd": 0.004815}
+{"at": "2026-12-22T12:31:00Z", "who": "review/exam-was/c7b292d65b78", "usd": 0.002289}
+{"at": "2026-12-22T12:31:00Z", "who": "review/exam-was/c339bcba99f9", "usd": 0.002523}
+{"at": "2026-12-22T12:31:01Z", "who": "desk/exam-was/e01/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00387899}
+{"at": "2026-12-22T12:31:01Z", "who": "sql/p1-v0/q478", "usd": 0.004592}
+{"at": "2026-12-22T12:31:01Z", "who": "review/exam-is/fba25d088388", "usd": 0.00226}
+{"at": "2026-12-22T12:31:01Z", "who": "desk/exam-is/e03/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.003989690000000001}
+{"at": "2026-12-22T12:31:02Z", "who": "review/exam-is/fee3d91a1ded", "usd": 0.00238}
+{"at": "2026-12-22T12:31:03Z", "who": "review/exam-is/0069c0130b9e", "usd": 0.00214}
+{"at": "2026-12-22T12:31:04Z", "who": "sql/p1-v0/q484", "usd": 0.004914}
+{"at": "2026-12-22T12:31:05Z", "who": "desk/exam-was/e03/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.004430690000000001}
+{"at": "2026-12-22T12:31:05Z", "who": "review/exam-is/03dd4819694e", "usd": 0.002284}
+{"at": "2026-12-22T12:31:06Z", "who": "review/exam-was/cadc25fa1483", "usd": 0.002092}
+{"at": "2026-12-22T12:31:06Z", "who": "desk/exam-was/e02/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.004147690000000001}
+{"at": "2026-12-22T12:31:06Z", "who": "review/exam-was/c84f2cc6c527", "usd": 0.002613}
+{"at": "2026-12-22T12:31:06Z", "who": "sql/p1-v0/q489", "usd": 0.006161}
+{"at": "2026-12-22T12:31:07Z", "who": "review/exam-was/c917aebbb38f", "usd": 0.002362}
+{"at": "2026-12-22T12:31:08Z", "who": "sql/p1-v0/q498", "usd": 0.006838}
+{"at": "2026-12-22T12:31:08Z", "who": "desk/exam-is/e02/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00319169}
+{"at": "2026-12-22T12:31:08Z", "who": "sql/p1-v0/q482", "usd": 0.006651}
+{"at": "2026-12-22T12:31:09Z", "who": "review/exam-is/0bb92320bd92", "usd": 0.002142}
+{"at": "2026-12-22T12:31:09Z", "who": "review/exam-was/c9fdff67de42", "usd": 0.002482}
+{"at": "2026-12-22T12:31:09Z", "who": "desk/exam-is/e01/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00294029}
+{"at": "2026-12-22T12:31:09Z", "who": "review/exam-is/04edc8572472", "usd": 0.002494}
+{"at": "2026-12-22T12:31:11Z", "who": "sql/p1-v0/q481", "usd": 0.00614}
+{"at": "2026-12-22T12:31:11Z", "who": "review/exam-is/08bbd6d53097", "usd": 0.002569}
+{"at": "2026-12-22T12:31:11Z", "who": "review/exam-was/cb6026f89a85", "usd": 0.001958}
+{"at": "2026-12-22T12:31:15Z", "who": "review/exam-is/10fb5577b4c4", "usd": 0.002106}
+{"at": "2026-12-22T12:31:16Z", "who": "review/exam-is/116f9392fe32", "usd": 0.002146}
+{"at": "2026-12-22T12:31:16Z", "who": "desk/exam-was/e03/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00310939}
+{"at": "2026-12-22T12:31:16Z", "who": "review/exam-was/cb96c20ae881", "usd": 0.002391}
+{"at": "2026-12-22T12:31:16Z", "who": "review/exam-was/cfd1dbb5aabe", "usd": 0.002296}
+{"at": "2026-12-22T12:31:17Z", "who": "review/exam-was/cb16579dce7b", "usd": 0.00261}
+{"at": "2026-12-22T12:31:17Z", "who": "review/exam-is/124f342fa134", "usd": 0.002172}
+{"at": "2026-12-22T12:31:17Z", "who": "review/exam-is/0c2f1f3d7d65", "usd": 0.002919}
+{"at": "2026-12-22T12:31:21Z", "who": "desk/exam-is/e01/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00298759}
+{"at": "2026-12-22T12:31:21Z", "who": "review/exam-was/d00b68dbdd93", "usd": 0.002356}
+{"at": "2026-12-22T12:31:21Z", "who": "desk/exam-is/e03/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00383059}
+{"at": "2026-12-22T12:31:22Z", "who": "desk/exam-is/e02/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00297929}
+{"at": "2026-12-22T12:31:23Z", "who": "review/exam-is/1ca454c7c4d3", "usd": 0.002122}
+{"at": "2026-12-22T12:31:23Z", "who": "review/exam-is/181f9934c982", "usd": 0.002384}
+{"at": "2026-12-22T12:31:23Z", "who": "review/exam-is/1c1a996627f7", "usd": 0.002082}
+{"at": "2026-12-22T12:31:24Z", "who": "review/exam-was/d1e9481a86d2", "usd": 0.002318}
+{"at": "2026-12-22T12:31:25Z", "who": "review/exam-was/d05ea5f49b55", "usd": 0.002469}
+{"at": "2026-12-22T12:31:25Z", "who": "review/exam-was/d9a318aa222a", "usd": 0.002336}
+{"at": "2026-12-22T12:31:26Z", "who": "review/exam-is/1630f6fd0482", "usd": 0.002744}
+{"at": "2026-12-22T12:31:27Z", "who": "review/exam-was/da0357c9a7d1", "usd": 0.002124}
+{"at": "2026-12-22T12:31:29Z", "who": "review/exam-is/214d924997cc", "usd": 0.002191}
+{"at": "2026-12-22T12:31:30Z", "who": "review/exam-is/1d627f9b51a2", "usd": 0.002303}
+{"at": "2026-12-22T12:31:32Z", "who": "desk/exam-was/e02/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.004664590000000001}
+{"at": "2026-12-22T12:31:32Z", "who": "review/exam-is/1f2513ccb1ca", "usd": 0.002582}
+{"at": "2026-12-22T12:31:33Z", "who": "review/exam-was/db47798c368d", "usd": 0.002422}
+{"at": "2026-12-22T12:31:33Z", "who": "review/exam-is/23315ceba917", "usd": 0.002349}
+{"at": "2026-12-22T12:31:34Z", "who": "desk/exam-is/e02/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.0032471900000000005}
+{"at": "2026-12-22T12:31:34Z", "who": "review/exam-was/dced970f7291", "usd": 0.002313}
+{"at": "2026-12-22T12:31:34Z", "who": "review/exam-was/daef12382bf9", "usd": 0.002513}
+{"at": "2026-12-22T12:31:35Z", "who": "review/exam-is/257511b0f841", "usd": 0.002132}
+{"at": "2026-12-22T12:31:36Z", "who": "review/exam-was/dd70ce729a01", "usd": 0.002387}
+{"at": "2026-12-22T12:31:36Z", "who": "review/exam-is/27821eea1ded", "usd": 0.002234}
+{"at": "2026-12-22T12:31:39Z", "who": "review/exam-is/287025df8ad2", "usd": 0.002229}
+{"at": "2026-12-22T12:31:42Z", "who": "review/exam-is/2d3d94096f93", "usd": 0.002288}
+{"at": "2026-12-22T12:31:42Z", "who": "review/exam-is/2b17e9f4cfd7", "usd": 0.00239}
+{"at": "2026-12-22T12:31:42Z", "who": "review/exam-was/e6f746b30b68", "usd": 0.002255}
+{"at": "2026-12-22T12:31:42Z", "who": "review/exam-was/e7f2a33a1cea", "usd": 0.002043}
+{"at": "2026-12-22T12:31:42Z", "who": "review/exam-was/e1b45d4a52b8", "usd": 0.002337}
+{"at": "2026-12-22T12:31:44Z", "who": "review/exam-is/308ac00b0540", "usd": 0.002253}
+{"at": "2026-12-22T12:31:46Z", "who": "review/exam-was/e09f9fa9cc66", "usd": 0.002911}
+{"at": "2026-12-22T12:31:47Z", "who": "review/exam-is/3334d814c45b", "usd": 0.002398}
+{"at": "2026-12-22T12:31:47Z", "who": "desk/exam-is/e01/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.0047517900000000005}
+{"at": "2026-12-22T12:31:48Z", "who": "review/exam-was/eba950ae5db7", "usd": 0.00208}
+{"at": "2026-12-22T12:31:48Z", "who": "review/exam-is/338f70d0a26e", "usd": 0.002225}
+{"at": "2026-12-22T12:31:48Z", "who": "review/exam-was/e9bead46ec77", "usd": 0.002192}
+{"at": "2026-12-22T12:31:49Z", "who": "review/exam-was/ebf6e381cd0a", "usd": 0.002119}
+{"at": "2026-12-22T12:31:49Z", "who": "review/exam-is/33d3a9eee097", "usd": 0.002362}
+{"at": "2026-12-22T12:31:51Z", "who": "review/exam-is/36c615cd07fe", "usd": 0.002444}
+{"at": "2026-12-22T12:31:52Z", "who": "review/exam-is/37d744c12611", "usd": 0.002047}
+{"at": "2026-12-22T12:31:53Z", "who": "desk/exam-was/e01/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.00995609}
+{"at": "2026-12-22T12:31:54Z", "who": "review/exam-was/ed3eed5fc0ae", "usd": 0.002129}
+{"at": "2026-12-22T12:31:56Z", "who": "desk/exam-is/e02/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00412799}
+{"at": "2026-12-22T12:31:56Z", "who": "review/exam-is/37ec6c3bef9c", "usd": 0.002208}
+{"at": "2026-12-22T12:31:56Z", "who": "review/exam-was/ee7f17c6f32b", "usd": 0.002354}
+{"at": "2026-12-22T12:31:57Z", "who": "review/exam-is/38492d2c86db", "usd": 0.002456}
+{"at": "2026-12-22T12:31:57Z", "who": "review/exam-is/39e99f44d765", "usd": 0.002129}
+{"at": "2026-12-22T12:31:58Z", "who": "review/exam-was/f1fe08dc034a", "usd": 0.002427}
+{"at": "2026-12-22T12:31:59Z", "who": "review/exam-was/f22e2611891c", "usd": 0.00253}
+{"at": "2026-12-22T12:31:59Z", "who": "review/exam-is/3f0ba3104b49", "usd": 0.00234}
+{"at": "2026-12-22T12:32:00Z", "who": "review/exam-was/f3f5fcca87d4", "usd": 0.001844}
+{"at": "2026-12-22T12:32:02Z", "who": "review/exam-is/469cc15c88ea", "usd": 0.00225}
+{"at": "2026-12-22T12:32:03Z", "who": "desk/exam-was/e02/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00517169}
+{"at": "2026-12-22T12:32:03Z", "who": "review/exam-is/46ee310be71e", "usd": 0.002185}
+{"at": "2026-12-22T12:32:03Z", "who": "review/exam-is/47609aea7b0e", "usd": 0.002154}
+{"at": "2026-12-22T12:32:04Z", "who": "review/exam-was/f2d0d3aee212", "usd": 0.002572}
+{"at": "2026-12-22T12:32:08Z", "who": "review/exam-was/f5142a874086", "usd": 0.002315}
+{"at": "2026-12-22T12:32:08Z", "who": "review/exam-was/f42bca0c8eb9", "usd": 0.002544}
+{"at": "2026-12-22T12:32:08Z", "who": "desk/exam-is/e02/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0032243899999999997}
+{"at": "2026-12-22T12:32:08Z", "who": "desk/exam-is/e01/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0040178900000000005}
+{"at": "2026-12-22T12:32:09Z", "who": "review/exam-is/4965a6e2ba41", "usd": 0.002525}
+{"at": "2026-12-22T12:32:09Z", "who": "review/exam-was/f4be3d9473b2", "usd": 0.002549}
+{"at": "2026-12-22T12:32:09Z", "who": "desk/exam-was/e01/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00302079}
+{"at": "2026-12-22T12:32:10Z", "who": "review/exam-is/57d27f7d1667", "usd": 0.00226}
+{"at": "2026-12-22T12:32:10Z", "who": "review/exam-is/54638f310fe9", "usd": 0.002254}
+{"at": "2026-12-22T12:32:12Z", "who": "review/exam-is/5a7d5cb54903", "usd": 0.002446}
+{"at": "2026-12-22T12:32:12Z", "who": "review/exam-was/f5272086d02d", "usd": 0.002359}
+{"at": "2026-12-22T12:32:15Z", "who": "review/exam-is/5be91fee825c", "usd": 0.002141}
+{"at": "2026-12-22T12:32:15Z", "who": "review/exam-was/f6a0fd351508", "usd": 0.001997}
+{"at": "2026-12-22T12:32:15Z", "who": "review/exam-was/f663fa1da3ac", "usd": 0.002219}
+{"at": "2026-12-22T12:32:16Z", "who": "review/exam-is/6477a75736f3", "usd": 0.002132}
+{"at": "2026-12-22T12:32:17Z", "who": "review/exam-is/60c1e94e479a", "usd": 0.002289}
+{"at": "2026-12-22T12:32:17Z", "who": "review/exam-was/f5f03f359cea", "usd": 0.002419}
+{"at": "2026-12-22T12:32:18Z", "who": "review/exam-is/69da62106dc3", "usd": 0.002159}
+{"at": "2026-12-22T12:32:19Z", "who": "review/exam-was/f6a8bebf7d47", "usd": 0.002082}
+{"at": "2026-12-22T12:32:22Z", "who": "review/exam-is/70b790343cb9", "usd": 0.002348}
+{"at": "2026-12-22T12:32:23Z", "who": "review/exam-is/7407acd93d24", "usd": 0.002326}
+{"at": "2026-12-22T12:32:24Z", "who": "review/exam-is/76fbd7fae5ea", "usd": 0.002228}
+{"at": "2026-12-22T12:32:24Z", "who": "review/exam-was/fba25d088388", "usd": 0.002473}
+{"at": "2026-12-22T12:32:25Z", "who": "review/exam-was/f9969e2bee96", "usd": 0.002665}
+{"at": "2026-12-22T12:32:27Z", "who": "review/exam-is/775287c4352c", "usd": 0.002444}
+{"at": "2026-12-22T12:32:27Z", "who": "review/exam-was/fee3d91a1ded", "usd": 0.002548}
+{"at": "2026-12-22T12:32:28Z", "who": "desk/exam-was/e01/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00322759}
+{"at": "2026-12-22T12:32:29Z", "who": "review/exam-was/0069c0130b9e", "usd": 0.002351}
+{"at": "2026-12-22T12:32:30Z", "who": "review/exam-is/82c6b90e16b9", "usd": 0.002208}
+{"at": "2026-12-22T12:32:32Z", "who": "review/exam-is/88dc9a956a01", "usd": 0.002423}
+{"at": "2026-12-22T12:32:32Z", "who": "review/exam-was/03dd4819694e", "usd": 0.002323}
+{"at": "2026-12-22T12:32:33Z", "who": "desk/exam-is/e03/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01245189}
+{"at": "2026-12-22T12:32:33Z", "who": "review/exam-is/8f5146b583a5", "usd": 0.002236}
+{"at": "2026-12-22T12:32:35Z", "who": "review/exam-was/04edc8572472", "usd": 0.002436}
+{"at": "2026-12-22T12:32:36Z", "who": "review/exam-is/80a20da8150f", "usd": 0.004343}
+{"at": "2026-12-22T12:32:36Z", "who": "review/exam-was/0bb92320bd92", "usd": 0.002128}
+{"at": "2026-12-22T12:32:36Z", "who": "review/exam-was/08bbd6d53097", "usd": 0.002384}
+{"at": "2026-12-22T12:32:38Z", "who": "review/exam-is/9bfb4ca05563", "usd": 0.002421}
+{"at": "2026-12-22T12:32:38Z", "who": "review/exam-is/a663cc518b3f", "usd": 0.002249}
+{"at": "2026-12-22T12:32:41Z", "who": "review/exam-was/10fb5577b4c4", "usd": 0.002101}
+{"at": "2026-12-22T12:32:41Z", "who": "desk/exam-was/e01/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00277509}
+{"at": "2026-12-22T12:32:41Z", "who": "review/exam-is/a9b175f385e8", "usd": 0.002125}
+{"at": "2026-12-22T12:32:42Z", "who": "review/exam-was/0c2f1f3d7d65", "usd": 0.002343}
+{"at": "2026-12-22T12:32:43Z", "who": "review/exam-is/a83cc3af9c9a", "usd": 0.002613}
+{"at": "2026-12-22T12:32:44Z", "who": "review/exam-was/124f342fa134", "usd": 0.002193}
+{"at": "2026-12-22T12:32:44Z", "who": "review/exam-was/116f9392fe32", "usd": 0.002284}
+{"at": "2026-12-22T12:32:45Z", "who": "review/exam-is/b5240c498a51", "usd": 0.002319}
+{"at": "2026-12-22T12:32:45Z", "who": "sql/r1/again/q034", "usd": 0.006651}
+{"at": "2026-12-22T12:32:46Z", "who": "review/exam-is/b07fd0585ded", "usd": 0.002422}
+{"at": "2026-12-22T12:32:47Z", "who": "sql/r1/again/q069", "usd": 0.008127}
+{"at": "2026-12-22T12:32:48Z", "who": "review/exam-is/b53113e3d65c", "usd": 0.002269}
+{"at": "2026-12-22T12:32:48Z", "who": "review/exam-was/181f9934c982", "usd": 0.002157}
+{"at": "2026-12-22T12:32:49Z", "who": "desk/exam-is/e03/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0031303900000000003}
+{"at": "2026-12-22T12:32:49Z", "who": "desk/exam-was/e02/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.009307389999999999}
+{"at": "2026-12-22T12:32:50Z", "who": "review/exam-is/b5fc6b4b2bc0", "usd": 0.002242}
+{"at": "2026-12-22T12:32:50Z", "who": "desk/exam-was/e03/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01497379}
+{"at": "2026-12-22T12:32:51Z", "who": "review/exam-was/1c1a996627f7", "usd": 0.002176}
+{"at": "2026-12-22T12:32:51Z", "who": "sql/r1/again/q024", "usd": 0.008109}
+{"at": "2026-12-22T12:32:52Z", "who": "review/exam-was/1ca454c7c4d3", "usd": 0.002207}
+{"at": "2026-12-22T12:32:52Z", "who": "review/exam-was/1630f6fd0482", "usd": 0.002526}
+{"at": "2026-12-22T12:32:52Z", "who": "review/exam-is/b93cf664ff39", "usd": 0.002369}
+{"at": "2026-12-22T12:32:54Z", "who": "review/exam-was/1d627f9b51a2", "usd": 0.001984}
+{"at": "2026-12-22T12:32:56Z", "who": "review/exam-is/c7c8f285f1d3", "usd": 0.002438}
+{"at": "2026-12-22T12:32:56Z", "who": "sql/r1/again/q072", "usd": 0.010611}
+{"at": "2026-12-22T12:32:58Z", "who": "review/exam-is/cd4f699cac85", "usd": 0.002258}
+{"at": "2026-12-22T12:32:59Z", "who": "sql/r1/again/q034", "usd": 0.005397}
+{"at": "2026-12-22T12:33:00Z", "who": "review/exam-was/1f2513ccb1ca", "usd": 0.002374}
+{"at": "2026-12-22T12:33:00Z", "who": "review/exam-was/23315ceba917", "usd": 0.002094}
+{"at": "2026-12-22T12:33:00Z", "who": "review/exam-was/257511b0f841", "usd": 0.001748}
+{"at": "2026-12-22T12:33:01Z", "who": "review/exam-was/214d924997cc", "usd": 0.002408}
+{"at": "2026-12-22T12:33:01Z", "who": "review/exam-is/cf42fe0fc402", "usd": 0.002276}
+{"at": "2026-12-22T12:33:02Z", "who": "review/exam-is/bc5dbcf1ad86", "usd": 0.004838}
+{"at": "2026-12-22T12:33:03Z", "who": "desk/exam-was/e02/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00275199}
+{"at": "2026-12-22T12:33:04Z", "who": "desk/exam-is/e03/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0029083900000000003}
+{"at": "2026-12-22T12:33:05Z", "who": "review/exam-is/cf529538cc0d", "usd": 0.002553}
+{"at": "2026-12-22T12:33:05Z", "who": "review/exam-is/d0d5c2156064", "usd": 0.002311}
+{"at": "2026-12-22T12:33:07Z", "who": "review/exam-was/2b17e9f4cfd7", "usd": 0.002141}
+{"at": "2026-12-22T12:33:07Z", "who": "desk/exam-was/e01/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00444569}
+{"at": "2026-12-22T12:33:07Z", "who": "sql/r1/again/q069", "usd": 0.008147}
+{"at": "2026-12-22T12:33:07Z", "who": "review/exam-was/2d3d94096f93", "usd": 0.002058}
+{"at": "2026-12-22T12:33:07Z", "who": "review/exam-was/27821eea1ded", "usd": 0.00225}
+{"at": "2026-12-22T12:33:08Z", "who": "review/exam-is/d393fb28732f", "usd": 0.002328}
+{"at": "2026-12-22T12:33:09Z", "who": "review/exam-was/287025df8ad2", "usd": 0.002355}
+{"at": "2026-12-22T12:33:10Z", "who": "sql/r1/again/q072", "usd": 0.005874}
+{"at": "2026-12-22T12:33:10Z", "who": "review/exam-is/d75c44015dd8", "usd": 0.00251}
+{"at": "2026-12-22T12:33:12Z", "who": "review/exam-is/d9e003874789", "usd": 0.00228}
+{"at": "2026-12-22T12:33:13Z", "who": "review/exam-is/dc6e58298e86", "usd": 0.002279}
+{"at": "2026-12-22T12:33:13Z", "who": "sql/r1/again/q034", "usd": 0.006243}
+{"at": "2026-12-22T12:33:14Z", "who": "review/exam-is/de073aeaee54", "usd": 0.002031}
+{"at": "2026-12-22T12:33:15Z", "who": "review/exam-was/33d3a9eee097", "usd": 0.00204}
+{"at": "2026-12-22T12:33:16Z", "who": "review/exam-was/3334d814c45b", "usd": 0.002268}
+{"at": "2026-12-22T12:33:16Z", "who": "desk/exam-is/e03/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0029597900000000003}
+{"at": "2026-12-22T12:33:17Z", "who": "review/exam-was/338f70d0a26e", "usd": 0.002476}
+{"at": "2026-12-22T12:33:18Z", "who": "review/exam-is/e3134203c6ba", "usd": 0.002292}
+{"at": "2026-12-22T12:33:19Z", "who": "review/exam-is/eee4dc62d863", "usd": 0.002177}
+{"at": "2026-12-22T12:33:20Z", "who": "review/exam-is/e36e7e9ce840", "usd": 0.002361}
+{"at": "2026-12-22T12:33:20Z", "who": "review/exam-was/308ac00b0540", "usd": 0.002886}
+{"at": "2026-12-22T12:33:21Z", "who": "sql/r1/again/q024", "usd": 0.008283}
+{"at": "2026-12-22T12:33:22Z", "who": "desk/exam-is/e01/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.012264790000000001}
+{"at": "2026-12-22T12:33:23Z", "who": "desk/exam-was/e02/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00348859}
+{"at": "2026-12-22T12:33:23Z", "who": "review/exam-was/36c615cd07fe", "usd": 0.002219}
+{"at": "2026-12-22T12:33:24Z", "who": "review/exam-was/37d744c12611", "usd": 0.002217}
+{"at": "2026-12-22T12:33:24Z", "who": "review/exam-was/37ec6c3bef9c", "usd": 0.002156}
+{"at": "2026-12-22T12:33:24Z", "who": "desk/exam-was/e01/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0037076899999999996}
+{"at": "2026-12-22T12:33:25Z", "who": "review/exam-is/ef769c163886", "usd": 0.002266}
+{"at": "2026-12-22T12:33:25Z", "who": "sql/r1/again/q069", "usd": 0.007921}
+{"at": "2026-12-22T12:33:25Z", "who": "sql/r1/again/q072", "usd": 0.005797}
+{"at": "2026-12-22T12:33:27Z", "who": "desk/exam-is/e03/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00279819}
+{"at": "2026-12-22T12:33:27Z", "who": "review/exam-is/f188668abca8", "usd": 0.002279}
+{"at": "2026-12-22T12:33:28Z", "who": "review/exam-was/3f0ba3104b49", "usd": 0.00169}
+{"at": "2026-12-22T12:33:28Z", "who": "review/exam-is/ef0047e25ee5", "usd": 0.002661}
+{"at": "2026-12-22T12:33:29Z", "who": "review/exam-was/38492d2c86db", "usd": 0.002227}
+{"at": "2026-12-22T12:33:29Z", "who": "review/exam-was/39e99f44d765", "usd": 0.002081}
+{"at": "2026-12-22T12:33:30Z", "who": "review/exam-is/e9b68d731d27", "usd": 0.004977}
+{"at": "2026-12-22T12:33:31Z", "who": "review/exam-is/f318f2fe7c6b", "usd": 0.002175}
+{"at": "2026-12-22T12:33:31Z", "who": "review/exam-was/469cc15c88ea", "usd": 0.002221}
+{"at": "2026-12-22T12:33:33Z", "who": "review/exam-is/fcb8748a8493", "usd": 0.00215}
+{"at": "2026-12-22T12:33:34Z", "who": "desk/exam-was/e02/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00261039}
+{"at": "2026-12-22T12:33:34Z", "who": "review/exam-was/46ee310be71e", "usd": 0.002175}
+{"at": "2026-12-22T12:33:35Z", "who": "review/exam-was/47609aea7b0e", "usd": 0.00201}
+{"at": "2026-12-22T12:33:35Z", "who": "sql/r1/again/q034", "usd": 0.007701}
+{"at": "2026-12-22T12:33:38Z", "who": "review/exam-was/4965a6e2ba41", "usd": 0.002301}
+{"at": "2026-12-22T12:33:38Z", "who": "desk/exam-is/e03/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0030136900000000003}
+{"at": "2026-12-22T12:33:38Z", "who": "desk/exam-is/e01/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00311189}
+{"at": "2026-12-22T12:33:38Z", "who": "review/exam-was/54638f310fe9", "usd": 0.002237}
+{"at": "2026-12-22T12:33:39Z", "who": "desk/exam-is/e02/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01489799}
+{"at": "2026-12-22T12:33:42Z", "who": "sql/r1/again/q024", "usd": 0.006091}
+{"at": "2026-12-22T12:33:42Z", "who": "sql/r1/again/q072", "usd": 0.006153}
+{"at": "2026-12-22T12:33:42Z", "who": "review/exam-was/5a7d5cb54903", "usd": 0.002294}
+{"at": "2026-12-22T12:33:44Z", "who": "desk/exam-was/e02/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.0028474900000000003}
+{"at": "2026-12-22T12:33:45Z", "who": "review/exam-was/57d27f7d1667", "usd": 0.002554}
+{"at": "2026-12-22T12:33:46Z", "who": "desk/exam-was/e01/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.003959590000000001}
+{"at": "2026-12-22T12:33:47Z", "who": "review/exam-was/5be91fee825c", "usd": 0.002522}
+{"at": "2026-12-22T12:33:48Z", "who": "sql/r1/again/q069", "usd": 0.008377}
+{"at": "2026-12-22T12:33:49Z", "who": "review/exam-was/60c1e94e479a", "usd": 0.002463}
+{"at": "2026-12-22T12:33:52Z", "who": "sql/r1/again/q034", "usd": 0.007923}
+{"at": "2026-12-22T12:33:52Z", "who": "review/exam-was/6477a75736f3", "usd": 0.00251}
+{"at": "2026-12-22T12:33:54Z", "who": "desk/exam-is/e01/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00305719}
+{"at": "2026-12-22T12:33:55Z", "who": "review/exam-was/69da62106dc3", "usd": 0.002552}
+{"at": "2026-12-22T12:33:57Z", "who": "desk/exam-is/e03/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0037456900000000003}
+{"at": "2026-12-22T12:33:57Z", "who": "review/exam-was/70b790343cb9", "usd": 0.002338}
+{"at": "2026-12-22T12:33:57Z", "who": "sql/r1/again/q072", "usd": 0.007831}
+{"at": "2026-12-22T12:34:00Z", "who": "review/exam-was/7407acd93d24", "usd": 0.00262}
+{"at": "2026-12-22T12:34:02Z", "who": "review/exam-was/775287c4352c", "usd": 0.002071}
+{"at": "2026-12-22T12:34:03Z", "who": "desk/exam-is/e02/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0037936900000000006}
+{"at": "2026-12-22T12:34:04Z", "who": "sql/r1/again/q024", "usd": 0.007732}
+{"at": "2026-12-22T12:34:04Z", "who": "review/exam-was/76fbd7fae5ea", "usd": 0.002469}
+{"at": "2026-12-22T12:34:05Z", "who": "sql/r1/again/q069", "usd": 0.008013}
+{"at": "2026-12-22T12:34:06Z", "who": "sql/r1/again/q076", "usd": 0.005781}
+{"at": "2026-12-22T12:34:07Z", "who": "review/exam-was/80a20da8150f", "usd": 0.002478}
+{"at": "2026-12-22T12:34:09Z", "who": "review/exam-was/82c6b90e16b9", "usd": 0.002328}
+{"at": "2026-12-22T12:34:09Z", "who": "desk/exam-was/e03/05-day3-first/call8", "model": "claude-haiku-5-5", "usd": 0.013736189999999999}
+{"at": "2026-12-22T12:34:09Z", "who": "desk/exam-is/e01/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0032776899999999998}
+{"at": "2026-12-22T12:34:09Z", "who": "review/exam-was/88dc9a956a01", "usd": 0.00215}
+{"at": "2026-12-22T12:34:10Z", "who": "desk/exam-was/e02/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0045595900000000005}
+{"at": "2026-12-22T12:34:14Z", "who": "review/exam-was/8f5146b583a5", "usd": 0.00219}
+{"at": "2026-12-22T12:34:15Z", "who": "sql/r1/again/q079", "usd": 0.006719}
+{"at": "2026-12-22T12:34:16Z", "who": "review/exam-was/a663cc518b3f", "usd": 0.002231}
+{"at": "2026-12-22T12:34:17Z", "who": "review/exam-was/9bfb4ca05563", "usd": 0.002576}
+{"at": "2026-12-22T12:34:18Z", "who": "review/exam-was/a83cc3af9c9a", "usd": 0.00238}
+{"at": "2026-12-22T12:34:21Z", "who": "desk/exam-was/e03/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00271169}
+{"at": "2026-12-22T12:34:22Z", "who": "desk/exam-was/e02/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0029985899999999998}
+{"at": "2026-12-22T12:34:23Z", "who": "sql/r1/again/q024", "usd": 0.005966}
+{"at": "2026-12-22T12:34:23Z", "who": "sql/r1/again/q076", "usd": 0.006273}
+{"at": "2026-12-22T12:34:23Z", "who": "sql/r1/again/q082", "usd": 0.005911}
+{"at": "2026-12-22T12:34:24Z", "who": "desk/exam-is/e02/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00345339}
+{"at": "2026-12-22T12:34:25Z", "who": "review/exam-was/a9b175f385e8", "usd": 0.002586}
+{"at": "2026-12-22T12:34:26Z", "who": "review/exam-was/b53113e3d65c", "usd": 0.002237}
+{"at": "2026-12-22T12:34:29Z", "who": "review/exam-was/b5240c498a51", "usd": 0.002773}
+{"at": "2026-12-22T12:34:29Z", "who": "review/exam-was/b07fd0585ded", "usd": 0.002803}
+{"at": "2026-12-22T12:34:33Z", "who": "review/exam-was/b93cf664ff39", "usd": 0.002132}
+{"at": "2026-12-22T12:34:34Z", "who": "review/exam-was/b5fc6b4b2bc0", "usd": 0.002378}
+{"at": "2026-12-22T12:34:38Z", "who": "review/exam-was/c7c8f285f1d3", "usd": 0.002381}
+{"at": "2026-12-22T12:34:38Z", "who": "desk/exam-is/e01/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00513919}
+{"at": "2026-12-22T12:34:38Z", "who": "sql/r1/again/q082", "usd": 0.005839}
+{"at": "2026-12-22T12:34:40Z", "who": "sql/r1/again/q079", "usd": 0.009431}
+{"at": "2026-12-22T12:34:40Z", "who": "review/exam-was/cd4f699cac85", "usd": 0.00221}
+{"at": "2026-12-22T12:34:41Z", "who": "desk/exam-was/e03/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00327879}
+{"at": "2026-12-22T12:34:41Z", "who": "review/exam-was/bc5dbcf1ad86", "usd": 0.002634}
+{"at": "2026-12-22T12:34:41Z", "who": "sql/r1/again/q109", "usd": 0.006884}
+{"at": "2026-12-22T12:34:41Z", "who": "desk/exam-is/e02/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00345949}
+{"at": "2026-12-22T12:34:42Z", "who": "review/exam-was/cf42fe0fc402", "usd": 0.002306}
+{"at": "2026-12-22T12:34:43Z", "who": "review/exam-was/cf529538cc0d", "usd": 0.00197}
+{"at": "2026-12-22T12:34:45Z", "who": "sql/r1/again/q076", "usd": 0.008118}
+{"at": "2026-12-22T12:34:49Z", "who": "desk/exam-was/e03/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0022602900000000003}
+{"at": "2026-12-22T12:34:49Z", "who": "desk/exam-is/e01/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00297699}
+{"at": "2026-12-22T12:34:50Z", "who": "review/exam-was/d0d5c2156064", "usd": 0.002417}
+{"at": "2026-12-22T12:34:50Z", "who": "review/exam-was/d393fb28732f", "usd": 0.002411}
+{"at": "2026-12-22T12:34:54Z", "who": "review/exam-was/d9e003874789", "usd": 0.002511}
+{"at": "2026-12-22T12:34:55Z", "who": "sql/r1/again/q082", "usd": 0.005935}
+{"at": "2026-12-22T12:34:57Z", "who": "review/exam-was/dc6e58298e86", "usd": 0.002269}
+{"at": "2026-12-22T12:34:59Z", "who": "desk/exam-was/e03/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00284029}
+{"at": "2026-12-22T12:34:59Z", "who": "review/exam-was/de073aeaee54", "usd": 0.002446}
+{"at": "2026-12-22T12:35:01Z", "who": "sql/r1/again/q109", "usd": 0.006962}
+{"at": "2026-12-22T12:35:01Z", "who": "review/exam-was/d75c44015dd8", "usd": 0.004714}
+{"at": "2026-12-22T12:35:01Z", "who": "desk/exam-is/e01/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0030720900000000004}
+{"at": "2026-12-22T12:35:02Z", "who": "review/exam-was/e3134203c6ba", "usd": 0.002291}
+{"at": "2026-12-22T12:35:03Z", "who": "sql/r1/again/q079", "usd": 0.009453}
+{"at": "2026-12-22T12:35:05Z", "who": "desk/exam-is/e03/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.011747190000000001}
+{"at": "2026-12-22T12:35:05Z", "who": "desk/exam-was/e01/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01278769}
+{"at": "2026-12-22T12:35:07Z", "who": "review/exam-was/e36e7e9ce840", "usd": 0.002473}
+{"at": "2026-12-22T12:35:08Z", "who": "sql/r1/again/q082", "usd": 0.005875}
+{"at": "2026-12-22T12:35:08Z", "who": "review/exam-was/eee4dc62d863", "usd": 0.002202}
+{"at": "2026-12-22T12:35:08Z", "who": "sql/r1/again/q076", "usd": 0.008363}
+{"at": "2026-12-22T12:35:08Z", "who": "review/exam-was/e9b68d731d27", "usd": 0.00236}
+{"at": "2026-12-22T12:35:09Z", "who": "desk/exam-was/e03/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00272999}
+{"at": "2026-12-22T12:35:11Z", "who": "desk/exam-is/e02/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00499609}
+{"at": "2026-12-22T12:35:13Z", "who": "review/exam-was/ef0047e25ee5", "usd": 0.002601}
+{"at": "2026-12-22T12:35:15Z", "who": "review/exam-was/f188668abca8", "usd": 0.002128}
+{"at": "2026-12-22T12:35:16Z", "who": "review/exam-was/f318f2fe7c6b", "usd": 0.00226}
+{"at": "2026-12-22T12:35:18Z", "who": "desk/exam-was/e03/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0026628900000000002}
+{"at": "2026-12-22T12:35:18Z", "who": "review/exam-was/ef769c163886", "usd": 0.002652}
+{"at": "2026-12-22T12:35:18Z", "who": "review/exam-was/fcb8748a8493", "usd": 0.002078}
+{"at": "2026-12-22T12:35:19Z", "who": "desk/exam-was/e04/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00269109}
+{"at": "2026-12-22T12:35:22Z", "who": "desk/exam-is/e04/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0030726900000000003}
+{"at": "2026-12-22T12:35:22Z", "who": "desk/exam-is/e02/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0031227900000000003}
+{"at": "2026-12-22T12:35:23Z", "who": "sql/r1/again/q079", "usd": 0.006721}
+{"at": "2026-12-22T12:35:23Z", "who": "sql/r1/again/q109", "usd": 0.007251}
+{"at": "2026-12-22T12:35:24Z", "who": "sql/r1/again/q082", "usd": 0.006078}
+{"at": "2026-12-22T12:35:24Z", "who": "sql/r1/again/q076", "usd": 0.005744}
+{"at": "2026-12-22T12:35:35Z", "who": "desk/exam-was/e02/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.012505289999999999}
+{"at": "2026-12-22T12:35:39Z", "who": "sql/r1/again/q109", "usd": 0.006693}
+{"at": "2026-12-22T12:35:39Z", "who": "desk/exam-was/e04/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00339599}
+{"at": "2026-12-22T12:35:41Z", "who": "desk/exam-is/e04/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00320489}
+{"at": "2026-12-22T12:35:43Z", "who": "desk/exam-is/e02/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00415829}
+{"at": "2026-12-22T12:35:46Z", "who": "sql/r1/again/q079", "usd": 0.009425}
+{"at": "2026-12-22T12:35:54Z", "who": "desk/exam-is/e04/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00281459}
+{"at": "2026-12-22T12:35:56Z", "who": "desk/exam-was/e04/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00307099}
+{"at": "2026-12-22T12:36:01Z", "who": "desk/exam-is/e01/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01107589}
+{"at": "2026-12-22T12:36:03Z", "who": "desk/exam-was/e05/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0043337900000000006}
+{"at": "2026-12-22T12:36:05Z", "who": "sql/r1/again/q109", "usd": 0.010096}
+{"at": "2026-12-22T12:36:14Z", "who": "desk/exam-was/e03/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01016199}
+{"at": "2026-12-22T12:36:16Z", "who": "desk/exam-is/e05/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00289669}
+{"at": "2026-12-22T12:36:16Z", "who": "desk/exam-was/e05/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00261509}
+{"at": "2026-12-22T12:36:20Z", "who": "desk/exam-was/e04/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00455219}
+{"at": "2026-12-22T12:36:22Z", "who": "desk/exam-is/e04/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00478719}
+{"at": "2026-12-22T12:36:30Z", "who": "desk/exam-was/e06/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00301649}
+{"at": "2026-12-22T12:36:30Z", "who": "desk/exam-is/e05/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00268729}
+{"at": "2026-12-22T12:36:31Z", "who": "desk/exam-is/e02/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.009634789999999999}
+{"at": "2026-12-22T12:36:32Z", "who": "desk/exam-was/e05/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00304239}
+{"at": "2026-12-22T12:36:34Z", "who": "desk/exam-is/e04/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00323389}
+{"at": "2026-12-22T12:36:44Z", "who": "desk/exam-was/e06/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00256339}
+{"at": "2026-12-22T12:36:44Z", "who": "desk/exam-is/e04/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0028098900000000002}
+{"at": "2026-12-22T12:36:45Z", "who": "desk/exam-is/e05/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00292829}
+{"at": "2026-12-22T12:36:47Z", "who": "desk/exam-was/e04/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00484879}
+{"at": "2026-12-22T12:36:49Z", "who": "desk/exam-is/e06/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0033035900000000003}
+{"at": "2026-12-22T12:36:54Z", "who": "desk/exam-was/e05/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00424829}
+{"at": "2026-12-22T12:37:03Z", "who": "desk/exam-is/e06/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00259079}
+{"at": "2026-12-22T12:37:06Z", "who": "desk/exam-is/e05/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00410709}
+{"at": "2026-12-22T12:37:06Z", "who": "desk/exam-was/e06/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.0038848900000000002}
+{"at": "2026-12-22T12:37:15Z", "who": "desk/exam-is/e06/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00272899}
+{"at": "2026-12-22T12:37:19Z", "who": "desk/exam-was/e04/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0051662900000000005}
+{"at": "2026-12-22T12:37:20Z", "who": "desk/exam-was/e05/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00469229}
+{"at": "2026-12-22T12:37:25Z", "who": "desk/exam-was/e06/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00375939}
+{"at": "2026-12-22T12:37:27Z", "who": "desk/exam-is/e05/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00402659}
+{"at": "2026-12-22T12:37:29Z", "who": "desk/exam-is/e04/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.00886429}
+{"at": "2026-12-22T12:37:30Z", "who": "desk/exam-is/e04/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:37:42Z", "who": "desk/exam-is/e05/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00342659}
+{"at": "2026-12-22T12:37:45Z", "who": "desk/exam-was/e05/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00465019}
+{"at": "2026-12-22T12:37:47Z", "who": "desk/exam-is/e04/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0031503900000000003}
+{"at": "2026-12-22T12:37:49Z", "who": "desk/exam-is/e06/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.0058243900000000005}
+{"at": "2026-12-22T12:37:54Z", "who": "desk/exam-was/e06/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00481549}
+{"at": "2026-12-22T12:38:06Z", "who": "desk/exam-is/e06/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00365639}
+{"at": "2026-12-22T12:38:07Z", "who": "desk/exam-is/e04/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0033521900000000006}
+{"at": "2026-12-22T12:38:19Z", "who": "desk/exam-is/e04/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00276069}
+{"at": "2026-12-22T12:38:23Z", "who": "desk/exam-is/e05/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.008402689999999999}
+{"at": "2026-12-22T12:38:23Z", "who": "desk/exam-is/e06/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00364699}
+{"at": "2026-12-22T12:38:25Z", "who": "desk/exam-was/e06/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.005268190000000001}
+{"at": "2026-12-22T12:38:35Z", "who": "desk/exam-was/e04/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01278989}
+{"at": "2026-12-22T12:38:36Z", "who": "desk/exam-was/e04/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:38:39Z", "who": "desk/exam-is/e04/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.003913690000000001}
+{"at": "2026-12-22T12:38:42Z", "who": "desk/exam-is/e05/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00335079}
+{"at": "2026-12-22T12:38:48Z", "who": "desk/exam-was/e05/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01143779}
+{"at": "2026-12-22T12:38:52Z", "who": "desk/exam-is/e04/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00325359}
+{"at": "2026-12-22T12:38:54Z", "who": "desk/exam-was/e04/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0034633900000000002}
+{"at": "2026-12-22T12:38:57Z", "who": "desk/exam-is/e05/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00272409}
+{"at": "2026-12-22T12:39:05Z", "who": "desk/exam-was/e05/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00297249}
+{"at": "2026-12-22T12:39:06Z", "who": "sql/r1/fix", "usd": 0.356317}
+{"at": "2026-12-22T12:39:10Z", "who": "desk/exam-is/e04/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.0036715899999999997}
+{"at": "2026-12-22T12:39:11Z", "who": "desk/exam-is/e05/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0029131900000000004}
+{"at": "2026-12-22T12:39:13Z", "who": "desk/exam-was/e04/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00325889}
+{"at": "2026-12-22T12:39:17Z", "who": "desk/exam-was/e06/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.00951869}
+{"at": "2026-12-22T12:39:19Z", "who": "desk/exam-was/e06/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:39:22Z", "who": "desk/exam-is/e05/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00295709}
+{"at": "2026-12-22T12:39:22Z", "who": "desk/exam-is/e05/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:39:24Z", "who": "desk/exam-was/e05/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00316299}
+{"at": "2026-12-22T12:39:24Z", "who": "desk/exam-was/e04/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00244139}
+{"at": "2026-12-22T12:39:34Z", "who": "desk/exam-is/e05/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0030305899999999997}
+{"at": "2026-12-22T12:39:36Z", "who": "desk/exam-was/e06/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0033559899999999997}
+{"at": "2026-12-22T12:39:37Z", "who": "sql/r1-beside/q018", "usd": 0.007403}
+{"at": "2026-12-22T12:39:39Z", "who": "desk/exam-is/e06/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.012920290000000001}
+{"at": "2026-12-22T12:39:39Z", "who": "desk/exam-was/e05/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00250189}
+{"at": "2026-12-22T12:39:40Z", "who": "desk/exam-is/e06/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:39:40Z", "who": "sql/r1-beside/q005", "usd": 0.008595}
+{"at": "2026-12-22T12:39:40Z", "who": "sql/r1-beside/q004", "usd": 0.008922}
+{"at": "2026-12-22T12:39:44Z", "who": "sql/r1-beside/q002", "usd": 0.006811}
+{"at": "2026-12-22T12:39:46Z", "who": "desk/exam-is/e05/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.0030120900000000003}
+{"at": "2026-12-22T12:39:47Z", "who": "sql/r1-beside/q001", "usd": 0.00948}
+{"at": "2026-12-22T12:39:47Z", "who": "sql/r1-beside/q022", "usd": 0.010936}
+{"at": "2026-12-22T12:39:51Z", "who": "desk/exam-was/e04/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00453239}
+{"at": "2026-12-22T12:39:52Z", "who": "sql/r1-beside/q006", "usd": 0.011343}
+{"at": "2026-12-22T12:39:54Z", "who": "sql/r1-beside/q015", "usd": 0.014114}
+{"at": "2026-12-22T12:39:55Z", "who": "desk/exam-was/e06/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00319509}
+{"at": "2026-12-22T12:40:01Z", "who": "desk/exam-is/e06/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0036129900000000004}
+{"at": "2026-12-22T12:40:01Z", "who": "desk/exam-is/e04/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00969869}
+{"at": "2026-12-22T12:40:01Z", "who": "sql/r1-beside/q030", "usd": 0.00695}
+{"at": "2026-12-22T12:40:02Z", "who": "sql/r1-beside/q023", "usd": 0.009118}
+{"at": "2026-12-22T12:40:07Z", "who": "sql/r1-beside/q025", "usd": 0.00926}
+{"at": "2026-12-22T12:40:08Z", "who": "desk/exam-was/e04/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00357959}
+{"at": "2026-12-22T12:40:08Z", "who": "sql/r1-beside/q042", "usd": 0.007093}
+{"at": "2026-12-22T12:40:10Z", "who": "desk/exam-was/e05/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.005115690000000001}
+{"at": "2026-12-22T12:40:10Z", "who": "desk/exam-was/e05/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:40:11Z", "who": "sql/r1-beside/q034", "usd": 0.009036}
+{"at": "2026-12-22T12:40:13Z", "who": "sql/r1-beside/q024", "usd": 0.010393}
+{"at": "2026-12-22T12:40:16Z", "who": "desk/exam-was/e06/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00339039}
+{"at": "2026-12-22T12:40:17Z", "who": "desk/exam-is/e06/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00268929}
+{"at": "2026-12-22T12:40:17Z", "who": "desk/exam-is/e04/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00311639}
+{"at": "2026-12-22T12:40:23Z", "who": "sql/r1-beside/q055", "usd": 0.006304}
+{"at": "2026-12-22T12:40:25Z", "who": "desk/exam-is/e04/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00210719}
+{"at": "2026-12-22T12:40:26Z", "who": "sql/r1-beside/q050", "usd": 0.009489}
+{"at": "2026-12-22T12:40:29Z", "who": "desk/exam-was/e05/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00374659}
+{"at": "2026-12-22T12:40:30Z", "who": "desk/exam-is/e06/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00295319}
+{"at": "2026-12-22T12:40:30Z", "who": "sql/r1-beside/q061", "usd": 0.007456}
+{"at": "2026-12-22T12:40:32Z", "who": "sql/r1-beside/q072", "usd": 0.007124}
+{"at": "2026-12-22T12:40:33Z", "who": "desk/exam-was/e04/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00422069}
+{"at": "2026-12-22T12:40:34Z", "who": "sql/r1-beside/q068", "usd": 0.007352}
+{"at": "2026-12-22T12:40:35Z", "who": "sql/r1-beside/q060", "usd": 0.010837}
+{"at": "2026-12-22T12:40:35Z", "who": "desk/exam-is/e05/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00969519}
+{"at": "2026-12-22T12:40:35Z", "who": "sql/r1-beside/q044", "usd": 0.016296}
+{"at": "2026-12-22T12:40:36Z", "who": "desk/exam-is/e04/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00277799}
+{"at": "2026-12-22T12:40:38Z", "who": "sql/r1-beside/q069", "usd": 0.00997}
+{"at": "2026-12-22T12:40:43Z", "who": "desk/exam-was/e06/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00467139}
+{"at": "2026-12-22T12:40:48Z", "who": "desk/exam-is/e06/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00368059}
+{"at": "2026-12-22T12:40:48Z", "who": "desk/exam-was/e05/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.0036289900000000003}
+{"at": "2026-12-22T12:40:51Z", "who": "desk/exam-is/e05/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00257779}
+{"at": "2026-12-22T12:40:53Z", "who": "desk/exam-is/e04/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00340179}
+{"at": "2026-12-22T12:40:53Z", "who": "sql/r1-beside/q078", "usd": 0.007529}
+{"at": "2026-12-22T12:40:53Z", "who": "sql/r1-beside/q076", "usd": 0.006937}
+{"at": "2026-12-22T12:40:54Z", "who": "sql/r1-beside/q082", "usd": 0.007022}
+{"at": "2026-12-22T12:40:54Z", "who": "sql/r1-beside/q079", "usd": 0.007592}
+{"at": "2026-12-22T12:40:56Z", "who": "sql/r1-beside/q073", "usd": 0.011063}
+{"at": "2026-12-22T12:40:58Z", "who": "sql/r1-beside/q089", "usd": 0.006747}
+{"at": "2026-12-22T12:41:00Z", "who": "sql/r1-beside/q093", "usd": 0.00706}
+{"at": "2026-12-22T12:41:00Z", "who": "sql/r1-beside/q077", "usd": 0.007672}
+{"at": "2026-12-22T12:41:02Z", "who": "desk/exam-is/e06/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0034333899999999997}
+{"at": "2026-12-22T12:41:04Z", "who": "desk/exam-is/e04/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00310659}
+{"at": "2026-12-22T12:41:08Z", "who": "desk/exam-is/e05/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0029283900000000003}
+{"at": "2026-12-22T12:41:11Z", "who": "desk/exam-was/e06/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00480009}
+{"at": "2026-12-22T12:41:12Z", "who": "desk/exam-is/e06/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00286969}
+{"at": "2026-12-22T12:41:16Z", "who": "sql/r1-beside/q105", "usd": 0.007503}
+{"at": "2026-12-22T12:41:17Z", "who": "sql/r1-beside/q108", "usd": 0.007759}
+{"at": "2026-12-22T12:41:20Z", "who": "desk/exam-is/e05/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00287179}
+{"at": "2026-12-22T12:41:21Z", "who": "sql/r1-beside/q120", "usd": 0.006601}
+{"at": "2026-12-22T12:41:22Z", "who": "sql/r1-beside/q109", "usd": 0.008074}
+{"at": "2026-12-22T12:41:22Z", "who": "sql/r1-beside/q114", "usd": 0.007549}
+{"at": "2026-12-22T12:41:25Z", "who": "sql/r1-beside/q098", "usd": 0.011005}
+{"at": "2026-12-22T12:41:27Z", "who": "sql/r1-beside/q097", "usd": 0.010939}
+{"at": "2026-12-22T12:41:29Z", "who": "desk/exam-is/e04/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0045820900000000005}
+{"at": "2026-12-22T12:41:31Z", "who": "desk/exam-was/e04/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01059099}
+{"at": "2026-12-22T12:41:32Z", "who": "sql/r1-beside/q119", "usd": 0.008317}
+{"at": "2026-12-22T12:41:35Z", "who": "sql/r1-beside/q125", "usd": 0.006261}
+{"at": "2026-12-22T12:41:35Z", "who": "desk/exam-was/e05/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00933799}
+{"at": "2026-12-22T12:41:36Z", "who": "desk/exam-was/e06/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00445479}
+{"at": "2026-12-22T12:41:39Z", "who": "sql/r1-beside/q121", "usd": 0.00664}
+{"at": "2026-12-22T12:41:42Z", "who": "desk/exam-is/e04/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.0030975900000000003}
+{"at": "2026-12-22T12:41:43Z", "who": "sql/r1-beside/q126", "usd": 0.006535}
+{"at": "2026-12-22T12:41:44Z", "who": "desk/exam-was/e04/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.0026197900000000003}
+{"at": "2026-12-22T12:41:44Z", "who": "desk/exam-was/e05/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00202389}
+{"at": "2026-12-22T12:41:45Z", "who": "sql/r1-beside/q135", "usd": 0.006734}
+{"at": "2026-12-22T12:41:47Z", "who": "sql/r1-beside/q140", "usd": 0.006631}
+{"at": "2026-12-22T12:41:49Z", "who": "desk/exam-is/e06/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00752619}
+{"at": "2026-12-22T12:41:49Z", "who": "sql/r1-beside/q148", "usd": 0.007067}
+{"at": "2026-12-22T12:41:55Z", "who": "sql/r1-beside/q158", "usd": 0.00546}
+{"at": "2026-12-22T12:41:58Z", "who": "desk/exam-is/e05/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00579589}
+{"at": "2026-12-22T12:41:58Z", "who": "desk/exam-was/e05/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00272929}
+{"at": "2026-12-22T12:41:59Z", "who": "sql/r1-beside/q154", "usd": 0.0069}
+{"at": "2026-12-22T12:42:00Z", "who": "sql/r1-beside/q129", "usd": 0.010635}
+{"at": "2026-12-22T12:42:03Z", "who": "sql/r1-beside/q160", "usd": 0.005705}
+{"at": "2026-12-22T12:42:05Z", "who": "desk/exam-was/e04/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0035594900000000002}
+{"at": "2026-12-22T12:42:07Z", "who": "sql/r1-beside/q163", "usd": 0.010651}
+{"at": "2026-12-22T12:42:10Z", "who": "sql/r1-beside/q170", "usd": 0.00787}
+{"at": "2026-12-22T12:42:11Z", "who": "desk/exam-is/e06/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00360989}
+{"at": "2026-12-22T12:42:12Z", "who": "sql/r1-beside/q166", "usd": 0.007954}
+{"at": "2026-12-22T12:42:13Z", "who": "desk/exam-was/e05/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00289579}
+{"at": "2026-12-22T12:42:13Z", "who": "sql/r1-beside/q159", "usd": 0.009545}
+{"at": "2026-12-22T12:42:14Z", "who": "desk/exam-is/e05/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.0036220899999999997}
+{"at": "2026-12-22T12:42:15Z", "who": "desk/exam-was/e06/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00824319}
+{"at": "2026-12-22T12:42:16Z", "who": "desk/exam-was/e04/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0025579900000000004}
+{"at": "2026-12-22T12:42:20Z", "who": "sql/r1-beside/q164", "usd": 0.015275}
+{"at": "2026-12-22T12:42:21Z", "who": "sql/r1-beside/q186", "usd": 0.008373}
+{"at": "2026-12-22T12:42:22Z", "who": "sql/r1-beside/q185", "usd": 0.009932}
+{"at": "2026-12-22T12:42:26Z", "who": "desk/exam-is/e06/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00296889}
+{"at": "2026-12-22T12:42:30Z", "who": "sql/r1-beside/q179", "usd": 0.010096}
+{"at": "2026-12-22T12:42:30Z", "who": "desk/exam-was/e06/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00290909}
+{"at": "2026-12-22T12:42:34Z", "who": "desk/exam-is/e05/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0041434900000000005}
+{"at": "2026-12-22T12:42:37Z", "who": "sql/r1-beside/q194", "usd": 0.006608}
+{"at": "2026-12-22T12:42:37Z", "who": "sql/r1-beside/q192", "usd": 0.010796}
+{"at": "2026-12-22T12:42:38Z", "who": "sql/r1-beside/q201", "usd": 0.006165}
+{"at": "2026-12-22T12:42:40Z", "who": "desk/exam-was/e05/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.0048627900000000005}
+{"at": "2026-12-22T12:42:42Z", "who": "sql/r1-beside/q198", "usd": 0.007825}
+{"at": "2026-12-22T12:42:42Z", "who": "desk/exam-is/e06/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0033321900000000005}
+{"at": "2026-12-22T12:42:44Z", "who": "desk/exam-was/e04/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00484919}
+{"at": "2026-12-22T12:42:45Z", "who": "sql/r1-beside/q207", "usd": 0.007672}
+{"at": "2026-12-22T12:42:46Z", "who": "sql/r1-beside/q208", "usd": 0.00776}
+{"at": "2026-12-22T12:42:46Z", "who": "desk/exam-was/e06/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0028541900000000004}
+{"at": "2026-12-22T12:42:51Z", "who": "sql/r1-beside/q189", "usd": 0.011381}
+{"at": "2026-12-22T12:42:57Z", "who": "desk/exam-was/e05/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.0034098900000000005}
+{"at": "2026-12-22T12:42:59Z", "who": "desk/exam-was/e06/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00284329}
+{"at": "2026-12-22T12:43:00Z", "who": "sql/r1-beside/q216", "usd": 0.00692}
+{"at": "2026-12-22T12:43:02Z", "who": "desk/exam-was/e04/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00363079}
+{"at": "2026-12-22T12:43:08Z", "who": "sql/r1-beside/q213", "usd": 0.009958}
+{"at": "2026-12-22T12:43:09Z", "who": "sql/r1-beside/q224", "usd": 0.006551}
+{"at": "2026-12-22T12:43:09Z", "who": "desk/exam-is/e04/05-day3-first/call8", "model": "claude-haiku-5-5", "usd": 0.014695989999999999}
+{"at": "2026-12-22T12:43:09Z", "who": "sql/r1-beside/q223", "usd": 0.007049}
+{"at": "2026-12-22T12:43:10Z", "who": "desk/exam-is/e06/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00480799}
+{"at": "2026-12-22T12:43:13Z", "who": "sql/r1-beside/q237", "usd": 0.005605}
+{"at": "2026-12-22T12:43:13Z", "who": "sql/r1-beside/q217", "usd": 0.010029}
+{"at": "2026-12-22T12:43:14Z", "who": "sql/r1-beside/q229", "usd": 0.006545}
+{"at": "2026-12-22T12:43:14Z", "who": "desk/exam-was/e05/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00351139}
+{"at": "2026-12-22T12:43:20Z", "who": "sql/r1-beside/q222", "usd": 0.009203}
+{"at": "2026-12-22T12:43:21Z", "who": "sql/r1-beside/q214", "usd": 0.011881}
+{"at": "2026-12-22T12:43:21Z", "who": "desk/exam-was/e06/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00413189}
+{"at": "2026-12-22T12:43:22Z", "who": "desk/exam-was/e04/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00409829}
+{"at": "2026-12-22T12:43:22Z", "who": "sql/r1-beside/q247", "usd": 0.006724}
+{"at": "2026-12-22T12:43:23Z", "who": "sql/r1-beside/q248", "usd": 0.006821}
+{"at": "2026-12-22T12:43:24Z", "who": "desk/exam-is/e04/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00279699}
+{"at": "2026-12-22T12:43:27Z", "who": "sql/r1-beside/q251", "usd": 0.007262}
+{"at": "2026-12-22T12:43:32Z", "who": "desk/exam-is/e06/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00434089}
+{"at": "2026-12-22T12:43:38Z", "who": "sql/r1-beside/q258", "usd": 0.007055}
+{"at": "2026-12-22T12:43:38Z", "who": "sql/r1-beside/q262", "usd": 0.006876}
+{"at": "2026-12-22T12:43:39Z", "who": "sql/r1-beside/q252", "usd": 0.007327}
+{"at": "2026-12-22T12:43:39Z", "who": "desk/exam-is/e04/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00283929}
+{"at": "2026-12-22T12:43:42Z", "who": "desk/exam-was/e06/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00391329}
+{"at": "2026-12-22T12:43:44Z", "who": "desk/exam-is/e05/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01207709}
+{"at": "2026-12-22T12:43:46Z", "who": "sql/r1-beside/q270", "usd": 0.006812}
+{"at": "2026-12-22T12:43:50Z", "who": "sql/r1-beside/q274", "usd": 0.005297}
+{"at": "2026-12-22T12:43:50Z", "who": "sql/r1-beside/q272", "usd": 0.007683}
+{"at": "2026-12-22T12:43:53Z", "who": "desk/exam-is/e06/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00417729}
+{"at": "2026-12-22T12:43:56Z", "who": "sql/r1-beside/q277", "usd": 0.008208}
+{"at": "2026-12-22T12:43:56Z", "who": "desk/exam-is/e04/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0034850899999999997}
+{"at": "2026-12-22T12:43:58Z", "who": "desk/exam-is/e05/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00286129}
+{"at": "2026-12-22T12:43:59Z", "who": "sql/r1-beside/q285", "usd": 0.007282}
+{"at": "2026-12-22T12:43:59Z", "who": "desk/exam-was/e06/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0035938899999999998}
+{"at": "2026-12-22T12:44:00Z", "who": "sql/r1-beside/q265", "usd": 0.010835}
+{"at": "2026-12-22T12:44:05Z", "who": "sql/r1-beside/q286", "usd": 0.009487}
+{"at": "2026-12-22T12:44:07Z", "who": "sql/r1-beside/q290", "usd": 0.004445}
+{"at": "2026-12-22T12:44:09Z", "who": "sql/r1-beside/q283", "usd": 0.009465}
+{"at": "2026-12-22T12:44:09Z", "who": "sql/r1-beside/q289", "usd": 0.007213}
+{"at": "2026-12-22T12:44:13Z", "who": "sql/r1-beside/q306", "usd": 0.005789}
+{"at": "2026-12-22T12:44:17Z", "who": "desk/exam-is/e05/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0032592899999999998}
+{"at": "2026-12-22T12:44:17Z", "who": "desk/exam-is/e04/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00400759}
+{"at": "2026-12-22T12:44:18Z", "who": "desk/exam-was/e05/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01099729}
+{"at": "2026-12-22T12:44:19Z", "who": "sql/r1-beside/q320", "usd": 0.005142}
+{"at": "2026-12-22T12:44:20Z", "who": "sql/r1-beside/q319", "usd": 0.005772}
+{"at": "2026-12-22T12:44:24Z", "who": "sql/r1-beside/q326", "usd": 0.006043}
+{"at": "2026-12-22T12:44:27Z", "who": "sql/r1-beside/q328", "usd": 0.0064}
+{"at": "2026-12-22T12:44:27Z", "who": "sql/r1-beside/q307", "usd": 0.009605}
+{"at": "2026-12-22T12:44:28Z", "who": "sql/r1-beside/q322", "usd": 0.006234}
+{"at": "2026-12-22T12:44:28Z", "who": "desk/exam-was/e04/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01208259}
+{"at": "2026-12-22T12:44:29Z", "who": "desk/exam-is/e05/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00290569}
+{"at": "2026-12-22T12:44:29Z", "who": "sql/r1-beside/q321", "usd": 0.006552}
+{"at": "2026-12-22T12:44:33Z", "who": "desk/exam-is/e04/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00351579}
+{"at": "2026-12-22T12:44:34Z", "who": "sql/r1-beside/q329", "usd": 0.005862}
+{"at": "2026-12-22T12:44:37Z", "who": "desk/exam-is/e06/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.00905929}
+{"at": "2026-12-22T12:44:40Z", "who": "desk/exam-was/e05/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0034646900000000003}
+{"at": "2026-12-22T12:44:42Z", "who": "sql/r1-beside/q333", "usd": 0.00545}
+{"at": "2026-12-22T12:44:43Z", "who": "sql/r1-beside/q331", "usd": 0.007706}
+{"at": "2026-12-22T12:44:44Z", "who": "desk/exam-is/e04/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00290329}
+{"at": "2026-12-22T12:44:45Z", "who": "desk/exam-was/e04/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00312619}
+{"at": "2026-12-22T12:44:47Z", "who": "sql/r1-beside/q335", "usd": 0.006975}
+{"at": "2026-12-22T12:44:48Z", "who": "sql/r1-beside/q340", "usd": 0.006837}
+{"at": "2026-12-22T12:44:51Z", "who": "desk/exam-is/e06/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0027184899999999996}
+{"at": "2026-12-22T12:44:52Z", "who": "sql/r1-beside/q341", "usd": 0.006653}
+{"at": "2026-12-22T12:44:53Z", "who": "desk/exam-is/e05/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00436749}
+{"at": "2026-12-22T12:44:54Z", "who": "sql/r1-beside/q343", "usd": 0.005835}
+{"at": "2026-12-22T12:44:55Z", "who": "sql/r1-beside/q336", "usd": 0.008049}
+{"at": "2026-12-22T12:44:55Z", "who": "desk/exam-was/e05/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00297789}
+{"at": "2026-12-22T12:44:57Z", "who": "sql/r1-beside/q330", "usd": 0.010549}
+{"at": "2026-12-22T12:45:02Z", "who": "desk/exam-was/e04/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00295589}
+{"at": "2026-12-22T12:45:04Z", "who": "sql/r1-beside/q358", "usd": 0.005336}
+{"at": "2026-12-22T12:45:05Z", "who": "sql/r1-beside/q345", "usd": 0.00893}
+{"at": "2026-12-22T12:45:07Z", "who": "desk/exam-was/e06/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.012135990000000001}
+{"at": "2026-12-22T12:45:07Z", "who": "sql/r1-beside/q354", "usd": 0.006099}
+{"at": "2026-12-22T12:45:10Z", "who": "sql/r1-beside/q348", "usd": 0.009444}
+{"at": "2026-12-22T12:45:10Z", "who": "sql/r1-beside/q369", "usd": 0.005809}
+{"at": "2026-12-22T12:45:11Z", "who": "desk/exam-was/e05/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00326419}
+{"at": "2026-12-22T12:45:13Z", "who": "desk/exam-is/e06/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0036299900000000005}
+{"at": "2026-12-22T12:45:13Z", "who": "sql/r1-beside/q375", "usd": 0.00529}
+{"at": "2026-12-22T12:45:16Z", "who": "sql/r1-beside/q364", "usd": 0.007379}
+{"at": "2026-12-22T12:45:16Z", "who": "desk/exam-was/e04/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0028919899999999997}
+{"at": "2026-12-22T12:45:16Z", "who": "desk/exam-is/e05/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.004549190000000001}
+{"at": "2026-12-22T12:45:22Z", "who": "desk/exam-was/e06/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0029756900000000005}
+{"at": "2026-12-22T12:45:23Z", "who": "sql/r1-beside/q376", "usd": 0.006505}
+{"at": "2026-12-22T12:45:26Z", "who": "desk/exam-was/e05/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00299199}
+{"at": "2026-12-22T12:45:26Z", "who": "desk/exam-is/e06/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00302789}
+{"at": "2026-12-22T12:45:28Z", "who": "sql/r1-beside/q379", "usd": 0.005658}
+{"at": "2026-12-22T12:45:33Z", "who": "sql/r1-beside/q387", "usd": 0.005941}
+{"at": "2026-12-22T12:45:36Z", "who": "sql/r1-beside/q385", "usd": 0.006182}
+{"at": "2026-12-22T12:45:38Z", "who": "desk/exam-is/e05/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00398159}
+{"at": "2026-12-22T12:45:38Z", "who": "sql/r1-beside/q386", "usd": 0.006041}
+{"at": "2026-12-22T12:45:39Z", "who": "desk/exam-was/e05/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00282269}
+{"at": "2026-12-22T12:45:43Z", "who": "sql/r1-beside/q401", "usd": 0.006119}
+{"at": "2026-12-22T12:45:44Z", "who": "desk/exam-was/e06/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0036159900000000003}
+{"at": "2026-12-22T12:45:45Z", "who": "sql/r1-beside/q391", "usd": 0.008375}
+{"at": "2026-12-22T12:45:45Z", "who": "desk/exam-is/e04/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01102069}
+{"at": "2026-12-22T12:45:47Z", "who": "desk/exam-is/e06/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00403179}
+{"at": "2026-12-22T12:45:49Z", "who": "desk/exam-was/e04/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00549319}
+{"at": "2026-12-22T12:45:54Z", "who": "sql/r1-beside/q415", "usd": 0.005628}
+{"at": "2026-12-22T12:45:57Z", "who": "desk/exam-was/e05/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0035341900000000004}
+{"at": "2026-12-22T12:46:01Z", "who": "desk/exam-was/e06/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00322729}
+{"at": "2026-12-22T12:46:02Z", "who": "desk/exam-was/e04/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00323399}
+{"at": "2026-12-22T12:46:02Z", "who": "sql/r1-beside/q413", "usd": 0.009573}
+{"at": "2026-12-22T12:46:04Z", "who": "sql/r1-beside/q416", "usd": 0.006303}
+{"at": "2026-12-22T12:46:07Z", "who": "sql/r1-beside/q408", "usd": 0.011152}
+{"at": "2026-12-22T12:46:07Z", "who": "desk/exam-is/e06/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00404659}
+{"at": "2026-12-22T12:46:08Z", "who": "sql/r1-beside/q417", "usd": 0.008595}
+{"at": "2026-12-22T12:46:09Z", "who": "sql/r1-beside/q400", "usd": 0.011499}
+{"at": "2026-12-22T12:46:09Z", "who": "sql/r1-beside/q425", "usd": 0.005979}
+{"at": "2026-12-22T12:46:12Z", "who": "sql/r1-beside/q423", "usd": 0.006711}
+{"at": "2026-12-22T12:46:18Z", "who": "desk/exam-is/e06/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0028233900000000003}
+{"at": "2026-12-22T12:46:20Z", "who": "sql/r1-beside/q428", "usd": 0.00808}
+{"at": "2026-12-22T12:46:20Z", "who": "desk/exam-was/e06/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00387989}
+{"at": "2026-12-22T12:46:21Z", "who": "desk/exam-was/e04/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0038399900000000006}
+{"at": "2026-12-22T12:46:22Z", "who": "desk/exam-is/e04/08-day4-first/call8", "model": "claude-haiku-5-5", "usd": 0.008347189999999999}
+{"at": "2026-12-22T12:46:30Z", "who": "sql/r1-beside/q435", "usd": 0.006371}
+{"at": "2026-12-22T12:46:32Z", "who": "sql/r1-beside/q436", "usd": 0.006498}
+{"at": "2026-12-22T12:46:33Z", "who": "sql/r1-beside/q439", "usd": 0.007805}
+{"at": "2026-12-22T12:46:35Z", "who": "sql/r1-beside/q433", "usd": 0.008734}
+{"at": "2026-12-22T12:46:37Z", "who": "desk/exam-is/e05/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.010822189999999999}
+{"at": "2026-12-22T12:46:39Z", "who": "sql/r1-beside/q431", "usd": 0.010923}
+{"at": "2026-12-22T12:46:39Z", "who": "desk/exam-was/e06/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0038688900000000007}
+{"at": "2026-12-22T12:46:40Z", "who": "desk/exam-is/e07/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00327399}
+{"at": "2026-12-22T12:46:47Z", "who": "sql/r1-beside/q441", "usd": 0.009732}
+{"at": "2026-12-22T12:46:48Z", "who": "desk/exam-was/e05/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01017209}
+{"at": "2026-12-22T12:46:50Z", "who": "sql/r1-beside/q447", "usd": 0.008266}
+{"at": "2026-12-22T12:46:51Z", "who": "sql/r1-beside/q450", "usd": 0.00567}
+{"at": "2026-12-22T12:46:54Z", "who": "desk/exam-is/e07/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0027126900000000002}
+{"at": "2026-12-22T12:46:55Z", "who": "desk/exam-was/e06/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00350519}
+{"at": "2026-12-22T12:46:55Z", "who": "sql/r1-beside/q468", "usd": 0.004264}
+{"at": "2026-12-22T12:46:57Z", "who": "sql/r1-beside/q440", "usd": 0.013268}
+{"at": "2026-12-22T12:46:58Z", "who": "desk/exam-is/e08/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0035185900000000003}
+{"at": "2026-12-22T12:47:00Z", "who": "sql/r1-beside/q455", "usd": 0.008113}
+{"at": "2026-12-22T12:47:02Z", "who": "sql/r1-beside/q465", "usd": 0.007729}
+{"at": "2026-12-22T12:47:02Z", "who": "sql/r1-beside/q460", "usd": 0.008061}
+{"at": "2026-12-22T12:47:06Z", "who": "sql/r1-beside/q472", "usd": 0.005131}
+{"at": "2026-12-22T12:47:07Z", "who": "sql/r1-beside/q476", "usd": 0.005131}
+{"at": "2026-12-22T12:47:09Z", "who": "sql/r1-beside/q474", "usd": 0.005316}
+{"at": "2026-12-22T12:47:09Z", "who": "desk/exam-was/e07/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0035465900000000005}
+{"at": "2026-12-22T12:47:10Z", "who": "desk/exam-is/e07/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00315439}
+{"at": "2026-12-22T12:47:15Z", "who": "desk/exam-is/e08/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00298939}
+{"at": "2026-12-22T12:47:17Z", "who": "sql/r1-beside/q478", "usd": 0.005397}
+{"at": "2026-12-22T12:47:17Z", "who": "sql/r1-beside/q484", "usd": 0.00506}
+{"at": "2026-12-22T12:47:21Z", "who": "desk/exam-was/e07/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00238309}
+{"at": "2026-12-22T12:47:22Z", "who": "sql/r1-beside/q481", "usd": 0.005956}
+{"at": "2026-12-22T12:47:23Z", "who": "sql/r1-beside/q482", "usd": 0.00595}
+{"at": "2026-12-22T12:47:25Z", "who": "desk/exam-was/e04/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.011207189999999999}
+{"at": "2026-12-22T12:47:25Z", "who": "sql/r1-beside/q489", "usd": 0.006872}
+{"at": "2026-12-22T12:47:28Z", "who": "sql/r1-beside/q498", "usd": 0.005778}
+{"at": "2026-12-22T12:47:29Z", "who": "desk/exam-is/e08/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00291939}
+{"at": "2026-12-22T12:47:29Z", "who": "desk/exam-is/e06/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01213189}
+{"at": "2026-12-22T12:47:31Z", "who": "desk/exam-was/e07/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00230209}
+{"at": "2026-12-22T12:47:39Z", "who": "desk/exam-was/e06/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.009064989999999998}
+{"at": "2026-12-22T12:47:40Z", "who": "desk/exam-was/e08/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00290569}
+{"at": "2026-12-22T12:47:44Z", "who": "desk/exam-is/e07/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.005905689999999999}
+{"at": "2026-12-22T12:47:45Z", "who": "desk/exam-was/e09/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00181439}
+{"at": "2026-12-22T12:47:55Z", "who": "desk/exam-is/e08/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00486029}
+{"at": "2026-12-22T12:47:56Z", "who": "desk/exam-was/e08/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00289459}
+{"at": "2026-12-22T12:48:01Z", "who": "desk/exam-was/e09/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00273539}
+{"at": "2026-12-22T12:48:03Z", "who": "desk/exam-was/e07/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00540649}
+{"at": "2026-12-22T12:48:04Z", "who": "desk/exam-is/e07/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.0039334899999999996}
+{"at": "2026-12-22T12:48:08Z", "who": "desk/exam-was/e08/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00250239}
+{"at": "2026-12-22T12:48:13Z", "who": "desk/exam-was/e09/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00257079}
+{"at": "2026-12-22T12:48:13Z", "who": "desk/exam-is/e08/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00382459}
+{"at": "2026-12-22T12:48:18Z", "who": "desk/exam-is/e06/08-day4-first/call8", "model": "claude-haiku-5-5", "usd": 0.00966119}
+{"at": "2026-12-22T12:48:23Z", "who": "desk/exam-was/e07/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00397349}
+{"at": "2026-12-22T12:48:25Z", "who": "desk/exam-is/e07/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00410749}
+{"at": "2026-12-22T12:48:31Z", "who": "desk/exam-is/e08/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0037050900000000003}
+{"at": "2026-12-22T12:48:32Z", "who": "desk/exam-is/e09/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00270399}
+{"at": "2026-12-22T12:48:32Z", "who": "desk/exam-was/e08/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.0045265900000000005}
+{"at": "2026-12-22T12:48:35Z", "who": "desk/exam-was/e09/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.004125790000000001}
+{"at": "2026-12-22T12:48:44Z", "who": "desk/exam-was/e08/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00326619}
+{"at": "2026-12-22T12:48:46Z", "who": "desk/exam-was/e07/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00416449}
+{"at": "2026-12-22T12:48:53Z", "who": "desk/exam-is/e09/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0036440900000000004}
+{"at": "2026-12-22T12:48:56Z", "who": "desk/exam-was/e09/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.0038307900000000006}
+{"at": "2026-12-22T12:49:00Z", "who": "desk/exam-was/e08/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0035712900000000004}
+{"at": "2026-12-22T12:49:00Z", "who": "desk/exam-is/e07/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.0077586899999999995}
+{"at": "2026-12-22T12:49:06Z", "who": "desk/exam-is/e09/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00287739}
+{"at": "2026-12-22T12:49:13Z", "who": "desk/exam-was/e09/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00349859}
+{"at": "2026-12-22T12:49:14Z", "who": "desk/exam-is/e08/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.008193889999999999}
+{"at": "2026-12-22T12:49:15Z", "who": "desk/exam-is/e08/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:49:19Z", "who": "desk/exam-is/e07/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0032892900000000003}
+{"at": "2026-12-22T12:49:20Z", "who": "desk/exam-is/e07/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:49:26Z", "who": "desk/exam-is/e07/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0018166900000000001}
+{"at": "2026-12-22T12:49:31Z", "who": "desk/exam-is/e08/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0030374900000000003}
+{"at": "2026-12-22T12:49:38Z", "who": "desk/exam-is/e07/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00284259}
+{"at": "2026-12-22T12:49:42Z", "who": "desk/exam-is/e09/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00605379}
+{"at": "2026-12-22T12:49:48Z", "who": "desk/exam-was/e07/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01107659}
+{"at": "2026-12-22T12:49:50Z", "who": "desk/exam-is/e07/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0029613900000000004}
+{"at": "2026-12-22T12:49:54Z", "who": "desk/exam-was/e08/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01031719}
+{"at": "2026-12-22T12:49:55Z", "who": "desk/exam-was/e08/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:49:56Z", "who": "desk/exam-is/e08/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00391149}
+{"at": "2026-12-22T12:50:02Z", "who": "desk/exam-is/e09/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00429849}
+{"at": "2026-12-22T12:50:06Z", "who": "desk/exam-was/e07/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0030618900000000003}
+{"at": "2026-12-22T12:50:06Z", "who": "desk/exam-was/e07/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:50:06Z", "who": "desk/exam-was/e08/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00257229}
+{"at": "2026-12-22T12:50:06Z", "who": "desk/exam-was/e09/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.009466289999999999}
+{"at": "2026-12-22T12:50:11Z", "who": "desk/exam-was/e07/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0017796900000000002}
+{"at": "2026-12-22T12:50:14Z", "who": "desk/exam-is/e09/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00307909}
+{"at": "2026-12-22T12:50:15Z", "who": "desk/exam-is/e08/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00361839}
+{"at": "2026-12-22T12:50:18Z", "who": "desk/exam-is/e07/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00488159}
+{"at": "2026-12-22T12:50:22Z", "who": "desk/exam-was/e09/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00293449}
+{"at": "2026-12-22T12:50:27Z", "who": "desk/exam-was/e08/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0035038900000000004}
+{"at": "2026-12-22T12:50:29Z", "who": "desk/exam-is/e07/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.0028469899999999998}
+{"at": "2026-12-22T12:50:30Z", "who": "desk/exam-was/e07/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.0034564900000000004}
+{"at": "2026-12-22T12:50:40Z", "who": "desk/exam-was/e08/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00268089}
+{"at": "2026-12-22T12:50:42Z", "who": "desk/exam-was/e09/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0033320900000000002}
+{"at": "2026-12-22T12:50:42Z", "who": "desk/exam-was/e09/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:50:49Z", "who": "desk/exam-is/e08/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00557709}
+{"at": "2026-12-22T12:50:55Z", "who": "desk/exam-was/e09/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00275909}
+{"at": "2026-12-22T12:50:57Z", "who": "desk/exam-was/e07/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00451209}
+{"at": "2026-12-22T12:50:59Z", "who": "desk/exam-is/e09/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.008956289999999999}
+{"at": "2026-12-22T12:50:59Z", "who": "desk/exam-was/e08/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0036931900000000003}
+{"at": "2026-12-22T12:51:09Z", "who": "desk/exam-was/e08/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00268919}
+{"at": "2026-12-22T12:51:09Z", "who": "desk/exam-was/e07/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00297449}
+{"at": "2026-12-22T12:51:11Z", "who": "desk/exam-is/e07/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00834269}
+{"at": "2026-12-22T12:51:16Z", "who": "desk/exam-is/e09/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00311209}
+{"at": "2026-12-22T12:51:17Z", "who": "desk/exam-is/e08/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00499849}
+{"at": "2026-12-22T12:51:19Z", "who": "desk/exam-was/e07/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00269629}
+{"at": "2026-12-22T12:51:30Z", "who": "desk/exam-was/e09/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00582619}
+{"at": "2026-12-22T12:51:35Z", "who": "desk/exam-is/e08/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00372979}
+{"at": "2026-12-22T12:51:36Z", "who": "desk/exam-was/e08/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.004673790000000001}
+{"at": "2026-12-22T12:51:38Z", "who": "desk/exam-is/e09/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00355579}
+{"at": "2026-12-22T12:51:38Z", "who": "desk/exam-is/e09/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T12:51:48Z", "who": "desk/exam-is/e09/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00266119}
+{"at": "2026-12-22T12:51:50Z", "who": "desk/exam-is/e07/03-day2-first/call9", "model": "claude-haiku-5-5", "usd": 0.00812139}
+{"at": "2026-12-22T12:52:05Z", "who": "desk/exam-was/e09/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00582609}
+{"at": "2026-12-22T12:52:10Z", "who": "desk/exam-is/e09/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.004173090000000001}
+{"at": "2026-12-22T12:52:13Z", "who": "desk/exam-is/e07/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00375699}
+{"at": "2026-12-22T12:52:23Z", "who": "desk/exam-was/e07/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01107669}
+{"at": "2026-12-22T12:52:27Z", "who": "desk/exam-is/e09/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00370309}
+{"at": "2026-12-22T12:52:29Z", "who": "desk/exam-was/e08/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00971269}
+{"at": "2026-12-22T12:52:30Z", "who": "desk/exam-was/e09/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00445609}
+{"at": "2026-12-22T12:52:34Z", "who": "desk/exam-is/e07/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0034686900000000004}
+{"at": "2026-12-22T12:52:36Z", "who": "desk/exam-was/e07/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00276459}
+{"at": "2026-12-22T12:52:38Z", "who": "desk/exam-is/e08/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01126079}
+{"at": "2026-12-22T12:52:46Z", "who": "desk/exam-was/e08/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00303739}
+{"at": "2026-12-22T12:52:48Z", "who": "desk/exam-is/e07/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00317439}
+{"at": "2026-12-22T12:52:48Z", "who": "desk/exam-is/e09/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00440309}
+{"at": "2026-12-22T12:52:53Z", "who": "desk/exam-is/e08/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00287709}
+{"at": "2026-12-22T12:52:56Z", "who": "desk/exam-was/e07/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0033270900000000004}
+{"at": "2026-12-22T12:53:01Z", "who": "desk/exam-was/e08/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00291149}
+{"at": "2026-12-22T12:53:08Z", "who": "desk/exam-is/e07/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.003969090000000001}
+{"at": "2026-12-22T12:53:08Z", "who": "desk/exam-was/e07/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0027180900000000003}
+{"at": "2026-12-22T12:53:14Z", "who": "desk/exam-is/e08/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0036280900000000005}
+{"at": "2026-12-22T12:53:18Z", "who": "desk/exam-was/e08/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00317209}
+{"at": "2026-12-22T12:53:23Z", "who": "desk/exam-was/e09/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.009919889999999999}
+{"at": "2026-12-22T12:53:26Z", "who": "desk/exam-is/e08/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00289339}
+{"at": "2026-12-22T12:53:28Z", "who": "desk/exam-is/e07/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.0038986900000000002}
+{"at": "2026-12-22T12:53:30Z", "who": "desk/exam-was/e07/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00426609}
+{"at": "2026-12-22T12:53:35Z", "who": "desk/exam-was/e08/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00364669}
+{"at": "2026-12-22T12:53:35Z", "who": "desk/exam-was/e09/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00256949}
+{"at": "2026-12-22T12:53:45Z", "who": "desk/exam-was/e08/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00280539}
+{"at": "2026-12-22T12:53:46Z", "who": "desk/exam-is/e09/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01054229}
+{"at": "2026-12-22T12:53:52Z", "who": "desk/exam-was/e09/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00306409}
+{"at": "2026-12-22T12:53:52Z", "who": "desk/exam-is/e08/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.0048462900000000005}
+{"at": "2026-12-22T12:53:54Z", "who": "desk/exam-is/e07/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00459419}
+{"at": "2026-12-22T12:53:56Z", "who": "desk/exam-was/e07/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.004629390000000001}
+{"at": "2026-12-22T12:53:56Z", "who": "desk/exam-was/e08/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0028358899999999998}
+{"at": "2026-12-22T12:54:05Z", "who": "desk/exam-was/e09/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0027786900000000003}
+{"at": "2026-12-22T12:54:16Z", "who": "desk/exam-is/e08/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.004488890000000001}
+{"at": "2026-12-22T12:54:18Z", "who": "desk/exam-was/e07/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00417089}
+{"at": "2026-12-22T12:54:23Z", "who": "desk/exam-is/e09/03-day2-first/call9", "model": "claude-haiku-5-5", "usd": 0.008247290000000001}
+{"at": "2026-12-22T12:54:25Z", "who": "desk/exam-was/e09/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00375039}
+{"at": "2026-12-22T12:54:35Z", "who": "desk/exam-is/e09/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.0025734900000000003}
+{"at": "2026-12-22T12:54:42Z", "who": "desk/exam-is/e08/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00493439}
+{"at": "2026-12-22T12:54:44Z", "who": "desk/exam-is/e07/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.009440889999999999}
+{"at": "2026-12-22T12:54:47Z", "who": "desk/exam-is/e09/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00255679}
+{"at": "2026-12-22T12:54:51Z", "who": "desk/exam-was/e08/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.010100789999999998}
+{"at": "2026-12-22T12:54:52Z", "who": "desk/exam-is/e07/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00221469}
+{"at": "2026-12-22T12:54:54Z", "who": "desk/exam-was/e09/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00490269}
+{"at": "2026-12-22T12:55:01Z", "who": "desk/exam-is/e09/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0030048899999999996}
+{"at": "2026-12-22T12:55:05Z", "who": "desk/exam-was/e09/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00292409}
+{"at": "2026-12-22T12:55:08Z", "who": "desk/exam-is/e07/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00308999}
+{"at": "2026-12-22T12:55:12Z", "who": "desk/exam-is/e09/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00285039}
+{"at": "2026-12-22T12:55:14Z", "who": "desk/exam-was/e08/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0038899900000000003}
+{"at": "2026-12-22T12:55:23Z", "who": "desk/exam-is/e07/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00319559}
+{"at": "2026-12-22T12:55:32Z", "who": "desk/exam-is/e09/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00390389}
+{"at": "2026-12-22T12:55:37Z", "who": "desk/exam-was/e08/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0036630900000000004}
+{"at": "2026-12-22T12:55:40Z", "who": "desk/exam-is/e08/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01049469}
+{"at": "2026-12-22T12:55:45Z", "who": "desk/exam-was/e08/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00228779}
+{"at": "2026-12-22T12:55:51Z", "who": "desk/exam-is/e09/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00382109}
+{"at": "2026-12-22T12:55:51Z", "who": "desk/exam-was/e07/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01487569}
+{"at": "2026-12-22T12:55:52Z", "who": "desk/exam-is/e08/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0026582900000000002}
+{"at": "2026-12-22T12:55:53Z", "who": "desk/exam-is/e07/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.005219090000000001}
+{"at": "2026-12-22T12:55:56Z", "who": "desk/exam-was/e09/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.009566289999999998}
+{"at": "2026-12-22T12:56:06Z", "who": "desk/exam-is/e08/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0026826899999999997}
+{"at": "2026-12-22T12:56:06Z", "who": "desk/exam-was/e07/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00297489}
+{"at": "2026-12-22T12:56:09Z", "who": "desk/exam-was/e08/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.0044193900000000005}
+{"at": "2026-12-22T12:56:15Z", "who": "desk/exam-was/e09/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00328979}
+{"at": "2026-12-22T12:56:15Z", "who": "desk/exam-is/e07/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00413469}
+{"at": "2026-12-22T12:56:19Z", "who": "desk/exam-is/e08/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00303329}
+{"at": "2026-12-22T12:56:25Z", "who": "desk/exam-was/e07/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00312509}
+{"at": "2026-12-22T12:56:35Z", "who": "desk/exam-was/e09/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0035242900000000002}
+{"at": "2026-12-22T12:56:35Z", "who": "desk/exam-was/e08/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.004666490000000001}
+{"at": "2026-12-22T12:56:37Z", "who": "desk/exam-was/e07/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0027107900000000002}
+{"at": "2026-12-22T12:56:37Z", "who": "desk/exam-is/e07/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00411629}
+{"at": "2026-12-22T12:56:39Z", "who": "desk/exam-is/e08/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00386629}
+{"at": "2026-12-22T12:56:40Z", "who": "desk/exam-is/e09/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.009347689999999999}
+{"at": "2026-12-22T12:56:53Z", "who": "desk/exam-was/e09/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0034189900000000002}
+{"at": "2026-12-22T12:56:58Z", "who": "desk/exam-is/e09/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00315899}
+{"at": "2026-12-22T12:57:02Z", "who": "desk/exam-is/e08/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.004239990000000001}
+{"at": "2026-12-22T12:57:04Z", "who": "desk/exam-was/e07/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00473769}
+{"at": "2026-12-22T12:57:07Z", "who": "desk/exam-was/e08/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00525119}
+{"at": "2026-12-22T12:57:12Z", "who": "desk/exam-is/e08/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00280609}
+{"at": "2026-12-22T12:57:15Z", "who": "desk/exam-is/e09/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0031865900000000004}
+{"at": "2026-12-22T12:57:27Z", "who": "desk/exam-was/e07/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00428229}
+{"at": "2026-12-22T12:57:27Z", "who": "desk/exam-was/e09/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00568379}
+{"at": "2026-12-22T12:57:29Z", "who": "desk/exam-is/e09/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0030210899999999997}
+{"at": "2026-12-22T12:57:34Z", "who": "desk/exam-is/e07/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.010395989999999999}
+{"at": "2026-12-22T12:57:47Z", "who": "desk/exam-was/e09/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00394259}
+{"at": "2026-12-22T12:57:55Z", "who": "desk/exam-is/e10/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00329079}
+{"at": "2026-12-22T12:57:56Z", "who": "desk/exam-was/e07/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00489729}
+{"at": "2026-12-22T12:57:56Z", "who": "desk/exam-is/e08/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.00917439}
+{"at": "2026-12-22T12:57:59Z", "who": "desk/exam-is/e09/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00518069}
+{"at": "2026-12-22T12:58:06Z", "who": "desk/exam-is/e10/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00237319}
+{"at": "2026-12-22T12:58:11Z", "who": "desk/exam-was/e09/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00415609}
+{"at": "2026-12-22T12:58:13Z", "who": "desk/exam-was/e08/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.011479989999999999}
+{"at": "2026-12-22T12:58:17Z", "who": "desk/exam-is/e10/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00259899}
+{"at": "2026-12-22T12:58:25Z", "who": "desk/exam-is/e09/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00463589}
+{"at": "2026-12-22T12:58:37Z", "who": "desk/exam-was/e10/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0037086900000000006}
+{"at": "2026-12-22T12:58:38Z", "who": "desk/exam-was/e07/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.00914919}
+{"at": "2026-12-22T12:58:39Z", "who": "desk/exam-is/e08/08-day4-first/call8", "model": "claude-haiku-5-5", "usd": 0.00911359}
+{"at": "2026-12-22T12:58:46Z", "who": "desk/exam-is/e09/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0040124900000000005}
+{"at": "2026-12-22T12:58:49Z", "who": "desk/exam-was/e10/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0024561900000000005}
+{"at": "2026-12-22T12:58:52Z", "who": "desk/exam-is/e11/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00262949}
+{"at": "2026-12-22T12:58:53Z", "who": "desk/exam-is/e10/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00581369}
+{"at": "2026-12-22T12:58:54Z", "who": "desk/exam-was/e11/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0029137900000000003}
+{"at": "2026-12-22T12:58:58Z", "who": "desk/exam-was/e09/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.009166589999999999}
+{"at": "2026-12-22T12:59:02Z", "who": "desk/exam-was/e10/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00256639}
+{"at": "2026-12-22T12:59:06Z", "who": "desk/exam-is/e10/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.0032208899999999997}
+{"at": "2026-12-22T12:59:09Z", "who": "desk/exam-is/e11/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0030574900000000004}
+{"at": "2026-12-22T12:59:13Z", "who": "desk/exam-was/e11/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00315889}
+{"at": "2026-12-22T12:59:14Z", "who": "desk/exam-was/e12/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00315679}
+{"at": "2026-12-22T12:59:18Z", "who": "desk/exam-was/e10/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00337689}
+{"at": "2026-12-22T12:59:23Z", "who": "desk/exam-is/e11/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00272609}
+{"at": "2026-12-22T12:59:28Z", "who": "desk/exam-was/e11/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00278869}
+{"at": "2026-12-22T12:59:33Z", "who": "desk/exam-was/e12/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00320949}
+{"at": "2026-12-22T12:59:33Z", "who": "desk/exam-is/e10/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0049331900000000005}
+{"at": "2026-12-22T12:59:37Z", "who": "desk/exam-was/e10/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.0038205900000000004}
+{"at": "2026-12-22T12:59:42Z", "who": "desk/exam-was/e12/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00231109}
+{"at": "2026-12-22T12:59:48Z", "who": "desk/exam-is/e09/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.010922789999999998}
+{"at": "2026-12-22T12:59:49Z", "who": "desk/exam-was/e11/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00413419}
+{"at": "2026-12-22T12:59:54Z", "who": "desk/exam-is/e11/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00523399}
+{"at": "2026-12-22T12:59:59Z", "who": "desk/exam-was/e10/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00403899}
+{"at": "2026-12-22T13:00:02Z", "who": "desk/exam-was/e11/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00311569}
+{"at": "2026-12-22T13:00:05Z", "who": "desk/exam-is/e12/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00316879}
+{"at": "2026-12-22T13:00:10Z", "who": "desk/exam-was/e12/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00483829}
+{"at": "2026-12-22T13:00:13Z", "who": "desk/exam-is/e11/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00397279}
+{"at": "2026-12-22T13:00:18Z", "who": "desk/exam-is/e12/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.0024285900000000004}
+{"at": "2026-12-22T13:00:24Z", "who": "desk/exam-was/e11/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00411789}
+{"at": "2026-12-22T13:00:27Z", "who": "desk/exam-was/e12/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00366559}
+{"at": "2026-12-22T13:00:28Z", "who": "desk/exam-is/e10/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01036219}
+{"at": "2026-12-22T13:00:29Z", "who": "desk/exam-is/e12/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00261809}
+{"at": "2026-12-22T13:00:35Z", "who": "desk/exam-is/e11/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00408789}
+{"at": "2026-12-22T13:00:39Z", "who": "desk/exam-was/e11/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.0032670900000000003}
+{"at": "2026-12-22T13:00:50Z", "who": "desk/exam-is/e12/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.0042705899999999995}
+{"at": "2026-12-22T13:00:51Z", "who": "desk/exam-was/e10/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.00943779}
+{"at": "2026-12-22T13:00:52Z", "who": "desk/exam-was/e12/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00441669}
+{"at": "2026-12-22T13:01:12Z", "who": "desk/exam-is/e12/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00438319}
+{"at": "2026-12-22T13:01:19Z", "who": "desk/exam-is/e10/01-day1-first/call8", "model": "claude-haiku-5-5", "usd": 0.009832589999999999}
+{"at": "2026-12-22T13:01:20Z", "who": "desk/exam-is/e10/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T13:01:23Z", "who": "desk/exam-is/e12/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00302089}
+{"at": "2026-12-22T13:01:26Z", "who": "desk/exam-is/e11/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.00953499}
+{"at": "2026-12-22T13:01:40Z", "who": "desk/exam-was/e12/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.009179989999999999}
+{"at": "2026-12-22T13:01:40Z", "who": "desk/exam-is/e10/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00350969}
+{"at": "2026-12-22T13:01:44Z", "who": "desk/exam-was/e11/01-day1-first/call8", "model": "claude-haiku-5-5", "usd": 0.01128679}
+{"at": "2026-12-22T13:01:46Z", "who": "desk/exam-is/e11/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00336049}
+{"at": "2026-12-22T13:01:48Z", "who": "desk/exam-was/e10/01-day1-first/call8", "model": "claude-haiku-5-5", "usd": 0.01013039}
+{"at": "2026-12-22T13:01:49Z", "who": "desk/exam-was/e12/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0022369900000000003}
+{"at": "2026-12-22T13:01:49Z", "who": "desk/exam-was/e12/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T13:01:50Z", "who": "desk/exam-was/e10/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T13:01:58Z", "who": "desk/exam-was/e11/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00269989}
+{"at": "2026-12-22T13:02:01Z", "who": "desk/exam-is/e10/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00343559}
+{"at": "2026-12-22T13:02:04Z", "who": "desk/exam-is/e11/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00316539}
+{"at": "2026-12-22T13:02:04Z", "who": "desk/exam-was/e10/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00289449}
+{"at": "2026-12-22T13:02:05Z", "who": "desk/exam-was/e12/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00312509}
+{"at": "2026-12-22T13:02:08Z", "who": "desk/exam-is/e12/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.009002989999999999}
+{"at": "2026-12-22T13:02:10Z", "who": "desk/exam-was/e11/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0024974899999999998}
+{"at": "2026-12-22T13:02:14Z", "who": "desk/exam-is/e10/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00291749}
+{"at": "2026-12-22T13:02:15Z", "who": "desk/exam-was/e12/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00231949}
+{"at": "2026-12-22T13:02:20Z", "who": "desk/exam-is/e11/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00321659}
+{"at": "2026-12-22T13:02:20Z", "who": "desk/exam-is/e12/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00247019}
+{"at": "2026-12-22T13:02:20Z", "who": "desk/exam-is/e12/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T13:02:20Z", "who": "desk/exam-was/e11/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00238859}
+{"at": "2026-12-22T13:02:22Z", "who": "desk/exam-was/e10/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00315339}
+{"at": "2026-12-22T13:02:26Z", "who": "desk/exam-is/e10/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00311979}
+{"at": "2026-12-22T13:02:32Z", "who": "desk/exam-was/e11/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00289399}
+{"at": "2026-12-22T13:02:32Z", "who": "desk/exam-was/e11/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T13:02:36Z", "who": "desk/exam-is/e12/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00298299}
+{"at": "2026-12-22T13:02:42Z", "who": "desk/exam-is/e10/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0034614900000000002}
+{"at": "2026-12-22T13:02:42Z", "who": "desk/exam-was/e12/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00482309}
+{"at": "2026-12-22T13:02:43Z", "who": "desk/exam-was/e11/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00290539}
+{"at": "2026-12-22T13:02:44Z", "who": "desk/exam-was/e10/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00345729}
+{"at": "2026-12-22T13:02:44Z", "who": "desk/exam-is/e11/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00440989}
+{"at": "2026-12-22T13:02:45Z", "who": "desk/exam-is/e11/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T13:02:51Z", "who": "desk/exam-is/e12/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00310239}
+{"at": "2026-12-22T13:02:53Z", "who": "desk/exam-was/e11/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.0027735900000000003}
+{"at": "2026-12-22T13:02:54Z", "who": "desk/exam-was/e10/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00276099}
+{"at": "2026-12-22T13:02:54Z", "who": "desk/exam-was/e12/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00303259}
+{"at": "2026-12-22T13:03:01Z", "who": "desk/exam-is/e11/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00372689}
+{"at": "2026-12-22T13:03:05Z", "who": "desk/exam-is/e10/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00418689}
+{"at": "2026-12-22T13:03:09Z", "who": "desk/exam-is/e12/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00373219}
+{"at": "2026-12-22T13:03:12Z", "who": "desk/exam-was/e12/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00361479}
+{"at": "2026-12-22T13:03:14Z", "who": "desk/exam-was/e10/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0038668900000000004}
+{"at": "2026-12-22T13:03:23Z", "who": "desk/exam-is/e11/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00415439}
+{"at": "2026-12-22T13:03:37Z", "who": "desk/exam-is/e12/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00499369}
+{"at": "2026-12-22T13:03:39Z", "who": "desk/exam-was/e10/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00436319}
+{"at": "2026-12-22T13:03:48Z", "who": "desk/exam-was/e11/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.010141589999999999}
+{"at": "2026-12-22T13:03:53Z", "who": "desk/exam-is/e12/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00350429}
+{"at": "2026-12-22T13:04:01Z", "who": "desk/exam-was/e11/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00262399}
+{"at": "2026-12-22T13:04:09Z", "who": "desk/exam-is/e10/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01115949}
+{"at": "2026-12-22T13:04:14Z", "who": "desk/exam-is/e11/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00954909}
+{"at": "2026-12-22T13:04:15Z", "who": "desk/exam-was/e11/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0027511899999999997}
+{"at": "2026-12-22T13:04:22Z", "who": "desk/exam-is/e10/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.0028069899999999997}
+{"at": "2026-12-22T13:04:29Z", "who": "desk/exam-was/e11/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0028044899999999998}
+{"at": "2026-12-22T13:04:30Z", "who": "desk/exam-was/e12/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01330679}
+{"at": "2026-12-22T13:04:38Z", "who": "desk/exam-was/e10/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01049399}
+{"at": "2026-12-22T13:04:42Z", "who": "desk/exam-was/e12/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00258719}
+{"at": "2026-12-22T13:04:42Z", "who": "desk/exam-is/e10/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0034228900000000005}
+{"at": "2026-12-22T13:04:45Z", "who": "desk/exam-was/e11/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00338659}
+{"at": "2026-12-22T13:04:45Z", "who": "desk/exam-is/e12/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.00967699}
+{"at": "2026-12-22T13:04:47Z", "who": "desk/exam-was/e12/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00180379}
+{"at": "2026-12-22T13:04:52Z", "who": "desk/exam-is/e11/03-day2-first/call9", "model": "claude-haiku-5-5", "usd": 0.008087289999999999}
+{"at": "2026-12-22T13:04:55Z", "who": "desk/exam-is/e10/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00295249}
+{"at": "2026-12-22T13:04:55Z", "who": "desk/exam-was/e10/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00315329}
+{"at": "2026-12-22T13:04:58Z", "who": "desk/exam-was/e12/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00254279}
+{"at": "2026-12-22T13:05:00Z", "who": "desk/exam-is/e12/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00294829}
+{"at": "2026-12-22T13:05:05Z", "who": "desk/exam-was/e11/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.003959290000000001}
+{"at": "2026-12-22T13:05:07Z", "who": "desk/exam-is/e10/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.0031311900000000003}
+{"at": "2026-12-22T13:05:12Z", "who": "desk/exam-was/e10/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00302589}
+{"at": "2026-12-22T13:05:15Z", "who": "desk/exam-was/e11/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0027726899999999995}
+{"at": "2026-12-22T13:05:17Z", "who": "desk/exam-was/e12/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00361869}
+{"at": "2026-12-22T13:05:22Z", "who": "desk/exam-is/e12/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00363679}
+{"at": "2026-12-22T13:05:24Z", "who": "desk/exam-was/e10/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00274349}
+{"at": "2026-12-22T13:05:29Z", "who": "desk/exam-is/e11/03-day2-first/call10", "model": "claude-haiku-5-5", "usd": 0.00805789}
+{"at": "2026-12-22T13:05:33Z", "who": "desk/exam-is/e10/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00502669}
+{"at": "2026-12-22T13:05:36Z", "who": "desk/exam-is/e12/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0030698899999999996}
+{"at": "2026-12-22T13:05:37Z", "who": "desk/exam-is/e11/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00221549}
+{"at": "2026-12-22T13:05:44Z", "who": "desk/exam-was/e12/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.004617990000000001}
+{"at": "2026-12-22T13:05:49Z", "who": "desk/exam-is/e12/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00325779}
+{"at": "2026-12-22T13:05:51Z", "who": "desk/exam-was/e10/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00461149}
+{"at": "2026-12-22T13:05:52Z", "who": "desk/exam-is/e10/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00394319}
+{"at": "2026-12-22T13:05:56Z", "who": "desk/exam-is/e11/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.0033974900000000004}
+{"at": "2026-12-22T13:06:00Z", "who": "desk/exam-is/e12/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.0030698900000000005}
+{"at": "2026-12-22T13:06:04Z", "who": "desk/exam-was/e10/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00309779}
+{"at": "2026-12-22T13:06:09Z", "who": "desk/exam-was/e11/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01015469}
+{"at": "2026-12-22T13:06:10Z", "who": "desk/exam-was/e12/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00436099}
+{"at": "2026-12-22T13:06:12Z", "who": "desk/exam-is/e11/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0032414900000000005}
+{"at": "2026-12-22T13:06:14Z", "who": "desk/exam-was/e10/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0027026899999999998}
+{"at": "2026-12-22T13:06:21Z", "who": "desk/exam-is/e12/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00409089}
+{"at": "2026-12-22T13:06:27Z", "who": "desk/exam-was/e11/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00331049}
+{"at": "2026-12-22T13:06:37Z", "who": "desk/exam-is/e11/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00473559}
+{"at": "2026-12-22T13:06:38Z", "who": "desk/exam-is/e10/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.009372789999999999}
+{"at": "2026-12-22T13:06:47Z", "who": "desk/exam-was/e11/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0035890900000000005}
+{"at": "2026-12-22T13:06:52Z", "who": "desk/exam-is/e10/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0027875900000000004}
+{"at": "2026-12-22T13:06:57Z", "who": "desk/exam-is/e11/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.004020290000000001}
+{"at": "2026-12-22T13:06:59Z", "who": "desk/exam-was/e11/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00263779}
+{"at": "2026-12-22T13:07:04Z", "who": "desk/exam-was/e10/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.00967419}
+{"at": "2026-12-22T13:07:08Z", "who": "desk/exam-was/e12/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01022489}
+{"at": "2026-12-22T13:07:14Z", "who": "desk/exam-is/e10/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00361509}
+{"at": "2026-12-22T13:07:18Z", "who": "desk/exam-is/e11/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00413309}
+{"at": "2026-12-22T13:07:20Z", "who": "desk/exam-was/e12/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00264289}
+{"at": "2026-12-22T13:07:23Z", "who": "desk/exam-was/e11/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00437069}
+{"at": "2026-12-22T13:07:25Z", "who": "desk/exam-is/e12/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.011739989999999999}
+{"at": "2026-12-22T13:07:25Z", "who": "desk/exam-was/e10/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00357499}
+{"at": "2026-12-22T13:07:30Z", "who": "desk/exam-is/e10/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0033726900000000002}
+{"at": "2026-12-22T13:07:35Z", "who": "desk/exam-is/e11/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.0037400899999999997}
+{"at": "2026-12-22T13:07:37Z", "who": "desk/exam-was/e12/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0030986900000000003}
+{"at": "2026-12-22T13:07:38Z", "who": "desk/exam-is/e12/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00270939}
+{"at": "2026-12-22T13:07:39Z", "who": "desk/exam-was/e10/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.0027746900000000002}
+{"at": "2026-12-22T13:07:48Z", "who": "desk/exam-was/e11/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00439139}
+{"at": "2026-12-22T13:07:50Z", "who": "desk/exam-was/e12/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0027548900000000003}
+{"at": "2026-12-22T13:07:55Z", "who": "desk/exam-was/e10/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00303329}
+{"at": "2026-12-22T13:07:56Z", "who": "desk/exam-is/e10/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00498089}
+{"at": "2026-12-22T13:07:59Z", "who": "desk/exam-is/e12/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00359939}
+{"at": "2026-12-22T13:08:10Z", "who": "desk/exam-was/e11/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0040558899999999995}
+{"at": "2026-12-22T13:08:12Z", "who": "desk/exam-is/e10/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00360599}
+{"at": "2026-12-22T13:08:14Z", "who": "desk/exam-was/e12/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00437019}
+{"at": "2026-12-22T13:08:16Z", "who": "desk/exam-is/e12/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.0035458900000000003}
+{"at": "2026-12-22T13:08:23Z", "who": "desk/exam-is/e10/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00305599}
+{"at": "2026-12-22T13:08:24Z", "who": "desk/exam-was/e10/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00490269}
+{"at": "2026-12-22T13:08:30Z", "who": "desk/exam-was/e12/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0034276899999999997}
+{"at": "2026-12-22T13:08:42Z", "who": "desk/exam-is/e12/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00460289}
+{"at": "2026-12-22T13:08:47Z", "who": "desk/exam-was/e12/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00332329}
+{"at": "2026-12-22T13:08:50Z", "who": "desk/exam-was/e10/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00485849}
+{"at": "2026-12-22T13:08:52Z", "who": "desk/exam-is/e11/05-day3-first/call8", "model": "claude-haiku-5-5", "usd": 0.012879690000000001}
+{"at": "2026-12-22T13:09:01Z", "who": "desk/exam-is/e12/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0038856900000000007}
+{"at": "2026-12-22T13:09:05Z", "who": "desk/exam-was/e11/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01001519}
+{"at": "2026-12-22T13:09:10Z", "who": "desk/exam-is/e11/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00322669}
+{"at": "2026-12-22T13:09:17Z", "who": "desk/exam-was/e10/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00477459}
+{"at": "2026-12-22T13:09:19Z", "who": "desk/exam-is/e10/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.010506389999999999}
+{"at": "2026-12-22T13:09:20Z", "who": "desk/exam-is/e12/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.0039045900000000003}
+{"at": "2026-12-22T13:09:30Z", "who": "desk/exam-was/e12/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.00858219}
+{"at": "2026-12-22T13:09:31Z", "who": "desk/exam-is/e11/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00362029}
+{"at": "2026-12-22T13:09:49Z", "who": "desk/exam-is/e11/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00346159}
+{"at": "2026-12-22T13:10:04Z", "who": "desk/exam-is/e12/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.00903549}
+{"at": "2026-12-22T13:10:14Z", "who": "desk/exam-is/e11/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00447859}
+{"at": "2026-12-22T13:10:17Z", "who": "desk/exam-was/e12/08-day4-first/call8", "model": "claude-haiku-5-5", "usd": 0.00911849}
+{"at": "2026-12-22T13:10:18Z", "who": "desk/exam-was/e10/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01096289}
+{"at": "2026-12-22T13:10:27Z", "who": "desk/exam-is/e11/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.0032125900000000004}
+{"at": "2026-12-22T13:10:47Z", "who": "desk/exam-is/e11/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00400419}
+{"at": "2026-12-22T13:11:05Z", "who": "desk/exam-was/e10/08-day4-first/call8", "model": "claude-haiku-5-5", "usd": 0.00951409}
+{"at": "2026-12-22T13:11:54Z", "who": "desk/exam-is/e11/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.011756289999999999}
+{"at": "2026-12-22T13:12:20Z", "who": "desk/exam-was/e10/08-day4-first/call9", "model": "claude-haiku-5-5", "usd": 0.01280949}
+{"at": "2026-12-22T13:13:29Z", "who": "desk/exam-was/e10/08-day4-first/call10", "model": "claude-haiku-5-5", "usd": 0.012096889999999999}

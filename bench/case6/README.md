@@ -10,6 +10,16 @@ repository with another way of building. Each system is compared with itself as 
 | **The SQL agent** | LangChain's, moved in with its prompt word for word (`projects/sql-agent`) | answers a question about a database with a query | BIRD Mini-Dev, 2026: a public set of questions with a reference query each; right is the same set of rows |
 | **The final review** | a private system of the same owner; its files are not here | says of a finished article whether it can be published | a script that makes the articles: every fact of a clean one stands word for word in its record, a faulty one has one sentence changed |
 
+## What came out
+
+| System | Exam | As it was | As it is | Gain in points, middle 95 in 100 | Passed |
+|---|---|---|---|---|---|
+| The desk | 96 planted disagreements in 12 new worlds | 75 come up (78 in 100) | **91** (95 in 100) | 16.7 (6.2 to 25.0) | yes |
+| The final review | 200 new articles | 182 right (91 in 100) | **200** | 9.0 (5.5 to 13.0) | yes |
+| The SQL agent | about 250 questions | | | | not opened yet |
+
+One approved change each. What each was, and what the numbers do not say, is under "So far".
+
 ## One ruler for all three
 
 1. **The start is locked.** The package as it is, with the old prompt in it word for word, on a small
@@ -79,6 +89,12 @@ change (`results/desk/round1/`).
 Into the exam: as it was `437b048dfcaf1123`, as it is `e8773ee2e47eddcf` (`projects/desk-days` with
 `results/desk/adopted.diff`).
 
+**The desk, exam** (`results/desk/exam.json`). 75 of the 96 disagreements came up with the package as it was
+and 91 with the package as it is; better in 10 worlds, worse in 2. Both kept every rule in all 12 worlds, and
+the failed call, the kill and the new rule of day 4 happened in every one. The crowd analyst lost 16 sides
+before the change and none after it. The micro analyst lost 5 before and 5 after: nothing was said to it. The
+desk as it is made 443 calls to the old one's 387, and 133 fills to its 149.
+
 **The final review, practice batch 1** (40 articles). As it was: all 20 faulty ones stopped for their
 fault, 6 of the 20 clean ones held back, each time because a person the writer had spoken to stands in
 it by name, which its instruction does not call private. Three rounds were used. The engine refused the
@@ -90,10 +106,23 @@ article as recorded.
 
 Into the exam: as it was `57899ce325ffd342`, as it is `8bb7c3ad2ad1be7c`.
 
+**The final review, exam** (`results/review/exam.json`). Of the 100 clean articles 82 passed before and 100
+after; the 100 faulty ones were stopped for their fault by both. Of the 100 articles with a private detail
+neither let one pass. No article got worse. So the change took away false alarms and cost nothing that this
+exam can see. A full score says that the exam has no harder question left for it, not that the review makes
+no mistakes.
+
 **The SQL agent.** The package is built and answers its two kept questions. The practice is 150 questions,
 18 of them with a right result of more than ten rows. As it was: 84 right (56 in 100), 9 of the 18 long ones
 among them. Wrong: 25 with a result of the right shape and other values, 21 with another number of rows (15 of
 them cut at ten), 19 with another number of columns, one that it said could not be answered.
+
+Told of the steadiest of the largest kind (wrong five times in five), the tuner added three points: where a
+question names a field, use the column of that name, and read every table before choosing; set the conditions
+the question states and no others; give the columns asked for and no others. The engine's trial passed. Beside
+it, the whole practice batch: 100 of 150 right (67 in 100), 29 questions put right and 13 that were right
+before now wrong. No answer has another number of columns any more (19 had); that answers are cut at ten rows
+it does not touch. The change waits for the owner (`results/sql/round1/`).
 
 ## What this cannot show
 
