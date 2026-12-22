@@ -43,9 +43,10 @@ act:
          lines out, whoever wrote them and however old they are. Every word in braces that the
          engine fills in stays in it once, and so does the form of its reply.
        - its tools: the scripts under tools/, and new ones. Python 3, the standard library only. A script
-         only reads, and it can read nothing but the folder the agent works in. A new tool also needs an
-         entry in the `tools` list of tooluse.yaml, in the form of the entries of scripts that are there,
-         and its name in `recreate.tools` of the agent. Write sha256: "0" for a script you wrote or
+         only reads, and it can read nothing but the folder the agent works in. A new tool has a script file
+         of its own, never the file of a tool that is there; it also needs an entry in the `tools` list of
+         tooluse.yaml, in the form of the entries of scripts that are there, and its name in
+         `recreate.tools` of the agent. Write sha256: "0" for a script you wrote or
          changed; it is set from the file. A value in `args` is a regular expression the whole argument
          must match; what an agent gives as "input" reaches the script on its standard input.
        Change nothing else. A tool taken away, or a change to the criteria, the role, the steps, what the

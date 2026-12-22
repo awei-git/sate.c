@@ -6,7 +6,7 @@ tools:
   - name: handed.in
     kind: script
     script: oracles/handed_in.py
-    sha256: 3c15c0cbf167d7fd028c0a3e773636c35eaec58eadcbba43ea01c4cd73a23783
+    sha256: 8bbdf09d5dfe6eccfe94ddc192e1128a3e554eaaee93e13e5137e0cc8e67a713
     argv: [python3, "{script}"]
     max_chars: 6000
     timeout_s: 30

@@ -22,10 +22,12 @@ shown more, may change more, and has its change tried more.
    the number of steps, the cases, the budget. The engine's own fence (`src/sate/tree.py`) holds it to that.
 4. **BIRD's notes on the columns lie where the agent works**, `<database>_description/<table>.csv`. BIRD gives them to
    everyone; they were left out when the agent was moved in. Nothing in the agent as it stands reads them. The
-   improver can see that they are there, in a list of what lies in the folder, and is told nothing more.
+   improver has them all in front of it, in full, for all eleven databases, and is told where they lie. It is not
+   told what they are good for.
 5. **The trial is many questions, several times** (`many.py`): all 150 practice questions, twice, against the same
    two times of the package before. No better after the first time: dropped. Taken only if the lower end of the middle
-   95 in 100 of the gain, drawn over questions, is above zero, and no kept case is lost.
+   95 in 100 of the gain, drawn over questions, is above zero, and no kept case is lost. This is a sieve, not a proof:
+   dropping after one time also loses some changes that would have been good.
 6. **The next round starts from what was taken**, and is told what the last change won and spoilt, cause by cause.
 
 No name of a database, a table or a column of the practice questions, and no value their queries look for, may
@@ -45,8 +47,9 @@ compared with that list afterwards, whatever comes out.
 
 ## When it stops
 
-At most three rounds, refused ones included. A round starts only while 12 USD of the 20 for all of this are left: 5
-for the round and 7 for the exam. If no change is taken, no exam is opened, and that is the result.
+At most three rounds, refused ones included. All of this may spend 20 USD, and 7 of them are kept for the exam: no run
+before it is started that could pass 13. A round starts only while 5 of those 13 are left, and one that is cut off by
+that line is not taken. If no change is taken, no exam is opened, and that is the result.
 
 Then the owner reads the whole difference between the package after round one and the last one taken, and says yes
 or no. Only after a yes is its digest written here and committed, and only then does `sql.py last` write the
@@ -54,23 +57,43 @@ questions that have stayed closed until now.
 
 ## The exam, said before it
 
-The 99 questions kept closed in round one (20 in 100 of each database, by the order of a hash). Two packages: the agent as it
-was moved in, and the last one taken. Each is asked every question **three times**, from an empty state, and every
-answer counts.
+The 99 questions kept closed in round one (20 in 100 of each database, by the order of a hash). Three packages: the agent
+as it was moved in, the one after round one, and the last one taken. Each is asked every question **twice**, from an empty
+state, and every answer counts.
 
-It passes if **both** hold: at least **10 points** more of the answers are right, and the lower end of the middle 95 in
-100 of the gain, drawn over questions, is above zero. The interval over the eleven databases is given beside it.
+It passes if **both** hold between the agent as it was moved in and the last one: at least **10 points** more of the answers
+are right, and the lower end of the middle 95 in 100 of the gain, drawn over questions, is above zero. The interval
+over the eleven databases is given beside it.
+
+What this round added to round one is the difference between the second package and the third. It is given with its
+interval, whatever it is, and is not part of the line.
 
 Beside the result, and not part of the line: BIRD's own table for the same 500 questions, asked once each with a fixed
 prompt that holds the schema and a note on each column, gives this small model 59.6 and the best of the large ones 90.0.
 
 ## Known to be weak
 
-- 99 questions are few. A gain of less than 8 points or so would not show, and a gain of 10 will have a wide interval.
+- 99 questions are few, and asking each twice does not make them more. If the true gain is 10 points, the exam is passed
+  about every other time; only a gain of 15 or so is likely to pass. Not passing would not show that nothing was gained.
+- The last package has two things the one that was moved in had not: what the improver wrote, and notes on the
+  columns that nobody had given it. If the change reads the notes, the exam does not say how much of the gain is
+  theirs. The result is that of the two together.
 - Practice and exam questions are on the same eleven databases. This says that a system gets better at the work it
   has, not that it would be better on a database it has never met.
 - The gain on practice is counted on the questions the improver was shown. It decides what is taken, and says
   nothing of how good the change is. The exam does.
 - The change is found by a large model. The small one works with it.
+- The list of names that may not stand in the change holds them letter for letter. A person reads the difference for the
+  same thing said in other words.
 - The first of the two practice runs of the package after round one was made before the notes on the columns were
   laid beside the databases. No tool that package has reads them.
+
+## What was changed in these rules before any run
+
+Two models of other makers read the rules and the code, and both said: change it first. Taken from them: the
+package after round one sits the exam too; the improver was said to see only that the notes are there, and has them in
+full; a change dropped after one time was counted as if it had been asked twice; six runs at once could pass the cap
+together, and a round could spend what was kept for the exam; the judge no longer reads a script the improver may
+change; a new tool has a script of its own, and a change that changes nothing is refused, both said to the improver
+while it can still mend it; and what the exam can and cannot show with 99 questions. The exam asks twice and
+not three times, since three packages sit it for the same money.

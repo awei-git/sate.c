@@ -43,7 +43,7 @@ INTRO = "Said from outside, by the judge of the practice questions, who compares
 
 def tool():
     sys.dont_write_bytecode = True                     # a .pyc in the package would be a file no tool names
-    spec = importlib.util.spec_from_file_location("sql_tool", HERE.parents[1] / "projects/sql-agent/tools/sql.py")
+    spec = importlib.util.spec_from_file_location("ran", HERE.parents[1] / "projects/sql-agent/oracles/ran.py")      # the owner's, as no tool is
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
