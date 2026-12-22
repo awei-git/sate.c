@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "QCCC",
+      "name": "Qecacoci systems",
+      "earnings": {
+        "released_on": "2026-12-15",
+        "actual_eps_usd": 1.728,
+        "estimate_eps_usd": 1.599,
+        "surprise_pct": 8.07,
+        "previous_surprise_pct": 6.16
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-15",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 899
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-15",
+        "analysts": 5,
+        "consensus_eps_change_pct": 5.35
+      }
+    },
+    {
+      "symbol": "RWBQ",
+      "name": "Rewaboqi systems",
+      "earnings": {
+        "released_on": "2026-12-15",
+        "actual_eps_usd": 1.762,
+        "estimate_eps_usd": 1.893,
+        "surprise_pct": -6.92,
+        "previous_surprise_pct": -5.59
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-15",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 856
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-15",
+        "analysts": 7,
+        "consensus_eps_change_pct": -4.33
+      }
+    },
+    {
+      "symbol": "TTLX",
+      "name": "Tetaloxi systems",
+      "earnings": {
+        "released_on": "2026-12-15",
+        "actual_eps_usd": 1.833,
+        "estimate_eps_usd": 1.615,
+        "surprise_pct": 13.5,
+        "previous_surprise_pct": 7.73
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-15",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 615
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-15",
+        "analysts": 6,
+        "consensus_eps_change_pct": 4.34
+      }
+    }
+  ]
+}

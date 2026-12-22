@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "LDJQ",
+      "name": "Ledajoqi systems",
+      "earnings": {
+        "released_on": "2026-12-15",
+        "actual_eps_usd": 1.627,
+        "estimate_eps_usd": 1.476,
+        "surprise_pct": 10.23,
+        "previous_surprise_pct": 9.19
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-15",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 692
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-15",
+        "analysts": 5,
+        "consensus_eps_change_pct": 6.79
+      }
+    },
+    {
+      "symbol": "CZLQ",
+      "name": "Cezaloqi systems",
+      "earnings": {
+        "released_on": "2026-12-15",
+        "actual_eps_usd": 1.782,
+        "estimate_eps_usd": 1.631,
+        "surprise_pct": 9.26,
+        "previous_surprise_pct": 6.06
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-15",
+        "action": "buy",
+        "insiders": 3,
+        "total_usd_thousands": 875
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-15",
+        "analysts": 4,
+        "consensus_eps_change_pct": 4.64
+      }
+    },
+    {
+      "symbol": "KZNH",
+      "name": "Kezanohi systems",
+      "earnings": {
+        "released_on": "2026-12-15",
+        "actual_eps_usd": 1.632,
+        "estimate_eps_usd": 1.841,
+        "surprise_pct": -11.35,
+        "previous_surprise_pct": -8.42
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-15",
+        "action": "sell",
+        "insiders": 4,
+        "total_usd_thousands": 682
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-15",
+        "analysts": 5,
+        "consensus_eps_change_pct": -9.05
+      }
+    }
+  ]
+}

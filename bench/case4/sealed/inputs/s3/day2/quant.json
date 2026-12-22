@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "QCCC",
+      "score": -0.729,
+      "action": "sell",
+      "coverage": 44
+    },
+    {
+      "symbol": "TTLX",
+      "score": 0.734,
+      "action": "buy",
+      "coverage": 38
+    }
+  ]
+}

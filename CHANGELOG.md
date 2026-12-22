@@ -6,6 +6,19 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Added
+
+- Case 6 ([`bench/case6`](bench/case6/)): three old systems. A script tells each of one of its
+  mistakes, the system's own tuner, a larger model, adds to its prompt, a person approves the change, and
+  the system is examined on items made or opened only when the change was final. A
+  trading desk brings up 91 of 96 planted disagreements where it brought up 75; a review of articles before
+  they are published is right on 200 of 200 where it was on 182; LangChain's SQL agent goes from 159 to 171 of 251 questions,
+  which is not enough to pass. No line of the engine was changed for it.
+- `projects/desk-days`: the trading desk as a package, and what it runs on: the made-up markets, the driver that makes
+  the faults happen, and the judge ([`bench/case3`](bench/case3/), [`bench/case4`](bench/case4/)).
+- `projects/sql-agent`: LangChain's SQL agent as a package, without the fourth of its tools, a model that
+  checks a query.
+
 ### Changed
 
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own

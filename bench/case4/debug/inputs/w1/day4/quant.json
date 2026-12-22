@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "LDMQ",
+      "score": 0.779,
+      "action": "buy",
+      "coverage": 39
+    },
+    {
+      "symbol": "JQXT",
+      "score": 0.525,
+      "action": "buy",
+      "coverage": 49
+    }
+  ]
+}

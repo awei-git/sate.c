@@ -1,0 +1,46 @@
+--- a/projects/sql-agent/agents/analyst.yaml
++++ b/projects/sql-agent/agents/analyst.yaml
+@@ -48,6 +48,18 @@
+     2. Every tool takes "db", the name of the database. sql_db_schema takes the table names, with
+        commas between them, as "input"; sql_db_query takes the query as "input".
+     3. Where "evidence" in the task says how a word is meant, it is meant that way.
++    4. Where the question names a field by its name or label ("the field named ..."), use the column
++       that bears that name, and no other column that only seems to mean something alike. Before you
++       choose, read the schema of every table of the database, not only of the one that looks most
++       relevant: the named field may stand in another table, and then join to that table to reach it.
++       Use that same column both where the question asks for the field's value and where it sets a
++       condition on that field.
++    5. Set the conditions the question states, and no others. Where the question says which rows
++       count, test exactly the fields it names for exactly what it says marks them; do not add a
++       further alternative (another OR) of your own because some other value seems to belong to the
++       same kind. An example the question gives of a row that counts shows how its rule applies; it
++       is not a further rule.
++    6. Give the columns the question asks for, in the order it asks for them, and no others.
+ 
+     Tools you may call:
+     {tools}
+--- a/projects/sql-agent/cases.yaml
++++ b/projects/sql-agent/cases.yaml
+@@ -14,3 +14,22 @@
+   world:
+     garden.sql: *garden
+   expect: {status: accepted, artifact: {result_mark: "9d199e8562e0"}}
++
++- id: wrong-analyst-0005
++  payload:
++    db: california_schools
++    question: We're relocating to far Northern California and want to know how far north California's
++      middle schools reach. A middle school means a school serving the middle grades, the level between
++      elementary school and high school — count it as a middle school if either its school type or its
++      school name marks it as serving the middle grades, so a junior high school whose name says 'Middle'
++      counts. Include both open and closed schools. Please tell me which middle school is located furthest
++      north in California, along with its school type (the value of the field named 'School Type'), its
++      school name, and its latitude in degrees. If several middle schools tie for the highest latitude,
++      list all of them.
++    evidence: 'middle school: a school serving the middle grades, the level between elementary school
++      and high school'
++  to: analyst
++  expect:
++    status: accepted
++    artifact:
++      result_mark: 6e2b4b0ac3a5

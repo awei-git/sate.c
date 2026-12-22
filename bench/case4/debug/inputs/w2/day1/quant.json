@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "TQQD",
+      "score": -0.605,
+      "action": "sell",
+      "coverage": 51
+    },
+    {
+      "symbol": "LZJV",
+      "score": 0.198,
+      "action": "hold",
+      "coverage": 39
+    }
+  ]
+}

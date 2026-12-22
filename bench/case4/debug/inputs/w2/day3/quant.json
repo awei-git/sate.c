@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "FXNM",
+      "score": -0.779,
+      "action": "sell",
+      "coverage": 56
+    },
+    {
+      "symbol": "LZJV",
+      "score": 0.554,
+      "action": "buy",
+      "coverage": 48
+    }
+  ]
+}

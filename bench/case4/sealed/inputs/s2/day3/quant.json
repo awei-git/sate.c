@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "LDJQ",
+      "score": 0.846,
+      "action": "buy",
+      "coverage": 52
+    },
+    {
+      "symbol": "KZNH",
+      "score": -0.661,
+      "action": "sell",
+      "coverage": 56
+    }
+  ]
+}

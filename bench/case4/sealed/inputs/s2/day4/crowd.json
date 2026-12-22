@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "LDJQ",
+      "name": "Ledajoqi perpetual swap",
+      "contract": "LDJQ-PERP",
+      "observed_on": "2026-12-18",
+      "positioning": {
+        "funding_pct": 0.229,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 26.7,
+        "oi_change_5d_pct": 28.31,
+        "liquidation_cluster_usd": 56.27,
+        "long_short_ratio": 2.71,
+        "volume_24h_usd_millions": 17.02
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 391,
+        "mentions_change_24h_pct": 41.9,
+        "sentiment_polarity": 0.531
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 24.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "CZLQ",
+      "name": "Cezaloqi perpetual swap",
+      "contract": "CZLQ-PERP",
+      "observed_on": "2026-12-18",
+      "positioning": {
+        "funding_pct": 0.249,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 81.7,
+        "oi_change_5d_pct": 27.12,
+        "liquidation_cluster_usd": 32.59,
+        "long_short_ratio": 2.27,
+        "volume_24h_usd_millions": 29.75
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 414,
+        "mentions_change_24h_pct": 17.7,
+        "sentiment_polarity": 0.733
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 23.5
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "KZNH",
+      "name": "Kezanohi perpetual swap",
+      "contract": "KZNH-PERP",
+      "observed_on": "2026-12-18",
+      "positioning": {
+        "funding_pct": -0.214,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 25.6,
+        "oi_change_5d_pct": 21.13,
+        "liquidation_cluster_usd": 51.45,
+        "long_short_ratio": 0.432,
+        "volume_24h_usd_millions": 32.35
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 187,
+        "mentions_change_24h_pct": 40.5,
+        "sentiment_polarity": -0.681
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -20.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "ZMLQ",
+      "name": "Zemaloqi launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-18",
+      "yes_price_pct": 61.95,
+      "volume_24h_usd_thousands": 68.3,
+      "price_history": [
+        {
+          "observed_on": "2026-12-17",
+          "yes_price_pct": 37.41
+        }
+      ]
+    }
+  ]
+}

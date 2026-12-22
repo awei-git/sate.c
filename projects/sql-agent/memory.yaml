@@ -1,0 +1,7 @@
+sources:
+  - {id: prompts, form: definitions, from: agents}
+  - id: criteria
+    form: definitions
+    items: {ran: "The query handed in runs and gives the result it is said to give (oracles/ran.py).", original: "LangChain's prompt stays as it is (oracles/original.py)."}
+  - {id: results, form: state}
+  - {id: log, form: log}
