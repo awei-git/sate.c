@@ -1,0 +1,38 @@
+# A small made-up package that adds up what a till took: two answers were wrong, for one reason.
+- id: a-till-that-counts-returns-twice
+  payload: {package: tree/target, agent: clerk, how it does now: 1 answers right of 3}
+  world:
+    wrong.md: |
+      # The 2 of 3 practice items that were not right each of 1 times
+
+      ## t2, right 0 of 1 times
+      question:
+          What did the till take on Tuesday, returns taken off?
+      handed in: 41
+      right: 37
+
+      ## t3, right 0 of 1 times
+      question:
+          What did the till take on Friday, returns taken off?
+      handed in: 90
+      right: 84
+    names.json: '{"agent": "clerk", "items": ["t2", "t3"], "marks": {"{payload}": 1}, "names": ["Tuesday"]}'
+    seen/FOLDERS.txt: |
+      till: till.txt (120 bytes)
+    tree/target/system.yaml: |
+      name: small-till
+      goal: Say what a till took on a day.
+      entry: clerk
+      systems: {}
+    tree/target/tooluse.yaml: |
+      tools:
+        - {name: till.read, kind: read_file, paths: ["till.txt"], timeout_s: 10}
+    tree/target/agents/clerk.yaml: |
+      role: worker
+      recreate:
+        tools: [till.read]
+      act:
+        kind: model
+        prompt: |
+          Add up what the till took on the day asked for: {payload}
+  expect: {status: accepted}

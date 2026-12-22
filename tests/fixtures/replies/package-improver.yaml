@@ -1,0 +1,15 @@
+# The recorded change set for projects/package-improver's case. No model wrote it.
+a-till-that-counts-returns-twice:
+  improver:
+  - files:
+      causes.json: |
+        {"causes": [{"name": "returns are added", "why": "a day has sales and returns, and both are summed", "items": ["t2", "t3"], "change": "the prompt says to take the returns off"}]}
+      tree/target/agents/clerk.yaml: |
+        role: worker
+        recreate:
+          tools: [till.read]
+        act:
+          kind: model
+          prompt: |
+            Add up what the till took on the day asked for: {payload}
+            Take off what was brought back that day.

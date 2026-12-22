@@ -1,0 +1,16 @@
+# The improver. Another package was asked many practice items and got some of them wrong; this system
+# reads all of those at once and changes a copy of that package: its tools, the prompt of the one agent
+# that answered, or both. It is told of no cause and of no tool that is missing.
+#
+# Its world is made by bench/case6/many.py with the engine's own functions (src/sate/tree.py): tree/target
+# is the package without its oracles and its cases, wrong.md the wrong answers beside the right ones, seen/
+# the files that lie where the agent works. What it leaves goes through the engine's fence and binding,
+# and is then tried on every practice item, several times. A person decides.
+#
+# It knows nothing of the work of the package it changes. What the oracle holds it to: every wrong item
+# stands under one cause, the scripts compile, the marks of the prompt are kept, and no name that belongs to
+# the practice items stands in what it wrote.
+name: package-improver
+goal: Change a package so that it gets more items right than it does, those it has not seen above all.
+entry: improver
+systems: {}

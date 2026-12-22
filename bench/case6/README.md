@@ -46,6 +46,9 @@ What the three say together:
   the engine lacks. That is a change to `src/` and is not made here.
 - **Practice flatters.** For the SQL agent, 10.7 points there and 4.8 in the exam.
 
+The SQL agent gets a second round, with more to see, more it may change and a trial on many questions instead of
+one. Its rules were written before any run: [round two](round-two.md).
+
 ## One ruler for all three
 
 A *package* is a folder that describes an agent system; the *engine* is the code in `src/` that runs one.
@@ -251,4 +254,6 @@ the SQL agent is LangChain's (https://github.com/langchain-ai/langchain-communit
       single.py     the same for any package that answers separate items one by one
       sql.py        the SQL agent: which questions are practice and which the exam, the judge
       exam.py       the package as it was beside the package as it is
+      round-two.md  the rules of the SQL agent's second round, written before it
+      many.py       round two: a change found from all wrong answers, tried on many questions, several times
       results/      what was run, told, proposed, answered and spent

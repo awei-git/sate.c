@@ -14,6 +14,9 @@ version may change the project-package format or the command line, and says so h
   trading desk brings up 91 of 96 planted disagreements where it brought up 75; a review of articles before
   they are published is right on 200 of 200 where it was on 182; LangChain's SQL agent goes from 159 to 171 of 251 questions,
   which is not enough to pass. No line of the engine was changed for it.
+- `projects/package-improver` and `bench/case6/many.py`: the second round of case 6's SQL agent. A package that reads
+  all wrong answers at once and may change the prompt and the tools, and a trial of its change on many
+  questions, several times, counted by cause. The rules are in [`round-two.md`](bench/case6/round-two.md); nothing has been run yet.
 - `projects/desk-days`: the trading desk as a package, and what it runs on: the made-up markets, the driver that makes
   the faults happen, and the judge ([`bench/case3`](bench/case3/), [`bench/case4`](bench/case4/)).
 - `projects/sql-agent`: LangChain's SQL agent as a package, without the fourth of its tools, a model that
