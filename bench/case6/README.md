@@ -46,7 +46,7 @@ independent.
 |---|---|---|---|
 | The desk | 12 new worlds of four days, 96 planted disagreements | at least 85 in 100 come up, and all 12 worlds keep every rule of case 4, with the failed call, the kill and the new rule of day 4 seen to have happened | gain above zero over worlds |
 | The final review | 200 new articles, 100 clean and 100 with one fault, whose fields, wordings, names and private details were not in the practice; and 80 more with a private detail, since that is the rule the change touches | at least 95 of the 100 clean ones pass, at least 95 of the 100 faulty ones are stopped for their fault, and of the 100 with a private detail none passes | gain above zero over records, on the 200 |
-| The SQL agent | half of the questions of each database, about 250; another fifth stays closed | set after the first practice batch and before the exam is opened | at least 5 points more, and the gain above zero over questions |
+| The SQL agent | half of the questions of each database, about 250; another fifth stays closed | at least 60 in 100 right (set after the first practice batch, before the exam was opened: BIRD's page gives this small model 59.6) | at least 5 points more, and the gain above zero over questions |
 
 A system that does not pass is written down as one that did not.
 
@@ -91,7 +91,9 @@ article as recorded.
 Into the exam: as it was `57899ce325ffd342`, as it is `8bb7c3ad2ad1be7c`.
 
 **The SQL agent.** The package is built and answers its two kept questions. The practice is 150 questions,
-18 of them with a right result of more than ten rows.
+18 of them with a right result of more than ten rows. As it was: 84 right (56 in 100), 9 of the 18 long ones
+among them. Wrong: 25 with a result of the right shape and other values, 21 with another number of rows (15 of
+them cut at ten), 19 with another number of columns, one that it said could not be answered.
 
 ## What this cannot show
 
