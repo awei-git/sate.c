@@ -6,6 +6,14 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Added
+
+- An hourly watch over this repository's own dispatch queue, `tools/queue_watch.py`, run by
+  `.github/workflows/queue-watch.yml`. It says once, on one standing ticket, which open tickets
+  have waited too long to be claimed, answered or unblocked, and keeps there the time of its last
+  whole round. It calls no model, reads no secret and changes no ticket but its own. It cannot
+  report its own stop while it is stopped.
+
 ### Changed
 
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own

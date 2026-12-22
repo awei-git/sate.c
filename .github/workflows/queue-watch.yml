@@ -1,0 +1,25 @@
+name: queue-watch
+# Every hour: which tickets of the dispatch queue have waited too long for somebody, said once on
+# one standing ticket. No model is called and no secret is read. GitHub may start a scheduled run
+# late or drop one; the next round says so when more than three hours went by.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: queue-watch
+  cancel-in-progress: false
+jobs:
+  round:
+    if: github.repository == 'awei-git/sate.c'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/queue_watch.py --repo "$REPO"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
