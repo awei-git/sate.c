@@ -11,7 +11,7 @@ keeps in the body of that ticket what is waiting now and when the last whole rou
 
 Nothing is kept anywhere else. What was already said is read back from the comments of the
 standing ticket: a round that is run twice says nothing twice, and a thing counts as said only
-when its comment is there. The body is written last, with the time of that moment. If the
+when its comment is there. The body is written last, with the time at which everything had been read. If the
 standing ticket was closed it is opened again; to end the watch, turn its workflow off.
 .github/workflows/queue-watch.yml is scheduled every hour.
 
@@ -56,15 +56,16 @@ def minutes(a: str, b: str) -> int:
 
 
 def waits(issue: dict, timeline: list, now: str) -> dict | None:
-    """The place ISSUE has been in for too long, or None. A label that was taken off again is no place; of
-    several that are on, the one put on last counts. `key` is the same from round to round for one stay in
-    one place, and another for the next stay."""
+    """The place ISSUE has been in for too long, or None. The timeline alone says which labels are on: it is
+    read after the list of issues, and may know better. Of several that are on, the one put on last counts.
+    `key` is the same from round to round for one stay in one place, and another for the next stay."""
     on = {}
-    for e in sorted((e for e in timeline if e.get("event") in ("labeled", "unlabeled")), key=lambda e: e["created_at"]):
+    for e in sorted((e for e in timeline if e.get("event") in ("labeled", "unlabeled")),
+                    key=lambda e: (e["created_at"], e["id"])):
         on.pop(e["label"]["name"], None)
         if e["event"] == "labeled" and e["label"]["name"] in LIMITS:
             on[e["label"]["name"]] = e
-    here = [e for name, e in on.items() if name in {l["name"] for l in issue["labels"]}]
+    here = list(on.values())
     if not here:
         return None
     label, waited = here[-1]["label"]["name"], minutes(here[-1]["created_at"], now)
@@ -92,7 +93,8 @@ def body(now: str, rounds: int, waiting: list) -> str:
 
 
 def one_round(api, repo: str, clock) -> dict:
-    """CLOCK gives the time: once when the round begins, once when it has done everything."""
+    """CLOCK gives the time: once when the round begins, for what waits; once when everything is read,
+    for the time that is kept and the gap since the one kept before."""
     owner, began = repo.split("/")[0], clock()
     issues = [i for i in api("GET", f"repos/{repo}/issues?state=open&per_page=100") if "pull_request" not in i]
     waiting = []
@@ -111,7 +113,8 @@ def one_round(api, repo: str, clock) -> dict:
     head = HEAD.search(standing["body"] or "")
     last, rounds = (head.group(1), int(head.group(2))) if head else (None, 0)
     new = [w for w in waiting if w["key"] not in said]
-    gap = minutes(last, began) if last else 0
+    ended = clock()
+    gap = minutes(last, ended) if last else 0
     words = []
     if gap >= STOPPED and last not in said:
         words += ["", f"{last} 之后 {long(gap)}没有一轮跑完，现在恢复了。 <!-- gap {last} -->"]
@@ -119,7 +122,6 @@ def one_round(api, repo: str, clock) -> dict:
         words += ["", f"{len(new)} 张单等着人：", "", *[f"{line(w)} <!-- waits {w['key']} -->" for w in new]]
     if words:
         api("POST", f"repos/{repo}/issues/{n}/comments", body="\n".join([f"@{owner}", *words]) + "\n")
-    ended = clock()
     api("PATCH", f"repos/{repo}/issues/{n}", body=body(ended, rounds + 1, waiting), state="open")
     return {"at": ended, "round": rounds + 1, "ticket": n, "waiting": len(waiting), "new": len(new), "gap": gap}
 

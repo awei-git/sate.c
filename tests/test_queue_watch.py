@@ -156,6 +156,12 @@ def test_a_gap_is_not_told_again_when_the_round_that_told_it_was_cut_short(hub):
     assert len(hub.said) == 1
 
 
+def test_a_gap_is_counted_between_the_times_that_are_kept(hub):
+    go(hub, at(1))
+    assert go(hub, at(3, 59), at(4, 1))["gap"] == 181                        # it began within three hours and ended after
+    assert len(hub.said) == 1
+
+
 def test_the_time_kept_is_the_one_the_round_ended_at(hub):
     hub.ticket(5, ("queue/ready", at(0)))
     assert go(hub, at(0, 59), at(1, 7))["waiting"] == 0                       # what waits is judged at the beginning
@@ -180,12 +186,22 @@ def test_of_two_labels_the_one_put_on_last_counts(hub):
     assert "waits 5:501 " in hub.said[0]
 
 
-def test_a_label_the_ticket_no_longer_carries_does_not_count(hub):
-    """It came off after the timeline was read, or the timeline does not show it."""
-    hub.ticket(5, ("queue/ready", at(0)), ("queue/blocked", at(1)))
-    hub.issues[0]["labels"] = [{"name": "agent/codex"}, {"name": "queue/ready"}]
+def test_a_label_put_on_after_the_list_was_read_counts(hub):
+    """The list still shows ready alone, the timeline already shows blocked beside it."""
+    hub.ticket(5, ("queue/ready", at(0)))
+    hub.timelines[5].append({"id": 501, "event": "labeled", "label": {"name": "queue/blocked"}, "created_at": at(2, 59)})
+    assert go(hub, at(3))["waiting"] == 0
+
+
+@pytest.mark.parametrize("turned", [False, True])
+def test_a_label_put_on_again_in_the_same_second_counts_in_any_order(hub, turned):
+    hub.ticket(5, ("queue/blocked", at(0)))
+    hub.timelines[5] += [{"id": 501, "event": "unlabeled", "label": {"name": "queue/blocked"}, "created_at": at(1)},
+                         {"id": 502, "event": "labeled", "label": {"name": "queue/blocked"}, "created_at": at(1)}]
+    if turned:
+        hub.timelines[5].reverse()
     go(hub, at(3))
-    assert "`queue/ready`" in hub.said[0]
+    assert "waits 5:502 " in hub.said[0]
 
 
 def test_the_order_the_timeline_comes_in_does_not_matter(hub):
