@@ -106,8 +106,8 @@ not three times, since three packages sit it for the same money.
 
 One round was made. Its change was taken ([the change](results/sql/round2/proposal.diff),
 [what it won and lost](results/sql/round2/round.json)): of 300 practice answers 200 were right before it and 254 with it,
-18.0 points more, middle 95 in 100 from 10.0 to 26.3, no kept case lost. No second round was made. A round had cost 6.4 USD,
-more than the 5.56 left before the line of 13. The owner was given the whole difference and said yes to it, and to the exam.
+18.0 points more, middle 95 in 100 from 10.0 to 26.3, no kept case lost. No second round was made. A round had cost 6.25 USD
+(written here as 6.4 before the exam; the ledger says 6.25), more than the 5.56 left before the line of 13. The owner was given the whole difference and said yes to it, and to the exam.
 
 | package | digest |
 |---|---|
@@ -124,7 +124,8 @@ Known of the last one before the exam, and left in it:
 
 ## What came out
 
-Each package was asked the 99 closed questions twice, 198 answers ([exam.json](results/sql/round2/exam.json)).
+Each package was asked the 99 closed questions twice, 198 answers. The count is in [exam.json](results/sql/round2/exam.json);
+every answer, with the query handed in and what was wrong with it, is in [answers.json](results/sql/round2/answers.json).
 
 | | right answers | in 100 | first time, second time | calls to an answer | USD for 100 answers |
 |---|---|---|---|---|---|
@@ -158,7 +159,7 @@ database, 10 of 20 right before and 20 of 20 now; that is a quarter of all that 
 ### What it did
 
 The improver was shown the 62 practice questions that were not right both times. It named six causes
-([round.json](results/sql/round2/round.json)):
+([round.json](results/sql/round2/round.json); question by question in [practice.json](results/sql/round2/practice.json)):
 
 | Its cause | questions | right answers before | after |
 |---|---|---|---|
@@ -178,11 +179,14 @@ questions it was shown, so they say where the change works and not how well.
 **Beside the author's list.** The author had tried a cause for 37 of the 50 questions that were wrong after round one, in
 three groups: the agent does not know its data (24), the ten-row limit (4), the question is misread (9). The improver was not told
 of the list and came to the same three, and put 34 of the 37 questions under the same cause (23, 4 and 7). The other three
-causes are its own.
+causes are its own. The list is kept [here](results/sql/round2/authors-list.json) now that the round is over; what is a cause was the
+author's judgement.
 
 ### What it spoilt
 
-Eight of the 99 questions were right both times as it was moved in and are wrong both times now. A reason was looked for in each, and tried: with that one thing mended in the query, all 16 answers are right.
+Eight of the 99 questions were right both times as it was moved in and are wrong both times now. The author looked for a reason in each, by hand
+and with the right query open, and tried it: with that one thing mended in the query, all 16 answers are right
+([the edits](results/sql/round2/mended.json); running them takes BIRD's databases).
 
 - **Five leave out rows that count.** An average leaves out the people with 0 votes (q145). Another leaves out cards that cost 0
   (q110). A share leaves out the patients whose field is empty (q390). A count of numbers leaves out the four that are 3.5 (q111).
@@ -213,7 +217,8 @@ agent as it was moved in.
 - BIRD's table gives this small model 59.6 on all 500 questions, asked once with the notes in the prompt. These 99 are a part of
   them, so 81.3 is not a place in that table.
 - That the closed questions were not looked at before is the author's word. The commit with the three digests was pushed
-  before `sql.py last` wrote them out.
+  before `sql.py last` wrote them out. That the packages of those digests are the ones that answered is the author's
+  word too: the runs do not note the digest of the package they ran.
 
 To make the last package from what is here: `projects/sql-agent`, then `results/sql/adopted.diff`, then
 `results/sql/round2/proposal.diff`; `exam.digest` of it is `e12460130a1ff347` (a test does this).

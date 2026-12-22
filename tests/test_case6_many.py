@@ -351,14 +351,60 @@ def test_the_package_that_passed_can_be_made_from_what_is_kept_here(tmp_path):
     assert digests == ["e8902644273a3ef4", "30e757735fa07f38", "e12460130a1ff347"] and all(f"| `{d}` |" in said for d in digests)
 
 
-def test_what_the_page_says_of_the_exam_is_what_the_kept_result_holds():
-    kept, said = ROOT / "bench/case6/results/sql/round2", (ROOT / "bench/case6/round-two.md").read_text()
-    result = json.loads((kept / "exam.json").read_text())
-    line = result["the last one against"]["moved in"]["by_question"]
-    right = {name: sum(row[name] for row in result["right"]) for name in result["versions"]}
-    assert result["passed"] and right == {"moved in": 121, "after round one": 132, "last": 161} == {n: sum(v["right_in_each_pass"]) for n, v in result["versions"].items()}
-    assert (line["was"], line["is"], line["items"], line["gain_in_points"], line["middle_95_of_the_gain"]) == (121, 161, 198, 20.2, [9.1, 31.3])
-    assert "| **161** | **81.3** | 79, 82 |" in said and "**20.2** | 9.1 to 31.3 | 10.3 to 28.7 | 37, 11 |" in said and "14.6 | 5.1 to 24.2 | 1.7 to 27.7 | 32, 12 |" in said
-    lost = [row["id"] for row in result["right"] if row["moved in"] == 2 and row["last"] == 0]
-    assert len(lost) == 8 and all(f"({q})" in said for q in lost)
-    assert round(sum(json.loads(row)["usd"] for row in (kept / "ledger.jsonl").read_text().splitlines()), 2) == 12.90
+KEPT = ROOT / "bench/case6/results/sql/round2"
+
+
+def test_the_exams_result_and_its_page_follow_from_the_kept_answers():
+    """Counted again from each answer: the result file, and every table of the page that speaks of the exam."""
+    answers, result, said = (json.loads((KEPT / name).read_text()) for name in ("answers.json", "exam.json", "round.json"))
+    page, names = (ROOT / "bench/case6/round-two.md").read_text(), ("moved in", "after round one", "last")
+    right = {n: {a["id"]: {"right": sum(one["wrong"] is None for one in a[n])} for a in answers} for n in names}
+    items = [{"id": a["id"], "input": {"db": a["in"]}} for a in answers]
+    assert len(items) == 99 and result["right"] == [{"id": i["id"], "in": i["input"]["db"], **{n: right[n][i["id"]]["right"] for n in names}} for i in items]
+    for against, bold in (("moved in", "**"), ("after round one", "")):
+        for by, key in (("by_question", "id"), ("by_database", "db")):
+            assert many.beside(items, right[against], right["last"], 2, key) == result["the last one against"][against][by]
+        over, dbs = (result["the last one against"][against][by] for by in ("by_question", "by_database"))
+        row = f"{bold}{over['gain_in_points']}{bold} | {over['middle_95_of_the_gain'][0]} to {over['middle_95_of_the_gain'][1]} | "
+        assert row + f"{dbs['middle_95_of_the_gain'][0]} to {dbs['middle_95_of_the_gain'][1]} | {over['better_on']}, {over['worse_on']} |" in page
+    for n, start in zip(names, ("| as it was moved in | 121 | 61.1 |", "| after round one | 132 | 66.7 |", "| the last one | **161** | **81.3** |")):
+        each, every = result["versions"][n], [one for a in answers for one in a[n]]
+        assert each["right_in_each_pass"] == [sum(a[n][k]["wrong"] is None for a in answers) for k in (0, 1)]
+        assert each["usd"] == round(sum(one["usd"] for one in every), 4) and each["calls_to_an_answer"] == round(sum(one["calls"] for one in every) / 198, 2)
+        assert f"{start} {each['right_in_each_pass'][0]}, {each['right_in_each_pass'][1]} | {each['calls_to_an_answer']:.1f} | {100 * each['usd'] / 198:.2f} |" in page
+    kinds = {n: [one["wrong"] for a in answers for one in a[n]] for n in names}
+    for kind, words in (("cut or grown: another number of rows", "another number of rows"), ("another number of columns", "another number of columns"),
+                        ("the right shape and other values", "the right shape and other values"), ("no answer", "no answer")):
+        assert f"| {words} | " + " | ".join(str(kinds[n].count(kind)) for n in names) + " |" in page
+    long = [sum(one["wrong"] is None for a in answers if a["right_rows"] > 10 for one in a[n]) for n in names]
+    assert long == [11, 8, 17] and "11 were right as it was moved in, 8 after round one, 17 now" in page
+    of = {db: [sum(right[n][a["id"]]["right"] for a in answers if a["in"] == db) for n in names] for db in {a["in"] for a in answers}}
+    assert [sum(b > a for a, _, b in of.values()), sum(b == a for a, _, b in of.values()), sum(b < a for a, _, b in of.values())] == [7, 3, 1]
+    assert max(b - a for a, _, b in of.values()) == 10 == of["superhero"][2] - of["superhero"][0] and said["taken"]
+
+
+def test_what_the_change_won_and_spoilt_follows_from_what_is_kept():
+    said, page = json.loads((KEPT / "round.json").read_text()), (ROOT / "bench/case6/round-two.md").read_text()
+    practice = {row["id"]: row for row in json.loads((KEPT / "practice.json").read_text())}
+    was, now = ({i: {"right": row[when]} for i, row in practice.items()} for when in ("before", "after"))
+    assert many.by_cause(said["causes"], was, now, 2, 2) == said["by_cause"]
+    assert all(f"| {c['items']} | {c['right_before'][0]} of {c['right_before'][1]} | {c['right_after'][0]} of {c['right_after'][1]} |" in page for c in said["by_cause"].values())
+    assert sum(row["before"] == 2 and row["after"] == 0 for row in practice.values()) == 8
+    # the author's list beside the improver's
+    listed, under = json.loads((KEPT / "authors-list.json").read_text()), {i: c["name"] for c in said["causes"] for i in c["items"]}
+    same = [sum(under.get(i) == name for i in listed[mine]) for mine, name in (("the agent does not know its data", "stored values never looked at"),
+            ("the ten-row limit", "LIMIT 10 from the borrowed prompt"), ("the question is misread", "counts rows, not the thing asked"))]
+    assert [len(ids) for ids in listed.values()] == [24, 4, 9, 13] and same == [23, 4, 7] and "34 of the 37 questions under the same cause (23, 4 and 7)" in page
+    # what the exam lost: named on the page, and each edit is one of the query that was handed in
+    answers, mended = {a["id"]: a for a in json.loads((KEPT / "answers.json").read_text())}, json.loads((KEPT / "mended.json").read_text())
+    lost = {i for i, a in answers.items() if [one["wrong"] is None for one in a["moved in"] + a["last"]] == [True, True, False, False]}
+    assert len(lost) == 8 and {m["id"] for m in mended} == lost and all(f"({i})" in page for i in lost) and len(mended) == 16
+    assert all(m["right_then"] and all(old in " ".join(answers[m["id"]]["last"][m["time"] - 1]["sql"].split()) for old, _ in m["mended"]) for m in mended)
+
+
+def test_what_round_two_cost_is_what_its_ledger_holds():
+    rows, page = [json.loads(row) for row in (KEPT / "ledger.jsonl").read_text().splitlines()], (ROOT / "bench/case6/round-two.md").read_text()
+    cost = lambda start: f"{sum(r['usd'] for r in rows if r['who'].startswith(start)):.2f}"  # noqa: E731
+    parts = [cost(start) for start in ("sql2/", "sql2/base", "sql2/r1/", "sql2/r1/improver", "sql2/exam/")]
+    assert parts == ["12.90", "1.19", "6.25", "2.47", "5.46"]
+    assert f"{parts[0]} USD of the 20: {parts[1]} for" in page and f"{parts[2]} for the improver's round ({parts[3]} for its own run), {parts[4]}" in page

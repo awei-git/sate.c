@@ -249,7 +249,8 @@ exam was not tried.
 ## Sources
 
 The questions are BIRD Mini-Dev's (https://github.com/bird-bench/mini_dev, CC BY-SA 4.0). They and their
-databases are not kept here; the one question quoted in `results/sql/` is theirs, unchanged. The prompt of
+databases are not kept here; the one question quoted in `results/sql/` is theirs, unchanged. The queries in
+`results/sql/round2/answers.json` were written by the agents. The prompt of
 the SQL agent is LangChain's (https://github.com/langchain-ai/langchain-community,
 `agent_toolkits/sql/prompt.py`, MIT, copyright (c) 2024 LangChain).
 
