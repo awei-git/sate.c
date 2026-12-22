@@ -16,9 +16,28 @@ repository with another way of building. Each system is compared with itself as 
 |---|---|---|---|---|---|
 | The desk | 96 planted disagreements in 12 new worlds | 75 come up (78 in 100) | **91** (95 in 100) | 16.7 (6.2 to 25.0) | yes |
 | The final review | 200 new articles | 182 right (91 in 100) | **200** | 9.0 (5.5 to 13.0) | yes |
-| The SQL agent | about 250 questions | | | | not opened yet |
+| The SQL agent | 251 new questions | 159 right (63 in 100) | 171 (68 in 100) | 4.8 (-2.0 to 11.6) | **no**: good enough, not surely better |
 
-One approved change each. What each was, and what the numbers do not say, is under "So far".
+One approved change each, on a small model that stayed the same, for 17.7 dollars in all, the refused rounds and
+the exams included. What each change was, and what the numbers do not say, is under "So far".
+
+What the three say together:
+
+- Two old systems, moved in and told of one mistake by a script, each changed their own prompt once and did
+  better on items that did not exist when they changed. Nothing that held before was lost on the way: every
+  rule of the desk, every faulty article stopped.
+- The third did not pass, and it shows how a change goes wrong. The SQL agent stopped making the kinds of
+  mistake its new points speak of: another number of columns fell from 15 to 3, another number of rows from
+  35 to 13. In their place came another, the right shape with other values, from 40 to 61. One of its new
+  points says to set the conditions the question states and no others, and with that it also left out the ones
+  that keep empty and zero fields out of a count or an average. On the practice questions 30 queries had such
+  a test before and 16 after (a search for `<> ''`, `> 0`, `TRIM`, `NULLIF` or `COALESCE` in the query), and 5 of
+  the 13 answers the change lost there were lost that way.
+- The engine let that change through because it tries a change on little: the item it was told of and the kept
+  cases, once each. The same once-each trial refused two good changes to the review. The practice batch
+  beside it did show 13 answers lost, and only as a number for the owner to read. A trial on many items, more
+  than once, counted by kind, is what the engine lacks. That is a change to `src/` and is not made here.
+- Practice flatters: 10.7 points there, 4.8 in the exam.
 
 ## One ruler for all three
 
@@ -127,6 +146,12 @@ it does not touch. The owner approved the change (`results/sql/round1/`) and sen
 Into the exam: as it was `e8902644273a3ef4`, as it is `30e757735fa07f38` (`projects/sql-agent` with
 `results/sql/adopted.diff`).
 
+**The SQL agent, exam** (`results/sql/exam.json`). 159 of 251 right with the package as it was and 171 with the
+package as it is; 42 questions put right, 30 lost. That is above the first line (60 in 100) and below the second:
+4.8 points where 5 were asked, and the middle 95 in 100 of the gain runs from -2.0 to 11.6. It did not pass. Of
+the 26 questions with a long result 12 were right before and 13 after. No second round was made: the exam is
+open, and the fifth of the questions that stays closed is too small to show a gain of this size.
+
 ## What this cannot show
 
 - The markets and the articles are made up. A desk that brings up more disagreements is not a desk
@@ -147,6 +172,13 @@ Into the exam: as it was `e8902644273a3ef4`, as it is `30e757735fa07f38` (`proje
   small model learned nothing.
 - The questions of BIRD are public, and a model may have seen them or their older versions. Both
   versions of the agent run on the same model, so this bears on the level and not on the difference.
+
+## Sources
+
+The questions are BIRD Mini-Dev's (https://github.com/bird-bench/mini_dev, CC BY-SA 4.0). They and their
+databases are not kept here; the one question quoted in `results/sql/` is theirs, unchanged. The prompt of
+the SQL agent is LangChain's (https://github.com/langchain-ai/langchain-community,
+`agent_toolkits/sql/prompt.py`, MIT, copyright (c) 2024 LangChain).
 
 ## Layout
 

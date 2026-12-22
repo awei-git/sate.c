@@ -6,6 +6,15 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
+### Added
+
+- Case 6 ([`bench/case6`](bench/case6/)): three old systems that are told of one mistake by a script,
+  change their own prompt, and are examined on items made or opened only when the change was final. A
+  trading desk brings up 91 of 96 planted disagreements where it brought up 75; a review of articles before
+  they are published is right on 200 of 200 where it was on 182; LangChain's SQL agent goes from 159 to 171 of 251 questions,
+  which is not enough to pass. No line of the engine was changed for it.
+- `projects/sql-agent`: LangChain's SQL agent as a package.
+
 ### Changed
 
 - The command of a `run` or `script` tool reads files only in the world or its copy, its own

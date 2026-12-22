@@ -91,7 +91,8 @@ def test_the_parts_are_fixed_by_the_id_and_a_reference_that_does_not_run_is_left
     sql.split(bird, dbs, tmp_path / "out", "exam")
     parts = {name: {i["id"] for i in json.loads((tmp_path / "out" / f"{name}.json").read_text())} for name in ("practice", "exam")}
     given = sql.part_of([ask(n, "") for n in range(41)])
-    assert list(given.values()).count("closed") == 8 and not parts["practice"] & parts["exam"]
+    assert [list(given.values()).count(part) for part in ("practice", "exam", "closed")] == [12, 21, 8]
+    assert not parts["practice"] & parts["exam"]
     assert len(parts["practice"]) + len(parts["exam"]) == 33 - (given[40] != "closed")
     said = capsys.readouterr().out
     assert ("no such column" in said) is (given[40] != "closed") and "its database is not here" in said

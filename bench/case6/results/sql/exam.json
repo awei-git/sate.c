@@ -1,0 +1,1829 @@
+{
+ "by_question": {
+  "items": 251,
+  "pieces": 251,
+  "was": 159,
+  "is": 171,
+  "was_in_100": 63.3,
+  "is_in_100": 68.1,
+  "gain_in_points": 4.8,
+  "middle_95_of_the_gain": [
+   -2.0,
+   11.6
+  ],
+  "a_gain": false,
+  "better_on": 42,
+  "worse_on": 30
+ },
+ "by_database": {
+  "items": 251,
+  "pieces": 11,
+  "was": 159,
+  "is": 171,
+  "was_in_100": 63.3,
+  "is_in_100": 68.1,
+  "gain_in_points": 4.8,
+  "middle_95_of_the_gain": [
+   -5.6,
+   15.0
+  ],
+  "a_gain": false,
+  "better_on": 42,
+  "worse_on": 30
+ },
+ "right_result_of_at_most_ten_rows": {
+  "items": 225,
+  "pieces": 225,
+  "was": 147,
+  "is": 158,
+  "was_in_100": 65.3,
+  "is_in_100": 70.2,
+  "gain_in_points": 4.9,
+  "middle_95_of_the_gain": [
+   -2.2,
+   11.6
+  ],
+  "a_gain": false,
+  "better_on": 37,
+  "worse_on": 26
+ },
+ "longer": {
+  "items": 26,
+  "pieces": 26,
+  "was": 12,
+  "is": 13,
+  "was_in_100": 46.2,
+  "is_in_100": 50.0,
+  "gain_in_points": 3.8,
+  "middle_95_of_the_gain": [
+   -19.2,
+   26.9
+  ],
+  "a_gain": false,
+  "better_on": 5,
+  "worse_on": 4
+ },
+ "no_answer": {
+  "was": 2,
+  "is": 3
+ },
+ "questions": [
+  {
+   "id": "q000",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q007",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q008",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q009",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q010",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q012",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q013",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q014",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q016",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q017",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q020",
+   "in": "california_schools",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q021",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q026",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q027",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q029",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q032",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q033",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q036",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q038",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q039",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q040",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q041",
+   "in": "california_schools",
+   "long": true,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q045",
+   "in": "california_schools",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q048",
+   "in": "california_schools",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q051",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q053",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q056",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q057",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q058",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q059",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q062",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q063",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q064",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q066",
+   "in": "card_games",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q067",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q074",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q075",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q081",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q083",
+   "in": "card_games",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q084",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q086",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q087",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q088",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q090",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q092",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q094",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q095",
+   "in": "card_games",
+   "long": true,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q096",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q099",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q100",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q101",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q104",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q107",
+   "in": "card_games",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q112",
+   "in": "card_games",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q113",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q115",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q116",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q117",
+   "in": "card_games",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q118",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q122",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q123",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q124",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q127",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q128",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q130",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q132",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q133",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q134",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q138",
+   "in": "codebase_community",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q141",
+   "in": "codebase_community",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q142",
+   "in": "codebase_community",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q143",
+   "in": "codebase_community",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q144",
+   "in": "codebase_community",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q146",
+   "in": "codebase_community",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q149",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q150",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q151",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q153",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q157",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q161",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q162",
+   "in": "debit_card_specializing",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q165",
+   "in": "european_football_2",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q167",
+   "in": "european_football_2",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q169",
+   "in": "european_football_2",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q171",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q174",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q175",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q176",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q180",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q181",
+   "in": "european_football_2",
+   "long": true,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q182",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q183",
+   "in": "european_football_2",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q184",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q187",
+   "in": "european_football_2",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q188",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q191",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q193",
+   "in": "european_football_2",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q195",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q196",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q199",
+   "in": "financial",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q200",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q202",
+   "in": "financial",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q203",
+   "in": "financial",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q206",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q210",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q211",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q212",
+   "in": "financial",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q219",
+   "in": "financial",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q220",
+   "in": "financial",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q225",
+   "in": "financial",
+   "long": true,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q226",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q227",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q228",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q230",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q231",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q234",
+   "in": "financial",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q235",
+   "in": "financial",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q236",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q238",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q239",
+   "in": "financial",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q240",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q241",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q243",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q244",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q245",
+   "in": "formula_1",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q246",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q249",
+   "in": "formula_1",
+   "long": true,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q250",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q256",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q257",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q259",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q260",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q267",
+   "in": "formula_1",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q268",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q273",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q275",
+   "in": "formula_1",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q276",
+   "in": "formula_1",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q278",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q279",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q280",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q281",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q282",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q284",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q288",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q291",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q292",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q293",
+   "in": "formula_1",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q294",
+   "in": "formula_1",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q296",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q297",
+   "in": "student_club",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q298",
+   "in": "student_club",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q300",
+   "in": "student_club",
+   "long": true,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q301",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q302",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q303",
+   "in": "student_club",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q304",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q305",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q308",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q311",
+   "in": "student_club",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q312",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q313",
+   "in": "student_club",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q314",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q315",
+   "in": "student_club",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q316",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q318",
+   "in": "student_club",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q324",
+   "in": "student_club",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q327",
+   "in": "student_club",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q332",
+   "in": "superhero",
+   "long": true,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q334",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q337",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q338",
+   "in": "superhero",
+   "long": true,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q339",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q342",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q344",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q346",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q347",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q350",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q352",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q353",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q355",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q359",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q360",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q361",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q362",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q363",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q365",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q368",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q370",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q371",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q372",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q380",
+   "in": "superhero",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q381",
+   "in": "superhero",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q382",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q384",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q389",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q392",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q394",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q395",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q396",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q397",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q398",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q399",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q403",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q404",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q406",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q407",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q410",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q411",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q414",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q418",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q419",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q420",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q421",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q424",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q426",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q427",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q430",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q432",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q434",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q437",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q442",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q443",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q444",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q445",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q446",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q448",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q449",
+   "in": "thrombosis_prediction",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q454",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 0
+  },
+  {
+   "id": "q456",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q457",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q458",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q461",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q462",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q464",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q466",
+   "in": "thrombosis_prediction",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q469",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q473",
+   "in": "toxicology",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q477",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q479",
+   "in": "toxicology",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q480",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q485",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q486",
+   "in": "toxicology",
+   "long": true,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q487",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q488",
+   "in": "toxicology",
+   "long": false,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q490",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q491",
+   "in": "toxicology",
+   "long": true,
+   "was": 0,
+   "is": 1
+  },
+  {
+   "id": "q492",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q493",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q494",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 1
+  },
+  {
+   "id": "q496",
+   "in": "toxicology",
+   "long": false,
+   "was": 1,
+   "is": 0
+  },
+  {
+   "id": "q497",
+   "in": "toxicology",
+   "long": true,
+   "was": 1,
+   "is": 0
+  }
+ ]
+}
