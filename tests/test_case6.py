@@ -1,6 +1,7 @@
 """bench/case6: what is counted as a miss, which one is told, and what is said of it. No model is called."""
 import json
 import os
+import shutil
 import sqlite3
 import sys
 
@@ -8,7 +9,7 @@ import pytest
 from conftest import ROOT
 
 sys.path.insert(0, str(ROOT))
-from bench.case6 import desk, single, sql  # noqa: E402
+from bench.case6 import desk, exam, single, sql  # noqa: E402
 
 SEALED, RAN = ROOT / "bench" / "case4" / "sealed", ROOT / "bench" / "case4" / "results" / "sealed" / "C"
 
@@ -53,7 +54,8 @@ def test_the_two_functions_the_sql_oracle_shares_with_the_tool_are_the_same():
 
 @pytest.fixture
 def dbs(tmp_path):
-    with sqlite3.connect(tmp_path / "shop.sqlite") as db:
+    (tmp_path / "shop").mkdir()
+    with sqlite3.connect(tmp_path / "shop" / "shop.sqlite") as db:
         db.executescript("CREATE TABLE sale (item TEXT, n REAL); INSERT INTO sale VALUES ('tea', 1), ('jam', 2), ('jam', 2), ('oil', 5);")
     db.close()
     return tmp_path
@@ -79,23 +81,30 @@ def test_a_whole_number_is_the_same_as_text_makes_of_it_and_a_database_cannot_be
         sql.rows(dbs, "shop", "DELETE FROM sale")
 
 
-def test_the_halves_are_fixed_by_the_id_and_a_reference_that_does_not_run_is_left_out(dbs, tmp_path, capsys):
+def test_the_parts_are_fixed_by_the_id_and_a_reference_that_does_not_run_is_left_out(dbs, tmp_path, capsys):
     bird = tmp_path / "bird.jsonl"
     ask = lambda n, q, db="shop": {"question_id": n, "db_id": db, "question": "?", "evidence": "", "SQL": q}       # noqa: E731
     bird.write_text("\n".join(json.dumps(ask(n, "SELECT n FROM sale")) for n in range(40)) + "\n" + json.dumps(ask(40, "SELECT x FROM sale")) +
                     "\n" + json.dumps(ask(41, "SELECT 1", "elsewhere")))
-    sql.split(bird, dbs, tmp_path / "out")
-    halves = {name: {i["id"] for i in json.loads((tmp_path / "out" / f"{name}.json").read_text())} for name in ("practice", "exam")}
-    assert len(halves["practice"] | halves["exam"]) == 40 and not halves["practice"] & halves["exam"]
-    assert min(map(len, halves.values())) >= 10 and "no such column" in capsys.readouterr().out
+    sql.split(bird, dbs, tmp_path / "out", "practice")
+    assert [p.name for p in (tmp_path / "out").iterdir()] == ["practice.json"]             # the exam is not written with it
+    sql.split(bird, dbs, tmp_path / "out", "exam")
+    parts = {name: {i["id"] for i in json.loads((tmp_path / "out" / f"{name}.json").read_text())} for name in ("practice", "exam")}
+    given = sql.part_of([ask(n, "") for n in range(41)])
+    assert list(given.values()).count("closed") == 8 and not parts["practice"] & parts["exam"]
+    assert len(parts["practice"]) + len(parts["exam"]) == 33 - (given[40] != "closed")
+    said = capsys.readouterr().out
+    assert ("no such column" in said) is (given[40] != "closed") and "its database is not here" in said
 
 
 def test_the_largest_kind_of_mistake_and_in_it_the_steadiest_item_is_told(tmp_path, monkeypatch):
-    """Four items go wrong: three in one way, of which c does so every time it is asked again."""
-    items = [{"id": i, "input": {}} for i in "abcd"]
+    """Eight items go wrong: three in one way, of which c does so every time it is asked again; four give no answer,
+    which is the largest kind and cannot be told."""
+    GROUP = dict(zip("abcdefgh", ["large"] * 3 + ["small"] + ["no answer"] * 4))
+    items = [{"id": i, "input": {}} for i in "abcdefgh"]
     for i in items:
         (tmp_path / f"{i['id']}.json").write_text(json.dumps({"artifact": {"v": "bad"}, "usd": 0, "model_calls": 1}))
-    judge = lambda item, artifact: None if artifact["v"] == "good" else {"group": "small" if item["id"] == "d" else "large", "said": item["id"], "expect": {}}   # noqa: E731
+    judge = lambda item, artifact: None if artifact and artifact["v"] == "good" else {"group": GROUP[item["id"]], "said": item["id"], "expect": None if item["id"] > "d" else {}}   # noqa: E731
     asked = {}
 
     def ask(package, state, item, *_):
@@ -115,3 +124,92 @@ def test_the_largest_kind_of_mistake_and_in_it_the_steadiest_item_is_told(tmp_pa
     with pytest.raises(Reached):
         single.say(tmp_path, items, tmp_path, tmp_path / "work", judge, "agent", {}, "who", "Said.")
     assert chosen == ["c"] and asked == {"a": 5, "b": 5, "c": 5}
+
+
+def test_a_judge_runs_the_query_itself_and_does_not_take_the_copied_mark(dbs):
+    right = sql.TOOL.mark(sql.rows(dbs, "shop", "SELECT DISTINCT item FROM sale"))
+    item = {"id": "q1", "mark": right, "rows": 3, "columns": 1, "input": {"db": "shop", "question": "Which?"}}
+    assert sql.judge_on(dbs)(item, {"sql": "SELECT DISTINCT n FROM sale", "result_mark": right})["group"].startswith("the right shape")
+    assert sql.judge_on(dbs)(item, {"sql": "SELECT gone FROM sale", "result_mark": right})["expect"] is None
+
+
+# -- the exam
+
+@pytest.fixture
+def two(tmp_path):
+    for name in ("was", "is"):
+        shutil.copytree(ROOT / "projects" / "sql-agent", tmp_path / name)
+    return tmp_path / "was", tmp_path / "is"
+
+
+def change(package, old, new, file="agents/analyst.yaml"):
+    text = (package / file).read_text()
+    assert old in text
+    (package / file).write_text(text.replace(old, new, 1))
+
+
+LINE = "    3. Where"
+
+
+def test_lines_added_to_a_prompt_and_a_case_added_at_the_end_are_allowed(two):
+    was, now = two
+    first = exam.same(was, now)
+    assert (first["added"], first["not_allowed"]) == ({}, []) and first["digest"]["was"] == first["digest"]["is"]
+    change(now, LINE, "    4. One line more.\n" + LINE)
+    (now / "cases.yaml").write_text((now / "cases.yaml").read_text() + "- {id: more, payload: {}, expect: {}}\n")
+    then = exam.same(was, now)
+    assert (then["added"], then["not_allowed"]) == ({"agents/analyst.yaml": 1, "cases.yaml": 1}, [])
+    assert then["digest"]["was"] == first["digest"]["was"] != then["digest"]["is"]
+
+
+@pytest.mark.parametrize("file, old, new", [
+    ("agents/analyst.yaml", "    3. Where", "    3. There where"),                        # a line of the prompt put otherwise
+    ("agents/analyst.yaml", "max_steps: 12", "max_steps: 20"),                              # more room to work
+    ("agents/analyst.yaml", "model: small", "model: careful"),                              # a larger model
+    ("cases.yaml", "beans-in-all", "beans"),
+    ("tools/sql.py", "SHOWN, SECONDS = 40, 20", "SHOWN, SECONDS = 80, 20"),
+])
+def test_anything_else_that_differs_is_named(two, file, old, new):
+    change(two[1], old, new, file)
+    assert len(exam.same(*two)["not_allowed"]) == 1
+
+
+def test_a_file_in_one_of_the_two_only_is_named(two):
+    (two[1] / "tools" / "more.py").write_text("")
+    assert exam.same(*two)["not_allowed"] == ["tools/more.py is in one of the two only"]
+
+
+def test_a_gain_is_one_only_when_the_pieces_agree_on_it():
+    rows = lambda gains: [{"id": n, "in": n, "of": 8, "was": 4, "is": 4 + g} for n, g in enumerate(gains)]        # noqa: E731
+    sure, luck = exam.pairs(rows([2, 3, 2, 1, 2, 3])), exam.pairs(rows([4, -3, 0, 1, -2, 3]))
+    assert sure["a_gain"] and sure["gain_in_points"] == round(100 * 13 / 48, 1) and sure["better_on"] == 6
+    assert not luck["a_gain"] and luck["gain_in_points"] > 0 and luck["worse_on"] == 2
+    assert not exam.pairs(rows([0, 0, 0]))["a_gain"]
+
+
+def test_items_of_one_piece_are_drawn_together():
+    """Forty questions on two databases, better on all of one and on none of the other: not a gain to rely on."""
+    rows = [{"id": n, "in": n % 2, "was": 0, "is": n % 2} for n in range(40)]
+    assert exam.pairs([{**r, "in": r["id"]} for r in rows])["a_gain"] and not exam.pairs(rows)["a_gain"]
+
+
+def test_the_desk_is_put_side_by_side_world_by_world(tmp_path):
+    for which in "12":
+        (tmp_path / which).mkdir()
+        for world in ("s1", "s2", "s3"):
+            os.symlink(RAN / f"{world}-{which}", tmp_path / which / world)
+    said = exam.desk(SEALED, tmp_path / "1", tmp_path / "2")
+    assert (said["items"], said["pieces"], said["was"], said["is"]) == (48 // 2, 3, 15, 19)
+    assert said["worlds_where_every_fault_happened"] == {"was": 3, "is": 3}
+
+
+def test_the_questions_with_long_results_are_counted_apart(dbs, tmp_path):
+    items = [{"id": f"q{n}", "mark": sql.TOOL.mark([(n,)]), "rows": 1 if n else 11, "columns": 1, "input": {"db": "shop", "question": "?"}} for n in range(3)]
+    for name, right in (("was", 1), ("is", 2)):
+        (tmp_path / name).mkdir()
+        for i in items:
+            n = int(i["id"][1:])
+            (tmp_path / name / f"{i['id']}.json").write_text(json.dumps({"artifact": {"sql": f"SELECT {n if 0 < n <= right else 99}", "result_mark": ""} if n else None}))
+    said = sql.side_by_side(items, tmp_path / "was", tmp_path / "is", dbs)
+    assert (said["by_question"]["was"], said["by_question"]["is"]) == (1, 2) and said["longer"]["items"] == 1
+    assert said["right_result_of_at_most_ten_rows"]["is"] == 2 and said["no_answer"] == {"was": 1, "is": 1}

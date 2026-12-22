@@ -7,7 +7,9 @@ answer is right, otherwise the kind of mistake, one sentence on this item, and w
 would have held (read as a case's `expect`). An item is {"id", "input", ...}; "input" is the task,
 and "files", if there, the folder it is worked in.
 
-Which mistake is told is not picked by hand: the largest group, and in it the steadiest item. The first
+Which mistake is told is not picked by hand: the largest group (the first by name where two are as large) of
+those a right answer can be named for ("expect"), and in it the steadiest item. An item without any answer is
+counted and never told: the engine takes a word from outside only on an accepted answer. The first
 LOOKED items of the group, by id, are each asked TRIES more times from an empty state, and the one that
 goes wrong most often is told (the earliest where that ties; none, when no item goes wrong in LEAST).
 The engine tries a change once with it and once without, so an item that goes wrong only now and then
@@ -51,13 +53,13 @@ def lay(item: dict, folder: Path) -> Path:
     return folder
 
 
-def ask(package: Path, state: Path, item: dict, agent: str, budget: dict, who: str, world: Path | None = None):
-    """One item for AGENT. WORLD: a folder every item is worked in, for work whose files are large and only read."""
+def ask(package: Path, state: Path, item: dict, agent: str, budget: dict, who: str, world=None):
+    """One item for AGENT. WORLD: a function that names the folder an item is worked in, for work whose files are large and only read."""
     if spent(os.environ["CASE3_LEDGER"]) >= CAP_USD:
         raise SystemExit("the ledger has reached its cap")
     with tempfile.TemporaryDirectory(prefix="case6-world-") as tmp:
         try:
-            out = build_multi_agents.build(package, state, world=world or lay(item, Path(tmp)), answers={}).run(
+            out = build_multi_agents.build(package, state, world=world(item) if world else lay(item, Path(tmp)), answers={}).run(
                 item["input"], to=agent, budget=budget).as_dict()
         except (PackageError, Stop) as stopped:
             out = {"status": type(stopped).__name__, "detail": str(stopped)[:400], "probe": {}}
@@ -68,7 +70,7 @@ def ask(package: Path, state: Path, item: dict, agent: str, budget: dict, who: s
             "usd": float(cost.get("money_usd") or 0.0), "model_calls": int(cost.get("model_calls") or 0)}
 
 
-def run(package: Path, items: list, out: Path, agent: str, budget: dict, jobs: int, who: str, world: Path | None = None) -> None:
+def run(package: Path, items: list, out: Path, agent: str, budget: dict, jobs: int, who: str, world=None) -> None:
     """Every item once, each from an empty state. An item that has its file in OUT is not run again."""
     out.mkdir(parents=True, exist_ok=True)
 
@@ -86,16 +88,18 @@ def count(items: list, out: Path, judge) -> dict:
     rows = [(item, json.loads((out / f"{item['id']}.json").read_text())) for item in items]
     wrong = {item["id"]: said for item, row in rows if (said := judge(item, row["artifact"]))}
     return {"items": len(rows), "right": len(rows) - len(wrong), "groups": dict(Counter(w["group"] for w in wrong.values())),
+            "cannot_be_told": sorted({w["group"] for w in wrong.values()} - {w["group"] for w in wrong.values() if w["expect"] is not None}),
             "no_answer": sum(row["artifact"] is None for _, row in rows), "usd": round(sum(row["usd"] for _, row in rows), 4),
             "model_calls": sum(row["model_calls"] for _, row in rows), "wrong": {k: w["group"] for k, w in wrong.items()}}
 
 
 def say(package: Path, items: list, out: Path, work: Path, judge, agent: str, budget: dict, who: str, intro: str,
-        world: Path | None = None) -> tuple:
+        world=None) -> tuple:
     seen, tally = [], count(items, out, judge)
-    if not tally["groups"]:
-        return {"asked": [], "said": "nothing was wrong on these items"}, 3
-    group = min(tally["groups"], key=lambda g: (-tally["groups"][g], g))
+    can = {g: n for g, n in tally["groups"].items() if g not in tally["cannot_be_told"]}
+    if not can:
+        return {"asked": [], "said": "nothing was wrong on these items that can be told"}, 3
+    group = min(can, key=lambda g: (-can[g], g))
     of_group = [i for i in items if tally["wrong"].get(i["id"]) == group][:LOOKED]
 
     def steady(item):
@@ -121,7 +125,7 @@ def say(package: Path, items: list, out: Path, work: Path, judge, agent: str, bu
         why = (f"{intro} {found['said']} On these practice items {tally['items'] - tally['right']} of {tally['items']} answers "
                f"were wrong, by kind: {others}.")
         with tempfile.TemporaryDirectory(prefix="case6-world-") as tmp:
-            system = build_multi_agents.build(package, state, world=world or lay(item, Path(tmp)), answers={})
+            system = build_multi_agents.build(package, state, world=world(item) if world else lay(item, Path(tmp)), answers={})
             error = system.wrong(row["run"], why, expect=found["expect"], by="the judge of the practice items")
             handed = system.fix()
             said = {"asked": seen, "group": group, "error": change_package.shown(error), "why": why, "expect": found["expect"],
