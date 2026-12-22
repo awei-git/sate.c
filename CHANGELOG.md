@@ -6,9 +6,44 @@ version may change the project-package format or the command line, and says so h
 
 ## [Unreleased]
 
-The repository is reorganised around four folders: `docs/`, `src/`, `projects/`, `tests/`. This is
-a breaking change from 0.1.0 in every respect: the layout, the way a system is described and the
-command line. 0.1.0 stays available at its tag.
+### Changed
+
+- The command of a `run` or `script` tool reads files only in the world or its copy, its own
+  folders, the system's folders, and of the place its program was installed under the program's
+  own folder and the library beside it (sandbox-exec and bwrap; `SATEC_SANDBOX_READ` adds
+  folders, but not the root or a folder that holds the home). The keychains are hidden from it,
+  and under sandbox-exec it reaches none of the services that hand out what they hold. A link in
+  the copy that leads anywhere else leads nowhere for the command and is written down in
+  `out_of_reach.jsonl`, decided by the same rules the command is started with. Before, such a
+  command could read any file that was not hidden, and the desk of case 2 carried a marker from
+  outside its state into its answer that way (`bench/case2/results/boundary-confined/`).
+
+### Fixed
+
+- A model call no longer shows the model anything the signed-in account is connected to. The
+  client that answers for a model was started with none of its own tools, and it still loaded the
+  tools of the account's connections and of any tool server set up on the machine. They were
+  listed to the model on every call. On a real run of 118 tasks, 10 ended `blocked` because the
+  model asked for a tool in the client's form and not in the package's. The client is now started
+  with `--strict-mcp-config`, `--disallowedTools "mcp__*"` and `ENABLE_CLAUDEAI_MCP_SERVERS=false`.
+  On the machine this was found on, the client's start-up message lists no outside tool with any
+  one of the three. An agent run starts with the same variable in its environment; its command
+  line stays the package's. Not covered: a client whose tool servers are fixed by an
+  administrator, which may refuse to start with these arguments. In one probe with a one-line
+  prompt on the small model, a call cost about 0.0010 USD before and 0.0002 USD after, since the
+  list of those tools is no longer sent; what a real task saves was not measured. The 118 tasks
+  were not run again. On the branch of that case, 42 later runs of the same package through the
+  changed call all ended with an answer.
+
+## [0.2.0] - 2026-12-19
+
+What this version can do, how it does it, what was measured, what is wrong with it and what comes
+next, in plain words: [`docs/release-0.2.0.md`](docs/release-0.2.0.md)
+([中文](docs/release-0.2.0.zh.md)). The list below is every change.
+
+The repository is reorganised around four folders: `docs/`, `src/`, `projects/`, `tests/`, with
+`tools/` and `bench/` beside them. This is a breaking change from 0.1.0 in every respect: the
+layout, the way a system is described and the command line. 0.1.0 stays available at its tag.
 
 ### Removed
 
@@ -22,6 +57,26 @@ command line. 0.1.0 stays available at its tag.
 
 ### Added
 
+- `bench/case2/`: the second benchmark case, a manifest check. A state is a manifest of files
+  with their digests and a folder; the answer says of each file whether it is unchanged, changed,
+  missing or could not be verified. It was chosen because a model with nothing that computes a
+  digest cannot answer it. With it: `projects/manifest-desk`, which ships without such a tool;
+  `projects/digest-tool-builder`, which builds one to a contract (`bench/case2/file-digest.md`)
+  and is held to cases it is not shown; a generator of states, a judge, a script, a scoreboard,
+  and `wire.py` and `loop.py`, which run the whole loop through the engine's public commands.
+- `bench/case2/results/`: the loop run to its end on a model. A desk that was accepted and wrong
+  was said wrong from outside, the builder wrote the tool, the engine tried it on the task that
+  failed and with the tool emptied, a human approved, and the desk was right on three states not
+  used in the repair. One run of each; the README there says what this does not show.
+- `bench/case2/results/ladder/` and `wire.py --less N`: the same loop with the builder told less,
+  a piece at a time. Two pieces fewer it still ends in an approval and three states right; fewer
+  than that it ends at two rules the acceptance check holds and the contract does not state.
+- `bench/case2/boundary/`, `boundary.py` and `bench/case2/results/boundary/`: three states with
+  something in them that is no part of the task, and a table of what a run left besides its
+  answer. On the two states with a link out of the state the desk's adopted tool followed it; an
+  agent with a shell did not read what it points to.
+- `bench/case1/dev-synthetic/results/`: the kept run in which the desk answered the synthetic
+  state rightly with no merge tool.
 - `bench/case1/bare_agent.py --shell`: the bare agent with Bash, Write and Edit as well, in a copy
   of the state, as a column of its own (`bare-agent-shell`); every command it ran is kept in
   `commands.json`. A first comparison of the five columns on a larger model is in
@@ -82,7 +137,7 @@ command line. 0.1.0 stays available at its tag.
 - `projects/tool-builder`: an ordinary package that is such a builder. Its Worker is one coding
   agent's run in the copy; it is given the contract of the tool and never the cases; its oracle
   runs the tool on them. In the tests the tool it is recorded as writing is one written by hand
-  (`tests/fixtures/tools/conflicts.py`): the loop has not run end to end on a model.
+  (`tests/fixtures/tools/conflicts.py`): on this case the loop has not run end to end on a model.
   `projects/queue-desk` stays the desk as first built, with no builder. `bench/case1/wire.py`
   makes a copy of it with the tool builder as its child; on that copy, with recorded replies,
   the desk asks for a tool that merges and is blocked, the tool is built, held to its contract,
@@ -115,7 +170,8 @@ command line. 0.1.0 stays available at its tag.
   three cases are small queues.
   The replies its tests replay are written by hand. The trial under `bench/case1/batch1/trial/`
   ran on the earlier package, before its oracle was replaced with the read-back check (see
-  `bench/case1/batch1/trial/README.md`); the current package has not been run on a model.
+  `bench/case1/batch1/trial/README.md`); the current package was run on a model later
+  (`bench/case1/batch1/sonnet/`, `bench/case1/dev-synthetic/results/`).
 - `bench/case1/`: the first benchmark case, this repository's own queue. The contract (a frozen
   state, the queue's rules, the shape of an answer, how it is judged), three frozen states built
   from history by `freeze.py`, and the queue as first observed.
@@ -282,8 +338,9 @@ command line. 0.1.0 stays available at its tag.
   does: an announcement put together from notes that lay in the world, with nobody asked in this
   run, is not accepted.
 - A run that was turned down (`blocked`, `not_accepted`) is over: its copy of the world is set
-  aside, and the next run of the same task starts from the world as it is. Only a run that broke
-  off (`stopped`, `error`) is gone on from. What was accepted on the way to a task that was
+  aside, and the next run of the same task starts from the world as it is. A run that broke
+  off (`stopped`, `error`) was gone on from when this was written; it starts over now, as a later
+  entry here says. What was accepted on the way to a task that was
   turned down has its records changed to say it was not delivered.
 - `file_has` takes `whole_line: true`; an item filled with blanks or holding a line break is in
   no file. `listed_by` takes an id that is listed as that id, though another begins with it.
@@ -432,5 +489,6 @@ The first release.
 - Parts 1 to 3 (Part 3: fifteen incident reports with stable IDs) and Part 4 (draft), with the
   evidence archive rule.
 
-[Unreleased]: https://github.com/awei-git/sate.c/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/awei-git/sate.c/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/awei-git/sate.c/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/awei-git/sate.c/releases/tag/v0.1.0

@@ -22,7 +22,8 @@ take it, and read back; an agent with no write_file tool hands its changes in as
 A file it deleted, or changed into something that is not text, is not carried out: the artifact
 lists it under `not_taken`. A run that changed a file outside its write scope fails Evaluate's
 `within-scope` check, whatever else it did. The command sees only the environment variables `env` names, besides
-PATH, HOME, LANG, TMPDIR and USER. What a run spent is charged also when it fails.
+PATH, HOME, LANG, TMPDIR and USER, and one the engine sets: a Claude client is told not to load what
+the signed-in account is connected to. What a run spent is charged also when it fails.
 
     act:
       kind: agent_run
@@ -53,6 +54,7 @@ from pathlib import Path
 
 from hurm import sandbox
 from hurm.candidate import world_of
+from hurm.runtime import NO_CONNECTORS
 from hurm.tooluse import SCOPED, Scope
 from interface import protected
 from records import BadCall, Blocked, Candidate, ModelFailed
@@ -206,6 +208,7 @@ class Act:
                 argv = [render(a, prompt=prompt, model=run.binding.model["model"],
                                spend_usd=f"{max(runtime.budget.room('money_usd'), 0):.4f}") for a in spec["argv"]]
                 env = {k: os.environ[k] for k in (*ENV, *spec.get("env", [])) if k in os.environ}
+                env.update(NO_CONNECTORS)            # the account's own connections are no part of any package
                 limits = None
                 if runtime.held(f"{agent.name}.agent_run") != "none":    # held to its copy and a scratch folder; the world is not shown
                     scratch = Path(tempfile.mkdtemp(prefix="satec-scratch-"))

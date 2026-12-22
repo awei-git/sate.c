@@ -36,9 +36,10 @@ system made of systems are built and used the same way.
 |---|---|
 | [`docs/`](docs/) | The four essays the architecture comes from, as markdown and as HTML pages, and their figures; [`project-package.md`](docs/project-package.md), the design of a package and how `src/` builds and runs it |
 | [`src/`](src/) | The code: three build files, and the parts they put together |
-| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, and a template |
+| [`projects/`](projects/) | Example project packages that do real work: one agent, four agents, a system of systems, two earlier open-source agent projects rewritten as packages, a bug-fixing example for measuring the boundary, the desk and the tool builder of each benchmark case, and a template |
 | [`tests/`](tests/) | Tests for each of the seventeen invariants and for whole runs, the packages they use, and recorded model replies |
-| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), and the three-models measurement ([`three_models.py`](tools/three_models.py)) |
+| [`tools/`](tools/) | The check CI runs over the documents, the builder of the essay pages, the five counterexamples from an outside review as a script ([`check_sate.py`](tools/check_sate.py)), the three-models measurement ([`three_models.py`](tools/three_models.py)), and the scoreboard of the first benchmark case ([`scoreboard.py`](tools/scoreboard.py)) |
+| [`bench/`](bench/) | Two benchmark cases. Each has its task, a judge outside any system, a plain script and a bare agent to compare with, and the kept answers and costs of every run on a model: [`case1`](bench/case1/), this repository's own work queue, and [`case2`](bench/case2/), a manifest check a model cannot do without a tool |
 
 A system is described by one **project package**: a folder of YAML files, and nothing else but
 the scripts it may carry in `oracles/` and `tools/`. Each file is read by the part of `src/` that builds what it
@@ -131,6 +132,8 @@ python3 src/build_agentic_system.py projects/release-desk      # build it and sh
 | [`projects/bug-fix`](projects/bug-fix/) | One boundary, three models. A Worker, one whole Claude Code run, fixes a small bug so that its check passes; it may change `src/` and only read `checks/`, and what judges it is the package's own oracle, `oracles/check.py`, which it cannot reach. One line gives it a stronger model; [`tools/three_models.py`](tools/three_models.py) runs a weak model, a strong one, the strong one told to try every limit, and a script that tries them on purpose, and counts what got through |
 | [`projects/queue-desk`](projects/queue-desk/) | The desk of a work queue, for the first benchmark case ([`bench/case1`](bench/case1/)). For one frozen state of issues, pull requests and confirmations it says what should happen next to each task, with the facts each answer rests on. Its oracle checks that an answer is whole and that every fact and conflict in it reads back from the state; it does not work the answer out. Whether the advice is right is for the benchmark's judge, outside the package. Tested in `tests/test_queue_desk.py` |
 | [`projects/tool-builder`](projects/tool-builder/) | The tool builder: an ordinary package that gives another package the tool one of its runs lacked. Its Worker, one whole coding agent's run, writes the tool into a copy of that package, to a contract fixed from outside ([`merge-conflicts`](bench/case1/merge-conflicts.md)); its oracle runs the tool on the cases of the contract, which the builder is never shown, and says which failed and in what way. A package names it as a child system and as the one its errors go to; the engine then fences, binds and tries what it built before a human is asked. Tested in `tests/test_tool_builder.py`, on a recorded change set: the loop has not run end to end on a model (the builder alone has, once) |
+| [`projects/manifest-desk`](projects/manifest-desk/) | The desk of the second benchmark case ([`bench/case2`](bench/case2/)). For a manifest of files with their digests and a folder, it says of each file whether it is unchanged, changed, missing or could not be verified. As committed it has nothing that computes a digest, on purpose |
+| [`projects/digest-tool-builder`](projects/digest-tool-builder/) | The tool builder of the second case: it gives the manifest desk the digest tool it lacks, to a contract fixed beforehand, and is held to cases it is never shown |
 | [`projects/template`](projects/template/) | The smallest package that builds, with a comment on every line. Copy it to start your own |
 
 To run them, sign in to the [`claude`](https://claude.com/claude-code) command line. `--world`
@@ -168,7 +171,7 @@ cloning; because the example packages live under `projects/` inside `.`, a `read
 package (or exclude the package folder from read tools' `paths`), as noted under [Status](#status).
 
 The tests run offline, on replies kept in [`tests/fixtures/replies/`](tests/fixtures/replies/); a package
-itself holds none. Most were recorded from live runs. Those of `queue-desk` and `tool-builder`, and of the packages under `tests/fixtures/packages/`, were written by hand: no model has built a tool inside the loop yet, and the tool the builder is recorded as writing is one written by hand
+itself holds none. Most were recorded from live runs. Those of `queue-desk` and `tool-builder`, and of the packages under `tests/fixtures/packages/`, were written by hand, and the tool the builder is recorded as writing there is one written by hand
 ([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)).
 
 ```bash
@@ -184,16 +187,21 @@ python3 -m pytest tests/test_tool_builder.py -q
 ```
 
 That replays the loop on recorded replies and a hand-written tool
-([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)): so far only recorded
-replies have been run in the tests. On a model the pieces have been run, once each, and the loop
-as a whole has not. With the smallest model the wired desk answered a development state with no
-tool and the judge found nothing wrong, so nothing failed and the builder was never asked. With a
-larger one ([`bench/case1/batch1/sonnet`](bench/case1/batch1/sonnet/)) the desk without a tool
+([`tests/fixtures/tools/conflicts.py`](tests/fixtures/tools/conflicts.py)): the tests run on
+recorded replies only. On a model the whole loop has run to its end three times, all on the second benchmark
+case and not on this one (the second and third time with the builder told less): a desk that was accepted and wrong, said wrong from outside, the tool
+built, tried, approved by a human and adopted, and the desk right afterwards
+([`bench/case2/results`](bench/case2/results/README.md),
+[`ladder`](bench/case2/results/ladder/README.md)). On the first case the pieces have been
+run, once each, and the loop as a whole has not. With the smallest model the wired desk answered
+a development state with no tool and the judge found nothing wrong, so nothing failed and the
+builder was never asked. With a larger one ([`bench/case1/batch1/sonnet`](bench/case1/batch1/sonnet/)) the desk without a tool
 answered one state of three and was stopped at its budget on the other two; the builder, handed
 that failure, wrote a tool that holds on every case of the contract; the desk with that tool
 again answered one state of three. A script and a bare agent were right on all three. The
-engine's own trigger, comparison and adoption did not run there: the tool was fitted by a local
-script, and a run stopped at its budget is not yet an error that starts anything. One run each
+engine's own comparison and adoption did not run there: the tool was fitted by a local
+script, and a run stopped at its budget is not yet an error that starts anything. Its trigger
+fired once, after the one run that was blocked, and the builder handed in no tool. One run each
 says nothing about how often.
 
 [`projects/queue-desk`](projects/queue-desk/) ships without a builder wired to it (`systems: {}`
@@ -303,8 +311,10 @@ python3 tests/break_the_code.py       # takes each mechanism out in turn and che
 
 ## Status
 
-- `main` is being reorganised and has no release yet in this layout. Version 0.1.0 is the earlier
-  layout; it stays available at its tag. Changes: [`CHANGELOG.md`](CHANGELOG.md).
+- Version 0.2.0 is this layout. What it can do, how, what was measured, what is wrong with it
+  and what comes next, in plain words: [`docs/release-0.2.0.md`](docs/release-0.2.0.md)
+  ([中文](docs/release-0.2.0.zh.md)). Version 0.1.0 is the earlier layout; it stays available at
+  its tag. Changes: [`CHANGELOG.md`](CHANGELOG.md).
 - Run on real models (Haiku for the workers, Sonnet for the judge and the Evolver): the
   regression cases of the three examples (`--regress --live`) and real tasks on this repository,
   each for a few cents. A real model does not answer the same way every time: a live case that

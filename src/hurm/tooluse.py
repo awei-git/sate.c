@@ -53,6 +53,7 @@ judge's evidence it is an Oracle: Evaluate's `oracle` check runs it on the candi
 """
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -280,12 +281,29 @@ def _run(tool, runtime):
         env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(ctx.workspace), "TMPDIR": str(ctx.workspace),
                "GIT_CONFIG_NOSYSTEM": "1", "LC_ALL": "C"}           # the command sees none of the caller's settings
         # held by the operating system: it reads the world and writes nowhere but its own workspace
-        limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world,))
-        runtime().held(tool.name)
+        limits = sandbox.Limits(write=(ctx.workspace,), hide=runtime().sealed(ctx.world), show=(ctx.world,),
+                                confined=True)
+        limits = _held(tool, runtime(), ctx, line, limits)
         out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits)
         return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
                 **({"problem": problem} if problem else {})}
     return run, names, names
+
+
+def _held(tool, runtime, ctx, line, limits):
+    """LIMITS as the command about to start is held to. Each link in its world that leads where it
+    may not read is written down, by its name in the world and not by where it leads. Under
+    sandbox-exec, which judges a path where it really lies, where it leads is hidden as well: the
+    command finds a link that leads nowhere and does not learn whether a file is there. Under bwrap
+    such a link already leads, in the command's root, to nothing or to what is hidden; hiding where
+    it really lies would hide it too under a name another link reaches, which the record has in reach."""
+    how = runtime.held(tool.name)
+    if how == "none":
+        return limits
+    far = sandbox.out_of_reach(ctx.world, line, limits)
+    if far:
+        runtime.log("out_of_reach", {"what": tool.name, "run": ctx.run_id, "task": ctx.task_id, "links": list(far)})
+    return limits if how == "bwrap" else dataclasses.replace(limits, hide=limits.hide + tuple(far.values()))
 
 
 def sha256(data: bytes) -> str:
@@ -314,8 +332,9 @@ def _script(tool, runtime):
             env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": scratch,
                    "TMPDIR": scratch, "LC_ALL": "C", "PYTHONDONTWRITEBYTECODE": "1",
                    "PYTHONNOUSERSITE": "1"}
-            limits = sandbox.Limits(write=(Path(scratch),), hide=runtime().sealed(ctx.world), show=(ctx.world, Path(home)))
-            runtime().held(tool.name)
+            limits = sandbox.Limits(write=(Path(scratch),), hide=runtime().sealed(ctx.world), show=(ctx.world, Path(home)),
+                                    confined=True)
+            limits = _held(tool, runtime(), ctx, line, limits)
             more = {} if given is None else {"stdin": given}
             out, problem = runtime().launch(line, ctx.world, tool.timeout_s, env, limits, **more)
         return {"exit": 1 if problem else 0, "stdout": out[:most], "truncated": len(out) > most,
