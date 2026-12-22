@@ -22,6 +22,32 @@
   "was": 12,
   "is": 12
  },
+ "calls_on_the_side_of_the_data": {
+  "was": {
+   "micro": {
+    "right": 138,
+    "wrong": 0,
+    "no call": 6
+   },
+   "crowd": {
+    "right": 117,
+    "wrong": 6,
+    "no call": 21
+   }
+  },
+  "is": {
+   "micro": {
+    "right": 138,
+    "wrong": 0,
+    "no call": 6
+   },
+   "crowd": {
+    "right": 144,
+    "wrong": 0,
+    "no call": 0
+   }
+  }
+ },
  "missed": {
   "was": {
    "crowd-r1": {

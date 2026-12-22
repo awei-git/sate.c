@@ -27,14 +27,15 @@ import json
 import re
 import sqlite3
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
 from bench.case6 import exam, single  # noqa: E402
 
-KEEPS_OUT = re.compile(r"(<>|!=)\s*''|>\s*0\b|TRIM\(|COALESCE\(|NULLIF\(", re.I)          # what a query with such a test holds
-READS = re.compile(r"\s*(select|with|values)\b", re.I)
+KEEPS_OUT = re.compile(r"(<>|!=)\s*''|>\s*0(?![\d.])|\bNULLIF\(", re.I)        # words of a test for empty or zero: the words, not what they do
+READS = {sqlite3.SQLITE_SELECT, sqlite3.SQLITE_READ, sqlite3.SQLITE_FUNCTION, sqlite3.SQLITE_RECURSIVE}
 BUDGET = {"money_usd": 0.25, "model_calls": 26, "tool_calls": 40}
 INTRO = "Said from outside, by the judge of the practice questions, who compares the rows of the query handed in with those of the reference query."
 
@@ -50,8 +51,17 @@ def tool():
 TOOL = tool()
 
 
-def rows(dbs: Path, db: str, query: str):
-    return TOOL.rows_of(str(dbs / db / db), query)[1]        # the whole path: several threads judge at once, and a folder to be in is shared by all
+def rows(dbs: Path, db: str, query: str) -> list:
+    """The rows of QUERY, read as the package's own tool reads them, and nothing but read: this runs outside the sandbox."""
+    base = sqlite3.connect(f"file:{dbs / db / db}.sqlite?mode=ro", uri=True)       # the whole path: several threads judge at once
+    base.text_factory = lambda raw: raw.decode("utf-8", "replace")
+    base.set_authorizer(lambda what, *_: sqlite3.SQLITE_OK if what in READS else sqlite3.SQLITE_DENY)
+    until = time.monotonic() + TOOL.SECONDS
+    base.set_progress_handler(lambda: time.monotonic() > until, 100000)
+    try:
+        return base.execute(query).fetchall()
+    finally:
+        base.close()
 
 
 def part_of(asked: list) -> dict:
@@ -91,11 +101,9 @@ def judge_on(dbs: Path):
     def judge(item, artifact):
         if artifact is None:
             return {"group": "no answer", "said": "No query was handed in that runs and gives the result it is said to give.", "expect": None}
-        if not READS.match(artifact["sql"]):
-            return {"group": "not a query that reads", "said": "What was handed in is not a query that reads.", "expect": None}
         try:
             got = rows(dbs, item["input"]["db"], artifact["sql"])
-        except sqlite3.Error as bad:                    # it ran for the agent; under the judge it ran out of time
+        except sqlite3.Error as bad:                    # it ran for the agent; for the judge it ran out of time, or does more than read
             return {"group": "does not run for the judge", "said": f"The query handed in does not run: {bad}", "expect": None}
         if TOOL.mark(got) == item["mark"]:
             return None
@@ -125,7 +133,7 @@ def side_by_side(items: list, was: Path, now: Path, dbs: Path) -> dict:
             "wrong_by_kind": {k: {name: sum(r[f"{name}_wrong"] == k for r in table) for name in ("was", "is")} for k in kinds},
             "right_by_database": {db: {"of": sum(r["in"] == db for r in table), **{n: sum(r[n] for r in table if r["in"] == db) for n in ("was", "is")}}
                                   for db in sorted({r["in"] for r in table})},
-            "queries_that_keep_out_empty_or_zero": {n: sum(bool(KEEPS_OUT.search(r[f"{n}_sql"] or "")) for r in table) for n in ("was", "is")},
+            "queries_with_words_that_keep_out_empty_or_zero": {n: sum(bool(KEEPS_OUT.search(r[f"{n}_sql"] or "")) for r in table) for n in ("was", "is")},
             "usd": {n: round(sum(r[f"{n}_usd"] for r in table), 4) for n in ("was", "is")}, "questions": table}
 
 

@@ -34,7 +34,6 @@ import sys
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -112,6 +111,21 @@ def table(batch: Path, out: Path) -> dict:
                        "usd": round(sum(c.get("usd") or 0 for c in account.get("calls", [])), 4)}
     total = {k: sum(r[k] for r in rows.values()) for k in ("listed", "came_up", "disagreements_nobody_planted", "calls_made", "fills_made", "model_calls", "usd")}
     return {"worlds": rows, "total": {**total, "every_fault_happened_in": sum(all(r["happened"].values()) for r in rows.values()), "worlds_kept": sum(r["kept"] for r in rows.values()), "worlds": len(rows)}}
+
+
+def on_its_data(batch: Path, out: Path) -> dict:
+    """Every symbol an analyst has data on, planted or not: did it call the side the data points to?"""
+    tally = {role: Counter({"right": 0, "wrong": 0, "no call": 0}) for role in PAIR}
+    for world in worlds(batch):
+        for day in sorted((batch / "inputs" / world).glob("day*")):
+            truth = points_to(day)
+            for role in PAIR:
+                kept = out / world / "state" / "days" / day.name[3:] / "parts" / f"{role}-r1.json"
+                view = json.loads(kept.read_text())["artifact"] if kept.exists() else None
+                for symbol, side in truth[role].items():
+                    said = called(view, symbol) if view else None
+                    tally[role]["no call" if said is None else "right" if said == side else "wrong"] += 1
+    return {role: dict(count) for role, count in tally.items()}
 
 
 def of_agents(misses: list) -> dict:

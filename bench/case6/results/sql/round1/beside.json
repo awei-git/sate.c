@@ -138,9 +138,9 @@
    "is": 9
   }
  },
- "queries_that_keep_out_empty_or_zero": {
-  "was": 30,
-  "is": 16
+ "queries_with_words_that_keep_out_empty_or_zero": {
+  "was": 21,
+  "is": 9
  },
  "usd": {
   "was": 1.0266,

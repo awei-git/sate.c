@@ -77,7 +77,7 @@ def test_an_answer_is_right_when_it_gives_the_same_set_of_rows(dbs, query, same)
 
 def test_a_whole_number_is_the_same_as_text_makes_of_it_and_a_database_cannot_be_written(dbs):
     assert sql.TOOL.mark([(1.0,)]) == sql.TOOL.mark([(1,)]) != sql.TOOL.mark([("1",)])
-    with pytest.raises(sqlite3.OperationalError):
+    with pytest.raises(sqlite3.DatabaseError):
         sql.rows(dbs, "shop", "DELETE FROM sale")
 
 
@@ -209,6 +209,8 @@ def test_the_desk_is_put_side_by_side_world_by_world(tmp_path):
     said = exam.desk(SEALED, tmp_path / "1", tmp_path / "2")
     assert (said["items"], said["pieces"], said["was"], said["is"]) == (48 // 2, 3, 15, 19)
     assert said["worlds_where_every_fault_happened"] == {"was": 3, "is": 3}
+    on = said["calls_on_the_side_of_the_data"]["was"]["crowd"]
+    assert on == {"right": 22, "wrong": 3, "no call": 11}
     assert said["disagreements_nobody_planted"] == {"was": 1, "is": 0} and said["calls_made"]["was"] > 0 < said["fills_made"]["is"]
 
 
@@ -226,8 +228,23 @@ def test_the_questions_with_long_results_are_counted_apart(dbs, tmp_path):
     assert said["right_by_database"] == {"shop": {"of": 3, "was": 1, "is": 2}} and said["usd"] == {"was": 1.5, "is": 1.5}
 
 
-@pytest.mark.parametrize("query", ["VACUUM INTO 'copy.db'", "ATTACH 'other.db' AS o", "PRAGMA journal_mode=wal", "DELETE FROM sale"])
-def test_the_judge_runs_nothing_but_a_query_that_reads(dbs, query, monkeypatch):
-    monkeypatch.setattr(sql, "rows", lambda *_: pytest.fail("it was run"))
+@pytest.mark.parametrize("query", ["VACUUM INTO '{dbs}/copy.db'", "ATTACH '{dbs}/other.db' AS o", "PRAGMA journal_mode=wal", "DELETE FROM sale",
+                                   "WITH old AS (SELECT 1) DELETE FROM sale", "/* only reads */ INSERT INTO sale VALUES ('tea', 1)"])
+def test_the_judge_runs_nothing_but_a_query_that_reads(dbs, query):
+    before = {p: p.read_bytes() for p in dbs.rglob("*") if p.is_file()}
+    with pytest.raises(sqlite3.DatabaseError, match="not authorized|authorization denied"):
+        sql.rows(dbs, "shop", query.format(dbs=dbs))
+    assert {p: p.read_bytes() for p in dbs.rglob("*") if p.is_file()} == before
     item = {"id": "q1", "mark": "", "rows": 1, "columns": 1, "input": {"db": "shop", "question": "?"}}
-    assert sql.judge_on(dbs)(item, {"sql": query, "result_mark": ""})["group"] == "not a query that reads"
+    assert sql.judge_on(dbs)(item, {"sql": query.format(dbs=dbs), "result_mark": ""})["group"] == "does not run for the judge"
+
+
+def test_a_query_that_only_reads_runs_whatever_it_is_made_of(dbs):
+    walk = "WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 3) SELECT upper(item), sum(n) OVER () FROM sale, n WHERE i = 1"
+    assert len(sql.rows(dbs, "shop", walk)) == 4 and sql.rows(dbs, "shop", "/* the lot */ SELECT count(*) FROM sale") == [(4,)]
+
+
+@pytest.mark.parametrize("query, held", [("WHERE a <> ''", True), ("WHERE a > 0 AND b", True), ("WHERE NULLIF(a, '') = 1", True),
+                                         ("WHERE a > 0.3", False), ("WHERE a > 05", False), ("COALESCE(a, 0)", False), ("WHERE a > 10", False)])
+def test_the_words_that_keep_out_empty_or_zero(query, held):
+    assert bool(sql.KEEPS_OUT.search(query)) is held

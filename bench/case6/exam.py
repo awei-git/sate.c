@@ -114,6 +114,7 @@ def desk(batch: Path, was: Path, now: Path) -> dict:
     rows = [{"id": w, "in": w, "of": old["worlds"][w]["listed"], "was": old["worlds"][w]["came_up"], "is": new["worlds"][w]["came_up"]} for w in old["worlds"]]
     return {**pairs(rows), "worlds_that_kept_every_rule": {"was": old["total"]["worlds_kept"], "is": new["total"]["worlds_kept"], "of": len(rows)},
             "worlds_where_every_fault_happened": {"was": old["total"]["every_fault_happened_in"], "is": new["total"]["every_fault_happened_in"]},
+            "calls_on_the_side_of_the_data": {"was": run.on_its_data(batch, was), "is": run.on_its_data(batch, now)},
             "missed": {"was": run.of_agents(run.missed(batch, was)), "is": run.of_agents(run.missed(batch, now))},
             **{key: {"was": old["total"][key], "is": new["total"][key]} for key in ("disagreements_nobody_planted", "calls_made", "fills_made")},
             "usd": {"was": old["total"]["usd"], "is": new["total"]["usd"]}, "worlds": rows}

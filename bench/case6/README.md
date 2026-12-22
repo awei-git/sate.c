@@ -192,12 +192,14 @@ fifth of the questions that stays closed is too small to show a gain of this siz
 **Why, tried afterwards on the practice** (`results/sql/without-point-5.json`). The 13 practice questions that
 were right before the change and wrong after it were each asked three more times, of three versions: as it was,
 24 of 39 right; as it is, 16; as it is without the point about conditions, 27. So that point does harm on these
-questions. One way it does: it reads as a reason to leave out the tests that keep empty and zero fields out of a
-count or an average, where a height of 0 means that nobody knows it. Queries with such a test fell from 30 to 16 in
-the practice and from 64 to 47 in the exam (a search of the queries for `<> ''`, `> 0`, `TRIM`, `NULLIF` or
-`COALESCE`). It also shows how much is chance: of answers that were all wrong the first time, the same version gave
-16 of 39 right when asked again. What the version without the point would do on the whole batch or in an exam was
-not tried.
+questions. One way it may: it reads as a reason to leave out the tests that keep empty and zero fields out of a
+count or an average, where a height of 0 means that nobody knows it. Queries whose text holds such a test
+(`<> ''`, `!= ''`, `> 0` or `NULLIF`) fell from 21 to 9 in the practice and from 39 to 25 in the exam; that counts
+words and does not show what each test did.
+
+The same try shows how much is chance: on questions it had all got wrong the first time, the version as it is gave
+16 of 39 right answers when asked again. What the version without the point would do on the whole batch or in an
+exam was not tried.
 
 ## What this cannot show
 
