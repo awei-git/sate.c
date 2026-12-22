@@ -41,6 +41,7 @@ from bench.case4 import change_package  # noqa: E402  how a change is read back 
 from bench.case3.call_model import CAP_USD, note, spent  # noqa: E402
 
 LOOKED, TRIES, LEAST = 8, 5, 3
+LAST_CALL = 0.05                    # USD: the engine lets the call that crosses a run's own cap end, so a run may cost this much more
 COUNTING, ON_THEIR_WAY = threading.Lock(), []          # what the runs that are under way may still spend, USD each
 
 
@@ -73,7 +74,7 @@ def lay(item: dict, folder: Path) -> Path:
 
 def ask(package: Path, state: Path, item: dict, agent: str, budget: dict, who: str, world=None):
     """One item for AGENT. WORLD: a function that names the folder an item is worked in, for work whose files are large and only read."""
-    with room_for(budget["money_usd"]), tempfile.TemporaryDirectory(prefix="case6-world-") as tmp:
+    with room_for(budget["money_usd"] + LAST_CALL), tempfile.TemporaryDirectory(prefix="case6-world-") as tmp:
         try:
             out = build_multi_agents.build(package, state, world=world(item) if world else lay(item, Path(tmp)), answers={}).run(
                 item["input"], to=agent, budget=budget).as_dict()

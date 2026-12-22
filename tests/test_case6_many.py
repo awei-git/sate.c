@@ -242,6 +242,26 @@ def test_the_exam_is_not_passed_by_a_sure_gain_that_is_small_or_a_large_one_that
     assert not many.side_by_side(items, was, one, sure, shop)["passed"]                          # 41.7
 
 
+def test_only_the_closed_questions_all_of_them_are_an_exam(shop, tmp_path):
+    bird = tmp_path / "bird.jsonl"
+    bird.write_text("".join(json.dumps({"question_id": n, "db_id": "shop", "question": f"q{n}", "evidence": "", "SQL": RIGHT}) + "\n" for n in range(20)))
+    sql.split(bird, shop, tmp_path, "closed")
+    closed = json.loads((tmp_path / "closed.json").read_text())
+    assert len(closed) == 4
+    many.the_exam_itself(closed, bird, shop)
+    for other in (closed[:3], closed + closed[:1], [{**closed[0], "mark": "x"}, *closed[1:]]):
+        with pytest.raises(SystemExit, match="not the closed questions"):
+            many.the_exam_itself(other, bird, shop)
+
+
+def test_a_round_may_not_be_called_an_exam(shop, items, monkeypatch, tmp_path):
+    (tmp_path / "items.json").write_text(json.dumps(items))
+    monkeypatch.setattr(sys, "argv", ["many.py", "round", str(tmp_path / "items.json"), "--exam", "--dbs", str(shop), "--package", str(PACKAGE), "--runs", "x", "--work", "y"])
+    with pytest.raises(SystemExit) as stopped:
+        many.main()
+    assert stopped.value.code == 2
+
+
 def test_what_is_kept_for_the_exam_is_not_spent_before_it(shop):
     many.held_to_the_cap(many.started_at(), exam_too=False)
     assert single.CAP_USD == 53.0
@@ -268,7 +288,7 @@ def test_a_run_takes_its_room_before_it_starts_and_is_charged_before_it_gives_it
     monkeypatch.setattr(single.build_multi_agents, "build", lambda *_, **__: type("System", (), {"run": run})())
     monkeypatch.setattr(single, "charge", lambda who, usd: seen.append((usd, list(single.ON_THEIR_WAY))))
     single.ask(PACKAGE, tmp_path / "state", {"id": "q", "input": {}}, "analyst", sql.BUDGET, "w")
-    assert seen == [[0.25], (0.1, [0.25])] and not single.ON_THEIR_WAY
+    assert seen == [[pytest.approx(0.3)], (0.1, [pytest.approx(0.3)])] and not single.ON_THEIR_WAY
 
 
 def test_a_ledger_that_does_not_say_what_was_spent_before_is_not_used(shop, tmp_path, monkeypatch):

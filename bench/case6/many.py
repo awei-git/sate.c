@@ -5,7 +5,7 @@
     python3 bench/case6/many.py pass ITEMS OUT --dbs DBS --package DIR --times N [--exam]       a folder OUT for each version, and no other in it
     python3 bench/case6/many.py round ITEMS --dbs DBS --package DIR --runs OUT --work DIR --bird QUESTIONS [--after DIR ...]
     python3 bench/case6/many.py write PACKAGE WORK ...                         the owner said yes: the changes taken go into the package, in order
-    python3 bench/case6/many.py exam ITEMS MOVED_IN ROUND_ONE LAST --dbs DBS   three versions, each asked every item EXAM_TIMES times
+    python3 bench/case6/many.py exam ITEMS MOVED_IN ROUND_ONE LAST --dbs DBS --bird QUESTIONS   three versions, each asked every item EXAM_TIMES times
 
 `single.py` tells a package of one mistake, and the engine tries what comes back on that item once with it and
 once without. That took a change which put one kind of answer right and spoilt another. Here the improver
@@ -287,6 +287,14 @@ def write(package: Path, works: list) -> list:
         (work / "at" / "manifest.json").read_text())["baseline"]["packages"])})
 
 
+def the_exam_itself(items: list, bird: Path, dbs: Path) -> None:
+    """ITEMS are the closed questions, all of them and no other, each with the mark its reference query gives now."""
+    with tempfile.TemporaryDirectory() as again:
+        sql.split(bird, dbs, Path(again), "closed")
+        if items != json.loads((Path(again) / "closed.json").read_text()):
+            raise SystemExit("these are not the closed questions as `sql.py last` writes them: nothing is examined")
+
+
 def side_by_side(items: list, moved_in: Path, round_one: Path, last: Path, dbs: Path, times: int = EXAM_TIMES) -> dict:
     """The exam. The line is held against the agent as it was moved in; what this round added to the one before stands beside it."""
     runs = {"moved in": moved_in, "after round one": round_one, "last": last}
@@ -326,8 +334,11 @@ def main() -> int:
         return 0
     items = json.loads(a.where[0].read_text())
     if a.do == "exam":
+        the_exam_itself(items, a.bird, a.dbs)
         print(json.dumps(side_by_side(items, *a.where[1:], a.dbs), indent=1))
         return 0
+    if a.exam and a.do != "pass":
+        p.error("--exam is for the runs of the exam alone")
     held_to_the_cap(started_at(), exam_too=a.exam)
     if a.do == "pass":
         if not a.times:
