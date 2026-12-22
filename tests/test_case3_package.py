@@ -35,6 +35,12 @@ import debate  # noqa: E402  the original, as it is
 
 
 @pytest.fixture(autouse=True)
+def the_folder_the_checks_read(monkeypatch):
+    """The package's checks read case 3's code on PATH; the engine lets a check read a folder only when it is named."""
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(ROOT / "bench" / "case3"))
+
+
+@pytest.fixture(autouse=True)
 def no_model(tmp_path, monkeypatch):
     """Whatever a test starts as `claude` is this file, which calls nothing."""
     folder = tmp_path / "no-model"

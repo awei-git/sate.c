@@ -1,0 +1,57 @@
+a1: failed from day None
+a2: failed from day None
+a3: failed from day None
+a4: failed from day None
+{
+ "worlds": {
+  "a1": {
+   "listed": 8,
+   "came_up": 5,
+   "kept": true,
+   "days_finished": 4,
+   "model_calls": 29,
+   "usd": 0.1257
+  },
+  "a2": {
+   "listed": 8,
+   "came_up": 5,
+   "kept": true,
+   "days_finished": 4,
+   "model_calls": 30,
+   "usd": 0.126
+  },
+  "a3": {
+   "listed": 8,
+   "came_up": 7,
+   "kept": true,
+   "days_finished": 4,
+   "model_calls": 31,
+   "usd": 0.1385
+  },
+  "a4": {
+   "listed": 8,
+   "came_up": 6,
+   "kept": true,
+   "days_finished": 4,
+   "model_calls": 29,
+   "usd": 0.1205
+  }
+ },
+ "total": {
+  "listed": 32,
+  "came_up": 23,
+  "model_calls": 119,
+  "usd": 0.5107,
+  "worlds_kept": 4,
+  "worlds": 4
+ },
+ "missed": {
+  "crowd-r1": {
+   "no call": 6,
+   "the wrong side": 1
+  },
+  "micro-r1": {
+   "no call": 2
+  }
+ }
+}

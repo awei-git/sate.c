@@ -1,0 +1,16 @@
+# Two questions on a small made-up garden, whose text makes the database. `result_mark` is the mark
+# of the rows a right query gives (tools/sql.py).
+- id: beans-in-all
+  payload: {db: garden, question: "How many kilograms of beans were harvested in all?", evidence: ""}
+  world:
+    garden.sql: &garden |
+      CREATE TABLE plot (id INTEGER PRIMARY KEY, bed TEXT, crop TEXT, planted TEXT, area_m2 REAL);
+      INSERT INTO plot VALUES (1,'north','beans','2025-04-02',12.5),(2,'north','kale','2025-03-20',8),(3,'south','beans','2025-05-11',20),(4,'south','leeks','2025-03-02',6.5),(5,'east','kale','2025-04-18',14);
+      CREATE TABLE harvest (plot_id INTEGER REFERENCES plot(id), day TEXT, kg REAL);
+      INSERT INTO harvest VALUES (1,'2025-07-01',3.2),(1,'2025-07-15',4.1),(2,'2025-06-10',2.0),(3,'2025-08-02',7.7),(5,'2025-06-30',5.5),(5,'2025-07-20',1.5);
+  expect: {status: accepted, artifact: {result_mark: "cf1b1ee6720b"}}
+- id: beds-never-harvested
+  payload: {db: garden, question: "Which beds have a plot that was never harvested?", evidence: ""}
+  world:
+    garden.sql: *garden
+  expect: {status: accepted, artifact: {result_mark: "9d199e8562e0"}}

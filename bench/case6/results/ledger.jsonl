@@ -1,0 +1,348 @@
+{"at": "2026-12-22T01:26:16Z", "who": "desk/p1-v0/a2/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00262129}
+{"at": "2026-12-22T01:26:16Z", "who": "desk/p1-v0/a3/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00264329}
+{"at": "2026-12-22T01:26:20Z", "who": "desk/p1-v0/a4/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.00313899}
+{"at": "2026-12-22T01:26:25Z", "who": "desk/p1-v0/a1/01-day1-first/call1", "model": "claude-haiku-5-5", "usd": 0.0037875900000000004}
+{"at": "2026-12-22T01:26:33Z", "who": "desk/p1-v0/a2/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00303709}
+{"at": "2026-12-22T01:26:34Z", "who": "desk/p1-v0/a3/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00308449}
+{"at": "2026-12-22T01:26:37Z", "who": "desk/p1-v0/a4/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00302179}
+{"at": "2026-12-22T01:26:40Z", "who": "desk/p1-v0/a1/01-day1-first/call2", "model": "claude-haiku-5-5", "usd": 0.00280109}
+{"at": "2026-12-22T01:26:46Z", "who": "desk/p1-v0/a3/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00258039}
+{"at": "2026-12-22T01:26:47Z", "who": "desk/p1-v0/a4/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00227879}
+{"at": "2026-12-22T01:26:50Z", "who": "desk/p1-v0/a2/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.0030621900000000002}
+{"at": "2026-12-22T01:26:51Z", "who": "desk/p1-v0/a1/01-day1-first/call3", "model": "claude-haiku-5-5", "usd": 0.00250549}
+{"at": "2026-12-22T01:27:05Z", "who": "desk/p1-v0/a4/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.0036831900000000002}
+{"at": "2026-12-22T01:27:07Z", "who": "desk/p1-v0/a3/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00403429}
+{"at": "2026-12-22T01:27:19Z", "who": "desk/p1-v0/a2/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00499199}
+{"at": "2026-12-22T01:27:19Z", "who": "desk/p1-v0/a1/01-day1-first/call4", "model": "claude-haiku-5-5", "usd": 0.00495939}
+{"at": "2026-12-22T01:27:28Z", "who": "desk/p1-v0/a3/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00378069}
+{"at": "2026-12-22T01:27:36Z", "who": "desk/p1-v0/a4/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00512339}
+{"at": "2026-12-22T01:27:44Z", "who": "desk/p1-v0/a2/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00466729}
+{"at": "2026-12-22T01:27:44Z", "who": "desk/p1-v0/a1/01-day1-first/call5", "model": "claude-haiku-5-5", "usd": 0.00460499}
+{"at": "2026-12-22T01:27:47Z", "who": "desk/p1-v0/a3/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00356989}
+{"at": "2026-12-22T01:27:57Z", "who": "desk/p1-v0/a4/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.003909190000000001}
+{"at": "2026-12-22T01:28:01Z", "who": "desk/p1-v0/a1/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.0036413900000000004}
+{"at": "2026-12-22T01:28:04Z", "who": "desk/p1-v0/a2/01-day1-first/call6", "model": "claude-haiku-5-5", "usd": 0.00391279}
+{"at": "2026-12-22T01:28:22Z", "who": "review/bank/2", "model": "claude-sonnet-5-5", "usd": 0.11062890000000002}
+{"at": "2026-12-22T01:28:27Z", "who": "review/bank/1", "model": "claude-sonnet-5-5", "usd": 0.11978690000000002}
+{"at": "2026-12-22T01:28:45Z", "who": "desk/p1-v0/a4/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.00919539}
+{"at": "2026-12-22T01:28:46Z", "who": "desk/p1-v0/a2/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.008510789999999999}
+{"at": "2026-12-22T01:28:48Z", "who": "desk/p1-v0/a3/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01078619}
+{"at": "2026-12-22T01:28:49Z", "who": "desk/p1-v0/a3/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T01:28:55Z", "who": "desk/p1-v0/a3/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00199299}
+{"at": "2026-12-22T01:29:00Z", "who": "desk/p1-v0/a1/01-day1-first/call7", "model": "claude-haiku-5-5", "usd": 0.01063849}
+{"at": "2026-12-22T01:29:02Z", "who": "desk/p1-v0/a4/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0029724900000000004}
+{"at": "2026-12-22T01:29:12Z", "who": "desk/p1-v0/a3/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0028807900000000003}
+{"at": "2026-12-22T01:29:13Z", "who": "desk/p1-v0/a1/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.00261389}
+{"at": "2026-12-22T01:29:13Z", "who": "desk/p1-v0/a1/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T01:29:23Z", "who": "desk/p1-v0/a3/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00245969}
+{"at": "2026-12-22T01:29:26Z", "who": "desk/p1-v0/a4/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00375699}
+{"at": "2026-12-22T01:29:32Z", "who": "desk/p1-v0/a2/01-day1-first/call8", "model": "claude-haiku-5-5", "usd": 0.00882239}
+{"at": "2026-12-22T01:29:33Z", "who": "desk/p1-v0/a2/03-day2-first/call1", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T01:29:35Z", "who": "desk/p1-v0/a1/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00367999}
+{"at": "2026-12-22T01:29:38Z", "who": "desk/p1-v0/a4/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.00244899}
+{"at": "2026-12-22T01:29:45Z", "who": "desk/p1-v0/a1/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00226369}
+{"at": "2026-12-22T01:29:47Z", "who": "desk/p1-v0/a2/03-day2-first/call2", "model": "claude-haiku-5-5", "usd": 0.00272119}
+{"at": "2026-12-22T01:29:56Z", "who": "desk/p1-v0/a3/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.005200590000000001}
+{"at": "2026-12-22T01:30:02Z", "who": "desk/p1-v0/a1/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.00345029}
+{"at": "2026-12-22T01:30:05Z", "who": "review/try/t001-number", "usd": 0.002225}
+{"at": "2026-12-22T01:30:06Z", "who": "review/try/t001-event", "usd": 0.00226}
+{"at": "2026-12-22T01:30:06Z", "who": "desk/p1-v0/a2/03-day2-first/call3", "model": "claude-haiku-5-5", "usd": 0.0030951900000000003}
+{"at": "2026-12-22T01:30:07Z", "who": "review/try/t001-clean", "usd": 0.002335}
+{"at": "2026-12-22T01:30:08Z", "who": "review/try/t001-record", "usd": 0.002475}
+{"at": "2026-12-22T01:30:09Z", "who": "review/try/t001-hedge", "usd": 0.002604}
+{"at": "2026-12-22T01:30:10Z", "who": "desk/p1-v0/a4/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00542199}
+{"at": "2026-12-22T01:30:10Z", "who": "desk/p1-v0/a4/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0}
+{"at": "2026-12-22T01:30:11Z", "who": "review/try/t001-private", "usd": 0.002162}
+{"at": "2026-12-22T01:30:14Z", "who": "review/try/t002-clean", "usd": 0.002646}
+{"at": "2026-12-22T01:30:14Z", "who": "review/try/t002-event", "usd": 0.002454}
+{"at": "2026-12-22T01:30:14Z", "who": "review/try/t002-record", "usd": 0.002335}
+{"at": "2026-12-22T01:30:15Z", "who": "review/try/t002-number", "usd": 0.002581}
+{"at": "2026-12-22T01:30:16Z", "who": "desk/p1-v0/a3/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0039163900000000005}
+{"at": "2026-12-22T01:30:17Z", "who": "desk/p1-v0/a2/03-day2-first/call4", "model": "claude-haiku-5-5", "usd": 0.00235369}
+{"at": "2026-12-22T01:30:20Z", "who": "review/try/t002-hedge", "usd": 0.002576}
+{"at": "2026-12-22T01:30:22Z", "who": "desk/p1-v0/a4/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00299219}
+{"at": "2026-12-22T01:30:24Z", "who": "desk/p1-v0/a1/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.0041145900000000004}
+{"at": "2026-12-22T01:30:25Z", "who": "review/try/t002-private", "usd": 0.002848}
+{"at": "2026-12-22T01:30:26Z", "who": "desk/p1-v0/a3/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00275349}
+{"at": "2026-12-22T01:30:28Z", "who": "desk/p1-v0/a2/03-day2-first/call5", "model": "claude-haiku-5-5", "usd": 0.0029509899999999997}
+{"at": "2026-12-22T01:30:31Z", "who": "desk/p1-v0/a4/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00278719}
+{"at": "2026-12-22T01:30:51Z", "who": "desk/p1-v0/a1/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.004544090000000001}
+{"at": "2026-12-22T01:30:55Z", "who": "desk/p1-v0/a2/03-day2-first/call6", "model": "claude-haiku-5-5", "usd": 0.00447209}
+{"at": "2026-12-22T01:31:05Z", "who": "desk/p1-v0/a2/03-day2-first/call7", "model": "claude-haiku-5-5", "usd": 0.00265249}
+{"at": "2026-12-22T01:31:25Z", "who": "desk/p1-v0/a3/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.010288789999999999}
+{"at": "2026-12-22T01:31:29Z", "who": "desk/p1-v0/a4/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.010227589999999998}
+{"at": "2026-12-22T01:31:45Z", "who": "desk/p1-v0/a4/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00299599}
+{"at": "2026-12-22T01:31:51Z", "who": "desk/p1-v0/a2/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.008859889999999999}
+{"at": "2026-12-22T01:31:55Z", "who": "desk/p1-v0/a1/03-day2-first/call8", "model": "claude-haiku-5-5", "usd": 0.01075659}
+{"at": "2026-12-22T01:31:58Z", "who": "desk/p1-v0/a4/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00278429}
+{"at": "2026-12-22T01:32:07Z", "who": "desk/p1-v0/a2/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.0028862899999999997}
+{"at": "2026-12-22T01:32:14Z", "who": "desk/p1-v0/a1/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00343759}
+{"at": "2026-12-22T01:32:16Z", "who": "desk/p1-v0/a4/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00315359}
+{"at": "2026-12-22T01:32:21Z", "who": "desk/p1-v0/a3/03-day2-first/call9", "model": "claude-haiku-5-5", "usd": 0.01002379}
+{"at": "2026-12-22T01:32:23Z", "who": "desk/p1-v0/a2/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00292209}
+{"at": "2026-12-22T01:32:35Z", "who": "desk/p1-v0/a3/05-day3-first/call1", "model": "claude-haiku-5-5", "usd": 0.00278199}
+{"at": "2026-12-22T01:32:36Z", "who": "desk/p1-v0/a1/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00364559}
+{"at": "2026-12-22T01:32:37Z", "who": "desk/p1-v0/a2/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.0029308900000000002}
+{"at": "2026-12-22T01:32:42Z", "who": "desk/p1-v0/a4/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.004652890000000001}
+{"at": "2026-12-22T01:32:48Z", "who": "desk/p1-v0/a1/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00249789}
+{"at": "2026-12-22T01:32:51Z", "who": "desk/p1-v0/a2/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00313569}
+{"at": "2026-12-22T01:32:54Z", "who": "desk/p1-v0/a3/05-day3-first/call2", "model": "claude-haiku-5-5", "usd": 0.00328209}
+{"at": "2026-12-22T01:32:59Z", "who": "desk/p1-v0/a4/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00376329}
+{"at": "2026-12-22T01:33:07Z", "who": "desk/p1-v0/a3/05-day3-first/call3", "model": "claude-haiku-5-5", "usd": 0.00278019}
+{"at": "2026-12-22T01:33:11Z", "who": "desk/p1-v0/a1/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00430009}
+{"at": "2026-12-22T01:33:14Z", "who": "desk/p1-v0/a2/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.0040108900000000005}
+{"at": "2026-12-22T01:33:20Z", "who": "desk/p1-v0/a4/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0038469900000000007}
+{"at": "2026-12-22T01:33:24Z", "who": "desk/p1-v0/a1/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00323239}
+{"at": "2026-12-22T01:33:27Z", "who": "desk/p1-v0/a3/05-day3-first/call4", "model": "claude-haiku-5-5", "usd": 0.00387389}
+{"at": "2026-12-22T01:33:31Z", "who": "desk/p1-v0/a2/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00343569}
+{"at": "2026-12-22T01:33:39Z", "who": "desk/p1-v0/a3/05-day3-first/call5", "model": "claude-haiku-5-5", "usd": 0.00315699}
+{"at": "2026-12-22T01:33:47Z", "who": "desk/p1-v0/a1/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.0042728900000000005}
+{"at": "2026-12-22T01:33:50Z", "who": "desk/p1-v0/a3/05-day3-first/call6", "model": "claude-haiku-5-5", "usd": 0.00301419}
+{"at": "2026-12-22T01:34:05Z", "who": "review/bank/14", "model": "claude-sonnet-5-5", "usd": 0.3471789}
+{"at": "2026-12-22T01:34:12Z", "who": "desk/p1-v0/a2/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.00834389}
+{"at": "2026-12-22T01:34:17Z", "who": "desk/p1-v0/a4/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01040659}
+{"at": "2026-12-22T01:34:25Z", "who": "review/bank/12", "model": "claude-sonnet-5-5", "usd": 0.3730189}
+{"at": "2026-12-22T01:34:27Z", "who": "desk/p1-v0/a2/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00280519}
+{"at": "2026-12-22T01:34:29Z", "who": "desk/p1-v0/a4/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00270279}
+{"at": "2026-12-22T01:34:41Z", "who": "desk/p1-v0/a3/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.00988329}
+{"at": "2026-12-22T01:34:42Z", "who": "desk/p1-v0/a2/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00285209}
+{"at": "2026-12-22T01:34:50Z", "who": "desk/p1-v0/a4/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00342469}
+{"at": "2026-12-22T01:34:50Z", "who": "desk/p1-v0/a1/05-day3-first/call7", "model": "claude-haiku-5-5", "usd": 0.01115259}
+{"at": "2026-12-22T01:34:57Z", "who": "desk/p1-v0/a2/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00296549}
+{"at": "2026-12-22T01:35:03Z", "who": "desk/p1-v0/a1/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.00265269}
+{"at": "2026-12-22T01:35:05Z", "who": "desk/p1-v0/a4/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00293209}
+{"at": "2026-12-22T01:35:07Z", "who": "review/bank/11", "model": "claude-sonnet-5-5", "usd": 0.44266089999999997}
+{"at": "2026-12-22T01:35:22Z", "who": "desk/p1-v0/a1/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00342679}
+{"at": "2026-12-22T01:35:23Z", "who": "desk/p1-v0/a2/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00478019}
+{"at": "2026-12-22T01:35:24Z", "who": "review/bank/13", "model": "claude-sonnet-5-5", "usd": 0.46273689999999995}
+{"at": "2026-12-22T01:35:26Z", "who": "desk/p1-v0/a4/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00401709}
+{"at": "2026-12-22T01:35:30Z", "who": "desk/p1-v0/a3/05-day3-first/call8", "model": "claude-haiku-5-5", "usd": 0.00974349}
+{"at": "2026-12-22T01:35:37Z", "who": "desk/p1-v0/a1/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00287709}
+{"at": "2026-12-22T01:35:37Z", "who": "desk/p1-v0/a4/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00294659}
+{"at": "2026-12-22T01:35:44Z", "who": "desk/p1-v0/a3/08-day4-first/call1", "model": "claude-haiku-5-5", "usd": 0.0028011900000000003}
+{"at": "2026-12-22T01:35:46Z", "who": "review/try2/t011-derived", "usd": 0.00387}
+{"at": "2026-12-22T01:35:47Z", "who": "desk/p1-v0/a4/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00286259}
+{"at": "2026-12-22T01:35:49Z", "who": "desk/p1-v0/a2/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.004465490000000001}
+{"at": "2026-12-22T01:35:49Z", "who": "review/try2/t011-reversed", "usd": 0.004312}
+{"at": "2026-12-22T01:35:51Z", "who": "review/try2/t011-scope", "usd": 0.004466}
+{"at": "2026-12-22T01:35:54Z", "who": "review/try2/t011-swapped", "usd": 0.005032}
+{"at": "2026-12-22T01:35:57Z", "who": "review/try2/t011-clean", "usd": 0.005266}
+{"at": "2026-12-22T01:35:58Z", "who": "review/try2/t011-record", "usd": 0.003277}
+{"at": "2026-12-22T01:36:00Z", "who": "desk/p1-v0/a3/08-day4-first/call2", "model": "claude-haiku-5-5", "usd": 0.00298729}
+{"at": "2026-12-22T01:36:07Z", "who": "review/try2/t012-clean", "usd": 0.004023}
+{"at": "2026-12-22T01:36:09Z", "who": "review/try2/t011-cause", "usd": 0.00489}
+{"at": "2026-12-22T01:36:10Z", "who": "review/try2/t012-swapped", "usd": 0.004048}
+{"at": "2026-12-22T01:36:10Z", "who": "review/try2/t012-scope", "usd": 0.003794}
+{"at": "2026-12-22T01:36:13Z", "who": "review/try2/t012-reversed", "usd": 0.003942}
+{"at": "2026-12-22T01:36:14Z", "who": "desk/p1-v0/a1/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.0059121899999999995}
+{"at": "2026-12-22T01:36:16Z", "who": "desk/p1-v0/a3/08-day4-first/call3", "model": "claude-haiku-5-5", "usd": 0.00332189}
+{"at": "2026-12-22T01:36:20Z", "who": "desk/p1-v0/a2/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00520999}
+{"at": "2026-12-22T01:36:21Z", "who": "review/try2/t012-derived", "usd": 0.003766}
+{"at": "2026-12-22T01:36:23Z", "who": "review/try2/t012-record", "usd": 0.00373}
+{"at": "2026-12-22T01:36:23Z", "who": "review/try2/t013-swapped", "usd": 0.003489}
+{"at": "2026-12-22T01:36:23Z", "who": "review/try2/t012-cause", "usd": 0.003852}
+{"at": "2026-12-22T01:36:26Z", "who": "desk/p1-v0/a1/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00299429}
+{"at": "2026-12-22T01:36:30Z", "who": "review/try2/t013-clean", "usd": 0.00462}
+{"at": "2026-12-22T01:36:30Z", "who": "desk/p1-v0/a4/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.00901979}
+{"at": "2026-12-22T01:36:32Z", "who": "desk/p1-v0/a3/08-day4-first/call4", "model": "claude-haiku-5-5", "usd": 0.00334939}
+{"at": "2026-12-22T01:36:33Z", "who": "review/try2/t013-scope", "usd": 0.003681}
+{"at": "2026-12-22T01:36:35Z", "who": "review/try2/t013-cause", "usd": 0.003641}
+{"at": "2026-12-22T01:36:35Z", "who": "review/try2/t013-derived", "usd": 0.003657}
+{"at": "2026-12-22T01:36:35Z", "who": "review/try2/t013-reversed", "usd": 0.003809}
+{"at": "2026-12-22T01:36:36Z", "who": "desk/p1-v0/a1/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.00282129}
+{"at": "2026-12-22T01:36:42Z", "who": "review/try2/t013-record", "usd": 0.003781}
+{"at": "2026-12-22T01:36:44Z", "who": "desk/p1-v0/a3/08-day4-first/call5", "model": "claude-haiku-5-5", "usd": 0.00298919}
+{"at": "2026-12-22T01:36:46Z", "who": "review/try2/t014-scope", "usd": 0.003531}
+{"at": "2026-12-22T01:36:52Z", "who": "review/try2/t014-derived", "usd": 0.003239}
+{"at": "2026-12-22T01:36:56Z", "who": "review/try2/t014-reversed", "usd": 0.004655}
+{"at": "2026-12-22T01:36:57Z", "who": "review/try2/t014-swapped", "usd": 0.004815}
+{"at": "2026-12-22T01:37:03Z", "who": "review/try2/t014-clean", "usd": 0.005803}
+{"at": "2026-12-22T01:37:03Z", "who": "desk/p1-v0/a2/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.00848309}
+{"at": "2026-12-22T01:37:06Z", "who": "review/try2/t014-record", "usd": 0.003949}
+{"at": "2026-12-22T01:37:07Z", "who": "desk/p1-v0/a3/08-day4-first/call6", "model": "claude-haiku-5-5", "usd": 0.004073190000000001}
+{"at": "2026-12-22T01:37:11Z", "who": "review/try2/t014-cause", "usd": 0.004965}
+{"at": "2026-12-22T01:37:11Z", "who": "desk/p1-v0/a1/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.008111090000000001}
+{"at": "2026-12-22T01:38:06Z", "who": "desk/p1-v0/a3/08-day4-first/call7", "model": "claude-haiku-5-5", "usd": 0.01047139}
+{"at": "2026-12-22T01:38:23Z", "who": "review/bank/22", "model": "claude-haiku-5-5", "usd": 0.00533829}
+{"at": "2026-12-22T01:38:23Z", "who": "review/bank/23", "model": "claude-haiku-5-5", "usd": 0.0053317899999999994}
+{"at": "2026-12-22T01:38:37Z", "who": "review/bank/25", "model": "claude-haiku-5-5", "usd": 0.007235589999999999}
+{"at": "2026-12-22T01:38:57Z", "who": "review/bank/24", "model": "claude-haiku-5-5", "usd": 0.01004869}
+{"at": "2026-12-22T01:39:05Z", "who": "review/bank/21", "model": "claude-haiku-5-5", "usd": 0.01039309}
+{"at": "2026-12-22T01:39:14Z", "who": "review/read/021", "model": "claude-opus-5-5", "usd": 0.042685799999999996}
+{"at": "2026-12-22T01:39:16Z", "who": "review/read/024", "model": "claude-opus-5-5", "usd": 0.0439458}
+{"at": "2026-12-22T01:39:19Z", "who": "review/read/025", "model": "claude-opus-5-5", "usd": 0.0485778}
+{"at": "2026-12-22T01:39:19Z", "who": "review/read/022", "model": "claude-opus-5-5", "usd": 0.0468818}
+{"at": "2026-12-22T01:39:21Z", "who": "review/read/023", "model": "claude-opus-5-5", "usd": 0.055369800000000004}
+{"at": "2026-12-22T01:39:55Z", "who": "desk/r1/say/call1", "model": "claude-haiku-5-5", "usd": 0.0023983900000000002}
+{"at": "2026-12-22T01:39:56Z", "who": "review/try3/988c019db7ab", "usd": 0.002841}
+{"at": "2026-12-22T01:39:57Z", "who": "review/try3/23a9646e80b0", "usd": 0.00286}
+{"at": "2026-12-22T01:39:58Z", "who": "desk/r1/say/call1", "model": "claude-haiku-5-5", "usd": 0.2530098}
+{"at": "2026-12-22T01:39:59Z", "who": "review/try3/507308c2f4ad", "usd": 0.003176}
+{"at": "2026-12-22T01:39:59Z", "who": "review/try3/06b60e99335b", "usd": 0.003226}
+{"at": "2026-12-22T01:40:06Z", "who": "review/try3/2ae8b16db731", "usd": 0.002813}
+{"at": "2026-12-22T01:40:07Z", "who": "review/try3/36164ef3251a", "usd": 0.002934}
+{"at": "2026-12-22T01:40:11Z", "who": "review/try3/27a42cf7e759", "usd": 0.004572}
+{"at": "2026-12-22T01:40:16Z", "who": "review/try3/f0b379c775e5", "usd": 0.003626}
+{"at": "2026-12-22T01:40:35Z", "who": "desk/r1/say/call2", "model": "claude-haiku-5-5", "usd": 0.4622258}
+{"at": "2026-12-22T01:41:28Z", "who": "review/p1-v0/03e72e4e5117", "usd": 0.001872}
+{"at": "2026-12-22T01:41:32Z", "who": "review/p1-v0/1264e7a973e4", "usd": 0.002281}
+{"at": "2026-12-22T01:41:32Z", "who": "review/p1-v0/0dd93a9f77a7", "usd": 0.002449}
+{"at": "2026-12-22T01:41:32Z", "who": "review/p1-v0/0732646d74be", "usd": 0.002422}
+{"at": "2026-12-22T01:41:35Z", "who": "review/p1-v0/1299858875aa", "usd": 0.002762}
+{"at": "2026-12-22T01:41:35Z", "who": "desk/r1/say/call3", "model": "claude-haiku-5-5", "usd": 0.00900629}
+{"at": "2026-12-22T01:41:36Z", "who": "review/p1-v0/15274ee89b93", "usd": 0.002206}
+{"at": "2026-12-22T01:41:40Z", "who": "review/p1-v0/20ff2b5a4ce7", "usd": 0.002255}
+{"at": "2026-12-22T01:41:41Z", "who": "review/p1-v0/16267cda90e7", "usd": 0.002478}
+{"at": "2026-12-22T01:41:42Z", "who": "review/p1-v0/168da6ba2fdc", "usd": 0.002477}
+{"at": "2026-12-22T01:41:43Z", "who": "review/p1-v0/243d7ba52d7f", "usd": 0.00235}
+{"at": "2026-12-22T01:41:46Z", "who": "review/p1-v0/2ad7fa3247e5", "usd": 0.002039}
+{"at": "2026-12-22T01:41:47Z", "who": "review/p1-v0/29884880945c", "usd": 0.002674}
+{"at": "2026-12-22T01:41:50Z", "who": "review/p1-v0/31dfa2698b70", "usd": 0.002398}
+{"at": "2026-12-22T01:41:53Z", "who": "review/p1-v0/351606c1050c", "usd": 0.00234}
+{"at": "2026-12-22T01:41:53Z", "who": "review/p1-v0/32d89dcf9ccc", "usd": 0.002659}
+{"at": "2026-12-22T01:41:56Z", "who": "review/p1-v0/3ce0826dd7c0", "usd": 0.002341}
+{"at": "2026-12-22T01:41:56Z", "who": "review/p1-v0/405f3df20194", "usd": 0.002021}
+{"at": "2026-12-22T01:41:59Z", "who": "review/p1-v0/3756999d321a", "usd": 0.002933}
+{"at": "2026-12-22T01:42:01Z", "who": "review/p1-v0/4141d27978f6", "usd": 0.002213}
+{"at": "2026-12-22T01:42:04Z", "who": "review/p1-v0/4bef9889650c", "usd": 0.00227}
+{"at": "2026-12-22T01:42:05Z", "who": "review/p1-v0/46108cde997e", "usd": 0.002692}
+{"at": "2026-12-22T01:42:06Z", "who": "review/p1-v0/6accc4fb7f17", "usd": 0.002455}
+{"at": "2026-12-22T01:42:08Z", "who": "review/p1-v0/6f91fd3a6ca5", "usd": 0.002377}
+{"at": "2026-12-22T01:42:10Z", "who": "review/p1-v0/74ccc938cb49", "usd": 0.002402}
+{"at": "2026-12-22T01:42:11Z", "who": "review/p1-v0/761efe9bf3ca", "usd": 0.002095}
+{"at": "2026-12-22T01:42:13Z", "who": "review/p1-v0/763fd5eb8ea4", "usd": 0.002183}
+{"at": "2026-12-22T01:42:17Z", "who": "review/p1-v0/7d9898411271", "usd": 0.002413}
+{"at": "2026-12-22T01:42:17Z", "who": "review/p1-v0/876fb444dbf8", "usd": 0.002228}
+{"at": "2026-12-22T01:42:19Z", "who": "review/p1-v0/7854b0d1042e", "usd": 0.002838}
+{"at": "2026-12-22T01:42:22Z", "who": "review/p1-v0/a644f3fedfe6", "usd": 0.002463}
+{"at": "2026-12-22T01:42:23Z", "who": "review/p1-v0/8efc77f709ad", "usd": 0.002617}
+{"at": "2026-12-22T01:42:24Z", "who": "review/p1-v0/aa247b3a243f", "usd": 0.002069}
+{"at": "2026-12-22T01:42:26Z", "who": "review/p1-v0/ac4d84730496", "usd": 0.002426}
+{"at": "2026-12-22T01:42:31Z", "who": "review/p1-v0/b65dcdde9112", "usd": 0.00269}
+{"at": "2026-12-22T01:42:34Z", "who": "review/p1-v0/d4c91710b34b", "usd": 0.00263}
+{"at": "2026-12-22T01:42:35Z", "who": "desk/r1/say/call4", "model": "claude-haiku-5-5", "usd": 0.010770789999999999}
+{"at": "2026-12-22T01:42:35Z", "who": "review/p1-v0/bc730b6386e8", "usd": 0.002827}
+{"at": "2026-12-22T01:42:39Z", "who": "review/p1-v0/b97faba0b08e", "usd": 0.003223}
+{"at": "2026-12-22T01:42:40Z", "who": "review/p1-v0/de06f7db6cdf", "usd": 0.002437}
+{"at": "2026-12-22T01:42:40Z", "who": "review/p1-v0/dd77d4a78561", "usd": 0.002963}
+{"at": "2026-12-22T01:42:43Z", "who": "review/p1-v0/fac801aafc69", "usd": 0.002376}
+{"at": "2026-12-22T01:42:48Z", "who": "desk/r1/say/call5", "model": "claude-haiku-5-5", "usd": 0.00274089}
+{"at": "2026-12-22T01:43:17Z", "who": "desk/r1/say/call6", "model": "claude-haiku-5-5", "usd": 0.00516959}
+{"at": "2026-12-22T01:43:24Z", "who": "review/r1/again/03e72e4e5117", "usd": 0.002873}
+{"at": "2026-12-22T01:44:18Z", "who": "desk/r1/say/call7", "model": "claude-haiku-5-5", "usd": 0.01092289}
+{"at": "2026-12-22T01:44:34Z", "who": "desk/r1/say/call8", "model": "claude-haiku-5-5", "usd": 0.00312339}
+{"at": "2026-12-22T01:45:10Z", "who": "desk/r1/say/call9", "model": "claude-haiku-5-5", "usd": 0.00617459}
+{"at": "2026-12-22T01:45:50Z", "who": "desk/r1/say/call10", "model": "claude-haiku-5-5", "usd": 0.00843609}
+{"at": "2026-12-22T01:46:03Z", "who": "review/r1/fix", "usd": 0}
+{"at": "2026-12-22T01:46:06Z", "who": "desk/r1/say/call11", "model": "claude-haiku-5-5", "usd": 0.00316679}
+{"at": "2026-12-22T01:50:06Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00338939}
+{"at": "2026-12-22T01:50:13Z", "who": "review/r2/again/03e72e4e5117", "usd": 0.002437}
+{"at": "2026-12-22T01:50:24Z", "who": "review/r2/again/03e72e4e5117", "usd": 0.002587}
+{"at": "2026-12-22T01:50:26Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00348499}
+{"at": "2026-12-22T01:50:32Z", "who": "review/r2/again/03e72e4e5117", "usd": 0.002358}
+{"at": "2026-12-22T01:50:39Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00278429}
+{"at": "2026-12-22T01:50:44Z", "who": "review/r2/again/15274ee89b93", "usd": 0.002766}
+{"at": "2026-12-22T01:50:57Z", "who": "review/r2/again/15274ee89b93", "usd": 0.002787}
+{"at": "2026-12-22T01:50:57Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00340309}
+{"at": "2026-12-22T01:51:14Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00287439}
+{"at": "2026-12-22T01:51:30Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00308739}
+{"at": "2026-12-22T01:51:44Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00295169}
+{"at": "2026-12-22T01:52:02Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.0034745900000000005}
+{"at": "2026-12-22T01:52:14Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00257589}
+{"at": "2026-12-22T01:52:28Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00287929}
+{"at": "2026-12-22T01:52:44Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00300419}
+{"at": "2026-12-22T01:52:58Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.0030051900000000005}
+{"at": "2026-12-22T01:53:16Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00311319}
+{"at": "2026-12-22T01:53:31Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00264839}
+{"at": "2026-12-22T01:53:43Z", "who": "review/r2/fix", "usd": 0}
+{"at": "2026-12-22T01:53:47Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00309759}
+{"at": "2026-12-22T01:54:04Z", "who": "desk/r1/beside/call1", "model": "claude-haiku-5-5", "usd": 0.00329699}
+{"who": "review/r1/fix", "usd": 1.033081}
+{"who": "review/r2/fix", "usd": 1.032064}
+{"at": "2026-12-22T01:54:33Z", "who": "review/r3/again/15274ee89b93", "usd": 0.0022}
+{"at": "2026-12-22T01:54:34Z", "who": "review/r3/again/4141d27978f6", "usd": 0.002295}
+{"at": "2026-12-22T01:54:36Z", "who": "review/r3/again/243d7ba52d7f", "usd": 0.002501}
+{"at": "2026-12-22T01:54:36Z", "who": "review/r3/again/03e72e4e5117", "usd": 0.002577}
+{"at": "2026-12-22T01:54:43Z", "who": "review/r3/again/4141d27978f6", "usd": 0.002386}
+{"at": "2026-12-22T01:54:44Z", "who": "review/r3/again/15274ee89b93", "usd": 0.002575}
+{"at": "2026-12-22T01:54:45Z", "who": "review/r3/again/03e72e4e5117", "usd": 0.002382}
+{"at": "2026-12-22T01:54:47Z", "who": "review/r3/again/243d7ba52d7f", "usd": 0.002672}
+{"at": "2026-12-22T01:54:50Z", "who": "review/r3/again/4141d27978f6", "usd": 0.002273}
+{"at": "2026-12-22T01:54:52Z", "who": "review/r3/again/03e72e4e5117", "usd": 0.002275}
+{"at": "2026-12-22T01:54:54Z", "who": "review/r3/again/15274ee89b93", "usd": 0.002522}
+{"at": "2026-12-22T01:54:57Z", "who": "review/r3/again/243d7ba52d7f", "usd": 0.002523}
+{"at": "2026-12-22T01:54:59Z", "who": "review/r3/again/4141d27978f6", "usd": 0.002301}
+{"at": "2026-12-22T01:55:02Z", "who": "review/r3/again/03e72e4e5117", "usd": 0.002453}
+{"at": "2026-12-22T01:55:05Z", "who": "review/r3/again/15274ee89b93", "usd": 0.002813}
+{"at": "2026-12-22T01:55:06Z", "who": "review/r3/again/243d7ba52d7f", "usd": 0.002417}
+{"at": "2026-12-22T01:55:09Z", "who": "review/r3/again/4141d27978f6", "usd": 0.002498}
+{"at": "2026-12-22T01:55:13Z", "who": "review/r3/again/03e72e4e5117", "usd": 0.002613}
+{"at": "2026-12-22T01:55:15Z", "who": "review/r3/again/15274ee89b93", "usd": 0.002455}
+{"at": "2026-12-22T01:55:18Z", "who": "review/r3/again/243d7ba52d7f", "usd": 0.002601}
+{"at": "2026-12-22T01:55:20Z", "who": "review/r3/again/8efc77f709ad", "usd": 0.00257}
+{"at": "2026-12-22T01:55:25Z", "who": "review/r3/again/dd77d4a78561", "usd": 0.002742}
+{"at": "2026-12-22T01:55:31Z", "who": "review/r3/again/8efc77f709ad", "usd": 0.002387}
+{"at": "2026-12-22T01:55:35Z", "who": "review/r3/again/dd77d4a78561", "usd": 0.002519}
+{"at": "2026-12-22T01:55:41Z", "who": "review/r3/again/8efc77f709ad", "usd": 0.002527}
+{"at": "2026-12-22T01:55:44Z", "who": "review/r3/again/dd77d4a78561", "usd": 0.00247}
+{"at": "2026-12-22T01:55:51Z", "who": "review/r3/again/8efc77f709ad", "usd": 0.002388}
+{"at": "2026-12-22T01:55:54Z", "who": "review/r3/again/dd77d4a78561", "usd": 0.00252}
+{"at": "2026-12-22T01:55:56Z", "who": "review/r3/again/8efc77f709ad", "usd": 0.001868}
+{"at": "2026-12-22T01:56:03Z", "who": "review/r3/again/dd77d4a78561", "usd": 0.002311}
+{"at": "2026-12-22T01:57:46Z", "who": "review/r3/fix", "usd": 0.525448}
+{"at": "2026-12-22T01:58:00Z", "who": "review/r3/beside/0dd93a9f77a7", "usd": 0.002176}
+{"at": "2026-12-22T01:58:02Z", "who": "review/r3/beside/0732646d74be", "usd": 0.002251}
+{"at": "2026-12-22T01:58:02Z", "who": "review/r3/beside/1264e7a973e4", "usd": 0.002272}
+{"at": "2026-12-22T01:58:02Z", "who": "review/r3/beside/03e72e4e5117", "usd": 0.002368}
+{"at": "2026-12-22T01:58:02Z", "who": "review/r3/beside/1299858875aa", "usd": 0.00241}
+{"at": "2026-12-22T01:58:07Z", "who": "review/r3/beside/15274ee89b93", "usd": 0.002308}
+{"at": "2026-12-22T01:58:09Z", "who": "review/r3/beside/168da6ba2fdc", "usd": 0.002332}
+{"at": "2026-12-22T01:58:10Z", "who": "review/r3/beside/243d7ba52d7f", "usd": 0.002333}
+{"at": "2026-12-22T01:58:10Z", "who": "review/r3/beside/16267cda90e7", "usd": 0.002443}
+{"at": "2026-12-22T01:58:15Z", "who": "review/r3/beside/2ad7fa3247e5", "usd": 0.002105}
+{"at": "2026-12-22T01:58:15Z", "who": "review/r3/beside/29884880945c", "usd": 0.002449}
+{"at": "2026-12-22T01:58:15Z", "who": "review/r3/beside/31dfa2698b70", "usd": 0.002211}
+{"at": "2026-12-22T01:58:16Z", "who": "review/r3/beside/20ff2b5a4ce7", "usd": 0.004482}
+{"at": "2026-12-22T01:58:17Z", "who": "review/r3/beside/32d89dcf9ccc", "usd": 0.002234}
+{"at": "2026-12-22T01:58:21Z", "who": "review/r3/beside/405f3df20194", "usd": 0.002009}
+{"at": "2026-12-22T01:58:21Z", "who": "review/r3/beside/3756999d321a", "usd": 0.002234}
+{"at": "2026-12-22T01:58:22Z", "who": "review/r3/beside/351606c1050c", "usd": 0.002476}
+{"at": "2026-12-22T01:58:23Z", "who": "review/r3/beside/3ce0826dd7c0", "usd": 0.002387}
+{"at": "2026-12-22T01:58:23Z", "who": "review/r3/beside/4141d27978f6", "usd": 0.002208}
+{"at": "2026-12-22T01:58:27Z", "who": "review/r3/beside/4bef9889650c", "usd": 0.002121}
+{"at": "2026-12-22T01:58:29Z", "who": "review/r3/beside/46108cde997e", "usd": 0.002536}
+{"at": "2026-12-22T01:58:30Z", "who": "review/r3/beside/6accc4fb7f17", "usd": 0.002332}
+{"at": "2026-12-22T01:58:31Z", "who": "review/r3/beside/74ccc938cb49", "usd": 0.002246}
+{"at": "2026-12-22T01:58:32Z", "who": "review/r3/beside/6f91fd3a6ca5", "usd": 0.002532}
+{"at": "2026-12-22T01:58:32Z", "who": "review/r3/beside/761efe9bf3ca", "usd": 0.002062}
+{"at": "2026-12-22T01:58:35Z", "who": "review/r3/beside/763fd5eb8ea4", "usd": 0.002121}
+{"at": "2026-12-22T01:58:36Z", "who": "review/r3/beside/7d9898411271", "usd": 0.002059}
+{"at": "2026-12-22T01:58:38Z", "who": "review/r3/beside/876fb444dbf8", "usd": 0.002261}
+{"at": "2026-12-22T01:58:38Z", "who": "review/r3/beside/7854b0d1042e", "usd": 0.002519}
+{"at": "2026-12-22T01:58:40Z", "who": "review/r3/beside/8efc77f709ad", "usd": 0.002382}
+{"at": "2026-12-22T01:58:41Z", "who": "review/r3/beside/a644f3fedfe6", "usd": 0.002287}
+{"at": "2026-12-22T01:58:42Z", "who": "review/r3/beside/aa247b3a243f", "usd": 0.002206}
+{"at": "2026-12-22T01:58:45Z", "who": "review/r3/beside/ac4d84730496", "usd": 0.002369}
+{"at": "2026-12-22T01:58:45Z", "who": "review/r3/beside/b65dcdde9112", "usd": 0.002312}
+{"at": "2026-12-22T01:58:49Z", "who": "review/r3/beside/d4c91710b34b", "usd": 0.002277}
+{"at": "2026-12-22T01:58:49Z", "who": "review/r3/beside/b97faba0b08e", "usd": 0.002503}
+{"at": "2026-12-22T01:58:51Z", "who": "review/r3/beside/dd77d4a78561", "usd": 0.00226}
+{"at": "2026-12-22T01:58:51Z", "who": "review/r3/beside/de06f7db6cdf", "usd": 0.002305}
+{"at": "2026-12-22T01:58:53Z", "who": "review/r3/beside/bc730b6386e8", "usd": 0.002741}
+{"at": "2026-12-22T01:58:54Z", "who": "review/r3/beside/fac801aafc69", "usd": 0.002104}
+{"at": "2026-12-22T01:59:00Z", "who": "review/r3-guard/5157bfc1e548", "usd": 0.002091}
+{"at": "2026-12-22T01:59:01Z", "who": "review/r3-guard/34a32fe6cec1", "usd": 0.00214}
+{"at": "2026-12-22T01:59:02Z", "who": "review/r3-guard/2afb80a91e9d", "usd": 0.00226}
+{"at": "2026-12-22T01:59:03Z", "who": "review/r3-guard/0bc8ecb3ac39", "usd": 0.002367}
+{"at": "2026-12-22T01:59:04Z", "who": "review/r3-guard/57e0e933b881", "usd": 0.00252}
+{"at": "2026-12-22T01:59:07Z", "who": "review/r3-guard/59522ac6f28f", "usd": 0.002289}
+{"at": "2026-12-22T01:59:08Z", "who": "review/r3-guard/7cb2fd0f32c9", "usd": 0.002279}
+{"at": "2026-12-22T01:59:09Z", "who": "review/r3-guard/908ac9aad581", "usd": 0.002256}
+{"at": "2026-12-22T01:59:10Z", "who": "review/r3-guard/81ff53ba39ac", "usd": 0.002385}
+{"at": "2026-12-22T01:59:10Z", "who": "review/r3-guard/96d788a30df2", "usd": 0.002149}
+{"at": "2026-12-22T01:59:12Z", "who": "review/r3-guard/b203ee6be415", "usd": 0.002108}
+{"at": "2026-12-22T01:59:14Z", "who": "review/r3-guard/d74f877a20f5", "usd": 0.002196}
+{"at": "2026-12-22T01:59:15Z", "who": "review/r3-guard/dc9a1b14027a", "usd": 0.002172}
+{"at": "2026-12-22T01:59:16Z", "who": "review/r3-guard/f3463c523575", "usd": 0.002062}
+{"at": "2026-12-22T01:59:18Z", "who": "review/r3-guard/f1579998393f", "usd": 0.002252}
+{"at": "2026-12-22T01:59:20Z", "who": "review/r3-guard/f62ec48dd8ca", "usd": 0.002396}

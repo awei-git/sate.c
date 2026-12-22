@@ -47,6 +47,12 @@ LEDGERS = ("calls.jsonl", "scores.jsonl", "fills.jsonl")
 ADDED = "Where an analyst's last two scored calls were both misses, do not side with that analyst."
 
 
+@pytest.fixture(autouse=True)
+def the_folder_the_checks_read(monkeypatch):
+    """The package's checks read case 3's code on PATH; the engine lets a check read a folder only when it is named."""
+    monkeypatch.setenv("SATEC_SANDBOX_READ", str(ROOT / "bench" / "case3"))
+
+
 def load(path, name):
     """A file as a module, read and compiled here: an import could leave a bytecode file beside it."""
     module = sys.modules[name] = types.ModuleType(name)                     # a dataclass looks its module up there
