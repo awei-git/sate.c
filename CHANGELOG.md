@@ -8,11 +8,12 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
-- An hourly watch over this repository's own dispatch queue, `tools/queue_watch.py`, run by
-  `.github/workflows/queue-watch.yml`. It says once, on one standing ticket, which open tickets
-  have waited too long to be claimed, answered or unblocked, and keeps there the time of its last
-  whole round. It calls no model, reads no secret and changes no ticket but its own. It cannot
-  report its own stop while it is stopped.
+- A watch over this repository's own dispatch queue, `tools/queue_watch.py`, scheduled every hour
+  by `.github/workflows/queue-watch.yml`. It says on one standing ticket which open tickets have
+  waited too long to be claimed, answered or unblocked, once for each stay in one place as long as
+  its earlier comments are there, and keeps on that ticket the time its last whole round ended. It
+  calls no model, reads no secret and changes no ticket but its own. It cannot report its own stop
+  while it is stopped, and it does not see a wait that began and ended between two rounds.
 
 ### Changed
 
