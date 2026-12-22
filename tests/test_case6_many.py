@@ -3,6 +3,7 @@ No model is called: the improver's change set is recorded, and the answers of th
 import json
 import shutil
 import sqlite3
+import subprocess
 import sys
 
 import pytest
@@ -338,3 +339,26 @@ def test_the_owners_notes_are_laid_beside_each_database_as_text(shop, tmp_path):
 def test_the_improvers_own_case_runs_on_its_recorded_change(tmp_path):
     _, out = run_case(many.IMPROVER, tmp_path / "state", "a-till-that-counts-returns-twice")
     assert out.status == "accepted" and out.artifact["written"] == ["causes.json", "tree/target/agents/clerk.yaml"]
+
+
+def test_the_package_that_passed_can_be_made_from_what_is_kept_here(tmp_path):
+    """The two changes, one after the other, on the agent as it was moved in, give the digests written down before the exam."""
+    kept, package, said = ROOT / "bench/case6/results/sql", shutil.copytree(PACKAGE, tmp_path / "agent"), (ROOT / "bench/case6/round-two.md").read_text()
+    digests = [exam.digest(package)]
+    for change, strip in ((kept / "adopted.diff", 3), (kept / "round2/proposal.diff", 1)):
+        subprocess.run(["git", "apply", f"-p{strip}", str(change)], cwd=package, check=True, capture_output=True)
+        digests.append(exam.digest(package))
+    assert digests == ["e8902644273a3ef4", "30e757735fa07f38", "e12460130a1ff347"] and all(f"| `{d}` |" in said for d in digests)
+
+
+def test_what_the_page_says_of_the_exam_is_what_the_kept_result_holds():
+    kept, said = ROOT / "bench/case6/results/sql/round2", (ROOT / "bench/case6/round-two.md").read_text()
+    result = json.loads((kept / "exam.json").read_text())
+    line = result["the last one against"]["moved in"]["by_question"]
+    right = {name: sum(row[name] for row in result["right"]) for name in result["versions"]}
+    assert result["passed"] and right == {"moved in": 121, "after round one": 132, "last": 161} == {n: sum(v["right_in_each_pass"]) for n, v in result["versions"].items()}
+    assert (line["was"], line["is"], line["items"], line["gain_in_points"], line["middle_95_of_the_gain"]) == (121, 161, 198, 20.2, [9.1, 31.3])
+    assert "| **161** | **81.3** | 79, 82 |" in said and "**20.2** | 9.1 to 31.3 | 10.3 to 28.7 | 37, 11 |" in said and "14.6 | 5.1 to 24.2 | 1.7 to 27.7 | 32, 12 |" in said
+    lost = [row["id"] for row in result["right"] if row["moved in"] == 2 and row["last"] == 0]
+    assert len(lost) == 8 and all(f"({q})" in said for q in lost)
+    assert round(sum(json.loads(row)["usd"] for row in (kept / "ledger.jsonl").read_text().splitlines()), 2) == 12.90

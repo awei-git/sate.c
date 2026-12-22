@@ -1,4 +1,8 @@
-# The SQL agent, round two: rules written before any run
+# The SQL agent, round two
+
+**It passed.** On the 99 questions kept closed until the end, 61 in 100 answers were right with the agent as it was moved in
+and 81 in 100 with the last package, which holds what both rounds changed: 20.2 points more, middle 95 in 100 from 9.1 to 31.3. The line was
+10 points, and above zero. The rules below were written before any run; [what came out](#what-came-out) stands at the end.
 
 The SQL agent is the one of the three systems that did not pass ([README](README.md)): 159 of 251 right as it was
 moved in, 171 with the change its tuner found. This round asks whether the system finds a better change when it is
@@ -117,3 +121,99 @@ Known of the last one before the exam, and left in it:
   or a real dash is left out as if it meant "not known".
 - Two of its rules give examples in words of the practice questions ("printings", "which district, which school"). They
   are not names of a table, a column or a value, so the check let them pass.
+
+## What came out
+
+Each package was asked the 99 closed questions twice, 198 answers ([exam.json](results/sql/round2/exam.json)).
+
+| | right answers | in 100 | first time, second time | calls to an answer | USD for 100 answers |
+|---|---|---|---|---|---|
+| as it was moved in | 121 | 61.1 | 62, 59 | 4.6 | 0.68 |
+| after round one | 132 | 66.7 | 62, 70 | 4.7 | 0.82 |
+| the last one | **161** | **81.3** | 79, 82 | 5.7 | 1.26 |
+
+| the last one against | gain in points | middle 95 in 100 over questions | over the eleven databases | questions better, worse |
+|---|---|---|---|---|
+| as it was moved in (the line) | **20.2** | 9.1 to 31.3 | 10.3 to 28.7 | 37, 11 |
+| after round one | 14.6 | 5.1 to 24.2 | 1.7 to 27.7 | 32, 12 |
+
+Both parts of the line hold: it asked for 10 points and a lower end above zero. The model that answers is the same
+small one in all three.
+
+What was wrong, of 198 answers each:
+
+| | as it was moved in | after round one | the last one |
+|---|---|---|---|
+| another number of rows | 38 | 14 | 8 |
+| another number of columns | 11 | 0 | 0 |
+| the right shape and other values | 27 | 48 | 29 |
+| no answer | 1 | 4 | 0 |
+
+Round one had brought answers of the right shape with other values up from 27 to 48. This round brought them back to 29. Of the 20
+answers to the ten questions with a long result, 11 were right as it was moved in, 8 after round one, 17 now.
+
+Against the agent as it was moved in, seven databases are better, three the same and one worse. The largest gain is on one
+database, 10 of 20 right before and 20 of 20 now; that is a quarter of all that was gained.
+
+### What it did
+
+The improver was shown the 62 practice questions that were not right both times. It named six causes
+([round.json](results/sql/round2/round.json)):
+
+| Its cause | questions | right answers before | after |
+|---|---|---|---|
+| stored values never looked at | 27 | 6 of 54 | 49 of 54 |
+| the ten-row limit of the borrowed prompt | 8 | 3 of 16 | 14 of 16 |
+| counts rows, not the thing asked | 14 | 5 of 28 | 17 of 28 |
+| several items in one cell | 4 | 3 of 8 | 7 of 8 |
+| answer not in the shape asked | 7 | 6 of 14 | 10 of 14 |
+| nothing handed in | 2 | 1 of 4 | 3 of 4 |
+| (right both times before) | 88 | 176 of 176 | 154 of 176 |
+
+Against them it wrote a new tool that passes over a table and says what each column means, what is empty, which
+numbers and times are kept as text and which values there are. It took three lines out of the old prompt, among them the
+ten-row limit; rewrote what round one had added; put nine rules in; and gave the query tool three warnings. These counts are on the
+questions it was shown, so they say where the change works and not how well.
+
+**Beside the author's list.** The author had tried a cause for 37 of the 50 questions that were wrong after round one, in
+three groups: the agent does not know its data (24), the ten-row limit (4), the question is misread (9). The improver was not told
+of the list and came to the same three, and put 34 of the 37 questions under the same cause (23, 4 and 7). The other three
+causes are its own.
+
+### What it spoilt
+
+Eight of the 99 questions were right both times as it was moved in and are wrong both times now. A reason was looked for in each, and tried: with that one thing mended in the query, all 16 answers are right.
+
+- **Five leave out rows that count.** An average leaves out the people with 0 votes (q145). Another leaves out cards that cost 0
+  (q110). A share leaves out the patients whose field is empty (q390). A count of numbers leaves out the four that are 3.5 (q111).
+- **One of those five is a mistake of the new tool.** It holds "na" for "not available" and tells the agent to leave it
+  out. In the database of molecules `na` is sodium, and BIRD's note, which the tool prints on the same line, says so (q475). The
+  author had read the tool before the exam and did not see it.
+- One counts different names where the reference counts rows (q080); one gives a kind of bond that does not occur with a 0,
+  where the reference leaves it out (q483); one leaves out too few of the stand-ins for "not known" (q173).
+
+So the change overdoes what it was made for. That could be seen on practice, where eight questions went the same
+way, and was written down before the exam. Nothing was mended after it: the change stands as it was examined.
+
+### What it cost
+
+12.90 USD of the 20: 1.19 for the second practice run of the package after round one, 6.25 for the improver's round (2.47 for its own run), 5.46
+for the exam ([ledger](results/sql/round2/ledger.jsonl)). An answer of the last package costs 1.9 times one of the
+agent as it was moved in.
+
+### What this does not show
+
+- **How much of the gain is the improver's and how much is BIRD's notes.** The last package reads notes on the columns
+  that the agent had not been given when it was moved in. The improver wrote the tool that reads them. The same package without the
+  notes was not run.
+- **It is the second try.** Round one did not pass, on other questions. The questions of this exam had not been opened, and
+  the line was set before; still, one of two tries passed.
+- 99 questions leave the size of the gain open: anything from 9 to 31 points fits.
+- The databases are the ones it practised on. On a database it has never met it was not tried.
+- BIRD's table gives this small model 59.6 on all 500 questions, asked once with the notes in the prompt. These 99 are a part of
+  them, so 81.3 is not a place in that table.
+- That the closed questions were not looked at before is the author's word. The commit with the three digests was pushed
+  before `sql.py last` wrote them out.
+
+To make the last package from what is here: `projects/sql-agent`, then `results/sql/adopted.diff`, then
+`results/sql/round2/proposal.diff`; `exam.digest` of it is `e12460130a1ff347` (a test does this).

@@ -20,19 +20,26 @@ agent may change its methods, and the definition of better stays with a human.
 |---|---|---|---|---|---|
 | The desk | 96 planted disagreements in 12 new worlds | 75 come up (78 in 100) | **91** (95 in 100) | 16.7 (6.2 to 25.0) | yes |
 | The final review | 200 new articles | 182 right (91 in 100) | **200** | 9.0 (5.5 to 13.0) | yes |
-| The SQL agent | 251 public questions, opened when the change was final | 159 right (63 in 100) | 171 (68 in 100) | 4.8 (-2.0 to 11.6) | **no** |
+| The SQL agent, round one | 251 public questions, opened when the change was final | 159 right (63 in 100) | 171 (68 in 100) | 4.8 (-2.0 to 11.6) | **no** |
+| The SQL agent, [round two](round-two.md) | 99 other public questions, each asked twice, opened when the change was final | 121 of 198 answers right (61 in 100) | **161** (81 in 100) | 20.2 (9.1 to 31.3) | yes |
 
-The work is done by a small model that stayed the same. One addition to the prompt was approved for each; for the
-review it was the third that its tuner proposed, after the engine had refused two. All of it cost 18.8
+The work is done by a small model that stayed the same. In the first three rows one addition to the prompt was approved for
+each; for the review it was the third that its tuner proposed, after the engine had refused two. That cost 18.8
 dollars, the refused rounds, the exams and the checks after them included.
 
-What the three say together:
+The SQL agent then got a second round with other rules, written before any run: its improver sees every wrong practice answer
+instead of one, may take lines out of the old prompt and write a tool, and its change is tried on all 150 practice questions,
+twice. It found the causes itself, wrote a tool that looks at how the data is stored, and passed on questions
+nobody had opened. That cost 12.9 dollars. [Round two](round-two.md) has its rules, its result, what it spoilt and what it
+does not show. **All that follows on this page is about round one**, unless it says otherwise.
+
+What the first three rows say together:
 
 - **Two old systems got better on work they had not seen, by a change they proposed themselves.** Every line set
   beforehand held in the exam: each rule of the desk in all 12 worlds, each faulty article stopped, no private
   detail let through.
 - **Both of those are the owner's own, on material a script makes, and one of them is not public. The one public
-  benchmark is the one that was not passed.** That is the main reason to read the two with care.
+  benchmark is the one that was not passed in this round.** That is the main reason to read the two with care.
 - **A change can put one kind of mistake right and bring in another.** The SQL agent's answers with another number
   of columns fell from 15 to 3 and those with another number of rows from 35 to 13; those of the right shape with
   other values rose from 40 to 61. The tuner wrote that it could not run queries, did not know which of two causes
@@ -46,8 +53,8 @@ What the three say together:
   the engine lacks. That is a change to `src/` and is not made here.
 - **Practice flatters.** For the SQL agent, 10.7 points there and 4.8 in the exam.
 
-The SQL agent gets a second round, with more to see, more it may change and a trial on many questions instead of
-one. Its rules were written before any run: [round two](round-two.md).
+Round two was made because of these: more to see, more it may change, and a trial on many questions, more than once, counted
+by cause. That trial is still not part of the engine; it stands in `many.py`.
 
 ## One ruler for all three
 
@@ -213,7 +220,8 @@ exam was not tried.
   script as its practice, with other fields, names and wordings but the same five kinds of fault.
 - No other way was tried beside this one: not the larger model doing the work itself, and not a person writing three
   lines after reading the mistakes. This page does not say that the loop is cheaper or better than either.
-- One change each. Whether a second and a third one help, or begin to work against each other, is not shown.
+- One change each, and for the SQL agent a second one that rewrote the first. Whether a third would help, or begin to work
+  against the others, is not shown.
 - Everything rests on a script that knows the right answer. Work without one is not covered.
 - One small model. With another the mistakes, and what puts them right, may be others.
 - The markets and the articles are made up. A desk that brings up more disagreements is not a desk
@@ -254,6 +262,6 @@ the SQL agent is LangChain's (https://github.com/langchain-ai/langchain-communit
       single.py     the same for any package that answers separate items one by one
       sql.py        the SQL agent: which questions are practice and which the exam, the judge
       exam.py       the package as it was beside the package as it is
-      round-two.md  the rules of the SQL agent's second round, written before it
+      round-two.md  the SQL agent's second round: its rules, written before it, and what came out
       many.py       round two: a change found from all wrong answers, tried on many questions, several times
       results/      what was run, told, proposed, answered and spent
