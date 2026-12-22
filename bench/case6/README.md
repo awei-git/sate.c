@@ -122,7 +122,10 @@ question names a field, use the column of that name, and read every table before
 the question states and no others; give the columns asked for and no others. The engine's trial passed. Beside
 it, the whole practice batch: 100 of 150 right (67 in 100), 29 questions put right and 13 that were right
 before now wrong. No answer has another number of columns any more (19 had); that answers are cut at ten rows
-it does not touch. The change waits for the owner (`results/sql/round1/`).
+it does not touch. The owner approved the change (`results/sql/round1/`) and sent it to the exam without a second round.
+
+Into the exam: as it was `e8902644273a3ef4`, as it is `30e757735fa07f38` (`projects/sql-agent` with
+`results/sql/adopted.diff`).
 
 ## What this cannot show
 
