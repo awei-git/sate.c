@@ -62,6 +62,12 @@ was held to name no table and no value of the practice questions; its run cost 2
 prompt alone, sees three questions at a time, spends about 4.5 USD on its answers and its reflections together, and may write down what it
 likes, facts about the databases among it. If it ends where it began, there is no change of its to try, and that is what will be said.
 
+GEPA's run came to 5.11 USD: 393 answers and four reflections. Of its own 75 validation questions the prompt it began with got 64 in 100 right and the
+one it hands in 88 ([`made/gepa.txt`](made/gepa.txt)). It took the limit of ten rows out in effect, as the improver had, and wrote down facts about three
+of the eleven databases.
+
+[`changes.json`](changes.json) holds the digests of the seven, and the questions of the gate have the sha256 `acf9dcf75df6b339`…: both were committed here before the first was asked.
+
 One pair more costs nothing, since both versions have answered by then: the rounding line alone, on the agent that has the improver's change in it.
 
 ## What would show that the gate is no good
