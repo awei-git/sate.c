@@ -111,8 +111,8 @@ could take it past that.
 If it does not reach to the end of the sealed questions, that is said, and nothing is left out in silence.
 
 How the sum is kept, so that it is too high sooner than too low. Before each try at an answer, the most it may spend is written into the trial's ledger, and
-after it what it did spend. A try that never got to the second line, because the process was killed, and one in which a call to the model never told
-its price, count as all they might have spent. So one killed process makes the sum at most 6 × 0.25 = 1.50 USD too high while answers
+after it what it did spend. A try that never got to the second line, because the process was killed, one that was broken off, and one in which a
+call to the model never told its price, count as all they might have spent. So one killed process makes the sum at most 6 × 0.25 = 1.50 USD too high while answers
 are given (six at a time), which is 5 in 100 of the 30, or at most 2.50, 8.3 in 100, while the package's own cases are tried. The two do not happen at once; several killed
 processes add up.
 

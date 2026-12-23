@@ -159,20 +159,23 @@ class Trial:
     @contextlib.contextmanager
     def _paid(self, who: str, may: float, cost):
         """Around whatever spends: what it MAY spend is in `ledger.jsonl` before it starts, what it did spend once it ended, however
-        it ended. COST says what is known of it, and whether every call to the model told its price: if not, it is all that it might
-        have been, or what is known if that is more. A process that is killed in between leaves the first line alone, and `spent`
-        counts that whole too."""
+        it ended. COST says what is known of that, and whether every call to the model told its price: if one did not, or if the
+        try was broken off, it is all that it might have been, or what is known where that is more. A process that is killed in
+        between leaves the first line alone, and `spent` counts that whole too."""
         one = {"try": uuid.uuid4().hex[:12], "who": who}
         with self.guard:
             if self.spent + may > self.most:
                 raise Stop(f"{who} may spend {may:g} USD, and could take this call past {self.most:g}; {SAY_IT_AGAIN}")
             self._write({**one, "may": may})
             self.spent += may                                    # held until what it did cost is known
+        whole = False
         try:
             yield
+            whole = True
         finally:
             with self.guard:
                 known, priced = cost()
+                priced = priced and whole                        # broken off: a call may have been under way
                 usd = known if priced else max(known, may)
                 self._write({**one, "usd": usd, **({} if priced else {"unpriced": True})})
                 self.spent += usd - may

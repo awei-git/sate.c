@@ -664,6 +664,8 @@ BREAKS = [
     ("I-3", "what is known to be spent is cut down to what might have been", "src/admit.py", 'else max(known, may)', 'else may', "test_what_is_known_to_be_spent"),
     ("I-3", "a reply that names no price is free", "src/hurm/runtime.py", '        self.unpriced += 1\n        return 0.0', '        return 0.0', "test_a_call_that_never_told_its_price"),
     ("I-3", "a call under another system may be of unknown price and nobody says so", "src/hurm/runtime.py", 'return system.hurm.runtime.unpriced + sum(map(unpriced, system.children.values()))', 'return system.hurm.runtime.unpriced', "test_a_call_of_unknown_price_in_a_system_under_this_one"),
+    ("I-3", "a try that was broken off counts as what is known of it", "src/admit.py", '                priced = priced and whole ', '                priced = priced ', "test_what_a_run_that_broke_might"),
+    ("I-3", "a case somebody broke off says nothing of a call without a price", "src/hurm/runtime.py", '                finally:                              # also of a case somebody broke off', '                if True:', "test_a_case_somebody_broke_off"),
     ("I-3", "what a killed process was spending is nowhere", "src/admit.py", '            self._write({**one, "may": may})\n', '', "test_what_a_killed_process_was_spending"),
     ("I-17", "a change is taken back over what came after it", "src/admit.py", 'put_back = tree.write_into(package, at, made_from=tree.of(tree.files(at / "sealed" / "tree" / tree.TARGET)))', 'put_back = tree.write_into(package, at)', "test_what_changed_since_the_adoption"),
     ("I-12", "case 3 counts numbers inside dates", "bench/case3/reading.py",

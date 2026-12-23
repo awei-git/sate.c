@@ -364,19 +364,37 @@ def test_a_case_the_service_did_not_answer_loses_nothing(bench, monkeypatch, tmp
     assert bench.trial().admit(bench.changed())["verdict"] == "passed"
 
 
-def test_what_a_run_that_broke_had_spent_is_written_down(bench, tmp_path, monkeypatch):
+@pytest.mark.parametrize("how", (OSError, KeyboardInterrupt))
+def test_what_a_run_that_broke_might_have_spent_is_written_down(bench, tmp_path, monkeypatch, how):
     was = admit.build_agentic_system.System.run
 
     def run(self, payload, *args, **more):
         out = was(self, payload, *args, **more)
         if "q4" in str(payload):
-            raise OSError("the disk is full")
+            raise how("the disk is full, or somebody had enough")
         return out
     monkeypatch.setattr(admit.build_agentic_system.System, "run", run)
-    with pytest.raises(OSError):
+    with pytest.raises(how):
         bench.trial().admit(bench.changed())
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
-    assert [row["usd"] for row in ledger if row["who"].endswith("/q4") and "usd" in row][0] == 0.01
+    broke = [row for row in ledger if row["who"].endswith("/q4") and "usd" in row]
+    assert broke and all(row["usd"] == 0.05 and row["unpriced"] for row in broke)         # 0.01 is known; a call may have been under way
+
+
+def test_a_case_somebody_broke_off_counts_as_all_it_might_have_cost(bench, tmp_path, monkeypatch):
+    was = Runtime._claude_cli
+
+    def model(self, model, prompt, system):
+        if "hard cap" in prompt:
+            self.priced(None)
+            raise KeyboardInterrupt
+        return was(self, model, prompt, system)
+    monkeypatch.setattr(Runtime, "_claude_cli", model)
+    trial = bench.trial()
+    with pytest.raises(KeyboardInterrupt):
+        trial.admit(bench.changed())
+    last = json.loads((tmp_path / "out/ledger.jsonl").read_text().splitlines()[-1])
+    assert last["who"] == "cases/answers-the-task" and last["usd"] == 0.1 and last["unpriced"] and trial.system.hurm.runtime.unpriced == 1
 
 
 def test_what_a_killed_process_was_spending_counts_as_all_it_might_have(bench, tmp_path):
