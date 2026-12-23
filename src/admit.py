@@ -1,0 +1,328 @@
+#!/usr/bin/env python3
+"""Whether a change to a package gets in. Who wrote it, a person, a model or another tool, makes no difference.
+
+    python src/admit.py PACKAGE CHANGED --items ITEMS --judge JUDGE --rules RULES --out OUT
+                                        CHANGED is a copy of the package folder with the change made in it
+    python src/admit.py PACKAGE --out OUT --settle         put the owner's answers through
+    python src/admit.py PACKAGE --out OUT --undo CHANGE    take an adopted change back
+
+What the change is held to is the owner's, and its author is given none of it: ITEMS (JSON), a list of
+{"id", "input", and "world", a folder under --worlds, or "files", {path: text}}, items the author has not seen;
+JUDGE, a script that gets [{"item", "artifact"}, ...] as JSON on its standard input and prints a list as long, null
+for a right answer or a few words on what is wrong; it is not told which version answered. And RULES (YAML):
+
+    agent: analyst           the agent that is asked, and the only one whose file the change may touch
+    times: 2                 how often each version is asked each item
+    budget: {money_usd: 0.25}                what one answer may spend
+    money_usd: 5             what one call of this command may spend on answers
+    gain: 0                  points in 100 the gain must surely be above: the lower end of its middle 95 in 100
+    spoilt: 10               of 100 items, how many may go from right every time to wrong every time
+    never: [q1]              items that may not go wrong once
+    cost: 2.5                how many times what it cost an answer may cost with the change
+
+In this order, and only the last asks anyone:
+
+    fence    what only a human changes is not in it (sate/tree.py); this costs nothing
+    trial    the package without the change and with it, each item TIMES times, each from an empty state
+    verdict  `passed`, `refused` (it breaks a rule), or `not shown` (the gain could be luck: more items may tell)
+    cases    the package's own regression cases: none may be lost
+    ask      the owner, with the counts, every item it spoilt, and the diff. An approval is for this change, digest by
+             digest, on the package it was tried on; anything else that lies there by then is not written
+
+The answers are kept in OUT, which belongs to one set of items, one judge and one set of rules: the same change is not
+tried again until it passes, and the rules do not move once an answer is there. What it does not do: say
+that the items are like the work to come, or notice that many changes were tried on the same items (`tried_here`).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import shutil
+import sys
+import tempfile
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build_agentic_system                                  # noqa: E402
+import package as packages                                   # noqa: E402
+from hurm import candidate                                   # noqa: E402
+from records import ModelFailed, PackageError, Proposal, Stop, Timeout, write_atomic  # noqa: E402
+from sate import improve, tree                               # noqa: E402
+
+RULES = {"agent": str, "times": int, "budget": dict, "money_usd": (int, float), "gain": (int, float),
+         "spoilt": (int, float), "never": list, "cost": (int, float)}
+DRAWS, LEAST_PIECES = 10_000, 5
+ASKED_AGAIN = 3                 # tries at an answer the model's service did not give: that is no answer of the package
+JUDGE_TIMEOUT_S = 3600
+
+
+def interval(rows: list, by: str = "in", seed: str = "admit") -> list:
+    """The middle 95 in 100 of the gain, in points of 100, over DRAWS draws of whole pieces: rows that share BY."""
+    pieces = {}
+    for row in rows:
+        piece = pieces.setdefault(row[by], [0, 0])
+        piece[0] += row["is"] - row["was"]
+        piece[1] += row.get("of", 1)
+    pieces, rng, gains = [pieces[k] for k in sorted(pieces)], random.Random(seed), []
+    for _ in range(DRAWS):
+        drawn = rng.choices(pieces, k=len(pieces))
+        gains.append(100 * sum(d[0] for d in drawn) / sum(d[1] for d in drawn))
+    gains.sort()
+    return [gains[int(DRAWS * .025)], gains[int(DRAWS * .975) - 1]]
+
+
+def verdict(rows: list, rules: dict) -> dict:
+    """What the counts say under RULES. ROWS: {"id", "in", "of", "was", "is", "was_usd", "is_usd"}, right answers of so many."""
+    of, was, now = (sum(r[k] for r in rows) for k in ("of", "was", "is"))
+    low, high = interval(rows)
+    spoilt = [r["id"] for r in rows if r["was"] == r["of"] and r["is"] == 0]
+    dearer = sum(r["is_usd"] for r in rows) / sum(r["was_usd"] for r in rows) if any(r["was_usd"] for r in rows) else None
+    broken = [f"wrong on {i}, which may not go wrong" for i in rules["never"] if any(r["id"] == i and r["is"] < r["of"] for r in rows)]
+    if 100 * len(spoilt) > rules["spoilt"] * len(rows):
+        broken.append(f"{len(spoilt)} of {len(rows)} items went from right every time to wrong every time; {rules['spoilt']:g} in 100 may")
+    if dearer is not None and dearer > rules["cost"]:
+        broken.append(f"an answer costs {dearer:.2f} times what it did; {rules['cost']:g} times is the most")
+    if high <= rules["gain"]:
+        broken.append(f"it is not better: the gain is surely no more than {high:.1f} points in 100")
+    sure = low > rules["gain"] and len({r["in"] for r in rows}) >= LEAST_PIECES
+    return {"verdict": "refused" if broken else "passed" if sure else "not shown",
+            "why": broken or ([] if sure else [f"the gain could be luck: its middle 95 in 100 begins at {low:.1f}"]),
+            "right": {"of": of, "was": was, "is": now}, "gain_in_points": round(100 * (now - was) / of, 1),
+            "middle_95_of_the_gain": [round(low, 1), round(high, 1)], "spoilt": spoilt,
+            "mended": [r["id"] for r in rows if r["is"] == r["of"] and r["was"] == 0],
+            "times_the_cost": dearer and round(dearer, 2)}
+
+
+class Trial:
+    """One set of items, one judge, one set of rules, and the folder that is theirs."""
+
+    def __init__(self, package, items, judge, rules, out, worlds=None, jobs: int = 6, replies=None):
+        self.package, self.out, self.judge, self.jobs, self.replies = Path(package).resolve(), Path(out).resolve(), Path(judge).resolve(), jobs, replies
+        self.worlds = Path(worlds or Path(items).parent).resolve()
+        read = [Path(p).read_bytes() for p in (items, judge, rules)]
+        self.items, self.rules = json.loads(read[0]), {"never": [], **(yaml.safe_load(read[2]) or {})}
+        wrong = sorted(k for k in RULES.keys() | self.rules.keys() if k not in RULES or not isinstance(self.rules.get(k), RULES[k]))
+        if wrong or self.rules["times"] < 1 or len({i["id"] for i in self.items}) < len(self.items):
+            raise PackageError(f"the rules or the items are not as they should be: {', '.join(wrong) or 'times, or an id given twice'}")
+        if strange := set(self.rules["never"]) - {i["id"] for i in self.items}:
+            raise PackageError(f"the rules name items that are not there: {', '.join(sorted(strange))}")
+        self.hide = tuple(Path(p).resolve() for p in (items, judge, rules, out))     # from every command of the package that is tried
+        self.held_to = dict(zip(("items", "judge", "rules"), map(tree.digest, read)))
+        self.out.mkdir(parents=True, exist_ok=True)
+        if not (kept := self.out / "held_to.json").exists():
+            write_atomic(kept, json.dumps(self.held_to, indent=1))
+        if json.loads(kept.read_text()) != self.held_to:
+            raise PackageError(f"{self.out} belongs to other items, another judge or other rules: a new trial takes a new folder")
+        self.system = build_agentic_system.build(self.package, self.out / "state", recorded=replies)
+        self.spent, self.guard = 0.0, threading.Lock()
+
+    # -- one version of the package, asked every item
+
+    def answers(self, folder: Path) -> list:
+        """Every item TIMES times, by the package at FOLDER. An answer that is there is not asked for again."""
+        kept = self.out / "answers" / tree.of(tree.files(folder.parent))[:16]      # with the packages under it
+        todo = [(n, item, kept / str(n) / f"{item['id']}.json") for n in range(1, self.rules["times"] + 1) for item in self.items]
+        for n in range(1, self.rules["times"] + 1):
+            (kept / str(n)).mkdir(parents=True, exist_ok=True)
+        with ThreadPoolExecutor(self.jobs) as pool:
+            runs = [pool.submit(self._one, folder, item, path) for _, item, path in todo if not path.exists()]
+            try:
+                [run.result() for run in runs]
+            except BaseException:
+                pool.shutdown(cancel_futures=True)               # what was answered stays, and the next call goes on from there
+                raise
+        return [{"item": item, "pass": n, **json.loads(path.read_text())} for n, item, path in todo]
+
+    def _one(self, folder: Path, item: dict, path: Path):
+        most = self.rules["budget"].get("money_usd", self.rules["money_usd"])
+        with self.guard:
+            if self.spent + most > self.rules["money_usd"]:
+                raise Stop(f"the next answer could take this call past {self.rules['money_usd']:g} USD; what was answered is kept in {self.out}")
+            self.spent += most                                   # held until what it did cost is known
+        cost = 0.0
+        try:
+            for _ in range(ASKED_AGAIN):
+                out = self._ask(folder, item)
+                cost += float(out["probe"]["cost"].get("money_usd") or 0.0)
+                if out["probe"]["error_class"] not in (ModelFailed.error_class, Timeout.error_class):
+                    break
+            else:
+                raise Stop(f"{item['id']}: the model did not answer ({out['detail'][:200]}); run this again when it does")
+        finally:
+            with self.guard:
+                self.spent += cost - most
+        write_atomic(path, json.dumps({"status": out["status"], "artifact": out["artifact"] if out["status"] == "accepted" else None,
+                                       "usd": float(out["probe"]["cost"].get("money_usd") or 0.0), "detail": out["detail"][:400]}, ensure_ascii=False))
+
+    def _ask(self, folder: Path, item: dict) -> dict:
+        with tempfile.TemporaryDirectory(prefix="satec-admit-") as tmp:
+            world = self.worlds / item["world"] if item.get("world") else Path(tmp) / "world"
+            if item.get("world") and candidate.write_scopes(self.system):        # what one answer writes, the next does not find
+                world = shutil.copytree(world, Path(tmp) / "world")
+            for name, text in (item.get("files") or {}).items():
+                (world / name).parent.mkdir(parents=True, exist_ok=True)
+                (world / name).write_text(text)
+            unit = build_agentic_system.build(folder, Path(tmp) / "state", world=world, answers={}, trial=1,     # a copy: it improves nothing
+                                              replies=self.replies and json.loads(json.dumps(self.replies[item["id"]])))
+            _hide(unit, self.hide)
+            return unit.run(item["input"], to=self.rules["agent"], budget=self.rules["budget"]).as_dict()
+
+    def right(self, answers: list) -> list:
+        """What the judge says of each answer: None, or what is wrong."""
+        said, problem = self.system.hurm.runtime.launch(
+            [sys.executable, str(self.judge)], self.judge.parent, JUDGE_TIMEOUT_S, None,
+            stdin=json.dumps([{"item": a["item"], "artifact": a["artifact"]} for a in answers]))
+        try:
+            said = None if problem else json.loads(said)
+        except ValueError as bad:
+            said, problem = None, bad
+        if not isinstance(said, list) or len(said) != len(answers) or tree.digest(self.judge.read_bytes()) != self.held_to["judge"]:
+            raise PackageError(f"the judge did not say of each answer whether it is right: {problem or 'another number of them, or it was changed'}")
+        return said
+
+    # -- one change
+
+    def admit(self, changed, by: str = "unnamed") -> dict:
+        at = self.out / "changes" / tree.of(tree.files(changed))[:12]
+        if (at / "verdict.json").exists():                       # said once: the same change does not get another chance
+            return json.loads((at / "verdict.json").read_text())
+        said = {"change": at.name, "by": by, "tried_here": len(list((self.out / "changes").glob("*/verdict.json"))), **self.held_to, **self._judge(changed, at)}
+        if said["verdict"] == "passed":
+            said |= self._put_to_the_owner(at, said, by)
+        write_atomic(at / "verdict.json", json.dumps(said, ensure_ascii=False, indent=1))
+        return said
+
+    def _judge(self, changed, at: Path) -> dict:
+        tree.materialize(self.system.hurm, at)
+        shown = tree.world(at) / "tree" / tree.TARGET
+        shutil.rmtree(shown)
+        shutil.copytree(changed, shown, ignore=tree.SKIP, symlinks=True)
+        try:
+            files = tree.changes(at)
+            stops = tree.fence(at, files, self.rules["agent"]) if files else ["nothing is changed"]
+            if not stops:
+                packages.load(tree.assemble(at, files) / "tree" / tree.TARGET)
+        except tree.UNREAD as bad:
+            stops = [f"it does not read as a package: {bad}"]
+        if stops:
+            return {"verdict": "refused", "why": stops, "tried": False}
+        both = [self.answers(at / place / "tree" / tree.TARGET) for place in (".", "sealed")]
+        marks = [[mark is None for mark in self.right(answers)] for answers in both]
+        rows = {i["id"]: {"id": i["id"], "in": i.get("in", i["id"]), "of": self.rules["times"], "was": 0, "is": 0, "was_usd": 0.0, "is_usd": 0.0} for i in self.items}
+        for name, answers, ok in zip(("was", "is"), both, marks):
+            for answer, good in zip(answers, ok):
+                rows[answer["item"]["id"]][name] += good
+                rows[answer["item"]["id"]][f"{name}_usd"] += answer["usd"]
+        said = {"tried": True, "files": sorted(files), **verdict(list(rows.values()), self.rules)}
+        if said["verdict"] == "passed" and (lost := self._lost(at / "sealed" / "tree" / tree.TARGET)):
+            said |= {"verdict": "refused", "why": [f"the package's own case {i} is lost" for i in lost]}
+        return {**said, "items": list(rows.values())}
+
+    def _lost(self, sealed: Path) -> list:
+        """The package's cases that fail twice with the change, and do not without it."""
+        runtime, live = self.system.hurm.runtime, self.replies is None
+        failing = lambda cases, where: [c for c, r in zip(cases, runtime.run_cases(cases, live=live, package_dir=where)) if not r["passed"]]   # noqa: E731
+        with runtime.budget.reset(None):
+            lost = failing(failing(runtime.cases(), sealed), sealed)
+            return [c["id"] for c in lost if c not in failing(failing(lost, self.package), self.package)]
+
+    def _put_to_the_owner(self, at: Path, said: dict, by: str) -> dict:
+        """The question, made as sate/improve.py makes that of a tree, so that its answer is put through by the same code."""
+        made, hurm = at / "sealed", self.system.hurm
+        text, made_from = tree.diff(self.package, made), json.loads((at / "manifest.json").read_text())["baseline"]
+        proposal = Proposal(f"admit-{at.name}", by, tree.SOURCE, tree.TARGET, text, f"{said['gain_in_points']} points in 100 better on {len(said['items'])} items")
+        shutil.copyfile(at / "manifest.json", made / "manifest.json")
+        (made / "change.diff").write_text(text)
+        (made / "proposal.json").write_text(json.dumps({"kind": "tree", "proposal": proposal.__dict__, "case": None, "error": None,
+                                                        "files": said["files"], "baseline": made_from}, ensure_ascii=False, indent=1, default=str))
+        digest, short = improve.sealed(made), {k: v for k, v in said.items() if k != "items"}
+        decision = hurm.human.submit(
+            "adopt_or_rollback", {"proposal": proposal.id, "by": by, "evidence": short, "candidate": str(made), "candidate_digest": digest,
+                                  "change": {"source": proposal.source, "name": proposal.name, "text": text, "reason": proposal.reason}},
+            f"A change to {self.system.name}, by {by}", f"{proposal.reason}\n\n```json\n{json.dumps(short, ensure_ascii=False, indent=1)}\n```\n",
+            lambda package_dir: tree.write_into(package_dir, made, made_from=made_from["packages"]), wait=False)
+        return {"candidate": str(made), "candidate_digest": digest, "question": decision.question, "asked": decision.how}
+
+
+def _hide(unit, what: tuple):
+    unit.hurm.runtime.states = (*unit.hurm.runtime.states, *what)
+    for child in unit.children.values():
+        _hide(child, what)
+
+
+def settle(package, out) -> list:
+    """Each change the owner has answered since, put through: an approval writes it into the package and reads it back."""
+    system, done = build_agentic_system.build(package, Path(out) / "state"), []
+    for path in sorted(Path(out).glob("changes/*/verdict.json")):
+        said, settled = json.loads(path.read_text()), path.parent / "settled.json"
+        decision = None if settled.exists() or not said.get("question") else system.hurm.human.answered(said["question"])
+        if decision is None:
+            continue
+        merged = said["asked"] == "submitted"                    # a merged pull request has written it already
+        came = improve.adopt_promoted(system.hurm, said, decision.by) if decision.choice == "approve" and not merged else {}
+        record = {"change": said["change"], "answer": decision.choice, "by": decision.by, **came,
+                  "adopted": decision.choice == "approve" and (merged or bool(came.get("readback")))}
+        write_atomic(settled, json.dumps(record, ensure_ascii=False, indent=1, default=str))
+        done.append(record)
+    return done
+
+
+def undo(package, out, change: str) -> list:
+    """The package as it was before CHANGE was adopted, if it is still what the adoption left. Returns the files put back."""
+    at = Path(out).resolve() / "changes" / change
+    if not (at / "settled.json").exists() or not json.loads((at / "settled.json").read_text())["adopted"]:
+        raise PackageError(f"{change}: no change that was adopted here")
+    put_back = tree.write_into(package, at, made_from=tree.of(tree.files(at / "sealed" / "tree" / tree.TARGET)))
+    write_atomic(at / "settled.json", json.dumps({**json.loads((at / "settled.json").read_text()), "adopted": False, "undone": put_back}, indent=1))
+    return put_back
+
+
+def shown(said: dict) -> str:
+    lines = [f"{said['verdict']}: change {said['change']}, by {said['by']}", *(f"  {why}" for why in said["why"])]
+    if said["tried"]:
+        right, (low, high) = said["right"], said["middle_95_of_the_gain"]
+        lines += [f"  right      {right['was']} of {right['of']} answers before, {right['is']} with it: {said['gain_in_points']:+g} points in 100, surely between {low:g} and {high:g}",
+                  f"  mended     {len(said['mended'])} items wrong every time before and right every time now",
+                  f"  spoilt     {len(said['spoilt'])} items right every time before and wrong every time now" + (f": {', '.join(said['spoilt'])}" if said["spoilt"] else ""),
+                  f"  an answer  costs {said['times_the_cost']} times what it did"]
+    if said.get("question"):
+        lines.append(f"  asked      the owner: {said['question']}; then --settle")
+    return "\n".join(lines)
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("package", type=Path)
+    p.add_argument("changed", type=Path, nargs="?", help="a copy of the package folder with the change in it")
+    for name in ("items", "judge", "rules", "worlds"):
+        p.add_argument(f"--{name}", type=Path)
+    p.add_argument("--out", type=Path, required=True, help="where the answers, the verdicts and the questions are kept")
+    p.add_argument("--by", default="unnamed", help="who wrote the change")
+    p.add_argument("--jobs", type=int, default=6)
+    p.add_argument("--replies", type=Path, help="recorded replies by the id of an item or a case (YAML): no model is called")
+    p.add_argument("--settle", action="store_true")
+    p.add_argument("--undo", metavar="CHANGE")
+    a = p.parse_args(argv)
+    try:
+        if a.settle or a.undo:
+            print(json.dumps(settle(a.package, a.out) if a.settle else undo(a.package, a.out, a.undo), ensure_ascii=False, indent=1, default=str))
+            return 0
+        if not (a.changed and a.items and a.judge and a.rules):
+            p.error("a change is held to --items, --judge and --rules")
+        said = Trial(a.package, a.items, a.judge, a.rules, a.out, a.worlds, a.jobs,
+                     yaml.safe_load(a.replies.read_text()) if a.replies else None).admit(a.changed, a.by)
+        print(shown(said))
+        return {"passed": 0, "refused": 1, "not shown": 2}[said["verdict"]]
+    except Stop as stop:
+        print(f"{type(stop).__name__}: {stop}", file=sys.stderr)
+        return 3
+
+
+if __name__ == "__main__":
+    sys.exit(main())
