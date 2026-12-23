@@ -27,6 +27,7 @@ for place in (str(ROOT), str(ROOT / "src")):
     if place not in sys.path:
         sys.path.insert(0, place)
 from bench.case6 import sql  # noqa: E402
+from admit import spent as ledger  # noqa: E402
 from sate import tree  # noqa: E402
 
 ASKED, BY_HEART = 90, 20
@@ -106,7 +107,7 @@ def changes(practice: list, runs: Path, mini: list, out: Path, gepa: Path | None
 
 def spent(folders: list) -> float:
     """What the ledgers in these folders hold: every try at an answer, the packages' own cases, and GEPA's run."""
-    return round(sum(json.loads(line)["usd"] for folder in folders for line in (folder / "ledger.jsonl").read_text().splitlines()), 4)
+    return round(sum(map(ledger, folders)), 4)
 
 
 def said_of(out: Path | None, name: str) -> dict:

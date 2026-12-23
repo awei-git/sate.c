@@ -40,12 +40,15 @@ many were tried there before (`tried_here`).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import random
 import shutil
 import sys
 import tempfile
 import threading
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -152,30 +155,43 @@ class Trial:
                 raise
         return [{"item": item, "pass": n, **json.loads(path.read_text())} for n, item, path in todo]
 
-    def _charge(self, who: str, usd: float, held: float = 0.0):
-        """Written down as soon as it is known, whatever becomes of the answer: `ledger.jsonl` is what the trials here cost."""
-        with self.guard, (self.out / "ledger.jsonl").open("a") as ledger:
-            self.spent += usd - held
-            ledger.write(json.dumps({"who": who, "usd": usd}) + "\n")
+    @contextlib.contextmanager
+    def _paid(self, who: str, may: float, cost):
+        """Around whatever spends: what it MAY spend is in `ledger.jsonl` before it starts, what it did spend once it ended, however
+        it ended. COST says it, or None where a call to the model never told its price: then it is all that it might have been. A
+        process that is killed in between leaves the first line alone, and `spent` counts that whole too."""
+        one = {"try": uuid.uuid4().hex[:12], "who": who}
+        with self.guard:
+            if self.spent + may > self.most:
+                raise Stop(f"{who} may spend {may:g} USD, and could take this call past {self.most:g}; {SAY_IT_AGAIN}")
+            self._write({**one, "may": may})
+            self.spent += may                                    # held until what it did cost is known
+        try:
+            yield
+        finally:
+            with self.guard:
+                usd = may if (known := cost()) is None else known
+                self._write({**one, "usd": usd})
+                self.spent += usd - may
+
+    def _write(self, line: dict):
+        with (self.out / "ledger.jsonl").open("a") as ledger:
+            ledger.write(json.dumps(line) + "\n")
+            ledger.flush()
+            os.fsync(ledger.fileno())
 
     def _one(self, folder: Path, version: str, item: dict, path: Path):
         most = self.rules["budget"].get("money_usd", self.rules["money_usd"])
         for _ in range(ASKED_AGAIN):
-            with self.guard:
-                if self.spent + most > self.most:
-                    raise Stop(f"the next answer could take this call past {self.most:g} USD; {SAY_IT_AGAIN}")
-                self.spent += most                               # held until what it did cost is known
             asked = []                                           # the system that answers: its own ledger says what was spent, also when it broke
-            try:
+            cost = lambda: _spent_by(asked)                      # noqa: E731, B023
+            with self._paid(f"{version[:16]}/{path.parent.name}/{item['id']}", most, cost):
                 out = self._ask(folder, item, asked)
-            finally:
-                cost = sum(unit.hurm.runtime.budget.spent["money_usd"] for unit in asked)
-                self._charge(f"{version[:16]}/{path.parent.name}/{item['id']}", cost, held=most)
             if _version(folder) != version:                      # an answer of nobody knows what is not kept
                 raise PackageError(f"{folder}: the package was changed while it was asked {item['id']}; nothing is said of it")
             if out["probe"]["error_class"] != NoService.error_class:
                 write_atomic(path, json.dumps({"status": out["status"], "artifact": out["artifact"] if out["status"] == "accepted" else None,
-                                               "usd": cost, "detail": out["detail"][:400]}, ensure_ascii=False))
+                                               "usd": cost() or 0.0, "detail": out["detail"][:400]}, ensure_ascii=False))
                 return
         raise Stop(f"{item['id']}: the model's service gave no reply ({out['detail'][:200]}); {SAY_IT_AGAIN}")
 
@@ -257,17 +273,15 @@ class Trial:
     def _lost(self, sealed: Path) -> list:
         """The package's cases that fail twice with the change, and do not without it."""
         runtime = self.system.hurm.runtime
-        if self.replies is None and runtime.cases() and self.spent + (most := runtime.budget.base["money_usd"]["hard_cap"]) > self.most:
-            raise Stop(f"the package's own cases may spend {most:g} USD, and could take this call past {self.most:g}; {SAY_IT_AGAIN}")
+        most = runtime.budget.base["money_usd"]["hard_cap"]          # of all the cases together
 
         def failing(cases: list, where: Path) -> list:
             failed = []
             for case in cases:
-                before = runtime.budget.spent["money_usd"]
-                try:
+                before, unpriced = runtime.budget.spent["money_usd"], runtime.unpriced
+                cost = lambda: None if runtime.unpriced > unpriced else runtime.budget.spent["money_usd"] - before      # noqa: E731, B023
+                with self._paid(f"cases/{case['id']}", max(0.0, most - before), cost):
                     said, = runtime.run_cases([case], live=self.replies is None, package_dir=where)
-                finally:
-                    self._charge(f"cases/{case['id']}", runtime.budget.spent["money_usd"] - before)
                 if said.get("error_class") == NoService.error_class:
                     raise Stop(f"the model's service gave no reply on {case['id']}, a case of the package's own; {SAY_IT_AGAIN}")
                 failed += [] if said["passed"] else [case]
@@ -293,6 +307,25 @@ class Trial:
             f"A change to {self.system.name}, by {by}", f"{proposal.reason}\n\n```json\n{json.dumps(short, ensure_ascii=False, indent=1)}\n```\n",
             lambda package_dir: tree.write_into(package_dir, made, made_from=made_from["packages"]), wait=False)
         return {"candidate": str(made), "candidate_digest": digest, "question": decision.question, "asked": decision.how}
+
+
+def _spent_by(units: list) -> float | None:
+    """What these systems spent, the ones under them included; None if a call of theirs never told its price."""
+    all_of_them = list(units)
+    for unit in all_of_them:
+        all_of_them += unit.children.values()
+    return None if any(u.hurm.runtime.unpriced for u in all_of_them) else sum(u.hurm.runtime.budget.spent["money_usd"] for u in units)
+
+
+def spent(out) -> float:
+    """What the trials in OUT cost, USD: what every try at an answer and at a case did spend, and what it may have spent where it never
+    said. So a process that was killed makes this too much and never too little, but for this: a run ends with the model call that
+    crosses its cap, and may be that much over it."""
+    path, tries = Path(out) / "ledger.jsonl", {}
+    for n, line in enumerate(path.read_text().splitlines() if path.exists() else ()):
+        row = json.loads(line)
+        tries[row.get("try", n)] = row.get("usd", row.get("may"))
+    return sum(tries.values())
 
 
 def _version(folder: Path) -> str:

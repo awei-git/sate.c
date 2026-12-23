@@ -108,3 +108,12 @@ Beside it stands what the usual check would have said of the same answers: each 
 
 At most 30 USD for all of it, counted from what the model's client reports. Every call of the command is given what is left (`--most`), so that the last one cannot pass it.
 If it does not reach to the end of the sealed questions, that is said, and nothing is left out in silence.
+
+How the sum is kept, so that it can be too high and not too low: before each try at an answer, the most it may spend (0.25 USD) is written into the
+trial's ledger, and what it did spend after it. A try that never got to the second line, because the process was killed, and one in
+which a call to the model never told its price, count as the whole 0.25. One thing can still make the sum too low: a try ends with the
+model call that crosses its cap, so it may be over it by that call.
+
+This was put in while the run was held, after two changes (`tuner`, `improver`) had been tried. Until then only what was
+spent was written down, after each try. For those two the ledger holds 538 lines, one for each of 534 answers and 4 cases: every one has a price, none was
+asked again, and the process was not killed.

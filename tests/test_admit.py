@@ -12,7 +12,7 @@ from conftest import ROOT
 sys.path.insert(0, str(ROOT / "src"))
 import admit  # noqa: E402
 from hurm.runtime import Runtime  # noqa: E402
-from records import NoService, PackageError, Stop  # noqa: E402
+from records import NoService, PackageError, Stop, Timeout  # noqa: E402
 from sate import tree  # noqa: E402
 
 IDS = [f"q{n}" for n in range(10)]
@@ -48,6 +48,7 @@ def bench(tmp_path, monkeypatch):
             return admit.settle(self.package, tmp_path / out)
 
     bench = Bench()
+    bench.engine = Runtime._claude_cli
 
     def model(self, model, prompt, system):
         words = max((w for w in bench.right if w in prompt), key=len)
@@ -67,7 +68,7 @@ def test_a_better_change_is_put_to_the_owner_and_nothing_is_written_before_the_a
     assert (said["verdict"], said["right"], said["gain_in_points"], said["times_the_cost"]) == ("passed", {"of": 20, "was": 6, "is": 18}, 60.0, 1.2)
     assert said["items"][3]["each"] == {"was": [False, False], "is": [True, True]}
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
-    assert len(ledger) == 41 and round(sum(row["usd"] for row in ledger), 4) == 0.452 and ledger[-1]["who"] == "cases/answers-the-task"
+    assert len(ledger) == 82 and round(admit.spent(tmp_path / "out"), 4) == 0.452 and ledger[-1]["who"] == "cases/answers-the-task"
     assert said["mended"] == IDS[3:9] and said["spoilt"] == [] and said["asked"] == "not_yet" and said["by"] == "somebody else's tool"
     assert len([a for a in bench.asked if a[1]]) == 40 and tree.files(bench.package) == before
 
@@ -332,7 +333,7 @@ def test_an_answer_the_service_did_not_give_is_asked_for_again_and_never_counted
     row = next(r for r in said["items"] if r["id"] == "q4")
     assert row["is_usd"] == 0.024                                                  # what the tries that failed cost is no part of what an answer costs
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
-    assert sorted(row["usd"] for row in ledger if row["who"].endswith("/q4")) == [0.002] * 4 + [0.01] * 2 + [0.012] * 2      # and is written down all the same
+    assert sorted(row["usd"] for row in ledger if row["who"].endswith("/q4") and "usd" in row) == [0.002] * 4 + [0.01] * 2 + [0.012] * 2      # and is written down all the same
 
 
 def test_a_reply_the_package_cannot_read_is_a_wrong_answer_and_asked_for_once(bench, monkeypatch):
@@ -375,20 +376,69 @@ def test_what_a_run_that_broke_had_spent_is_written_down(bench, tmp_path, monkey
     with pytest.raises(OSError):
         bench.trial().admit(bench.changed())
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
-    assert [row["usd"] for row in ledger if row["who"].endswith("/q4")][0] == 0.01
+    assert [row["usd"] for row in ledger if row["who"].endswith("/q4") and "usd" in row][0] == 0.01
+
+
+def test_what_a_killed_process_was_spending_counts_as_all_it_might_have(bench, tmp_path):
+    """The process dies in the middle of an answer: no line of it can be written any more."""
+    script = f"""
+import os, sys
+sys.path[:0] = [{str(ROOT / "src")!r}, {str(ROOT / "tests")!r}]
+import admit
+from hurm.runtime import Runtime
+def model(self, model, prompt, system):
+    if "q4?" in prompt:
+        os.kill(os.getpid(), 9)
+    return '{{"artifact": {{"answer": "it is"}}}}', 0.01
+Runtime._claude_cli = model
+at = {str(tmp_path)!r}
+admit.Trial(at + "/agent", at + "/items.json", at + "/judge.py", at + "/rules.yaml", at + "/killed", jobs=1).admit({str(bench.changed())!r})
+"""
+    bench.trial("unused")
+    assert subprocess.run([sys.executable, "-c", script], capture_output=True, timeout=120).returncode == -9
+    lines = [json.loads(line) for line in (tmp_path / "killed/ledger.jsonl").read_text().splitlines()]
+    assert lines[-1]["who"].endswith("/q4") and lines[-1]["may"] == 0.05 and "usd" not in lines[-1]
+    assert round(admit.spent(tmp_path / "killed"), 4) == 0.09                       # four answers, and all that the fifth might have cost
+
+
+@pytest.mark.parametrize("ends", ("late", "no JSON"))
+@pytest.mark.parametrize("where", ("How many, q4?", "hard cap"))
+def test_a_call_that_never_told_its_price_counts_as_all_it_might_have_cost(bench, tmp_path, monkeypatch, ends, where):
+    """In an answer, and in a case of the package's own. The client is started for this one call, so that the engine's own reading of it is tried."""
+    was, real, launch = Runtime._claude_cli, bench.engine, Runtime.launch
+
+    def started(argv, *args, **more):
+        if argv[0] != "claude":
+            return launch(argv, *args, **more)
+        if ends == "late":
+            raise Timeout("claude: no end within 120 s")
+        return "Service Unavailable", None
+    monkeypatch.setattr(Runtime, "launch", staticmethod(started))
+    monkeypatch.setattr(Runtime, "_claude_cli", lambda self, model, prompt, system: (real if where in prompt else was)(self, model, prompt, system))
+    with pytest.raises(Stop, match="gave no reply"):
+        bench.trial().admit(bench.changed())
+    ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
+    broke = [row["usd"] for row in ledger if row["who"].endswith("/q4" if "q4" in where else "/answers-the-task") and "usd" in row]
+    assert broke and set(broke) == ({0.05} if "q4" in where else {0.1})
+
+
+def test_a_ledger_without_what_was_to_be_spent_is_read_as_it_is(tmp_path):
+    assert admit.spent(tmp_path) == 0
+    (tmp_path / "ledger.jsonl").write_text('{"who": "a", "usd": 0.5}\n{"who": "a", "usd": 0.25}\n{"try": "x", "who": "b", "may": 1}\n')
+    assert admit.spent(tmp_path) == 1.75
 
 
 def test_no_answer_is_started_that_could_pass_the_cap(bench):
-    with pytest.raises(Stop, match="past 0.1 USD"):
+    with pytest.raises(Stop, match="past 0.1;"):
         bench.trial(money_usd=0.1).admit(bench.changed())
     assert 0.01 * len(bench.asked) <= 0.1 and 0 < len(bench.asked) < 20
-    with pytest.raises(Stop, match="past 0.05 USD"):
-        bench.trial("less", most=0.05).admit(bench.changed())
+    with pytest.raises(Stop, match="past 0.04;"):
+        bench.trial("less", most=0.04).admit(bench.changed())
 
 
 def test_the_packages_own_cases_are_not_started_without_room_for_them(bench):
     bench.usd, small = {"": 0.001, "Count twice.": 0.0012}, {"money_usd": 0.11, "budget": {"money_usd": 0.01}}
-    with pytest.raises(Stop, match="own cases may spend 0.1 USD"):
+    with pytest.raises(Stop, match="cases/answers-the-task may spend 0.1 USD"):
         bench.trial(**small).admit(bench.changed())
     assert bench.trial(**small).admit(bench.changed())["verdict"] == "passed"          # the answers are there: this call spends on the cases alone
 

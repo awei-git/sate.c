@@ -92,6 +92,7 @@ class Runtime:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.runs.mkdir(parents=True, exist_ok=True)
         self.budget = Budget(spec["budget"], human, name, self.log)
+        self.unpriced = 0                   # calls to a model that ended without telling what they cost
         self.window_s = spec["claim_window_s"]
         self.rebuild = None                 # set by the build file: a fresh copy of this system for one case
         self.package_dirs = ()              # set by the build file: the folders the packages of the whole tree
@@ -316,11 +317,13 @@ class Runtime:
             try:
                 out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
             except Timeout as late:
+                self.unpriced += 1
                 raise NoService(f"model {model['id']}: {late}") from None
         try:
             reply = json.loads(out)
             cost = float(reply.get("total_cost_usd") or 0.0)
         except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
+            self.unpriced += 1
             raise NoService(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
         if problem or reply.get("is_error") or not isinstance(reply.get("result"), str):
             failed = NoService(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
@@ -513,6 +516,7 @@ class Runtime:
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error" if began else "not run", "detail": f"{type(exc).__name__}: {exc}"}
+                self.unpriced += unit.hurm.runtime.unpriced if unit is not None else 0
                 called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
                                  if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
