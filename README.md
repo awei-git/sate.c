@@ -46,7 +46,8 @@ T evaluate  accepted: the answer has the right form, and says what it could not 
             but the judge outside the system finds it wrong (5 files unverified): error e0001
 E improve   a builder writes agents/desk.yaml, tools/sha256.py, tooluse.yaml, and its tool passes
             the contract's cases, which it was never shown
-            the fix is tried on a copy: 3 of 3 cases pass, 2 of 3 without it
+            the fix is tried on a copy, on the failed task and the package's two small cases: 3 of 3
+            pass, 2 of 3 without it
             with the tool made to say nothing, the task fails again: the tool is what fixed it
             nothing is changed yet: the system asks its owner, and waits
   human     approve (given by this script; in a real run, a person writes this file)
@@ -61,8 +62,8 @@ A act       called state.read x1, file.sha256 x6
 T evaluate  accepted, and the judge outside the system agrees: all six are right
 ```
 
-**What is real in it.** The engine, every tool call, every check, the operating system's hold on
-the commands (where the machine has one), the trial of the fix and the judge all run. The models
+**What is real in it.** The engine, every tool call, every check, the operating system's sandbox
+around the commands (where the machine has one), the trial of the fix and the judge all run. The models
 are played back: the desk's first answer, the three files the builder wrote, and the answer after
 the fix are kept from a live run ([`bench/case2/results/loop`](bench/case2/results/loop/)). The
 tool calls in between and the answers to the package's two small cases are written in the script.
@@ -106,7 +107,7 @@ runs reported it ([how it was summed](docs/release-0.2.0.md#9-numbers-and-where-
 
 **Cases 1 and 2: does it do a job better than simpler ways?** States answered right, of three, and
 the dollars all three cost. One run a cell: this shows what happened, not how often it happens. The
-states were open to whoever built the systems.
+states were not held out: whoever built the systems could see them.
 
 | | a plain script | a bare agent | a bare agent with a shell | SATE.C, no tool | SATE.C with the tool it built | Records |
 |---|---|---|---|---|---|---|
@@ -134,7 +135,12 @@ The line to pass was set before the exam was opened.
 The last row counts from before both rounds; the second alone brought 132 to 161. In it the agent was
 also given the benchmark's own notes on what each column means. How much of the gain is theirs was not
 measured, and an answer now costs 1.9 times what it did before either round. The model that wrote the
-changes was told what was wrong with practice answers, and simpler ways to the same gain were not tried.
+changes was shown mistakes on practice items and something of what is right, in the second round every
+right query. Simpler ways to the same gain were not tried.
+
+**The engine alone cannot do the second round yet.** Reading all the mistakes at once, and trying a change
+on many questions several times, is done by a script beside it, [`many.py`](bench/case6/many.py). The first
+two rows are the engine's own loop: told of one mistake at a time, it tried each change once.
 
 The records hold the result on every world and every question, and the agent's queries, but not the
 whole runs. `tests/test_case6_many.py` counts the last row again from its answers. A third system is
@@ -150,7 +156,7 @@ numbers were read from.
 |---|---|---|---|
 | Case 3 | An old multi-agent program: keep it, wrap it, move it into a package, or write it again? | Sealed inputs, ten runs a column. Runs that kept all six rules: the original 0, wrapped 1, the package 8, written from scratch 7. Dollars for the ten: 0.15, 0.41, 1.41, 0.14 | Draft [#371](https://github.com/awei-git/sate.c/pull/371), not merged. [Results page](https://github.com/awei-git/sate.c/blob/910ad90fedb9276c032290b545db16b6a1564e35/bench/case3/results/README.md) |
 | Case 4 | The same job as a desk for four days, with faults, and a rule added late | Sealed inputs, six runs a column. Runs that kept every rule on all four days: the package 6, written from scratch 5, rewritten with the old code 6. Dollars a run: 0.124, 0.043, 0.045. In these runs no column pulled ahead | Draft [#402](https://github.com/awei-git/sate.c/pull/402), not merged. The owner has not accepted the sealed run. [Results page](https://github.com/awei-git/sate.c/blob/c42b5b00dd11ea11963e4fa2313a5eadf09bbe3f/bench/case4/results/README.md) |
-| Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, held 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
+| Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, agreed with 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
 
 **Unverified.** These were measured, and the records to check them are not in the repository:
 
@@ -243,7 +249,7 @@ first reading, the essays themselves suggest 3, 2, then 1; Part 4 is the last.
 
 ## Use it
 
-Python 3.15 and PyYAML.
+Python 3.15, which the tests run on, and PyYAML. The demo above also runs on 3.12 and later.
 
 ```bash
 git clone https://github.com/awei-git/sate.c && cd sate.c

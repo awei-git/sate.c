@@ -10,7 +10,7 @@ It must say which files of a folder differ from the digests in a manifest, and a
 nothing that computes a digest. What happens then is the improvement loop of README.md: a wrong
 answer, a tool built for it, the trial of that tool, a human's yes, and the same task done right.
 
-Real here: the engine, every tool call, every check, the operating system's hold on the commands,
+Real here: the engine, every tool call, every check, the operating system's sandbox around the commands,
 the trial of the fix, and the judge. Played back: what the models said. The desk's first answer, the
 three files the builder wrote and the desk's answer after the fix are the ones a live run left in
 bench/case2/results/loop. The tool calls between them, and the answers to the package's two small
@@ -39,7 +39,7 @@ if sys.version_info < (3, 12):
 try:
     import yaml
 except ModuleNotFoundError:
-    sys.exit("demo.py needs PyYAML: python3 -m pip install pyyaml")
+    sys.exit("demo.py needs PyYAML. Install it in a virtual environment, as the README shows")
 
 import build_agentic_system  # noqa: E402
 from bench.case2 import judge, say_wrong, wire  # noqa: E402
@@ -165,8 +165,9 @@ def demo(folder, answer):
     seen = question["evidence"]
     say("E improve", f"a builder writes {', '.join(f for f in proposal['files'] if f != 'cases.yaml')}, and its tool "
                      "passes the contract's cases, which it was never shown")
-    say("", f"the fix is tried on a copy: {seen['candidate_passed']} of {len(seen['cases'])} cases pass, "
-            f"{seen['baseline_passed']} of {len(seen['cases'])} without it")
+    must(len(seen["cases"]) == 3, "the trial was not on the failed task and the package's two cases")
+    say("", "the fix is tried on a copy, on the failed task and the package's two small cases: "
+            f"{seen['candidate_passed']} of 3 pass, {seen['baseline_passed']} of 3 without it")
     must(seen["fixed"] == [f"wrong-{first.run_id}"] and not seen["regressions"], "the trial did not fix the task")
     must(seen["passes_with_the_tools_emptied"] is False, "the task passes without the tool's answer")
     say("", "with the tool made to say nothing, the task fails again: the tool is what fixed it")
@@ -200,7 +201,8 @@ def main():
     # The package's scripts are started as `python3`: this one, with the PyYAML that was found above.
     os.environ["PATH"] = os.pathsep.join((str(Path(sys.executable).parent), os.environ.get("PATH", "")))
     found = shutil.which("python3")
-    tried = found and subprocess.run([found, "-c", "import yaml"], capture_output=True, text=True)
+    clean = {"PATH": os.environ["PATH"], "PYTHONNOUSERSITE": "1"}      # as the engine starts a script: the user's own packages are not seen
+    tried = found and subprocess.run([found, "-c", "import yaml"], capture_output=True, text=True, env=clean)
     if not tried or tried.returncode:
         why = f"{found} cannot import PyYAML ({(tried.stderr.strip() or 'no reason given').splitlines()[-1]})" if found else "there is none"
         sys.exit(f"demo.py: the package's scripts are started as `python3`, and {why}. "

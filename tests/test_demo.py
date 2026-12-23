@@ -42,9 +42,8 @@ def test_the_package_changes_only_with_a_yes(tmp_path, answer):
     assert done.returncode == 0, done.stderr
     untouched = wire.wire(tmp_path / "untouched")
     desk = kept / "packages" / untouched.name
-    changed = {name for name in ("agents/desk.yaml", "tooluse.yaml", "tools/sha256.py", "cases.yaml")
-               if not (untouched / name).exists() and (desk / name).exists()
-               or (untouched / name).exists() and (untouched / name).read_text() != (desk / name).read_text()}
+    before, after = ({str(f.relative_to(package)): f.read_bytes() for f in package.rglob("*") if f.is_file()} for package in (untouched, desk))
+    changed = {name for name in before.keys() | after.keys() if before.get(name) != after.get(name)}
     assert changed == ({"agents/desk.yaml", "tooluse.yaml", "tools/sha256.py", "cases.yaml"} if answer == "approve" else set())
     assert ("wrong as before" in done.stdout) == (answer == "reject")
 
@@ -63,7 +62,8 @@ def test_a_tool_that_is_wrong_about_a_file_ends_the_demo(tmp_path, wrong, ends):
     assert text.count("h.hexdigest()") == 1
     diff.write_text(text.replace("h.hexdigest()", wrong))
     done = demo(tmp_path, script=tmp_path / "copy/tools/demo.py")
-    assert done.returncode == 1 and done.stderr.startswith(f"demo.py: {ends}") and done.stderr.count("\n") == 1, done.stderr
+    said = done.stderr.splitlines()                        # where no sandbox is in force, the engine says so first
+    assert done.returncode == 1 and said[-1].startswith(f"demo.py: {ends}") and "Traceback" not in done.stderr, done.stderr
 
 
 def test_a_python3_that_has_no_pyyaml_is_named_before_anything_runs(tmp_path, monkeypatch, capsys):
@@ -94,6 +94,7 @@ def test_the_readme_gives_the_scoreboards_numbers(row, command, right, places, c
     out = subprocess.run([sys.executable, *command], capture_output=True, text=True, check=True, cwd=ROOT).stdout
     lines = [[cell.strip() for cell in line.strip("| ").split(" | ")] for line in out.splitlines() if line.startswith("| ")]
     board = {line[0]: dict(zip(lines[0][1:], line[1:])) for line in lines}
+    assert "| | a plain script | a bare agent | a bare agent with a shell | SATE.C, no tool | SATE.C with the tool it built | Records |" in README
     said = re.search(rf"^\| {row}, [^|]*\|(.*)\|[^|]*\|$", README, re.M)[1].split("|")
     for column, cell in zip(columns, said, strict=True):
         dollars = float(board["usd"][column])
