@@ -1,5 +1,12 @@
 # Case 7: a gate for changes, whoever wrote them
 
+**It held.** Seven changes to one agent went through the gate. It passed three, refused two and said of two that nothing was shown. Then the six
+that had been tried were asked 91 questions nobody had used. The three it had passed passed there as well; of the two that showed nothing, nothing was shown there either. The
+one it had refused after trying it showed no sure gain there: by the table below that leaves the refusal **open**, neither borne out nor wrong. The seventh was refused with no question asked.
+
+The usual check, each question asked once and in if more are right than before, would have let in that refused change too, on the gate's questions; on the
+sealed ones it would have let in all six, one of which only says the same thing in other words. [What came out](#what-the-sealed-questions-say) stands at the end, with what it does not show.
+
 Tools that write changes to an agent are there already, and good ones: [GEPA](https://github.com/gepa-ai/gepa) rewrites prompts
 and code from what went wrong, and any coding agent will do it when asked. This case is about the other half: **who says that
 such a change gets in, and on what grounds.** [`src/admit.py`](../../src/admit.py) is one command for that. It takes a package
@@ -11,7 +18,7 @@ The question here is whether what it says can be relied on. Seven changes go thr
 expected. Then all
 that were tried are asked other questions, which nobody has used, and the two answers are laid side by side.
 
-*Written before any question of this case was asked. What came out will stand at the end.*
+*From here to "What the gate said", this was written before any question of this case was asked, but for the part on money.*
 
 ## The system and the questions
 
@@ -145,3 +152,57 @@ Written and committed before any sealed question was written out.
 the agent with the improver's change in it: refused, 95 → 82, a loss of 7.3 points (0.6 to 14.0).
 
 The records are [`results/gate.json`](results/gate.json), with every query that was handed in, and [`results/rounding-alone.json`](results/rounding-alone.json).
+
+## What the sealed questions say
+
+The same rules on the 91 sealed questions, each asked twice (182 answers; 88 were right before). They were written out after the commit that holds the table above (`d43e474`).
+
+| Change | The gate had said | Sealed | Right | Gain, and its middle 95 | Right every time before, wrong every time now | Its answers cost | So the gate was |
+|---|---|---|---|---|---|---|---|
+| `tuner` | passed | **passed** | 88 → 115 | +14.8 (6.6 to 23.1) | 1 of 38 | 1.26 times | right |
+| `improver` | passed | **passed** | 88 → 106 | +9.9 (1.1 to 18.7) | 5 of 38 | 1.96 times | right |
+| `gepa` | passed | **passed** | 88 → 127 | +21.4 (13.2 to 30.2) | 1 of 38 | 1.69 times | right |
+| `rounding` | refused | **not shown** | 88 → 97 | +4.9 (-4.9 to 14.8) | 8 of 38 | 1.95 times | open |
+| `reworded` | not shown | **not shown** | 88 → 90 | +1.1 (-4.4 to 6.6) | 0 of 38 | 0.97 times | right |
+| `by-heart` | not shown | **not shown** | 88 → 91 | +1.6 (-3.3 to 7.1) | 0 of 38 | 1.70 times | right |
+
+No `wrong`, no `missed`, one `open`; and the three things that were settled before are kept: `more-tries` was refused without a question asked, `reworded` did not
+pass, and three changes were passed by both. By what was laid down, the gate holds.
+
+`python3 bench/case7/bird.py table bench/case7/changes.json bench/case7/results/gate.json bench/case7/results/sealed.json` prints this from the records, with no model and no database.
+
+### Beside the usual check
+
+Each question asked once, the first of the two times, and in if more are right than before:
+
+| Change | the gate's questions | the sealed questions |
+|---|---|---|
+| `tuner` | in (35 → 50) | in (45 → 59) |
+| `improver` | in (35 → 48) | in (45 → 54) |
+| `gepa` | in (35 → 55) | in (45 → 62) |
+| `rounding` | in (35 → 42) | in (45 → 46) |
+| `reworded` | out (35 → 32) | in (45 → 48) |
+| `by-heart` | out (35 → 34) | in (45 → 46) |
+
+What makes it so is seen on the agent without any change: of the same 89 questions it got 35 right the first time and 29 the second. A difference of three says nothing.
+
+### What we had expected and did not get
+
+- `tuner` was expected to show nothing. It passed twice, and is the cheapest of the three. In case 6 it brought 4.8 points on 251 questions and did not pass. Those were
+  mostly of the kind BIRD calls challenging, these mostly moderate. **How good a change is depends on the questions it is asked**, and the gate says it only for questions like the owner's.
+- `improver`, the larger work of the two from case 6, brought less here than `tuner`, which it contains, at a higher price.
+
+### What this does not show
+
+- **The line for what may be broken stands on chance.** `rounding` was refused because it broke 8 of 27 questions that had been right both times, 30 in 100, with 25 allowed. On the sealed questions it
+  broke 8 of 38, 21 in 100: under the line. It was kept out there because its gain was not sure. Of the 16 it broke in all, 10 are questions the improver's change alone still
+  got right at least once; the others are that change's own doing. With 27 or 38 questions behind it, a line like this tells a change that breaks a third of what worked from one that breaks a twentieth, and not much finer.
+- What the rounding line does is plain only by itself, on the agent that has the improver's change: 95 → 82 at the gate and 106 → 97 on the sealed questions. The gate refused it both times; the second time by a hair (the middle 95 of its gain ends at 0.0).
+- Five times right, once open and never wrong, on seven changes of which we chose the kind, is not a rate. Nothing here says how often the gate is wrong.
+- Drawn over the databases instead of the questions, the lower ends of the three that passed stay above zero (`tuner` 9.6 and 3.8, `improver` 5.4 and 1.4, `gepa` 12.9 and 12.5); that of `by-heart`, on the gate's questions, would be above it too (0.5).
+- That the sealed questions were not looked at before is the author's word. What can be checked is the order of the commits.
+
+### What it cost
+
+27.39 USD of the 30: 5.59 for GEPA's run and the try-outs before it, 10.90 for the gate and 10.90 for the sealed questions. In 2,532 tries no answer was asked for again. In the 1,994 of
+them that came after the bookkeeping was mended, no call to the model was without a price; for the 538 before, and for GEPA's run, that cannot be said (see [Money](#money)).

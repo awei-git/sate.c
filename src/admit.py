@@ -234,7 +234,7 @@ class Trial:
         at = self.out / "changes" / tree.of({"package": tree.of(tree.files(self.package)), "changed": tree.of(tree.files(changed))})[:12]
         if (at / "verdict.json").exists():                       # said once: the same change does not get another chance
             return json.loads((at / "verdict.json").read_text())
-        said = {"change": at.name, "by": by, "tried_here": len(list((self.out / "changes").glob("*/verdict.json"))), **self.held_to, **self._judge(changed, at)}
+        said = {"change": at.name, "by": by, "tried_here": len(list((self.out / "changes").glob("*/verdict.json"))), "held_to": self.held_to, **self._judge(changed, at)}
         if said["verdict"] == "passed":
             said |= self._put_to_the_owner(at, said, by)
         write_atomic(at / "verdict.json", json.dumps(said, ensure_ascii=False, indent=1))
@@ -372,7 +372,7 @@ def undo(package, out, change: str) -> list:
 
 
 def shown(said: dict) -> str:
-    lines = [f"{said['verdict']}: change {said['change']}, by {said['by']}" + (" (recorded replies: no model was asked)" if said["recorded"] else ""),
+    lines = [f"{said['verdict']}: change {said['change']}, by {said['by']}" + (" (recorded replies: no model was asked)" if said["held_to"]["recorded"] else ""),
              *(f"  {why}" for why in said["why"])]
     if said["tried"]:
         right, (low, high) = said["right"], said["middle_95_of_the_gain"]

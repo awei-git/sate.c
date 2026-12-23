@@ -8,6 +8,15 @@ version may change the project-package format or the command line, and says so h
 
 ### Added
 
+- `src/admit.py`: whether a change to a package gets in, whoever wrote it. One command tries the package without the change
+  and with it on items the author has not seen, several times each, has a script of the owner's say which answers are right, and says `passed`,
+  `refused` or `not shown` by the owner's rules: how sure the gain must be, how much of what worked may break, what it may cost. A change that passed is
+  put before the owner, written only on a yes, and can be taken back. Every try is paid for on paper before it starts.
+- Case 7 ([`bench/case7`](bench/case7/)): seven changes to the SQL agent, one of them written by GEPA, go through that gate, and then to
+  questions nobody has used. By what was laid down before any run the gate was right on five of the six it tried, one stays
+  open, and the seventh was refused with no question asked.
+- A model call whose service gave no reply is told apart from one whose reply cannot be read (`NoService`), and a call that never told its
+  price is counted (`Runtime.unpriced`).
 - `tools/demo.py`: one task through the whole lifecycle in a few seconds, with no model and no
   account. The desk of case 2 answers wrong, a tool is built for it, tried, approved and adopted,
   and the same task comes out right. What the models say is played back from a kept live run; the

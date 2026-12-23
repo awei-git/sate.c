@@ -66,6 +66,7 @@ def test_a_better_change_is_put_to_the_owner_and_nothing_is_written_before_the_a
     before = tree.files(bench.package)
     said = bench.trial().admit(bench.changed(), by="somebody else's tool")
     assert (said["verdict"], said["right"], said["gain_in_points"], said["times_the_cost"]) == ("passed", {"of": 20, "was": 6, "is": 18}, 60.0, 1.2)
+    assert said["held_to"] == json.loads((tmp_path / "out/held_to.json").read_text()) and len(said["held_to"]["items"]) == 64
     assert said["items"][3]["each"] == {"was": [False, False], "is": [True, True]}
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
     assert len(ledger) == 82 and round(admit.spent(tmp_path / "out"), 4) == 0.452 and ledger[-1]["who"] == "cases/answers-the-task"

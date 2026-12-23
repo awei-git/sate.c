@@ -106,3 +106,89 @@ def test_the_page_says_what_the_rules_say():
     rules = yaml.safe_load((ROOT / "bench/case7/rules.yaml").read_text())
     assert f"at most {rules['spoilt']} may be wrong both times" in PAGE and f"at most {rules['cost']} times" in PAGE and rules["times"] == 2 and rules["gain"] == 0
     assert re.search(r"about 4\.5 USD", PAGE) and "4.5" in (ROOT / "bench/case7/gepa_author.py").read_text()
+
+
+# -- what came out, counted again from what is kept
+
+KEPT = ROOT / "bench/case7/results"
+FLAT = " ".join(PAGE.split())
+ORDER = ("tuner", "improver", "gepa", "rounding", "reworded", "by-heart")
+
+
+@pytest.fixture(scope="module")
+def came_out():
+    return {name: json.loads((KEPT / f"{name}.json").read_text()) for name in ("gate", "sealed", "rounding-alone", "rounding-alone-sealed", "databases")}
+
+
+def test_every_verdict_follows_from_its_counts_by_the_rules(came_out):
+    import admit
+    import yaml
+    rules = {"never": [], **yaml.safe_load((ROOT / "bench/case7/rules.yaml").read_text())}
+    alone = [came_out["rounding-alone"], came_out["rounding-alone-sealed"]]
+    for said in [*came_out["gate"]["verdicts"].values(), *came_out["sealed"]["verdicts"].values(), *alone]:
+        if said["tried"]:
+            assert all(r["was"] == sum(r["each"]["was"]) and r["is"] == sum(r["each"]["is"]) and r["of"] == 2 for r in said["items"])
+            again = admit.verdict(said["items"], rules)
+            assert again == {key: said[key] for key in again}
+    for part, questions in (("gate", 89), ("sealed", 91)):
+        assert all(len(said["items"]) == questions for said in came_out[part]["verdicts"].values() if said["tried"])
+    assert not {r["id"] for r in came_out["gate"]["verdicts"]["gepa"]["items"]} & {r["id"] for r in came_out["sealed"]["verdicts"]["gepa"]["items"]}
+
+
+def test_the_answers_cost_what_the_verdicts_say(came_out):
+    for part in ("gate", "sealed"):
+        for name, said in came_out[part]["verdicts"].items():
+            for version, key in (("as it was moved in", "was_usd"), (name, "is_usd")) if said["tried"] else ():
+                given = came_out[part]["answers"][version]
+                assert abs(sum(a["usd"] for both in given.values() for a in both) - sum(r[key] for r in said["items"])) < 0.001
+
+
+def test_the_two_tables_are_the_records(came_out):
+    for part, column in (("gate", None), ("sealed", "gate")):
+        for name in ORDER:
+            said = came_out[part]["verdicts"][name]
+            low, high = said["middle_95_of_the_gain"]
+            held = bird.held_against(came_out["gate"]["verdicts"][name], said).strip("*") if column else None
+            row = (f"| `{name}` | " + (f"{came_out['gate']['verdicts'][name]['verdict']} | " if column else "") + f"**{said['verdict']}** | {said['right']['was']} → {said['right']['is']} | "
+                   f"{said['gain_in_points']:+.1f} ({low:.1f} to {high:.1f}) | {len(said['spoilt'])} of {said['right_every_time_before']} | {said['times_the_cost']:.2f} times |"
+                   + (f" {held} |" if column else ""))
+            assert row in PAGE.splitlines(), row
+        assert not came_out["gate"]["verdicts"]["more-tries"]["tried"] and "more-tries" not in came_out["sealed"]["verdicts"]
+    assert all(kept for _, kept in bird.three_lines(KEPT / "gate.json", KEPT / "sealed.json"))
+    for name in ORDER:
+        assert f"| `{name}` | {bird.usual(came_out['gate']['verdicts'][name])} | {bird.usual(came_out['sealed']['verdicts'][name])} |" in PAGE.splitlines()
+
+
+def test_what_the_page_says_beside_the_tables(came_out):
+    from admit import interval
+    gate, sealed = (came_out[part]["verdicts"] for part in ("gate", "sealed"))
+    alone, too = came_out["rounding-alone"], came_out["rounding-alone-sealed"]
+    assert (alone["right"]["was"], alone["right"]["is"], too["right"]["was"], too["right"]["is"]) == (95, 82, 106, 97) and "95 → 82 at the gate and 106 → 97 on the sealed" in FLAT
+    assert alone["verdict"] == too["verdict"] == "refused" and too["middle_95_of_the_gain"][1] == 0 and alone["middle_95_of_the_gain"] == [-14.0, -0.6]
+    first, second = (sum(r["each"]["was"][k] for r in gate["gepa"]["items"]) for k in (0, 1))
+    assert f"it got {first} right the first time and {second} the second" in FLAT
+    improver = {r["id"]: r["is"] for part in (gate, sealed) for r in part["improver"]["items"]}
+    broken = gate["rounding"]["spoilt"] + sealed["rounding"]["spoilt"]
+    assert f"Of the {len(broken)} it broke in all, {sum(improver[i] > 0 for i in broken)} are questions the improver" in FLAT
+    low = lambda name: [round(interval([{**r, "in": came_out["databases"][r["id"]]} for r in part[name]["items"]])[0], 1) for part in (gate, sealed)]     # noqa: E731
+    for name in ("tuner", "improver", "gepa"):
+        a, b = low(name)
+        assert f"`{name}` {a} and {b}" in FLAT
+    assert f"would be above it too ({low('by-heart')[0]})" in FLAT
+    books = [came_out[part]["ledger"] for part in ("gate", "sealed")]
+    assert f"{sum(b['tries'] for b in books):,} tries" in FLAT and f"{sum(b['tries'] for b in books) - 538:,} of them" in FLAT and not any(b["of_unknown_price"] for b in books)
+    assert [f"{b['usd']:.2f}" for b in books] == ["10.90", "10.90"] and f"{5.5868 + sum(b['usd'] for b in books):.2f} USD of the 30" in FLAT
+
+
+def test_the_front_page_gives_case_7_as_its_records_have_it(came_out):
+    front = (ROOT / "README.md").read_text()
+    gate, sealed = (came_out[part]["verdicts"] for part in ("gate", "sealed"))
+    rows = {"tuner": "The first round's of case 6", "improver": "The second round's of case 6", "gepa": "A new prompt", "rounding": 'The second round\'s, and "round to two decimals"',
+            "reworded": "The same instructions in other words", "by-heart": "Twenty practice questions learned by heart"}
+    for name, words in rows.items():
+        row = next(line for line in front.splitlines() if line.startswith(f"| {words} |"))
+        for said in (gate[name], sealed[name]):
+            assert f"| {said['verdict']}, {said['right']['was']} → {said['right']['is']}" in row, (name, row)
+        assert row.endswith(f"| {bird.held_against(gate[name], sealed[name]).strip('*')} |")
+    assert f"{len(gate['rounding']['spoilt'])} of {gate['rounding']['right_every_time_before']} questions that always worked never do now" in front
+    assert all(bird.usual(said).startswith("in") for said in sealed.values()) and bird.usual(gate["rounding"]).startswith("in")
