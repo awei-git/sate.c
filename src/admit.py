@@ -158,8 +158,9 @@ class Trial:
     @contextlib.contextmanager
     def _paid(self, who: str, may: float, cost):
         """Around whatever spends: what it MAY spend is in `ledger.jsonl` before it starts, what it did spend once it ended, however
-        it ended. COST says it, or None where a call to the model never told its price: then it is all that it might have been. A
-        process that is killed in between leaves the first line alone, and `spent` counts that whole too."""
+        it ended. COST says what is known of it, and whether every call to the model told its price: if not, it is all that it might
+        have been, or what is known if that is more. A process that is killed in between leaves the first line alone, and `spent`
+        counts that whole too."""
         one = {"try": uuid.uuid4().hex[:12], "who": who}
         with self.guard:
             if self.spent + may > self.most:
@@ -170,8 +171,9 @@ class Trial:
             yield
         finally:
             with self.guard:
-                usd = may if (known := cost()) is None else known
-                self._write({**one, "usd": usd})
+                known, priced = cost()
+                usd = known if priced else max(known, may)
+                self._write({**one, "usd": usd, **({} if priced else {"unpriced": True})})
                 self.spent += usd - may
 
     def _write(self, line: dict):
@@ -191,7 +193,7 @@ class Trial:
                 raise PackageError(f"{folder}: the package was changed while it was asked {item['id']}; nothing is said of it")
             if out["probe"]["error_class"] != NoService.error_class:
                 write_atomic(path, json.dumps({"status": out["status"], "artifact": out["artifact"] if out["status"] == "accepted" else None,
-                                               "usd": cost() or 0.0, "detail": out["detail"][:400]}, ensure_ascii=False))
+                                               "usd": cost()[0], "detail": out["detail"][:400]}, ensure_ascii=False))
                 return
         raise Stop(f"{item['id']}: the model's service gave no reply ({out['detail'][:200]}); {SAY_IT_AGAIN}")
 
@@ -279,7 +281,7 @@ class Trial:
             failed = []
             for case in cases:
                 before, unpriced = runtime.budget.spent["money_usd"], runtime.unpriced
-                cost = lambda: None if runtime.unpriced > unpriced else runtime.budget.spent["money_usd"] - before      # noqa: E731, B023
+                cost = lambda: (runtime.budget.spent["money_usd"] - before, runtime.unpriced == unpriced)      # noqa: E731, B023
                 with self._paid(f"cases/{case['id']}", max(0.0, most - before), cost):
                     said, = runtime.run_cases([case], live=self.replies is None, package_dir=where)
                 if said.get("error_class") == NoService.error_class:
@@ -309,12 +311,12 @@ class Trial:
         return {"candidate": str(made), "candidate_digest": digest, "question": decision.question, "asked": decision.how}
 
 
-def _spent_by(units: list) -> float | None:
-    """What these systems spent, the ones under them included; None if a call of theirs never told its price."""
+def _spent_by(units: list) -> tuple:
+    """What these systems spent, the ones under them included, and whether every call of theirs told its price."""
     all_of_them = list(units)
     for unit in all_of_them:
         all_of_them += unit.children.values()
-    return None if any(u.hurm.runtime.unpriced for u in all_of_them) else sum(u.hurm.runtime.budget.spent["money_usd"] for u in units)
+    return sum(u.hurm.runtime.budget.spent["money_usd"] for u in units), not any(u.hurm.runtime.unpriced for u in all_of_them)
 
 
 def spent(out) -> float:

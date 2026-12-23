@@ -322,6 +322,7 @@ class Runtime:
         try:
             reply = json.loads(out)
             cost = float(reply.get("total_cost_usd") or 0.0)
+            self.unpriced += reply.get("total_cost_usd") is None
         except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
             self.unpriced += 1
             raise NoService(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None

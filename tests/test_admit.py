@@ -401,7 +401,7 @@ admit.Trial(at + "/agent", at + "/items.json", at + "/judge.py", at + "/rules.ya
     assert round(admit.spent(tmp_path / "killed"), 4) == 0.09                       # four answers, and all that the fifth might have cost
 
 
-@pytest.mark.parametrize("ends", ("late", "no JSON"))
+@pytest.mark.parametrize("ends", ("late", "no JSON", "no price"))
 @pytest.mark.parametrize("where", ("How many, q4?", "hard cap"))
 def test_a_call_that_never_told_its_price_counts_as_all_it_might_have_cost(bench, tmp_path, monkeypatch, ends, where):
     """In an answer, and in a case of the package's own. The client is started for this one call, so that the engine's own reading of it is tried."""
@@ -412,6 +412,8 @@ def test_a_call_that_never_told_its_price_counts_as_all_it_might_have_cost(bench
             return launch(argv, *args, **more)
         if ends == "late":
             raise Timeout("claude: no end within 120 s")
+        if ends == "no price":
+            return json.dumps({"result": "the service is down", "is_error": True}), None
         return "Service Unavailable", None
     monkeypatch.setattr(Runtime, "launch", staticmethod(started))
     monkeypatch.setattr(Runtime, "_claude_cli", lambda self, model, prompt, system: (real if where in prompt else was)(self, model, prompt, system))
@@ -419,7 +421,14 @@ def test_a_call_that_never_told_its_price_counts_as_all_it_might_have_cost(bench
         bench.trial().admit(bench.changed())
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
     broke = [row["usd"] for row in ledger if row["who"].endswith("/q4" if "q4" in where else "/answers-the-task") and "usd" in row]
-    assert broke and set(broke) == ({0.05} if "q4" in where else {0.1})
+    assert broke and set(broke) == ({0.05} if "q4" in where else {0.1}) and [row["usd"] for row in ledger if row.get("unpriced")] == broke
+
+
+def test_what_is_known_to_be_spent_is_not_cut_down_to_what_might_have_been(bench, tmp_path):
+    trial = bench.trial()
+    with trial._paid("a", 0.05, lambda: (0.07, False)), trial._paid("b", 0.05, lambda: (0.0, True)), trial._paid("c", 0.05, lambda: (0.02, False)):
+        assert round(trial.spent, 4) == 0.15
+    assert round(trial.spent, 4) == round(admit.spent(tmp_path / "out"), 4) == 0.12       # a price of nothing that was told is nothing
 
 
 def test_a_ledger_without_what_was_to_be_spent_is_read_as_it_is(tmp_path):

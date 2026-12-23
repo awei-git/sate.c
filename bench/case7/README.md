@@ -106,13 +106,19 @@ Beside it stands what the usual check would have said of the same answers: each 
 
 ## Money
 
-At most 30 USD for all of it, counted from what the model's client reports. Every call of the command is given what is left (`--most`), so that the last one cannot pass it.
+At most 30 USD for all of it, counted from what the model's client reports. Every call of the command is given what is left (`--most`), and starts no answer whose cap
+could take it past that.
 If it does not reach to the end of the sealed questions, that is said, and nothing is left out in silence.
 
-How the sum is kept, so that it can be too high and not too low: before each try at an answer, the most it may spend (0.25 USD) is written into the
-trial's ledger, and what it did spend after it. A try that never got to the second line, because the process was killed, and one in
-which a call to the model never told its price, count as the whole 0.25. One thing can still make the sum too low: a try ends with the
-model call that crosses its cap, so it may be over it by that call.
+How the sum is kept, so that it is too high sooner than too low. Before each try at an answer, the most it may spend is written into the trial's ledger, and
+after it what it did spend. A try that never got to the second line, because the process was killed, and one in which a call to the model never told
+its price, count as all they might have spent. So one killed process makes the sum at most 6 × 0.25 = 1.50 USD too high while answers
+are given (six at a time), which is 5 in 100 of the 30, or at most 2.50, 8.3 in 100, while the package's own cases are tried. The two do not happen at once; several killed
+processes add up.
+
+What can still make it too low: a call to the model is paid for before anyone can look at its price, so a try ends with the call that crosses
+its cap, and by how much that call may cross it has no bound we know. **The 30 USD are therefore no absolute limit.** No whole answer of the
+first 534 cost more than 0.032 USD, and the run stops at 29.
 
 This was put in while the run was held, after two changes (`tuner`, `improver`) had been tried. Until then only what was
 spent was written down, after each try. For those two the ledger holds 538 lines, one for each of 534 answers and 4 cases: every one has a price, none was
