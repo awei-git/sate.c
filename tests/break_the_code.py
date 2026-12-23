@@ -814,6 +814,7 @@ BREAKS = [
 def copy_suite(folder):
     for part in ("src", "projects", "tests", "bench", "tools"):       # what the tests read or run
         shutil.copytree(ROOT / part, folder / part, ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copy(ROOT / "README.md", folder)       # test_demo.py holds its numbers and the demo's output to it
 
 
 def pytest_run(folder, *args):

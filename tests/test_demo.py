@@ -49,18 +49,21 @@ def test_the_package_changes_only_with_a_yes(tmp_path, answer):
     assert ("wrong as before" in done.stdout) == (answer == "reject")
 
 
-def test_a_tool_that_does_not_work_ends_the_demo(tmp_path):
-    """A copy of the repository whose kept tool returns a wrong digest: the demo must not come out right."""
+@pytest.mark.parametrize("wrong, ends", [
+    ("h.hexdigest()[::-1]", "no fix to ask about: the builder's run ended"),                              # the contract's cases see it
+    ('h.hexdigest()[::-1 if "alpha" in path else 1]', "no fix to ask about: wrong-desk-0001, the task that failed, fails with it"),  # only the task sees it
+    ('h.hexdigest()[::-1 if "foxtrot" in path else 1]', "no fix to ask about: wrong-desk-0001, the task that failed, fails with it")])
+def test_a_tool_that_is_wrong_about_a_file_ends_the_demo(tmp_path, wrong, ends):
+    """A copy of the repository whose kept tool returns a wrong digest, for every file or for one: the demo must not come out right."""
     for name in ("src", "projects", "bench/case2", "tools"):
         (tmp_path / "copy" / name).parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["cp", "-R", str(ROOT / name), str(tmp_path / "copy" / name)], check=True)
     diff = tmp_path / "copy/bench/case2/results/loop/change.diff"
     text = diff.read_text()
-    broken = text.replace("hexdigest()", "hexdigest()[::-1]")
-    assert broken != text
-    diff.write_text(broken)
+    assert text.count("h.hexdigest()") == 1
+    diff.write_text(text.replace("h.hexdigest()", wrong))
     done = demo(tmp_path, script=tmp_path / "copy/tools/demo.py")
-    assert done.returncode == 1 and done.stderr.startswith("demo.py: ") and "Traceback" not in done.stderr
+    assert done.returncode == 1 and done.stderr.startswith(f"demo.py: {ends}") and done.stderr.count("\n") == 1, done.stderr
 
 
 def test_a_python3_that_has_no_pyyaml_is_named_before_anything_runs(tmp_path, monkeypatch, capsys):
@@ -71,42 +74,52 @@ def test_a_python3_that_has_no_pyyaml_is_named_before_anything_runs(tmp_path, mo
     spec.loader.exec_module(module)
     other = tmp_path / "bin/python3"
     other.parent.mkdir()
-    other.write_text("#!/bin/sh\nexit 1\n")
+    other.write_text("#!/bin/sh\necho 'no such module' >&2\nexit 1\n")
     other.chmod(0o755)
     monkeypatch.setenv("PATH", str(other.parent))
     monkeypatch.setattr(sys, "executable", str(tmp_path / "elsewhere/python3.12"))
     monkeypatch.setattr(sys, "argv", ["demo.py"])
     with pytest.raises(SystemExit) as ended:
         module.main()
-    assert f"{other} has no PyYAML" in ended.value.code and "README" in ended.value.code
+    assert f"{other} cannot import PyYAML (no such module)" in ended.value.code and "README" in ended.value.code
     assert capsys.readouterr().out == ""
 
 
-@pytest.mark.parametrize("row, command, right, columns", [
-    ("Case 1", ["tools/scoreboard.py", "--results", "bench/case1/batch1/sonnet"], "states_correct",
+@pytest.mark.parametrize("row, command, right, places, columns", [
+    ("Case 1", ["tools/scoreboard.py", "--results", "bench/case1/batch1/sonnet"], "states_correct", 2,
      ["script", "bare-agent", "bare-agent-shell", "satec-v0", "satec-v1"]),
-    ("Case 2", ["bench/case2/scoreboard.py", "--results", "bench/case2/results/board"], "correct",
+    ("Case 2", ["bench/case2/scoreboard.py", "--results", "bench/case2/results/board"], "correct", 4,
      ["script", "bare-agent", "bare-agent-shell", "desk-no-tool", "desk-adopted-tool"])])
-def test_the_readme_gives_the_scoreboards_numbers(row, command, right, columns):
+def test_the_readme_gives_the_scoreboards_numbers(row, command, right, places, columns):
     out = subprocess.run([sys.executable, *command], capture_output=True, text=True, check=True, cwd=ROOT).stdout
     lines = [[cell.strip() for cell in line.strip("| ").split(" | ")] for line in out.splitlines() if line.startswith("| ")]
     board = {line[0]: dict(zip(lines[0][1:], line[1:])) for line in lines}
     said = re.search(rf"^\| {row}, [^|]*\|(.*)\|[^|]*\|$", README, re.M)[1].split("|")
     for column, cell in zip(columns, said, strict=True):
-        count, dollars = re.fullmatch(r" (\d) \(([\d.]+)\) ", cell).groups()
-        assert board[right][column] == f"{count}/3"
-        places = len(dollars.partition(".")[2])
-        assert f"{float(board['usd'][column]):.{places}f}" == dollars
+        dollars = float(board["usd"][column])
+        assert cell == f" {board[right][column].removesuffix('/3')} ({f'{dollars:.{places}f}' if dollars else 0}) "
 
 
 def test_the_readme_gives_case_6_as_its_records_have_it():
-    desk, sql, answers = (json.loads((ROOT / "bench/case6/results" / name).read_text())
-                          for name in ("desk/exam.json", "sql/exam.json", "sql/round2/answers.json"))
+    """Each row whole. Whether a line was passed is worked out from the record by the rule on case 6's page."""
+    kept = "bench/case6/results"
+    desk, sql, answers, second = (json.loads((ROOT / kept / name).read_text())
+                                  for name in ("desk/exam.json", "sql/exam.json", "sql/round2/answers.json", "sql/round2/exam.json"))
     first, of = sql["by_question"], 2 * len(answers)
     was, between, now = (sum(one["wrong"] is None for a in answers for one in a[name]) for name in ("moved in", "after round one", "last"))
-    for said in (f"| {desk['items']} disagreements planted between its analysts, which it should bring up | {desk['was']} | {desk['is']} | yes |",
-                 f"| {first['items']} public questions | {first['was']} right | {first['is']} right | **no** |",
-                 f"| {len(answers)} other public questions, each asked twice | {was} of {of} right ({100 * was / of:.0f} in 100) "
-                 f"| {now} of {of} right ({100 * now / of:.0f} in 100) | yes |",
-                 f"the second alone brought {between} to {now}."):
-        assert README.count(said) == 1, said
+    rules = desk["worlds_that_kept_every_rule"]
+    passed = {True: "yes", False: "**no**"}
+    desk_did = desk["is_in_100"] >= 85 and rules["is"] == rules["of"] and desk["a_gain"]
+    sql_did = first["is_in_100"] >= 60 and first["gain_in_points"] >= 5 and first["a_gain"]
+    for row in (
+            f"| A trading desk of the owner's, on made-up markets | {desk['items']} disagreements planted between its analysts, "
+            f"which it should bring up | {desk['was']} | {desk['is']} | {passed[desk_did]} | [`desk/exam.json`]({kept}/desk/exam.json) |",
+            f"| LangChain's SQL agent, first round | {first['items']} public questions | {first['was']} right | {first['is']} right "
+            f"| {passed[sql_did]} | [`sql/exam.json`]({kept}/sql/exam.json) |",
+            f"| The same agent, second round | {len(answers)} other public questions, each asked twice "
+            f"| {was} of {of} right ({100 * was / of:.0f} in 100) | {now} of {of} right ({100 * now / of:.0f} in 100) "
+            f"| {passed[second['passed']]} | [`round2/answers.json`]({kept}/sql/round2/answers.json) |"):
+        assert row in README.splitlines(), row
+    assert f"the second alone brought {between} to {now}." in README
+    cost = second["versions"]["last"]["usd"] / second["versions"]["moved in"]["usd"]
+    assert f"an answer now costs {cost:.1f} times what it did before either round" in " ".join(README.split())

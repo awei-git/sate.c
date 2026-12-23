@@ -66,8 +66,8 @@ the commands (where the machine has one), the trial of the fix and the judge all
 are played back: the desk's first answer, the three files the builder wrote, and the answer after
 the fix are kept from a live run ([`bench/case2/results/loop`](bench/case2/results/loop/)). The
 tool calls in between and the answers to the package's two small cases are written in the script.
-The answer after the fix is only given once the new tool has returned the right digest, so a tool
-that does not work ends the demo with an error and exit code 1.
+The answer after the fix is only given when the new tool has returned the right result for every one
+of the six files; with a tool that is wrong about one of them the demo ends in an error, exit code 1.
 
 `--answer reject` shows the other ending: the owner turns the fix down, nothing changes, and the
 second run is as wrong as the first. `--keep DIR` leaves the system, its state and the question to
@@ -113,8 +113,10 @@ states were open to whoever built the systems.
 | Case 1, a work queue | 3 (0) | 3 (1.38) | 1 (0.65) | 1 (5.46) | 1 (3.19) | [`batch1/sonnet`](bench/case1/batch1/sonnet/) |
 | Case 2, a manifest check | 3 (0) | 0 (0.0045) | 3 (0.0054) | 0 (0.0092) | 3 (0.0357) | [`results/board`](bench/case2/results/board/) |
 
-On neither case is SATE.C ahead of the best of the others, and it costs more than they do. What
-case 2 shows is the loop: a desk that could not do the task got the tool it lacked, for 0.136 USD
+In case 1 each SATE.C desk answered one state, rightly, and ended without an answer on the other two:
+three of those four runs reached their cap of 2 USD, and one called a tool that does not exist. On
+neither case is SATE.C ahead of the best of the others, and it costs more than they do. What case 2
+shows is the loop: a desk that could not do the task got the tool it lacked, for 0.136 USD
 ([`loop.json`](bench/case2/results/loop/loop.json)), and then could. The two rows are printed by
 `python3 tools/scoreboard.py --results bench/case1/batch1/sonnet` and
 `python3 bench/case2/scoreboard.py --results bench/case2/results/board`.
@@ -131,8 +133,8 @@ The line to pass was set before the exam was opened.
 
 The last row counts from before both rounds; the second alone brought 132 to 161. In it the agent was
 also given the benchmark's own notes on what each column means. How much of the gain is theirs was not
-measured, and an answer now costs 1.9 times what it did. The model that wrote the changes was told what
-was wrong with practice answers, and simpler ways to the same gain were not tried.
+measured, and an answer now costs 1.9 times what it did before either round. The model that wrote the
+changes was told what was wrong with practice answers, and simpler ways to the same gain were not tried.
 
 The records hold the result on every world and every question, and the agent's queries, but not the
 whole runs. `tests/test_case6_many.py` counts the last row again from its answers. A third system is
@@ -147,7 +149,7 @@ numbers were read from.
 | | What was asked | What the records say so far | Where it stands |
 |---|---|---|---|
 | Case 3 | An old multi-agent program: keep it, wrap it, move it into a package, or write it again? | Sealed inputs, ten runs a column. Runs that kept all six rules: the original 0, wrapped 1, the package 8, written from scratch 7. Dollars for the ten: 0.15, 0.41, 1.41, 0.14 | Draft [#371](https://github.com/awei-git/sate.c/pull/371), not merged. [Results page](https://github.com/awei-git/sate.c/blob/910ad90fedb9276c032290b545db16b6a1564e35/bench/case3/results/README.md) |
-| Case 4 | The same job as a desk for four days, with faults, and a rule added late | Sealed inputs, six runs a column. Runs that kept every rule on all four days: the package 6, written from scratch 5, rewritten with the old code 6. Dollars a run: 0.124, 0.043, 0.045. No column pulled ahead | Draft [#402](https://github.com/awei-git/sate.c/pull/402), not merged. The owner has not accepted the sealed run. [Results page](https://github.com/awei-git/sate.c/blob/c42b5b00dd11ea11963e4fa2313a5eadf09bbe3f/bench/case4/results/README.md) |
+| Case 4 | The same job as a desk for four days, with faults, and a rule added late | Sealed inputs, six runs a column. Runs that kept every rule on all four days: the package 6, written from scratch 5, rewritten with the old code 6. Dollars a run: 0.124, 0.043, 0.045. In these runs no column pulled ahead | Draft [#402](https://github.com/awei-git/sate.c/pull/402), not merged. The owner has not accepted the sealed run. [Results page](https://github.com/awei-git/sate.c/blob/c42b5b00dd11ea11963e4fa2313a5eadf09bbe3f/bench/case4/results/README.md) |
 | Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, held 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
 
 **Unverified.** These were measured, and the records to check them are not in the repository:

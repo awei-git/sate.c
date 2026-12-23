@@ -14,12 +14,13 @@ Real here: the engine, every tool call, every check, the operating system's hold
 the trial of the fix, and the judge. Played back: what the models said. The desk's first answer, the
 three files the builder wrote and the desk's answer after the fix are the ones a live run left in
 bench/case2/results/loop. The tool calls between them, and the answers to the package's two small
-cases, are written here. The answer after the fix is only given once the new tool has returned the
-digest it rests on, so a tool that does not work does not pass.
+cases, are written here. The answer after the fix is only given when the new tool has returned the right
+result for every one of the six files, so a tool that is wrong about one of them does not pass.
 
 Exit 0 if every step came out as it should, 1 if one did not.
 """
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -92,14 +93,23 @@ def built_by_the_model(desk):
     return {f"tree/target/{name}": files[name] for name in ("tools/sha256.py", "tooluse.yaml", "agents/desk.yaml")}
 
 
-def replies(names, right, without, digest):
-    """What the desk's model says: it reads the manifest; if its prompt knows the tool, it calls it on every
-    file; it gives the RIGHT answer once DIGEST has come back, and the answer WITHOUT the tool otherwise."""
+def replies(names, right, without, results):
+    """What the desk's model says: it reads the manifest; if its prompt knows the tool, it calls it on one
+    file after the other, each time only if the RESULTS of the file before came back; then it gives the
+    RIGHT answer. Where a result is not the one expected, it gives the answer WITHOUT the tool."""
     call = lambda tool, path: {"call": {"tool": tool, "args": {"path": path}}}  # noqa: E731
+    then = [*(call(TOOL, f"files/{name}") for name in names), {"artifact": right}]
     return {"desk": [call("state.read", "manifest.json"),
-                     *({"when": TOOL, "reply": call(TOOL, f"files/{name}")} for name in names),
-                     {"when": digest, "reply": {"artifact": right}},
+                     *({"when": seen, "reply": reply} for seen, reply in zip((TOOL, *results), then, strict=True)),
                      {"artifact": without}]}
+
+
+def result(world, name):
+    """What the tool must say of a file, worked out here from the file itself, as it stands in the model's prompt."""
+    path, file = f"files/{name}", world / "files" / name
+    says = {"error": "missing", "what": path} if not file.exists() else {
+        "path": path, "bytes": file.stat().st_size, "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
+    return json.dumps(json.dumps(says))[1:-1]
 
 
 def show(out, tools):
@@ -124,12 +134,12 @@ def demo(folder, answer):
     shutil.copytree(WORLD, world)
     before, right = (json.loads((KEPT / name).read_text()) for name in ("before-output.json", "retried-answer.json"))
     names = [row["name"] for row in right["files"]]
-    task = replies(names, right, before, next(row["sha256"] for row in right["files"] if "sha256" in row))
+    task = replies(names, right, before, [result(world, name) for name in names])
     cases = {"wrong-desk-0001": task}
     for case, second in (("one-missing", "missing"), ("all-present", "ok")):        # the package's own two cases
         done = {"state": case, "files": [{"name": f"{name}.txt", "status": status}
                                          for name, status in zip("abc", ("ok", second, "ok"))]}
-        cases[case] = replies(["a.txt", "b.txt", "c.txt"], done, done, "sha256")
+        cases[case] = replies(["a.txt", "b.txt", "c.txt"], done, done, [TOOL] * 3)
 
     def start(**more):                                 # a system starts from its files, every time
         system = build_agentic_system.build(desk, state, world=world, recorded=cases, **more)
@@ -190,9 +200,11 @@ def main():
     # The package's scripts are started as `python3`: this one, with the PyYAML that was found above.
     os.environ["PATH"] = os.pathsep.join((str(Path(sys.executable).parent), os.environ.get("PATH", "")))
     found = shutil.which("python3")
-    if not found or subprocess.run([found, "-c", "import yaml"], capture_output=True).returncode:
-        sys.exit(f"demo.py: the package's scripts are started as `python3`, and {found or 'the PATH'} has no "
-                 f"{'PyYAML' if found else 'python3'}. Run the demo from a virtual environment, as the README shows.")
+    tried = found and subprocess.run([found, "-c", "import yaml"], capture_output=True, text=True)
+    if not tried or tried.returncode:
+        why = f"{found} cannot import PyYAML ({(tried.stderr.strip() or 'no reason given').splitlines()[-1]})" if found else "there is none"
+        sys.exit(f"demo.py: the package's scripts are started as `python3`, and {why}. "
+                 "Run the demo from a virtual environment, as the README shows.")
     if args.keep and args.keep.exists():
         parser.error(f"{args.keep} already exists")
     with tempfile.TemporaryDirectory(prefix="satec-demo-") as scratch:
