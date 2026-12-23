@@ -1,0 +1,12 @@
+tools:
+  - name: tree.write
+    kind: write_file
+    paths: ["causes.json", "tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+    timeout_s: 10
+  - name: handed.in
+    kind: script
+    script: oracles/handed_in.py
+    sha256: 8bbdf09d5dfe6eccfe94ddc192e1128a3e554eaaee93e13e5137e0cc8e67a713
+    argv: [python3, "{script}"]
+    max_chars: 6000
+    timeout_s: 30

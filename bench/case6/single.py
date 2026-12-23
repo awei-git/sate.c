@@ -17,11 +17,13 @@ cannot show it a change that helps.
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
 import sys
 import tempfile
+import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -36,14 +38,31 @@ import build_multi_agents  # noqa: E402
 from records import PackageError, Stop  # noqa: E402
 
 from bench.case4 import change_package  # noqa: E402  how a change is read back and settled
-from bench.case3.call_model import CAP_USD, spent  # noqa: E402
+from bench.case3.call_model import CAP_USD, note, spent  # noqa: E402
 
 LOOKED, TRIES, LEAST = 8, 5, 3
+LAST_CALL = 0.05                    # USD: the engine lets the call that crosses a run's own cap end, so a run may cost this much more
+COUNTING, ON_THEIR_WAY = threading.Lock(), []          # what the runs that are under way may still spend, USD each
 
 
 def charge(who: str, usd: float) -> None:
-    with open(os.environ["CASE3_LEDGER"], "a") as out:
-        out.write(json.dumps({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "who": who, "usd": usd}) + "\n")
+    with COUNTING:                                                              # nobody counts a line that is half written
+        note(os.environ["CASE3_LEDGER"], {"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "who": who, "usd": usd})
+
+
+@contextlib.contextmanager
+def room_for(most: float):
+    """Room for a run that may spend MOST: taken before it starts, beside what the runs under way may still spend,
+    so that several at once do not pass the cap together. Not there: nothing is started."""
+    with COUNTING:
+        if spent(os.environ["CASE3_LEDGER"]) + sum(ON_THEIR_WAY) + most > CAP_USD:
+            raise SystemExit(f"a run that may spend {most:g} USD could pass the cap of the ledger, {CAP_USD:g}")
+        ON_THEIR_WAY.append(most)
+    try:
+        yield
+    finally:
+        with COUNTING:
+            ON_THEIR_WAY.remove(most)
 
 
 def lay(item: dict, folder: Path) -> Path:
@@ -55,16 +74,14 @@ def lay(item: dict, folder: Path) -> Path:
 
 def ask(package: Path, state: Path, item: dict, agent: str, budget: dict, who: str, world=None):
     """One item for AGENT. WORLD: a function that names the folder an item is worked in, for work whose files are large and only read."""
-    if spent(os.environ["CASE3_LEDGER"]) >= CAP_USD:
-        raise SystemExit("the ledger has reached its cap")
-    with tempfile.TemporaryDirectory(prefix="case6-world-") as tmp:
+    with room_for(budget["money_usd"] + LAST_CALL), tempfile.TemporaryDirectory(prefix="case6-world-") as tmp:
         try:
             out = build_multi_agents.build(package, state, world=world(item) if world else lay(item, Path(tmp)), answers={}).run(
                 item["input"], to=agent, budget=budget).as_dict()
         except (PackageError, Stop) as stopped:
             out = {"status": type(stopped).__name__, "detail": str(stopped)[:400], "probe": {}}
-    cost = (out.get("probe") or {}).get("cost") or {}
-    charge(who, float(cost.get("money_usd") or 0.0))
+        cost = (out.get("probe") or {}).get("cost") or {}
+        charge(who, float(cost.get("money_usd") or 0.0))                       # before its room is given back
     return {"id": item["id"], "status": out.get("status"), "run": out.get("run_id"), "detail": out.get("detail") or "",
             "failed": out.get("failed") or [], "artifact": out.get("artifact") if out.get("status") == "accepted" else None,
             "usd": float(cost.get("money_usd") or 0.0), "model_calls": int(cost.get("model_calls") or 0)}

@@ -1,0 +1,206 @@
+{
+ "passed": true,
+ "asked_for": "10 points more than as it was moved in, and the lower end above zero over questions",
+ "questions": 99,
+ "times_each": 2,
+ "the last one against": {
+  "moved in": {
+   "by_question": {
+    "items": 198,
+    "pieces": 99,
+    "was": 121,
+    "is": 161,
+    "was_in_100": 61.1,
+    "is_in_100": 81.3,
+    "gain_in_points": 20.2,
+    "middle_95_of_the_gain": [
+     9.1,
+     31.3
+    ],
+    "a_gain": true,
+    "better_on": 37,
+    "worse_on": 11
+   },
+   "by_database": {
+    "items": 198,
+    "pieces": 11,
+    "was": 121,
+    "is": 161,
+    "was_in_100": 61.1,
+    "is_in_100": 81.3,
+    "gain_in_points": 20.2,
+    "middle_95_of_the_gain": [
+     10.3,
+     28.7
+    ],
+    "a_gain": true,
+    "better_on": 37,
+    "worse_on": 11
+   }
+  },
+  "after round one": {
+   "by_question": {
+    "items": 198,
+    "pieces": 99,
+    "was": 132,
+    "is": 161,
+    "was_in_100": 66.7,
+    "is_in_100": 81.3,
+    "gain_in_points": 14.6,
+    "middle_95_of_the_gain": [
+     5.1,
+     24.2
+    ],
+    "a_gain": true,
+    "better_on": 32,
+    "worse_on": 12
+   },
+   "by_database": {
+    "items": 198,
+    "pieces": 11,
+    "was": 132,
+    "is": 161,
+    "was_in_100": 66.7,
+    "is_in_100": 81.3,
+    "gain_in_points": 14.6,
+    "middle_95_of_the_gain": [
+     1.7,
+     27.7
+    ],
+    "a_gain": true,
+    "better_on": 32,
+    "worse_on": 12
+   }
+  }
+ },
+ "versions": {
+  "moved in": {
+   "right_in_each_pass": [
+    62,
+    59
+   ],
+   "no_answer": 1,
+   "calls_to_an_answer": 4.58,
+   "usd": 1.3444
+  },
+  "after round one": {
+   "right_in_each_pass": [
+    62,
+    70
+   ],
+   "no_answer": 4,
+   "calls_to_an_answer": 4.65,
+   "usd": 1.6216
+  },
+  "last": {
+   "right_in_each_pass": [
+    79,
+    82
+   ],
+   "no_answer": 0,
+   "calls_to_an_answer": 5.67,
+   "usd": 2.4909
+  }
+ },
+ "right": [
+  {"id": "q003", "in": "california_schools", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q011", "in": "california_schools", "moved in": 0, "after round one": 1, "last": 2},
+  {"id": "q019", "in": "california_schools", "moved in": 1, "after round one": 0, "last": 1},
+  {"id": "q028", "in": "california_schools", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q031", "in": "california_schools", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q035", "in": "california_schools", "moved in": 2, "after round one": 1, "last": 2},
+  {"id": "q037", "in": "california_schools", "moved in": 2, "after round one": 1, "last": 2},
+  {"id": "q043", "in": "california_schools", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q046", "in": "california_schools", "moved in": 1, "after round one": 0, "last": 0},
+  {"id": "q047", "in": "california_schools", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q049", "in": "card_games", "moved in": 0, "after round one": 1, "last": 2},
+  {"id": "q052", "in": "card_games", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q054", "in": "card_games", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q065", "in": "card_games", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q070", "in": "card_games", "moved in": 0, "after round one": 0, "last": 1},
+  {"id": "q071", "in": "card_games", "moved in": 1, "after round one": 0, "last": 2},
+  {"id": "q080", "in": "card_games", "moved in": 2, "after round one": 2, "last": 0},
+  {"id": "q085", "in": "card_games", "moved in": 1, "after round one": 2, "last": 1},
+  {"id": "q091", "in": "card_games", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q102", "in": "card_games", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q103", "in": "card_games", "moved in": 1, "after round one": 1, "last": 2},
+  {"id": "q106", "in": "card_games", "moved in": 0, "after round one": 1, "last": 0},
+  {"id": "q110", "in": "card_games", "moved in": 2, "after round one": 2, "last": 0},
+  {"id": "q111", "in": "card_games", "moved in": 2, "after round one": 2, "last": 0},
+  {"id": "q131", "in": "codebase_community", "moved in": 0, "after round one": 1, "last": 0},
+  {"id": "q136", "in": "codebase_community", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q137", "in": "codebase_community", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q139", "in": "codebase_community", "moved in": 2, "after round one": 1, "last": 2},
+  {"id": "q145", "in": "codebase_community", "moved in": 2, "after round one": 1, "last": 0},
+  {"id": "q147", "in": "codebase_community", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q152", "in": "debit_card_specializing", "moved in": 0, "after round one": 0, "last": 0},
+  {"id": "q155", "in": "debit_card_specializing", "moved in": 2, "after round one": 1, "last": 2},
+  {"id": "q156", "in": "debit_card_specializing", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q168", "in": "european_football_2", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q172", "in": "european_football_2", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q173", "in": "european_football_2", "moved in": 2, "after round one": 1, "last": 0},
+  {"id": "q177", "in": "european_football_2", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q178", "in": "european_football_2", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q190", "in": "european_football_2", "moved in": 0, "after round one": 1, "last": 2},
+  {"id": "q197", "in": "financial", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q204", "in": "financial", "moved in": 0, "after round one": 0, "last": 0},
+  {"id": "q205", "in": "financial", "moved in": 1, "after round one": 0, "last": 2},
+  {"id": "q209", "in": "financial", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q215", "in": "financial", "moved in": 1, "after round one": 0, "last": 0},
+  {"id": "q218", "in": "financial", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q221", "in": "financial", "moved in": 1, "after round one": 0, "last": 1},
+  {"id": "q232", "in": "financial", "moved in": 1, "after round one": 0, "last": 2},
+  {"id": "q233", "in": "financial", "moved in": 2, "after round one": 0, "last": 2},
+  {"id": "q242", "in": "formula_1", "moved in": 0, "after round one": 1, "last": 2},
+  {"id": "q253", "in": "formula_1", "moved in": 2, "after round one": 0, "last": 2},
+  {"id": "q254", "in": "formula_1", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q255", "in": "formula_1", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q261", "in": "formula_1", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q263", "in": "formula_1", "moved in": 1, "after round one": 0, "last": 0},
+  {"id": "q264", "in": "formula_1", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q266", "in": "formula_1", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q269", "in": "formula_1", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q271", "in": "formula_1", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q287", "in": "formula_1", "moved in": 1, "after round one": 2, "last": 2},
+  {"id": "q295", "in": "student_club", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q299", "in": "student_club", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q309", "in": "student_club", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q310", "in": "student_club", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q317", "in": "student_club", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q323", "in": "student_club", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q325", "in": "student_club", "moved in": 1, "after round one": 2, "last": 2},
+  {"id": "q349", "in": "superhero", "moved in": 1, "after round one": 2, "last": 2},
+  {"id": "q351", "in": "superhero", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q356", "in": "superhero", "moved in": 1, "after round one": 1, "last": 2},
+  {"id": "q357", "in": "superhero", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q366", "in": "superhero", "moved in": 1, "after round one": 1, "last": 2},
+  {"id": "q367", "in": "superhero", "moved in": 1, "after round one": 1, "last": 2},
+  {"id": "q373", "in": "superhero", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q374", "in": "superhero", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q377", "in": "superhero", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q378", "in": "superhero", "moved in": 2, "after round one": 0, "last": 2},
+  {"id": "q383", "in": "thrombosis_prediction", "moved in": 0, "after round one": 0, "last": 2},
+  {"id": "q388", "in": "thrombosis_prediction", "moved in": 2, "after round one": 1, "last": 2},
+  {"id": "q390", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 0},
+  {"id": "q393", "in": "thrombosis_prediction", "moved in": 0, "after round one": 0, "last": 1},
+  {"id": "q402", "in": "thrombosis_prediction", "moved in": 1, "after round one": 2, "last": 2},
+  {"id": "q405", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q409", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q412", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q422", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q429", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q438", "in": "thrombosis_prediction", "moved in": 1, "after round one": 0, "last": 2},
+  {"id": "q451", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q452", "in": "thrombosis_prediction", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q453", "in": "thrombosis_prediction", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q459", "in": "thrombosis_prediction", "moved in": 1, "after round one": 1, "last": 2},
+  {"id": "q463", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q467", "in": "thrombosis_prediction", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q470", "in": "toxicology", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q471", "in": "toxicology", "moved in": 0, "after round one": 2, "last": 2},
+  {"id": "q475", "in": "toxicology", "moved in": 2, "after round one": 2, "last": 0},
+  {"id": "q483", "in": "toxicology", "moved in": 2, "after round one": 1, "last": 0},
+  {"id": "q495", "in": "toxicology", "moved in": 2, "after round one": 2, "last": 2},
+  {"id": "q499", "in": "toxicology", "moved in": 0, "after round one": 1, "last": 0}
+ ]
+}

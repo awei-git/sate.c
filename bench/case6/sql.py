@@ -3,6 +3,7 @@
 
     python3 bench/case6/sql.py split BIRD DBS OUT                      practice.json, with the mark of each right result
     python3 bench/case6/sql.py open BIRD DBS OUT                       exam.json, once the package is final
+    python3 bench/case6/sql.py last BIRD DBS OUT                       closed.json, once the package of round two is final
     python3 bench/case6/sql.py run|count ITEMS OUT --dbs DBS --package DIR
     python3 bench/case6/sql.py say ITEMS OUT --dbs DBS --package DIR --work DIR
     python3 bench/case6/sql.py beside ITEMS --dbs DBS --work DIR
@@ -42,7 +43,7 @@ INTRO = "Said from outside, by the judge of the practice questions, who compares
 
 def tool():
     sys.dont_write_bytecode = True                     # a .pyc in the package would be a file no tool names
-    spec = importlib.util.spec_from_file_location("sql_tool", HERE.parents[1] / "projects/sql-agent/tools/sql.py")
+    spec = importlib.util.spec_from_file_location("ran", HERE.parents[1] / "projects/sql-agent/oracles/ran.py")      # the owner's, as no tool is
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -139,7 +140,7 @@ def side_by_side(items: list, was: Path, now: Path, dbs: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("do", choices=("split", "open", "exam", "run", "count", "say", "beside", "settle"))
+    p.add_argument("do", choices=("split", "open", "last", "exam", "run", "count", "say", "beside", "settle"))
     p.add_argument("where", nargs="*", type=Path)
     p.add_argument("--dbs", type=lambda s: Path(s).resolve())
     p.add_argument("--package", type=lambda s: Path(s).resolve())
@@ -147,8 +148,8 @@ def main() -> int:
     p.add_argument("--jobs", type=int, default=6)
     p.add_argument("--who", default="sql")
     a = p.parse_args()
-    if a.do in ("split", "open"):
-        split(a.where[0], a.where[1].resolve(), a.where[2], "practice" if a.do == "split" else "exam")
+    if part := {"split": "practice", "open": "exam", "last": "closed"}.get(a.do):
+        split(a.where[0], a.where[1].resolve(), a.where[2], part)
         return 0
     if a.do == "exam":
         print(json.dumps(side_by_side(json.loads(a.where[0].read_text()), a.where[1], a.where[2], a.dbs), indent=1))
