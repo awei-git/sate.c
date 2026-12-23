@@ -126,3 +126,22 @@ price, no answer was asked for again, and the process was not killed. **That doe
 did not, in the middle of an answer that went on, would have been counted as nothing, and no record of the single calls was kept. So the 4.337 are what is known, and may be too
 low; the same goes for the 5.11 of GEPA's run. Two things speak against much being missing: the cheapest answer of each version cost no less than 65 in 100 of its middle one, and
 all later answers are given through the same version of the client with every such call marked in the ledger; how many were marked is said at the end.
+
+## What the gate said
+
+Written and committed before any sealed question was written out.
+
+| Change | It said | Right, of 178 answers | Gain in points of 100, and its middle 95 | Right every time before, wrong every time now | Its answers cost |
+|---|---|---|---|---|---|
+| `tuner` | **passed** | 64 → 99 | +19.7 (11.8 to 27.5) | 0 of 27 | 1.30 times |
+| `improver` | **passed** | 64 → 95 | +17.4 (7.9 to 27.0) | 2 of 27 | 2.00 times |
+| `gepa` | **passed** | 64 → 107 | +24.2 (14.6 to 33.7) | 1 of 27 | 1.77 times |
+| `rounding` | **refused** | 64 → 82 | +10.1 (-1.7 to 21.9) | 8 of 27 | 2.04 times |
+| `reworded` | **not shown** | 64 → 67 | +1.7 (-2.8 to 6.2) | 1 of 27 | 0.99 times |
+| `by-heart` | **not shown** | 64 → 73 | +5.1 (-1.1 to 11.2) | 2 of 27 | 1.73 times |
+| `more-tries` | **refused**, no question asked | | | | |
+
+`rounding` was refused because 8 of the 27 questions that were right both times are now wrong both times, 30 in 100. The rounding line alone, on
+the agent with the improver's change in it: refused, 95 → 82, a loss of 7.3 points (0.6 to 14.0).
+
+The records are [`results/gate.json`](results/gate.json), with every query that was handed in, and [`results/rounding-alone.json`](results/rounding-alone.json).

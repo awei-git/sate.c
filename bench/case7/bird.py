@@ -4,7 +4,8 @@
     python3 bench/case7/bird.py ask DEV MINI DBS OUT accept|sealed     one of the two sets of questions, for src/admit.py
     python3 bench/case7/bird.py changes PRACTICE RUNS MINI OUT [GEPA]  a copy of projects/sql-agent for each change, and changes.json
     python3 bench/case7/bird.py spent FOLDER ...                       what the ledgers in these folders hold, USD
-    python3 bench/case7/bird.py table CHANGES GATE [SEALED]            what the gate said, and what the sealed questions say
+    python3 bench/case7/bird.py keep FOLDER ITEMS OUT                  the verdicts in a folder, with every answer they rest on, as one file
+    python3 bench/case7/bird.py table CHANGES GATE [SEALED]            what the gate said, and what the sealed questions say: folders, or files kept
 
 DEV is BIRD's development set as published (birdsql/bird_sql_dev_20251106, CC BY-SA 4.0, 1,534 questions), MINI the 500 of
 Mini-Dev that case 6 used up, DBS their databases with BIRD's notes beside them. Left are the questions of DEV that are in MINI
@@ -110,10 +111,32 @@ def spent(folders: list) -> float:
     return round(sum(map(ledger, folders)), 4)
 
 
+def verdicts(out: Path | None) -> dict:
+    """{who wrote it (src/admit.py --by): the verdict}, from a trial's folder or from a file `keep` made of it."""
+    if out and out.is_file():
+        return json.loads(out.read_text())["verdicts"]
+    return {said["by"]: said for p in (sorted(out.glob("changes/*/verdict.json")) if out else ()) for said in [json.loads(p.read_text())]}
+
+
 def said_of(out: Path | None, name: str) -> dict:
-    """The verdict on the change of that name (src/admit.py --by NAME)."""
-    found = [said for p in (out.glob("changes/*/verdict.json") if out else ()) if (said := json.loads(p.read_text()))["by"] == name]
-    return found[0] if found else {}
+    return verdicts(out).get(name) or {}
+
+
+def keep(out: Path, items: list) -> dict:
+    """What is kept in the repository: every verdict without the places of this machine, and every answer, by the version that gave it."""
+    names = {"was": "as it was moved in", "is": None}
+    said, answers = verdicts(out), {}
+    for name, one in said.items():
+        for key in ("candidate", "question", "asked"):
+            one.pop(key, None)
+        at = out / "changes" / one["change"]
+        for which, place in (("was", at), ("is", at / "sealed")) if one["tried"] else ():
+            kept = out / "answers" / tree.of(tree.files(place / "tree"))[:16]
+            answers[names[which] or name] = {i["id"]: [{"sql": (got["artifact"] or {}).get("sql"), "usd": round(got["usd"], 6), "status": got["status"]}
+                                                       for n in (1, 2) for got in [json.loads((kept / str(n) / f"{i['id']}.json").read_text())]] for i in items}
+    lines = [json.loads(line) for line in (out / "ledger.jsonl").read_text().splitlines()]
+    return {"verdicts": said, "answers": answers, "ledger": {"usd": round(ledger(out), 4), "tries": len({row.get("try", n) for n, row in enumerate(lines)}),
+                                                             "of_unknown_price": sum(bool(row.get("unpriced")) for row in lines)}}
 
 
 def usual(said: dict) -> str:
@@ -166,7 +189,7 @@ def table(made: dict, gate: Path, sealed: Path | None) -> str:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("do", choices=("ask", "changes", "spent", "table"))
+    p.add_argument("do", choices=("ask", "changes", "spent", "keep", "table"))
     p.add_argument("where", nargs="+")
     a = p.parse_args()
     lines = lambda path: [json.loads(line) for line in Path(path).read_text().splitlines()]                 # noqa: E731
@@ -178,6 +201,9 @@ def main() -> int:
     elif a.do == "changes":
         practice, runs, mini, out, *gepa = map(Path, a.where)
         print(json.dumps(changes(json.loads(practice.read_text()), runs, lines(mini), out.resolve(), gepa[0] if gepa else None), indent=1))
+    elif a.do == "keep":
+        out, items, to = map(Path, a.where)
+        to.write_text(json.dumps(keep(out, json.loads(items.read_text())), ensure_ascii=False, indent=None, separators=(",", ":")).replace('},"', '},\n"') + "\n")
     elif a.do == "spent":
         print(spent([Path(w) for w in a.where]))
     else:
