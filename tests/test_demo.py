@@ -1,5 +1,8 @@
 """The first thing a reader runs: tools/demo.py does what the README prints, and says so when it does
-not. And the numbers of the two cases on main, as the README gives them, are the scoreboards'."""
+not. And the numbers of the first two cases, as the README gives them, are the scoreboards', and those of
+case 6 its records'."""
+import importlib.util
+import json
 import os
 import re
 import subprocess
@@ -60,6 +63,25 @@ def test_a_tool_that_does_not_work_ends_the_demo(tmp_path):
     assert done.returncode == 1 and done.stderr.startswith("demo.py: ") and "Traceback" not in done.stderr
 
 
+def test_a_python3_that_has_no_pyyaml_is_named_before_anything_runs(tmp_path, monkeypatch, capsys):
+    """Started as python3.12, say, where `python3` is another Python: the scripts of the package would fail in it."""
+    spec = importlib.util.spec_from_file_location("demo", ROOT / "tools/demo.py")
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    spec.loader.exec_module(module)
+    other = tmp_path / "bin/python3"
+    other.parent.mkdir()
+    other.write_text("#!/bin/sh\nexit 1\n")
+    other.chmod(0o755)
+    monkeypatch.setenv("PATH", str(other.parent))
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "elsewhere/python3.12"))
+    monkeypatch.setattr(sys, "argv", ["demo.py"])
+    with pytest.raises(SystemExit) as ended:
+        module.main()
+    assert f"{other} has no PyYAML" in ended.value.code and "README" in ended.value.code
+    assert capsys.readouterr().out == ""
+
+
 @pytest.mark.parametrize("row, command, right, columns", [
     ("Case 1", ["tools/scoreboard.py", "--results", "bench/case1/batch1/sonnet"], "states_correct",
      ["script", "bare-agent", "bare-agent-shell", "satec-v0", "satec-v1"]),
@@ -75,3 +97,16 @@ def test_the_readme_gives_the_scoreboards_numbers(row, command, right, columns):
         assert board[right][column] == f"{count}/3"
         places = len(dollars.partition(".")[2])
         assert f"{float(board['usd'][column]):.{places}f}" == dollars
+
+
+def test_the_readme_gives_case_6_as_its_records_have_it():
+    desk, sql, answers = (json.loads((ROOT / "bench/case6/results" / name).read_text())
+                          for name in ("desk/exam.json", "sql/exam.json", "sql/round2/answers.json"))
+    first, of = sql["by_question"], 2 * len(answers)
+    was, between, now = (sum(one["wrong"] is None for a in answers for one in a[name]) for name in ("moved in", "after round one", "last"))
+    for said in (f"| {desk['items']} disagreements planted between its analysts, which it should bring up | {desk['was']} | {desk['is']} | yes |",
+                 f"| {first['items']} public questions | {first['was']} right | {first['is']} right | **no** |",
+                 f"| {len(answers)} other public questions, each asked twice | {was} of {of} right ({100 * was / of:.0f} in 100) "
+                 f"| {now} of {of} right ({100 * now / of:.0f} in 100) | yes |",
+                 f"the second alone brought {between} to {now}."):
+        assert README.count(said) == 1, said

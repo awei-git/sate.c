@@ -25,6 +25,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -32,6 +33,8 @@ import textwrap
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
 
+if sys.version_info < (3, 12):
+    sys.exit(f"demo.py needs Python 3.12 or later, and this is {sys.version.split()[0]}")
 try:
     import yaml
 except ModuleNotFoundError:
@@ -186,6 +189,10 @@ def main():
     args = parser.parse_args()
     # The package's scripts are started as `python3`: this one, with the PyYAML that was found above.
     os.environ["PATH"] = os.pathsep.join((str(Path(sys.executable).parent), os.environ.get("PATH", "")))
+    found = shutil.which("python3")
+    if not found or subprocess.run([found, "-c", "import yaml"], capture_output=True).returncode:
+        sys.exit(f"demo.py: the package's scripts are started as `python3`, and {found or 'the PATH'} has no "
+                 f"{'PyYAML' if found else 'python3'}. Run the demo from a virtual environment, as the README shows.")
     if args.keep and args.keep.exists():
         parser.error(f"{args.keep} already exists")
     with tempfile.TemporaryDirectory(prefix="satec-demo-") as scratch:

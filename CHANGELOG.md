@@ -14,8 +14,24 @@ version may change the project-package format or the command line, and says so h
   rest of it runs. `--answer reject` shows the other ending. It is the first thing in the README,
   with its output, and a test holds the two to each other.
 - README: the numbers of the project in one place, each with the record or the command it comes
-  from, and the ones that cannot be checked marked unverified. Cases 3 to 6 are listed as draft
-  evidence.
+  from, and the ones that cannot be checked marked unverified. Case 6 has a table of its own; cases
+  3 to 5 are listed as draft evidence.
+- Case 6 ([`bench/case6`](bench/case6/)): three old systems. A script tells each of one of its
+  mistakes, the system's own tuner, a larger model, adds to its prompt, a person approves the change, and
+  the system is examined on items made or opened only when the change was final. A
+  trading desk brings up 91 of 96 planted disagreements where it brought up 75; a review of articles before
+  they are published is right on 200 of 200 where it was on 182; LangChain's SQL agent goes from 159 to 171 of 251 questions,
+  which is not enough to pass. No line of the engine was changed for it.
+- `projects/package-improver` and `bench/case6/many.py`: the second round of case 6's SQL agent. A package that reads
+  all wrong answers at once, with the right queries, and may change the prompt and the tools, and a trial of its change on many
+  questions, several times, counted by cause. The agent was also given BIRD's notes on the columns, and the new tool reads
+  them. On 99 other questions it goes from 61 right answers in 100 before both rounds, and 67 after the first, to 81, which
+  passes: 20.2 points more than before both rounds, 14.6 more than after the first. How much of that is the notes' was not
+  measured. Its rules and what came out are in [`round-two.md`](bench/case6/round-two.md).
+- `projects/desk-days`: the trading desk as a package, and what it runs on: the made-up markets, the driver that makes
+  the faults happen, and the judge ([`bench/case3`](bench/case3/), [`bench/case4`](bench/case4/)).
+- `projects/sql-agent`: LangChain's SQL agent as a package, without the fourth of its tools, a model that
+  checks a query.
 
 ### Changed
 

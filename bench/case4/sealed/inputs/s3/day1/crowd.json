@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "QCCC",
+      "name": "Qecacoci perpetual swap",
+      "contract": "QCCC-PERP",
+      "observed_on": "2026-12-15",
+      "positioning": {
+        "funding_pct": -0.129,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 73.1,
+        "oi_change_5d_pct": 17.87,
+        "liquidation_cluster_usd": 29.96,
+        "long_short_ratio": 0.454,
+        "volume_24h_usd_millions": 31.1
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 339,
+        "mentions_change_24h_pct": 16.9,
+        "sentiment_polarity": -0.795
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -23.9
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "RWBQ",
+      "name": "Rewaboqi perpetual swap",
+      "contract": "RWBQ-PERP",
+      "observed_on": "2026-12-15",
+      "positioning": {
+        "funding_pct": -0.254,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 52.4,
+        "oi_change_5d_pct": 26.1,
+        "liquidation_cluster_usd": 32.44,
+        "long_short_ratio": 0.561,
+        "volume_24h_usd_millions": 23.52
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 383,
+        "mentions_change_24h_pct": 27.9,
+        "sentiment_polarity": -0.605
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -14.3
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "TTLX",
+      "name": "Tetaloxi perpetual swap",
+      "contract": "TTLX-PERP",
+      "observed_on": "2026-12-15",
+      "positioning": {
+        "funding_pct": 0.271,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 76.6,
+        "oi_change_5d_pct": 27.71,
+        "liquidation_cluster_usd": 38.78,
+        "long_short_ratio": 1.75,
+        "volume_24h_usd_millions": 21.43
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 449,
+        "mentions_change_24h_pct": 34.5,
+        "sentiment_polarity": 0.718
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 29.7
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "FZML",
+      "name": "Fezamoli launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-15",
+      "yes_price_pct": 53.41,
+      "volume_24h_usd_thousands": 58.1,
+      "price_history": [
+        {
+          "observed_on": "2026-12-14",
+          "yes_price_pct": 38.48
+        }
+      ]
+    }
+  ]
+}

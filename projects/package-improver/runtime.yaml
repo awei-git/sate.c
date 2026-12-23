@@ -1,0 +1,10 @@
+models:
+  - {id: careful, provider: claude-cli, model: claude-fable-5-2, version: "5.2", family: claude,
+     effort: medium, timeout_s: 1800}
+budget:                              # one change to one package, two attempts
+  - {dimension: money_usd, warning: 2.0, hard_cap: 2.5}
+  - {dimension: model_calls, warning: 2, hard_cap: 3}
+  - {dimension: attempts, warning: 2, hard_cap: 3}
+  - {dimension: tool_calls, warning: 30, hard_cap: 40}
+regression: {select: 4}
+claim_window_s: 1800

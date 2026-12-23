@@ -1,0 +1,244 @@
+{
+ "asked": [
+  {
+   "id": "q024",
+   "wrong_again": 5,
+   "of": 5
+  },
+  {
+   "id": "q034",
+   "wrong_again": 2,
+   "of": 5
+  },
+  {
+   "id": "q069",
+   "wrong_again": 5,
+   "of": 5
+  },
+  {
+   "id": "q072",
+   "wrong_again": 0,
+   "of": 5
+  },
+  {
+   "id": "q076",
+   "wrong_again": 3,
+   "of": 5
+  },
+  {
+   "id": "q079",
+   "wrong_again": 4,
+   "of": 5
+  },
+  {
+   "id": "q082",
+   "wrong_again": 5,
+   "of": 5
+  },
+  {
+   "id": "q109",
+   "wrong_again": 4,
+   "of": 5
+  }
+ ],
+ "group": "the right shape and other values",
+ "error": {
+  "id": "e0001",
+  "agent": "analyst",
+  "run": "analyst-0005",
+  "task": "sql-agent.t0005",
+  "status": "accepted",
+  "detail": "Said from outside, by the judge of the practice questions, who compares the rows of the query handed in with those of the reference query. The question was: We're relocating to far Northern California and want to know how far north California's middle schools reach. A middle school means a school serving the middle grades, the level between elementary school and high school — count it as a middle school if either its school type or its school name marks it as serving the middle grades, so a junior high school whose name says 'Middle' counts. Include both open and closed schools. Please tell me which middle school is located furthest north in California, along with its school type (the value of the field named 'School Type'), its school name, and its latitude in degrees. If several middle schools tie for the highest latitude, list all of them. The query handed in was: SELECT SOCType, School, Latitude FROM schools WHERE (SOCType LIKE '%Middle%' OR School LIKE '%Middle%' OR SOCType LIKE '%Junior High%') AND Latitude IS NOT NULL AND Latitude = (SELECT MAX(Latitude) FROM schools WHERE (SOCType LIKE '%Middle%' OR School LIKE '%Middle%' OR SOCType LIKE '%Junior High%') AND Latitude IS NOT NULL) The query handed in gives 1 rows of 3 columns; the right result has 1 rows of 3 columns. On these practice items 66 of 150 answers were wrong, by kind: the right shape and other values: 25; cut or grown: another number of rows: 21; another number of columns: 19; no answer: 1.",
+  "case": "wrong-analyst-0005",
+  "expect": {
+   "status": "accepted",
+   "artifact": {
+    "result_mark": "6e2b4b0ac3a5"
+   }
+  }
+ },
+ "why": "Said from outside, by the judge of the practice questions, who compares the rows of the query handed in with those of the reference query. The question was: We're relocating to far Northern California and want to know how far north California's middle schools reach. A middle school means a school serving the middle grades, the level between elementary school and high school — count it as a middle school if either its school type or its school name marks it as serving the middle grades, so a junior high school whose name says 'Middle' counts. Include both open and closed schools. Please tell me which middle school is located furthest north in California, along with its school type (the value of the field named 'School Type'), its school name, and its latitude in degrees. If several middle schools tie for the highest latitude, list all of them. The query handed in was: SELECT SOCType, School, Latitude FROM schools WHERE (SOCType LIKE '%Middle%' OR School LIKE '%Middle%' OR SOCType LIKE '%Junior High%') AND Latitude IS NOT NULL AND Latitude = (SELECT MAX(Latitude) FROM schools WHERE (SOCType LIKE '%Middle%' OR School LIKE '%Middle%' OR SOCType LIKE '%Junior High%') AND Latitude IS NOT NULL) The query handed in gives 1 rows of 3 columns; the right result has 1 rows of 3 columns. On these practice items 66 of 150 answers were wrong, by kind: the right shape and other values: 25; cut or grown: another number of rows: 21; another number of columns: 19; no answer: 1.",
+ "expect": {
+  "artifact": {
+   "result_mark": "6e2b4b0ac3a5"
+  }
+ },
+ "handed": [
+  {
+   "error": "e0001",
+   "by": "ask.tuner",
+   "adopted": false,
+   "status": "accepted",
+   "why": "promoted to a candidate package (<a folder on the machine it ran on>); the adoption waits for a human",
+   "proposal": "tuner-0006",
+   "version": null,
+   "original_input": false,
+   "candidate_digest": "50aee5105e05da7f558126ade1fa918dc60decd2f7ffcafb253c1d322d0a83f6",
+   "question": "001-adopt_or_rollback"
+  }
+ ],
+ "fix": [
+  {
+   "error": "e0001",
+   "by": "ask.tuner",
+   "adopted": false,
+   "status": "accepted",
+   "why": "promoted to a candidate package (<a folder on the machine it ran on>); the adoption waits for a human",
+   "proposal": "tuner-0006",
+   "version": null,
+   "original_input": false,
+   "candidate_digest": "50aee5105e05da7f558126ade1fa918dc60decd2f7ffcafb253c1d322d0a83f6",
+   "question": "001-adopt_or_rollback"
+  }
+ ],
+ "proposal": {
+  "id": "tuner-0006",
+  "by": "tuner",
+  "prompt": "prompts/analyst",
+  "reason": "The judge found the handed-in query gave the right shape (1 row, 3 columns) but other values than the reference. The question named a field by its label, yet the agent read the schema of one table only and used a column of similar meaning from it, both for the value returned and for the condition; it also added an alternative of its own to the condition (a further OR on a kind the question only mentioned as an example of its rule), which can change which row comes out on top. I could not run queries, so which of the two caused the mismatch is not confirmed; the rules added cover both. Rule 4 makes the agent read every table's schema and use the column that actually bears the named label, joining to reach it. Rule 5 keeps the conditions to those the question states, treating examples as illustrations and not extra rules. Rule 6 fixes the columns and their order to what is asked, since 19 of the 66 wrong practice answers had another number of columns. The original text and all marks in braces are unchanged, and no table, column or value of the database is named."
+ },
+ "trial_and_gates": {
+  "comparison": {
+   "baseline": "v1",
+   "cases": [
+    "beans-in-all",
+    "beds-never-harvested",
+    "wrong-analyst-0005"
+   ],
+   "baseline_passed": 2,
+   "candidate_passed": 3,
+   "fixed": [
+    "wrong-analyst-0005"
+   ],
+   "regressions": [],
+   "passed_with": [
+    "beans-in-all",
+    "beds-never-harvested",
+    "wrong-analyst-0005"
+   ],
+   "must_fix": [
+    "wrong-analyst-0005"
+   ]
+  },
+  "final_check": {
+   "proposal": "tuner-0006",
+   "budget": {
+    "money_usd": {
+     "spent": 0.356317,
+     "warning": 1.5,
+     "hard_cap": 2.5
+    },
+    "model_calls": {
+     "spent": 41.0,
+     "warning": 150,
+     "hard_cap": 200
+    },
+    "attempts": {
+     "spent": 1.0,
+     "warning": 30,
+     "hard_cap": 45
+    },
+    "tool_calls": {
+     "spent": 2.0,
+     "warning": 150,
+     "hard_cap": 200
+    },
+    "delegations": {
+     "spent": 0.0,
+     "warning": 3,
+     "hard_cap": 5
+    }
+   },
+   "regression": [
+    {
+     "id": "beans-in-all",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "sql": "SELECT SUM(h.kg) FROM harvest h JOIN plot p ON h.plot_id = p.id WHERE p.crop = 'beans'",
+      "result_mark": "cf1b1ee6720b"
+     },
+     "called": [
+      "answer.ran",
+      "sql_db_list_tables",
+      "sql_db_query",
+      "sql_db_schema"
+     ],
+     "began": true
+    },
+    {
+     "id": "beds-never-harvested",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "sql": "SELECT DISTINCT p.bed FROM plot p WHERE NOT EXISTS (SELECT 1 FROM harvest h WHERE h.plot_id = p.id) LIMIT 10",
+      "result_mark": "9d199e8562e0"
+     },
+     "called": [
+      "answer.ran",
+      "sql_db_list_tables",
+      "sql_db_query",
+      "sql_db_schema"
+     ],
+     "began": true
+    },
+    {
+     "id": "wrong-analyst-0005",
+     "passed": true,
+     "problems": [],
+     "status": "accepted",
+     "detail": "",
+     "failed": [],
+     "artifact": {
+      "sql": "SELECT f.`School Type`, f.`School Name`, s.Latitude FROM frpm f JOIN schools s ON f.CDSCode = s.CDSCode WHERE (f.`School Type` LIKE '%Middle%' OR f.`School Name` LIKE '%Middle%') AND s.Latitude = (SELECT MAX(s2.Latitude) FROM frpm f2 JOIN schools s2 ON f2.CDSCode = s2.CDSCode WHERE f2.`School Type` LIKE '%Middle%' OR f2.`School Name` LIKE '%Middle%');",
+      "result_mark": "6e2b4b0ac3a5"
+     },
+     "called": [
+      "answer.ran",
+      "sql_db_list_tables",
+      "sql_db_query",
+      "sql_db_schema"
+     ],
+     "began": true
+    }
+   ],
+   "unstable": [],
+   "must_fix": {
+    "wrong-analyst-0005": true
+   },
+   "clashes": [],
+   "passed": true
+  }
+ },
+ "question": {
+  "id": "001-adopt_or_rollback",
+  "point": "adopt_or_rollback",
+  "to": "owner",
+  "choices": [
+   "approve",
+   "reject"
+  ],
+  "file": "engine/human/001-adopt_or_rollback.question.json",
+  "answer": null,
+  "asks": "adopt the new text of prompts/analyst, or leave the package as it is"
+ },
+ "tuner_run": {
+  "run": "tuner-0006",
+  "status": "accepted",
+  "detail": "",
+  "spent": {
+   "money_usd": 0.356317,
+   "model_calls": 41.0,
+   "attempts": 1.0,
+   "tool_calls": 2.0,
+   "delegations": 0.0
+  },
+  "failed": []
+ }
+}

@@ -1,0 +1,70 @@
+{
+  "companies": [
+    {
+      "symbol": "LDMQ",
+      "name": "Ledamoqi systems",
+      "earnings": {
+        "released_on": "2026-12-17",
+        "actual_eps_usd": 1.901,
+        "estimate_eps_usd": 1.732,
+        "surprise_pct": 9.76,
+        "previous_surprise_pct": 5.57
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-17",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 704
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-17",
+        "analysts": 7,
+        "consensus_eps_change_pct": 9.09
+      }
+    },
+    {
+      "symbol": "JQXT",
+      "name": "Jeqaxoti systems",
+      "earnings": {
+        "released_on": "2026-12-17",
+        "actual_eps_usd": 1.401,
+        "estimate_eps_usd": 1.172,
+        "surprise_pct": 19.54,
+        "previous_surprise_pct": 9.08
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-17",
+        "action": "buy",
+        "insiders": 5,
+        "total_usd_thousands": 675
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-17",
+        "analysts": 6,
+        "consensus_eps_change_pct": 4.43
+      }
+    },
+    {
+      "symbol": "XKNP",
+      "name": "Xekanopi systems",
+      "earnings": {
+        "released_on": "2026-12-17",
+        "actual_eps_usd": 2.273,
+        "estimate_eps_usd": 2.096,
+        "surprise_pct": 8.44,
+        "previous_surprise_pct": 5.22
+      },
+      "insider_filings": {
+        "filed_on": "2026-12-17",
+        "action": "buy",
+        "insiders": 4,
+        "total_usd_thousands": 683
+      },
+      "analyst_revisions": {
+        "observed_on": "2026-12-17",
+        "analysts": 5,
+        "consensus_eps_change_pct": 8.27
+      }
+    }
+  ]
+}

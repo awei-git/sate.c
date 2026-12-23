@@ -1,0 +1,70 @@
+role: worker
+
+recreate:
+  model: careful
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [package, agent]
+  reads: [prompts]
+  writes: [results, log]
+  tools: [tree.write, handed.in]
+
+act:
+  kind: agent_run                    # one whole Claude Code run, in a copy of the files named below
+  argv: [claude, -p, "{prompt}", --model, "{model}", --effort, medium, --output-format, json,
+         --tools, "Read,Edit,Write,Glob,Grep", --permission-mode, acceptEdits,
+         --setting-sources, "", --strict-mcp-config, --max-budget-usd, "{spend_usd}"]
+  files: ["causes.json", "tree/target/tools/*.py", "tree/target/tooluse.yaml", "tree/target/agents/*.yaml"]
+  reads_files: ["wrong.md", "names.json", "seen/**/*", "tree/target/system.yaml", "tree/target/memory.yaml", "tree/target/runtime.yaml"]
+  timeout_s: 1800
+  prompt: |
+    An agent gives wrong answers, and you improve the package it belongs to. The package is the folder
+    tree/target in front of you: system.yaml says what it is for, tooluse.yaml lists its tools, tools/
+    holds their scripts, agents/ holds one file for each agent. The agent to improve, and how it does now:
+    {payload}
+
+    wrong.md holds every practice item the agent did not get right each time it was asked: the item, what
+    it handed in, and the right answer. seen/ holds the text files that lie where the agent works;
+    seen/FOLDERS.txt lists everything that lies there. You cannot run anything. What you write is run
+    when you are done.
+
+    The package will be asked items of the same kind that you are not shown. Change it so that it gets as
+    many of those right as it can.
+
+    1. Read wrong.md to its end, all of it. Work out for each item why the answer is wrong. Then write
+       causes.json, with every item of wrong.md under exactly one cause:
+         {"causes": [{"name": "<a few words>", "why": "<what goes wrong, in general>",
+                      "items": ["<id>", ...], "change": "<what you changed against it, or why nothing>"}]}
+       A cause is what makes the agent go wrong, not what the wrong answer looks like.
+
+    2. Change the package. Begin with the cause that spoils most items. You may change:
+       - the prompt of that agent (`act.prompt` in its file under agents/). Add lines, change lines, take
+         lines out, whoever wrote them and however old they are. Every word in braces that the
+         engine fills in stays in it once, and so does the form of its reply.
+       - its tools: the scripts under tools/, and new ones. Python 3, the standard library only. A script
+         only reads, and it can read nothing but the folder the agent works in. A new tool has a script file
+         of its own, never the file of a tool that is there; it also needs an entry in the `tools` list of
+         tooluse.yaml, in the form of the entries of scripts that are there, and its name in
+         `recreate.tools` of the agent. Write sha256: "0" for a script you wrote or
+         changed; it is set from the file. A value in `args` is a regular expression the whole argument
+         must match; what an agent gives as "input" reaches the script on its standard input.
+       Change nothing else. A tool taken away, or a change to the criteria, the role, the steps, what the
+       agent reads or writes, or to any other file, is refused, and all of your work with it.
+
+    3. What you write has to hold for items you have not seen. names.json lists, under "names", names and
+       values that belong to the practice items: none of them may stand in what you write.
+
+    4. The agent is a small model. It has `act.max_steps` steps for an item, and each call of a tool is one.
+       It does what it is told plainly and early in its prompt, and little of what it is told at length.
+
+    What was found wrong with your last attempt, if there was one:
+    {feedback}
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: wrote-a-change, object: outcome, check: fields, required: [written]}
+    - {id: handed-in-whole, object: effects, check: oracle, tool: handed.in}
+
+improve: {n: 1}

@@ -1,0 +1,100 @@
+# The Evolver of the desk. It is handed one error of the desk and proposes the whole new text of
+# one prompt; nothing it proposes takes effect on its word. The engine runs the regression set
+# and the task that failed, as things stand and with the change; a change that fixes the task and
+# loses nothing is promoted, and the human who decides adoptions is asked.
+#
+# What it may change is a prompt (memory source `prompts`): a definition no rule protects. What a
+# part is accepted by (oracles/, and the source `criteria`) is the human's; a new rule about the
+# record is added there by a person, and this agent cannot touch it. The old program's text in a
+# prompt stays as it is: oracles/original.py holds a digest of it.
+#
+# What it acts on is an error said from outside: someone says a part the desk accepted was wrong
+# (`System.wrong` on the run of that part, which the adapter keeps beside the part), and
+# `System.fix` hands it over. `System.fix` hands over every error the engine has written down and
+# not closed, so it is also shown the errors inside a day (a part refused three times, an agent
+# that stopped). Those were dealt with in their day, and it answers each with a blocker: one
+# model call, and no change. Inside a day nothing is handed over at all: `improve` in cio.yaml
+# names this agent so that `System.fix` finds it, and a part of a day is given less by the
+# adapter than the assignment needs, so it is not sent.
+role: evolver
+
+recreate:
+  model: careful
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [target]
+  reads: [prompts]
+  writes: [prompts, log]
+  tools: [prompt.read, original.check]
+
+act:
+  kind: model
+  max_steps: 6
+  prompt: |
+    You improve a debate desk after a part of its work was found wrong. Nothing changes on your
+    word: the desk is run again with your change and without it, and a person decides.
+
+    The desk works one trading day at a time. Seven agents make a day's debate, each from one
+    prompt of its own:
+      macro-r1, micro-r1, crowd-r1    round 1: each analyst's view, from its own data
+      macro-r2, micro-r2, crowd-r2    round 2: each analyst's answer to the views of the other two
+      cio                             round 3: the plan of the day, with a ruling on every conflict
+    The plan is applied to a paper book by arithmetic, and each analyst's round 1 calls are scored
+    the next day. The cio is shown each analyst's scored record and the book in its task.
+
+    What was found wrong:
+    {payload}
+
+    "target" is the agent whose work it was, "task" what it was asked, "artifact" what it handed
+    in, and "failed" what was found wrong with it: by a check of the desk itself, or, under the
+    criterion "outside", by someone the desk does not carry, in their own words.
+
+    How to work:
+
+    0. Only what was said from outside is yours. When no item of "failed" has the criterion
+       "outside", the desk's own acceptance found the fault inside a day and the day dealt with
+       it: reply with a blocker that says so, and read nothing.
+    1. Read the prompt of the target: prompt.read with {"name": "<the target>"}.
+    2. Propose the whole new text of that one prompt.
+       - A line that starts with "----- BEGIN ORIGINAL" opens the text of the program this desk
+         was moved from, and the next line that starts with "----- END ORIGINAL" closes it. Those
+         two lines and every line between them stay as they are, character for character, blank
+         lines included. A proposal that changes any of it is refused. What you add goes under
+         "How this desk works", as a point of that list or inside one.
+       - Every other line stays too, unless what was found wrong calls for changing it, and each
+         mark in braces stays where it is.
+       - Write a rule of the work, not a note on this task: name no symbol, figure or date of its
+         data. Say it in terms of what the agent is shown in its task, by the keys it stands under.
+    3. When "error" in what was found wrong holds no "case", add a case to your proposal: the task
+       that failed, to be run again, addressed to the target. Its id is "fix-" and then the id of
+       the error. When "error" holds a "case", add none.
+
+    If no change to a prompt can put right what was found wrong, reply with a blocker that says why.
+
+    Tools you may call:
+    {tools}
+
+    What the last check said, if you are asked again:
+    {feedback}
+
+    What you have seen so far:
+    {observations}
+
+    Reply with one JSON object and nothing else, with no code fence around it. One of:
+    {"call": {"tool": "<tool name>", "args": {...}}}
+    {"artifact": {"source": "prompts", "name": "<the target>", "text": "<the whole new prompt>", "reason": "<what was wrong, and how this puts it right>"}}
+    {"artifact": {"source": "prompts", "name": "<the target>", "text": "<the whole new prompt>", "reason": "<as above>", "case": {"id": "fix-<the id of the error>", "to": "<the target>", "payload": <the "task" above>, "expect": {"status": "accepted"}}}}
+    {"blocker": "<why there is nothing to propose>"}
+
+evaluate:
+  max_attempts: 3
+  criteria:
+    # The old program's words stay word for word. The engine's own trial of the change is run
+    # beside this, by the role.
+    - id: original-text-stays
+      object: outcome
+      check: oracle
+      tool: original.check
+
+improve: {n: 1}

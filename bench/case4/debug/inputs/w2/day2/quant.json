@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "FXNM",
+      "score": -0.762,
+      "action": "sell",
+      "coverage": 56
+    },
+    {
+      "symbol": "TQQD",
+      "score": -0.779,
+      "action": "sell",
+      "coverage": 45
+    }
+  ]
+}

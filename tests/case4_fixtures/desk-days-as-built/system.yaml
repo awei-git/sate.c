@@ -1,0 +1,31 @@
+# Column C of bench/case4: a desk that works one trading day at a time, moved in from the old
+# program under bench/case4/original. The debate is that program's (llm/debate.py), its prompts
+# word for word; around it, each day, yesterday's calls are scored and today's plan is applied to
+# a paper book.
+#
+#   macro-r1, micro-r1, crowd-r1       round 1: each analyst's view, from its own slice and the book
+#   macro-r2, micro-r2, crowd-r2       round 2: each analyst's answer to the other two views
+#   cio                                round 3: the plan of the day
+#   tuner                              the Evolver: proposes a change to one prompt after an error
+#
+# No agent chairs the day. The order of a day is fixed (score, debate, fill, checkpoint, done),
+# and what must not happen twice is kept in files, so the adapter (bench/case4/run_package.py)
+# walks it: it hands each part of the debate to its agent as a task of its own, with the day's
+# data in the task, and does the arithmetic itself with the functions of oracles/rules.py. A part
+# is one model call when nothing is asked again; a day is seven.
+#
+# Each part is accepted where it is made, by oracles/rules.py: rules 1 to 4 of the case as far as
+# they can be read on that part. The agent that made it is the one asked again.
+#
+# The world of a task is a folder with the day's files and book.json, the book before the day's
+# fills. The folder bench/case3 must be on PATH (the oracle imports case 3's reading from there),
+# and `python3` must be 3.10 or later. The adapter sees to both:
+#
+#   python3 bench/case4/run_package.py <day folder> --state <state folder>
+#
+# How the desk changes: agents/tuner.yaml.
+
+name: desk-days
+goal: Run one trading day of a debate desk (score yesterday's calls, hold the debate, apply its plan to the book), each part accepted where it is made.
+entry: cio
+systems: {}

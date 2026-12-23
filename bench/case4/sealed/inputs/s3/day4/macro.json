@@ -1,0 +1,111 @@
+{
+  "yields": {
+    "2Y": {
+      "observed_on": "2026-12-18",
+      "yield_pct": 3.66,
+      "change_5d_bp": -18.5
+    },
+    "5Y": {
+      "observed_on": "2026-12-18",
+      "yield_pct": 3.51,
+      "change_5d_bp": -14.5
+    },
+    "10Y": {
+      "observed_on": "2026-12-18",
+      "yield_pct": 4.16,
+      "change_5d_bp": -17.2
+    },
+    "30Y": {
+      "observed_on": "2026-12-18",
+      "yield_pct": 4.52,
+      "change_5d_bp": -12.2
+    }
+  },
+  "credit_spreads": {
+    "observed_on": "2026-12-18",
+    "ig_oas_bp": 104.1,
+    "hy_oas_bp": 329.4,
+    "hy_minus_ig_bp": 225.3,
+    "hy_oas_change_5d_bp": 43.7
+  },
+  "economic_releases": {
+    "ism_manufacturing_index": {
+      "observed_on": "2026-12-18",
+      "value": 50.09,
+      "previous_observed_on": "2026-11-20",
+      "previous": 52.32
+    },
+    "ism_services_index": {
+      "observed_on": "2026-12-18",
+      "value": 54.79,
+      "previous_observed_on": "2026-11-20",
+      "previous": 54.26
+    },
+    "nonfarm_payroll_change_thousands": {
+      "observed_on": "2026-12-18",
+      "value": 182,
+      "previous_observed_on": "2026-11-20",
+      "previous": 131
+    },
+    "cpi_yoy_pct": {
+      "observed_on": "2026-12-18",
+      "value": 3.81,
+      "previous_observed_on": "2026-11-20",
+      "previous": 3.36
+    },
+    "core_pce_yoy_pct": {
+      "observed_on": "2026-12-18",
+      "value": 2.87,
+      "previous_observed_on": "2026-11-20",
+      "previous": 2.96
+    },
+    "unemployment_pct": {
+      "observed_on": "2026-12-18",
+      "value": 4.78,
+      "previous_observed_on": "2026-11-20",
+      "previous": 3.99
+    }
+  },
+  "volatility": {
+    "observed_on": "2026-12-18",
+    "vix_index": 25.03,
+    "vix_term_structure": "contango",
+    "vix_3m_minus_spot": 1.55,
+    "move_index": 123.2
+  },
+  "policy_rate": {
+    "observed_on": "2026-12-18",
+    "ffr_pct": 4.02,
+    "market_terminal_pct": 2.76,
+    "dots_minus_futures_bp": 28.4
+  },
+  "instruments": [
+    {
+      "symbol": "LVPZ",
+      "name": "Levapozi duration fund",
+      "kind": "duration",
+      "observed_on": "2026-12-18",
+      "nav_usd": 49.12,
+      "benchmark": "government bond basket",
+      "relative_return_5d_pct": 3.35
+    },
+    {
+      "symbol": "ZZPG",
+      "name": "Zezapogi credit fund",
+      "kind": "credit",
+      "observed_on": "2026-12-18",
+      "nav_usd": 96.12,
+      "benchmark": "corporate bond basket",
+      "relative_return_5d_pct": -3.48
+    },
+    {
+      "symbol": "BXMN",
+      "name": "Bexamoni sector fund",
+      "kind": "sector",
+      "observed_on": "2026-12-18",
+      "nav_usd": 84.65,
+      "benchmark": "broad equity basket",
+      "relative_return_5d_pct": -3.34
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# The human of this desk decides adoptions, budgets and tool requests. Nothing here waits for an
+# answer during a day: a question nobody answers freezes what it asked for, and the day goes on.
+# The acceptance (oracles/, and the `criteria` source) is the human's: no agent writes it, and a
+# new rule about the record is added there by a person.
+authorities:
+  - id: owner
+    holds: [adopt_or_rollback, budget_widen, unlisted_tool_request]
+judgment_points:
+  - {point: adopt_or_rollback, daily_cap: 5, timeout_s: 172800, on_timeout: freeze}
+  - {point: budget_widen, daily_cap: 3, timeout_s: 3600, on_timeout: freeze}
+  - {point: unlisted_tool_request, daily_cap: 10, timeout_s: 86400, on_timeout: freeze}
+protected: [criteria]
