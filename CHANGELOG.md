@@ -18,8 +18,8 @@ version may change the project-package format or the command line, and says so h
   all wrong answers at once, with the right queries, and may change the prompt and the tools, and a trial of its change on many
   questions, several times, counted by cause. The agent was also given BIRD's notes on the columns, and the new tool reads
   them. On 99 other questions it goes from 61 right answers in 100 before both rounds, and 67 after the first, to 81, which
-  passes; how much of that is the notes' was not measured. Its rules and what came out are in
-  [`round-two.md`](bench/case6/round-two.md).
+  passes: 20.2 points more than before both rounds, 14.6 more than after the first. How much of that is the notes' was not
+  measured. Its rules and what came out are in [`round-two.md`](bench/case6/round-two.md).
 - `projects/desk-days`: the trading desk as a package, and what it runs on: the made-up markets, the driver that makes
   the faults happen, and the judge ([`bench/case3`](bench/case3/), [`bench/case4`](bench/case4/)).
 - `projects/sql-agent`: LangChain's SQL agent as a package, without the fourth of its tools, a model that
