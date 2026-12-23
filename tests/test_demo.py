@@ -48,22 +48,25 @@ def test_the_package_changes_only_with_a_yes(tmp_path, answer):
     assert ("wrong as before" in done.stdout) == (answer == "reject")
 
 
-@pytest.mark.parametrize("wrong, ends", [
-    ("h.hexdigest()[::-1]", "no fix to ask about: the builder's run ended"),                              # the contract's cases see it
-    ('h.hexdigest()[::-1 if "alpha" in path else 1]', "no fix to ask about: wrong-desk-0001, the task that failed, fails with it"),  # only the task sees it
-    ('h.hexdigest()[::-1 if "foxtrot" in path else 1]', "no fix to ask about: wrong-desk-0001, the task that failed, fails with it")])
-def test_a_tool_that_is_wrong_about_a_file_ends_the_demo(tmp_path, wrong, ends):
-    """A copy of the repository whose kept tool returns a wrong digest, for every file or for one: the demo must not come out right."""
+@pytest.mark.parametrize("right, wrong, ends", [
+    # the contract's cases, which the builder is never shown, see the first; only the task itself sees the others
+    ("h.hexdigest()", "h.hexdigest()[::-1]", "the builder's run ended"),
+    ("h.hexdigest()", 'h.hexdigest()[::-1 if "alpha" in path else 1]', "wrong-desk-0001, the task that failed, fails with it"),
+    ("h.hexdigest()", 'h.hexdigest()[::-1 if "foxtrot" in path else 1]', "wrong-desk-0001, the task that failed, fails with it"),
+    ("path = sys.argv[1]", 'path = sys.argv[1].replace("alpha", "foxtrot")', "wrong-desk-0001, the task that failed, fails with it")])
+def test_a_tool_that_is_wrong_about_a_file_ends_the_demo(tmp_path, right, wrong, ends):
+    """A copy of the repository whose kept tool gives a wrong digest, for every file or for one, or the right
+    result of another file: the demo must not come out right."""
     for name in ("src", "projects", "bench/case2", "tools"):
         (tmp_path / "copy" / name).parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["cp", "-R", str(ROOT / name), str(tmp_path / "copy" / name)], check=True)
     diff = tmp_path / "copy/bench/case2/results/loop/change.diff"
     text = diff.read_text()
-    assert text.count("h.hexdigest()") == 1
-    diff.write_text(text.replace("h.hexdigest()", wrong))
+    assert text.count(right) == 1
+    diff.write_text(text.replace(right, wrong))
     done = demo(tmp_path, script=tmp_path / "copy/tools/demo.py")
-    said = done.stderr.splitlines()                        # where no sandbox is in force, the engine says so first
-    assert done.returncode == 1 and said[-1].startswith(f"demo.py: {ends}") and "Traceback" not in done.stderr, done.stderr
+    said = done.stderr.splitlines() or [""]                # where no sandbox is in force, the engine says so first
+    assert done.returncode == 1 and said[-1].startswith(f"demo.py: no fix to ask about: {ends}") and "Traceback" not in done.stderr, done.stderr
 
 
 def test_a_python3_that_has_no_pyyaml_is_named_before_anything_runs(tmp_path, monkeypatch, capsys):
@@ -108,9 +111,9 @@ def test_the_readme_gives_case_6_as_its_records_have_it():
                                   for name in ("desk/exam.json", "sql/exam.json", "sql/round2/answers.json", "sql/round2/exam.json"))
     first, of = sql["by_question"], 2 * len(answers)
     was, between, now = (sum(one["wrong"] is None for a in answers for one in a[name]) for name in ("moved in", "after round one", "last"))
-    rules = desk["worlds_that_kept_every_rule"]
+    rules, faults = desk["worlds_that_kept_every_rule"], desk["worlds_where_every_fault_happened"]
     passed = {True: "yes", False: "**no**"}
-    desk_did = desk["is_in_100"] >= 85 and rules["is"] == rules["of"] and desk["a_gain"]
+    desk_did = desk["is_in_100"] >= 85 and rules["is"] == rules["of"] == faults["is"] and desk["a_gain"]
     sql_did = first["is_in_100"] >= 60 and first["gain_in_points"] >= 5 and first["a_gain"]
     for row in (
             f"| A trading desk of the owner's, on made-up markets | {desk['items']} disagreements planted between its analysts, "

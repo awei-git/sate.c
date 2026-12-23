@@ -138,9 +138,10 @@ measured, and an answer now costs 1.9 times what it did before either round. The
 changes was shown mistakes on practice items and something of what is right, in the second round every
 right query. Simpler ways to the same gain were not tried.
 
-**The engine alone cannot do the second round yet.** Reading all the mistakes at once, and trying a change
-on many questions several times, is done by a script beside it, [`many.py`](bench/case6/many.py). The first
-two rows are the engine's own loop: told of one mistake at a time, it tried each change once.
+**The engine alone cannot do the second round yet.** Gathering all the mistakes for the improver, and trying
+its change on many questions several times, is done by a script beside the engine,
+[`many.py`](bench/case6/many.py). The first two rows are the engine's own loop: told of one mistake at a
+time, it tried each change once on that item and on the few cases it keeps, with the change and without.
 
 The records hold the result on every world and every question, and the agent's queries, but not the
 whole runs. `tests/test_case6_many.py` counts the last row again from its answers. A third system is

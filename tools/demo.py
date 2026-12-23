@@ -15,7 +15,7 @@ the trial of the fix, and the judge. Played back: what the models said. The desk
 three files the builder wrote and the desk's answer after the fix are the ones a live run left in
 bench/case2/results/loop. The tool calls between them, and the answers to the package's two small
 cases, are written here. The answer after the fix is only given when the new tool has returned the right
-result for every one of the six files, so a tool that is wrong about one of them does not pass.
+result for every one of the six files, asked one by one, so a tool wrong about one of them does not pass.
 
 Exit 0 if every step came out as it should, 1 if one did not.
 """
@@ -105,11 +105,14 @@ def replies(names, right, without, results):
 
 
 def result(world, name):
-    """What the tool must say of a file, worked out here from the file itself, as it stands in the model's prompt."""
+    """What must stand in the model's prompt once the tool was asked about a file: the call, and with it the
+    right result, worked out here from the file itself."""
     path, file = f"files/{name}", world / "files" / name
     says = {"error": "missing", "what": path} if not file.exists() else {
         "path": path, "bytes": file.stat().st_size, "sha256": hashlib.sha256(file.read_bytes()).hexdigest()}
-    return json.dumps(json.dumps(says))[1:-1]
+    asked = {"tool": TOOL, "args": {"path": path}, "result": {"exit": 0 if file.exists() else 1, "stdout": json.dumps(says) + "\n"}}
+    text = json.dumps([asked], indent=1)
+    return text[text.index("{"):text.rindex('"') + 1]
 
 
 def show(out, tools):
