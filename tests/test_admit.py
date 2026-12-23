@@ -67,7 +67,7 @@ def test_a_better_change_is_put_to_the_owner_and_nothing_is_written_before_the_a
     assert (said["verdict"], said["right"], said["gain_in_points"], said["times_the_cost"]) == ("passed", {"of": 20, "was": 6, "is": 18}, 60.0, 1.2)
     assert said["items"][3]["each"] == {"was": [False, False], "is": [True, True]}
     ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
-    assert len(ledger) == 41 and round(sum(row["usd"] for row in ledger), 4) == 0.452 and ledger[-1]["who"].endswith("/cases")
+    assert len(ledger) == 41 and round(sum(row["usd"] for row in ledger), 4) == 0.452 and ledger[-1]["who"] == "cases/answers-the-task"
     assert said["mended"] == IDS[3:9] and said["spoilt"] == [] and said["asked"] == "not_yet" and said["by"] == "somebody else's tool"
     assert len([a for a in bench.asked if a[1]]) == 40 and tree.files(bench.package) == before
 
@@ -356,11 +356,26 @@ def test_a_case_the_service_did_not_answer_loses_nothing(bench, monkeypatch, tmp
             raise NoService("the service is down")
         return was(self, model, prompt, system)
     monkeypatch.setattr(Runtime, "_claude_cli", model)
-    with pytest.raises(Stop, match="on a case of the package's own"):
+    with pytest.raises(Stop, match="a case of the package's own"):
         bench.trial().admit(bench.changed())
     assert not list((tmp_path / "out/changes").glob("*/verdict.json"))
     down.clear()
     assert bench.trial().admit(bench.changed())["verdict"] == "passed"
+
+
+def test_what_a_run_that_broke_had_spent_is_written_down(bench, tmp_path, monkeypatch):
+    was = admit.build_agentic_system.System.run
+
+    def run(self, payload, *args, **more):
+        out = was(self, payload, *args, **more)
+        if "q4" in str(payload):
+            raise OSError("the disk is full")
+        return out
+    monkeypatch.setattr(admit.build_agentic_system.System, "run", run)
+    with pytest.raises(OSError):
+        bench.trial().admit(bench.changed())
+    ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
+    assert [row["usd"] for row in ledger if row["who"].endswith("/q4")][0] == 0.01
 
 
 def test_no_answer_is_started_that_could_pass_the_cap(bench):

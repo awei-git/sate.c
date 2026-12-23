@@ -165,11 +165,11 @@ class Trial:
                 if self.spent + most > self.most:
                     raise Stop(f"the next answer could take this call past {self.most:g} USD; {SAY_IT_AGAIN}")
                 self.spent += most                               # held until what it did cost is known
-            cost = 0.0
+            asked = []                                           # the system that answers: its own ledger says what was spent, also when it broke
             try:
-                out = self._ask(folder, item)
-                cost = float(out["probe"]["cost"].get("money_usd") or 0.0)
+                out = self._ask(folder, item, asked)
             finally:
+                cost = sum(unit.hurm.runtime.budget.spent["money_usd"] for unit in asked)
                 self._charge(f"{version[:16]}/{path.parent.name}/{item['id']}", cost, held=most)
             if _version(folder) != version:                      # an answer of nobody knows what is not kept
                 raise PackageError(f"{folder}: the package was changed while it was asked {item['id']}; nothing is said of it")
@@ -179,7 +179,7 @@ class Trial:
                 return
         raise Stop(f"{item['id']}: the model's service gave no reply ({out['detail'][:200]}); {SAY_IT_AGAIN}")
 
-    def _ask(self, folder: Path, item: dict) -> dict:
+    def _ask(self, folder: Path, item: dict, asked: list) -> dict:
         with tempfile.TemporaryDirectory(prefix="satec-admit-") as tmp:
             world = self.worlds / item["world"] if item.get("world") else Path(tmp) / "world"
             if item.get("world") and (item.get("files") or candidate.write_scopes(self.system)):     # what one answer writes, the next does not find
@@ -190,6 +190,7 @@ class Trial:
             unit = build_agentic_system.build(folder, Path(tmp) / "state", world=world, answers={}, trial=1,     # a copy: it improves nothing
                                               replies=self.replies and json.loads(json.dumps(self.replies[item["id"]])))
             _hide(unit, self.hide)
+            asked.append(unit)
             return unit.run(item["input"], to=self.rules["agent"], budget=self.rules["budget"]).as_dict()
 
     def right(self, answers: list) -> list:
@@ -260,16 +261,20 @@ class Trial:
             raise Stop(f"the package's own cases may spend {most:g} USD, and could take this call past {self.most:g}; {SAY_IT_AGAIN}")
 
         def failing(cases: list, where: Path) -> list:
-            said = runtime.run_cases(cases, live=self.replies is None, package_dir=where)
-            if any(r.get("error_class") == NoService.error_class for r in said):
-                raise Stop(f"the model's service gave no reply on a case of the package's own; {SAY_IT_AGAIN}")
-            return [c for c, r in zip(cases, said) if not r["passed"]]
+            failed = []
+            for case in cases:
+                before = runtime.budget.spent["money_usd"]
+                try:
+                    said, = runtime.run_cases([case], live=self.replies is None, package_dir=where)
+                finally:
+                    self._charge(f"cases/{case['id']}", runtime.budget.spent["money_usd"] - before)
+                if said.get("error_class") == NoService.error_class:
+                    raise Stop(f"the model's service gave no reply on {case['id']}, a case of the package's own; {SAY_IT_AGAIN}")
+                failed += [] if said["passed"] else [case]
+            return failed
         with runtime.budget.reset(None):
-            try:
-                lost = failing(failing(runtime.cases(), sealed), sealed)
-                return [c["id"] for c in lost if c not in failing(failing(lost, self.package), self.package)]
-            finally:
-                self._charge(f"{_version(sealed)[:16]}/cases", runtime.budget.spent["money_usd"])
+            lost = failing(failing(runtime.cases(), sealed), sealed)
+            return [c["id"] for c in lost if c not in failing(failing(lost, self.package), self.package)]
 
     def _put_to_the_owner(self, at: Path, said: dict, by: str) -> dict:
         """The question, made as sate/improve.py makes that of a tree, so that its answer is put through by the same code."""
