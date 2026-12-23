@@ -38,7 +38,7 @@ from pathlib import Path
 
 from hurm import sandbox
 from hurm.budget import Budget, Frame
-from records import LOCK, ModelFailed, PackageError, Timeout, case_id_problem, write_atomic
+from records import LOCK, ModelFailed, NoService, PackageError, Timeout, case_id_problem, write_atomic
 
 DIMENSIONS = ("money_usd", "model_calls", "attempts", "tool_calls", "delegations")
 REQUIRED = ("money_usd", "model_calls", "attempts")
@@ -313,14 +313,17 @@ class Runtime:
             limits = sandbox.Limits(write=(scratch,), network=True,                        # and it is held all the same
                                     hide=(*self.sealed(), *([self.world] if self.world else [])))
             self.held(f"model {model['id']}")
-            out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
+            try:
+                out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
+            except Timeout as late:
+                raise NoService(f"model {model['id']}: {late}") from None
         try:
             reply = json.loads(out)
             cost = float(reply.get("total_cost_usd") or 0.0)
         except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
-            raise ModelFailed(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
+            raise NoService(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
         if problem or reply.get("is_error") or not isinstance(reply.get("result"), str):
-            failed = ModelFailed(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
+            failed = NoService(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
             failed.cost = cost
             raise failed
         return reply["result"], cost
@@ -521,6 +524,7 @@ class Runtime:
                 results.append({"id": case["id"], "passed": not problems, "problems": problems,
                                 "status": out.get("status"), "detail": out.get("detail", ""),
                                 "failed": out.get("failed", []), "artifact": out.get("artifact"),
+                                "error_class": (out.get("probe") or {}).get("error_class"),
                                 "called": called, "began": began})   # False: it failed before the system was asked
         return results
 

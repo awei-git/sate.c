@@ -6,8 +6,9 @@
 It is given what case 6's improver was given and nothing of this case: the 150 practice questions with the reference query of
 each. It changes one text, the agent's prompt; its own way of working is left as it comes (three examples to a
 proposal, a candidate kept only if it does better on them, then tried on the other half of the questions). The model that
-reflects is the one the improver runs on. It stops at CALLS answers or at CAP USD, answers and reflections together.
-OUT/prompt.txt is what it hands in: the candidate it holds best on its own 75 validation questions.
+reflects is the one the improver runs on. It stops at CALLS answers or at CAP USD, answers and reflections together, looked
+at between its rounds: the round that crosses the line is finished. OUT/prompt.txt is what it hands in: the candidate it holds
+best on its own 75 validation questions, which may be the prompt it began with.
 """
 import argparse
 import hashlib
@@ -16,6 +17,7 @@ import os
 import shutil
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -28,10 +30,11 @@ for place in (str(ROOT), str(ROOT / "src")):
 import build_agentic_system  # noqa: E402
 from bench.case6 import many, sql  # noqa: E402
 from hurm.runtime import NO_CONNECTORS, NO_OUTSIDE_TOOLS, Runtime  # noqa: E402
+from records import NoService  # noqa: E402
 from sate import improve  # noqa: E402
 
 AGENT, PROMPT = ROOT / "projects/sql-agent", "agents/analyst.yaml"
-CALLS, CAP, JOBS, REFLECTS = 450, 5.0, 6, "claude-fable-5-2"
+CALLS, CAP, JOBS, TRIES, REFLECTS = 400, 4.5, 6, 3, "claude-fable-5-2"
 FILLED_IN = ("{payload}", "{tools}", "{feedback}", "{observations}")
 KEEP = ("\n\nA program fills these instructions in: " + ", ".join(FILLED_IN) + " must each stand in the new ones exactly once, and the form of the "
         "reply they ask for at their end must stay as it is. The new instructions are used for other questions of the same kind.")
@@ -46,20 +49,25 @@ class Agent:
     propose_new_texts = None                          # GEPA's own way of writing a new text
 
     def __init__(self, dbs: Path, right: dict, out: Path):
-        self.dbs, self.right, self.judge, self.out, self.usd = dbs, right, sql.judge_on(dbs), out, 0.0
+        self.dbs, self.right, self.judge, self.out, self.usd, self.guard = dbs, right, sql.judge_on(dbs), out, 0.0, threading.Lock()
 
     def note(self, who: str, usd: float):
-        self.usd += usd
-        with (self.out / "ledger.jsonl").open("a") as f:
+        with self.guard, (self.out / "ledger.jsonl").open("a") as f:
+            self.usd += usd
             f.write(json.dumps({"who": who, "usd": usd}) + "\n")
 
     def ask(self, prompt: str, item: dict) -> dict:
         with tempfile.TemporaryDirectory(prefix="case7-gepa-") as tmp:
             package = shutil.copytree(AGENT, Path(tmp) / "agent")
             (package / PROMPT).write_text(with_prompt((package / PROMPT).read_text(), prompt))
-            out = build_agentic_system.build(package, Path(tmp) / "state", world=self.dbs / item["input"]["db"], answers={}, trial=1).run(
-                item["input"], to="analyst", budget=sql.BUDGET).as_dict()
-        self.note(f"answer/{item['id']}", float(out["probe"]["cost"].get("money_usd") or 0.0))
+            for n in range(TRIES):
+                out = build_agentic_system.build(package, Path(tmp) / f"state{n}", world=self.dbs / item["input"]["db"], answers={}, trial=1).run(
+                    item["input"], to="analyst", budget=sql.BUDGET).as_dict()
+                self.note(f"answer/{item['id']}", float(out["probe"]["cost"].get("money_usd") or 0.0))
+                if out["probe"]["error_class"] != NoService.error_class:
+                    break
+            else:
+                raise SystemExit(f"{item['id']}: the model's service gave no reply: {out['detail'][:200]}")      # no wrong answer: the run ends
         return {"item": item, "artifact": out["artifact"] if out["status"] == "accepted" else None, "said": out["detail"]}
 
     def evaluate(self, batch, candidate, capture_traces=False):
@@ -85,13 +93,17 @@ class Agent:
 
     def reflect(self, prompt) -> str:
         argv = ["claude", "-p", prompt, "--model", REFLECTS, "--effort", "medium", "--tools", "", "--setting-sources", "", *NO_OUTSIDE_TOOLS, "--output-format", "json"]
-        with tempfile.TemporaryDirectory(prefix="case7-reflect-") as scratch:
-            said, problem = Runtime.launch(argv, scratch, 900, {**os.environ, **NO_CONNECTORS})
-        reply = json.loads(said)
-        self.note("reflect", float(reply.get("total_cost_usd") or 0.0))
-        if problem or reply.get("is_error"):
-            raise RuntimeError(f"the reflecting model did not answer: {problem or reply.get('result')}")
-        return reply["result"]
+        for _ in range(TRIES):
+            with tempfile.TemporaryDirectory(prefix="case7-reflect-") as scratch:
+                said, problem = Runtime.launch(argv, scratch, 900, {**os.environ, **NO_CONNECTORS})
+            try:
+                reply = json.loads(said)
+            except ValueError:
+                continue
+            self.note("reflect", float(reply.get("total_cost_usd") or 0.0))
+            if not problem and not reply.get("is_error"):
+                return reply["result"]
+        raise SystemExit(f"the reflecting model gave no reply: {problem or said[:200]}")
 
 
 def main() -> int:

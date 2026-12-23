@@ -12,12 +12,12 @@ from conftest import ROOT
 sys.path.insert(0, str(ROOT / "src"))
 import admit  # noqa: E402
 from hurm.runtime import Runtime  # noqa: E402
-from records import ModelFailed, PackageError, Stop  # noqa: E402
+from records import NoService, PackageError, Stop  # noqa: E402
 from sate import tree  # noqa: E402
 
 IDS = [f"q{n}" for n in range(10)]
 JUDGE = 'import json, sys\nprint(json.dumps([None if a["artifact"] and a["artifact"]["answer"] == a["item"]["right"] else "another answer" for a in json.load(sys.stdin)]))\n'
-RULES = {"agent": "agent", "times": 2, "budget": {"money_usd": 0.05}, "money_usd": 5, "gain": 0, "spoilt": 10, "never": [], "cost": 2.5}
+RULES = {"agent": "agent", "times": 2, "budget": {"money_usd": 0.05}, "money_usd": 5, "gain": 0, "spoilt": 25, "never": [], "cost": 2.5}
 
 
 @pytest.fixture
@@ -36,11 +36,11 @@ def bench(tmp_path, monkeypatch):
                 (folder / path.replace("__", ".")).write_text(text)
             return folder
 
-        def trial(self, out="out", judge=JUDGE, items=IDS, **rules):
+        def trial(self, out="out", judge=JUDGE, items=IDS, most=None, package=None, **rules):
             (tmp_path / "items.json").write_text(json.dumps([{"id": i, "input": {"task": f"How many, {i}?"}, "right": f"it is {i}"} for i in items]))
             (tmp_path / "judge.py").write_text(judge)
             (tmp_path / "rules.yaml").write_text(yaml.safe_dump({**RULES, **rules}))
-            return admit.Trial(self.package, tmp_path / "items.json", tmp_path / "judge.py", tmp_path / "rules.yaml", tmp_path / out, jobs=3)
+            return admit.Trial(package or self.package, tmp_path / "items.json", tmp_path / "judge.py", tmp_path / "rules.yaml", tmp_path / out, jobs=3, most=most)
 
         def answer(self, choice="approve", out="out"):
             question, = (tmp_path / out / "state/human").glob("*.question.json")
@@ -65,6 +65,7 @@ def test_a_better_change_is_put_to_the_owner_and_nothing_is_written_before_the_a
     before = tree.files(bench.package)
     said = bench.trial().admit(bench.changed(), by="somebody else's tool")
     assert (said["verdict"], said["right"], said["gain_in_points"], said["times_the_cost"]) == ("passed", {"of": 20, "was": 6, "is": 18}, 60.0, 1.2)
+    assert said["items"][3]["each"] == {"was": [False, False], "is": [True, True]} and said["cases_usd"] == 0.012
     assert said["mended"] == IDS[3:9] and said["spoilt"] == [] and said["asked"] == "not_yet" and said["by"] == "somebody else's tool"
     assert len([a for a in bench.asked if a[1]]) == 40 and tree.files(bench.package) == before
 
@@ -135,16 +136,16 @@ def test_a_folder_that_changes_nothing_is_refused(bench):
 
 def test_a_change_that_breaks_what_worked_is_refused_though_it_is_better_on_the_whole(bench):
     bench.right["Count twice."] = IDS[1:]
-    said = bench.trial(spoilt=5).admit(bench.changed())
+    said = bench.trial(spoilt=33).admit(bench.changed())
     assert said["gain_in_points"] == 60 and said["middle_95_of_the_gain"][0] > 0 and said["spoilt"] == IDS[:1]
-    assert said["verdict"] == "refused" and "1 of 10 items went from right every time to wrong every time" in said["why"][0] and "question" not in said
-    assert bench.trial("loose", spoilt=10).admit(bench.changed())["verdict"] == "passed"
+    assert said["verdict"] == "refused" and "1 of the 3 items that were right every time are wrong every time" in said["why"][0] and "question" not in said
+    assert bench.trial("loose", spoilt=34).admit(bench.changed())["verdict"] == "passed"
 
 
 def test_an_item_that_may_not_go_wrong_is_enough_to_refuse(bench):
     bench.right["Count twice."] = IDS[1:]
-    assert bench.trial("a").admit(bench.changed())["verdict"] == "passed"
-    said = bench.trial("b", never=["q0"]).admit(bench.changed())
+    assert bench.trial("a", spoilt=50).admit(bench.changed())["verdict"] == "passed"
+    said = bench.trial("b", spoilt=50, never=["q0"]).admit(bench.changed())
     assert said["verdict"] == "refused" and said["why"] == ["wrong on q0, which may not go wrong"]
     with pytest.raises(PackageError, match="not there: q77"):
         bench.trial("c", never=["q77"])
@@ -153,7 +154,12 @@ def test_an_item_that_may_not_go_wrong_is_enough_to_refuse(bench):
 def test_a_change_that_makes_answers_too_dear_is_refused(bench):
     bench.usd["Count twice."] = 0.026
     said = bench.trial().admit(bench.changed())
-    assert said["verdict"] == "refused" and said["times_the_cost"] == 2.6 and "2.60 times what it did" in said["why"][0]
+    assert said["verdict"] == "refused" and said["times_the_cost"] == 2.6 and "cost 0.5200 USD where they cost 0.2000; 2.5 times that is the most" in said["why"][0]
+
+
+def test_answers_that_cost_nothing_before_may_cost_nothing_now():
+    rows = [{"id": i, "in": i, "of": 2, "was": 0, "is": 2, "was_usd": 0, "is_usd": 0.01} for i in IDS]
+    assert admit.verdict(rows, RULES)["verdict"] == "refused" and admit.verdict([{**r, "is_usd": 0} for r in rows], RULES)["verdict"] == "passed"
 
 
 def test_a_gain_that_could_be_luck_is_not_shown_and_not_asked_about(bench, tmp_path):
@@ -171,7 +177,8 @@ def test_a_change_that_is_worse_is_said_to_be(bench):
 
 def test_too_few_items_show_nothing(bench):
     bench.right = {"": [], "Count twice.": IDS}
-    assert bench.trial("four", items=IDS[:4]).admit(bench.changed())["verdict"] == "not shown"
+    said = bench.trial("four", items=IDS[:4]).admit(bench.changed())
+    assert said["verdict"] == "not shown" and said["why"] == ["too few items to say anything"]
     assert bench.trial("five", items=IDS[:5]).admit(bench.changed())["verdict"] == "passed"
 
 
@@ -203,6 +210,53 @@ def test_a_change_is_tried_once_and_its_answers_serve_the_next_one(bench):
     bench.right["Count well."], bench.usd["Count well."] = IDS[:9], 0.01
     second = bench.trial().admit(bench.changed("Count well.", name="other"))
     assert second["tried_here"] == 1 and not any(words == "" and item for words, item in bench.asked[asked:])       # the package without a change is not asked again
+
+
+def test_the_same_change_on_another_package_is_another_trial(bench, tmp_path):
+    first, bench.right["Count well."], bench.usd["Count well."] = bench.trial().admit(bench.changed()), IDS, 0.012
+    other = bench.changed("Count well.", name="other")
+    said = bench.trial(package=other).admit(bench.changed())
+    assert said["change"] != first["change"] and said["right"] == {"of": 20, "was": 20, "is": 18} and said["verdict"] == "refused"
+
+
+def test_a_change_that_is_edited_while_it_is_tried_gets_no_verdict(bench, tmp_path, monkeypatch):
+    was = Runtime._claude_cli
+
+    def model(self, model, prompt, system):
+        if "hard cap" in prompt:                                                  # the last that is asked
+            agent = next(tmp_path.glob("out/changes/*/sealed/tree/target/agents/*.yaml"))
+            agent.write_text(agent.read_text().replace("Count twice.", "Count thrice."))
+        return was(self, model, prompt, system)
+    monkeypatch.setattr(Runtime, "_claude_cli", model)
+    with pytest.raises(PackageError, match="not what it was when it was asked"):
+        bench.trial().admit(bench.changed())
+    assert not list((tmp_path / "out/state/human").glob("*.question.json"))
+
+
+def test_what_the_items_are_worked_on_does_not_move_either(tmp_path):
+    package = shutil.copytree(ROOT / "projects/template", tmp_path / "agent")
+    (tmp_path / "shop").mkdir()
+    (tmp_path / "shop/a.txt").write_text("1")
+    for name, text in {"items.json": json.dumps([{"id": "a", "world": "shop", "input": {"task": "?"}}]), "judge.py": JUDGE, "rules.yaml": yaml.safe_dump(RULES)}.items():
+        (tmp_path / name).write_text(text)
+    go = lambda: admit.Trial(package, *(tmp_path / n for n in ("items.json", "judge.py", "rules.yaml", "out")))       # noqa: E731
+    go(), go()
+    (tmp_path / "shop/a.txt").write_text("2")
+    with pytest.raises(PackageError, match="a new trial takes a new folder"):
+        go()
+
+
+def test_nothing_is_tried_where_nothing_holds_a_packages_commands(tmp_path, monkeypatch):
+    package = shutil.copytree(ROOT / "projects/sql-agent", tmp_path / "agent")
+    changed = shutil.copytree(package, tmp_path / "changed")
+    (changed / "agents/analyst.yaml").write_text((changed / "agents/analyst.yaml").read_text().replace("3. Where", "3. Look first. Where"))
+    for name, text in {"items.json": json.dumps([{"id": "a", "input": {"db": "x", "question": "?", "evidence": ""}}]), "judge.py": JUDGE,
+                       "rules.yaml": yaml.safe_dump({**RULES, "agent": "analyst"})}.items():
+        (tmp_path / name).write_text(text)
+    monkeypatch.setattr(admit.sandbox, "backend", lambda: "none")
+    monkeypatch.setattr(Runtime, "_claude_cli", None)
+    with pytest.raises(Stop, match="nothing holds the commands"):
+        admit.Trial(package, *(tmp_path / n for n in ("items.json", "judge.py", "rules.yaml", "out"))).admit(changed)
 
 
 @pytest.mark.parametrize("moved", ({"spoilt": 50}, {"judge": JUDGE + "# softer\n"}, {"items": IDS[:9]}))
@@ -241,26 +295,69 @@ def test_no_command_of_a_package_that_is_tried_may_read_the_items_the_judge_or_t
 
 # -- what the model's service or the money stops is no wrong answer
 
-def test_an_answer_the_service_did_not_give_is_asked_for_again_and_never_counted(bench, monkeypatch):
+def test_an_answer_the_service_did_not_give_is_asked_for_again_and_never_counted(bench, tmp_path, monkeypatch):
     was, down = Runtime._claude_cli, []
 
     def model(self, model, prompt, system):
         if "q4?" in prompt and "Count twice." in prompt and len(down) < 4:
             down.append(1)
-            raise ModelFailed("the service is down")
+            failed = NoService("the service is down")
+            failed.cost = 0.002
+            raise failed
         return was(self, model, prompt, system)
     monkeypatch.setattr(Runtime, "_claude_cli", model)
-    with pytest.raises(Stop, match="the model did not answer"):
+    with pytest.raises(Stop, match="the model's service gave no reply"):
         bench.trial().admit(bench.changed())
     asked = len(bench.asked)
     said = bench.trial().admit(bench.changed())
     assert said["right"] == {"of": 20, "was": 6, "is": 18} and len(bench.asked) - asked < 21
+    row = next(r for r in said["items"] if r["id"] == "q4")
+    assert row["is_usd"] == 0.024                                                  # what the tries that failed cost is no part of what an answer costs
+    spent = sorted(json.loads(p.read_text())["spent"] for p in tmp_path.glob("out/answers/*/*/q4.json"))
+    assert spent == [0.01, 0.01, 0.012, 0.014]                                     # and is written down as spent
+
+
+def test_a_reply_the_package_cannot_read_is_a_wrong_answer_and_asked_for_once(bench, monkeypatch):
+    was, asked = Runtime._claude_cli, []
+
+    def model(self, model, prompt, system):
+        if "Count twice." in prompt and "How many" in prompt:
+            asked.append(1)
+            return "no JSON at all", 0.012
+        return was(self, model, prompt, system)
+    monkeypatch.setattr(Runtime, "_claude_cli", model)
+    said = bench.trial().admit(bench.changed())
+    assert said["verdict"] == "refused" and said["right"]["is"] == 0 and len(asked) == 40          # twice in a run, as the engine asks
+
+
+def test_a_case_the_service_did_not_answer_loses_nothing(bench, monkeypatch, tmp_path):
+    was, down = Runtime._claude_cli, [1]
+
+    def model(self, model, prompt, system):
+        if "hard cap" in prompt and down:
+            raise NoService("the service is down")
+        return was(self, model, prompt, system)
+    monkeypatch.setattr(Runtime, "_claude_cli", model)
+    with pytest.raises(Stop, match="on a case of the package's own"):
+        bench.trial().admit(bench.changed())
+    assert not list((tmp_path / "out/changes").glob("*/verdict.json"))
+    down.clear()
+    assert bench.trial().admit(bench.changed())["verdict"] == "passed"
 
 
 def test_no_answer_is_started_that_could_pass_the_cap(bench):
     with pytest.raises(Stop, match="past 0.1 USD"):
         bench.trial(money_usd=0.1).admit(bench.changed())
     assert 0.01 * len(bench.asked) <= 0.1 and 0 < len(bench.asked) < 20
+    with pytest.raises(Stop, match="past 0.05 USD"):
+        bench.trial("less", most=0.05).admit(bench.changed())
+
+
+def test_the_packages_own_cases_are_not_started_without_room_for_them(bench):
+    bench.usd, small = {"": 0.001, "Count twice.": 0.0012}, {"money_usd": 0.11, "budget": {"money_usd": 0.01}}
+    with pytest.raises(Stop, match="own cases may spend 0.1 USD"):
+        bench.trial(**small).admit(bench.changed())
+    assert bench.trial(**small).admit(bench.changed())["verdict"] == "passed"          # the answers are there: this call spends on the cases alone
 
 
 def test_what_one_answer_writes_the_next_does_not_find(tmp_path, monkeypatch):
@@ -297,7 +394,7 @@ def test_the_command_on_recorded_replies(bench, tmp_path, monkeypatch, capsys):
              *(x for name in ("items.json", "judge.py", "rules.yaml") for x in (f"--{name.split('.')[0]}", str(tmp_path / name)))]
     assert admit.main(given) == 0
     said = capsys.readouterr().out
-    assert said.startswith("passed: change ") and "0 of 20 answers before, 20 with it" in said and "mended     10 items" in said and "--settle" in said
+    assert said.startswith("passed: change ") and "no model was asked" in said.splitlines()[0] and "cost       not known" in said and "0 of 20 answers before, 20 with it" in said and "mended     10 items" in said and "--settle" in said
     question, = (tmp_path / "out/state/human").glob("*.question.json")
     question.with_name(question.name.replace("question", "answer")).write_text('{"choice": "approve"}')
     assert admit.main([str(bench.package), "--out", str(tmp_path / "out"), "--settle"]) == 0
@@ -322,15 +419,14 @@ def round_two(tmp_path_factory):
     return tmp, {v.name: v for v in versions}, answers
 
 
-@pytest.mark.parametrize("spoilt, cost, says, why", ((10, 2.5, "passed", None), (5, 2.5, "refused", "8 of 99 items"), (10, 1.5, "refused", "1.85 times")))
+@pytest.mark.parametrize("spoilt, cost, says, why", ((25, 2.5, "passed", None), (15, 2.5, "refused", "8 of the 51 items"), (25, 1.5, "refused", "1.5 times that is the most")))
 def test_the_change_that_passed_its_exam_under_three_sets_of_rules(round_two, spoilt, cost, says, why, monkeypatch):
     """The counts are those of the exam; whether the change gets in is then the owner's rule, said before."""
     monkeypatch.setattr(Runtime, "_claude_cli", None)                             # nothing is asked
     tmp, versions, answers = round_two
     out = tmp / f"out-{spoilt}-{cost}"
     (tmp / "rules.yaml").write_text(yaml.safe_dump({**RULES, "agent": "analyst", "spoilt": spoilt, "cost": cost}))
-    trial = admit.Trial(versions["moved in"], tmp / "items.json", tmp / "judge.py", tmp / "rules.yaml", out,
-                        replies=yaml.safe_load((ROOT / "tests/fixtures/replies/sql-agent.yaml").read_text()))
+    trial = admit.Trial(versions["moved in"], tmp / "items.json", tmp / "judge.py", tmp / "rules.yaml", out, replies=ROOT / "tests/fixtures/replies/sql-agent.yaml")
     for name in ("moved in", "last"):
         laid = tmp / f"laid-{name}"
         if not laid.exists():

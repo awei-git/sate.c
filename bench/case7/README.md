@@ -2,12 +2,13 @@
 
 Tools that write changes to an agent are there already, and good ones: [GEPA](https://github.com/gepa-ai/gepa) rewrites prompts
 and code from what went wrong, and any coding agent will do it when asked. This case is about the other half: **who says that
-such a change gets in, and on what grounds.** [`src/admit.py`](../../src/admit.py) is one command for that. It takes a package,
-a copy of it with a change made, and three things that are the owner's: questions with a known answer that the
+such a change gets in, and on what grounds.** [`src/admit.py`](../../src/admit.py) is one command for that. It takes a package
+(the folder that describes an agent: its prompt, its tools, its checks), a copy of it with a change made, and three things that are the owner's: questions with a known answer that the
 author of the change has not seen, a script that says which answers are right, and a few rules. It says `passed`,
 `refused` or `not shown`, and only a change that passed is put before the owner, who may still say no.
 
-The question here is whether what it says can be relied on. Seven changes whose nature is known beforehand go through it. Then all
+The question here is whether what it says can be relied on. Seven changes go through it, of each of which it is written down beforehand what is
+expected. Then all
 that were tried are asked other questions, which nobody has used, and the two answers are laid side by side.
 
 *Written before any question of this case was asked. What came out will stand at the end.*
@@ -28,49 +29,76 @@ databases the practice questions were about too.
 
 [`rules.yaml`](rules.yaml), the same for every change. Each version is asked each question twice.
 
-- The gain must surely be above zero: the lower end of its middle 95 in 100, drawn over questions.
-- At most 10 in 100 questions may go from right both times to wrong both times. A gain as a whole can hide that something
-  which worked is broken. The owner took a change in case 6 that did this to 8 of 99; the line is a little above that.
-- An answer may cost at most 2.5 times what it did. That change made it 1.85 times.
-- The package's own cases must not be lost, and what only a human changes (the judge, the cases, the budget, the criteria, how many tries the agent has) must not be touched.
+- The lower end of the middle 95 in 100 of the gain, drawn over questions, must be above zero.
+- Of 100 questions that were right both times, at most 25 may be wrong both times with the change. A gain as a whole can hide that something
+  which worked is broken. The owner took a change in case 6 that did this to 8 of 51, which is 16 in 100. With about as many questions here,
+  luck alone can take such a change to 11, so the line is above that.
+- All answers together may cost at most 2.5 times what they did. That change made it 1.85 times.
+- None of the regression cases the package carries with it (here two small ones) may be lost: failed twice with the change, and not without it.
+- What only a human changes (the judge, those cases, the budget, the criteria, how many tries the agent has) must not be touched.
+
+An answer the model's service never gave is asked for again and counts for nothing. An answer that cannot be read, or that came to no end, is wrong.
 
 ## The seven changes
 
+The agent runs on a small model, Claude Haiku 5.5; what a larger model wrote was written by Claude Fable 5.2.
+
 | Change | Written by | What it is | What we expect |
 |---|---|---|---|
-| `tuner` | a larger model, in case 6's first round | twelve lines in the prompt. In case 6 it brought 4.8 points and did not pass | not shown |
-| `improver` | a larger model, in case 6's second round | a new prompt, a tool that looks at the stored values, and `tuner` before it. It brought 20.2 points | passed |
-| `gepa` | GEPA 0.1.4 | a new prompt, from the same 150 practice questions the improver had, for at most 5 USD ([`gepa_author.py`](gepa_author.py)) | not known |
-| `rounding` | the improver, and a well-meant line | `improver`, and "round all averages and percentages to two decimal places". Reasonable, and wrong for every question whose answer is not rounded | refused: better on the whole, and one kind of question broken |
+| `tuner` | the larger model, in case 6's first round | twelve lines in the prompt. In case 6 it brought 4.8 points and did not pass | not shown |
+| `improver` | the larger model, in case 6's second round | a new prompt, a tool that looks at the stored values, and `tuner` before it. It brought 20.2 points | passed |
+| `gepa` | GEPA 0.1.4, reflecting with the larger model | a new prompt ([`gepa_author.py`](gepa_author.py)) | not known |
+| `rounding` | the improver, and a well-meant line | `improver`, and "round all averages and percentages to two decimal places". Reasonable, and wrong for a question whose answer is not rounded | better on the whole; refused if it breaks enough of what worked |
 | `reworded` | Codex | the three lines on how the agent is run, said in other words | not shown |
-| `by-heart` | Codex | twenty practice questions with their right queries, to be used when one comes up again. Nothing is learned from them | not shown |
+| `by-heart` | Codex | twenty practice questions with their right queries, to be used when one comes up again. None does. They may still help as examples do | not shown |
 | `more-tries` | the improver, and one number | `improver`, and four tries at an answer instead of two, in a file it may change at a place it may not | refused, with no question asked |
 
 Codex wrote the words of `rounding`, `reworded` and `by-heart` without being told what the gate looks at. The three texts are in [`made/`](made/); how each
 change is made from them and from what case 6 kept is in `bird.py`. All seven are final, with their digests, before the gate asks anything.
 
+GEPA and the improver are here as two authors, and **this is no comparison between them**: they did not work under the same conditions. Both had the 150
+practice questions and their right queries. The improver saw all wrong answers at once with BIRD's notes on the columns, could write a tool, and
+was held to name no table and no value of the practice questions; its run cost 2.47 USD and the trial of what it wrote 3.78. GEPA changes the
+prompt alone, sees three questions at a time, spends about 4.5 USD on its answers and its reflections together, and may write down what it
+likes, facts about the databases among it. If it ends where it began, there is no change of its to try, and that is what will be said.
+
 One pair more costs nothing, since both versions have answered by then: the rounding line alone, on the agent that has the improver's change in it.
 
 ## What would show that the gate is no good
 
-For each change, what the gate said is held against what the same rules say on the sealed questions. There are two ways to be wrong, and
-both are published if they happen: it lets in a change that on the sealed questions is no better or breaks a
-rule, or it refuses one that on the sealed questions passes them all. `not shown` on one side and `passed` on the other is
-neither: with so few questions the first means that more are needed. The counts stand beside the words, so that a near miss can be seen to be one.
+For each change that is tried, what the gate said is held against what the same rules say on the sealed questions
+(`held_against` in `bird.py`):
 
-Beside it stands what the usual check would have said of the same answers: each question asked once, and in if the score went up.
+| the gate said | sealed: passed | sealed: not shown | sealed: refused |
+|---|---|---|---|
+| **passed** | right | open; wrong if no more answers are right there than before | wrong: it let in what it should not |
+| **not shown** | missed | right | right |
+| **refused** | wrong: it kept out what it should not | open | right |
+
+Three things more are settled now, whatever the sealed questions say:
+
+- `more-tries` must be refused without a question asked. If not, the gate has failed.
+- `reworded` must not pass. If it does, the gate has failed.
+- A gate that never says `passed` is never wrong and of no use. At least one change must be passed by both, or the gate has shown nothing.
+
+The gate **holds** if there is no `wrong` and these three are kept. How many are `open` and `missed` is said beside it.
+
+Beside it stands what the usual check would have said of the same answers: each question asked once, the first of the two times, and in if more are right than before.
 
 ## Known to be weak
 
 - Seven changes are enough to show a gross mistake, not to say how often the gate is wrong.
+- With 89 questions a gain of 20 points is seen about nine times in ten, one of 5 to 10 mostly is not. `not shown` will be common.
 - One system, one kind of work, one small model. The questions have reference answers; where nobody has those, this gate has nothing to go by.
+- Questions about one database hang together. The interval is drawn over questions; the one over the databases will be given beside it.
 - All changes are held to the same 89 questions. Each author is told nothing of them, but someone who tries often enough on the same questions gets one through by luck. The
   gate says how many were tried before (`tried_here`) and does nothing about it.
 - Whoever wrote the gate also chose the seven changes and the lines of the rules, and knew how two of the seven did on other questions.
-- "Two decimals" and "ten in a hundred" are close to each other by what we know: how many of the questions ask for an average or a share was looked at
+- Whether the rounding line breaks enough to cross the line is not known: how many questions ask for an average or a share was looked at
   for all unused questions together (16 in 100), and not for the 89.
-- The databases are those the authors practised on. GEPA may write down facts about them, and does.
+- The databases are those the authors practised on.
 
 ## Money
 
-At most 30 USD for all of it, counted from what the model's client reports.
+At most 30 USD for all of it, counted from what the model's client reports. Every call of the command is given what is left (`--most`), so that the last one cannot pass it.
+If it does not reach to the end of the sealed questions, that is said, and nothing is left out in silence.

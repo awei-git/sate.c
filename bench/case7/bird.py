@@ -104,12 +104,38 @@ def changes(practice: list, runs: Path, mini: list, out: Path, gepa: Path | None
 
 
 def spent(folders: list) -> float:
-    return round(sum(json.loads(p.read_text())["usd"] for folder in folders for p in folder.glob("answers/*/*/*.json")), 4)
+    """Every answer, with the tries at it that failed, and the packages' own cases."""
+    return round(sum(json.loads(p.read_text())["spent"] for folder in folders for p in folder.glob("answers/*/*/*.json"))
+                 + sum(json.loads(p.read_text()).get("cases_usd", 0) for folder in folders for p in folder.glob("changes/*/verdict.json")), 4)
 
 
-def said_of(out: Path | None, change: str) -> dict:
-    path = out / "changes" / change / "verdict.json" if out else None
-    return json.loads(path.read_text()) if path and path.exists() else {}
+def said_of(out: Path | None, name: str) -> dict:
+    """The verdict on the change of that name (src/admit.py --by NAME)."""
+    found = [said for p in (out.glob("changes/*/verdict.json") if out else ()) if (said := json.loads(p.read_text()))["by"] == name]
+    return found[0] if found else {}
+
+
+def usual(said: dict) -> str:
+    """What the usual check would have said: each question asked once, the first time, and in if more are right than before."""
+    if not said.get("tried"):
+        return ""
+    was, now = (sum(r["each"][when][0] for r in said["items"]) for when in ("was", "is"))
+    return f"{'in' if now > was else 'out'} ({was} → {now})"
+
+
+WRONG, RIGHT, OPEN = "**wrong**", "right", "open"
+
+
+def held_against(gate: dict, sealed: dict) -> str:
+    """The gate's word against that of the same rules on the sealed questions: the nine cases the README lays down."""
+    if not gate or not sealed:
+        return ""
+    one, two = gate["verdict"], sealed["verdict"]
+    if one == "passed":
+        return RIGHT if two == "passed" else WRONG if two == "refused" or sealed["gain_in_points"] <= 0 else OPEN
+    if two == "passed":
+        return WRONG if one == "refused" else "missed"
+    return OPEN if one == "refused" and two == "not shown" else RIGHT
 
 
 def table(made: dict, gate: Path, sealed: Path | None) -> str:
@@ -120,9 +146,12 @@ def table(made: dict, gate: Path, sealed: Path | None) -> str:
             return [f"**{said['verdict']}**", "not asked", "", ""]
         right, (low, high) = said["right"], said["middle_95_of_the_gain"]
         return [f"**{said['verdict']}**", f"{right['was']} → {right['is']} of {right['of']}, {said['gain_in_points']:+g} ({low:g} to {high:g})",
-                f"{len(said['spoilt'])}", f"{said['times_the_cost']:g}"]
-    lines = ["| Change | Gate | Right | Spoilt | Cost | Sealed | Right | Spoilt | Cost |", "|---|---|---|---|---|---|---|---|---|"]
-    return "\n".join(lines + [f"| {name} | " + " | ".join(cells(said_of(gate, change)) + cells(said_of(sealed, change))) + " |" for name, change in made.items()])
+                f"{len(said['spoilt'])} of {said['right_every_time_before']}", f"{said['times_the_cost']:g}"]
+    lines = ["| Change | Gate | Right | Spoilt | Cost | Sealed | Right | Spoilt | Cost | The gate was | The usual check |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for name in made:
+        one, two = said_of(gate, name), said_of(sealed, name)
+        lines.append(f"| `{name}` | " + " | ".join([*cells(one), *cells(two), held_against(one, two), usual(one)]) + " |")
+    return "\n".join(lines)
 
 
 def main() -> int:

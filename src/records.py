@@ -107,6 +107,11 @@ class ModelFailed(Stop):
     error_class = "model"
 
 
+class NoService(ModelFailed):
+    """The model's service gave no reply: nothing is known of what the model would have said."""
+    error_class = "service"
+
+
 # -- between agents (C)
 
 @dataclass
