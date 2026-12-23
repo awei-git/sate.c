@@ -33,7 +33,7 @@ def kept(system, task_id, order):
 @pytest.mark.parametrize("name, cases", [("template", 1), ("repo-qa", 2), ("release-notes", 1), ("release-desk", 1),
                                          ("code-writer", 5), ("airline-desk", 8), ("bug-fix", 3),
                                          ("single-agent", 2), ("multi-agents", 2), ("desk", 2),
-                                         ("recursive-system", 2), ("agent-run", 1)])
+                                         ("recursive-system", 2), ("agent-run", 1), ("sql-agent", 2)])
 def test_every_package_passes_its_own_cases(projects, tmp_path, kettle_repo, name, cases):
     world = {"release-notes": kettle_repo, "release-desk": kettle_repo, "agent-run": FIXTURES / "worlds" / "notes"}
     results = build(projects / name, tmp_path / "s", world=world.get(name)).regress()

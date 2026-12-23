@@ -1,0 +1,8 @@
+tools:
+  - {name: sql_db_list_tables, kind: script, script: tools/sql.py, sha256: 79cd97f3b7683f4ae1c2f1e461c22102b9564f5761836baafa233690fd63093a, argv: [python3, "{script}", tables, "{db}"], args: {db: "^[a-z][a-z0-9_]*$"}, max_chars: 4000, timeout_s: 30}
+  - {name: sql_db_schema, kind: script, script: tools/sql.py, sha256: 79cd97f3b7683f4ae1c2f1e461c22102b9564f5761836baafa233690fd63093a, argv: [python3, "{script}", schema, "{db}"], args: {db: "^[a-z][a-z0-9_]*$"}, max_chars: 12000, timeout_s: 30}
+  - {name: sql_db_query, kind: script, script: tools/sql.py, sha256: 79cd97f3b7683f4ae1c2f1e461c22102b9564f5761836baafa233690fd63093a, argv: [python3, "{script}", query, "{db}"], args: {db: "^[a-z][a-z0-9_]*$"}, max_chars: 6000, timeout_s: 40}
+  - {name: answer.ran, kind: script, script: oracles/ran.py, sha256: 8ccbeabf1baab69472a5b27febc15441feac66c769a511e076855f29ecce3b5a, argv: [python3, "{script}"], timeout_s: 40}
+  - {name: original.check, kind: script, script: oracles/original.py, sha256: a359ce4f57768b1b6978f1fc0e83b4a914815f45acad81a3cfef786e4cf72da1, argv: [python3, "{script}"], timeout_s: 20}
+  - {name: prompt.read, kind: memory_read, source: prompts, timeout_s: 5}
+  - {name: ask.tuner, kind: delegate, agent: tuner, timeout_s: 7200, budget: {money_usd: 2.0, model_calls: 120}}

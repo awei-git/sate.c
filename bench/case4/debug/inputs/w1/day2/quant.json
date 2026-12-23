@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "LDMQ",
+      "score": 0.614,
+      "action": "buy",
+      "coverage": 59
+    },
+    {
+      "symbol": "XKNP",
+      "score": -0.591,
+      "action": "sell",
+      "coverage": 47
+    }
+  ]
+}

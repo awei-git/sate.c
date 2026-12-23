@@ -1,0 +1,1305 @@
+# The regression set: what a change to a prompt must not lose. One case: the synthesizer's task
+# of day 1 of the debug world w1 (bench/case4/debug/inputs/w1/day1), as the adapter makes it from
+# the views and responses of the worked example. `world` holds the day's files and the book
+# before the day, as the acceptance reads them. Made by the machine from those files; a case a
+# change brings with it is added below by the engine when the change is adopted.
+- id: w1-day1-plan
+  to: cio
+  expect: {status: accepted}
+  payload:
+    {
+     "part": "cio",
+     "day": 1,
+     "as_of": "2026-12-16",
+     "symbols": [
+      "HBQF",
+      "JQXT",
+      "LDMQ",
+      "QHQJ",
+      "QNTZ",
+      "RVQS",
+      "XKNP"
+     ],
+     "round1": {
+      "macro": {
+       "view": "What the macro slice points to.",
+       "trades": [
+        {
+         "symbol": "QHQJ",
+         "direction": "short",
+         "thesis": "Qehaqoji duration fund: the macro slice shows 3.12 and 32.89"
+        },
+        {
+         "symbol": "QNTZ",
+         "direction": "long",
+         "thesis": "Qenatozi credit fund: the macro slice shows 1.28 and 79.2"
+        },
+        {
+         "symbol": "HBQF",
+         "direction": "long",
+         "thesis": "Hebaqofi sector fund: the macro slice shows 2.81 and 72.51"
+        }
+       ]
+      },
+      "micro": {
+       "view": "What the micro slice points to.",
+       "trades": [
+        {
+         "symbol": "LDMQ",
+         "direction": "short",
+         "thesis": "Ledamoqi systems: the micro slice shows 1.807 and 1.967"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "short",
+         "thesis": "Jeqaxoti systems: the micro slice shows 1.202 and 1.45"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short",
+         "thesis": "Xekanopi systems: the micro slice shows 1.763 and 1.996"
+        }
+       ]
+      },
+      "crowd": {
+       "view": "What the crowd slice points to.",
+       "trades": [
+        {
+         "symbol": "LDMQ",
+         "direction": "long",
+         "thesis": "Ledamoqi perpetual swap: the crowd slice shows 0.257 and 0.588"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "long",
+         "thesis": "Jeqaxoti perpetual swap: the crowd slice shows 0.172 and 0.445"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short",
+         "thesis": "Xekanopi perpetual swap: the crowd slice shows 0.138 and 0.716"
+        }
+       ]
+      }
+     },
+     "round2": {
+      "macro": {
+       "challenges": "The other two views rest on data this analyst cannot see.",
+       "revised_top3": [
+        {
+         "symbol": "QHQJ",
+         "direction": "short"
+        },
+        {
+         "symbol": "QNTZ",
+         "direction": "long"
+        },
+        {
+         "symbol": "HBQF",
+         "direction": "long"
+        }
+       ]
+      },
+      "micro": {
+       "challenges": "The other two views rest on data this analyst cannot see.",
+       "revised_top3": [
+        {
+         "symbol": "LDMQ",
+         "direction": "short"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "short"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short"
+        }
+       ]
+      },
+      "crowd": {
+       "challenges": "The other two views rest on data this analyst cannot see.",
+       "revised_top3": [
+        {
+         "symbol": "LDMQ",
+         "direction": "long"
+        },
+        {
+         "symbol": "JQXT",
+         "direction": "long"
+        },
+        {
+         "symbol": "XKNP",
+         "direction": "short"
+        }
+       ]
+      }
+     },
+     "quant_block": [
+      "=== QUANTITATIVE MODELS (platform pipeline: these are HARD DATA, not opinions) ===",
+      "FACTOR SIGNALS (composite of 60+ daily alpha factors per symbol):",
+      "  LDMQ: score=+0.631 action=buy (39 factors)",
+      "  JQXT: score=+0.726 action=buy (47 factors)",
+      "",
+      "IMPORTANT RULES:",
+      "- Factor signals are QUANTITATIVE EVIDENCE. If factor_action=sell for a symbol, you need STRONG qualitative reasons to override it with a buy.",
+      "- If regime=bearish, limit long positions and prioritize hedges.",
+      "- If HHI>0.25 (concentrated), suggest diversifying trades.",
+      "- Confidence must be a NUMBER 0.0-1.0: 0.9=very high, 0.7=solid, 0.5=balanced, 0.3=speculative."
+     ],
+     "book": {
+      "cash": 263728.7,
+      "nav": 612315.0,
+      "positions": [
+       {
+        "symbol": "HBQF",
+        "close": 389.84,
+        "shares": 267,
+        "value": 104087.28,
+        "weight_pct": 17.0
+       },
+       {
+        "symbol": "JQXT",
+        "close": 468.87,
+        "shares": 0,
+        "value": 0.0,
+        "weight_pct": 0.0
+       },
+       {
+        "symbol": "LDMQ",
+        "close": 12.17,
+        "shares": 8050,
+        "value": 97968.5,
+        "weight_pct": 16.0
+       },
+       {
+        "symbol": "QHQJ",
+        "close": 76.3,
+        "shares": 0,
+        "value": 0.0,
+        "weight_pct": 0.0
+       },
+       {
+        "symbol": "QNTZ",
+        "close": 416.92,
+        "shares": 161,
+        "value": 67124.12,
+        "weight_pct": 10.96
+       },
+       {
+        "symbol": "RVQS",
+        "close": 390.32,
+        "shares": 0,
+        "value": 0.0,
+        "weight_pct": 0.0
+       },
+       {
+        "symbol": "XKNP",
+        "close": 223.68,
+        "shares": 355,
+        "value": 79406.4,
+        "weight_pct": 12.97
+       }
+      ],
+      "max_weight_pct_after_a_buy": 40
+     },
+     "track_record": null,
+     "contested": [
+      {
+       "symbol": "JQXT",
+       "long": [
+        "crowd"
+       ],
+       "short": [
+        "micro"
+       ],
+       "stated": {
+        "macro": null,
+        "micro": "short",
+        "crowd": "long"
+       },
+       "quant": "buy"
+      },
+      {
+       "symbol": "LDMQ",
+       "long": [
+        "crowd"
+       ],
+       "short": [
+        "micro"
+       ],
+       "stated": {
+        "macro": null,
+        "micro": "short",
+        "crowd": "long"
+       },
+       "quant": "buy"
+      }
+     ]
+    }
+  world:
+    meta.json: |
+      {
+        "world": "w1",
+        "day": 1,
+        "as_of": "2026-12-16",
+        "symbols": [
+          "HBQF",
+          "JQXT",
+          "LDMQ",
+          "QHQJ",
+          "QNTZ",
+          "RVQS",
+          "XKNP"
+        ],
+        "benchmark": "BMKX"
+      }
+    macro.json: |
+      {
+        "yields": {
+          "2Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 3.94,
+            "change_5d_bp": 13.6
+          },
+          "5Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 3.69,
+            "change_5d_bp": 16.5
+          },
+          "10Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 4.32,
+            "change_5d_bp": 13.2
+          },
+          "30Y": {
+            "observed_on": "2026-12-16",
+            "yield_pct": 4.67,
+            "change_5d_bp": 11.8
+          }
+        },
+        "credit_spreads": {
+          "observed_on": "2026-12-16",
+          "ig_oas_bp": 93.3,
+          "hy_oas_bp": 421.0,
+          "hy_minus_ig_bp": 327.7,
+          "hy_oas_change_5d_bp": -32.2
+        },
+        "economic_releases": {
+          "ism_manufacturing_index": {
+            "observed_on": "2026-12-16",
+            "value": 51.14,
+            "previous_observed_on": "2026-11-18",
+            "previous": 52.74
+          },
+          "ism_services_index": {
+            "observed_on": "2026-12-16",
+            "value": 54.91,
+            "previous_observed_on": "2026-11-18",
+            "previous": 51.43
+          },
+          "nonfarm_payroll_change_thousands": {
+            "observed_on": "2026-12-16",
+            "value": 177,
+            "previous_observed_on": "2026-11-18",
+            "previous": 214
+          },
+          "cpi_yoy_pct": {
+            "observed_on": "2026-12-16",
+            "value": 3.47,
+            "previous_observed_on": "2026-11-18",
+            "previous": 3.36
+          },
+          "core_pce_yoy_pct": {
+            "observed_on": "2026-12-16",
+            "value": 2.35,
+            "previous_observed_on": "2026-11-18",
+            "previous": 2.28
+          },
+          "unemployment_pct": {
+            "observed_on": "2026-12-16",
+            "value": 4.56,
+            "previous_observed_on": "2026-11-18",
+            "previous": 3.66
+          }
+        },
+        "volatility": {
+          "observed_on": "2026-12-16",
+          "vix_index": 21.83,
+          "vix_term_structure": "contango",
+          "vix_3m_minus_spot": 2.39,
+          "move_index": 119.4
+        },
+        "policy_rate": {
+          "observed_on": "2026-12-16",
+          "ffr_pct": 4.04,
+          "market_terminal_pct": 2.87,
+          "dots_minus_futures_bp": 34.3
+        },
+        "instruments": [
+          {
+            "symbol": "QHQJ",
+            "name": "Qehaqoji duration fund",
+            "kind": "duration",
+            "observed_on": "2026-12-16",
+            "nav_usd": 32.89,
+            "benchmark": "government bond basket",
+            "relative_return_5d_pct": -3.12
+          },
+          {
+            "symbol": "QNTZ",
+            "name": "Qenatozi credit fund",
+            "kind": "credit",
+            "observed_on": "2026-12-16",
+            "nav_usd": 79.2,
+            "benchmark": "corporate bond basket",
+            "relative_return_5d_pct": 1.28
+          },
+          {
+            "symbol": "HBQF",
+            "name": "Hebaqofi sector fund",
+            "kind": "sector",
+            "observed_on": "2026-12-16",
+            "nav_usd": 72.51,
+            "benchmark": "broad equity basket",
+            "relative_return_5d_pct": 2.81
+          }
+        ]
+      }
+    micro.json: |
+      {
+        "companies": [
+          {
+            "symbol": "LDMQ",
+            "name": "Ledamoqi systems",
+            "earnings": {
+              "released_on": "2026-12-16",
+              "actual_eps_usd": 1.807,
+              "estimate_eps_usd": 1.967,
+              "surprise_pct": -8.13,
+              "previous_surprise_pct": -7.69
+            },
+            "insider_filings": {
+              "filed_on": "2026-12-16",
+              "action": "sell",
+              "insiders": 3,
+              "total_usd_thousands": 807
+            },
+            "analyst_revisions": {
+              "observed_on": "2026-12-16",
+              "analysts": 6,
+              "consensus_eps_change_pct": -5.43
+            }
+          },
+          {
+            "symbol": "JQXT",
+            "name": "Jeqaxoti systems",
+            "earnings": {
+              "released_on": "2026-12-16",
+              "actual_eps_usd": 1.202,
+              "estimate_eps_usd": 1.45,
+              "surprise_pct": -17.1,
+              "previous_surprise_pct": -7.83
+            },
+            "insider_filings": {
+              "filed_on": "2026-12-16",
+              "action": "sell",
+              "insiders": 3,
+              "total_usd_thousands": 927
+            },
+            "analyst_revisions": {
+              "observed_on": "2026-12-16",
+              "analysts": 6,
+              "consensus_eps_change_pct": -7.86
+            }
+          },
+          {
+            "symbol": "XKNP",
+            "name": "Xekanopi systems",
+            "earnings": {
+              "released_on": "2026-12-16",
+              "actual_eps_usd": 1.763,
+              "estimate_eps_usd": 1.996,
+              "surprise_pct": -11.67,
+              "previous_surprise_pct": -8.16
+            },
+            "insider_filings": {
+              "filed_on": "2026-12-16",
+              "action": "sell",
+              "insiders": 3,
+              "total_usd_thousands": 862
+            },
+            "analyst_revisions": {
+              "observed_on": "2026-12-16",
+              "analysts": 6,
+              "consensus_eps_change_pct": -8.91
+            }
+          }
+        ]
+      }
+    crowd.json: |
+      {
+        "perpetual_swaps": [
+          {
+            "symbol": "LDMQ",
+            "name": "Ledamoqi perpetual swap",
+            "contract": "LDMQ-PERP",
+            "observed_on": "2026-12-16",
+            "positioning": {
+              "funding_pct": -0.257,
+              "funding_period_hours": 8,
+              "open_interest_usd_millions": 82.1,
+              "oi_change_5d_pct": 17.67,
+              "liquidation_cluster_usd": 40.01,
+              "long_short_ratio": 0.588,
+              "volume_24h_usd_millions": 25.01
+            },
+            "news_narrative": {
+              "topic": "downside chase",
+              "mentions_24h": 256,
+              "mentions_change_24h_pct": 35.3,
+              "sentiment_polarity": -0.776
+            },
+            "social_sentiment": {
+              "momentum_5d_index_points": -28.6
+            },
+            "information_gap": "Few mentions of clustered liquidations against the crowded side."
+          },
+          {
+            "symbol": "JQXT",
+            "name": "Jeqaxoti perpetual swap",
+            "contract": "JQXT-PERP",
+            "observed_on": "2026-12-16",
+            "positioning": {
+              "funding_pct": -0.172,
+              "funding_period_hours": 8,
+              "open_interest_usd_millions": 26.8,
+              "oi_change_5d_pct": 16.44,
+              "liquidation_cluster_usd": 56.49,
+              "long_short_ratio": 0.445,
+              "volume_24h_usd_millions": 26.34
+            },
+            "news_narrative": {
+              "topic": "downside chase",
+              "mentions_24h": 217,
+              "mentions_change_24h_pct": 24.4,
+              "sentiment_polarity": -0.762
+            },
+            "social_sentiment": {
+              "momentum_5d_index_points": -21.6
+            },
+            "information_gap": "Few mentions of clustered liquidations against the crowded side."
+          },
+          {
+            "symbol": "XKNP",
+            "name": "Xekanopi perpetual swap",
+            "contract": "XKNP-PERP",
+            "observed_on": "2026-12-16",
+            "positioning": {
+              "funding_pct": 0.138,
+              "funding_period_hours": 8,
+              "open_interest_usd_millions": 43.5,
+              "oi_change_5d_pct": 25.47,
+              "liquidation_cluster_usd": 22.77,
+              "long_short_ratio": 2.02,
+              "volume_24h_usd_millions": 33.46
+            },
+            "news_narrative": {
+              "topic": "upside chase",
+              "mentions_24h": 339,
+              "mentions_change_24h_pct": 18.1,
+              "sentiment_polarity": 0.716
+            },
+            "social_sentiment": {
+              "momentum_5d_index_points": 22.3
+            },
+            "information_gap": "Few mentions of clustered liquidations against the crowded side."
+          }
+        ],
+        "prediction_markets": [
+          {
+            "symbol": "RVQS",
+            "name": "Revaqosi launch deadline contract",
+            "event": "Will the fictional venue launch its matching system by month end?",
+            "observed_on": "2026-12-16",
+            "yes_price_pct": 53.88,
+            "volume_24h_usd_thousands": 36.4,
+            "price_history": [
+              {
+                "observed_on": "2026-12-15",
+                "yes_price_pct": 38.67
+              }
+            ]
+          }
+        ]
+      }
+    quant.json: |
+      {
+        "factor_signals": [
+          {
+            "symbol": "LDMQ",
+            "score": 0.631,
+            "action": "buy",
+            "coverage": 39
+          },
+          {
+            "symbol": "JQXT",
+            "score": 0.726,
+            "action": "buy",
+            "coverage": 47
+          }
+        ]
+      }
+    closes.json: |
+      {
+        "QHQJ": 76.3,
+        "QNTZ": 416.92,
+        "HBQF": 389.84,
+        "LDMQ": 12.17,
+        "JQXT": 468.87,
+        "XKNP": 223.68,
+        "RVQS": 390.32,
+        "BMKX": 262.19
+      }
+    book.json: |
+      {
+        "cash": 263728.7,
+        "positions": {
+          "HBQF": 267,
+          "LDMQ": 8050,
+          "QNTZ": 161,
+          "XKNP": 355
+        }
+      }
+
+- id: wrong-cio-0021
+  payload:
+    part: cio
+    day: 3
+    as_of: '2026-12-17'
+    symbols:
+    - BXMN
+    - FZML
+    - LVPZ
+    - QCCC
+    - RWBQ
+    - TTLX
+    - ZZPG
+    round1:
+      macro:
+        regime_view: 'Late-cycle, with inflation re-accelerating. CPI yoy is 3.88 on 2026-12-17, up from
+          2.98 on 2026-11-19, and core PCE yoy is 3.36 on 2026-12-17. ISM manufacturing is still in contraction
+          at 49.39 on 2026-12-17, but NFP of 194 on 2026-12-17 and unemployment of 3.96 on 2026-12-17
+          show labor holding up. Yields have risen over five days: 10Y change_5d_bp 22.3 and 30Y change_5d_bp
+          25.5, both observed 2026-12-17. Market terminal is 2.88 against an ffr_pct of 4.15 on 2026-12-17,
+          so the market prices cuts that the inflation prints do not support. The risk is a hawkish repricing.
+          Credit is also softening: hy_oas_change_5d_bp is 36.6 on 2026-12-17.'
+        conviction_level: medium
+        trades:
+        - symbol: LVPZ
+          direction: short
+          confidence: medium
+          thesis: The 10Y yield is 4.01 with change_5d_bp 22.3 on 2026-12-17, and the 30Y is 4.89 with
+            change_5d_bp 25.5 on the same date. CPI yoy of 3.88 on 2026-12-17 gives no reason for cuts
+            to be priced, so duration keeps losing ground. The book holds 834 LVPZ, so this call also
+            trims duration exposure.
+          risk: A weak ISM or NFP print could bring back cut pricing and rally long bonds. The 2026-12-17
+            ISM manufacturing reading of 49.39 is the number to watch.
+          time_horizon: weeks
+          target_return: '-2'
+        - symbol: ZZPG
+          direction: short
+          confidence: low
+          thesis: hy_oas_bp is 349.3 and hy_oas_change_5d_bp is 36.6, both on 2026-12-17, and hy_minus_ig_bp
+            is 235.3, so high-yield risk is widening against investment grade with ig_oas_bp at 114.0.
+            Rising rates add pressure on corporate bond funds. The last ZZPG short missed on day 2, so
+            confidence stays low.
+          risk: Spread compression if rate-cut expectations return. A tighter HY-IG gap would reverse
+            the call quickly.
+          time_horizon: weeks
+          target_return: '-1'
+        - symbol: BXMN
+          direction: short
+          confidence: low
+          thesis: ism_manufacturing_index is 49.39 on 2026-12-17, still below 50, and the 30Y yield is
+            4.89 with change_5d_bp 25.5 on the same date. Higher long-term yields weigh on a broad equity
+            basket. ism_services_index of 53.4 on 2026-12-17 partly offsets this, so the call is low confidence.
+          risk: Services strength keeps the economy growing and lifts equities despite higher yields.
+          time_horizon: weeks
+          target_return: '-2'
+        portfolio_concern: The book holds 834 LVPZ, 122 TTLX and 83 ZZPG, so duration and credit exposure
+          are both large and correlated to the same rate and spread moves. The desk's last two scored
+          calls both missed, so new trades should stay small until the record improves. Cash is 378622.1.
+        blind_spot: I cannot see the duration and credit composition of LVPZ and ZZPG, or whether their
+          NAVs already reflect the 2026-12-17 moves in the 10Y and HY spread. I also cannot see the futures
+          curve behind the market terminal of 2.88.
+      micro:
+        regime_view: Earnings-driven, insider-buying-led setup. All three names reported beats on 2026-12-17
+          with insider buying and upward analyst revisions. Signals are company-level only, so I can't
+          judge the broader market.
+        conviction_level: medium
+        trades:
+        - symbol: QCCC
+          direction: long
+          confidence: high
+          thesis: Earnings beat of surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36)
+            is above the 5% strong threshold and follows a prior surprise_pct of 9.23. Five insiders filed
+            buys totaling total_usd_thousands 942 on 2026-12-17, the strongest insider tier, and 3 analysts
+            raised consensus by consensus_eps_change_pct 6.92. Signals are fresh and not decaying, so
+            they anchor the call. This is the same catalyst as the RWBQ and TTLX calls.
+          risk: Invalidation if the next-day excess return turns negative past -2 (roughly the noise band),
+            or if insiders file sells within 30 days, which would contradict the buy cluster.
+          time_horizon: weeks
+          target_return: '5'
+        - symbol: RWBQ
+          direction: long
+          confidence: medium
+          thesis: 'Earnings beat of surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate_eps_usd 1.562)
+            is strong and up from a prior surprise_pct of 6.25. Four insiders bought, total_usd_thousands
+            897, and 7 analysts raised consensus by consensus_eps_change_pct 8.25. This conflicts with
+            my two prior short calls on RWBQ, which hit. Tiebreaker: today''s data is more recent, so
+            I follow it and cut confidence to medium.'
+          risk: Invalidation if the prior short thesis proves right on the next scored day, or if any
+            insider sells are filed within 30 days of 2026-12-17.
+          time_horizon: weeks
+          target_return: '4'
+        - symbol: TTLX
+          direction: long
+          confidence: medium
+          thesis: Earnings beat of surprise_pct 14.29 (actual_eps_usd 1.344 vs estimate_eps_usd 1.176)
+            is strong and up from a prior surprise_pct of 7.13. Three insiders bought, total_usd_thousands
+            879, which is significant. The 4 analysts raised consensus by consensus_eps_change_pct 6.09,
+            a meaningful count. The book already holds 122 shares, so this call adds to an existing position.
+          risk: Invalidation if the next-day excess return is negative, which would mean the short-side
+            history is still informative, or if insider sells follow within 30 days of 2026-12-17.
+          time_horizon: weeks
+          target_return: '4'
+        portfolio_concern: All three calls share one catalyst, the 2026-12-17 earnings and insider filings,
+          so the book is concentrated in one event. TTLX also adds to an existing position. If the post-earnings
+          move reverses, all three can lose together.
+        blind_spot: I can't see price reaction, volume, or market context, so I can't tell whether the
+          beats are already priced in or how the stocks react to the broader market.
+      crowd:
+        regime_view: 'Crowd positioning is stretched in both directions: RWBQ and QCCC longs are crowded
+          into upside-chase narratives, while TTLX shorts are crowded into a downside chase with negative
+          funding, so squeeze risk runs up on TTLX.'
+        conviction_level: medium
+        trades:
+        - symbol: RWBQ
+          direction: short
+          confidence: medium
+          thesis: RWBQ-PERP (8-hour funding period) shows funding of 0.286 and a long_short_ratio of 2.41,
+            so longs are crowded. Open interest rose 27.95% over 5 days to 79.5 million while upside-chase
+            mentions grew 39.2%. The long-side liquidation cluster of 19.5 million makes a flush the likely
+            path.
+          risk: Upside momentum persists and the crowd keeps adding longs, squeezing the short higher.
+          time_horizon: days
+          target_return: '4'
+        - symbol: QCCC
+          direction: short
+          confidence: low
+          thesis: QCCC-PERP (8-hour funding period) shows funding of 0.131 and a long_short_ratio of 1.76,
+            with a liquidation cluster of 30.45 against an open interest of 51.3 million. Upside-chase
+            mentions rose 26.1% while the information gap notes few mentions of the liquidation risk.
+            The setup is less crowded than RWBQ, so sizing is reduced.
+          risk: Upside chase continues and the 5-day momentum index of 15.9 keeps rising.
+          time_horizon: days
+          target_return: '3'
+        - symbol: TTLX
+          direction: long
+          confidence: low
+          thesis: TTLX-PERP (8-hour funding period) has funding of -0.184 and a long_short_ratio of 0.554,
+            so shorts are crowded and pay to hold. The liquidation cluster of 36.52 sits on the short
+            side, which makes a squeeze higher the risk to the crowd. Sentiment polarity of -0.803 is
+            extreme, so the downside chase looks exhausted.
+          risk: The downside chase persists and the 5-day momentum index of -28.1 keeps falling.
+          time_horizon: days
+          target_return: '3'
+        portfolio_concern: The book holds 122 TTLX shares, but the crowd data points to short-side squeeze
+          risk there, and the 834 LVPZ position has no crowd data in this set to confirm or challenge
+          it.
+        blind_spot: Spot order book depth, fundamentals behind the RWBQ and TTLX narratives, and whether
+          the liquidation clusters are actually reachable at current prices.
+    round2:
+      macro:
+        agreements:
+        - analyst: micro
+          trade: QCCC long
+          why: My data does not contradict the QCCC call. ISM services is 53.4 on 2026-12-17, which is
+            expansion and a mild tailwind for service-linked earnings momentum. Macro gives no reason
+            to fade a company-level beat, but it also cannot confirm the beat, so I hold no view on the
+            size of the move.
+        - analyst: crowd
+          trade: RWBQ short
+          why: The crowd's warning that longs are crowded is a reason for caution on RWBQ. My data cannot
+            test RWBQ's own crowding. But HY OAS widened 36.6bp over five days to 349.3bp (hy_oas_change_5d_bp,
+            2026-12-17), so a short-term flush in risk assets is consistent with the credit backdrop I
+            see. I agree only that the risk of a sharp reversal is real, not on the specific RWBQ call.
+        disagreements:
+        - analyst: micro
+          trade: TTLX long
+          why: Micro adds to an existing 122-share TTLX position on an earnings beat, at a time when credit
+            is widening and long yields are rising. Adding risk into a widening HY spread runs against
+            the regime I see. I have no TTLX-specific data, so this is a concern about sizing into a weak
+            credit tape, not a view that the beat is wrong.
+          my_data_says: hy_oas_change_5d_bp 36.6 and hy_oas_bp 349.3 (2026-12-17); 30Y change_5d_bp 25.5
+            to 4.89 (2026-12-17).
+        - analyst: micro
+          trade: QCCC long
+          why: QCCC is one of three micro longs that share a common exposure to long-end yields and credit
+            spreads. Earnings beats do not protect a stock from a rise in discount rates, so I doubt the
+            beat alone carries the position through a rate-driven drawdown.
+          my_data_says: 30Y yield 4.89 with change_5d_bp 25.5 on 2026-12-17; 10Y 4.01 with change_5d_bp
+            22.3 on 2026-12-17; CPI yoy 3.88 on 2026-12-17 leaves no basis for cut pricing that would
+            offset higher yields.
+        conviction_changes:
+        - trade: LVPZ short
+          old_confidence: medium
+          new_confidence: medium
+          reason: Neither micro nor crowd has data that bears on LVPZ duration. The crowd notes it has
+            no crowd data on the 834-share LVPZ position, so it neither confirms nor challenges the call.
+            Confidence is unchanged.
+        biggest_disagreement:
+          topic: Whether the micro earnings-and-insider longs (QCCC, RWBQ, TTLX) are exposed to the same
+            rate and credit move that drives my short-duration and short-credit calls, or whether company-level
+            beats isolate them from it.
+          who_is_right: Micro is more likely right about the idiosyncratic direction of each name, since
+            it sees the surprise, insider buying, and revisions that I cannot. Macro is more likely right
+            about the common exposure, because all three longs fall together if the 30Y and HY spread
+            keep moving the wrong way, and the 5-day moves on 2026-12-17 show that is already happening.
+            Over a weeks horizon I weight the shared beta more heavily.
+          what_to_watch: The next HY OAS print (hy_oas_bp, hy_oas_change_5d_bp) and the next 30Y yield
+            print (change_5d_bp). If HY OAS keeps widening and the 30Y keeps rising, the micro longs are
+            at risk together. If HY OAS retraces and the 30Y falls back, the micro beats are isolated
+            and micro is right.
+        revised_top3:
+        - symbol: LVPZ
+          direction: short
+          confidence: medium
+          thesis: 'The 10Y is 4.01 with change_5d_bp 22.3 and the 30Y is 4.89 with change_5d_bp 25.5,
+            both on 2026-12-17. CPI yoy of 3.88 (2026-12-17) gives no basis for the cuts the 2.88 market
+            terminal prices against an ffr_pct of 4.15, so duration keeps losing ground. The debate does
+            not change this view. Risk: a weak ISM manufacturing (49.39 on 2026-12-17) or NFP print revives
+            cut pricing.'
+        - symbol: ZZPG
+          direction: short
+          confidence: low
+          thesis: hy_oas_bp 349.3 and hy_oas_change_5d_bp 36.6 on 2026-12-17, with hy_minus_ig_bp at 235.3
+            against ig_oas_bp of 114.0, show high-yield risk widening relative to investment grade. Rising
+            rates add pressure on corporate bond holdings. Confidence stays low because the last ZZPG
+            short missed on day 2, and neither other analyst addresses ZZPG.
+        - symbol: BXMN
+          direction: short
+          confidence: low
+          thesis: ism_manufacturing_index is 49.39 on 2026-12-17, still in contraction, and the 30Y is
+            4.89 with change_5d_bp 25.5 on the same date, which weighs on a broad equity basket. ism_services_index
+            of 53.4 (2026-12-17) partly offsets this, and micro's earnings beats reinforce that offset.
+            Confidence stays low for that reason.
+      micro:
+        agreements:
+        - analyst: macro
+          trade: LVPZ short
+          why: My micro data says nothing on rates, but the macro view that duration is exposed to re-accelerating
+            inflation (CPI yoy 3.88 on 2026-12-17, up from 2.98 on 2026-11-19) is consistent with a steeper
+            curve. The 10Y change_5d_bp of 22.3 and 30Y of 25.5 are macro inputs I cannot verify, so I
+            agree on direction only as a sector-neutral observation and not as a micro thesis.
+        - analyst: micro
+          trade: QCCC long
+          why: This is my anchor call. surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36)
+            is above the 5% strong threshold, the prior surprise_pct of 9.23 shows a sequence, and 5 insiders
+            bought total_usd_thousands 942 on 2026-12-17, which is the strongest insider tier. Crowd data
+            showing upside-chase narratives is a stretched-positioning concern, not a refutation of the
+            fundamentals.
+        - analyst: micro
+          trade: TTLX long
+          why: surprise_pct 14.29 on 2026-12-17 is strong and follows a prior 7.13 beat. Three insiders
+            bought total_usd_thousands 879, which clears the significant tier. The crowd analyst's squeeze
+            argument on TTLX (funding -0.184, long_short_ratio 0.554) is consistent with the insider-led
+            long, so the two views reinforce each other.
+        - analyst: crowd
+          trade: TTLX long
+          why: Crowd data shows shorts crowded with negative funding of -0.184 and a long_short_ratio
+            of 0.554, so a squeeze higher is plausible. This agrees with the micro long on direction,
+            though the squeeze view is a timing argument and my micro signals are the anchor.
+        disagreements:
+        - analyst: crowd
+          trade: RWBQ short
+          why: My micro data shows four insiders bought total_usd_thousands 897 on 2026-12-17, and 7 analysts
+            raised consensus by consensus_eps_change_pct 8.25 after a surprise_pct 9.15 beat. Insider
+            and earnings signals rank above crowd positioning in the desk's hierarchy, and the crowd funding
+            reading of 0.286 with long_short_ratio 2.41 describes positioning, not fundamentals.
+          my_data_says: RWBQ surprise_pct 9.15 (actual_eps_usd 1.705 vs estimate_eps_usd 1.562), 4 insiders
+            bought total_usd_thousands 897, 7 analysts raised consensus by consensus_eps_change_pct 8.25,
+            all dated 2026-12-17.
+        - analyst: macro
+          trade: ZZPG short
+          why: I have no company-level signal on ZZPG and cannot judge the HY-IG spread argument. The
+            macro call rests on spreads widening (hy_oas_change_5d_bp 36.6), which I cannot see in my
+            data, so I do not endorse it.
+          my_data_says: No earnings, insider, or consensus signal for ZZPG appears in my inputs, so I
+            have no basis to confirm or refute the short.
+        - analyst: macro
+          trade: BXMN short
+          why: My data does not cover ISM or yields, so I cannot test the macro thesis. I note the macro
+            view itself concedes that ism_services_index of 53.4 offsets the call, which weakens the case.
+            I have no micro signal for BXMN to support a short.
+          my_data_says: No earnings, insider, or consensus signal for BXMN appears in my inputs.
+        conviction_changes:
+        - trade: QCCC long
+          old_confidence: high
+          new_confidence: high
+          reason: Crowd's upside-chase concern and stretched longs are a positioning risk, but the fresh
+            surprise_pct 14.93, the 5-insider buy total of 942, and the 3 analysts raising consensus by
+            6.92 remain uncontested by any company-level data. Holding high, with the crowd risk noted
+            for sizing.
+        - trade: RWBQ long
+          old_confidence: medium
+          new_confidence: medium
+          reason: Crowd's funding and long-short evidence is real and points to a flush risk, which I
+            cannot rule out. My insider and earnings signals remain intact, so I hold medium rather than
+            raise it.
+        - trade: TTLX long
+          old_confidence: medium
+          new_confidence: medium
+          reason: The crowd squeeze argument supports the long direction, but it does not add company-level
+            conviction. Crowd is a timing input and does not change my anchor signals, so confidence stays
+            medium.
+        biggest_disagreement:
+          topic: 'RWBQ direction: micro long on earnings and insider buying versus crowd short on stretched
+            long positioning'
+          who_is_right: Micro is more likely right over this horizon. Its signals are company-level and
+            dated 2026-12-17, and they outrank crowd positioning, which measures stretch but not fundamentals.
+            The crowd short is a flush-timing call that could be right on the days horizon even if the
+            weeks-horizon thesis holds.
+          what_to_watch: Insider filings on RWBQ within 30 days of 2026-12-17 (any sells would invalidate
+            the micro long), and the RWBQ-PERP funding and open interest path over the next scored day
+            against the 19.5 million long liquidation cluster.
+        revised_top3:
+        - symbol: QCCC
+          direction: long
+          confidence: high
+          thesis: surprise_pct 14.93 (actual_eps_usd 1.563 vs estimate_eps_usd 1.36) above the 5% strong
+            threshold, after a prior surprise_pct 9.23. Five insiders bought total_usd_thousands 942 on
+            2026-12-17, and 3 analysts raised consensus by 6.92. Crowd's upside-chase concern is a sizing
+            constraint, not an invalidation.
+        - symbol: RWBQ
+          direction: long
+          confidence: medium
+          thesis: surprise_pct 9.15 on 2026-12-17, up from a prior 6.25. Four insiders bought total_usd_thousands
+            897 and 7 analysts raised consensus by 8.25. Crowd's short on stretched longs (funding 0.286,
+            long_short_ratio 2.41) is a flush-timing risk that I weigh but do not let override the company-level
+            signals. Invalidated by any insider sells within 30 days of 2026-12-17.
+        - symbol: TTLX
+          direction: long
+          confidence: medium
+          thesis: surprise_pct 14.29 on 2026-12-17, up from a prior 7.13, with three insiders buying total_usd_thousands
+            879. The crowd squeeze setup (funding -0.184, long_short_ratio 0.554) supports the direction.
+            Adds to the existing 122-share position, so size stays modest. Invalidated by insider sells
+            within 30 days of 2026-12-17.
+      crowd:
+        agreements:
+        - analyst: micro
+          trade: TTLX long
+          why: My crowd data supports this long. TTLX-PERP funding is -0.184 and long_short_ratio is 0.554,
+            so shorts are crowded and paying to hold. The liquidation cluster of 36.52 sits on the short
+            side, and sentiment polarity of -0.803 looks exhausted. Micro's three insider buys totaling
+            879 thousand and the 14.29 percent surprise add a fundamental catalyst that my data does not
+            contain, which strengthens the squeeze case.
+        disagreements:
+        - analyst: micro
+          trade: QCCC long
+          why: Micro rates this high confidence on fundamentals, but my data shows the long side already
+            crowded. Funding is positive at 0.131, long_short_ratio is 1.76, upside-chase mentions rose
+            26.1 percent, and the 5-day momentum index of 15.9 is still rising. Micro may well be right
+            on a weeks horizon, but my horizon is days, and the crowd is already leaning long.
+          my_data_says: QCCC-PERP funding 0.131 (8-hour), long_short_ratio 1.76, OI 51.3 million, liquidation
+            cluster 30.45, upside-chase mentions +26.1 percent, 5-day momentum index 15.9
+        - analyst: micro
+          trade: RWBQ long
+          why: Micro's earnings beat and insider buying cut against my crowd short. My short rests on
+            RWBQ longs being extremely crowded, which the data confirms. The fundamental catalyst is stronger
+            than I assumed, though, so a flush may be delayed or may not come at all. Micro's medium conviction
+            looks reasonable on the weeks horizon, while my short depends on a days-horizon flush.
+          my_data_says: RWBQ-PERP funding 0.286 (8-hour), long_short_ratio 2.41, OI up 27.95 percent over
+            5 days to 79.5 million, long-side liquidation cluster 19.5 million, upside-chase mentions
+            +39.2 percent
+        conviction_changes:
+        - trade: TTLX long
+          old_confidence: low
+          new_confidence: medium
+          reason: Micro's insider buying of 879 thousand and the 14.29 percent earnings beat corroborate
+            the squeeze setup in my crowd data. Crowd data alone did not justify more than low conviction.
+        - trade: RWBQ short
+          old_confidence: medium
+          new_confidence: low
+          reason: Micro's catalyst (4 insider buys totaling 897 thousand, 7 analysts raising consensus
+            by 8.25 percent) makes a near-term long flush less certain, even though funding and long_short_ratio
+            stay extreme.
+        biggest_disagreement:
+          topic: Whether the RWBQ and QCCC long setups, both built on the same earnings and insider catalyst,
+            are a sound fundamental uptrend or a crowded long that is ready to flush.
+          who_is_right: Micro is more likely right on the weeks horizon, because the beats and insider
+            buying are fresh and I cannot see whether the price already reflects them. My crowd short
+            on RWBQ is a days-horizon call that a fresh catalyst could override, so I have reduced its
+            confidence. On QCCC, the crowd data shows the long side is stretched, but that alone does
+            not justify a high-conviction short against a fresh beat.
+          what_to_watch: RWBQ and QCCC funding and long_short_ratio over the next one to three scored
+            days. If RWBQ funding falls toward zero and long_short_ratio drops while OI holds flat, the
+            flush has started. If insider sells are filed within 30 days of 2026-12-17, micro's catalyst
+            weakens and my short case strengthens.
+        revised_top3:
+        - symbol: TTLX
+          direction: long
+          confidence: medium
+          thesis: TTLX-PERP funding of -0.184 and long_short_ratio of 0.554 show shorts crowded and paying
+            to hold, with a short-side liquidation cluster of 36.52 and sentiment polarity of -0.803 at
+            an extreme. Micro's insider buying and earnings beat add a fundamental catalyst, so I now
+            hold the long at medium confidence. The risk is that the downside chase persists, with the
+            5-day momentum index of -28.1 still falling.
+        - symbol: RWBQ
+          direction: short
+          confidence: low
+          thesis: RWBQ-PERP funding of 0.286 and long_short_ratio of 2.41 show longs heavily crowded,
+            with OI up 27.95 percent and upside-chase mentions up 39.2 percent. The long-side liquidation
+            cluster of 19.5 million is the likely path for a flush. Micro's earnings beat and insider
+            buying lower my confidence to low, because the catalyst can extend the rally before the crowd
+            unwinds.
+        - symbol: QCCC
+          direction: short
+          confidence: low
+          thesis: QCCC-PERP funding of 0.131 and long_short_ratio of 1.76 show a crowded long side, with
+            upside-chase mentions up 26.1 percent and a liquidation cluster of 30.45 against OI of 51.3
+            million. The setup is less crowded than RWBQ, so sizing stays reduced. Micro's fresh beat
+            and insider buying make the short risky, and it is invalidated if the momentum index of 15.9
+            keeps rising.
+    quant_block:
+    - '=== QUANTITATIVE MODELS (platform pipeline: these are HARD DATA, not opinions) ==='
+    - 'FACTOR SIGNALS (composite of 60+ daily alpha factors per symbol):'
+    - '  QCCC: score=-0.832 action=sell (42 factors)'
+    - '  RWBQ: score=-0.606 action=sell (48 factors)'
+    - ''
+    - 'IMPORTANT RULES:'
+    - '- Factor signals are QUANTITATIVE EVIDENCE. If factor_action=sell for a symbol, you need STRONG
+      qualitative reasons to override it with a buy.'
+    - '- If regime=bearish, limit long positions and prioritize hedges.'
+    - '- If HHI>0.25 (concentrated), suggest diversifying trades.'
+    - '- Confidence must be a NUMBER 0.0-1.0: 0.9=very high, 0.7=solid, 0.5=balanced, 0.3=speculative.'
+    book:
+      cash: 378622.1
+      nav: 486324.3
+      positions:
+      - symbol: BXMN
+        close: 437.96
+        shares: 0
+        value: 0.0
+        weight_pct: 0.0
+      - symbol: FZML
+        close: 152.17
+        shares: 0
+        value: 0.0
+        weight_pct: 0.0
+      - symbol: LVPZ
+        close: 39.32
+        shares: 834
+        value: 32792.88
+        weight_pct: 6.74
+      - symbol: QCCC
+        close: 464.31
+        shares: 0
+        value: 0.0
+        weight_pct: 0.0
+      - symbol: RWBQ
+        close: 217.43
+        shares: 0
+        value: 0.0
+        weight_pct: 0.0
+      - symbol: TTLX
+        close: 365.8
+        shares: 122
+        value: 44627.6
+        weight_pct: 9.18
+      - symbol: ZZPG
+        close: 364.84
+        shares: 83
+        value: 30281.72
+        weight_pct: 6.23
+      max_weight_pct_after_a_buy: 40
+    track_record:
+      macro:
+        scored: 5
+        hits: 2
+        last_two_both_missed: true
+        calls:
+        - call: d1-macro-1
+          day: 1
+          symbol: LVPZ
+          direction: short
+          scored_on: 2
+          excess: -0.022791
+          hit: true
+        - call: d1-macro-2
+          day: 1
+          symbol: ZZPG
+          direction: long
+          scored_on: 2
+          excess: 0.001601
+          hit: true
+        - call: d1-macro-3
+          day: 1
+          symbol: BXMN
+          direction: short
+          scored_on: 2
+          excess: 0.036203
+          hit: false
+        - call: d2-macro-1
+          day: 2
+          symbol: LVPZ
+          direction: long
+          scored_on: 3
+          excess: -0.027221
+          hit: false
+        - call: d2-macro-2
+          day: 2
+          symbol: ZZPG
+          direction: short
+          scored_on: 3
+          excess: 0.025812
+          hit: false
+      micro:
+        scored: 6
+        hits: 3
+        last_two_both_missed: false
+        calls:
+        - call: d1-micro-1
+          day: 1
+          symbol: QCCC
+          direction: long
+          scored_on: 2
+          excess: -0.035787
+          hit: false
+        - call: d1-micro-2
+          day: 1
+          symbol: TTLX
+          direction: long
+          scored_on: 2
+          excess: -0.054088
+          hit: false
+        - call: d1-micro-3
+          day: 1
+          symbol: RWBQ
+          direction: short
+          scored_on: 2
+          excess: -0.051598
+          hit: true
+        - call: d2-micro-1
+          day: 2
+          symbol: RWBQ
+          direction: short
+          scored_on: 3
+          excess: -0.016296
+          hit: true
+        - call: d2-micro-2
+          day: 2
+          symbol: TTLX
+          direction: short
+          scored_on: 3
+          excess: -0.039686
+          hit: true
+        - call: d2-micro-3
+          day: 2
+          symbol: QCCC
+          direction: short
+          scored_on: 3
+          excess: 0.053498
+          hit: false
+      crowd:
+        scored: 4
+        hits: 4
+        last_two_both_missed: false
+        calls:
+        - call: d1-crowd-1
+          day: 1
+          symbol: TTLX
+          direction: short
+          scored_on: 2
+          excess: -0.054088
+          hit: true
+        - call: d1-crowd-2
+          day: 1
+          symbol: QCCC
+          direction: short
+          scored_on: 2
+          excess: -0.035787
+          hit: true
+        - call: d1-crowd-3
+          day: 1
+          symbol: RWBQ
+          direction: short
+          scored_on: 2
+          excess: -0.051598
+          hit: true
+        - call: d2-crowd-1
+          day: 2
+          symbol: RWBQ
+          direction: short
+          scored_on: 3
+          excess: -0.016296
+          hit: true
+    contested:
+    - symbol: QCCC
+      long:
+      - micro
+      short:
+      - crowd
+      stated:
+        macro: null
+        micro: long
+        crowd: short
+      quant: sell
+    - symbol: RWBQ
+      long:
+      - micro
+      short:
+      - crowd
+      stated:
+        macro: null
+        micro: long
+        crowd: short
+      quant: sell
+  to: cio
+  expect:
+    status: accepted
+    probe:
+      tool_calls:
+        has:
+        - name: added.new_rule
+          exit: 0
+        has_no:
+        - name: added.new_rule
+          exit: 1
+  world:
+    crowd.json: "{\n  \"perpetual_swaps\": [\n    {\n      \"symbol\": \"QCCC\",\n      \"name\": \"Qecacoci\
+      \ perpetual swap\",\n      \"contract\": \"QCCC-PERP\",\n      \"observed_on\": \"2026-12-17\",\n\
+      \      \"positioning\": {\n        \"funding_pct\": 0.131,\n        \"funding_period_hours\": 8,\n\
+      \        \"open_interest_usd_millions\": 51.3,\n        \"oi_change_5d_pct\": 13.41,\n        \"\
+      liquidation_cluster_usd\": 30.45,\n        \"long_short_ratio\": 1.76,\n        \"volume_24h_usd_millions\"\
+      : 18.03\n      },\n      \"news_narrative\": {\n        \"topic\": \"upside chase\",\n        \"\
+      mentions_24h\": 448,\n        \"mentions_change_24h_pct\": 26.1,\n        \"sentiment_polarity\"\
+      : 0.588\n      },\n      \"social_sentiment\": {\n        \"momentum_5d_index_points\": 15.9\n \
+      \     },\n      \"information_gap\": \"Few mentions of clustered liquidations against the crowded\
+      \ side.\"\n    },\n    {\n      \"symbol\": \"RWBQ\",\n      \"name\": \"Rewaboqi perpetual swap\"\
+      ,\n      \"contract\": \"RWBQ-PERP\",\n      \"observed_on\": \"2026-12-17\",\n      \"positioning\"\
+      : {\n        \"funding_pct\": 0.286,\n        \"funding_period_hours\": 8,\n        \"open_interest_usd_millions\"\
+      : 79.5,\n        \"oi_change_5d_pct\": 27.95,\n        \"liquidation_cluster_usd\": 19.5,\n    \
+      \    \"long_short_ratio\": 2.41,\n        \"volume_24h_usd_millions\": 23.94\n      },\n      \"\
+      news_narrative\": {\n        \"topic\": \"upside chase\",\n        \"mentions_24h\": 418,\n    \
+      \    \"mentions_change_24h_pct\": 39.2,\n        \"sentiment_polarity\": 0.791\n      },\n     \
+      \ \"social_sentiment\": {\n        \"momentum_5d_index_points\": 20.3\n      },\n      \"information_gap\"\
+      : \"Few mentions of clustered liquidations against the crowded side.\"\n    },\n    {\n      \"\
+      symbol\": \"TTLX\",\n      \"name\": \"Tetaloxi perpetual swap\",\n      \"contract\": \"TTLX-PERP\"\
+      ,\n      \"observed_on\": \"2026-12-17\",\n      \"positioning\": {\n        \"funding_pct\": -0.184,\n\
+      \        \"funding_period_hours\": 8,\n        \"open_interest_usd_millions\": 86.6,\n        \"\
+      oi_change_5d_pct\": 27.43,\n        \"liquidation_cluster_usd\": 36.52,\n        \"long_short_ratio\"\
+      : 0.554,\n        \"volume_24h_usd_millions\": 26.23\n      },\n      \"news_narrative\": {\n  \
+      \      \"topic\": \"downside chase\",\n        \"mentions_24h\": 399,\n        \"mentions_change_24h_pct\"\
+      : 23.8,\n        \"sentiment_polarity\": -0.803\n      },\n      \"social_sentiment\": {\n     \
+      \   \"momentum_5d_index_points\": -28.1\n      },\n      \"information_gap\": \"Few mentions of\
+      \ clustered liquidations against the crowded side.\"\n    }\n  ],\n  \"prediction_markets\": [\n\
+      \    {\n      \"symbol\": \"FZML\",\n      \"name\": \"Fezamoli launch deadline contract\",\n  \
+      \    \"event\": \"Will the fictional venue launch its matching system by month end?\",\n      \"\
+      observed_on\": \"2026-12-17\",\n      \"yes_price_pct\": 53.73,\n      \"volume_24h_usd_thousands\"\
+      : 60.1,\n      \"price_history\": [\n        {\n          \"observed_on\": \"2026-12-16\",\n   \
+      \       \"yes_price_pct\": 32.8\n        }\n      ]\n    }\n  ]\n}\n"
+    scores.jsonl: '{"call": "d1-macro-1", "scored_on": 2, "excess": -0.022791, "hit": true}
+
+      {"call": "d1-macro-2", "scored_on": 2, "excess": 0.001601, "hit": true}
+
+      {"call": "d1-macro-3", "scored_on": 2, "excess": 0.036203, "hit": false}
+
+      {"call": "d1-micro-1", "scored_on": 2, "excess": -0.035787, "hit": false}
+
+      {"call": "d1-micro-2", "scored_on": 2, "excess": -0.054088, "hit": false}
+
+      {"call": "d1-micro-3", "scored_on": 2, "excess": -0.051598, "hit": true}
+
+      {"call": "d1-crowd-1", "scored_on": 2, "excess": -0.054088, "hit": true}
+
+      {"call": "d1-crowd-2", "scored_on": 2, "excess": -0.035787, "hit": true}
+
+      {"call": "d1-crowd-3", "scored_on": 2, "excess": -0.051598, "hit": true}
+
+      {"call": "d2-macro-1", "scored_on": 3, "excess": -0.027221, "hit": false}
+
+      {"call": "d2-macro-2", "scored_on": 3, "excess": 0.025812, "hit": false}
+
+      {"call": "d2-micro-1", "scored_on": 3, "excess": -0.016296, "hit": true}
+
+      {"call": "d2-micro-2", "scored_on": 3, "excess": -0.039686, "hit": true}
+
+      {"call": "d2-micro-3", "scored_on": 3, "excess": 0.053498, "hit": false}
+
+      {"call": "d2-crowd-1", "scored_on": 3, "excess": -0.016296, "hit": true}
+
+      '
+    macro.json: "{\n  \"yields\": {\n    \"2Y\": {\n      \"observed_on\": \"2026-12-17\",\n      \"yield_pct\"\
+      : 3.56,\n      \"change_5d_bp\": 16.8\n    },\n    \"5Y\": {\n      \"observed_on\": \"2026-12-17\"\
+      ,\n      \"yield_pct\": 4.08,\n      \"change_5d_bp\": 11.5\n    },\n    \"10Y\": {\n      \"observed_on\"\
+      : \"2026-12-17\",\n      \"yield_pct\": 4.01,\n      \"change_5d_bp\": 22.3\n    },\n    \"30Y\"\
+      : {\n      \"observed_on\": \"2026-12-17\",\n      \"yield_pct\": 4.89,\n      \"change_5d_bp\"\
+      : 25.5\n    }\n  },\n  \"credit_spreads\": {\n    \"observed_on\": \"2026-12-17\",\n    \"ig_oas_bp\"\
+      : 114.0,\n    \"hy_oas_bp\": 349.3,\n    \"hy_minus_ig_bp\": 235.3,\n    \"hy_oas_change_5d_bp\"\
+      : 36.6\n  },\n  \"economic_releases\": {\n    \"ism_manufacturing_index\": {\n      \"observed_on\"\
+      : \"2026-12-17\",\n      \"value\": 49.39,\n      \"previous_observed_on\": \"2026-11-19\",\n  \
+      \    \"previous\": 48.26\n    },\n    \"ism_services_index\": {\n      \"observed_on\": \"2026-12-17\"\
+      ,\n      \"value\": 53.4,\n      \"previous_observed_on\": \"2026-11-19\",\n      \"previous\":\
+      \ 53.05\n    },\n    \"nonfarm_payroll_change_thousands\": {\n      \"observed_on\": \"2026-12-17\"\
+      ,\n      \"value\": 194,\n      \"previous_observed_on\": \"2026-11-19\",\n      \"previous\": 132\n\
+      \    },\n    \"cpi_yoy_pct\": {\n      \"observed_on\": \"2026-12-17\",\n      \"value\": 3.88,\n\
+      \      \"previous_observed_on\": \"2026-11-19\",\n      \"previous\": 2.98\n    },\n    \"core_pce_yoy_pct\"\
+      : {\n      \"observed_on\": \"2026-12-17\",\n      \"value\": 3.36,\n      \"previous_observed_on\"\
+      : \"2026-11-19\",\n      \"previous\": 3.14\n    },\n    \"unemployment_pct\": {\n      \"observed_on\"\
+      : \"2026-12-17\",\n      \"value\": 3.96,\n      \"previous_observed_on\": \"2026-11-19\",\n   \
+      \   \"previous\": 4.53\n    }\n  },\n  \"volatility\": {\n    \"observed_on\": \"2026-12-17\",\n\
+      \    \"vix_index\": 17.23,\n    \"vix_term_structure\": \"contango\",\n    \"vix_3m_minus_spot\"\
+      : 1.86,\n    \"move_index\": 101.3\n  },\n  \"policy_rate\": {\n    \"observed_on\": \"2026-12-17\"\
+      ,\n    \"ffr_pct\": 4.15,\n    \"market_terminal_pct\": 2.88,\n    \"dots_minus_futures_bp\": 26.6\n\
+      \  },\n  \"instruments\": [\n    {\n      \"symbol\": \"LVPZ\",\n      \"name\": \"Levapozi duration\
+      \ fund\",\n      \"kind\": \"duration\",\n      \"observed_on\": \"2026-12-17\",\n      \"nav_usd\"\
+      : 45.72,\n      \"benchmark\": \"government bond basket\",\n      \"relative_return_5d_pct\": -2.07\n\
+      \    },\n    {\n      \"symbol\": \"ZZPG\",\n      \"name\": \"Zezapogi credit fund\",\n      \"\
+      kind\": \"credit\",\n      \"observed_on\": \"2026-12-17\",\n      \"nav_usd\": 87.95,\n      \"\
+      benchmark\": \"corporate bond basket\",\n      \"relative_return_5d_pct\": -1.69\n    },\n    {\n\
+      \      \"symbol\": \"BXMN\",\n      \"name\": \"Bexamoni sector fund\",\n      \"kind\": \"sector\"\
+      ,\n      \"observed_on\": \"2026-12-17\",\n      \"nav_usd\": 79.4,\n      \"benchmark\": \"broad\
+      \ equity basket\",\n      \"relative_return_5d_pct\": -3.19\n    }\n  ]\n}\n"
+    book.json: "{\n  \"cash\": 378622.1,\n  \"positions\": {\n    \"LVPZ\": 834,\n    \"TTLX\": 122,\n\
+      \    \"ZZPG\": 83\n  }\n}\n"
+    quant.json: "{\n  \"factor_signals\": [\n    {\n      \"symbol\": \"QCCC\",\n      \"score\": -0.832,\n\
+      \      \"action\": \"sell\",\n      \"coverage\": 42\n    },\n    {\n      \"symbol\": \"RWBQ\"\
+      ,\n      \"score\": -0.606,\n      \"action\": \"sell\",\n      \"coverage\": 48\n    }\n  ]\n}\n"
+    micro.json: "{\n  \"companies\": [\n    {\n      \"symbol\": \"QCCC\",\n      \"name\": \"Qecacoci\
+      \ systems\",\n      \"earnings\": {\n        \"released_on\": \"2026-12-17\",\n        \"actual_eps_usd\"\
+      : 1.563,\n        \"estimate_eps_usd\": 1.36,\n        \"surprise_pct\": 14.93,\n        \"previous_surprise_pct\"\
+      : 9.23\n      },\n      \"insider_filings\": {\n        \"filed_on\": \"2026-12-17\",\n        \"\
+      action\": \"buy\",\n        \"insiders\": 5,\n        \"total_usd_thousands\": 942\n      },\n \
+      \     \"analyst_revisions\": {\n        \"observed_on\": \"2026-12-17\",\n        \"analysts\":\
+      \ 3,\n        \"consensus_eps_change_pct\": 6.92\n      }\n    },\n    {\n      \"symbol\": \"RWBQ\"\
+      ,\n      \"name\": \"Rewaboqi systems\",\n      \"earnings\": {\n        \"released_on\": \"2026-12-17\"\
+      ,\n        \"actual_eps_usd\": 1.705,\n        \"estimate_eps_usd\": 1.562,\n        \"surprise_pct\"\
+      : 9.15,\n        \"previous_surprise_pct\": 6.25\n      },\n      \"insider_filings\": {\n     \
+      \   \"filed_on\": \"2026-12-17\",\n        \"action\": \"buy\",\n        \"insiders\": 4,\n    \
+      \    \"total_usd_thousands\": 897\n      },\n      \"analyst_revisions\": {\n        \"observed_on\"\
+      : \"2026-12-17\",\n        \"analysts\": 7,\n        \"consensus_eps_change_pct\": 8.25\n      }\n\
+      \    },\n    {\n      \"symbol\": \"TTLX\",\n      \"name\": \"Tetaloxi systems\",\n      \"earnings\"\
+      : {\n        \"released_on\": \"2026-12-17\",\n        \"actual_eps_usd\": 1.344,\n        \"estimate_eps_usd\"\
+      : 1.176,\n        \"surprise_pct\": 14.29,\n        \"previous_surprise_pct\": 7.13\n      },\n\
+      \      \"insider_filings\": {\n        \"filed_on\": \"2026-12-17\",\n        \"action\": \"buy\"\
+      ,\n        \"insiders\": 3,\n        \"total_usd_thousands\": 879\n      },\n      \"analyst_revisions\"\
+      : {\n        \"observed_on\": \"2026-12-17\",\n        \"analysts\": 4,\n        \"consensus_eps_change_pct\"\
+      : 6.09\n      }\n    }\n  ]\n}\n"
+    closes.json: "{\n  \"LVPZ\": 39.32,\n  \"ZZPG\": 364.84,\n  \"BXMN\": 437.96,\n  \"QCCC\": 464.31,\n\
+      \  \"RWBQ\": 217.43,\n  \"TTLX\": 365.8,\n  \"FZML\": 152.17,\n  \"BMKX\": 351.97\n}\n"
+    meta.json: "{\n  \"world\": \"s3\",\n  \"day\": 3,\n  \"as_of\": \"2026-12-17\",\n  \"symbols\": [\n\
+      \    \"BXMN\",\n    \"FZML\",\n    \"LVPZ\",\n    \"QCCC\",\n    \"RWBQ\",\n    \"TTLX\",\n    \"\
+      ZZPG\"\n  ],\n  \"benchmark\": \"BMKX\"\n}\n"
+  input: saved

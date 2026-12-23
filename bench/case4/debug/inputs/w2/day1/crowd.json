@@ -1,0 +1,95 @@
+{
+  "perpetual_swaps": [
+    {
+      "symbol": "FXNM",
+      "name": "Fexanomi perpetual swap",
+      "contract": "FXNM-PERP",
+      "observed_on": "2026-12-16",
+      "positioning": {
+        "funding_pct": -0.163,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 17.5,
+        "oi_change_5d_pct": 28.22,
+        "liquidation_cluster_usd": 57.96,
+        "long_short_ratio": 0.469,
+        "volume_24h_usd_millions": 36.46
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 164,
+        "mentions_change_24h_pct": 16.7,
+        "sentiment_polarity": -0.819
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -25.6
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "TQQD",
+      "name": "Teqaqodi perpetual swap",
+      "contract": "TQQD-PERP",
+      "observed_on": "2026-12-16",
+      "positioning": {
+        "funding_pct": -0.119,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 38.3,
+        "oi_change_5d_pct": 21.31,
+        "liquidation_cluster_usd": 54.13,
+        "long_short_ratio": 0.407,
+        "volume_24h_usd_millions": 19.39
+      },
+      "news_narrative": {
+        "topic": "downside chase",
+        "mentions_24h": 199,
+        "mentions_change_24h_pct": 33.5,
+        "sentiment_polarity": -0.809
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": -24.9
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    },
+    {
+      "symbol": "LZJV",
+      "name": "Lezajovi perpetual swap",
+      "contract": "LZJV-PERP",
+      "observed_on": "2026-12-16",
+      "positioning": {
+        "funding_pct": 0.121,
+        "funding_period_hours": 8,
+        "open_interest_usd_millions": 88.1,
+        "oi_change_5d_pct": 20.22,
+        "liquidation_cluster_usd": 49.83,
+        "long_short_ratio": 2.65,
+        "volume_24h_usd_millions": 19.7
+      },
+      "news_narrative": {
+        "topic": "upside chase",
+        "mentions_24h": 226,
+        "mentions_change_24h_pct": 24.8,
+        "sentiment_polarity": 0.576
+      },
+      "social_sentiment": {
+        "momentum_5d_index_points": 17.9
+      },
+      "information_gap": "Few mentions of clustered liquidations against the crowded side."
+    }
+  ],
+  "prediction_markets": [
+    {
+      "symbol": "XDMN",
+      "name": "Xedamoni launch deadline contract",
+      "event": "Will the fictional venue launch its matching system by month end?",
+      "observed_on": "2026-12-16",
+      "yes_price_pct": 59.93,
+      "volume_24h_usd_thousands": 66.5,
+      "price_history": [
+        {
+          "observed_on": "2026-12-15",
+          "yes_price_pct": 36.81
+        }
+      ]
+    }
+  ]
+}

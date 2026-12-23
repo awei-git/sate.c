@@ -1,0 +1,16 @@
+{
+  "factor_signals": [
+    {
+      "symbol": "JQXT",
+      "score": 0.631,
+      "action": "buy",
+      "coverage": 47
+    },
+    {
+      "symbol": "XKNP",
+      "score": 0.208,
+      "action": "hold",
+      "coverage": 55
+    }
+  ]
+}

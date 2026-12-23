@@ -1,0 +1,80 @@
+{
+  "world": "s3",
+  "days": {
+    "1": {
+      "planted": [
+        {
+          "symbol": "RWBQ",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "TTLX",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    },
+    "2": {
+      "planted": [
+        {
+          "symbol": "QCCC",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "TTLX",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    },
+    "3": {
+      "planted": [
+        {
+          "symbol": "QCCC",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "RWBQ",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    },
+    "4": {
+      "planted": [
+        {
+          "symbol": "RWBQ",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        },
+        {
+          "symbol": "TTLX",
+          "between": [
+            "micro",
+            "crowd"
+          ]
+        }
+      ]
+    }
+  },
+  "events": {
+    "failed_call": 4
+  }
+}
