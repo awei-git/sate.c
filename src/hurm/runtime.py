@@ -25,6 +25,7 @@ import contextvars
 import fcntl
 import hashlib
 import json
+import math
 import os
 import shutil
 import signal
@@ -317,20 +318,27 @@ class Runtime:
             try:
                 out, problem = self.launch(argv, scratch, model["timeout_s"], {**os.environ, "TMPDIR": scratch, **NO_CONNECTORS}, limits)
             except Timeout as late:
-                self.unpriced += 1
+                self.priced(None)
                 raise NoService(f"model {model['id']}: {late}") from None
         try:
             reply = json.loads(out)
-            cost = float(reply.get("total_cost_usd") or 0.0)
-            self.unpriced += reply.get("total_cost_usd") is None
+            cost = self.priced(reply.get("total_cost_usd"))
         except (ValueError, AttributeError, TypeError):   # a call that timed out or printed no JSON: its price is not known
-            self.unpriced += 1
+            self.priced(None)
             raise NoService(f"model {model['id']}: {problem or 'the reply was not JSON'}") from None
         if problem or reply.get("is_error") or not isinstance(reply.get("result"), str):
             failed = NoService(f"model {model['id']}: {problem or str(reply.get('result'))[:300]}")
             failed.cost = cost
             raise failed
         return reply["result"], cost
+
+    def priced(self, price) -> float:
+        """What a call cost, as its client says it. Anything but a number from nothing up is no price: the call is counted as one
+        whose price nobody knows (`unpriced`), and as nothing on the budget."""
+        if isinstance(price, (int, float)) and not isinstance(price, bool) and 0 <= price < math.inf:
+            return float(price)
+        self.unpriced += 1
+        return 0.0
 
     # -- claims: a status is a claim tied to evidence, and it expires with the evidence
 
@@ -517,7 +525,7 @@ class Runtime:
                         out = unit.run(dict(case["payload"]), to=case.get("to")).as_dict()
                 except Exception as exc:              # a case that cannot run has failed
                     out = {"status": "error" if began else "not run", "detail": f"{type(exc).__name__}: {exc}"}
-                self.unpriced += unit.hurm.runtime.unpriced if unit is not None else 0
+                self.unpriced += unpriced(unit) if unit is not None else 0
                 called = sorted({c["name"] for c in unit.hurm.runtime.logged("tool-calls")   # a command that failed
                                  if c["outcome"] == "ok" and not c.get("exit")}) if unit is not None else []   # was called, and not well
                 if live:
@@ -572,6 +580,11 @@ class Runtime:
                 "unstable": unstable, "must_fix": {i: next(r["passed"] for r in results if r["id"] == i) for i in must},
                 "clashes": clashes,
                 "passed": bool(results) and not clashes and all(r["passed"] or r["id"] in unstable for r in results)}
+
+
+def unpriced(system) -> int:
+    """The calls of SYSTEM, and of every system under it, whose price nobody knows."""
+    return system.hurm.runtime.unpriced + sum(map(unpriced, system.children.values()))
 
 
 def has_original_input(case: dict) -> bool:

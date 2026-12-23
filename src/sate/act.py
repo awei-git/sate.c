@@ -218,16 +218,15 @@ class Act:
                 try:
                     out, problem = runtime.launch(argv, copy, spec["timeout_s"], env, limits)
                 except Timeout:
-                    runtime.unpriced += 1
+                    runtime.priced(None)
                     raise
                 finally:
                     if limits is not None:
                         shutil.rmtree(scratch, ignore_errors=True)
                 try:
-                    cost = float(json.loads(out)["total_cost_usd"])
+                    cost = runtime.priced(json.loads(out)["total_cost_usd"])
                 except (ValueError, KeyError, TypeError):
-                    cost = 0.0
-                    runtime.unpriced += 1
+                    cost = runtime.priced(None)
                 if problem:                          # what it spent before it failed is spent
                     runtime.budget.charge("money_usd", cost, f"{agent.name}.agent_run")
                     raise ModelFailed(f"{agent.name}: the agent run failed: {problem}")

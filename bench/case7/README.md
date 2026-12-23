@@ -121,5 +121,8 @@ its cap, and by how much that call may cross it has no bound we know. **The 30 U
 first 534 cost more than 0.032 USD, and the run stops at 29.
 
 This was put in while the run was held, after two changes (`tuner`, `improver`) had been tried. Until then only what was
-spent was written down, after each try. For those two the ledger holds 538 lines, one for each of 534 answers and 4 cases: every one has a price, none was
-asked again, and the process was not killed.
+spent was written down, after each try. For those two the ledger holds 538 lines, one for each of 534 answers and 4 cases, 4.337 USD together. Every line has a
+price, no answer was asked for again, and the process was not killed. **That does not prove that every single call to the model named its price**: one that
+did not, in the middle of an answer that went on, would have been counted as nothing, and no record of the single calls was kept. So the 4.337 are what is known, and may be too
+low; the same goes for the 5.11 of GEPA's run. Two things speak against much being missing: the cheapest answer of each version cost no less than 65 in 100 of its middle one, and
+all later answers are given through the same version of the client with every such call marked in the ledger; how many were marked is said at the end.

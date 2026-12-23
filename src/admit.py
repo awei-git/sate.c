@@ -59,6 +59,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_agentic_system                                  # noqa: E402
 import package as packages                                   # noqa: E402
 from hurm import candidate, sandbox                          # noqa: E402
+from hurm.runtime import unpriced                            # noqa: E402
 from records import NoService, PackageError, Proposal, Stop, write_atomic  # noqa: E402
 from sate import improve, tree                               # noqa: E402
 
@@ -280,8 +281,8 @@ class Trial:
         def failing(cases: list, where: Path) -> list:
             failed = []
             for case in cases:
-                before, unpriced = runtime.budget.spent["money_usd"], runtime.unpriced
-                cost = lambda: (runtime.budget.spent["money_usd"] - before, runtime.unpriced == unpriced)      # noqa: E731, B023
+                before, unknown = runtime.budget.spent["money_usd"], runtime.unpriced
+                cost = lambda: (runtime.budget.spent["money_usd"] - before, runtime.unpriced == unknown)      # noqa: E731, B023
                 with self._paid(f"cases/{case['id']}", max(0.0, most - before), cost):
                     said, = runtime.run_cases([case], live=self.replies is None, package_dir=where)
                 if said.get("error_class") == NoService.error_class:
@@ -313,10 +314,7 @@ class Trial:
 
 def _spent_by(units: list) -> tuple:
     """What these systems spent, the ones under them included, and whether every call of theirs told its price."""
-    all_of_them = list(units)
-    for unit in all_of_them:
-        all_of_them += unit.children.values()
-    return sum(u.hurm.runtime.budget.spent["money_usd"] for u in units), not any(u.hurm.runtime.unpriced for u in all_of_them)
+    return sum(u.hurm.runtime.budget.spent["money_usd"] for u in units), not any(map(unpriced, units))
 
 
 def spent(out) -> float:

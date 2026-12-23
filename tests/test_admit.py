@@ -424,6 +424,21 @@ def test_a_call_that_never_told_its_price_counts_as_all_it_might_have_cost(bench
     assert broke and set(broke) == ({0.05} if "q4" in where else {0.1}) and [row["usd"] for row in ledger if row.get("unpriced")] == broke
 
 
+@pytest.mark.parametrize("price", (None, "", "0.1", True, -1, float("nan"), float("inf"), [], {}))
+def test_what_is_no_price_is_an_unknown_one_and_nothing_is_a_price(bench, tmp_path, price):
+    runtime = bench.trial().system.hurm.runtime
+    assert runtime.priced(price) == 0 and runtime.unpriced == 1
+    assert (runtime.priced(0), runtime.priced(0.0), runtime.priced(0.25), runtime.priced(2)) == (0, 0, 0.25, 2) and runtime.unpriced == 1
+
+
+def test_a_call_of_unknown_price_in_a_system_under_this_one_is_not_lost(tmp_path):
+    system = admit.build_agentic_system.build(ROOT / "projects/release-desk", tmp_path / "state")
+    child = next(iter(system.children.values()))
+    assert admit.unpriced(system) == 0 and admit._spent_by([system]) == (0, True)
+    child.hurm.runtime.priced(None)
+    assert admit.unpriced(system) == 1 and admit._spent_by([system]) == (0, False)
+
+
 def test_what_is_known_to_be_spent_is_not_cut_down_to_what_might_have_been(bench, tmp_path):
     trial = bench.trial()
     with trial._paid("a", 0.05, lambda: (0.07, False)), trial._paid("b", 0.05, lambda: (0.0, True)), trial._paid("c", 0.05, lambda: (0.02, False)):
