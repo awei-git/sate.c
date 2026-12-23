@@ -138,12 +138,13 @@ class Trial:
 
     def answers(self, folder: Path) -> list:
         """Every item TIMES times, by the package at FOLDER. An answer that is there is not asked for again."""
-        kept, passes = self.out / "answers" / _version(folder)[:16], range(1, self.rules["times"] + 1)
+        version, passes = _version(folder), range(1, self.rules["times"] + 1)
+        kept = self.out / "answers" / version[:16]
         todo = [(n, item, kept / str(n) / f"{item['id']}.json") for n in passes for item in self.items]
         for n in passes:
             (kept / str(n)).mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor(self.jobs) as pool:
-            runs = [pool.submit(self._one, folder, item, path) for _, item, path in todo if not path.exists()]
+            runs = [pool.submit(self._one, folder, version, item, path) for _, item, path in todo if not path.exists()]
             try:
                 [run.result() for run in runs]
             except BaseException:
@@ -151,8 +152,14 @@ class Trial:
                 raise
         return [{"item": item, "pass": n, **json.loads(path.read_text())} for n, item, path in todo]
 
-    def _one(self, folder: Path, item: dict, path: Path):
-        spent, most = 0.0, self.rules["budget"].get("money_usd", self.rules["money_usd"])
+    def _charge(self, who: str, usd: float, held: float = 0.0):
+        """Written down as soon as it is known, whatever becomes of the answer: `ledger.jsonl` is what the trials here cost."""
+        with self.guard, (self.out / "ledger.jsonl").open("a") as ledger:
+            self.spent += usd - held
+            ledger.write(json.dumps({"who": who, "usd": usd}) + "\n")
+
+    def _one(self, folder: Path, version: str, item: dict, path: Path):
+        most = self.rules["budget"].get("money_usd", self.rules["money_usd"])
         for _ in range(ASKED_AGAIN):
             with self.guard:
                 if self.spent + most > self.most:
@@ -163,12 +170,12 @@ class Trial:
                 out = self._ask(folder, item)
                 cost = float(out["probe"]["cost"].get("money_usd") or 0.0)
             finally:
-                with self.guard:
-                    self.spent += cost - most
-            spent += cost
+                self._charge(f"{version[:16]}/{path.parent.name}/{item['id']}", cost, held=most)
+            if _version(folder) != version:                      # an answer of nobody knows what is not kept
+                raise PackageError(f"{folder}: the package was changed while it was asked {item['id']}; nothing is said of it")
             if out["probe"]["error_class"] != NoService.error_class:
                 write_atomic(path, json.dumps({"status": out["status"], "artifact": out["artifact"] if out["status"] == "accepted" else None,
-                                               "usd": cost, "spent": spent, "detail": out["detail"][:400]}, ensure_ascii=False))
+                                               "usd": cost, "detail": out["detail"][:400]}, ensure_ascii=False))
                 return
         raise Stop(f"{item['id']}: the model's service gave no reply ({out['detail'][:200]}); {SAY_IT_AGAIN}")
 
@@ -218,12 +225,14 @@ class Trial:
         try:
             files = tree.changes(at)
             stops = tree.fence(at, files, self.rules["agent"]) if files else ["nothing is changed"]
-            tools = [] if stops else packages.load(tree.assemble(at, files) / "tree" / tree.TARGET)["hurm"]["tooluse"]["tools"]
+            loaded = None if stops else packages.load(tree.assemble(at, files) / "tree" / tree.TARGET)
         except tree.UNREAD as bad:
             stops = [f"it does not read as a package: {bad}"]
         if stops:
             return {"verdict": "refused", "why": stops, "tried": False}
-        if self.replies is None and sandbox.backend() == "none" and any(t["kind"] in ("run", "script") for t in tools):
+        commands = (loaded["systems"] or any(t["kind"] in ("run", "script") for t in loaded["hurm"]["tooluse"]["tools"])
+                    or any(a["sate"]["act"]["kind"] == "agent_run" for a in loaded["agents"]))
+        if commands and sandbox.backend() == "none":
             raise Stop("nothing holds the commands of a package on this machine (hurm/sandbox.py), so its tools could read the items: nothing is tried")
         places = [at / place / "tree" / tree.TARGET for place in (".", "sealed")]
         versions = [_version(folder) for folder in places]
@@ -238,14 +247,14 @@ class Trial:
                 row["each"][name].append(good)
         said = {"tried": True, "files": sorted(files), **verdict(list(rows.values()), self.rules)}
         if said["verdict"] == "passed":
-            lost, said["cases_usd"] = self._lost(places[1])
+            lost = self._lost(places[1])
             said |= {"verdict": "refused", "why": [f"the package's own case {i} is lost" for i in lost]} if lost else {}
         if [_version(folder) for folder in places] != versions:  # what is put to the owner is what answered
             raise PackageError(f"{at}: the package or the change is not what it was when it was asked; nothing is said of it")
         return {**said, "items": list(rows.values())}
 
-    def _lost(self, sealed: Path) -> tuple:
-        """The package's cases that fail twice with the change, and do not without it; and what finding out cost."""
+    def _lost(self, sealed: Path) -> list:
+        """The package's cases that fail twice with the change, and do not without it."""
         runtime = self.system.hurm.runtime
         if self.replies is None and runtime.cases() and self.spent + (most := runtime.budget.base["money_usd"]["hard_cap"]) > self.most:
             raise Stop(f"the package's own cases may spend {most:g} USD, and could take this call past {self.most:g}; {SAY_IT_AGAIN}")
@@ -256,9 +265,11 @@ class Trial:
                 raise Stop(f"the model's service gave no reply on a case of the package's own; {SAY_IT_AGAIN}")
             return [c for c, r in zip(cases, said) if not r["passed"]]
         with runtime.budget.reset(None):
-            lost = failing(failing(runtime.cases(), sealed), sealed)
-            lost = [c["id"] for c in lost if c not in failing(failing(lost, self.package), self.package)]
-            return lost, round(runtime.budget.spent["money_usd"], 6)
+            try:
+                lost = failing(failing(runtime.cases(), sealed), sealed)
+                return [c["id"] for c in lost if c not in failing(failing(lost, self.package), self.package)]
+            finally:
+                self._charge(f"{_version(sealed)[:16]}/cases", runtime.budget.spent["money_usd"])
 
     def _put_to_the_owner(self, at: Path, said: dict, by: str) -> dict:
         """The question, made as sate/improve.py makes that of a tree, so that its answer is put through by the same code."""

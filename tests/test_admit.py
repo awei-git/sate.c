@@ -61,11 +61,13 @@ def bench(tmp_path, monkeypatch):
 
 # -- a change that is better, from the trial to the package and back
 
-def test_a_better_change_is_put_to_the_owner_and_nothing_is_written_before_the_answer(bench):
+def test_a_better_change_is_put_to_the_owner_and_nothing_is_written_before_the_answer(bench, tmp_path):
     before = tree.files(bench.package)
     said = bench.trial().admit(bench.changed(), by="somebody else's tool")
     assert (said["verdict"], said["right"], said["gain_in_points"], said["times_the_cost"]) == ("passed", {"of": 20, "was": 6, "is": 18}, 60.0, 1.2)
-    assert said["items"][3]["each"] == {"was": [False, False], "is": [True, True]} and said["cases_usd"] == 0.012
+    assert said["items"][3]["each"] == {"was": [False, False], "is": [True, True]}
+    ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
+    assert len(ledger) == 41 and round(sum(row["usd"] for row in ledger), 4) == 0.452 and ledger[-1]["who"].endswith("/cases")
     assert said["mended"] == IDS[3:9] and said["spoilt"] == [] and said["asked"] == "not_yet" and said["by"] == "somebody else's tool"
     assert len([a for a in bench.asked if a[1]]) == 40 and tree.files(bench.package) == before
 
@@ -233,6 +235,22 @@ def test_a_change_that_is_edited_while_it_is_tried_gets_no_verdict(bench, tmp_pa
     assert not list((tmp_path / "out/state/human").glob("*.question.json"))
 
 
+def test_an_answer_of_a_package_that_changed_while_it_was_asked_is_not_kept(bench, tmp_path, monkeypatch):
+    was, changed, once = Runtime._claude_cli, bench.changed(), []
+
+    def model(self, model, prompt, system):
+        if "Count twice." in prompt and not once:
+            once.append(1)
+            agent = next(tmp_path.glob("out/changes/*/sealed/tree/target/agents/*.yaml"))
+            agent.write_text(agent.read_text().replace("Count twice.", "Count thrice."))
+        return was(self, model, prompt, system)
+    monkeypatch.setattr(Runtime, "_claude_cli", model)
+    with pytest.raises(PackageError, match="was changed while it was asked"):
+        bench.trial().admit(changed)
+    assert len(list(tmp_path.glob("out/answers/*/*/*.json"))) == 20                 # those of the package without the change
+    assert bench.trial().admit(changed)["right"] == {"of": 20, "was": 6, "is": 18}
+
+
 def test_what_the_items_are_worked_on_does_not_move_either(tmp_path):
     package = shutil.copytree(ROOT / "projects/template", tmp_path / "agent")
     (tmp_path / "shop").mkdir()
@@ -313,8 +331,8 @@ def test_an_answer_the_service_did_not_give_is_asked_for_again_and_never_counted
     assert said["right"] == {"of": 20, "was": 6, "is": 18} and len(bench.asked) - asked < 21
     row = next(r for r in said["items"] if r["id"] == "q4")
     assert row["is_usd"] == 0.024                                                  # what the tries that failed cost is no part of what an answer costs
-    spent = sorted(json.loads(p.read_text())["spent"] for p in tmp_path.glob("out/answers/*/*/q4.json"))
-    assert spent == [0.01, 0.01, 0.012, 0.014]                                     # and is written down as spent
+    ledger = [json.loads(line) for line in (tmp_path / "out/ledger.jsonl").read_text().splitlines()]
+    assert sorted(row["usd"] for row in ledger if row["who"].endswith("/q4")) == [0.002] * 4 + [0.01] * 2 + [0.012] * 2      # and is written down all the same
 
 
 def test_a_reply_the_package_cannot_read_is_a_wrong_answer_and_asked_for_once(bench, monkeypatch):
@@ -419,6 +437,7 @@ def round_two(tmp_path_factory):
     return tmp, {v.name: v for v in versions}, answers
 
 
+@pytest.mark.skipif(admit.sandbox.backend() == "none", reason="nothing holds the package's own scripts here")
 @pytest.mark.parametrize("spoilt, cost, says, why", ((25, 2.5, "passed", None), (15, 2.5, "refused", "8 of the 51 items"), (25, 1.5, "refused", "1.5 times that is the most")))
 def test_the_change_that_passed_its_exam_under_three_sets_of_rules(round_two, spoilt, cost, says, why, monkeypatch):
     """The counts are those of the exam; whether the change gets in is then the owner's rule, said before."""

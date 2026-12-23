@@ -71,6 +71,19 @@ def test_the_nine_cases_are_those_of_the_page(gate):
     assert bird.held_against({"verdict": "passed"}, {"verdict": "not shown", "gain_in_points": 0}) == bird.WRONG
 
 
+def test_the_three_lines_that_were_settled_before(tmp_path):
+    def lay(where, **said):
+        for name, (verdict, tried) in said.items():
+            (tmp_path / where / "changes" / name).mkdir(parents=True)
+            (tmp_path / where / "changes" / name / "verdict.json").write_text(json.dumps({"by": name.replace("_", "-"), "verdict": verdict, "tried": tried}))
+    lay("gate", more_tries=("refused", False), reworded=("not shown", True), improver=("passed", True))
+    lay("sealed", improver=("passed", True))
+    assert [kept for _, kept in bird.three_lines(tmp_path / "gate", tmp_path / "sealed")] == [True, True, True]
+    lay("bad", more_tries=("refused", True), reworded=("passed", True), improver=("passed", True))
+    assert [kept for _, kept in bird.three_lines(tmp_path / "bad", tmp_path / "gate")] == [False, False, True]
+    assert [kept for _, kept in bird.three_lines(tmp_path / "none", tmp_path / "none")] == [False, False, False]
+
+
 def test_the_usual_check_takes_the_first_of_the_two_times():
     rows = [{"each": {"was": [False, True], "is": [True, False]}}, {"each": {"was": [True, True], "is": [True, True]}}]
     assert bird.usual({"tried": True, "items": rows}) == "in (1 → 2)" and bird.usual({"tried": False}) == ""

@@ -3,7 +3,7 @@
 
     python3 bench/case7/bird.py ask DEV MINI DBS OUT accept|sealed     one of the two sets of questions, for src/admit.py
     python3 bench/case7/bird.py changes PRACTICE RUNS MINI OUT [GEPA]  a copy of projects/sql-agent for each change, and changes.json
-    python3 bench/case7/bird.py spent FOLDER ...                       what the answers in these folders cost, USD
+    python3 bench/case7/bird.py spent FOLDER ...                       what the ledgers in these folders hold, USD
     python3 bench/case7/bird.py table CHANGES GATE [SEALED]            what the gate said, and what the sealed questions say
 
 DEV is BIRD's development set as published (birdsql/bird_sql_dev_20251106, CC BY-SA 4.0, 1,534 questions), MINI the 500 of
@@ -99,14 +99,14 @@ def changes(practice: list, runs: Path, mini: list, out: Path, gepa: Path | None
     edited(a_copy(out, "more-tries", one, two), lambda t: t.replace("max_attempts: 2", "max_attempts: 4", 1))
     if gepa:
         from bench.case7.gepa_author import with_prompt
-        edited(a_copy(out, "gepa"), lambda t: with_prompt(t, gepa.read_text()))
+        folder = a_copy(out, "gepa")
+        (folder / PROMPT).write_text(with_prompt((folder / PROMPT).read_text(), gepa.read_text()))      # its own, if it ends where it began
     return {p.name: tree.of(tree.files(p))[:12] for p in sorted(out.iterdir()) if p.is_dir()}
 
 
 def spent(folders: list) -> float:
-    """Every answer, with the tries at it that failed, and the packages' own cases."""
-    return round(sum(json.loads(p.read_text())["spent"] for folder in folders for p in folder.glob("answers/*/*/*.json"))
-                 + sum(json.loads(p.read_text()).get("cases_usd", 0) for folder in folders for p in folder.glob("changes/*/verdict.json")), 4)
+    """What the ledgers in these folders hold: every try at an answer, the packages' own cases, and GEPA's run."""
+    return round(sum(json.loads(line)["usd"] for folder in folders for line in (folder / "ledger.jsonl").read_text().splitlines()), 4)
 
 
 def said_of(out: Path | None, name: str) -> dict:
@@ -138,6 +138,15 @@ def held_against(gate: dict, sealed: dict) -> str:
     return OPEN if one == "refused" and two == "not shown" else RIGHT
 
 
+def three_lines(gate: Path, sealed: Path) -> list:
+    """What was settled before any run, whatever the sealed questions say: each kept or not."""
+    said = {name: (said_of(gate, name), said_of(sealed, name)) for name in ("tuner", "improver", "gepa", "rounding", "reworded", "by-heart", "more-tries")}
+    tries, words = said["more-tries"][0], said["reworded"][0]
+    return [("`more-tries` is refused without a question asked", tries.get("verdict") == "refused" and tries.get("tried") is False),
+            ("`reworded` does not pass", bool(words) and words["verdict"] != "passed"),
+            ("at least one change is passed by both", any(one.get("verdict") == two.get("verdict") == "passed" for one, two in said.values()))]
+
+
 def table(made: dict, gate: Path, sealed: Path | None) -> str:
     def cells(said: dict) -> list:
         if not said:
@@ -151,7 +160,7 @@ def table(made: dict, gate: Path, sealed: Path | None) -> str:
     for name in made:
         one, two = said_of(gate, name), said_of(sealed, name)
         lines.append(f"| `{name}` | " + " | ".join([*cells(one), *cells(two), held_against(one, two), usual(one)]) + " |")
-    return "\n".join(lines)
+    return "\n".join(lines + ([""] + [f"- {what}: {'kept' if kept else '**not kept**'}" for what, kept in three_lines(gate, sealed)] if sealed else []))
 
 
 def main() -> int:

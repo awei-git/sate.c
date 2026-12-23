@@ -30,7 +30,7 @@ for place in (str(ROOT), str(ROOT / "src")):
 import build_agentic_system  # noqa: E402
 from bench.case6 import many, sql  # noqa: E402
 from hurm.runtime import NO_CONNECTORS, NO_OUTSIDE_TOOLS, Runtime  # noqa: E402
-from records import NoService  # noqa: E402
+from records import NoService, Timeout  # noqa: E402
 from sate import improve  # noqa: E402
 
 AGENT, PROMPT = ROOT / "projects/sql-agent", "agents/analyst.yaml"
@@ -94,11 +94,12 @@ class Agent:
     def reflect(self, prompt) -> str:
         argv = ["claude", "-p", prompt, "--model", REFLECTS, "--effort", "medium", "--tools", "", "--setting-sources", "", *NO_OUTSIDE_TOOLS, "--output-format", "json"]
         for _ in range(TRIES):
-            with tempfile.TemporaryDirectory(prefix="case7-reflect-") as scratch:
-                said, problem = Runtime.launch(argv, scratch, 900, {**os.environ, **NO_CONNECTORS})
+            said, problem = "", "no reply"
             try:
+                with tempfile.TemporaryDirectory(prefix="case7-reflect-") as scratch:
+                    said, problem = Runtime.launch(argv, scratch, 900, {**os.environ, **NO_CONNECTORS})
                 reply = json.loads(said)
-            except ValueError:
+            except (ValueError, Timeout):
                 continue
             self.note("reflect", float(reply.get("total_cost_usd") or 0.0))
             if not problem and not reply.get("is_error"):
