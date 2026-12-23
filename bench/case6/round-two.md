@@ -1,8 +1,17 @@
 # The SQL agent, round two
 
-**It passed.** On the 99 questions kept closed until the end, 61 in 100 answers were right with the agent as it was moved in
-and 81 in 100 with the last package, which holds what both rounds changed: 20.2 points more, middle 95 in 100 from 9.1 to 31.3. The line was
-10 points, and above zero. The rules below were written before any run; [what came out](#what-came-out) stands at the end.
+**It passed.** The agent answers a question about a database with a query. It was examined on 99 questions that were kept
+closed until the change was final, each asked twice. As it was before either round, 61 in 100 of its answers were right.
+With the changes of both rounds in it, 81 in 100 were. That is 20.2 points more, and with so few questions the true gain
+may be anything from 9.1 to 31.3 (the middle 95 in 100). To pass, it had to be at least 10 points with the lower end above zero.
+
+Not all of it need be the change's own work: in this round the agent was also given BIRD's notes on what each column means,
+and the tool it was given reads them. How much each of the two brought was not measured. An answer now costs 1.9 times as much.
+
+The rules below were written before any run; [what came out](#what-came-out) stands at the end. Three words they use: a
+*package* is the folder that describes an agent; a *kept case* is a question with a known answer that the package carries
+with it, so that no change may lose it; to *open* questions is to write them out of BIRD's public file for the first
+time in this work.
 
 The SQL agent is the one of the three systems that did not pass ([README](README.md)): 159 of 251 right as it was
 moved in, 171 with the change its tuner found. This round asks whether the system finds a better change when it is
@@ -10,7 +19,9 @@ shown more, may change more, and has its change tried more.
 
 ## What was wrong with round one
 
-- The tuner was told of one wrong answer out of 66, and only that its rows differ from the right ones.
+- The tuner was shown one wrong answer out of 66: the question, the query handed in, which tools the agent had called, and that
+  the right result has as many rows and columns as this one and other values. It was also told how many of the 66 were
+  wrong in each of four ways. It did not see the right query, the right rows, or any of the other 65 answers.
 - It could add lines to the prompt. It could not take out a line of the old prompt, and could not add a tool.
 - The engine tried its change on that one question, once with it and once without. The change put 29 practice
   questions right and spoilt 13, and nothing in the trial could show that.
@@ -102,12 +113,18 @@ change; a new tool has a script of its own, and a change that changes nothing is
 while it can still mend it; and what the exam can and cannot show with 99 questions. The exam asks twice and
 not three times, since three packages sit it for the same money.
 
+After the exam a reader found the first line of "What was wrong with round one" too short: it said the tuner was told "only
+that its rows differ from the right ones". It now says all that the tuner was told ([said.json](results/sql/round1/said.json)).
+No rule was touched.
+
 ## The three packages of the exam, written before the closed questions were opened
 
 One round was made. Its change was taken ([the change](results/sql/round2/proposal.diff),
 [what it won and lost](results/sql/round2/round.json)): of 300 practice answers 200 were right before it and 254 with it,
-18.0 points more, middle 95 in 100 from 10.0 to 26.3, no kept case lost. No second round was made. A round had cost 6.25 USD
-(written here as 6.4 before the exam; the ledger says 6.25), more than the 5.56 left before the line of 13. The owner was given the whole difference and said yes to it, and to the exam.
+18.0 points more, middle 95 in 100 from 10.0 to 26.3, no kept case lost. No second round was made. 5.56 USD were left before
+the line of 13. That is over the 5 a round needs to start, but this one had cost 6.25 (written here as 6.4 before the exam;
+the ledger says 6.25), and one that is cut off by the line is not taken. The owner was given the whole difference and said yes to
+it, and to the exam.
 
 | package | digest |
 |---|---|
@@ -158,7 +175,8 @@ database, 10 of 20 right before and 20 of 20 now; that is a quarter of all that 
 
 ### What it did
 
-The improver was shown the 62 practice questions that were not right both times. It named six causes
+The improver was shown the 62 practice questions that were not right both times: the 50 that were wrong after round one, and 12
+more that went wrong when all were asked a second time. It named six causes
 ([round.json](results/sql/round2/round.json); question by question in [practice.json](results/sql/round2/practice.json)):
 
 | Its cause | questions | right answers before | after |
@@ -178,9 +196,10 @@ questions it was shown, so they say where the change works and not how well.
 
 **Beside the author's list.** The author had tried a cause for 37 of the 50 questions that were wrong after round one, in
 three groups: the agent does not know its data (24), the ten-row limit (4), the question is misread (9). The improver was not told
-of the list and came to the same three, and put 34 of the 37 questions under the same cause (23, 4 and 7). The other three
-causes are its own. The list is kept [here](results/sql/round2/authors-list.json) now that the round is over; what is a cause was the
-author's judgement.
+of the list. Three of its six causes match them, and it put 34 of the 37 questions under the same cause (23, 4 and 7). That
+"the question is misread" is what it calls "counts rows, not the thing asked" was the author's reading, made afterwards; for the
+other 13 questions the author had no cause to compare. The list is kept [here](results/sql/round2/authors-list.json) now that the
+round is over.
 
 ### What it spoilt
 
@@ -188,16 +207,18 @@ Eight of the 99 questions were right both times as it was moved in and are wrong
 and with the right query open, and tried it: with that one thing mended in the query, all 16 answers are right
 ([the edits](results/sql/round2/mended.json); running them takes BIRD's databases).
 
-- **Five leave out rows that count.** An average leaves out the people with 0 votes (q145). Another leaves out cards that cost 0
-  (q110). A share leaves out the patients whose field is empty (q390). A count of numbers leaves out the four that are 3.5 (q111).
-- **One of those five is a mistake of the new tool.** It holds "na" for "not available" and tells the agent to leave it
-  out. In the database of molecules `na` is sodium, and BIRD's note, which the tool prints on the same line, says so (q475). The
-  author had read the tool before the exam and did not see it.
+- **Five leave out rows that count.**
+  - Four are the agent taking the new rules too far. An average leaves out the people with 0 votes (q145). Another leaves out cards that cost 0
+    (q110). A share leaves out the patients whose field is empty (q390). A count of numbers leaves out the four that are 3.5 (q111).
+  - The fifth is a mistake of the new tool (q475). It holds "na" for "not available" and tells the agent to leave it out. In
+    the database of molecules `na` is sodium, and BIRD's note, which the tool prints on the same line, says so. The author had
+    read the tool before the exam and did not see it.
 - One counts different names where the reference counts rows (q080); one gives a kind of bond that does not occur with a 0,
   where the reference leaves it out (q483); one leaves out too few of the stand-ins for "not known" (q173).
 
-So the change overdoes what it was made for. That could be seen on practice, where eight questions went the same
-way, and was written down before the exam. Nothing was mended after it: the change stands as it was examined.
+So most of these overdo what the change was made for. That could be seen on practice, where eight questions went from right to
+wrong, most of them by the same excess, and was written down before the exam. Nothing was mended after it: the change
+stands as it was examined.
 
 ### What it cost
 
@@ -210,12 +231,26 @@ agent as it was moved in.
 - **How much of the gain is the improver's and how much is BIRD's notes.** The last package reads notes on the columns
   that the agent had not been given when it was moved in. The improver wrote the tool that reads them. The same package without the
   notes was not run.
+- **That the engine does this by itself.** The engine's own way, one mistake told and tried once, is round one, and with it
+  this agent did not pass. Here the improver is a package of its own, and gathering the wrong answers, trying the change on 150 questions
+  and deciding by the count stand in `many.py`, beside the engine. No line of `src/` can do that yet.
+- **That it works without right answers.** The improver had the right query for every practice question it was shown. Where
+  nobody has those, this says nothing.
+- **That nothing simpler would do as well.** Round one was not allowed to take the ten-row limit out of the old prompt, and what
+  taking it out brings alone was not run. Nor was a larger model at the same price, the small one asked several times with a
+  vote, or a person writing the lines after reading the mistakes.
+- **That it comes free.** An answer costs 1.9 times what it did, with 5.7 calls where there were 4.6.
 - **It is the second try.** Round one did not pass, on other questions. The questions of this exam had not been opened, and
   the line was set before; still, one of two tries passed.
 - 99 questions leave the size of the gain open: anything from 9 to 31 points fits.
-- The databases are the ones it practised on. On a database it has never met it was not tried.
-- BIRD's table gives this small model 59.6 on all 500 questions, asked once with the notes in the prompt. These 99 are a part of
-  them, so 81.3 is not a place in that table.
+- The databases are the ones it practised on. The forms of times, lists and stand-ins for "not known" that the new tool looks
+  for were found there, and four of the eight spoilt questions above come from the stand-ins (q110, q145, q390, q475). On a
+  database it has never met it was not tried.
+- One round, one small model that answers and one large one that improves. What a second round brings, or other models,
+  is not known.
+- **81.3 is not a place in BIRD's table.** The table gives this small model 59.6, for one query written from a fixed prompt with
+  the notes in it. The agent here looks at the database, runs queries and mends them before it hands one in, and
+  was at 61.1 before any change and without the notes. And these 99 are a part of the table's 500 questions.
 - That the closed questions were not looked at before is the author's word. The commit with the three digests was pushed
   before `sql.py last` wrote them out. That the packages of those digests are the ones that answered is the author's
   word too: the runs do not note the digest of the package they ran.
