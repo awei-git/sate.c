@@ -135,12 +135,12 @@ def keep(out: Path, items: list) -> dict:
             answers[names[which] or name] = {i["id"]: [{"sql": (got["artifact"] or {}).get("sql"), "usd": round(got["usd"], 6), "status": got["status"]}
                                                        for n in (1, 2) for got in [json.loads((kept / str(n) / f"{i['id']}.json").read_text())]] for i in items}
     lines = [json.loads(line) for line in (out / "ledger.jsonl").read_text().splitlines()]
-    return {"verdicts": said, "answers": answers, "ledger": {"usd": round(ledger(out), 4), "tries": len({row.get("try", n) for n, row in enumerate(lines)}),
+    return {"held_to": json.loads((out / "held_to.json").read_text()), "verdicts": said, "answers": answers, "ledger": {"usd": round(ledger(out), 4), "tries": len({row.get("try", n) for n, row in enumerate(lines)}),
                                                              "of_unknown_price": sum(bool(row.get("unpriced")) for row in lines)}}
 
 
-def usual(said: dict) -> str:
-    """What the usual check would have said: each question asked once, the first time, and in if more are right than before."""
+def simplest(said: dict) -> str:
+    """What the simplest check would have said: each question asked once, the first time, and in if more are right than before."""
     if not said.get("tried"):
         return ""
     was, now = (sum(r["each"][when][0] for r in said["items"]) for when in ("was", "is"))
@@ -180,10 +180,10 @@ def table(made: dict, gate: Path, sealed: Path | None) -> str:
         right, (low, high) = said["right"], said["middle_95_of_the_gain"]
         return [f"**{said['verdict']}**", f"{right['was']} → {right['is']} of {right['of']}, {said['gain_in_points']:+g} ({low:g} to {high:g})",
                 f"{len(said['spoilt'])} of {said['right_every_time_before']}", f"{said['times_the_cost']:g}"]
-    lines = ["| Change | Gate | Right | Spoilt | Cost | Sealed | Right | Spoilt | Cost | The gate was | The usual check |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| Change | Gate | Right | Spoilt | Cost | Sealed | Right | Spoilt | Cost | The gate was | The simplest check |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for name in made:
         one, two = said_of(gate, name), said_of(sealed, name)
-        lines.append(f"| `{name}` | " + " | ".join([*cells(one), *cells(two), held_against(one, two), usual(one)]) + " |")
+        lines.append(f"| `{name}` | " + " | ".join([*cells(one), *cells(two), held_against(one, two), simplest(one)]) + " |")
     return "\n".join(lines + ([""] + [f"- {what}: {'kept' if kept else '**not kept**'}" for what, kept in three_lines(gate, sealed)] if sealed else []))
 
 

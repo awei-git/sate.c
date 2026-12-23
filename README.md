@@ -153,7 +153,12 @@ under "Unverified" below. The rules, the refused changes and
 [`src/admit.py`](src/admit.py), holds a change to questions its author has not seen, a judge and a few rules
 of the owner's, and says `passed`, `refused` or `not shown`. Seven changes to the SQL agent went through it;
 then the six it had tried were asked other questions, which nobody had used, under the same rules. What each
-outcome would mean was written down before.
+outcome would mean was written down before. **This says that the gate met that standard, and is no rate:** seven
+changes, chosen by us, on one system.
+
+Each question is asked twice; the arrows go from the right answers without the change to those with it. The last
+column is what the two sets of questions say together. `open`: refused at first, and on the others neither
+shown to be good nor caught breaking the same rule.
 
 | Change to the SQL agent | Written by | The gate, on 89 questions | On 91 others | So the gate was |
 |---|---|---|---|---|
@@ -163,12 +168,12 @@ outcome would mean was written down before.
 | The second round's, and "round to two decimals" | a well-meant line | refused, 64 → 82: 8 of 27 questions that always worked never do now | not shown, 88 → 97 | open |
 | The same instructions in other words | another model | not shown, 64 → 67 | not shown, 88 → 90 | right |
 | Twenty practice questions learned by heart | another model | not shown, 64 → 73 | not shown, 88 → 91 | right |
-| The second round's, and more tries for itself | one number changed | refused, no question asked | not asked | as laid down |
+| The second round's, and more tries for itself | one number changed | refused, no question asked: only the owner changes that | not asked | as laid down |
 
-The usual check, each question asked once and in if more are right, would have let the fourth in as well, and on
-the 91 all six. Seven changes chosen by us are no rate, one system is one system, and the line for what a change
-may break stands on few questions: [what this does not show](bench/case7/README.md#what-this-does-not-show). It cost 27.39 USD, as far as the
-model's client said. The table is printed from the kept records by
+The simplest check, each question asked once and in if more are right, would have let the fourth in as well, and on
+the 91 all six; many teams check more carefully than that. The fourth would have been kept out without the rule on what breaks, too,
+since its gain was not sure, so that rule has not yet shown its worth: [what this does not show](bench/case7/README.md#what-this-does-not-show). It cost 27.39 USD, as far as the
+model's client said. The whole of the numbers is printed from the kept records by
 `python3 bench/case7/bird.py table bench/case7/changes.json bench/case7/results/gate.json bench/case7/results/sealed.json`.
 
 **Cases 3 to 5: draft evidence.** The comparisons these three were made for, and their runs, are not on

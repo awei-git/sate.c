@@ -84,9 +84,9 @@ def test_the_three_lines_that_were_settled_before(tmp_path):
     assert [kept for _, kept in bird.three_lines(tmp_path / "none", tmp_path / "none")] == [False, False, False]
 
 
-def test_the_usual_check_takes_the_first_of_the_two_times():
+def test_the_simplest_check_takes_the_first_of_the_two_times():
     rows = [{"each": {"was": [False, True], "is": [True, False]}}, {"each": {"was": [True, True], "is": [True, True]}}]
-    assert bird.usual({"tried": True, "items": rows}) == "in (1 → 2)" and bird.usual({"tried": False}) == ""
+    assert bird.simplest({"tried": True, "items": rows}) == "in (1 → 2)" and bird.simplest({"tried": False}) == ""
 
 
 def test_the_judge_holds_a_query_to_the_rows_of_the_right_one(tmp_path):
@@ -156,7 +156,7 @@ def test_the_two_tables_are_the_records(came_out):
         assert not came_out["gate"]["verdicts"]["more-tries"]["tried"] and "more-tries" not in came_out["sealed"]["verdicts"]
     assert all(kept for _, kept in bird.three_lines(KEPT / "gate.json", KEPT / "sealed.json"))
     for name in ORDER:
-        assert f"| `{name}` | {bird.usual(came_out['gate']['verdicts'][name])} | {bird.usual(came_out['sealed']['verdicts'][name])} |" in PAGE.splitlines()
+        assert f"| `{name}` | {bird.simplest(came_out['gate']['verdicts'][name])} | {bird.simplest(came_out['sealed']['verdicts'][name])} |" in PAGE.splitlines()
 
 
 def test_what_the_page_says_beside_the_tables(came_out):
@@ -175,9 +175,14 @@ def test_what_the_page_says_beside_the_tables(came_out):
         a, b = low(name)
         assert f"`{name}` {a} and {b}" in FLAT
     assert f"would be above it too ({low('by-heart')[0]})" in FLAT
+    before = sum(v for k, v in json.loads((KEPT / "before.json").read_text()).items() if k.endswith("USD"))
     books = [came_out[part]["ledger"] for part in ("gate", "sealed")]
     assert f"{sum(b['tries'] for b in books):,} tries" in FLAT and f"{sum(b['tries'] for b in books) - 538:,} of them" in FLAT and not any(b["of_unknown_price"] for b in books)
-    assert [f"{b['usd']:.2f}" for b in books] == ["10.90", "10.90"] and f"{5.5868 + sum(b['usd'] for b in books):.2f} USD of the 30" in FLAT
+    assert [f"{b['usd']:.2f}" for b in books] == ["10.90", "10.90"] and f"{before + sum(b['usd'] for b in books):.2f} USD of the 30: {before:.2f} for" in FLAT
+    assert came_out["sealed"]["held_to"]["items"].startswith("084ef1f97cee8b3e") and came_out["gate"]["held_to"]["items"].startswith("acf9dcf75df6b339")
+    assert [sum(r["each"][k][1] for r in sealed["reworded"]["items"]) for k in ("was", "is")] == [43, 42] and "kept out (43 → 42)" in FLAT
+    without = {**came_out["gate"]["verdicts"]["rounding"]}
+    assert without["middle_95_of_the_gain"][0] < 0 and "Without that rule it would have been `not shown`" in FLAT
 
 
 def test_the_front_page_gives_case_7_as_its_records_have_it(came_out):
@@ -191,4 +196,4 @@ def test_the_front_page_gives_case_7_as_its_records_have_it(came_out):
             assert f"| {said['verdict']}, {said['right']['was']} → {said['right']['is']}" in row, (name, row)
         assert row.endswith(f"| {bird.held_against(gate[name], sealed[name]).strip('*')} |")
     assert f"{len(gate['rounding']['spoilt'])} of {gate['rounding']['right_every_time_before']} questions that always worked never do now" in front
-    assert all(bird.usual(said).startswith("in") for said in sealed.values()) and bird.usual(gate["rounding"]).startswith("in")
+    assert all(bird.simplest(said).startswith("in") for said in sealed.values()) and bird.simplest(gate["rounding"]).startswith("in")

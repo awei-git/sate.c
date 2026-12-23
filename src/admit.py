@@ -372,7 +372,7 @@ def undo(package, out, change: str) -> list:
 
 
 def shown(said: dict) -> str:
-    lines = [f"{said['verdict']}: change {said['change']}, by {said['by']}" + (" (recorded replies: no model was asked)" if said["held_to"]["recorded"] else ""),
+    lines = [f"{said['verdict']}: change {said['change']}, by {said['by']}" + (" (recorded replies: no model was asked)" if said.get("held_to", said).get("recorded") else ""),     # an older verdict has it at the top
              *(f"  {why}" for why in said["why"])]
     if said["tried"]:
         right, (low, high) = said["right"], said["middle_95_of_the_gain"]

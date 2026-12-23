@@ -279,6 +279,13 @@ def test_nothing_is_tried_where_nothing_holds_a_packages_commands(tmp_path, monk
         admit.Trial(package, *(tmp_path / n for n in ("items.json", "judge.py", "rules.yaml", "out"))).admit(changed)
 
 
+def test_a_verdict_from_before_its_digests_were_kept_apart_is_still_shown(bench, tmp_path):
+    said = bench.trial().admit(bench.changed())
+    path = tmp_path / "out/changes" / said["change"] / "verdict.json"
+    path.write_text(json.dumps({**{k: v for k, v in said.items() if k != "held_to"}, "judge": "x", "rules": "y", "recorded": None}))
+    assert admit.shown(bench.trial().admit(bench.changed())) == admit.shown(said)
+
+
 @pytest.mark.parametrize("moved", ({"spoilt": 50}, {"judge": JUDGE + "# softer\n"}, {"items": IDS[:9]}))
 def test_the_rules_the_judge_and_the_items_do_not_move_once_a_folder_is_theirs(bench, moved):
     bench.trial()
