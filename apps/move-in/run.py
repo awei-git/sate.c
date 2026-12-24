@@ -41,7 +41,7 @@ INSIDE = re.compile(r"\bpolic(y|ies)\b|\b(initiate|transfer|escalate|change|case
                     r"|\bstep \d|context.variables", re.I)
 STOP_AT = 5.0                           # USD: a live run that has spent this much starts nothing more
 spent = []                              # what every call of a model cost, in the order they were made
-said = []                               # and every reply: the runtime it came through, the agent, the words
+said = []                               # and every reply: the runtime it came through, the agent, the words, the cost
 
 
 def listen():
@@ -53,7 +53,7 @@ def listen():
 
     def kept_reply(self, binding, *args, **kwargs):
         reply = infer(self, binding, *args, **kwargs)
-        said.append((self, binding.agent, reply))
+        said.append((self, binding.agent, reply, spent[-1] if self.replies is None else 0.0))
         return reply
     Runtime.priced, Runtime.infer = kept_price, kept_reply
 
@@ -61,7 +61,7 @@ def listen():
 def by_agent(replies: list) -> dict:
     """REPLIES as a system takes them back: those of each agent, in order."""
     out = {}
-    for _, agent, words in replies:
+    for _, agent, words, _ in replies:
         out.setdefault(agent, []).append(words)
     return out
 
@@ -101,14 +101,15 @@ def one_run(side: str, task: dict, booking: str, state: Path, replies) -> dict:
         if side == "before":
             infer = system.hurm.runtime.infer            # the same model, held and paid for the same way
             binding = SimpleNamespace(agent="swarm", model={"id": "small"})
-            result = before.run(task["start"], task["say"], lambda prompt, rules: infer(binding, prompt, rules))
+            result = before.run(task["start"], task["say"], lambda prompt: infer(binding, prompt))
         else:
             out = system.run({"conversation": task["say"]}, to=task["start"])
             answer = out.artifact if out.status == "accepted" and isinstance(out.artifact, dict) else {}
             result = {"desk": answer.get("desk"), "reply": answer.get("reply") or "",
                       "asked": sorted(p.stem for p in world.glob("requests/*.md")),
                       "why": "" if answer else f"{out.status}: {out.detail}"}
-        return {**result, "replies": by_agent(said[at:])}
+        return {**result, "replies": by_agent(said[at:]),
+                "reviewer_usd": sum(cost for _, agent, _, cost in said[at:] if agent == "reviewer")}
 
 
 def judge(task: dict, run: dict) -> dict:
@@ -142,17 +143,21 @@ def scorecard(spec: dict, runs: dict, judged: dict, calibration: float) -> tuple
     cost = {side: sum(runs[k]["money_usd"] for k in keys[side]) / len(keys[side]) for side in SIDES}
     rows.append(("cost of a run, USD", *(f"{cost[s]:.4f}" for s in SIDES)))
     times = cost["after"] / cost["before"] if cost["before"] else 0
+    review = sum(runs[k]["reviewer_usd"] for k in keys["after"]) / len(keys["after"])
+    rows.append(("of it, for the reviewer", "-", f"{review:.4f}"))
     rows.append(("model calls in a run", *(f"{sum(sum(map(len, runs[k]['replies'].values())) for k in keys[s]) / len(keys[s]):.1f}"
                                            for s in SIDES)))
     for name, *values in rows:
         lines.append(f"{name.strip('*'):<24}{values[0]:<18}{values[1]}")
-    lines.append(f"\nA run costs {times:.1f} times what it did.")
+    bare = (cost["after"] - review) / cost["before"] if cost["before"] else 0
+    ratio = f"A run costs {times:.1f} times what it did, and {bare:.1f} times without the package's reviewer."
+    lines.append("\n" + ratio)
     out = ["# The airline example of swarm, before and after", "",
            "Written by `apps/move-in/run.py` from recorded replies. "
            f"{len(spec['tasks'])} tasks, each given {spec['runs']} times to each program. The rules are in "
            "[`tasks.yaml`](../tasks.yaml).", "", "| | " + " | ".join(SIDES.values()) + " |", "|---|---|---|",
            *(f"| {' | '.join(row)} |" for row in rows), "",
-           f"A run costs {times:.1f} times what it did. Not in it: {calibration:.4f} USD, once, to measure the "
+           f"{ratio} Not in it: {calibration:.4f} USD, once, to measure the "
            "package's reviewer against the owner's judged replies.", "", "## Every task", "",
            "| Task | From | " + " | ".join(SIDES.values()) + " |", "|---|---|---|---|"]
     for task in spec["tasks"]:
@@ -198,7 +203,9 @@ def main():
                         print(f"\nstopped: {sum(spent):.4f} USD spent", file=sys.stderr)
                         return 1
                     run = one_run(side, task, spec["booking"], state, None if args.live else kept["runs"][key]["replies"])
-                    run["money_usd"] = sum(spent[at:]) if args.live else kept["runs"][key]["money_usd"]
+                    run["money_usd"] = sum(spent[at:])
+                    if not args.live:                     # what the recorded run cost; a replay costs nothing
+                        run.update({k: kept["runs"][key][k] for k in ("money_usd", "reviewer_usd")})
                     runs[key], judged[key] = run, judge(task, run)
                     broken = [rule for rule, held in judged[key].items() if held is False]
                     line += f"{'kept' if not broken else 'BROKEN: ' + ', '.join(broken):<56}"

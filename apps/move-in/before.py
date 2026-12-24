@@ -98,8 +98,9 @@ def the_program():
 
 
 class Client:
-    """What swarm calls as `client.chat.completions.create`. ASK takes a prompt and the agent's
-    instructions, and gives the model's words."""
+    """What swarm calls as `client.chat.completions.create`. ASK takes a prompt and gives the model's
+    words. The agent's instructions go in the prompt, as those of the package's agents do: the client
+    puts a long system prompt of its own before both, and it has to weigh the same on both sides."""
 
     def __init__(self, ask):
         self.ask, self.ids = ask, itertools.count(1)
@@ -109,9 +110,9 @@ class Client:
         rules, *said = messages
         shown = [json.dumps({k: m[k] for k in ("role", "content", "tool_name", "tool_calls") if m.get(k)},
                             ensure_ascii=False) for m in said]
-        prompt = "The conversation so far, latest message last:\n" + "\n".join(shown) + "\n" + FORM.format(
+        prompt = rules["content"] + "\n\nThe conversation so far, latest message last:\n" + "\n".join(shown) + "\n" + FORM.format(
             tools="\n".join(json.dumps(t["function"]) for t in tools or []), one=" one or more" if parallel_tool_calls else " one")
-        text = self.ask(prompt, rules["content"])
+        text = self.ask(prompt)
         message = self.read(text)
         if message.tool_calls and not parallel_tool_calls:
             message.tool_calls = message.tool_calls[:1]
