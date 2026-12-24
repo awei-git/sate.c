@@ -1,0 +1,4 @@
+name: totals-desk
+goal: Report the total of each column a request names, from a table file.
+entry: desk
+systems: {toolsmith: ../table-tool-builder}

@@ -1,0 +1,19 @@
+{
+ "state": "task",
+ "totals": [
+  {
+   "column": "amount",
+   "status": "ok",
+   "total": "84127.12"
+  },
+  {
+   "column": "shipping",
+   "status": "ok",
+   "total": "449.07"
+  },
+  {
+   "column": "tax",
+   "status": "missing"
+  }
+ ]
+}
