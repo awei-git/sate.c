@@ -707,7 +707,7 @@ A call's price is known only when the call is over, so the call that crosses a l
   installed in, the folders of `SATEC_SANDBOX_WRITE`, and those of `SATEC_SANDBOX_READ`. `SATEC_SANDBOX_GATE` names a port of this machine: a command that has the network (an
   agent run, the model's client) then reaches that port and nothing else, and what listens there,
   a proxy of yours, decides what may be called and spent. With a gate named and no mechanism in
-  force, nothing starts.
+  force, nothing starts. On macOS the socket files in its own folders are out of its reach then, too.
 - **A held command may not have it done by a program that is not held.** On macOS it opens no
   application, sends none an event, and connects to no socket file outside the folders it may write but the
   one names are looked up through (an agent's `git push` over an SSH agent is refused with them; to allow one, name its socket's

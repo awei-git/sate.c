@@ -263,6 +263,7 @@ def test_the_rule_for_the_deeper_folder_decides(monkeypatch, tmp_path):
     assert "(deny file-write*)" in profile and "(deny network*)" in profile
     assert "(deny network*)" not in sandbox.wrap(["true"], sandbox.Limits(network=True))[2]
     monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    monkeypatch.setattr(sandbox, "services", lambda: ())                    # they have tests of their own
     mounts = sandbox.wrap(["true"], limits)
     assert mounts[:7] == ["bwrap", "--die-with-parent", "--unshare-pid", "--unshare-ipc", "--ro-bind", "/", "/"]
     assert mounts[-3:] == ["--unshare-net", "--", "true"]
@@ -860,6 +861,9 @@ def test_a_command_may_not_have_another_program_do_it(monkeypatch, tmp_path):
     monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
     argv = sandbox.wrap(["cat"], client)
     assert argv[argv.index(os.path.realpath(session)) - 1] == "--tmpfs"
+    for given in (session, tmp_path):                                       # it is, or lies in, what the command writes
+        argv = sandbox.wrap(["cat"], sandbox.Limits(write=(given,), network=True))
+        assert ["--tmpfs", os.path.realpath(session)] not in [argv[i:i + 2] for i in range(len(argv))]
 
 
 def test_where_programs_listen_on_linux_is_what_the_session_says_too(monkeypatch):
@@ -949,8 +953,11 @@ def test_a_command_opens_no_application(network, tmp_path, boxed):
         {"CFBundleExecutable": "helper", "CFBundleIdentifier": "example.sate.test", "CFBundlePackageType": "APPL", "LSBackgroundOnly": True}))
     (app / "Contents/MacOS/helper").write_text(f"#!/bin/sh\necho x > '{sign}'\n")
     (app / "Contents/MacOS/helper").chmod(0o755)
-    _, problem = Runtime.launch(["open", "-g", "-n", "-W", str(app)], None, 60, dict(os.environ),
-                                sandbox.Limits(write=(own,), network=network))
+    ask = ["open", "-g", "-n", "-W", str(app)]
+    if Runtime.launch(ask, None, 60, dict(os.environ))[1] or not sign.exists():
+        pytest.skip("nothing opens this application here, held or not")
+    sign.unlink()
+    _, problem = Runtime.launch(ask, None, 60, dict(os.environ), sandbox.Limits(write=(own,), network=network))
     time.sleep(1)
     assert problem and not sign.exists()
 
@@ -1051,9 +1058,43 @@ def test_the_way_to_the_gate_has_no_name_and_ends_with_the_command(tmp_path):
                 assert command.stdout.readline() == b"yes []\n"            # and it was given nothing but its three
                 command.kill()
         assert line.recv(5) == b""                   # closed from the command's side, as soon as `way` is over
-        assert not [t for t in threading.enumerate() if t.name.endswith(("(_copy)", "(_take)"))]
+        assert not [t for t in threading.enumerate() if t.name.endswith(("(_copy)", "(_take)", "(_join)"))]
     for line in held:
         line.close()
+
+
+def test_what_is_handed_to_the_gate_and_is_no_connection_does_not_stop_it(tmp_path):
+    """A command could hand it a file: the next connection is joined all the same."""
+    with socket.create_server(("127.0.0.1", 0)) as listener:
+        with gate.way(listener.getsockname()[1]) as (_, handed), open(tmp_path / "file", "w") as file:
+            with socket.socket(fileno=os.dup(handed[0])) as down:
+                socket.send_fds(down, [b"."], [file.fileno()])
+                ours, theirs = socket.socketpair()
+                socket.send_fds(down, [b"."], [theirs.fileno()])
+                theirs.close()
+                ours.sendall(b"may I")
+                listener.settimeout(10)
+                line, _ = listener.accept()
+                assert line.recv(5) == b"may I"
+                line.close()
+                ours.close()
+
+
+def test_the_gate_waits_for_the_connections_it_joined(monkeypatch):
+    over = threading.Event()
+
+    def slow(one, port, lines):
+        with one:
+            time.sleep(0.5)
+        over.set()
+    monkeypatch.setattr(gate, "_join", slow)
+    with gate.way(9) as (_, handed), socket.socket(fileno=os.dup(handed[0])) as down:
+        ours, theirs = socket.socketpair()
+        socket.send_fds(down, [b"."], [theirs.fileno()])
+        theirs.close()
+        time.sleep(0.2)                                  # it has been taken
+    assert over.is_set()
+    ours.close()
 
 
 def test_a_port_that_takes_no_connection_holds_nothing_for_good(monkeypatch):

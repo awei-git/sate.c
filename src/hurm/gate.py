@@ -14,6 +14,7 @@ inherited and the command does not get it: there is no name another command coul
 from __future__ import annotations
 
 import contextlib
+import os
 import socket
 import subprocess
 import sys
@@ -72,14 +73,23 @@ def _join(one, port: int, lines: _Lines):
 
 
 def _take(up, port: int, lines: _Lines):
-    """Every connection that comes up UP, joined to one to PORT, until UP is closed."""
+    """Every connection that comes up UP, joined to one to PORT, until UP is closed and the last of them is over."""
+    joined = []
     with contextlib.suppress(OSError):
         while True:
             said, handed, _, _ = socket.recv_fds(up, 1, 1)
             if not said:
-                return
+                break
             for fd in handed:
-                threading.Thread(target=_join, args=(socket.socket(fileno=fd), port, lines), daemon=True).start()
+                try:
+                    line = socket.socket(fileno=fd)
+                except OSError:                      # not a connection: nothing to join
+                    os.close(fd)
+                    continue
+                joined = [t for t in joined if t.is_alive()] + [threading.Thread(target=_join, args=(line, port, lines), daemon=True)]
+                joined[-1].start()
+    for one in joined:
+        one.join(CONNECT_S + 1)
 
 
 @contextlib.contextmanager

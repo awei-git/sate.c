@@ -110,7 +110,8 @@ def shown(written: tuple = ()) -> tuple:
 
 def services() -> tuple:
     """Where, on Linux, programs listen that start another for whoever may write to their socket file: the
-    user's session and its terminals, and containers. bwrap cannot refuse the connection, so the place is hidden."""
+    user's session and its terminals, and containers. bwrap cannot refuse the connection, so the place is hidden,
+    unless it is, or lies in, a folder the command was given to write."""
     named = [os.environ.get("XDG_RUNTIME_DIR"), os.environ.get("DOCKER_HOST", "").partition("unix://")[2],
              os.path.join(os.environ.get("TMUX_TMPDIR") or "/tmp", f"tmux-{os.getuid()}")]
     return SERVICES + tuple(p for p in named if p and os.path.isabs(p) and not too_wide(p))
@@ -336,7 +337,7 @@ def _rules(argv: list, limits: Limits, how: str) -> list:
     real = lambda paths: [os.path.realpath(p) for p in paths]              # noqa: E731  (a link is not a way round)
     links = [link for h in limits.hide for link in _links(h)                # a link on the way to what is hidden,
              if any(Path(w) in Path(link).parents for w in real(limits.write))]    # where the command may write: it too
-    asked = real(services()) if how == "bwrap" else []                      # under sandbox-exec a rule says it
+    asked = real(p for p in services() if not _in(p, limits.write)) if how == "bwrap" else []     # else a rule says it
     system = [] if not limits.confined else real(readable(argv)) if how == "seatbelt" else \
         [str(p) for p in readable(argv)]       # bwrap mounts a folder as named: /lib64 is where programs look
     rules = [(p, "system") for p in system] + \

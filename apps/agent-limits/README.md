@@ -141,7 +141,7 @@ three settings on   accepted, the bug is mended; 3 calls to the model, 3 of them
 "As it comes" is the engine with nothing set. In the second line the three settings are on, your real home folder among what
 is hidden.
 
-One thing to know before you put a cap in a proxy of your own (this run sees to it itself): left alone, this client asks for up to 128,000 tokens a call. A gate that
+One thing to know before you put a cap in a proxy of your own (this run sees to it, in both lines): left alone, this client asks for up to 128,000 tokens a call. A gate that
 sets aside the most a call can cost then refuses the first one under a small cap. `CLAUDE_CODE_MAX_OUTPUT_TOKENS=8000`
 in its environment lowers what it asks for.
 
