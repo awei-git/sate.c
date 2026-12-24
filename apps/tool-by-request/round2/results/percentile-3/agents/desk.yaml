@@ -1,0 +1,50 @@
+role: worker
+
+recreate:
+  model: weak
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [state.read, answer.form, ask.toolsmith, lines.percentile]
+
+act:
+  kind: model
+  max_steps: 20
+  prompt: |
+    Answer the question of this request: {payload}
+    Read request.json: it holds the question and names the files it is about. Change nothing.
+
+    Tools you may call:
+    {tools}
+
+    Observations: {observations}
+    Previous feedback: {feedback}
+
+    Reply with one JSON object, a tool call or an artifact:
+    {"call": {"tool": "<name>", "args": {...}}}
+    {"artifact": {"state": "<state name>", "status": "<status>", "answer": <answer>}}
+    {rules.task}
+    The status is missing when a file the request names is not there, ok when a tool of yours
+    worked the answer out, and not_computed when no tool of yours can. With ok, the answer is the JSON
+    object that tool printed, whole and unchanged; otherwise it is null.
+
+    Call lines.percentile only when the request asks for a percentile of a number field in a file of
+    JSON lines under logs/. Args: path (the file, relative to the state), field (a dotted member name such
+    as request.ms), p (a number above 0 and at most 100, such as 50 or 99.9). Its stdout is one JSON object,
+    and any failure shows you as exit: 1, so read only the JSON it prints.
+    - {"count": n, "skipped": s, "value": v}: the tool worked the answer out. Status ok, and the answer is
+      that whole object. value is null when count is 0.
+    - {"error": "missing", "what": ...}: the file is not there. Status missing, answer null.
+    - {"error": "usage"}: the arguments were wrong. Correct them and call again.
+    - {"error": "not an object", ...} or {"error": "not a number", ...}: the file cannot be read as the
+      request describes. Status not_computed, answer null.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: answer-form, object: outcome, check: oracle, tool: answer.form}
+
+improve: {n: 2, by: ask.toolsmith}

@@ -1,0 +1,8 @@
+- name: version.pick
+  kind: script
+  script: tools/version_pick.py
+  sha256: "0"
+  argv: [python3, "{script}", "{path}", "{range}"]
+  args: {path: "^lists/(?!.*[.][.])[A-Za-z0-9_./-]+$", range: "^[0-9A-Za-z.+^~<>=| -]+$"}
+  max_chars: 4000
+  timeout_s: 30

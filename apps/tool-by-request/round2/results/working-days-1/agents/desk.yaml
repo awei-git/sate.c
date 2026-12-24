@@ -1,0 +1,48 @@
+role: worker
+
+recreate:
+  model: weak
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [state.read, answer.form, ask.toolsmith, workday.shift]
+
+act:
+  kind: model
+  max_steps: 20
+  prompt: |
+    Answer the question of this request: {payload}
+    Read request.json: it holds the question and names the files it is about. Change nothing.
+
+    Tools you may call:
+    {tools}
+
+    Observations: {observations}
+    Previous feedback: {feedback}
+
+    Reply with one JSON object, a tool call or an artifact:
+    {"call": {"tool": "<name>", "args": {...}}}
+    {"artifact": {"state": "<state name>", "status": "<status>", "answer": <answer>}}
+    {rules.task}
+    The status is missing when a file the request names is not there, ok when a tool of yours
+    worked the answer out, and not_computed when no tool of yours can. With ok, the answer is the JSON
+    object that tool printed, whole and unchanged; otherwise it is null.
+
+    When the request asks for a working day (the day reached a number of working days after or before
+    a start date, with the days off listed in a file under days/), call workday.shift with the path of
+    that file, the start date, after or before, and the number of days, exactly as the request gives
+    them. Its exit code is not informative: every failure shows as exit 1, so read the JSON it prints
+    on stdout. An object with a date key is the answer: give it whole and unchanged with status ok.
+    An object with an error key is a failure: with error missing, give status missing; with any other
+    error, give status not_computed; the answer is null in both cases. Never work out a working day
+    yourself.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: answer-form, object: outcome, check: oracle, tool: answer.form}
+
+improve: {n: 2, by: ask.toolsmith}

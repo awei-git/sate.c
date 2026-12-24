@@ -1,0 +1,72 @@
+{
+ "tool": "ledgers.compare",
+ "args": {
+  "left": "books/bank.csv",
+  "right": "books/ours.csv"
+ },
+ "right": {
+  "agree": 99,
+  "only_left": [
+   "R-442102",
+   "R-53109",
+   "R-72771",
+   "R-79040"
+  ],
+  "only_right": [
+   "R-23658",
+   "R-27211",
+   "R-639105"
+  ],
+  "differ": [
+   {
+    "id": "R-26664",
+    "left": "-842.07",
+    "right": "-833.07"
+   },
+   {
+    "id": "R-36335",
+    "left": "1993.25",
+    "right": "2002.25"
+   },
+   {
+    "id": "R-89493",
+    "left": "-441.05",
+    "right": "-432.05"
+   },
+   {
+    "id": "R-90306",
+    "left": "2224.90",
+    "right": "2233.90"
+   }
+  ],
+  "difference": "-107.24"
+ },
+ "small": {
+  "request": {
+   "question": "Compare the two ledgers named here by id, the first on the left: which ids agree, are on one side only or differ, and what is the difference of the totals?",
+   "files": [
+    "books/one.csv",
+    "books/two.csv"
+   ]
+  },
+  "files": {
+   "books/one.csv": "id,amount\na,1.50\nb,2\n",
+   "books/two.csv": "id,amount\nb,2.00\nc,4\n"
+  },
+  "args": {
+   "left": "books/one.csv",
+   "right": "books/two.csv"
+  },
+  "right": {
+   "agree": 1,
+   "only_left": [
+    "a"
+   ],
+   "only_right": [
+    "c"
+   ],
+   "differ": [],
+   "difference": "-2.50"
+  }
+ }
+}

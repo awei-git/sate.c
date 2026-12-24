@@ -1,0 +1,54 @@
+{
+ "kind": "version-range",
+ "run": 3,
+ "counts": true,
+ "why": null,
+ "first": {
+  "state": "task",
+  "status": "not_computed",
+  "answer": null
+ },
+ "money_usd": {
+  "first answer": 0.00422611,
+  "the tool, and trying it": 0.060967320000000005,
+  "second answer": 0.00409201
+ },
+ "trial": {
+  "cases": [
+   "a-file-is-not-there",
+   "a-small-question",
+   "wrong-desk-0001"
+  ],
+  "candidate_passed": 3,
+  "baseline_passed": 2,
+  "passes_with_the_tools_emptied": false
+ },
+ "second": {
+  "state": "task",
+  "status": "ok",
+  "answer": {
+   "version": "2.0.0-rc.10",
+   "fitting": 39
+  }
+ },
+ "calls": [
+  {
+   "args": {
+    "path": "lists/releases.txt",
+    "range": "^1.4.2 || >=2.0.0-rc.1 <2.0.0"
+   },
+   "exit": 0,
+   "printed": "{\"version\": \"2.0.0-rc.10\", \"fitting\": 39}\n"
+  }
+ ],
+ "call": {
+  "args": {
+   "path": "lists/releases.txt",
+   "range": "^1.4.2 || >=2.0.0-rc.1 <2.0.0"
+  },
+  "printed": "{\"version\": \"2.0.0-rc.10\", \"fitting\": 39}\n"
+ },
+ "model_calls": 40,
+ "spent_usd": 0.06928544,
+ "without_a_price": 0
+}

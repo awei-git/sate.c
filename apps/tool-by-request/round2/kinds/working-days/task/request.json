@@ -1,0 +1,6 @@
+{
+ "question": "An order is taken on 2025-12-19 and needs 187 working days. On what day is it done, that is, what is the 187th working day after 2025-12-19? The days off are in the file named here.",
+ "files": [
+  "days/plant.txt"
+ ]
+}
