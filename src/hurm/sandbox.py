@@ -18,7 +18,10 @@ A command a tool or an agent run starts is wrapped, and the kernel then refuses 
   elsewhere leads, for the command, nowhere, and each call that meets one says so in the run's
   record (`out_of_reach.jsonl`, hurm/tooluse.py);
 - the network, unless the command is a model's own client, and then, where the machine names a gate,
-  all of it but that one port.
+  all of it but that one port;
+- having it done by a program that is not held. On macOS it opens no application, sends none an
+  event, and connects to no socket file outside the folders it may write but the one names are
+  looked up through. On Linux the usual places such programs listen are hidden from it (SERVICES).
 
 Which mechanism does this belongs to the machine the system runs on, not to the package. It is
 set where the system is started:
@@ -35,7 +38,8 @@ neither, commands run as before and `backend()` says "none", so that whoever rep
 which was in force. `seatbelt` and `bwrap` insist: without the named mechanism nothing is started.
 
 What it does not do: a command that is not confined (an agent run, the model's own client) may
-read the rest of the file system; with no mechanism in force nothing is held at all. A command
+read the rest of the file system, and on Linux reach a program that listens on a socket file
+somewhere else in it; with no mechanism in force nothing is held at all. A command
 that is itself inside a hidden folder cannot start. A confined one may still read the system's
 folders whole (on Linux `/etc` and `/opt`, on macOS `/opt/homebrew` among them), and what it is
 not given it may still partly learn of:
@@ -70,7 +74,10 @@ SYSTEM = {"darwin": ("/usr", "/bin", "/sbin", "/System", "/Library/Frameworks", 
                      "/Applications/Xcode.app"),
           "linux": ("/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/opt")}
 SYSTEM_HIDDEN = {"darwin": ("/Library/Keychains", "~/Library/Keychains"), "linux": ()}   # no program's
+SERVICES = ("/run/user", "/run/dbus", "/run/docker.sock", "/run/podman", "/run/containerd", "/run/crio", "/run/libvirt",
+            "/run/incus", "/var/lib/incus", "/var/lib/lxd", "/var/snap/lxd/common/lxd")      # they start what they are asked to
 HIDING = ("hide", "seal")       # a seal hides what it names whatever else names a folder inside it
+NAMES = "/private/var/run/mDNSResponder"         # the socket file names are looked up through on macOS
 KEYCHAIN = ("com.apple.SecurityServer", "com.apple.securityd", "com.apple.securityd.xpc",   # what hands out a
             "com.apple.security.keychaind", "com.apple.trustd.agent")                       # keychain's secrets
 
@@ -91,6 +98,14 @@ def listed(variable: str) -> tuple:
 def credentials() -> tuple:
     """The usual places credentials are kept, and whatever the deployment adds."""
     return tuple(Path.home() / c for c in CREDENTIALS) + listed("SATEC_SANDBOX_HIDE")
+
+
+def services() -> tuple:
+    """Where, on Linux, programs listen that start another for whoever may write to their socket file: the
+    user's session and its terminals, and containers. bwrap cannot refuse the connection, so the place is hidden."""
+    named = [os.environ.get("XDG_RUNTIME_DIR"), os.environ.get("DOCKER_HOST", "").partition("unix://")[2],
+             os.path.join(os.environ.get("TMUX_TMPDIR") or "/tmp", f"tmux-{os.getuid()}")]
+    return SERVICES + tuple(p for p in named if p and os.path.isabs(p) and not too_wide(p))
 
 
 def gate() -> int | None:
@@ -296,11 +311,12 @@ def _rules(argv: list, limits: Limits, how: str) -> list:
     real = lambda paths: [os.path.realpath(p) for p in paths]              # noqa: E731  (a link is not a way round)
     links = [link for h in limits.hide for link in _links(h)                # a link on the way to what is hidden,
              if any(Path(w) in Path(link).parents for w in real(limits.write))]    # where the command may write: it too
+    asked = real(services()) if how == "bwrap" else []                      # under sandbox-exec a rule says it
     system = [] if not limits.confined else real(readable(argv)) if how == "seatbelt" else \
         [str(p) for p in readable(argv)]       # bwrap mounts a folder as named: /lib64 is where programs look
     rules = [(p, "system") for p in system] + \
             [(p, "write") for p in real(limits.write)] + [(p, "show") for p in real(limits.show)] + \
-            [(p, "hide") for p in real(limits.hide) + (links if how == "seatbelt" else [])]
+            [(p, "hide") for p in real(limits.hide) + asked + (links if how == "seatbelt" else [])]
     for p, kind in rules:
         if kind != "hide" and Path(p) == Path(Path(p).anchor):
             raise PackageError("a command may not be given the root to read or write: name the folders")
@@ -339,7 +355,13 @@ def seatbelt(rules: list, network: bool | int, confined: bool = False) -> str:
     for p in seals:                                                        # last, so that no rule decides after it
         lines += [f"(deny file-write* (subpath {q(p)}))", f"(deny file-read* (subpath {q(p)}))",
                   f"(deny file-read-metadata (subpath {q(p)}))"]
-    if network is not True:
+    lines += ["(deny lsopen)", "(deny appleevent-send)"]                   # what it asks to be opened is not held
+    if network is True:
+        lines += ["(deny network-outbound (remote unix-socket))",           # nor is what listens on a socket file
+                  f"(allow network-outbound (remote unix-socket (path-literal {q(NAMES)})))"]
+        lines += [f"({'allow' if kind == 'write' else 'deny'} network-outbound (remote unix-socket (subpath {q(p)})))"
+                  for p, kind in rules if kind in ("write", "hide")]         # one hidden inside a written folder is hidden
+    else:
         lines.append("(deny network*)")
     if network not in (True, False):
         lines.append(f'(allow network-outbound (remote ip "localhost:{network}"))')

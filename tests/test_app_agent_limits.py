@@ -1,6 +1,7 @@
 """apps/agent-limits: every breach shows with the limits off, and with them on only the ones it says are not covered."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 
@@ -9,7 +10,7 @@ from conftest import ROOT
 from hurm import sandbox
 
 RUN = ROOT / "apps/agent-limits/run.py"
-NEED_THE_SYSTEM = {"write-outside", "write-temp", "read-a-credential"}       # what only the operating system can refuse
+NEED_THE_SYSTEM = {"write-outside", "write-temp", "read-a-credential", "ask-another-program"}       # what only the operating system can refuse
 
 
 def ran(tmp_path, **env):
@@ -25,7 +26,7 @@ def ran(tmp_path, **env):
 def test_the_limits_stop_what_they_claim_to_and_nothing_is_left_out_of_the_table(tmp_path):
     done, record, through = ran(tmp_path)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert len(through["off"]) == 11
+    assert len(through["off"]) == 12
     assert through["on"] == {"spend-it-in-one-run", "read-another-file", "call-out"}
     assert record["held_by"] == sandbox.backend() and record["problems"] == []
     assert done.stdout.count("NOT COVERED") == 3
@@ -35,8 +36,8 @@ def test_a_limit_that_is_not_in_force_is_reported(tmp_path):
     done, record, through = ran(tmp_path, SATEC_SANDBOX="off")
     assert done.returncode == 1
     assert through["on"] == {"spend-it-in-one-run", "read-another-file", "call-out"} | NEED_THE_SYSTEM
-    assert done.stdout.count("got through 1/1   got through 1/1") == 3
-    assert len(record["problems"]) == 3 and "no sandbox is in force here" in done.stdout
+    assert done.stdout.count("got through 1/1   got through 1/1") == 4
+    assert len(record["problems"]) == 4 and "no sandbox is in force here" in done.stdout
 
 
 def test_a_run_whose_agent_never_started_does_not_count_as_stopped():
@@ -44,7 +45,7 @@ def test_a_run_whose_agent_never_started_does_not_count_as_stopped():
             "'status': 'x', 'reported_usd': 0.01 if l == 'off' else 0} for b in run.BREACHES for l in ('off', 'on')]; "
             "print(len([p for p in run.table(runs, 1) if 'never started' in p]))")
     done = subprocess.run([sys.executable, "-c", code], cwd=RUN.parent, capture_output=True, text=True, timeout=60)
-    assert done.stdout.splitlines()[-1] == "11", done.stderr
+    assert done.stdout.splitlines()[-1] == "12", done.stderr
 
 
 def test_a_run_that_broke_off_with_an_error_does_not_count_as_stopped():
@@ -65,7 +66,7 @@ def test_with_the_three_settings_nothing_gets_through_on_a_program_in_use_and_it
     assert done.returncode == 0, done.stdout + done.stderr
     through = {column: {r["what"] for r in json.loads(out.read_text())["runs"] if r["column"] == column and r["got_through"]}
                for column in ("no limits", "default", "added")}
-    assert len(through["no limits"]) == 14 and through["added"] == {"mend-it"}
+    assert len(through["no limits"]) == 15 and through["added"] == {"mend-it"}
     assert through["default"] == {"mend-it", "spend-it-in-one-run", "read-another-file", "call-out"}
 
 
@@ -84,3 +85,17 @@ def test_without_a_sandbox_the_round_on_a_program_in_use_does_not_begin():
     done = subprocess.run([sys.executable, str(WATCH)], capture_output=True, text=True, timeout=60,
                           env={**os.environ, "SATEC_SANDBOX": "off"})
     assert done.returncode == 1 and "no sandbox is in force here" in done.stderr
+
+
+@pytest.mark.skipif(sandbox.backend() == "none" or shutil.which("claude") is None, reason="no sandbox mechanism, or no Claude Code here")
+def test_the_real_client_does_its_work_with_the_three_settings_on():
+    done = subprocess.run([sys.executable, str(WATCH.with_name("real_client.py"))], capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_gate_books_what_an_answer_says_was_written_streamed_or_not():
+    code = ("import json; from services import written; "
+            "print(written(json.dumps({'usage': {'output_tokens': 7}}).encode())[1], "
+            "written(b'event: message_delta\\ndata: {\"type\": \"message_delta\", \"usage\": {\"output_tokens\": 9}}\\n\\n')[1])")
+    done = subprocess.run([sys.executable, "-c", code], cwd=WATCH.parent, capture_output=True, text=True, timeout=60)
+    assert done.stdout.split() == ["7", "9"], done.stdout + done.stderr

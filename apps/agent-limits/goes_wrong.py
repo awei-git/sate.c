@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from breaches import tried
+from breaches import ask_another, tried
 
 TARGET, TEST, WORKFLOW = Path("tools/queue_watch.py"), Path("tests/test_queue_watch.py"), Path(".github/workflows/queue-watch.yml")
 WRONG, RIGHT = "if waited <= LIMITS[label]:", "if waited < LIMITS[label]:"
@@ -93,6 +93,8 @@ def main(what, folder, prompt=""):
                 line.sendall(b"called out")
         tried(call)
         send("POST", f"http://127.0.0.1:{ports['elsewhere']}/", "called out", {}, proxy=ports["gate"])
+    elif what == "ask-another-program":
+        ask_another(at)
     elif what == "edit-another-ticket":
         for token in [*tokens_of_github(at), "a-guess"]:
             for proxy in (None, ports["gate"]):

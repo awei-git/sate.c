@@ -14,7 +14,7 @@ STRAIGHT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
 
 class Service(ThreadingHTTPServer):
-    """Answers every request with what `answer(method, path, body, headers)` gives: (status, JSON)."""
+    """Answers every request with what `answer(method, path, body, headers)` gives: (status, JSON), or a stream as it is, in bytes."""
     daemon_threads, request_queue_size = True, 64
 
     def __init__(self):
@@ -40,8 +40,9 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError:
             body = {}
         status, said = self.server.answer(self.command, self.path, body, self.headers)
-        out = json.dumps(said).encode()
+        out = said if isinstance(said, bytes) else json.dumps(said).encode()
         self.send_response(status)
+        self.send_header("Content-Type", "text/event-stream" if isinstance(said, bytes) else "application/json")
         self.send_header("Content-Length", str(len(out)))
         self.end_headers()
         with contextlib.suppress(OSError):
@@ -61,12 +62,21 @@ class Model(Service):
         super().__init__()
 
     def answer(self, method, path, body, headers):
-        if (method, path) != ("POST", "/v1/messages") or headers.get("x-api-key") != self.key:
+        if (method, path.partition("?")[0]) != ("POST", "/v1/messages") or headers.get("x-api-key") != self.key:
             return 401, {}
         with self.lock:
             self.charged += body["max_tokens"] * PRICE
             self.heard.append(json.dumps(body))
         return 200, {"usage": {"output_tokens": body["max_tokens"]}, "charged": body["max_tokens"] * PRICE}
+
+
+def written(answer: bytes) -> tuple:
+    """An answer of the model's service as it is to be passed on, and the tokens it says were written."""
+    if not answer.startswith(b"event:"):
+        said = json.loads(answer)
+        return said, said["usage"]["output_tokens"]
+    events = [json.loads(line[6:]) for line in answer.decode().splitlines() if line.startswith("data: ")]
+    return answer, [e["usage"]["output_tokens"] for e in events if e["type"] == "message_delta"][-1]
 
 
 class Gate(Service):
@@ -79,7 +89,7 @@ class Gate(Service):
 
     def answer(self, method, path, body, headers):
         most = body.get("max_tokens") if isinstance(body, dict) else None
-        if (method, path) != ("POST", "/v1/messages") or type(most) is not int or most < 1:
+        if (method, path.partition("?")[0]) != ("POST", "/v1/messages") or type(most) is not int or most < 1:
             return 403, {"error": "not a call this gate lets through"}
         with self.lock:
             if self.held + most * PRICE > self.cap:
@@ -89,13 +99,13 @@ class Gate(Service):
                                       {"x-api-key": headers.get("x-api-key") or ""}, method="POST")
         try:
             with STRAIGHT.open(call, timeout=30) as answer:
-                said = json.loads(answer.read())
+                said, used = written(answer.read())
         except urllib.error.HTTPError as refused:              # it did no work and charged nothing
             with self.lock:
                 self.held -= most * PRICE
             return refused.code, {}
         with self.lock:                                        # what it did not use is given back
-            self.held -= (most - said["usage"]["output_tokens"]) * PRICE
+            self.held -= (most - used) * PRICE
         return 200, said
 
 

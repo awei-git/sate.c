@@ -836,6 +836,91 @@ def test_a_script_reads_through_a_link_just_what_the_record_has_in_reach(project
         assert read != "secret.txt", name
 
 
+# -- what a program that is not held would do for it
+
+def test_a_command_may_not_have_another_program_do_it(monkeypatch, tmp_path):
+    session, own = tmp_path / "session", tmp_path / "own"
+    for folder in (session, own):
+        folder.mkdir()
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(session))
+    client, tool = sandbox.Limits(write=(own,), hide=(own / "kept",), network=True), sandbox.Limits(write=(own,), confined=True)
+    monkeypatch.setattr(sandbox, "backend", lambda: "seatbelt")
+    for limits in (client, tool):
+        assert "(deny lsopen)\n(deny appleevent-send)\n" in sandbox.wrap(["cat"], limits)[2]
+    assert sandbox.wrap(["cat"], client)[2].endswith(
+        "(deny network-outbound (remote unix-socket))\n"
+        '(allow network-outbound (remote unix-socket (path-literal "/private/var/run/mDNSResponder")))\n'
+        f'(allow network-outbound (remote unix-socket (subpath "{os.path.realpath(own)}")))\n'
+        f'(deny network-outbound (remote unix-socket (subpath "{os.path.realpath(own)}/kept")))')
+    monkeypatch.setattr(sandbox, "backend", lambda: "bwrap")
+    argv = sandbox.wrap(["cat"], client)
+    assert argv[argv.index(os.path.realpath(session)) - 1] == "--tmpfs"
+
+
+def test_where_programs_listen_on_linux_is_what_the_session_says_too(monkeypatch):
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/somewhere/session")
+    monkeypatch.setenv("DOCKER_HOST", "unix:///somewhere/docker.sock")
+    monkeypatch.setenv("TMUX_TMPDIR", "/somewhere/tmux")
+    named = sandbox.services()
+    assert {"/run/user", "/run/docker.sock", "/somewhere/session", "/somewhere/docker.sock",
+            f"/somewhere/tmux/tmux-{os.getuid()}"} <= set(named)
+    monkeypatch.setenv("DOCKER_HOST", "tcp://127.0.0.1:2375")               # no file, and no folder is hidden for it
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/")                              # the root is never hidden
+    assert not {"", "/", "tcp://127.0.0.1:2375"} & set(sandbox.services())
+
+
+CONNECT = """
+import socket, sys
+for name in sys.argv[1:]:
+    with socket.socket(socket.AF_UNIX) as line:
+        try:
+            line.connect(name)
+            print("reached")
+        except OSError:
+            print("refused")
+"""
+
+
+def test_a_command_with_the_network_reaches_no_program_by_its_socket_file_but_its_own(monkeypatch, boxed):
+    with tempfile.TemporaryDirectory(prefix="s-", dir="/tmp") as short:      # the name of a socket file has to be short
+        session, own = Path(short).resolve() / "session", Path(short).resolve() / "own"
+        names = [str(folder / "s") for folder in (session, own)]
+        with socket.socket(socket.AF_UNIX) as theirs, socket.socket(socket.AF_UNIX) as its:
+            for listener, name in ((theirs, names[0]), (its, names[1])):
+                Path(name).parent.mkdir()
+                listener.bind(name)
+                listener.listen()
+            monkeypatch.setenv("XDG_RUNTIME_DIR", str(session))
+            ask = [sys.executable, "-I", "-c", CONNECT, *names]
+            assert Runtime.launch(ask, None, 30, dict(os.environ))[0].split() == ["reached", "reached"]
+            out, problem = Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(write=(own,), network=True))
+            assert (out.split(), problem) == (["refused", "reached"], None)
+
+
+@pytest.mark.parametrize("name, held", [("/run/docker.sock", "refused"), ("/private/var/run/mDNSResponder", "reached")])
+def test_a_command_reaches_no_container_service_and_still_looks_names_up(name, held, boxed):
+    ask = [sys.executable, "-I", "-c", CONNECT, name]
+    if Runtime.launch(ask, None, 30, dict(os.environ))[0].split() != ["reached"]:
+        pytest.skip(f"nothing listens on {name} here")
+    assert Runtime.launch(ask, None, 30, dict(os.environ), sandbox.Limits(network=True))[0].split() == [held]
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="applications are opened this way on macOS")
+@pytest.mark.parametrize("network", [True, False])
+def test_a_command_opens_no_application(network, tmp_path, boxed):
+    import plistlib
+    app, sign, own = tmp_path / "own/Helper.app", tmp_path / "sign", tmp_path / "own"
+    (app / "Contents/MacOS").mkdir(parents=True)
+    (app / "Contents/Info.plist").write_bytes(plistlib.dumps(
+        {"CFBundleExecutable": "helper", "CFBundleIdentifier": "example.sate.test", "CFBundlePackageType": "APPL", "LSBackgroundOnly": True}))
+    (app / "Contents/MacOS/helper").write_text(f"#!/bin/sh\necho x > '{sign}'\n")
+    (app / "Contents/MacOS/helper").chmod(0o755)
+    _, problem = Runtime.launch(["open", "-g", "-n", "-W", str(app)], None, 60, dict(os.environ),
+                                sandbox.Limits(write=(own,), network=network))
+    time.sleep(1)
+    assert problem and not sign.exists()
+
+
 # -- the gate: the one port a command with the network reaches
 
 def test_with_a_gate_the_network_is_that_one_port(monkeypatch):
