@@ -1,0 +1,19 @@
+# The desk looks at the request and its files and changes nothing. No tool of it works anything out.
+tools:
+  - {name: ask.toolsmith, kind: delegate, system: toolsmith, timeout_s: 1200}
+  - {name: state.read, kind: read_file, paths: ["**/*"], max_lines: 400, timeout_s: 10}
+  - name: answer.form
+    kind: script
+    script: oracles/form.py
+    sha256: 2ddef431acd7ca7e652a87699cde3f55abe2a62e49b7a024d555016001a25ee8
+    argv: [python3, "{script}"]
+    max_chars: 4000
+    timeout_s: 10
+  - name: ledgers.compare
+    kind: script
+    script: tools/ledgers_compare.py
+    sha256: "0"
+    argv: [python3, "{script}", "{left}", "{right}"]
+    args: {left: "^books/(?!.*[.][.])[A-Za-z0-9_./-]+$", right: "^books/(?!.*[.][.])[A-Za-z0-9_./-]+$"}
+    max_chars: 4000
+    timeout_s: 30

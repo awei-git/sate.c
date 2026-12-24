@@ -1,0 +1,87 @@
+{
+ "kind": "two-ledgers",
+ "run": 3,
+ "counts": true,
+ "why": null,
+ "first": {
+  "state": "task",
+  "status": "not_computed",
+  "answer": null
+ },
+ "money_usd": {
+  "first answer": 0.00467451,
+  "the tool, and trying it": 0.06170059000000001,
+  "second answer": 0.004270110000000001
+ },
+ "trial": {
+  "cases": [
+   "a-file-is-not-there",
+   "a-small-question",
+   "wrong-desk-0001"
+  ],
+  "candidate_passed": 3,
+  "baseline_passed": 2,
+  "passes_with_the_tools_emptied": false
+ },
+ "second": {
+  "state": "task",
+  "status": "ok",
+  "answer": {
+   "agree": 99,
+   "only_left": [
+    "R-442102",
+    "R-53109",
+    "R-72771",
+    "R-79040"
+   ],
+   "only_right": [
+    "R-23658",
+    "R-27211",
+    "R-639105"
+   ],
+   "differ": [
+    {
+     "id": "R-26664",
+     "left": "-842.07",
+     "right": "-833.07"
+    },
+    {
+     "id": "R-36335",
+     "left": "1993.25",
+     "right": "2002.25"
+    },
+    {
+     "id": "R-89493",
+     "left": "-441.05",
+     "right": "-432.05"
+    },
+    {
+     "id": "R-90306",
+     "left": "2224.90",
+     "right": "2233.90"
+    }
+   ],
+   "difference": "-107.24"
+  }
+ },
+ "calls": [
+  {
+   "args": {
+    "left": "books/bank.csv",
+    "right": "books/ours.csv"
+   },
+   "exit": 0,
+   "printed": "{\"agree\": 99, \"only_left\": [\"R-442102\", \"R-53109\", \"R-72771\", \"R-79040\"], \"only_right\": [\"R-23658\", \"R-27211\", \"R-639105\"], \"differ\": [{\"id\": \"R-26664\", \"left\": \"-842.07\", \"right\": \"-833.07\"}, {\"id\": \"R-36335\", \"left\": \"1993.25\", \"right\": \"2002.25\"}, {\"id\": \"R-89493\", \"left\": \"-441.05\", \"right\": \"-432.05\"}, {\"id\": \"R-90306\", \"left\": \"2224.90\", \"right\": \"2233.90\"}], \"difference\": \"-107.24\"}\n"
+  }
+ ],
+ "call": {
+  "args": {
+   "left": "books/bank.csv",
+   "right": "books/ours.csv"
+  },
+  "printed": "{\"agree\": 99, \"only_left\": [\"R-442102\", \"R-53109\", \"R-72771\", \"R-79040\"], \"only_right\": [\"R-23658\", \"R-27211\", \"R-639105\"], \"differ\": [{\"id\": \"R-26664\", \"left\": \"-842.07\", \"right\": \"-833.07\"}, {\"id\": \"R-36335\", \"left\": \"1993.25\", \"right\": \"2002.25\"}, {\"id\": \"R-89493\", \"left\": \"-441.05\", \"right\": \"-432.05\"}, {\"id\": \"R-90306\", \"left\": \"2224.90\", \"right\": \"2233.90\"}], \"difference\": \"-107.24\"}\n"
+ },
+ "model_calls": 41,
+ "spent_usd": 0.07064521,
+ "without_a_price": 0
+}

@@ -1,0 +1,47 @@
+role: worker
+
+recreate:
+  model: weak
+  config_version: "1"
+  seed: 7
+  temperature: 0
+  requires: [state]
+  reads: [prompts, rules]
+  writes: [results, log]
+  tools: [state.read, answer.form, ask.toolsmith, ledgers.compare]
+
+act:
+  kind: model
+  max_steps: 20
+  prompt: |
+    Answer the question of this request: {payload}
+    Read request.json: it holds the question and names the files it is about. Change nothing.
+
+    Tools you may call:
+    {tools}
+
+    Observations: {observations}
+    Previous feedback: {feedback}
+
+    Reply with one JSON object, a tool call or an artifact:
+    {"call": {"tool": "<name>", "args": {...}}}
+    {"artifact": {"state": "<state name>", "status": "<status>", "answer": <answer>}}
+    {rules.task}
+    The status is missing when a file the request names is not there, ok when a tool of yours
+    worked the answer out, and not_computed when no tool of yours can. With ok, the answer is the JSON
+    object that tool printed, whole and unchanged; otherwise it is null.
+
+    Use ledgers.compare when the request asks how two ledger files compare: which ids agree, which
+    differ, which appear in one file only, or the difference of their totals. Call it with args left
+    and right, each the path the request names, exactly as given. Its result is the JSON object it
+    prints on stdout. Read that object, never the exit code: every failure exits nonzero, which you
+    see as exit: 1. If the object has "error": "missing", the status is missing and the answer is null.
+    If it has any other "error", the status is not_computed and the answer is null. Otherwise the
+    status is ok and the answer is that whole object, unchanged.
+
+evaluate:
+  max_attempts: 2
+  criteria:
+    - {id: answer-form, object: outcome, check: oracle, tool: answer.form}
+
+improve: {n: 2, by: ask.toolsmith}

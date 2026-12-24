@@ -1,0 +1,57 @@
+{
+ "kind": "percentile",
+ "run": 1,
+ "counts": true,
+ "why": null,
+ "first": {
+  "state": "task",
+  "status": "not_computed",
+  "answer": null
+ },
+ "money_usd": {
+  "first answer": 0.022176909999999998,
+  "the tool, and trying it": 0.06182046,
+  "second answer": 0.00411331
+ },
+ "trial": {
+  "cases": [
+   "a-file-is-not-there",
+   "a-small-question",
+   "wrong-desk-0001"
+  ],
+  "candidate_passed": 3,
+  "baseline_passed": 2,
+  "passes_with_the_tools_emptied": false
+ },
+ "second": {
+  "state": "task",
+  "status": "ok",
+  "answer": {
+   "count": 227,
+   "skipped": 13,
+   "value": "2170"
+  }
+ },
+ "calls": [
+  {
+   "args": {
+    "path": "logs/day.jsonl",
+    "field": "request.ms",
+    "p": "95"
+   },
+   "exit": 0,
+   "printed": "{\"count\": 227, \"skipped\": 13, \"value\": \"2170\"}\n"
+  }
+ ],
+ "call": {
+  "args": {
+   "path": "logs/day.jsonl",
+   "field": "request.ms",
+   "p": "95"
+  },
+  "printed": "{\"count\": 227, \"skipped\": 13, \"value\": \"2170\"}\n"
+ },
+ "model_calls": 41,
+ "spent_usd": 0.08811068,
+ "without_a_price": 0
+}

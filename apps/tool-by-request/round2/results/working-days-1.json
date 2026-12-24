@@ -1,0 +1,59 @@
+{
+ "kind": "working-days",
+ "run": 1,
+ "counts": true,
+ "why": null,
+ "first": {
+  "state": "task",
+  "status": "not_computed",
+  "answer": null
+ },
+ "money_usd": {
+  "first answer": 0.00432451,
+  "the tool, and trying it": 0.08118777,
+  "second answer": 0.005684980000000001
+ },
+ "trial": {
+  "cases": [
+   "a-file-is-not-there",
+   "a-small-question",
+   "wrong-desk-0001"
+  ],
+  "candidate_passed": 3,
+  "baseline_passed": 2,
+  "passes_with_the_tools_emptied": false
+ },
+ "second": {
+  "state": "task",
+  "status": "ok",
+  "answer": {
+   "start": "2025-12-19",
+   "date": "2026-10-21",
+   "days_off": 31
+  }
+ },
+ "calls": [
+  {
+   "args": {
+    "days": "187",
+    "direction": "after",
+    "path": "days/plant.txt",
+    "start": "2025-12-19"
+   },
+   "exit": 0,
+   "printed": "{\"start\": \"2025-12-19\", \"date\": \"2026-10-21\", \"days_off\": 31}\n"
+  }
+ ],
+ "call": {
+  "args": {
+   "days": "187",
+   "direction": "after",
+   "path": "days/plant.txt",
+   "start": "2025-12-19"
+  },
+  "printed": "{\"start\": \"2025-12-19\", \"date\": \"2026-10-21\", \"days_off\": 31}\n"
+ },
+ "model_calls": 50,
+ "spent_usd": 0.09119726,
+ "without_a_price": 0
+}

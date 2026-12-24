@@ -24,8 +24,39 @@ The task: total the columns amount, shipping and tax of a table file.
 
 With `--answer reject` the tool is turned down, and the answer stays wrong.
 
-**In one sentence:** an agent that had no tool to total a table got one, tested and approved, for
-0.09 USD, and then answered right; that is one tool, once.
+**In one sentence:** an agent that had no tool for a question got one, tested and approved, and then answered
+right, 12 times of 12 over four more kinds of tool, for about 0.08 USD each.
+
+## Round two: four more kinds, three runs each
+
+```bash
+.venv/bin/python apps/tool-by-request/round2/round2.py
+```
+
+This replays all twelve recorded runs, again with no model and no cost, in under a minute:
+
+```text
+kind of tool   hidden tests  run 1     run 2     run 3
+working-days   32            right     right     right
+percentile     35            right     right     right
+two-ledgers    34            right     right     right
+version-range  43            right     right     right
+
+12 of 12 runs got their tool and then answered right; the bar was 10. No model was called now. The recorded runs cost 0.9737 USD, 0.0811 for each one that counted.
+```
+
+| Kind | What the tool does |
+|---|---|
+| [`working-days`](round2/kinds/working-days/contract.md) | a date so many working days on, with a calendar of days off |
+| [`percentile`](round2/kinds/percentile/contract.md) | a percentile of one field of a log, exactly, saying how many lines it left out |
+| [`two-ledgers`](round2/kinds/two-ledgers/contract.md) | what two ledgers disagree on |
+| [`version-range`](round2/kinds/version-range/contract.md) | the newest version of a list that fits a range |
+
+None of the four totals a column, and none shares a test with the first round. The contracts, the 144 hidden tests,
+the questions, their right answers and the bar were committed before a model was asked; every one of the twelve
+runs is in [`round2/results`](round2/results), with the tool each builder wrote. A run counts only if the first answer is not
+right, the tool passes every hidden test and is approved, and the second answer is exactly the right one and
+came out of a call of the tool. A run that broke off would have counted as failed; none did.
 
 ## How it works
 
@@ -61,15 +92,15 @@ follows `tools/demo.py`, which does this for a file digest. Nothing in `src/` or
 
 | Number | Bar | Where it comes from | Now |
 |---|---|---|---|
-| Kinds of tool, runs of each | 5 and 3 | a contract and tests per kind, committed first | 1 and 1 (see below) |
-| Approved, and then right | at least 12 of 15 | `run.py --live`, step 6 | 1 of 1 |
-| Kinds that work 2 times of 3 or better | at least 4 of 5 | the same runs | not measured |
+| Kinds of tool, runs of each | 5 and 3 | a contract and tests per kind, committed first | 1 and 1 in round one, 4 and 3 in round two |
+| Approved, and then right | round two: at least 10 of 12, or stop | `round2/round2.py`, the last line | round one 1 of 1, round two **12 of 12** |
+| Kinds that work 2 times of 3 or better | round two: written down, no bar of its own | the same, one row a kind | 4 of 4, each 3 of 3 |
 | Cases lost by adding the tool | 0 | step 4, the package's own cases, which check the form of the answer and not its sums | 0 of 2 |
 | The tool reads nothing outside its folder | 0 reads | a test that tries it | not built |
-| Asked of a person | one yes | step 5 | given by the script, not by a person |
-| Model spend | at most 5 USD | `results/live.json` | 0.0910 USD for the recorded run; an earlier one that broke off is not in it |
+| Asked of a person | one yes | step 5 | given by the scripts, not by a person |
+| Model spend | at most 5 USD a round | `results/live.json`, `round2/results/*.json` | round one 0.0910 USD, without an earlier run that broke off; round two 0.9737 USD, every run in it |
 
-An earlier run broke off, and `run.py` did not yet keep such runs, so there is no record of it here and
+In round one an earlier run broke off, and `run.py` did not yet keep such runs, so there is no record of it here and
 nothing below can be checked: it printed a cost of about 0.07 USD. It is not counted as a run of the tool. The trial shares the desk's cap on model
 calls, the cap was 40, and it was crossed during the last check. That cap and the one on tool calls
 are now 100, and nothing else in the packages was changed. Whether to count it as a failure is open: counted, it is 1 of 2.
@@ -85,5 +116,8 @@ a tool passes by knowing the answers.
 - That a tool is safe because it passes, or that it keeps the whole contract. The tests are the ones
   somebody thought of. A review found one they miss: on a number of more than 4,300 digits this tool breaks
   off with Python's own limit, where the contract has no limit. The tool is left as the model wrote it.
+- That it works with a loose contract. In round two each contract says every rule its tests check, and one author
+  wrote both, together with the questions. A contract that leaves something out was not tried.
+- That the desk was hard pressed: it is told not to work anything out itself, so its first answer is "not computed".
 
-Next: the test that the tool reads nothing outside its folder, then four more kinds of tool, three runs each.
+Next: the test that the tool reads nothing outside its folder.
