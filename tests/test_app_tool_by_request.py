@@ -39,3 +39,20 @@ def test_a_tool_that_breaks_the_contract_is_never_put_to_the_owner(tmp_path):
 
 def test_the_table_and_the_recorded_answers_hold_no_total_the_tool_did_not_work_out():
     assert "84127.12" not in (APP / "task/tables/spend.csv").read_text() + (APP / "results/built/tools/table_sum.py").read_text()
+
+
+def test_a_total_the_tool_was_not_called_for_does_not_count():
+    code = ("import run; from types import SimpleNamespace as N; from records import fingerprint; "
+            "call = lambda column, exit: {'name': run.TOOL, 'outcome': 'ok', 'exit': exit, "
+            "'args': fingerprint({'path': 'tables/spend.csv', 'column': column})}; "
+            "ask = lambda calls: run.not_from_the_tool(N(artifact=run.RIGHT, probe=N(tool_calls=calls))); "
+            "print(ask([]), ask([call('amount', 0), call('shipping', 1)]), ask([call('amount', 0), call('shipping', 0)]))")
+    done = subprocess.run([sys.executable, "-c", code], cwd=APP, capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == "['amount', 'shipping'] ['shipping'] []", done.stderr
+
+
+def test_a_call_whose_price_nobody_knows_is_not_counted_as_free():
+    code = ("import run; from types import SimpleNamespace as N; run.count_the_cost(); of = N(unpriced=0); "
+            "[run.Runtime.priced(of, price) for price in (None, 0.5, 0)]; print(run.spent)")
+    done = subprocess.run([sys.executable, "-c", code], cwd=APP, capture_output=True, text=True, timeout=60)
+    assert done.stdout.strip() == "[None, 0.5, 0.0]", done.stderr

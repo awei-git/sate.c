@@ -41,6 +41,10 @@ With `--answer reject` the tool is turned down, and the answer stays wrong.
   and the changed prompt. The contract, the tests and the task were committed before the first run.
 - `--live` runs it again with models (Claude Haiku 5.5 through the `claude` command) and overwrites `results/`.
 
+Step 6 only passes if every total in the answer is right and each column has a call of the new tool that
+went well; in the recorded run the desk called it three times. A live run is recorded when it is
+complete; one that breaks off is added to `results/broke-off.json` with its cost.
+
 In a replay the engine, every tool call, the tests, the trial and the sandbox are real. The two answers
 and the three files are the recorded ones. The tool calls between them, and the answers to
 the package's two small cases, are written in `run.py`, and the right answer is only given once the tool
@@ -60,12 +64,13 @@ follows `tools/demo.py`, which does this for a file digest. Nothing in `src/` or
 | Kinds of tool, runs of each | 5 and 3 | a contract and tests per kind, committed first | 1 and 1 (see below) |
 | Approved, and then right | at least 12 of 15 | `run.py --live`, step 6 | 1 of 1 |
 | Kinds that work 2 times of 3 or better | at least 4 of 5 | the same runs | not measured |
-| Cases lost by adding the tool | 0 | step 4, the package's own cases | 0 of 2 |
+| Cases lost by adding the tool | 0 | step 4, the package's own cases, which check the form of the answer and not its sums | 0 of 2 |
 | The tool reads nothing outside its folder | 0 reads | a test that tries it | not built |
 | Asked of a person | one yes | step 5 | given by the script, not by a person |
-| Model spend | at most 5 USD | `results/live.json` | 0.0910 USD, and 0.0699 for a run that broke off |
+| Model spend | at most 5 USD | `results/live.json` | 0.0910 USD for the recorded run; an earlier one that broke off is not in it |
 
-The run that broke off is not counted as a run of the tool. The trial shares the desk's cap on model
+An earlier run broke off, and `run.py` did not yet keep such runs, so there is no record of it here and
+nothing below can be checked: it printed a cost of about 0.07 USD. It is not counted as a run of the tool. The trial shares the desk's cap on model
 calls, the cap was 40, and it was crossed during the last check. That cap and the one on tool calls
 are now 100, and nothing else in the packages was changed. Whether to count it as a failure is open: counted, it is 1 of 2.
 
@@ -77,6 +82,8 @@ a tool passes by knowing the answers.
 - That this is the cheap way. Where the agent may have a shell, give it one: on this repository's file
   digest task an agent with a shell was right 3 times of 3 at about a seventh of the cost.
 - That it finds out by itself what it lacks. The tool's name and contract were written by people beforehand.
-- That a tool is safe because it passes. The tests are the ones somebody thought of.
+- That a tool is safe because it passes, or that it keeps the whole contract. The tests are the ones
+  somebody thought of. A review found one they miss: on a number of more than 4,300 digits this tool breaks
+  off with Python's own limit, where the contract has no limit. The tool is left as the model wrote it.
 
 Next: the test that the tool reads nothing outside its folder, then four more kinds of tool, three runs each.

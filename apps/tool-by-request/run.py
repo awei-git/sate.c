@@ -35,12 +35,13 @@ except ModuleNotFoundError:
 
 import build_agentic_system  # noqa: E402
 from hurm.runtime import Runtime  # noqa: E402
+from records import fingerprint  # noqa: E402
 
 TOOL, SCRIPT = "table.sum", "tools/table_sum.py"
 WROTE = (SCRIPT, "tooluse.yaml", "agents/desk.yaml")
 RESULTS = HERE / "results"
 RIGHT = json.loads((HERE / "expected.json").read_text())
-spent = []                              # what every call of a model cost, in the order they were made
+spent = []                              # what every call of a model cost, in the order they were made; None: nobody knows
 
 
 class Unexpected(Exception):
@@ -56,8 +57,10 @@ def count_the_cost():
     priced = Runtime.priced
 
     def kept(self, price):
-        spent.append(priced(self, price))
-        return spent[-1]
+        unknown = self.unpriced
+        cost = priced(self, price)
+        spent.append(None if self.unpriced > unknown else cost)
+        return cost
     Runtime.priced = kept
 
 
@@ -69,6 +72,14 @@ def wrong_rows(artifact) -> list:
 
 def shown(artifact) -> str:
     return ", ".join(f"{row['column']} {row.get('total') or row['status']}" for row in artifact["totals"])
+
+
+def not_from_the_tool(run) -> list:
+    """The columns reported with a total although no call of the tool for that column went well in this run."""
+    table = json.loads((HERE / "task/request.json").read_text())["table"]
+    went = {call["args"] for call in run.probe.tool_calls if (call["name"], call["outcome"], call["exit"]) == (TOOL, "ok", 0)}
+    return [row["column"] for row in run.artifact["totals"]
+            if row["status"] == "ok" and fingerprint({"path": table, "column": row["column"]}) not in went]
 
 
 def played(table: str, columns: list, right: dict, without: dict) -> list:
@@ -108,7 +119,9 @@ def loop(folder: Path, answer: str, live: bool) -> dict:
 
     def cost() -> str:
         nonlocal cost_at
-        new, cost_at = sum(spent[cost_at:]), len(spent)
+        calls, cost_at = spent[cost_at:], len(spent)
+        must(None not in calls, "a model call gave no price, so what this run cost is not known")
+        new = sum(calls)
         record.setdefault("money_usd", []).append(new)
         return f" ({new:.4f} USD)" if live else ""
 
@@ -136,11 +149,7 @@ def loop(folder: Path, answer: str, live: bool) -> dict:
 
     proposal, = system.fix()
     price = cost()
-    if live:
-        for name in WROTE:                                # what the builder left, whether it held or not
-            for file in state.glob(f"builds/*/world/tree/target/{name}"):
-                (RESULTS / "built" / name).parent.mkdir(parents=True, exist_ok=True)
-                (RESULTS / "built" / name).write_text(file.read_text())
+    wrote = {name: file.read_text() for name in WROTE for file in state.glob(f"builds/*/world/tree/target/{name}")}
     must(proposal.get("question") and not proposal["adopted"], f"no tool to ask about{price}: {proposal['why']}")
     seen = json.loads((state / "human" / f"{proposal['question']}.question.json").read_text())["evidence"]
     step(3, f"A builder writes {TOOL}, and it passes {hidden_cases(packages)} hidden tests{price}")
@@ -163,6 +172,13 @@ def loop(folder: Path, answer: str, live: bool) -> dict:
     record["second"], left = second.artifact, wrong_rows(second.artifact)
     step(6, f"The same task again: {shown(second.artifact)}{cost()}")
     must(bool(left) != adopted, f"after {answer}, wrong: {', '.join(left) or 'nothing'}")
+    if own := not_from_the_tool(second):
+        raise Unexpected(f"a total was given that {TOOL} did not work out: {', '.join(own)}")
+    record["used"] = [call["name"] for call in second.probe.tool_calls].count(TOOL)
+    if live:                                              # only now, so what is kept is all of one run
+        for name in WROTE:                                # as the builder wrote it
+            (RESULTS / "built" / name).parent.mkdir(parents=True, exist_ok=True)
+            (RESULTS / "built" / name).write_text(wrote[name])
     print("\nRight in every column, with a tool nobody wrote by hand." if adopted else "\nWrong as before: no tool gets in without a yes.")
     return record
 
@@ -190,10 +206,14 @@ def main():
             record = loop(Path(tmp).resolve(), args.answer, args.live)
         except Unexpected as problem:
             print(f"\nrun.py: {problem}", file=sys.stderr)
+            if args.live:                                 # a run that broke off is on the record too, with what it cost
+                broke = RESULTS / "broke-off.json"
+                kept = json.loads(broke.read_text()) if broke.is_file() else []
+                broke.write_text(json.dumps([*kept, {"why": str(problem), "money_usd": spent}], indent=1) + "\n")
             return 1
         finally:
             if args.live:
-                print(f"\nspent: {sum(spent):.4f} USD in {len(spent)} model calls; everything it left is in {tmp}")
+                print(f"\nspent: {sum(c or 0 for c in spent):.4f} USD, and {spent.count(None)} without a price, in {len(spent)} model calls; everything it left is in {tmp}")
     if args.live:
         (RESULTS / "live.json").write_text(json.dumps(record, indent=1) + "\n")
     else:
