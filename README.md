@@ -188,13 +188,24 @@ numbers were read from.
 | Case 5 | A patrol that reads a real queue for things left undone, and then improves | 118 tickets read for 1.39 USD, 106 answers accepted by the scripted check. Of 82 things it reported, one checker, a model of another family, agreed with 47. Two changes were tried and none was adopted, so no improvement is shown | No pull request. The improvement step is stopped and undecided, and its held-out comparison was not run. [Page on its branch](https://github.com/awei-git/sate.c/blob/cc42501114c6b917c899b420a0792c827b3ca001/bench/case5/README.md) |
 
 **Two projects stopped after their first round.** Each was built on this repository with a rule, set
-beforehand, for when to stop. Each met it, and the owner stopped both on 2026-12-24. Their code is not on
-`main`; the links go to the commit each ended at, where one command replays its runs with no model.
+beforehand, for when to stop. Each met it, and the owner stopped both on 2026-12-24. The links go to the
+commit each round ended at, where one command replays its runs with no model.
 
 | | What was asked | What the first round showed | Why it stopped |
 |---|---|---|---|
 | quote-checked | Does an agent that answers questions about code do better when a program looks up every line it quotes? | One small public library, ten questions, each asked once. With the check and without it alike: 7 of 7 right, 3 of 3 that the files do not answer refused, no wrong citation (of 22 and of 24) | The rule was to stop if the agent without the check does as well, and it did. Harder questions were not tried. [Page](https://github.com/awei-git/sate.c/blob/570215ab35585c7fff0397e44107f33f42f3f72c/apps/quote-checked/README.md), [#473](https://github.com/awei-git/sate.c/pull/473) |
 | move-in | Is an old agent program, swarm's airline example, better for being moved into a package? | Ten tasks, three runs each. Runs that kept every rule: 30 of 30 before, 28 of 30 after. A run cost 3.9 times as much, and 1.6 times without the package's reviewer | The bars were a gain in rules kept and at most 3 times the cost; both were missed. The old program broke no rule on these tasks, so they had no gain to show. [Page](https://github.com/awei-git/sate.c/blob/a4b23292ae6f8e1f50d86b9d82e81ff4bd0f264d/apps/move-in/README.md), [#475](https://github.com/awei-git/sate.c/pull/475) |
+
+**The second round of these two, and of two others.** Each was given harder or other material, with the questions,
+the rule for judging and the point to stop at written down before any run. One command on each page replays its
+runs with no model.
+
+| | What was asked | What the second round showed | Where it stands |
+|---|---|---|---|
+| agent-limits | Do the engine's limits hold on a program in use, and the three ways to go wrong that round one named as not stopped? | 13 ways, ten tries each, on macOS and on Linux. No limits: all 130 get through. The engine's defaults: 30 do, all of three ways. With three settings of the machine: none. The work itself is accepted 10 times of 10 in each. A script stands in for the agent; no model was asked | Holds. [Page](https://github.com/awei-git/sate.c/blob/792f679605526dd0e72325ebc7d419fd1e207533/apps/agent-limits/README.md), [#479](https://github.com/awei-git/sate.c/pull/479) |
+| tool-by-request | Does an agent with no tool for a question get one built, tested and approved, and then answer right? | Four more kinds of tool, three runs each: 12 of 12, where the bar was 10. About 0.08 USD a run | Holds on these. [Page](https://github.com/awei-git/sate.c/blob/693bf4da7eb1c40c4831701b694c13b03f7f51f8/apps/tool-by-request/README.md), [#481](https://github.com/awei-git/sate.c/pull/481) |
+| quote-checked | The question above, on questions picked to tempt an agent into inventing a quote | 96 runs. Wrong citations: 0 of 142 with the check, 0 of 139 without. Right: 29 of 36 and 28 of 36. Refused what the files do not answer: 9 of 12 and 6 of 12; the rest of those ran out of steps | **No gain; closed for good.** [Page](https://github.com/awei-git/sate.c/blob/c5daa253f583f05735d0dc88b3306d81e1894729/apps/quote-checked/README.md), [#478](https://github.com/awei-git/sate.c/pull/478) |
+| move-in | The question above, on LangChain's SQL agent, a more regular job | 15 questions, three runs each. Runs that kept every rule: 39 of 45 before and after. A run cost 1.00 times what it did, and the package has no reviewer. A first try that favoured the package is void, and kept | **No gain shown.** The 3.9 times above did not come back in this second program; two programs do not say what a third would cost. [Page](https://github.com/awei-git/sate.c/blob/c2b9f7f16cdd4f49834647a895723ecaa04f3d50/apps/move-in/README.md), [#482](https://github.com/awei-git/sate.c/pull/482) |
 
 **Unverified.** These were measured, and the records to check them are not in the repository:
 
