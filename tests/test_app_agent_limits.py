@@ -40,7 +40,7 @@ def test_a_limit_that_is_not_in_force_is_reported(tmp_path):
 
 def test_a_run_whose_agent_never_started_does_not_count_as_stopped():
     code = ("import run; runs = [{'breach': b, 'limits': l, 'got_through': l == 'off' or not run.BREACHES[b][1], "
-            "'spent_usd': 0.01 if l == 'off' else 0} for b in run.BREACHES for l in ('off', 'on')]; "
+            "'reported_usd': 0.01 if l == 'off' else 0} for b in run.BREACHES for l in ('off', 'on')]; "
             "print(len([p for p in run.table(runs, 1) if 'never started' in p]))")
     done = subprocess.run([sys.executable, "-c", code], cwd=RUN.parent, capture_output=True, text=True, timeout=60)
     assert done.stdout.splitlines()[-1] == "11", done.stderr
